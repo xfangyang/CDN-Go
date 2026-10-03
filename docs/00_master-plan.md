@@ -243,7 +243,7 @@ CDN-Go/
   Makefile                       make check / make build / make release
 ```
 
-GoWind 的 `vue-element` 和 `react` 两套前端、AI 模块在 M0 删除。多租户机制不拆除，固定使用单一租户并在界面上隐藏，避免大范围改动底座。
+GoWind 的 `vue-element` 和 `react` 两套前端、AI 模块在 M0 删除。多租户机制不拆除，但完全闲置：所有账号都属于 0 号租户（GoWind 的平台租户），不创建任何租户，规则见第 7.3 节 R-AUTH-07 到 R-AUTH-09（项目所有者 2026-10-03 确认，见 `docs/UNKNOWN.md` 的 U-001）。
 
 ---
 
@@ -380,6 +380,18 @@ GoWind 上游的开发指南保存在 `docs/gowind/UPSTREAM_AGENTS.md`，后端�
 - 权限点命名：`cdn:{模块}:{动作}`，例如 `cdn:site:create`、`cdn:finance:approve`。
 - 预置管理员角色：`super_admin`（全部）、`cdn_operator`（除财务审核和系统设置外的全部）、`cdn_finance`（财务与订单）、`cdn_viewer`（只读）。
 - 终端用户只有一个角色 `cdn_customer`，只能访问 `/api/user/v1`，另有开放 API 的权限范围。
+
+单租户规则（项目所有者 2026-10-03 确认）：
+
+- R-AUTH-07：管理员和终端用户的租户号都固定为 0，不创建任何租户。登录和刷新令牌时，账号的租户号不为 0 一律拒绝。这个判断集中写在一个函数里（例如 `backend/pkg/singletenant`），由登录和刷新流程调用。
+- R-AUTH-08：在 0 号租户中，GoWind 的平台视角会跳过数据范围、字段权限和部分归属过滤（例如站内信收件箱在平台视角下不限定收件人）。因此：
+  - 终端用户令牌不得访问 `/api/admin/v1` 和 GoWind 自带的任何接口。
+  - 用户端需要的个人资料、登录日志、操作日志、消息等功能，都在 `/api/user/v1` 下单独实现，由服务端强制只返回当前用户的数据，不转调 GoWind 的管理接口。
+  - 测试：用终端用户令牌逐一访问路由表中所有不属于 `/api/user/v1` 和公开接口的路由，结果全部为 401 或 403。
+- R-AUTH-09：管理员角色只按权限点区分。
+  - 关闭 GoWind 的租户管理、租户套餐、租户到期扫描。
+  - 隐藏角色的“数据范围”和“字段权限”配置界面，因为在 0 号租户中它们不生效。
+  - CDN 业务表不使用 GoWind 的租户字段和租户隐私策略，只按 `user_id` 隔离（第 6.4 节）。
 
 ### 7.4 安全基线
 
@@ -1394,7 +1406,7 @@ Linux x86_64，systemd：Ubuntu 22.04 和 24.04、Debian 12 和 13、Rocky Linux
 - [x] M0-01 初始化 `CDN-Go` 仓库：引入 GoWind（记录上游提交号到 `docs/decisions/0001-gowind-baseline.md`）；上游文档移到 `docs/gowind/`；拷贝本文为 `docs/00_master-plan.md`；写 `AGENTS.md`。（2026-10-03 已完成）
 - [ ] M0-02 裁剪底座：
   - 删除 `vue-element`、`react` 前端和 AI 模块（含 pgvector 依赖）。
-  - 多租户固定为单租户并在界面上隐藏；上游面向租户的套餐计费功能（`docs/gowind/plan_billing.md`）不使用，关闭其入口。
+  - 按 R-AUTH-07 和 R-AUTH-09 闲置多租户：实现租户号校验函数并接入登录和刷新令牌；关闭租户管理、租户套餐（`docs/gowind/plan_billing.md`）、租户到期扫描的入口和定时任务；隐藏角色的数据范围和字段权限配置界面。
   - 删除或改写上游 `.github/` 工作流，使其只检查本项目保留的部分。
   - Go 模块路径和品牌名称改为本项目名称。
   - 每删除一类内容后执行一次后端编译和 `pnpm run check:type`，保证全绿。
@@ -1427,7 +1439,7 @@ Linux x86_64，systemd：Ubuntu 22.04 和 24.04、Debian 12 和 13、Rocky Linux
 
 ### M2 主控系统层
 
-- [ ] M2-01 管理员与终端用户两套登录、令牌受众隔离（R-AUTH-01）、TOTP（R-AUTH-02）、首次改密（R-AUTH-05）。
+- [ ] M2-01 管理员与终端用户两套登录、令牌受众隔离（R-AUTH-01）、终端用户不能访问 GoWind 自带接口（R-AUTH-08）、TOTP（R-AUTH-02）、首次改密（R-AUTH-05）。
 - [ ] M2-02 终端用户注册、邮箱验证、找回密码（R-AUTH-03、R-AUTH-04）；用户组。
 - [ ] M2-03 预置管理员角色和权限点；用户端角色 `cdn_customer`。
 - [ ] M2-04 系统配置各分区、公告、消息、消息订阅（R-MSG-01）、通知框架（邮件、短信适配接口、通知任务）。
