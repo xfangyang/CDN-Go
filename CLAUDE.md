@@ -1,5 +1,5 @@
-# CLAUDE.md — go-wind-admin Monorepo
+# CLAUDE.md — CDN-Go
 
-本文件为 Claude Code 提供项目级开发指令。完整内容由 AGENTS.md 统一维护，请参见：
+项目级开发指令统一维护在 AGENTS.md，请参见：
 
 @AGENTS.md

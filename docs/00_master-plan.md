@@ -1,0 +1,1654 @@
+# CDN-Go 全新实现总体方案（实现手册）
+
+日期：2026-10-03。状态：方案定稿 v1，M0-01 已完成。
+新项目目录：`/Users/ifangyang/develop/CDN-Go`。
+读者：负责实现的模型与工程师。本文是唯一的总体规格，按章节执行，不需要再阅读前几版方案。
+本文的正本是 `CDN-Go/docs/00_master-plan.md`；`CDN-Rj/docs/cdnfly-source/38_go-rewrite-master-plan-20261003.md` 只是 2026-10-03 的存档，之后的修改只改正本。
+
+---
+
+## 0. 实现者必读
+
+### 0.1 资料优先级
+
+当资料之间冲突时，按以下顺序取舍：
+
+1. 本文。
+2. 实现过程中在 `CDN-Go/docs/` 下新写的模块规格和决策记录（必须与本文一致，若要偏离本文，先写决策记录说明原因）。
+3. 旧项目规格 `/Users/ifangyang/develop/CDN-Rj/docs/cdnfly-source/01`–`37` 号文档。只作为业务行为参考；文档中带“最终”“覆盖旧规则”字样的小节优先于同文件较早的小节。
+4. 旧项目代码 `/Users/ifangyang/develop/CDN-Rj`（Java 主控、Vue 前端、Go 节点 Agent）。只能阅读理解行为，不允许逐行翻译 Java 代码；Go 代码（`cdn-node-agent`、`cdn-ip-monitor`）可以拷贝后改造。
+5. CDNFly v6 公开文档 <https://doc.cdnfly.com/>。只参考功能和业务语义，不复制其源码、文案、图片和品牌。
+
+本项目是全新实现：**不做旧数据迁移，不兼容旧接口、旧节点协议、旧授权协议，不考虑新旧版本切换。**
+
+### 0.2 工作规则
+
+1. 每个任务开始前，先读本文对应章节和第 18 节列出的参考资料。
+2. 规格没写清楚的地方不要猜。把问题记入 `CDN-Go/docs/UNKNOWN.md`（编号、问题、临时做法、影响范围），并把临时做法做成可配置项或独立函数，方便以后调整。
+3. 小步提交。每次提交都必须能编译、测试全部通过。提交信息说明做了什么，不写密钥、密码、令牌。
+4. 每条业务规则至少有一个自动化测试；测试名或注释里写上对应的规则编号（本文中的 `R-xxx`）或任务编号（`Mx-yy`）。
+5. 不引入本文第 3 节以外的大型依赖。确实需要时，先在 `CDN-Go/docs/decisions/` 写一条决策记录（背景、选项、结论、许可证）。
+6. 密码、令牌、私钥、DNS 凭据、激活码、API Secret 一律不得出现在仓库、日志、测试快照和截图里。测试数据使用明显的假值。
+7. 每完成一个任务，在 `CDN-Go/docs/progress.md` 追加一行：日期、任务编号、结果、验证命令。
+8. 任务完成的标准见第 17 节。没有达到标准的任务不得标记为完成。
+
+### 0.3 术语
+
+| 术语 | 含义 |
+| --- | --- |
+| 销售方 | 我们自己。运营授权中心和商店，向运营方出售软件授权。 |
+| 运营方 | 购买授权、在自己服务器上部署主控和节点的客户，也就是 CDN 服务商。 |
+| 终端用户 | 运营方的客户。在用户端购买套餐、添加网站。 |
+| 主控 | 运营方部署的管理系统，含管理端、用户端、开放 API 和后台任务。 |
+| 节点 | 运行 OpenResty 和 Agent 的边缘服务器。一台服务器只对应一个节点。 |
+| 附加 IP | 节点名下的额外公网 IP，与节点共用进程、缓存和流量统计。 |
+| Agent | 节点上的 Go 程序，负责与主控通信、渲染配置、上报数据。 |
+| 监控点 | 独立运行的探测程序，从多个地点探测节点 IP 的可用性。 |
+| 区域 | 节点的管理归类，例如“中国大陆”“亚太”。 |
+| 线路（线路分组） | 一组节点 IP 及其 DNS 解析策略，决定网站配置下发到哪些节点、访客解析到哪些 IP。 |
+| 根域名 | 运营方托管在 DNS 服务商的域名，用来生成 CNAME。 |
+| 套餐方案 | 管理员定义的可售商品（额度、功能、价格、线路）。 |
+| 用户套餐 | 终端用户购买后得到的套餐实例，保存购买时的快照。 |
+| 套餐 CNAME | 用户套餐生成的稳定 CNAME，网站的 CNAME 等于它。 |
+| 配置版本 | 主控为某个节点生成的完整期望配置，带递增版本号和摘要。 |
+
+---
+
+## 1. 产品与范围
+
+### 1.1 三套系统
+
+1. **授权中心与商店**（销售方部署一套）：销售方管理员管理授权；运营方在商店注册、付款、领取激活码、下载安装包。
+2. **主控**（每个运营方部署一套）：管理端给运营方员工用，用户端给终端用户用，另有开放 API。
+3. **节点**（每个运营方部署多台）：OpenResty 加 Lua 承载加速、CC 防护和 WAF；Agent 负责与主控通信。另有可选的**监控点**程序。
+
+### 1.2 本期范围
+
+对标 CDNFly v6 的管理员与用户功能，全部模块见第 9 节：服务概览、节点、线路、L2、DNS、监控、套餐、财务、网站、证书、刷新预热、CC、ACL、WAF、四层转发、全局配置、统计与日志、系统管理、用户账户中心、开放 API、授权中心与商店、安装升级运维。
+
+### 1.3 本期不做
+
+- 多租户 SaaS（一套主控就是一个运营方）。
+- 支付宝、微信等在线支付。充值只做 USDT/TRC20 人工审核，不预留其他支付渠道（项目所有者 2026-10-03 确认）。
+- 实名认证、分销商体系。
+- 主控高可用集群、多主控。
+- DNS 的 IPv6（AAAA）记录。节点 IPv6 监听可以配置，但不自动发布 DNS。
+- 一键 SSH 迁移主控（提供备份恢复和批量修改节点主控地址即可）。
+
+---
+
+## 2. 已定决策
+
+| 编号 | 决策 | 说明 |
+| --- | --- | --- |
+| D1 | 底座用 GoWind Admin | `tx7do/go-wind-admin`，MIT 许可。只保留 Vben（Ant Design Vue）前端。 |
+| D2 | 节点数据面用 OpenResty 加 Lua | CC、WAF、ACL、URL 鉴权在 Nginx 进程内执行，不再每个请求调用外部程序。 |
+| D3 | 日志与统计用 Elasticsearch | 访问日志、攻击日志、拉黑记录、节点监控、分钟统计都写入 ES。 |
+| D4 | 全部用 Go 实现 | 不迁移旧系统，不做新旧切换。 |
+| D5 | 原生安装（脚本加 systemd），不提供 Docker | 理由见下文“D5 说明”。 |
+| D6 | 业务数据库用 PostgreSQL 17 | 理由见下文“D6 说明”。 |
+| D7 | WAF 检测：libinjection 加自研 Lua 规则引擎 | 理由见下文“D7 说明”。 |
+| D8 | 新仓库 `/Users/ifangyang/develop/CDN-Go` | 单仓库，结构见第 5 节。 |
+| D9 | 授权绑定参照 CDNFly | 绑定主控公网 IP 和机器码，主控定期校验，到期宽限后只读。见第 14 节。 |
+| D10 | DNS 服务商扩展到 CDNFly 列出的全部 | 分三批实现，见第 12 节。 |
+
+**D5 说明（原生还是 Docker）：** 从防逆向的角度看，两者没有区别。Docker 镜像只是打包方式，客户服务器的 root 用户随时可以用 `docker save` 或 `docker cp` 把二进制取出来。真正提高逆向成本的是编译期混淆和服务端签名授权（第 15.8 节）。原生安装的好处：少一层运行时、资源占用更低、和 CDNFly 的使用习惯一致（运营方迁移过来没有学习成本）、节点上的 OpenResty 和内核 ipset 本来就要直接装在宿主机上。所以主控和节点都用原生安装。
+
+**D6 说明（PostgreSQL 还是 MySQL）：** 选 PostgreSQL 17。
+
+- GoWind 默认配置就是 PostgreSQL，测试和备份脚本也以它为主。选它可以少改底座。
+- 支持部分唯一索引，例如“未删除的网站里域名唯一”可以直接写 `UNIQUE ... WHERE deleted_at IS NULL`。旧项目在 MySQL 上要用生成列绕开，代码复杂且容易出错。
+- 支持事务性 DDL，升级迁移失败可以整体回滚。
+- 有 JSONB 类型，适合保存网站配置分段和配置快照。
+
+**D7 说明（WAF 检测引擎是什么、选哪个）：** WAF 要判断一个请求是不是 SQL 注入、XSS 之类的攻击，这个判断由“检测引擎”完成。常见有三条路：
+
+1. 正则规则集，例如 OWASP 核心规则集。规则多、误报高、对性能影响大。
+2. 语义检测库，例如 libinjection。它把输入切成词法单元后判断是否构成 SQL 或 XSS 语法，误报低、速度快。ModSecurity 内部也用它。许可证是 BSD-3-Clause，允许商用和闭源分发。
+3. 完全自研。工作量大，效果难以保证。
+
+建议：SQL 注入和 XSS 用 libinjection，通过 LuaJIT FFI 调用（绑定代码自己写，约 200 行，避免第三方绑定的许可证不明确）；其余 8 类检测（文件上传、文件包含、命令注入、Java 代码注入、Java 反序列化、PHP 代码注入、PHP 反序列化、模板注入）用自研 Lua 规则引擎实现：先对输入做多层解码和归一化，再进行特征匹配。效果用公开攻击样本和正常流量样本测量（第 10.8 节）。实现前在 M0 再次核对 libinjection 当前版本的许可证。
+
+---
+
+## 3. 技术栈与版本
+
+在 M0 把具体小版本写入 `CDN-Go/docs/decisions/0002-versions.md`，之后升级需要新的决策记录。
+
+| 层 | 选型 |
+| --- | --- |
+| 后端语言 | Go 1.26 或更高（GoWind 要求） |
+| 后端框架 | go-kratos v2（随 GoWind），Protobuf 与 Buf 定义接口 |
+| ORM 与迁移 | Ent；版本化迁移用 Atlas（`ent` 官方支持），不使用自动迁移上线 |
+| 数据库 | PostgreSQL 17 |
+| 缓存与队列 | Redis 7.2 或更高；异步任务用 Asynq（随 GoWind） |
+| 鉴权 | JWT（随 GoWind）、Casbin（随 GoWind，必须启用） |
+| 日志库 | Elasticsearch 9.x 单节点，官方 Go 客户端 `go-elasticsearch`；节点用同版本 Filebeat |
+| 金额 | `github.com/shopspring/decimal`（MIT） |
+| ACME | `github.com/go-acme/lego`（MIT），同时复用它的 DNS-01 服务商实现 |
+| 公共后缀 | `golang.org/x/net/publicsuffix`（计算主域名） |
+| 节点数据面 | OpenResty 1.31.x（CDNFly 性能测试使用 1.31.1.1；M0 固定具体版本到 `edge/VERSION`），LuaJIT，lua-cjson，lua-resty-core |
+| WAF 检测 | libinjection（BSD-3-Clause），LuaJIT FFI 调用 |
+| IP 地址库 | ip2region（Apache-2.0，省、市、运营商）；iptoasn 数据（PDDL，ASN 与国家） |
+| 前端 | Vben Admin 5、Vue 3、TypeScript、Ant Design Vue、pnpm；Node.js 20.19 以上或 22.12 以上 |
+| 前端端到端测试 | Playwright |
+| 后端集成测试 | `testcontainers-go`（PostgreSQL、Redis、Elasticsearch、OpenResty） |
+| Lua 测试 | busted，在 `resty` 命令行运行 |
+| 混淆 | garble |
+
+---
+
+## 4. 总体架构
+
+### 4.1 组件图
+
+```text
+                         销售方
+   ┌───────────────────────────────────────────────┐
+   │ 授权中心 license-api / license-task             │
+   │ 商店、授权管理、发行包下载   PostgreSQL  Redis    │
+   └───────────────▲───────────────────────────────┘
+                   │ HTTPS：激活、每 5 分钟校验、下载发行包
+   ┌───────────────┴──────────────── 运营方 ─────────────────────┐
+   │ 主控 cdn-master（同一个二进制，两个 systemd 服务）               │
+   │   master-api：门户端口 443（管理端 /admin、用户端 /、开放 API）  │
+   │               节点通讯端口 18443（Agent、监控点）              │
+   │   master-task：配置构建发布、DNS、证书、计费、授权校验、清理     │
+   │   PostgreSQL 17   Redis   Elasticsearch 9                    │
+   └──────▲──────────────────────▲──────────────────▲────────────┘
+          │ HTTPS 节点协议         │ HTTPS 写日志       │ 监控点协议
+   ┌──────┴──────────────────────┴───┐        ┌─────┴──────────┐
+   │ 节点                              │        │ 监控点          │
+   │  cdn-agent（Go）                  │        │ cdn-monitor（Go）│
+   │  OpenResty + Lua（CC/WAF/ACL）    │        └────────────────┘
+   │  Filebeat → Elasticsearch         │
+   └──────────────▲────────────────────┘
+                  │ 访客请求（DNS：客户域名 → 套餐 CNAME → 线路域名 → 节点 IP）
+```
+
+### 4.2 进程清单
+
+| 进程 | 部署位置 | 职责 |
+| --- | --- | --- |
+| `cdn-master api` | 主控 | 门户与接口；节点、监控点接入；静态前端（内嵌） |
+| `cdn-master task` | 主控 | Asynq 工作进程和定时任务（见第 6.5 节） |
+| `cdn-license api` | 销售方 | 授权中心管理端、商店、授权客户端接口、发行包下载 |
+| `cdn-license task` | 销售方 | 邮件发送、校验事件清理、订单超时 |
+| `cdn-agent` | 节点 | 注册、心跳、任务、配置渲染与应用、计量上报、封禁执行、升级；本机 unix socket 服务供 Lua 调用 |
+| OpenResty | 节点 | 七层与四层代理、缓存、Lua 安全模块 |
+| Filebeat | 节点 | 把 OpenResty 输出的 JSON 日志写入 ES |
+| `cdn-monitor` | 监控点 | 拉取探测目标，探测 HTTP、TCP、Ping，批量上报结果 |
+
+### 4.3 关键数据流
+
+1. **配置发布**：管理员或用户修改配置并写入数据库 → 同一事务写入“配置变更” outbox → `master-task` 合并 2 秒内的变更，为受影响节点构建新配置版本 → 节点心跳得知新版本 → 下载配置包 → 渲染、`openresty -t` 测试、重载、本机自检 → 回报“已应用”或“失败并已回退”。页面显示“已保存 / 发布中 / 部分失败 / 已生效”四种状态。
+2. **计量**：Lua 按网站和分钟累计计数 → Agent 每 60 秒读取已结束分钟的计数，上报主控 → 主控按“节点、网站、分钟”幂等写入 PostgreSQL 用量表，同时写入 ES 分钟统计 → `master-task` 每分钟汇总到用户套餐，判断额度。
+3. **日志**：OpenResty 把访问日志、WAF 日志写成 JSON 文件 → Filebeat 用节点专属的 ES API Key 直接写入 ES → 主控查询 ES 时一律附带归属用户条件。
+4. **安全事件**：Lua 封禁 IP 时写入共享内存队列 → Agent 批量上报主控（主控保存当前生效封禁，用于解封）→ 同时写入 ES 历史。解封由主控下发任务到节点。
+5. **DNS**：网站、线路、套餐、节点状态变化 → 写入 DNS outbox，带单调递增的 generation → `master-task` 调用服务商 API 写入并回读确认 → 旧 generation 的任务直接作废。
+6. **授权**：`master-task` 每 5 分钟向授权中心校验，拿到新的签名凭据 → 主控根据凭据计算运行模式（正常 / 警告 / 只读）→ 写操作统一经过只读守卫。
+7. **监控**：监控点拉取目标、探测、上报 → 主控按监控组规则判定 → 需要时生成 DNS 摘除或恢复任务 → 发送通知。
+
+---
+
+## 5. 仓库结构
+
+GoWind 的后端结构是 `backend/app/{服务名}/service/internal/{data,server,service}`，接口定义在 `backend/api/protos/{服务名}/service/v1`，前端在 `frontend/admin/vue-vben`。新项目在它的基础上扩展：
+
+```text
+CDN-Go/
+  AGENTS.md                      实现规则（内容取自本文第 0 节和第 6.8 节）
+  third_party/licenses/          上游许可证（GoWind 的 MIT 许可证）
+  docs/
+    00_master-plan.md            本文的副本（M0-01 拷贝），此后以它为准
+    UNKNOWN.md  progress.md  decisions/  specs/
+    gowind/                      GoWind 上游文档（原样保留，供查阅）
+  backend/                       Go 模块（来自 GoWind 的 backend）
+    api/protos/
+      admin/ identity/ ...       GoWind 原有服务定义
+      cdn/admin/service/v1/      主控管理端接口
+      cdn/user/service/v1/       主控用户端接口
+      cdn/open/service/v1/       开放 API
+      cdn/agent/service/v1/      节点协议
+      cdn/monitor/service/v1/    监控点协议
+      license/admin|store|client/service/v1/  授权中心
+    app/
+      admin/service/             主控服务（沿用 GoWind 目录名，减少改动；构建产物叫 cdn-master）
+        internal/server  internal/service  internal/data
+        internal/biz/            新增：业务规则（纯 Go，便于单元测试）
+      license/service/           授权中心服务（复制 admin/service 的骨架后裁剪）
+    pkg/
+      （GoWind 原有包）
+      licenseproto/              授权协议：签名、凭据格式、验签（两端共用）
+      agentproto/                节点协议数据结构、请求签名（主控与 Agent 共用）
+      configbundle/              配置包结构与摘要（主控与 Agent 共用）
+      dnsprovider/               DNS 服务商接口与各家实现
+      esx/                       ES 索引模板、写入与查询封装
+      money/ units/ geo/         金额、流量带宽单位、IP 库读取
+  agent/                         独立 Go 模块：cdn-agent（可从旧项目 cdn-node-agent 拷贝改造）
+  monitor/                       独立 Go 模块：cdn-monitor（可从旧项目 cdn-ip-monitor 拷贝改造）
+  edge/
+    VERSION                      OpenResty 及依赖版本
+    build/                       OpenResty、libinjection 构建脚本
+    lua/cdn/                     Lua 模块（第 10.6 节）
+    templates/                   nginx 配置模板（由 Agent 内嵌使用）
+    pages/                       挑战页、错误页默认模板
+    test/                        busted 单元测试与集成测试
+  frontend/vue-vben/             Vben 工作区
+    apps/admin  apps/user  apps/license   三个应用
+    packages/cdn-api             由 Buf 生成的 TypeScript 接口客户端
+  deploy/
+    master/  node/  monitor/  license/   安装、升级、卸载、备份脚本与 systemd 单元
+    release/                     发行包构建、签名、门禁脚本
+  Makefile                       make check / make build / make release
+```
+
+GoWind 的 `vue-element` 和 `react` 两套前端、AI 模块在 M0 删除。多租户机制不拆除，固定使用单一租户并在界面上隐藏，避免大范围改动底座。
+
+---
+
+## 6. 工程约定
+
+### 6.1 后端分层
+
+- `internal/service`：接口适配层。只做参数校验、身份取得、调用 biz、转换返回值。
+- `internal/biz`：业务规则。不直接依赖 HTTP，依赖接口形式的仓储；本文所有 `R-xxx` 规则都在这里实现并有单元测试。
+- `internal/data`：持久化（Ent）、Redis、ES、外部服务客户端。
+- 跨服务共用的协议和算法放在 `backend/pkg/`。
+
+### 6.2 接口约定
+
+1. 路径前缀：管理端 `/api/admin/v1`，用户端 `/api/user/v1`，开放 API `/api/open/v1`，节点 `/agent/v1`（只在节点通讯端口），监控点 `/monitor/v1`（只在节点通讯端口），授权中心另见第 14 节。
+2. 风格：沿用 GoWind 和 Kratos 的写法。接口在 proto 中定义并用 `google.api.http` 标注路径，由 Buf 生成 Go 代码、TypeScript 客户端和 OpenAPI 文档。
+   - 资源的增删改查按 GoWind 的 CRUD 模式实现（见 `docs/gowind/crud_module_guide/`）：新增和修改的请求体包一层 `{ "data": {...} }`。
+   - 业务动作（启用、停用、批量操作、审核等）定义为单独的 RPC，`body: "*"`，请求体不包 `data`，路径形如 `POST /api/admin/v1/sites/{id}/disable`、`POST /api/admin/v1/sites/batch-disable`。
+3. JSON 字段名使用 protojson 默认的驼峰写法（例如 `pageSize`、`userPackageId`）；数据库列名用 snake_case。
+4. 列表：使用 GoWind 的通用列表查询（见 `docs/gowind/list_query_rule.md`），请求参数为 `page`、`pageSize`、`query`（或 `filter`、`filterExpr`）、`orderBy`、`noPaging`、`fieldMask`，响应为 `{"items":[...],"total":123}`。本项目另加三条约束：
+   - 每个列表接口在服务端声明允许筛选和排序的字段白名单，超出白名单的字段返回参数错误。
+   - `pageSize` 最大 100；用户端和开放 API 禁止 `noPaging`。
+   - 用户端和开放 API 的列表一律由服务端追加 `user_id = 当前用户` 条件，并且不允许客户端在 `query` 中出现 `userId`（第 6.4 节）。
+5. 失败：使用 Kratos 错误格式，HTTP 状态码加响应体 `{"code":409,"reason":"SITE_DOMAIN_DUPLICATE","message":"域名已被其他网站使用","metadata":{...}}`。
+   - `reason` 是稳定的英文大写业务错误码，前端据此显示文案；`message` 是默认中文提示。
+   - 错误码按服务定义在 proto 枚举中（例如 `cdn_admin_error.proto`），写法与 GoWind 的 `admin_error.proto` 相同。
+6. ID：数据库用 `bigint` 自增；proto 中用 `uint64`，protojson 会自动输出为字符串。
+7. 时间：数据库用 `timestamptz` 存 UTC；proto 中用 `google.protobuf.Timestamp`，接口输出 RFC 3339 UTC 字符串；前端按部署配置的时区显示，默认 `Asia/Shanghai`。前端发送时间范围前先转换为 UTC。
+8. 金额：数据库 `NUMERIC(20,6)`，接口用十进制字符串，例如 `"12.50"`。币种目前只有 USDT，显示两位小数。
+9. 流量：内部一律用字节（int64）。显示时 1 KB = 1024 B，1 GB = 1024³ B，1 TB = 1024⁴ B。
+10. 带宽：内部用 bit/s（int64）。显示时 1 Mbps = 10⁶ bit/s，1 Gbps = 10⁹ bit/s。
+11. 幂等：创建订单、充值、提交交易哈希、购买套餐等写操作接受请求头 `Idempotency-Key`，同一用户、同一键 24 小时内返回第一次的结果。
+12. 敏感字段（私钥、DNS 凭据、API Secret、激活码）只写不读：新增或修改时提交，查询时只返回“已设置”和末 4 位。
+
+### 6.3 数据库约定
+
+- 表名、列名用 snake_case；主控业务表统一前缀 `cdn_`，授权中心表前缀 `lic_`。
+- 每张业务表有 `id`、`created_at`、`updated_at`；需要软删除的表有 `deleted_at`，唯一约束用部分唯一索引排除已删除行。
+- 被多人编辑的配置表（网站、套餐方案、线路、规则组等）加 `revision` 列做乐观锁，修改时比对，不一致返回 `CONFLICT_REVISION`。
+- 敏感字段加密保存：AES-256-GCM，随机 nonce，密文前缀带 `key_id`，支持两把密钥轮换。密钥文件在 `/opt/cdn-go/conf/keys/`，权限 0600，不进数据库。
+- 迁移：Atlas 版本化迁移文件随发行包发布；升级时先备份再执行，执行失败整体回滚。
+
+### 6.4 归属隔离
+
+- 终端用户的资源（网站、转发、证书、用户 DNS API、规则、缓存任务、订单、日志查询、下载任务、消息、API Key）都有 `user_id`。
+- 用户端和开放 API 的所有查询和修改都从已验证身份取得 `user_id`，忽略请求里的 `user_id`、`owner_id` 之类字段。
+- 访问别人的资源一律返回 404（不暴露资源是否存在）。
+- 导出、下载、异步任务的结果文件也要校验归属。
+- 管理端可以查看全部用户；管理端的“归属用户”筛选用可搜索下拉框（按 ID、账号、昵称、邮箱、手机搜索）。
+
+### 6.5 后台任务
+
+- 需要可靠执行的动作（DNS、配置发布、证书签发、通知、解封、节点任务）一律先在同一数据库事务里写 outbox 记录，再由 `master-task` 执行。不能只靠内存或 Redis。
+- 每个任务有幂等键、状态（`PENDING`、`RUNNING`、`RETRY`、`SUCCEEDED`、`FAILED`、`CANCELLED`）、尝试次数、下次执行时间、最后错误。
+- 默认重试间隔：1 分钟、5 分钟、15 分钟、30 分钟，之后每 30 分钟一次，最长 24 小时后标记失败并告警（R-TASK-01）。
+- 管理端“后台任务”页可以查看、取消未完成任务。
+
+主控定时任务清单：
+
+| 任务 | 周期 |
+| --- | --- |
+| 授权校验 | 5 分钟 |
+| 配置构建合并 | 2 秒防抖 |
+| 用户套餐用量汇总与额度判断 | 1 分钟 |
+| 套餐到期检查（到期停服、24 小时后删 CNAME） | 1 分钟 |
+| 证书自动续期（到期前 30 天） | 1 小时 |
+| WAF 订阅规则库拉取 | 按规则库设置，最短 5 分钟 |
+| 监控判定 | 每轮结果上报后 |
+| ES 数据保留清理（通过 ILM，主控只同步保留天数） | 配置变化时 |
+| 数据库备份 | 每天，保留 7 份（可配置） |
+| 日志下载文件过期清理 | 1 小时 |
+| 欠费检查 | 5 分钟 |
+
+### 6.6 前端约定
+
+- 三个 Vben 应用：`admin`（管理端）、`user`（用户端）、`license`（授权中心管理端与商店）。共用组件放 `packages/`。
+- 接口客户端由 Buf 从 proto 生成，不手写请求类型。
+- 每个列表页必须有：加载态、空态、错误态与重试、分页、刷新；每个写操作必须有成功或失败提示；危险操作必须二次确认，说明后果。
+- 用户端不显示任何节点 IP、节点数量等基础设施信息。
+
+### 6.7 测试约定
+
+- 单元测试：`go test ./...`；biz 层规则覆盖率目标 80% 以上。
+- 集成测试：`testcontainers-go` 启动 PostgreSQL、Redis、ES、OpenResty；用 build tag `integration` 区分。
+- Lua：busted 单元测试；Go 编写的集成测试驱动真实 OpenResty 加载配置包后发请求。
+- 前端：`pnpm lint`、`pnpm typecheck`、组件测试；关键流程用 Playwright。
+- 真实环境：第 15.1 节列出的每个系统各一台干净虚拟机，跑安装、注册、建站、访问、升级、卸载。
+- `make check` 必须包含：`go vet`、`golangci-lint`、`go test`、`buf lint`、`buf breaking`（M1 之后）、`pnpm lint`、`pnpm typecheck`（Vben 用 `pnpm run check:type`）、`pnpm test`、busted。
+
+### 6.8 沿用 GoWind 的开发约定
+
+GoWind 上游的开发指南保存在 `docs/gowind/UPSTREAM_AGENTS.md`，后端和 Vben 前端各自的指南在 `backend/AGENTS.md` 和 `frontend/admin/vue-vben/AGENTS.md`。上游文档已整体移到 `docs/gowind/`，上游文件里写的 `docs/xxx` 路径对应现在的 `docs/gowind/xxx`。与本文冲突时以本文为准，其余照上游执行。最需要注意的几条：
+
+1. 不吞错。任何错误处理至少要记录原始错误或重新抛出；只给用户看提示文案不算处理。
+2. Vben 的工具链版本已固定。不得把 catalog 中的精确版本改成 `^` 范围，不得顺手升级 vue、typescript、vue-tsc、pnpm。
+3. 依赖注入是手写的 `wiring_*.go`，GoWind 已弃用 Wire，不要引入 Wire。
+4. 后端代码生成优先用 `gow` 命令（`gow api`、`gow ent`、`gow run admin`），`gow` 不覆盖的才用 Makefile（`make ts`、`make openapi`、`make test`）。
+5. 新增接口后要先 `make openapi` 再重启服务，并在管理页执行“接口同步”，否则新接口不在 Api 表中，会被权限闸门拒绝（403）。新菜单同理需要“菜单同步”。
+6. 默认数据（管理员、角色、菜单、权限）由服务启动时在 Go 代码中播种（`pkg/constants/default_data.go`），不使用 SQL 种子脚本。上游播种的固定管理员密码只允许出现在本地开发环境；生产安装必须改为随机密码并强制首次修改（R-AUTH-05，第 15.2 节）。
+7. 文本搜索条件用 `contains`，ID 类字段不参与模糊搜索。
+8. 上游的“react 先行，再移植到 vue-vben”工序不适用于本项目：本项目只有 Vben 一套前端，直接在 Vben 实现。实现新页面前先读 `frontend/admin/vue-vben/AGENTS.md` 和 `docs/gowind/crud_module_guide/` 中的 Vben 部分。
+
+---
+
+## 7. 身份、权限与安全
+
+### 7.1 身份类型
+
+| 身份 | 使用位置 | 认证方式 |
+| --- | --- | --- |
+| 平台管理员 | 主控管理端 | 账号密码，可选 TOTP；JWT，受众 `cdn-admin` |
+| 终端用户 | 主控用户端 | 邮箱或账号密码，可选 TOTP；JWT，受众 `cdn-user` |
+| 开放 API 调用者 | `/api/open/v1` | API Key 加请求签名（第 7.5 节） |
+| 节点 Agent | `/agent/v1` | 节点凭据加请求签名（第 10.4 节） |
+| 监控点 | `/monitor/v1` | 监控点凭据加请求签名，与节点同一方案 |
+| 运营方主控 | 授权中心客户端接口 | 实例凭据加请求签名（第 14.3 节） |
+| 销售方管理员 | 授权中心管理端 | 账号密码加 TOTP（强制） |
+| 商店客户 | 商店 | 邮箱密码，可选 TOTP |
+
+管理员和终端用户都使用 GoWind 的用户体系，用 `user_type` 字段（`ADMIN`、`CUSTOMER`）区分，登录接口和令牌受众分开。用户端令牌访问管理端接口一律拒绝，反之亦然（R-AUTH-01）。
+
+### 7.2 登录与账号
+
+- 密码策略、图形验证码、登录失败限流（按 IP 和账号）、TOTP 沿用 GoWind 已有能力。
+- TOTP：30 秒步长，6 位，允许前后各一个窗口；登录二次验证票据 5 分钟有效，最多尝试 5 次；关闭 TOTP 需要当前密码加有效动态码（R-AUTH-02）。
+- 终端用户注册：管理端“系统配置 → 用户相关”可开关注册；开启时需要邮箱验证码（6 位，10 分钟有效，同一邮箱 60 秒内只能发一次）；新用户进入默认用户组（R-AUTH-03）。
+- 找回密码：邮箱验证码重置（R-AUTH-04）。
+- 手机号绑定和短信验证码：配置了短信服务商时才显示。
+- 首次安装后的 `admin` 账号必须修改密码才能进入其他页面（R-AUTH-05）。
+
+### 7.3 权限
+
+- Casbin 默认拒绝。每个接口在 proto 注解或路由表里声明权限点；没有声明、也没有标记为公开的路由，在 `make check` 的路由权限测试中直接失败（R-AUTH-06）。
+- 权限点命名：`cdn:{模块}:{动作}`，例如 `cdn:site:create`、`cdn:finance:approve`。
+- 预置管理员角色：`super_admin`（全部）、`cdn_operator`（除财务审核和系统设置外的全部）、`cdn_finance`（财务与订单）、`cdn_viewer`（只读）。
+- 终端用户只有一个角色 `cdn_customer`，只能访问 `/api/user/v1`，另有开放 API 的权限范围。
+
+### 7.4 安全基线
+
+1. 主控门户强制 HTTPS（HTTP 只做跳转）；节点通讯端口用主控自建 CA 签发的证书，Agent 安装时固定 CA 指纹。
+2. 所有外部地址（源站健康检查、WAF 订阅、Webhook）都要做 SSRF 防护：禁止内网、回环、链路本地地址（复用 GoWind 的 `pkg/netutil`）。
+3. 节点 IP 访问主控门户返回 404；主控 IP 直接访问只开放节点通讯端口（R-SEC-01）。
+4. 上传的证书和私钥只加密保存；接口不返回私钥和证书正文，只返回元数据。
+5. 操作日志记录谁、何时、对什么资源做了什么，不记录敏感字段值。
+6. 登录、注册、验证码、开放 API 都有速率限制。
+
+### 7.5 开放 API
+
+- 终端用户在“API 密钥”页创建 Key 和 Secret。Secret 只在创建和轮换时显示一次，之后只显示末 4 位；可以启用、停用、轮换（R-API-01）。
+- 请求头：`X-Api-Key`、`X-Timestamp`（Unix 秒）、`X-Nonce`（16 到 64 位随机字符）、`X-Signature`。
+- 签名：`hex(HMAC-SHA256(secret, METHOD + "\n" + PATH + "\n" + 排序后的QUERY + "\n" + TIMESTAMP + "\n" + NONCE + "\n" + hex(SHA256(BODY))))`。
+- 时间差超过 300 秒拒绝；同一 Key 的 nonce 在 10 分钟内重复拒绝；每个 Key 默认每分钟 600 次。
+- 开放 API 的能力与用户端相同：网站、证书、刷新预热、CC 与 ACL、转发、用量统计、套餐与订单查询。实现上复用同一套 biz。
+
+---
+
+## 8. 数据模型
+
+下面列出每张表的关键字段和约束。实现时可以增加辅助字段，但不能改变语义。通用字段（`id`、时间戳、`deleted_at`、`revision`）不再重复列出。
+
+### 8.1 用户与系统
+
+- `cdn_customer_profile`：`user_id`（GoWind 用户，一对一）、`user_group_id`、`status`（`ACTIVE`、`DISABLED`）、`remark`。余额不存字段，由流水合计得出。
+- `cdn_user_group`：`name`、`is_default`、`remark`。用于营销规则定向和筛选。
+- `cdn_api_key`：`user_id`、`key`（唯一）、`secret_ciphertext`、`enabled`、`last_used_at`。每个用户最多 1 个。
+- `cdn_setting`：`section`、`key`、`value_json`。分区：`site`（站点名称、Logo、门户域名）、`retention`（数据保留天数）、`user`（注册开关、默认用户组）、`mail`（SMTP）、`sms`、`notification`、`misc`。
+- `cdn_announcement`：`title`、`content`、`link`、`popup`、`style`、`visible`、`sort`。
+- `cdn_message`：`user_id`、`type`、`title`、`content`、`user_package_id`、`site_id`、`read_at`。
+- `cdn_notification_subscription`：`user_id`、`message_type`、`email_enabled`、`sms_enabled`。消息类型固定 6 种：`PACKAGE_EXPIRY`（套餐到期）、`TRAFFIC_EXHAUSTED`（流量超限）、`PROTECTION_SWITCH`（防护切换）、`BANDWIDTH_EXCEEDED`（带宽超限）、`CONNECTION_EXCEEDED`（连接数超限）、`CERT_EXPIRY`（证书到期）。
+- `cdn_notification_task`：事件幂等键、渠道、接收人、模板快照、状态、重试信息。
+- `cdn_system_task`：后台任务（第 6.5 节字段）、`type`、`resource_type`、`resource_id`、`depends_on`、`priority`。
+- `cdn_license_runtime`：单例。`deployment_id`、`instance_credential_ciphertext`、`grant_json`、`grant_signature`、`binding_generation`、`mode`、`last_check_at`、`last_error`。
+- `cdn_license_event`：授权事件日志。
+
+### 8.2 区域、节点与线路
+
+- `cdn_area`：`name`、`enabled`、`l2_probe_port`（默认 80）、`sort`。
+- `cdn_node`：`name`、`area_id`、`main_ip`、`type`（`L1`、`L2`）、`status`（`PENDING_INIT`、`ENABLED`、`DISABLED`、`DELETING`）、`bandwidth_limit_bps`（0 表示不限）、`monthly_traffic_limit_bytes`、`cache_dir`、`cache_max_size`、`log_dir`、`sort`、`remark`。
+- `cdn_node_ip`：附加 IP。`node_id`、`ip`、`enabled`、`sort`、`remark`。同一节点内唯一，且不能等于主 IP。
+- `cdn_node_agent`：`node_id`、`installation_id`（唯一）、`registration_request_id`（唯一）、`credential_hash`、`agent_version`、`openresty_version`、`capabilities`（字符串数组）、`os`、`arch`、`last_heartbeat_at`、`online`、`es_api_key_id`。
+- `cdn_install_token`：`token_hash`、`area_id`、`expires_at`、`consumed_at`、`consumed_node_id`。明文只出现在安装命令里。
+- `cdn_line_group`：`name`、`area_id`、`resolve_label`（12 位小写字母数字，全局唯一，创建后不可改）、`l2_config_id`、`sort`、`remark`。
+- `cdn_line_member`：`line_group_id`、`node_id`、`node_ip_id`（为空表示主 IP）、`ip_snapshot`、`dns_line`（内部线路代码，第 12.3 节）、`role`（`PRIMARY`、`BACKUP`）、`backup_default`（布尔）、`weight`（1 到 100）、`enabled`。唯一键：`(line_group_id, dns_line, node_id, node_ip_id)`。
+- `cdn_l2_config`：`name`、`area_id`、`mode`（`CACHE_ONLY`、`GLOBAL`）、`load_method`（`ROUND_ROBIN`、`URL_HASH`）。
+- `cdn_l2_member`：`l2_config_id`、`node_id`（必须是 L2 类型）、`weight`、`condition_id`（可空）。
+- `cdn_l2_condition`：`name`、`builtin`（内置“海外节点”）、`expression_json`（按 L1 节点的区域或标签匹配）。
+- `cdn_node_config_state`：`node_id`、`desired_version`、`applied_version`、`status`（`SYNCED`、`PENDING`、`APPLYING`、`FAILED`）、`last_error`、`updated_at`。
+- `cdn_node_config_version`：`node_id`、`version`（每节点递增）、`blob_sha256`、`schema_version`、`created_at`。每个节点保留最近 20 个版本。
+- `cdn_config_blob`：`sha256`（主键）、`size`、`content`（gzip 后的 JSON）。相同内容只存一份。
+- `cdn_change_outbox`：配置变更事件（资源类型、资源 ID、原因、时间），由构建任务消费。
+- `cdn_node_task`：下发给单个节点的任务（第 10.4 节类型），带租约、结果、错误。
+- `cdn_node_upgrade_batch`、`cdn_node_upgrade_target`：节点升级批次和目标，记录阶段与结果。
+
+### 8.3 监控
+
+- `cdn_monitor_point`：`name`、`credential_hash`、`region_label`、`enabled`、`last_heartbeat_at`。
+- `cdn_monitor_group`：`name`、`minimum_valid_points`（不小于 1）、`failure_ratio`（0 到 1）。组名由管理员定义，代码不得对任何组名做特殊处理（R-MON-01）。
+- `cdn_monitor_point_group`：多对多。
+- `cdn_monitor_policy`：适用范围（全局、区域、节点、IP）、`protocol`（`HTTP`、`HTTPS`、`TCP`、`PING`）、`port`、`path`、`host`、`expected_status`、`timeout_ms`、`interval_seconds`、`consecutive_threshold`、`action`（`NONE`、`PAUSE`）、`group_ids`。
+- `cdn_monitor_target`：每个具体 IP 一个，`node_id`、`node_ip_id`、`policy_id`、`state`（`WAITING`、`INSUFFICIENT_POINTS`、`JUDGED_FAILED`、`HEALTHY`）、`consecutive_failures`、`consecutive_successes`、`pause_reasons`（`AVAILABILITY`、`BANDWIDTH` 的集合）。
+- `cdn_monitor_switch_log`：每次摘除或恢复的记录（原因、IP、线路、DNS 结果）。
+- 探测结果明细写 ES 索引 `cdn-monitor-result`。
+
+### 8.4 DNS
+
+- `cdn_dns_account`：`name`、`provider`（第 12.2 节代码）、`credentials_ciphertext`、`ttl`、`enabled`、`remark`。
+- `cdn_root_domain`：`domain`（唯一）、`dns_account_id`、`zone_id`（服务商侧区域 ID）、`enabled`、`remark`。被套餐或线路引用后，`domain` 和 `dns_account_id` 不可修改（R-DNS-01）。
+- `cdn_dns_record_task`：outbox。`kind`（`LINE_A`、`PACKAGE_CNAME`）、`fqdn`、`operation`（`UPSERT`、`DELETE`）、`generation`、`payload_json`、`dns_account_id_snapshot`、状态与重试。
+- `cdn_dns_record_state`：每个托管记录的期望 generation、已写入 generation、已回读 generation、最后错误。
+- `cdn_user_dns_api`：终端用户自己的 DNS API（用于证书 DNS-01 验证）。`user_id`、`provider`、`credentials_ciphertext`、`name`。
+
+### 8.5 套餐
+
+- `cdn_package_group`：`name`、`sort`、`visible`。
+- `cdn_package_plan`：
+  - 基本：`name`、`description`、`group_id`、`area_id`、`sale_scope`（`PUBLIC`、`ASSIGNED`）、`enabled`、`sort`。
+  - 线路与域名：`line_group_id`（必填）、`backup_line_group_id`（可空）、`root_domain_id`（必填）。
+  - 额度：`traffic_quota_bytes`（每个自然月的流量额度）、`bandwidth_limit_bps`、`connection_limit`、`domain_limit`、`root_domain_limit`、`nonstd_port_limit`、`stream_port_limit`、`cert_limit`（0 表示不限）。
+  - 功能开关：`custom_cc_allowed`、`websocket`、`http3`、`waf`、`l2`。
+  - 价格：`price_month`、`price_quarter`、`price_year`（为空表示不出售该周期）。
+- `cdn_package_plan_assignment`：专属套餐分配给的用户（`plan_id`、`user_id`）。
+- `cdn_upgrade_pack`：升级包。`name`、`type`（`TRAFFIC`、`DOMAIN`、`ROOT_DOMAIN`、`NONSTD_PORT`、`STREAM_PORT`、`CUSTOM_CC`）、`quantity`、`price`、`plan_ids`（为空表示所有套餐可用）、`enabled`。
+- `cdn_traffic_pack`：流量包。`name`、`traffic_bytes`、`plan_ids`、`valid_days`、`price`、`enabled`。
+- `cdn_user_package`：
+  - 归属：`user_id`、`plan_id`、`name`（可自定义）。
+  - 快照（购买时复制）：`plan_snapshot_json`（额度、功能、价格）、`line_group_id`、`backup_line_group_id`、`root_domain_id`、`root_domain`、`dns_account_id`。
+  - CNAME：`cname_label`（12 位随机小写字母数字，唯一）、`cname_fqdn`（`label.root_domain`）、`line_fqdn`（`line.resolve_label.root_domain`）。
+  - 时间：`started_at`、`expires_at`、`cname_delete_after`（到期后 24 小时）。
+  - 状态：`status`（`ACTIVE`、`EXPIRED`、`DISABLED`、`DELETED`）、`disable_reasons`（`ADMIN`、`EXPIRED`、`TRAFFIC_EXHAUSTED`、`ARREARS` 的集合）、`stop_on_exhausted`（额度耗尽是否停服，默认开）。
+  - 用量：`used_bytes`（本自然月已用）、`current_month_start`（本月起点，部署时区的 1 日 0 点换算为 UTC）、`extra_quota_json`（升级包累加的额度）。
+- `cdn_user_package_term`：计费期，用于套餐变更时折算剩余价值。`user_package_id`、`order_id`、`source`（`NEW`、`RENEW`、`CHANGE`、`ADMIN`）、`starts_at`、`ends_at`、`amount`（该期计入的金额）、`closed_at`（被套餐变更提前结束的时间）。
+- `cdn_package_change`：套餐变更记录。`user_package_id`、`order_id`、`from_plan_id`、`to_plan_id`、`remaining_value`、`new_cost`、`charged_amount`、`refunded_amount`、`waived`（管理员免收差价）、`line_changed`、`status`（`PUBLISHING`、`SWITCHING_DNS`、`DRAINING`、`COMPLETED`、`FAILED`）、`operator_id`、`last_error`。
+- `cdn_user_upgrade_pack`、`cdn_user_traffic_pack`：已售升级包和流量包（剩余流量、到期时间）。
+- `cdn_marketing_rule`：`name`、`user_group_ids`、`category`（`NEW`、`RENEW`、`UPGRADE_PACK`、`TRAFFIC_PACK`）、`discount_type`（`PERCENT`、`AMOUNT`）、`discount_value`、`duration`（可空，限定周期）、`starts_at`、`ends_at`、`priority`、`enabled`。
+- `cdn_coupon`：`code`（唯一）、`discount_type`、`discount_value`、`min_amount`、`total_limit`、`per_user_limit`、`categories`、`plan_ids`、`starts_at`、`ends_at`、`enabled`。
+- `cdn_coupon_usage`：`coupon_id`、`user_id`、`order_id`。
+
+### 8.6 财务
+
+- `cdn_payment_wallet`：`name`、`currency`（`USDT`）、`network`（`TRC20`）、`address`（TRON Base58Check 校验）、`enabled`。不保存私钥。
+- `cdn_order`：
+  - `order_no`（唯一）、`user_id`、`type`（`RECHARGE`、`PACKAGE_NEW`、`PACKAGE_RENEW`、`PACKAGE_CHANGE`、`UPGRADE_PACK`、`TRAFFIC_PACK`、`ADMIN_ASSIGN`、`RECEIVABLE`）、`status`、`original_amount`、`discount_amount`、`payable_amount`、`payment_method`（`BALANCE`、`USDT_TRANSFER`、`NONE`）、`snapshot_json`（商品、周期、优惠）、`remark`、`paid_at`。
+  - USDT 充值专用：`wallet_snapshot_json`、`tx_hash`、`received_amount`、`reviewed_by`、`reviewed_at`、`review_note`。
+  - 部分唯一索引：`(network, tx_hash) WHERE status = 'APPROVED'`，同一网络的同一交易只能确认一次。
+- `cdn_balance_txn`：余额流水。`user_id`、`amount`（正为入账、负为扣款）、`type`、`order_id`、`idempotency_key`（唯一）、`remark`、`operator_id`。余额等于该用户全部流水之和（R-FIN-01）。
+- `cdn_receivable`：应收款（用于欠费）。`user_id`、`amount`、`due_at`、`settled_at`、`source`、`remark`。
+
+### 8.7 网站
+
+- `cdn_site_group`：`user_id`、`name`。
+- `cdn_site`：`user_id`、`user_package_id`（必填）、`group_id`、`status`（`ENABLED`、`DISABLED`）、`disable_reasons`（`ADMIN_LOCK`、`USER`、`PACKAGE_EXPIRED`、`TRAFFIC_EXHAUSTED`、`ARREARS`）、`http_enabled`、`http_ports`（int 数组）、`https_enabled`、`https_ports`、`certificate_id`、`cc_rule_group_id`、`acl_id`、`l2_config_id`（仅管理员可设）、`settings`（JSONB，第 9.9 节各分段）、`settings_schema_version`、`remark`。
+- `cdn_site_domain`：`site_id`、`domain`（小写、Punycode）、`is_wildcard`。部分唯一索引：未删除网站中域名全局唯一（R-SITE-01）。
+- `cdn_site_default`：默认配置。`scope`（`GLOBAL`、`AREA`、`USER`）、`scope_id`、`settings`（JSONB）。新建网站时把默认配置**复制**进网站，之后修改默认配置不影响已有网站（R-SITE-02）。
+
+### 8.8 证书
+
+- `cdn_certificate`：`user_id`、`name`、`type`（`UPLOAD`、`LETSENCRYPT`、`ZEROSSL`）、`domains`（数组）、`auto_renew`、`dns_api_ref`（用户 DNS API 或运营方 DNS 账号，可空）、`status`（`PENDING`、`ISSUING`、`VALID`、`EXPIRING`、`EXPIRED`、`FAILED`）、`not_before`、`not_after`、`issuer`、`fingerprint`、`site_bound_auto`（一键申请生成的）、`last_error`。
+- `cdn_certificate_material`：`certificate_id`、`slot`（`ACTIVE`、`CANDIDATE`、`PREVIOUS`）、`cert_pem_ciphertext`、`key_pem_ciphertext`、`generation`。续期失败不得覆盖仍有效的 `ACTIVE`（R-CERT-01）。
+- `cdn_acme_account`：每种 CA 一个账号，`ca`、`email`、`key_ciphertext`、`registration_json`。
+
+### 8.9 刷新预热
+
+- `cdn_cache_task`：`user_id`、`type`（`PURGE_URL`、`PURGE_DIR`、`PRELOAD_URL`）、`targets`（文本数组）、`status`、`node_total`、`node_done`、`node_failed`。
+- `cdn_cache_quota_usage`：`user_id`、`date`、`type`、`count`。
+
+### 8.10 安全规则
+
+- `cdn_cc_matcher`：`user_id`（为空表示系统级）、`name`、`conditions_json`（数组，每项为 `field`、`key`（请求头名等）、`op`、`values`）。
+- `cdn_cc_filter`：`user_id`（为空表示系统级）、`name`、`type`（第 9.12 节 11 种）、`params_json`（统计周期、阈值、允许失败次数、URL 鉴权参数等）。
+- `cdn_cc_rule_group`：`user_id`（为空表示系统级）、`name`、`builtin_code`（内置规则组代码，可空）、`visible`、`enabled`、`sort`。
+- `cdn_cc_rule`：`rule_group_id`、`matcher_id`、`filter1_id`、`filter2_id`（可空）、`action`（`BLOCK`、`LOG`）、`match_mode`（`CONTINUE`、`STOP`）、`enabled`、`sort`。
+- `cdn_acl`：`user_id`、`name`、`default_action`（`ALLOW`、`DENY`）、`enabled`、`remark`。
+- `cdn_acl_rule`：`acl_id`、`conditions_json`、`action`（`ALLOW`、`DENY`）、`sort`。
+- `cdn_waf_library`：`user_id`（为空表示全局）、`name`、`remark`、`scope`（`GLOBAL`、`USER`）、`subscription_url`、`subscription_interval_minutes`（5 到 10080，默认 360）、`last_synced_at`、`last_sync_error`、`builtin_code`（预置规则库）。
+- `cdn_waf_rule`：`library_id`、`external_id`（订阅规则的 ID）、`name`、`enabled`、`action`（`PASS`、`OBSERVE`、`PROTECT`）、`action_config_json`（状态码 403、404、444，或 301、302、307 加地址）、`matcher_groups_json`、`sort`、`source`（`MANUAL`、`SUBSCRIPTION`）。
+- `cdn_active_ban`：当前生效的封禁。`scope`（`SITE`、`GLOBAL`）、`site_id`、`ip`、`reason`（`CC`、`WAF`、`ACL_MANUAL`）、`rule_ref`、`node_ids`、`banned_at`、`expires_at`。历史写 ES。
+- `cdn_unblock_task`：解封任务（IP 或整站），下发到节点。
+
+### 8.11 四层转发
+
+- `cdn_stream_group`：`user_id`、`name`。
+- `cdn_stream`：`user_id`、`user_package_id`、`group_id`、`listens`（数组，每项 `port` 和 `protocol` 为 `TCP` 或 `UDP`）、`origins`（数组，`ip`、`port`、`weight`）、`balance`（`ROUND_ROBIN`、`HASH_CLIENT_IP`）、`proxy_protocol`、`conn_limit_per_ip`、`acl_ip_rules`、`status`、`disable_reasons`、`remark`。
+- 部分唯一索引保证 `(protocol, port)` 在未删除转发中全局唯一；TCP 端口不得与任何网站的 HTTP 或 HTTPS 端口重叠（R-STREAM-01）。
+
+### 8.12 全局配置
+
+- `cdn_scoped_setting`：`category`（`FIREWALL_CC`、`FIREWALL_WAF`、`NGINX`、`ERROR_PAGE`）、`scope`（`GLOBAL`、`AREA`、`NODE`）、`scope_id`、`values_json`。运行时按“全局 → 区域 → 节点”逐层覆盖，节点覆盖优先（R-CFG-01）。
+- `cdn_resource_limit`：`scope`（`GLOBAL`、`AREA`）、`scope_id`、`values_json`（第 9.16 节字段）。
+
+### 8.13 用量与统计
+
+- `cdn_usage_minute`：`node_id`、`site_id` 或 `stream_id`、`minute`（UTC 整分钟）、`requests`、`body_bytes_out`、`bytes_out`、`bytes_in`、`origin_bytes`、`cache_hits`、`status_2xx`/`3xx`/`4xx`/`5xx`、`blocked`、`peak_connections`。主键 `(node_id, resource_type, resource_id, minute)`，重复上报覆盖而不是累加（R-USE-01）。保留 400 天。
+- `cdn_usage_package_minute`：按用户套餐汇总的分钟用量，计费和用量查询使用。
+- ES 中的分钟统计用于图表；PostgreSQL 中的用量是计费依据，两者来源相同。
+
+### 8.14 授权中心（独立数据库）
+
+见第 14 节。
+
+---
+
+## 9. 功能模块规格
+
+每个模块写明管理端、用户端的功能和关键规则。界面字段和交互细节以 CDN-Rj 的 `02`、`03` 号文档和 CDNFly 对应文档为参考，第 18 节有对照表。
+
+### 9.1 服务概览
+
+- **管理端**：网络概览（带宽、流量、请求数、命中率）、运营概览（用户数、今日新增、已售套餐数、网站数、转发数、证书数）、系统状态（主控版本、授权状态与到期时间、节点总数与在线数、ES 和数据库状态）、趋势图、TOP10（网站、用户）。
+- **用户端**：问候、余额、套餐流量使用、公告、网络概览、TOP10 网站。不显示任何节点信息。
+- 规则：
+  - R-OV-01：在线节点必须同时满足“节点启用、Agent 在线、最近 60 秒内有心跳”；离线节点只统计“已启用但不满足在线条件”的节点；禁用和待初始化节点既不算在线也不算离线。
+  - R-OV-02：疑似攻击的判定条件是存在拦截事件，或峰值 QPS 达到管理员设置的阈值（默认 200）。
+  - R-OV-03：时间范围支持近 5 分钟、近 30 分钟、近 1 小时、今天、昨天、近 7 天、近 30 天、自定义。
+
+### 9.2 节点管理
+
+- **节点列表**：新增节点会生成安装命令、启用、禁用、删除、编辑（名称、区域、类型、带宽上限、月流量上限、缓存目录与大小、日志目录、排序、备注）、附加 IP（一行一个，IPv4 校验，去重）、搜索（ID、IP、名称）。
+- **待初始化**：Agent 注册成功后进入此列表；“初始化”选择区域、类型后变为启用；“替换节点”选择一个旧节点，新节点接管旧节点在所有线路中的成员身份，旧节点进入删除流程。
+- **区域管理**：增删改区域。区域被节点、线路或套餐引用时不可删除。
+- 规则：
+  - R-NODE-01：一台服务器只对应一个节点和一个 Agent；附加 IP 不单独安装 Agent。
+  - R-NODE-02：禁用节点时，先停止向它下发配置和任务，再把它所有 IP 从线路 DNS 摘除；服务商回读确认后才算完成。禁用时保存线路成员快照，启用时恢复一次快照、先同步全量配置再恢复 DNS。
+  - R-NODE-03：删除节点与禁用前半段相同，摘除完成后吊销 Agent 凭据和 ES API Key，不可恢复。
+  - R-NODE-04：附加 IP 存在线路成员或未完成的 DNS 任务时不允许删除，并提示先解除；只有监控配置时可以删除，监控目标一起软删除，历史记录保留。
+  - R-NODE-05：Agent 心跳超过 60 秒视为离线；有未应用配置版本时显示“离线待同步”。
+  - R-NODE-06：节点数量受授权中的节点上限约束（第 14.2 节）。
+- **节点升级**：选择节点和 Agent 版本；默认先升级 1 台并观察 5 分钟，再按每批 20%（每批最多 20 台）继续；任一失败立即停止后续批次，失败节点自动回退到上一个版本（R-NODE-07）。
+
+### 9.3 线路分组
+
+- 新增分组：名称、区域、解析标签（留空随机生成 12 位小写字母数字；自定义时必须是合法 DNS 标签，不含点号）、L2 配置。解析标签创建后不可修改（R-LINE-01）。
+- **配置解析**：左侧为未加入的 IP（各节点主 IP 和附加 IP），右侧为已加入的 IP；顶部选择 DNS 线路（第 12.3 节）；支持批量添加、批量移除、设为备用、设为备用默认解析、设置权重。
+- 规则：
+  - R-LINE-02：同一线路里，只要某条 DNS 线路上还有一个可用的主用 IP，就不发布该 DNS 线路上的备用 IP；可用主用 IP 为零时才发布备用 IP，主用恢复后撤出备用。
+  - R-LINE-03：“默认”线路上的 IP 全部不可用时，把标记为“备用默认解析”的 IP 发布到默认线路，保证所有地区都有解析。
+  - R-LINE-04：DNS 服务商不支持某条 DNS 线路时，保存时直接报错，不允许保存后再失败。
+  - R-LINE-05：同一线路被多个套餐根域名使用时，每个根域名下各维护一组 `resolve_label.根域名` 的 A 记录，成员、DNS 线路和权重保持一致。
+  - R-LINE-06：线路被套餐方案引用时不可删除。
+- 线路列表显示：ID、名称、区域、解析标签、成员统计（各 DNS 线路的主用、备用数量）、L2 配置、排序。
+
+### 9.4 L2 回源
+
+- **L2 配置**：名称、区域、模式（`CACHE_ONLY` 只有命中缓存规则的请求走 L2，`GLOBAL` 全部请求走 L2）、负载方式（轮询或 URL 哈希）。
+- **配置节点**：从 L2 类型的节点中批量加入，设置权重和条件。
+- **L2 条件**：内置“海外节点”条件（L1 节点所在区域被标记为海外时选择该 L2）；可自定义条件。
+- 线路选择 L2 配置；套餐开启 L2 权限后，使用该套餐的网站才走 L2；管理员可以给单个网站指定 L2 配置。
+- 规则：
+  - R-L2-01：L1 节点每 10 秒对每个 L2 做 TCP 探测（端口取区域设置，默认 80）；连续 3 次失败停用该 L2，连续 3 次成功恢复。全部 L2 不可用时直接回源。
+  - R-L2-02：响应头 `X-Cache-Status` 标明命中层级，例如 `HIT from L2:8, MISS from L1:7`；`Via` 记录经过的节点，例如 `L1:7, L2:8`。
+  - R-L2-03：L1 连接 L2 使用该 L2 节点的主 IP。四层转发不支持 L2。
+
+### 9.5 DNS 配置
+
+- **DNS 账号**：服务商、名称、凭据（只写）、TTL、启用；“测试连接”调用服务商只读接口验证凭据。
+- **根域名**：选择 DNS 账号，填写根域名，系统查询服务商确认该区域存在并保存 `zone_id`。
+- **记录核对**：对某个根域名调用服务商只读接口列出 CNAME 和 A 记录，与系统期望比对，结果分四类：`REFERENCED`（一致）、`REPAIR_ADD`（缺失，可补齐）、`REPAIR_UPDATE`（目标不一致）、`ORPHAN_CANDIDATE`（系统没有引用）。
+- **DNS 错误**：列出失败的 DNS 任务及错误原因，可重试。
+- 规则：
+  - R-DNS-02：核对本身不得写入或删除任何记录。
+  - R-DNS-03：“补齐”只处理 `REPAIR_ADD`：再次确认同名记录不存在后才新增，并读回验证；已存在同名记录时拒绝覆盖。`REPAIR_UPDATE` 由管理员确认后才覆盖。
+  - R-DNS-04：孤儿候选默认不勾选，必须逐项勾选；删除前再次精确查询，只有恰好一条且带服务商记录 ID 时才删除并读回确认。
+  - R-DNS-05：DNS 写入必须带上根域名对应的区域，不能按域名后两段猜测，这样 `example.co.uk` 之类的多段后缀也能正确处理。
+  - R-DNS-06：DNS 账号被根域名或用户套餐快照引用时不可删除。
+  - R-DNS-07：每次写入后必须读回确认才算成功；generation 落后的任务直接作废。
+
+### 9.6 监控配置
+
+- **监控点**：生成安装命令、启用、禁用、查看心跳、加入监控组。
+- **监控组**：名称、最少有效点数、失败比例。
+- **监控策略**：协议、端口、路径、Host、期望状态码、超时、间隔、连续次数、故障动作（不处理或暂停）、选择的监控组；可设在全局、区域、节点或单个 IP 上，越具体越优先。
+- **通知配置**：节点故障、恢复、带宽超限时通知哪些管理员（邮件、短信）。
+- **切换日志**：每次摘除和恢复的记录。
+- 规则：
+  - R-MON-02：监控点启用且最近 60 秒有心跳才算有效；所选每个监控组的有效点数都达到最小值才进行判定，否则记 `INSUFFICIENT_POINTS`，不改变计数，也不动 DNS。
+  - R-MON-03：任一所选监控组中失败点的比例达到该组的失败比例，即记本轮失败；连续失败达到阈值且动作为“暂停”时，给该 IP 加上 `AVAILABILITY` 暂停原因并从 DNS 摘除；连续成功达到同样次数后移除该原因。
+  - R-MON-04：节点带宽上限大于 0 时，连续超限达到阈值加上 `BANDWIDTH` 暂停原因，恢复后移除。只有所有暂停原因都移除后才恢复该 IP 的 DNS。
+  - R-MON-05：故障只摘除对应的 IP，不影响同一节点的其他 IP。
+  - R-MON-06：主控提供部署级“DNS 自动切换总开关”，关闭后只记录判定结果，不改 DNS。
+
+### 9.7 套餐
+
+**管理端：**
+
+- **基础套餐**：新增、编辑、启用、停用、排序、分配给用户（选择用户和周期，立即开通，不扣余额）、同步数据。套餐分组管理。
+- **已售套餐**：按用户、套餐、CNAME 筛选；启用、停用（选择原因）、续期（管理员手动加时长）、变更套餐（可勾选“免收差价”）、修改用量、删除；详情中显示计费期和变更记录。
+- **升级包**、**流量包**：管理和已售列表。
+- **营销配置**：折扣规则、优惠码、优惠码使用记录。
+- **套餐监控**：每个用户套餐当前带宽和上限、当前连接数和上限、分布在哪些节点。
+- **用量查询**：按用户套餐查询带宽、流量，时间范围今天、昨天、近 7 天、近 30 天、自定义。
+
+**用户端：**
+
+- **我的套餐**：列表、详情（每月额度、本月已用、下次重置时间、到期、CNAME）、续费、变更套餐、购买升级包、改名。
+- **变更套餐**：列出可变更的目标套餐；选中后显示资源校验结果（不满足的项逐条列出）和金额明细（剩余价值、新套餐费用、应补或应退金额），确认后执行；之后在详情中显示变更进度。
+- **套餐购买**：按分组展示可购买的套餐卡片，选择周期、填写优惠码，显示价格明细后确认。
+- **流量包**：已购流量包和购买。
+- **用量查询**：同管理端，只能看自己的。
+
+**规则：**
+
+- R-PKG-01：套餐方案必须选择一个启用的线路和一个启用的根域名；保存和购买时都校验线路、根域名、DNS 账号处于可用状态。
+- R-PKG-02：购买或分配时生成稳定的套餐 CNAME。顺序为：先幂等写入 `resolve_label.root_domain` 的线路 A 记录，再写入套餐 CNAME 指向它。任一步失败按第 6.5 节重试，套餐仍然开通，CNAME 状态显示“解析中”。
+- R-PKG-03：用户套餐保存购买时的快照。管理员之后修改套餐方案不影响已售套餐；只有点击“同步数据”才把选定的额度和功能字段推到已售套餐，价格和到期时间永不同步。
+- R-PKG-04：专属套餐（`ASSIGNED`）只有被分配的用户能看到和购买；取消分配只影响以后购买，已购的继续有效到期。
+- R-PKG-05：续费从 `max(原到期时间, 当前时间)` 起延长，并新增一个计费期（`source = RENEW`，金额为实付价）。续费不清零本月已用流量；流量包和升级包保留到各自到期。
+- R-PKG-06：到期后立即给网站和转发加上 `PACKAGE_EXPIRED` 原因，节点返回“套餐到期”页面；宽限 24 小时后幂等删除套餐 CNAME（不删除共享的线路 A 记录），业务数据保留；续费后自动重建 CNAME 并移除停用原因。
+- R-PKG-07：套餐流量按自然月计算（项目所有者 2026-10-03 确认，与 CDNFly 一致；取代旧项目“整个有效期共用”的规则）。
+  - `traffic_quota_bytes` 是每月额度。每月 1 日 0 点（部署时区）把本月已用清零，并自动移除 `TRAFFIC_EXHAUSTED` 原因。
+  - 月中开通的套餐，当月获得完整的月额度，不按天折算。
+  - 类型为 `TRAFFIC` 的升级包增加的是每月额度，每个月都生效，直到用户套餐到期。
+  - 流量包不随月清零，按自己的有效期使用，到期后剩余流量作废。
+  - 历史月份的用量保留在用量表中，可以在用量查询里按月查看。
+- R-PKG-08：计费流量的口径是 Nginx 发送给访客的响应体字节（`body_bytes_sent`），不含响应头和 TLS 开销；停服后返回的拒绝页面不计入额度。
+- R-PKG-09：扣减顺序：先扣本月的套餐额度（含升级包），用完后再按到期时间从早到晚扣流量包。每月清零只影响套餐额度，不退回已扣的流量包流量。
+- R-PKG-10：已用量达到总额度且 `stop_on_exhausted` 为真时，加上 `TRAFFIC_EXHAUSTED` 原因，节点返回“流量超限”页面；额度增加（购买流量包、升级包或管理员调整）后自动移除该原因。
+- R-PKG-11：连接数上限在节点上执行：每个节点的上限等于套餐上限除以该线路当前可用节点数并向上取整，超过时返回“连接数超限”页面（HTTP 503）。带宽上限本期只做监控和通知（`BANDWIDTH_EXCEEDED`），不做节点限速。
+- R-PKG-12：网站数、域名数、主域名数、非标端口数、转发端口数、证书数在创建或修改时按“用户套餐快照加升级包”实时校验，超出时拒绝并说明是哪一项。主域名按公共后缀列表计算。
+- R-PKG-13：删除已售套餐有两种方式：“仅删除套餐”在其下还有网站或转发时拒绝；“删除套餐及其网站和转发”需要二次确认，删除后清理 CNAME。
+- R-PKG-14：升级包一次性付费，有效期跟随所属用户套餐的到期时间；类型为 `CUSTOM_CC` 时让该用户套餐获得自定义 CC 规则权限。
+- R-PKG-15：价格计算顺序：原价 → 适用的营销折扣（同一订单只取优先级最高的一条）→ 优惠码（在折后价上计算，每单最多一个）→ 实付价，最低为 0。新购和续费都会新增一条计费期，金额为实付价；管理员分配的计费期金额为 0。
+
+**套餐变更（升级和降级）**，项目所有者 2026-10-03 确认需要支持：
+
+- R-PKG-16：可以变更的条件。
+  - 用户套餐状态为 `ACTIVE`。带 `TRAFFIC_EXHAUSTED` 原因时允许；带 `ADMIN`、`EXPIRED`、`ARREARS` 原因时拒绝。
+  - 目标套餐已启用，当前用户有权购买（公开套餐，或已分配给该用户的专属套餐），且不是当前套餐。
+  - 目标套餐与当前用户套餐使用同一个根域名，这样套餐 CNAME 保持不变，用户无需修改自己的 DNS。不同根域名的套餐不出现在可选列表中。
+  - 同一用户套餐同一时间只能有一个未完成的变更。
+- R-PKG-17：资源校验。当前已使用的网站数、域名数、主域名数、非标端口数、转发端口数、证书数，都不得超过“目标套餐额度加已购升级包”；当前正在使用的功能（WebSocket、HTTP/3、WAF、L2、自定义 CC 规则组），目标套餐必须支持。不满足时拒绝，并逐项列出超出或不支持的内容，用户处理后才能变更。
+- R-PKG-18：金额计算，全部在服务端完成，结果四舍五入到 0.01 USDT。
+  - 剩余价值：对每个未结束的计费期，取 `该期金额 × 该期剩余时长 ÷ 该期总时长`，再求和。
+  - 目标日价：目标套餐中与当前用户套餐最近一个计费期周期相同的价格（月、季、年），除以该周期的折算天数（月 30 天、季 90 天、年 365 天）。目标套餐不出售该周期时，按月、季、年的顺序取第一个有价格的周期。
+  - 新套餐费用：`目标日价 × 剩余时长（秒）÷ 86400`。
+  - 差额：`新套餐费用 − 剩余价值`。大于 0 时从余额扣除，余额不足则拒绝，提示“余额不足，请先充值”，不做任何变更；小于 0 时把差额退回余额（正向流水）；等于 0 时直接变更。
+  - 营销折扣和优惠码不适用于套餐变更。管理员勾选“免收差价”时不扣款，但降级时照常退款。
+- R-PKG-19：变更结果。
+  - 到期时间不变。
+  - 结束所有未结束的计费期（写入 `closed_at`），新增一个从现在到到期时间的计费期（`source = CHANGE`），金额为 `剩余价值 + 实收差额 − 实退金额`。这样再次变更时不会多退或少收；免收差价的升级，新计费期金额只等于剩余价值。
+  - 用户套餐快照换成目标套餐的额度、功能和线路。本月已用流量保留，按新的月额度重新判断是否超限（R-PKG-10）。已购的升级包和流量包继续有效。
+  - 扣款或退款、计费期、快照、变更记录、订单（`PACKAGE_CHANGE`，快照中保存全部计算过程）在同一事务中写入。
+- R-PKG-20：线路不同时的切换顺序，保证访问不中断。
+  1. 构建配置时，这个用户套餐下的网站和转发同时下发到新旧两条线路的节点。变更状态为 `PUBLISHING`。
+  2. 新线路的节点全部应用后（最多等 10 分钟，超时则按已应用的在线节点继续，并在变更记录里写明），先幂等写入新线路的 A 记录，再把套餐 CNAME 改为指向新线路，并读回确认。状态为 `SWITCHING_DNS`。
+  3. DNS 确认后再保持 10 分钟（覆盖 DNS 缓存），然后从旧线路节点移除这些配置。状态为 `DRAINING`，结束后为 `COMPLETED`。
+  4. 任一步骤失败按第 6.5 节重试；24 小时后仍失败则标记 `FAILED` 并告警管理员。计费已在 R-PKG-19 的事务中完成，不因切换失败回滚；管理员可以在已售套餐详情中重试切换。
+  线路相同时跳过第 1 步和第 3 步的双发与清理，只按新快照重新发布配置。
+
+### 9.8 财务
+
+**管理端：** 收款钱包管理；用户充值（给用户加余额或扣余额，必填原因）；所有订单（筛选、详情、录入应收款）；充值审核（确认到账、驳回）；充值统计（按时间汇总，可按用户筛选）。
+
+**用户端：** 账户充值；消费记录（订单列表与详情）。
+
+**规则：**
+
+- R-FIN-02：充值只走 USDT/TRC20 人工审核。没有启用的钱包时禁止充值。下单时快照应付金额和收款地址，状态为 `AWAITING_TRANSFER`。
+- R-FIN-03：用户提交 64 位十六进制交易哈希后状态变为 `PENDING_REVIEW`；只有 `AWAITING_TRANSFER` 可以取消。管理员确认时，哈希必须与用户提交的一致，实收金额不得小于应付金额；确认后写一笔正向余额流水。驳回必须填写原因，用户需重新下单。终态（`APPROVED`、`REJECTED`、`CANCELLED`）不可回退。
+- R-FIN-04：购买套餐、续费、套餐变更补差价、升级包、流量包都即时扣余额。余额足够时当场开通并写一笔负向流水，订单直接为已支付；余额不足时提示“余额不足，请先充值”，不创建订单、不开通。实付为 0 时直接开通，不写流水。
+- R-FIN-05：管理员分配套餐即时开通，不扣余额，订单类型为 `ADMIN_ASSIGN`。
+- R-FIN-06：系统不读区块链、不发起转账、不保存任何私钥。
+- R-FIN-07（欠费，默认关闭，系统配置可开启）：管理员录入的应收款超过到期时间且未结清，宽限 2 小时后给该用户所有网站和转发加上 `ARREARS` 原因；结清后自动移除。其他停用原因不受影响。
+- R-FIN-08：余额加减、扣款、审核都要写操作日志，并且以 `idempotency_key` 防止重复入账。
+
+### 9.9 网站
+
+**列表**：添加网站、批量修改、申请证书、启用、停用、删除、导出（CSV）、按域名或用户搜索；列显示 ID、用户（管理端）、域名、端口、源站、CNAME、HTTPS 状态（证书到期时间与剩余天数）、套餐、分组、发布状态、状态。
+
+**添加网站**：
+
+- 单个：用户（管理端选择）、用户套餐、域名（空格或换行分隔）、源站地址（IP 或域名，可带端口，默认 80）。
+- 批量：一行一个网站，格式 `domain=a.com,b.com|ip=1.1.1.1`；可勾选“忽略错误继续”。
+- 校验顺序：先校验域名，再校验源站（R-SITE-03）。
+
+**网站编辑**，分七个选项卡，每个选项卡对应 `settings` 中的一个分段：
+
+1. **基本配置**：所属套餐、分组、域名列表（批量编辑，中文域名自动转 Punycode）、HTTP 开关与端口（默认 80，可多个）、HTTPS 开关与端口（默认 443）。
+2. **回源设置**：
+   - 回源协议：HTTP、HTTPS、跟随协议、跟随协议和端口；回源 HTTP 与 HTTPS 端口。
+   - 回源 Host：访问域名、访问域名加端口、固定 Host。
+   - 源站列表：地址可以是多个 IP，或者唯一一个域名，不能混用；每个源站有权重和状态（上线、下线、备用）。
+   - 负载方式：IP 哈希、轮询、URL 哈希、最少连接、随机。
+   - 健康检查：HTTP 协议、检查域名、路径（默认 `/`）、有效状态码。
+   - 回源超时、连接超时（不超过 75 秒）、回源长连接、回源 SSL 协议。
+3. **HTTPS 设置**：证书、监听端口、强制 HTTPS（可指定跳转端口，默认第一个 HTTPS 端口）、HSTS、HTTP/2、HTTP/3（需要套餐权限）、SSL 配置（推荐 TLS 1.2/1.3、兼容、自定义）、OCSP Stapling。
+4. **缓存设置**：规则从上到下匹配，命中即停止，可拖动排序。每条规则包含：
+   - 范围：首页、全站、目录、后缀、单个路径。
+   - 有效期：数字加单位（分钟、小时、天）。
+   - 开关：忽略 URL 参数、强制缓存（忽略源站 Cache-Control 和 Expires）、分片回源（1 MB 分片）、忽略 Vary。
+   - 不缓存条件：请求 URI、不带参数的 URI、IP、协议、请求参数、域名、自定义变量；匹配值支持正则。
+5. **CC 防护**：见第 9.12 节。
+6. **WAF 防护**：见第 9.14 节。
+7. **高级设置**：
+   - 请求与传输：上传大小限制、Gzip（开关与 MIME 类型）、WebSocket（需要套餐权限）。
+   - 访问控制：防盗链（允许的域名、是否允许空来源）、CORS、ACL 规则选择。
+   - 页面与头：自定义 404 和 50x 页面、回源请求头（默认带 `X-Real-IP`）、CDN 响应头。
+   - URL 转向：域名端口匹配、URL 匹配、转向目标。
+   - 访问日志：是否记录请求头、响应头、请求体（请求体大小上限，单位 KB）。
+
+**其他功能**：
+
+- **分组管理**。
+- **默认设置**：用户端可以设置自己的默认配置；管理端可以设置全局和区域默认配置。
+- **解析检测**：检查网站各域名是否已 CNAME 到套餐 CNAME，显示每个域名的检测结果和检测时间。
+- **一键申请证书**：见第 9.10 节。
+
+**规则：**
+
+- R-SITE-04：网站的 CNAME 恒等于所选用户套餐的套餐 CNAME。切换套餐时改用新套餐的 CNAME，并同步迁移额度占用。
+- R-SITE-05：多个网站可以共享套餐 CNAME 和线路，节点按 HTTP Host 和 TLS SNI 匹配网站。每个监听端口都有默认拒绝的 server：HTTP 返回“域名未配置”页面，HTTPS 拒绝握手。未知 Host 或 SNI 不得落到任何已有网站。
+- R-SITE-06：缓存键必须包含 `$host`。
+- R-SITE-07：端口范围 1 到 65535；同一组内不能重复，HTTP 与 HTTPS 两组不能冲突；HTTPS 关闭时 HTTPS 端口为空；强制 HTTPS 要求两组端口都存在。非 80、443 的端口算作非标端口，必须在资源配置允许的端口范围内，且不在禁用列表中。
+- R-SITE-08：网站新增、修改、启停、删除成功后自动触发配置发布，无需手动发布。页面显示发布状态，并提供“重新发布”按钮。
+- R-SITE-09：单个网站最多 100 个域名（资源配置可调）。
+- R-SITE-10：删除网站时先写 DNS 和配置的 outbox，写入成功后立即软删除网站；外部清理独立重试。页面不得把“已删除”说成“公网已清理”。
+- R-SITE-11：域名支持通配符 `*.example.com`（只允许最左一级）；节点匹配时精确域名优先于通配符。
+- R-SITE-12：网站停用时节点返回对应页面：`ADMIN_LOCK` 返回“站点锁定”，`PACKAGE_EXPIRED` 返回“套餐到期”，`TRAFFIC_EXHAUSTED` 返回“流量超限”，`ARREARS` 和 `USER` 返回“站点锁定”。
+
+### 9.10 证书
+
+- **列表**：添加证书、重新申请、启用或停用自动续期、删除、下载证书（不含私钥）；列显示 ID、用户、名称、类型、域名、创建时间、到期时间、自动续期、状态。
+- **添加证书**：
+  - 上传：粘贴或上传 PEM 证书链和私钥。
+  - 申请：选择 Let's Encrypt 或 ZeroSSL，填写域名，可选 DNS API。
+  - 批量申请：一行一个证书，每行可以包含多个用空格分隔的域名。
+- **DNS API**：用户管理自己的 DNS API 凭据，用于 DNS-01 验证。
+- **默认设置**：默认证书类型。
+- 规则：
+  - R-CERT-02：上传的证书必须通过证书链、用途、SAN 与私钥匹配、有效期校验。
+  - R-CERT-03：不指定 DNS API 时用 HTTP-01 验证，域名必须已解析到本 CDN 的节点（由节点响应 `/.well-known/acme-challenge/`）；通配符证书只能用 DNS-01。
+  - R-CERT-04：一键申请：选中网站后，依次执行：校验网站 CNAME 已生效 → 创建或复用该网站的自动证书（每个网站一张，包含网站全部非通配符域名）→ 签发 → 绑定到网站并开启 HTTPS（默认 TLS 1.2/1.3、HTTP/2、端口 443，不默认开启强制 HTTPS 和 HSTS）→ 发布并等待所有相关节点回报结果。同一网站重复点击时复用已有证书；正在签发时拒绝重复执行。
+  - R-CERT-05：自动续期在到期前 30 天进行。续期成功的证书先写入 `CANDIDATE`，所有相关节点都应用后才升为 `ACTIVE`；任一节点失败则回退到原 `ACTIVE` 并重新下发。
+  - R-CERT-06：证书剩余 7 天时给用户发送 `CERT_EXPIRY` 通知。
+  - R-CERT-07：证书数量受套餐 `cert_limit` 约束（0 表示不限）。
+
+### 9.11 刷新预热
+
+- 操作类型：刷新 URL、刷新目录、预热 URL；文本框一行一个；提交后在“操作记录”中查看进度（成功节点数、失败节点数）。
+- 规则：
+  - R-CACHE-01：空提交拒绝；每行必须是完整 URL，且域名属于当前用户的网站。
+  - R-CACHE-02：每日次数受资源配置限制（日刷新 URL 数、日刷新目录数、日预热 URL 数），超过时拒绝并显示剩余次数。
+  - R-CACHE-03：任务下发到该网站所在线路的全部启用节点；预热由节点从本机请求一次，回源写入缓存。
+
+### 9.12 CC 防护
+
+**CC 规则页**（管理端和用户端），三个选项卡：
+
+1. **匹配器**：多个条件之间是“且”关系。
+   - 匹配项：IP 地址、域名、请求 URI、不带参数的 URI、请求头（填写头名）、独立 UA 数量、404 状态码数量、请求方法、浏览器 UA、Referer、国家代码、AS 号、省份、城市、运营商、HTTP 版本、Accept-Language、TLS 指纹、独立 TLS 指纹数量。
+   - 操作符：等于、不等于、大于（数量类）、包含、不包含、前缀匹配、后缀匹配、正则匹配、正则不匹配、存在、不存在、在 IP 段、不在 IP 段。
+   - 匹配值可以多个，一行一个。
+2. **过滤器**：系统级（管理员创建，所有用户可用）或用户级。共 11 种类型：
+   - 请求频率：统计周期、总请求阈值、同一 URL 阈值。
+   - 无感验证（JS）、5 秒盾、点击验证、点击验证（简单）、滑动验证、滑动验证（简单）、验证码、旋转图片、302 跳转：均需设置统计周期和允许验证失败次数。
+   - URL 鉴权：见下文。
+3. **规则组**：一个规则组包含多条有序规则。每条规则包含：匹配器、过滤器 1、可选的过滤器 2、动作（拉黑或仅记录）、匹配模式（继续下一条或停止匹配）。
+
+**内置规则组**（系统预置，不可删除）：宽松、JS 验证、5 秒盾、点击验证、点击验证（简单）、滑动验证、滑动验证（简单）、验证码、旋转图片。每个内置规则组的具体规则和阈值作为种子数据写在 `edge/seed/cc-builtin.json`，必须可配置。CDNFly 没有公开这些阈值，本项目自定默认值（例如“宽松”为：单 IP 10 秒内总请求超过 200 次或同一 URL 超过 60 次时，交给滑动验证，验证失败再拉黑），并记入 `UNKNOWN.md`。
+
+**网站 CC 设置**（网站编辑的“CC 防护”选项卡）：
+
+- 默认防护：从内置规则组和自己的规则组中选择。套餐没有自定义 CC 权限时只能选内置规则组。
+- 自动切换：开关、QPS 阈值（预设档位或自定义）、切换到哪个规则组；达到阈值后切换 5 分钟，然后自动恢复，并发送 `PROTECTION_SWITCH` 通知。
+- 自定义规则（例外）：匹配条件加执行动作（放行、拉黑、5 秒盾等），用于放行 API。
+- 搜索引擎爬虫：不处理、放行、拦截（Google、Bing、百度、搜狗、360、神马等）。
+- 黑名单和白名单 IP：单个 IP 或 /8、/16、/24 网段；数量受资源配置限制。
+- 黑名单时间（默认取全局值 360 秒）、白名单时间（默认取全局值 21600 秒）。
+
+**URL 鉴权**：
+
+- 方式 A：`?sign=md5hash&t=timestamp`。`md5hash = md5(密钥 + uri + 时间戳)`；开启 IP 鉴权时为 `md5(密钥 + uri + 时间戳 + 客户端IP)`。`uri` 为不带参数的路径并转为小写。
+- 方式 B：`?sign=timestamp-rand-uid-md5hash`。`md5hash = md5(uri-时间戳-rand-uid-密钥)`；开启 IP 鉴权时末尾再加 `-客户端IP`；连字符参与计算；`uid` 固定为 0。
+- 参数：密钥、签名参数名（默认 `sign`）、时间戳参数名（默认 `t`，仅方式 A）、最大时间差（秒）、签名可用次数（0 表示不限）、统计周期、允许失败次数。
+- 合法请求转发给源站时保留原 URI 和业务参数。日志中不记录密钥和带签名的查询串。
+
+**规则：**
+
+- R-CC-01：规则组内规则按排序依次匹配。命中匹配器后执行过滤器 1；只配置一个过滤器时，过滤器失败就执行动作；配置两个过滤器时，过滤器 1 失败后再用过滤器 2 验证，两个都失败才执行动作。匹配模式为“停止匹配”时不再看后续规则。
+- R-CC-02：“拉黑”按全局配置的拉黑方式执行：`ipset`（全局，在内核丢包）、断开连接（网站级，返回 444）、返回页面（网站级，返回“拉黑页面”）。拉黑时长取网站的黑名单时间。“仅记录”只写日志，请求继续被后续规则处理，不产生封禁。
+- R-CC-03：通过挑战的客户端获得签名 Cookie，有效期等于白名单时间；签名绑定客户端 IP、网站 ID、策略摘要和到期时间，修改网站 CC 配置后旧 Cookie 失效。全局临时白名单时长不得小于 600 秒，上限 604800 秒。
+- R-CC-04：可选“共享 Cookie 域”：只能是网站域名的父域，不允许公共后缀；未设置时 Cookie 只对当前主机有效。
+- R-CC-05：用户级匹配器、过滤器、规则组在被网站引用时不能删除，停用后才能删除。
+- R-CC-06：国家、省份、城市、运营商、ASN 来自节点本地 IP 库；IP 库缺失或校验失败时 Agent 不上报相应能力，主控拒绝发布使用这些匹配项的策略到该节点。
+- R-CC-07：节点能力不满足策略要求（例如 TLS 指纹）时，主控在保存或发布时明确报错，不得静默忽略。
+- R-CC-08：爬虫放行必须验证：UA 声称是爬虫时，Agent 对该 IP 做反向 DNS 再正向解析确认，结果缓存 24 小时；未验证通过的按普通请求处理。
+
+**全局 CC 配置**（全局配置 → 防火墙配置）：CC 总开关、黑名单时间、临时白名单时间、默认拉黑方式、攻击时自动切换为 ipset（节点每分钟新增封禁 IP 数超过阈值时）、全局白名单 IP、全局黑名单 IP（一行一个，支持 `#` 注释）、防 TLS 握手攻击（单 IP 每秒新握手上限）。
+
+### 9.13 ACL
+
+- ACL：名称、默认动作（允许或拒绝）、有序规则列表；每条规则有多个条件（“且”关系）和动作（允许或拒绝）。匹配项和操作符与 CC 匹配器相同。
+- 规则：
+  - R-ACL-01：按顺序匹配，命中第一条即执行其动作；全部未命中时执行默认动作。拒绝时返回 403 页面。
+  - R-ACL-02：规则列表不能为空；被网站引用时不能删除。
+  - R-ACL-03：四层转发的 ACL 只支持 IP 和 IP 段条件，条数受资源配置限制。
+
+### 9.14 WAF
+
+**网站级**（网站编辑的“WAF 防护”选项卡）：
+
+- 站点总开关：开启需要套餐有 WAF 权限，否则提示“当前网站使用的套餐没有 WAF 防护权限”。
+- 攻击自动封禁：同一 IP 在统计窗口（默认 60 秒）内被拦截达到阈值（默认 20 次）后封禁（默认 600 秒）。
+- 10 个内置模块，每个可设为禁用、仅观察、防护，默认全部为防护，支持批量设置：SQL 注入、XSS、文件上传、文件包含、命令注入、Java 代码注入、Java 反序列化、PHP 代码注入、PHP 反序列化、模板注入（SSTI）。
+- 规则库防护：从可用规则库中选择并排序，靠前的先执行。
+- 放行规则：命中后跳过所有后续 WAF 检测，条件写法与规则库规则相同。
+
+**WAF 规则页**：
+
+- 规则库：名称、备注、范围（全局只有管理员能建；用户级只有自己可用）。
+- 订阅：全局规则库可以填写订阅地址和更新间隔（5 到 10080 分钟，默认 360），响应不超过 8 MB、最多 5000 条；可手动“立即更新”。订阅由主控拉取，校验后随配置下发。
+- 预置一个“已知漏洞防护”规则库，内容由销售方随发行包更新（规则内容的维护是独立的长期工作，第一版可以只有少量示例规则）。
+- 规则：名称、动作（直接放行、观察记录、防护处理；防护处理可返回 403、404、444，或 301、302、307 跳转）、条件组（组内“且”，组间“或”）。
+  - 条件的匹配项：Host、协议、方法、完整 URI、路径 URI、请求头、请求参数、Cookie、请求体、客户端 IP、国家、省份、城市、运营商、ASN、TLS 指纹、日期、时间、星期。
+  - 操作符：等于、不等于、包含、不包含、前缀、后缀、正则、正则不匹配、存在、不存在、大于、小于、在列表中、在 IP 段。
+  - 转换：小写、URL 解码、长度。
+- 数量限制：手动规则每库最多 50 条，订阅规则最多 5000 条；每条规则最多 10 个条件组，每组最多 10 个条件。
+
+**订阅格式**：自定义 JSON，顶层为 `version`、`generated_at`、`rules`；每条规则有 `id`、`name`、`enable`、`action`（`pass`、`observe`、`protect`）、`action_config`、`matcher_groups`（每组含 `matcher` 数组，元素为 `field`、`key`、`op`、`value`、`transform`）。字段代码在 `CDN-Go/docs/specs/waf-rule-schema.md` 中定义并给出 JSON Schema。
+
+**WAF 全局配置**：总开关；单次请求处理上限，推荐值如下。超过任一上限时直接返回 403。
+
+| 配置项 | 推荐值 |
+| --- | --- |
+| 单个参数检查数量 | 1024 |
+| 单次请求检查数量 | 4096 |
+| 最多检测次数 | 8192 |
+| JSON 字段和值数量 | 512 |
+| JSON 结构总数 | 8192 |
+| JSON 嵌套层数 | 64 |
+| JSON 单项文本大小 | 256 KB |
+| JSON 请求体大小 | 1024 KB |
+| 表单字段和文件数量 | 128 |
+| 单次请求扫描大小 | 16 MB |
+
+**规则：**
+
+- R-WAF-01：执行顺序固定为：放行规则 → 规则库防护 → 内置模块。
+- R-WAF-02：套餐关闭 WAF 权限时，自动关闭该套餐下所有网站的 WAF 总开关；重新开启权限后不自动打开。
+- R-WAF-03：“仅观察”和“观察记录”只写 WAF 日志，不拦截，也不计入自动封禁。
+- R-WAF-04：内置模块和自动封禁的拦截返回 403 加“WAF 拦截页面”，页面上显示请求 ID。
+- R-WAF-05：WAF 日志字段：时间、域名、动作（拦截或观察）、模块或规则库名、攻击类型、URI、客户端 IP、命中位置（参数、请求体、某个请求头等）、命中内容片段（截断到 256 字节）。
+
+### 9.15 四层转发
+
+- **转发列表**：添加（单个或批量）、批量修改、启用、停用、删除、搜索监听端口。
+  - 单个：监听端口（格式 `88`、`88/tcp`、`88/udp`，多个用空格分隔，不写协议时默认 TCP）、源站 IP（只支持 IP）、源站端口、负载方式（轮询或按客户端 IP 固定源站）、Proxy Protocol、单 IP 连接数限制、ACL。
+  - 批量：一行一个，格式 `监听端口|IP|回源端口`，例如 `88/tcp 99/udp|1.2.3.4|8080`。
+- **分组管理**、**默认设置**（监听协议、负载方式、Proxy Protocol）。
+- 规则：
+  - R-STREAM-02：转发数量和端口数受套餐的四层端口数约束。
+  - R-STREAM-03：禁用端口默认包括 80 和 443；“公共限制”中的禁用端口优先于允许端口。
+  - R-STREAM-04：四层流量计入所属用户套餐的流量额度，口径为发送给客户端的字节数。
+
+### 9.16 全局配置（仅管理端）
+
+1. **防火墙配置**：CC 全局配置（第 9.12 节）、WAF 全局配置（第 9.14 节），以及“区域及节点配置”覆盖。
+2. **Nginx 配置**（全局，以及区域或节点覆盖）：
+   - Worker：`worker_processes`、`worker_connections`、`worker_rlimit_nofile`、`worker_shutdown_timeout`、日志目录。
+   - Gzip：`gzip_comp_level`、`gzip_http_version`、`gzip_min_length`、`gzip_vary`。
+   - 回源与缓存：入口 IP 回源、`proxy_request_buffering`、`proxy_buffering`、缓存目录、`proxy_cache_max_size`、`proxy_cache_methods`、`proxy_http_version`、`proxy_max_temp_file_size`、`proxy_next_upstream`、`proxy_connect_timeout`（不超过 75 秒）、`proxy_send_timeout`、`proxy_read_timeout`。
+   - 连接与响应：`client_body_buffer_size`、`server` 响应头、`client_max_body_size`、`default_type`、`keepalive_requests`、`keepalive_timeout`、`log_not_found`、`server_tokens`、`large_client_header_buffers`、`server_names_hash_max_size`、`server_names_hash_bucket_size`。
+   - Stream：`proxy_connect_timeout`、`proxy_timeout`。
+   - 每一项都有类型、范围校验和默认值，定义在 `backend/app/admin/service/internal/biz/nginxsetting/schema.go`，不允许自由文本注入配置。
+3. **资源配置**（全局，以及区域覆盖）：
+   - 网站：相关配置数量下限与倍数（DNS API、证书、CC 匹配器、过滤器、规则数相对网站数）、单网站黑名单和白名单 IP 数、日刷新 URL 次数、日刷新目录次数、日预热次数、日解锁 IP 次数、每次解锁 IP 数、单个 CC 规则组规则数、单网站最大域名数（默认 100）、默认监听 80 端口、每天允许下载日志次数、下载文件保存时长（小时）。
+   - 转发：禁用端口（默认 80、443）、相关配置数量限制、ACL 规则数上限。
+   - 公共：禁用的自定义端口、允许的自定义端口（单个或范围，逗号分隔）。
+4. **默认配置**：网站（第 9.9 节的默认值）、转发、证书（默认 CA）。
+5. **错误页面**（全局，以及区域或节点覆盖）：拉黑页面、400、403、WAF 拦截页面、502、504、流量超限、套餐到期、站点锁定、域名未配置、访问节点 IP、连接数超限。每个页面是 HTML 文本，留空使用 `edge/pages/` 中的默认页面。
+
+### 9.17 统计与日志
+
+- **网站实时监控**：筛选域名、监听端口、时间范围；三个选项卡：
+  - 基础数据：带宽、流量、请求数、命中率。
+  - 质量监控：状态码分布、平均响应时间。
+  - 回源监控：回源带宽、回源状态码、回源耗时。
+- **网站统计分析**：8 个排行（域名、URL、TLS 指纹、客户端 IP、国家、省份、运营商、Referer）；时间范围近 5 分钟、10 分钟实时、近 30 分钟、近 1 小时、自定义，默认近 5 分钟；关键字和用户筛选。
+- **网站访问日志**：
+  - 日志查询：按域名和时间范围，高级搜索（状态码、客户端 IP、URI、缓存状态、节点）；详情弹窗显示请求头、响应头、请求体（仅当记录开关开启）。
+  - 申请下载：选择条件后创建异步任务，完成后提供下载链接；记录有状态和过期时间。
+- **网站拉黑日志**：
+  - 当前拉黑：可解锁 IP、解锁整站、导出黑名单。
+  - 拉黑统计。
+  - 历史拉黑。
+- **WAF 日志**：
+  - 安全概览：攻击总数、拦截数、观察数、自动封禁数、独立 IP 数、攻击趋势、攻击类型分布。
+  - 日志明细：按域名查询，高级搜索按客户端 IP、URI、攻击类型。
+- **四层实时监控**：按端口和时间范围；带宽流量图、端口排行。
+- **节点实时监控**（仅管理端）：资源排行（带宽、CPU、负载、连接数）、监控指标、节点流量。
+
+规则：
+
+- R-STAT-01：排行数据来自真实访问日志，不允许用演示数据填充；没有数据时显示空态。
+- R-STAT-02：排行聚合维度为“归属用户加排行对象”；管理端查看全部用户时，同名对象仍按用户分别排行，不合并。
+- R-STAT-03：请求数和流量取范围内求和，带宽取范围内峰值，命中率按请求数加权，统计时间显示最新一条数据的时间。
+- R-STAT-04：排序：请求数降序，再按流量降序，再按对象名称升序；关键字和用户筛选在聚合之前生效。
+- R-STAT-05：客户端 IP 在排行中显示时，IPv4 隐藏最后一段（例如 `1.2.3.*`）；访问日志明细显示完整 IP。
+- R-STAT-06：无法识别的国家、省份、运营商显示为“未知”，不得猜测归属。
+- R-STAT-07：选择快捷时间范围时，每次查询都以当前时间重新计算起止时间；自定义范围必须同时有开始和结束，且开始不晚于结束。
+- R-STAT-08：日志下载每天次数受资源配置限制；文件在保存时长到期后删除；只有归属用户和管理员能下载。
+- R-STAT-09：带宽按分钟计算：`该分钟发送字节 × 8 ÷ 60`。
+
+### 9.18 系统管理（管理端）
+
+- **系统配置**：
+  - 系统配置：站点名称、Logo、管理端与用户端域名、时区。
+  - 数据清理：访问日志、WAF 日志、拉黑历史、节点监控、分钟统计的保留天数。
+  - 用户相关：注册开关、邮箱验证、默认用户组。
+  - 发信配置：SMTP 主机、端口、加密方式、账号、授权码（只写），可发测试邮件。
+  - 通知设置：短信服务商与模板。
+  - 其它配置：欠费停服开关、疑似攻击 QPS 阈值。
+- **后台任务**：列表（ID、优先级、名称、类型、资源、依赖、开始时间、耗时、状态、失败次数），可查看详情、取消。
+- **用户列表**：新增终端用户（邮箱、账号、密码、用户组）、编辑、启用、停用、调整余额（跳转财务）、查看其套餐、网站、订单；用户组管理。
+- **系统日志**：登录日志、操作日志、备份日志、邮件日志。
+- **维护升级**：
+  - 系统升级：当前主控版本、可用新版本、升级按钮、升级日志；节点安装命令；节点 Agent 升级（第 9.2 节）。
+  - 维护操作：数据库立即备份与备份列表；“节点设置任务”（批量修改节点上的主控地址、ES 地址，或重置 Filebeat）。
+- **公告管理**：标题、内容、跳转链接、是否弹窗、样式、是否显示、排序。
+- **消息查询**：按用户、用户套餐、网站、类型查询发给用户的消息。
+
+### 9.19 用户账户中心（用户端）
+
+- 个人资料：邮箱、手机号绑定。
+- 登录安全：修改密码、绑定或解绑 TOTP。
+- 消息：列表、详情、标记已读、全部已读。
+- 消息订阅：6 种消息类型乘以邮件、短信两个渠道的勾选框，勾选即保存（R-MSG-01）。
+- API 密钥：第 7.5 节。
+- 日志查询：自己的登录日志和操作日志。
+
+### 9.20 开放 API
+
+见第 7.5 节。接口清单由 `cdn/open/service/v1` 的 proto 定义，并生成 OpenAPI 文档，在用户端“API 文档”页展示。
+
+---
+
+## 10. 节点体系
+
+### 10.1 节点目录
+
+```text
+/opt/cdn-go/agent/
+  bin/cdn-agent
+  conf/agent.yaml            主控地址、通讯端口、CA 指纹、节点 ID
+  conf/credential            节点凭据（0600）
+  state/                     安装 ID、注册请求 ID、待注册信息、当前配置版本
+  bundles/<version>/         已下载的配置包（保留最近 5 个）
+  geo/                       ip2region、ASN 数据库及其摘要
+/opt/cdn-go/edge/            OpenResty 安装目录（自带 OpenSSL、LuaJIT、libinjection）
+  conf/nginx.conf            由 Agent 渲染
+  conf/sites/  conf/streams/ conf/certs/（0600）
+  lua/cdn/                   Lua 模块
+  policy/                    Agent 写出的策略 JSON（Lua 启动和重载时加载）
+  pages/                     错误页与挑战页
+/var/log/cdn-go/             access.json、waf.json、stream.json（由 Filebeat 读取，按天轮转）
+/data/cdn-cache/             缓存目录（可配置）
+```
+
+systemd 单元：`cdn-agent.service`、`cdn-edge.service`（OpenResty）、`cdn-filebeat.service`。
+
+### 10.2 Agent 职责
+
+1. 注册、心跳（每 15 秒）、长轮询任务。
+2. 下载配置包、校验签名和摘要、渲染 nginx 配置和策略文件、测试、重载、自检、回报。
+3. 每 60 秒上报已结束分钟的计量数据。
+4. 批量上报封禁、仅记录事件（每 5 秒或满 500 条）。
+5. 执行任务：刷新、预热、解封、ipset 操作、升级、节点设置、收集诊断信息。
+6. 本机 unix socket 服务（`/run/cdn-go/agent.sock`），供 Lua 调用：生成验证码、滑动和旋转图片挑战素材（Go 生成，预生成池加缓存），查询爬虫验证结果，接收 ipset 封禁请求。
+7. 维护 IP 库和 ASN 库：校验摘要，正常时才上报 `geo.region`、`geo.asn` 能力。
+8. 管理 Filebeat 配置和 ES API Key。
+
+### 10.3 安装与注册
+
+1. 管理员在“新增节点”时选择区域，主控生成一次性安装令牌（默认 24 小时有效）并给出命令：`curl -fsSL https://主控:18443/agent/install.sh | bash -s -- --token <令牌> --ca-sha256 <指纹>`。
+2. 安装脚本检查系统（第 15.1 节）、端口 80/443 空闲、内存不少于 1 GB；然后从主控下载 OpenResty 运行包、Filebeat、`cdn-agent`，校验 SHA-256 和销售方 Ed25519 签名后安装。
+3. Agent 第一次联网前，先在本机原子保存安装 ID、注册请求 ID 和本机生成的节点凭据，只保存令牌的 SHA-256。网络失败或响应丢失时，用同一组值重试（R-AGENT-01）。
+4. 主控在事务中锁定授权单例行和令牌行，重新计算节点数量后注册；令牌已消费时，只有安装 ID、请求 ID、凭据哈希全部一致的精确重试才返回原节点，否则返回冲突（R-AGENT-02）。
+5. 注册成功后节点进入“待初始化”。管理员初始化后，主控生成该节点的第一个配置版本。
+6. 本机已存在正式状态或 systemd 单元时，全新安装拒绝执行；修复安装使用 `--repair`，复用原身份，不接受新令牌（R-AGENT-03）。
+
+### 10.4 节点协议 `/agent/v1`
+
+- 认证：请求头 `X-Node-Id`、`X-Timestamp`、`X-Nonce`、`X-Signature`。签名为 `hex(HMAC-SHA256(节点凭据, METHOD\nPATH\nTIMESTAMP\nNONCE\nhex(SHA256(BODY))))`。时间差 300 秒以内，nonce 10 分钟内不得重复。注册接口用安装令牌认证。
+- 主控只保存节点凭据的 SHA-256；凭据可以吊销。
+
+| 接口 | 用途 |
+| --- | --- |
+| `POST /agent/v1/register` | 注册；请求含令牌、安装 ID、请求 ID、凭据、主机名、全部 IP、系统、架构、Agent 与 OpenResty 版本、能力列表；返回节点 ID、心跳间隔、主控配置签名公钥 |
+| `POST /agent/v1/heartbeat` | 心跳；上报已应用版本、能力、CPU、负载、内存、磁盘、连接数、网卡流量；返回期望版本、是否有任务、服务器时间 |
+| `GET /agent/v1/configs/{version}` | 下载配置包（gzip JSON），响应头带 SHA-256 和主控 Ed25519 签名 |
+| `POST /agent/v1/configs/{version}/result` | 回报 `APPLIED` 或 `FAILED`（附 `openresty -t` 输出摘要），失败时说明已回退到哪个版本 |
+| `GET /agent/v1/tasks?wait=25` | 长轮询任务，返回任务和租约 |
+| `POST /agent/v1/tasks/{id}/result` | 回报任务结果 |
+| `POST /agent/v1/usage` | 分钟计量批量上报 |
+| `POST /agent/v1/events` | 封禁、仅记录、自动切换等事件批量上报 |
+| `GET /agent/v1/artifacts/{name}` | 下载升级包、IP 库等制品 |
+| `POST /agent/v1/es-credential` | 获取或轮换写 ES 用的 API Key |
+
+任务类型：`PURGE_URL`、`PURGE_DIR`、`PRELOAD_URL`、`UNBLOCK_IP`、`UNBLOCK_SITE`、`IPSET_SYNC`、`UPGRADE_AGENT`、`UPGRADE_EDGE`、`SET_MASTER_ADDRESS`、`RESET_FILEBEAT`、`COLLECT_DIAGNOSTICS`、`FORCE_RESYNC`、`ACME_HTTP_TOKEN`。
+
+### 10.5 配置包与应用
+
+**配置包**是主控为单个节点生成的完整期望状态（JSON，`schema_version` 从 1 开始），包含：
+
+- `node`：节点 ID、类型、区域、IP 列表。
+- `nginx`：已按“全局 → 区域 → 节点”合并后的 Nginx 配置项。
+- `firewall`：已合并的 CC 全局配置和 WAF 全局配置。
+- `error_pages`：已合并的错误页面。
+- `sites`：该节点所在线路服务的全部网站（含停用网站及停用原因），每个网站带域名、端口、源站、HTTPS、缓存、CC、WAF、高级设置、证书引用、套餐 ID 及其连接数上限。
+- `streams`：四层转发。
+- `certificates`：网站引用的证书（PEM 证书与私钥；整个配置包通过 TLS 传输，节点上以 0600 权限保存）。
+- `cc`：被引用的匹配器、过滤器、规则组（编译成 Lua 可直接执行的结构）。
+- `acl`、`waf_libraries`：被引用的 ACL 和 WAF 规则库。
+- `l2`：L2 配置与 L2 节点列表（仅 L1 节点）。
+- `keys`：挑战 Cookie 签名密钥（每节点每天轮换，保留前一把）。
+- `digests`：各部分摘要，用于判断哪部分变化。
+
+**主控构建规则：**
+
+- R-CFG-02：哪些网站下发到哪个节点：网站 → 用户套餐快照中的线路（及备用线路）→ 线路成员 → 节点（去重）。用户套餐有未完成的跨线路变更（R-PKG-20 的 `PUBLISHING`、`SWITCHING_DNS`、`DRAINING` 阶段）时，旧线路的节点也要下发。L2 节点额外接收开启 L2 的网站，按 L2 模式生成回源配置。
+- R-CFG-03：每个节点的期望版本号单调递增；节点回报的旧版本结果只更新历史记录，不覆盖新状态。
+- R-CFG-04：发布状态：网站的发布状态由它涉及的所有节点状态汇总而来。全部 `SYNCED` 为“已生效”；有 `PENDING` 或 `APPLYING` 为“发布中”；有 `FAILED` 为“部分失败”（显示失败节点和原因）。
+- R-CFG-05：授权处于只读模式时，不构建新版本，节点继续使用已应用的配置。
+
+**Agent 应用流程：**
+
+1. 校验签名和摘要。
+2. 在临时目录渲染 nginx 配置（模板内嵌在 Agent 中）和策略 JSON。
+3. 执行 `openresty -t -p <临时目录>`。
+4. 测试通过后原子替换目录，发送 HUP 平滑重载。
+5. 对本机每个监听端口发一个探测请求，确认能响应。
+6. 任一步失败时恢复上一个正常版本并重载，回报 `FAILED`。
+7. 主控不可用时，节点保持最后一个正常版本继续服务（R-AGENT-04）。
+
+Agent 在注册和心跳时上报 `supported_schema_versions` 和能力列表（例如 `waf.libinjection`、`tls.fingerprint`、`geo.region`、`geo.asn`、`http3`）。主控只向支持的节点发布对应功能，不支持时报错（R-CC-07）。
+
+### 10.6 OpenResty 结构
+
+**共享内存**（大小在 Nginx 配置中可调）：
+
+| 名称 | 用途 |
+| --- | --- |
+| `cdn_policy` | 当前策略（网站、CC、WAF、ACL） |
+| `cdn_counter` | CC 频率计数、独立 UA 与 TLS 指纹计数、404 计数 |
+| `cdn_ban` | 网站级封禁（带过期时间） |
+| `cdn_challenge` | 挑战状态、签名使用次数 |
+| `cdn_metering` | 按网站和分钟的计量计数 |
+| `cdn_events` | 待上报的封禁与记录事件队列 |
+| `cdn_conn` | 按用户套餐的连接数 |
+| `cdn_l2_health` | L2 探测结果 |
+
+**Lua 模块**（`edge/lua/cdn/`）：`init.lua`（加载策略）、`router.lua`（按 Host 和 SNI 找网站）、`acl.lua`、`cc/`（`matcher.lua`、`filters/*.lua`、`challenge.lua`、`urlauth.lua`、`autoswitch.lua`）、`waf/`（`decode.lua`、`libinjection.lua`、`modules/*.lua`、`rules.lua`、`limits.lua`）、`ban.lua`、`metering.lua`、`logfmt.lua`、`l2.lua`、`pages.lua`、`geo.lua`、`fingerprint.lua`。
+
+**请求处理顺序**（`access_by_lua` 阶段，任一步拒绝即结束）：
+
+1. 网站状态：停用时返回对应错误页（R-SITE-12）。
+2. 全局黑名单与白名单 IP；网站级封禁检查。
+3. 套餐连接数检查（R-PKG-11）。
+4. 网站黑名单与白名单 IP。
+5. ACL。
+6. CC：自定义例外规则 → 爬虫处理 → 规则组（或自动切换后的规则组）。
+7. WAF：放行规则 → 规则库 → 内置模块。
+8. 进入代理与缓存。
+
+`log_by_lua` 阶段：计量累加、写结构化日志字段、连接数释放、事件入队。`ssl_client_hello_by_lua` 阶段：计算 TLS 指纹（JA3，可行时也算 JA4）、防 TLS 握手攻击计数。M0 必须验证所选 OpenResty 版本能否在该阶段拿到计算指纹所需的全部字段；拿不到时，参照旧项目 `CDN-Rj/cdn-node-agent/nginx/` 的补丁方式修改构建，并记录决策。
+
+### 10.7 CC 执行要点
+
+- 频率计数用固定窗口加前一窗口加权的滑动近似，键为 `site:rule:ip[:uri]`。
+- 挑战页面由 `pages.lua` 渲染：
+  - JS 和 5 秒盾：下发带一次性 nonce 的脚本，浏览器计算结果后跳转到校验地址。
+  - 点击、滑动、旋转、验证码：素材通过 Agent 的 unix socket 获取。
+  - 302：跳转到带签名参数的地址。
+  - 校验通过后设置签名 Cookie（R-CC-03）。
+- 挑战验证失败按过滤器的“统计周期、允许失败次数”计数，超过后执行规则动作。
+- 拉黑方式为 ipset 时，Lua 把 IP 放入事件队列，Agent 执行 `ipset add cdn_ban <ip> timeout <秒>`；Agent 启动时创建 ipset 和对应的 iptables 或 nftables 规则。
+- 自动切换：每个网站在共享内存里统计每秒请求数，超过阈值后在共享内存里记录“切换到哪个规则组、到期时间”，并上报事件。
+
+### 10.8 WAF 执行要点
+
+- 请求体读取受 `client_body_buffer_size` 和“单次请求扫描大小”约束；multipart 用 lua-resty-upload 流式解析；JSON 用 cjson 解析，并按全局上限检查深度和数量。
+- 解码管线：URL 解码（最多两层）、HTML 实体、`\uXXXX`、`\xXX`、去除 SQL 注释、空白归一化、小写化。每个模块声明自己需要哪些解码步骤。
+- SQL 注入和 XSS 调用 libinjection（`libinjection_sqli`、`libinjection_xss`）；其余模块使用 `edge/lua/cdn/waf/modules/` 中的特征集加上下文判断（例如反序列化要求先识别出序列化格式头，再匹配危险类名）。
+- 每个请求的检查项数和检测次数受第 9.14 节的上限约束，超过即返回 403 并在日志里标注“超出检查上限”。
+- 效果测量：在 `edge/test/waf-corpus/` 放入攻击样本（按模块分类）和正常业务样本（富文本、JSON API、搜索词、文件上传），`make waf-eval` 输出检出率、误报率。M7 的验收目标：在自建样本集上 SQL 注入和 XSS 检出率不低于 90%，正常样本误报率不高于 0.5%；其余模块先建立基线并持续改进。
+
+### 10.9 计量
+
+- `log_by_lua` 按 `site_id` 或 `stream_id` 加分钟累加：请求数、`body_bytes_sent`、`bytes_sent`、`request_length`、回源字节、缓存命中数、各类状态码数、拦截数；连接数峰值单独采样。
+- 停服页面、挑战页面、拦截响应只计入请求和拦截统计，不计入计费字节（R-PKG-08）。
+- Agent 每 60 秒读取已结束的分钟并上报；主控按主键覆盖写入（R-USE-01）。Agent 本地保留未确认的数据最多 24 小时，主控恢复后补报。
+
+### 10.10 日志采集
+
+- OpenResty 用 `log_format ... escape=json` 写 JSON 行到 `/var/log/cdn-go/access.json`；字段见第 11.2 节。请求头、响应头、请求体是否记录，按网站设置决定。
+- Filebeat 读取后写入 ES 数据流 `cdn-access`、`cdn-stream-access`、`cdn-waf`；使用主控为该节点创建的 ES API Key，权限只有对这几个数据流的 `create_doc`。
+- 节点删除或禁用时，主控吊销该 API Key（R-NODE-03）。
+
+### 10.11 L2 回源
+
+L1 节点为开启 L2 的网站生成 upstream，成员为可用的 L2 节点（按权重和条件选择）。回源时带 `X-CDN-L1: <节点ID>` 头；L2 节点只接受来自本 CDN 节点 IP 的 L2 请求（按节点 IP 列表做白名单），否则返回 403。L2 按网站的源站配置回源。探测见 R-L2-01。
+
+### 10.12 监控点程序
+
+`cdn-monitor` 从旧项目 `cdn-ip-monitor` 拷贝改造：注册（安装令牌）、心跳、`GET /monitor/v1/targets`、`POST /monitor/v1/results`（批量）；认证方式与节点相同。
+
+---
+
+## 11. Elasticsearch 设计
+
+### 11.1 部署与安全
+
+- 单节点 ES 9.x，安装在主控（也支持外部 ES）。数据目录由安装参数 `--es-dir` 指定。
+- 开启安全功能和 9200 端口的 TLS；主控使用专用账号；节点使用各自的 API Key（第 10.10 节）。
+- 防火墙：9200 端口只对主控本机和已注册节点 IP 开放，`master-task` 在节点增删时同步白名单（安装时可以选择不由系统管理防火墙）。
+- 内存建议：主控 8 GB 起，访问量大时 16 GB 以上；安装脚本按内存设置 ES 堆大小（物理内存的 40%，最多 16 GB）。
+- ES 采用 Elastic License 2.0 等许可。安装脚本从官方软件源安装，不修改、不重新打包 ES，在安装说明里注明其许可证。
+
+### 11.2 数据流与字段
+
+全部使用数据流，加索引模板和 ILM 策略，保留天数取“系统配置 → 数据清理”。
+
+| 数据流 | 写入方 | 默认保留 |
+| --- | --- | --- |
+| `cdn-access` | 节点 Filebeat | 7 天 |
+| `cdn-stream-access` | 节点 Filebeat | 7 天 |
+| `cdn-waf` | 节点 Filebeat | 30 天 |
+| `cdn-ban` | 主控（来自节点事件） | 30 天 |
+| `cdn-cc-record` | 主控（仅记录事件） | 30 天 |
+| `cdn-node-metric` | 主控（来自心跳） | 30 天 |
+| `cdn-monitor-result` | 主控（来自监控点） | 30 天 |
+| `cdn-stat-minute` | 主控（来自计量） | 90 天 |
+
+`cdn-access` 字段：`@timestamp`、`request_id`、`node_id`、`l2_node_id`、`site_id`、`user_id`、`user_package_id`、`host`、`scheme`、`server_port`、`method`、`uri`、`uri_path`、`args`、`http_version`、`status`、`body_bytes_sent`、`bytes_sent`、`request_length`、`request_time`、`upstream_addr`、`upstream_status`、`upstream_response_time`、`upstream_bytes_received`、`cache_status`、`client_ip`（ip 类型）、`country`、`province`、`city`、`isp`、`asn`、`tls_protocol`、`tls_cipher`、`tls_fingerprint`、`referer`、`user_agent`、`req_headers`（flattened，可选）、`resp_headers`（flattened，可选）、`req_body`（截断，可选）、`blocked_by`（`ACL`、`CC`、`WAF`、空）。
+
+`cdn-waf` 字段：`@timestamp`、`request_id`、`node_id`、`site_id`、`user_id`、`host`、`uri`、`client_ip`、`action`、`module`、`library_id`、`rule_id`、`attack_type`、`location`、`snippet`、`country`、`asn`。
+
+### 11.3 查询规则
+
+- 所有用户端查询强制加上 `user_id` 条件，在 `pkg/esx` 的查询构造器里统一处理，业务代码不能绕过（R-ES-01）。
+- 排行使用 terms 聚合；每天一个底层索引、每个索引一个分片，保证单节点上的 terms 聚合结果精确。排行时间范围最长 7 天。
+- 日志下载用 point-in-time 加 `search_after` 分页导出为 CSV 并 gzip 压缩，文件保存在 `/opt/cdn-go/data/downloads/`。
+- 计费不使用 ES 数据（第 8.13 节）。
+
+---
+
+## 12. DNS 服务商
+
+### 12.1 接口
+
+`backend/pkg/dnsprovider` 定义：
+
+```go
+type Provider interface {
+    Capabilities() Capabilities // 是否支持分线路、权重、记录列表分页等
+    Lines(ctx context.Context) ([]Line, error)               // 服务商支持的线路及其内部代码映射
+    VerifyCredentials(ctx context.Context) error
+    FindZone(ctx context.Context, domain string) (Zone, error)
+    ListRecords(ctx context.Context, zone Zone, filter RecordFilter) ([]Record, error)
+    UpsertRecord(ctx context.Context, zone Zone, rec Record) (Record, error)
+    DeleteRecord(ctx context.Context, zone Zone, recordID string) error
+}
+```
+
+每个实现都要有基于录制响应的单元测试，以及一个用真实凭据执行的手动集成测试脚本（凭据从环境变量读取，不进仓库）。ACME DNS-01 的 TXT 记录直接复用 lego 对应服务商的实现。
+
+### 12.2 服务商清单与批次
+
+| 批次 | 服务商（代码） |
+| --- | --- |
+| 第一批（M4） | 阿里云 `aliyun`、DNSPod 国内版与腾讯云 `dnspod`、DNSPod 国际版 `dnspod_intl`、华为云 `huaweicloud`、Cloudflare `cloudflare` |
+| 第二批（M7） | DNSLA `dnsla`、帝恩思 51DNS `dns51`、京东云 `jdcloud`、DNS.COM `dnscom`、DNSDUN `dnsdun` |
+| 第三批（M8） | ClouDNS `cloudns`、GoDaddy `godaddy`、Name.com `namecom`、Namecheap `namecheap`、NameSilo `namesilo` |
+
+每家服务商是否支持分线路解析、支持哪些线路、是否支持权重，实现时必须按其官方 API 文档核实，写进该实现的 `Capabilities()` 和 `Lines()`，并在 `CDN-Go/docs/specs/dns-providers.md` 维护能力表。不支持分线路的服务商只能使用 `DEFAULT` 线路（R-LINE-04）。
+
+### 12.3 内部线路代码
+
+内部代码：`DEFAULT`（默认）、`CN`（境内）、`OVERSEAS`（境外）、`CN_TELECOM`（电信）、`CN_UNICOM`（联通）、`CN_MOBILE`（移动）、`CN_EDU`（教育网），以及省份代码 `CN_<省份拼音大写>`（例如 `CN_GUANGDONG`）。每个服务商实现把内部代码映射到服务商的线路 ID；没有对应线路时返回不支持。
+
+---
+
+## 13. 证书与 ACME
+
+- ACME 用 lego。Let's Encrypt 和 ZeroSSL 各一个账号（ZeroSSL 需要 EAB，在系统配置中填写）。
+- HTTP-01：主控用节点任务 `ACME_HTTP_TOKEN` 把验证令牌下发到网站所在的全部节点，节点在 `/.well-known/acme-challenge/` 返回；验证完成后再下发一次同类任务撤销令牌。不走完整配置发布，避免等待配置构建。
+- DNS-01：使用用户 DNS API 或运营方 DNS 账号。
+- 签发结果写入 `CANDIDATE`，发布成功后升为 `ACTIVE`（R-CERT-05）。
+- 签发失败保留错误信息，按第 6.5 节重试，最多 5 次；超过后停止自动重试，提示用户检查解析。
+
+---
+
+## 14. 授权中心与授权协议
+
+### 14.1 角色与页面
+
+- **销售方管理端**：授权客户、授权模板（时长、节点上限、宽限天数、离线租约时长、功能）、授权列表（新建、延期、暂停、恢复、吊销、修改节点上限、解除绑定）、校验事件、变更日志、概览。
+- **商店**（官网首页和客户中心）：
+  - 官网：公开套餐与价格、产品介绍、安装指南。
+  - 客户中心：邮箱注册（验证码）、登录、TOTP、下单（选择套餐和收款方式）、提交交易哈希、取消未付款订单、领取激活码、续费、自助更换授权 IP、自助清空机器码、下载与复制安装命令。
+- **商店管理**：官网信息、发信 SMTP、收款钱包、在售套餐（关联授权模板，USDT 价格，最多 6 位小数）、订单审核、发行版本管理。
+
+### 14.2 授权规则
+
+- R-LIC-01：一个授权对应一套主控。授权绑定三样东西：`deployment_id`（主控安装时生成的 UUID）、主控公网 IP（授权中心按连接来源记录，不信任主控上报）、机器码。
+- R-LIC-02：机器码等于 `SHA-256(/etc/machine-id 内容 + "|" + /sys/class/dmi/id/product_uuid 内容)`，读不到 `product_uuid` 时只用 `machine-id`。授权中心只保存机器码的哈希。
+- R-LIC-03：主控每 5 分钟校验一次。授权中心返回新的签名凭据，其中带离线租约截止时间（默认签发后 72 小时）。
+- R-LIC-04：运行模式：
+  - `UNACTIVATED`：未激活，只读。
+  - `FULL`：正常。
+  - `FULL_WARNING`：商业到期后的宽限期内（默认 7 天），或离线租约剩余不足 24 小时；业务可写，界面持续告警。
+  - `READ_ONLY`：宽限期结束、离线租约到期、授权被暂停或吊销、IP 或机器码不匹配、签名无效，任一情况发生即进入。
+- R-LIC-05：只读模式下：
+  - 禁止：业务增删改、新节点注册、生成新配置版本、DNS 写入、证书签发。
+  - 允许：查询、授权激活与校验、Agent 心跳、计量与日志上报、监控、已发布配置的读取。
+  - 节点上已生效的配置不清除，访客流量不中断。
+  - 只读守卫同时覆盖 HTTP 接口、biz 层写方法和后台任务。
+- R-LIC-06：节点数量上限：未删除的节点都占名额（附加 IP 不占）。名额满时禁止新增节点；数量等于上限时允许重新启用已计数的禁用节点，超过上限时禁止重新启用。降低上限不会自动删除或停用已有节点。
+- R-LIC-07：IP 变更：客户在商店自助更换授权 IP（每个授权 30 天内最多 3 次），或由销售方解除绑定。机器码变更：客户在商店自助“清空机器码”（同样的次数限制），下一次校验时重新绑定。
+- R-LIC-08：同一时间一个 `deployment_id` 只能绑定一个有效授权，一个授权只能有一个有效绑定。
+- R-LIC-09：新购授权从首次激活起算；续费从 `max(原到期时间, 审核通过时间)` 延长；暂停的授权续费后不自动恢复；吊销的授权不能自助续费。
+- R-LIC-10：授权中心地址和主控节点通讯在生产环境必须使用 HTTPS；只有开发模式且显式打开不安全开关时才允许 HTTP，生产构建忽略该开关。
+
+### 14.3 授权协议
+
+- 共用代码在 `backend/pkg/licenseproto`，主控和授权中心都用它。
+- **激活** `POST /license/client/v1/activate`：请求含激活码、`deployment_id`、机器码、主控版本、主控生成的实例凭据。授权中心核对激活码后建立绑定，返回签名凭据和绑定代次。
+- **校验** `POST /license/client/v1/check`：用实例凭据签名（头部 `X-License-Deployment`、`X-Timestamp`、`X-Nonce`、`X-Signature`，算法同第 10.4 节）；请求含绑定代次、机器码、节点数、网站数、主控版本；返回新的签名凭据，或明确的状态码（`SUSPENDED`、`REVOKED`、`IP_MISMATCH`、`MACHINE_MISMATCH`、`EXPIRED`）。
+- **签名凭据**：JSON，字段为 `schema`（`v1`）、`license_id`、`customer_name`、`deployment_id`、`bound_ip`、`machine_code_hash`、`node_limit`、`features`、`valid_from`、`expires_at`、`grace_days`、`offline_lease_until`、`issued_at`、`binding_generation`。签名为 Ed25519，签名输入为 `"cdn-go-license-grant-v1\n"` 加规范化 JSON（键排序、无多余空白）。
+- 验签公钥在构建时写入主控二进制；私钥只存在于授权中心服务器的密钥文件中，权限 0600，不进数据库，不进代码仓库。
+- 防重放：nonce 10 分钟内不得重复（Redis）。
+- 激活码：一次性，24 位，分组显示；授权中心只保存哈希；领取接口响应禁止缓存，日志里不记录请求和响应体。
+
+### 14.4 商店订单
+
+规则与主控充值相同（R-FIN-02、R-FIN-03），另外：
+
+- 订单快照：授权模板、节点数、天数、宽限天数、离线租约时长、币种、网络、地址、应付金额。下单后修改配置不影响已有订单。
+- 下单接口不接受前端传入的金额、客户 ID、有效期或钱包地址。
+- 审核通过和授权签发在同一事务中完成；重复审核返回同一个授权；同一网络的同一交易哈希只能确认一次。
+- 激活码只有在审核通过、订单属于当前客户时才能领取；授权已绑定、暂停或吊销时不能重新领取。
+
+### 14.5 发行包与下载
+
+- 发行清单：版本、渠道（`stable`、`trial`）、发布时间、每个文件的 SHA-256 与大小、最低可升级版本；整个清单用销售方发行签名私钥（Ed25519，与授权签名密钥不同）签名。
+- 主控安装脚本公开下载；主控程序包只允许以下两种方式下载：请求来源 IP 是某个有效授权的绑定 IP，或者带着有效的激活码下载令牌（参照 CDNFly 的“授权 IP 下载文件”）。
+- 节点所需的 OpenResty 运行包、Agent、Filebeat 包含在主控程序包中，由主控提供给节点下载。
+
+---
+
+## 15. 交付、安装与运维
+
+### 15.1 支持的系统
+
+Linux x86_64，systemd：Ubuntu 22.04 和 24.04、Debian 12 和 13、Rocky Linux 9、AlmaLinux 9。arm64 列为后续版本。
+
+- Go 程序关闭 CGO 静态编译。
+- OpenResty 及其依赖（OpenSSL、PCRE2、zlib、libinjection）在 glibc 2.28 的构建环境中编译，自带全部依赖库，打成一个 tar.gz，在上述所有系统运行。
+
+### 15.2 主控安装
+
+命令示例：`bash install-master.sh --ver <版本> --es-dir /data/es --master-ip <公网IP> --admin-domain <域名> --user-domain <域名>`。
+
+其他参数：`--no-es --es-url --es-api-key`（使用外部 ES）、`--pg-dsn`（使用外部 PostgreSQL）、`--comm-port`（节点通讯端口，默认 18443）、`--activation-code`（可选，安装时直接激活）。
+
+安装步骤：
+
+1. 检查系统、内存（至少 4 GB，建议 8 GB）、磁盘（至少 50 GB）、端口 80、443、18443、9200 空闲。
+2. 从官方软件源安装 PostgreSQL 17、Redis、Elasticsearch 9；只监听本机（ES 按第 11.1 节）。
+3. 下载主控程序包，校验发行清单签名和 SHA-256。
+4. 生成随机数据库密码、ES 密码、数据加密密钥、主控配置签名密钥、节点通讯 CA；写入 `/opt/cdn-go/conf/`，权限 0600。
+5. 执行数据库迁移，初始化 ES 模板和 ILM 策略。
+6. 创建 `admin` 账号，密码随机，只写入 `/opt/cdn-go/conf/initial-admin.txt`（0600），首次登录必须修改（R-AUTH-05）。
+7. 有域名时用 ACME 申请门户证书，否则使用自签证书并提示。
+8. 启动 `cdn-master-api.service`、`cdn-master-task.service`，等待健康检查通过。
+9. 输出登录地址和初始密码文件位置，不在终端打印密码。
+
+目录：`/opt/cdn-go/{bin,conf,data,logs,releases}`。重复执行安装时检测到已安装就直接退出，不覆盖数据。
+
+### 15.3 节点与监控点安装
+
+见第 10.3 节和第 10.12 节。卸载脚本先检查本机是否装有主控，装有则拒绝执行；然后只删除本系统安装的服务、文件、ipset 和防火墙规则，单项失败继续处理其余项，最后汇总失败项。
+
+### 15.4 升级
+
+- **主控**：`master-task` 每 6 小时从授权中心获取发行清单；管理员在“维护升级”点击升级后：
+  1. 下载并验签。
+  2. `pg_dump` 备份。
+  3. 停止两个服务。
+  4. 执行迁移。
+  5. 替换二进制。
+  6. 启动并做健康检查。
+  7. 失败时恢复旧二进制和数据库备份，重新启动旧版本。
+  
+  升级日志在页面上可查看。
+- **节点**：按 R-NODE-07 分批；Agent 保留当前版本和上一稳定版本，健康检查失败自动回退。
+- **数据库迁移**：只能前进；每个迁移在测试中都要从上一个发行版本的数据库执行一遍。
+
+### 15.5 备份与恢复
+
+- 每天 `pg_dump` 一次，保存在 `/opt/cdn-go/data/backups/`，默认保留 7 份。
+- 恢复脚本 `restore-master.sh <备份文件>`：停服务、恢复数据库、启动、检查。
+- ES 数据不备份（可通过 ES 快照自行备份）；恢复后运行 `init-es.sh` 重建模板。
+
+### 15.6 主控搬迁
+
+1. 在旧主控备份并拷贝备份文件和 `/opt/cdn-go/conf/`。
+2. 在商店更换授权 IP，并清空机器码。
+3. 在新机器安装同版本主控，恢复备份和配置。
+4. 在新主控“维护操作 → 节点设置任务”批量修改节点的主控地址；无法连接的节点提供手动修改命令。
+
+### 15.7 发行构建
+
+`make release VERSION=x.y.z` 依次执行：
+
+1. `make check`。
+2. 编译主控、授权中心、Agent、监控点（garble）。
+3. 构建前端并内嵌。
+4. 打包 OpenResty 运行包。
+5. 生成发行清单并签名。
+6. 运行发布门禁。
+
+发布门禁全部通过才能发布到 `stable` 渠道：
+
+- 构建产物扫描：不含私钥、`.env`、测试凭据、调试符号。
+- 在每个支持的系统上完成干净安装、重复安装、升级、卸载。
+- 节点注册、建站、真实访问、HTTPS、CC 挑战、WAF 拦截、计量入账。
+- 授权激活、校验、只读模式。
+- 性能门禁（第 17.3 节）。
+
+### 15.8 防逆向措施
+
+不能做到不可破解，目标是提高成本：
+
+1. garble 混淆（`-literals -tiny`），`-trimpath`，`-ldflags "-s -w"` 去除符号。
+2. 授权判断分散在多处（接口守卫、biz 写方法、配置构建、节点注册），不集中在一个可轻易跳过的函数里。
+3. 授权凭据由授权中心 Ed25519 签名，主控内只有公钥；伪造需要私钥。
+4. 主控启动时校验自身二进制的 SHA-256 是否与已签名的发行清单一致，不一致时记录告警并上报授权中心。
+5. 销售方的私钥（授权签名、发行签名）只在销售方服务器，任何客户交付物都不包含。
+6. 发行包下载需要授权（第 14.5 节）。
+
+---
+
+## 16. 里程碑与任务
+
+每个任务完成后按第 17 节验收。任务编号用于提交信息和进度记录。
+
+### M0 工程基线与技术验证
+
+- [x] M0-01 初始化 `CDN-Go` 仓库：引入 GoWind（记录上游提交号到 `docs/decisions/0001-gowind-baseline.md`）；上游文档移到 `docs/gowind/`；拷贝本文为 `docs/00_master-plan.md`；写 `AGENTS.md`。（2026-10-03 已完成）
+- [ ] M0-02 裁剪底座：
+  - 删除 `vue-element`、`react` 前端和 AI 模块（含 pgvector 依赖）。
+  - 多租户固定为单租户并在界面上隐藏；上游面向租户的套餐计费功能（`docs/gowind/plan_billing.md`）不使用，关闭其入口。
+  - 删除或改写上游 `.github/` 工作流，使其只检查本项目保留的部分。
+  - Go 模块路径和品牌名称改为本项目名称。
+  - 每删除一类内容后执行一次后端编译和 `pnpm run check:type`，保证全绿。
+- [ ] M0-03 启用 Casbin 默认拒绝；实现“所有路由必须声明权限或标记公开”的测试（R-AUTH-06）。
+- [ ] M0-04 落实接口约定：错误体、字符串 ID、时间、金额、分页排序、幂等键中间件（第 6.2 节）。
+- [ ] M0-05 切换到 Atlas 版本化迁移；PostgreSQL 17 本地开发环境（`deploy/dev/compose.yaml`，只用于开发）。
+- [ ] M0-06 在 `backend/app/` 下建立授权中心服务骨架；建立 `pkg/licenseproto`、`pkg/agentproto`、`pkg/configbundle` 空包。
+- [ ] M0-07 Vben 工作区建立 `admin`、`user`、`license` 三个应用和生成的接口客户端包。
+- [ ] M0-08 单二进制构建：前端内嵌，`cdn-master api|task` 子命令；`make check` 全部接入。
+- [ ] M0-09 技术验证：在 glibc 2.28 环境构建 OpenResty 运行包（含 libinjection），在第 15.1 节的系统上运行；用 FFI 调用 libinjection；验证 `ssl_client_hello_by_lua` 能否计算 JA3（第 10.6 节）；核对 libinjection 许可证。
+- [ ] M0-10 技术验证：单节点 ES 9 开启 TLS；为节点创建只有 `create_doc` 权限的 API Key；Filebeat 写入数据流成功。
+- [ ] M0-11 压测脚手架：按第 17.3 节的 CDNFly 测试方法写好 `edge/bench/` 的脚本和三台机器的准备步骤；在 16 vCPU 机器上测“未加载 Lua 的 OpenResty 直接返回 200”和“最简 JS 挑战原型”两个基线，确认硬件有条件达到第 17.3 节的门禁，记录结果。
+- [ ] M0-12 写 `docs/decisions/0002-versions.md`，固定所有版本。
+
+验收：`make check` 通过；三个前端能启动并登录；M0-09 到 M0-11 的验证结果写入决策记录。
+
+### M1 授权中心与商店
+
+- [ ] M1-01 授权中心数据模型：客户、模板、授权、激活码、绑定、校验事件、变更日志、商店账号、设置、钱包、在售套餐、订单、发行版本。
+- [ ] M1-02 `pkg/licenseproto`：签名凭据格式、规范化 JSON、Ed25519 签名与验签、请求签名；附带固定的测试向量。
+- [ ] M1-03 客户端接口：激活、校验，含 R-LIC-01 到 R-LIC-03、R-LIC-08、R-LIC-10。
+- [ ] M1-04 销售方管理端：客户、模板、授权（新建、延期、暂停、恢复、吊销、修改上限、解绑）、校验事件、变更日志、概览。
+- [ ] M1-05 商店：官网、邮箱注册与登录、TOTP、下单、提交哈希、取消、审核、领取激活码、续费（R-LIC-09，第 14.4 节）。
+- [ ] M1-06 商店自助：更换授权 IP、清空机器码（R-LIC-07）。
+- [ ] M1-07 发行版本管理与受控下载（第 14.5 节）。
+- [ ] M1-08 前端：`license` 应用的管理端与商店页面。
+- [ ] M1-09 授权中心安装脚本（`deploy/license/`）。
+
+验收：客户 A、B 数据隔离；金额和钱包地址无法被篡改；并发重复审核只签发一次；同一交易哈希无法重复确认；未审核不能领取激活码；模拟主控能激活和校验；IP 或机器码不匹配时返回对应状态。
+
+### M2 主控系统层
+
+- [ ] M2-01 管理员与终端用户两套登录、令牌受众隔离（R-AUTH-01）、TOTP（R-AUTH-02）、首次改密（R-AUTH-05）。
+- [ ] M2-02 终端用户注册、邮箱验证、找回密码（R-AUTH-03、R-AUTH-04）；用户组。
+- [ ] M2-03 预置管理员角色和权限点；用户端角色 `cdn_customer`。
+- [ ] M2-04 系统配置各分区、公告、消息、消息订阅（R-MSG-01）、通知框架（邮件、短信适配接口、通知任务）。
+- [ ] M2-05 后台任务框架与页面（第 6.5 节，R-TASK-01）；操作日志、登录日志。
+- [ ] M2-06 授权接入：激活页面、定时校验、运行模式计算、只读守卫（R-LIC-04、R-LIC-05）、管理端授权信息展示。
+- [ ] M2-07 管理端与用户端布局、菜单、服务概览页面骨架。
+- [ ] M2-08 敏感数据加密与密钥轮换（第 6.3 节）；门户与节点通讯端口分离、节点 IP 访问门户返回 404（R-SEC-01）。
+
+验收：用户端令牌访问管理端接口被拒绝；只读模式下所有写接口和写任务都被拒绝，并有测试覆盖每个模块的代表接口。
+
+### M3 节点、Agent 与配置发布
+
+- [ ] M3-01 区域、节点、附加 IP、安装令牌数据与页面（第 9.2 节）。
+- [ ] M3-02 `agent/`：注册、心跳、长轮询任务、制品下载（第 10.3、10.4 节，R-AGENT-01 到 R-AGENT-03）。
+- [ ] M3-03 配置包构建与 outbox 合并、版本管理、发布状态（第 10.5 节，R-CFG-02 到 R-CFG-05）。
+- [ ] M3-04 Agent 渲染、测试、重载、自检、回退（R-AGENT-04）；默认拒绝 server（R-SITE-05）。
+- [ ] M3-05 OpenResty 基础 Lua：策略加载、路由、错误页、计量、结构化日志。
+- [ ] M3-06 计量上报与 `cdn_usage_minute` 写入（R-USE-01）；节点监控数据写入 ES。
+- [ ] M3-07 节点启用、禁用、删除、替换、初始化流程（R-NODE-01 到 R-NODE-06）；节点数量上限（R-LIC-06）；ES API Key 管理。
+- [ ] M3-08 节点升级分批（R-NODE-07）。
+- [ ] M3-09 Nginx 全局配置、错误页面、资源配置的“全局 → 区域 → 节点”覆盖（R-CFG-01）。
+- [ ] M3-10 节点安装与卸载脚本、Filebeat 配置。
+- [ ] M3-11 节点实时监控页面。
+
+验收：在两台真实虚拟机上安装节点并注册；修改配置后节点在 10 秒内应用；故意下发会导致 `openresty -t` 失败的配置时节点回退并报告；停止主控后节点继续服务。
+
+### M4 DNS、线路与监控
+
+- [ ] M4-01 `pkg/dnsprovider` 接口与第一批服务商。
+- [ ] M4-02 DNS 账号、根域名、记录 outbox、generation、读回确认（R-DNS-01、R-DNS-05 到 R-DNS-07）。
+- [ ] M4-03 线路分组、成员、DNS 线路、主备、备用默认解析、权重（R-LINE-01 到 R-LINE-06）。
+- [ ] M4-04 记录核对、补齐、孤儿删除、DNS 错误页（R-DNS-02 到 R-DNS-04）。
+- [ ] M4-05 监控点程序与协议；监控组、策略、目标、判定、DNS 动作、切换日志、通知（R-MON-01 到 R-MON-06）。
+- [ ] M4-06 L2 配置、成员、条件，L1 回源 L2 与探测（R-L2-01 到 R-L2-03）。
+
+验收：用阿里云或 Cloudflare 的测试域名完成线路 A 记录的发布、摘除、恢复，每一步都有读回确认；监控点不足时不改 DNS。
+
+### M5 套餐与财务
+
+- [ ] M5-01 套餐分组、套餐方案、专属分配（R-PKG-01、R-PKG-04）。
+- [ ] M5-02 用户套餐、快照、套餐 CNAME 生命周期（R-PKG-02、R-PKG-03、R-PKG-06）。
+- [ ] M5-03 升级包、流量包（R-PKG-09、R-PKG-14）。
+- [ ] M5-04 营销规则、优惠码与价格计算（R-PKG-15）。
+- [ ] M5-05 钱包、USDT 充值、审核、余额流水、订单（R-FIN-01 到 R-FIN-06、R-FIN-08）。
+- [ ] M5-06 余额购买、续费、管理员分配（R-PKG-05、R-FIN-04、R-FIN-05）。
+- [ ] M5-07 用量汇总、额度判断、停服与恢复（R-PKG-07、R-PKG-08、R-PKG-10）；连接数上限（R-PKG-11）。
+- [ ] M5-08 欠费（R-FIN-07）。
+- [ ] M5-09 套餐监控、用量查询页面；用户端“我的套餐”“套餐购买”“流量包”“账户充值”“消费记录”。
+- [ ] M5-10 删除已售套餐的两种方式（R-PKG-13）。
+- [ ] M5-11 计费期记录（R-PKG-15 中的计费期部分）；套餐变更：可变更条件、资源校验、金额计算、事务写入（R-PKG-16 到 R-PKG-19）；用户端“变更套餐”页面与管理端“变更套餐”操作。
+- [ ] M5-12 跨线路变更的双发、DNS 切换、旧线路清理与重试（R-PKG-20，依赖 M3 配置发布和 M4 DNS）。
+
+验收：价格计算、快照、续费、额度扣减顺序、停服恢复都有自动化测试；并发购买不会多扣或少扣余额。另外需要通过以下测试：
+
+- 跨月清零：用测试时钟跨过 1 日 0 点，已用清零、`TRAFFIC_EXHAUSTED` 自动移除、流量包剩余不变。
+- 套餐变更金额：用固定数值的测试向量覆盖升级补差、降级退款、多个计费期叠加、免收差价、连续两次变更，结果精确到 0.01。
+- 资源不满足时拒绝且不扣款。
+- 在真实节点上做一次跨线路变更，切换过程中持续访问网站不出现错误。
+
+### M6 网站、证书、刷新预热与四层转发
+
+- [ ] M6-01 网站数据模型、域名唯一、默认配置复制（R-SITE-01、R-SITE-02、R-SITE-09、R-SITE-11）。
+- [ ] M6-02 添加网站（单个、批量）、校验顺序、额度校验（R-SITE-03、R-PKG-12）。
+- [ ] M6-03 网站编辑的七个选项卡（CC 和 WAF 选项卡在 M7 完成）与对应 Lua 和模板实现；网站 CNAME 与切换套餐（R-SITE-04）；缓存键含 `$host`（R-SITE-06）。
+- [ ] M6-04 端口规则、停用页面、自动发布（R-SITE-07、R-SITE-08、R-SITE-12）；删除流程（R-SITE-10）。
+- [ ] M6-05 分组、默认设置、解析检测、导出、批量修改。
+- [ ] M6-06 证书上传、ACME 申请、批量申请、续期、候选发布（R-CERT-01 到 R-CERT-03、R-CERT-05 到 R-CERT-07）；用户 DNS API。
+- [ ] M6-07 一键申请证书（R-CERT-04）。
+- [ ] M6-08 刷新预热（R-CACHE-01 到 R-CACHE-03）。
+- [ ] M6-09 四层转发与分组、默认设置、计量（R-STREAM-01 到 R-STREAM-04）。
+
+验收：在真实节点上完成建站、回源、缓存命中（`X-Cache-Status`）、HTTPS、强制 HTTPS、HTTP/2、WebSocket、URL 转向、防盗链、刷新与预热、四层 TCP 和 UDP 转发。
+
+### M7 安全
+
+- [ ] M7-01 CC 匹配器、过滤器、规则组、规则，用户级与系统级，内置规则组种子数据（R-CC-01、R-CC-05）。
+- [ ] M7-02 Lua CC 执行：频率、全部挑战类型、302、Cookie 签名与共享域（R-CC-03、R-CC-04）。
+- [ ] M7-03 URL 鉴权方式 A、B。
+- [ ] M7-04 拉黑方式与 ipset、自动切换、爬虫验证、TLS 握手防护、全局黑白名单（R-CC-02、R-CC-08）。
+- [ ] M7-05 网站 CC 设置选项卡；节点能力检查（R-CC-06、R-CC-07）。
+- [ ] M7-06 ACL（R-ACL-01 到 R-ACL-03）。
+- [ ] M7-07 封禁事件上报、当前封禁、解封任务、拉黑日志页面。
+- [ ] M7-08 WAF 内置 10 个模块、解码管线、请求上限（R-WAF-01、R-WAF-04）。
+- [ ] M7-09 WAF 规则库、规则编辑器、订阅、预置规则库、放行规则、自动封禁（R-WAF-03）。
+- [ ] M7-10 网站 WAF 选项卡、套餐权限联动（R-WAF-02）、WAF 全局配置与覆盖。
+- [ ] M7-11 WAF 样本集与 `make waf-eval`（第 10.8 节）。
+- [ ] M7-12 第二批 DNS 服务商。
+
+验收：每种挑战在真实浏览器中可以完成；超过阈值后被拉黑并能解封；URL 鉴权按 CDNFly 文档的示例代码生成的地址可以通过；WAF 样本评估达到第 10.8 节的目标；第 17.3 节性能门禁通过。
+
+### M8 统计、日志与通知
+
+- [ ] M8-01 ES 数据流、模板、ILM 与保留天数同步。
+- [ ] M8-02 网站实时监控、四层实时监控（R-STAT-03、R-STAT-07、R-STAT-09）。
+- [ ] M8-03 网站统计分析 8 个排行（R-STAT-01 到 R-STAT-06）。
+- [ ] M8-04 访问日志查询、详情、下载任务（R-STAT-08）。
+- [ ] M8-05 WAF 日志概览与明细（R-WAF-05）。
+- [ ] M8-06 服务概览（R-OV-01 到 R-OV-03）。
+- [ ] M8-07 6 类用户通知的触发与发送。
+- [ ] M8-08 开放 API 全部接口与文档页（第 7.5 节，R-API-01）。
+- [ ] M8-09 第三批 DNS 服务商。
+
+验收：用真实流量产生数据后，各页面数字与原始日志手工核对一致；用户 A 看不到用户 B 的任何数据（R-ES-01）。
+
+### M9 交付与运维
+
+- [ ] M9-01 主控安装、重复安装检测、卸载（第 15.2 节）。
+- [ ] M9-02 主控在线升级与回退；节点升级回退（第 15.4 节）。
+- [ ] M9-03 备份、恢复、主控搬迁、节点设置任务（第 15.5、15.6 节）。
+- [ ] M9-04 防逆向构建与二进制自校验（第 15.8 节）。
+- [ ] M9-05 发行构建与门禁（第 15.7 节）。
+- [ ] M9-06 全系统回归：第 15.1 节每个系统一套“主控加两节点加一个监控点”的完整验收。
+
+验收：第 17 节全部满足。
+
+---
+
+## 17. 完成标准与验收
+
+### 17.1 单个任务的完成标准
+
+1. 代码、迁移、接口定义、前端页面都已提交。
+2. 对应规则有自动化测试并通过；`make check` 通过。
+3. 有界面的功能用 Playwright 或真实浏览器验证过，包括加载、空态、错误、成功四种状态。
+4. 涉及节点的功能在真实 OpenResty 上验证过（集成测试或虚拟机）。
+5. 更新 `docs/progress.md`；有新的未知点时更新 `docs/UNKNOWN.md`。
+
+### 17.2 安全检查（每个里程碑结束时）
+
+- 越权测试：用户 A 访问用户 B 的网站、证书、订单、日志、下载任务、规则全部返回 404。
+- 管理端接口用用户端令牌访问全部返回 401 或 403。
+- 敏感字段在接口响应、日志、错误信息中都不出现。
+- SSRF 测试：源站健康检查、WAF 订阅地址填写内网地址时被拒绝。
+
+### 17.3 性能门禁（M7 之后每次发布）
+
+项目所有者 2026-10-03 确认：节点性能目标与 CDNFly v6 公布的数据对齐。测试环境和方法必须照搬 CDNFly 的公开测试，否则数字没有可比性。压测脚本放在 `edge/bench/`，每次结果连同机器型号、系统、OpenResty 版本、worker 配置写入 `docs/bench/<日期>.md`。
+
+**防 CC 测试**（对照 [防 CC 性能数据](https://doc.cdnfly.com/docs/xingnengshuju)）：
+
+- 机器：节点 16 vCPU、16 GiB 内存（CDNFly 使用阿里云 ecs.u1-c1m1.4xlarge），Ubuntu 24.04。压测机与节点在同一内网，压测机配置不低于节点。
+- 配置：关闭访问日志；网站规则为“5 秒内允许 999999999 次 JS 挑战”，即永不拉黑、每个请求都返回 JS 挑战页面。
+- 命令：`wrk -t8 -c5000 -d30s --timeout 10s http://<节点IP>/`。
+
+**WAF 测试**（对照 [WAF 性能数据](https://doc.cdnfly.com/docs/WAFxingnengshuju)）：
+
+- 机器：压测机、节点、源站三台，均为 16 vCPU、14 GiB 以上。
+- 节点：12 个 worker 绑定 CPU 4 到 15，CPU 0 到 3 留给系统和 Agent；`keepalive_requests 10000`，超时 30 秒；关闭缓存、gzip、限速、访问日志和 WAF 日志写出。
+- WAF：10 个内置模块全部为“防护”，关闭自动封禁。
+- 请求：每个请求带唯一编号。
+  - 正常：`GET /waf-perf?id=<编号>`。
+  - SQL 注入：`id=<编号>%27%20OR%20%271%27=%271%27--%20`。
+  - XSS：JSON POST `{"comment":"<script>alert(<编号>)</script>"}`。
+- 命令：`wrk -t8 -c5000 -d30s --timeout 30s --latency -s <脚本> http://<节点IP>/waf-perf`，先预热 15 秒，再正式运行 30 秒；四个场景分别单独测试。
+
+**门禁目标：**
+
+| 场景 | 目标（CDNFly 公布值） |
+| --- | --- |
+| 始终 JS 挑战 | 不低于 209,631 次请求每秒 |
+| 正常小 GET，关闭 WAF | 不低于 144,023 次请求每秒 |
+| 正常小 GET，开启 WAF | 不低于 129,598 次请求每秒，且相比关闭 WAF 的吞吐损失不超过 10.02% |
+| SQL 注入，开启 WAF | 不低于 81,646 次请求每秒，全部被拦截且不回源 |
+| XSS，开启 WAF | 不低于 80,775 次请求每秒，全部被拦截且不回源 |
+| 所有场景 | 正式运行期间无 socket 错误、wrk 超时、listen 队列溢出或丢弃 |
+
+延迟参考值（不作为门禁，但要记录）：正常小 GET 开启 WAF 时 P50 约 36 毫秒、P95 约 56 毫秒、P99 约 64 毫秒。
+
+如果测试机型号与 CDNFly 不同，必须在同一台机器上同时测一次“未加载任何 Lua 模块的 OpenResty 直接返回 200”作为参照，并在报告中说明差异。不能以换了机器为由放宽门禁；未达标时先做性能优化，确实无法达到时写决策记录，说明差距和原因，由项目所有者决定是否接受。
+
+**主控门禁**（CDNFly 未公布，本项目自定）：
+
+| 场景 | 目标 |
+| --- | --- |
+| 主控管理端列表接口 | 10 万条网站数据下 P95 不超过 300 毫秒 |
+| 配置发布 | 1 万个网站、20 个节点时，单次修改到全部节点应用不超过 30 秒 |
+
+---
+
+## 18. 参考资料对照
+
+| 模块 | CDN-Rj 旧规格（行为参考） | CDNFly v6 文档 |
+| --- | --- | --- |
+| 总体、角色 | `01_site-map.md`、`04_role-differences.md` | [功能介绍](https://doc.cdnfly.com/docs/gongnengjieshao) |
+| 管理端功能清单 | `02_admin-feature-inventory.md` 的模块矩阵 | [管理员文档](https://doc.cdnfly.com/docs/guanliyuanwendang) |
+| 用户端功能清单 | `03_user-feature-inventory.md` 的模块矩阵与各功能小节 | [用户文档](https://doc.cdnfly.com/docs/yonghuwendang) |
+| 数据模型 | `05_entities-data-model.md` 中 2026-07-31 之后的“最终模型”小节 | — |
+| 业务规则 | `06_business-rules.md` 中 2026-07-30 之后的小节 | — |
+| 接口语义 | `07_api-behavior.md` | [v6 API](https://doc.cdnfly.com/api/v6/) |
+| 验收项 | `08_qa-checklist.md` | — |
+| 节点与控制面 | `12_node-agent-control-plane-design.md`、`23_control-plane-reliability-remediation-20260830.md`、`24_agent-install-registration-hardening-20260830.md` | [节点安装](https://doc.cdnfly.com/docs/jiediananzhuang)、[节点管理](https://doc.cdnfly.com/docs/jiedianguanli) |
+| 线路与 DNS | `27_public-attached-ip-dns-acceptance-20260904.md` | [线路分组](https://doc.cdnfly.com/docs/jiedianfenzu)、[DNS 设置](https://doc.cdnfly.com/docs/DNSshezhi) |
+| 监控 | `26_node-monitoring-acceptance-20260901.md` | — |
+| L2 | — | [如何配置 L2 节点](https://doc.cdnfly.com/docs/ruhepeizhiL2jiedian) |
+| 网站与缓存 | `17_certificate-site-management-e2e-plan.md` | [新增网站](https://doc.cdnfly.com/docs/xinzengwangzhan)、[网站编辑](https://doc.cdnfly.com/docs/wangzhanbianji)、[缓存配置](https://doc.cdnfly.com/docs/huancunpeizhi) |
+| 证书 | `28_public-acme-and-remaining-acceptance-20260904.md` | [证书管理](https://doc.cdnfly.com/docs/zhengshuguanli) |
+| 套餐 | `06_business-rules.md` 套餐相关小节 | [快速开始](https://doc.cdnfly.com/docs/kuaisukaishi)、[套餐管理](https://doc.cdnfly.com/docs/taocanguanli) |
+| CC | `31_cc-client-three-types-gap.md`、`33_cc-work-and-verification-handoff.md`、`36_cc-remaining-spec-and-public-acceptance-20261002.md` | [CC 规则](https://doc.cdnfly.com/docs/CCguize)、[CC 参数配置](https://doc.cdnfly.com/docs/CCcanshupeizhi) |
+| ACL | — | [ACL 管理](https://doc.cdnfly.com/docs/v5.x/ACLguanli) |
+| WAF | — | [WAF 介绍](https://doc.cdnfly.com/docs/WAFjieshao)、[WAF 防护](https://doc.cdnfly.com/docs/WAFfanghu)、[WAF 性能](https://doc.cdnfly.com/docs/WAFxingnengshuju) |
+| 四层转发 | — | [四层转发](https://doc.cdnfly.com/docs/sicengzhuanfa)、[新增转发](https://doc.cdnfly.com/docs/xinzengzhuanfa)、[转发编辑](https://doc.cdnfly.com/docs/zhuanfabianji) |
+| 刷新预热 | — | [刷新预热](https://doc.cdnfly.com/docs/shuaxinyure) |
+| 全局配置 | `19_global-config-e2e-acceptance-plan.md`、`21_global-config-completion-audit.md` | [全局配置](https://doc.cdnfly.com/docs/quanjupeizhi) |
+| 统计 | `18_overview-statistics-acceptance-plan.md` | — |
+| 授权与商店 | `25_license-control-agent-acceptance-20260831.md`、`30_license-storefront-and-docker.md` | [更新授权](https://doc.cdnfly.com/docs/ruhegengxinshouquanxinxi)、[搬迁主控](https://doc.cdnfly.com/docs/ruhebanqianzhukong) |
+| 安装与运维 | `29_public-test-environment-deployment-handoff-20260907.md`、`34_vm-install-node-acceptance-20261001.md` | [主控安装](https://doc.cdnfly.com/docs/anzhuangshuoming)、[初始化 ES](https://doc.cdnfly.com/docs/ruhechushihuaElasticsearch) |
+| 性能参考 | — | [防 CC 性能](https://doc.cdnfly.com/docs/xingnengshuju) |
+
+旧规格里涉及 Java、yudao、MySQL、Docker 交付、租户、旧客户过渡、旧 A 方式 HMAC 兼容的内容，在新项目中一律不适用。
+
+---
+
+## 19. 项目所有者已确认事项
+
+2026-10-03 确认，已写入正文，实现时不再询问：
+
+| 编号 | 问题 | 结论 | 正文位置 |
+| --- | --- | --- | --- |
+| Q1 | 套餐流量周期 | 按自然月重置，取代旧项目“整个有效期共用”的规则 | R-PKG-07、R-PKG-09 |
+| Q2 | 是否支持套餐之间的升级和降级 | 支持，剩余价值按计费期折算，补差或退回余额 | R-PKG-16 到 R-PKG-20 |
+| Q3 | 支付方式 | 只做 USDT/TRC20 人工审核 | 第 1.3 节、第 9.8 节 |
+| Q4 | 性能目标 | 与 CDNFly 公布数据对齐 | 第 17.3 节 |
+
+目前没有待确认事项。实现过程中出现的新问题记入 `CDN-Go/docs/UNKNOWN.md`；会影响计费、授权、DNS 或数据删除的问题，需要先请项目所有者确认再实现。
