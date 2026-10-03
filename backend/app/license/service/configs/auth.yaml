@@ -1,0 +1,3 @@
+# M0-06 只有显式公开的健康接口；M1 再接入身份与授权。 / Only explicitly public health exists; M1 will introduce identity and authorization.
+authn: {}
+authz: {}

@@ -1,0 +1,32 @@
+# Generated with protoc-gen-openapi
+# https://github.com/google/gnostic/tree/master/cmd/protoc-gen-openapi
+
+openapi: 3.0.3
+info:
+    title: HealthService API
+    description: HealthService 只报告授权中心进程健康，不代表业务授权可用。 / HealthService reports process health, not licensing readiness.
+    version: 0.0.1
+paths:
+    /healthz:
+        get:
+            tags:
+                - HealthService
+            description: Health 是显式公开的进程探针。 / Health is an explicitly public process probe.
+            operationId: HealthService_Health
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/HealthResponse'
+components:
+    schemas:
+        HealthResponse:
+            type: object
+            properties:
+                status:
+                    type: string
+            description: HealthResponse 返回进程状态。 / HealthResponse contains process status.
+tags:
+    - name: HealthService

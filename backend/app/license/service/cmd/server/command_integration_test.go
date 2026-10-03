@@ -1,0 +1,312 @@
+//go:build integration
+
+package main
+
+import (
+	"bytes"
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/netip"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+
+	_ "github.com/jackc/pgx/v5/stdlib"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/network"
+	"github.com/stretchr/testify/require"
+	"github.com/testcontainers/testcontainers-go"
+	"github.com/testcontainers/testcontainers-go/wait"
+)
+
+const licenseProcessApplication = "cdn-go-license-process-test"
+
+// M0-06：独立二进制重复迁移、公开健康入口和主控数据库隔离。 / Verify repeatable migrations, public health and master database isolation through the real executable.
+func TestM006LicenseProcessIsolation(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Minute)
+	t.Cleanup(cancel)
+	binary := filepath.Join(t.TempDir(), "cdn-license")
+	build := licenseTestCommand(ctx, nil, "go", "build", "-o", binary, ".")
+	require.NoError(t, build.Run(), "build the isolated license executable")
+
+	licenseDB, masterDB, licenseDSN, masterDSN := licenseProcessPostgres(t, ctx)
+	_, err := masterDB.ExecContext(ctx, `CREATE TABLE public.master_sentinel(id integer PRIMARY KEY, value text NOT NULL);
+INSERT INTO public.master_sentinel VALUES (1, 'test-only-master-sentinel');
+CREATE TABLE public.cdn_go_schema_migrations(position bigint PRIMARY KEY, name text NOT NULL, checksum text NOT NULL);
+INSERT INTO public.cdn_go_schema_migrations VALUES (1, '0001_test_only_master.sql', 'test-only-master-history');`)
+	require.NoError(t, err)
+	// 主控历史与授权中心空清单冲突，误用主控连接必须失败。 / Master history conflicts with the empty license manifest, making an accidental master connection fail.
+	masterBefore := licenseMasterSnapshot(t, ctx, masterDB)
+	address := licenseTestAddress(t)
+	configDir := t.TempDir()
+	writeLicenseProcessConfig(t, configDir, licenseDSN, address)
+	env := licenseProcessEnvironment(masterDSN, "")
+	require.NoError(t, licenseTestCommand(ctx, env, binary, "migrate", "--conf", configDir).Run(), "migrate using the license configuration")
+	assertLicenseEmptyDatabase(t, ctx, licenseDB)
+
+	// 环境覆盖必须只认授权中心前缀，且不依赖 Redis。 / Only the license environment prefix may override configuration, without relying on Redis.
+	writeLicenseProcessConfig(t, configDir, "postgres://test_only_user:test-only-unused-password@127.0.0.1:0/test_only_unavailable?sslmode=disable", address)
+	env = licenseProcessEnvironment(masterDSN, licenseDSN)
+	for range 2 {
+		require.NoError(t, licenseTestCommand(ctx, env, binary, "migrate", "--conf", configDir).Run(), "repeat migration using the license environment")
+	}
+	assertLicenseEmptyDatabase(t, ctx, licenseDB)
+	require.Equal(t, masterBefore, licenseMasterSnapshot(t, ctx, masterDB))
+
+	process := startLicenseTestProcess(t, ctx, env, binary, "--conf", configDir)
+	client := &http.Client{Timeout: time.Second}
+	t.Cleanup(client.CloseIdleConnections)
+	url := "http://" + address
+	waitLicenseHealth(t, ctx, client, process, url+"/healthz")
+	for _, path := range []string{"/api/admin/v1/users", "/docs", "/docs/", "/debug", "/debug/pprof/", "/openapi.yaml"} {
+		request, requestErr := http.NewRequestWithContext(ctx, http.MethodGet, url+path, nil)
+		require.NoError(t, requestErr)
+		response, responseErr := client.Do(request)
+		require.NoError(t, responseErr)
+		require.NoError(t, response.Body.Close())
+		require.Equal(t, http.StatusNotFound, response.StatusCode, path)
+	}
+	var licenseConnections, masterConnections int
+	require.NoError(t, licenseDB.QueryRowContext(ctx, `SELECT count(*) FILTER (WHERE datname='license_process_test'),
+count(*) FILTER (WHERE datname='master_process_test') FROM pg_stat_activity WHERE application_name=$1`, licenseProcessApplication).Scan(&licenseConnections, &masterConnections))
+	require.Positive(t, licenseConnections, "the running license process must retain its own database connection")
+	require.Zero(t, masterConnections, "the license process must not connect to the master database")
+	process.stop(t)
+	assertLicenseEmptyDatabase(t, ctx, licenseDB)
+	require.Equal(t, masterBefore, licenseMasterSnapshot(t, ctx, masterDB))
+}
+
+// 测试仅在独立容器中创建两个数据库，所有端口只绑定回环。 / Create two databases only in a disposable container with loopback-only ports.
+func licenseProcessPostgres(t *testing.T, ctx context.Context) (*sql.DB, *sql.DB, string, string) {
+	t.Helper()
+	setupCtx, cancel := context.WithTimeout(ctx, 90*time.Second)
+	defer cancel()
+	postgresPort := network.MustParsePort("5432/tcp")
+	postgres, err := testcontainers.GenericContainer(setupCtx, testcontainers.GenericContainerRequest{
+		ContainerRequest: testcontainers.ContainerRequest{
+			Image:        "postgres:17-alpine",
+			Name:         fmt.Sprintf("cdn-go-license-process-test-%d", time.Now().UnixNano()),
+			ExposedPorts: []string{"5432/tcp"},
+			Tmpfs:        map[string]string{"/var/lib/postgresql/data": "rw,size=256m"},
+			Env: map[string]string{
+				"POSTGRES_DB":       "license_process_test",
+				"POSTGRES_USER":     "test_only_user",
+				"POSTGRES_PASSWORD": "Test-only-license-process-password",
+			},
+			HostConfigModifier: func(host *container.HostConfig) {
+				host.PortBindings = network.PortMap{postgresPort: {{HostIP: netip.MustParseAddr("127.0.0.1"), HostPort: "0"}}}
+			},
+			WaitingFor: wait.ForLog("database system is ready to accept connections").WithOccurrence(2),
+		},
+		Started: true,
+	})
+	if postgres != nil {
+		t.Cleanup(func() {
+			cleanupCtx, stop := context.WithTimeout(context.Background(), 20*time.Second)
+			defer stop()
+			if cleanupErr := postgres.Terminate(cleanupCtx); cleanupErr != nil {
+				t.Errorf("clean disposable license PostgreSQL: %v", cleanupErr)
+			}
+		})
+	}
+	require.NoError(t, err, "start disposable license PostgreSQL")
+	ports, err := postgres.Ports(setupCtx)
+	require.NoError(t, err)
+	require.Len(t, ports[postgresPort], 1)
+	require.Equal(t, "127.0.0.1", ports[postgresPort][0].HostIP.String())
+	address := net.JoinHostPort("127.0.0.1", ports[postgresPort][0].HostPort)
+	dsnPrefix := "postgres://test_only_user:Test-only-license-process-password@" + address + "/"
+	licenseDSN := dsnPrefix + "license_process_test?sslmode=disable"
+	masterDSN := dsnPrefix + "master_process_test?sslmode=disable"
+	open := func(dsn string) *sql.DB {
+		db, openErr := sql.Open("pgx", dsn)
+		require.NoError(t, openErr)
+		t.Cleanup(func() { require.NoError(t, db.Close()) })
+		require.NoError(t, db.PingContext(setupCtx))
+		return db
+	}
+	licenseDB := open(licenseDSN)
+	_, err = licenseDB.ExecContext(setupCtx, "CREATE DATABASE master_process_test")
+	require.NoError(t, err)
+	masterDB := open(masterDSN)
+	return licenseDB, masterDB, licenseDSN + "&application_name=" + licenseProcessApplication, masterDSN + "&application_name=" + licenseProcessApplication
+}
+
+func licenseMasterSnapshot(t *testing.T, ctx context.Context, db *sql.DB) string {
+	t.Helper()
+	var snapshot string
+	require.NoError(t, db.QueryRowContext(ctx, `SELECT json_build_object(
+'tables', (SELECT json_agg(tablename ORDER BY tablename) FROM pg_tables WHERE schemaname='public'),
+'sentinel', (SELECT json_agg(row_to_json(s) ORDER BY id) FROM public.master_sentinel s),
+'history', (SELECT json_agg(row_to_json(h) ORDER BY position) FROM public.cdn_go_schema_migrations h))::text`).Scan(&snapshot))
+	return snapshot
+}
+
+func assertLicenseEmptyDatabase(t *testing.T, ctx context.Context, db *sql.DB) {
+	t.Helper()
+	var tables int
+	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public'").Scan(&tables))
+	require.Zero(t, tables, "the empty license manifest must not create master GoWind tables or seed data")
+}
+
+func licenseTestAddress(t *testing.T) string {
+	t.Helper()
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	address := listener.Addr().String()
+	require.NoError(t, listener.Close())
+	return address
+}
+
+func writeLicenseProcessConfig(t *testing.T, dir, dsn, address string) {
+	t.Helper()
+	contents := fmt.Sprintf(`server:
+  rest:
+    addr: %q
+    timeout: 2s
+data:
+  database:
+    driver: postgres
+    source: %q
+    max_idle_connections: 1
+    max_open_connections: 2
+  redis:
+    addr: "127.0.0.1:0"
+logger:
+  type: std
+`, address, dsn)
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "fixture.yaml"), []byte(contents), 0600))
+}
+
+func licenseProcessEnvironment(masterDSN, licenseDSN string) []string {
+	var env []string
+	for _, entry := range os.Environ() {
+		name, _, _ := strings.Cut(entry, "=")
+		if strings.HasPrefix(name, "CDN_") || strings.HasPrefix(name, "GWA_") || strings.HasPrefix(name, "GOWIND_") || strings.HasPrefix(name, "PG") {
+			continue
+		}
+		env = append(env, entry)
+	}
+	env = append(env, "CDN_MASTER_DATABASE_DSN="+masterDSN, "CDN_MASTER_REDIS_ADDR=127.0.0.1:0", "CDN_LICENSE_REDIS_ADDR=127.0.0.1:0")
+	if licenseDSN != "" {
+		env = append(env, "CDN_LICENSE_DATABASE_DSN="+licenseDSN)
+	}
+	return env
+}
+
+func licenseTestCommand(ctx context.Context, env []string, command string, args ...string) *exec.Cmd {
+	cmd := exec.CommandContext(ctx, command, args...)
+	cmd.Env = env
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	cmd.Cancel = func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL) }
+	cmd.WaitDelay = 5 * time.Second
+	// 禁止将配置和连接凭据带入进程测试日志。 / Never expose configuration or connection credentials in process test output.
+	cmd.Stdout, cmd.Stderr = io.Discard, io.Discard
+	return cmd
+}
+
+type licenseTestProcess struct {
+	cmd     *exec.Cmd
+	output  bytes.Buffer
+	exited  chan struct{}
+	err     error
+	stopped sync.Once
+}
+
+func startLicenseTestProcess(t *testing.T, ctx context.Context, env []string, command string, args ...string) *licenseTestProcess {
+	t.Helper()
+	process := &licenseTestProcess{cmd: licenseTestCommand(ctx, env, command, args...), exited: make(chan struct{})}
+	process.cmd.Stdout, process.cmd.Stderr = &process.output, &process.output
+	require.NoError(t, process.cmd.Start())
+	go func() {
+		process.err = process.cmd.Wait()
+		close(process.exited)
+	}()
+	t.Cleanup(func() { process.stop(t) })
+	return process
+}
+
+func (p *licenseTestProcess) stop(t *testing.T) {
+	t.Helper()
+	p.stopped.Do(func() {
+		if err := p.cmd.Process.Signal(syscall.SIGTERM); err != nil && !errors.Is(err, os.ErrProcessDone) {
+			t.Errorf("stop license process: %v", err)
+		}
+		select {
+		case <-p.exited:
+			require.NoError(t, p.err, "license process must stop cleanly")
+		case <-time.After(10 * time.Second):
+			if err := syscall.Kill(-p.cmd.Process.Pid, syscall.SIGKILL); err != nil && !errors.Is(err, syscall.ESRCH) {
+				t.Errorf("kill license process group: %v", err)
+			}
+			select {
+			case <-p.exited:
+			case <-time.After(5 * time.Second):
+				t.Error("license process did not exit after termination")
+			}
+			t.Error("license process did not stop gracefully")
+		}
+	})
+}
+
+func waitLicenseHealth(t *testing.T, ctx context.Context, client *http.Client, process *licenseTestProcess, url string) {
+	t.Helper()
+	deadline := time.NewTimer(20 * time.Second)
+	defer deadline.Stop()
+	ticker := time.NewTicker(100 * time.Millisecond)
+	defer ticker.Stop()
+	for {
+		request, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+		require.NoError(t, err)
+		response, err := client.Do(request)
+		if err == nil {
+			var body struct {
+				Status string `json:"status"`
+			}
+			decodeErr := json.NewDecoder(io.LimitReader(response.Body, 4096)).Decode(&body)
+			require.NoError(t, response.Body.Close())
+			if response.StatusCode == http.StatusOK && decodeErr == nil && body.Status == "ok" {
+				return
+			}
+		}
+		select {
+		case <-process.exited:
+			t.Logf("license startup diagnostic: %s", process.diagnostic())
+			t.Fatalf("license process exited before health readiness: %v", process.err)
+		case <-ctx.Done():
+			t.Fatal("license process test timed out")
+		case <-deadline.C:
+			t.Fatal("license health did not become ready")
+		case <-ticker.C:
+		}
+	}
+}
+
+// 只在失败时输出内存诊断，并替换所有测试连接串和假密码。 / Emit in-memory failure diagnostics only after redacting test connection strings and fake passwords.
+func (p *licenseTestProcess) diagnostic() string {
+	replacements := []string{"Test-only-license-process-password", "[redacted]", "test-only-unused-password", "[redacted]"}
+	for _, entry := range p.cmd.Env {
+		name, value, _ := strings.Cut(entry, "=")
+		upper := strings.ToUpper(name)
+		if value != "" && (strings.Contains(upper, "DSN") || strings.Contains(upper, "PASSWORD") || strings.Contains(upper, "TOKEN") || strings.Contains(upper, "SECRET") || strings.Contains(upper, "KEY")) {
+			replacements = append(replacements, value, "[redacted]")
+		}
+	}
+	output := strings.NewReplacer(replacements...).Replace(p.output.String())
+	lines := strings.Split(output, "\n")
+	if len(lines) > 20 {
+		lines = lines[len(lines)-20:]
+	}
+	return strings.Join(lines, "\n")
+}

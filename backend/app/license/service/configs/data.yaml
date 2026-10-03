@@ -1,0 +1,8 @@
+data:
+  database:
+    driver: postgres
+    # 授权中心独立连接，仅从服务环境读取。 / Read the separate database from CDN_LICENSE_DATABASE_DSN.
+    source: ""
+    max_idle_connections: 5
+    max_open_connections: 10
+    connection_max_lifetime: 300s

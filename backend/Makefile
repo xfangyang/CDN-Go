@@ -85,7 +85,8 @@ api:
 # generate protobuf api OpenAPI v3 docs.
 openapi:
 	cd api && \
-	buf generate --template buf.admin.openapi.gen.yaml
+	buf generate --template buf.admin.openapi.gen.yaml && \
+	buf generate --template buf.license.openapi.gen.yaml
 
 # generate protobuf api Typescript code
 ts:

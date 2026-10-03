@@ -80,7 +80,9 @@ func TestM005NewEntClientMigrationCheck(t *testing.T) {
 	db, dsn := migrationStartupPostgres(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 40*time.Second)
 	defer cancel()
-	cfg := &conf.Bootstrap{Data: &conf.Data{Database: &conf.Data_Database{Driver: "postgres", Source: dsn}, Redis: &conf.Data_Redis{Addr: "127.0.0.1:1"}}}
+	t.Setenv("CDN_MASTER_DATABASE_DSN", dsn)
+	const staleDSN = "postgres://test_only_user:Test-only-stale-config-password@127.0.0.1:1/test_only_invalid?sslmode=disable"
+	cfg := &conf.Bootstrap{Data: &conf.Data{Database: &conf.Data_Database{Driver: "postgres", Source: staleDSN}, Redis: &conf.Data_Redis{Addr: "127.0.0.1:1"}}}
 	bootstrapCtx := bootstrap.NewContextWithParam(ctx, nil, cfg, bLogger.NopLogger())
 	runner, err := migrate.New(migrations.Files)
 	require.NoError(t, err)
@@ -95,6 +97,7 @@ func TestM005NewEntClientMigrationCheck(t *testing.T) {
 	require.NoError(t, runner.Check(ctx, db))
 	client, cleanup, err = NewEntClient(bootstrapCtx)
 	require.NoError(t, err)
+	require.Equal(t, staleDSN, bootstrapCtx.GetConfig().GetData().GetDatabase().GetSource(), "M0-06: environment overrides must survive cloned configuration without mutating the context")
 	require.NotNil(t, client)
 	require.NotNil(t, cleanup)
 	t.Cleanup(cleanup)

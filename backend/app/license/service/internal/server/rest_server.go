@@ -1,0 +1,115 @@
+package server
+
+import (
+	"context"
+	"fmt"
+	stdhttp "net/http"
+	"time"
+
+	"github.com/go-kratos/kratos/v2/errors"
+	"github.com/go-kratos/kratos/v2/middleware"
+	"github.com/go-kratos/kratos/v2/transport"
+	"github.com/go-kratos/kratos/v2/transport/http"
+	"github.com/gorilla/handlers"
+	"github.com/gorilla/mux"
+	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
+	"github.com/tx7do/kratos-bootstrap/bootstrap"
+	"github.com/tx7do/kratos-bootstrap/rpc"
+	"google.golang.org/protobuf/proto"
+
+	licensev1 "cdn-go/api/gen/go/license/admin/service/v1"
+	"cdn-go/app/license/service/internal/service"
+	"cdn-go/pkg/apicontract"
+	"cdn-go/pkg/routepolicy"
+)
+
+// NewRestServer 仅登记公开健康探针，启动前核验真实 mux 的完整路由。 / Register only the public health probe and validate the complete actual mux before startup.
+func NewRestServer(ctx *bootstrap.Context, health *service.HealthService) (*http.Server, error) {
+	if ctx == nil || health == nil {
+		return nil, fmt.Errorf("license REST context and health service are required")
+	}
+	registry, err := newRouteRegistry()
+	if err != nil {
+		return nil, err
+	}
+	inventory := routepolicy.NewHTTPRoutes()
+	server, err := createRestServer(ctx.GetConfig(), inventory, publicRouteMiddleware(registry))
+	if err != nil {
+		return nil, err
+	}
+	licensev1.RegisterHealthServiceHTTPServer(server, health)
+	if err = validateRoutes(registry, inventory); err != nil {
+		return nil, err
+	}
+	return server, nil
+}
+
+func newRouteRegistry() (*routepolicy.Registry, error) {
+	return routepolicy.New([]routepolicy.Route{{Method: stdhttp.MethodGet, Path: "/healthz", Operation: licensev1.OperationHealthServiceHealth, Public: true, Portal: routepolicy.PortalPublic}})
+}
+
+func validateRoutes(registry *routepolicy.Registry, inventory *routepolicy.HTTPRoutes) error {
+	routes, err := inventory.Endpoints()
+	if err != nil {
+		return err
+	}
+	return registry.ValidateRoutes(routes)
+}
+
+// createRestServer 保留上游 REST 配置，同时隔离全局 mux 和诊断入口。 / Preserve upstream REST transport settings while isolating the global mux and diagnostics.
+func createRestServer(cfg *conf.Bootstrap, inventory *routepolicy.HTTPRoutes, ms ...middleware.Middleware) (*http.Server, error) {
+	if cfg == nil || cfg.GetServer().GetRest() == nil {
+		return nil, fmt.Errorf("license REST configuration is required")
+	}
+	copied := proto.Clone(cfg).(*conf.Bootstrap)
+	cors := copied.Server.Rest.Cors
+	copied.Server.Rest.Cors = nil
+	copied.Server.Rest.EnablePprof = false
+	copied.Server.Rest.EnableSwagger = false
+	server, err := rpc.CreateRestServer(copied, ms...)
+	if err != nil {
+		return nil, err
+	}
+	http.ErrorEncoder(apicontract.ErrorEncoder)(server)
+	server.ReadHeaderTimeout = 5 * time.Second
+	router, ok := server.Handler.(*mux.Router)
+	if !ok {
+		return nil, fmt.Errorf("license REST requires the actual mux router, received %T", server.Handler)
+	}
+	router.NotFoundHandler = stdhttp.HandlerFunc(func(w stdhttp.ResponseWriter, r *stdhttp.Request) {
+		apicontract.ErrorEncoder(w, r, errors.NotFound("NOT_FOUND", "资源不存在"))
+	})
+	router.MethodNotAllowedHandler = stdhttp.HandlerFunc(func(w stdhttp.ResponseWriter, r *stdhttp.Request) {
+		apicontract.ErrorEncoder(w, r, errors.New(stdhttp.StatusMethodNotAllowed, "METHOD_NOT_ALLOWED", "请求方法不受支持"))
+	})
+	server.Handler = inventory.Capture(router)
+	if cors != nil {
+		options := []handlers.CORSOption{handlers.AllowedHeaders(cors.Headers), handlers.AllowedMethods(cors.Methods), handlers.AllowedOrigins(cors.Origins)}
+		if cors.GetAllowCredentials() {
+			options = append(options, handlers.AllowCredentials())
+		}
+		server.Handler = handlers.CORS(options...)(server.Handler)
+	}
+	return server, nil
+}
+
+// publicRouteMiddleware 拒绝未声明或受保护的入口；M0-06 尚无授权业务。 / Reject undeclared or protected endpoints until licensing authorization is implemented.
+func publicRouteMiddleware(registry *routepolicy.Registry) middleware.Middleware {
+	return func(next middleware.Handler) middleware.Handler {
+		return func(ctx context.Context, request any) (any, error) {
+			tr, ok := transport.FromServerContext(ctx)
+			if !ok {
+				return nil, errors.Forbidden("UNDECLARED_ROUTE", "接口未声明公开访问")
+			}
+			httpTransport, ok := tr.(*http.Transport)
+			if !ok || httpTransport.Request() == nil {
+				return nil, errors.Forbidden("UNDECLARED_ROUTE", "接口未声明公开访问")
+			}
+			route, ok := registry.Lookup(httpTransport.Request().Method, httpTransport.PathTemplate())
+			if !ok || !route.Public || route.Portal != routepolicy.PortalPublic || route.Operation != httpTransport.Operation() {
+				return nil, errors.Forbidden("UNDECLARED_ROUTE", "接口未声明公开访问")
+			}
+			return next(ctx, request)
+		}
+	}
+}

@@ -1,8 +1,8 @@
 package data
 
 import (
-	"fmt"
 	cdnConf "cdn-go/api/gen/go/cdn/conf/v1"
+	"fmt"
 	"time"
 
 	"github.com/redis/go-redis/v9"
@@ -16,6 +16,7 @@ import (
 
 	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 
+	"cdn-go/pkg/appconfig"
 	"cdn-go/pkg/oss"
 	"cdn-go/pkg/serviceid"
 )
@@ -31,6 +32,8 @@ func NewRedisClient(ctx *bootstrap.Context) (*redis.Client, func(), error) {
 		return nil, func() {}, nil
 	}
 
+	// 在读取连接字段前覆盖本次副本，不依赖装配阶段的临时配置。 / Override the consumed clone before reading connection fields.
+	appconfig.ApplyEnvironment(cfg, "CDN_MASTER")
 	l := ctx.NewLoggerHelper("redis/data/admin-service")
 
 	cli := redisClient.NewClient(cfg.Data, klog.NewHelper(bLogger.AsKratosLogger(l)))

@@ -20,6 +20,10 @@ managed:
     - file_option: go_package_prefix
       value: cdn-go/api/gen/go
 
+    - file_option: go_package
+      path: license/admin/service/v1
+      value: cdn-go/api/gen/go/license/admin/service/v1;licenseadminpb
+
     # per-directory go_package options
     # value第一部分是生成代码的包路径，第二部分是go包名。
     - file_option: go_package

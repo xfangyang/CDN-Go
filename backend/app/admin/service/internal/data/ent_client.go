@@ -17,14 +17,20 @@ import (
 
 // NewEntClient 只读核验版本化迁移后创建客户端，不自动建表。 / Check versioned migrations before constructing the client; never create schema at startup.
 func NewEntClient(ctx *bootstrap.Context) (*entCrud.EntClient[*ent.Client], func(), error) {
-	if ctx == nil || ctx.GetConfig() == nil {
+	if ctx == nil {
 		return nil, nil, fmt.Errorf("database bootstrap configuration is required")
 	}
+	cfg := ctx.GetConfig()
+	if cfg == nil {
+		return nil, nil, fmt.Errorf("database bootstrap configuration is required")
+	}
+	// GetConfig 返回副本，环境覆盖后必须继续使用同一份配置。 / GetConfig returns a clone; consume the same config after environment overrides.
+	appconfig.ApplyEnvironment(cfg, "CDN_MASTER")
 	runner, err := migrate.New(migrations.Files)
 	if err != nil {
 		return nil, nil, fmt.Errorf("validate embedded master migrations: %w", err)
 	}
-	driver, err := appconfig.OpenDatabase(ctx.Context(), ctx.GetConfig().GetData().GetDatabase())
+	driver, err := appconfig.OpenDatabase(ctx.Context(), cfg.GetData().GetDatabase())
 	if err != nil {
 		return nil, nil, err
 	}

@@ -1,0 +1,6 @@
+server:
+  rest:
+    addr: "127.0.0.1:7790"
+    timeout: 10s
+    middleware:
+      enable_recovery: true

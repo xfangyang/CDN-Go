@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package license.admin.service.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+// HealthService 只报告授权中心进程健康，不代表业务授权可用。 / HealthService reports process health, not licensing readiness.
+service HealthService {
+  // Health 是显式公开的进程探针。 / Health is an explicitly public process probe.
+  rpc Health(google.protobuf.Empty) returns (HealthResponse) {
+    option (google.api.http) = {get: "/healthz"};
+  }
+}
+
+// HealthResponse 返回进程状态。 / HealthResponse contains process status.
+message HealthResponse {
+  string status = 1;
+}

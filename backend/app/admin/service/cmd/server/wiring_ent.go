@@ -2,7 +2,6 @@ package main
 
 import (
 	cdnConf "cdn-go/api/gen/go/cdn/conf/v1"
-	"cdn-go/pkg/appconfig"
 	"cdn-go/pkg/diagnostics"
 	"cdn-go/pkg/routepolicy"
 	"fmt"
@@ -68,7 +67,6 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 
 	// ═══════════════════════ 一、基础设施 ═══════════════════════
 
-	appconfig.ApplyEnvironment(ctx.GetConfig(), "CDN_MASTER")
 	entClient, cleanupEnt, err := data.NewEntClient(ctx)
 	if err != nil {
 		rollback()
