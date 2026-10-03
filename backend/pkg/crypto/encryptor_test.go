@@ -11,7 +11,7 @@ package crypto
 // 各未初始化态用例会通过 requireGlobalEncryptorUnitinitialized 探测到
 // 已初始化并跳过（t.Skip），保证任何顺序下测试套件稳定。
 //
-// 未初始化语义是部署安全契约的一部分：GOWIND_CRYPTO_KEY 未配置时，
+// 未初始化语义是部署安全契约的一部分：CDN_GO_CRYPTO_KEY 未配置时，
 // 加解密能力整体降级为透明直通，且签名能力必须显式报错（见 hmac_test.go），
 // 而不是静默产出可伪造的签名。
 

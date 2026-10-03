@@ -7,8 +7,8 @@ import (
 	"github.com/tx7do/go-crud/viewer"
 	"go.opentelemetry.io/otel/trace"
 
-	appViewer "go-wind-admin/pkg/entgo/viewer"
-	"go-wind-admin/pkg/metadata"
+	appViewer "cdn-go/pkg/entgo/viewer"
+	"cdn-go/pkg/metadata"
 )
 
 // Server 设置 Ent Viewer 到 Context 中的中间件

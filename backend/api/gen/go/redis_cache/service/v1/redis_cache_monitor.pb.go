@@ -338,8 +338,8 @@ const file_redis_cache_service_v1_redis_cache_monitor_proto_rawDesc = "" +
 	"clientName\"\x1d\n" +
 	"\x1bGetRedisCacheMonitorRequest2\x87\x01\n" +
 	"\x18RedisCacheMonitorService\x12k\n" +
-	"\x03Get\x123.redis_cache.service.v1.GetRedisCacheMonitorRequest\x1a-.redis_cache.service.v1.RedisCacheMonitorInfo\"\x00B\xe8\x01\n" +
-	"\x1acom.redis_cache.service.v1B\x16RedisCacheMonitorProtoP\x01Z<go-wind-admin/api/gen/go/redis_cache/service/v1;rediscachepb\xa2\x02\x03RSX\xaa\x02\x15RedisCache.Service.V1\xca\x02\x15RedisCache\\Service\\V1\xe2\x02!RedisCache\\Service\\V1\\GPBMetadata\xea\x02\x17RedisCache::Service::V1b\x06proto3"
+	"\x03Get\x123.redis_cache.service.v1.GetRedisCacheMonitorRequest\x1a-.redis_cache.service.v1.RedisCacheMonitorInfo\"\x00B\xe1\x01\n" +
+	"\x1acom.redis_cache.service.v1B\x16RedisCacheMonitorProtoP\x01Z5cdn-go/api/gen/go/redis_cache/service/v1;rediscachepb\xa2\x02\x03RSX\xaa\x02\x15RedisCache.Service.V1\xca\x02\x15RedisCache\\Service\\V1\xe2\x02!RedisCache\\Service\\V1\\GPBMetadata\xea\x02\x17RedisCache::Service::V1b\x06proto3"
 
 var (
 	file_redis_cache_service_v1_redis_cache_monitor_proto_rawDescOnce sync.Once

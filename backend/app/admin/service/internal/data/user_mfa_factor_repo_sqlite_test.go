@@ -8,9 +8,9 @@ import (
 	"github.com/stretchr/testify/require"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	entUserMfaFactor "go-wind-admin/app/admin/service/internal/data/ent/usermfafactor"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	entUserMfaFactor "cdn-go/app/admin/service/internal/data/ent/usermfafactor"
+	"cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // newUserMfaFactorRepoSqlite 用 enttest helper 构造 UserMfaFactorRepo，

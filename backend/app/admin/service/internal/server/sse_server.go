@@ -6,14 +6,13 @@ import (
 
 	sseServer "github.com/tx7do/kratos-transport/transport/sse"
 
-	"go-wind-admin/app/admin/service/internal/service"
+	"cdn-go/app/admin/service/internal/service"
 )
 
 // NewSseServer creates a new SSE server.
 func NewSseServer(
 	ctx *bootstrap.Context,
 	internalMessageService *service.InternalMessageService,
-	aiChatService *service.AiChatService,
 ) *sseServer.Server {
 	cfg := ctx.GetConfig()
 
@@ -27,11 +26,6 @@ func NewSseServer(
 	)
 
 	internalMessageService.RegisterInternalMessagePublisher(srv)
-
-	// 同一个 sse.Server 实例同时充当 AI 对话 chunk 的发布者（AiChatPublisher 接口）。
-	if aiChatService != nil {
-		aiChatService.RegisterAiChatPublisher(srv)
-	}
 
 	//srv.CreateStream("test")
 

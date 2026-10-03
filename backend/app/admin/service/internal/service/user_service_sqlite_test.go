@@ -28,6 +28,7 @@ package service
 import (
 	"context"
 	"fmt"
+	kerrors "github.com/go-kratos/kratos/v2/errors"
 	"testing"
 
 	"github.com/alicebob/miniredis/v2"
@@ -40,17 +41,17 @@ import (
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 
-	"go-wind-admin/app/admin/service/internal/data"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	"cdn-go/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data/enttest"
 
 	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
-	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
 
-	"go-wind-admin/pkg/constants"
-	"go-wind-admin/pkg/middleware/auth"
+	"cdn-go/pkg/constants"
+	"cdn-go/pkg/middleware/auth"
 )
 
 // userServiceUserRepoStub 是 UserService 测试专用的 data.UserRepo 桩：
@@ -447,7 +448,7 @@ func TestUserServiceSqlite_CreateGuards(t *testing.T) {
 		},
 	})
 	require.Error(t, err)
-	require.True(t, adminV1.IsBadRequest(err), "租户操作人请求 SYSTEM 角色应被类型过滤拒绝")
+	require.Equal(t, "NONZERO_TENANT", kerrors.Reason(err), "R-AUTH-07: 非零租户操作人先被拒绝")
 	require.Nil(t, resp)
 }
 
@@ -507,9 +508,7 @@ func TestUserServiceSqlite_CreatePlatform(t *testing.T) {
 	require.Equal(t, 2, e.credentialCount(t), "弱密码不应落库")
 }
 
-// TestUserServiceSqlite_CreateTenant 验证租户操作人的创建路径：
-// 请求被改写为操作人租户（TenantId 覆盖 + TENANT 类型角色过滤），
-// 凭证行绑定租户并可用默认密码校验。
+// R-AUTH-07: 非零租户操作人不能创建用户或凭证。
 func TestUserServiceSqlite_CreateTenant(t *testing.T) {
 	e := newUserServiceForTest(t)
 	tenantID := e.seedUserSvcTenant(t, "UserService 创建租户", "USERSVC_TENANT_CREATE")
@@ -523,16 +522,10 @@ func TestUserServiceSqlite_CreateTenant(t *testing.T) {
 			RoleIds:  []uint32{tenantRoleID},
 		},
 	})
-	require.NoError(t, err, "租户内创建应成功")
-	require.Equal(t, 1, e.credentialCount(t), "应恰好落库一条租户凭证")
-	// 记录的创建请求：TenantId 被强制覆盖为操作人租户。
-	require.Len(t, e.stub.creates, 1)
-	require.Equal(t, tenantID, e.stub.creates[0].Data.GetTenantId(), "请求租户应被覆盖为操作人租户")
-	matched, ferr := e.findCred(t, tenantID, "usersvc-tenant-created", constants.DefaultUserPassword)
-	require.NoError(t, ferr, "租户凭证应能以默认密码通过校验")
-	require.Equal(t, uint32(66001), matched)
-	_, ferr = e.findCred(t, 0, "usersvc-tenant-created", constants.DefaultUserPassword)
-	require.Error(t, ferr, "平台(0)上下文不应命中租户凭证")
+	require.Equal(t, "NONZERO_TENANT", kerrors.Reason(err))
+	require.Zero(t, e.credentialCount(t))
+	require.Empty(t, e.stub.creates, "被拒绝的请求不得触达用户仓储")
+
 }
 
 // TestUserServiceSqlite_UpdatePasswordReset 验证 Update 的密码重置与注入：
@@ -616,7 +609,7 @@ func TestUserServiceSqlite_UpdatePasswordReset(t *testing.T) {
 		},
 	})
 	require.Error(t, err)
-	require.True(t, adminV1.IsForbidden(err), "跨租户重置应 403")
+	require.Equal(t, "NONZERO_TENANT", kerrors.Reason(err), "R-AUTH-07: 非零租户操作人不能更新用户")
 	require.Nil(t, resp)
 	_, ferr = e.findCred(t, tenantB, "usersvc-cross-tenant-target", constants.DefaultUserPassword)
 	require.NoError(t, ferr, "跨租户目标的密码不应被改动")

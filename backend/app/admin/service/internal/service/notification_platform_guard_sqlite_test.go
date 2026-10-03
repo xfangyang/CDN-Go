@@ -16,15 +16,15 @@ import (
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	"github.com/tx7do/go-utils/trans"
 
-	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
-	notificationChannelV1 "go-wind-admin/api/gen/go/notification_channel/service/v1"
+	notificationV1 "cdn-go/api/gen/go/notification/service/v1"
+	notificationChannelV1 "cdn-go/api/gen/go/notification_channel/service/v1"
 
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	"cdn-go/app/admin/service/internal/data/enttest"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 
-	"go-wind-admin/pkg/middleware/auth"
+	"cdn-go/pkg/middleware/auth"
 )
 
 // tenantAdminCtx 一个企业版租户管理员的令牌上下文：ita=true、ipa 缺省为假。

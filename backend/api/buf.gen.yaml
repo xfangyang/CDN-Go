@@ -18,55 +18,46 @@ managed:
     # global go_package_prefix option
     # 如果没有在各目录下单独配置go_package，则会使用该前缀。
     - file_option: go_package_prefix
-      value: go-wind-admin/api/gen/go
+      value: cdn-go/api/gen/go
 
     # per-directory go_package options
     # value第一部分是生成代码的包路径，第二部分是go包名。
     - file_option: go_package
       path: admin/service/v1
-      value: go-wind-admin/api/gen/go/admin/service/v1;adminpb
+      value: cdn-go/api/gen/go/admin/service/v1;adminpb
     - file_option: go_package
       path: audit/service/v1
-      value: go-wind-admin/api/gen/go/audit/service/v1;auditpb
+      value: cdn-go/api/gen/go/audit/service/v1;auditpb
     - file_option: go_package
       path: access_key/service/v1
-      value: go-wind-admin/api/gen/go/access_key/service/v1;accesskeypb
+      value: cdn-go/api/gen/go/access_key/service/v1;accesskeypb
     - file_option: go_package
       path: authentication/service/v1
-      value: go-wind-admin/api/gen/go/authentication/service/v1;authenticationpb
+      value: cdn-go/api/gen/go/authentication/service/v1;authenticationpb
     - file_option: go_package
       path: dict/service/v1
-      value: go-wind-admin/api/gen/go/dict/service/v1;dictpb
+      value: cdn-go/api/gen/go/dict/service/v1;dictpb
     - file_option: go_package
       path: storage/service/v1
-      value: go-wind-admin/api/gen/go/storage/service/v1;storagepb
+      value: cdn-go/api/gen/go/storage/service/v1;storagepb
     - file_option: go_package
       path: internal_message/service/v1
-      value: go-wind-admin/api/gen/go/internal_message/service/v1;internalmessagepb
+      value: cdn-go/api/gen/go/internal_message/service/v1;internalmessagepb
     - file_option: go_package
       path: permission/service/v1
-      value: go-wind-admin/api/gen/go/permission/service/v1;permissionpb
-    - file_option: go_package
-      path: task/service/v1
-      value: go-wind-admin/api/gen/go/task/service/v1;taskpb
+      value: cdn-go/api/gen/go/permission/service/v1;permissionpb
     - file_option: go_package
       path: identity/service/v1
-      value: go-wind-admin/api/gen/go/identity/service/v1;identitypb
+      value: cdn-go/api/gen/go/identity/service/v1;identitypb
     - file_option: go_package
       path: resource/service/v1
-      value: go-wind-admin/api/gen/go/permission/service/v1;resourcepb
+      value: cdn-go/api/gen/go/permission/service/v1;resourcepb
     - file_option: go_package
       path: redis_cache/service/v1
-      value: go-wind-admin/api/gen/go/redis_cache/service/v1;rediscachepb
-    - file_option: go_package
-      path: script/service/v1
-      value: go-wind-admin/api/gen/go/script/service/v1;scriptpb
+      value: cdn-go/api/gen/go/redis_cache/service/v1;rediscachepb
     - file_option: go_package
       path: config/service/v1
-      value: go-wind-admin/api/gen/go/config/service/v1;configpb
-    - file_option: go_package
-      path: ai/service/v1
-      value: go-wind-admin/api/gen/go/ai/service/v1;aipb
+      value: cdn-go/api/gen/go/config/service/v1;configpb
 
 plugins:
   # generate go code

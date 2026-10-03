@@ -13,7 +13,7 @@ import (
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 )
 
 const (

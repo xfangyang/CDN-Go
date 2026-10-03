@@ -13,10 +13,10 @@ import (
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 
-	auditV1 "go-wind-admin/api/gen/go/audit/service/v1"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	entApiAuditLog "go-wind-admin/app/admin/service/internal/data/ent/apiauditlog"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	auditV1 "cdn-go/api/gen/go/audit/service/v1"
+	"cdn-go/app/admin/service/internal/data/ent"
+	entApiAuditLog "cdn-go/app/admin/service/internal/data/ent/apiauditlog"
+	"cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // newApiAuditLogRepoSqlite 用 enttest helper 构造一个可直接做 CRUD 的 ApiAuditLogRepo，

@@ -14,9 +14,9 @@ import (
 
 	"github.com/tx7do/go-crud/viewer"
 
-	ent "go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/orgunit"
-	_ "go-wind-admin/app/admin/service/internal/data/ent/runtime"
+	ent "cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/orgunit"
+	_ "cdn-go/app/admin/service/internal/data/ent/runtime"
 )
 
 // mockScopeViewer 测试用 ViewerContext：可分别指定用户/租户/数据范围。

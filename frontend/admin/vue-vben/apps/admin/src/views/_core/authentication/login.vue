@@ -85,16 +85,6 @@ const formSchema = computed((): VbenFormSchema[] => {
     {
       component: 'VbenInput',
       componentProps: {
-        placeholder: $t('authentication.tenantCode'),
-        autocomplete: 'off',
-      },
-      fieldName: 'tenant_code',
-      label: $t('authentication.tenantCode'),
-      rules: z.optional(z.string()),
-    },
-    {
-      component: 'VbenInput',
-      componentProps: {
         placeholder: $t('authentication.usernameTip'),
         autocomplete: 'username',
       },

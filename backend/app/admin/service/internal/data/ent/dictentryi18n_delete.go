@@ -3,9 +3,9 @@
 package ent
 
 import (
+	"cdn-go/app/admin/service/internal/data/ent/dictentryi18n"
+	"cdn-go/app/admin/service/internal/data/ent/predicate"
 	"context"
-	"go-wind-admin/app/admin/service/internal/data/ent/dictentryi18n"
-	"go-wind-admin/app/admin/service/internal/data/ent/predicate"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"

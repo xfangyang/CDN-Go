@@ -3,12 +3,6 @@
  * 导出所有业务模块的 hooks 及其枚举工具函数
  */
 
-// AI 模块
-export * from './ai-chat';
-export * from './ai-knowledge';
-export * from './ai-provider';
-export * from './ai-content';
-
 // 管理门户相关
 export * from './admin-portal';
 
@@ -51,7 +45,6 @@ export * from './policy-evaluation-log';
 
 export * from './access_key';
 export * from './position';
-export * from './plan';
 export * from './redis-cache-monitor';
 
 // 在线会话
@@ -69,14 +62,8 @@ export * from './notification-rule';
 export * from './role';
 // 通用枚举与工具函数
 export * from './shared';
-export * from './task';
-// 租户管理
-export * from './tenant';
 // 用户相关
 export * from './user';
 
 // 用户个人资料
 export * from './user-profile';
-
-// 脚本管理
-export * from './script';

@@ -7,8 +7,8 @@
 package adminpb
 
 import (
+	v1 "cdn-go/api/gen/go/authentication/service/v1"
 	_ "github.com/google/gnostic/openapiv3"
-	v1 "go-wind-admin/api/gen/go/authentication/service/v1"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -38,8 +38,8 @@ const file_admin_service_v1_i_mfa_proto_rawDesc = "" +
 	"\n" +
 	"DisableMFA\x12,.authentication.service.v1.DisableMFARequest\x1a\x16.google.protobuf.Empty\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/admin/v1/mfa/disable\x12\x83\x01\n" +
 	"\x0fRevokeMFADevice\x121.authentication.service.v1.RevokeMFADeviceRequest\x1a\x16.google.protobuf.Empty\"%\x82\xd3\xe4\x93\x02\x1f*\x1d/admin/v1/mfa/{credential_id}\x12\x9a\x01\n" +
-	"\x12VerifyMFAChallenge\x124.authentication.service.v1.VerifyMFAChallengeRequest\x1a(.authentication.service.v1.LoginResponse\"$\xbaG\x02Z\x00\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/admin/v1/mfa/verifyB\xb6\x01\n" +
-	"\x14com.admin.service.v1B\tIMfaProtoP\x01Z1go-wind-admin/api/gen/go/admin/service/v1;adminpb\xa2\x02\x03ASX\xaa\x02\x10Admin.Service.V1\xca\x02\x10Admin\\Service\\V1\xe2\x02\x1cAdmin\\Service\\V1\\GPBMetadata\xea\x02\x12Admin::Service::V1b\x06proto3"
+	"\x12VerifyMFAChallenge\x124.authentication.service.v1.VerifyMFAChallengeRequest\x1a(.authentication.service.v1.LoginResponse\"$\xbaG\x02Z\x00\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/admin/v1/mfa/verifyB\xaf\x01\n" +
+	"\x14com.admin.service.v1B\tIMfaProtoP\x01Z*cdn-go/api/gen/go/admin/service/v1;adminpb\xa2\x02\x03ASX\xaa\x02\x10Admin.Service.V1\xca\x02\x10Admin\\Service\\V1\xe2\x02\x1cAdmin\\Service\\V1\\GPBMetadata\xea\x02\x12Admin::Service::V1b\x06proto3"
 
 var file_admin_service_v1_i_mfa_proto_goTypes = []any{
 	(*v1.GetMFAStatusRequest)(nil),         // 0: authentication.service.v1.GetMFAStatusRequest

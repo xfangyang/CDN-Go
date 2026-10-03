@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"go-wind-admin/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data"
 )
 
 // webhookStyle 一条 WEBHOOK 渠道的"出站风格"：签名怎么算、签名放哪、用什么判对端收下了没有。

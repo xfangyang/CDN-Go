@@ -10,14 +10,14 @@ import (
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 	"google.golang.org/protobuf/types/known/emptypb"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
-	notificationChannelV1 "go-wind-admin/api/gen/go/notification_channel/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	notificationV1 "cdn-go/api/gen/go/notification/service/v1"
+	notificationChannelV1 "cdn-go/api/gen/go/notification_channel/service/v1"
 
-	"go-wind-admin/pkg/mailtext"
-	"go-wind-admin/pkg/middleware/auth"
+	"cdn-go/pkg/mailtext"
+	"cdn-go/pkg/middleware/auth"
 
-	"go-wind-admin/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data"
 )
 
 // NotificationChannelService 通知渠道管理（平台级配置）。

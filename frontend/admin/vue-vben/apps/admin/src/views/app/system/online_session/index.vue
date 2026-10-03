@@ -69,12 +69,6 @@ const gridOptions: VxeGridProps<OnlineSession> = {
     { title: $t('ui.table.seq'), type: 'seq', width: 50 },
     { title: $t('page.onlineSession.username'), field: 'username', minWidth: 120 },
     {
-      title: $t('page.onlineSession.tenant'),
-      field: 'tenantId',
-      width: 90,
-      slots: { default: 'tenant' },
-    },
-    {
       title: $t('page.onlineSession.clientType'),
       field: 'clientType',
       width: 100,
@@ -147,12 +141,6 @@ async function handleForceLogout(row: OnlineSession) {
         <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="export" />
       </template>
 
-      <template #tenant="{ row }">
-        <a-tag v-if="(row.tenantId ?? 0) === 0">
-          {{ $t('page.onlineSession.platform') }}
-        </a-tag>
-        <span v-else>#{{ row.tenantId }}</span>
-      </template>
       <template #clientType="{ row }">
         <a-tag :color="clientTagColor(row.clientType)">
           {{

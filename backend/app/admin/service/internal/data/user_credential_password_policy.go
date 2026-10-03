@@ -4,11 +4,11 @@ import (
 	"context"
 	"encoding/json"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/usercredential"
-	passwordPolicy "go-wind-admin/pkg/password"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/usercredential"
+	passwordPolicy "cdn-go/pkg/password"
 )
 
 func usercredentialTypePasswordHash() usercredential.CredentialType {

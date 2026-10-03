@@ -10,14 +10,15 @@ import (
 	"google.golang.org/genproto/protobuf/field_mask"
 	"google.golang.org/protobuf/types/known/emptypb"
 
-	"go-wind-admin/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
 
-	"go-wind-admin/pkg/middleware/auth"
-	"go-wind-admin/pkg/oss"
+	"cdn-go/pkg/middleware/auth"
+	"cdn-go/pkg/oss"
+	"cdn-go/pkg/singletenant"
 )
 
 type UserProfileService struct {
@@ -30,7 +31,7 @@ type UserProfileService struct {
 	// notifier 是唯一的对外通知出口（邮箱绑定验证码邮件），渠道选择与 SMTP 细节不外泄。
 	notifier   Notifier
 	vcodeCache *data.VCodeCache
-	mc         *oss.MinIOClient
+	mc         oss.Store
 
 	log *bLogger.Helper
 }
@@ -43,7 +44,7 @@ func NewUserProfileService(
 	authenticator *data.Authenticator,
 	notifier Notifier,
 	vcodeCache *data.VCodeCache,
-	mc *oss.MinIOClient,
+	mc oss.Store,
 ) *UserProfileService {
 	return &UserProfileService{
 		log:                ctx.NewLoggerHelper("user-profile/service/admin-service"),
@@ -89,6 +90,24 @@ func (s *UserProfileService) UpdateUser(ctx context.Context, req *identityV1.Upd
 	// 获取操作人信息
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
+		return nil, err
+	}
+
+	// R-AUTH-07: profile updates must not bypass the account tenant guard.
+	if req.Data == nil {
+		return nil, adminV1.ErrorBadRequest("invalid parameter")
+	}
+	if err := singletenant.Validate(uint64(operator.GetTenantId())); err != nil {
+		return nil, err
+	}
+	if err := singletenant.Validate(uint64(req.Data.GetTenantId())); err != nil {
+		return nil, err
+	}
+	user, err := s.userRepo.Get(ctx, &identityV1.GetUserRequest{QueryBy: &identityV1.GetUserRequest_Id{Id: operator.GetUserId()}})
+	if err != nil {
+		return nil, err
+	}
+	if err = singletenant.Validate(uint64(user.GetTenantId())); err != nil {
 		return nil, err
 	}
 
@@ -140,6 +159,7 @@ func (s *UserProfileService) DeleteAvatar(ctx context.Context, _ *emptypb.Empty)
 	}
 
 	if err = s.userRepo.Update(ctx, &identityV1.UpdateUserRequest{
+		Id: operator.UserId,
 		Data: &identityV1.User{
 			Id:     trans.Ptr(operator.UserId),
 			Avatar: trans.Ptr(""),
@@ -199,6 +219,7 @@ func (s *UserProfileService) UploadAvatar(ctx context.Context, req *identityV1.U
 	}
 
 	if err = s.userRepo.Update(ctx, &identityV1.UpdateUserRequest{
+		Id: operator.UserId,
 		Data: &identityV1.User{
 			Id:     trans.Ptr(operator.UserId),
 			Avatar: trans.Ptr(avatarURL),
@@ -207,7 +228,7 @@ func (s *UserProfileService) UploadAvatar(ctx context.Context, req *identityV1.U
 			Paths: []string{"avatar"},
 		},
 	}); err != nil {
-		s.log.Errorf(ctx, "delete user avatar failed [%s]", err.Error())
+		s.log.Errorf(ctx, "update uploaded user avatar failed [%s]", err.Error())
 		return nil, err
 	}
 

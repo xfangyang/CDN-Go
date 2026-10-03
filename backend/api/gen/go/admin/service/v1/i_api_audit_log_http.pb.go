@@ -7,11 +7,11 @@
 package adminpb
 
 import (
+	v11 "cdn-go/api/gen/go/audit/service/v1"
 	context "context"
 	http "github.com/go-kratos/kratos/v2/transport/http"
 	binding "github.com/go-kratos/kratos/v2/transport/http/binding"
 	v1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
-	v11 "go-wind-admin/api/gen/go/audit/service/v1"
 )
 
 // This is a compile-time assertion to ensure that this generated file
@@ -33,11 +33,11 @@ type ApiAuditLogServiceHTTPServer interface {
 
 func RegisterApiAuditLogServiceHTTPServer(s *http.Server, srv ApiAuditLogServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/admin/v1/api-audit-logs", _ApiAuditLogService_List7_HTTP_Handler(srv))
-	r.GET("/admin/v1/api-audit-logs/{id}", _ApiAuditLogService_Get5_HTTP_Handler(srv))
+	r.GET("/admin/v1/api-audit-logs", _ApiAuditLogService_List2_HTTP_Handler(srv))
+	r.GET("/admin/v1/api-audit-logs/{id}", _ApiAuditLogService_Get2_HTTP_Handler(srv))
 }
 
-func _ApiAuditLogService_List7_HTTP_Handler(srv ApiAuditLogServiceHTTPServer) func(ctx http.Context) error {
+func _ApiAuditLogService_List2_HTTP_Handler(srv ApiAuditLogServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -56,7 +56,7 @@ func _ApiAuditLogService_List7_HTTP_Handler(srv ApiAuditLogServiceHTTPServer) fu
 	}
 }
 
-func _ApiAuditLogService_Get5_HTTP_Handler(srv ApiAuditLogServiceHTTPServer) func(ctx http.Context) error {
+func _ApiAuditLogService_Get2_HTTP_Handler(srv ApiAuditLogServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.GetApiAuditLogRequest
 		if err := ctx.BindQuery(&in); err != nil {

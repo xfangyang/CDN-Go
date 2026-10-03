@@ -17,17 +17,17 @@ import (
 	"github.com/tx7do/go-utils/copierutil"
 	"github.com/tx7do/go-utils/mapper"
 
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/menu"
-	"go-wind-admin/app/admin/service/internal/data/ent/predicate"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/menu"
+	"cdn-go/app/admin/service/internal/data/ent/predicate"
 
 	"github.com/tx7do/go-utils/trans"
 	"google.golang.org/protobuf/proto"
 
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
-	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
 
-	"go-wind-admin/pkg/constants"
+	"cdn-go/pkg/constants"
 )
 
 type MenuRepo struct {

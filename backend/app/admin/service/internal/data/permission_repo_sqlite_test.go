@@ -13,12 +13,12 @@ import (
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	entCrud "github.com/tx7do/go-crud/entgo"
 
-	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/permission"
-	"go-wind-admin/app/admin/service/internal/data/ent/permissionapi"
-	"go-wind-admin/app/admin/service/internal/data/ent/permissionmenu"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/permission"
+	"cdn-go/app/admin/service/internal/data/ent/permissionapi"
+	"cdn-go/app/admin/service/internal/data/ent/permissionmenu"
+	"cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // newPermissionRepoSqlite 在给定 enttest client 上白盒构造 PermissionRepo。

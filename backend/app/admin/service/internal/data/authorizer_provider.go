@@ -9,13 +9,13 @@ import (
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
-	"go-wind-admin/app/admin/service/cmd/server/assets"
+	"cdn-go/app/admin/service/cmd/server/assets"
 
-	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
 
-	"go-wind-admin/pkg/authorizer"
-	"go-wind-admin/pkg/constants"
-	appViewer "go-wind-admin/pkg/entgo/viewer"
+	"cdn-go/pkg/authorizer"
+	"cdn-go/pkg/constants"
+	appViewer "cdn-go/pkg/entgo/viewer"
 )
 
 // AuthorizerProvider 权限数据提供者

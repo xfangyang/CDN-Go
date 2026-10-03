@@ -11,14 +11,14 @@ import (
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	notificationV1 "cdn-go/api/gen/go/notification/service/v1"
 
-	"go-wind-admin/app/admin/service/internal/data"
-	"go-wind-admin/pkg/constants"
-	appViewer "go-wind-admin/pkg/entgo/viewer"
-	"go-wind-admin/pkg/mailtext"
-	"go-wind-admin/pkg/middleware/auth"
+	"cdn-go/app/admin/service/internal/data"
+	"cdn-go/pkg/constants"
+	appViewer "cdn-go/pkg/entgo/viewer"
+	"cdn-go/pkg/mailtext"
+	"cdn-go/pkg/middleware/auth"
 )
 
 // NotificationRuleService 通知路由规则管理（平台级配置）。

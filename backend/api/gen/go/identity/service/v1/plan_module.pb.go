@@ -553,8 +553,8 @@ const file_identity_service_v1_plan_module_proto_rawDesc = "" +
 	"\x03Get\x12).identity.service.v1.GetPlanModuleRequest\x1a\x1f.identity.service.v1.PlanModule\"\x00\x12P\n" +
 	"\x06Create\x12,.identity.service.v1.CreatePlanModuleRequest\x1a\x16.google.protobuf.Empty\"\x00\x12P\n" +
 	"\x06Update\x12,.identity.service.v1.UpdatePlanModuleRequest\x1a\x16.google.protobuf.Empty\"\x00\x12P\n" +
-	"\x06Delete\x12,.identity.service.v1.DeletePlanModuleRequest\x1a\x16.google.protobuf.Empty\"\x00B\xd1\x01\n" +
-	"\x17com.identity.service.v1B\x0fPlanModuleProtoP\x01Z7go-wind-admin/api/gen/go/identity/service/v1;identitypb\xa2\x02\x03ISX\xaa\x02\x13Identity.Service.V1\xca\x02\x13Identity\\Service\\V1\xe2\x02\x1fIdentity\\Service\\V1\\GPBMetadata\xea\x02\x15Identity::Service::V1b\x06proto3"
+	"\x06Delete\x12,.identity.service.v1.DeletePlanModuleRequest\x1a\x16.google.protobuf.Empty\"\x00B\xca\x01\n" +
+	"\x17com.identity.service.v1B\x0fPlanModuleProtoP\x01Z0cdn-go/api/gen/go/identity/service/v1;identitypb\xa2\x02\x03ISX\xaa\x02\x13Identity.Service.V1\xca\x02\x13Identity\\Service\\V1\xe2\x02\x1fIdentity\\Service\\V1\\GPBMetadata\xea\x02\x15Identity::Service::V1b\x06proto3"
 
 var (
 	file_identity_service_v1_plan_module_proto_rawDescOnce sync.Once

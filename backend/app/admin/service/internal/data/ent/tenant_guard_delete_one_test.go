@@ -6,7 +6,7 @@ import (
 
 	"github.com/tx7do/go-crud/viewer"
 
-	"go-wind-admin/app/admin/service/internal/data/ent/dicttype"
+	"cdn-go/app/admin/service/internal/data/ent/dicttype"
 )
 
 // TestTenantGuardDeleteOneCreate 补充验证升级后的两个具体场景：

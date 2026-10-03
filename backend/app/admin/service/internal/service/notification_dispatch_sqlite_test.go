@@ -23,11 +23,11 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/tx7do/go-utils/trans"
 
-	"go-wind-admin/app/admin/service/internal/data/channel"
+	"cdn-go/app/admin/service/internal/data/channel"
 
-	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
+	notificationV1 "cdn-go/api/gen/go/notification/service/v1"
 
-	"go-wind-admin/pkg/task"
+	"cdn-go/pkg/task"
 )
 
 // notificationEnqueuer 是 TaskEnqueuer 替身：记下载荷本体，并可编排成"入队失败"。

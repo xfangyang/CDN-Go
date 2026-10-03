@@ -11,9 +11,9 @@ import (
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
-	entUserRole "go-wind-admin/app/admin/service/internal/data/ent/userrole"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
+	entUserRole "cdn-go/app/admin/service/internal/data/ent/userrole"
+	"cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // newUserRoleRepoSqlite 用 enttest helper 构造一个可直接做关联 CRUD 的 UserRoleRepo。

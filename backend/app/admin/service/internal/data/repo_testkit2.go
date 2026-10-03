@@ -20,18 +20,18 @@ import (
 
 	"github.com/tx7do/go-utils/mapper"
 
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	entApi "go-wind-admin/app/admin/service/internal/data/ent/api"
-	entMenu "go-wind-admin/app/admin/service/internal/data/ent/menu"
-	entPermissionGroup "go-wind-admin/app/admin/service/internal/data/ent/permissiongroup"
-	entPlan "go-wind-admin/app/admin/service/internal/data/ent/plan"
-	entPlanModule "go-wind-admin/app/admin/service/internal/data/ent/planmodule"
-	entPlanQuota "go-wind-admin/app/admin/service/internal/data/ent/planquota"
-	entPosition "go-wind-admin/app/admin/service/internal/data/ent/position"
+	"cdn-go/app/admin/service/internal/data/ent"
+	entApi "cdn-go/app/admin/service/internal/data/ent/api"
+	entMenu "cdn-go/app/admin/service/internal/data/ent/menu"
+	entPermissionGroup "cdn-go/app/admin/service/internal/data/ent/permissiongroup"
+	entPlan "cdn-go/app/admin/service/internal/data/ent/plan"
+	entPlanModule "cdn-go/app/admin/service/internal/data/ent/planmodule"
+	entPlanQuota "cdn-go/app/admin/service/internal/data/ent/planquota"
+	entPosition "cdn-go/app/admin/service/internal/data/ent/position"
 
-	dictV1 "go-wind-admin/api/gen/go/dict/service/v1"
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
-	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
+	dictV1 "cdn-go/api/gen/go/dict/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
 )
 
 // NewPlanRepoForTest 与生产 NewPlanRepo 逐字段一致（log 换 NopLogger），并调用 init()。

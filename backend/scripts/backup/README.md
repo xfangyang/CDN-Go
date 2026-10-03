@@ -11,7 +11,7 @@
 ./scripts/backup/pg_backup.sh
 
 # cron 每日 02:00（生产）
-0 2 * * * /opt/go-wind-admin/backend/scripts/backup/pg_backup.sh >> /var/log/pg_backup.log 2>&1
+0 2 * * * /opt/cdn-go/backend/scripts/backup/pg_backup.sh >> /var/log/pg_backup.log 2>&1
 ```
 
 环境变量见脚本头部注释（容器名、连接参数、目录、保留份数）。

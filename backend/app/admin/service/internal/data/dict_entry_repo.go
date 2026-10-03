@@ -2,7 +2,7 @@ package data
 
 import (
 	"context"
-	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
 	"strings"
 	"time"
 
@@ -16,12 +16,12 @@ import (
 	"github.com/tx7do/go-utils/copierutil"
 	"github.com/tx7do/go-utils/mapper"
 
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/dictentry"
-	"go-wind-admin/app/admin/service/internal/data/ent/dicttype"
-	"go-wind-admin/app/admin/service/internal/data/ent/predicate"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/dictentry"
+	"cdn-go/app/admin/service/internal/data/ent/dicttype"
+	"cdn-go/app/admin/service/internal/data/ent/predicate"
 
-	dictV1 "go-wind-admin/api/gen/go/dict/service/v1"
+	dictV1 "cdn-go/api/gen/go/dict/service/v1"
 )
 
 type DictEntryRepo struct {

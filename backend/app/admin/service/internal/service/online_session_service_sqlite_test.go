@@ -26,11 +26,11 @@ import (
 
 	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	onlineSessionV1 "go-wind-admin/api/gen/go/online_session/service/v1"
-	"go-wind-admin/app/admin/service/internal/data"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
-	"go-wind-admin/pkg/middleware/auth"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	onlineSessionV1 "cdn-go/api/gen/go/online_session/service/v1"
+	"cdn-go/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data/enttest"
+	"cdn-go/pkg/middleware/auth"
 )
 
 // newOnlineSessionServiceForTest 白盒复刻 NewOnlineSessionService 的字段初始化：

@@ -15,7 +15,7 @@ import (
 
 	"github.com/tx7do/go-crud/viewer"
 
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
 )
 
 // TestUserViewer_GettersReturnInjectedIdentity 验证注入 UserViewer 的身份字段

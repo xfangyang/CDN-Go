@@ -33,11 +33,11 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/tx7do/go-utils/trans"
 
-	"go-wind-admin/app/admin/service/internal/data"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	"cdn-go/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data/enttest"
 
-	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
-	notificationChannelV1 "go-wind-admin/api/gen/go/notification_channel/service/v1"
+	notificationV1 "cdn-go/api/gen/go/notification/service/v1"
+	notificationChannelV1 "cdn-go/api/gen/go/notification_channel/service/v1"
 )
 
 // webhookRowSeq 只给测试内的渠道名用，理由见 createWebhook。

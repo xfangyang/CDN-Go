@@ -17,15 +17,15 @@ import (
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	entCrud "github.com/tx7do/go-crud/entgo"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
-	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
-	"go-wind-admin/app/admin/service/internal/data"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	entApi "go-wind-admin/app/admin/service/internal/data/ent/api"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
-	"go-wind-admin/pkg/authorizer"
-	"go-wind-admin/pkg/middleware/auth"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
+	"cdn-go/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data/ent"
+	entApi "cdn-go/app/admin/service/internal/data/ent/api"
+	"cdn-go/app/admin/service/internal/data/enttest"
+	"cdn-go/pkg/authorizer"
+	"cdn-go/pkg/middleware/auth"
 )
 
 // stubAuthzProvider 是 authorizer.Provider 的本地测试桩：

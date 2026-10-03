@@ -587,8 +587,8 @@ const file_notification_service_v1_notification_rule_proto_rawDesc = "" +
 	"\x06Create\x126.notification.service.v1.CreateNotificationRuleRequest\x1a).notification.service.v1.NotificationRule\"\x00\x12Z\n" +
 	"\x06Update\x126.notification.service.v1.UpdateNotificationRuleRequest\x1a\x16.google.protobuf.Empty\"\x00\x12Z\n" +
 	"\x06Delete\x126.notification.service.v1.DeleteNotificationRuleRequest\x1a\x16.google.protobuf.Empty\"\x00\x12\x85\x01\n" +
-	"\fTestDispatch\x128.notification.service.v1.TestDispatchNotificationRequest\x1a9.notification.service.v1.TestDispatchNotificationResponse\"\x00B\xee\x01\n" +
-	"\x1bcom.notification.service.v1B\x15NotificationRuleProtoP\x01Z:go-wind-admin/api/gen/go/notification/service/v1;servicev1\xa2\x02\x03NSX\xaa\x02\x17Notification.Service.V1\xca\x02\x17Notification\\Service\\V1\xe2\x02#Notification\\Service\\V1\\GPBMetadata\xea\x02\x19Notification::Service::V1b\x06proto3"
+	"\fTestDispatch\x128.notification.service.v1.TestDispatchNotificationRequest\x1a9.notification.service.v1.TestDispatchNotificationResponse\"\x00B\xe7\x01\n" +
+	"\x1bcom.notification.service.v1B\x15NotificationRuleProtoP\x01Z3cdn-go/api/gen/go/notification/service/v1;servicev1\xa2\x02\x03NSX\xaa\x02\x17Notification.Service.V1\xca\x02\x17Notification\\Service\\V1\xe2\x02#Notification\\Service\\V1\\GPBMetadata\xea\x02\x19Notification::Service::V1b\x06proto3"
 
 var (
 	file_notification_service_v1_notification_rule_proto_rawDescOnce sync.Once

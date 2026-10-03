@@ -3,11 +3,11 @@
 package ent
 
 import (
+	"cdn-go/app/admin/service/internal/data/ent/operationauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/predicate"
 	"context"
 	"errors"
 	"fmt"
-	"go-wind-admin/app/admin/service/internal/data/ent/operationauditlog"
-	"go-wind-admin/app/admin/service/internal/data/ent/predicate"
 	"math"
 
 	"entgo.io/ent"

@@ -8,7 +8,7 @@ import (
 	"context"
 	"fmt"
 
-	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
+	notificationV1 "cdn-go/api/gen/go/notification/service/v1"
 )
 
 // SendRequest 一次投递意图。

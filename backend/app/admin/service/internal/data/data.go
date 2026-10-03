@@ -1,6 +1,8 @@
 package data
 
 import (
+	"fmt"
+	cdnConf "cdn-go/api/gen/go/cdn/conf/v1"
 	"time"
 
 	"github.com/redis/go-redis/v9"
@@ -12,10 +14,10 @@ import (
 	redisClient "github.com/tx7do/kratos-bootstrap/cache/redis"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 
-	"go-wind-admin/pkg/oss"
-	"go-wind-admin/pkg/serviceid"
+	"cdn-go/pkg/oss"
+	"cdn-go/pkg/serviceid"
 )
 
 func NewClientType() authenticationV1.ClientType {
@@ -40,8 +42,27 @@ func NewRedisClient(ctx *bootstrap.Context) (*redis.Client, func(), error) {
 	}, nil
 }
 
-func NewMinIoClient(ctx *bootstrap.Context) *oss.MinIOClient {
-	return oss.NewMinIoClient(ctx.GetConfig(), ctx.GetLogger())
+// NewFileStore uses the application custom configuration loaded before wiring.
+func NewFileStore(ctx *bootstrap.Context) (oss.Store, func(), error) {
+	rootDir := oss.DefaultRootDir
+	if value, ok := ctx.GetCustomConfig("storage"); ok {
+		cfg, valid := value.(*cdnConf.StorageConfig)
+		if !valid {
+			return nil, nil, fmt.Errorf("invalid storage configuration type")
+		}
+		if cfg.GetStorage().GetRootDir() != "" {
+			rootDir = cfg.GetStorage().GetRootDir()
+		}
+	}
+	store, err := oss.NewLocalStore(rootDir)
+	if err != nil {
+		return nil, nil, err
+	}
+	return store, func() {
+		if err := store.Close(); err != nil {
+			ctx.GetLogger().Error(ctx.Context(), "close local file store failed", "error", err)
+		}
+	}, nil
 }
 
 func NewPasswordCrypto() password.Crypto {

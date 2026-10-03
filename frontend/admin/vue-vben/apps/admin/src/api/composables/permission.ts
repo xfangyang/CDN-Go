@@ -5,10 +5,6 @@ import type {
   permissionservicev1_ListPermissionResponse,
 } from '#/api/generated/admin/service/v1';
 
-import { computed } from 'vue';
-
-import { i18n } from '@vben/locales';
-
 import {
   useMutation,
   type UseMutationOptions,
@@ -19,8 +15,6 @@ import {
 import { apiClient } from '#/api/client';
 import { queryClient } from '#/plugins/vue-query';
 import { makeUpdateMask, type PaginationQuery } from '#/transport/rest';
-
-const t = i18n.global.t;
 
 // ==============================
 // 权限点管理
@@ -105,43 +99,6 @@ export function useSyncPermissions(
     mutationFn: () => apiClient.permissionService.SyncPermissions({}),
     ...options,
   });
-}
-
-// ==============================
-// 权限枚举与工具函数
-// ==============================
-
-export const roleDataScopeList = computed(() => [
-  { label: t('enum.role.dataScope.ALL'), value: 'ALL' },
-  { label: t('enum.role.dataScope.UNIT_AND_CHILD'), value: 'UNIT_AND_CHILD' },
-  { label: t('enum.role.dataScope.UNIT_ONLY'), value: 'UNIT_ONLY' },
-  { label: t('enum.role.dataScope.SELECTED_UNITS'), value: 'SELECTED_UNITS' },
-  { label: t('enum.role.dataScope.SELF'), value: 'SELF' },
-]);
-
-// 类型分类色使用 antd 预设调色板名（由主题 token 驱动，亮/暗自动切换）。
-const DATA_SCOPE_COLOR_MAP: Record<
-  string,
-  'red' | 'blue' | 'orange' | 'purple' | 'default'
-> = {
-  ALL: 'red',
-  UNIT_AND_CHILD: 'blue',
-  UNIT_ONLY: 'orange',
-  SELECTED_UNITS: 'purple',
-  SELF: 'default',
-  DEFAULT: 'default',
-};
-
-export function dataScopeToColor(
-  dataScope: any,
-): 'red' | 'blue' | 'orange' | 'purple' | 'default' {
-  return DATA_SCOPE_COLOR_MAP[dataScope as string] ?? 'default';
-}
-
-export function roleDataScopeToName(dataScope: any) {
-  const values = roleDataScopeList.value;
-  const matchedItem = values.find((item) => item.value === dataScope);
-  return matchedItem ? matchedItem.label : '';
 }
 
 interface PermissionTreeDataNode {

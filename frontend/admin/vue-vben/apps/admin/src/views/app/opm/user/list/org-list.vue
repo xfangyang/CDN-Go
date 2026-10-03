@@ -1,15 +1,12 @@
 ﻿<script lang="ts" setup>
 import type { TreeProps } from 'ant-design-vue';
-import type { DefaultOptionType } from 'ant-design-vue/es/select';
 
-import { computed, onMounted, ref, watch } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 
 import { LucideEllipsisVertical } from '@vben/icons';
 import { $t } from '@vben/locales';
 import { VbenDropdownMenu, VbenIconButton } from '@vben-core/shadcn-ui';
 import { mapTree } from '@vben-core/shared/utils';
-
-import { Select } from 'ant-design-vue';
 
 import { type identityservicev1_OrgUnit as OrgUnit } from '#/api';
 import { TreeActionEnum } from '#/constants/tree';
@@ -37,25 +34,11 @@ const toolbarList = [
 ];
 
 const expandedKeys = ref<(number | string)[]>([]);
-const selectedValue = ref<string>('');
 const searchValue = ref<string>('');
 const autoExpandParent = ref<boolean>(true);
 
 const treeData = ref<TreeProps['treeData']>([]);
 const selectedKeys = ref<(number | string)[]>([]);
-
-const tenantOptions = computed<DefaultOptionType[]>(() =>
-  (userViewStore.tenantList.items ?? []).map((t: any) => ({
-    label: t.name ?? t.code ?? String(t.id ?? ''),
-    value: String(t.id ?? ''),
-    raw: t, // 保留原始对象以备需要
-  })),
-);
-
-const filterOption = (input: string, option: any) => {
-  const text = String(option.value ?? option.label ?? '').toLowerCase();
-  return text.includes(input.toLowerCase());
-};
 
 /**
  * 获取组织单元列表
@@ -179,11 +162,6 @@ function handleSelectNode(keys: (number | string)[], e?: any) {
   handleSelectOrgUnit(node ?? key);
 }
 
-function handleTenantChanged(value: any) {
-  userViewStore.setCurrentTenantId(value);
-  fetchOrgUnits();
-}
-
 function clearSelection() {
   selectedKeys.value = [];
   handleSelectOrgUnit(null);
@@ -227,10 +205,6 @@ watch(searchValue, (val) => {
 });
 
 onMounted(async () => {
-  if (!userViewStore.isTenantUser()) {
-    await userViewStore.fetchTenantList({ status: 'ON' });
-  }
-
   await fetch();
 });
 </script>
@@ -239,23 +213,6 @@ onMounted(async () => {
   <div class="dept-container m-4 mb-0 ml-0 mt-0 h-full">
     <a-card class="card-flat">
       <a-space direction="vertical" class="space-full">
-        <a-space-compact
-          block
-          class="input-row"
-          v-if="!userViewStore.isTenantUser()"
-        >
-          <div class="input-label">{{ $t('menu.tenant.member') }}</div>
-          <Select
-            show-search
-            allow-clear
-            class="search-input"
-            :placeholder="$t('ui.input-search.placeholder')"
-            v-model:value="selectedValue"
-            :options="tenantOptions"
-            :filter-option="filterOption"
-            @change="handleTenantChanged"
-          />
-        </a-space-compact>
         <a-space-compact block class="input-row">
           <div class="input-label">{{ $t('page.orgUnit.moduleName') }}</div>
           <a-input-search

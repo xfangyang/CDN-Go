@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
 )
 
 // TestComponentToModule 组件路径前缀 → 业务模块的归类必须与登记的前缀表
@@ -35,7 +35,7 @@ func TestComponentToModule(t *testing.T) {
 		{"internal message page", "app/internal_message/inbox/index.vue", identityV1.Module_INTERNAL_MESSAGE},
 		{"internal message bare prefix", "app/internal_message/", identityV1.Module_INTERNAL_MESSAGE},
 		{"file page", "app/file/list/index.vue", identityV1.Module_FILE},
-		{"task page", "app/task/list/index.vue", identityV1.Module_TASK},
+		{"removed task page", "app/task/list/index.vue", identityV1.Module_MODULE_UNSPECIFIED},
 
 		// 复合前缀：switch 顺序决定归入 system 而非 dict/file/task
 		{"system dict page hits system first", "app/system/dict/index.vue", identityV1.Module_SYSTEM},

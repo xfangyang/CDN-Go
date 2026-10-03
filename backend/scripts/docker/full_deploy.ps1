@@ -31,7 +31,6 @@ Services started (full):
   - Main application service (as defined in docker-compose.yml)
   - PostgreSQL database
   - Redis cache
-  - MinIO object storage
   - Jaeger distributed tracing
 
 Compose file:
@@ -203,7 +202,7 @@ Log ""
 
 # Create data volume directories
 Log "Creating data directories..."
-$dependencies = @('postgres', 'redis', 'etcd', 'minio', 'jaeger')
+$dependencies = @('postgres', 'redis', 'etcd', 'jaeger')
 
 foreach ($dep in $dependencies) {
     $targetPath = Join-Path $AppRoot $dep

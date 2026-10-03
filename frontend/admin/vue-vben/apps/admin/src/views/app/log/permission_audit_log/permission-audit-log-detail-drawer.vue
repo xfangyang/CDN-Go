@@ -68,9 +68,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
           <DescriptionsItem
             :label="$t('page.permissionAuditLog.operatorName')"
           >{{ row?.operatorName || '-' }}</DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.permissionAuditLog.tenantId')"
-          >{{ row?.tenantId ?? '-' }}</DescriptionsItem>
+
           <DescriptionsItem
             :label="$t('page.permissionAuditLog.ipAddress')"
           >{{ row?.ipAddress || '-' }}</DescriptionsItem>

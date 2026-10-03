@@ -18,12 +18,12 @@ import (
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	configV1 "go-wind-admin/api/gen/go/config/service/v1"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	entSysConfig "go-wind-admin/app/admin/service/internal/data/ent/sysconfig"
-	entUserCredential "go-wind-admin/app/admin/service/internal/data/ent/usercredential"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	configV1 "cdn-go/api/gen/go/config/service/v1"
+	"cdn-go/app/admin/service/internal/data/ent"
+	entSysConfig "cdn-go/app/admin/service/internal/data/ent/sysconfig"
+	entUserCredential "cdn-go/app/admin/service/internal/data/ent/usercredential"
+	"cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // newUserCredentialRepoSqlite 用 enttest helper 构造 UserCredentialRepo，

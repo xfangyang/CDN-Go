@@ -8,7 +8,7 @@ import (
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
-	redisCacheV1 "go-wind-admin/api/gen/go/redis_cache/service/v1"
+	redisCacheV1 "cdn-go/api/gen/go/redis_cache/service/v1"
 
 	"google.golang.org/protobuf/types/known/timestamppb"
 )

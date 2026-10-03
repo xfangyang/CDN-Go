@@ -3,7 +3,7 @@ package service
 import (
 	"context"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 )
 
 // aggregateHiddenFields 聚合用户各角色的字段权限配置为令牌承载的隐藏字段集。

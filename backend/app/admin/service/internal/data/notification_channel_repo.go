@@ -13,13 +13,13 @@ import (
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/notificationchannel"
-	"go-wind-admin/app/admin/service/internal/data/ent/predicate"
-	"go-wind-admin/pkg/crypto"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/notificationchannel"
+	"cdn-go/app/admin/service/internal/data/ent/predicate"
+	"cdn-go/pkg/crypto"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	notificationChannelV1 "go-wind-admin/api/gen/go/notification_channel/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	notificationChannelV1 "cdn-go/api/gen/go/notification_channel/service/v1"
 )
 
 type NotificationChannelRepo struct {

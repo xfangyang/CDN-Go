@@ -85,6 +85,35 @@ describe('requestClient', () => {
     expect(response.data).toEqual({ data: 'file uploaded' });
   });
 
+  // M0-02 / U-004: FormData must survive default and caller JSON headers.
+  it.each(['Content-Type', 'content-type', 'CONTENT-TYPE'])(
+    'should preserve multipart data when the caller provides %s',
+    async (headerName) => {
+      const fileData = new Blob(['file contents'], { type: 'text/plain' });
+      mock.onPost('/test/upload').reply((config) => {
+        expect(config.data).toBeInstanceOf(FormData);
+        expect(config.data.get('file')).toBeInstanceOf(Blob);
+        expect(config.data.get('description')).toBe('test upload');
+        expect(config.headers?.['X-Test-Upload']).toBe('preserved');
+        expect(config.headers?.['Content-Type']).toBeNull();
+        return [200, { data: 'file uploaded' }];
+      });
+
+      const response = await requestClient.upload(
+        '/test/upload',
+        { description: 'test upload', file: fileData },
+        {
+          headers: {
+            [headerName]: 'application/json',
+            'X-Test-Upload': 'preserved',
+          },
+        },
+      );
+
+      expect(response.data).toEqual({ data: 'file uploaded' });
+    },
+  );
+
   it('should successfully download a file as a blob', async () => {
     const mockFileContent = new Blob(['mock file content'], {
       type: 'text/plain',

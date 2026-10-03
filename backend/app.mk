@@ -1,4 +1,4 @@
-# Makefile for building the GoWind micro service application
+# Makefile for building the CDN-Go service application
 
 MKFILE_PATH := $(abspath $(lastword $(MAKEFILE_LIST)))
 MKFILE_DIR  := $(dir $(MKFILE_PATH))

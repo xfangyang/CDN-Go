@@ -34,17 +34,17 @@ import (
 	"github.com/tx7do/go-utils/mapper"
 	"github.com/tx7do/go-utils/password"
 
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/loginpolicy"
-	"go-wind-admin/app/admin/service/internal/data/ent/permission"
-	"go-wind-admin/app/admin/service/internal/data/ent/sysconfig"
-	"go-wind-admin/app/admin/service/internal/data/ent/usercredential"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/loginpolicy"
+	"cdn-go/app/admin/service/internal/data/ent/permission"
+	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
+	"cdn-go/app/admin/service/internal/data/ent/usercredential"
 
 	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	configV1 "go-wind-admin/api/gen/go/config/service/v1"
-	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	configV1 "cdn-go/api/gen/go/config/service/v1"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
 )
 
 // NewLoginPolicyRepoForTest 与生产 NewLoginPolicyRepo 逐字段一致（log 换 NopLogger），并调用 init()。

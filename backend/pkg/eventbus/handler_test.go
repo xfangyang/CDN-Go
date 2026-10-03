@@ -15,7 +15,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"go-wind-admin/pkg/eventbus"
+	"cdn-go/pkg/eventbus"
 )
 
 // TestEventHandlerFunc_AdaptsFunction 适配器必须把函数调用原样转发，

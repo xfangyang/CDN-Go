@@ -25,13 +25,13 @@ import (
 	"github.com/hibiken/asynq"
 	"github.com/stretchr/testify/require"
 
-	"go-wind-admin/app/admin/service/internal/data/channel"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/notificationdelivery"
+	"cdn-go/app/admin/service/internal/data/channel"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/notificationdelivery"
 
-	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
+	notificationV1 "cdn-go/api/gen/go/notification/service/v1"
 
-	"go-wind-admin/pkg/task"
+	"cdn-go/pkg/task"
 )
 
 // errInjectedRecordWrite 注入用的错误。repo 会把它包成自己的 500，所以断言不认它的身份，

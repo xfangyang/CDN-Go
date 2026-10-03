@@ -13,8 +13,8 @@ import (
 	"github.com/tx7do/go-utils/trans"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // newAuditLogArchiveRepoSqlite 用 enttest helper 构造一个可直接做归档的

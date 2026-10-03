@@ -32,6 +32,7 @@ import (
 	"context"
 	"encoding/base64"
 	"fmt"
+	kerrors "github.com/go-kratos/kratos/v2/errors"
 	"net/http"
 	"testing"
 	"time"
@@ -49,16 +50,16 @@ import (
 	ktransport "github.com/go-kratos/kratos/v2/transport"
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 
-	"go-wind-admin/app/admin/service/internal/data"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	"cdn-go/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data/enttest"
 
 	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
-	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
 
-	"go-wind-admin/pkg/constants"
-	"go-wind-admin/pkg/middleware/auth"
+	"cdn-go/pkg/constants"
+	"cdn-go/pkg/middleware/auth"
 )
 
 // authSvcTestKeyPrefix 本文件验证码 Redis 键前缀（对齐生产 data.NewCaptcha 的
@@ -463,7 +464,7 @@ func TestAuthSvcSqlite_LoginTenantResolution(t *testing.T) {
 	req3.TenantCode = trans.Ptr(authSvcTenantCode)
 	resp, err = e.svc.Login(ctx3, req3)
 	require.Error(t, err)
-	require.True(t, authenticationV1.IsBadRequest(err), "凭证/用户租户不一致应 400 invalid tenant")
+	require.Equal(t, "NONZERO_TENANT", kerrors.Reason(err), "R-AUTH-07: 已解析的非零租户先被拒绝")
 	require.Nil(t, resp)
 }
 
@@ -589,7 +590,7 @@ func TestAuthSvcSqlite_LoginFullPlatformChain(t *testing.T) {
 	badCtx, badReq := e.loginHappyReq(t, base, authSvcTestUsername, "WrongP@ss9999")
 	_, err := e.svc.Login(badCtx, badReq)
 	require.Error(t, err)
-	usrCnt, usrErr := e.mr.Get("gowind:login:fail:user:" + authSvcTestUsername)
+	usrCnt, usrErr := e.mr.Get("cdn-go:login:fail:user:" + authSvcTestUsername)
 	require.Equal(t, "1", usrCnt, "用户名维度失败计数应为 1")
 	require.NoError(t, usrErr)
 
@@ -603,7 +604,7 @@ func TestAuthSvcSqlite_LoginFullPlatformChain(t *testing.T) {
 	require.Empty(t, resp.GetMfaOperationId(), "未绑定 MFA 因子不应返回 MFA 操作标识")
 
 	// 登录成功后限流计数清零。
-	_, usrErr = e.mr.Get("gowind:login:fail:user:" + authSvcTestUsername)
+	_, usrErr = e.mr.Get("cdn-go:login:fail:user:" + authSvcTestUsername)
 	require.Error(t, usrErr, "用户名维度计数应被清零（键不存在）")
 
 	// 最后登录记录：userRepo.Update 被调用且 fieldmask 限定 last_login_* 两字段。
@@ -651,7 +652,7 @@ func TestAuthSvcSqlite_LoginRateLimiterLockout(t *testing.T) {
 		require.True(t, authenticationV1.IsInvalidPassword(err), "第 %d 次错误密码应归一化 INVALID_PASSWORD", i+1)
 		require.Nil(t, resp)
 	}
-	usrCnt, usrErr := e.mr.Get("gowind:login:fail:user:" + authSvcTestUsername)
+	usrCnt, usrErr := e.mr.Get("cdn-go:login:fail:user:" + authSvcTestUsername)
 	require.Equal(t, "5", usrCnt, "五次失败后用户名维度计数应为阈值 5")
 	require.NoError(t, usrErr)
 
@@ -693,11 +694,8 @@ func TestAuthSvcSqlite_LoginMfaGate(t *testing.T) {
 	require.NotEmpty(t, resp.GetMfaOperationId(), "MFA 分支应返回操作标识")
 }
 
-// TestAuthSvcSqlite_TenantLoginChain 验证租户上下文登录链路与令牌聚合：
-// 租户角色（带 sys:access_backend 权限 + SELF 数据范围 + User 资源字段权限）经
-// tenant_code 解析登录成功，载荷含租户 ID、租户管理员标志、[SELF] 数据范围
-// （含单值镜像）与按"资源.字段"聚合的隐藏字段集。
-func TestAuthSvcSqlite_TenantLoginChain(t *testing.T) {
+// R-AUTH-07: 非零租户登录拒绝；闲置的租户领域权限聚合继续保留原测试覆盖。
+func TestAuthSvcSqlite_TenantDomainAuthorityPreservedButLoginDenied_R_AUTH_07(t *testing.T) {
 	e := newAuthenticationServiceForTest(t)
 	base := context.Background()
 
@@ -720,17 +718,11 @@ func TestAuthSvcSqlite_TenantLoginChain(t *testing.T) {
 	ctx, req := e.loginHappyReq(t, base, "authsvc-tenant-user", constants.DefaultUserPassword)
 	req.TenantCode = trans.Ptr(authSvcTenantCode)
 	resp, err := e.svc.Login(ctx, req)
-	require.NoError(t, err, "租户链路应登录成功")
-	require.NotEmpty(t, resp.GetAccessToken())
-
-	valResp, err := e.svc.ValidateToken(base, &authenticationV1.ValidateTokenRequest{
-		Token:         resp.GetAccessToken(),
-		ClientType:    authenticationV1.ClientType_admin,
-		TokenCategory: authenticationV1.TokenCategory_ACCESS,
-	})
-	require.NoError(t, err)
-	require.True(t, valResp.GetIsValid())
-	payload := valResp.GetPayload()
+	require.Equal(t, "NONZERO_TENANT", kerrors.Reason(err))
+	require.Nil(t, resp)
+	// 直接覆盖闲置的领域聚合，不经过禁止非零租户的登录入口。
+	payload := &authenticationV1.UserTokenPayload{UserId: 7401, TenantId: trans.Ptr(tenantID)}
+	require.NoError(t, e.svc.authorizeAndEnrichUserTokenPayloadUserTenantRelationOneToOne(e.ctx, 7401, tenantID, payload))
 	require.Equal(t, tenantID, payload.GetTenantId(), "载荷应携带租户 ID")
 	require.Equal(t, []string{constants.TenantAdminRoleCode}, payload.GetRoles())
 	require.True(t, payload.GetIsTenantAdmin(), "租户管理员角色码应置位租户管理员标志")
@@ -800,7 +792,7 @@ func TestAuthSvcSqlite_DisabledTenantViaRefresh(t *testing.T) {
 	header.Set("Cookie", "refresh_token="+refreshToken)
 	resp, err := e.svc.RefreshToken(headerCtx(base, header), req)
 	require.Error(t, err)
-	require.True(t, authenticationV1.IsForbidden(err), "停用租户的刷新应 403")
+	require.Equal(t, "NONZERO_TENANT", kerrors.Reason(err), "R-AUTH-07: 所有非零租户刷新都拒绝")
 	require.Nil(t, resp)
 }
 

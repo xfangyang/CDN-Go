@@ -12,12 +12,12 @@ import (
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	entCrud "github.com/tx7do/go-crud/entgo"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	dictV1 "go-wind-admin/api/gen/go/dict/service/v1"
-	"go-wind-admin/app/admin/service/internal/data"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
-	"go-wind-admin/pkg/middleware/auth"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	dictV1 "cdn-go/api/gen/go/dict/service/v1"
+	"cdn-go/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/enttest"
+	"cdn-go/pkg/middleware/auth"
 )
 
 // newDictTypeServiceForTest 白盒构造 DictTypeService，逐字段对齐

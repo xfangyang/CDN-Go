@@ -10,7 +10,7 @@ import (
 // SignData 用全局加密器密钥对 data 计算 HMAC-SHA256 签名（hex 编码）。
 // 用于签名 URL 场景（如编辑器图片的代理访问链接）：
 // 签名即凭证，需配合有效期在调用方自行拼接校验。
-// 全局加密器未初始化（GOWIND_CRYPTO_KEY 未配置）时返回错误——
+// 全局加密器未初始化（CDN_GO_CRYPTO_KEY 未配置）时返回错误——
 // 此时签名能力不可用，调用方应拒绝生成签名 URL 而非降级为无签名。
 func SignData(data string) (string, error) {
 	enc := GetGlobalEncryptor()

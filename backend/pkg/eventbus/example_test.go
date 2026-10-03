@@ -6,7 +6,7 @@ import (
 	"time"
 
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
-	"go-wind-admin/pkg/eventbus"
+	"cdn-go/pkg/eventbus"
 )
 
 // Example_basic demonstrates basic event bus usage

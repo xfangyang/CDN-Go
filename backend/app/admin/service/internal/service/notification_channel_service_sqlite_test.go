@@ -24,15 +24,15 @@ import (
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	entCrud "github.com/tx7do/go-crud/entgo"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	notificationChannelV1 "go-wind-admin/api/gen/go/notification_channel/service/v1"
-	"go-wind-admin/app/admin/service/internal/data"
-	"go-wind-admin/app/admin/service/internal/data/channel"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/notificationchannel"
-	"go-wind-admin/app/admin/service/internal/data/ent/notificationdelivery"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
-	"go-wind-admin/pkg/middleware/auth"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	notificationChannelV1 "cdn-go/api/gen/go/notification_channel/service/v1"
+	"cdn-go/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data/channel"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/notificationchannel"
+	"cdn-go/app/admin/service/internal/data/ent/notificationdelivery"
+	"cdn-go/app/admin/service/internal/data/enttest"
+	"cdn-go/pkg/middleware/auth"
 )
 
 // newNotificationChannelServiceForTest 白盒复刻 NewNotificationChannelService 的

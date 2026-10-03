@@ -156,7 +156,9 @@ async function handleUploadFile(options: any) {
 
     try {
       onError?.(error, file);
-    } catch {}
+    } catch (callbackError) {
+      console.error('文件上传失败回调执行失败', callbackError);
+    }
 
     notification.error({
       message: $t('ui.notification.upload_failed'),
@@ -166,11 +168,18 @@ async function handleUploadFile(options: any) {
 
 async function handleDownloadFile(row: any) {
   const objectName = row ? `${row.fileDirectory}/${row.saveFileName}` : '';
-  await downloadFile({
-    bucketName: row.bucketName,
-    objectName,
-    preferPresignedUrl: true,
-  });
+  try {
+    await downloadFile({
+      bucketName: row.bucketName,
+      objectName,
+      preferPresignedUrl: true,
+    });
+  } catch (error) {
+    console.error('下载文件失败', error);
+    notification.error({
+      message: $t('ui.notification.download_failed'),
+    });
+  }
 }
 
 /* 删除 */
@@ -184,7 +193,8 @@ async function handleDelete(row: any) {
     });
 
     await gridApi.reload();
-  } catch {
+  } catch (error) {
+    console.error('删除文件失败', error);
     notification.error({
       message: $t('ui.notification.delete_failed'),
     });

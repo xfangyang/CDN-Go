@@ -7,7 +7,7 @@
 //   - 写路径：除清值外，还要从 field_mask.Paths 中剔除顶层段命中的路径
 //     （"field.sub" 形式只看顶层段），未命中路径与 nil/空 mask 保持原样。
 //
-// 测试消息选用 identitypb.Plan（go-wind-admin/api/gen/go/identity/service/v1）：
+// 测试消息选用 identitypb.Plan（cdn-go/api/gen/go/identity/service/v1）：
 //   - created_by：proto 名与 json 名（createdBy）拼写不同，覆盖双拼写命中路径；
 //   - description / remark：两种拼写一致的字段，作为保留对照。
 package fieldperm_test
@@ -22,8 +22,8 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
-	identitypb "go-wind-admin/api/gen/go/identity/service/v1"
-	"go-wind-admin/pkg/fieldperm"
+	identitypb "cdn-go/api/gen/go/identity/service/v1"
+	"cdn-go/pkg/fieldperm"
 )
 
 // planFields 是参与测试的三个字段的 protojson 键名（均为 json_name 拼写）。

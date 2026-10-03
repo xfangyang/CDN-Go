@@ -5,11 +5,11 @@ package enttest
 import (
 	"context"
 
-	"go-wind-admin/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent"
 	// required by schema hooks.
-	_ "go-wind-admin/app/admin/service/internal/data/ent/runtime"
+	_ "cdn-go/app/admin/service/internal/data/ent/runtime"
 
-	"go-wind-admin/app/admin/service/internal/data/ent/migrate"
+	"cdn-go/app/admin/service/internal/data/ent/migrate"
 
 	"entgo.io/ent/dialect/sql/schema"
 )

@@ -106,7 +106,8 @@ async function handleSubmit() {
     notification.success({
       message: $t('ui.notification.update_success'),
     });
-  } catch {
+  } catch (error) {
+    console.error('更新用户资料失败', error);
     notification.error({
       message: $t('ui.notification.update_failed'),
     });
@@ -150,18 +151,24 @@ function handleUploadAvatar(options: any) {
         message: $t('ui.notification.upload_success'),
       });
     } catch (error) {
+      console.error('上传头像失败', error);
       try {
         onError?.(error, file);
-      } catch {}
+      } catch (callbackError) {
+        console.error('头像上传失败回调执行失败', callbackError);
+      }
       notification.error({
         message: $t('ui.notification.upload_failed'),
       });
     }
   });
   reader.addEventListener('error', () => {
+    console.error('读取头像文件失败', reader.error);
     try {
       onError?.(reader.error, file);
-    } catch {}
+    } catch (callbackError) {
+      console.error('头像读取失败回调执行失败', callbackError);
+    }
     notification.error({
       message: $t('ui.notification.upload_failed'),
     });
@@ -179,7 +186,8 @@ async function handleDeleteAvatar() {
     notification.success({
       message: $t('ui.notification.delete_success'),
     });
-  } catch {
+  } catch (error) {
+    console.error('删除头像失败', error);
     notification.error({
       message: $t('ui.notification.delete_failed'),
     });

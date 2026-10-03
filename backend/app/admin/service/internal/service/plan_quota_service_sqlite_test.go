@@ -12,14 +12,14 @@ import (
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	entCrud "github.com/tx7do/go-crud/entgo"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
-	"go-wind-admin/app/admin/service/internal/data"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	entPlan "go-wind-admin/app/admin/service/internal/data/ent/plan"
-	entPlanQuota "go-wind-admin/app/admin/service/internal/data/ent/planquota"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
-	"go-wind-admin/pkg/middleware/auth"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	"cdn-go/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data/ent"
+	entPlan "cdn-go/app/admin/service/internal/data/ent/plan"
+	entPlanQuota "cdn-go/app/admin/service/internal/data/ent/planquota"
+	"cdn-go/app/admin/service/internal/data/enttest"
+	"cdn-go/pkg/middleware/auth"
 )
 
 // newPlanQuotaServiceForTest 白盒构造 PlanQuotaService，逐字段对齐

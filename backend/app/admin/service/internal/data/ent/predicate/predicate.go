@@ -9,27 +9,6 @@ import (
 // AccessKey is the predicate function for accesskey builders.
 type AccessKey func(*sql.Selector)
 
-// AiChunk is the predicate function for aichunk builders.
-type AiChunk func(*sql.Selector)
-
-// AiConversation is the predicate function for aiconversation builders.
-type AiConversation func(*sql.Selector)
-
-// AiDoc is the predicate function for aidoc builders.
-type AiDoc func(*sql.Selector)
-
-// AiKnowledgeBase is the predicate function for aiknowledgebase builders.
-type AiKnowledgeBase func(*sql.Selector)
-
-// AiMessage is the predicate function for aimessage builders.
-type AiMessage func(*sql.Selector)
-
-// AiProvider is the predicate function for aiprovider builders.
-type AiProvider func(*sql.Selector)
-
-// AiUsageLog is the predicate function for aiusagelog builders.
-type AiUsageLog func(*sql.Selector)
-
 // Api is the predicate function for api builders.
 type Api func(*sql.Selector)
 
@@ -147,17 +126,8 @@ type RoleOrgUnit func(*sql.Selector)
 // RolePermission is the predicate function for rolepermission builders.
 type RolePermission func(*sql.Selector)
 
-// Script is the predicate function for script builders.
-type Script func(*sql.Selector)
-
-// ScriptLog is the predicate function for scriptlog builders.
-type ScriptLog func(*sql.Selector)
-
 // SysConfig is the predicate function for sysconfig builders.
 type SysConfig func(*sql.Selector)
-
-// Task is the predicate function for task builders.
-type Task func(*sql.Selector)
 
 // Tenant is the predicate function for tenant builders.
 type Tenant func(*sql.Selector)

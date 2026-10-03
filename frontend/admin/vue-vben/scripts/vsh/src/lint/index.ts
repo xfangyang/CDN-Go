@@ -13,15 +13,21 @@ async function runLint({ format }: LintCommandOptions) {
   // process.env.FORCE_COLOR = '3';
 
   if (format) {
-    await execaCommand(`stylelint "**/*.{vue,css,less.scss}" --cache --fix`, {
-      stdio: 'inherit',
-    });
-    await execaCommand(`eslint . --cache --fix`, {
-      stdio: 'inherit',
-    });
-    await execaCommand(`prettier . --write --cache --log-level warn`, {
-      stdio: 'inherit',
-    });
+    const errors: unknown[] = [];
+    for (const command of [
+      `stylelint "**/*.{vue,css,less,scss}" --cache --fix`,
+      `eslint . --cache --fix`,
+      `prettier . --write --cache --log-level warn`,
+    ]) {
+      try {
+        await execaCommand(command, { stdio: 'inherit' });
+      } catch (error) {
+        errors.push(error);
+      }
+    }
+    if (errors.length > 0) {
+      throw new AggregateError(errors, 'Formatting commands failed');
+    }
     return;
   }
   await Promise.all([
@@ -31,7 +37,7 @@ async function runLint({ format }: LintCommandOptions) {
     execaCommand(`prettier . --ignore-unknown --check --cache`, {
       stdio: 'inherit',
     }),
-    execaCommand(`stylelint "**/*.{vue,css,less.scss}" --cache`, {
+    execaCommand(`stylelint "**/*.{vue,css,less,scss}" --cache`, {
       stdio: 'inherit',
     }),
   ]);

@@ -12,10 +12,10 @@ import (
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/tenant"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/tenant"
+	"cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // newTenantRepoSqlite 用 enttest helper 构造一个可直接做 CRUD 的 TenantRepo。

@@ -6,7 +6,7 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 
-	"go-wind-admin/app/admin/service/cmd/server/assets"
+	"cdn-go/app/admin/service/cmd/server/assets"
 )
 
 func TestMenuListToQueryString(t *testing.T) {

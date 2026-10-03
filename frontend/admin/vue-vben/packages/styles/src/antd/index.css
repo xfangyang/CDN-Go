@@ -70,13 +70,13 @@
  * ============================================ */
 
 :root {
-  --gowind-primary-text: color-mix(in srgb, hsl(var(--primary)) 90%, #0b0f19);
-  --gowind-success-text: color-mix(in srgb, hsl(var(--success)) 50%, #0b0f19);
-  --gowind-warning-text: color-mix(in srgb, hsl(var(--warning)) 50%, #0b0f19);
-  --gowind-danger-text: color-mix(in srgb, hsl(var(--destructive)) 70%, #0b0f19);
+  --cdngo-primary-text: color-mix(in srgb, hsl(var(--primary)) 90%, #0b0f19);
+  --cdngo-success-text: color-mix(in srgb, hsl(var(--success)) 50%, #0b0f19);
+  --cdngo-warning-text: color-mix(in srgb, hsl(var(--warning)) 50%, #0b0f19);
+  --cdngo-danger-text: color-mix(in srgb, hsl(var(--destructive)) 70%, #0b0f19);
 
   /* 实底语义色上的前景：白字在浅色 #FF3860 上只有 3.51:1，暗墨 5.46:1（§2.1） */
-  --gowind-solid-ink: #0b0f19;
+  --cdngo-solid-ink: #0b0f19;
 
   /* AI 用量页汇总数字（24px/600，大字号下限 3.0:1）——与 react / vue-element 端同名变量同值。
      实测浅色下 #22d3ee 对白底 1.81:1、#a78bfa 2.72:1，两个都够不到 3.0 */
@@ -86,10 +86,10 @@
 }
 
 html.dark {
-  --gowind-primary-text: color-mix(in srgb, hsl(var(--primary)) 70%, #ffffff);
-  --gowind-success-text: color-mix(in srgb, hsl(var(--success)) 90%, #ffffff);
-  --gowind-warning-text: color-mix(in srgb, hsl(var(--warning)) 90%, #ffffff);
-  --gowind-danger-text: color-mix(in srgb, hsl(var(--destructive)) 90%, #ffffff);
+  --cdngo-primary-text: color-mix(in srgb, hsl(var(--primary)) 70%, #ffffff);
+  --cdngo-success-text: color-mix(in srgb, hsl(var(--success)) 90%, #ffffff);
+  --cdngo-warning-text: color-mix(in srgb, hsl(var(--warning)) 90%, #ffffff);
+  --cdngo-danger-text: color-mix(in srgb, hsl(var(--destructive)) 90%, #ffffff);
 
   /* 暗色侧数字保持亮色：#22d3ee 在 L1 表面 9.82:1 */
   --metric-cyan: #22d3ee;
@@ -109,19 +109,19 @@ html:not(.dark) {
 
 /* 软底状态标签：4 个语义档（v4 的类名是 .ant-tag-<status>，没有 react v6 的 -filled） */
 .ant-tag.ant-tag-success {
-  color: var(--gowind-success-text) !important;
+  color: var(--cdngo-success-text) !important;
 }
 
 .ant-tag.ant-tag-warning {
-  color: var(--gowind-warning-text) !important;
+  color: var(--cdngo-warning-text) !important;
 }
 
 .ant-tag.ant-tag-error {
-  color: var(--gowind-danger-text) !important;
+  color: var(--cdngo-danger-text) !important;
 }
 
 .ant-tag.ant-tag-processing {
-  color: var(--gowind-primary-text) !important;
+  color: var(--cdngo-primary-text) !important;
 }
 
 /* 枚举色相标签只改读不懂的那几个：浅色 gold 2.72 / green 3.37 / cyan 3.39 / orange 3.34
@@ -153,33 +153,33 @@ html.dark .ant-tag.ant-tag-geekblue {
 
 /* 链接型按钮与危险文字按钮：暗色主色实测 2.85~2.90、danger 3.34~3.93 → 文字档 5.89 / 5.51 */
 .ant-btn.ant-btn-link:not(.ant-btn-dangerous) {
-  color: var(--gowind-primary-text) !important;
+  color: var(--cdngo-primary-text) !important;
 }
 
 .ant-btn.ant-btn-dangerous:not(.ant-btn-primary) {
-  color: var(--gowind-danger-text) !important;
+  color: var(--cdngo-danger-text) !important;
 }
 
 /* 危险实底按钮：只有浅色需要换暗墨（#FF3860 上白字 3.51）。暗色侧 antd 把 colorError 派生成
    #DC3355，白字实测 4.52:1 已达标，换暗墨反而掉到 4.24 —— 大扫测里踩过一次，勿再全局套用。 */
 html:not(.dark) .ant-btn.ant-btn-primary.ant-btn-dangerous {
-  color: var(--gowind-solid-ink) !important;
+  color: var(--cdngo-solid-ink) !important;
 }
 
 /* 激活页签文字（暗色实测 #035EC7 on #111827 = 2.90） */
 .ant-tabs .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
-  color: var(--gowind-primary-text) !important;
+  color: var(--cdngo-primary-text) !important;
 }
 
 /* Vben 自己的链接工具类（global.css 的 .vben-link = @apply text-primary）：
    表单项的「展开/收起」用它，暗色主色 on 表面 2.90~3.34 */
 .vben-link {
-  color: var(--gowind-primary-text) !important;
+  color: var(--cdngo-primary-text) !important;
 }
 
 /* 未选中开关：浅色轨道 #CCCCCE 上的白字只有 1.60:1，暗墨 10.41:1。
    要命中内层 checked/unchecked 两个子 span——antd 给子 span 自己写了 color，改外层会被覆盖。
    仅浅色：暗色侧两轮扫测都没有开关违规。 */
 html:not(.dark) .ant-switch[aria-checked='false'] .ant-switch-inner > span {
-  color: var(--gowind-solid-ink) !important;
+  color: var(--cdngo-solid-ink) !important;
 }

@@ -4,8 +4,10 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
-	"go-wind-admin/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data"
+	"google.golang.org/protobuf/types/known/timestamppb"
 	"io"
 	"net"
 	"net/http"
@@ -14,22 +16,18 @@ import (
 	"strings"
 	"time"
 
-	"github.com/minio/minio-go/v7"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
 	"github.com/tx7do/go-utils/id"
 	"github.com/tx7do/go-utils/trans"
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	storageV1 "go-wind-admin/api/gen/go/storage/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	storageV1 "cdn-go/api/gen/go/storage/service/v1"
 
-	"go-wind-admin/pkg/crypto"
-	"net/url"
-
-	"go-wind-admin/pkg/middleware/auth"
-	"go-wind-admin/pkg/netutil"
-	"go-wind-admin/pkg/oss"
+	"cdn-go/pkg/middleware/auth"
+	"cdn-go/pkg/netutil"
+	"cdn-go/pkg/oss"
 )
 
 type FileTransferService struct {
@@ -37,13 +35,13 @@ type FileTransferService struct {
 
 	log *bLogger.Helper
 
-	mc                *oss.MinIOClient
+	mc                oss.Store
 	fileServiceClient *data.FileRepo
 }
 
 func NewFileTransferService(
 	ctx *bootstrap.Context,
-	mc *oss.MinIOClient,
+	mc oss.Store,
 	fileServiceClient *data.FileRepo,
 ) *FileTransferService {
 	return &FileTransferService{
@@ -110,21 +108,21 @@ func (s *FileTransferService) recordFile(
 	tenantID, userID uint32,
 	fileData []byte,
 	sourceFileName string,
-	info minio.UploadInfo,
+	info oss.ObjectInfo,
 	downloadUrl string,
 ) error {
 
 	sum := sha256.Sum256(fileData)          // sha256.Sum256 返回 [32]byte
 	sha256Hex := hex.EncodeToString(sum[:]) // 转为十六进制字符串
 
-	dir, fileName, ext := parseKey(info.Key)
+	dir, _, ext := parseKey(info.Key)
 	//s.log.Debugf(context.Background(), "Parsed file - Dir: %s, FileName: %s, Ext: %s", dir, fileName, ext)
 
 	if err := s.fileServiceClient.Create(ctx, &storageV1.CreateFileRequest{
 		Data: &storageV1.File{
-			Provider:      trans.Ptr(storageV1.OSSProvider_MINIO),
+			Provider:      trans.Ptr(storageV1.OSSProvider_LOCAL),
 			BucketName:    trans.Ptr(info.Bucket),
-			SaveFileName:  trans.Ptr(fileName + "." + ext),
+			SaveFileName:  trans.Ptr(path.Base(info.Key)),
 			ContentHash:   trans.Ptr(sha256Hex),
 			FileDirectory: trans.Ptr(dir),
 			FileName:      trans.Ptr(sourceFileName),
@@ -201,7 +199,7 @@ func (s *FileTransferService) directUploadFile(ctx context.Context, req *storage
 		)
 	}
 
-	info, storagePath, downloadUrl, err := s.mc.UploadFile(
+	info, _, downloadUrl, err := s.mc.UploadFile(
 		ctx,
 		req.GetStorageObject().GetBucketName(),
 		req.GetStorageObject().GetObjectName(),
@@ -225,88 +223,41 @@ func (s *FileTransferService) directUploadFile(ctx context.Context, req *storage
 		return nil, err
 	}
 
-	// 生成签名公开访问 URL（1 年有效期）：供富文本等场景直接以 <img> 引用。
-	// 签名即凭证（HMAC-SHA256），需配置 GOWIND_CRYPTO_KEY；未配置时返回空，
-	// 前端编辑器将无法内嵌预览（下载仍走鉴权 API）。
-	expiresAt := time.Now().Add(mediaURLTTL).Unix()
-	mediaPath := storagePath
-	publicUrl := ""
-	if sig, sigErr := crypto.SignData(mediaPath + "|" + itoa64(expiresAt)); sigErr == nil {
-		publicUrl = "/admin/v1/file/image?path=" + urlQueryEscape(mediaPath) +
-			"&expires=" + itoa64(expiresAt) + "&sig=" + sig
-	} else {
-		s.log.Warnf(ctx, "generate public media url failed (GOWIND_CRYPTO_KEY unset?): %s", sigErr.Error())
-	}
-
 	return &storageV1.UploadFileResponse{
 		ObjectName: trans.Ptr(downloadUrl),
-		PublicUrl:  trans.Ptr(publicUrl),
-	}, err
+		PublicUrl:  trans.Ptr(downloadUrl),
+	}, nil
 }
 
-// mediaURLTTL 签名图片 URL 有效期：1 年。历史富文本中的图片链接需在该期限内可访问。
-const mediaURLTTL = 365 * 24 * time.Hour
-
-func itoa64(v int64) string {
-	return strconv.FormatInt(v, 10)
-}
-
-func urlQueryEscape(s string) string {
-	return url.Values{"p": {s}}.Encode()[2:]
-}
-
-// ServeImageHandler 签名图片代理（免鉴权，签名即凭证）：
-// GET /admin/v1/file/image?path={bucket}/{object}&expires={unix}&sig={hmac}
-// 签名 = HMAC-SHA256(secret, path|expires)。流式回源 MinIO。
-func (s *FileTransferService) ServeImageHandler(w http.ResponseWriter, r *http.Request) error {
+// ServeImageHandler validates signed access before opening a local object.
+func (s *FileTransferService) ServeImageHandler(w http.ResponseWriter, r *http.Request) (err error) {
 	q := r.URL.Query()
-	mediaPath := q.Get("path")
-	expiresStr := q.Get("expires")
-	sig := q.Get("sig")
-
-	if mediaPath == "" || expiresStr == "" || sig == "" {
+	if q.Get("path") == "" || q.Get("expires") == "" || q.Get("sig") == "" {
 		http.Error(w, "missing parameters", http.StatusBadRequest)
 		return nil
 	}
-	expires, err := strconv.ParseInt(expiresStr, 10, 64)
-	if err != nil || time.Now().Unix() > expires {
-		http.Error(w, "url expired", http.StatusForbidden)
+	bucket, key, verifyErr := oss.VerifySignedPath(q.Get("path"), q.Get("expires"), q.Get("sig"))
+	if verifyErr != nil {
+		http.Error(w, "invalid or expired file URL", http.StatusForbidden)
 		return nil
 	}
-	if !crypto.VerifyData(mediaPath+"|"+expiresStr, sig) {
-		http.Error(w, "invalid signature", http.StatusForbidden)
-		return nil
-	}
-
-	// storagePath 可能带前导斜杠（JoinObjectUrl 生成形如 /bucket/object）
-	mediaPath = strings.TrimPrefix(mediaPath, "/")
-	parts := strings.SplitN(mediaPath, "/", 2)
-	if len(parts) != 2 || parts[0] == "" || parts[1] == "" {
-		http.Error(w, "invalid path", http.StatusBadRequest)
-		return nil
-	}
-
-	reader, contentType, size, err := s.mc.GetObjectReader(r.Context(), parts[0], parts[1])
-	if err != nil {
+	reader, info, openErr := s.mc.Open(r.Context(), bucket, key)
+	if openErr != nil {
 		http.Error(w, "object not found", http.StatusNotFound)
 		return nil
 	}
-	defer func() { _ = reader.Close() }()
-
-	w.Header().Set("Content-Type", contentType)
-	w.Header().Set("Content-Length", strconv.FormatInt(size, 10))
-	w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-	_, _ = io.Copy(w, reader)
+	defer func() { err = errors.Join(err, reader.Close()) }()
+	w.Header().Set("Content-Type", info.ContentType)
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	expires, _ := strconv.ParseInt(q.Get("expires"), 10, 64)
+	w.Header().Set("Cache-Control", "private, max-age="+strconv.FormatInt(max(0, expires-time.Now().Unix()), 10))
+	http.ServeContent(w, r, path.Base(key), info.ModifiedAt, reader)
 	return nil
 }
 
 // presignedUploadFile 预签名上传文件
 func (s *FileTransferService) presignedUploadFile(ctx context.Context, req *storageV1.UploadFileRequest) (*storageV1.UploadFileResponse, error) {
-	// 预签名上传路径已禁用：该路径无法在服务端可靠记录文件元数据
-	// （sourceFileName/tenantId/userId/sha256 无法从 MinIO 事件通知获得，
-	// 且 x-amz-meta-* 客户端可伪造）。当前业务上传统一走 directUploadFile
-	// （服务端中转，已正确落库）。待有预签名直传刚需时，需引入
-	// MinIO 事件通知 + 待确认表 + 回调端点 + 定时清理的完整闭环。
+	// 保留已禁用的直传行为，所有上传都经服务端执行内容校验并登记元数据。
 	_ = req
 	return nil, storageV1.ErrorUploadFailed("presigned upload is not implemented, use direct upload instead")
 }
@@ -439,10 +390,10 @@ func (s *FileTransferService) DownloadFile(ctx context.Context, req *storageV1.D
 			},
 		}
 
-		return s.mc.DownloadFile(ctx, req)
+		return s.downloadLocalFile(ctx, req)
 
 	case *storageV1.DownloadFileRequest_StorageObject:
-		return s.mc.DownloadFile(ctx, req)
+		return s.downloadLocalFile(ctx, req)
 
 	case *storageV1.DownloadFileRequest_DownloadUrl:
 		return s.downloadFileFromURL(ctx, req.GetDownloadUrl())
@@ -450,4 +401,52 @@ func (s *FileTransferService) DownloadFile(ctx context.Context, req *storageV1.D
 	default:
 		return nil, storageV1.ErrorDownloadFailed("unknown download selector")
 	}
+}
+
+// downloadLocalFile preserves signed/download-bytes and explicit range request contracts.
+func (s *FileTransferService) downloadLocalFile(ctx context.Context, req *storageV1.DownloadFileRequest) (resp *storageV1.DownloadFileResponse, err error) {
+	object := req.GetStorageObject()
+	if req.GetPreferPresignedUrl() {
+		ttl := oss.DefaultDownloadTTL
+		if req.PresignExpireSeconds != nil {
+			ttl = time.Duration(req.GetPresignExpireSeconds()) * time.Second
+		}
+		address, signErr := s.mc.SignedURL(ctx, object.GetBucketName(), object.GetObjectName(), ttl)
+		if signErr != nil {
+			return nil, signErr
+		}
+		return &storageV1.DownloadFileResponse{Content: &storageV1.DownloadFileResponse_DownloadUrl{DownloadUrl: address}}, nil
+	}
+	reader, info, err := s.mc.Open(ctx, object.GetBucketName(), object.GetObjectName())
+	if err != nil {
+		return nil, err
+	}
+	defer func() { err = errors.Join(err, reader.Close()) }()
+	start, end := int64(0), info.Size-1
+	if req.RangeStart != nil {
+		start = req.GetRangeStart()
+	}
+	if req.RangeEnd != nil {
+		end = req.GetRangeEnd()
+	}
+	if start < 0 || end < start || start >= info.Size {
+		return nil, storageV1.ErrorBadRequest("invalid download range")
+	}
+	end = min(end, info.Size-1)
+	if _, err = reader.Seek(start, io.SeekStart); err != nil {
+		return nil, err
+	}
+	content, err := io.ReadAll(io.LimitReader(reader, min(end-start+1, oss.MaxDownloadSize+1)))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(content)) > oss.MaxDownloadSize {
+		return nil, storageV1.ErrorDownloadFailed("file exceeds download size limit")
+	}
+	sum := sha256.Sum256(content)
+	mimeType := info.ContentType
+	if req.GetAcceptMime() != "" {
+		mimeType = req.GetAcceptMime()
+	}
+	return &storageV1.DownloadFileResponse{Content: &storageV1.DownloadFileResponse_File{File: content}, Mime: mimeType, SourceFileName: info.Key, Size: info.Size, Checksum: hex.EncodeToString(sum[:]), UpdatedAt: timestamppb.New(info.ModifiedAt)}, nil
 }

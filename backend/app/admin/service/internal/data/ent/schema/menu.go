@@ -8,7 +8,7 @@ import (
 	"entgo.io/ent/schema/index"
 	"github.com/tx7do/go-crud/entgo/mixin"
 
-	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
 )
 
 // Menu holds the schema definition for the Menu entity.
@@ -90,8 +90,6 @@ func (Menu) Fields() []ent.Field {
 				"Log", "LOG",
 				"InternalMessage", "INTERNAL_MESSAGE",
 				"File", "FILE",
-				"Task", "TASK",
-				"Ai", "AI",
 			).
 			Optional().
 			Nillable(),

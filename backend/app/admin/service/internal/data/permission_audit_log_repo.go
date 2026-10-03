@@ -13,11 +13,11 @@ import (
 	"github.com/tx7do/go-utils/copierutil"
 	"github.com/tx7do/go-utils/mapper"
 
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/permissionauditlog"
-	"go-wind-admin/app/admin/service/internal/data/ent/predicate"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/permissionauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/predicate"
 
-	auditV1 "go-wind-admin/api/gen/go/audit/service/v1"
+	auditV1 "cdn-go/api/gen/go/audit/service/v1"
 )
 
 type PermissionAuditLogRepo struct {

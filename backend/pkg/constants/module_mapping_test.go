@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
 )
 
 // TestServiceTagToBusinessModuleExactMapping 钉死服务 tag → 业务模块映射表的
@@ -34,18 +34,9 @@ func TestServiceTagToBusinessModuleExactMapping(t *testing.T) {
 		"LanguageService":     identityV1.Module_SYSTEM,
 		"FileService":         identityV1.Module_FILE,
 		"FileTransferService": identityV1.Module_FILE,
-		"TaskService":         identityV1.Module_TASK,
 		"LoginPolicyService":  identityV1.Module_SYSTEM,
 		"ConfigService":       identityV1.Module_SYSTEM,
 		"AccessKeyService":    identityV1.Module_SYSTEM,
-
-		"AiProviderService":      identityV1.Module_AI,
-		"AiConversationService":  identityV1.Module_AI,
-		"AiMessageService":       identityV1.Module_AI,
-		"AiChatService":          identityV1.Module_AI,
-		"AiUsageLogService":      identityV1.Module_AI,
-		"AiKnowledgeBaseService": identityV1.Module_AI,
-		"AiQueryService":         identityV1.Module_AI,
 
 		"TenantService":    identityV1.Module_TENANT,
 		"PlanService":      identityV1.Module_TENANT,
@@ -83,11 +74,9 @@ func TestServiceTagToBusinessModuleReverseMapping(t *testing.T) {
 		identityV1.Module_DICT:             {"DictTypeService", "DictEntryService"},
 		identityV1.Module_SYSTEM:           {"LanguageService", "LoginPolicyService", "ConfigService", "AccessKeyService", "ServerMonitorService", "NotificationChannelService", "NotificationService", "NotificationRuleService", "OnlineSessionService"},
 		identityV1.Module_FILE:             {"FileService", "FileTransferService"},
-		identityV1.Module_TASK:             {"TaskService"},
 		identityV1.Module_TENANT:           {"TenantService", "PlanService", "PlanQuotaService"},
 		identityV1.Module_LOG:              {"ApiAuditLogService", "LoginAuditLogService", "OperationAuditLogService", "DataAccessAuditLogService", "PermissionAuditLogService", "PolicyEvaluationLogService", "RedisCacheMonitorService"},
 		identityV1.Module_INTERNAL_MESSAGE: {"InternalMessageService", "InternalMessageCategoryService", "InternalMessageRecipientService"},
-		identityV1.Module_AI:               {"AiProviderService", "AiConversationService", "AiMessageService", "AiChatService", "AiUsageLogService", "AiKnowledgeBaseService", "AiQueryService"},
 	}
 
 	actual := make(map[identityV1.Module][]string)

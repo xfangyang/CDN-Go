@@ -14,10 +14,10 @@ import (
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 
-	configV1 "go-wind-admin/api/gen/go/config/service/v1"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/sysconfig"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	configV1 "cdn-go/api/gen/go/config/service/v1"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
+	"cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // newConfigRepoSqlite 用 enttest helper 白盒构造一个可直接做 CRUD 的 ConfigRepo

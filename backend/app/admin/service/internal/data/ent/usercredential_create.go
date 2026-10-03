@@ -3,10 +3,10 @@
 package ent
 
 import (
+	"cdn-go/app/admin/service/internal/data/ent/usercredential"
 	"context"
 	"errors"
 	"fmt"
-	"go-wind-admin/app/admin/service/internal/data/ent/usercredential"
 	"time"
 
 	"entgo.io/ent/dialect/sql"

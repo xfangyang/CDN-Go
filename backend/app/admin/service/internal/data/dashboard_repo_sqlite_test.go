@@ -8,9 +8,9 @@ import (
 	"github.com/stretchr/testify/require"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
-	entLoginAuditLog "go-wind-admin/app/admin/service/internal/data/ent/loginauditlog"
-	entOperationAuditLog "go-wind-admin/app/admin/service/internal/data/ent/operationauditlog"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	entLoginAuditLog "cdn-go/app/admin/service/internal/data/ent/loginauditlog"
+	entOperationAuditLog "cdn-go/app/admin/service/internal/data/ent/operationauditlog"
+	"cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // newDashboardRepoSqlite 用 enttest helper 构造 DashboardRepo，

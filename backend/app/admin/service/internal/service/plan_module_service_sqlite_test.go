@@ -11,14 +11,14 @@ import (
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	entCrud "github.com/tx7do/go-crud/entgo"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
-	"go-wind-admin/app/admin/service/internal/data"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	entPlan "go-wind-admin/app/admin/service/internal/data/ent/plan"
-	entPlanModule "go-wind-admin/app/admin/service/internal/data/ent/planmodule"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
-	"go-wind-admin/pkg/middleware/auth"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	"cdn-go/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data/ent"
+	entPlan "cdn-go/app/admin/service/internal/data/ent/plan"
+	entPlanModule "cdn-go/app/admin/service/internal/data/ent/planmodule"
+	"cdn-go/app/admin/service/internal/data/enttest"
+	"cdn-go/pkg/middleware/auth"
 )
 
 // newPlanModuleServiceForTest 白盒构造 PlanModuleService，逐字段对齐
@@ -85,7 +85,7 @@ func TestPlanModuleServiceSqlite_List_BackfillsPlanId(t *testing.T) {
 
 	_, err = svc.Create(opCtx, &identityV1.CreatePlanModuleRequest{
 		Data: &identityV1.PlanModule{
-			Module: identityV1.Module_TASK.Enum(),
+			Module: identityV1.Module_FILE.Enum(),
 			PlanId: &parent.ID,
 		},
 	})
@@ -97,7 +97,7 @@ func TestPlanModuleServiceSqlite_List_BackfillsPlanId(t *testing.T) {
 	require.Len(t, listResp.Items, 1)
 	require.NotNil(t, listResp.Items[0].PlanId, "列表项应从 plan 边回填 PlanId")
 	require.Equal(t, parent.ID, *listResp.Items[0].PlanId, "回填的 PlanId 应等于父 plan 的 ID")
-	require.Equal(t, identityV1.Module_TASK, listResp.Items[0].GetModule(), "module 应经转换器回读")
+	require.Equal(t, identityV1.Module_FILE, listResp.Items[0].GetModule(), "module 应经转换器回读")
 }
 
 // TestPlanModuleServiceSqlite_Create_MissingOperatorRejected 缺少操作人声明时

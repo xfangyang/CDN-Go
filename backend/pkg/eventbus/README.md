@@ -15,7 +15,7 @@ A flexible and powerful event bus implementation for Go that enables loose coupl
 ## Installation
 
 ```bash
-go get go-wind-admin/pkg/eventbus
+go get cdn-go/pkg/eventbus
 ```
 
 ## Quick Start
@@ -26,7 +26,7 @@ go get go-wind-admin/pkg/eventbus
 import (
     "context"
     "github.com/go-kratos/kratos/v2/log"
-    "go-wind-admin/pkg/eventbus"
+    "cdn-go/pkg/eventbus"
 )
 
 // Create a new event bus
@@ -105,7 +105,7 @@ emailBus.Subscribe("email.received", handler)
 ### Using Middlewares
 
 ```go
-import "go-wind-admin/pkg/eventbus"
+import "cdn-go/pkg/eventbus"
 
 logger := log.NewHelper(log.DefaultLogger)
 

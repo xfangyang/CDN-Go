@@ -9,17 +9,17 @@ import (
 
 	entCrud "github.com/tx7do/go-crud/entgo"
 
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/api"
-	"go-wind-admin/app/admin/service/internal/data/ent/plan"
-	"go-wind-admin/app/admin/service/internal/data/ent/planmodule"
-	"go-wind-admin/app/admin/service/internal/data/ent/tenant"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/api"
+	"cdn-go/app/admin/service/internal/data/ent/plan"
+	"cdn-go/app/admin/service/internal/data/ent/planmodule"
+	"cdn-go/app/admin/service/internal/data/ent/tenant"
 
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	appViewer "go-wind-admin/pkg/entgo/viewer"
-	"go-wind-admin/pkg/middleware/auth"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	appViewer "cdn-go/pkg/entgo/viewer"
+	"cdn-go/pkg/middleware/auth"
 )
 
 // TenantAccessCheckerImpl 是 TenantAccessChecker 接口的 data 层实现。
@@ -155,10 +155,6 @@ func mapProtoModuleToEnt(m identityV1.Module) planmodule.Module {
 		return planmodule.ModuleInternalMessage
 	case identityV1.Module_FILE:
 		return planmodule.ModuleFile
-	case identityV1.Module_TASK:
-		return planmodule.ModuleTask
-	case identityV1.Module_AI:
-		return planmodule.ModuleAi
 	default:
 		return ""
 	}
@@ -186,10 +182,6 @@ func mapApiBusinessModuleToProto(m api.BusinessModule) identityV1.Module {
 		return identityV1.Module_INTERNAL_MESSAGE
 	case api.BusinessModuleFile:
 		return identityV1.Module_FILE
-	case api.BusinessModuleTask:
-		return identityV1.Module_TASK
-	case api.BusinessModuleAi:
-		return identityV1.Module_AI
 	default:
 		return identityV1.Module_MODULE_UNSPECIFIED
 	}

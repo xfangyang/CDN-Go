@@ -3,12 +3,12 @@
 package ent
 
 import (
+	"cdn-go/app/admin/service/internal/data/ent/dictentry"
+	"cdn-go/app/admin/service/internal/data/ent/dicttype"
+	"cdn-go/app/admin/service/internal/data/ent/predicate"
 	"context"
 	"errors"
 	"fmt"
-	"go-wind-admin/app/admin/service/internal/data/ent/dictentry"
-	"go-wind-admin/app/admin/service/internal/data/ent/dicttype"
-	"go-wind-admin/app/admin/service/internal/data/ent/predicate"
 	"time"
 
 	"entgo.io/ent/dialect/sql"

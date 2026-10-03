@@ -11,9 +11,9 @@ import (
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
-	entMembershipPosition "go-wind-admin/app/admin/service/internal/data/ent/membershipposition"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	entMembershipPosition "cdn-go/app/admin/service/internal/data/ent/membershipposition"
+	"cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // newMembershipPositionRepoSqlite 用 enttest helper 构造一个可直接做关联 CRUD 的 MembershipPositionRepo。

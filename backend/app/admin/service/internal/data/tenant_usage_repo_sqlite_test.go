@@ -10,12 +10,12 @@ import (
 	"github.com/tx7do/go-utils/trans"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	entPlan "go-wind-admin/app/admin/service/internal/data/ent/plan"
-	entPlanQuota "go-wind-admin/app/admin/service/internal/data/ent/planquota"
-	entTenant "go-wind-admin/app/admin/service/internal/data/ent/tenant"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	"cdn-go/app/admin/service/internal/data/ent"
+	entPlan "cdn-go/app/admin/service/internal/data/ent/plan"
+	entPlanQuota "cdn-go/app/admin/service/internal/data/ent/planquota"
+	entTenant "cdn-go/app/admin/service/internal/data/ent/tenant"
+	"cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // newTenantUsageRepoSqlite 用 enttest helper 构造 TenantUsageRepo，

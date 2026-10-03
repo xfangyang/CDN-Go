@@ -10,3 +10,5 @@
 总体规格与里程碑见 [docs/00_master-plan.md](docs/00_master-plan.md)，实现规则见 [AGENTS.md](AGENTS.md)，当前进度见 [docs/progress.md](docs/progress.md)。
 
 底座为 [GoWind Admin](https://github.com/tx7do/go-wind-admin)（MIT 许可证，见 [third_party/licenses/go-wind-admin-MIT.txt](third_party/licenses/go-wind-admin-MIT.txt)），上游文档保存在 [docs/gowind/](docs/gowind/)。
+
+开发与验证说明见 [backend/README.md](backend/README.md)。在根目录执行 `make check` 可运行现有完整门禁；首次使用先按后端说明安装固定版本工具及前端依赖。Playwright 使用隔离的 PostgreSQL 17、Redis 7.2 和本地文件目录，需要本机 Docker。

@@ -17,13 +17,13 @@ import (
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	notificationV1 "cdn-go/api/gen/go/notification/service/v1"
 
-	"go-wind-admin/app/admin/service/internal/data"
-	"go-wind-admin/app/admin/service/internal/data/channel"
-	appViewer "go-wind-admin/pkg/entgo/viewer"
-	"go-wind-admin/pkg/task"
+	"cdn-go/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data/channel"
+	appViewer "cdn-go/pkg/entgo/viewer"
+	"cdn-go/pkg/task"
 )
 
 // NotificationService 通知投递：把"某个业务事件要通知某人"落成一次真实投递 + 一条台账。
@@ -40,7 +40,7 @@ type NotificationService struct {
 	channels     *channel.Registry
 
 	// taskEnqueuer 异步派发能力。默认 nil（asynq 未配置）＝全部事件走同步投递；
-	// 配置后由 asynq_server.go 的 RegisterTaskEnqueuer 注入。
+	// 配置后由 wiring 注入独立队列客户端，无需构造 worker。
 	taskEnqueuer TaskEnqueuer
 }
 
@@ -478,7 +478,7 @@ const (
 
 // AsyncDeliverySweep 清扫超期未结算的台账行：SENDING 待够久 → FAILED + 原因。
 //
-// 系统级常驻定时任务（每 5 分钟），handler 在此、周期调度在 TaskService.startAllTask 末尾注册，
+// 系统级常驻定时任务（每 5 分钟），handler 在此、周期调度在 SystemTaskService 注册，
 // 不写入 sys_tasks 表（与到期扫描/审计归档同构：代码常驻、管理页不可见不可停）。
 //
 // 补的洞：台账先落 SENDING 再投递，于是"进程死在拨号中途""结论回写失败（P2-5 之后会上抛，

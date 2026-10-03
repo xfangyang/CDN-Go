@@ -7,9 +7,9 @@ import (
 	"github.com/go-kratos/kratos/v2/transport/http"
 	"github.com/tx7do/go-utils/trans"
 
-	auditV1 "go-wind-admin/api/gen/go/audit/service/v1"
-	"go-wind-admin/pkg/audit"
-	appViewer "go-wind-admin/pkg/entgo/viewer"
+	auditV1 "cdn-go/api/gen/go/audit/service/v1"
+	"cdn-go/pkg/audit"
+	appViewer "cdn-go/pkg/entgo/viewer"
 )
 
 type DataAccessAuditLogMiddleware struct {

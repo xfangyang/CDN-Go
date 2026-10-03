@@ -9,13 +9,13 @@ import (
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 	"google.golang.org/protobuf/types/known/emptypb"
 
-	"go-wind-admin/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	storageV1 "go-wind-admin/api/gen/go/storage/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	storageV1 "cdn-go/api/gen/go/storage/service/v1"
 
-	"go-wind-admin/pkg/middleware/auth"
-	"go-wind-admin/pkg/oss"
+	"cdn-go/pkg/middleware/auth"
+	"cdn-go/pkg/oss"
 )
 
 type FileService struct {
@@ -24,13 +24,13 @@ type FileService struct {
 	log *bLogger.Helper
 
 	fileRepo *data.FileRepo
-	mc       *oss.MinIOClient
+	mc       oss.Store
 }
 
 func NewFileService(
 	ctx *bootstrap.Context,
 	fileRepo *data.FileRepo,
-	mc *oss.MinIOClient,
+	mc oss.Store,
 ) *FileService {
 	return &FileService{
 		log:      ctx.NewLoggerHelper("file/service/admin-service"),
@@ -106,7 +106,7 @@ func (s *FileService) Delete(ctx context.Context, req *storageV1.DeleteFileReque
 
 	if err = s.mc.DeleteFile(ctx,
 		f.GetBucketName(),
-		f.GetFileDirectory()+"/"+f.GetSaveFileName(),
+		joinObjectPath(f.GetFileDirectory(), f.GetSaveFileName()),
 	); err != nil {
 		return nil, err
 	}

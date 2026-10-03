@@ -7,14 +7,14 @@ import (
 	"github.com/tx7do/go-utils/timeutil"
 	"github.com/tx7do/go-utils/trans"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	configV1 "go-wind-admin/api/gen/go/config/service/v1"
-	dictV1 "go-wind-admin/api/gen/go/dict/service/v1"
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
-	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
-	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	configV1 "cdn-go/api/gen/go/config/service/v1"
+	dictV1 "cdn-go/api/gen/go/dict/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	notificationV1 "cdn-go/api/gen/go/notification/service/v1"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
 
-	passwordPolicy "go-wind-admin/pkg/password"
+	passwordPolicy "cdn-go/pkg/password"
 )
 
 const (
@@ -308,10 +308,6 @@ func ComponentToModule(component string) identityV1.Module {
 		return identityV1.Module_INTERNAL_MESSAGE
 	case len(component) >= 9 && component[:9] == "app/file/":
 		return identityV1.Module_FILE
-	case len(component) >= 9 && component[:9] == "app/task/":
-		return identityV1.Module_TASK
-	case len(component) >= 7 && component[:7] == "app/ai/":
-		return identityV1.Module_AI
 	default:
 		return identityV1.Module_MODULE_UNSPECIFIED
 	}
@@ -405,54 +401,6 @@ var DefaultMenus = []*permissionV1.Menu{
 			Title:      trans.Ptr("menu.profile.internalMessage"),
 			Icon:       trans.Ptr("lucide:message-circle-more"),
 			HideInMenu: trans.Ptr(true),
-		},
-	},
-
-	{
-		Id:        trans.Ptr(uint32(10)),
-		ParentId:  nil,
-		Type:      permissionV1.Menu_CATALOG.Enum(),
-		Name:      trans.Ptr("TenantManagement"),
-		Path:      trans.Ptr("/tenant"),
-		Redirect:  trans.Ptr("/tenant/members"),
-		Component: trans.Ptr("BasicLayout"),
-		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
-		Meta: &permissionV1.MenuMeta{
-			Order:     trans.Ptr(int32(2000)),
-			Title:     trans.Ptr("menu.tenant.moduleName"),
-			Icon:      trans.Ptr("lucide:building-2"),
-			Authority: []string{"sys:platform_admin"},
-		},
-	},
-	{
-		Id:        trans.Ptr(uint32(11)),
-		ParentId:  trans.Ptr(uint32(10)),
-		Type:      permissionV1.Menu_MENU.Enum(),
-		Name:      trans.Ptr("TenantMemberManagement"),
-		Path:      trans.Ptr("members"),
-		Component: trans.Ptr("app/tenant/tenant/index.vue"),
-		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
-		Meta: &permissionV1.MenuMeta{
-			Order:     trans.Ptr(int32(1)),
-			Title:     trans.Ptr("menu.tenant.member"),
-			Icon:      trans.Ptr("lucide:users"),
-			Authority: []string{"sys:platform_admin"},
-			AffixTab:  trans.Ptr(true),
-		},
-	},
-	{
-		Id:        trans.Ptr(uint32(12)),
-		ParentId:  trans.Ptr(uint32(10)),
-		Type:      permissionV1.Menu_MENU.Enum(),
-		Name:      trans.Ptr("PlanManagement"),
-		Path:      trans.Ptr("plans"),
-		Component: trans.Ptr("app/tenant/plan/index.vue"),
-		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
-		Meta: &permissionV1.MenuMeta{
-			Order:     trans.Ptr(int32(2)),
-			Title:     trans.Ptr("menu.tenant.plan"),
-			Icon:      trans.Ptr("lucide:package"),
-			Authority: []string{"sys:platform_admin"},
 		},
 	},
 
@@ -830,21 +778,6 @@ var DefaultMenus = []*permissionV1.Menu{
 		},
 	},
 	{
-		Id:        trans.Ptr(uint32(63)),
-		ParentId:  trans.Ptr(uint32(60)),
-		Type:      permissionV1.Menu_MENU.Enum(),
-		Name:      trans.Ptr("TaskManagement"),
-		Path:      trans.Ptr("tasks"),
-		Component: trans.Ptr("app/system/task/index.vue"),
-		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
-		Meta: &permissionV1.MenuMeta{
-			Title:     trans.Ptr("menu.system.task"),
-			Icon:      trans.Ptr("lucide:list-todo"),
-			Order:     trans.Ptr(int32(5)),
-			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
-		},
-	},
-	{
 		Id:        trans.Ptr(uint32(64)),
 		ParentId:  trans.Ptr(uint32(60)),
 		Type:      permissionV1.Menu_MENU.Enum(),
@@ -901,21 +834,6 @@ var DefaultMenus = []*permissionV1.Menu{
 			Title:     trans.Ptr("menu.system.config"),
 			Icon:      trans.Ptr("lucide:sliders-horizontal"),
 			Order:     trans.Ptr(int32(8)),
-			Authority: []string{"sys:platform_admin"},
-		},
-	},
-	{
-		Id:        trans.Ptr(uint32(67)),
-		ParentId:  trans.Ptr(uint32(60)),
-		Type:      permissionV1.Menu_MENU.Enum(),
-		Name:      trans.Ptr("ScriptManagement"),
-		Path:      trans.Ptr("scripts"),
-		Component: trans.Ptr("app/system/script/index.vue"),
-		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
-		Meta: &permissionV1.MenuMeta{
-			Title:     trans.Ptr("menu.system.scripts"),
-			Icon:      trans.Ptr("lucide:file-code-2"),
-			Order:     trans.Ptr(int32(11)),
 			Authority: []string{"sys:platform_admin"},
 		},
 	},
@@ -1015,69 +933,6 @@ var DefaultMenus = []*permissionV1.Menu{
 			Title:     trans.Ptr("menu.notification.deliveries"),
 			Icon:      trans.Ptr("lucide:send"),
 			Order:     trans.Ptr(int32(3)),
-			Authority: []string{"sys:platform_admin"},
-		},
-	},
-	{
-		// AI 域：对话助手（普通用户）+ 模型提供商管理（平台管理员）。
-		// 对话页不加 Authority（登录即可用）；提供商管理只留给平台管理员。
-		Id:        trans.Ptr(uint32(80)),
-		ParentId:  nil,
-		Type:      permissionV1.Menu_CATALOG.Enum(),
-		Name:      trans.Ptr("AiAssistant"),
-		Path:      trans.Ptr("/ai"),
-		Redirect:  trans.Ptr("/ai/chat"),
-		Component: trans.Ptr("BasicLayout"),
-		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
-		Meta: &permissionV1.MenuMeta{
-			Order:     trans.Ptr(int32(2007)),
-			Title:     trans.Ptr("menu.ai.moduleName"),
-			Icon:      trans.Ptr("lucide:sparkles"),
-			KeepAlive: trans.Ptr(true),
-		},
-	},
-	{
-		Id:        trans.Ptr(uint32(81)),
-		ParentId:  trans.Ptr(uint32(80)),
-		Type:      permissionV1.Menu_MENU.Enum(),
-		Name:      trans.Ptr("AiChat"),
-		Path:      trans.Ptr("chat"),
-		Component: trans.Ptr("app/ai/chat/index.vue"),
-		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
-		Meta: &permissionV1.MenuMeta{
-			Title:     trans.Ptr("menu.ai.chat"),
-			Icon:      trans.Ptr("lucide:message-circle"),
-			Order:     trans.Ptr(int32(1)),
-			KeepAlive: trans.Ptr(true),
-		},
-	},
-	{
-		// 智能问数：NL→只读 SQL，平台管理员专属（SQL 直触全平台原生表）
-		Id:        trans.Ptr(uint32(83)),
-		ParentId:  trans.Ptr(uint32(80)),
-		Type:      permissionV1.Menu_MENU.Enum(),
-		Name:      trans.Ptr("AiQuery"),
-		Path:      trans.Ptr("query"),
-		Component: trans.Ptr("app/ai/query/index.vue"),
-		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
-		Meta: &permissionV1.MenuMeta{
-			Title: trans.Ptr("menu.ai.query"),
-			Icon:  trans.Ptr("lucide:search-code"),
-			Order: trans.Ptr(int32(3)),
-		},
-	},
-	{
-		Id:        trans.Ptr(uint32(82)),
-		ParentId:  trans.Ptr(uint32(80)),
-		Type:      permissionV1.Menu_MENU.Enum(),
-		Name:      trans.Ptr("AiProviderManagement"),
-		Path:      trans.Ptr("providers"),
-		Component: trans.Ptr("app/ai/provider/index.vue"),
-		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
-		Meta: &permissionV1.MenuMeta{
-			Title:     trans.Ptr("menu.ai.providers"),
-			Icon:      trans.Ptr("lucide:cpu"),
-			Order:     trans.Ptr(int32(2)),
 			Authority: []string{"sys:platform_admin"},
 		},
 	},

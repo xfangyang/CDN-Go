@@ -82,7 +82,8 @@ const [Drawer, drawerApi] = useVbenDrawer({
           ? $t('ui.notification.create_success')
           : $t('ui.notification.update_success'),
       });
-    } catch {
+    } catch (error) {
+      console.error('保存文件资料失败', error);
       notification.error({
         message: data.value?.create
           ? $t('ui.notification.create_failed')

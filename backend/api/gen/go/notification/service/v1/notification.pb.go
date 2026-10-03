@@ -752,8 +752,8 @@ const file_notification_service_v1_notification_proto_rawDesc = "" +
 	"\n" +
 	"SendDirect\x126.notification.service.v1.SendDirectNotificationRequest\x1a1.notification.service.v1.SendNotificationResponse\"\x00\x12f\n" +
 	"\fListDelivery\x12\x19.pagination.PagingRequest\x1a9.notification.service.v1.ListNotificationDeliveryResponse\"\x00\x12w\n" +
-	"\vGetDelivery\x127.notification.service.v1.GetNotificationDeliveryRequest\x1a-.notification.service.v1.NotificationDelivery\"\x00B\xea\x01\n" +
-	"\x1bcom.notification.service.v1B\x11NotificationProtoP\x01Z:go-wind-admin/api/gen/go/notification/service/v1;servicev1\xa2\x02\x03NSX\xaa\x02\x17Notification.Service.V1\xca\x02\x17Notification\\Service\\V1\xe2\x02#Notification\\Service\\V1\\GPBMetadata\xea\x02\x19Notification::Service::V1b\x06proto3"
+	"\vGetDelivery\x127.notification.service.v1.GetNotificationDeliveryRequest\x1a-.notification.service.v1.NotificationDelivery\"\x00B\xe3\x01\n" +
+	"\x1bcom.notification.service.v1B\x11NotificationProtoP\x01Z3cdn-go/api/gen/go/notification/service/v1;servicev1\xa2\x02\x03NSX\xaa\x02\x17Notification.Service.V1\xca\x02\x17Notification\\Service\\V1\xe2\x02#Notification\\Service\\V1\\GPBMetadata\xea\x02\x19Notification::Service::V1b\x06proto3"
 
 var (
 	file_notification_service_v1_notification_proto_rawDescOnce sync.Once

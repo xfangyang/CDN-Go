@@ -7,9 +7,9 @@
 package permissionpb
 
 import (
+	v1 "cdn-go/api/gen/go/identity/service/v1"
 	_ "github.com/google/gnostic/openapiv3"
 	v11 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
-	v1 "go-wind-admin/api/gen/go/identity/service/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -1694,8 +1694,8 @@ const file_permission_service_v1_role_proto_rawDesc = "" +
 	"\x06Delete\x12(.permission.service.v1.DeleteRoleRequest\x1a\x16.google.protobuf.Empty\"\x00\x12\x84\x01\n" +
 	"\x15GetRoleCodesByRoleIds\x123.permission.service.v1.GetRoleCodesByRoleIdsRequest\x1a4.permission.service.v1.GetRoleCodesByRoleIdsResponse\"\x00\x12s\n" +
 	"\x13GetRolesByRoleCodes\x121.permission.service.v1.GetRolesByRoleCodesRequest\x1a'.permission.service.v1.ListRoleResponse\"\x00\x12o\n" +
-	"\x11GetRolesByRoleIds\x12/.permission.service.v1.GetRolesByRoleIdsRequest\x1a'.permission.service.v1.ListRoleResponse\"\x00B\xd9\x01\n" +
-	"\x19com.permission.service.v1B\tRoleProtoP\x01Z;go-wind-admin/api/gen/go/permission/service/v1;permissionpb\xa2\x02\x03PSX\xaa\x02\x15Permission.Service.V1\xca\x02\x15Permission\\Service\\V1\xe2\x02!Permission\\Service\\V1\\GPBMetadata\xea\x02\x17Permission::Service::V1b\x06proto3"
+	"\x11GetRolesByRoleIds\x12/.permission.service.v1.GetRolesByRoleIdsRequest\x1a'.permission.service.v1.ListRoleResponse\"\x00B\xd2\x01\n" +
+	"\x19com.permission.service.v1B\tRoleProtoP\x01Z4cdn-go/api/gen/go/permission/service/v1;permissionpb\xa2\x02\x03PSX\xaa\x02\x15Permission.Service.V1\xca\x02\x15Permission\\Service\\V1\xe2\x02!Permission\\Service\\V1\\GPBMetadata\xea\x02\x17Permission::Service::V1b\x06proto3"
 
 var (
 	file_permission_service_v1_role_proto_rawDescOnce sync.Once

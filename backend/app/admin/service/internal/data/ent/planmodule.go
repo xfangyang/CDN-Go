@@ -3,9 +3,9 @@
 package ent
 
 import (
+	"cdn-go/app/admin/service/internal/data/ent/plan"
+	"cdn-go/app/admin/service/internal/data/ent/planmodule"
 	"fmt"
-	"go-wind-admin/app/admin/service/internal/data/ent/plan"
-	"go-wind-admin/app/admin/service/internal/data/ent/planmodule"
 	"strings"
 	"time"
 

@@ -18,12 +18,12 @@ import (
 	"github.com/tx7do/go-utils/mapper"
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	configV1 "go-wind-admin/api/gen/go/config/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	configV1 "cdn-go/api/gen/go/config/service/v1"
 
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/predicate"
-	"go-wind-admin/app/admin/service/internal/data/ent/sysconfig"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/predicate"
+	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
 )
 
 // sysConfigCacheMaxEntries 参数缓存条目上限：合法的参数键是管理员配置的有限集合，
@@ -32,7 +32,7 @@ const sysConfigCacheMaxEntries = 4096
 
 // configInvalidateChannel 参数失效广播频道：写路径发布被失效的键，
 // 所有实例订阅后清除各自进程内缓存——多实例部署下参数变更即时全局生效。
-const configInvalidateChannel = "gowind:config:invalidate"
+const configInvalidateChannel = "cdn-go:config:invalidate"
 
 // sysConfigCacheEntry 参数缓存条目；found=false 表示“库里没有该键”的负缓存。
 type sysConfigCacheEntry struct {
@@ -383,7 +383,11 @@ func (r *ConfigRepo) subscribeInvalidations(ctx context.Context) {
 		return
 	}
 	sub := r.rdb.Subscribe(ctx, configInvalidateChannel)
-	defer sub.Close()
+	defer func() {
+		if err := sub.Close(); err != nil {
+			r.log.Errorf(ctx, "close config invalidation subscription: %v", err)
+		}
+	}()
 
 	for msg := range sub.Channel() {
 		r.cacheMu.Lock()

@@ -14,11 +14,11 @@ import (
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	entCrud "github.com/tx7do/go-crud/entgo"
 
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/plan"
-	"go-wind-admin/app/admin/service/internal/data/ent/planmodule"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/plan"
+	"cdn-go/app/admin/service/internal/data/ent/planmodule"
+	"cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // newPlanModuleRepoSqlite 在给定 enttest client 上白盒构造 PlanModuleRepo，
@@ -230,7 +230,6 @@ func TestPlanModuleRepoSqlite_ModuleReadView(t *testing.T) {
 		{identityV1.Module_LOG, planmodule.ModuleLog},
 		{identityV1.Module_INTERNAL_MESSAGE, planmodule.ModuleInternalMessage},
 		{identityV1.Module_FILE, planmodule.ModuleFile},
-		{identityV1.Module_TASK, planmodule.ModuleTask},
 	}
 
 	for _, c := range cases {

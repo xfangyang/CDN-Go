@@ -3,8 +3,8 @@
 package ent
 
 import (
+	"cdn-go/app/admin/service/internal/data/ent/permissionapi"
 	"fmt"
-	"go-wind-admin/app/admin/service/internal/data/ent/permissionapi"
 	"strings"
 	"time"
 

@@ -3,17 +3,17 @@ package service
 import (
 	"context"
 	"fmt"
-	appViewer "go-wind-admin/pkg/entgo/viewer"
+	appViewer "cdn-go/pkg/entgo/viewer"
 	"strings"
 	"time"
 
 	"github.com/tx7do/go-utils/trans"
 	"google.golang.org/protobuf/types/known/emptypb"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
-	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
-	"go-wind-admin/pkg/mailtext"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	notificationV1 "cdn-go/api/gen/go/notification/service/v1"
+	"cdn-go/pkg/mailtext"
 )
 
 // generateVCode 生成 6 位数字验证码。

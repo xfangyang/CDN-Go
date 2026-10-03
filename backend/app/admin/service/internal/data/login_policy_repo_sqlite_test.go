@@ -14,10 +14,10 @@ import (
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	entCrud "github.com/tx7do/go-crud/entgo"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	entLoginPolicy "go-wind-admin/app/admin/service/internal/data/ent/loginpolicy"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	"cdn-go/app/admin/service/internal/data/ent"
+	entLoginPolicy "cdn-go/app/admin/service/internal/data/ent/loginpolicy"
+	"cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // newLoginPolicyRepoSqlite 白盒构造 LoginPolicyRepo：

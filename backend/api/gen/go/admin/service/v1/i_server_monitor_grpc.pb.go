@@ -7,8 +7,8 @@
 package adminpb
 
 import (
+	v1 "cdn-go/api/gen/go/server_monitor/service/v1"
 	context "context"
-	v1 "go-wind-admin/api/gen/go/server_monitor/service/v1"
 	grpc "google.golang.org/grpc"
 	codes "google.golang.org/grpc/codes"
 	status "google.golang.org/grpc/status"

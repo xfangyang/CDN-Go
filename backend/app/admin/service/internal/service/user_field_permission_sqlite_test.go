@@ -20,10 +20,10 @@ import (
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
-	"go-wind-admin/pkg/middleware/auth"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	"cdn-go/pkg/middleware/auth"
 )
 
 // innerUserServiceStub 是被装饰内层服务的本地桩：

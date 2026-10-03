@@ -45,251 +45,6 @@ var (
 			},
 		},
 	}
-	// SysAiChunksColumns holds the columns for the "sys_ai_chunks" table.
-	SysAiChunksColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
-		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
-		{Name: "tenant_id", Type: field.TypeUint32, Nullable: true, Comment: "租户ID", Default: 0},
-		{Name: "content", Type: field.TypeString, Nullable: true, Size: 2147483647, Comment: "切片文本"},
-		{Name: "chunk_index", Type: field.TypeUint32, Nullable: true, Comment: "切片序号"},
-		{Name: "doc_id", Type: field.TypeUint32, Nullable: true, Comment: "所属文档ID（edge 外键）"},
-	}
-	// SysAiChunksTable holds the schema information for the "sys_ai_chunks" table.
-	SysAiChunksTable = &schema.Table{
-		Name:       "sys_ai_chunks",
-		Comment:    "AI 知识库切片",
-		Columns:    SysAiChunksColumns,
-		PrimaryKey: []*schema.Column{SysAiChunksColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "sys_ai_chunks_sys_ai_docs_chunks",
-				Columns:    []*schema.Column{SysAiChunksColumns[5]},
-				RefColumns: []*schema.Column{SysAiDocsColumns[0]},
-				OnDelete:   schema.Cascade,
-			},
-		},
-	}
-	// SysAiConversationsColumns holds the columns for the "sys_ai_conversations" table.
-	SysAiConversationsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
-		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
-		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, Comment: "删除时间"},
-		{Name: "created_by", Type: field.TypeUint32, Nullable: true, Comment: "创建者ID"},
-		{Name: "updated_by", Type: field.TypeUint32, Nullable: true, Comment: "更新者ID"},
-		{Name: "deleted_by", Type: field.TypeUint32, Nullable: true, Comment: "删除者ID"},
-		{Name: "tenant_id", Type: field.TypeUint32, Nullable: true, Comment: "租户ID", Default: 0},
-		{Name: "title", Type: field.TypeString, Nullable: true, Comment: "会话标题"},
-		{Name: "provider_id", Type: field.TypeUint32, Nullable: true, Comment: "会话使用的提供商ID（0=未指定）"},
-		{Name: "user_id", Type: field.TypeUint32, Nullable: true, Comment: "归属用户ID"},
-		{Name: "last_message_at", Type: field.TypeTime, Nullable: true, Comment: "最近一条消息时间"},
-	}
-	// SysAiConversationsTable holds the schema information for the "sys_ai_conversations" table.
-	SysAiConversationsTable = &schema.Table{
-		Name:       "sys_ai_conversations",
-		Comment:    "AI 对话会话",
-		Columns:    SysAiConversationsColumns,
-		PrimaryKey: []*schema.Column{SysAiConversationsColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "idx_sys_ai_conversations_tenant_user",
-				Unique:  false,
-				Columns: []*schema.Column{SysAiConversationsColumns[7], SysAiConversationsColumns[10]},
-			},
-			{
-				Name:    "idx_sys_ai_conversations_last_message_at",
-				Unique:  false,
-				Columns: []*schema.Column{SysAiConversationsColumns[11]},
-			},
-		},
-	}
-	// SysAiDocsColumns holds the columns for the "sys_ai_docs" table.
-	SysAiDocsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
-		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
-		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, Comment: "删除时间"},
-		{Name: "created_by", Type: field.TypeUint32, Nullable: true, Comment: "创建者ID"},
-		{Name: "updated_by", Type: field.TypeUint32, Nullable: true, Comment: "更新者ID"},
-		{Name: "deleted_by", Type: field.TypeUint32, Nullable: true, Comment: "删除者ID"},
-		{Name: "tenant_id", Type: field.TypeUint32, Nullable: true, Comment: "租户ID", Default: 0},
-		{Name: "name", Type: field.TypeString, Nullable: true, Comment: "文档名称"},
-		{Name: "chunk_count", Type: field.TypeUint32, Nullable: true, Comment: "切片数"},
-		{Name: "status", Type: field.TypeString, Nullable: true, Comment: "状态：READY/FAILED"},
-		{Name: "error_message", Type: field.TypeString, Nullable: true, Size: 2147483647, Comment: "失败原因"},
-		{Name: "user_id", Type: field.TypeUint32, Nullable: true, Comment: "上传人用户ID"},
-		{Name: "base_id", Type: field.TypeUint32, Nullable: true, Comment: "所属知识库ID（edge 外键）"},
-	}
-	// SysAiDocsTable holds the schema information for the "sys_ai_docs" table.
-	SysAiDocsTable = &schema.Table{
-		Name:       "sys_ai_docs",
-		Comment:    "AI 知识库文档",
-		Columns:    SysAiDocsColumns,
-		PrimaryKey: []*schema.Column{SysAiDocsColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "sys_ai_docs_sys_ai_knowledge_bases_docs",
-				Columns:    []*schema.Column{SysAiDocsColumns[13]},
-				RefColumns: []*schema.Column{SysAiKnowledgeBasesColumns[0]},
-				OnDelete:   schema.Cascade,
-			},
-		},
-		Indexes: []*schema.Index{
-			{
-				Name:    "idx_sys_ai_docs_tenant",
-				Unique:  false,
-				Columns: []*schema.Column{SysAiDocsColumns[7]},
-			},
-		},
-	}
-	// SysAiKnowledgeBasesColumns holds the columns for the "sys_ai_knowledge_bases" table.
-	SysAiKnowledgeBasesColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
-		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
-		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, Comment: "删除时间"},
-		{Name: "created_by", Type: field.TypeUint32, Nullable: true, Comment: "创建者ID"},
-		{Name: "updated_by", Type: field.TypeUint32, Nullable: true, Comment: "更新者ID"},
-		{Name: "deleted_by", Type: field.TypeUint32, Nullable: true, Comment: "删除者ID"},
-		{Name: "tenant_id", Type: field.TypeUint32, Nullable: true, Comment: "租户ID", Default: 0},
-		{Name: "name", Type: field.TypeString, Nullable: true, Comment: "知识库名称"},
-		{Name: "description", Type: field.TypeString, Nullable: true, Comment: "描述"},
-		{Name: "provider_id", Type: field.TypeUint32, Nullable: true, Comment: "向量化使用的模型提供商ID"},
-		{Name: "embedding_model", Type: field.TypeString, Nullable: true, Comment: "embedding 模型名"},
-		{Name: "user_id", Type: field.TypeUint32, Nullable: true, Comment: "创建人用户ID"},
-	}
-	// SysAiKnowledgeBasesTable holds the schema information for the "sys_ai_knowledge_bases" table.
-	SysAiKnowledgeBasesTable = &schema.Table{
-		Name:       "sys_ai_knowledge_bases",
-		Comment:    "AI 知识库",
-		Columns:    SysAiKnowledgeBasesColumns,
-		PrimaryKey: []*schema.Column{SysAiKnowledgeBasesColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "idx_sys_ai_knowledge_bases_tenant",
-				Unique:  false,
-				Columns: []*schema.Column{SysAiKnowledgeBasesColumns[7]},
-			},
-		},
-	}
-	// SysAiMessagesColumns holds the columns for the "sys_ai_messages" table.
-	SysAiMessagesColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
-		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
-		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, Comment: "删除时间"},
-		{Name: "created_by", Type: field.TypeUint32, Nullable: true, Comment: "创建者ID"},
-		{Name: "updated_by", Type: field.TypeUint32, Nullable: true, Comment: "更新者ID"},
-		{Name: "deleted_by", Type: field.TypeUint32, Nullable: true, Comment: "删除者ID"},
-		{Name: "tenant_id", Type: field.TypeUint32, Nullable: true, Comment: "租户ID", Default: 0},
-		{Name: "role", Type: field.TypeEnum, Nullable: true, Comment: "消息角色", Enums: []string{"USER", "ASSISTANT", "SYSTEM"}},
-		{Name: "content", Type: field.TypeString, Nullable: true, Size: 2147483647, Comment: "消息正文（Markdown）"},
-		{Name: "model_name", Type: field.TypeString, Nullable: true, Comment: "模型名称快照"},
-		{Name: "prompt_tokens", Type: field.TypeUint32, Nullable: true, Comment: "输入 token 数"},
-		{Name: "completion_tokens", Type: field.TypeUint32, Nullable: true, Comment: "输出 token 数"},
-		{Name: "duration_ms", Type: field.TypeUint32, Nullable: true, Comment: "生成耗时（毫秒）"},
-		{Name: "error_message", Type: field.TypeString, Nullable: true, Size: 2147483647, Comment: "生成失败原因"},
-		{Name: "user_id", Type: field.TypeUint32, Nullable: true, Comment: "归属用户ID"},
-		{Name: "conversation_id", Type: field.TypeUint32, Nullable: true, Comment: "所属会话ID（edge 外键）"},
-	}
-	// SysAiMessagesTable holds the schema information for the "sys_ai_messages" table.
-	SysAiMessagesTable = &schema.Table{
-		Name:       "sys_ai_messages",
-		Comment:    "AI 对话消息",
-		Columns:    SysAiMessagesColumns,
-		PrimaryKey: []*schema.Column{SysAiMessagesColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "sys_ai_messages_sys_ai_conversations_messages",
-				Columns:    []*schema.Column{SysAiMessagesColumns[16]},
-				RefColumns: []*schema.Column{SysAiConversationsColumns[0]},
-				OnDelete:   schema.Cascade,
-			},
-		},
-		Indexes: []*schema.Index{
-			{
-				Name:    "idx_sys_ai_messages_tenant_user",
-				Unique:  false,
-				Columns: []*schema.Column{SysAiMessagesColumns[7], SysAiMessagesColumns[15]},
-			},
-		},
-	}
-	// SysAiProvidersColumns holds the columns for the "sys_ai_providers" table.
-	SysAiProvidersColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
-		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
-		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, Comment: "删除时间"},
-		{Name: "created_by", Type: field.TypeUint32, Nullable: true, Comment: "创建者ID"},
-		{Name: "updated_by", Type: field.TypeUint32, Nullable: true, Comment: "更新者ID"},
-		{Name: "deleted_by", Type: field.TypeUint32, Nullable: true, Comment: "删除者ID"},
-		{Name: "is_enabled", Type: field.TypeBool, Nullable: true, Comment: "是否启用", Default: true},
-		{Name: "name", Type: field.TypeString, Nullable: true, Comment: "提供商显示名称"},
-		{Name: "model_type", Type: field.TypeEnum, Nullable: true, Comment: "模型部署形态", Enums: []string{"LOCAL", "CLOUD"}},
-		{Name: "model_name", Type: field.TypeString, Nullable: true, Comment: "模型名称"},
-		{Name: "base_url", Type: field.TypeString, Nullable: true, Comment: "云端 OpenAI 兼容 API 地址"},
-		{Name: "organization", Type: field.TypeString, Nullable: true, Comment: "OpenAI Organization"},
-		{Name: "api_key", Type: field.TypeString, Nullable: true, Comment: "API Key（AES-GCM 加密落库，enc: 前缀）"},
-		{Name: "api_key_hint", Type: field.TypeString, Nullable: true, Comment: "API Key 脱敏提示（如 sk-***abcd）"},
-		{Name: "local_host", Type: field.TypeString, Nullable: true, Comment: "本地模型主机"},
-		{Name: "local_port", Type: field.TypeInt, Nullable: true, Comment: "本地模型端口"},
-		{Name: "timeout_seconds", Type: field.TypeInt, Nullable: true, Comment: "连接超时秒数"},
-		{Name: "system_prompt", Type: field.TypeString, Nullable: true, Size: 2147483647, Comment: "系统提示词"},
-		{Name: "is_default", Type: field.TypeBool, Nullable: true, Comment: "是否默认提供商", Default: false},
-		{Name: "remark", Type: field.TypeString, Nullable: true, Comment: "备注"},
-	}
-	// SysAiProvidersTable holds the schema information for the "sys_ai_providers" table.
-	SysAiProvidersTable = &schema.Table{
-		Name:       "sys_ai_providers",
-		Comment:    "AI 模型提供商",
-		Columns:    SysAiProvidersColumns,
-		PrimaryKey: []*schema.Column{SysAiProvidersColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "idx_sys_ai_providers_enabled_default",
-				Unique:  false,
-				Columns: []*schema.Column{SysAiProvidersColumns[7], SysAiProvidersColumns[19]},
-			},
-			{
-				Name:    "idx_sys_ai_providers_created_at",
-				Unique:  false,
-				Columns: []*schema.Column{SysAiProvidersColumns[1]},
-			},
-		},
-	}
-	// SysAiUsageLogsColumns holds the columns for the "sys_ai_usage_logs" table.
-	SysAiUsageLogsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
-		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
-		{Name: "tenant_id", Type: field.TypeUint32, Nullable: true, Comment: "租户ID", Default: 0},
-		{Name: "provider_id", Type: field.TypeUint32, Nullable: true, Comment: "提供商ID"},
-		{Name: "conversation_id", Type: field.TypeUint32, Nullable: true, Comment: "会话ID（0=非对话调用）"},
-		{Name: "user_id", Type: field.TypeUint32, Nullable: true, Comment: "发起用户ID"},
-		{Name: "model_name", Type: field.TypeString, Nullable: true, Comment: "模型名称"},
-		{Name: "prompt_tokens", Type: field.TypeUint32, Nullable: true, Comment: "输入 token 数"},
-		{Name: "completion_tokens", Type: field.TypeUint32, Nullable: true, Comment: "输出 token 数"},
-		{Name: "total_tokens", Type: field.TypeUint32, Nullable: true, Comment: "总 token 数"},
-		{Name: "duration_ms", Type: field.TypeUint32, Nullable: true, Comment: "调用耗时（毫秒）"},
-	}
-	// SysAiUsageLogsTable holds the schema information for the "sys_ai_usage_logs" table.
-	SysAiUsageLogsTable = &schema.Table{
-		Name:       "sys_ai_usage_logs",
-		Comment:    "AI 调用用量流水",
-		Columns:    SysAiUsageLogsColumns,
-		PrimaryKey: []*schema.Column{SysAiUsageLogsColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "idx_sys_ai_usage_logs_tenant_created_at",
-				Unique:  false,
-				Columns: []*schema.Column{SysAiUsageLogsColumns[2], SysAiUsageLogsColumns[1]},
-			},
-			{
-				Name:    "idx_sys_ai_usage_logs_user",
-				Unique:  false,
-				Columns: []*schema.Column{SysAiUsageLogsColumns[5]},
-			},
-		},
-	}
 	// SysApisColumns holds the columns for the "sys_apis" table.
 	SysApisColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
@@ -303,7 +58,7 @@ var (
 		{Name: "description", Type: field.TypeString, Nullable: true, Comment: "描述"},
 		{Name: "module", Type: field.TypeString, Nullable: true, Comment: "所属业务模块"},
 		{Name: "module_description", Type: field.TypeString, Nullable: true, Comment: "业务模块描述"},
-		{Name: "business_module", Type: field.TypeEnum, Nullable: true, Comment: "所属业务功能模块（用于套餐白名单过滤）", Enums: []string{"DASHBOARD", "OPM", "SYSTEM", "DICT", "TENANT", "PERMISSION", "LOG", "INTERNAL_MESSAGE", "FILE", "TASK", "AI"}},
+		{Name: "business_module", Type: field.TypeEnum, Nullable: true, Comment: "所属业务功能模块（用于套餐白名单过滤）", Enums: []string{"DASHBOARD", "OPM", "SYSTEM", "DICT", "TENANT", "PERMISSION", "LOG", "INTERNAL_MESSAGE", "FILE"}},
 		{Name: "operation", Type: field.TypeString, Nullable: true, Comment: "接口操作名"},
 		{Name: "path", Type: field.TypeString, Nullable: true, Comment: "接口路径"},
 		{Name: "method", Type: field.TypeString, Nullable: true, Comment: "请求方法"},
@@ -1534,7 +1289,7 @@ var (
 		{Name: "name", Type: field.TypeString, Nullable: true, Comment: "路由命名，然后我们可以使用 name 而不是 path 来传递 to 属性给 <router-link>。"},
 		{Name: "component", Type: field.TypeString, Nullable: true, Comment: "前端页面组件", Default: ""},
 		{Name: "meta", Type: field.TypeJSON, Nullable: true, Comment: "路由元信息"},
-		{Name: "module", Type: field.TypeEnum, Nullable: true, Comment: "所属业务功能模块（用于套餐白名单过滤）", Enums: []string{"DASHBOARD", "OPM", "SYSTEM", "DICT", "TENANT", "PERMISSION", "LOG", "INTERNAL_MESSAGE", "FILE", "TASK", "AI"}},
+		{Name: "module", Type: field.TypeEnum, Nullable: true, Comment: "所属业务功能模块（用于套餐白名单过滤）", Enums: []string{"DASHBOARD", "OPM", "SYSTEM", "DICT", "TENANT", "PERMISSION", "LOG", "INTERNAL_MESSAGE", "FILE"}},
 		{Name: "parent_id", Type: field.TypeUint32, Nullable: true, Comment: "父节点ID"},
 	}
 	// SysMenusTable holds the schema information for the "sys_menus" table.
@@ -2291,7 +2046,7 @@ var (
 		{Name: "created_by", Type: field.TypeUint32, Nullable: true, Comment: "创建者ID"},
 		{Name: "updated_by", Type: field.TypeUint32, Nullable: true, Comment: "更新者ID"},
 		{Name: "deleted_by", Type: field.TypeUint32, Nullable: true, Comment: "删除者ID"},
-		{Name: "module", Type: field.TypeEnum, Nullable: true, Comment: "功能模块", Enums: []string{"DASHBOARD", "OPM", "SYSTEM", "DICT", "TENANT", "PERMISSION", "LOG", "INTERNAL_MESSAGE", "FILE", "TASK", "AI"}},
+		{Name: "module", Type: field.TypeEnum, Nullable: true, Comment: "功能模块", Enums: []string{"DASHBOARD", "OPM", "SYSTEM", "DICT", "TENANT", "PERMISSION", "LOG", "INTERNAL_MESSAGE", "FILE"}},
 		{Name: "plan_id", Type: field.TypeUint32, Nullable: true},
 	}
 	// SysPlanModulesTable holds the schema information for the "sys_plan_modules" table.
@@ -2325,7 +2080,7 @@ var (
 		{Name: "created_by", Type: field.TypeUint32, Nullable: true, Comment: "创建者ID"},
 		{Name: "updated_by", Type: field.TypeUint32, Nullable: true, Comment: "更新者ID"},
 		{Name: "deleted_by", Type: field.TypeUint32, Nullable: true, Comment: "删除者ID"},
-		{Name: "quota_type", Type: field.TypeEnum, Nullable: true, Comment: "配额类型", Enums: []string{"USER_LIMIT", "STORAGE", "API_CALL", "AI_TOKENS"}},
+		{Name: "quota_type", Type: field.TypeEnum, Nullable: true, Comment: "配额类型", Enums: []string{"USER_LIMIT", "STORAGE", "API_CALL"}},
 		{Name: "quota_value", Type: field.TypeUint64, Nullable: true, Comment: "配额值"},
 		{Name: "plan_id", Type: field.TypeUint32, Nullable: true},
 	}
@@ -2834,89 +2589,6 @@ var (
 			},
 		},
 	}
-	// SysScriptsColumns holds the columns for the "sys_scripts" table.
-	SysScriptsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
-		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
-		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, Comment: "删除时间"},
-		{Name: "created_by", Type: field.TypeUint32, Nullable: true, Comment: "创建者ID"},
-		{Name: "updated_by", Type: field.TypeUint32, Nullable: true, Comment: "更新者ID"},
-		{Name: "deleted_by", Type: field.TypeUint32, Nullable: true, Comment: "删除者ID"},
-		{Name: "is_enabled", Type: field.TypeBool, Nullable: true, Comment: "是否启用", Default: true},
-		{Name: "name", Type: field.TypeString, Nullable: true, Comment: "脚本唯一名称"},
-		{Name: "language", Type: field.TypeEnum, Nullable: true, Comment: "脚本语言（LUA=Lua JAVASCRIPT=JavaScript）", Enums: []string{"LUA", "JAVASCRIPT"}, Default: "LUA"},
-		{Name: "hook_point", Type: field.TypeString, Nullable: true, Comment: "挂载的钩子点名称，空表示未挂载"},
-		{Name: "source", Type: field.TypeString, Nullable: true, Size: 2147483647, Comment: "脚本源码"},
-		{Name: "priority", Type: field.TypeInt32, Nullable: true, Comment: "执行优先级，越小越先执行", Default: 0},
-		{Name: "description", Type: field.TypeString, Nullable: true, Comment: "脚本用途说明"},
-		{Name: "critical", Type: field.TypeBool, Nullable: true, Comment: "关键脚本：执行失败时中断钩子链", Default: false},
-		{Name: "version", Type: field.TypeUint32, Nullable: true, Comment: "版本号，每次更新自增（热更新指纹）", Default: 1},
-	}
-	// SysScriptsTable holds the schema information for the "sys_scripts" table.
-	SysScriptsTable = &schema.Table{
-		Name:       "sys_scripts",
-		Comment:    "平台脚本表（脚本引擎插件承载）",
-		Columns:    SysScriptsColumns,
-		PrimaryKey: []*schema.Column{SysScriptsColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "uk_sys_scripts_name",
-				Unique:  true,
-				Columns: []*schema.Column{SysScriptsColumns[8]},
-			},
-			{
-				Name:    "idx_sys_scripts_hook_point_enabled",
-				Unique:  false,
-				Columns: []*schema.Column{SysScriptsColumns[10], SysScriptsColumns[7]},
-			},
-			{
-				Name:    "idx_sys_scripts_created_at",
-				Unique:  false,
-				Columns: []*schema.Column{SysScriptsColumns[1]},
-			},
-		},
-	}
-	// SysScriptLogsColumns holds the columns for the "sys_script_logs" table.
-	SysScriptLogsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
-		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
-		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, Comment: "删除时间"},
-		{Name: "script_id", Type: field.TypeUint32, Nullable: true, Comment: "脚本ID（试运行草稿为 0）", Default: 0},
-		{Name: "script_name", Type: field.TypeString, Nullable: true, Comment: "脚本名称"},
-		{Name: "language", Type: field.TypeString, Nullable: true, Comment: "脚本语言（LUA/JAVASCRIPT）"},
-		{Name: "trigger_type", Type: field.TypeString, Nullable: true, Comment: "触发方式（hook/task/test_run/manual）"},
-		{Name: "hook_point", Type: field.TypeString, Nullable: true, Comment: "钩子点或任务类型"},
-		{Name: "version", Type: field.TypeUint32, Nullable: true, Comment: "执行时的脚本版本（草稿为 0）", Default: 0},
-		{Name: "success", Type: field.TypeBool, Nullable: true, Comment: "是否执行成功", Default: false},
-		{Name: "duration_ms", Type: field.TypeInt64, Nullable: true, Comment: "执行耗时（毫秒）", Default: 0},
-		{Name: "error", Type: field.TypeString, Nullable: true, Size: 2147483647, Comment: "失败原因（成功为空）"},
-	}
-	// SysScriptLogsTable holds the schema information for the "sys_script_logs" table.
-	SysScriptLogsTable = &schema.Table{
-		Name:       "sys_script_logs",
-		Comment:    "脚本执行日志",
-		Columns:    SysScriptLogsColumns,
-		PrimaryKey: []*schema.Column{SysScriptLogsColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "idx_sys_script_logs_script_created",
-				Unique:  false,
-				Columns: []*schema.Column{SysScriptLogsColumns[4], SysScriptLogsColumns[1]},
-			},
-			{
-				Name:    "idx_sys_script_logs_success_created",
-				Unique:  false,
-				Columns: []*schema.Column{SysScriptLogsColumns[10], SysScriptLogsColumns[1]},
-			},
-			{
-				Name:    "idx_sys_script_logs_created_at",
-				Unique:  false,
-				Columns: []*schema.Column{SysScriptLogsColumns[1]},
-			},
-		},
-	}
 	// SysConfigsColumns holds the columns for the "sys_configs" table.
 	SysConfigsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
@@ -2948,58 +2620,6 @@ var (
 				Name:    "idx_sys_configs_created_at",
 				Unique:  false,
 				Columns: []*schema.Column{SysConfigsColumns[1]},
-			},
-		},
-	}
-	// SysTasksColumns holds the columns for the "sys_tasks" table.
-	SysTasksColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
-		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
-		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, Comment: "删除时间"},
-		{Name: "created_by", Type: field.TypeUint32, Nullable: true, Comment: "创建者ID"},
-		{Name: "updated_by", Type: field.TypeUint32, Nullable: true, Comment: "更新者ID"},
-		{Name: "deleted_by", Type: field.TypeUint32, Nullable: true, Comment: "删除者ID"},
-		{Name: "remark", Type: field.TypeString, Nullable: true, Comment: "备注"},
-		{Name: "tenant_id", Type: field.TypeUint32, Nullable: true, Comment: "租户ID", Default: 0},
-		{Name: "type", Type: field.TypeEnum, Nullable: true, Comment: "任务类型", Enums: []string{"PERIODIC", "DELAY", "WAIT_RESULT"}, Default: "PERIODIC"},
-		{Name: "type_name", Type: field.TypeString, Nullable: true, Comment: "任务执行类型名"},
-		{Name: "task_payload", Type: field.TypeString, Nullable: true, Comment: "任务数据", SchemaType: map[string]string{"mysql": "json", "postgres": "jsonb"}},
-		{Name: "cron_spec", Type: field.TypeString, Nullable: true, Comment: "cron表达式"},
-		{Name: "task_options", Type: field.TypeJSON, Nullable: true, Comment: "任务选项"},
-		{Name: "enable", Type: field.TypeBool, Nullable: true, Comment: "启用/禁用任务", Default: false},
-	}
-	// SysTasksTable holds the schema information for the "sys_tasks" table.
-	SysTasksTable = &schema.Table{
-		Name:       "sys_tasks",
-		Comment:    "任务表",
-		Columns:    SysTasksColumns,
-		PrimaryKey: []*schema.Column{SysTasksColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "idx_sys_task_tenant_type_name",
-				Unique:  true,
-				Columns: []*schema.Column{SysTasksColumns[8], SysTasksColumns[10]},
-			},
-			{
-				Name:    "idx_sys_task_tenant_type",
-				Unique:  false,
-				Columns: []*schema.Column{SysTasksColumns[8], SysTasksColumns[9]},
-			},
-			{
-				Name:    "idx_sys_task_tenant_enable_created_at",
-				Unique:  false,
-				Columns: []*schema.Column{SysTasksColumns[8], SysTasksColumns[14], SysTasksColumns[1]},
-			},
-			{
-				Name:    "idx_sys_task_tenant_created_by_created_at",
-				Unique:  false,
-				Columns: []*schema.Column{SysTasksColumns[8], SysTasksColumns[4], SysTasksColumns[1]},
-			},
-			{
-				Name:    "idx_sys_task_tenant_created_at",
-				Unique:  false,
-				Columns: []*schema.Column{SysTasksColumns[8], SysTasksColumns[1]},
 			},
 		},
 	}
@@ -3552,13 +3172,6 @@ var (
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		SysAccessKeysTable,
-		SysAiChunksTable,
-		SysAiConversationsTable,
-		SysAiDocsTable,
-		SysAiKnowledgeBasesTable,
-		SysAiMessagesTable,
-		SysAiProvidersTable,
-		SysAiUsageLogsTable,
 		SysApisTable,
 		SysAPIAuditLogsTable,
 		SysDataAccessAuditLogsTable,
@@ -3598,10 +3211,7 @@ var (
 		SysRoleMetadataTable,
 		SysRoleOrgUnitsTable,
 		SysRolePermissionsTable,
-		SysScriptsTable,
-		SysScriptLogsTable,
 		SysConfigsTable,
-		SysTasksTable,
 		SysTenantsTable,
 		SysUsersTable,
 		SysUserCredentialsTable,
@@ -3615,44 +3225,6 @@ var (
 func init() {
 	SysAccessKeysTable.Annotation = &entsql.Annotation{
 		Table:     "sys_access_keys",
-		Charset:   "utf8mb4",
-		Collation: "utf8mb4_bin",
-	}
-	SysAiChunksTable.ForeignKeys[0].RefTable = SysAiDocsTable
-	SysAiChunksTable.Annotation = &entsql.Annotation{
-		Table:     "sys_ai_chunks",
-		Charset:   "utf8mb4",
-		Collation: "utf8mb4_bin",
-	}
-	SysAiConversationsTable.Annotation = &entsql.Annotation{
-		Table:     "sys_ai_conversations",
-		Charset:   "utf8mb4",
-		Collation: "utf8mb4_bin",
-	}
-	SysAiDocsTable.ForeignKeys[0].RefTable = SysAiKnowledgeBasesTable
-	SysAiDocsTable.Annotation = &entsql.Annotation{
-		Table:     "sys_ai_docs",
-		Charset:   "utf8mb4",
-		Collation: "utf8mb4_bin",
-	}
-	SysAiKnowledgeBasesTable.Annotation = &entsql.Annotation{
-		Table:     "sys_ai_knowledge_bases",
-		Charset:   "utf8mb4",
-		Collation: "utf8mb4_bin",
-	}
-	SysAiMessagesTable.ForeignKeys[0].RefTable = SysAiConversationsTable
-	SysAiMessagesTable.Annotation = &entsql.Annotation{
-		Table:     "sys_ai_messages",
-		Charset:   "utf8mb4",
-		Collation: "utf8mb4_bin",
-	}
-	SysAiProvidersTable.Annotation = &entsql.Annotation{
-		Table:     "sys_ai_providers",
-		Charset:   "utf8mb4",
-		Collation: "utf8mb4_bin",
-	}
-	SysAiUsageLogsTable.Annotation = &entsql.Annotation{
-		Table:     "sys_ai_usage_logs",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
 	}
@@ -3858,23 +3430,8 @@ func init() {
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
 	}
-	SysScriptsTable.Annotation = &entsql.Annotation{
-		Table:     "sys_scripts",
-		Charset:   "utf8mb4",
-		Collation: "utf8mb4_bin",
-	}
-	SysScriptLogsTable.Annotation = &entsql.Annotation{
-		Table:     "sys_script_logs",
-		Charset:   "utf8mb4",
-		Collation: "utf8mb4_bin",
-	}
 	SysConfigsTable.Annotation = &entsql.Annotation{
 		Table:     "sys_configs",
-		Charset:   "utf8mb4",
-		Collation: "utf8mb4_bin",
-	}
-	SysTasksTable.Annotation = &entsql.Annotation{
-		Table:     "sys_tasks",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
 	}

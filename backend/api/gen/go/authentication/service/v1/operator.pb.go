@@ -7,8 +7,8 @@
 package authenticationpb
 
 import (
+	v1 "cdn-go/api/gen/go/identity/service/v1"
 	_ "github.com/google/gnostic/openapiv3"
-	v1 "go-wind-admin/api/gen/go/identity/service/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -270,8 +270,8 @@ const file_authentication_service_v1_operator_proto_rawDesc = "" +
 	"_host_name\"O\n" +
 	"\x15SignedOperatorPayload\x12\x18\n" +
 	"\apayload\x18\x01 \x01(\fR\apayload\x12\x1c\n" +
-	"\tsignature\x18\x02 \x01(\fR\tsignatureB\xf9\x01\n" +
-	"\x1dcom.authentication.service.v1B\rOperatorProtoP\x01ZCgo-wind-admin/api/gen/go/authentication/service/v1;authenticationpb\xa2\x02\x03ASX\xaa\x02\x19Authentication.Service.V1\xca\x02\x19Authentication\\Service\\V1\xe2\x02%Authentication\\Service\\V1\\GPBMetadata\xea\x02\x1bAuthentication::Service::V1b\x06proto3"
+	"\tsignature\x18\x02 \x01(\fR\tsignatureB\xf2\x01\n" +
+	"\x1dcom.authentication.service.v1B\rOperatorProtoP\x01Z<cdn-go/api/gen/go/authentication/service/v1;authenticationpb\xa2\x02\x03ASX\xaa\x02\x19Authentication.Service.V1\xca\x02\x19Authentication\\Service\\V1\xe2\x02%Authentication\\Service\\V1\\GPBMetadata\xea\x02\x1bAuthentication::Service::V1b\x06proto3"
 
 var (
 	file_authentication_service_v1_operator_proto_rawDescOnce sync.Once

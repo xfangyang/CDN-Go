@@ -9,11 +9,11 @@ import (
 
 	entCrud "github.com/tx7do/go-crud/entgo"
 
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/orgunit"
-	"go-wind-admin/app/admin/service/internal/data/ent/roleorgunit"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/orgunit"
+	"cdn-go/app/admin/service/internal/data/ent/roleorgunit"
 
-	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
 )
 
 // RoleOrgUnitRepo 角色与组织单元关联仓储。

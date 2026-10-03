@@ -3,67 +3,57 @@
 package runtime
 
 import (
+	permissionpb "cdn-go/api/gen/go/permission/service/v1"
+	"cdn-go/app/admin/service/internal/data/ent/accesskey"
+	"cdn-go/app/admin/service/internal/data/ent/api"
+	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/dataaccessauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/dictentry"
+	"cdn-go/app/admin/service/internal/data/ent/dictentryi18n"
+	"cdn-go/app/admin/service/internal/data/ent/dicttype"
+	"cdn-go/app/admin/service/internal/data/ent/file"
+	"cdn-go/app/admin/service/internal/data/ent/internalmessage"
+	"cdn-go/app/admin/service/internal/data/ent/internalmessagecategory"
+	"cdn-go/app/admin/service/internal/data/ent/internalmessagerecipient"
+	"cdn-go/app/admin/service/internal/data/ent/language"
+	"cdn-go/app/admin/service/internal/data/ent/loginauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/loginpolicy"
+	"cdn-go/app/admin/service/internal/data/ent/membership"
+	"cdn-go/app/admin/service/internal/data/ent/membershiporgunit"
+	"cdn-go/app/admin/service/internal/data/ent/membershipposition"
+	"cdn-go/app/admin/service/internal/data/ent/membershiprole"
+	"cdn-go/app/admin/service/internal/data/ent/menu"
+	"cdn-go/app/admin/service/internal/data/ent/notificationchannel"
+	"cdn-go/app/admin/service/internal/data/ent/notificationdelivery"
+	"cdn-go/app/admin/service/internal/data/ent/notificationrule"
+	"cdn-go/app/admin/service/internal/data/ent/operationauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/orgunit"
+	"cdn-go/app/admin/service/internal/data/ent/permission"
+	"cdn-go/app/admin/service/internal/data/ent/permissionapi"
+	"cdn-go/app/admin/service/internal/data/ent/permissionauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/permissiongroup"
+	"cdn-go/app/admin/service/internal/data/ent/permissionmenu"
+	"cdn-go/app/admin/service/internal/data/ent/permissionpolicy"
+	"cdn-go/app/admin/service/internal/data/ent/plan"
+	"cdn-go/app/admin/service/internal/data/ent/planmodule"
+	"cdn-go/app/admin/service/internal/data/ent/planquota"
+	"cdn-go/app/admin/service/internal/data/ent/policyevaluationlog"
+	"cdn-go/app/admin/service/internal/data/ent/position"
+	"cdn-go/app/admin/service/internal/data/ent/role"
+	"cdn-go/app/admin/service/internal/data/ent/rolefieldpermission"
+	"cdn-go/app/admin/service/internal/data/ent/rolemetadata"
+	"cdn-go/app/admin/service/internal/data/ent/roleorgunit"
+	"cdn-go/app/admin/service/internal/data/ent/rolepermission"
+	"cdn-go/app/admin/service/internal/data/ent/schema"
+	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
+	"cdn-go/app/admin/service/internal/data/ent/tenant"
+	"cdn-go/app/admin/service/internal/data/ent/user"
+	"cdn-go/app/admin/service/internal/data/ent/usercredential"
+	"cdn-go/app/admin/service/internal/data/ent/usermfafactor"
+	"cdn-go/app/admin/service/internal/data/ent/userorgunit"
+	"cdn-go/app/admin/service/internal/data/ent/userposition"
+	"cdn-go/app/admin/service/internal/data/ent/userrole"
 	"context"
-	permissionpb "go-wind-admin/api/gen/go/permission/service/v1"
-	"go-wind-admin/app/admin/service/internal/data/ent/accesskey"
-	"go-wind-admin/app/admin/service/internal/data/ent/aichunk"
-	"go-wind-admin/app/admin/service/internal/data/ent/aiconversation"
-	"go-wind-admin/app/admin/service/internal/data/ent/aidoc"
-	"go-wind-admin/app/admin/service/internal/data/ent/aiknowledgebase"
-	"go-wind-admin/app/admin/service/internal/data/ent/aimessage"
-	"go-wind-admin/app/admin/service/internal/data/ent/aiprovider"
-	"go-wind-admin/app/admin/service/internal/data/ent/aiusagelog"
-	"go-wind-admin/app/admin/service/internal/data/ent/api"
-	"go-wind-admin/app/admin/service/internal/data/ent/apiauditlog"
-	"go-wind-admin/app/admin/service/internal/data/ent/dataaccessauditlog"
-	"go-wind-admin/app/admin/service/internal/data/ent/dictentry"
-	"go-wind-admin/app/admin/service/internal/data/ent/dictentryi18n"
-	"go-wind-admin/app/admin/service/internal/data/ent/dicttype"
-	"go-wind-admin/app/admin/service/internal/data/ent/file"
-	"go-wind-admin/app/admin/service/internal/data/ent/internalmessage"
-	"go-wind-admin/app/admin/service/internal/data/ent/internalmessagecategory"
-	"go-wind-admin/app/admin/service/internal/data/ent/internalmessagerecipient"
-	"go-wind-admin/app/admin/service/internal/data/ent/language"
-	"go-wind-admin/app/admin/service/internal/data/ent/loginauditlog"
-	"go-wind-admin/app/admin/service/internal/data/ent/loginpolicy"
-	"go-wind-admin/app/admin/service/internal/data/ent/membership"
-	"go-wind-admin/app/admin/service/internal/data/ent/membershiporgunit"
-	"go-wind-admin/app/admin/service/internal/data/ent/membershipposition"
-	"go-wind-admin/app/admin/service/internal/data/ent/membershiprole"
-	"go-wind-admin/app/admin/service/internal/data/ent/menu"
-	"go-wind-admin/app/admin/service/internal/data/ent/notificationchannel"
-	"go-wind-admin/app/admin/service/internal/data/ent/notificationdelivery"
-	"go-wind-admin/app/admin/service/internal/data/ent/notificationrule"
-	"go-wind-admin/app/admin/service/internal/data/ent/operationauditlog"
-	"go-wind-admin/app/admin/service/internal/data/ent/orgunit"
-	"go-wind-admin/app/admin/service/internal/data/ent/permission"
-	"go-wind-admin/app/admin/service/internal/data/ent/permissionapi"
-	"go-wind-admin/app/admin/service/internal/data/ent/permissionauditlog"
-	"go-wind-admin/app/admin/service/internal/data/ent/permissiongroup"
-	"go-wind-admin/app/admin/service/internal/data/ent/permissionmenu"
-	"go-wind-admin/app/admin/service/internal/data/ent/permissionpolicy"
-	"go-wind-admin/app/admin/service/internal/data/ent/plan"
-	"go-wind-admin/app/admin/service/internal/data/ent/planmodule"
-	"go-wind-admin/app/admin/service/internal/data/ent/planquota"
-	"go-wind-admin/app/admin/service/internal/data/ent/policyevaluationlog"
-	"go-wind-admin/app/admin/service/internal/data/ent/position"
-	"go-wind-admin/app/admin/service/internal/data/ent/role"
-	"go-wind-admin/app/admin/service/internal/data/ent/rolefieldpermission"
-	"go-wind-admin/app/admin/service/internal/data/ent/rolemetadata"
-	"go-wind-admin/app/admin/service/internal/data/ent/roleorgunit"
-	"go-wind-admin/app/admin/service/internal/data/ent/rolepermission"
-	"go-wind-admin/app/admin/service/internal/data/ent/schema"
-	"go-wind-admin/app/admin/service/internal/data/ent/script"
-	"go-wind-admin/app/admin/service/internal/data/ent/scriptlog"
-	"go-wind-admin/app/admin/service/internal/data/ent/sysconfig"
-	"go-wind-admin/app/admin/service/internal/data/ent/task"
-	"go-wind-admin/app/admin/service/internal/data/ent/tenant"
-	"go-wind-admin/app/admin/service/internal/data/ent/user"
-	"go-wind-admin/app/admin/service/internal/data/ent/usercredential"
-	"go-wind-admin/app/admin/service/internal/data/ent/usermfafactor"
-	"go-wind-admin/app/admin/service/internal/data/ent/userorgunit"
-	"go-wind-admin/app/admin/service/internal/data/ent/userposition"
-	"go-wind-admin/app/admin/service/internal/data/ent/userrole"
 
 	"entgo.io/ent"
 	"entgo.io/ent/privacy"
@@ -99,169 +89,6 @@ func init() {
 	accesskeyDescID := accesskeyMixinFields0[0].Descriptor()
 	// accesskey.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	accesskey.IDValidator = accesskeyDescID.Validators[0].(func(uint32) error)
-	aichunkMixin := schema.AiChunk{}.Mixin()
-	aichunk.Policy = privacy.NewPolicies(aichunkMixin[2], schema.AiChunk{})
-	aichunk.Hooks[0] = func(next ent.Mutator) ent.Mutator {
-		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-			if err := aichunk.Policy.EvalMutation(ctx, m); err != nil {
-				return nil, err
-			}
-			return next.Mutate(ctx, m)
-		})
-	}
-	aichunkMixinFields0 := aichunkMixin[0].Fields()
-	_ = aichunkMixinFields0
-	aichunkMixinFields2 := aichunkMixin[2].Fields()
-	_ = aichunkMixinFields2
-	aichunkFields := schema.AiChunk{}.Fields()
-	_ = aichunkFields
-	// aichunkDescTenantID is the schema descriptor for tenant_id field.
-	aichunkDescTenantID := aichunkMixinFields2[0].Descriptor()
-	// aichunk.DefaultTenantID holds the default value on creation for the tenant_id field.
-	aichunk.DefaultTenantID = aichunkDescTenantID.Default.(uint32)
-	// aichunkDescID is the schema descriptor for id field.
-	aichunkDescID := aichunkMixinFields0[0].Descriptor()
-	// aichunk.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	aichunk.IDValidator = aichunkDescID.Validators[0].(func(uint32) error)
-	aiconversationMixin := schema.AiConversation{}.Mixin()
-	aiconversation.Policy = privacy.NewPolicies(aiconversationMixin[3], schema.AiConversation{})
-	aiconversation.Hooks[0] = func(next ent.Mutator) ent.Mutator {
-		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-			if err := aiconversation.Policy.EvalMutation(ctx, m); err != nil {
-				return nil, err
-			}
-			return next.Mutate(ctx, m)
-		})
-	}
-	aiconversationMixinFields0 := aiconversationMixin[0].Fields()
-	_ = aiconversationMixinFields0
-	aiconversationMixinFields3 := aiconversationMixin[3].Fields()
-	_ = aiconversationMixinFields3
-	aiconversationFields := schema.AiConversation{}.Fields()
-	_ = aiconversationFields
-	// aiconversationDescTenantID is the schema descriptor for tenant_id field.
-	aiconversationDescTenantID := aiconversationMixinFields3[0].Descriptor()
-	// aiconversation.DefaultTenantID holds the default value on creation for the tenant_id field.
-	aiconversation.DefaultTenantID = aiconversationDescTenantID.Default.(uint32)
-	// aiconversationDescID is the schema descriptor for id field.
-	aiconversationDescID := aiconversationMixinFields0[0].Descriptor()
-	// aiconversation.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	aiconversation.IDValidator = aiconversationDescID.Validators[0].(func(uint32) error)
-	aidocMixin := schema.AiDoc{}.Mixin()
-	aidoc.Policy = privacy.NewPolicies(aidocMixin[3], schema.AiDoc{})
-	aidoc.Hooks[0] = func(next ent.Mutator) ent.Mutator {
-		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-			if err := aidoc.Policy.EvalMutation(ctx, m); err != nil {
-				return nil, err
-			}
-			return next.Mutate(ctx, m)
-		})
-	}
-	aidocMixinFields0 := aidocMixin[0].Fields()
-	_ = aidocMixinFields0
-	aidocMixinFields3 := aidocMixin[3].Fields()
-	_ = aidocMixinFields3
-	aidocFields := schema.AiDoc{}.Fields()
-	_ = aidocFields
-	// aidocDescTenantID is the schema descriptor for tenant_id field.
-	aidocDescTenantID := aidocMixinFields3[0].Descriptor()
-	// aidoc.DefaultTenantID holds the default value on creation for the tenant_id field.
-	aidoc.DefaultTenantID = aidocDescTenantID.Default.(uint32)
-	// aidocDescID is the schema descriptor for id field.
-	aidocDescID := aidocMixinFields0[0].Descriptor()
-	// aidoc.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	aidoc.IDValidator = aidocDescID.Validators[0].(func(uint32) error)
-	aiknowledgebaseMixin := schema.AiKnowledgeBase{}.Mixin()
-	aiknowledgebase.Policy = privacy.NewPolicies(aiknowledgebaseMixin[3], schema.AiKnowledgeBase{})
-	aiknowledgebase.Hooks[0] = func(next ent.Mutator) ent.Mutator {
-		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-			if err := aiknowledgebase.Policy.EvalMutation(ctx, m); err != nil {
-				return nil, err
-			}
-			return next.Mutate(ctx, m)
-		})
-	}
-	aiknowledgebaseMixinFields0 := aiknowledgebaseMixin[0].Fields()
-	_ = aiknowledgebaseMixinFields0
-	aiknowledgebaseMixinFields3 := aiknowledgebaseMixin[3].Fields()
-	_ = aiknowledgebaseMixinFields3
-	aiknowledgebaseFields := schema.AiKnowledgeBase{}.Fields()
-	_ = aiknowledgebaseFields
-	// aiknowledgebaseDescTenantID is the schema descriptor for tenant_id field.
-	aiknowledgebaseDescTenantID := aiknowledgebaseMixinFields3[0].Descriptor()
-	// aiknowledgebase.DefaultTenantID holds the default value on creation for the tenant_id field.
-	aiknowledgebase.DefaultTenantID = aiknowledgebaseDescTenantID.Default.(uint32)
-	// aiknowledgebaseDescID is the schema descriptor for id field.
-	aiknowledgebaseDescID := aiknowledgebaseMixinFields0[0].Descriptor()
-	// aiknowledgebase.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	aiknowledgebase.IDValidator = aiknowledgebaseDescID.Validators[0].(func(uint32) error)
-	aimessageMixin := schema.AiMessage{}.Mixin()
-	aimessage.Policy = privacy.NewPolicies(aimessageMixin[3], schema.AiMessage{})
-	aimessage.Hooks[0] = func(next ent.Mutator) ent.Mutator {
-		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-			if err := aimessage.Policy.EvalMutation(ctx, m); err != nil {
-				return nil, err
-			}
-			return next.Mutate(ctx, m)
-		})
-	}
-	aimessageMixinFields0 := aimessageMixin[0].Fields()
-	_ = aimessageMixinFields0
-	aimessageMixinFields3 := aimessageMixin[3].Fields()
-	_ = aimessageMixinFields3
-	aimessageFields := schema.AiMessage{}.Fields()
-	_ = aimessageFields
-	// aimessageDescTenantID is the schema descriptor for tenant_id field.
-	aimessageDescTenantID := aimessageMixinFields3[0].Descriptor()
-	// aimessage.DefaultTenantID holds the default value on creation for the tenant_id field.
-	aimessage.DefaultTenantID = aimessageDescTenantID.Default.(uint32)
-	// aimessageDescID is the schema descriptor for id field.
-	aimessageDescID := aimessageMixinFields0[0].Descriptor()
-	// aimessage.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	aimessage.IDValidator = aimessageDescID.Validators[0].(func(uint32) error)
-	aiproviderMixin := schema.AiProvider{}.Mixin()
-	aiproviderMixinFields0 := aiproviderMixin[0].Fields()
-	_ = aiproviderMixinFields0
-	aiproviderMixinFields3 := aiproviderMixin[3].Fields()
-	_ = aiproviderMixinFields3
-	aiproviderFields := schema.AiProvider{}.Fields()
-	_ = aiproviderFields
-	// aiproviderDescIsEnabled is the schema descriptor for is_enabled field.
-	aiproviderDescIsEnabled := aiproviderMixinFields3[0].Descriptor()
-	// aiprovider.DefaultIsEnabled holds the default value on creation for the is_enabled field.
-	aiprovider.DefaultIsEnabled = aiproviderDescIsEnabled.Default.(bool)
-	// aiproviderDescIsDefault is the schema descriptor for is_default field.
-	aiproviderDescIsDefault := aiproviderFields[11].Descriptor()
-	// aiprovider.DefaultIsDefault holds the default value on creation for the is_default field.
-	aiprovider.DefaultIsDefault = aiproviderDescIsDefault.Default.(bool)
-	// aiproviderDescID is the schema descriptor for id field.
-	aiproviderDescID := aiproviderMixinFields0[0].Descriptor()
-	// aiprovider.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	aiprovider.IDValidator = aiproviderDescID.Validators[0].(func(uint32) error)
-	aiusagelogMixin := schema.AiUsageLog{}.Mixin()
-	aiusagelog.Policy = privacy.NewPolicies(aiusagelogMixin[2], schema.AiUsageLog{})
-	aiusagelog.Hooks[0] = func(next ent.Mutator) ent.Mutator {
-		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-			if err := aiusagelog.Policy.EvalMutation(ctx, m); err != nil {
-				return nil, err
-			}
-			return next.Mutate(ctx, m)
-		})
-	}
-	aiusagelogMixinFields0 := aiusagelogMixin[0].Fields()
-	_ = aiusagelogMixinFields0
-	aiusagelogMixinFields2 := aiusagelogMixin[2].Fields()
-	_ = aiusagelogMixinFields2
-	aiusagelogFields := schema.AiUsageLog{}.Fields()
-	_ = aiusagelogFields
-	// aiusagelogDescTenantID is the schema descriptor for tenant_id field.
-	aiusagelogDescTenantID := aiusagelogMixinFields2[0].Descriptor()
-	// aiusagelog.DefaultTenantID holds the default value on creation for the tenant_id field.
-	aiusagelog.DefaultTenantID = aiusagelogDescTenantID.Default.(uint32)
-	// aiusagelogDescID is the schema descriptor for id field.
-	aiusagelogDescID := aiusagelogMixinFields0[0].Descriptor()
-	// aiusagelog.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	aiusagelog.IDValidator = aiusagelogDescID.Validators[0].(func(uint32) error)
 	apiMixin := schema.Api{}.Mixin()
 	apiMixinFields0 := apiMixin[0].Fields()
 	_ = apiMixinFields0
@@ -1276,58 +1103,6 @@ func init() {
 	rolepermissionDescID := rolepermissionMixinFields0[0].Descriptor()
 	// rolepermission.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	rolepermission.IDValidator = rolepermissionDescID.Validators[0].(func(uint32) error)
-	scriptMixin := schema.Script{}.Mixin()
-	scriptMixinFields0 := scriptMixin[0].Fields()
-	_ = scriptMixinFields0
-	scriptMixinFields3 := scriptMixin[3].Fields()
-	_ = scriptMixinFields3
-	scriptFields := schema.Script{}.Fields()
-	_ = scriptFields
-	// scriptDescIsEnabled is the schema descriptor for is_enabled field.
-	scriptDescIsEnabled := scriptMixinFields3[0].Descriptor()
-	// script.DefaultIsEnabled holds the default value on creation for the is_enabled field.
-	script.DefaultIsEnabled = scriptDescIsEnabled.Default.(bool)
-	// scriptDescPriority is the schema descriptor for priority field.
-	scriptDescPriority := scriptFields[4].Descriptor()
-	// script.DefaultPriority holds the default value on creation for the priority field.
-	script.DefaultPriority = scriptDescPriority.Default.(int32)
-	// scriptDescCritical is the schema descriptor for critical field.
-	scriptDescCritical := scriptFields[6].Descriptor()
-	// script.DefaultCritical holds the default value on creation for the critical field.
-	script.DefaultCritical = scriptDescCritical.Default.(bool)
-	// scriptDescVersion is the schema descriptor for version field.
-	scriptDescVersion := scriptFields[7].Descriptor()
-	// script.DefaultVersion holds the default value on creation for the version field.
-	script.DefaultVersion = scriptDescVersion.Default.(uint32)
-	// scriptDescID is the schema descriptor for id field.
-	scriptDescID := scriptMixinFields0[0].Descriptor()
-	// script.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	script.IDValidator = scriptDescID.Validators[0].(func(uint32) error)
-	scriptlogMixin := schema.ScriptLog{}.Mixin()
-	scriptlogMixinFields0 := scriptlogMixin[0].Fields()
-	_ = scriptlogMixinFields0
-	scriptlogFields := schema.ScriptLog{}.Fields()
-	_ = scriptlogFields
-	// scriptlogDescScriptID is the schema descriptor for script_id field.
-	scriptlogDescScriptID := scriptlogFields[0].Descriptor()
-	// scriptlog.DefaultScriptID holds the default value on creation for the script_id field.
-	scriptlog.DefaultScriptID = scriptlogDescScriptID.Default.(uint32)
-	// scriptlogDescVersion is the schema descriptor for version field.
-	scriptlogDescVersion := scriptlogFields[5].Descriptor()
-	// scriptlog.DefaultVersion holds the default value on creation for the version field.
-	scriptlog.DefaultVersion = scriptlogDescVersion.Default.(uint32)
-	// scriptlogDescSuccess is the schema descriptor for success field.
-	scriptlogDescSuccess := scriptlogFields[6].Descriptor()
-	// scriptlog.DefaultSuccess holds the default value on creation for the success field.
-	scriptlog.DefaultSuccess = scriptlogDescSuccess.Default.(bool)
-	// scriptlogDescDurationMs is the schema descriptor for duration_ms field.
-	scriptlogDescDurationMs := scriptlogFields[7].Descriptor()
-	// scriptlog.DefaultDurationMs holds the default value on creation for the duration_ms field.
-	scriptlog.DefaultDurationMs = scriptlogDescDurationMs.Default.(int64)
-	// scriptlogDescID is the schema descriptor for id field.
-	scriptlogDescID := scriptlogMixinFields0[0].Descriptor()
-	// scriptlog.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	scriptlog.IDValidator = scriptlogDescID.Validators[0].(func(uint32) error)
 	sysconfigMixin := schema.SysConfig{}.Mixin()
 	sysconfigMixinFields0 := sysconfigMixin[0].Fields()
 	_ = sysconfigMixinFields0
@@ -1341,34 +1116,6 @@ func init() {
 	sysconfigDescID := sysconfigMixinFields0[0].Descriptor()
 	// sysconfig.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	sysconfig.IDValidator = sysconfigDescID.Validators[0].(func(uint32) error)
-	taskMixin := schema.Task{}.Mixin()
-	task.Policy = privacy.NewPolicies(taskMixin[4], schema.Task{})
-	task.Hooks[0] = func(next ent.Mutator) ent.Mutator {
-		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-			if err := task.Policy.EvalMutation(ctx, m); err != nil {
-				return nil, err
-			}
-			return next.Mutate(ctx, m)
-		})
-	}
-	taskMixinFields0 := taskMixin[0].Fields()
-	_ = taskMixinFields0
-	taskMixinFields4 := taskMixin[4].Fields()
-	_ = taskMixinFields4
-	taskFields := schema.Task{}.Fields()
-	_ = taskFields
-	// taskDescTenantID is the schema descriptor for tenant_id field.
-	taskDescTenantID := taskMixinFields4[0].Descriptor()
-	// task.DefaultTenantID holds the default value on creation for the tenant_id field.
-	task.DefaultTenantID = taskDescTenantID.Default.(uint32)
-	// taskDescEnable is the schema descriptor for enable field.
-	taskDescEnable := taskFields[5].Descriptor()
-	// task.DefaultEnable holds the default value on creation for the enable field.
-	task.DefaultEnable = taskDescEnable.Default.(bool)
-	// taskDescID is the schema descriptor for id field.
-	taskDescID := taskMixinFields0[0].Descriptor()
-	// task.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	task.IDValidator = taskDescID.Validators[0].(func(uint32) error)
 	tenantMixin := schema.Tenant{}.Mixin()
 	tenantMixinFields0 := tenantMixin[0].Fields()
 	_ = tenantMixinFields0

@@ -3,7 +3,9 @@ package data
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"time"
@@ -13,23 +15,45 @@ import (
 	entCrud "github.com/tx7do/go-crud/entgo"
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	apiauditlog "go-wind-admin/app/admin/service/internal/data/ent/apiauditlog"
-	dataaccessauditlog "go-wind-admin/app/admin/service/internal/data/ent/dataaccessauditlog"
-	loginauditlog "go-wind-admin/app/admin/service/internal/data/ent/loginauditlog"
-	operationauditlog "go-wind-admin/app/admin/service/internal/data/ent/operationauditlog"
-	permissionauditlog "go-wind-admin/app/admin/service/internal/data/ent/permissionauditlog"
-	policyevaluationlog "go-wind-admin/app/admin/service/internal/data/ent/policyevaluationlog"
+	"cdn-go/app/admin/service/internal/data/ent"
+	apiauditlog "cdn-go/app/admin/service/internal/data/ent/apiauditlog"
+	dataaccessauditlog "cdn-go/app/admin/service/internal/data/ent/dataaccessauditlog"
+	loginauditlog "cdn-go/app/admin/service/internal/data/ent/loginauditlog"
+	operationauditlog "cdn-go/app/admin/service/internal/data/ent/operationauditlog"
+	permissionauditlog "cdn-go/app/admin/service/internal/data/ent/permissionauditlog"
+	policyevaluationlog "cdn-go/app/admin/service/internal/data/ent/policyevaluationlog"
 
-	appViewer "go-wind-admin/pkg/entgo/viewer"
+	appViewer "cdn-go/pkg/entgo/viewer"
 )
 
 // AuditLogArchiveRepo 审计日志归档：把超过保留期的审计行导出为本地 JSONL
 // 文件后删除，满足等保"日志留存 ≥6 个月"——库内保存在保留期内，超期数据
 // 落盘归档（文件保留不受库删除影响），库瘦身与留痕兼得。
 type AuditLogArchiveRepo struct {
-	log    *bLogger.Helper
-	client *ent.Client
+	log      *bLogger.Helper
+	client   *ent.Client
+	openFile func(string) (archiveFile, error)
+}
+
+type archiveFile interface {
+	io.WriteCloser
+	Sync() error
+}
+
+// writeArchiveRows 在关闭成功后才返回成功 / Close must succeed before deleting rows.
+func writeArchiveRows(f archiveFile, rows []any) (err error) {
+	defer func() {
+		if closeErr := f.Close(); closeErr != nil {
+			err = errors.Join(err, fmt.Errorf("close archive file: %w", closeErr))
+		}
+	}()
+	enc := json.NewEncoder(f)
+	for _, row := range rows {
+		if err := enc.Encode(row); err != nil {
+			return err
+		}
+	}
+	return f.Sync()
 }
 
 func NewAuditLogArchiveRepo(ctx *bootstrap.Context, entClient *entCrud.EntClient[*ent.Client]) *AuditLogArchiveRepo {
@@ -43,7 +67,7 @@ func NewAuditLogArchiveRepo(ctx *bootstrap.Context, entClient *entCrud.EntClient
 const archiveBatch = 5000
 
 // ArchiveExpired 归档所有审计表中 created_at < before 的行。
-// 返回各表归档行数。导出成功才删除；单表失败跳过并记日志，不影响其他表。
+// 返回各表归档行数。导出成功才删除；单表失败继续其他表并汇总返回错误。
 func (r *AuditLogArchiveRepo) ArchiveExpired(ctx context.Context, before time.Time, outDir string) (map[string]int, error) {
 	ctx = appViewer.NewSystemViewerContext(ctx)
 	client := r.client
@@ -52,6 +76,13 @@ func (r *AuditLogArchiveRepo) ArchiveExpired(ctx context.Context, before time.Ti
 	}
 
 	results := make(map[string]int)
+	var archiveErr error
+	openFile := r.openFile
+	if openFile == nil {
+		openFile = func(path string) (archiveFile, error) {
+			return os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o640)
+		}
+	}
 
 	type tableJob struct {
 		name  string
@@ -189,6 +220,7 @@ func (r *AuditLogArchiveRepo) ArchiveExpired(ctx context.Context, before time.Ti
 			rows, ids, err := job.query()
 			if err != nil {
 				r.log.Errorf(ctx, "archive %s: query: %s", job.name, err.Error())
+				archiveErr = errors.Join(archiveErr, fmt.Errorf("archive %s query: %w", job.name, err))
 				break
 			}
 			if len(rows) == 0 {
@@ -196,29 +228,23 @@ func (r *AuditLogArchiveRepo) ArchiveExpired(ctx context.Context, before time.Ti
 			}
 
 			path := filepath.Join(outDir, fmt.Sprintf("%s-%s.jsonl", job.name, stamp))
-			f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o640)
+			f, err := openFile(path)
 			if err != nil {
 				r.log.Errorf(ctx, "archive %s: open file: %s", job.name, err.Error())
+				archiveErr = errors.Join(archiveErr, fmt.Errorf("archive %s open file: %w", job.name, err))
 				break
 			}
-			werr := func() error {
-				defer f.Close()
-				enc := json.NewEncoder(f)
-				for _, row := range rows {
-					if err := enc.Encode(row); err != nil {
-						return err
-					}
-				}
-				return f.Sync()
-			}()
+			werr := writeArchiveRows(f, rows)
 			if werr != nil {
 				r.log.Errorf(ctx, "archive %s: write: %s", job.name, werr.Error())
+				archiveErr = errors.Join(archiveErr, fmt.Errorf("archive %s write: %w", job.name, werr))
 				break
 			}
 
 			// 导出成功才删除；删除行数应与导出一致（同批 id）。
 			if _, derr := job.del(ids); derr != nil {
 				r.log.Errorf(ctx, "archive %s: delete: %s（文件已落盘，重跑将产生重复行）", job.name, derr.Error())
+				archiveErr = errors.Join(archiveErr, fmt.Errorf("archive %s delete: %w", job.name, derr))
 				break
 			}
 			total += len(rows)
@@ -231,5 +257,5 @@ func (r *AuditLogArchiveRepo) ArchiveExpired(ctx context.Context, before time.Ti
 		}
 	}
 
-	return results, nil
+	return results, archiveErr
 }

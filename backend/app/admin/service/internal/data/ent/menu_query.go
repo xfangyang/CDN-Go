@@ -3,11 +3,11 @@
 package ent
 
 import (
+	"cdn-go/app/admin/service/internal/data/ent/menu"
+	"cdn-go/app/admin/service/internal/data/ent/predicate"
 	"context"
 	"database/sql/driver"
 	"fmt"
-	"go-wind-admin/app/admin/service/internal/data/ent/menu"
-	"go-wind-admin/app/admin/service/internal/data/ent/predicate"
 	"math"
 
 	"entgo.io/ent"

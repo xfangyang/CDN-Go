@@ -11,7 +11,7 @@ import (
 
 	authn "github.com/tx7do/kratos-authn/engine"
 
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
 )
 
 // TestNewUserTokenAuthClaims_OptionalFieldsSet 声明构建侧的可选字段

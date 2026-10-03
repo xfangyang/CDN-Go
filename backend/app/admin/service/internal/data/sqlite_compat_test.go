@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	"cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // TestSqliteSchemaMigration 验证 ent 生成的全部 schema 能在 SQLite 内存库上完成迁移。

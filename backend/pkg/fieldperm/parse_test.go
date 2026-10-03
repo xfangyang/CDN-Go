@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"go-wind-admin/pkg/fieldperm"
+	"cdn-go/pkg/fieldperm"
 )
 
 // TestParseTokenEntries_ValidEntriesAggregated 合法条目按资源聚合为

@@ -5,8 +5,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	"go-wind-admin/pkg/password"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	"cdn-go/pkg/password"
 )
 
 // TestDefaultPasswordMeetsPolicy 种子密码必须通过等保复杂度策略。

@@ -8,7 +8,7 @@ import (
 	bLogger "github.com/tx7do/kratos-bootstrap/bootstrap"
 	"github.com/tx7do/kratos-bootstrap/logger"
 
-	"go-wind-admin/pkg/serviceid"
+	"cdn-go/pkg/serviceid"
 )
 
 // vcodeKeyPrefix 验证码键前缀（与 captcha 同前缀域便于统一清理）

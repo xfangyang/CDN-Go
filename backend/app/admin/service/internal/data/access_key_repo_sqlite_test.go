@@ -13,10 +13,10 @@ import (
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 
-	accesskeyV1 "go-wind-admin/api/gen/go/access_key/service/v1"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	entAccessKey "go-wind-admin/app/admin/service/internal/data/ent/accesskey"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	accesskeyV1 "cdn-go/api/gen/go/access_key/service/v1"
+	"cdn-go/app/admin/service/internal/data/ent"
+	entAccessKey "cdn-go/app/admin/service/internal/data/ent/accesskey"
+	"cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // newAccessKeyRepoSqlite 用 enttest helper 构造一个可直接做 CRUD 的 AccessKeyRepo，

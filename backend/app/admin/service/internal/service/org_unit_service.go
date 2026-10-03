@@ -11,12 +11,12 @@ import (
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 	"google.golang.org/protobuf/types/known/emptypb"
 
-	"go-wind-admin/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
 
-	"go-wind-admin/pkg/middleware/auth"
+	"cdn-go/pkg/middleware/auth"
 )
 
 type OrgUnitService struct {

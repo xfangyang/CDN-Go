@@ -23,13 +23,13 @@ import (
 
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/api"
-	"go-wind-admin/app/admin/service/internal/data/ent/plan"
-	"go-wind-admin/app/admin/service/internal/data/ent/planmodule"
-	"go-wind-admin/app/admin/service/internal/data/ent/tenant"
-	enttest "go-wind-admin/app/admin/service/internal/data/enttest"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/api"
+	"cdn-go/app/admin/service/internal/data/ent/plan"
+	"cdn-go/app/admin/service/internal/data/ent/planmodule"
+	"cdn-go/app/admin/service/internal/data/ent/tenant"
+	enttest "cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // newCheckerSqlite 白盒构造被测闸门（字段与生产构造器一致，仅 log 换 Nop）。
@@ -189,7 +189,6 @@ func TestModuleMapping(t *testing.T) {
 		identityV1.Module_LOG:              {planmodule.ModuleLog, api.BusinessModuleLog},
 		identityV1.Module_INTERNAL_MESSAGE: {planmodule.ModuleInternalMessage, api.BusinessModuleInternalMessage},
 		identityV1.Module_FILE:             {planmodule.ModuleFile, api.BusinessModuleFile},
-		identityV1.Module_TASK:             {planmodule.ModuleTask, api.BusinessModuleTask},
 	}
 
 	for protoMod, entMods := range pairs {

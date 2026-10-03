@@ -29,8 +29,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	auditV1 "go-wind-admin/api/gen/go/audit/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	auditV1 "cdn-go/api/gen/go/audit/service/v1"
 )
 
 const (

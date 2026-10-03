@@ -8,12 +8,12 @@ import (
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 	"google.golang.org/protobuf/types/known/emptypb"
 
-	"go-wind-admin/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	internalMessageV1 "go-wind-admin/api/gen/go/internal_message/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	internalMessageV1 "cdn-go/api/gen/go/internal_message/service/v1"
 
-	appViewer "go-wind-admin/pkg/entgo/viewer"
+	appViewer "cdn-go/pkg/entgo/viewer"
 )
 
 type InternalMessageRecipientService struct {

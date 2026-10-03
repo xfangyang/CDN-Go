@@ -19,7 +19,7 @@ import (
 
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
-	"go-wind-admin/pkg/eventbus"
+	"cdn-go/pkg/eventbus"
 )
 
 // waitEvent 在超时窗口内等待事件抵达；超时则测试失败（防死锁挂死）。

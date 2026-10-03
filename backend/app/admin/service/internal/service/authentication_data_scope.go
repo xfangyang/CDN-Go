@@ -5,8 +5,8 @@ import (
 
 	"github.com/tx7do/go-utils/trans"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
 )
 
 // maxDataScopeUnitIds UNIT 类数据范围单元目标集上限：

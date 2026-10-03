@@ -17,10 +17,10 @@ import (
 	"github.com/tx7do/go-utils/trans"
 	"google.golang.org/protobuf/proto"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	auditV1 "go-wind-admin/api/gen/go/audit/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	auditV1 "cdn-go/api/gen/go/audit/service/v1"
 
-	appViewer "go-wind-admin/pkg/entgo/viewer"
+	appViewer "cdn-go/pkg/entgo/viewer"
 )
 
 type LoginAuditLogMiddleware struct {

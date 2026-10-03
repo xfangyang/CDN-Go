@@ -17,10 +17,119 @@
 
 - 发现于：2026-10-03、M0-02
 - 问题：总体规格第 5 节要求保留多租户机制并固定单一租户，第 16 节 M0-02 要求不使用上游租户套餐计费，但未明确该租户与上游平台身份的映射。当前 `backend/pkg/entgo/viewer/user_viewer.go` 按 `tenant_id == 0` 判定平台上下文；`backend/pkg/middleware/auth/auth.go` 仅对非零租户执行租户访问检查；`backend/app/admin/service/internal/service/authentication_data_scope.go` 与 `authentication_field_permission.go` 对零租户跳过范围或字段权限聚合。非零租户则经 `backend/app/admin/service/internal/data/tenant_access_checker.go` 强制检查租户套餐白名单，未绑定套餐会拒绝访问。因此直接选择零租户或非零租户会改变权限行为，不能只隐藏界面。
-- 待确认方案：建议播种唯一的非零租户（固定 `tenant_id=1`），管理员与终端用户均归属它；保留租户数据隔离机制；停用上游租户套餐访问闸门、菜单套餐过滤和租户到期扫描；平台管理能力改由经过验证的账号类型与角色判定，不由租户 ID 自动赋予。另一个选择是沿用零租户，但必须明确其平台上下文及数据范围豁免如何收敛。两种方案都必须满足总体规格第 6.4 节的用户归属隔离和第 7 节的权限要求。
+- 原待确认方案：建议播种唯一的非零租户（固定 `tenant_id=1`），管理员与终端用户均归属它；保留租户数据隔离机制；停用上游租户套餐访问闸门、菜单套餐过滤和租户到期扫描；平台管理能力改由经过验证的账号类型与角色判定，不由租户 ID 自动赋予。另一个选择是沿用零租户，但必须明确其平台上下文及数据范围豁免如何收敛。两种方案都必须满足总体规格第 6.4 节的用户归属隔离和第 7 节的权限要求。
 - 临时做法：仅完成文档与相关实现的只读核查，暂停 M0-02；未改业务代码、未删除底座内容、未连接或变更数据库，也未增加临时配置或函数。确认后再将固定租户及平台身份判断集中到独立函数并添加测试。
 - 影响范围：M0-02 的账号播种、登录与令牌、用户与角色管理、租户与套餐入口、租户访问检查和后台到期任务；后续权限及用户归属隔离实现。
 - 状态：已确认（2026-10-03，项目所有者）。结论：
   - 不采用 1 号租户方案。原因：GoWind 播种的默认管理员、系统角色、菜单都属于 0 号租户；改用 1 号租户需要迁移全部默认数据，并关闭或改写多处上游安全机制（租户套餐闸门、菜单套餐过滤、到期扫描、管理员角色的数据范围），改动面大，也难与上游比对。
   - 采用：所有账号固定为 0 号租户，租户功能完全闲置，终端用户的隔离不依赖 GoWind 的租户和数据范围，而由三道防线保证：终端用户令牌不能访问 GoWind 自带接口；用户端功能在 `/api/user/v1` 单独实现并强制按当前用户过滤；CDN 业务表只按 `user_id` 隔离。
   - 已写入总体规格：第 5 节，第 7.3 节 R-AUTH-07 到 R-AUTH-09，任务 M0-02 和 M2-01。M0-02 可以继续。
+
+## U-002 M0-02 上游存量 lint 告警的处理范围
+
+- 发现于：2026-10-03、M0-02，删除任何类别之前的基线检查；代码基线为 `b788d8b`，检查前工作区干净。
+- 问题：使用现有 `backend/.golangci.yml` 执行 `golangci-lint run --config .golangci.yml`，退出码为 1，报告 25 项上游存量告警，涉及 18 个文件。其中 errcheck 6 项、govet 1 项、staticcheck 16 项、unused 2 项；至少 13 项在需要保留的代码中，不能仅通过删除 AI、脚本模块解决。25 是原命令实际报告数量，默认同类输出限制可能隐藏更多同类问题，不视为底层问题总数。按项目所有者明确要求及 `docs/plans/M0.md` 第 4.2 节，需先记录并停止询问，不得自行放宽配置或批量添加忽略注释。
+- 原始验证命令及结果：
+
+  | 工作目录 | 命令 | 结果 |
+  | --- | --- | --- |
+  | `backend/` | `go build ./...` | 通过，退出码 0 |
+  | `backend/` | `golangci-lint run --config .golangci.yml` | 失败，退出码 1，报告 25 项告警 |
+  | `frontend/admin/vue-vben/` | `pnpm run check:type` | 通过，退出码 0；Turbo 1 successful / 1 total，0 cached |
+
+- 代表性告警（以下路径相对 `backend/`）：
+
+  | 文件 | 告警 | M0-02 范围 |
+  | --- | --- | --- |
+  | `app/admin/service/internal/data/audit_log_archive_repo.go:205` | 未检查 `f.Close()` 错误 | 保留 |
+  | `app/admin/service/internal/data/config_repo.go:386` | 未检查 `sub.Close()` 错误 | 保留 |
+  | `pkg/mailer/smtp.go:91` | 未检查 SMTP client Close 错误 | 保留 |
+  | `app/admin/service/internal/server/rest_server.go:77` | 使用已弃用的 `validate.Validator()` | 保留 |
+  | `app/admin/service/internal/data/audit_driver_wrapper.go` | 3 项冗余嵌入字段选择 | 保留 |
+  | `app/admin/service/internal/server/policy_eval_logging_engine.go` | 2 项冗余嵌入字段选择 | 保留 |
+  | `app/admin/service/internal/service/access_key_service_sqlite_test.go:156` | 传入 nil Context | 保留 |
+  | `app/admin/service/internal/service/internal_message_notify_seam_sqlite_test.go:49` | 传入 nil Context | 保留 |
+  | `pkg/eventbus/middleware_test.go:99`、`pkg/middleware/logging/options_test.go:87` | 冗余显式类型 | 保留 |
+  | `app/admin/service/internal/service/ai_query_service.go` | 未检查返回错误、复制含 mutex 的 protobuf 消息 | 随 AI 类删除 |
+  | `app/admin/service/internal/service/script_runtime.go`、`pkg/scripting/` | 资源关闭错误、未使用函数及其他静态检查告警 | 随脚本类删除 |
+
+- 检查环境：Go 1.26.4 darwin/arm64；golangci-lint 2.14.0（官方二进制构建使用 Go 1.27.0，项目编译仍使用 Go 1.26.4）；Node 24.12.0；pnpm 11.18.0。Go 与 lint 工具从官方来源获取并核对 SHA256，模块 sumdb 校验保持启用。未修改仓库版本约束、锁文件或 lint 配置。
+- 环境准备问题：默认 Go 缓存不可写，已通过独立临时 GOPATH、模块缓存和构建缓存解决；前端首次 frozen-lockfile 安装因约 97.8 MiB 的图标包触发请求超时，使用相同固定版本和锁文件，仅给该次安装增加 `--fetch-timeout=240000` 后成功。上述环境问题已解决，不是当前停点。
+- 临时做法：尚未删除任何类别、未改业务代码、未新增临时业务函数或配置项；只记录本问题，暂停 M0-02。根目录尚未建立 `make check`，没有运行该命令；Playwright 仅核实 CLI 可用，未新增测试配置、未执行浏览器测试。未更新任务完成进度、未勾选总体规格、未创建 M0-02 完成提交。
+- 原待确认方案：
+  1. 建议继续按已批准的类别顺序裁剪，每类仍执行后端编译和前端类型检查；待删除模块中的告警随模块删除，在最终 `make check` 前修复保留代码的存量告警，保持原 lint 配置，不批量忽略。
+  2. 或者先修复当前全部存量 lint 告警，使完整上游基线通过，再开始第一类删除；这会包含随后即被删除的 AI、脚本代码修复。
+- 影响范围：M0-02 开始删除的前置决策及最终根门禁；涉及审计归档、配置仓储、邮件、HTTP 验证中间件、审计/授权包装器和已有测试。若修复过程中涉及业务语义不清或新增大型依赖，仍需单独记录并询问，不能由本项授权推定。
+- 全量复核：项目所有者使用 `golangci-lint run --config .golangci.yml --max-issues-per-linter=0 --max-same-issues=0` 确认基线共 39 项，其中保留代码 16 项（errcheck 3、staticcheck 12、unused 1）。后续门禁采用此全量口径。
+- 状态：已确认（2026-10-03，项目所有者）：方案 1。
+- 执行结论：
+  - 按已批准的类别顺序裁剪，待删除模块中的告警随模块删除；保留代码的 16 项存量问题授权在 M0-02 修复。保持现有 lint 配置，不添加忽略注释。
+  - 审计归档文件的 Close 错误并入写入结果；Sync 或 Close 任一失败均视为归档失败，不删除数据库记录，并补测试。配置仓储及邮件客户端的 Close 错误记录日志。
+  - 在 `backend/pkg/middleware/validate` 实现与旧校验行为相同的中间件：请求实现 `Validate() error` 时调用，失败返回参数错误；补单元测试，不引入另一套校验规则依赖。
+  - 根门禁与 CI 固定使用 golangci-lint 2.14.0，安装流程核验 SHA256，不依赖本机临时安装。临时 GOPATH 和缓存仅用于本机，不写入项目脚本或配置。
+
+## U-003 Buf 门禁规则与 GoWind 接口复用约定冲突
+
+- 发现于：2026-10-03、M0-02，第二类 AI 裁剪完成后的根门禁准备。
+- 问题：批准计划第 4.1 节要求执行 `buf lint`，现有 `backend/api/buf.yaml` 对 `protos` 模块启用 `STANDARD`。其中 RPC 消息唯一性及命名规则要求每个 RPC 使用独立的标准命名请求/响应，与总体规格第 6.2、6.8 节沿用的领域接口与 BFF 复用消息、通用 `PagingRequest`/`Empty` 不一致。既有枚举前缀、零值及大小写规则也涉及已有 JSON 字面值，直接批量重命名会改变认证等接口行为，不能自行决定。
+- 原始复核命令：工作目录 `backend/api/`，执行 `buf lint --error-format=json`。相同 Buf 1.72.0、相同配置与依赖锁下，将 `b788d8be65c7ce52c83cd81140d638eefce07b7e` 的原始 API 从 `git archive` 导出到独立目录复核；两次退出码均为 100。
+
+  | 规则 | 原始基线 | 当前 AI 裁剪后 |
+  | --- | ---: | ---: |
+  | `RPC_REQUEST_RESPONSE_UNIQUE` | 932 | 820 |
+  | `RPC_REQUEST_STANDARD_NAME` | 429 | 376 |
+  | `RPC_RESPONSE_STANDARD_NAME` | 468 | 416 |
+  | `ENUM_VALUE_PREFIX` | 890 | 833 |
+  | `ENUM_ZERO_VALUE_SUFFIX` | 54 | 53 |
+  | `IMPORT_USED` | 13 | 9 |
+  | `ENUM_VALUE_UPPER_SNAKE_CASE` | 14 | 14 |
+  | `FIELD_LOWER_SNAKE_CASE` | 16 | 16 |
+  | 合计 | 2816 | 2537 |
+
+- 归因：按路径、规则和消息比较，忽略删行造成的位置变化，本次新增 0 条，减少 279 条。
+- 原待确认方案：建议继续保留 `STANDARD`，对保留的 GoWind proto 明确列出 `ignore_only` 路径，仅豁免上述三条 RPC 规则及枚举前缀、零值两条规则；新 CDN/授权中心 proto 不豁免。不使用整目录 `ignore`。另请确认保留认证协议现有小写枚举字面值（如 `password`、`refresh_token`、`bearer`、`admin`），只在对应认证 proto 对枚举大小写规则设限定例外。未使用 import 直接清除，菜单字段可改为 snake_case 并显式保留原 JSON 名称；任务相关告警随后续删除消失。本地存储相关枚举随其改造核查。
+- 另一方案：保持全部 Buf 规则，授权改造整个保留接口的消息复用方式、命名和调用方；这偏离当前沿用 GoWind 的实现约定，需先修订总体规格及计划。
+- 确认前临时做法：没有修改 Buf 检查配置、跳过检查或重命名保留接口。完成当前类别的后端编译和前端类型检查后暂停，不开始脚本/自定义任务类别。暂不建立依赖此决策的最终根门禁，不更新任务完成状态、不提交。
+- 影响范围：M0-02 的 `make check`、接口生成一致性及后续新增 proto 的检查标准。
+- 状态：已确认（2026-10-03，项目所有者）。
+- 执行结论（覆盖此前建议）：保留 `STANDARD`；三条 RPC 规则在整个模块用 `except` 关闭。四条命名规则 `ENUM_VALUE_PREFIX`、`ENUM_ZERO_VALUE_SUFFIX`、`ENUM_VALUE_UPPER_SNAKE_CASE`、`FIELD_LOWER_SNAKE_CASE` 仅对 GoWind 保留 proto 用 `ignore_only` 逐文件豁免；不改枚举或菜单字段名、不整目录忽略，新 `cdn/`、`license/` proto 严格检查。`IMPORT_USED` 直接修复，最终 `buf lint` 必须退出 0。已写入总体规格第 6.8 节第 9 条（`6d4ce69`）。
+
+## U-004 前端完整门禁的上游存量失败与修复范围
+
+- 发现于：2026-10-03、M0-02，第二类 AI 裁剪后的完整前端门禁核查。
+- 问题：`pnpm run check:type` 基线及两类裁剪后的检查均通过，但批准计划要求的完整 `pnpm lint` 和单元测试尚不通过。U-002 已明确授权 Go 保留代码的 16 项整改，未覆盖本次发现的大范围前端存量整改；按批准计划第 4.2 节，不将门禁要求解释成自行扩大整改范围的授权。
+- 已修复的检查入口：补齐现有 `@vben/vsh` manifest 已声明但缺失的 `scripts/vsh/bin/vsh.mjs`，并精确解除该文件的 Git 忽略；将现有八项 `public-hoist-pattern` 原样迁移到 pnpm 11 读取的 `pnpm-workspace.yaml` 中的 `publicHoistPattern`。`pnpm install --frozen-lockfile --offline`（本机另指定临时 store 及 npm 官方镜像）通过，锁文件未变，未改变工具链版本、lint 规则或依赖版本。
+- 确认前全量结果：
+  - `pnpm run lint` 退出 1。原工具分别执行后：ESLint 1272 errors、3 warnings，涉及 220 个文件；其中 214 个本次未改文件贡献 1213 errors、1 warning。Prettier 150 个文件格式不符。Stylelint 65 errors、0 warnings。
+  - 对 14 个 AI 共享修改文件使用相同检查器比较 HEAD 与工作区：ESLint 28 项降至 24 项，新增诊断 0；Prettier 仍为原有 3 个文件（`basic.vue`、`role-drawer.vue`、`analytics/index.vue`），新增 0；这些 Vue 文件的 Stylelint 均为 0。没有批量修复未改文件。
+  - 生成 TS 单独比较：原始 Prettier 已失败，当前仍失败；ESLint 原始 5 项、当前 35 项，本次生成新增 30 个 `dot-notation`（29 个 `["id"]`、1 个 `["userId"]`）。这 30 项是本次生成流程尚待修复的问题，不计为存量，也不需要额外授权才能修复；不得手改生成文件，继续实施时从可复现的生成流程解决。
+  - `pnpm run test:unit`：265/267 通过。两处失败均在本次未改文件：偏好设置的 `enableCheckUpdates` 实现为 false、快照仍为 true；上传测试发现默认 `application/json` 请求头重新合并后使 FormData 被 Axios 转成 JSON 字符串，返回 400。后者应修实际上传请求头，不能修改成功断言使其通过。
+- 原待确认方案：建议沿用 U-002 的节奏继续逐类裁剪，待删模块的告警随删除消失；在最终门禁前按现有规则修复保留前端代码的存量问题，不放宽规则、不增加忽略、不升级工具链。授权修复上传请求头缺陷并保留成功断言，依据已确认的偏好设置行为修正过期快照。若具体修复涉及未明确的业务行为，仍单独记录询问。
+- 确认前临时做法：只修复检查命令的缺失入口和已失效的 pnpm 配置位置，未开展批量 lint 整改、未改上述两处单元测试或上传逻辑；第二类最后一次类型检查通过，随后停止。
+- 影响范围：M0-02 根 `make check` 的前端 lint、单元测试及上传回归验证。
+- 状态：已确认（2026-10-03，项目所有者）。
+- 执行结论：先完成全部类别裁剪，再用 `pnpm run format` 一次性自动修复保留代码，自动修改独立提交且不得夹带手工修改；提交后复跑类型检查、单元测试。其余手工修复保持现有规则、不加忽略注释；需要改变业务行为的项另行记录询问。生成 TS 目录从 ESLint、Prettier 排除，改由 `scripts/check-generated.sh` 重新生成后无差异检查保证一致性。上传请求头缺陷获准修复，保留成功断言；`enableCheckUpdates` 快照按现实现 false 更新。已写入总体规格第 6.8 节第 10 条（`6d4ce69`）。
+
+### M0-02 历史停点的验证记录（U-003、U-004）
+
+以下记录 U-003、U-004 确认前的历史停点，不代表继续实施后的结果。当时根 `make check` 尚未建立，Playwright 仅安装 Chromium，后续类别尚未删除，任务未勾选或提交。原始命令重复执行时合并用途与当时最终结果。
+
+| 工作目录 | 原始命令 | 结果 |
+| --- | --- | --- |
+| 仓库根 | `go -C backend build ./...` | 第一类、第二类及第二类最终复核均通过 |
+| 仓库根 | `pnpm --dir frontend/admin/vue-vben run check:type` | 第一类、第二类及最终检查均通过；最终 1 successful / 1 total、0 cached |
+| 仓库根 | `make -C backend/app/admin/service ent` | 成功；首次因提前删除旧 AI 生成实体导致加载失败，恢复旧生成实体、重新生成共享代码后再删除，最终通过 |
+| 仓库根 | `make -C backend api openapi ts` | 成功；首次因本机 Buf 缓存写权限失败，调整仅本机缓存位置后通过 |
+| 仓库根 | `go -C backend mod tidy` | 失败：下载传递测试依赖时远端连接 unexpected EOF；未变更依赖版本，后续最终清理仍需重跑 |
+| `backend/` | `go test ./pkg/middleware/validate/... ./pkg/mailer/... ./pkg/eventbus/... ./pkg/middleware/logging/...` | 全部通过 |
+| `backend/` | `go test ./app/admin/service/internal/data -run "TestAuditLogArchive\|TestWriteArchiveRows"` | 通过，含 Sync/Close 故障及六张表不删行断言 |
+| 仓库根 | `sh -n scripts/install-golangci-lint.sh` | 通过 |
+| 仓库根 | `scripts/install-golangci-lint.sh` | 官方归档 SHA256 与固定 2.14.0 版本验证通过 |
+| `backend/` | `../bin/golangci-lint run --config .golangci.yml --max-issues-per-linter=0 --max-same-issues=0` | 退出 1；保留代码 0 项，待删脚本模块 5 项（errcheck 2、staticcheck 2、unused 1） |
+| `backend/api/` | `buf lint --error-format=json` | 退出 100；见 U-003 |
+| `frontend/admin/vue-vben/` | `pnpm install --frozen-lockfile --offline`（本机 store、镜像参数不写入项目配置） | 通过，锁文件未变 |
+| `frontend/admin/vue-vben/` | `pnpm run lint` | 退出 1；见 U-004 |
+| `frontend/admin/vue-vben/` | `pnpm run test:unit` | 265 通过、2 失败；见 U-004 |
+| `frontend/admin/vue-vben/` | `pnpm exec prettier . --ignore-unknown --check --cache` | 150 个文件格式不符，未截断 |
+| `frontend/admin/vue-vben/` | `pnpm exec playwright install chromium` | 安装通过，未执行浏览器测试 |
+| 仓库根 | `git diff --check` | 通过 |

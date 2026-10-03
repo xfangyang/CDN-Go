@@ -11,6 +11,8 @@ import (
 	"net/smtp"
 	"strconv"
 	"strings"
+
+	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 )
 
 // SmtpConfig SMTP 连接配置
@@ -88,7 +90,14 @@ func SendMail(ctx context.Context, cfg SmtpConfig, to []string, subject, body st
 	if err != nil {
 		return fmt.Errorf("connect smtp server failed: %w", err)
 	}
-	defer client.Close()
+	closed := false
+	defer func() {
+		if !closed {
+			if closeErr := client.Close(); closeErr != nil {
+				bLogger.GetLogger().Error(ctx, "close SMTP client failed", "error", closeErr)
+			}
+		}
+	}()
 
 	if cfg.Username != "" {
 		auth := smtp.PlainAuth("", cfg.Username, cfg.Password, cfg.Host)
@@ -116,7 +125,9 @@ func SendMail(ctx context.Context, cfg SmtpConfig, to []string, subject, body st
 		return fmt.Errorf("close message failed: %w", err)
 	}
 
-	return client.Quit()
+	err = client.Quit()
+	closed = err == nil // Quit 成功时已经关闭连接 / Successful Quit closes the connection.
+	return err
 }
 
 func dialSSL(ctx context.Context, addr, host string) (*smtp.Client, error) {

@@ -22,7 +22,7 @@ import (
 
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
-	"go-wind-admin/pkg/eventbus"
+	"cdn-go/pkg/eventbus"
 )
 
 // quietLogger 返回静默日志助手，避免测试输出被中间件日志淹没。
@@ -96,7 +96,7 @@ func TestTimeoutMiddleware_PassesThroughFastHandler(t *testing.T) {
 // TestRetryMiddleware_ExhaustsRetries 持续失败时按上限重试并返回最后的错误。
 func TestRetryMiddleware_ExhaustsRetries(t *testing.T) {
 	attempts := 0
-	var mw eventbus.Middleware = eventbus.RetryMiddleware(2, time.Millisecond)
+	mw := eventbus.RetryMiddleware(2, time.Millisecond)
 	handler := mw(eventbus.EventHandlerFunc(func(context.Context, *eventbus.Event) error {
 		attempts++
 		return assert.AnError

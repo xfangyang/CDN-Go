@@ -13,10 +13,10 @@ import (
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 
-	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	entPolicyEvaluationLog "go-wind-admin/app/admin/service/internal/data/ent/policyevaluationlog"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
+	"cdn-go/app/admin/service/internal/data/ent"
+	entPolicyEvaluationLog "cdn-go/app/admin/service/internal/data/ent/policyevaluationlog"
+	"cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // newPolicyEvaluationLogRepoSqlite 用 enttest helper 构造一个可直接做 CRUD 的

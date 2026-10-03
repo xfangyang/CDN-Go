@@ -11,14 +11,14 @@ import (
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	entCrud "github.com/tx7do/go-crud/entgo"
 
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/internalmessagecategory"
-	"go-wind-admin/app/admin/service/internal/data/ent/predicate"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/internalmessagecategory"
+	"cdn-go/app/admin/service/internal/data/ent/predicate"
 
 	"github.com/tx7do/go-utils/copierutil"
 	"github.com/tx7do/go-utils/mapper"
 
-	internalMessageV1 "go-wind-admin/api/gen/go/internal_message/service/v1"
+	internalMessageV1 "cdn-go/api/gen/go/internal_message/service/v1"
 )
 
 type InternalMessageCategoryRepo struct {

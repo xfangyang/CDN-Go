@@ -105,15 +105,6 @@ export function useDeleteFile(
 
 export const ossProviderList = computed(() => [
   { value: 'LOCAL', label: t('enum.ossProvider.LOCAL') },
-  { value: 'MINIO', label: t('enum.ossProvider.MINIO') },
-  { value: 'ALIYUN', label: t('enum.ossProvider.ALIYUN') },
-  { value: 'QINIU', label: t('enum.ossProvider.QINIU') },
-  { value: 'TENCENT', label: t('enum.ossProvider.TENCENT') },
-  { value: 'BAIDU', label: t('enum.ossProvider.BAIDU') },
-  { value: 'HUAWEI', label: t('enum.ossProvider.HUAWEI') },
-  { value: 'AWS', label: t('enum.ossProvider.AWS') },
-  { value: 'AZURE', label: t('enum.ossProvider.AZURE') },
-  { value: 'GOOGLE', label: t('enum.ossProvider.GOOGLE') },
 ]);
 
 export function ossProviderLabel(value: OSSProvider): string {
@@ -122,44 +113,6 @@ export function ossProviderLabel(value: OSSProvider): string {
   return matchedItem ? matchedItem.label : '';
 }
 
-// 类型分类色使用 antd 预设调色板名（由主题 token 驱动，亮/暗自动切换），
-// 保留各云厂商区分度，避免硬编码 hex 在暗黑下产生刺眼浅色块。
-const OSS_PROVIDER_COLOR_MAP: Record<
-  string,
-  | 'green'
-  | 'blue'
-  | 'purple'
-  | 'orange'
-  | 'cyan'
-  | 'red'
-  | 'gold'
-  | 'geekblue'
-  | 'default'
-> = {
-  LOCAL: 'green',
-  MINIO: 'blue',
-  QINIU: 'purple',
-  ALIYUN: 'orange',
-  TENCENT: 'cyan',
-  BAIDU: 'geekblue',
-  HUAWEI: 'red',
-  AWS: 'gold',
-  AZURE: 'blue',
-  GOOGLE: 'geekblue',
-  DEFAULT: 'default',
-};
-
-export function ossProviderColor(
-  type: OSSProvider,
-):
-  | 'green'
-  | 'blue'
-  | 'purple'
-  | 'orange'
-  | 'cyan'
-  | 'red'
-  | 'gold'
-  | 'geekblue'
-  | 'default' {
-  return OSS_PROVIDER_COLOR_MAP[type as string] ?? 'default';
+export function ossProviderColor(type: OSSProvider): 'default' | 'green' {
+  return type === 'LOCAL' ? 'green' : 'default';
 }

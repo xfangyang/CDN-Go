@@ -442,8 +442,8 @@ const file_server_monitor_service_v1_server_monitor_proto_rawDesc = "" +
 	"\t_hostname\"\x19\n" +
 	"\x17GetServerMonitorRequest2\x81\x01\n" +
 	"\x14ServerMonitorService\x12i\n" +
-	"\x03Get\x122.server_monitor.service.v1.GetServerMonitorRequest\x1a,.server_monitor.service.v1.ServerMonitorInfo\"\x00B\xf3\x01\n" +
-	"\x1dcom.server_monitor.service.v1B\x12ServerMonitorProtoP\x01Z<go-wind-admin/api/gen/go/server_monitor/service/v1;servicev1\xa2\x02\x03SSX\xaa\x02\x18ServerMonitor.Service.V1\xca\x02\x18ServerMonitor\\Service\\V1\xe2\x02$ServerMonitor\\Service\\V1\\GPBMetadata\xea\x02\x1aServerMonitor::Service::V1b\x06proto3"
+	"\x03Get\x122.server_monitor.service.v1.GetServerMonitorRequest\x1a,.server_monitor.service.v1.ServerMonitorInfo\"\x00B\xec\x01\n" +
+	"\x1dcom.server_monitor.service.v1B\x12ServerMonitorProtoP\x01Z5cdn-go/api/gen/go/server_monitor/service/v1;servicev1\xa2\x02\x03SSX\xaa\x02\x18ServerMonitor.Service.V1\xca\x02\x18ServerMonitor\\Service\\V1\xe2\x02$ServerMonitor\\Service\\V1\\GPBMetadata\xea\x02\x1aServerMonitor::Service::V1b\x06proto3"
 
 var (
 	file_server_monitor_service_v1_server_monitor_proto_rawDescOnce sync.Once

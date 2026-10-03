@@ -16,7 +16,7 @@ managed:
 
   override:
     - file_option: go_package_prefix
-      value: go-wind-admin/api/gen/go
+      value: cdn-go/api/gen/go
 
 inputs:
   - directory: protos

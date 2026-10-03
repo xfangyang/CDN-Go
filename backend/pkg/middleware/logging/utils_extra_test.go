@@ -35,8 +35,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/tx7do/go-utils/trans"
 
-	auditV1 "go-wind-admin/api/gen/go/audit/service/v1"
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
+	auditV1 "cdn-go/api/gen/go/audit/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 )
 
 // newHeaderOnlyRequest 构造仅带指定头的轻量请求（无 body）。

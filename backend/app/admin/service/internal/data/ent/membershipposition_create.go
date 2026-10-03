@@ -3,10 +3,10 @@
 package ent
 
 import (
+	"cdn-go/app/admin/service/internal/data/ent/membershipposition"
 	"context"
 	"errors"
 	"fmt"
-	"go-wind-admin/app/admin/service/internal/data/ent/membershipposition"
 	"time"
 
 	"entgo.io/ent/dialect/sql"

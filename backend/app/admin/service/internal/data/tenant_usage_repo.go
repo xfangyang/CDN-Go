@@ -9,45 +9,44 @@ import (
 
 	entCrud "github.com/tx7do/go-crud/entgo"
 
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/apiauditlog"
-	"go-wind-admin/app/admin/service/internal/data/ent/dataaccessauditlog"
-	"go-wind-admin/app/admin/service/internal/data/ent/dictentry"
-	"go-wind-admin/app/admin/service/internal/data/ent/dictentryi18n"
-	"go-wind-admin/app/admin/service/internal/data/ent/dicttype"
-	"go-wind-admin/app/admin/service/internal/data/ent/file"
-	"go-wind-admin/app/admin/service/internal/data/ent/internalmessage"
-	"go-wind-admin/app/admin/service/internal/data/ent/internalmessagecategory"
-	"go-wind-admin/app/admin/service/internal/data/ent/internalmessagerecipient"
-	"go-wind-admin/app/admin/service/internal/data/ent/loginauditlog"
-	"go-wind-admin/app/admin/service/internal/data/ent/loginpolicy"
-	"go-wind-admin/app/admin/service/internal/data/ent/membership"
-	"go-wind-admin/app/admin/service/internal/data/ent/membershiporgunit"
-	"go-wind-admin/app/admin/service/internal/data/ent/membershipposition"
-	"go-wind-admin/app/admin/service/internal/data/ent/membershiprole"
-	"go-wind-admin/app/admin/service/internal/data/ent/operationauditlog"
-	"go-wind-admin/app/admin/service/internal/data/ent/orgunit"
-	"go-wind-admin/app/admin/service/internal/data/ent/permissionauditlog"
-	"go-wind-admin/app/admin/service/internal/data/ent/plan"
-	"go-wind-admin/app/admin/service/internal/data/ent/planquota"
-	"go-wind-admin/app/admin/service/internal/data/ent/policyevaluationlog"
-	"go-wind-admin/app/admin/service/internal/data/ent/position"
-	"go-wind-admin/app/admin/service/internal/data/ent/role"
-	"go-wind-admin/app/admin/service/internal/data/ent/rolemetadata"
-	"go-wind-admin/app/admin/service/internal/data/ent/rolepermission"
-	"go-wind-admin/app/admin/service/internal/data/ent/task"
-	"go-wind-admin/app/admin/service/internal/data/ent/tenant"
-	"go-wind-admin/app/admin/service/internal/data/ent/user"
-	"go-wind-admin/app/admin/service/internal/data/ent/usercredential"
-	"go-wind-admin/app/admin/service/internal/data/ent/userorgunit"
-	"go-wind-admin/app/admin/service/internal/data/ent/userposition"
-	"go-wind-admin/app/admin/service/internal/data/ent/userrole"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/dataaccessauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/dictentry"
+	"cdn-go/app/admin/service/internal/data/ent/dictentryi18n"
+	"cdn-go/app/admin/service/internal/data/ent/dicttype"
+	"cdn-go/app/admin/service/internal/data/ent/file"
+	"cdn-go/app/admin/service/internal/data/ent/internalmessage"
+	"cdn-go/app/admin/service/internal/data/ent/internalmessagecategory"
+	"cdn-go/app/admin/service/internal/data/ent/internalmessagerecipient"
+	"cdn-go/app/admin/service/internal/data/ent/loginauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/loginpolicy"
+	"cdn-go/app/admin/service/internal/data/ent/membership"
+	"cdn-go/app/admin/service/internal/data/ent/membershiporgunit"
+	"cdn-go/app/admin/service/internal/data/ent/membershipposition"
+	"cdn-go/app/admin/service/internal/data/ent/membershiprole"
+	"cdn-go/app/admin/service/internal/data/ent/operationauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/orgunit"
+	"cdn-go/app/admin/service/internal/data/ent/permissionauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/plan"
+	"cdn-go/app/admin/service/internal/data/ent/planquota"
+	"cdn-go/app/admin/service/internal/data/ent/policyevaluationlog"
+	"cdn-go/app/admin/service/internal/data/ent/position"
+	"cdn-go/app/admin/service/internal/data/ent/role"
+	"cdn-go/app/admin/service/internal/data/ent/rolemetadata"
+	"cdn-go/app/admin/service/internal/data/ent/rolepermission"
+	"cdn-go/app/admin/service/internal/data/ent/tenant"
+	"cdn-go/app/admin/service/internal/data/ent/user"
+	"cdn-go/app/admin/service/internal/data/ent/usercredential"
+	"cdn-go/app/admin/service/internal/data/ent/userorgunit"
+	"cdn-go/app/admin/service/internal/data/ent/userposition"
+	"cdn-go/app/admin/service/internal/data/ent/userrole"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
 
-	appViewer "go-wind-admin/pkg/entgo/viewer"
+	appViewer "cdn-go/pkg/entgo/viewer"
 )
 
 // TenantUsageRepo 提供租户用量与配额的实时聚合查询，以及手动清理租户数据。
@@ -152,8 +151,6 @@ func mapEntQuotaTypeToProto(qt planquota.QuotaType) identityV1.PlanQuota_QuotaTy
 		return identityV1.PlanQuota_STORAGE
 	case planquota.QuotaTypeApiCall:
 		return identityV1.PlanQuota_API_CALL
-	case planquota.QuotaTypeAiTokens:
-		return identityV1.PlanQuota_AI_TOKENS
 	default:
 		return identityV1.PlanQuota_PLAN_QUOTA_TYPE_UNSPECIFIED
 	}
@@ -265,7 +262,6 @@ func (r *TenantUsageRepo) CleanupTenantData(ctx context.Context, tenantId uint32
 			_, e := tx.RolePermission.Delete().Where(rolepermission.TenantIDEQ(tenantId)).Exec(sysCtx)
 			return e
 		},
-		func() error { _, e := tx.Task.Delete().Where(task.TenantIDEQ(tenantId)).Exec(sysCtx); return e },
 		func() error { _, e := tx.User.Delete().Where(user.TenantIDEQ(tenantId)).Exec(sysCtx); return e },
 		func() error {
 			_, e := tx.UserCredential.Delete().Where(usercredential.TenantIDEQ(tenantId)).Exec(sysCtx)

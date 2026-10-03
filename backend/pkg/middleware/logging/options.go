@@ -4,7 +4,7 @@ import (
 	"context"
 	"crypto/ecdsa"
 
-	auditV1 "go-wind-admin/api/gen/go/audit/service/v1"
+	auditV1 "cdn-go/api/gen/go/audit/service/v1"
 )
 
 type WriteApiLogFunc func(ctx context.Context, data *auditV1.ApiAuditLog) error

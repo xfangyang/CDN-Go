@@ -11,9 +11,9 @@ import (
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 	"github.com/tx7do/kratos-transport/transport/sse"
 
-	internalMessageV1 "go-wind-admin/api/gen/go/internal_message/service/v1"
+	internalMessageV1 "cdn-go/api/gen/go/internal_message/service/v1"
 
-	"go-wind-admin/pkg/sseevent"
+	"cdn-go/pkg/sseevent"
 )
 
 // recordingPublisher 抓下 TryPublish 的入参，用来断言 SSE 帧真正的事件名与 data 形状。

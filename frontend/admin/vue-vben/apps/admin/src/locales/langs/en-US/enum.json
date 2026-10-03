@@ -42,13 +42,6 @@
       "LINK": "External Link"
     }
   },
-  "task": {
-    "type": {
-      "Periodic": "Periodic",
-      "Delay": "Delayed",
-      "WaitResult": "Wait for Result"
-    }
-  },
   "loginPolicy": {
     "type": {
       "BLACKLIST": "Blacklist",
@@ -80,37 +73,10 @@
       "OFF": "Disabled"
     }
   },
-  "tenant": {
-    "status": {
-      "ON": "Enabled",
-      "OFF": "Disabled",
-      "EXPIRED": "Expired",
-      "FREEZE": "Frozen"
-    },
-    "type": {
-      "TRIAL": "Trial",
-      "PAID": "Paid",
-      "INTERNAL": "Internal",
-      "PARTNER": "Partner",
-      "CUSTOM": "Custom"
-    },
-    "auditStatus": {
-      "PENDING": "Pending Review",
-      "APPROVED": "Approved",
-      "REJECTED": "Rejected"
-    }
-  },
   "role": {
     "type": {
       "SYSTEM": "Built-in Role",
       "CUSTOM": "Custom Role"
-    },
-    "dataScope": {
-      "ALL": "All",
-      "SELECTED_UNITS": "Custom",
-      "UNIT_AND_CHILD": "Department and Subordinates",
-      "UNIT_ONLY": "Department Only",
-      "SELF": "Self Only"
     }
   },
   "membershipPosition": {
@@ -196,7 +162,6 @@
       "USER_DATA": "User Data",
       "ORG_DATA": "Org Data",
       "ACCESS_CONTROL": "Access Control",
-      "TENANT_DATA": "Tenant Data",
       "MESSAGE_DATA": "Messages",
       "AUDIT_LOG": "Audit Logs",
       "SYSTEM_CONFIG": "System Config",
@@ -258,23 +223,6 @@
     "AZURE": "Azure Blob Storage",
     "GOOGLE": "Google Cloud Storage"
   },
-  "plan": {
-    "version": {
-      "FREE": "Free",
-      "STANDARD": "Standard",
-      "ENTERPRISE": "Enterprise"
-    },
-    "expiryPolicy": {
-      "BLOCK_LOGIN": "Block Login",
-      "FREEZE": "Freeze",
-      "READONLY": "Readonly"
-    },
-    "quotaType": {
-      "STORAGE": "Storage",
-      "USER_LIMIT": "User Limit",
-      "API_CALL": "API Call"
-    }
-  },
   "notificationDelivery": {
     "eventType": {
       "PASSWORD_RESET_CODE": "Password reset code",
@@ -322,11 +270,9 @@
     "OPM": "Org & Personnel",
     "SYSTEM": "System Config",
     "DICT": "Dictionary",
-    "TENANT": "Tenant Management",
     "PERMISSION": "Permission",
     "LOG": "Audit Log",
     "INTERNAL_MESSAGE": "Internal Message",
-    "FILE": "File Management",
-    "TASK": "Task Scheduler"
+    "FILE": "File Management"
   }
 }

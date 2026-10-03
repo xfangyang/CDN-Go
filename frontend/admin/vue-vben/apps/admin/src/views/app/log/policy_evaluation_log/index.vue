@@ -223,11 +223,6 @@ const gridOptions: VxeGridProps<PolicyEvaluationLog> = {
       minWidth: 200,
     },
     {
-      title: $t('page.policyEvaluationLog.tenantId'),
-      field: 'tenantId',
-      width: 100,
-    },
-    {
       title: $t('page.policyEvaluationLog.ipAddress'),
       field: 'ipAddress',
       width: 140,

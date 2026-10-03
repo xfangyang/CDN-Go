@@ -24,9 +24,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"go-wind-admin/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data"
 
-	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
+	notificationV1 "cdn-go/api/gen/go/notification/service/v1"
 )
 
 const (

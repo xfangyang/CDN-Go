@@ -42,13 +42,6 @@
       "LINK": "外链"
     }
   },
-  "task": {
-    "type": {
-      "Periodic": "周期性",
-      "Delay": "延时任务",
-      "WaitResult": "等待结果"
-    }
-  },
   "loginPolicy": {
     "type": {
       "BLACKLIST": "黑名单",
@@ -80,37 +73,10 @@
       "OFF": "禁用"
     }
   },
-  "tenant": {
-    "status": {
-      "ON": "启用",
-      "OFF": "禁用",
-      "EXPIRED": "过期",
-      "FREEZE": "冻结"
-    },
-    "type": {
-      "TRIAL": "试用",
-      "PAID": "付费",
-      "INTERNAL": "内部",
-      "PARTNER": "合作伙伴",
-      "CUSTOM": "定制"
-    },
-    "auditStatus": {
-      "PENDING": "待审核",
-      "APPROVED": "已通过",
-      "REJECTED": "已拒绝"
-    }
-  },
   "role": {
     "type": {
       "SYSTEM": "内置角色",
       "CUSTOM": "自定义角色"
-    },
-    "dataScope": {
-      "ALL": "全部",
-      "SELECTED_UNITS": "自定义",
-      "UNIT_AND_CHILD": "本部门及以下",
-      "UNIT_ONLY": "本部门",
-      "SELF": "仅本人"
     }
   },
   "membershipPosition": {
@@ -196,7 +162,6 @@
       "USER_DATA": "用户数据",
       "ORG_DATA": "组织数据",
       "ACCESS_CONTROL": "权限配置",
-      "TENANT_DATA": "租户数据",
       "MESSAGE_DATA": "消息数据",
       "AUDIT_LOG": "审计日志",
       "SYSTEM_CONFIG": "系统配置",
@@ -258,23 +223,6 @@
     "AZURE": "微软AzureBlob",
     "GOOGLE": "谷歌云存储"
   },
-  "plan": {
-    "version": {
-      "FREE": "免费版",
-      "STANDARD": "标准版",
-      "ENTERPRISE": "企业版"
-    },
-    "expiryPolicy": {
-      "BLOCK_LOGIN": "禁止登录",
-      "FREEZE": "冻结",
-      "READONLY": "只读"
-    },
-    "quotaType": {
-      "STORAGE": "存储",
-      "USER_LIMIT": "用户数上限",
-      "API_CALL": "API 调用"
-    }
-  },
   "notificationDelivery": {
     "eventType": {
       "PASSWORD_RESET_CODE": "密码重置码",
@@ -322,11 +270,9 @@
     "OPM": "组织与人员",
     "SYSTEM": "系统配置",
     "DICT": "字典管理",
-    "TENANT": "租户管理",
     "PERMISSION": "权限管理",
     "LOG": "审计日志",
     "INTERNAL_MESSAGE": "站内消息",
-    "FILE": "文件管理",
-    "TASK": "任务调度"
+    "FILE": "文件管理"
   }
 }

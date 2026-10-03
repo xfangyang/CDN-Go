@@ -820,8 +820,8 @@ const file_notification_channel_service_v1_notification_channel_proto_rawDesc = 
 	"\x06Create\x12A.notification_channel.service.v1.CreateNotificationChannelRequest\x1a4.notification_channel.service.v1.NotificationChannel\"\x00\x12e\n" +
 	"\x06Update\x12A.notification_channel.service.v1.UpdateNotificationChannelRequest\x1a\x16.google.protobuf.Empty\"\x00\x12e\n" +
 	"\x06Delete\x12A.notification_channel.service.v1.DeleteNotificationChannelRequest\x1a\x16.google.protobuf.Empty\"\x00\x12`\n" +
-	"\rSendTestEmail\x125.notification_channel.service.v1.SendTestEmailRequest\x1a\x16.google.protobuf.Empty\"\x00B\x9d\x02\n" +
-	"#com.notification_channel.service.v1B\x18NotificationChannelProtoP\x01ZBgo-wind-admin/api/gen/go/notification_channel/service/v1;servicev1\xa2\x02\x03NSX\xaa\x02\x1eNotificationChannel.Service.V1\xca\x02\x1eNotificationChannel\\Service\\V1\xe2\x02*NotificationChannel\\Service\\V1\\GPBMetadata\xea\x02 NotificationChannel::Service::V1b\x06proto3"
+	"\rSendTestEmail\x125.notification_channel.service.v1.SendTestEmailRequest\x1a\x16.google.protobuf.Empty\"\x00B\x96\x02\n" +
+	"#com.notification_channel.service.v1B\x18NotificationChannelProtoP\x01Z;cdn-go/api/gen/go/notification_channel/service/v1;servicev1\xa2\x02\x03NSX\xaa\x02\x1eNotificationChannel.Service.V1\xca\x02\x1eNotificationChannel\\Service\\V1\xe2\x02*NotificationChannel\\Service\\V1\\GPBMetadata\xea\x02 NotificationChannel::Service::V1b\x06proto3"
 
 var (
 	file_notification_channel_service_v1_notification_channel_proto_rawDescOnce sync.Once

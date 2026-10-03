@@ -15,9 +15,9 @@ import (
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	entBootstrap "github.com/tx7do/kratos-bootstrap/database/ent"
 
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/migrate"
-	_ "go-wind-admin/app/admin/service/internal/data/ent/runtime"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/migrate"
+	_ "cdn-go/app/admin/service/internal/data/ent/runtime"
 )
 
 // NewEntClient 创建Ent ORM数据库客户端

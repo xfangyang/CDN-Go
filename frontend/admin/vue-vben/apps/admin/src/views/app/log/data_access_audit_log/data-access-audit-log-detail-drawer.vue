@@ -97,9 +97,7 @@ const signatureText = computed(() => row.value?.signature || '-');
           <DescriptionsItem
             :label="$t('page.dataAccessAuditLog.userId')"
           >{{ row?.userId ?? '-' }}</DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.dataAccessAuditLog.tenantName')"
-          >{{ row?.tenantName || '-' }}</DescriptionsItem>
+
           <DescriptionsItem
             :label="$t('page.dataAccessAuditLog.dbUser')"
           >{{ row?.dbUser || '-' }}</DescriptionsItem>

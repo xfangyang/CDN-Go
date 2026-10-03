@@ -10,9 +10,9 @@ import (
 
 	entCrud "github.com/tx7do/go-crud/entgo"
 
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/permissionapi"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/permissionapi"
+	"cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // newPermissionApiRepoSqlite 在给定 enttest client 上白盒构造 PermissionApiRepo，

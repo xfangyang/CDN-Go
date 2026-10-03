@@ -3,65 +3,55 @@
 package ent
 
 import (
-	"go-wind-admin/app/admin/service/internal/data/ent/accesskey"
-	"go-wind-admin/app/admin/service/internal/data/ent/aichunk"
-	"go-wind-admin/app/admin/service/internal/data/ent/aiconversation"
-	"go-wind-admin/app/admin/service/internal/data/ent/aidoc"
-	"go-wind-admin/app/admin/service/internal/data/ent/aiknowledgebase"
-	"go-wind-admin/app/admin/service/internal/data/ent/aimessage"
-	"go-wind-admin/app/admin/service/internal/data/ent/aiprovider"
-	"go-wind-admin/app/admin/service/internal/data/ent/aiusagelog"
-	"go-wind-admin/app/admin/service/internal/data/ent/api"
-	"go-wind-admin/app/admin/service/internal/data/ent/apiauditlog"
-	"go-wind-admin/app/admin/service/internal/data/ent/dataaccessauditlog"
-	"go-wind-admin/app/admin/service/internal/data/ent/dictentry"
-	"go-wind-admin/app/admin/service/internal/data/ent/dictentryi18n"
-	"go-wind-admin/app/admin/service/internal/data/ent/dicttype"
-	"go-wind-admin/app/admin/service/internal/data/ent/file"
-	"go-wind-admin/app/admin/service/internal/data/ent/internalmessage"
-	"go-wind-admin/app/admin/service/internal/data/ent/internalmessagecategory"
-	"go-wind-admin/app/admin/service/internal/data/ent/internalmessagerecipient"
-	"go-wind-admin/app/admin/service/internal/data/ent/language"
-	"go-wind-admin/app/admin/service/internal/data/ent/loginauditlog"
-	"go-wind-admin/app/admin/service/internal/data/ent/loginpolicy"
-	"go-wind-admin/app/admin/service/internal/data/ent/membership"
-	"go-wind-admin/app/admin/service/internal/data/ent/membershiporgunit"
-	"go-wind-admin/app/admin/service/internal/data/ent/membershipposition"
-	"go-wind-admin/app/admin/service/internal/data/ent/membershiprole"
-	"go-wind-admin/app/admin/service/internal/data/ent/menu"
-	"go-wind-admin/app/admin/service/internal/data/ent/notificationchannel"
-	"go-wind-admin/app/admin/service/internal/data/ent/notificationdelivery"
-	"go-wind-admin/app/admin/service/internal/data/ent/notificationrule"
-	"go-wind-admin/app/admin/service/internal/data/ent/operationauditlog"
-	"go-wind-admin/app/admin/service/internal/data/ent/orgunit"
-	"go-wind-admin/app/admin/service/internal/data/ent/permission"
-	"go-wind-admin/app/admin/service/internal/data/ent/permissionapi"
-	"go-wind-admin/app/admin/service/internal/data/ent/permissionauditlog"
-	"go-wind-admin/app/admin/service/internal/data/ent/permissiongroup"
-	"go-wind-admin/app/admin/service/internal/data/ent/permissionmenu"
-	"go-wind-admin/app/admin/service/internal/data/ent/permissionpolicy"
-	"go-wind-admin/app/admin/service/internal/data/ent/plan"
-	"go-wind-admin/app/admin/service/internal/data/ent/planmodule"
-	"go-wind-admin/app/admin/service/internal/data/ent/planquota"
-	"go-wind-admin/app/admin/service/internal/data/ent/policyevaluationlog"
-	"go-wind-admin/app/admin/service/internal/data/ent/position"
-	"go-wind-admin/app/admin/service/internal/data/ent/predicate"
-	"go-wind-admin/app/admin/service/internal/data/ent/role"
-	"go-wind-admin/app/admin/service/internal/data/ent/rolefieldpermission"
-	"go-wind-admin/app/admin/service/internal/data/ent/rolemetadata"
-	"go-wind-admin/app/admin/service/internal/data/ent/roleorgunit"
-	"go-wind-admin/app/admin/service/internal/data/ent/rolepermission"
-	"go-wind-admin/app/admin/service/internal/data/ent/script"
-	"go-wind-admin/app/admin/service/internal/data/ent/scriptlog"
-	"go-wind-admin/app/admin/service/internal/data/ent/sysconfig"
-	"go-wind-admin/app/admin/service/internal/data/ent/task"
-	"go-wind-admin/app/admin/service/internal/data/ent/tenant"
-	"go-wind-admin/app/admin/service/internal/data/ent/user"
-	"go-wind-admin/app/admin/service/internal/data/ent/usercredential"
-	"go-wind-admin/app/admin/service/internal/data/ent/usermfafactor"
-	"go-wind-admin/app/admin/service/internal/data/ent/userorgunit"
-	"go-wind-admin/app/admin/service/internal/data/ent/userposition"
-	"go-wind-admin/app/admin/service/internal/data/ent/userrole"
+	"cdn-go/app/admin/service/internal/data/ent/accesskey"
+	"cdn-go/app/admin/service/internal/data/ent/api"
+	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/dataaccessauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/dictentry"
+	"cdn-go/app/admin/service/internal/data/ent/dictentryi18n"
+	"cdn-go/app/admin/service/internal/data/ent/dicttype"
+	"cdn-go/app/admin/service/internal/data/ent/file"
+	"cdn-go/app/admin/service/internal/data/ent/internalmessage"
+	"cdn-go/app/admin/service/internal/data/ent/internalmessagecategory"
+	"cdn-go/app/admin/service/internal/data/ent/internalmessagerecipient"
+	"cdn-go/app/admin/service/internal/data/ent/language"
+	"cdn-go/app/admin/service/internal/data/ent/loginauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/loginpolicy"
+	"cdn-go/app/admin/service/internal/data/ent/membership"
+	"cdn-go/app/admin/service/internal/data/ent/membershiporgunit"
+	"cdn-go/app/admin/service/internal/data/ent/membershipposition"
+	"cdn-go/app/admin/service/internal/data/ent/membershiprole"
+	"cdn-go/app/admin/service/internal/data/ent/menu"
+	"cdn-go/app/admin/service/internal/data/ent/notificationchannel"
+	"cdn-go/app/admin/service/internal/data/ent/notificationdelivery"
+	"cdn-go/app/admin/service/internal/data/ent/notificationrule"
+	"cdn-go/app/admin/service/internal/data/ent/operationauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/orgunit"
+	"cdn-go/app/admin/service/internal/data/ent/permission"
+	"cdn-go/app/admin/service/internal/data/ent/permissionapi"
+	"cdn-go/app/admin/service/internal/data/ent/permissionauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/permissiongroup"
+	"cdn-go/app/admin/service/internal/data/ent/permissionmenu"
+	"cdn-go/app/admin/service/internal/data/ent/permissionpolicy"
+	"cdn-go/app/admin/service/internal/data/ent/plan"
+	"cdn-go/app/admin/service/internal/data/ent/planmodule"
+	"cdn-go/app/admin/service/internal/data/ent/planquota"
+	"cdn-go/app/admin/service/internal/data/ent/policyevaluationlog"
+	"cdn-go/app/admin/service/internal/data/ent/position"
+	"cdn-go/app/admin/service/internal/data/ent/predicate"
+	"cdn-go/app/admin/service/internal/data/ent/role"
+	"cdn-go/app/admin/service/internal/data/ent/rolefieldpermission"
+	"cdn-go/app/admin/service/internal/data/ent/rolemetadata"
+	"cdn-go/app/admin/service/internal/data/ent/roleorgunit"
+	"cdn-go/app/admin/service/internal/data/ent/rolepermission"
+	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
+	"cdn-go/app/admin/service/internal/data/ent/tenant"
+	"cdn-go/app/admin/service/internal/data/ent/user"
+	"cdn-go/app/admin/service/internal/data/ent/usercredential"
+	"cdn-go/app/admin/service/internal/data/ent/usermfafactor"
+	"cdn-go/app/admin/service/internal/data/ent/userorgunit"
+	"cdn-go/app/admin/service/internal/data/ent/userposition"
+	"cdn-go/app/admin/service/internal/data/ent/userrole"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -71,7 +61,7 @@ import (
 
 // schemaGraph holds a representation of ent/schema at runtime.
 var schemaGraph = func() *sqlgraph.Schema {
-	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 58)}
+	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 48)}
 	graph.Nodes[0] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   accesskey.Table,
@@ -100,184 +90,6 @@ var schemaGraph = func() *sqlgraph.Schema {
 	}
 	graph.Nodes[1] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
-			Table:   aichunk.Table,
-			Columns: aichunk.Columns,
-			ID: &sqlgraph.FieldSpec{
-				Type:   field.TypeUint32,
-				Column: aichunk.FieldID,
-			},
-		},
-		Type: "AiChunk",
-		Fields: map[string]*sqlgraph.FieldSpec{
-			aichunk.FieldCreatedAt:  {Type: field.TypeTime, Column: aichunk.FieldCreatedAt},
-			aichunk.FieldTenantID:   {Type: field.TypeUint32, Column: aichunk.FieldTenantID},
-			aichunk.FieldDocID:      {Type: field.TypeUint32, Column: aichunk.FieldDocID},
-			aichunk.FieldContent:    {Type: field.TypeString, Column: aichunk.FieldContent},
-			aichunk.FieldChunkIndex: {Type: field.TypeUint32, Column: aichunk.FieldChunkIndex},
-		},
-	}
-	graph.Nodes[2] = &sqlgraph.Node{
-		NodeSpec: sqlgraph.NodeSpec{
-			Table:   aiconversation.Table,
-			Columns: aiconversation.Columns,
-			ID: &sqlgraph.FieldSpec{
-				Type:   field.TypeUint32,
-				Column: aiconversation.FieldID,
-			},
-		},
-		Type: "AiConversation",
-		Fields: map[string]*sqlgraph.FieldSpec{
-			aiconversation.FieldCreatedAt:     {Type: field.TypeTime, Column: aiconversation.FieldCreatedAt},
-			aiconversation.FieldUpdatedAt:     {Type: field.TypeTime, Column: aiconversation.FieldUpdatedAt},
-			aiconversation.FieldDeletedAt:     {Type: field.TypeTime, Column: aiconversation.FieldDeletedAt},
-			aiconversation.FieldCreatedBy:     {Type: field.TypeUint32, Column: aiconversation.FieldCreatedBy},
-			aiconversation.FieldUpdatedBy:     {Type: field.TypeUint32, Column: aiconversation.FieldUpdatedBy},
-			aiconversation.FieldDeletedBy:     {Type: field.TypeUint32, Column: aiconversation.FieldDeletedBy},
-			aiconversation.FieldTenantID:      {Type: field.TypeUint32, Column: aiconversation.FieldTenantID},
-			aiconversation.FieldTitle:         {Type: field.TypeString, Column: aiconversation.FieldTitle},
-			aiconversation.FieldProviderID:    {Type: field.TypeUint32, Column: aiconversation.FieldProviderID},
-			aiconversation.FieldUserID:        {Type: field.TypeUint32, Column: aiconversation.FieldUserID},
-			aiconversation.FieldLastMessageAt: {Type: field.TypeTime, Column: aiconversation.FieldLastMessageAt},
-		},
-	}
-	graph.Nodes[3] = &sqlgraph.Node{
-		NodeSpec: sqlgraph.NodeSpec{
-			Table:   aidoc.Table,
-			Columns: aidoc.Columns,
-			ID: &sqlgraph.FieldSpec{
-				Type:   field.TypeUint32,
-				Column: aidoc.FieldID,
-			},
-		},
-		Type: "AiDoc",
-		Fields: map[string]*sqlgraph.FieldSpec{
-			aidoc.FieldCreatedAt:    {Type: field.TypeTime, Column: aidoc.FieldCreatedAt},
-			aidoc.FieldUpdatedAt:    {Type: field.TypeTime, Column: aidoc.FieldUpdatedAt},
-			aidoc.FieldDeletedAt:    {Type: field.TypeTime, Column: aidoc.FieldDeletedAt},
-			aidoc.FieldCreatedBy:    {Type: field.TypeUint32, Column: aidoc.FieldCreatedBy},
-			aidoc.FieldUpdatedBy:    {Type: field.TypeUint32, Column: aidoc.FieldUpdatedBy},
-			aidoc.FieldDeletedBy:    {Type: field.TypeUint32, Column: aidoc.FieldDeletedBy},
-			aidoc.FieldTenantID:     {Type: field.TypeUint32, Column: aidoc.FieldTenantID},
-			aidoc.FieldBaseID:       {Type: field.TypeUint32, Column: aidoc.FieldBaseID},
-			aidoc.FieldName:         {Type: field.TypeString, Column: aidoc.FieldName},
-			aidoc.FieldChunkCount:   {Type: field.TypeUint32, Column: aidoc.FieldChunkCount},
-			aidoc.FieldStatus:       {Type: field.TypeString, Column: aidoc.FieldStatus},
-			aidoc.FieldErrorMessage: {Type: field.TypeString, Column: aidoc.FieldErrorMessage},
-			aidoc.FieldUserID:       {Type: field.TypeUint32, Column: aidoc.FieldUserID},
-		},
-	}
-	graph.Nodes[4] = &sqlgraph.Node{
-		NodeSpec: sqlgraph.NodeSpec{
-			Table:   aiknowledgebase.Table,
-			Columns: aiknowledgebase.Columns,
-			ID: &sqlgraph.FieldSpec{
-				Type:   field.TypeUint32,
-				Column: aiknowledgebase.FieldID,
-			},
-		},
-		Type: "AiKnowledgeBase",
-		Fields: map[string]*sqlgraph.FieldSpec{
-			aiknowledgebase.FieldCreatedAt:      {Type: field.TypeTime, Column: aiknowledgebase.FieldCreatedAt},
-			aiknowledgebase.FieldUpdatedAt:      {Type: field.TypeTime, Column: aiknowledgebase.FieldUpdatedAt},
-			aiknowledgebase.FieldDeletedAt:      {Type: field.TypeTime, Column: aiknowledgebase.FieldDeletedAt},
-			aiknowledgebase.FieldCreatedBy:      {Type: field.TypeUint32, Column: aiknowledgebase.FieldCreatedBy},
-			aiknowledgebase.FieldUpdatedBy:      {Type: field.TypeUint32, Column: aiknowledgebase.FieldUpdatedBy},
-			aiknowledgebase.FieldDeletedBy:      {Type: field.TypeUint32, Column: aiknowledgebase.FieldDeletedBy},
-			aiknowledgebase.FieldTenantID:       {Type: field.TypeUint32, Column: aiknowledgebase.FieldTenantID},
-			aiknowledgebase.FieldName:           {Type: field.TypeString, Column: aiknowledgebase.FieldName},
-			aiknowledgebase.FieldDescription:    {Type: field.TypeString, Column: aiknowledgebase.FieldDescription},
-			aiknowledgebase.FieldProviderID:     {Type: field.TypeUint32, Column: aiknowledgebase.FieldProviderID},
-			aiknowledgebase.FieldEmbeddingModel: {Type: field.TypeString, Column: aiknowledgebase.FieldEmbeddingModel},
-			aiknowledgebase.FieldUserID:         {Type: field.TypeUint32, Column: aiknowledgebase.FieldUserID},
-		},
-	}
-	graph.Nodes[5] = &sqlgraph.Node{
-		NodeSpec: sqlgraph.NodeSpec{
-			Table:   aimessage.Table,
-			Columns: aimessage.Columns,
-			ID: &sqlgraph.FieldSpec{
-				Type:   field.TypeUint32,
-				Column: aimessage.FieldID,
-			},
-		},
-		Type: "AiMessage",
-		Fields: map[string]*sqlgraph.FieldSpec{
-			aimessage.FieldCreatedAt:        {Type: field.TypeTime, Column: aimessage.FieldCreatedAt},
-			aimessage.FieldUpdatedAt:        {Type: field.TypeTime, Column: aimessage.FieldUpdatedAt},
-			aimessage.FieldDeletedAt:        {Type: field.TypeTime, Column: aimessage.FieldDeletedAt},
-			aimessage.FieldCreatedBy:        {Type: field.TypeUint32, Column: aimessage.FieldCreatedBy},
-			aimessage.FieldUpdatedBy:        {Type: field.TypeUint32, Column: aimessage.FieldUpdatedBy},
-			aimessage.FieldDeletedBy:        {Type: field.TypeUint32, Column: aimessage.FieldDeletedBy},
-			aimessage.FieldTenantID:         {Type: field.TypeUint32, Column: aimessage.FieldTenantID},
-			aimessage.FieldRole:             {Type: field.TypeEnum, Column: aimessage.FieldRole},
-			aimessage.FieldContent:          {Type: field.TypeString, Column: aimessage.FieldContent},
-			aimessage.FieldModelName:        {Type: field.TypeString, Column: aimessage.FieldModelName},
-			aimessage.FieldPromptTokens:     {Type: field.TypeUint32, Column: aimessage.FieldPromptTokens},
-			aimessage.FieldCompletionTokens: {Type: field.TypeUint32, Column: aimessage.FieldCompletionTokens},
-			aimessage.FieldDurationMs:       {Type: field.TypeUint32, Column: aimessage.FieldDurationMs},
-			aimessage.FieldErrorMessage:     {Type: field.TypeString, Column: aimessage.FieldErrorMessage},
-			aimessage.FieldUserID:           {Type: field.TypeUint32, Column: aimessage.FieldUserID},
-			aimessage.FieldConversationID:   {Type: field.TypeUint32, Column: aimessage.FieldConversationID},
-		},
-	}
-	graph.Nodes[6] = &sqlgraph.Node{
-		NodeSpec: sqlgraph.NodeSpec{
-			Table:   aiprovider.Table,
-			Columns: aiprovider.Columns,
-			ID: &sqlgraph.FieldSpec{
-				Type:   field.TypeUint32,
-				Column: aiprovider.FieldID,
-			},
-		},
-		Type: "AiProvider",
-		Fields: map[string]*sqlgraph.FieldSpec{
-			aiprovider.FieldCreatedAt:      {Type: field.TypeTime, Column: aiprovider.FieldCreatedAt},
-			aiprovider.FieldUpdatedAt:      {Type: field.TypeTime, Column: aiprovider.FieldUpdatedAt},
-			aiprovider.FieldDeletedAt:      {Type: field.TypeTime, Column: aiprovider.FieldDeletedAt},
-			aiprovider.FieldCreatedBy:      {Type: field.TypeUint32, Column: aiprovider.FieldCreatedBy},
-			aiprovider.FieldUpdatedBy:      {Type: field.TypeUint32, Column: aiprovider.FieldUpdatedBy},
-			aiprovider.FieldDeletedBy:      {Type: field.TypeUint32, Column: aiprovider.FieldDeletedBy},
-			aiprovider.FieldIsEnabled:      {Type: field.TypeBool, Column: aiprovider.FieldIsEnabled},
-			aiprovider.FieldName:           {Type: field.TypeString, Column: aiprovider.FieldName},
-			aiprovider.FieldModelType:      {Type: field.TypeEnum, Column: aiprovider.FieldModelType},
-			aiprovider.FieldModelName:      {Type: field.TypeString, Column: aiprovider.FieldModelName},
-			aiprovider.FieldBaseURL:        {Type: field.TypeString, Column: aiprovider.FieldBaseURL},
-			aiprovider.FieldOrganization:   {Type: field.TypeString, Column: aiprovider.FieldOrganization},
-			aiprovider.FieldAPIKey:         {Type: field.TypeString, Column: aiprovider.FieldAPIKey},
-			aiprovider.FieldAPIKeyHint:     {Type: field.TypeString, Column: aiprovider.FieldAPIKeyHint},
-			aiprovider.FieldLocalHost:      {Type: field.TypeString, Column: aiprovider.FieldLocalHost},
-			aiprovider.FieldLocalPort:      {Type: field.TypeInt, Column: aiprovider.FieldLocalPort},
-			aiprovider.FieldTimeoutSeconds: {Type: field.TypeInt, Column: aiprovider.FieldTimeoutSeconds},
-			aiprovider.FieldSystemPrompt:   {Type: field.TypeString, Column: aiprovider.FieldSystemPrompt},
-			aiprovider.FieldIsDefault:      {Type: field.TypeBool, Column: aiprovider.FieldIsDefault},
-			aiprovider.FieldRemark:         {Type: field.TypeString, Column: aiprovider.FieldRemark},
-		},
-	}
-	graph.Nodes[7] = &sqlgraph.Node{
-		NodeSpec: sqlgraph.NodeSpec{
-			Table:   aiusagelog.Table,
-			Columns: aiusagelog.Columns,
-			ID: &sqlgraph.FieldSpec{
-				Type:   field.TypeUint32,
-				Column: aiusagelog.FieldID,
-			},
-		},
-		Type: "AiUsageLog",
-		Fields: map[string]*sqlgraph.FieldSpec{
-			aiusagelog.FieldCreatedAt:        {Type: field.TypeTime, Column: aiusagelog.FieldCreatedAt},
-			aiusagelog.FieldTenantID:         {Type: field.TypeUint32, Column: aiusagelog.FieldTenantID},
-			aiusagelog.FieldProviderID:       {Type: field.TypeUint32, Column: aiusagelog.FieldProviderID},
-			aiusagelog.FieldConversationID:   {Type: field.TypeUint32, Column: aiusagelog.FieldConversationID},
-			aiusagelog.FieldUserID:           {Type: field.TypeUint32, Column: aiusagelog.FieldUserID},
-			aiusagelog.FieldModelName:        {Type: field.TypeString, Column: aiusagelog.FieldModelName},
-			aiusagelog.FieldPromptTokens:     {Type: field.TypeUint32, Column: aiusagelog.FieldPromptTokens},
-			aiusagelog.FieldCompletionTokens: {Type: field.TypeUint32, Column: aiusagelog.FieldCompletionTokens},
-			aiusagelog.FieldTotalTokens:      {Type: field.TypeUint32, Column: aiusagelog.FieldTotalTokens},
-			aiusagelog.FieldDurationMs:       {Type: field.TypeUint32, Column: aiusagelog.FieldDurationMs},
-		},
-	}
-	graph.Nodes[8] = &sqlgraph.Node{
-		NodeSpec: sqlgraph.NodeSpec{
 			Table:   api.Table,
 			Columns: api.Columns,
 			ID: &sqlgraph.FieldSpec{
@@ -304,7 +116,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			api.FieldScope:             {Type: field.TypeEnum, Column: api.FieldScope},
 		},
 	}
-	graph.Nodes[9] = &sqlgraph.Node{
+	graph.Nodes[2] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   apiauditlog.Table,
 			Columns: apiauditlog.Columns,
@@ -344,7 +156,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			apiauditlog.FieldSignature:      {Type: field.TypeBytes, Column: apiauditlog.FieldSignature},
 		},
 	}
-	graph.Nodes[10] = &sqlgraph.Node{
+	graph.Nodes[3] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   dataaccessauditlog.Table,
 			Columns: dataaccessauditlog.Columns,
@@ -383,7 +195,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			dataaccessauditlog.FieldSignature:       {Type: field.TypeBytes, Column: dataaccessauditlog.FieldSignature},
 		},
 	}
-	graph.Nodes[11] = &sqlgraph.Node{
+	graph.Nodes[4] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   dictentry.Table,
 			Columns: dictentry.Columns,
@@ -407,7 +219,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			dictentry.FieldNumericValue: {Type: field.TypeInt32, Column: dictentry.FieldNumericValue},
 		},
 	}
-	graph.Nodes[12] = &sqlgraph.Node{
+	graph.Nodes[5] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   dictentryi18n.Table,
 			Columns: dictentryi18n.Columns,
@@ -431,7 +243,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			dictentryi18n.FieldEntryLabel:   {Type: field.TypeString, Column: dictentryi18n.FieldEntryLabel},
 		},
 	}
-	graph.Nodes[13] = &sqlgraph.Node{
+	graph.Nodes[6] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   dicttype.Table,
 			Columns: dicttype.Columns,
@@ -455,7 +267,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			dicttype.FieldTypeName:  {Type: field.TypeString, Column: dicttype.FieldTypeName},
 		},
 	}
-	graph.Nodes[14] = &sqlgraph.Node{
+	graph.Nodes[7] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   file.Table,
 			Columns: file.Columns,
@@ -487,7 +299,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			file.FieldContentHash:   {Type: field.TypeString, Column: file.FieldContentHash},
 		},
 	}
-	graph.Nodes[15] = &sqlgraph.Node{
+	graph.Nodes[8] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   internalmessage.Table,
 			Columns: internalmessage.Columns,
@@ -513,7 +325,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			internalmessage.FieldType:       {Type: field.TypeEnum, Column: internalmessage.FieldType},
 		},
 	}
-	graph.Nodes[16] = &sqlgraph.Node{
+	graph.Nodes[9] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   internalmessagecategory.Table,
 			Columns: internalmessagecategory.Columns,
@@ -539,7 +351,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			internalmessagecategory.FieldIconURL:   {Type: field.TypeString, Column: internalmessagecategory.FieldIconURL},
 		},
 	}
-	graph.Nodes[17] = &sqlgraph.Node{
+	graph.Nodes[10] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   internalmessagerecipient.Table,
 			Columns: internalmessagerecipient.Columns,
@@ -561,7 +373,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			internalmessagerecipient.FieldReadAt:          {Type: field.TypeTime, Column: internalmessagerecipient.FieldReadAt},
 		},
 	}
-	graph.Nodes[18] = &sqlgraph.Node{
+	graph.Nodes[11] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   language.Table,
 			Columns: language.Columns,
@@ -586,7 +398,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			language.FieldIsDefault:    {Type: field.TypeBool, Column: language.FieldIsDefault},
 		},
 	}
-	graph.Nodes[19] = &sqlgraph.Node{
+	graph.Nodes[12] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   loginauditlog.Table,
 			Columns: loginauditlog.Columns,
@@ -619,7 +431,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			loginauditlog.FieldSignature:     {Type: field.TypeBytes, Column: loginauditlog.FieldSignature},
 		},
 	}
-	graph.Nodes[20] = &sqlgraph.Node{
+	graph.Nodes[13] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   loginpolicy.Table,
 			Columns: loginpolicy.Columns,
@@ -644,7 +456,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			loginpolicy.FieldMethod:    {Type: field.TypeEnum, Column: loginpolicy.FieldMethod},
 		},
 	}
-	graph.Nodes[21] = &sqlgraph.Node{
+	graph.Nodes[14] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   membership.Table,
 			Columns: membership.Columns,
@@ -676,7 +488,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			membership.FieldStatus:     {Type: field.TypeEnum, Column: membership.FieldStatus},
 		},
 	}
-	graph.Nodes[22] = &sqlgraph.Node{
+	graph.Nodes[15] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   membershiporgunit.Table,
 			Columns: membershiporgunit.Columns,
@@ -707,7 +519,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			membershiporgunit.FieldStatus:       {Type: field.TypeEnum, Column: membershiporgunit.FieldStatus},
 		},
 	}
-	graph.Nodes[23] = &sqlgraph.Node{
+	graph.Nodes[16] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   membershipposition.Table,
 			Columns: membershipposition.Columns,
@@ -736,7 +548,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			membershipposition.FieldStatus:       {Type: field.TypeEnum, Column: membershipposition.FieldStatus},
 		},
 	}
-	graph.Nodes[24] = &sqlgraph.Node{
+	graph.Nodes[17] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   membershiprole.Table,
 			Columns: membershiprole.Columns,
@@ -764,7 +576,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			membershiprole.FieldStatus:       {Type: field.TypeEnum, Column: membershiprole.FieldStatus},
 		},
 	}
-	graph.Nodes[25] = &sqlgraph.Node{
+	graph.Nodes[18] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   menu.Table,
 			Columns: menu.Columns,
@@ -794,7 +606,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			menu.FieldModule:    {Type: field.TypeEnum, Column: menu.FieldModule},
 		},
 	}
-	graph.Nodes[26] = &sqlgraph.Node{
+	graph.Nodes[19] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   notificationchannel.Table,
 			Columns: notificationchannel.Columns,
@@ -827,7 +639,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			notificationchannel.FieldWebhookPayloadTemplate: {Type: field.TypeString, Column: notificationchannel.FieldWebhookPayloadTemplate},
 		},
 	}
-	graph.Nodes[27] = &sqlgraph.Node{
+	graph.Nodes[20] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   notificationdelivery.Table,
 			Columns: notificationdelivery.Columns,
@@ -857,7 +669,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			notificationdelivery.FieldSentAt:          {Type: field.TypeTime, Column: notificationdelivery.FieldSentAt},
 		},
 	}
-	graph.Nodes[28] = &sqlgraph.Node{
+	graph.Nodes[21] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   notificationrule.Table,
 			Columns: notificationrule.Columns,
@@ -881,7 +693,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			notificationrule.FieldIsAsync:   {Type: field.TypeBool, Column: notificationrule.FieldIsAsync},
 		},
 	}
-	graph.Nodes[29] = &sqlgraph.Node{
+	graph.Nodes[22] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   operationauditlog.Table,
 			Columns: operationauditlog.Columns,
@@ -913,7 +725,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			operationauditlog.FieldSignature:      {Type: field.TypeBytes, Column: operationauditlog.FieldSignature},
 		},
 	}
-	graph.Nodes[30] = &sqlgraph.Node{
+	graph.Nodes[23] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   orgunit.Table,
 			Columns: orgunit.Columns,
@@ -960,7 +772,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			orgunit.FieldPermissionTags:     {Type: field.TypeJSON, Column: orgunit.FieldPermissionTags},
 		},
 	}
-	graph.Nodes[31] = &sqlgraph.Node{
+	graph.Nodes[24] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   permission.Table,
 			Columns: permission.Columns,
@@ -984,7 +796,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			permission.FieldGroupID:     {Type: field.TypeUint32, Column: permission.FieldGroupID},
 		},
 	}
-	graph.Nodes[32] = &sqlgraph.Node{
+	graph.Nodes[25] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   permissionapi.Table,
 			Columns: permissionapi.Columns,
@@ -1005,7 +817,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			permissionapi.FieldAPIID:        {Type: field.TypeUint32, Column: permissionapi.FieldAPIID},
 		},
 	}
-	graph.Nodes[33] = &sqlgraph.Node{
+	graph.Nodes[26] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   permissionauditlog.Table,
 			Columns: permissionauditlog.Columns,
@@ -1033,7 +845,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			permissionauditlog.FieldSignature:    {Type: field.TypeBytes, Column: permissionauditlog.FieldSignature},
 		},
 	}
-	graph.Nodes[34] = &sqlgraph.Node{
+	graph.Nodes[27] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   permissiongroup.Table,
 			Columns: permissiongroup.Columns,
@@ -1059,7 +871,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			permissiongroup.FieldModule:      {Type: field.TypeString, Column: permissiongroup.FieldModule},
 		},
 	}
-	graph.Nodes[35] = &sqlgraph.Node{
+	graph.Nodes[28] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   permissionmenu.Table,
 			Columns: permissionmenu.Columns,
@@ -1080,7 +892,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			permissionmenu.FieldMenuID:       {Type: field.TypeUint32, Column: permissionmenu.FieldMenuID},
 		},
 	}
-	graph.Nodes[36] = &sqlgraph.Node{
+	graph.Nodes[29] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   permissionpolicy.Table,
 			Columns: permissionpolicy.Columns,
@@ -1106,7 +918,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			permissionpolicy.FieldCacheTTL:     {Type: field.TypeUint32, Column: permissionpolicy.FieldCacheTTL},
 		},
 	}
-	graph.Nodes[37] = &sqlgraph.Node{
+	graph.Nodes[30] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   plan.Table,
 			Columns: plan.Columns,
@@ -1131,7 +943,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			plan.FieldDescription:       {Type: field.TypeString, Column: plan.FieldDescription},
 		},
 	}
-	graph.Nodes[38] = &sqlgraph.Node{
+	graph.Nodes[31] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   planmodule.Table,
 			Columns: planmodule.Columns,
@@ -1151,7 +963,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			planmodule.FieldModule:    {Type: field.TypeEnum, Column: planmodule.FieldModule},
 		},
 	}
-	graph.Nodes[39] = &sqlgraph.Node{
+	graph.Nodes[32] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   planquota.Table,
 			Columns: planquota.Columns,
@@ -1172,7 +984,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			planquota.FieldQuotaValue: {Type: field.TypeUint64, Column: planquota.FieldQuotaValue},
 		},
 	}
-	graph.Nodes[40] = &sqlgraph.Node{
+	graph.Nodes[33] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   policyevaluationlog.Table,
 			Columns: policyevaluationlog.Columns,
@@ -1201,7 +1013,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			policyevaluationlog.FieldSignature:         {Type: field.TypeBytes, Column: policyevaluationlog.FieldSignature},
 		},
 	}
-	graph.Nodes[41] = &sqlgraph.Node{
+	graph.Nodes[34] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   position.Table,
 			Columns: position.Columns,
@@ -1237,7 +1049,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			position.FieldEndAt:               {Type: field.TypeTime, Column: position.FieldEndAt},
 		},
 	}
-	graph.Nodes[42] = &sqlgraph.Node{
+	graph.Nodes[35] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   role.Table,
 			Columns: role.Columns,
@@ -1266,7 +1078,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			role.FieldDataScope:   {Type: field.TypeEnum, Column: role.FieldDataScope},
 		},
 	}
-	graph.Nodes[43] = &sqlgraph.Node{
+	graph.Nodes[36] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   rolefieldpermission.Table,
 			Columns: rolefieldpermission.Columns,
@@ -1289,7 +1101,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			rolefieldpermission.FieldFieldName: {Type: field.TypeString, Column: rolefieldpermission.FieldFieldName},
 		},
 	}
-	graph.Nodes[44] = &sqlgraph.Node{
+	graph.Nodes[37] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   rolemetadata.Table,
 			Columns: rolemetadata.Columns,
@@ -1318,7 +1130,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			rolemetadata.FieldCustomOverrides:   {Type: field.TypeJSON, Column: rolemetadata.FieldCustomOverrides},
 		},
 	}
-	graph.Nodes[45] = &sqlgraph.Node{
+	graph.Nodes[38] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   roleorgunit.Table,
 			Columns: roleorgunit.Columns,
@@ -1340,7 +1152,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			roleorgunit.FieldOrgUnitID: {Type: field.TypeUint32, Column: roleorgunit.FieldOrgUnitID},
 		},
 	}
-	graph.Nodes[46] = &sqlgraph.Node{
+	graph.Nodes[39] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   rolepermission.Table,
 			Columns: rolepermission.Columns,
@@ -1365,60 +1177,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			rolepermission.FieldPriority:     {Type: field.TypeInt32, Column: rolepermission.FieldPriority},
 		},
 	}
-	graph.Nodes[47] = &sqlgraph.Node{
-		NodeSpec: sqlgraph.NodeSpec{
-			Table:   script.Table,
-			Columns: script.Columns,
-			ID: &sqlgraph.FieldSpec{
-				Type:   field.TypeUint32,
-				Column: script.FieldID,
-			},
-		},
-		Type: "Script",
-		Fields: map[string]*sqlgraph.FieldSpec{
-			script.FieldCreatedAt:   {Type: field.TypeTime, Column: script.FieldCreatedAt},
-			script.FieldUpdatedAt:   {Type: field.TypeTime, Column: script.FieldUpdatedAt},
-			script.FieldDeletedAt:   {Type: field.TypeTime, Column: script.FieldDeletedAt},
-			script.FieldCreatedBy:   {Type: field.TypeUint32, Column: script.FieldCreatedBy},
-			script.FieldUpdatedBy:   {Type: field.TypeUint32, Column: script.FieldUpdatedBy},
-			script.FieldDeletedBy:   {Type: field.TypeUint32, Column: script.FieldDeletedBy},
-			script.FieldIsEnabled:   {Type: field.TypeBool, Column: script.FieldIsEnabled},
-			script.FieldName:        {Type: field.TypeString, Column: script.FieldName},
-			script.FieldLanguage:    {Type: field.TypeEnum, Column: script.FieldLanguage},
-			script.FieldHookPoint:   {Type: field.TypeString, Column: script.FieldHookPoint},
-			script.FieldSource:      {Type: field.TypeString, Column: script.FieldSource},
-			script.FieldPriority:    {Type: field.TypeInt32, Column: script.FieldPriority},
-			script.FieldDescription: {Type: field.TypeString, Column: script.FieldDescription},
-			script.FieldCritical:    {Type: field.TypeBool, Column: script.FieldCritical},
-			script.FieldVersion:     {Type: field.TypeUint32, Column: script.FieldVersion},
-		},
-	}
-	graph.Nodes[48] = &sqlgraph.Node{
-		NodeSpec: sqlgraph.NodeSpec{
-			Table:   scriptlog.Table,
-			Columns: scriptlog.Columns,
-			ID: &sqlgraph.FieldSpec{
-				Type:   field.TypeUint32,
-				Column: scriptlog.FieldID,
-			},
-		},
-		Type: "ScriptLog",
-		Fields: map[string]*sqlgraph.FieldSpec{
-			scriptlog.FieldCreatedAt:   {Type: field.TypeTime, Column: scriptlog.FieldCreatedAt},
-			scriptlog.FieldUpdatedAt:   {Type: field.TypeTime, Column: scriptlog.FieldUpdatedAt},
-			scriptlog.FieldDeletedAt:   {Type: field.TypeTime, Column: scriptlog.FieldDeletedAt},
-			scriptlog.FieldScriptID:    {Type: field.TypeUint32, Column: scriptlog.FieldScriptID},
-			scriptlog.FieldScriptName:  {Type: field.TypeString, Column: scriptlog.FieldScriptName},
-			scriptlog.FieldLanguage:    {Type: field.TypeString, Column: scriptlog.FieldLanguage},
-			scriptlog.FieldTriggerType: {Type: field.TypeString, Column: scriptlog.FieldTriggerType},
-			scriptlog.FieldHookPoint:   {Type: field.TypeString, Column: scriptlog.FieldHookPoint},
-			scriptlog.FieldVersion:     {Type: field.TypeUint32, Column: scriptlog.FieldVersion},
-			scriptlog.FieldSuccess:     {Type: field.TypeBool, Column: scriptlog.FieldSuccess},
-			scriptlog.FieldDurationMs:  {Type: field.TypeInt64, Column: scriptlog.FieldDurationMs},
-			scriptlog.FieldError:       {Type: field.TypeString, Column: scriptlog.FieldError},
-		},
-	}
-	graph.Nodes[49] = &sqlgraph.Node{
+	graph.Nodes[40] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   sysconfig.Table,
 			Columns: sysconfig.Columns,
@@ -1442,34 +1201,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			sysconfig.FieldIsBuiltIn: {Type: field.TypeBool, Column: sysconfig.FieldIsBuiltIn},
 		},
 	}
-	graph.Nodes[50] = &sqlgraph.Node{
-		NodeSpec: sqlgraph.NodeSpec{
-			Table:   task.Table,
-			Columns: task.Columns,
-			ID: &sqlgraph.FieldSpec{
-				Type:   field.TypeUint32,
-				Column: task.FieldID,
-			},
-		},
-		Type: "Task",
-		Fields: map[string]*sqlgraph.FieldSpec{
-			task.FieldCreatedAt:   {Type: field.TypeTime, Column: task.FieldCreatedAt},
-			task.FieldUpdatedAt:   {Type: field.TypeTime, Column: task.FieldUpdatedAt},
-			task.FieldDeletedAt:   {Type: field.TypeTime, Column: task.FieldDeletedAt},
-			task.FieldCreatedBy:   {Type: field.TypeUint32, Column: task.FieldCreatedBy},
-			task.FieldUpdatedBy:   {Type: field.TypeUint32, Column: task.FieldUpdatedBy},
-			task.FieldDeletedBy:   {Type: field.TypeUint32, Column: task.FieldDeletedBy},
-			task.FieldRemark:      {Type: field.TypeString, Column: task.FieldRemark},
-			task.FieldTenantID:    {Type: field.TypeUint32, Column: task.FieldTenantID},
-			task.FieldType:        {Type: field.TypeEnum, Column: task.FieldType},
-			task.FieldTypeName:    {Type: field.TypeString, Column: task.FieldTypeName},
-			task.FieldTaskPayload: {Type: field.TypeString, Column: task.FieldTaskPayload},
-			task.FieldCronSpec:    {Type: field.TypeString, Column: task.FieldCronSpec},
-			task.FieldTaskOptions: {Type: field.TypeJSON, Column: task.FieldTaskOptions},
-			task.FieldEnable:      {Type: field.TypeBool, Column: task.FieldEnable},
-		},
-	}
-	graph.Nodes[51] = &sqlgraph.Node{
+	graph.Nodes[41] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   tenant.Table,
 			Columns: tenant.Columns,
@@ -1502,7 +1234,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			tenant.FieldExpiredAt:        {Type: field.TypeTime, Column: tenant.FieldExpiredAt},
 		},
 	}
-	graph.Nodes[52] = &sqlgraph.Node{
+	graph.Nodes[42] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   user.Table,
 			Columns: user.Columns,
@@ -1538,7 +1270,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			user.FieldStatus:      {Type: field.TypeEnum, Column: user.FieldStatus},
 		},
 	}
-	graph.Nodes[53] = &sqlgraph.Node{
+	graph.Nodes[43] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usercredential.Table,
 			Columns: usercredential.Columns,
@@ -1571,7 +1303,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usercredential.FieldResetTokenUsedAt:       {Type: field.TypeTime, Column: usercredential.FieldResetTokenUsedAt},
 		},
 	}
-	graph.Nodes[54] = &sqlgraph.Node{
+	graph.Nodes[44] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usermfafactor.Table,
 			Columns: usermfafactor.Columns,
@@ -1594,7 +1326,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usermfafactor.FieldLastUsedAt:  {Type: field.TypeTime, Column: usermfafactor.FieldLastUsedAt},
 		},
 	}
-	graph.Nodes[55] = &sqlgraph.Node{
+	graph.Nodes[45] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userorgunit.Table,
 			Columns: userorgunit.Columns,
@@ -1624,7 +1356,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userorgunit.FieldStatus:     {Type: field.TypeEnum, Column: userorgunit.FieldStatus},
 		},
 	}
-	graph.Nodes[56] = &sqlgraph.Node{
+	graph.Nodes[46] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userposition.Table,
 			Columns: userposition.Columns,
@@ -1653,7 +1385,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userposition.FieldStatus:     {Type: field.TypeEnum, Column: userposition.FieldStatus},
 		},
 	}
-	graph.Nodes[57] = &sqlgraph.Node{
+	graph.Nodes[47] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userrole.Table,
 			Columns: userrole.Columns,
@@ -1681,78 +1413,6 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userrole.FieldStatus:     {Type: field.TypeEnum, Column: userrole.FieldStatus},
 		},
 	}
-	graph.MustAddE(
-		"doc",
-		&sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   aichunk.DocTable,
-			Columns: []string{aichunk.DocColumn},
-			Bidi:    false,
-		},
-		"AiChunk",
-		"AiDoc",
-	)
-	graph.MustAddE(
-		"messages",
-		&sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   aiconversation.MessagesTable,
-			Columns: []string{aiconversation.MessagesColumn},
-			Bidi:    false,
-		},
-		"AiConversation",
-		"AiMessage",
-	)
-	graph.MustAddE(
-		"base",
-		&sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   aidoc.BaseTable,
-			Columns: []string{aidoc.BaseColumn},
-			Bidi:    false,
-		},
-		"AiDoc",
-		"AiKnowledgeBase",
-	)
-	graph.MustAddE(
-		"chunks",
-		&sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   aidoc.ChunksTable,
-			Columns: []string{aidoc.ChunksColumn},
-			Bidi:    false,
-		},
-		"AiDoc",
-		"AiChunk",
-	)
-	graph.MustAddE(
-		"docs",
-		&sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   aiknowledgebase.DocsTable,
-			Columns: []string{aiknowledgebase.DocsColumn},
-			Bidi:    false,
-		},
-		"AiKnowledgeBase",
-		"AiDoc",
-	)
-	graph.MustAddE(
-		"conversation",
-		&sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   aimessage.ConversationTable,
-			Columns: []string{aimessage.ConversationColumn},
-			Bidi:    false,
-		},
-		"AiMessage",
-		"AiConversation",
-	)
 	graph.MustAddE(
 		"dict_type",
 		&sqlgraph.EdgeSpec{
@@ -2060,805 +1720,6 @@ func (f *AccessKeyFilter) WhereLastUsedAt(p entql.TimeP) {
 }
 
 // addPredicate implements the predicateAdder interface.
-func (_q *AiChunkQuery) addPredicate(pred func(s *sql.Selector)) {
-	_q.predicates = append(_q.predicates, pred)
-}
-
-// Filter returns a Filter implementation to apply filters on the AiChunkQuery builder.
-func (_q *AiChunkQuery) Filter() *AiChunkFilter {
-	return &AiChunkFilter{config: _q.config, predicateAdder: _q}
-}
-
-// addPredicate implements the predicateAdder interface.
-func (m *AiChunkMutation) addPredicate(pred func(s *sql.Selector)) {
-	m.predicates = append(m.predicates, pred)
-}
-
-// Filter returns an entql.Where implementation to apply filters on the AiChunkMutation builder.
-func (m *AiChunkMutation) Filter() *AiChunkFilter {
-	return &AiChunkFilter{config: m.config, predicateAdder: m}
-}
-
-// AiChunkFilter provides a generic filtering capability at runtime for AiChunkQuery.
-type AiChunkFilter struct {
-	predicateAdder
-	config
-}
-
-// Where applies the entql predicate on the query filter.
-func (f *AiChunkFilter) Where(p entql.P) {
-	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[1].Type, p, s); err != nil {
-			s.AddError(err)
-		}
-	})
-}
-
-// WhereID applies the entql uint32 predicate on the id field.
-func (f *AiChunkFilter) WhereID(p entql.Uint32P) {
-	f.Where(p.Field(aichunk.FieldID))
-}
-
-// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
-func (f *AiChunkFilter) WhereCreatedAt(p entql.TimeP) {
-	f.Where(p.Field(aichunk.FieldCreatedAt))
-}
-
-// WhereTenantID applies the entql uint32 predicate on the tenant_id field.
-func (f *AiChunkFilter) WhereTenantID(p entql.Uint32P) {
-	f.Where(p.Field(aichunk.FieldTenantID))
-}
-
-// WhereDocID applies the entql uint32 predicate on the doc_id field.
-func (f *AiChunkFilter) WhereDocID(p entql.Uint32P) {
-	f.Where(p.Field(aichunk.FieldDocID))
-}
-
-// WhereContent applies the entql string predicate on the content field.
-func (f *AiChunkFilter) WhereContent(p entql.StringP) {
-	f.Where(p.Field(aichunk.FieldContent))
-}
-
-// WhereChunkIndex applies the entql uint32 predicate on the chunk_index field.
-func (f *AiChunkFilter) WhereChunkIndex(p entql.Uint32P) {
-	f.Where(p.Field(aichunk.FieldChunkIndex))
-}
-
-// WhereHasDoc applies a predicate to check if query has an edge doc.
-func (f *AiChunkFilter) WhereHasDoc() {
-	f.Where(entql.HasEdge("doc"))
-}
-
-// WhereHasDocWith applies a predicate to check if query has an edge doc with a given conditions (other predicates).
-func (f *AiChunkFilter) WhereHasDocWith(preds ...predicate.AiDoc) {
-	f.Where(entql.HasEdgeWith("doc", sqlgraph.WrapFunc(func(s *sql.Selector) {
-		for _, p := range preds {
-			p(s)
-		}
-	})))
-}
-
-// addPredicate implements the predicateAdder interface.
-func (_q *AiConversationQuery) addPredicate(pred func(s *sql.Selector)) {
-	_q.predicates = append(_q.predicates, pred)
-}
-
-// Filter returns a Filter implementation to apply filters on the AiConversationQuery builder.
-func (_q *AiConversationQuery) Filter() *AiConversationFilter {
-	return &AiConversationFilter{config: _q.config, predicateAdder: _q}
-}
-
-// addPredicate implements the predicateAdder interface.
-func (m *AiConversationMutation) addPredicate(pred func(s *sql.Selector)) {
-	m.predicates = append(m.predicates, pred)
-}
-
-// Filter returns an entql.Where implementation to apply filters on the AiConversationMutation builder.
-func (m *AiConversationMutation) Filter() *AiConversationFilter {
-	return &AiConversationFilter{config: m.config, predicateAdder: m}
-}
-
-// AiConversationFilter provides a generic filtering capability at runtime for AiConversationQuery.
-type AiConversationFilter struct {
-	predicateAdder
-	config
-}
-
-// Where applies the entql predicate on the query filter.
-func (f *AiConversationFilter) Where(p entql.P) {
-	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[2].Type, p, s); err != nil {
-			s.AddError(err)
-		}
-	})
-}
-
-// WhereID applies the entql uint32 predicate on the id field.
-func (f *AiConversationFilter) WhereID(p entql.Uint32P) {
-	f.Where(p.Field(aiconversation.FieldID))
-}
-
-// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
-func (f *AiConversationFilter) WhereCreatedAt(p entql.TimeP) {
-	f.Where(p.Field(aiconversation.FieldCreatedAt))
-}
-
-// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
-func (f *AiConversationFilter) WhereUpdatedAt(p entql.TimeP) {
-	f.Where(p.Field(aiconversation.FieldUpdatedAt))
-}
-
-// WhereDeletedAt applies the entql time.Time predicate on the deleted_at field.
-func (f *AiConversationFilter) WhereDeletedAt(p entql.TimeP) {
-	f.Where(p.Field(aiconversation.FieldDeletedAt))
-}
-
-// WhereCreatedBy applies the entql uint32 predicate on the created_by field.
-func (f *AiConversationFilter) WhereCreatedBy(p entql.Uint32P) {
-	f.Where(p.Field(aiconversation.FieldCreatedBy))
-}
-
-// WhereUpdatedBy applies the entql uint32 predicate on the updated_by field.
-func (f *AiConversationFilter) WhereUpdatedBy(p entql.Uint32P) {
-	f.Where(p.Field(aiconversation.FieldUpdatedBy))
-}
-
-// WhereDeletedBy applies the entql uint32 predicate on the deleted_by field.
-func (f *AiConversationFilter) WhereDeletedBy(p entql.Uint32P) {
-	f.Where(p.Field(aiconversation.FieldDeletedBy))
-}
-
-// WhereTenantID applies the entql uint32 predicate on the tenant_id field.
-func (f *AiConversationFilter) WhereTenantID(p entql.Uint32P) {
-	f.Where(p.Field(aiconversation.FieldTenantID))
-}
-
-// WhereTitle applies the entql string predicate on the title field.
-func (f *AiConversationFilter) WhereTitle(p entql.StringP) {
-	f.Where(p.Field(aiconversation.FieldTitle))
-}
-
-// WhereProviderID applies the entql uint32 predicate on the provider_id field.
-func (f *AiConversationFilter) WhereProviderID(p entql.Uint32P) {
-	f.Where(p.Field(aiconversation.FieldProviderID))
-}
-
-// WhereUserID applies the entql uint32 predicate on the user_id field.
-func (f *AiConversationFilter) WhereUserID(p entql.Uint32P) {
-	f.Where(p.Field(aiconversation.FieldUserID))
-}
-
-// WhereLastMessageAt applies the entql time.Time predicate on the last_message_at field.
-func (f *AiConversationFilter) WhereLastMessageAt(p entql.TimeP) {
-	f.Where(p.Field(aiconversation.FieldLastMessageAt))
-}
-
-// WhereHasMessages applies a predicate to check if query has an edge messages.
-func (f *AiConversationFilter) WhereHasMessages() {
-	f.Where(entql.HasEdge("messages"))
-}
-
-// WhereHasMessagesWith applies a predicate to check if query has an edge messages with a given conditions (other predicates).
-func (f *AiConversationFilter) WhereHasMessagesWith(preds ...predicate.AiMessage) {
-	f.Where(entql.HasEdgeWith("messages", sqlgraph.WrapFunc(func(s *sql.Selector) {
-		for _, p := range preds {
-			p(s)
-		}
-	})))
-}
-
-// addPredicate implements the predicateAdder interface.
-func (_q *AiDocQuery) addPredicate(pred func(s *sql.Selector)) {
-	_q.predicates = append(_q.predicates, pred)
-}
-
-// Filter returns a Filter implementation to apply filters on the AiDocQuery builder.
-func (_q *AiDocQuery) Filter() *AiDocFilter {
-	return &AiDocFilter{config: _q.config, predicateAdder: _q}
-}
-
-// addPredicate implements the predicateAdder interface.
-func (m *AiDocMutation) addPredicate(pred func(s *sql.Selector)) {
-	m.predicates = append(m.predicates, pred)
-}
-
-// Filter returns an entql.Where implementation to apply filters on the AiDocMutation builder.
-func (m *AiDocMutation) Filter() *AiDocFilter {
-	return &AiDocFilter{config: m.config, predicateAdder: m}
-}
-
-// AiDocFilter provides a generic filtering capability at runtime for AiDocQuery.
-type AiDocFilter struct {
-	predicateAdder
-	config
-}
-
-// Where applies the entql predicate on the query filter.
-func (f *AiDocFilter) Where(p entql.P) {
-	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[3].Type, p, s); err != nil {
-			s.AddError(err)
-		}
-	})
-}
-
-// WhereID applies the entql uint32 predicate on the id field.
-func (f *AiDocFilter) WhereID(p entql.Uint32P) {
-	f.Where(p.Field(aidoc.FieldID))
-}
-
-// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
-func (f *AiDocFilter) WhereCreatedAt(p entql.TimeP) {
-	f.Where(p.Field(aidoc.FieldCreatedAt))
-}
-
-// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
-func (f *AiDocFilter) WhereUpdatedAt(p entql.TimeP) {
-	f.Where(p.Field(aidoc.FieldUpdatedAt))
-}
-
-// WhereDeletedAt applies the entql time.Time predicate on the deleted_at field.
-func (f *AiDocFilter) WhereDeletedAt(p entql.TimeP) {
-	f.Where(p.Field(aidoc.FieldDeletedAt))
-}
-
-// WhereCreatedBy applies the entql uint32 predicate on the created_by field.
-func (f *AiDocFilter) WhereCreatedBy(p entql.Uint32P) {
-	f.Where(p.Field(aidoc.FieldCreatedBy))
-}
-
-// WhereUpdatedBy applies the entql uint32 predicate on the updated_by field.
-func (f *AiDocFilter) WhereUpdatedBy(p entql.Uint32P) {
-	f.Where(p.Field(aidoc.FieldUpdatedBy))
-}
-
-// WhereDeletedBy applies the entql uint32 predicate on the deleted_by field.
-func (f *AiDocFilter) WhereDeletedBy(p entql.Uint32P) {
-	f.Where(p.Field(aidoc.FieldDeletedBy))
-}
-
-// WhereTenantID applies the entql uint32 predicate on the tenant_id field.
-func (f *AiDocFilter) WhereTenantID(p entql.Uint32P) {
-	f.Where(p.Field(aidoc.FieldTenantID))
-}
-
-// WhereBaseID applies the entql uint32 predicate on the base_id field.
-func (f *AiDocFilter) WhereBaseID(p entql.Uint32P) {
-	f.Where(p.Field(aidoc.FieldBaseID))
-}
-
-// WhereName applies the entql string predicate on the name field.
-func (f *AiDocFilter) WhereName(p entql.StringP) {
-	f.Where(p.Field(aidoc.FieldName))
-}
-
-// WhereChunkCount applies the entql uint32 predicate on the chunk_count field.
-func (f *AiDocFilter) WhereChunkCount(p entql.Uint32P) {
-	f.Where(p.Field(aidoc.FieldChunkCount))
-}
-
-// WhereStatus applies the entql string predicate on the status field.
-func (f *AiDocFilter) WhereStatus(p entql.StringP) {
-	f.Where(p.Field(aidoc.FieldStatus))
-}
-
-// WhereErrorMessage applies the entql string predicate on the error_message field.
-func (f *AiDocFilter) WhereErrorMessage(p entql.StringP) {
-	f.Where(p.Field(aidoc.FieldErrorMessage))
-}
-
-// WhereUserID applies the entql uint32 predicate on the user_id field.
-func (f *AiDocFilter) WhereUserID(p entql.Uint32P) {
-	f.Where(p.Field(aidoc.FieldUserID))
-}
-
-// WhereHasBase applies a predicate to check if query has an edge base.
-func (f *AiDocFilter) WhereHasBase() {
-	f.Where(entql.HasEdge("base"))
-}
-
-// WhereHasBaseWith applies a predicate to check if query has an edge base with a given conditions (other predicates).
-func (f *AiDocFilter) WhereHasBaseWith(preds ...predicate.AiKnowledgeBase) {
-	f.Where(entql.HasEdgeWith("base", sqlgraph.WrapFunc(func(s *sql.Selector) {
-		for _, p := range preds {
-			p(s)
-		}
-	})))
-}
-
-// WhereHasChunks applies a predicate to check if query has an edge chunks.
-func (f *AiDocFilter) WhereHasChunks() {
-	f.Where(entql.HasEdge("chunks"))
-}
-
-// WhereHasChunksWith applies a predicate to check if query has an edge chunks with a given conditions (other predicates).
-func (f *AiDocFilter) WhereHasChunksWith(preds ...predicate.AiChunk) {
-	f.Where(entql.HasEdgeWith("chunks", sqlgraph.WrapFunc(func(s *sql.Selector) {
-		for _, p := range preds {
-			p(s)
-		}
-	})))
-}
-
-// addPredicate implements the predicateAdder interface.
-func (_q *AiKnowledgeBaseQuery) addPredicate(pred func(s *sql.Selector)) {
-	_q.predicates = append(_q.predicates, pred)
-}
-
-// Filter returns a Filter implementation to apply filters on the AiKnowledgeBaseQuery builder.
-func (_q *AiKnowledgeBaseQuery) Filter() *AiKnowledgeBaseFilter {
-	return &AiKnowledgeBaseFilter{config: _q.config, predicateAdder: _q}
-}
-
-// addPredicate implements the predicateAdder interface.
-func (m *AiKnowledgeBaseMutation) addPredicate(pred func(s *sql.Selector)) {
-	m.predicates = append(m.predicates, pred)
-}
-
-// Filter returns an entql.Where implementation to apply filters on the AiKnowledgeBaseMutation builder.
-func (m *AiKnowledgeBaseMutation) Filter() *AiKnowledgeBaseFilter {
-	return &AiKnowledgeBaseFilter{config: m.config, predicateAdder: m}
-}
-
-// AiKnowledgeBaseFilter provides a generic filtering capability at runtime for AiKnowledgeBaseQuery.
-type AiKnowledgeBaseFilter struct {
-	predicateAdder
-	config
-}
-
-// Where applies the entql predicate on the query filter.
-func (f *AiKnowledgeBaseFilter) Where(p entql.P) {
-	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[4].Type, p, s); err != nil {
-			s.AddError(err)
-		}
-	})
-}
-
-// WhereID applies the entql uint32 predicate on the id field.
-func (f *AiKnowledgeBaseFilter) WhereID(p entql.Uint32P) {
-	f.Where(p.Field(aiknowledgebase.FieldID))
-}
-
-// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
-func (f *AiKnowledgeBaseFilter) WhereCreatedAt(p entql.TimeP) {
-	f.Where(p.Field(aiknowledgebase.FieldCreatedAt))
-}
-
-// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
-func (f *AiKnowledgeBaseFilter) WhereUpdatedAt(p entql.TimeP) {
-	f.Where(p.Field(aiknowledgebase.FieldUpdatedAt))
-}
-
-// WhereDeletedAt applies the entql time.Time predicate on the deleted_at field.
-func (f *AiKnowledgeBaseFilter) WhereDeletedAt(p entql.TimeP) {
-	f.Where(p.Field(aiknowledgebase.FieldDeletedAt))
-}
-
-// WhereCreatedBy applies the entql uint32 predicate on the created_by field.
-func (f *AiKnowledgeBaseFilter) WhereCreatedBy(p entql.Uint32P) {
-	f.Where(p.Field(aiknowledgebase.FieldCreatedBy))
-}
-
-// WhereUpdatedBy applies the entql uint32 predicate on the updated_by field.
-func (f *AiKnowledgeBaseFilter) WhereUpdatedBy(p entql.Uint32P) {
-	f.Where(p.Field(aiknowledgebase.FieldUpdatedBy))
-}
-
-// WhereDeletedBy applies the entql uint32 predicate on the deleted_by field.
-func (f *AiKnowledgeBaseFilter) WhereDeletedBy(p entql.Uint32P) {
-	f.Where(p.Field(aiknowledgebase.FieldDeletedBy))
-}
-
-// WhereTenantID applies the entql uint32 predicate on the tenant_id field.
-func (f *AiKnowledgeBaseFilter) WhereTenantID(p entql.Uint32P) {
-	f.Where(p.Field(aiknowledgebase.FieldTenantID))
-}
-
-// WhereName applies the entql string predicate on the name field.
-func (f *AiKnowledgeBaseFilter) WhereName(p entql.StringP) {
-	f.Where(p.Field(aiknowledgebase.FieldName))
-}
-
-// WhereDescription applies the entql string predicate on the description field.
-func (f *AiKnowledgeBaseFilter) WhereDescription(p entql.StringP) {
-	f.Where(p.Field(aiknowledgebase.FieldDescription))
-}
-
-// WhereProviderID applies the entql uint32 predicate on the provider_id field.
-func (f *AiKnowledgeBaseFilter) WhereProviderID(p entql.Uint32P) {
-	f.Where(p.Field(aiknowledgebase.FieldProviderID))
-}
-
-// WhereEmbeddingModel applies the entql string predicate on the embedding_model field.
-func (f *AiKnowledgeBaseFilter) WhereEmbeddingModel(p entql.StringP) {
-	f.Where(p.Field(aiknowledgebase.FieldEmbeddingModel))
-}
-
-// WhereUserID applies the entql uint32 predicate on the user_id field.
-func (f *AiKnowledgeBaseFilter) WhereUserID(p entql.Uint32P) {
-	f.Where(p.Field(aiknowledgebase.FieldUserID))
-}
-
-// WhereHasDocs applies a predicate to check if query has an edge docs.
-func (f *AiKnowledgeBaseFilter) WhereHasDocs() {
-	f.Where(entql.HasEdge("docs"))
-}
-
-// WhereHasDocsWith applies a predicate to check if query has an edge docs with a given conditions (other predicates).
-func (f *AiKnowledgeBaseFilter) WhereHasDocsWith(preds ...predicate.AiDoc) {
-	f.Where(entql.HasEdgeWith("docs", sqlgraph.WrapFunc(func(s *sql.Selector) {
-		for _, p := range preds {
-			p(s)
-		}
-	})))
-}
-
-// addPredicate implements the predicateAdder interface.
-func (_q *AiMessageQuery) addPredicate(pred func(s *sql.Selector)) {
-	_q.predicates = append(_q.predicates, pred)
-}
-
-// Filter returns a Filter implementation to apply filters on the AiMessageQuery builder.
-func (_q *AiMessageQuery) Filter() *AiMessageFilter {
-	return &AiMessageFilter{config: _q.config, predicateAdder: _q}
-}
-
-// addPredicate implements the predicateAdder interface.
-func (m *AiMessageMutation) addPredicate(pred func(s *sql.Selector)) {
-	m.predicates = append(m.predicates, pred)
-}
-
-// Filter returns an entql.Where implementation to apply filters on the AiMessageMutation builder.
-func (m *AiMessageMutation) Filter() *AiMessageFilter {
-	return &AiMessageFilter{config: m.config, predicateAdder: m}
-}
-
-// AiMessageFilter provides a generic filtering capability at runtime for AiMessageQuery.
-type AiMessageFilter struct {
-	predicateAdder
-	config
-}
-
-// Where applies the entql predicate on the query filter.
-func (f *AiMessageFilter) Where(p entql.P) {
-	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[5].Type, p, s); err != nil {
-			s.AddError(err)
-		}
-	})
-}
-
-// WhereID applies the entql uint32 predicate on the id field.
-func (f *AiMessageFilter) WhereID(p entql.Uint32P) {
-	f.Where(p.Field(aimessage.FieldID))
-}
-
-// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
-func (f *AiMessageFilter) WhereCreatedAt(p entql.TimeP) {
-	f.Where(p.Field(aimessage.FieldCreatedAt))
-}
-
-// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
-func (f *AiMessageFilter) WhereUpdatedAt(p entql.TimeP) {
-	f.Where(p.Field(aimessage.FieldUpdatedAt))
-}
-
-// WhereDeletedAt applies the entql time.Time predicate on the deleted_at field.
-func (f *AiMessageFilter) WhereDeletedAt(p entql.TimeP) {
-	f.Where(p.Field(aimessage.FieldDeletedAt))
-}
-
-// WhereCreatedBy applies the entql uint32 predicate on the created_by field.
-func (f *AiMessageFilter) WhereCreatedBy(p entql.Uint32P) {
-	f.Where(p.Field(aimessage.FieldCreatedBy))
-}
-
-// WhereUpdatedBy applies the entql uint32 predicate on the updated_by field.
-func (f *AiMessageFilter) WhereUpdatedBy(p entql.Uint32P) {
-	f.Where(p.Field(aimessage.FieldUpdatedBy))
-}
-
-// WhereDeletedBy applies the entql uint32 predicate on the deleted_by field.
-func (f *AiMessageFilter) WhereDeletedBy(p entql.Uint32P) {
-	f.Where(p.Field(aimessage.FieldDeletedBy))
-}
-
-// WhereTenantID applies the entql uint32 predicate on the tenant_id field.
-func (f *AiMessageFilter) WhereTenantID(p entql.Uint32P) {
-	f.Where(p.Field(aimessage.FieldTenantID))
-}
-
-// WhereRole applies the entql string predicate on the role field.
-func (f *AiMessageFilter) WhereRole(p entql.StringP) {
-	f.Where(p.Field(aimessage.FieldRole))
-}
-
-// WhereContent applies the entql string predicate on the content field.
-func (f *AiMessageFilter) WhereContent(p entql.StringP) {
-	f.Where(p.Field(aimessage.FieldContent))
-}
-
-// WhereModelName applies the entql string predicate on the model_name field.
-func (f *AiMessageFilter) WhereModelName(p entql.StringP) {
-	f.Where(p.Field(aimessage.FieldModelName))
-}
-
-// WherePromptTokens applies the entql uint32 predicate on the prompt_tokens field.
-func (f *AiMessageFilter) WherePromptTokens(p entql.Uint32P) {
-	f.Where(p.Field(aimessage.FieldPromptTokens))
-}
-
-// WhereCompletionTokens applies the entql uint32 predicate on the completion_tokens field.
-func (f *AiMessageFilter) WhereCompletionTokens(p entql.Uint32P) {
-	f.Where(p.Field(aimessage.FieldCompletionTokens))
-}
-
-// WhereDurationMs applies the entql uint32 predicate on the duration_ms field.
-func (f *AiMessageFilter) WhereDurationMs(p entql.Uint32P) {
-	f.Where(p.Field(aimessage.FieldDurationMs))
-}
-
-// WhereErrorMessage applies the entql string predicate on the error_message field.
-func (f *AiMessageFilter) WhereErrorMessage(p entql.StringP) {
-	f.Where(p.Field(aimessage.FieldErrorMessage))
-}
-
-// WhereUserID applies the entql uint32 predicate on the user_id field.
-func (f *AiMessageFilter) WhereUserID(p entql.Uint32P) {
-	f.Where(p.Field(aimessage.FieldUserID))
-}
-
-// WhereConversationID applies the entql uint32 predicate on the conversation_id field.
-func (f *AiMessageFilter) WhereConversationID(p entql.Uint32P) {
-	f.Where(p.Field(aimessage.FieldConversationID))
-}
-
-// WhereHasConversation applies a predicate to check if query has an edge conversation.
-func (f *AiMessageFilter) WhereHasConversation() {
-	f.Where(entql.HasEdge("conversation"))
-}
-
-// WhereHasConversationWith applies a predicate to check if query has an edge conversation with a given conditions (other predicates).
-func (f *AiMessageFilter) WhereHasConversationWith(preds ...predicate.AiConversation) {
-	f.Where(entql.HasEdgeWith("conversation", sqlgraph.WrapFunc(func(s *sql.Selector) {
-		for _, p := range preds {
-			p(s)
-		}
-	})))
-}
-
-// addPredicate implements the predicateAdder interface.
-func (_q *AiProviderQuery) addPredicate(pred func(s *sql.Selector)) {
-	_q.predicates = append(_q.predicates, pred)
-}
-
-// Filter returns a Filter implementation to apply filters on the AiProviderQuery builder.
-func (_q *AiProviderQuery) Filter() *AiProviderFilter {
-	return &AiProviderFilter{config: _q.config, predicateAdder: _q}
-}
-
-// addPredicate implements the predicateAdder interface.
-func (m *AiProviderMutation) addPredicate(pred func(s *sql.Selector)) {
-	m.predicates = append(m.predicates, pred)
-}
-
-// Filter returns an entql.Where implementation to apply filters on the AiProviderMutation builder.
-func (m *AiProviderMutation) Filter() *AiProviderFilter {
-	return &AiProviderFilter{config: m.config, predicateAdder: m}
-}
-
-// AiProviderFilter provides a generic filtering capability at runtime for AiProviderQuery.
-type AiProviderFilter struct {
-	predicateAdder
-	config
-}
-
-// Where applies the entql predicate on the query filter.
-func (f *AiProviderFilter) Where(p entql.P) {
-	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[6].Type, p, s); err != nil {
-			s.AddError(err)
-		}
-	})
-}
-
-// WhereID applies the entql uint32 predicate on the id field.
-func (f *AiProviderFilter) WhereID(p entql.Uint32P) {
-	f.Where(p.Field(aiprovider.FieldID))
-}
-
-// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
-func (f *AiProviderFilter) WhereCreatedAt(p entql.TimeP) {
-	f.Where(p.Field(aiprovider.FieldCreatedAt))
-}
-
-// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
-func (f *AiProviderFilter) WhereUpdatedAt(p entql.TimeP) {
-	f.Where(p.Field(aiprovider.FieldUpdatedAt))
-}
-
-// WhereDeletedAt applies the entql time.Time predicate on the deleted_at field.
-func (f *AiProviderFilter) WhereDeletedAt(p entql.TimeP) {
-	f.Where(p.Field(aiprovider.FieldDeletedAt))
-}
-
-// WhereCreatedBy applies the entql uint32 predicate on the created_by field.
-func (f *AiProviderFilter) WhereCreatedBy(p entql.Uint32P) {
-	f.Where(p.Field(aiprovider.FieldCreatedBy))
-}
-
-// WhereUpdatedBy applies the entql uint32 predicate on the updated_by field.
-func (f *AiProviderFilter) WhereUpdatedBy(p entql.Uint32P) {
-	f.Where(p.Field(aiprovider.FieldUpdatedBy))
-}
-
-// WhereDeletedBy applies the entql uint32 predicate on the deleted_by field.
-func (f *AiProviderFilter) WhereDeletedBy(p entql.Uint32P) {
-	f.Where(p.Field(aiprovider.FieldDeletedBy))
-}
-
-// WhereIsEnabled applies the entql bool predicate on the is_enabled field.
-func (f *AiProviderFilter) WhereIsEnabled(p entql.BoolP) {
-	f.Where(p.Field(aiprovider.FieldIsEnabled))
-}
-
-// WhereName applies the entql string predicate on the name field.
-func (f *AiProviderFilter) WhereName(p entql.StringP) {
-	f.Where(p.Field(aiprovider.FieldName))
-}
-
-// WhereModelType applies the entql string predicate on the model_type field.
-func (f *AiProviderFilter) WhereModelType(p entql.StringP) {
-	f.Where(p.Field(aiprovider.FieldModelType))
-}
-
-// WhereModelName applies the entql string predicate on the model_name field.
-func (f *AiProviderFilter) WhereModelName(p entql.StringP) {
-	f.Where(p.Field(aiprovider.FieldModelName))
-}
-
-// WhereBaseURL applies the entql string predicate on the base_url field.
-func (f *AiProviderFilter) WhereBaseURL(p entql.StringP) {
-	f.Where(p.Field(aiprovider.FieldBaseURL))
-}
-
-// WhereOrganization applies the entql string predicate on the organization field.
-func (f *AiProviderFilter) WhereOrganization(p entql.StringP) {
-	f.Where(p.Field(aiprovider.FieldOrganization))
-}
-
-// WhereAPIKey applies the entql string predicate on the api_key field.
-func (f *AiProviderFilter) WhereAPIKey(p entql.StringP) {
-	f.Where(p.Field(aiprovider.FieldAPIKey))
-}
-
-// WhereAPIKeyHint applies the entql string predicate on the api_key_hint field.
-func (f *AiProviderFilter) WhereAPIKeyHint(p entql.StringP) {
-	f.Where(p.Field(aiprovider.FieldAPIKeyHint))
-}
-
-// WhereLocalHost applies the entql string predicate on the local_host field.
-func (f *AiProviderFilter) WhereLocalHost(p entql.StringP) {
-	f.Where(p.Field(aiprovider.FieldLocalHost))
-}
-
-// WhereLocalPort applies the entql int predicate on the local_port field.
-func (f *AiProviderFilter) WhereLocalPort(p entql.IntP) {
-	f.Where(p.Field(aiprovider.FieldLocalPort))
-}
-
-// WhereTimeoutSeconds applies the entql int predicate on the timeout_seconds field.
-func (f *AiProviderFilter) WhereTimeoutSeconds(p entql.IntP) {
-	f.Where(p.Field(aiprovider.FieldTimeoutSeconds))
-}
-
-// WhereSystemPrompt applies the entql string predicate on the system_prompt field.
-func (f *AiProviderFilter) WhereSystemPrompt(p entql.StringP) {
-	f.Where(p.Field(aiprovider.FieldSystemPrompt))
-}
-
-// WhereIsDefault applies the entql bool predicate on the is_default field.
-func (f *AiProviderFilter) WhereIsDefault(p entql.BoolP) {
-	f.Where(p.Field(aiprovider.FieldIsDefault))
-}
-
-// WhereRemark applies the entql string predicate on the remark field.
-func (f *AiProviderFilter) WhereRemark(p entql.StringP) {
-	f.Where(p.Field(aiprovider.FieldRemark))
-}
-
-// addPredicate implements the predicateAdder interface.
-func (_q *AiUsageLogQuery) addPredicate(pred func(s *sql.Selector)) {
-	_q.predicates = append(_q.predicates, pred)
-}
-
-// Filter returns a Filter implementation to apply filters on the AiUsageLogQuery builder.
-func (_q *AiUsageLogQuery) Filter() *AiUsageLogFilter {
-	return &AiUsageLogFilter{config: _q.config, predicateAdder: _q}
-}
-
-// addPredicate implements the predicateAdder interface.
-func (m *AiUsageLogMutation) addPredicate(pred func(s *sql.Selector)) {
-	m.predicates = append(m.predicates, pred)
-}
-
-// Filter returns an entql.Where implementation to apply filters on the AiUsageLogMutation builder.
-func (m *AiUsageLogMutation) Filter() *AiUsageLogFilter {
-	return &AiUsageLogFilter{config: m.config, predicateAdder: m}
-}
-
-// AiUsageLogFilter provides a generic filtering capability at runtime for AiUsageLogQuery.
-type AiUsageLogFilter struct {
-	predicateAdder
-	config
-}
-
-// Where applies the entql predicate on the query filter.
-func (f *AiUsageLogFilter) Where(p entql.P) {
-	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[7].Type, p, s); err != nil {
-			s.AddError(err)
-		}
-	})
-}
-
-// WhereID applies the entql uint32 predicate on the id field.
-func (f *AiUsageLogFilter) WhereID(p entql.Uint32P) {
-	f.Where(p.Field(aiusagelog.FieldID))
-}
-
-// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
-func (f *AiUsageLogFilter) WhereCreatedAt(p entql.TimeP) {
-	f.Where(p.Field(aiusagelog.FieldCreatedAt))
-}
-
-// WhereTenantID applies the entql uint32 predicate on the tenant_id field.
-func (f *AiUsageLogFilter) WhereTenantID(p entql.Uint32P) {
-	f.Where(p.Field(aiusagelog.FieldTenantID))
-}
-
-// WhereProviderID applies the entql uint32 predicate on the provider_id field.
-func (f *AiUsageLogFilter) WhereProviderID(p entql.Uint32P) {
-	f.Where(p.Field(aiusagelog.FieldProviderID))
-}
-
-// WhereConversationID applies the entql uint32 predicate on the conversation_id field.
-func (f *AiUsageLogFilter) WhereConversationID(p entql.Uint32P) {
-	f.Where(p.Field(aiusagelog.FieldConversationID))
-}
-
-// WhereUserID applies the entql uint32 predicate on the user_id field.
-func (f *AiUsageLogFilter) WhereUserID(p entql.Uint32P) {
-	f.Where(p.Field(aiusagelog.FieldUserID))
-}
-
-// WhereModelName applies the entql string predicate on the model_name field.
-func (f *AiUsageLogFilter) WhereModelName(p entql.StringP) {
-	f.Where(p.Field(aiusagelog.FieldModelName))
-}
-
-// WherePromptTokens applies the entql uint32 predicate on the prompt_tokens field.
-func (f *AiUsageLogFilter) WherePromptTokens(p entql.Uint32P) {
-	f.Where(p.Field(aiusagelog.FieldPromptTokens))
-}
-
-// WhereCompletionTokens applies the entql uint32 predicate on the completion_tokens field.
-func (f *AiUsageLogFilter) WhereCompletionTokens(p entql.Uint32P) {
-	f.Where(p.Field(aiusagelog.FieldCompletionTokens))
-}
-
-// WhereTotalTokens applies the entql uint32 predicate on the total_tokens field.
-func (f *AiUsageLogFilter) WhereTotalTokens(p entql.Uint32P) {
-	f.Where(p.Field(aiusagelog.FieldTotalTokens))
-}
-
-// WhereDurationMs applies the entql uint32 predicate on the duration_ms field.
-func (f *AiUsageLogFilter) WhereDurationMs(p entql.Uint32P) {
-	f.Where(p.Field(aiusagelog.FieldDurationMs))
-}
-
-// addPredicate implements the predicateAdder interface.
 func (_q *APIQuery) addPredicate(pred func(s *sql.Selector)) {
 	_q.predicates = append(_q.predicates, pred)
 }
@@ -2887,7 +1748,7 @@ type APIFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *APIFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[8].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[1].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -3002,7 +1863,7 @@ type ApiAuditLogFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *ApiAuditLogFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[9].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[2].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -3177,7 +2038,7 @@ type DataAccessAuditLogFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *DataAccessAuditLogFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[10].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[3].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -3347,7 +2208,7 @@ type DictEntryFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *DictEntryFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[11].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[4].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -3470,7 +2331,7 @@ type DictEntryI18nFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *DictEntryI18nFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[12].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[5].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -3579,7 +2440,7 @@ type DictTypeFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *DictTypeFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[13].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[6].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -3688,7 +2549,7 @@ type FileFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *FileFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[14].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[7].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -3823,7 +2684,7 @@ type InternalMessageFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *InternalMessageFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[15].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[8].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -3928,7 +2789,7 @@ type InternalMessageCategoryFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *InternalMessageCategoryFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[16].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[9].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -4033,7 +2894,7 @@ type InternalMessageRecipientFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *InternalMessageRecipientFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[17].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[10].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -4118,7 +2979,7 @@ type LanguageFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *LanguageFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[18].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[11].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -4218,7 +3079,7 @@ type LoginAuditLogFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *LoginAuditLogFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[19].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[12].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -4358,7 +3219,7 @@ type LoginPolicyFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *LoginPolicyFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[20].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[13].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -4458,7 +3319,7 @@ type MembershipFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *MembershipFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[21].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[14].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -4593,7 +3454,7 @@ type MembershipOrgUnitFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *MembershipOrgUnitFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[22].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[15].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -4723,7 +3584,7 @@ type MembershipPositionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *MembershipPositionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[23].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[16].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -4843,7 +3704,7 @@ type MembershipRoleFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *MembershipRoleFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[24].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[17].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -4958,7 +3819,7 @@ type MenuFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *MenuFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[25].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[18].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -5111,7 +3972,7 @@ type NotificationChannelFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *NotificationChannelFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[26].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[19].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -5251,7 +4112,7 @@ type NotificationDeliveryFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *NotificationDeliveryFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[27].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[20].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -5376,7 +4237,7 @@ type NotificationRuleFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *NotificationRuleFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[28].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[21].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -5471,7 +4332,7 @@ type OperationAuditLogFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *OperationAuditLogFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[29].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[22].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -5606,7 +4467,7 @@ type OrgUnitFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *OrgUnitFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[30].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[23].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -5844,7 +4705,7 @@ type PermissionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PermissionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[31].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[24].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -5939,7 +4800,7 @@ type PermissionApiFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PermissionApiFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[32].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[25].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -6019,7 +4880,7 @@ type PermissionAuditLogFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PermissionAuditLogFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[33].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[26].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -6134,7 +4995,7 @@ type PermissionGroupFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PermissionGroupFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[34].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[27].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -6267,7 +5128,7 @@ type PermissionMenuFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PermissionMenuFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[35].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[28].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -6347,7 +5208,7 @@ type PermissionPolicyFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PermissionPolicyFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[36].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[29].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -6452,7 +5313,7 @@ type PlanFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PlanFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[37].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[30].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -6594,7 +5455,7 @@ type PlanModuleFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PlanModuleFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[38].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[31].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -6683,7 +5544,7 @@ type PlanQuotaFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PlanQuotaFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[39].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[32].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -6777,7 +5638,7 @@ type PolicyEvaluationLogFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PolicyEvaluationLogFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[40].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[33].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -6897,7 +5758,7 @@ type PositionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PositionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[41].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[34].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -7052,7 +5913,7 @@ type RoleFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *RoleFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[42].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[35].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -7172,7 +6033,7 @@ type RoleFieldPermissionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *RoleFieldPermissionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[43].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[36].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -7262,7 +6123,7 @@ type RoleMetadataFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *RoleMetadataFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[44].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[37].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -7382,7 +6243,7 @@ type RoleOrgUnitFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *RoleOrgUnitFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[45].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[38].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -7467,7 +6328,7 @@ type RolePermissionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *RolePermissionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[46].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[39].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -7539,221 +6400,6 @@ func (f *RolePermissionFilter) WherePriority(p entql.Int32P) {
 }
 
 // addPredicate implements the predicateAdder interface.
-func (_q *ScriptQuery) addPredicate(pred func(s *sql.Selector)) {
-	_q.predicates = append(_q.predicates, pred)
-}
-
-// Filter returns a Filter implementation to apply filters on the ScriptQuery builder.
-func (_q *ScriptQuery) Filter() *ScriptFilter {
-	return &ScriptFilter{config: _q.config, predicateAdder: _q}
-}
-
-// addPredicate implements the predicateAdder interface.
-func (m *ScriptMutation) addPredicate(pred func(s *sql.Selector)) {
-	m.predicates = append(m.predicates, pred)
-}
-
-// Filter returns an entql.Where implementation to apply filters on the ScriptMutation builder.
-func (m *ScriptMutation) Filter() *ScriptFilter {
-	return &ScriptFilter{config: m.config, predicateAdder: m}
-}
-
-// ScriptFilter provides a generic filtering capability at runtime for ScriptQuery.
-type ScriptFilter struct {
-	predicateAdder
-	config
-}
-
-// Where applies the entql predicate on the query filter.
-func (f *ScriptFilter) Where(p entql.P) {
-	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[47].Type, p, s); err != nil {
-			s.AddError(err)
-		}
-	})
-}
-
-// WhereID applies the entql uint32 predicate on the id field.
-func (f *ScriptFilter) WhereID(p entql.Uint32P) {
-	f.Where(p.Field(script.FieldID))
-}
-
-// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
-func (f *ScriptFilter) WhereCreatedAt(p entql.TimeP) {
-	f.Where(p.Field(script.FieldCreatedAt))
-}
-
-// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
-func (f *ScriptFilter) WhereUpdatedAt(p entql.TimeP) {
-	f.Where(p.Field(script.FieldUpdatedAt))
-}
-
-// WhereDeletedAt applies the entql time.Time predicate on the deleted_at field.
-func (f *ScriptFilter) WhereDeletedAt(p entql.TimeP) {
-	f.Where(p.Field(script.FieldDeletedAt))
-}
-
-// WhereCreatedBy applies the entql uint32 predicate on the created_by field.
-func (f *ScriptFilter) WhereCreatedBy(p entql.Uint32P) {
-	f.Where(p.Field(script.FieldCreatedBy))
-}
-
-// WhereUpdatedBy applies the entql uint32 predicate on the updated_by field.
-func (f *ScriptFilter) WhereUpdatedBy(p entql.Uint32P) {
-	f.Where(p.Field(script.FieldUpdatedBy))
-}
-
-// WhereDeletedBy applies the entql uint32 predicate on the deleted_by field.
-func (f *ScriptFilter) WhereDeletedBy(p entql.Uint32P) {
-	f.Where(p.Field(script.FieldDeletedBy))
-}
-
-// WhereIsEnabled applies the entql bool predicate on the is_enabled field.
-func (f *ScriptFilter) WhereIsEnabled(p entql.BoolP) {
-	f.Where(p.Field(script.FieldIsEnabled))
-}
-
-// WhereName applies the entql string predicate on the name field.
-func (f *ScriptFilter) WhereName(p entql.StringP) {
-	f.Where(p.Field(script.FieldName))
-}
-
-// WhereLanguage applies the entql string predicate on the language field.
-func (f *ScriptFilter) WhereLanguage(p entql.StringP) {
-	f.Where(p.Field(script.FieldLanguage))
-}
-
-// WhereHookPoint applies the entql string predicate on the hook_point field.
-func (f *ScriptFilter) WhereHookPoint(p entql.StringP) {
-	f.Where(p.Field(script.FieldHookPoint))
-}
-
-// WhereSource applies the entql string predicate on the source field.
-func (f *ScriptFilter) WhereSource(p entql.StringP) {
-	f.Where(p.Field(script.FieldSource))
-}
-
-// WherePriority applies the entql int32 predicate on the priority field.
-func (f *ScriptFilter) WherePriority(p entql.Int32P) {
-	f.Where(p.Field(script.FieldPriority))
-}
-
-// WhereDescription applies the entql string predicate on the description field.
-func (f *ScriptFilter) WhereDescription(p entql.StringP) {
-	f.Where(p.Field(script.FieldDescription))
-}
-
-// WhereCritical applies the entql bool predicate on the critical field.
-func (f *ScriptFilter) WhereCritical(p entql.BoolP) {
-	f.Where(p.Field(script.FieldCritical))
-}
-
-// WhereVersion applies the entql uint32 predicate on the version field.
-func (f *ScriptFilter) WhereVersion(p entql.Uint32P) {
-	f.Where(p.Field(script.FieldVersion))
-}
-
-// addPredicate implements the predicateAdder interface.
-func (_q *ScriptLogQuery) addPredicate(pred func(s *sql.Selector)) {
-	_q.predicates = append(_q.predicates, pred)
-}
-
-// Filter returns a Filter implementation to apply filters on the ScriptLogQuery builder.
-func (_q *ScriptLogQuery) Filter() *ScriptLogFilter {
-	return &ScriptLogFilter{config: _q.config, predicateAdder: _q}
-}
-
-// addPredicate implements the predicateAdder interface.
-func (m *ScriptLogMutation) addPredicate(pred func(s *sql.Selector)) {
-	m.predicates = append(m.predicates, pred)
-}
-
-// Filter returns an entql.Where implementation to apply filters on the ScriptLogMutation builder.
-func (m *ScriptLogMutation) Filter() *ScriptLogFilter {
-	return &ScriptLogFilter{config: m.config, predicateAdder: m}
-}
-
-// ScriptLogFilter provides a generic filtering capability at runtime for ScriptLogQuery.
-type ScriptLogFilter struct {
-	predicateAdder
-	config
-}
-
-// Where applies the entql predicate on the query filter.
-func (f *ScriptLogFilter) Where(p entql.P) {
-	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[48].Type, p, s); err != nil {
-			s.AddError(err)
-		}
-	})
-}
-
-// WhereID applies the entql uint32 predicate on the id field.
-func (f *ScriptLogFilter) WhereID(p entql.Uint32P) {
-	f.Where(p.Field(scriptlog.FieldID))
-}
-
-// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
-func (f *ScriptLogFilter) WhereCreatedAt(p entql.TimeP) {
-	f.Where(p.Field(scriptlog.FieldCreatedAt))
-}
-
-// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
-func (f *ScriptLogFilter) WhereUpdatedAt(p entql.TimeP) {
-	f.Where(p.Field(scriptlog.FieldUpdatedAt))
-}
-
-// WhereDeletedAt applies the entql time.Time predicate on the deleted_at field.
-func (f *ScriptLogFilter) WhereDeletedAt(p entql.TimeP) {
-	f.Where(p.Field(scriptlog.FieldDeletedAt))
-}
-
-// WhereScriptID applies the entql uint32 predicate on the script_id field.
-func (f *ScriptLogFilter) WhereScriptID(p entql.Uint32P) {
-	f.Where(p.Field(scriptlog.FieldScriptID))
-}
-
-// WhereScriptName applies the entql string predicate on the script_name field.
-func (f *ScriptLogFilter) WhereScriptName(p entql.StringP) {
-	f.Where(p.Field(scriptlog.FieldScriptName))
-}
-
-// WhereLanguage applies the entql string predicate on the language field.
-func (f *ScriptLogFilter) WhereLanguage(p entql.StringP) {
-	f.Where(p.Field(scriptlog.FieldLanguage))
-}
-
-// WhereTriggerType applies the entql string predicate on the trigger_type field.
-func (f *ScriptLogFilter) WhereTriggerType(p entql.StringP) {
-	f.Where(p.Field(scriptlog.FieldTriggerType))
-}
-
-// WhereHookPoint applies the entql string predicate on the hook_point field.
-func (f *ScriptLogFilter) WhereHookPoint(p entql.StringP) {
-	f.Where(p.Field(scriptlog.FieldHookPoint))
-}
-
-// WhereVersion applies the entql uint32 predicate on the version field.
-func (f *ScriptLogFilter) WhereVersion(p entql.Uint32P) {
-	f.Where(p.Field(scriptlog.FieldVersion))
-}
-
-// WhereSuccess applies the entql bool predicate on the success field.
-func (f *ScriptLogFilter) WhereSuccess(p entql.BoolP) {
-	f.Where(p.Field(scriptlog.FieldSuccess))
-}
-
-// WhereDurationMs applies the entql int64 predicate on the duration_ms field.
-func (f *ScriptLogFilter) WhereDurationMs(p entql.Int64P) {
-	f.Where(p.Field(scriptlog.FieldDurationMs))
-}
-
-// WhereError applies the entql string predicate on the error field.
-func (f *ScriptLogFilter) WhereError(p entql.StringP) {
-	f.Where(p.Field(scriptlog.FieldError))
-}
-
-// addPredicate implements the predicateAdder interface.
 func (_q *SysConfigQuery) addPredicate(pred func(s *sql.Selector)) {
 	_q.predicates = append(_q.predicates, pred)
 }
@@ -7782,7 +6428,7 @@ type SysConfigFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *SysConfigFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[49].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[40].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -7849,116 +6495,6 @@ func (f *SysConfigFilter) WhereIsBuiltIn(p entql.BoolP) {
 }
 
 // addPredicate implements the predicateAdder interface.
-func (_q *TaskQuery) addPredicate(pred func(s *sql.Selector)) {
-	_q.predicates = append(_q.predicates, pred)
-}
-
-// Filter returns a Filter implementation to apply filters on the TaskQuery builder.
-func (_q *TaskQuery) Filter() *TaskFilter {
-	return &TaskFilter{config: _q.config, predicateAdder: _q}
-}
-
-// addPredicate implements the predicateAdder interface.
-func (m *TaskMutation) addPredicate(pred func(s *sql.Selector)) {
-	m.predicates = append(m.predicates, pred)
-}
-
-// Filter returns an entql.Where implementation to apply filters on the TaskMutation builder.
-func (m *TaskMutation) Filter() *TaskFilter {
-	return &TaskFilter{config: m.config, predicateAdder: m}
-}
-
-// TaskFilter provides a generic filtering capability at runtime for TaskQuery.
-type TaskFilter struct {
-	predicateAdder
-	config
-}
-
-// Where applies the entql predicate on the query filter.
-func (f *TaskFilter) Where(p entql.P) {
-	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[50].Type, p, s); err != nil {
-			s.AddError(err)
-		}
-	})
-}
-
-// WhereID applies the entql uint32 predicate on the id field.
-func (f *TaskFilter) WhereID(p entql.Uint32P) {
-	f.Where(p.Field(task.FieldID))
-}
-
-// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
-func (f *TaskFilter) WhereCreatedAt(p entql.TimeP) {
-	f.Where(p.Field(task.FieldCreatedAt))
-}
-
-// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
-func (f *TaskFilter) WhereUpdatedAt(p entql.TimeP) {
-	f.Where(p.Field(task.FieldUpdatedAt))
-}
-
-// WhereDeletedAt applies the entql time.Time predicate on the deleted_at field.
-func (f *TaskFilter) WhereDeletedAt(p entql.TimeP) {
-	f.Where(p.Field(task.FieldDeletedAt))
-}
-
-// WhereCreatedBy applies the entql uint32 predicate on the created_by field.
-func (f *TaskFilter) WhereCreatedBy(p entql.Uint32P) {
-	f.Where(p.Field(task.FieldCreatedBy))
-}
-
-// WhereUpdatedBy applies the entql uint32 predicate on the updated_by field.
-func (f *TaskFilter) WhereUpdatedBy(p entql.Uint32P) {
-	f.Where(p.Field(task.FieldUpdatedBy))
-}
-
-// WhereDeletedBy applies the entql uint32 predicate on the deleted_by field.
-func (f *TaskFilter) WhereDeletedBy(p entql.Uint32P) {
-	f.Where(p.Field(task.FieldDeletedBy))
-}
-
-// WhereRemark applies the entql string predicate on the remark field.
-func (f *TaskFilter) WhereRemark(p entql.StringP) {
-	f.Where(p.Field(task.FieldRemark))
-}
-
-// WhereTenantID applies the entql uint32 predicate on the tenant_id field.
-func (f *TaskFilter) WhereTenantID(p entql.Uint32P) {
-	f.Where(p.Field(task.FieldTenantID))
-}
-
-// WhereType applies the entql string predicate on the type field.
-func (f *TaskFilter) WhereType(p entql.StringP) {
-	f.Where(p.Field(task.FieldType))
-}
-
-// WhereTypeName applies the entql string predicate on the type_name field.
-func (f *TaskFilter) WhereTypeName(p entql.StringP) {
-	f.Where(p.Field(task.FieldTypeName))
-}
-
-// WhereTaskPayload applies the entql string predicate on the task_payload field.
-func (f *TaskFilter) WhereTaskPayload(p entql.StringP) {
-	f.Where(p.Field(task.FieldTaskPayload))
-}
-
-// WhereCronSpec applies the entql string predicate on the cron_spec field.
-func (f *TaskFilter) WhereCronSpec(p entql.StringP) {
-	f.Where(p.Field(task.FieldCronSpec))
-}
-
-// WhereTaskOptions applies the entql json.RawMessage predicate on the task_options field.
-func (f *TaskFilter) WhereTaskOptions(p entql.BytesP) {
-	f.Where(p.Field(task.FieldTaskOptions))
-}
-
-// WhereEnable applies the entql bool predicate on the enable field.
-func (f *TaskFilter) WhereEnable(p entql.BoolP) {
-	f.Where(p.Field(task.FieldEnable))
-}
-
-// addPredicate implements the predicateAdder interface.
 func (_q *TenantQuery) addPredicate(pred func(s *sql.Selector)) {
 	_q.predicates = append(_q.predicates, pred)
 }
@@ -7987,7 +6523,7 @@ type TenantFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TenantFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[51].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[41].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -8141,7 +6677,7 @@ type UserFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[52].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[42].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -8296,7 +6832,7 @@ type UserCredentialFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserCredentialFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[53].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[43].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -8436,7 +6972,7 @@ type UserMfaFactorFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserMfaFactorFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[54].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[44].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -8526,7 +7062,7 @@ type UserOrgUnitFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserOrgUnitFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[55].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[45].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -8651,7 +7187,7 @@ type UserPositionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserPositionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[56].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[46].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -8771,7 +7307,7 @@ type UserRoleFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserRoleFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[57].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[47].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})

@@ -6,10 +6,10 @@ import (
 
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	"go-wind-admin/pkg/netutil"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	"cdn-go/pkg/netutil"
 
-	"go-wind-admin/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data"
 )
 
 // recordSessionMeta 令牌对签发成功后记录会话元数据（在线会话列表展示用）。

@@ -715,8 +715,8 @@ const file_permission_service_v1_permission_proto_rawDesc = "" +
 	"\x06Create\x12..permission.service.v1.CreatePermissionRequest\x1a\x16.google.protobuf.Empty\"\x00\x12R\n" +
 	"\x06Update\x12..permission.service.v1.UpdatePermissionRequest\x1a\x16.google.protobuf.Empty\"\x00\x12R\n" +
 	"\x06Delete\x12..permission.service.v1.DeletePermissionRequest\x1a\x16.google.protobuf.Empty\"\x00\x12C\n" +
-	"\x0fSyncPermissions\x12\x16.google.protobuf.Empty\x1a\x16.google.protobuf.Empty\"\x00B\xdf\x01\n" +
-	"\x19com.permission.service.v1B\x0fPermissionProtoP\x01Z;go-wind-admin/api/gen/go/permission/service/v1;permissionpb\xa2\x02\x03PSX\xaa\x02\x15Permission.Service.V1\xca\x02\x15Permission\\Service\\V1\xe2\x02!Permission\\Service\\V1\\GPBMetadata\xea\x02\x17Permission::Service::V1b\x06proto3"
+	"\x0fSyncPermissions\x12\x16.google.protobuf.Empty\x1a\x16.google.protobuf.Empty\"\x00B\xd8\x01\n" +
+	"\x19com.permission.service.v1B\x0fPermissionProtoP\x01Z4cdn-go/api/gen/go/permission/service/v1;permissionpb\xa2\x02\x03PSX\xaa\x02\x15Permission.Service.V1\xca\x02\x15Permission\\Service\\V1\xe2\x02!Permission\\Service\\V1\\GPBMetadata\xea\x02\x17Permission::Service::V1b\x06proto3"
 
 var (
 	file_permission_service_v1_permission_proto_rawDescOnce sync.Once

@@ -11,10 +11,10 @@ import (
 
 	"github.com/tx7do/go-crud/viewer"
 
-	ent "go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/accesskey"
-	"go-wind-admin/app/admin/service/internal/data/ent/dicttype"
-	_ "go-wind-admin/app/admin/service/internal/data/ent/runtime"
+	ent "cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/accesskey"
+	"cdn-go/app/admin/service/internal/data/ent/dicttype"
+	_ "cdn-go/app/admin/service/internal/data/ent/runtime"
 )
 
 // guardTestDSN 守卫测试库连接串。默认指向本地 citus 容器（宿主端口随容器重建漂移，

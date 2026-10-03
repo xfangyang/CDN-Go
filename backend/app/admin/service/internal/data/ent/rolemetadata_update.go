@@ -3,12 +3,12 @@
 package ent
 
 import (
+	permissionpb "cdn-go/api/gen/go/permission/service/v1"
+	"cdn-go/app/admin/service/internal/data/ent/predicate"
+	"cdn-go/app/admin/service/internal/data/ent/rolemetadata"
 	"context"
 	"errors"
 	"fmt"
-	permissionpb "go-wind-admin/api/gen/go/permission/service/v1"
-	"go-wind-admin/app/admin/service/internal/data/ent/predicate"
-	"go-wind-admin/app/admin/service/internal/data/ent/rolemetadata"
 	"time"
 
 	"entgo.io/ent/dialect/sql"

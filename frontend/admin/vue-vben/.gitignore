@@ -49,3 +49,9 @@ vite.config.ts.*
 *.sln
 *.sw?
 .history
+
+# Workspace CLI entry point is source, not a build artifact.
+!scripts/vsh/bin/
+!scripts/vsh/bin/vsh.mjs
+!scripts/turbo-run/bin/
+!scripts/turbo-run/bin/turbo-run.mjs

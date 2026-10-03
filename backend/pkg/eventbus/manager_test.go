@@ -18,7 +18,7 @@ import (
 
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
-	"go-wind-admin/pkg/eventbus"
+	"cdn-go/pkg/eventbus"
 )
 
 // TestManager_GlobalBusAliases "" 与 "global" 都是 Global() 的别名，

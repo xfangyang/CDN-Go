@@ -12,14 +12,14 @@ import (
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	accesskeyV1 "go-wind-admin/api/gen/go/access_key/service/v1"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/accesskey"
-	"go-wind-admin/app/admin/service/internal/data/ent/predicate"
-	appViewer "go-wind-admin/pkg/entgo/viewer"
+	accesskeyV1 "cdn-go/api/gen/go/access_key/service/v1"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/accesskey"
+	"cdn-go/app/admin/service/internal/data/ent/predicate"
+	appViewer "cdn-go/pkg/entgo/viewer"
 )
 
 // AccessKeyRepo OpenAPI 访问凭证（AK/SK）仓储。

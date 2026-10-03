@@ -3,8 +3,8 @@
 package ent
 
 import (
+	"cdn-go/app/admin/service/internal/data/ent/roleorgunit"
 	"fmt"
-	"go-wind-admin/app/admin/service/internal/data/ent/roleorgunit"
 	"strings"
 	"time"
 

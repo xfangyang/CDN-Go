@@ -15,10 +15,10 @@ import (
 	"github.com/tx7do/go-utils/trans"
 	authzEngine "github.com/tx7do/kratos-authz/engine"
 
-	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
-	"go-wind-admin/app/admin/service/internal/data"
-	appViewer "go-wind-admin/pkg/entgo/viewer"
-	"go-wind-admin/pkg/middleware/auth"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
+	"cdn-go/app/admin/service/internal/data"
+	appViewer "cdn-go/pkg/entgo/viewer"
+	"cdn-go/pkg/middleware/auth"
 )
 
 // evalLoggingEngine 包装 authz 引擎，把每次 IsAuthorized 评估判定落
@@ -76,7 +76,7 @@ func (e *evalLoggingEngine) IsAuthorized(ctx context.Context, subject authzEngin
 	if traceID := traceIDFromContext(ctx); traceID != "" {
 		rec.TraceId = trans.Ptr(traceID)
 	}
-	if ctxJSON := evaluationContextJSON(e.Authorizer.Name(), subject, action, resource, project, rec); ctxJSON != "" {
+	if ctxJSON := evaluationContextJSON(e.Name(), subject, action, resource, project, rec); ctxJSON != "" {
 		rec.EvaluationContext = trans.Ptr(ctxJSON)
 	}
 	// 反查评估命中的权限点与挂接策略（角色码+路径+方法 → permission → policy），
@@ -178,7 +178,7 @@ func evaluationContextJSON(engine string, subject authzEngine.Subject, action au
 // describe 生成 effect_details：引擎、角色、项目、耗时，err/拒绝时附原因。
 func (e *evalLoggingEngine) describe(start time.Time, subject authzEngine.Subject, project authzEngine.Project, err error, allowed bool) string {
 	var sb strings.Builder
-	fmt.Fprintf(&sb, "engine=%s subject=%s", e.Authorizer.Name(), subject)
+	fmt.Fprintf(&sb, "engine=%s subject=%s", e.Name(), subject)
 	if project != "" {
 		fmt.Fprintf(&sb, " project=%s", project)
 	}

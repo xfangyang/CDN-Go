@@ -9,7 +9,7 @@ import (
 	_ "github.com/go-kratos/kratos/v2/encoding/proto"
 	"github.com/go-kratos/kratos/v2/metadata"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 )
 
 const (

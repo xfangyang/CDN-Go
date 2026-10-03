@@ -3,9 +3,9 @@
 package hook
 
 import (
+	"cdn-go/app/admin/service/internal/data/ent"
 	"context"
 	"fmt"
-	"go-wind-admin/app/admin/service/internal/data/ent"
 )
 
 // The AccessKeyFunc type is an adapter to allow the use of ordinary
@@ -18,90 +18,6 @@ func (f AccessKeyFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, e
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AccessKeyMutation", m)
-}
-
-// The AiChunkFunc type is an adapter to allow the use of ordinary
-// function as AiChunk mutator.
-type AiChunkFunc func(context.Context, *ent.AiChunkMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f AiChunkFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.AiChunkMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AiChunkMutation", m)
-}
-
-// The AiConversationFunc type is an adapter to allow the use of ordinary
-// function as AiConversation mutator.
-type AiConversationFunc func(context.Context, *ent.AiConversationMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f AiConversationFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.AiConversationMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AiConversationMutation", m)
-}
-
-// The AiDocFunc type is an adapter to allow the use of ordinary
-// function as AiDoc mutator.
-type AiDocFunc func(context.Context, *ent.AiDocMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f AiDocFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.AiDocMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AiDocMutation", m)
-}
-
-// The AiKnowledgeBaseFunc type is an adapter to allow the use of ordinary
-// function as AiKnowledgeBase mutator.
-type AiKnowledgeBaseFunc func(context.Context, *ent.AiKnowledgeBaseMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f AiKnowledgeBaseFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.AiKnowledgeBaseMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AiKnowledgeBaseMutation", m)
-}
-
-// The AiMessageFunc type is an adapter to allow the use of ordinary
-// function as AiMessage mutator.
-type AiMessageFunc func(context.Context, *ent.AiMessageMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f AiMessageFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.AiMessageMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AiMessageMutation", m)
-}
-
-// The AiProviderFunc type is an adapter to allow the use of ordinary
-// function as AiProvider mutator.
-type AiProviderFunc func(context.Context, *ent.AiProviderMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f AiProviderFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.AiProviderMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AiProviderMutation", m)
-}
-
-// The AiUsageLogFunc type is an adapter to allow the use of ordinary
-// function as AiUsageLog mutator.
-type AiUsageLogFunc func(context.Context, *ent.AiUsageLogMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f AiUsageLogFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.AiUsageLogMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AiUsageLogMutation", m)
 }
 
 // The ApiFunc type is an adapter to allow the use of ordinary
@@ -572,30 +488,6 @@ func (f RolePermissionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Val
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.RolePermissionMutation", m)
 }
 
-// The ScriptFunc type is an adapter to allow the use of ordinary
-// function as Script mutator.
-type ScriptFunc func(context.Context, *ent.ScriptMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f ScriptFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.ScriptMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ScriptMutation", m)
-}
-
-// The ScriptLogFunc type is an adapter to allow the use of ordinary
-// function as ScriptLog mutator.
-type ScriptLogFunc func(context.Context, *ent.ScriptLogMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f ScriptLogFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.ScriptLogMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ScriptLogMutation", m)
-}
-
 // The SysConfigFunc type is an adapter to allow the use of ordinary
 // function as SysConfig mutator.
 type SysConfigFunc func(context.Context, *ent.SysConfigMutation) (ent.Value, error)
@@ -606,18 +498,6 @@ func (f SysConfigFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, e
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SysConfigMutation", m)
-}
-
-// The TaskFunc type is an adapter to allow the use of ordinary
-// function as Task mutator.
-type TaskFunc func(context.Context, *ent.TaskMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f TaskFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.TaskMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.TaskMutation", m)
 }
 
 // The TenantFunc type is an adapter to allow the use of ordinary

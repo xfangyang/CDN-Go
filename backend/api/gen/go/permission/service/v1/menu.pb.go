@@ -7,9 +7,9 @@
 package permissionpb
 
 import (
+	v1 "cdn-go/api/gen/go/identity/service/v1"
 	_ "github.com/google/gnostic/openapiv3"
 	v11 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
-	v1 "go-wind-admin/api/gen/go/identity/service/v1"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -1265,8 +1265,8 @@ const file_permission_service_v1_menu_proto_rawDesc = "" +
 	"\x06Create\x12(.permission.service.v1.CreateMenuRequest\x1a\x16.google.protobuf.Empty\"\x00\x12L\n" +
 	"\x06Update\x12(.permission.service.v1.UpdateMenuRequest\x1a\x16.google.protobuf.Empty\"\x00\x12L\n" +
 	"\x06Delete\x12(.permission.service.v1.DeleteMenuRequest\x1a\x16.google.protobuf.Empty\"\x00\x12N\n" +
-	"\tSyncMenus\x12'.permission.service.v1.SyncMenusRequest\x1a\x16.google.protobuf.Empty\"\x00B\xd9\x01\n" +
-	"\x19com.permission.service.v1B\tMenuProtoP\x01Z;go-wind-admin/api/gen/go/permission/service/v1;permissionpb\xa2\x02\x03PSX\xaa\x02\x15Permission.Service.V1\xca\x02\x15Permission\\Service\\V1\xe2\x02!Permission\\Service\\V1\\GPBMetadata\xea\x02\x17Permission::Service::V1b\x06proto3"
+	"\tSyncMenus\x12'.permission.service.v1.SyncMenusRequest\x1a\x16.google.protobuf.Empty\"\x00B\xd2\x01\n" +
+	"\x19com.permission.service.v1B\tMenuProtoP\x01Z4cdn-go/api/gen/go/permission/service/v1;permissionpb\xa2\x02\x03PSX\xaa\x02\x15Permission.Service.V1\xca\x02\x15Permission\\Service\\V1\xe2\x02!Permission\\Service\\V1\\GPBMetadata\xea\x02\x17Permission::Service::V1b\x06proto3"
 
 var (
 	file_permission_service_v1_menu_proto_rawDescOnce sync.Once

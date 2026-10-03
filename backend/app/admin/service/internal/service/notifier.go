@@ -3,7 +3,7 @@ package service
 import (
 	"context"
 
-	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
+	notificationV1 "cdn-go/api/gen/go/notification/service/v1"
 )
 
 // Notifier 是业务 service 唯一依赖的通知出口。

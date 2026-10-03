@@ -42,18 +42,6 @@ const system: RouteRecordRaw[] = [
       },
 
       {
-        path: 'tasks',
-        name: 'TaskManagement',
-        meta: {
-          order: 5,
-          icon: 'lucide:list-todo',
-          title: $t('menu.system.task'),
-          authority: ['sys:platform_admin', 'sys:tenant_manager'],
-        },
-        component: () => import('#/views/app/system/task/index.vue'),
-      },
-
-      {
         path: 'login-policies',
         name: 'LoginPolicyManagement',
         meta: {
@@ -99,18 +87,6 @@ const system: RouteRecordRaw[] = [
           authority: ['sys:platform_admin'],
         },
         component: () => import('#/views/app/system/server_monitor/index.vue'),
-      },
-
-      {
-        path: 'scripts',
-        name: 'ScriptManagement',
-        meta: {
-          order: 11,
-          icon: 'lucide:file-code-2',
-          title: $t('menu.system.scripts'),
-          authority: ['sys:platform_admin'],
-        },
-        component: () => import('#/views/app/system/script/index.vue'),
       },
 
       {

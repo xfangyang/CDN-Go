@@ -11,12 +11,12 @@ import (
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	onlineSessionV1 "go-wind-admin/api/gen/go/online_session/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	onlineSessionV1 "cdn-go/api/gen/go/online_session/service/v1"
 
-	"go-wind-admin/pkg/middleware/auth"
+	"cdn-go/pkg/middleware/auth"
 
-	"go-wind-admin/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data"
 )
 
 // OnlineSessionService 提供在线会话视图（基于 Redis 令牌对元数据）与强制下线能力。

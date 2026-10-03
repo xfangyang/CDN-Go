@@ -22,18 +22,18 @@ import (
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
-	"go-wind-admin/app/admin/service/internal/data"
-	"go-wind-admin/app/admin/service/internal/data/channel"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
-	"go-wind-admin/pkg/constants"
+	"cdn-go/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data/channel"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/enttest"
+	"cdn-go/pkg/constants"
 
-	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
+	notificationV1 "cdn-go/api/gen/go/notification/service/v1"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 
-	appViewer "go-wind-admin/pkg/entgo/viewer"
-	"go-wind-admin/pkg/middleware/auth"
+	appViewer "cdn-go/pkg/entgo/viewer"
+	"cdn-go/pkg/middleware/auth"
 )
 
 // fakeSender 可编排的渠道替身：记录收到的每一次投递请求，按预设返回回执或错误。

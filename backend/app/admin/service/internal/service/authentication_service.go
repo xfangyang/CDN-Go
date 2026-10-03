@@ -16,20 +16,21 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
-	"go-wind-admin/app/admin/service/internal/data"
-	"go-wind-admin/app/admin/service/internal/data/ent/privacy"
+	"cdn-go/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data/ent/privacy"
 
 	ktransport "github.com/go-kratos/kratos/v2/transport"
 	khttp "github.com/go-kratos/kratos/v2/transport/http"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
 
-	"go-wind-admin/pkg/constants"
-	appViewer "go-wind-admin/pkg/entgo/viewer"
-	"go-wind-admin/pkg/middleware/auth"
-	"go-wind-admin/pkg/netutil"
+	"cdn-go/pkg/constants"
+	appViewer "cdn-go/pkg/entgo/viewer"
+	"cdn-go/pkg/middleware/auth"
+	"cdn-go/pkg/netutil"
+	"cdn-go/pkg/singletenant"
 )
 
 // 验证码相关请求头（H5：登录强制验证码，通过 header 传递以避免改动 proto 与三套前端生成代码）。
@@ -449,6 +450,10 @@ func (s *AuthenticationService) authorizeAndEnrichUserTokenPayload(ctx context.C
 
 // resolveUserAuthority 解析用户权限信息
 func (s *AuthenticationService) resolveUserAuthority(ctx context.Context, user *identityV1.User, tokenPayload *authenticationV1.UserTokenPayload) error {
+	// R-AUTH-07: password login and refresh share the same account tenant gate.
+	if err := singletenant.Validate(uint64(user.GetTenantId())); err != nil {
+		return err
+	}
 	if user.GetStatus() != identityV1.User_NORMAL {
 		s.log.Errorf(ctx, "user [%d] is [%v]", user.GetId(), user.GetStatus())
 		return authenticationV1.ErrorForbidden("user is disabled")
@@ -499,6 +504,10 @@ func (s *AuthenticationService) doGrantTypePassword(ctx context.Context, req *au
 		tenantID = tenant.GetId()
 	}
 
+	if err := singletenant.Validate(uint64(tenantID)); err != nil {
+		return nil, err
+	}
+
 	// ===== 登录策略闸门（全局部分）：target_id 为空的策略不依赖用户身份， =====
 	// ===== 在 identifier 反查与密码校验之前拦截，被封锁的 IP 连 user 表查询都省掉。
 	// ===== 用户定向策略（target_id = userId）在取到 user 后二次检查。
@@ -543,6 +552,10 @@ func (s *AuthenticationService) doGrantTypePassword(ctx context.Context, req *au
 	user, err = s.userRepo.Get(ctx, &identityV1.GetUserRequest{QueryBy: &identityV1.GetUserRequest_Id{Id: matchedUserID}})
 	if err != nil {
 		s.log.Errorf(ctx, "get user by id [%d] failed [%s]", matchedUserID, err.Error())
+		return nil, err
+	}
+
+	if err := singletenant.Validate(uint64(user.GetTenantId())); err != nil {
 		return nil, err
 	}
 

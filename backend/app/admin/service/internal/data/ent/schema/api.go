@@ -56,8 +56,6 @@ func (Api) Fields() []ent.Field {
 				"Log", "LOG",
 				"InternalMessage", "INTERNAL_MESSAGE",
 				"File", "FILE",
-				"Task", "TASK",
-				"Ai", "AI",
 			).
 			Optional().
 			Nillable(),

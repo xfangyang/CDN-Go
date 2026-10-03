@@ -35,67 +35,12 @@ trap 'err_trap $LINENO' ERR
 # 开发者专属安装函数
 # ============================================================================
 
-# go install 统一安装方法（带已安装检测）
-# 参数: $@ - 要安装的 Go 包列表
-# 安全策略: 已安装的工具跳过，不重新安装
-go_install_packages() {
-    if [ $# -eq 0 ]; then
-        warn "go_install_packages: 没有指定要安装的包"
-        return 0
-    fi
-
-    for package in "$@"; do
-        # 从包路径提取工具名
-        # 例: google.golang.org/protobuf/cmd/protoc-gen-go@latest → protoc-gen-go
-        # 例: github.com/go-kratos/kratos/cmd/kratos/v2@latest → kratos（跳过 /vN 版本后缀）
-        local base="${package%@*}"                          # 去掉 @latest
-        local last_seg="${base##*/}"                       # 取最后一段
-        # 如果最后一段是 vN 版本后缀（如 v2, v3），则取前一段作为工具名
-        local tool_name
-        if [[ "$last_seg" =~ ^v[0-9]+$ ]]; then
-            local without_last="${base%/*}"
-            tool_name="${without_last##*/}"
-        else
-            tool_name="$last_seg"
-        fi
-
-        if command -v "$tool_name" >/dev/null 2>&1; then
-            log "  [跳过] $tool_name 已安装"
-        else
-            log "  [安装] $package"
-            if go install "$package"; then
-                success "成功安装: $tool_name"
-            else
-                warn "✗ 安装失败: $tool_name"
-            fi
-        fi
-    done
-}
-
 install_go_plugins() {
-    log "安装 Protobuf 编译器插件..."
-
-    go_install_packages \
-        "google.golang.org/protobuf/cmd/protoc-gen-go@latest" \
-        "google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest" \
-        "github.com/go-kratos/kratos/cmd/protoc-gen-go-http/v2@latest" \
-        "github.com/go-kratos/kratos/cmd/protoc-gen-go-errors/v2@latest" \
-        "github.com/google/gnostic/cmd/protoc-gen-openapi@latest" \
-        "github.com/envoyproxy/protoc-gen-validate@latest" \
-        "github.com/tx7do/go-wind-toolkit/protoc-gen-go-redact@latest" \
-        "github.com/tx7do/go-wind-toolkit/protoc-gen-typescript-http@latest"
+    "${SCRIPT_DIR}/../../../scripts/install-generation-tools.sh"
 }
 
 install_go_cli_tools() {
-    log "安装 CLI 脚手架工具..."
-
-    go_install_packages \
-        "github.com/go-kratos/kratos/cmd/kratos/v2@latest" \
-        "github.com/google/gnostic@latest" \
-        "github.com/bufbuild/buf/cmd/buf@latest" \
-        "entgo.io/ent/cmd/ent@latest" \
-        "github.com/golangci/golangci-lint/cmd/golangci-lint@latest" \
-        "github.com/tx7do/go-wind-toolkit/gowind/cmd/gow@latest"
+    "${SCRIPT_DIR}/../../../scripts/install-golangci-lint.sh"
 }
 
 install_go_dev_tools() {

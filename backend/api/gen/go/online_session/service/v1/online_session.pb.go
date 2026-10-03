@@ -7,8 +7,8 @@
 package servicev1
 
 import (
+	v1 "cdn-go/api/gen/go/authentication/service/v1"
 	_ "github.com/google/gnostic/openapiv3"
-	v1 "go-wind-admin/api/gen/go/authentication/service/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -551,8 +551,8 @@ const file_online_session_service_v1_online_session_proto_rawDesc = "" +
 	"\x1dRevokeMyOnlineSessionResponse2\x89\x02\n" +
 	"\x14OnlineSessionService\x12s\n" +
 	"\x04List\x123.online_session.service.v1.ListOnlineSessionRequest\x1a4.online_session.service.v1.ListOnlineSessionResponse\"\x00\x12|\n" +
-	"\vForceLogout\x124.online_session.service.v1.ForceLogoutSessionRequest\x1a5.online_session.service.v1.ForceLogoutSessionResponse\"\x00B\xf3\x01\n" +
-	"\x1dcom.online_session.service.v1B\x12OnlineSessionProtoP\x01Z<go-wind-admin/api/gen/go/online_session/service/v1;servicev1\xa2\x02\x03OSX\xaa\x02\x18OnlineSession.Service.V1\xca\x02\x18OnlineSession\\Service\\V1\xe2\x02$OnlineSession\\Service\\V1\\GPBMetadata\xea\x02\x1aOnlineSession::Service::V1b\x06proto3"
+	"\vForceLogout\x124.online_session.service.v1.ForceLogoutSessionRequest\x1a5.online_session.service.v1.ForceLogoutSessionResponse\"\x00B\xec\x01\n" +
+	"\x1dcom.online_session.service.v1B\x12OnlineSessionProtoP\x01Z5cdn-go/api/gen/go/online_session/service/v1;servicev1\xa2\x02\x03OSX\xaa\x02\x18OnlineSession.Service.V1\xca\x02\x18OnlineSession\\Service\\V1\xe2\x02$OnlineSession\\Service\\V1\\GPBMetadata\xea\x02\x1aOnlineSession::Service::V1b\x06proto3"
 
 var (
 	file_online_session_service_v1_online_session_proto_rawDescOnce sync.Once

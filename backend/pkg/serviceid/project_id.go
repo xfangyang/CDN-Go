@@ -1,5 +1,5 @@
 package serviceid
 
 const (
-	ProjectName = "gowind"
+	ProjectName = "cdn-go"
 )

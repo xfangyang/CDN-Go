@@ -29,21 +29,14 @@
     "user": "用户管理",
     "userDetail": "用户详情"
   },
-  "tenant": {
-    "moduleName": "租户管理",
-    "member": "租户列表",
-    "plan": "套餐管理"
-  },
   "system": {
     "moduleName": "系统管理",
     "dict": "字典管理",
-    "task": "任务管理",
     "file": "文件管理",
     "loginPolicy": "登录策略",
     "language": "语言管理",
     "onlineSessions": "在线用户",
     "serverMonitor": "服务监控",
-    "scripts": "脚本管理",
     "config": "参数管理",
     "accessKeys": "OpenAPI 凭证"
   },
@@ -68,13 +61,5 @@
     "internalMessage": "消息管理",
     "internalMessageCategory": "消息分类",
     "inbox": "收件箱"
-  },
-  "ai": {
-    "moduleName": "AI 助手",
-    "chat": "AI 助手",
-    "providers": "AI 提供商",
-    "knowledge": "知识库",
-    "query": "智能问数",
-    "usage": "用量统计"
   }
 }

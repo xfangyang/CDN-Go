@@ -12,8 +12,8 @@ import (
 	"github.com/go-kratos/kratos/v2/transport"
 	"github.com/go-kratos/kratos/v2/transport/http"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	"go-wind-admin/pkg/audit"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	"cdn-go/pkg/audit"
 )
 
 // reqBodyKey 携带 pre-handler 快照的 JSON 写请求体，供 post-handler 审计解析。

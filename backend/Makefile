@@ -27,25 +27,9 @@ env:
 # initialize develop environment
 init: plugin cli
 
-# install protoc plugin
-plugin:
-	go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
-	go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
-	go install github.com/go-kratos/kratos/cmd/protoc-gen-go-http/v2@latest
-	go install github.com/go-kratos/kratos/cmd/protoc-gen-go-errors/v2@latest
-	go install github.com/google/gnostic/cmd/protoc-gen-openapi@latest
-	go install github.com/envoyproxy/protoc-gen-validate@latest
-	go install github.com/tx7do/go-wind-toolkit/protoc-gen-go-redact@latest
-	go install github.com/tx7do/go-wind-toolkit/protoc-gen-typescript-http@latest
-
-# install cli tools
-cli:
-	go install github.com/go-kratos/kratos/cmd/kratos/v2@latest
-	go install github.com/google/gnostic@latest
-	go install github.com/bufbuild/buf/cmd/buf@latest
-	go install entgo.io/ent/cmd/ent@latest
-	go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
-	go install github.com/tx7do/go-wind-toolkit/gowind/cmd/gow@latest
+# Use the same fixed, verified toolchain as the root gate.
+plugin cli:
+	$(MAKE) -C .. tools
 
 # download dependencies of module
 dep:
@@ -65,11 +49,12 @@ cover:
 
 # run static analysis
 vet:
-	go vet
+	go vet ./...
 
 # run lint
 lint:
-	golangci-lint run
+	../scripts/install-golangci-lint.sh
+	../bin/golangci-lint run --config .golangci.yml --max-issues-per-linter=0 --max-same-issues=0
 
 # generate ent code
 ent:
@@ -98,9 +83,7 @@ openapi:
 # generate protobuf api Typescript code
 ts:
 	cd api && \
-	buf generate --template buf.vue-vben.admin.typescript.gen.yaml && \
-	buf generate --template buf.vue-element.admin.typescript.gen.yaml && \
-	buf generate --template buf.react.admin.typescript.gen.yaml
+	buf generate --template buf.vue-vben.admin.typescript.gen.yaml
 
 # build all service applications
 build: api openapi

@@ -43,7 +43,7 @@ describe('fileUploader', () => {
         // 不应手动设置 Content-Type：浏览器发送 FormData 时会自动生成
         // 带 boundary 的 'multipart/form-data; boundary=...'，
         // 手动写死会导致 boundary 丢失，后端无法解析。
-        headers: {},
+        headers: { 'Content-Type': null },
       },
     );
   });
@@ -73,9 +73,9 @@ describe('fileUploader', () => {
       url,
       expect.any(FormData),
       {
-        // 调用方传入的自定义 header 原样保留，但不应注入 Content-Type
-        // （由浏览器自动生成带 boundary 的值）。
+        // 保留自定义 header，并覆盖客户端的默认 Content-Type。
         headers: {
+          'Content-Type': null,
           'Custom-Header': 'value',
         },
       },
@@ -103,7 +103,7 @@ describe('fileUploader', () => {
       headers: { 'Content-Type': 'multipart/form-data' },
     } as AxiosRequestConfig);
     const calledArgs = (mockAxiosInstance.post as any).mock.calls[0];
-    expect(calledArgs[2].headers['Content-Type']).toBeUndefined();
+    expect(calledArgs[2].headers['Content-Type']).toBeNull();
   });
 
   it('should handle errors gracefully', async () => {

@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	"cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // TestServerMonitorRepoSqlite_GetInfoWithDatabase 验证 GetInfo 的聚合：

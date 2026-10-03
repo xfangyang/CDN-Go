@@ -8,7 +8,6 @@ import (
 	"github.com/go-kratos/kratos/v2/middleware/logging"
 	"github.com/go-kratos/kratos/v2/middleware/recovery"
 	"github.com/go-kratos/kratos/v2/middleware/selector"
-	"github.com/go-kratos/kratos/v2/middleware/validate"
 	"github.com/go-kratos/kratos/v2/transport/http"
 
 	authz "github.com/tx7do/kratos-authz/middleware"
@@ -19,17 +18,18 @@ import (
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 	"github.com/tx7do/kratos-bootstrap/rpc"
 
-	"go-wind-admin/app/admin/service/cmd/server/assets"
-	"go-wind-admin/app/admin/service/internal/data"
-	"go-wind-admin/app/admin/service/internal/service"
+	"cdn-go/app/admin/service/cmd/server/assets"
+	"cdn-go/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/service"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	auditV1 "go-wind-admin/api/gen/go/audit/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	auditV1 "cdn-go/api/gen/go/audit/service/v1"
 
-	"go-wind-admin/pkg/authorizer"
-	appViewer "go-wind-admin/pkg/entgo/viewer"
-	"go-wind-admin/pkg/middleware/auth"
-	applogging "go-wind-admin/pkg/middleware/logging"
+	"cdn-go/pkg/authorizer"
+	appViewer "cdn-go/pkg/entgo/viewer"
+	"cdn-go/pkg/middleware/auth"
+	applogging "cdn-go/pkg/middleware/logging"
+	"cdn-go/pkg/middleware/validate"
 )
 
 // NewRestMiddleware 创建中间件
@@ -127,7 +127,6 @@ func NewRestServer(
 	loginPolicyService *service.LoginPolicyService,
 
 	portalService *service.AdminPortalService,
-	taskService *service.TaskService,
 
 	fileService *service.FileService,
 	fileTransferService *service.FileTransferService,
@@ -136,10 +135,6 @@ func NewRestServer(
 	dictEntryService *service.DictEntryService,
 	languageService *service.LanguageService,
 
-	tenantService *service.TenantService,
-	planService *service.PlanService,
-	planQuotaService *service.PlanQuotaService,
-	planModuleService *service.PlanModuleService,
 	userService *service.UserService,
 	userProfileService *service.UserProfileService,
 	roleService *service.RoleService,
@@ -168,21 +163,10 @@ func NewRestServer(
 	internalMessageCategoryService *service.InternalMessageCategoryService,
 	internalMessageRecipientService *service.InternalMessageRecipientService,
 
-	scriptService *service.ScriptService,
-	scriptLogService *service.ScriptLogService,
-
 	// register:param ── 新模块服务形参在此行后注册(make register 工具锚点,勿删)
 	notificationRuleService *service.NotificationRuleService,
 	accessKeyService *service.AccessKeyService,
 	configService *service.ConfigService,
-	aiProviderService *service.AiProviderService,
-	aiConversationService *service.AiConversationService,
-	aiMessageService *service.AiMessageService,
-	aiUsageLogService *service.AiUsageLogService,
-	aiKnowledgeService *service.AiKnowledgeService,
-	aiChatService *service.AiChatService,
-	aiQueryService *service.AiQueryService,
-	aiContentService *service.AiContentService,
 ) (*http.Server, error) {
 	cfg := ctx.GetConfig()
 
@@ -206,7 +190,6 @@ func NewRestServer(
 	adminV1.RegisterUserProfileServiceHTTPServer(srv, userProfileService)
 
 	adminV1.RegisterAdminPortalServiceHTTPServer(srv, portalService)
-	adminV1.RegisterTaskServiceHTTPServer(srv, taskService)
 	adminV1.RegisterLoginPolicyServiceHTTPServer(srv, loginPolicyService)
 
 	adminV1.RegisterDictTypeServiceHTTPServer(srv, dictTypeService)
@@ -228,10 +211,6 @@ func NewRestServer(
 	adminV1.RegisterOrgUnitServiceHTTPServer(srv, orgUnitService)
 	adminV1.RegisterRoleServiceHTTPServer(srv, roleService)
 	adminV1.RegisterPositionServiceHTTPServer(srv, positionService)
-	adminV1.RegisterTenantServiceHTTPServer(srv, tenantService)
-	adminV1.RegisterPlanServiceHTTPServer(srv, planService)
-	adminV1.RegisterPlanQuotaServiceHTTPServer(srv, planQuotaService)
-	adminV1.RegisterPlanModuleServiceHTTPServer(srv, planModuleService)
 
 	adminV1.RegisterLoginAuditLogServiceHTTPServer(srv, loginAuditLogService)
 	adminV1.RegisterApiAuditLogServiceHTTPServer(srv, apiAuditLogService)
@@ -255,26 +234,15 @@ func NewRestServer(
 	adminV1.RegisterInternalMessageCategoryServiceHTTPServer(srv, internalMessageCategoryService)
 	adminV1.RegisterInternalMessageRecipientServiceHTTPServer(srv, internalMessageRecipientService)
 
-	adminV1.RegisterScriptServiceHTTPServer(srv, scriptService)
-	adminV1.RegisterScriptLogServiceHTTPServer(srv, scriptLogService)
-
 	// register:route ── 新模块路由在此行后注册(make register 工具锚点,勿删)
 	adminV1.RegisterNotificationRuleServiceHTTPServer(srv, notificationRuleService)
 	adminV1.RegisterAccessKeyServiceHTTPServer(srv, accessKeyService)
 	adminV1.RegisterConfigServiceHTTPServer(srv, configService)
-	adminV1.RegisterAiProviderServiceHTTPServer(srv, aiProviderService)
-	adminV1.RegisterAiConversationServiceHTTPServer(srv, aiConversationService)
-	adminV1.RegisterAiMessageServiceHTTPServer(srv, aiMessageService)
-	adminV1.RegisterAiUsageLogServiceHTTPServer(srv, aiUsageLogService)
-	adminV1.RegisterAiKnowledgeBaseServiceHTTPServer(srv, aiKnowledgeService)
-	adminV1.RegisterAiQueryServiceHTTPServer(srv, aiQueryService)
-	adminV1.RegisterAiContentServiceHTTPServer(srv, aiContentService)
-	adminV1.RegisterAiChatServiceHTTPServer(srv, aiChatService)
 
 	if cfg.GetServer().GetRest().GetEnableSwagger() {
 		swaggerUI.RegisterSwaggerUIServerWithOption(
 			srv,
-			swaggerUI.WithTitle("GoWind Admin"),
+			swaggerUI.WithTitle("CDN-Go"),
 			swaggerUI.WithMemoryData(assets.OpenApiData, "yaml"),
 		)
 	}

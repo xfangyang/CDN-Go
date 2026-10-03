@@ -1,7 +1,7 @@
 package constants
 
 import (
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
 )
 
 // ServiceTagToBusinessModule 将 OpenAPI tag 名（gRPC 服务名）映射到业务功能模块。
@@ -33,18 +33,9 @@ var ServiceTagToBusinessModule = map[string]identityV1.Module{
 	"LanguageService":     identityV1.Module_SYSTEM,
 	"FileService":         identityV1.Module_FILE,
 	"FileTransferService": identityV1.Module_FILE,
-	"TaskService":         identityV1.Module_TASK,
 	"LoginPolicyService":  identityV1.Module_SYSTEM,
 	"ConfigService":       identityV1.Module_SYSTEM,
 	"AccessKeyService":    identityV1.Module_SYSTEM,
-
-	"AiProviderService":      identityV1.Module_AI,
-	"AiConversationService":  identityV1.Module_AI,
-	"AiMessageService":       identityV1.Module_AI,
-	"AiChatService":          identityV1.Module_AI,
-	"AiUsageLogService":      identityV1.Module_AI,
-	"AiKnowledgeBaseService": identityV1.Module_AI,
-	"AiQueryService":         identityV1.Module_AI,
 
 	"TenantService":    identityV1.Module_TENANT,
 	"PlanService":      identityV1.Module_TENANT,

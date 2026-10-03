@@ -12,11 +12,11 @@ import (
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	crudViewer "github.com/tx7do/go-crud/viewer"
 
-	internalMessageV1 "go-wind-admin/api/gen/go/internal_message/service/v1"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	entInternalMessageRecipient "go-wind-admin/app/admin/service/internal/data/ent/internalmessagerecipient"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
-	appViewer "go-wind-admin/pkg/entgo/viewer"
+	internalMessageV1 "cdn-go/api/gen/go/internal_message/service/v1"
+	"cdn-go/app/admin/service/internal/data/ent"
+	entInternalMessageRecipient "cdn-go/app/admin/service/internal/data/ent/internalmessagerecipient"
+	"cdn-go/app/admin/service/internal/data/enttest"
+	appViewer "cdn-go/pkg/entgo/viewer"
 )
 
 // newInternalMessageRecipientRepoSqlite 用 enttest helper 构造一个可直接做 CRUD 的

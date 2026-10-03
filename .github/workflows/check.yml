@@ -1,0 +1,33 @@
+name: Check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.12.0
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.18.0
+          run_install: false
+      - name: Install frontend dependencies
+        run: pnpm --dir frontend/admin/vue-vben install --frozen-lockfile
+      - name: Install Chromium
+        run: pnpm --dir frontend/admin/vue-vben exec playwright install --with-deps chromium
+      # make tools pins golangci-lint 2.14.0 and verifies its release SHA256.
+      - name: Complete gate
+        run: make check

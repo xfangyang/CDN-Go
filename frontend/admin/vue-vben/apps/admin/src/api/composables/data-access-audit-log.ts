@@ -164,10 +164,6 @@ export const dataAccessAuditLogCategoryList = computed(() => [
     label: t('enum.dataAccessAuditLog.dataCategory.ACCESS_CONTROL'),
   },
   {
-    value: 'TENANT_DATA',
-    label: t('enum.dataAccessAuditLog.dataCategory.TENANT_DATA'),
-  },
-  {
     value: 'MESSAGE_DATA',
     label: t('enum.dataAccessAuditLog.dataCategory.MESSAGE_DATA'),
   },
@@ -189,7 +185,6 @@ const DATA_ACCESS_AUDIT_LOG_CATEGORY_COLOR_MAP: Record<
   USER_DATA: 'blue',
   ORG_DATA: 'cyan',
   ACCESS_CONTROL: 'purple',
-  TENANT_DATA: 'geekblue',
   MESSAGE_DATA: 'green',
   AUDIT_LOG: 'orange',
   SYSTEM_CONFIG: 'default',

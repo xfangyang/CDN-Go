@@ -21,20 +21,20 @@ import (
 
 	"github.com/tx7do/go-utils/mapper"
 
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/internalmessage"
-	"go-wind-admin/app/admin/service/internal/data/ent/internalmessagerecipient"
-	"go-wind-admin/app/admin/service/internal/data/ent/orgunit"
-	"go-wind-admin/app/admin/service/internal/data/ent/permission"
-	"go-wind-admin/app/admin/service/internal/data/ent/role"
-	"go-wind-admin/app/admin/service/internal/data/ent/rolemetadata"
-	"go-wind-admin/app/admin/service/internal/data/ent/rolepermission"
-	"go-wind-admin/app/admin/service/internal/data/ent/tenant"
-	"go-wind-admin/app/admin/service/internal/data/ent/userorgunit"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/internalmessage"
+	"cdn-go/app/admin/service/internal/data/ent/internalmessagerecipient"
+	"cdn-go/app/admin/service/internal/data/ent/orgunit"
+	"cdn-go/app/admin/service/internal/data/ent/permission"
+	"cdn-go/app/admin/service/internal/data/ent/role"
+	"cdn-go/app/admin/service/internal/data/ent/rolemetadata"
+	"cdn-go/app/admin/service/internal/data/ent/rolepermission"
+	"cdn-go/app/admin/service/internal/data/ent/tenant"
+	"cdn-go/app/admin/service/internal/data/ent/userorgunit"
 
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
-	internalMessageV1 "go-wind-admin/api/gen/go/internal_message/service/v1"
-	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	internalMessageV1 "cdn-go/api/gen/go/internal_message/service/v1"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
 )
 
 // NewTenantRepoForTest 逐字段复刻 tenant_repo.go 的 NewTenantRepo（log 换 NopLogger）。

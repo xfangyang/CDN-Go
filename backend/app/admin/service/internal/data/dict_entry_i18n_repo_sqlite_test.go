@@ -10,11 +10,11 @@ import (
 
 	entCrud "github.com/tx7do/go-crud/entgo"
 
-	dictV1 "go-wind-admin/api/gen/go/dict/service/v1"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/dictentry"
-	"go-wind-admin/app/admin/service/internal/data/ent/dictentryi18n"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	dictV1 "cdn-go/api/gen/go/dict/service/v1"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/dictentry"
+	"cdn-go/app/admin/service/internal/data/ent/dictentryi18n"
+	"cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // newDictEntryI18nRepoSqlite 在给定 enttest client 上白盒构造 DictEntryI18nRepo，

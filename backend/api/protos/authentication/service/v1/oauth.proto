@@ -2,12 +2,10 @@
 
 package authentication.service.v1;
 
-import "gnostic/openapi/v3/annotations.proto";
 
 import "google/protobuf/empty.proto";
 import "google/protobuf/timestamp.proto";
 
-import "google/api/annotations.proto";
 import "google/api/field_behavior.proto";
 
 import "authentication/service/v1/user_credential.proto";

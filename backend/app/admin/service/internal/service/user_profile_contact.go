@@ -8,11 +8,11 @@ import (
 	"github.com/tx7do/go-utils/trans"
 	"google.golang.org/protobuf/types/known/emptypb"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
-	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
-	"go-wind-admin/pkg/mailtext"
-	"go-wind-admin/pkg/middleware/auth"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	notificationV1 "cdn-go/api/gen/go/notification/service/v1"
+	"cdn-go/pkg/mailtext"
+	"cdn-go/pkg/middleware/auth"
 )
 
 // sendContactVCode 向指定邮箱发送业务验证码（绑定联系方式场景）。

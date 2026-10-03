@@ -6,7 +6,7 @@ import (
 
 	"github.com/jinzhu/inflection"
 
-	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
 )
 
 func permBaseFromPath(p string) string {

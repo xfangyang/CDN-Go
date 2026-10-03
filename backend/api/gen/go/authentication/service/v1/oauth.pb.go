@@ -7,7 +7,6 @@
 package authenticationpb
 
 import (
-	_ "github.com/google/gnostic/openapiv3"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -1547,7 +1546,7 @@ var File_authentication_service_v1_oauth_proto protoreflect.FileDescriptor
 
 const file_authentication_service_v1_oauth_proto_rawDesc = "" +
 	"\n" +
-	"%authentication/service/v1/oauth.proto\x12\x19authentication.service.v1\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a/authentication/service/v1/user_credential.proto\"\xd2\x01\n" +
+	"%authentication/service/v1/oauth.proto\x12\x19authentication.service.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a/authentication/service/v1/user_credential.proto\"\xd2\x01\n" +
 	"\n" +
 	"OAuthToken\x12!\n" +
 	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\x12(\n" +
@@ -1740,9 +1739,9 @@ const file_authentication_service_v1_oauth_proto_rawDesc = "" +
 	"\x11RefreshOAuthToken\x123.authentication.service.v1.RefreshOAuthTokenRequest\x1a4.authentication.service.v1.RefreshOAuthTokenResponse\"\x00\x12\x80\x01\n" +
 	"\x11ExchangeOAuthCode\x123.authentication.service.v1.ExchangeOAuthCodeRequest\x1a4.authentication.service.v1.ExchangeOAuthCodeResponse\"\x00\x12t\n" +
 	"\rListProviders\x12/.authentication.service.v1.ListProvidersRequest\x1a0.authentication.service.v1.ListProvidersResponse\"\x00\x12{\n" +
-	"\x13GetProviderMetadata\x125.authentication.service.v1.GetProviderMetadataRequest\x1a+.authentication.service.v1.ProviderMetadata\"\x00B\xf6\x01\n" +
+	"\x13GetProviderMetadata\x125.authentication.service.v1.GetProviderMetadataRequest\x1a+.authentication.service.v1.ProviderMetadata\"\x00B\xef\x01\n" +
 	"\x1dcom.authentication.service.v1B\n" +
-	"OauthProtoP\x01ZCgo-wind-admin/api/gen/go/authentication/service/v1;authenticationpb\xa2\x02\x03ASX\xaa\x02\x19Authentication.Service.V1\xca\x02\x19Authentication\\Service\\V1\xe2\x02%Authentication\\Service\\V1\\GPBMetadata\xea\x02\x1bAuthentication::Service::V1b\x06proto3"
+	"OauthProtoP\x01Z<cdn-go/api/gen/go/authentication/service/v1;authenticationpb\xa2\x02\x03ASX\xaa\x02\x19Authentication.Service.V1\xca\x02\x19Authentication\\Service\\V1\xe2\x02%Authentication\\Service\\V1\\GPBMetadata\xea\x02\x1bAuthentication::Service::V1b\x06proto3"
 
 var (
 	file_authentication_service_v1_oauth_proto_rawDescOnce sync.Once

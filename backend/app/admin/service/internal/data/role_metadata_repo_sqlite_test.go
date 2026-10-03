@@ -9,10 +9,10 @@ import (
 	"github.com/tx7do/go-utils/trans"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
-	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	entRoleMetadata "go-wind-admin/app/admin/service/internal/data/ent/rolemetadata"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
+	"cdn-go/app/admin/service/internal/data/ent"
+	entRoleMetadata "cdn-go/app/admin/service/internal/data/ent/rolemetadata"
+	"cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // newRoleMetadataRepoSqlite 用 enttest helper 构造一个可直接做 CRUD 的 RoleMetadataRepo。

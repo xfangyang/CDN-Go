@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package cdn.conf.v1;
+
+// StorageConfig is scanned from the complete application configuration.
+message StorageConfig {
+  Storage storage = 1;
+}
+
+message Storage {
+  // Empty selects the production default /opt/cdn-go/data/files.
+  string root_dir = 1;
+}

@@ -7,8 +7,8 @@
 package adminpb
 
 import (
+	v11 "cdn-go/api/gen/go/identity/service/v1"
 	v1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
-	v11 "go-wind-admin/api/gen/go/identity/service/v1"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -34,9 +34,9 @@ const file_admin_service_v1_i_plan_proto_rawDesc = "" +
 	"\x03Get\x12#.identity.service.v1.GetPlanRequest\x1a\x19.identity.service.v1.Plan\"\x1c\x82\xd3\xe4\x93\x02\x16\x12\x14/admin/v1/plans/{id}\x12d\n" +
 	"\x06Create\x12&.identity.service.v1.CreatePlanRequest\x1a\x16.google.protobuf.Empty\"\x1a\x82\xd3\xe4\x93\x02\x14:\x01*\"\x0f/admin/v1/plans\x12i\n" +
 	"\x06Update\x12&.identity.service.v1.UpdatePlanRequest\x1a\x16.google.protobuf.Empty\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\x1a\x14/admin/v1/plans/{id}\x12a\n" +
-	"\x06Delete\x12&.identity.service.v1.DeletePlanRequest\x1a\x16.google.protobuf.Empty\"\x17\x82\xd3\xe4\x93\x02\x11*\x0f/admin/v1/plansB\xb7\x01\n" +
+	"\x06Delete\x12&.identity.service.v1.DeletePlanRequest\x1a\x16.google.protobuf.Empty\"\x17\x82\xd3\xe4\x93\x02\x11*\x0f/admin/v1/plansB\xb0\x01\n" +
 	"\x14com.admin.service.v1B\n" +
-	"IPlanProtoP\x01Z1go-wind-admin/api/gen/go/admin/service/v1;adminpb\xa2\x02\x03ASX\xaa\x02\x10Admin.Service.V1\xca\x02\x10Admin\\Service\\V1\xe2\x02\x1cAdmin\\Service\\V1\\GPBMetadata\xea\x02\x12Admin::Service::V1b\x06proto3"
+	"IPlanProtoP\x01Z*cdn-go/api/gen/go/admin/service/v1;adminpb\xa2\x02\x03ASX\xaa\x02\x10Admin.Service.V1\xca\x02\x10Admin\\Service\\V1\xe2\x02\x1cAdmin\\Service\\V1\\GPBMetadata\xea\x02\x12Admin::Service::V1b\x06proto3"
 
 var file_admin_service_v1_i_plan_proto_goTypes = []any{
 	(*v1.PagingRequest)(nil),      // 0: pagination.PagingRequest

@@ -22,9 +22,9 @@ import (
 	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 
-	"go-wind-admin/pkg/jwt"
+	"cdn-go/pkg/jwt"
 )
 
 // devSamplePrivateKeyFingerprint 是 configs/auth.yaml 内置开发示例 RSA 私钥的
@@ -37,13 +37,13 @@ func applyJwtKeyOverrides(logHelper *bLogger.Helper, jwtCfg *conf.Authentication
 	if jwtCfg == nil {
 		return jwtCfg
 	}
-	if v := os.Getenv("GWA_AUTH_JWT_PRIVATE_KEY"); v != "" {
+	if v := os.Getenv("CDN_GO_AUTH_JWT_PRIVATE_KEY"); v != "" {
 		jwtCfg.PrivateKey = trans.Ptr(v)
 	}
-	if v := os.Getenv("GWA_AUTH_JWT_PUBLIC_KEY"); v != "" {
+	if v := os.Getenv("CDN_GO_AUTH_JWT_PUBLIC_KEY"); v != "" {
 		jwtCfg.PublicKey = trans.Ptr(v)
 	}
-	if v := os.Getenv("GWA_AUTH_JWT_KEY"); v != "" {
+	if v := os.Getenv("CDN_GO_AUTH_JWT_KEY"); v != "" {
 		jwtCfg.Key = v
 	}
 
@@ -51,7 +51,7 @@ func applyJwtKeyOverrides(logHelper *bLogger.Helper, jwtCfg *conf.Authentication
 		// 仅打醒目告警，不阻断启动——测试/本地环境普遍沿用示例密钥，
 		// 强行 panic 会断掉开发与联调链路。生产替换由部署流程保证。
 		logHelper.Warnf(context.Background(), "⚠️ configs/auth.yaml 中的开发示例 JWT 私钥仍在生效，生产环境必须替换："+
-			"通过环境变量 GWA_AUTH_JWT_PRIVATE_KEY / GWA_AUTH_JWT_PUBLIC_KEY 注入，"+
+			"通过环境变量 CDN_GO_AUTH_JWT_PRIVATE_KEY / CDN_GO_AUTH_JWT_PUBLIC_KEY 注入，"+
 			"或修改 yaml（生成命令见 auth.yaml 内注释）。")
 	}
 	return jwtCfg
@@ -90,8 +90,8 @@ func NewAuthenticator(
 	logHelper := ctx.NewLoggerHelper("authenticator/data/authentication-service")
 
 	// 密钥注入与安全检查：
-	// 1) 环境变量优先于 yaml——生产环境应通过 GWA_AUTH_JWT_PRIVATE_KEY /
-	//    GWA_AUTH_JWT_PUBLIC_KEY（非对称）或 GWA_AUTH_JWT_KEY（对称）注入密钥，
+	// 1) 环境变量优先于 yaml——生产环境应通过 CDN_GO_AUTH_JWT_PRIVATE_KEY /
+	//    CDN_GO_AUTH_JWT_PUBLIC_KEY（非对称）或 CDN_GO_AUTH_JWT_KEY（对称）注入密钥，
 	//    避免 yaml 中的开发示例密钥被带入生产。
 	// 2) 检测到开发示例私钥仍生效时打醒目告警（不阻断启动，避免断开发/测试链路）。
 	jwtCfg = applyJwtKeyOverrides(logHelper, jwtCfg)

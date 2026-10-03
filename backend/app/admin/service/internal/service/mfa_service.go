@@ -16,24 +16,26 @@ import (
 
 	ktransport "github.com/go-kratos/kratos/v2/transport"
 	khttp "github.com/go-kratos/kratos/v2/transport/http"
-	"go-wind-admin/app/admin/service/internal/data"
-	"go-wind-admin/app/admin/service/internal/data/ent/privacy"
-	"go-wind-admin/app/admin/service/internal/data/ent/usermfafactor"
+	"cdn-go/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data/ent/privacy"
+	"cdn-go/app/admin/service/internal/data/ent/usermfafactor"
 
-	"go-wind-admin/pkg/middleware/auth"
-	"go-wind-admin/pkg/netutil"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	"cdn-go/pkg/middleware/auth"
+	"cdn-go/pkg/netutil"
+	"cdn-go/pkg/singletenant"
 
 	"github.com/tx7do/go-crud/viewer"
 
 	"github.com/pquerna/otp"
 	otpTotp "github.com/pquerna/otp/totp"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 )
 
 const (
 	// mfaTotpIssuer TOTP otpauth URI 中的发行方标识（认证器 App 内展示归属）。
-	mfaTotpIssuer = "GoWindAdmin"
+	mfaTotpIssuer = "CDN-Go"
 	// mfaTotpSkew 允许的时间窗口偏移（±1 个 30s 周期），防客户端/服务端时钟小幅漂移。
 	mfaTotpSkew = 1
 )
@@ -249,6 +251,23 @@ func (s *MfaService) VerifyMFAChallenge(ctx context.Context, req *authentication
 	}
 	uid := payload.GetUserId()
 	tid := payload.GetTenantId()
+
+	// R-AUTH-07: reject legacy challenges and accounts changed after the password step.
+	if err := singletenant.Validate(uint64(tid)); err != nil {
+		s.mfaChallengeCache.ConsumeLoginChallenge(ctx, req.GetOperationId())
+		return nil, err
+	}
+	user, err := s.userRepo.Get(ctx, &identityV1.GetUserRequest{QueryBy: &identityV1.GetUserRequest_Id{Id: uid}})
+	if err != nil {
+		return nil, err
+	}
+	if err = singletenant.Validate(uint64(user.GetTenantId())); err != nil {
+		s.mfaChallengeCache.ConsumeLoginChallenge(ctx, req.GetOperationId())
+		return nil, err
+	}
+	if user.GetStatus() != identityV1.User_NORMAL {
+		return nil, authenticationV1.ErrorForbidden("user is disabled")
+	}
 
 	// 取该用户 ENABLED 的 TOTP 因子并解密 secret
 	factorId, plainSecret, err := s.mfaFactorRepo.FindEnabledTotpForUser(ctx, tid, uid)

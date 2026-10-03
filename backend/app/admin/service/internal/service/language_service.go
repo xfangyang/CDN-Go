@@ -10,14 +10,14 @@ import (
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 	"google.golang.org/protobuf/types/known/emptypb"
 
-	"go-wind-admin/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	dictV1 "go-wind-admin/api/gen/go/dict/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	dictV1 "cdn-go/api/gen/go/dict/service/v1"
 
-	"go-wind-admin/pkg/constants"
-	appViewer "go-wind-admin/pkg/entgo/viewer"
-	"go-wind-admin/pkg/middleware/auth"
+	"cdn-go/pkg/constants"
+	appViewer "cdn-go/pkg/entgo/viewer"
+	"cdn-go/pkg/middleware/auth"
 )
 
 type LanguageService struct {

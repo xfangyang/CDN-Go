@@ -16,7 +16,7 @@ import (
 )
 
 // TestSignData_UninitializedGlobalEncryptor 全局加密器未初始化
-// （GOWIND_CRYPTO_KEY 未配置）时签名能力必须显式报错：签名即凭证，
+// （CDN_GO_CRYPTO_KEY 未配置）时签名能力必须显式报错：签名即凭证，
 // 降级为"无签名"会让签名 URL 的消费方失去校验依据；
 // 校验侧同步必须整体判定失败而非放行。
 func TestSignData_UninitializedGlobalEncryptor(t *testing.T) {

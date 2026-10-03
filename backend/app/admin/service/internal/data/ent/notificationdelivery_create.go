@@ -3,10 +3,10 @@
 package ent
 
 import (
+	"cdn-go/app/admin/service/internal/data/ent/notificationdelivery"
 	"context"
 	"errors"
 	"fmt"
-	"go-wind-admin/app/admin/service/internal/data/ent/notificationdelivery"
 	"time"
 
 	"entgo.io/ent/dialect/sql"

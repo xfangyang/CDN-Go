@@ -7,10 +7,10 @@
 package adminpb
 
 import (
+	v1 "cdn-go/api/gen/go/redis_cache/service/v1"
 	context "context"
 	http "github.com/go-kratos/kratos/v2/transport/http"
 	binding "github.com/go-kratos/kratos/v2/transport/http/binding"
-	v1 "go-wind-admin/api/gen/go/redis_cache/service/v1"
 )
 
 // This is a compile-time assertion to ensure that this generated file
@@ -29,10 +29,10 @@ type RedisCacheMonitorServiceHTTPServer interface {
 
 func RegisterRedisCacheMonitorServiceHTTPServer(s *http.Server, srv RedisCacheMonitorServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/admin/v1/redis-cache-monitor", _RedisCacheMonitorService_Get25_HTTP_Handler(srv))
+	r.GET("/admin/v1/redis-cache-monitor", _RedisCacheMonitorService_Get22_HTTP_Handler(srv))
 }
 
-func _RedisCacheMonitorService_Get25_HTTP_Handler(srv RedisCacheMonitorServiceHTTPServer) func(ctx http.Context) error {
+func _RedisCacheMonitorService_Get22_HTTP_Handler(srv RedisCacheMonitorServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.GetRedisCacheMonitorRequest
 		if err := ctx.BindQuery(&in); err != nil {

@@ -1,24 +1,17 @@
-//go:build !gorm_backend
-// +build !gorm_backend
-
 package main
 
 import (
-	"context"
-	"fmt"
-
 	"github.com/go-kratos/kratos/v2"
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 
-	"go-wind-admin/app/admin/service/internal/data"
-	"go-wind-admin/app/admin/service/internal/data/channel"
-	"go-wind-admin/app/admin/service/internal/server"
-	"go-wind-admin/app/admin/service/internal/service"
-	"go-wind-admin/pkg/authorizer"
+	"cdn-go/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data/channel"
+	"cdn-go/app/admin/service/internal/server"
+	"cdn-go/app/admin/service/internal/service"
+	"cdn-go/pkg/authorizer"
 )
 
-// initApp 手写装配整个应用,是 Ent 后端构建(!gorm_backend)的依赖注入点。
-// GORM 后端见平行文件 wiring_gorm.go(gorm_backend),两者仅仓储层互斥,其余小节同构。
+// initApp 手写装配整个应用，使用 Ent 仓储。
 // initApp assembles the whole application by hand — the wiring point of the Ent build.
 //
 // 装配严格单向分层,自上而下的阅读顺序即依赖方向:
@@ -61,7 +54,18 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	}
 	cleanups = append(cleanups, cleanupEnt)
 
-	minioClient := data.NewMinIoClient(ctx)
+	fileStore, cleanupFileStore, err := data.NewFileStore(ctx)
+	if err != nil {
+		rollback()
+		return nil, nil, err
+	}
+	cleanups = append(cleanups, cleanupFileStore)
+	taskQueue, cleanupTaskQueue, err := data.NewTaskQueue(ctx)
+	if err != nil {
+		rollback()
+		return nil, nil, err
+	}
+	cleanups = append(cleanups, cleanupTaskQueue)
 
 	// 认证基建:令牌缓存 → 认证器 → 访问令牌校验器。
 	clientType := data.NewClientType()
@@ -94,7 +98,7 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	orgUnitRepo := data.NewOrgUnitRepo(ctx, entClient, userOrgUnitRepo)
 	positionRepo := data.NewPositionRepo(ctx, entClient)
 	tenantRepo := data.NewTenantRepo(ctx, entClient)
-	tenantUsageRepo := data.NewTenantUsageRepo(ctx, entClient, authenticator)
+	planModuleRepo := data.NewPlanModuleRepo(ctx, entClient)
 
 	// RBAC:权限 → 角色(聚合权限),Api/Menu 为权限挂载点
 	permissionApiRepo := data.NewPermissionApiRepo(ctx, entClient)
@@ -124,14 +128,7 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	dictEntryRepo := data.NewDictEntryRepo(ctx, entClient, dictEntryI18nRepo)
 	languageRepo := data.NewLanguageRepo(ctx, entClient)
 
-	// 套餐与计费
-	planRepo := data.NewPlanRepo(ctx, entClient)
-	planQuotaRepo := data.NewPlanQuotaRepo(ctx, entClient)
-	planModuleRepo := data.NewPlanModuleRepo(ctx, entClient)
-
 	// 任务 / 文件 / 运维观测
-	taskRepo := data.NewTaskRepo(ctx, entClient)
-	backupRepo := data.NewBackupRepo(ctx, entClient)
 	fileRepo := data.NewFileRepo(ctx, entClient)
 	redisCacheMonitorRepo := data.NewRedisCacheMonitorRepo(ctx, redisClient)
 	serverMonitorRepo := data.NewServerMonitorRepo(ctx, entClient)
@@ -144,19 +141,9 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	internalMessageCategoryRepo := data.NewInternalMessageCategoryRepo(ctx, entClient)
 	internalMessageRecipientRepo := data.NewInternalMessageRecipientRepo(ctx, entClient)
 
-	// 平台脚本
-	scriptRepo := data.NewScriptRepo(ctx, entClient)
-
 	// ── register:repo ── 新模块仓储在此行后注册(make register 工具锚点,勿删)
 	notificationRuleRepo := data.NewNotificationRuleRepo(ctx, entClient)
 	accessKeyRepo := data.NewAccessKeyRepo(ctx, entClient)
-
-	// AI（提供商 / 会话 / 消息 / 用量流水）
-	aiProviderRepo := data.NewAiProviderRepo(ctx, entClient)
-	aiConversationRepo := data.NewAiConversationRepo(ctx, entClient)
-	aiMessageRepo := data.NewAiMessageRepo(ctx, entClient)
-	aiUsageLogRepo := data.NewAiUsageLogRepo(ctx, entClient)
-	aiKnowledgeRepo := data.NewAiKnowledgeRepo(ctx, entClient)
 
 	// ═══════════════════════ 三、认证与鉴权 ═══════════════════════
 
@@ -181,7 +168,7 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 
 	// 身份与组织
 	userService := service.NewUserService(ctx, userRepo, roleRepo, userCredentialRepo, positionRepo, orgUnitRepo, tenantRepo, membershipRepo, authenticator)
-	userProfileService := service.NewUserProfileService(ctx, userRepo, roleRepo, userCredentialRepo, authenticator, notificationService, vcodeCache, minioClient)
+	userProfileService := service.NewUserProfileService(ctx, userRepo, roleRepo, userCredentialRepo, authenticator, notificationService, vcodeCache, fileStore)
 	positionService := service.NewPositionService(ctx, positionRepo, orgUnitRepo)
 	orgUnitService := service.NewOrgUnitService(ctx, orgUnitRepo, userRepo)
 
@@ -192,21 +179,15 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	permissionService := service.NewPermissionService(ctx, permissionRepo, permissionGroupRepo, menuRepo, apiRepo, roleRepo, authz)
 	permissionGroupService := service.NewPermissionGroupService(ctx, permissionGroupRepo, permissionRepo)
 
-	// 租户与套餐
-	tenantService := service.NewTenantService(ctx, tenantRepo, tenantUsageRepo, userRepo, userCredentialRepo, roleRepo, authz)
-	planService := service.NewPlanService(ctx, planRepo)
-	planQuotaService := service.NewPlanQuotaService(ctx, planQuotaRepo)
-	planModuleService := service.NewPlanModuleService(ctx, planModuleRepo)
-
 	// 字典与多语言
 	dictTypeService := service.NewDictTypeService(ctx, dictTypeRepo)
 	dictEntryService := service.NewDictEntryService(ctx, dictEntryRepo)
 	languageService := service.NewLanguageService(ctx, languageRepo)
 
 	// 文件与任务
-	fileService := service.NewFileService(ctx, fileRepo, minioClient)
-	fileTransferService := service.NewFileTransferService(ctx, minioClient, fileRepo)
-	taskService := service.NewTaskService(ctx, taskRepo, userRepo, backupRepo, tenantUsageRepo, auditLogArchiveRepo, minioClient)
+	fileService := service.NewFileService(ctx, fileRepo, fileStore)
+	fileTransferService := service.NewFileTransferService(ctx, fileStore, fileRepo)
+	taskService := service.NewSystemTaskService(ctx, auditLogArchiveRepo)
 
 	// 审计日志
 	loginAuditLogService := service.NewLoginAuditLogService(ctx, loginAuditLogRepo)
@@ -236,56 +217,18 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	channelRegistry.Register(service.NewInternalMessageSender(internalMessageService))
 	internalMessageService.RegisterNotifier(notificationService)
 
-	// 平台脚本：运行时（多语言引擎）+ 管理服务
-	scriptLogRepo := data.NewScriptLogRepo(ctx, entClient)
-	scriptRuntime := service.NewScriptRuntime(ctx, scriptRepo, redisClient, minioClient, scriptLogRepo, aiProviderRepo, aiUsageLogRepo)
-	cleanups = append(cleanups, scriptRuntime.Close)
-	scriptService := service.NewScriptService(ctx, scriptRepo, scriptRuntime)
-	scriptLogService := service.NewScriptLogService(ctx, scriptLogRepo)
-	// 启动加载已启用脚本（尽力而为：失败记日志，不阻断服务启动）
-	if err := scriptRuntime.Resync(ctx.Context()); err != nil {
-		ctx.GetLogger().Error(ctx.Context(), fmt.Sprintf("script runtime startup resync failed: %v", err))
+	// 生产者独立装配，不依赖 worker 的构造或启动。
+	if taskQueue != nil {
+		internalMessageService.RegisterTaskEnqueuer(taskQueue)
+		notificationService.RegisterTaskEnqueuer(taskQueue)
 	}
-	// 跨实例 Resync 通知监听：其他实例变更脚本后，本实例自动重同步
-	scriptRuntime.StartResyncListener(ctx.Context())
-	cleanups = append(cleanups, scriptRuntime.StopResyncListener)
 
-	// 实体生命周期钩子：变更成功后异步触发 <entity>.after_<op> 钩子点（见 service.EntityHooksMapping）
-	service.AttachEntityHooks(entClient.Client(),
-		// after：异步旁路，失败只记日志
-		func(hookCtx context.Context, hookPoint string, payload map[string]any) {
-			if err := scriptRuntime.InvokeEntityHook(hookPoint, payload); err != nil {
-				ctx.GetLogger().Error(context.Background(), fmt.Sprintf("script entity hook %s failed: %v", hookPoint, err))
-			}
-		},
-		// before：同步可否决（ctx.stop / return false 生效），失败不阻断业务写入
-		func(hookCtx context.Context, hookPoint string, payload map[string]any) error {
-			return scriptRuntime.InvokeEntityHookVeto(hookPoint, payload)
-		},
-	)
-
-	dashboardService := service.NewDashboardService(ctx, dashboardRepo, scriptRuntime)
-
-	// 审计日报 AI 摘要：聚合审计 + AI 摘要（复用脚本 ai 模块的 ChatForScript）+ 站内信投递内核。
-	// 依赖 scriptRuntime 与 internalMessageService，故置二者之后。
-	auditDigestService := service.NewAiDigestService(ctx, operationAuditLogRepo, internalMessageService, internalMessageRepo, scriptRuntime, entClient)
-
-	// 智能问数：NL→只读 SQL→结构化结果（四重护栏）+ 定时问数任务
-	aiQueryService := service.NewAiQueryService(ctx, aiProviderRepo, aiUsageLogRepo, entClient, internalMessageService, internalMessageRepo)
-	aiContentService := service.NewAiContentService(ctx, aiProviderRepo, aiUsageLogRepo, menuRepo, entClient)
+	dashboardService := service.NewDashboardService(ctx, dashboardRepo)
 
 	// ── register:service ── 新模块服务在此行后注册(make register 工具锚点,勿删)
 	notificationRuleService := service.NewNotificationRuleService(ctx, notificationRuleRepo, notificationChannelRepo, notificationService)
 	accessKeyService := service.NewAccessKeyService(ctx, accessKeyRepo, authenticator, loginRateLimiter)
 	configService := service.NewConfigService(ctx, configRepo)
-
-	// AI：CRUD 四件套 + 对话主链路（chat 持 publisher 占位，SSE 启动后注入真身）
-	aiProviderService := service.NewAiProviderService(ctx, aiProviderRepo)
-	aiConversationService := service.NewAiConversationService(ctx, aiConversationRepo)
-	aiMessageService := service.NewAiMessageService(ctx, aiMessageRepo)
-	aiUsageLogService := service.NewAiUsageLogService(ctx, aiUsageLogRepo)
-	aiKnowledgeService := service.NewAiKnowledgeService(ctx, aiKnowledgeRepo, aiProviderRepo, aiUsageLogRepo)
-	aiChatService := service.NewAiChatService(ctx, aiConversationRepo, aiMessageRepo, aiProviderRepo, aiUsageLogRepo, aiKnowledgeRepo)
 
 	// ═══════════════════════ 五、传输层(internal/server) ═══════════════════════
 
@@ -294,10 +237,9 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 
 	restServer, err := server.NewRestServer(ctx, restMiddlewares, authz,
 		authenticationService, mfaService, loginPolicyService,
-		adminPortalService, taskService,
+		adminPortalService,
 		fileService, fileTransferService,
 		dictTypeService, dictEntryService, languageService,
-		tenantService, planService, planQuotaService, planModuleService,
 		userService, userProfileService, roleService, positionService, orgUnitService,
 		menuService, apiService, permissionService, permissionGroupService,
 		permissionAuditLogService, policyEvaluationLogService,
@@ -305,32 +247,23 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		redisCacheMonitorService, serverMonitorService, notificationChannelService,
 		notificationService, onlineSessionService, dashboardService,
 		internalMessageService, internalMessageCategoryService, internalMessageRecipientService,
-		scriptService, scriptLogService,
 		// register:rest-arg ── 新模块服务实参在此行后追加(make register 工具锚点,勿删)
 		notificationRuleService,
 		accessKeyService,
 		configService,
-		aiProviderService,
-		aiConversationService,
-		aiMessageService,
-		aiUsageLogService,
-		aiKnowledgeService,
-		aiChatService,
-		aiQueryService,
-		aiContentService,
 	)
 	if err != nil {
 		rollback()
 		return nil, nil, err
 	}
 
-	asynqServer, err := server.NewAsynqServer(ctx, taskService, internalMessageService, notificationService, scriptRuntime, aiKnowledgeService, auditDigestService)
+	asynqServer, err := server.NewAsynqServer(ctx, taskService, internalMessageService, notificationService)
 	if err != nil {
 		rollback()
 		return nil, nil, err
 	}
 
-	sseServer := server.NewSseServer(ctx, internalMessageService, aiChatService)
+	sseServer := server.NewSseServer(ctx, internalMessageService)
 
 	return newApp(ctx, restServer, asynqServer, sseServer), rollback, nil
 }

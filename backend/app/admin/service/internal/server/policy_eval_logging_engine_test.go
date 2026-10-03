@@ -9,7 +9,7 @@ import (
 
 	authzEngine "github.com/tx7do/kratos-authz/engine"
 
-	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
 )
 
 // newRecWithUser 构造带操作者归属的日志记录，供快照测试。

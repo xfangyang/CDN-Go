@@ -3,7 +3,10 @@ package server
 import (
 	"bytes"
 	"context"
+	"errors"
 	"io"
+	"mime"
+	stdhttp "net/http"
 	"strconv"
 	"strings"
 
@@ -14,14 +17,24 @@ import (
 	"github.com/go-kratos/kratos/v2/encoding"
 	_ "github.com/go-kratos/kratos/v2/encoding/json"
 
-	"go-wind-admin/app/admin/service/internal/service"
+	"cdn-go/pkg/oss"
 
-	storageV1 "go-wind-admin/api/gen/go/storage/service/v1"
+	storageV1 "cdn-go/api/gen/go/storage/service/v1"
 )
 
+// This adapter is hand-written: multipart and binary responses are not generated.
 var codec = encoding.GetCodec("json")
 
-func registerFileTransferServiceHandler(srv *http.Server, svc *service.FileTransferService) {
+type fileTransferService interface {
+	UploadFile(context.Context, *storageV1.UploadFileRequest) (*storageV1.UploadFileResponse, error)
+	DownloadFile(context.Context, *storageV1.DownloadFileRequest) (*storageV1.DownloadFileResponse, error)
+	ServeImageHandler(stdhttp.ResponseWriter, *stdhttp.Request) error
+}
+
+// Allow base64 expansion plus a bounded envelope for metadata/multipart headers.
+const maxUploadRequestBytes = ((oss.MaxUploadSize + 2) / 3 * 4) + (1 << 20)
+
+func registerFileTransferServiceHandler(srv *http.Server, svc fileTransferService) {
 	r := srv.Route("/")
 
 	r.POST("admin/v1/file/upload", _FileTransferService_PostUploadFile_HTTP_Handler(svc))
@@ -42,171 +55,109 @@ const OperationFileTransferServicePutUploadFile = "/admin.service.v1.FileTransfe
 
 const OperationFileTransferServiceDownloadFile = "/admin.service.v1.FileTransferService/DownloadFile"
 
-func _FileTransferService_PostUploadFile_HTTP_Handler(svc *service.FileTransferService) func(ctx http.Context) error {
+func _FileTransferService_PostUploadFile_HTTP_Handler(svc fileTransferService) func(http.Context) error {
+	return fileUploadHandler(svc, OperationFileTransferServicePostUploadFile)
+}
+
+func _FileTransferService_PutUploadFile_HTTP_Handler(svc fileTransferService) func(http.Context) error {
+	return fileUploadHandler(svc, OperationFileTransferServicePutUploadFile)
+}
+
+func fileUploadHandler(svc fileTransferService, operation string) func(http.Context) error {
 	return func(ctx http.Context) error {
-		http.SetOperation(ctx, OperationFileTransferServicePostUploadFile)
-
-		var in storageV1.UploadFileRequest
-		var err error
-
-		file, header, err := ctx.Request().FormFile("file")
-		if err == nil {
-			defer file.Close()
-
-			b := new(strings.Builder)
-			_, err = io.Copy(b, file)
-
-			in.Source = &storageV1.UploadFileRequest_File{File: []byte(b.String())}
-
-			sourceFileName := ctx.Request().FormValue("sourceFileName")
-			if sourceFileName != "" {
-				in.SourceFileName = trans.Ptr(sourceFileName)
-			} else {
-				in.SourceFileName = trans.Ptr(header.Filename)
-			}
-			//log.Debugf("Upload file sourceFileName: %s", sourceFileName)
-
-			mime := ctx.Request().FormValue("mime")
-			if mime != "" {
-				in.Mime = trans.Ptr(mime)
-			} else {
-				in.Mime = trans.Ptr(header.Header.Get("Content-Type"))
-			}
-			//log.Debugf("Upload file mime: %s", mime)
-
-			size := ctx.Request().FormValue("size")
-			if size != "" {
-				var n int64
-				n, err = strconv.ParseInt(size, 10, 64)
-				if err == nil {
-					in.Size = trans.Ptr(n)
-				}
-			} else {
-				in.Size = trans.Ptr(header.Size)
-			}
-			//log.Debugf("Upload file size: %s", size)
-
-			storageObject := ctx.Request().FormValue("storageObject")
-			if storageObject != "" {
-				in.StorageObject = &storageV1.StorageObject{}
-				if err = codec.Unmarshal([]byte(storageObject), in.StorageObject); err != nil {
-					log.Errorf("Unmarshal upload file storageObject error: %v", err)
-					return err
+		http.SetOperation(ctx, operation)
+		request := ctx.Request()
+		request.Body = stdhttp.MaxBytesReader(ctx.Response(), request.Body, maxUploadRequestBytes)
+		defer func() {
+			if request.MultipartForm != nil {
+				if err := request.MultipartForm.RemoveAll(); err != nil {
+					log.Errorf("remove temporary upload files: %v", err)
 				}
 			}
-			//log.Debugf("Upload file storageObject: %s", storageObject)
-		} else {
-			if err = ctx.Bind(&in); err != nil {
-				log.Errorf("Bind upload file request error: %v", err)
-				return err
-			}
-		}
-
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			aReq := req.(*storageV1.UploadFileRequest)
-
-			var resp *storageV1.UploadFileResponse
-			resp, err = svc.UploadFile(ctx, aReq)
-			in.Source = nil
-
-			return resp, err
-		})
-
-		// 逻辑处理，取数据
-		out, err := h(ctx, &in)
+		}()
+		in, err := bindUploadRequest(ctx)
 		if err != nil {
 			return err
 		}
-
-		reply := out.(*storageV1.UploadFileResponse)
-
-		return ctx.Result(200, reply)
-	}
-}
-
-func _FileTransferService_PutUploadFile_HTTP_Handler(svc *service.FileTransferService) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		http.SetOperation(ctx, OperationFileTransferServicePutUploadFile)
-
-		var in storageV1.UploadFileRequest
-		var err error
-
-		file, header, err := ctx.Request().FormFile("file")
-		if err == nil {
-			defer file.Close()
-
-			b := new(strings.Builder)
-			_, err = io.Copy(b, file)
-
-			in.Source = &storageV1.UploadFileRequest_File{File: []byte(b.String())}
-
-			sourceFileName := ctx.Request().FormValue("sourceFileName")
-			if sourceFileName != "" {
-				in.SourceFileName = trans.Ptr(sourceFileName)
-			} else {
-				in.SourceFileName = trans.Ptr(header.Filename)
-			}
-			//log.Debugf("Upload file sourceFileName: %s", sourceFileName)
-
-			mime := ctx.Request().FormValue("mime")
-			if mime != "" {
-				in.Mime = trans.Ptr(mime)
-			} else {
-				in.Mime = trans.Ptr(header.Header.Get("Content-Type"))
-			}
-			//log.Debugf("Upload file mime: %s", mime)
-
-			size := ctx.Request().FormValue("size")
-			if size != "" {
-				var n int64
-				n, err = strconv.ParseInt(size, 10, 64)
-				if err == nil {
-					in.Size = trans.Ptr(n)
-				}
-			} else {
-				in.Size = trans.Ptr(header.Size)
-			}
-			//log.Debugf("Upload file size: %s", size)
-
-			storageObject := ctx.Request().FormValue("storageObject")
-			if storageObject != "" {
-				in.StorageObject = &storageV1.StorageObject{}
-				if err = codec.Unmarshal([]byte(storageObject), in.StorageObject); err != nil {
-					log.Errorf("Unmarshal upload file storageObject error: %v", err)
-					return err
-				}
-			}
-			//log.Debugf("Upload file storageObject: %s", storageObject)
-		} else {
-			if err = ctx.Bind(&in); err != nil {
-				log.Errorf("Bind upload file request error: %v", err)
-				return err
-			}
-		}
-
+		defer func() { in.Source = nil }()
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			aReq := req.(*storageV1.UploadFileRequest)
-
-			var resp *storageV1.UploadFileResponse
-			resp, err = svc.UploadFile(ctx, aReq)
-			in.Source = nil
-
-			return resp, err
+			return svc.UploadFile(ctx, req.(*storageV1.UploadFileRequest))
 		})
-
-		// 逻辑处理，取数据
-		out, err := h(ctx, &in)
+		out, err := h(ctx, in)
 		if err != nil {
 			return err
 		}
-
-		reply := out.(*storageV1.UploadFileResponse)
-
-		return ctx.Result(200, reply)
+		return ctx.Result(200, out.(*storageV1.UploadFileResponse))
 	}
 }
 
-func _FileTransferService_DownloadFile_HTTP_Handler(svc *service.FileTransferService) func(ctx http.Context) error {
+func bindUploadRequest(ctx http.Context) (_ *storageV1.UploadFileRequest, resultErr error) {
+	request := ctx.Request()
+	mediaType, _, err := mime.ParseMediaType(request.Header.Get("Content-Type"))
+	if err != nil {
+		return nil, storageV1.ErrorBadRequest("invalid Content-Type").WithCause(err)
+	}
+	in := new(storageV1.UploadFileRequest)
+	if mediaType != "multipart/form-data" {
+		if err := ctx.Bind(in); err != nil {
+			return nil, err
+		}
+		return in, nil
+	}
+	if err := request.ParseMultipartForm(1 << 20); err != nil {
+		var tooLarge *stdhttp.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			return nil, storageV1.ErrorFileTooLarge("upload request exceeds size limit")
+		}
+		return nil, storageV1.ErrorBadRequest("invalid multipart request").WithCause(err)
+	}
+	file, header, err := request.FormFile("file")
+	if err != nil {
+		return nil, storageV1.ErrorBadRequest("file is required").WithCause(err)
+	}
+	defer func() {
+		if err := file.Close(); err != nil {
+			resultErr = errors.Join(resultErr, err)
+		}
+	}()
+	content, err := io.ReadAll(io.LimitReader(file, oss.MaxUploadSize+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(content)) > oss.MaxUploadSize {
+		return nil, storageV1.ErrorFileTooLarge("file exceeds upload size limit")
+	}
+	in.Source = &storageV1.UploadFileRequest_File{File: content}
+	sourceFileName := request.FormValue("sourceFileName")
+	if sourceFileName == "" {
+		sourceFileName = header.Filename
+	}
+	in.SourceFileName = trans.Ptr(sourceFileName)
+	contentType := request.FormValue("mime")
+	if contentType == "" {
+		contentType = header.Header.Get("Content-Type")
+	}
+	in.Mime = trans.Ptr(contentType)
+	size := request.FormValue("size")
+	if size == "" {
+		in.Size = trans.Ptr(header.Size)
+	} else {
+		parsed, err := strconv.ParseInt(size, 10, 64)
+		if err != nil || parsed < 0 {
+			return nil, storageV1.ErrorBadRequest("invalid file size")
+		}
+		in.Size = trans.Ptr(parsed)
+	}
+	if object := request.FormValue("storageObject"); object != "" {
+		in.StorageObject = new(storageV1.StorageObject)
+		if err := codec.Unmarshal([]byte(object), in.StorageObject); err != nil {
+			return nil, storageV1.ErrorBadRequest("invalid storage object").WithCause(err)
+		}
+	}
+	return in, nil
+}
+
+func _FileTransferService_DownloadFile_HTTP_Handler(svc fileTransferService) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		http.SetOperation(ctx, OperationFileTransferServiceDownloadFile)
 

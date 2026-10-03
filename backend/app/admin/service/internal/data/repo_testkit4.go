@@ -22,10 +22,10 @@ import (
 
 	"github.com/tx7do/go-utils/mapper"
 
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/accesskey"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/accesskey"
 
-	accesskeyV1 "go-wind-admin/api/gen/go/access_key/service/v1"
+	accesskeyV1 "cdn-go/api/gen/go/access_key/service/v1"
 )
 
 // NewAccessKeyRepoForTest 与生产 NewAccessKeyRepo 逐字段一致（log 换 NopLogger），并调用 init()。

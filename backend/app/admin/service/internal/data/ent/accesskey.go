@@ -3,8 +3,8 @@
 package ent
 
 import (
+	"cdn-go/app/admin/service/internal/data/ent/accesskey"
 	"fmt"
-	"go-wind-admin/app/admin/service/internal/data/ent/accesskey"
 	"strings"
 	"time"
 

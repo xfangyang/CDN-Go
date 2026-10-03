@@ -14,10 +14,10 @@ import (
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 
-	storageV1 "go-wind-admin/api/gen/go/storage/service/v1"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	entFile "go-wind-admin/app/admin/service/internal/data/ent/file"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	storageV1 "cdn-go/api/gen/go/storage/service/v1"
+	"cdn-go/app/admin/service/internal/data/ent"
+	entFile "cdn-go/app/admin/service/internal/data/ent/file"
+	"cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // newFileRepoSqlite 用 enttest helper 构造一个可直接做 CRUD 的 FileRepo，

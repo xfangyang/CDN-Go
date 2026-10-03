@@ -11,6 +11,17 @@ packages:
   - apps/*
   - scripts/*
 
+# pnpm 11 从工作区配置读取提升规则；保持原有工具可从根目录运行。
+publicHoistPattern:
+  - husky
+  - eslint
+  - prettier
+  - prettier-plugin-tailwindcss
+  - stylelint
+  - '*postcss*'
+  - '@commitlint/*'
+  - czg
+
 # 这些依赖的 postinstall 从未参与构建（pnpm 10 时代即被默认拦截），显式 false 保持行为一致。
 allowBuilds:
   '@parcel/watcher': false

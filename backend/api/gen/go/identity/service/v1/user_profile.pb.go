@@ -29,8 +29,8 @@ const file_identity_service_v1_user_profile_proto_rawDesc = "" +
 	"\x12UserProfileService\x12>\n" +
 	"\aGetUser\x12\x16.google.protobuf.Empty\x1a\x19.identity.service.v1.User\"\x00\x12N\n" +
 	"\n" +
-	"UpdateUser\x12&.identity.service.v1.UpdateUserRequest\x1a\x16.google.protobuf.Empty\"\x00B\xd2\x01\n" +
-	"\x17com.identity.service.v1B\x10UserProfileProtoP\x01Z7go-wind-admin/api/gen/go/identity/service/v1;identitypb\xa2\x02\x03ISX\xaa\x02\x13Identity.Service.V1\xca\x02\x13Identity\\Service\\V1\xe2\x02\x1fIdentity\\Service\\V1\\GPBMetadata\xea\x02\x15Identity::Service::V1b\x06proto3"
+	"UpdateUser\x12&.identity.service.v1.UpdateUserRequest\x1a\x16.google.protobuf.Empty\"\x00B\xcb\x01\n" +
+	"\x17com.identity.service.v1B\x10UserProfileProtoP\x01Z0cdn-go/api/gen/go/identity/service/v1;identitypb\xa2\x02\x03ISX\xaa\x02\x13Identity.Service.V1\xca\x02\x13Identity\\Service\\V1\xe2\x02\x1fIdentity\\Service\\V1\\GPBMetadata\xea\x02\x15Identity::Service::V1b\x06proto3"
 
 var file_identity_service_v1_user_profile_proto_goTypes = []any{
 	(*emptypb.Empty)(nil),     // 0: google.protobuf.Empty

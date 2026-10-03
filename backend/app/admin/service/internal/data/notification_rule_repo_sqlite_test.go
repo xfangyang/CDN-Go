@@ -19,9 +19,9 @@ import (
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 
-	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
-	"go-wind-admin/app/admin/service/internal/data/ent/notificationrule"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	notificationV1 "cdn-go/api/gen/go/notification/service/v1"
+	"cdn-go/app/admin/service/internal/data/ent/notificationrule"
+	"cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // newRule 构造一行合法规则载荷（异步、启用），字段可按需覆盖。

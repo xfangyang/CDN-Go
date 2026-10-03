@@ -5,11 +5,11 @@ import (
 	"errors"
 	"fmt"
 
-	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
-	notificationChannelV1 "go-wind-admin/api/gen/go/notification_channel/service/v1"
+	notificationV1 "cdn-go/api/gen/go/notification/service/v1"
+	notificationChannelV1 "cdn-go/api/gen/go/notification_channel/service/v1"
 
-	"go-wind-admin/app/admin/service/internal/data"
-	"go-wind-admin/pkg/mailer"
+	"cdn-go/app/admin/service/internal/data"
+	"cdn-go/pkg/mailer"
 )
 
 // EmailSender 邮件（SMTP）渠道。

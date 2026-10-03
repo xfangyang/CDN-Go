@@ -423,7 +423,7 @@ type UploadFileResponse struct {
 	state        protoimpl.MessageState `protogen:"open.v1"`
 	ObjectName   *string                `protobuf:"bytes,1,opt,name=object_name,json=objectName,proto3,oneof" json:"object_name,omitempty"`       // OSS 对象键
 	PresignedUrl *string                `protobuf:"bytes,2,opt,name=presigned_url,json=presignedUrl,proto3,oneof" json:"presigned_url,omitempty"` // 预签名上传链接
-	// 公开访问 URL（HMAC 签名 + 有效期的图片代理链接；需配置 GOWIND_CRYPTO_KEY）
+	// 公开访问 URL（HMAC 签名 + 有效期的图片代理链接；需配置 CDN_GO_CRYPTO_KEY）
 	PublicUrl     *string `protobuf:"bytes,3,opt,name=public_url,json=publicUrl,proto3,oneof" json:"public_url,omitempty"` // 签名公开访问 URL
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -541,8 +541,8 @@ const file_storage_service_v1_file_transfer_proto_rawDesc = "" +
 	"\x13FileTransferService\x12Q\n" +
 	"\fDownloadFile\x12'.storage.service.v1.DownloadFileRequest\x1a\x14.google.api.HttpBody\"\x000\x01\x12Q\n" +
 	"\rPutUploadFile\x12\x14.google.api.HttpBody\x1a&.storage.service.v1.UploadFileResponse\"\x00(\x01\x12R\n" +
-	"\x0ePostUploadFile\x12\x14.google.api.HttpBody\x1a&.storage.service.v1.UploadFileResponse\"\x00(\x01B\xcc\x01\n" +
-	"\x16com.storage.service.v1B\x11FileTransferProtoP\x01Z5go-wind-admin/api/gen/go/storage/service/v1;storagepb\xa2\x02\x03SSX\xaa\x02\x12Storage.Service.V1\xca\x02\x12Storage\\Service\\V1\xe2\x02\x1eStorage\\Service\\V1\\GPBMetadata\xea\x02\x14Storage::Service::V1b\x06proto3"
+	"\x0ePostUploadFile\x12\x14.google.api.HttpBody\x1a&.storage.service.v1.UploadFileResponse\"\x00(\x01B\xc5\x01\n" +
+	"\x16com.storage.service.v1B\x11FileTransferProtoP\x01Z.cdn-go/api/gen/go/storage/service/v1;storagepb\xa2\x02\x03SSX\xaa\x02\x12Storage.Service.V1\xca\x02\x12Storage\\Service\\V1\xe2\x02\x1eStorage\\Service\\V1\\GPBMetadata\xea\x02\x14Storage::Service::V1b\x06proto3"
 
 var (
 	file_storage_service_v1_file_transfer_proto_rawDescOnce sync.Once

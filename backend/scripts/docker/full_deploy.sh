@@ -9,7 +9,6 @@
 ##   - 主应用服务（根据 docker-compose.yml 定义）
 ##   - PostgreSQL 数据库
 ##   - Redis 缓存
-##   - MinIO 对象存储
 ##   - Jaeger 分布式追踪
 ##
 ## Compose 文件：
@@ -44,7 +43,7 @@ IFS=$'\n\t'
 
 # 可通过环境变量覆盖，默认 /root/app
 APP_ROOT=${APP_ROOT:-/root/app}
-deps=(postgres redis etcd minio jaeger)
+deps=(postgres redis etcd jaeger)
 
 # 切换到脚本所在目录的上一级（项目根）
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

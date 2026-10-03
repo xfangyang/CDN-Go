@@ -21,17 +21,17 @@ import (
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 	"github.com/tx7do/kratos-transport/transport/sse"
 
-	"go-wind-admin/app/admin/service/internal/data"
-	"go-wind-admin/app/admin/service/internal/data/channel"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	"cdn-go/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data/channel"
+	"cdn-go/app/admin/service/internal/data/enttest"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
-	internalMessageV1 "go-wind-admin/api/gen/go/internal_message/service/v1"
-	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	internalMessageV1 "cdn-go/api/gen/go/internal_message/service/v1"
+	notificationV1 "cdn-go/api/gen/go/notification/service/v1"
 
-	appViewer "go-wind-admin/pkg/entgo/viewer"
-	"go-wind-admin/pkg/middleware/auth"
+	appViewer "cdn-go/pkg/entgo/viewer"
+	"cdn-go/pkg/middleware/auth"
 )
 
 // payloadRecordingPublisher 记下每次 TryPublish 的事件体，供"载荷到底长什么样"的断言使用。
@@ -46,7 +46,7 @@ func (p *payloadRecordingPublisher) Publish(_ context.Context, _ sse.StreamID, e
 }
 
 func (p *payloadRecordingPublisher) TryPublish(_ context.Context, _ sse.StreamID, event *sse.Event) bool {
-	p.Publish(nil, "", event)
+	p.Publish(context.Background(), "", event)
 	return true
 }
 

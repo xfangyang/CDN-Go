@@ -25,9 +25,9 @@ const (
 const (
 	// loginFailKeyByIP 按 IP 维度计数的 Redis 键。
 	// 采用项目通用前缀 + IP，便于运维统一排查/清理。
-	loginFailKeyByIPFmt = "gowind:login:fail:ip:%s"
+	loginFailKeyByIPFmt = "cdn-go:login:fail:ip:%s"
 	// loginFailKeyByUser 按用户名维度计数的 Redis 键。
-	loginFailKeyByUserFmt = "gowind:login:fail:user:%s"
+	loginFailKeyByUserFmt = "cdn-go:login:fail:user:%s"
 )
 
 // incrIfNotLockedScript 原子「判定是否已锁定 → 自增失败计数 → 设置 TTL」Lua 脚本。

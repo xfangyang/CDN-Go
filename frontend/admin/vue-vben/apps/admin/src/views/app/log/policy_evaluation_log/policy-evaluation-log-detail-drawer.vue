@@ -82,9 +82,7 @@ const prettyContext = computed(() => {
           <DescriptionsItem
             :label="$t('page.policyEvaluationLog.requestPath')"
           >{{ row?.requestPath || '-' }}</DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.policyEvaluationLog.tenantId')"
-          >{{ row?.tenantId ?? '-' }}</DescriptionsItem>
+
           <DescriptionsItem
             :label="$t('page.policyEvaluationLog.ipAddress')"
           >{{ row?.ipAddress || '-' }}</DescriptionsItem>

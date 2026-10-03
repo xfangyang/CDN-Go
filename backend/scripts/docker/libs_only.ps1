@@ -30,7 +30,6 @@ Points to the dependencies-only Compose config
 Services started (dependencies only):
   - PostgreSQL database
   - Redis cache
-  - MinIO object storage
   - Jaeger distributed tracing
 
 Services NOT started:
@@ -175,7 +174,7 @@ Log ""
 
 # Create data volume directories
 Log "Creating data directories..."
-$dependencies = @('postgres', 'redis', 'etcd', 'minio', 'jaeger')
+$dependencies = @('postgres', 'redis', 'etcd', 'jaeger')
 
 foreach ($dep in $dependencies) {
     $targetPath = Join-Path $AppRoot $dep

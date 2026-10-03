@@ -3,10 +3,10 @@
 package ent
 
 import (
+	auditpb "cdn-go/api/gen/go/audit/service/v1"
+	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
 	"encoding/json"
 	"fmt"
-	auditpb "go-wind-admin/api/gen/go/audit/service/v1"
-	"go-wind-admin/app/admin/service/internal/data/ent/apiauditlog"
 	"strings"
 	"time"
 

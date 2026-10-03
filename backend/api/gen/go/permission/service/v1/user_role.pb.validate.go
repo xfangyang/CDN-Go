@@ -18,7 +18,7 @@ import (
 
 	"google.golang.org/protobuf/types/known/anypb"
 
-	identitypb "go-wind-admin/api/gen/go/identity/service/v1"
+	identitypb "cdn-go/api/gen/go/identity/service/v1"
 )
 
 // ensure the imports are used

@@ -20,22 +20,22 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/types/known/emptypb"
 
-	"go-wind-admin/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
-	internalMessageV1 "go-wind-admin/api/gen/go/internal_message/service/v1"
-	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	internalMessageV1 "cdn-go/api/gen/go/internal_message/service/v1"
+	notificationV1 "cdn-go/api/gen/go/notification/service/v1"
 
-	appViewer "go-wind-admin/pkg/entgo/viewer"
-	"go-wind-admin/pkg/middleware/auth"
-	"go-wind-admin/pkg/sseevent"
-	"go-wind-admin/pkg/task"
+	appViewer "cdn-go/pkg/entgo/viewer"
+	"cdn-go/pkg/middleware/auth"
+	"cdn-go/pkg/sseevent"
+	"cdn-go/pkg/task"
 )
 
 // TaskEnqueuer 投递一次性 asynq 任务的接口。
-// 由 TaskService 实现（其 TaskScheduler 在 asynq 配置时非 nil），
+// 由独立的 data.TaskQueue 实现，配置 asynq 时在 wiring 注入，
 // 未配置 asynq 时 InternalMessageService.taskEnqueuer 为 nil，广播回退到 goroutine。
 type TaskEnqueuer interface {
 	NewTask(typeName string, msg any, opts ...asynq.Option) error

@@ -3,7 +3,7 @@ package data
 import (
 	"context"
 	"encoding/base64"
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -20,13 +20,13 @@ import (
 	"github.com/tx7do/go-utils/password"
 	"github.com/tx7do/go-utils/trans"
 
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/predicate"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/predicate"
 
-	"go-wind-admin/app/admin/service/internal/data/ent/usercredential"
-	passwordPolicy "go-wind-admin/pkg/password"
+	"cdn-go/app/admin/service/internal/data/ent/usercredential"
+	passwordPolicy "cdn-go/pkg/password"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 )
 
 type UserCredentialRepo struct {

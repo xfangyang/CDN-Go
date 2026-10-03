@@ -6,11 +6,11 @@ import (
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
-	serverMonitorV1 "go-wind-admin/api/gen/go/server_monitor/service/v1"
+	serverMonitorV1 "cdn-go/api/gen/go/server_monitor/service/v1"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
 
-	"go-wind-admin/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data"
 )
 
 // ServerMonitorService 提供服务运行时只读监控视图的 HTTP 接口。

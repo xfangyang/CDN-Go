@@ -23,8 +23,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/pkg/audit"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/pkg/audit"
 )
 
 // newAuditWrappedClient 构造经 auditDriver 包装的 SQLite 内存库 ent client

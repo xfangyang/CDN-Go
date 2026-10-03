@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	"cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // TestIsPostgresDriver 钉住"只有 PG 需要序列对齐"的判定：ent 的两种 PG 方言

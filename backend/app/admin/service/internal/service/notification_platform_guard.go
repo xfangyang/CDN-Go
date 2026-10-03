@@ -5,9 +5,9 @@ import (
 
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
 
-	"go-wind-admin/pkg/middleware/auth"
+	"cdn-go/pkg/middleware/auth"
 )
 
 // requirePlatformAdmin 把通知域的配置与台账挡在平台管理员之内。

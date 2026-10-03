@@ -26,10 +26,10 @@ import (
 	"github.com/tx7do/go-utils/geoip/geolite"
 	"github.com/tx7do/go-utils/jwtutil"
 
-	auditV1 "go-wind-admin/api/gen/go/audit/service/v1"
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
+	auditV1 "cdn-go/api/gen/go/audit/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 
-	"go-wind-admin/pkg/jwt"
+	"cdn-go/pkg/jwt"
 )
 
 var ipClient, _ = geolite.NewClient()

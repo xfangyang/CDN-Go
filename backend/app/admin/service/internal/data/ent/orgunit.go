@@ -3,9 +3,9 @@
 package ent
 
 import (
+	"cdn-go/app/admin/service/internal/data/ent/orgunit"
 	"encoding/json"
 	"fmt"
-	"go-wind-admin/app/admin/service/internal/data/ent/orgunit"
 	"strings"
 	"time"
 

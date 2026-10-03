@@ -8,14 +8,14 @@ import (
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/usermfafactor"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/usermfafactor"
 
 	entCrud "github.com/tx7do/go-crud/entgo"
 
-	"go-wind-admin/pkg/crypto"
+	"cdn-go/pkg/crypto"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 )
 
 // EnrolledFactorInfo 是给管理面（ListEnrolledMethods/GetMFAStatus）返回的因子元信息。

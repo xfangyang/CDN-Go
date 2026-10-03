@@ -10,13 +10,13 @@ import (
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 	"go.opentelemetry.io/otel/trace"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 
 	authnEngine "github.com/tx7do/kratos-authn/engine"
 	authzEngine "github.com/tx7do/kratos-authz/engine"
 
-	appViewer "go-wind-admin/pkg/entgo/viewer"
-	"go-wind-admin/pkg/metadata"
+	appViewer "cdn-go/pkg/entgo/viewer"
+	"cdn-go/pkg/metadata"
 )
 
 var defaultAction = authzEngine.Action("ANY")

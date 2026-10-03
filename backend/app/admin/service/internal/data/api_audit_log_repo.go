@@ -18,12 +18,12 @@ import (
 	"github.com/tx7do/go-utils/timeutil"
 	"github.com/tx7do/go-utils/trans"
 
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/apiauditlog"
-	"go-wind-admin/app/admin/service/internal/data/ent/predicate"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/predicate"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	auditV1 "go-wind-admin/api/gen/go/audit/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	auditV1 "cdn-go/api/gen/go/audit/service/v1"
 )
 
 type ApiAuditLogRepo struct {

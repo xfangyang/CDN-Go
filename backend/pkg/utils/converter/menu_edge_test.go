@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
 )
 
 // TestMenuConvertCodeEdges ConvertCode 的空路径/全过滤段早退与

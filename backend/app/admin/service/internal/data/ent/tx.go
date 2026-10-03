@@ -14,20 +14,6 @@ type Tx struct {
 	config
 	// AccessKey is the client for interacting with the AccessKey builders.
 	AccessKey *AccessKeyClient
-	// AiChunk is the client for interacting with the AiChunk builders.
-	AiChunk *AiChunkClient
-	// AiConversation is the client for interacting with the AiConversation builders.
-	AiConversation *AiConversationClient
-	// AiDoc is the client for interacting with the AiDoc builders.
-	AiDoc *AiDocClient
-	// AiKnowledgeBase is the client for interacting with the AiKnowledgeBase builders.
-	AiKnowledgeBase *AiKnowledgeBaseClient
-	// AiMessage is the client for interacting with the AiMessage builders.
-	AiMessage *AiMessageClient
-	// AiProvider is the client for interacting with the AiProvider builders.
-	AiProvider *AiProviderClient
-	// AiUsageLog is the client for interacting with the AiUsageLog builders.
-	AiUsageLog *AiUsageLogClient
 	// Api is the client for interacting with the Api builders.
 	Api *APIClient
 	// ApiAuditLog is the client for interacting with the ApiAuditLog builders.
@@ -106,14 +92,8 @@ type Tx struct {
 	RoleOrgUnit *RoleOrgUnitClient
 	// RolePermission is the client for interacting with the RolePermission builders.
 	RolePermission *RolePermissionClient
-	// Script is the client for interacting with the Script builders.
-	Script *ScriptClient
-	// ScriptLog is the client for interacting with the ScriptLog builders.
-	ScriptLog *ScriptLogClient
 	// SysConfig is the client for interacting with the SysConfig builders.
 	SysConfig *SysConfigClient
-	// Task is the client for interacting with the Task builders.
-	Task *TaskClient
 	// Tenant is the client for interacting with the Tenant builders.
 	Tenant *TenantClient
 	// User is the client for interacting with the User builders.
@@ -260,13 +240,6 @@ func (tx *Tx) Client() *Client {
 
 func (tx *Tx) init() {
 	tx.AccessKey = NewAccessKeyClient(tx.config)
-	tx.AiChunk = NewAiChunkClient(tx.config)
-	tx.AiConversation = NewAiConversationClient(tx.config)
-	tx.AiDoc = NewAiDocClient(tx.config)
-	tx.AiKnowledgeBase = NewAiKnowledgeBaseClient(tx.config)
-	tx.AiMessage = NewAiMessageClient(tx.config)
-	tx.AiProvider = NewAiProviderClient(tx.config)
-	tx.AiUsageLog = NewAiUsageLogClient(tx.config)
 	tx.Api = NewAPIClient(tx.config)
 	tx.ApiAuditLog = NewApiAuditLogClient(tx.config)
 	tx.DataAccessAuditLog = NewDataAccessAuditLogClient(tx.config)
@@ -306,10 +279,7 @@ func (tx *Tx) init() {
 	tx.RoleMetadata = NewRoleMetadataClient(tx.config)
 	tx.RoleOrgUnit = NewRoleOrgUnitClient(tx.config)
 	tx.RolePermission = NewRolePermissionClient(tx.config)
-	tx.Script = NewScriptClient(tx.config)
-	tx.ScriptLog = NewScriptLogClient(tx.config)
 	tx.SysConfig = NewSysConfigClient(tx.config)
-	tx.Task = NewTaskClient(tx.config)
 	tx.Tenant = NewTenantClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 	tx.UserCredential = NewUserCredentialClient(tx.config)

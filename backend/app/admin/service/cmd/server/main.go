@@ -38,8 +38,9 @@ import (
 
 	//_ "github.com/tx7do/kratos-bootstrap/tracer"
 
-	appCrypto "go-wind-admin/pkg/crypto"
-	"go-wind-admin/pkg/serviceid"
+	cdnConf "cdn-go/api/gen/go/cdn/conf/v1"
+	appCrypto "cdn-go/pkg/crypto"
+	"cdn-go/pkg/serviceid"
 )
 
 var version = "1.0.0"
@@ -68,7 +69,7 @@ func newApp(
 
 func runApp() error {
 	// 初始化全局加密器（供 task payload 等路径对敏感配置做 AES-GCM 加密）。
-	// 通过环境变量 GOWIND_CRYPTO_KEY 提供密钥；未设置时加密功能禁用（no-op）。
+	// 通过环境变量 CDN_GO_CRYPTO_KEY 提供密钥；未设置时加密功能禁用（no-op）。
 	// 注意：EncryptPayload 只在真正加密时才标记 IsEncryptedKey，因此未配置密钥
 	// 时 payload 以明文存储且不会被误判为已加密——调用方无需额外处理。
 	initGlobalEncryptorFromEnv()
@@ -81,14 +82,15 @@ func runApp() error {
 			Version: version,
 		},
 	)
+	ctx.RegisterCustomConfig("storage", &cdnConf.StorageConfig{})
 	return bootstrap.RunApp(ctx, initApp)
 }
 
 // initGlobalEncryptorFromEnv 从环境变量读取加密密钥并初始化全局加密器。
 func initGlobalEncryptorFromEnv() {
-	key := os.Getenv("GOWIND_CRYPTO_KEY")
+	key := os.Getenv("CDN_GO_CRYPTO_KEY")
 	if key == "" {
-		bLogger.GetLogger().Warn(context.Background(), "GOWIND_CRYPTO_KEY not set, global encryption disabled (payloads stored in plaintext)")
+		bLogger.GetLogger().Warn(context.Background(), "CDN_GO_CRYPTO_KEY not set, global encryption disabled (payloads stored in plaintext)")
 		return
 	}
 	if err := appCrypto.InitGlobalEncryptor(key, true); err != nil {

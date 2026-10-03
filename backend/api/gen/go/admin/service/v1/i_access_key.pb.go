@@ -7,9 +7,9 @@
 package adminpb
 
 import (
+	v11 "cdn-go/api/gen/go/access_key/service/v1"
 	_ "github.com/google/gnostic/openapiv3"
 	v1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
-	v11 "go-wind-admin/api/gen/go/access_key/service/v1"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -38,8 +38,8 @@ const file_admin_service_v1_i_access_key_proto_rawDesc = "" +
 	"\x06Delete\x12-.access_key.service.v1.DeleteAccessKeyRequest\x1a\x16.google.protobuf.Empty\"\"\x82\xd3\xe4\x93\x02\x1c*\x1a/admin/v1/access-keys/{id}\x12\x9f\x01\n" +
 	"\vResetSecret\x122.access_key.service.v1.ResetAccessKeySecretRequest\x1a..access_key.service.v1.CreateAccessKeyResponse\",\x82\xd3\xe4\x93\x02&:\x01*\x1a!/admin/v1/access-keys/{id}/secret\x12\x8e\x01\n" +
 	"\n" +
-	"IssueToken\x12(.access_key.service.v1.IssueTokenRequest\x1a).access_key.service.v1.IssueTokenResponse\"+\xbaG\x02Z\x00\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/admin/v1/access-keys/tokenB\xbc\x01\n" +
-	"\x14com.admin.service.v1B\x0fIAccessKeyProtoP\x01Z1go-wind-admin/api/gen/go/admin/service/v1;adminpb\xa2\x02\x03ASX\xaa\x02\x10Admin.Service.V1\xca\x02\x10Admin\\Service\\V1\xe2\x02\x1cAdmin\\Service\\V1\\GPBMetadata\xea\x02\x12Admin::Service::V1b\x06proto3"
+	"IssueToken\x12(.access_key.service.v1.IssueTokenRequest\x1a).access_key.service.v1.IssueTokenResponse\"+\xbaG\x02Z\x00\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/admin/v1/access-keys/tokenB\xb5\x01\n" +
+	"\x14com.admin.service.v1B\x0fIAccessKeyProtoP\x01Z*cdn-go/api/gen/go/admin/service/v1;adminpb\xa2\x02\x03ASX\xaa\x02\x10Admin.Service.V1\xca\x02\x10Admin\\Service\\V1\xe2\x02\x1cAdmin\\Service\\V1\\GPBMetadata\xea\x02\x12Admin::Service::V1b\x06proto3"
 
 var file_admin_service_v1_i_access_key_proto_goTypes = []any{
 	(*v1.PagingRequest)(nil),                // 0: pagination.PagingRequest

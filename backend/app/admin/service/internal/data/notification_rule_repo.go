@@ -13,12 +13,12 @@ import (
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/notificationrule"
-	"go-wind-admin/app/admin/service/internal/data/ent/predicate"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/notificationrule"
+	"cdn-go/app/admin/service/internal/data/ent/predicate"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	notificationV1 "cdn-go/api/gen/go/notification/service/v1"
 )
 
 // NotificationRuleRepo 通知路由规则仓储：事件类型 → 渠道 + 是否异步。

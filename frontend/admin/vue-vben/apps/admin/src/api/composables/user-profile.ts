@@ -20,10 +20,12 @@ import {
 import { apiClient } from '#/api/client';
 import { queryClient } from '#/plugins/vue-query';
 import { makeUpdateMask } from '#/transport/rest';
+import { resolveFileUrl } from '#/utils/file-url';
 
 // 供非 Vue 上下文使用的纯函数
 export async function getMe(): Promise<identityservicev1_User | null> {
-  return apiClient.userProfileService.GetUser({});
+  const user = await apiClient.userProfileService.GetUser({});
+  return user.avatar ? { ...user, avatar: resolveFileUrl(user.avatar) } : user;
 }
 
 export async function updateMyUserInfo(
@@ -45,7 +47,10 @@ export async function changeMyPassword(
 export async function uploadMyAvatar(
   request: identityservicev1_UploadAvatarRequest,
 ) {
-  return apiClient.userProfileService.UploadAvatar(request);
+  const response = await apiClient.userProfileService.UploadAvatar(request);
+  return response.url
+    ? { ...response, url: resolveFileUrl(response.url) }
+    : response;
 }
 
 export async function deleteMyAvatar() {

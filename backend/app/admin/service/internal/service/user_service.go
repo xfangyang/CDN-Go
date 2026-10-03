@@ -13,17 +13,18 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/emptypb"
 
-	"go-wind-admin/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
-	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
 
-	"go-wind-admin/pkg/constants"
-	appViewer "go-wind-admin/pkg/entgo/viewer"
-	"go-wind-admin/pkg/middleware/auth"
-	"go-wind-admin/pkg/utils"
+	"cdn-go/pkg/constants"
+	appViewer "cdn-go/pkg/entgo/viewer"
+	"cdn-go/pkg/middleware/auth"
+	"cdn-go/pkg/singletenant"
+	"cdn-go/pkg/utils"
 )
 
 type UserService struct {
@@ -356,6 +357,14 @@ func (s *UserService) Create(ctx context.Context, req *identityV1.CreateUserRequ
 		return nil, err
 	}
 
+	// R-AUTH-07: never accept or silently overwrite a nonzero account tenant.
+	if err := singletenant.Validate(uint64(operator.GetTenantId())); err != nil {
+		return nil, err
+	}
+	if err := singletenant.Validate(uint64(req.Data.GetTenantId())); err != nil {
+		return nil, err
+	}
+
 	// 获取操作者的用户信息
 	_, err = s.userRepo.Get(ctx, &identityV1.GetUserRequest{
 		QueryBy: &identityV1.GetUserRequest_Id{
@@ -463,6 +472,14 @@ func (s *UserService) Update(ctx context.Context, req *identityV1.UpdateUserRequ
 		return nil, err
 	}
 
+	// R-AUTH-07: never accept or silently overwrite a nonzero account tenant.
+	if err := singletenant.Validate(uint64(operator.GetTenantId())); err != nil {
+		return nil, err
+	}
+	if err := singletenant.Validate(uint64(req.Data.GetTenantId())); err != nil {
+		return nil, err
+	}
+
 	// 获取操作者的用户信息
 	_, err = s.userRepo.Get(ctx, &identityV1.GetUserRequest{
 		QueryBy: &identityV1.GetUserRequest_Id{
@@ -470,6 +487,14 @@ func (s *UserService) Update(ctx context.Context, req *identityV1.UpdateUserRequ
 		},
 	})
 	if err != nil {
+		return nil, err
+	}
+
+	target, err := s.userRepo.Get(ctx, &identityV1.GetUserRequest{QueryBy: &identityV1.GetUserRequest_Id{Id: req.GetId()}})
+	if err != nil {
+		return nil, err
+	}
+	if err = singletenant.Validate(uint64(target.GetTenantId())); err != nil {
 		return nil, err
 	}
 

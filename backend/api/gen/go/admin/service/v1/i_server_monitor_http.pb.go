@@ -7,10 +7,10 @@
 package adminpb
 
 import (
+	v1 "cdn-go/api/gen/go/server_monitor/service/v1"
 	context "context"
 	http "github.com/go-kratos/kratos/v2/transport/http"
 	binding "github.com/go-kratos/kratos/v2/transport/http/binding"
-	v1 "go-wind-admin/api/gen/go/server_monitor/service/v1"
 )
 
 // This is a compile-time assertion to ensure that this generated file
@@ -29,10 +29,10 @@ type ServerMonitorServiceHTTPServer interface {
 
 func RegisterServerMonitorServiceHTTPServer(s *http.Server, srv ServerMonitorServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/admin/v1/server-monitor", _ServerMonitorService_Get29_HTTP_Handler(srv))
+	r.GET("/admin/v1/server-monitor", _ServerMonitorService_Get24_HTTP_Handler(srv))
 }
 
-func _ServerMonitorService_Get29_HTTP_Handler(srv ServerMonitorServiceHTTPServer) func(ctx http.Context) error {
+func _ServerMonitorService_Get24_HTTP_Handler(srv ServerMonitorServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.GetServerMonitorRequest
 		if err := ctx.BindQuery(&in); err != nil {

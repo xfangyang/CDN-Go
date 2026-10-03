@@ -3,11 +3,11 @@
 package ent
 
 import (
+	auditpb "cdn-go/api/gen/go/audit/service/v1"
+	"cdn-go/app/admin/service/internal/data/ent/operationauditlog"
 	"context"
 	"errors"
 	"fmt"
-	auditpb "go-wind-admin/api/gen/go/audit/service/v1"
-	"go-wind-admin/app/admin/service/internal/data/ent/operationauditlog"
 	"time"
 
 	"entgo.io/ent/dialect/sql"

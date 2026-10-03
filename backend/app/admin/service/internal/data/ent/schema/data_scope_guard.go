@@ -7,7 +7,7 @@ import (
 
 	"github.com/tx7do/go-crud/entgo/rule"
 
-	entPrivacy "go-wind-admin/app/admin/service/internal/data/ent/privacy"
+	entPrivacy "cdn-go/app/admin/service/internal/data/ent/privacy"
 )
 
 // dataScopeFilterRule 数据范围查询过滤规则适配器：把 ent 查询的

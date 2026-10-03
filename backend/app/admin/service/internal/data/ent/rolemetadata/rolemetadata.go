@@ -3,8 +3,8 @@
 package rolemetadata
 
 import (
+	permissionpb "cdn-go/api/gen/go/permission/service/v1"
 	"fmt"
-	permissionpb "go-wind-admin/api/gen/go/permission/service/v1"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
@@ -86,7 +86,7 @@ func ValidColumn(column string) bool {
 // package on the initialization of the application. Therefore,
 // it should be imported in the main as follows:
 //
-//	import _ "go-wind-admin/app/admin/service/internal/data/ent/runtime"
+//	import _ "cdn-go/app/admin/service/internal/data/ent/runtime"
 var (
 	Hooks  [1]ent.Hook
 	Policy ent.Policy

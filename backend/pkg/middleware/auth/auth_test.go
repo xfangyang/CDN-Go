@@ -28,9 +28,9 @@ import (
 	authzMw "github.com/tx7do/kratos-authz/middleware"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
-	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
 )
 
 // ----------------------------------------------------------------------------

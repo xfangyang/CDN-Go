@@ -5,6 +5,103 @@ modules:
     lint:
       use:
         - STANDARD
+      # U-003: BFF and domain RPCs deliberately share GoWind request/response types.
+      except:
+        - RPC_REQUEST_RESPONSE_UNIQUE
+        - RPC_REQUEST_STANDARD_NAME
+        - RPC_RESPONSE_STANDARD_NAME
+      # Legacy naming only: new cdn/ and license/ files receive all naming checks.
+      ignore_only:
+        ENUM_VALUE_PREFIX:
+          - protos/access_key/service/v1/access_key.proto
+          - protos/admin/service/v1/admin_error.proto
+          - protos/audit/service/v1/audit_error.proto
+          - protos/audit/service/v1/common.proto
+          - protos/audit/service/v1/data_access_audit_log.proto
+          - protos/audit/service/v1/device_info.proto
+          - protos/audit/service/v1/login_audit_log.proto
+          - protos/audit/service/v1/operation_audit_log.proto
+          - protos/audit/service/v1/permission_audit_log.proto
+          - protos/authentication/service/v1/authentication.proto
+          - protos/authentication/service/v1/authentication_error.proto
+          - protos/authentication/service/v1/login_policy.proto
+          - protos/authentication/service/v1/mfa.proto
+          - protos/authentication/service/v1/oauth.proto
+          - protos/authentication/service/v1/operator.proto
+          - protos/authentication/service/v1/user_credential.proto
+          - protos/config/service/v1/config.proto
+          - protos/dict/service/v1/dict_error.proto
+          - protos/identity/service/v1/membership.proto
+          - protos/identity/service/v1/membership_org_unit.proto
+          - protos/identity/service/v1/membership_position.proto
+          - protos/identity/service/v1/module.proto
+          - protos/identity/service/v1/org_unit.proto
+          - protos/identity/service/v1/plan.proto
+          - protos/identity/service/v1/plan_quota.proto
+          - protos/identity/service/v1/position.proto
+          - protos/identity/service/v1/tenant.proto
+          - protos/identity/service/v1/types.proto
+          - protos/identity/service/v1/user.proto
+          - protos/identity/service/v1/user_error.proto
+          - protos/identity/service/v1/user_org_unit.proto
+          - protos/identity/service/v1/user_position.proto
+          - protos/internal_message/service/v1/internal_message.proto
+          - protos/internal_message/service/v1/internal_message_error.proto
+          - protos/internal_message/service/v1/internal_message_recipient.proto
+          - protos/notification/service/v1/notification.proto
+          - protos/notification_channel/service/v1/notification_channel.proto
+          - protos/permission/service/v1/api.proto
+          - protos/permission/service/v1/membership_role.proto
+          - protos/permission/service/v1/menu.proto
+          - protos/permission/service/v1/permission.proto
+          - protos/permission/service/v1/permission_error.proto
+          - protos/permission/service/v1/permission_group.proto
+          - protos/permission/service/v1/permission_policy.proto
+          - protos/permission/service/v1/role.proto
+          - protos/permission/service/v1/role_permission.proto
+          - protos/permission/service/v1/user_role.proto
+          - protos/storage/service/v1/file.proto
+          - protos/storage/service/v1/file_error.proto
+          - protos/storage/service/v1/oss.proto
+        ENUM_ZERO_VALUE_SUFFIX:
+          - protos/access_key/service/v1/access_key.proto
+          - protos/admin/service/v1/admin_error.proto
+          - protos/audit/service/v1/audit_error.proto
+          - protos/authentication/service/v1/authentication.proto
+          - protos/authentication/service/v1/authentication_error.proto
+          - protos/authentication/service/v1/mfa.proto
+          - protos/authentication/service/v1/operator.proto
+          - protos/authentication/service/v1/user_credential.proto
+          - protos/config/service/v1/config.proto
+          - protos/dict/service/v1/dict_error.proto
+          - protos/identity/service/v1/membership.proto
+          - protos/identity/service/v1/membership_org_unit.proto
+          - protos/identity/service/v1/org_unit.proto
+          - protos/identity/service/v1/position.proto
+          - protos/identity/service/v1/tenant.proto
+          - protos/identity/service/v1/user.proto
+          - protos/identity/service/v1/user_error.proto
+          - protos/identity/service/v1/user_org_unit.proto
+          - protos/internal_message/service/v1/internal_message.proto
+          - protos/internal_message/service/v1/internal_message_error.proto
+          - protos/internal_message/service/v1/internal_message_recipient.proto
+          - protos/notification_channel/service/v1/notification_channel.proto
+          - protos/permission/service/v1/api.proto
+          - protos/permission/service/v1/menu.proto
+          - protos/permission/service/v1/permission.proto
+          - protos/permission/service/v1/permission_error.proto
+          - protos/permission/service/v1/permission_group.proto
+          - protos/permission/service/v1/permission_policy.proto
+          - protos/permission/service/v1/role.proto
+          - protos/permission/service/v1/role_permission.proto
+          - protos/storage/service/v1/file.proto
+          - protos/storage/service/v1/file_error.proto
+          - protos/storage/service/v1/oss.proto
+        ENUM_VALUE_UPPER_SNAKE_CASE:
+          - protos/authentication/service/v1/authentication.proto
+          - protos/storage/service/v1/oss.proto
+        FIELD_LOWER_SNAKE_CASE:
+          - protos/permission/service/v1/menu.proto
     breaking:
       use:
         - FILE
@@ -22,4 +119,4 @@ breaking:
 
 lint:
   use:
-    - DEFAULT
+    - STANDARD

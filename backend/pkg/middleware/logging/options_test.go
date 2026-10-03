@@ -10,11 +10,10 @@ import (
 	"context"
 	"testing"
 
-	"crypto/ecdsa"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	auditV1 "go-wind-admin/api/gen/go/audit/service/v1"
+	auditV1 "cdn-go/api/gen/go/audit/service/v1"
 )
 
 // TestOptionSetters 表驱动验证九个 setter 的字段落位。
@@ -84,7 +83,7 @@ func TestOptionSetters(t *testing.T) {
 			"WithECPublicKey",
 			WithECPublicKey(&key.PublicKey),
 			func(o *options) bool {
-				var want *ecdsa.PublicKey = &key.PublicKey
+				want := &key.PublicKey
 				return o.ecPublicKey == want
 			},
 		},

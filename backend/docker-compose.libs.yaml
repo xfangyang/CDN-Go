@@ -1,3 +1,4 @@
+# Development helper only; production uses native installation (master plan D5).
 networks:
   app-tier:
     driver: bridge
@@ -64,21 +65,3 @@ services:
       - REDIS_DISABLE_COMMANDS=FLUSHDB,FLUSHALL,CONFIG
 #    volumes:
 #      - ${APP_ROOT:-/root/app}/redis/data:/bitnami/redis/data
-
-  minio:
-    image: docker.io/minio/minio:latest
-    restart: always
-    ports:
-      - "9000:9000"
-      - "9001:9001"
-    networks:
-      - app-tier
-    environment:
-      - MINIO_ROOT_USER=root
-      - MINIO_ROOT_PASSWORD=*Abcd123456
-      - MINIO_DEFAULT_BUCKETS=images
-      - MINIO_FORCE_NEW_KEYS=yes
-      - BITNAMI_DEBUG=true
-#    volumes:
-#      - ${APP_ROOT:-/root/app}/minio/data:/data
-    command: server /data --console-address ':9001'

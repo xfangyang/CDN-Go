@@ -6,11 +6,11 @@ import (
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
-	"go-wind-admin/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data"
 
-	redisCacheV1 "go-wind-admin/api/gen/go/redis_cache/service/v1"
+	redisCacheV1 "cdn-go/api/gen/go/redis_cache/service/v1"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
 )
 
 // RedisCacheMonitorService 提供 Redis 运行时只读监控视图的 HTTP 接口。

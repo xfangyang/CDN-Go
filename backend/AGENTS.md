@@ -1,12 +1,12 @@
-# Go-Wind-Admin 后端项目开发指南
+# CDN-Go 后端项目开发指南
 
 本文件为 AI Agent 提供项目级开发规范和约定，所有代码生成和修改必须遵循以下规则。
 
 ## 项目概览
 
-Go-Wind-Admin 是基于 **Go + Kratos** 框架的后台管理系统。当前 admin 服务为**单体架构**，但采用了微服务框架（Kratos）搭建，便于后续按需拆分为独立微服务。项目采用经典的三层架构。
+CDN-Go 沿用 GoWind 底座，是基于 **Go + Kratos** 框架的后台管理系统。当前 admin 服务为**单体架构**，但采用了微服务框架（Kratos）搭建，便于后续按需拆分为独立微服务。项目采用经典的三层架构。
 
-Go 模块路径: `go-wind-admin`
+Go 模块路径: `cdn-go`
 
 ### 技术栈
 
@@ -16,14 +16,13 @@ Go 模块路径: `go-wind-admin`
 | ORM    | entgo.io/ent (Ent)            |
 | DB     | MySQL / PostgreSQL / SQLite   |
 | 缓存     | Redis (go-redis/v9)           |
-| 对象存储   | MinIO                         |
+| 文件存储   | 本地磁盘（`pkg/oss.Store`）     |
 | API 定义 | Protocol Buffers 3 (buf 工具链)  |
 | 依赖注入   | 手写构造注入 (cmd/server/wiring_ent.go) |
 | 认证     | JWT (kratos-authn)            |
 | 授权     | Casbin / OPA (kratos-authz)   |
 | 异步任务   | Asynq                         |
 | 实时推送   | SSE                           |
-| 脚本引擎   | go-scripts (Lua + JavaScript) |
 | 可观测性   | OpenTelemetry                 |
 
 ## 项目目录结构
@@ -39,12 +38,11 @@ backend/
 │   └── gen/go/                   # buf 生成的 Go 代码
 ├── app/
 │   └── admin/service/            # Admin 服务应用
-│       ├── cmd/server/           # 入口 (main.go, wiring_ent.go / wiring_gorm.go 依赖装配)
+│       ├── cmd/server/           # 入口 (main.go, wiring_ent.go 手写依赖装配)
 │       ├── configs/              # 配置文件 (YAML)
 │       └── internal/
 │           ├── data/             # 数据层 (Repository)
 │           │   ├── ent/          # Ent 生成代码 & schema [禁止手动修改]
-│           │   ├── gorm/         # GORM 平行后端 (gorm_backend 标签，与 ent 仓储互斥)
 │           │   └── *_repo.go     # 各资源 Repository
 │           ├── server/           # 传输层 (HTTP/Asynq/SSE)
 │           └── service/          # 业务逻辑层 (Service)
@@ -55,10 +53,6 @@ backend/
 │   ├── jwt/                      # JWT 工具
 │   ├── oss/                      # 对象存储
 │   ├── eventbus/                 # 事件总线
-│   ├── scripting/                # 多语言脚本引擎 (Lua + JavaScript)
-│   │   ├── api/                  # 业务 API 模块 (cache/eventbus/oss/crypto...)
-│   │   ├── hook/                 # Hook 注册表
-│   │   └── internal/convert/     # Go ↔ 脚本值转换
 │   └── ...
 └── scripts/                      # 部署/安装脚本
 ```
@@ -95,9 +89,7 @@ Proto (API 定义) → Service (业务逻辑) → Data/Repo (数据访问)
 ### 3. Data 层 - 数据访问
 
 - 位置: `app/admin/service/internal/data/*_repo.go`
-- 使用自封装的 `go-crud` 库，**支持 Ent 和 GORM 两种 ORM，二选一**（构建标签 `gorm_backend` 切换，默认构建 Ent）:
-  - **Ent**（默认）: `go-crud/entgo` 泛型 Repository，用于所有 CRUD 操作
-  - **GORM**（平行后端）: `data/gorm/` 仓储实现（仅 `gorm_backend` 标签下编译，与 ent 仓储互斥），服务层待 ORM 切换 Phase 4 接线
+- 使用 `go-crud/entgo` 泛型 Repository，只保留 Ent。
 - 通过 `go-utils/mapper.CopierMapper` 做 Entity ↔ DTO 自动转换（注册 copierutil 转换器处理类型差异）
 - Repository 泛型签名包含 **10** 个类型参数，顺序固定：Query, Select, Create, CreateBulk, Update, UpdateOne, Delete, Predicate, **DTO**, Entity（照 `internal/data/api_repo.go:36-46` 抄）
 - 必须注册时间转换器: `copierutil.NewTimeStringConverterPair()` + `copierutil.NewTimeTimestamppbConverterPair()`（注意是 **Converter** Pair，不是 Converted）
@@ -114,11 +106,8 @@ Proto (API 定义) → Service (业务逻辑) → Data/Repo (数据访问)
 
 ## 依赖装配 (手写 wiring)
 
-依赖注入不使用框架,由 `cmd/server/wiring_ent.go`(!gorm_backend)的 `initApp` 手写构造注入,
-自上而下单向分层:基础设施 → 仓储层(data) → 认证与鉴权 → 服务层(service) → 传输层(server)。
-GORM 后端为平行文件 `cmd/server/wiring_gorm.go`(gorm_backend):其仓储层(`newGormRepos`)已是
-可编译的真实代码,服务层待 repo 接口抽取(ORM 切换 Phase 4)后接通,当前 tag 构建仅剩预期错误
-`undefined: initApp`。
+依赖注入不使用框架，由 `cmd/server/wiring_ent.go` 的 `initApp` 手写构造注入。
+自上而下单向分层：基础设施 → 仓储层(data) → 认证与鉴权 → 服务层(service) → 传输层(server)。
 
 **新增 CRUD 模块的登记(推荐自动化):**
 
@@ -376,7 +365,7 @@ gow run        # 无需先构建
 | `make test`       | 运行测试                              |
 | `make cover`      | 覆盖率测试                             |
 | `make lint`       | golangci-lint                     |
-| `make docker-libs`| 启动 MySQL/Redis/MinIO 等基础服务         |
+| `make docker-libs`| 启动开发数据库与 Redis 等基础服务         |
 
 ### 配置文件
 

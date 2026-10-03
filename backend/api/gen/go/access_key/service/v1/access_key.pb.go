@@ -868,8 +868,8 @@ const file_access_key_service_v1_access_key_proto_rawDesc = "" +
 	"\x06Create\x12-.access_key.service.v1.CreateAccessKeyRequest\x1a\x16.google.protobuf.Empty\"\x00\x12Q\n" +
 	"\x06Update\x12-.access_key.service.v1.UpdateAccessKeyRequest\x1a\x16.google.protobuf.Empty\"\x00\x12Q\n" +
 	"\x06Delete\x12-.access_key.service.v1.DeleteAccessKeyRequest\x1a\x16.google.protobuf.Empty\"\x00\x12s\n" +
-	"\vResetSecret\x122.access_key.service.v1.ResetAccessKeySecretRequest\x1a..access_key.service.v1.CreateAccessKeyResponse\"\x00B\xd9\x01\n" +
-	"\x19com.access_key.service.v1B\x0eAccessKeyProtoP\x01Z:go-wind-admin/api/gen/go/access_key/service/v1;accesskeypb\xa2\x02\x03ASX\xaa\x02\x14AccessKey.Service.V1\xca\x02\x14AccessKey\\Service\\V1\xe2\x02 AccessKey\\Service\\V1\\GPBMetadata\xea\x02\x16AccessKey::Service::V1b\x06proto3"
+	"\vResetSecret\x122.access_key.service.v1.ResetAccessKeySecretRequest\x1a..access_key.service.v1.CreateAccessKeyResponse\"\x00B\xd2\x01\n" +
+	"\x19com.access_key.service.v1B\x0eAccessKeyProtoP\x01Z3cdn-go/api/gen/go/access_key/service/v1;accesskeypb\xa2\x02\x03ASX\xaa\x02\x14AccessKey.Service.V1\xca\x02\x14AccessKey\\Service\\V1\xe2\x02 AccessKey\\Service\\V1\\GPBMetadata\xea\x02\x16AccessKey::Service::V1b\x06proto3"
 
 var (
 	file_access_key_service_v1_access_key_proto_rawDescOnce sync.Once

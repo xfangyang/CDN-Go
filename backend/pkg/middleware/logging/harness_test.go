@@ -37,9 +37,9 @@ import (
 	authn "github.com/tx7do/kratos-authn/engine"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	auditV1 "go-wind-admin/api/gen/go/audit/service/v1"
-	"go-wind-admin/pkg/audit"
-	pkgjwt "go-wind-admin/pkg/jwt"
+	auditV1 "cdn-go/api/gen/go/audit/service/v1"
+	"cdn-go/pkg/audit"
+	pkgjwt "cdn-go/pkg/jwt"
 )
 
 // ---------------------------------------------------------------------------

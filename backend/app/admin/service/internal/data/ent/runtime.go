@@ -2,4 +2,4 @@
 
 package ent
 
-// The schema-stitching logic is generated in go-wind-admin/app/admin/service/internal/data/ent/runtime/runtime.go
+// The schema-stitching logic is generated in cdn-go/app/admin/service/internal/data/ent/runtime/runtime.go

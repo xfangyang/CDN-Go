@@ -5,8 +5,6 @@ package authentication.service.v1;
 import "gnostic/openapi/v3/annotations.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/timestamp.proto";
-import "google/api/annotations.proto";
-import "google/api/field_behavior.proto";
 
 // 多因素认证（MFA）服务：分步注册、挑战/验证、管理已注册凭证与备份码
 service MFAService {

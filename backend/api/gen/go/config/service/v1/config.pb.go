@@ -642,8 +642,8 @@ const file_config_service_v1_config_proto_rawDesc = "" +
 	"\x03Get\x12#.config.service.v1.GetConfigRequest\x1a\x19.config.service.v1.Config\"\x00\x12J\n" +
 	"\x06Create\x12&.config.service.v1.CreateConfigRequest\x1a\x16.google.protobuf.Empty\"\x00\x12J\n" +
 	"\x06Update\x12&.config.service.v1.UpdateConfigRequest\x1a\x16.google.protobuf.Empty\"\x00\x12J\n" +
-	"\x06Delete\x12&.config.service.v1.DeleteConfigRequest\x1a\x16.google.protobuf.Empty\"\x00B\xbf\x01\n" +
-	"\x15com.config.service.v1B\vConfigProtoP\x01Z3go-wind-admin/api/gen/go/config/service/v1;configpb\xa2\x02\x03CSX\xaa\x02\x11Config.Service.V1\xca\x02\x11Config\\Service\\V1\xe2\x02\x1dConfig\\Service\\V1\\GPBMetadata\xea\x02\x13Config::Service::V1b\x06proto3"
+	"\x06Delete\x12&.config.service.v1.DeleteConfigRequest\x1a\x16.google.protobuf.Empty\"\x00B\xb8\x01\n" +
+	"\x15com.config.service.v1B\vConfigProtoP\x01Z,cdn-go/api/gen/go/config/service/v1;configpb\xa2\x02\x03CSX\xaa\x02\x11Config.Service.V1\xca\x02\x11Config\\Service\\V1\xe2\x02\x1dConfig\\Service\\V1\\GPBMetadata\xea\x02\x13Config::Service::V1b\x06proto3"
 
 var (
 	file_config_service_v1_config_proto_rawDescOnce sync.Once

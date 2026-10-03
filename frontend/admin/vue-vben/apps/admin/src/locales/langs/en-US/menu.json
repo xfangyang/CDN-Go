@@ -29,21 +29,14 @@
     "user": "User Management",
     "userDetail": "User Details"
   },
-  "tenant": {
-    "moduleName": "Tenant Management",
-    "member": "Tenant List",
-    "plan": "Subscription Plans"
-  },
   "system": {
     "moduleName": "System Management",
     "dict": "Dictionary Management",
-    "task": "Task Management",
     "file": "File Management",
     "loginPolicy": "Login Policy",
     "language": "Language Management",
     "onlineSessions": "Online Users",
     "serverMonitor": "Server Monitor",
-    "scripts": "Scripts",
     "config": "Config Management",
     "accessKeys": "OpenAPI Credentials"
   },
@@ -68,13 +61,5 @@
     "internalMessage": "Message Management",
     "internalMessageCategory": "Message Categories",
     "inbox": "Inbox"
-  },
-  "ai": {
-    "moduleName": "AI Assistant",
-    "chat": "AI Assistant",
-    "providers": "AI Providers",
-    "knowledge": "Knowledge Bases",
-    "query": "AI Query",
-    "usage": "Usage"
   }
 }

@@ -8,14 +8,12 @@ import "google/protobuf/empty.proto";
 import "google/protobuf/timestamp.proto";
 import "google/protobuf/duration.proto";
 
-import "google/api/annotations.proto";
 import "google/api/field_behavior.proto";
 
 import "redact/v1/redact.proto";
 
 import "validate/validate.proto";
 
-import "identity/service/v1/user.proto";
 
 import "authentication/service/v1/user_token.proto";
 

@@ -89,9 +89,7 @@ reload();
         <DescriptionsItem v-if="!userHiddenFields.has('address')" :label="$t('page.user.detail.desc.address')">
           {{ data?.address }}
         </DescriptionsItem>
-        <DescriptionsItem :label="$t('page.user.detail.desc.tenantName')">
-          {{ data?.tenantName }}
-        </DescriptionsItem>
+
         <DescriptionsItem :label="$t('page.user.detail.desc.orgUnitName')">
           <a-tag
             v-for="orgUnit in data?.orgUnitNames"

@@ -65,7 +65,7 @@ task, err := taskService.Get(ctx, &adminV1.GetTaskRequest{Id: 1})
 ### Manual Encryption/Decryption
 
 ```go
-import "go-wind-admin/pkg/crypto"
+import "cdn-go/pkg/crypto"
 
 // Initialize encryptor
 encryptor, err := crypto.NewEncryptor("your-secret-key")

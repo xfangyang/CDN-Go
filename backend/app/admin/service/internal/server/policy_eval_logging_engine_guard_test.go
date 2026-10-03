@@ -23,8 +23,8 @@ import (
 
 	authzEngine "github.com/tx7do/kratos-authz/engine"
 
-	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
-	"go-wind-admin/app/admin/service/internal/data"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
+	"cdn-go/app/admin/service/internal/data"
 )
 
 // stubAuthzEngine 实现 authzEngine.Authorizer 的桩：只关心 Name()。

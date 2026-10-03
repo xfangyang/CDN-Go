@@ -12,9 +12,9 @@ import (
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	serverMonitorV1 "go-wind-admin/api/gen/go/server_monitor/service/v1"
+	serverMonitorV1 "cdn-go/api/gen/go/server_monitor/service/v1"
 
-	"go-wind-admin/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent"
 )
 
 // ServerMonitorRepo 服务运行时只读监控视图（Go 运行时 / 数据库 / 主机）。

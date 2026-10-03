@@ -65,9 +65,7 @@
       "close": "Close",
       "noResults": "No Search Results Found",
       "noRecent": "No Search History",
-      "recent": "Search History",
-      "semanticTitle": "AI Semantic Results",
-      "semanticSearching": "Semantic search…"
+      "recent": "Search History"
     },
     "lockScreen": {
       "title": "Lock Screen",

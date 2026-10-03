@@ -5,9 +5,9 @@ import (
 	"errors"
 	"time"
 
-	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
+	notificationV1 "cdn-go/api/gen/go/notification/service/v1"
 
-	"go-wind-admin/app/admin/service/internal/data/channel"
+	"cdn-go/app/admin/service/internal/data/channel"
 )
 
 // InternalMessageSender 站内信（INTERNAL）渠道。

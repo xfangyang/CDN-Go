@@ -36,13 +36,13 @@ import (
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	entCrud "github.com/tx7do/go-crud/entgo"
 
-	accesskeyV1 "go-wind-admin/api/gen/go/access_key/service/v1"
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	"go-wind-admin/app/admin/service/internal/data"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	entAccessKey "go-wind-admin/app/admin/service/internal/data/ent/accesskey"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
-	"go-wind-admin/pkg/middleware/auth"
+	accesskeyV1 "cdn-go/api/gen/go/access_key/service/v1"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	"cdn-go/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data/ent"
+	entAccessKey "cdn-go/app/admin/service/internal/data/ent/accesskey"
+	"cdn-go/app/admin/service/internal/data/enttest"
+	"cdn-go/pkg/middleware/auth"
 )
 
 // newAccessKeyServiceForTest 白盒复刻 NewAccessKeyService 的字段初始化：
@@ -153,7 +153,7 @@ func TestAccessKeyServiceSqlite_CreateAndGetAndCount(t *testing.T) {
 	require.Equal(t, uint64(2), countResp.GetCount(), "Count 应统计两枚凭证")
 
 	// 服务层入参守卫。
-	_, err = svc.Create(nil, nil)
+	_, err = svc.Create(context.Background(), nil)
 	require.Error(t, err, "nil 请求体应被拒绝")
 	_, err = svc.Create(opCtx, &accesskeyV1.CreateAccessKeyRequest{})
 	require.Error(t, err, "nil Data 应被拒绝")

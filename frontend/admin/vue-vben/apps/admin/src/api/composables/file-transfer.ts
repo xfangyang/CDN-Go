@@ -1,10 +1,13 @@
+import type { storageservicev1_UploadFileResponse } from '#/api/generated/admin/service/v1';
+
 import { useMutation, type UseMutationOptions } from '@tanstack/vue-query';
 
 import { apiClient } from '#/api/client';
 import { RequestClient } from '#/transport/rest';
+import { resolveFileUrl } from '#/utils/file-url';
 
 /**
- * 从MinIO下载文件
+ * 从本地存储下载文件
  * @param bucketName 文件桶名称
  * @param objectName 对象名称
  * @param preferPresignedUrl 是否优先使用预签名URL下载
@@ -20,12 +23,13 @@ export async function downloadFile(
       preferPresignedUrl,
     });
 
-    const url = (resp as any).downloadUrl || '';
-    if (!url) return;
-
+    const url = resp.downloadUrl;
+    if (!url) {
+      throw new Error('The file download response is missing its signed URL');
+    }
 
     const a = document.createElement('a');
-    a.href = url;
+    a.href = resolveFileUrl(url);
     a.target = '_blank';
     a.download = objectName || 'download';
     document.body.append(a);
@@ -34,57 +38,22 @@ export async function downloadFile(
     return;
   }
 
-  const resp = await apiClient.fileTransferService.DownloadFile({
-    storageObject: { bucketName, objectName },
-    preferPresignedUrl,
-  });
-
-  const contentType = (resp as any).contentType || 'application/octet-stream';
-  const payload: ArrayBuffer | Blob | string | Uint8Array | undefined =
-    (resp as any).file ?? (resp as any).data ?? (resp as any).payload ?? resp;
-
-  function normalizeBase64(s: string): string {
-    let str = s.replaceAll(/\s+/g, '');
-    str = str.replaceAll('-', '+').replaceAll('_', '/');
-    while (str.length % 4 !== 0) str += '=';
-    return str;
+  // The HTTP endpoint returns file bytes for direct downloads, not proto JSON.
+  const blob = await RequestClient.getInstance().request<Blob>(
+    'admin/v1/file/download',
+    {
+      method: 'GET',
+      params: {
+        'storageObject.bucketName': bucketName,
+        'storageObject.objectName': objectName,
+        preferPresignedUrl: false,
+      },
+      responseType: 'blob',
+    },
+  );
+  if (!(blob instanceof Blob)) {
+    throw new TypeError('The file download response is not a Blob');
   }
-
-  function toBlob(data: any, type = contentType): Blob {
-    if (!data) return new Blob([], { type });
-    if (data instanceof Blob) return data;
-    if (data instanceof ArrayBuffer) return new Blob([data], { type });
-    if (ArrayBuffer.isView(data))
-      return new Blob([data as BufferSource], { type });
-
-    if (typeof data === 'string') {
-      // 支持 data URI 或纯 base64（处理 URL-safe base64）
-      const maybeBase64 = data.includes('base64,')
-        ? data.split('base64,')[1]
-        : data;
-      const base64 = normalizeBase64(maybeBase64 ?? '');
-
-      let binary: string;
-      try {
-        binary = atob(base64);
-      } catch {
-        // 如果仍然失败，返回空 Blob（也可以改为抛错或走异步 fetch fallback）
-        return new Blob([], { type });
-      }
-
-      const len = binary.length;
-      const arr = new Uint8Array(len);
-      for (let i = 0; i < len; i++) {
-        arr[i] = (binary.codePointAt(i) ?? 0) & 0xff;
-      }
-      return new Blob([arr], { type });
-    }
-
-    // fallback
-    return new Blob([data], { type });
-  }
-
-  const blob = toBlob(payload, contentType);
   const objectUrl = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = objectUrl;
@@ -96,7 +65,7 @@ export async function downloadFile(
 }
 
 /**
- * 上传文件到MinIO
+ * 上传文件到本地存储
  * @param bucketName 文件桶名称
  * @param fileDirectory 远端存储文件目录
  * @param fileData 文件数据
@@ -123,11 +92,18 @@ export async function uploadFile(
     sourceFileName: fileData.name,
     storageObject: { bucketName, fileDirectory },
   };
-  return await RequestClient.getInstance().request('admin/v1/file/upload', {
-    method: method === 'put' ? 'PUT' : 'POST',
-    data: body,
-    onUploadProgress,
-  });
+  const response = await RequestClient.getInstance().request<storageservicev1_UploadFileResponse>(
+    'admin/v1/file/upload',
+    {
+      method: method === 'put' ? 'PUT' : 'POST',
+      data: body,
+      onUploadProgress,
+    },
+  );
+  if (!response?.publicUrl) {
+    throw new Error('The file upload response is missing its public URL');
+  }
+  return { ...response, publicUrl: resolveFileUrl(response.publicUrl) };
 }
 
 function fileToBase64(file: File): Promise<string> {
@@ -137,7 +113,11 @@ function fileToBase64(file: File): Promise<string> {
     reader.onload = () => {
       const dataUrl = String(reader.result ?? '');
       const idx = dataUrl.indexOf('base64,');
-      resolve(idx >= 0 ? dataUrl.slice(idx + 'base64,'.length) : '');
+      if (idx < 0) {
+        reject(new Error('The file reader did not return base64 content'));
+        return;
+      }
+      resolve(dataUrl.slice(idx + 'base64,'.length));
     };
     reader.readAsDataURL(file);
   });
@@ -174,7 +154,7 @@ export function useDownloadFile(
 // -----------------------------------------------------------------------------
 export function useUploadFile(
   options?: UseMutationOptions<
-    void,
+    storageservicev1_UploadFileResponse,
     Error,
     {
       bucketName: string;
@@ -193,7 +173,7 @@ export function useUploadFile(
       method = 'post',
       onUploadProgress,
     }) => {
-      await uploadFile(
+      return uploadFile(
         bucketName,
         fileDirectory,
         file,

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"log"
 
-	"go-wind-admin/pkg/crypto"
+	"cdn-go/pkg/crypto"
 )
 
 func ExampleEncryptor_Encrypt() {

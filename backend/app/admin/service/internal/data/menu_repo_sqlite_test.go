@@ -9,9 +9,9 @@ import (
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
-	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
+	"cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // TestMenuRepoSqlite_EnumReadViewBackfill 验证菜单的 status/type/module 三个
@@ -43,7 +43,7 @@ func TestMenuRepoSqlite_EnumReadViewBackfill(t *testing.T) {
 			Path:   trans.Ptr("/sqlite/menu/enum/b"),
 			Status: permissionV1.Menu_OFF.Enum(),
 			Type:   permissionV1.Menu_LINK.Enum(),
-			Module: identityV1.Module_TASK.Enum(),
+			Module: identityV1.Module_FILE.Enum(),
 		},
 	}), "行 B 创建应成功")
 	// 行 C：枚举字段全部缺省（status/type 走列默认，module 为 NULL）
@@ -63,7 +63,7 @@ func TestMenuRepoSqlite_EnumReadViewBackfill(t *testing.T) {
 		module identityV1.Module
 	}{
 		"/sqlite/menu/enum/a": {permissionV1.Menu_ON, permissionV1.Menu_CATALOG, identityV1.Module_DASHBOARD},
-		"/sqlite/menu/enum/b": {permissionV1.Menu_OFF, permissionV1.Menu_LINK, identityV1.Module_TASK},
+		"/sqlite/menu/enum/b": {permissionV1.Menu_OFF, permissionV1.Menu_LINK, identityV1.Module_FILE},
 		"/sqlite/menu/enum/c": {permissionV1.Menu_ON, permissionV1.Menu_MENU, identityV1.Module_MODULE_UNSPECIFIED},
 	}
 	idByPath := map[string]uint32{}

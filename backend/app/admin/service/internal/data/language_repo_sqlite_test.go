@@ -12,9 +12,9 @@ import (
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
-	dictV1 "go-wind-admin/api/gen/go/dict/service/v1"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
+	dictV1 "cdn-go/api/gen/go/dict/service/v1"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // newLanguageRepoSqlite 用 enttest helper 构造一个可直接做 CRUD 的 LanguageRepo。

@@ -35,8 +35,8 @@ import (
 	entsql "entgo.io/ent/dialect/sql"
 	entCrud "github.com/tx7do/go-crud/entgo"
 
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	appViewer "go-wind-admin/pkg/entgo/viewer"
+	"cdn-go/app/admin/service/internal/data/ent"
+	appViewer "cdn-go/pkg/entgo/viewer"
 )
 
 // NewEntClientForTest 构造一个基于 SQLite 内存库的 entCrud.EntClient，

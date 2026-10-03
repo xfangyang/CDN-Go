@@ -26,8 +26,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/tx7do/go-utils/trans"
 
-	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	auditV1 "go-wind-admin/api/gen/go/audit/service/v1"
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	auditV1 "cdn-go/api/gen/go/audit/service/v1"
 )
 
 // TestLoginAuditLogMiddlewareNameAndConstructor 验证构造器落参与固定名称。

@@ -12,7 +12,7 @@ exports[`defaultPreferences immutability test > should not modify the config obj
     "contentCompact": "wide",
     "defaultAvatar": "/default-avatar.webp",
     "dynamicTitle": true,
-    "enableCheckUpdates": true,
+    "enableCheckUpdates": false,
     "enablePreferences": true,
     "enableRefreshToken": false,
     "isMobile": false,

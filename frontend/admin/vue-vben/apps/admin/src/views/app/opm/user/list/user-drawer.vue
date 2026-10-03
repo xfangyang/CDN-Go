@@ -24,11 +24,9 @@ import {
 import { useAccessStore } from '@vben/stores';
 import { parseResourceHiddenFields } from '#/utils';
 
-import { useUserViewStore } from './user-view.state';
 
 const { mutateAsync: createUser } = useCreateUser();
 const { mutateAsync: updateUser } = useUpdateUser();
-const userViewStore = useUserViewStore();
 
 // 字段权限：被隐藏的 User 字段不渲染、不提交（后端响应/写入两侧还会再兜底裁剪）。
 // 隐藏集仅随登录聚合，setup 时取一次快照即可。
@@ -103,7 +101,6 @@ const [BaseForm, baseFormApi] = useVbenForm({
             new PaginationQuery({
               formValues: {
                 status: 'ON',
-                tenant_id: userViewStore.currentTenantId ?? 0,
                 type__not: 'TEMPLATE',
               },
             }),
@@ -133,7 +130,6 @@ const [BaseForm, baseFormApi] = useVbenForm({
             new PaginationQuery({
               formValues: {
                 status: 'ON',
-                tenant_id: userViewStore.currentTenantId ?? 0,
               },
             }),
           );

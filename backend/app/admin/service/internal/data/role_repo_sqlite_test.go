@@ -12,15 +12,15 @@ import (
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
-	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	entPermission "go-wind-admin/app/admin/service/internal/data/ent/permission"
-	entRole "go-wind-admin/app/admin/service/internal/data/ent/role"
-	entRoleMetadata "go-wind-admin/app/admin/service/internal/data/ent/rolemetadata"
-	entRolePermission "go-wind-admin/app/admin/service/internal/data/ent/rolepermission"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
-	"go-wind-admin/pkg/constants"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
+	"cdn-go/app/admin/service/internal/data/ent"
+	entPermission "cdn-go/app/admin/service/internal/data/ent/permission"
+	entRole "cdn-go/app/admin/service/internal/data/ent/role"
+	entRoleMetadata "cdn-go/app/admin/service/internal/data/ent/rolemetadata"
+	entRolePermission "cdn-go/app/admin/service/internal/data/ent/rolepermission"
+	"cdn-go/app/admin/service/internal/data/enttest"
+	"cdn-go/pkg/constants"
 )
 
 // newRoleRepoSqlite 用 enttest helper 构造一个可直接做 CRUD 的 RoleRepo。

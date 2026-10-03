@@ -18,8 +18,7 @@
 // 跳过项：
 //   - vcodeCache：生产构造器签名取 *bLogger.Context（跨包不可构造），且该字段
 //     不被任何被测路径触碰，构造时置 nil。
-//   - mc（MinIOClient）：需真实 MinIO 实例，头像 base64 直传的落 OSS 分支
-//     （校验通过后的 UploadFile 调用）跳过；其前的全部本地校验分支均已覆盖。
+//   - mc：本文件覆盖上传前校验；本地存储上传由 file_transfer_service_test.go 覆盖。
 package service
 
 import (
@@ -41,15 +40,15 @@ import (
 
 	entCrud "github.com/tx7do/go-crud/entgo"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
-	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
-	"go-wind-admin/app/admin/service/internal/data"
-	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/usercredential"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
-	"go-wind-admin/pkg/middleware/auth"
-	"go-wind-admin/pkg/oss"
+	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
+	"cdn-go/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/usercredential"
+	"cdn-go/app/admin/service/internal/data/enttest"
+	"cdn-go/pkg/middleware/auth"
+	"cdn-go/pkg/oss"
 )
 
 // userProfileUserRepoStub 是 UserProfileService 专用的 data.UserRepo 桩：
@@ -75,6 +74,13 @@ func (s *userProfileUserRepoStub) Get(_ context.Context, req *identityV1.GetUser
 }
 
 func (s *userProfileUserRepoStub) Update(_ context.Context, req *identityV1.UpdateUserRequest) error {
+	// Mirror the production UserRepo.Update guard; Data.Id alone must not pass.
+	if req == nil || req.Data == nil {
+		return identityV1.ErrorBadRequest("invalid parameter")
+	}
+	if req.GetId() == 0 {
+		return identityV1.ErrorBadRequest("id is required")
+	}
 	s.capturedUpdates = append(s.capturedUpdates, req)
 	return nil
 }
@@ -93,7 +99,7 @@ type userProfileServiceTestEnv struct {
 // log 换 NopLogger；userRepo 用本文件桩；roleRepo 走既有 testkit；
 // userCredentialRepo / configRepo 走 repo_testkit5（miniredis 假 client 注入，
 // 装配关系与生产 wiring_ent.go 一致）；authenticator 走 repo_testkit5 注入式
-// 构造；notifier（换绑验证码邮件出口）与 mc（需 MinIO 实例）
+// 构造；notifier（换绑验证码邮件出口）与 mc（本文件只覆盖上传前校验）
 // 置 nil，见文件头跳过说明。
 func newUserProfileServiceForTest(t *testing.T) userProfileServiceTestEnv {
 	t.Helper()
@@ -258,6 +264,7 @@ func TestUserProfileServiceSqlite_DeleteAvatar_ClearsAvatar(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, env.stub.capturedUpdates, 1)
 	captured := env.stub.capturedUpdates[0]
+	require.Equal(t, uint32(4242), captured.GetId(), "仓储要求顶层目标 ID 为操作人")
 	require.Equal(t, uint32(4242), captured.Data.GetId(), "目标 ID 应为操作人")
 	require.Empty(t, captured.Data.GetAvatar(), "头像值应被清空")
 	require.NotNil(t, captured.UpdateMask, "更新应携带 avatar 掩码")

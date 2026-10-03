@@ -9,7 +9,7 @@ import (
 
 	"github.com/tx7do/go-crud/entgo/mixin"
 
-	auditV1 "go-wind-admin/api/gen/go/audit/service/v1"
+	auditV1 "cdn-go/api/gen/go/audit/service/v1"
 )
 
 // ApiAuditLog holds the schema definition for the ApiAuditLog entity.

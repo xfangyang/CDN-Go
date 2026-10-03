@@ -10,7 +10,7 @@ import (
 	"entgo.io/ent/dialect"
 	entsql "entgo.io/ent/dialect/sql"
 
-	"go-wind-admin/pkg/audit"
+	"cdn-go/pkg/audit"
 )
 
 // isWriteStatement 按语句首关键字判定写型语句。
@@ -74,14 +74,14 @@ func collectMasked(ctx context.Context, query string, latency int64, dialectName
 func (d *auditDriver) Exec(ctx context.Context, query string, args, v any) error {
 	start := time.Now()
 	err := d.Driver.Exec(ctx, query, args, v)
-	collectMasked(ctx, query, time.Since(start).Milliseconds(), d.Driver.Dialect(), true, affectedRows(v))
+	collectMasked(ctx, query, time.Since(start).Milliseconds(), d.Dialect(), true, affectedRows(v))
 	return err
 }
 
 func (d *auditDriver) Query(ctx context.Context, query string, args, v any) error {
 	start := time.Now()
 	err := d.Driver.Query(ctx, query, args, v)
-	collectMasked(ctx, query, time.Since(start).Milliseconds(), d.Driver.Dialect(), isWriteStatement(query), -1)
+	collectMasked(ctx, query, time.Since(start).Milliseconds(), d.Dialect(), isWriteStatement(query), -1)
 	return err
 }
 
@@ -90,7 +90,7 @@ func (d *auditDriver) ExecContext(ctx context.Context, query string, args ...any
 	res, err := d.Driver.(interface {
 		ExecContext(context.Context, string, ...any) (entsql.Result, error)
 	}).ExecContext(ctx, query, args...)
-	collectMasked(ctx, query, time.Since(start).Milliseconds(), d.Driver.Dialect(), true, -1)
+	collectMasked(ctx, query, time.Since(start).Milliseconds(), d.Dialect(), true, -1)
 	return res, err
 }
 
@@ -99,7 +99,7 @@ func (d *auditDriver) QueryContext(ctx context.Context, query string, args ...an
 	rows, err := d.Driver.(interface {
 		QueryContext(context.Context, string, ...any) (*entsql.Rows, error)
 	}).QueryContext(ctx, query, args...)
-	collectMasked(ctx, query, time.Since(start).Milliseconds(), d.Driver.Dialect(), isWriteStatement(query), -1)
+	collectMasked(ctx, query, time.Since(start).Milliseconds(), d.Dialect(), isWriteStatement(query), -1)
 	return rows, err
 }
 

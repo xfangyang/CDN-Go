@@ -7,7 +7,7 @@
 package adminpb
 
 import (
-	v1 "go-wind-admin/api/gen/go/server_monitor/service/v1"
+	v1 "cdn-go/api/gen/go/server_monitor/service/v1"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -28,8 +28,8 @@ const file_admin_service_v1_i_server_monitor_proto_rawDesc = "" +
 	"\n" +
 	"'admin/service/v1/i_server_monitor.proto\x12\x10admin.service.v1\x1a\x1cgoogle/api/annotations.proto\x1a.server_monitor/service/v1/server_monitor.proto2\xa2\x01\n" +
 	"\x14ServerMonitorService\x12\x89\x01\n" +
-	"\x03Get\x122.server_monitor.service.v1.GetServerMonitorRequest\x1a,.server_monitor.service.v1.ServerMonitorInfo\" \x82\xd3\xe4\x93\x02\x1a\x12\x18/admin/v1/server-monitorB\xc0\x01\n" +
-	"\x14com.admin.service.v1B\x13IServerMonitorProtoP\x01Z1go-wind-admin/api/gen/go/admin/service/v1;adminpb\xa2\x02\x03ASX\xaa\x02\x10Admin.Service.V1\xca\x02\x10Admin\\Service\\V1\xe2\x02\x1cAdmin\\Service\\V1\\GPBMetadata\xea\x02\x12Admin::Service::V1b\x06proto3"
+	"\x03Get\x122.server_monitor.service.v1.GetServerMonitorRequest\x1a,.server_monitor.service.v1.ServerMonitorInfo\" \x82\xd3\xe4\x93\x02\x1a\x12\x18/admin/v1/server-monitorB\xb9\x01\n" +
+	"\x14com.admin.service.v1B\x13IServerMonitorProtoP\x01Z*cdn-go/api/gen/go/admin/service/v1;adminpb\xa2\x02\x03ASX\xaa\x02\x10Admin.Service.V1\xca\x02\x10Admin\\Service\\V1\xe2\x02\x1cAdmin\\Service\\V1\\GPBMetadata\xea\x02\x12Admin::Service::V1b\x06proto3"
 
 var file_admin_service_v1_i_server_monitor_proto_goTypes = []any{
 	(*v1.GetServerMonitorRequest)(nil), // 0: server_monitor.service.v1.GetServerMonitorRequest

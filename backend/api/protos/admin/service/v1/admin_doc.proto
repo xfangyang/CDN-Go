@@ -6,13 +6,11 @@ import "gnostic/openapi/v3/annotations.proto";
 
 option (gnostic.openapi.v3.document) = {
   info: {
-    title: "GoWind Admin API";
+    title: "CDN-Go API";
     version: "1.0";
-    description: "GoWind Admin API";
+    description: "CDN-Go API";
     contact: {
-      name: "tx7do";
-      url: "https://github.com/tx7do/go-wind-admin";
-      email: "yanglinbo@gmail.com";
+      name: "CDN-Go";
     }
     license: {
       name: "MIT License";
