@@ -46,3 +46,6 @@ gui-test-screenshots/
 
 # 审计日志归档任务的落盘目录（AUDIT_ARCHIVE_DIR，默认 ./data/audit-archive，按进程 CWD 生成）
 **/data/audit-archive/
+
+# Local development connection settings; commit only .env.example.
+deploy/dev/.env

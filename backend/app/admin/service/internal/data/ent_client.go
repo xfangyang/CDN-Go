@@ -2,64 +2,43 @@ package data
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
-	"entgo.io/ent/dialect/sql"
-
-	_ "github.com/go-sql-driver/mysql"
-	_ "github.com/jackc/pgx/v5/stdlib"
-	_ "github.com/lib/pq"
-
 	entCrud "github.com/tx7do/go-crud/entgo"
-
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
-	entBootstrap "github.com/tx7do/kratos-bootstrap/database/ent"
 
 	"cdn-go/app/admin/service/internal/data/ent"
-	"cdn-go/app/admin/service/internal/data/ent/migrate"
 	_ "cdn-go/app/admin/service/internal/data/ent/runtime"
+	"cdn-go/app/admin/service/migrations"
+	"cdn-go/pkg/appconfig"
+	"cdn-go/pkg/migrate"
 )
 
-// NewEntClient 创建Ent ORM数据库客户端
+// NewEntClient 只读核验版本化迁移后创建客户端，不自动建表。 / Check versioned migrations before constructing the client; never create schema at startup.
 func NewEntClient(ctx *bootstrap.Context) (*entCrud.EntClient[*ent.Client], func(), error) {
-	l := ctx.NewLoggerHelper("ent/data/admin-service")
-
-	cfg := ctx.GetConfig()
-	if cfg == nil || cfg.Data == nil {
-		l.Errorf(context.Background(), "[ENT] failed getting config")
-		panic("[ENT] failed getting config")
+	if ctx == nil || ctx.GetConfig() == nil {
+		return nil, nil, fmt.Errorf("database bootstrap configuration is required")
 	}
-
-	cli, err := entBootstrap.NewEntClient(cfg, func(drv *sql.Driver) *ent.Client {
-		client := ent.NewClient(
-			ent.Driver(&auditDriver{drv}),
-			ent.Log(func(a ...any) {
-				l.Debug(context.Background(), fmt.Sprint(a...))
-			}),
-		)
-		if client == nil {
-			l.Errorf(context.Background(), "[ENT] failed creating ent client")
-			panic("[ENT] failed creating ent client")
-		}
-
-		// run the auto migration tool
-		if cfg.Data.Database.GetMigrate() {
-			if err := client.Schema.Create(ctx.Context(), migrate.WithForeignKeys(true)); err != nil {
-				l.Errorf(context.Background(), "[ENT] failed creating schema resources: %v", err)
-				panic("[ENT] failed creating schema resources")
-			}
-		}
-
-		return client
-	})
+	runner, err := migrate.New(migrations.Files)
 	if err != nil {
-		l.Errorf(context.Background(), "[ENT] failed creating ent client: %v", err)
-		panic("[ENT] failed creating ent client")
+		return nil, nil, fmt.Errorf("validate embedded master migrations: %w", err)
 	}
-
-	return cli, func() {
-		if cleanErr := cli.Close(); cleanErr != nil {
-			l.Errorf(context.Background(), "[ENT] failed closing ent client: %v", cleanErr)
+	driver, err := appconfig.OpenDatabase(ctx.Context(), ctx.GetConfig().GetData().GetDatabase())
+	if err != nil {
+		return nil, nil, err
+	}
+	if err = runner.Check(ctx.Context(), driver.DB()); err != nil {
+		return nil, nil, errors.Join(err, driver.Close())
+	}
+	l := ctx.NewLoggerHelper("ent/data/admin-service")
+	client := ent.NewClient(ent.Driver(&auditDriver{driver}), ent.Log(func(a ...any) {
+		l.Debug(context.Background(), fmt.Sprint(a...))
+	}))
+	result := entCrud.NewEntClient(client, driver)
+	return result, func() {
+		if err := result.Close(); err != nil {
+			l.Errorf(context.Background(), "close Ent client: %v", err)
 		}
 	}, nil
 }

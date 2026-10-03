@@ -48,6 +48,12 @@ type fixture struct {
 	children                         []*child
 }
 
+type dependencies struct {
+	configDir string
+	dsn       string
+	redis     string
+}
+
 func main() {
 	if len(os.Args) != 3 {
 		fmt.Fprintln(os.Stderr, "usage: fixture <repository-root> <helper-build-directory>")
@@ -120,52 +126,15 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 	if err = build.Run(); err != nil {
 		return fmt.Errorf("build backend: %w", err)
 	}
-	fmt.Println("E2E: starting isolated PostgreSQL 17 and Redis 7.2")
-	postgres, err := f.container(ctx, "postgres", "5432", "postgres:17-alpine",
-		[]string{"--tmpfs", "/var/lib/postgresql/data:rw,size=512m", "-e", "POSTGRES_DB=cdn_go_e2e", "-e", "POSTGRES_USER=e2e", "-e", "POSTGRES_PASSWORD=" + fakeDatabasePassword}, nil)
-	if err != nil {
-		return err
-	}
-	redis, err := f.container(ctx, "redis", "6379", "redis:7.2-alpine", nil, []string{"redis-server", "--save", "", "--appendonly", "no"})
-	if err != nil {
-		return err
-	}
-	if err = waitFor(ctx, time.Minute, func() error {
-		_, e := output(ctx, "docker", "exec", postgres, "pg_isready", "-U", "e2e", "-d", "cdn_go_e2e")
-		return e
-	}); err != nil {
-		return fmt.Errorf("PostgreSQL readiness: %w", err)
-	}
-	if err = waitFor(ctx, time.Minute, func() error {
-		value, e := output(ctx, "docker", "exec", redis, "redis-cli", "PING")
-		if e != nil {
-			return e
-		}
-		if value != "PONG" {
-			return errors.New("redis did not answer PONG")
-		}
-		return nil
-	}); err != nil {
-		return fmt.Errorf("redis readiness: %w", err)
-	}
-	pgAddress, err := publishedAddress(ctx, postgres, "5432")
-	if err != nil {
-		return err
-	}
-	redisAddress, err := publishedAddress(ctx, redis, "6379")
-	if err != nil {
-		return err
-	}
-	dsn := "postgres://e2e:" + fakeDatabasePassword + "@" + pgAddress + "/cdn_go_e2e?sslmode=disable"
-	configDir := filepath.Join(f.temp, "configs")
-	if err = f.writeConfig(configDir, dsn, redisAddress); err != nil {
-		return err
-	}
 	backendEnv := cleanEnvironment()
 	backendEnv = append(backendEnv,
 		"CDN_GO_CRYPTO_KEY="+fakeSigningKey,
 		"AUDIT_ARCHIVE_DIR="+filepath.Join(f.temp, "audit"))
-	api, err := f.start("backend", filepath.Join(root, "backend/app/admin/service"), backendEnv, apiBinary, "-c", configDir)
+	deps, err := f.prepareDependencies(ctx, apiBinary, backendEnv)
+	if err != nil {
+		return err
+	}
+	api, err := f.start("backend", filepath.Join(root, "backend/app/admin/service"), backendEnv, apiBinary, "-c", deps.configDir)
 	if err != nil {
 		return err
 	}
@@ -206,10 +175,10 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 	}); err != nil {
 		return fmt.Errorf("backend readiness: %w", err)
 	}
-	if err = replaceFixturePassword(ctx, dsn); err != nil {
+	if err = replaceFixturePassword(ctx, deps.dsn); err != nil {
 		return err
 	}
-	key, err := output(ctx, "docker", "exec", redis, "redis-cli", "--scan", "--pattern", "*:captcha:"+captchaID)
+	key, err := output(ctx, "docker", "exec", deps.redis, "redis-cli", "--scan", "--pattern", "*:captcha:"+captchaID)
 	if err != nil {
 		return err
 	}
@@ -217,7 +186,7 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 		return errors.New("cannot determine the running backend's captcha prefix")
 	}
 	runtime, err := json.Marshal(map[string]string{
-		"redisContainer": redis, "captchaPrefix": strings.TrimSuffix(key, captchaID),
+		"redisContainer": deps.redis, "captchaPrefix": strings.TrimSuffix(key, captchaID),
 		"username": "admin", "password": fakePassword, "apiURL": apiURL,
 	})
 	if err != nil {
@@ -251,6 +220,79 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 	}
 }
 
+// M0-05：先完成显式迁移，再启动 Redis 和应用。 / Migrate before starting Redis or the application.
+func (f *fixture) prepareDependencies(ctx context.Context, apiBinary string, backendEnv []string) (dependencies, error) {
+	fmt.Println("E2E: starting isolated PostgreSQL 17")
+	postgres, err := f.container(ctx, "postgres", "5432", "postgres:17-alpine",
+		[]string{"--tmpfs", "/var/lib/postgresql/data:rw,size=512m", "-e", "POSTGRES_DB=cdn_go_e2e", "-e", "POSTGRES_USER=e2e", "-e", "POSTGRES_PASSWORD=" + fakeDatabasePassword}, nil)
+	if err != nil {
+		return dependencies{}, err
+	}
+	if err = waitFor(ctx, time.Minute, func() error {
+		_, e := output(ctx, "docker", "exec", postgres, "pg_isready", "-U", "e2e", "-d", "cdn_go_e2e")
+		return e
+	}); err != nil {
+		return dependencies{}, fmt.Errorf("PostgreSQL readiness: %w", err)
+	}
+	pgAddress, err := publishedAddress(ctx, postgres, "5432")
+	if err != nil {
+		return dependencies{}, err
+	}
+	deps := dependencies{
+		configDir: filepath.Join(f.temp, "configs"),
+		dsn:       "postgres://e2e:" + fakeDatabasePassword + "@" + pgAddress + "/cdn_go_e2e?sslmode=disable",
+	}
+	// Redis 尚未创建；端口 0 不能提供 Redis 服务。 / Redis does not exist yet, and port zero cannot serve Redis.
+	if err = f.writeConfig(deps.configDir, deps.dsn, "127.0.0.1:0"); err != nil {
+		return dependencies{}, err
+	}
+	fmt.Println("E2E: applying embedded migrations without Redis")
+	if err = f.migrate(ctx, apiBinary, deps.configDir, backendEnv); err != nil {
+		return dependencies{}, err
+	}
+	fmt.Println("E2E: migrations complete; starting isolated Redis 7.2")
+	deps.redis, err = f.container(ctx, "redis", "6379", "redis:7.2-alpine", nil, []string{"redis-server", "--save", "", "--appendonly", "no"})
+	if err != nil {
+		return dependencies{}, err
+	}
+	if err = waitFor(ctx, time.Minute, func() error {
+		value, e := output(ctx, "docker", "exec", deps.redis, "redis-cli", "PING")
+		if e != nil {
+			return e
+		}
+		if value != "PONG" {
+			return errors.New("redis did not answer PONG")
+		}
+		return nil
+	}); err != nil {
+		return dependencies{}, fmt.Errorf("redis readiness: %w", err)
+	}
+	redisAddress, err := publishedAddress(ctx, deps.redis, "6379")
+	if err != nil {
+		return dependencies{}, err
+	}
+	if err = f.writeConfig(deps.configDir, deps.dsn, redisAddress); err != nil {
+		return dependencies{}, err
+	}
+	return deps, nil
+}
+
+func (f *fixture) migrate(ctx context.Context, apiBinary, configDir string, backendEnv []string) error {
+	ctx, cancel := context.WithTimeout(ctx, 90*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, apiBinary, "migrate", "--conf", configDir)
+	cmd.Dir, cmd.Env = filepath.Join(f.root, "backend/app/admin/service"), backendEnv
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	cmd.Cancel = func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL) }
+	cmd.WaitDelay = 8 * time.Second
+	// 迁移错误可能包含连接凭据，只报告退出状态。 / Migration output may contain credentials; report only the exit status.
+	cmd.Stdout, cmd.Stderr = io.Discard, io.Discard
+	if err := cmd.Run(); err != nil {
+		return fmt.Errorf("migrate temporary database: %w", errors.Join(err, ctx.Err()))
+	}
+	return nil
+}
+
 func replaceFixturePassword(ctx context.Context, dsn string) (err error) {
 	connection, err := pgx.Connect(ctx, dsn)
 	if err != nil {
@@ -281,7 +323,7 @@ func (f *fixture) writeConfig(dir, dsn, redisAddress string) error {
 		return err
 	}
 	storage := filepath.Join(f.temp, "files")
-	if err := os.Mkdir(storage, 0700); err != nil {
+	if err := os.MkdirAll(storage, 0700); err != nil {
 		return err
 	}
 	config := fmt.Sprintf(`server:
@@ -316,7 +358,6 @@ data:
   database:
     driver: postgres
     source: %q
-    migrate: true
     debug: false
     enable_trace: false
     enable_metrics: false
@@ -349,7 +390,7 @@ func cleanEnvironment() []string {
 	var env []string
 	for _, entry := range os.Environ() {
 		name, _, _ := strings.Cut(entry, "=")
-		if strings.HasPrefix(name, "VITE_") || strings.HasPrefix(name, "GWA_") || strings.HasPrefix(name, "GOWIND_") || strings.HasPrefix(name, "CDN_GO_") || strings.HasPrefix(name, "AUDIT_") {
+		if strings.HasPrefix(name, "VITE_") || strings.HasPrefix(name, "GWA_") || strings.HasPrefix(name, "GOWIND_") || strings.HasPrefix(name, "CDN_GO_") || strings.HasPrefix(name, "CDN_MASTER_") || strings.HasPrefix(name, "AUDIT_") {
 			continue
 		}
 		env = append(env, entry)

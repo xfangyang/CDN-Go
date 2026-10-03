@@ -1,0 +1,128 @@
+//go:build integration
+
+package data
+
+import (
+	"context"
+	"database/sql"
+	"fmt"
+	"net"
+	"net/netip"
+	"testing"
+	"time"
+
+	_ "github.com/jackc/pgx/v5/stdlib"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/network"
+	"github.com/stretchr/testify/require"
+	"github.com/testcontainers/testcontainers-go"
+	"github.com/testcontainers/testcontainers-go/wait"
+	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
+	"github.com/tx7do/kratos-bootstrap/bootstrap"
+	bLogger "github.com/tx7do/kratos-bootstrap/logger"
+
+	"cdn-go/app/admin/service/internal/data/enttest"
+	"cdn-go/app/admin/service/migrations"
+	"cdn-go/pkg/migrate"
+)
+
+// M0-05：独立回环 PostgreSQL 使用真实嵌入迁移，不调用 Schema.Create。 / Test real embedded migrations on dedicated loopback PostgreSQL without Schema.Create.
+func migrationStartupPostgres(t *testing.T) (*sql.DB, string) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
+	defer cancel()
+	postgresPort := network.MustParsePort("5432/tcp")
+	postgres, err := testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{
+		ContainerRequest: testcontainers.ContainerRequest{
+			Image:        "postgres:17-alpine",
+			Name:         fmt.Sprintf("cdn-go-migration-startup-test-%d", time.Now().UnixNano()),
+			ExposedPorts: []string{"5432/tcp"},
+			Tmpfs:        map[string]string{"/var/lib/postgresql/data": "rw,size=256m"},
+			Env: map[string]string{
+				"POSTGRES_DB":       "cdn_go_migration_startup_test",
+				"POSTGRES_USER":     "test_only_user",
+				"POSTGRES_PASSWORD": "Test-only-startup-migration-password",
+			},
+			HostConfigModifier: func(host *container.HostConfig) {
+				host.PortBindings = network.PortMap{postgresPort: {{HostIP: netip.MustParseAddr("127.0.0.1"), HostPort: "0"}}}
+			},
+			WaitingFor: wait.ForLog("database system is ready to accept connections").WithOccurrence(2),
+		},
+		Started: true,
+	})
+	// 启动失败也清理已创建的容器；使用独立清理期限。 / Clean up even partially started containers with an independent deadline.
+	if postgres != nil {
+		t.Cleanup(func() {
+			cleanup, stop := context.WithTimeout(context.Background(), 20*time.Second)
+			defer stop()
+			if err := postgres.Terminate(cleanup); err != nil {
+				t.Errorf("clean disposable PostgreSQL: %v", err)
+			}
+		})
+	}
+	require.NoError(t, err, "start disposable PostgreSQL")
+	ports, err := postgres.Ports(ctx)
+	require.NoError(t, err)
+	require.Len(t, ports[postgresPort], 1)
+	require.Equal(t, "127.0.0.1", ports[postgresPort][0].HostIP.String(), "test database must only bind loopback")
+	address := net.JoinHostPort("127.0.0.1", ports[postgresPort][0].HostPort)
+	dsn := "postgres://test_only_user:Test-only-startup-migration-password@" + address + "/cdn_go_migration_startup_test?sslmode=disable"
+	db, err := sql.Open("pgx", dsn)
+	require.NoError(t, err)
+
+	t.Cleanup(func() { require.NoError(t, db.Close()) })
+	require.NoError(t, db.PingContext(ctx))
+	return db, dsn
+}
+
+// M0-05：启动只读检查必须先于建表或播种；迁移与历史篡改影响真实 Ent 入口。 / Read-only startup checks precede schema creation or seeding and gate the real Ent constructor.
+func TestM005NewEntClientMigrationCheck(t *testing.T) {
+	db, dsn := migrationStartupPostgres(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 40*time.Second)
+	defer cancel()
+	cfg := &conf.Bootstrap{Data: &conf.Data{Database: &conf.Data_Database{Driver: "postgres", Source: dsn}, Redis: &conf.Data_Redis{Addr: "127.0.0.1:1"}}}
+	bootstrapCtx := bootstrap.NewContextWithParam(ctx, nil, cfg, bLogger.NopLogger())
+	runner, err := migrate.New(migrations.Files)
+	require.NoError(t, err)
+	client, cleanup, err := NewEntClient(bootstrapCtx)
+	require.ErrorIs(t, err, migrate.ErrPending)
+	require.Nil(t, client)
+	require.Nil(t, cleanup)
+	var tables int
+	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public'").Scan(&tables))
+	require.Zero(t, tables, "startup must not create history, business tables or seed data")
+	require.NoError(t, runner.Apply(ctx, db))
+	require.NoError(t, runner.Check(ctx, db))
+	client, cleanup, err = NewEntClient(bootstrapCtx)
+	require.NoError(t, err)
+	require.NotNil(t, client)
+	require.NotNil(t, cleanup)
+	t.Cleanup(cleanup)
+	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename <> 'cdn_go_schema_migrations'").Scan(&tables))
+	require.Equal(t, 49, tables)
+	viewerCtx := enttest.NewSystemViewerCtx(ctx)
+	userCount, err := client.Client().User.Query().Count(viewerCtx)
+	require.NoError(t, err)
+	require.Zero(t, userCount, "Ent construction must not seed administrators")
+	roleCount, err := client.Client().Role.Query().Count(viewerCtx)
+	require.NoError(t, err)
+	require.Zero(t, roleCount, "Ent construction must not seed roles")
+	recordCount, err := client.Client().IdempotencyRecord.Query().Count(ctx)
+	require.NoError(t, err)
+	require.Zero(t, recordCount)
+	var historyBefore, historyAfter string
+	require.NoError(t, db.QueryRowContext(ctx, "SELECT json_agg(row_to_json(h) ORDER BY position)::text FROM public.cdn_go_schema_migrations h").Scan(&historyBefore))
+	require.NoError(t, runner.Apply(ctx, db))
+	require.NoError(t, db.QueryRowContext(ctx, "SELECT json_agg(row_to_json(h) ORDER BY position)::text FROM public.cdn_go_schema_migrations h").Scan(&historyAfter))
+	require.Equal(t, historyBefore, historyAfter, "repeat migration must not rewrite history")
+	_, err = db.ExecContext(ctx, "UPDATE public.cdn_go_schema_migrations SET checksum='test-only-tampered-history'")
+	require.NoError(t, err)
+	rejected, rejectedCleanup, err := NewEntClient(bootstrapCtx)
+	require.Error(t, err)
+	require.NotErrorIs(t, err, migrate.ErrPending)
+	require.Contains(t, err.Error(), "matching manifest prefix")
+	require.Nil(t, rejected)
+	require.Nil(t, rejectedCleanup)
+	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename <> 'cdn_go_schema_migrations'").Scan(&tables))
+	require.Equal(t, 49, tables)
+}

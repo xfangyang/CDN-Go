@@ -73,12 +73,6 @@ func newApp(
 }
 
 func runApp() error {
-	// 初始化全局加密器（供 task payload 等路径对敏感配置做 AES-GCM 加密）。
-	// 通过环境变量 CDN_GO_CRYPTO_KEY 提供密钥；未设置时加密功能禁用（no-op）。
-	// 注意：EncryptPayload 只在真正加密时才标记 IsEncryptedKey，因此未配置密钥
-	// 时 payload 以明文存储且不会被误判为已加密——调用方无需额外处理。
-	initGlobalEncryptorFromEnv()
-
 	ctx := bootstrap.NewContext(
 		context.Background(),
 		&conf.AppInfo{
@@ -89,7 +83,7 @@ func runApp() error {
 	)
 	ctx.RegisterCustomConfig("storage", &cdnConf.StorageConfig{})
 	ctx.RegisterCustomConfig("diagnostics", &cdnConf.DiagnosticsConfig{})
-	return bootstrap.RunApp(ctx, initApp)
+	return bootstrap.RunApp(ctx, initApp, registerMigrationCommand)
 }
 
 // initGlobalEncryptorFromEnv 从环境变量读取加密密钥并初始化全局加密器。

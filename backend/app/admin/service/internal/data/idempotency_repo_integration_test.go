@@ -15,6 +15,7 @@ import (
 
 	"entgo.io/ent/dialect"
 	entSQL "entgo.io/ent/dialect/sql"
+	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/moby/moby/api/types/container"
 	"github.com/moby/moby/api/types/network"
 	"github.com/stretchr/testify/require"

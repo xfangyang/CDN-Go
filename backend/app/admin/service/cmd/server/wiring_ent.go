@@ -2,6 +2,7 @@ package main
 
 import (
 	cdnConf "cdn-go/api/gen/go/cdn/conf/v1"
+	"cdn-go/pkg/appconfig"
 	"cdn-go/pkg/diagnostics"
 	"cdn-go/pkg/routepolicy"
 	"fmt"
@@ -34,6 +35,7 @@ import (
 //   - 本文件只做构造与传参,不写业务逻辑。
 //     Construction and parameter passing only; no business logic in this file.
 func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
+	initGlobalEncryptorFromEnv()
 	// cleanup 注册表:rollback 时逆序执行。
 	// Cleanup registry; rollback runs entries in reverse order.
 	var cleanups []func()
@@ -66,18 +68,20 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 
 	// ═══════════════════════ 一、基础设施 ═══════════════════════
 
-	redisClient, cleanupRedis, err := data.NewRedisClient(ctx)
-	if err != nil {
-		return nil, nil, err
-	}
-	cleanups = append(cleanups, cleanupRedis)
-
+	appconfig.ApplyEnvironment(ctx.GetConfig(), "CDN_MASTER")
 	entClient, cleanupEnt, err := data.NewEntClient(ctx)
 	if err != nil {
 		rollback()
 		return nil, nil, err
 	}
 	cleanups = append(cleanups, cleanupEnt)
+
+	redisClient, cleanupRedis, err := data.NewRedisClient(ctx)
+	if err != nil {
+		rollback()
+		return nil, nil, err
+	}
+	cleanups = append(cleanups, cleanupRedis)
 
 	fileStore, cleanupFileStore, err := data.NewFileStore(ctx)
 	if err != nil {

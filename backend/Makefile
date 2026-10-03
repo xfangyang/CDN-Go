@@ -43,6 +43,13 @@ vendor:
 test:
 	go test ./...
 
+# Development-only migration generation and verification.
+migrate-diff migrate-check:
+	$(MAKE) -C .. $@ NAME="$(NAME)"
+
+test-integration:
+	$(MAKE) -C .. test-integration
+
 # run coverage tests
 cover:
 	go test -v ./... -coverprofile=coverage.out

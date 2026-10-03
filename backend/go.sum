@@ -13,8 +13,6 @@ dario.cat/mergo v1.0.2 h1:85+piFYR1tMbRrLcDwR18y4UKJ3aH1Tbzi24VRW1TK8=
 dario.cat/mergo v1.0.2/go.mod h1:E/hbnu0NxMFBjpMIE34DRGLWqDy0g5FuKDhCb31ngxA=
 entgo.io/ent v0.14.6 h1:/f2696BpwuWAEEG6PVGWflg6+Inrpq4pRWuNlWz/Skk=
 entgo.io/ent v0.14.6/go.mod h1:z46QBUdGC+BATwsedbDuREfSS0oSCV+csdEYlL4p73s=
-filippo.io/edwards25519 v1.2.0 h1:crnVqOiS4jqYleHd9vaKZ+HKtHfllngJIiOpNpoJsjo=
-filippo.io/edwards25519 v1.2.0/go.mod h1:xzAOLCNug/yB62zG1bQ8uziwrIqIuxhctzJT18Q77mc=
 github.com/AdaLogics/go-fuzz-headers v0.0.0-20240806141605-e8a1dd7889d6 h1:He8afgbRMd7mFxO99hRNu+6tazq8nFF9lIwo9JFroBk=
 github.com/AdaLogics/go-fuzz-headers v0.0.0-20240806141605-e8a1dd7889d6/go.mod h1:8o94RPi1/7XTJvwPpRSzSUedZrtlirdB3r9Z20bi2f8=
 github.com/Azure/go-ansiterm v0.0.0-20250102033503-faa5f7b0171c h1:udKWzYgxTojEKWjV8V+WSxDXJ4NFATAsZjh8iIbsQIg=
@@ -144,8 +142,6 @@ github.com/go-playground/assert/v2 v2.2.0 h1:JvknZsQTYeFEAhQwI4qEt9cyV5ONwRHC+lY
 github.com/go-playground/assert/v2 v2.2.0/go.mod h1:VDjEfimB/XKnb+ZQfWdccd7VUvScMdVu0Titje2rxJ4=
 github.com/go-playground/form/v4 v4.3.1 h1:g25h89QehzGCKiZe9J36JIsVx+NZuz/36lCunusJALY=
 github.com/go-playground/form/v4 v4.3.1/go.mod h1:Cpe1iYJKoXb1vILRXEwxpWMGWyQuqplQ/4cvPecy+Jo=
-github.com/go-sql-driver/mysql v1.10.1 h1:arlSnNLq6a5yxGxV7qg9lF4j0C+KwD6NbQyKr9QL6ME=
-github.com/go-sql-driver/mysql v1.10.1/go.mod h1:M+cqaI7+xxXGG9swrdeUIoPG3Y3KCkF0pZej+SK+nWk=
 github.com/go-stack/stack v1.8.0/go.mod h1:v0f6uXyyMGvRgIKkXu+yp6POWl0qKG85gN/melR3HDY=
 github.com/go-test/deep v1.0.8 h1:TDsG77qcSprGbC6vTN8OuXp5g+J+b5Pcguhf7Zt61VM=
 github.com/go-test/deep v1.0.8/go.mod h1:5C2ZWiW0ErCdrYzpqxLbTX7MG14M9iiw8DgHncVwcsE=
@@ -426,8 +422,6 @@ github.com/tx7do/kratos-bootstrap/cache/redis v0.1.2 h1:J/gCUVDYjF+HkVgYYbkvbA31
 github.com/tx7do/kratos-bootstrap/cache/redis v0.1.2/go.mod h1:dhkt4frolJaoWUc9j166+crBPJAuWcYxSeMREXpxyDM=
 github.com/tx7do/kratos-bootstrap/config v0.2.3 h1:u1GqijwAP8MqmvipEaJodDXjAXJUtIxoWwuFMARchpc=
 github.com/tx7do/kratos-bootstrap/config v0.2.3/go.mod h1:xtjR7GUp2a2gQEeY9QEb516WeM0EuU8G9eGxVKBjUH4=
-github.com/tx7do/kratos-bootstrap/database/ent v0.1.6 h1:KTEakqx2NHv5HfAJzqo39HfXRNZnUy8juLOp9eXHC4k=
-github.com/tx7do/kratos-bootstrap/database/ent v0.1.6/go.mod h1:QwjgsFXN3mYbf8vZeniW8xXnFKJudh8ezQOQ5fd2dVk=
 github.com/tx7do/kratos-bootstrap/logger v0.1.3 h1:nqKlP9rx6hhRpCMGt4eOvCl/ulWFpiFdguIsN7lFBv8=
 github.com/tx7do/kratos-bootstrap/logger v0.1.3/go.mod h1:jRQ68r97wTwXtYXo2ewTeUHaHWOytj0bYRvUsPH2fcE=
 github.com/tx7do/kratos-bootstrap/registry v0.2.3 h1:Me74a2teHn++v3NMFB9sgHhVkEasN7iOSyGpIsxP2OY=

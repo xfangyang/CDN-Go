@@ -1,10 +1,8 @@
 data:
   database:
     driver: "postgres"
-    source: "host=postgres port=5432 user=postgres password=*Abcd123456 dbname=gwa sslmode=disable"
-#    driver: "mysql"
-#    source: "root:*Abcd123456@tcp(localhost:3306)/gwa?parseTime=true&charset=utf8mb4&loc=Asia%2FShanghai"
-    migrate: true
+    # 从环境读取连接串，启动前显式迁移。 / Read CDN_MASTER_DATABASE_DSN and run cdn-master migrate before startup.
+    source: ""
     debug: false
     enable_trace: false
     enable_metrics: false
@@ -13,8 +11,9 @@ data:
     connection_max_lifetime: 300s
 
   redis:
-    addr: "redis:6379"
-    password: "*Abcd123456"
+    # 按服务环境覆盖连接。 / Override with CDN_MASTER_REDIS_ADDR / CDN_MASTER_REDIS_PASSWORD.
+    addr: "127.0.0.1:6379"
+    password: ""
     dial_timeout: 10s
     read_timeout: 0.4s
     write_timeout: 0.6s
