@@ -12,3 +12,5 @@
 底座为 [GoWind Admin](https://github.com/tx7do/go-wind-admin)（MIT 许可证，见 [third_party/licenses/go-wind-admin-MIT.txt](third_party/licenses/go-wind-admin-MIT.txt)），上游文档保存在 [docs/gowind/](docs/gowind/)。
 
 开发与验证说明见 [backend/README.md](backend/README.md)。在根目录执行 `make check` 可运行现有完整门禁；首次使用先按后端说明安装固定版本工具及前端依赖。Playwright 使用隔离的 PostgreSQL 17、Redis 7.2 和本地文件目录，需要本机 Docker。
+
+`make build` 生成内嵌前端的 Linux x86_64 交付程序 `dist/cdn-master` 和 `dist/cdn-license`。各程序通过 `migrate`、`api`、`task` 子命令运行；主控的 API 和任务进程分别启动。用户端与授权中心当前是门户骨架，真实登录及业务分别在 M2、M1 实现。

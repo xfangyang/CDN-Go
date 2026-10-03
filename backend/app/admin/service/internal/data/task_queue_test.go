@@ -1,6 +1,7 @@
 package data
 
 import (
+	"context"
 	"encoding/json"
 	"testing"
 	"time"
@@ -9,6 +10,7 @@ import (
 	"github.com/hibiken/asynq"
 	"github.com/stretchr/testify/require"
 	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
+	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
 
@@ -45,6 +47,21 @@ func TestTaskQueue_EnqueuesWithoutWorker(t *testing.T) {
 	require.Error(t, queue.NewTask(task.BroadcastMessageTaskType, make(chan int)))
 }
 
+// M0-08：生产者与消费者读取相同环境覆盖，不修改共享配置副本。 / Producers and workers consume the same override without mutating bootstrap configuration.
+func TestM008TaskQueueEnvironment(t *testing.T) {
+	t.Setenv("CDN_MASTER_TASK_REDIS_URI", "redis://127.0.0.1:6399/4")
+	ctx := bootstrap.NewContextWithParam(context.Background(), nil, &conf.Bootstrap{Server: &conf.Server{Asynq: &conf.Server_Asynq{RedisClientOpts: &conf.Server_Asynq_Uri{Uri: "redis://127.0.0.1:6379/1"}}}}, nil)
+	cfg := TaskQueueConfig(ctx)
+	opt, err := TaskRedisConnOpt(cfg)
+	require.NoError(t, err)
+	require.Equal(t, "127.0.0.1:6399", opt.(asynq.RedisClientOpt).Addr)
+	require.Equal(t, 4, opt.(asynq.RedisClientOpt).DB)
+	require.Equal(t, "redis://127.0.0.1:6379/1", ctx.GetConfig().GetServer().GetAsynq().GetUri())
+	t.Setenv("CDN_MASTER_TASK_REDIS_URI", "")
+	_, err = TaskRedisConnOpt(TaskQueueConfig(ctx))
+	require.Error(t, err)
+}
+
 // M0-02: 生产者与 worker 使用同一配置，包括 Redis DB 与超时设置。
 func TestTaskRedisConnOpt_SharedConfiguration(t *testing.T) {
 	cfg := &conf.Server_Asynq{
@@ -74,9 +91,23 @@ func TestTaskRedisConnOpt_SharedConfiguration(t *testing.T) {
 
 func TestTaskQueue_DisabledOrUnsupportedCodec(t *testing.T) {
 	queue, err := newTaskQueue(nil)
-	require.NoError(t, err)
+	require.Error(t, err)
 	require.Nil(t, queue)
 	queue, err = newTaskQueue(&conf.Server_Asynq{Codec: proto.String("unsupported-test-codec")})
 	require.Error(t, err)
 	require.Nil(t, queue)
+}
+
+// M0-08：所有连接模式都必须显式声明端点，不回落到隐含 localhost。 / Every connection mode requires explicit endpoints rather than implicit localhost.
+func TestM008TaskRedisRejectsMissingEndpoints(t *testing.T) {
+	for _, cfg := range []*conf.Server_Asynq{
+		{},
+		{RedisClientOpts: &conf.Server_Asynq_Uri{Uri: "redis://"}},
+		{RedisClientOpts: &conf.Server_Asynq_RedisOpt{RedisOpt: &conf.Server_Asynq_RedisClientOpt{}}},
+		{RedisClientOpts: &conf.Server_Asynq_RedisClusterOpt{RedisClusterOpt: &conf.Server_Asynq_RedisClusterClientOpt{}}},
+		{RedisClientOpts: &conf.Server_Asynq_RedisFailoverOpt{RedisFailoverOpt: &conf.Server_Asynq_RedisFailoverClientOpt{}}},
+	} {
+		_, err := TaskRedisConnOpt(cfg)
+		require.Error(t, err)
+	}
 }

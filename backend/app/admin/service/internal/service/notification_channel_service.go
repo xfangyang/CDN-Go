@@ -126,7 +126,7 @@ func (s *NotificationChannelService) DeleteNotificationChannel(ctx context.Conte
 	return &emptypb.Empty{}, nil
 }
 
-// SendTestEmail 向指定收件人发送测试邮件，验证渠道配置是否可用。
+// SendTestEmail 提交测试邮件任务，后台投递结果记录到台账。 / Queue a test email; the delivery ledger records the background result.
 //
 // 类型/启用状态/凭据一律不在这层判断：SendDirect 显式带 channel_id 时，
 // EmailSender 会做同样的校验并把原因包进 error（渠道没配/没启用/类型不对），
@@ -162,7 +162,7 @@ func (s *NotificationChannelService) SendTestEmail(ctx context.Context, req *not
 		return nil, adminV1.ErrorBadRequest("%s", "send test email failed: "+err.Error())
 	}
 
-	s.log.Infof(ctx, "test email sent via channel [%d] to [%s] by operator [%d]", req.GetId(), req.GetRecipient(), operator.UserId)
+	s.log.Infof(ctx, "test email accepted for channel [%d] by operator [%d]; check the delivery ledger for the result", req.GetId(), operator.UserId)
 	return &emptypb.Empty{}, nil
 }
 

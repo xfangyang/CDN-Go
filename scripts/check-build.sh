@@ -1,0 +1,17 @@
+#!/bin/sh
+# M0-08: verify the actual Linux delivery binaries, including on a Darwin host.
+set -eu
+repo_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$repo_dir"
+verify_host_os=$(go env GOHOSTOS)
+verify_host_arch=$(go env GOHOSTARCH)
+GOOS="$verify_host_os" GOARCH="$verify_host_arch" go -C backend run ./tools/check-binary "$repo_dir/dist/cdn-master" "$repo_dir/dist/cdn-license"
+for service in cdn-master cdn-license; do
+  # Reuse the existing PostgreSQL test image only as an isolated Linux runtime;
+  # no database, network, writable host directory or application service starts.
+  docker run --rm --platform linux/amd64 --network none --read-only \
+    --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 \
+    --mount "type=bind,src=$repo_dir/dist,dst=/delivery,readonly" \
+    --entrypoint "/delivery/$service" postgres:17-alpine --help >/dev/null
+  printf '%s: isolated Linux startup passed.\n' "$service"
+done

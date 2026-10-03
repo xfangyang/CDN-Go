@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"os"
 
 	"github.com/go-kratos/kratos/v2/encoding"
 	_ "github.com/go-kratos/kratos/v2/encoding/json"
@@ -22,7 +23,7 @@ type TaskQueue struct {
 }
 
 func NewTaskQueue(ctx *bootstrap.Context) (*TaskQueue, func(), error) {
-	cfg := ctx.GetConfig().GetServer().GetAsynq()
+	cfg := TaskQueueConfig(ctx)
 	queue, err := newTaskQueue(cfg)
 	if err != nil {
 		return nil, nil, err
@@ -36,9 +37,20 @@ func NewTaskQueue(ctx *bootstrap.Context) (*TaskQueue, func(), error) {
 	}, nil
 }
 
+// TaskQueueConfig 共用独立队列配置；缓存 Redis 覆盖不改变任务队列。 / Share explicit queue configuration, separate from cache Redis overrides.
+func TaskQueueConfig(ctx *bootstrap.Context) *conf.Server_Asynq {
+	cfg := ctx.GetConfig().GetServer().GetAsynq()
+	if cfg != nil {
+		if uri, ok := os.LookupEnv("CDN_MASTER_TASK_REDIS_URI"); ok {
+			cfg.RedisClientOpts = &conf.Server_Asynq_Uri{Uri: uri}
+		}
+	}
+	return cfg
+}
+
 func newTaskQueue(cfg *conf.Server_Asynq) (*TaskQueue, error) {
 	if cfg == nil {
-		return nil, nil
+		return nil, fmt.Errorf("asynq configuration is required for api and task processes")
 	}
 	codecName := cfg.GetCodec()
 	if codecName == "" {
@@ -86,15 +98,28 @@ func TaskRedisConnOpt(cfg *conf.Server_Asynq) (asynq.RedisConnOpt, error) {
 	switch cfg.GetRedisClientOpts().(type) {
 	case *conf.Server_Asynq_RedisOpt:
 		v := cfg.GetRedisOpt()
+		if v.GetAddr() == "" {
+			return nil, fmt.Errorf("task Redis address is required")
+		}
 		return &asynq.RedisClientOpt{Network: v.GetNetwork(), Addr: v.GetAddr(), Username: v.GetUsername(), Password: v.GetPassword(), DB: int(v.GetDb()), PoolSize: int(v.GetPoolSize()), DialTimeout: dial, ReadTimeout: read, WriteTimeout: write, TLSConfig: tlsConfig}, nil
 	case *conf.Server_Asynq_RedisClusterOpt:
 		v := cfg.GetRedisClusterOpt()
+		if !validTaskRedisAddresses(v.GetAddrs()) {
+			return nil, fmt.Errorf("task Redis cluster addresses are required")
+		}
 		return &asynq.RedisClusterClientOpt{Addrs: v.GetAddrs(), MaxRedirects: int(v.GetMaxRedirects()), Username: v.GetUsername(), Password: v.GetPassword(), DialTimeout: dial, ReadTimeout: read, WriteTimeout: write, TLSConfig: tlsConfig}, nil
 	case *conf.Server_Asynq_RedisFailoverOpt:
 		v := cfg.GetRedisFailoverOpt()
+		if v.GetMasterName() == "" || !validTaskRedisAddresses(v.GetSentinelAddrs()) {
+			return nil, fmt.Errorf("task Redis sentinel master and addresses are required")
+		}
 		return &asynq.RedisFailoverClientOpt{MasterName: v.GetMasterName(), SentinelAddrs: v.GetSentinelAddrs(), SentinelUsername: v.GetSentinelUsername(), SentinelPassword: v.GetSentinelPassword(), Username: v.GetUsername(), Password: v.GetPassword(), PoolSize: int(v.GetPoolSize()), DialTimeout: dial, ReadTimeout: read, WriteTimeout: write, TLSConfig: tlsConfig}, nil
 	case *conf.Server_Asynq_Uri:
 		if cfg.GetUri() != "" {
+			parsed, err := url.Parse(cfg.GetUri())
+			if err != nil || parsed.Host == "" {
+				return nil, fmt.Errorf("task Redis URI must contain an explicit endpoint")
+			}
 			opt, err := asynq.ParseRedisURI(cfg.GetUri())
 			var urlErr *url.Error
 			if errors.As(err, &urlErr) {
@@ -103,5 +128,17 @@ func TaskRedisConnOpt(cfg *conf.Server_Asynq) (asynq.RedisConnOpt, error) {
 			return opt, err
 		}
 	}
-	return &asynq.RedisClientOpt{Addr: "127.0.0.1:6379", DialTimeout: dial, ReadTimeout: read, WriteTimeout: write, TLSConfig: tlsConfig}, nil
+	return nil, fmt.Errorf("task Redis endpoint is required")
+}
+
+func validTaskRedisAddresses(addresses []string) bool {
+	if len(addresses) == 0 {
+		return false
+	}
+	for _, address := range addresses {
+		if address == "" {
+			return false
+		}
+	}
+	return true
 }

@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	kerrors "github.com/go-kratos/kratos/v2/errors"
@@ -24,35 +25,28 @@ import (
 	"github.com/go-kratos/kratos/v2/log"
 )
 
-// SSEServer 固定启动前的处理器集合 / Owns the listener lifecycle. Upstream Start adds a methodless route
-// after startup validation; serving the embedded HTTP server keeps the validated
-// handler set immutable instead.
+// SSEServer 只持有消息流，不自行监听网络端口。 / Own streams without a separate network listener.
 type SSEServer struct {
 	*sseServer.Server
-	listener net.Listener
+	path     string
+	stopOnce sync.Once
+	stopErr  error
 }
 
-func (s *SSEServer) Start(ctx context.Context) error {
-	s.BaseContext = func(net.Listener) context.Context { return ctx }
-	err := s.Serve(s.listener)
-	if errors.Is(err, http.ErrServerClosed) {
-		return nil
-	}
-	return err
-}
+// noSSEListener 阻止上游构造器自行监听；HTTP 完全由门户拥有。 / Prevent the upstream constructor from opening a socket; the portal owns HTTP.
+type noSSEListener struct{}
 
+func (noSSEListener) Accept() (net.Conn, error) { return nil, net.ErrClosed }
+func (noSSEListener) Close() error              { return nil }
+func (noSSEListener) Addr() net.Addr            { return &net.TCPAddr{} }
+
+// Start 不调用会新增隐藏路由的上游 Start。 / Never call upstream Start, which changes routes and opens a listener.
+func (s *SSEServer) Start(context.Context) error { return nil }
+
+// Stop 可由生命周期和构造回滚重复调用。 / Stop is safe for both lifecycle shutdown and construction rollback.
 func (s *SSEServer) Stop(ctx context.Context) error {
-	err := s.Server.Stop(ctx)
-	return errors.Join(err, s.CloseListener())
-}
-
-// CloseListener 在初始化失败时释放监听器 / Also releases listeners if later bootstrap fails.
-func (s *SSEServer) CloseListener() error {
-	err := s.listener.Close()
-	if errors.Is(err, net.ErrClosed) {
-		return nil
-	}
-	return err
+	s.stopOnce.Do(func() { s.stopErr = s.Server.Stop(ctx) })
+	return s.stopErr
 }
 
 func SSEPath(ctx *bootstrap.Context) string {
@@ -68,8 +62,7 @@ func SSEPath(ctx *bootstrap.Context) string {
 
 // NewSseServer 在启动前登记全部 SSE 处理器 / Registers the complete SSE handler set before serving.
 func NewSseServer(ctx *bootstrap.Context, internalMessageService *service.InternalMessageService,
-	checker auth.AccessTokenChecker, engine authzEngine.Authorizer, registry *routepolicy.Registry,
-	inventory *routepolicy.HTTPRoutes) (*SSEServer, error) {
+	checker auth.AccessTokenChecker, engine authzEngine.Authorizer, registry *routepolicy.Registry) (*SSEServer, error) {
 	cfg := ctx.GetConfig().GetServer().GetSse()
 	if cfg == nil {
 		return nil, nil
@@ -79,24 +72,13 @@ func NewSseServer(ctx *bootstrap.Context, internalMessageService *service.Intern
 	if !ok || route.Public || route.Permission != "sys:access_backend" || route.Portal != routepolicy.PortalAdmin {
 		return nil, fmt.Errorf("SSE route must declare admin sys:access_backend permission")
 	}
-	network, address := cfg.GetNetwork(), cfg.GetAddr()
-	if network == "" {
-		network = "tcp"
-	}
-	if address == "" {
-		address = ":0"
-	}
-	listener, err := net.Listen(network, address)
-	if err != nil {
-		return nil, err
-	}
 	srv := bootstrapSSE.NewSseServer(cfg,
-		sseServer.WithListener(listener),
+		sseServer.WithListener(noSSEListener{}),
 		sseServer.WithCORSAllowOrigin("*"),
 		sseServer.WithTokenExtractor(headerSSEToken),
 		sseServer.WithSubscriberFunction(internalMessageService.HandleSubscribe),
 	)
-	result := &SSEServer{Server: srv, listener: listener}
+	result := &SSEServer{Server: srv, path: path}
 	srv.ReadHeaderTimeout = 5 * time.Second
 	router := mux.NewRouter()
 	closePortalFallback(router)
@@ -125,7 +107,7 @@ func NewSseServer(ctx *bootstrap.Context, internalMessageService *service.Intern
 		srv.ServeHTTP(&sseContractWriter{ResponseWriter: w, flusher: flusher, request: r}, r)
 	}).Methods(http.MethodGet, http.MethodOptions)
 	// 上游私有路由器不参与服务 / The old private router is never served, including during Start.
-	srv.Handler = inventory.Capture(router)
+	srv.Handler = router
 	internalMessageService.RegisterInternalMessagePublisher(srv)
 	return result, nil
 }

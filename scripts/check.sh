@@ -11,6 +11,8 @@ run() {
   "$@"
 }
 
+run make build
+run ./scripts/check-build.sh
 run go -C backend build ./...
 run go -C backend vet ./...
 (
@@ -31,7 +33,6 @@ run ./scripts/check-generated.sh
 run pnpm --dir frontend/admin/vue-vben run lint
 run pnpm --dir frontend/admin/vue-vben run check:type
 run pnpm --dir frontend/admin/vue-vben test
-run pnpm --dir frontend/admin/vue-vben run build
 run pnpm --dir frontend/admin/vue-vben exec playwright test
 
 if [ -d edge ] && [ -n "$(find edge -type f -name '*.lua' -print -quit)" ]; then

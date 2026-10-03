@@ -29,5 +29,6 @@ jobs:
       - name: Install Chromium
         run: pnpm --dir frontend/admin/vue-vben exec playwright install --with-deps chromium
       # make tools pins golangci-lint 2.14.0 and verifies its release SHA256.
-      - name: Complete gate
+      # Includes embedded production builds, real process separation and browser tests.
+      - name: Complete build and validation gate
         run: make check

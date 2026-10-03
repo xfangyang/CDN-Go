@@ -22,6 +22,7 @@ func TestRoutePolicy_R_AUTH_06_ActualAdminRoutes(t *testing.T) {
 	server, err := createPortalHTTPServer(routePolicyTestConfig(), inventory)
 	require.NoError(t, err)
 	registerAdminRoutes(server, RestServices{})
+	require.NoError(t, MountWebUI(server, portalTestFiles()))
 	actual, err := inventory.Endpoints()
 	require.NoError(t, err)
 	registry, err := NewRouteRegistry("")
@@ -106,7 +107,7 @@ func TestRoutePolicy_M0_03_PreservesGoWindPermissionCodes(t *testing.T) {
 	}
 }
 
-// R-AUTH-06：公开声明严格保留已审核的认证白名单及签名图片入口。 / Limit public routes to the reviewed authentication and signed-image endpoints.
+// R-AUTH-06：公开声明只包括审核过的认证、签名图片及静态门户。 / Limit public routes to reviewed authentication, signed images and static portals.
 func TestRoutePolicy_R_AUTH_06_PublicRoutesAreExplicit(t *testing.T) {
 	registry, err := NewRouteRegistry("")
 	require.NoError(t, err)
@@ -126,6 +127,12 @@ func TestRoutePolicy_R_AUTH_06_PublicRoutesAreExplicit(t *testing.T) {
 		{Method: http.MethodPost, Path: "/api/admin/v1/mfa/verify"},
 		{Method: http.MethodPost, Path: "/api/admin/v1/access-keys/token"},
 		{Method: http.MethodGet, Path: "/api/admin/v1/file/image"},
+		{Method: http.MethodGet, Path: "/admin"},
+		{Method: http.MethodHead, Path: "/admin"},
+		{Method: http.MethodGet, Path: "/admin/{web_path:.*}"},
+		{Method: http.MethodHead, Path: "/admin/{web_path:.*}"},
+		{Method: http.MethodGet, Path: "/{web_path:.*}"},
+		{Method: http.MethodHead, Path: "/{web_path:.*}"},
 	}, actual)
 }
 

@@ -64,7 +64,7 @@ INSERT INTO public.cdn_go_schema_migrations VALUES (1, '0001_test_only_master.sq
 	assertLicenseEmptyDatabase(t, ctx, licenseDB)
 	require.Equal(t, masterBefore, licenseMasterSnapshot(t, ctx, masterDB))
 
-	process := startLicenseTestProcess(t, ctx, env, binary, "--conf", configDir)
+	process := startLicenseTestProcess(t, ctx, env, binary, "api", "--conf", configDir)
 	client := &http.Client{Timeout: time.Second}
 	t.Cleanup(client.CloseIdleConnections)
 	url := "http://" + address
@@ -84,6 +84,49 @@ count(*) FILTER (WHERE datname='master_process_test') FROM pg_stat_activity WHER
 	require.Zero(t, masterConnections, "the license process must not connect to the master database")
 	process.stop(t)
 	assertLicenseEmptyDatabase(t, ctx, licenseDB)
+	require.Equal(t, masterBefore, licenseMasterSnapshot(t, ctx, masterDB))
+
+	// M0-08：占住门户端口仍能启动 task，且它只连接独立授权库。 / Task startup succeeds even with the portal port occupied and connects only to the license database.
+	occupied, err := net.Listen("tcp", address)
+	require.NoError(t, err)
+	t.Cleanup(func() {
+		if err := occupied.Close(); err != nil && !errors.Is(err, net.ErrClosed) {
+			t.Errorf("close occupied portal test listener: %v", err)
+		}
+	})
+	task := startLicenseTestProcess(t, ctx, env, binary, "task", "--conf", configDir)
+	require.Eventually(t, func() bool {
+		select {
+		case <-task.exited:
+			return false
+		default:
+		}
+		if err := licenseDB.QueryRowContext(ctx, `SELECT count(*) FROM pg_stat_activity WHERE application_name=$1 AND datname='license_process_test'`, licenseProcessApplication).Scan(&licenseConnections); err != nil {
+			t.Errorf("query license task connections: %v", err)
+			return false
+		}
+		return licenseConnections > 0
+	}, 10*time.Second, 100*time.Millisecond)
+	task.stop(t)
+	require.NoError(t, occupied.Close())
+	assertLicenseEmptyDatabase(t, ctx, licenseDB)
+	require.Equal(t, masterBefore, licenseMasterSnapshot(t, ctx, masterDB))
+
+	// M0-08：api/task 都拒绝与内嵌清单不一致的迁移历史，检查发生在监听前。 / Both modes reject incompatible migration history before opening listeners.
+	for _, mode := range []string{"api", "task"} {
+		badEnv := licenseProcessEnvironment(masterDSN, masterDSN)
+		startupCtx, stopStartup := context.WithTimeout(ctx, 10*time.Second)
+		command := licenseTestCommand(startupCtx, badEnv, binary, mode, "--conf", configDir)
+		var output bytes.Buffer
+		command.Stdout, command.Stderr = &output, &output
+		err := command.Run()
+		deadlineErr := startupCtx.Err()
+		stopStartup()
+		require.Error(t, err, mode)
+		require.NoError(t, deadlineErr, "migration rejection must be immediate, not caused by process timeout")
+		// 只断言预期诊断是否出现，不输出可能含连接配置的完整日志。 / Assert the expected diagnostic without printing potentially sensitive configuration logs.
+		require.True(t, strings.Contains(output.String(), "migration history"), "reject incompatible migration history")
+	}
 	require.Equal(t, masterBefore, licenseMasterSnapshot(t, ctx, masterDB))
 }
 

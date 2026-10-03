@@ -49,3 +49,6 @@ gui-test-screenshots/
 
 # Local development connection settings; commit only .env.example.
 deploy/dev/.env
+
+# M0-08 self-contained delivery executables.
+/dist/

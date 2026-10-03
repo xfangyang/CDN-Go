@@ -1445,7 +1445,7 @@ Linux x86_64，systemd：Ubuntu 22.04 和 24.04、Debian 12 和 13、Rocky Linux
 - [x] M0-05 版本化迁移（第 6.3 节）：Ent 加 Atlas 生成迁移文件；`cdn-master migrate` 内嵌执行并整批事务回滚；启动时检查未执行迁移；PostgreSQL 17 本地开发环境（`deploy/dev/compose.yaml`，只用于开发）；Atlas 许可证核实写入决策记录。
 - [x] M0-06 在 `backend/app/` 下建立授权中心服务骨架；建立 `pkg/licenseproto`、`pkg/agentproto`、`pkg/configbundle` 空包。
 - [x] M0-07 在现有 Vben 工作区（`frontend/admin/vue-vben`，不迁移目录）建立 `admin`、`user`、`license` 三个应用和生成的接口客户端包。
-- [ ] M0-08 单二进制构建：前端内嵌，`cdn-master api|task` 子命令；`api` 进程提供 HTTP、内嵌前端、SSE，只向队列投递任务；`task` 进程运行队列消费和代码中注册的系统定时任务，不开门户端口；`make check` 全部接入。
+- [x] M0-08 单二进制构建：前端内嵌，`cdn-master api|task` 子命令；`api` 进程提供 HTTP、内嵌前端、SSE，只向队列投递任务；`task` 进程运行队列消费和代码中注册的系统定时任务，不开门户端口；`make check` 全部接入。
 - [ ] M0-09 技术验证：在 glibc 2.28 环境构建 OpenResty 运行包（含 libinjection），在第 15.1 节的系统上运行；用 FFI 调用 libinjection；验证 `ssl_client_hello_by_lua` 能否计算 JA3（第 10.6 节）；核对 libinjection 许可证。
 - [ ] M0-10 技术验证：单节点 ES 9 开启 TLS；为节点创建只有 `create_doc` 权限的 API Key；Filebeat 写入数据流成功。
 - [ ] M0-11 压测脚手架：按第 17.3 节的 CDNFly 测试方法写好 `edge/bench/` 的脚本和三台机器的准备步骤；在 16 vCPU 机器上测“未加载 Lua 的 OpenResty 直接返回 200”和“最简 JS 挑战原型”两个基线，确认硬件有条件达到第 17.3 节的门禁，记录结果。

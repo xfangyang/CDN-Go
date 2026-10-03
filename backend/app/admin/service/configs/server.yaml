@@ -39,11 +39,12 @@ server:
       enable_metadata: true
 
   asynq:
-    uri: "redis://:*Abcd123456@redis:6379/1"
+    # 队列连接独立于 data.redis，可由 CDN_MASTER_TASK_REDIS_URI 覆盖。 / Queue Redis has its own explicit environment override.
+    uri: "redis://127.0.0.1:6379/1"
     codec: "json"
     concurrency: 10
     shutdown_timeout: 10s
-    enable_gracefully_shutdown: false
+    enable_gracefully_shutdown: true
     enable_strict_priority: true
     location: "Asia/Shanghai"
     queues:
@@ -52,7 +53,7 @@ server:
       low: 1
 
   sse:
-    addr: ":7789"
+    # SSE uses the REST portal listener; no separate port is opened.
     codec: "json"
     path: "/events"
     auto_stream: true

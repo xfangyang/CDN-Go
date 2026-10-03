@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"fmt"
+	"io/fs"
 	stdhttp "net/http"
 	"time"
 
@@ -23,8 +24,8 @@ import (
 	"cdn-go/pkg/routepolicy"
 )
 
-// NewRestServer 仅登记公开健康探针，启动前核验真实 mux 的完整路由。 / Register only the public health probe and validate the complete actual mux before startup.
-func NewRestServer(ctx *bootstrap.Context, health *service.HealthService) (*http.Server, error) {
+// NewRestServer 登记健康探针和公开门户，启动前核验真实 mux 的完整路由。 / Register the health probe and public portal, then validate the complete actual mux.
+func NewRestServer(ctx *bootstrap.Context, health *service.HealthService, source fs.FS) (*http.Server, error) {
 	if ctx == nil || health == nil {
 		return nil, fmt.Errorf("license REST context and health service are required")
 	}
@@ -38,14 +39,13 @@ func NewRestServer(ctx *bootstrap.Context, health *service.HealthService) (*http
 		return nil, err
 	}
 	licensev1.RegisterHealthServiceHTTPServer(server, health)
+	if err = mountWebUI(server, source); err != nil {
+		return nil, err
+	}
 	if err = validateRoutes(registry, inventory); err != nil {
 		return nil, err
 	}
 	return server, nil
-}
-
-func newRouteRegistry() (*routepolicy.Registry, error) {
-	return routepolicy.New([]routepolicy.Route{{Method: stdhttp.MethodGet, Path: "/healthz", Operation: licensev1.OperationHealthServiceHealth, Public: true, Portal: routepolicy.PortalPublic}})
 }
 
 func validateRoutes(registry *routepolicy.Registry, inventory *routepolicy.HTTPRoutes) error {
@@ -76,6 +76,8 @@ func createRestServer(cfg *conf.Bootstrap, inventory *routepolicy.HTTPRoutes, ms
 	if !ok {
 		return nil, fmt.Errorf("license REST requires the actual mux router, received %T", server.Handler)
 	}
+	// 不把非法路径重定向到另一个门户。 / Never redirect an invalid path into another portal.
+	router.SkipClean(true)
 	router.NotFoundHandler = stdhttp.HandlerFunc(func(w stdhttp.ResponseWriter, r *stdhttp.Request) {
 		apicontract.ErrorEncoder(w, r, errors.NotFound("NOT_FOUND", "资源不存在"))
 	})
@@ -90,7 +92,13 @@ func createRestServer(cfg *conf.Bootstrap, inventory *routepolicy.HTTPRoutes, ms
 		}
 		server.Handler = handlers.CORS(options...)(server.Handler)
 	}
+	server.Handler = &portalHTTPHandler{Handler: server.Handler, router: router}
 	return server, nil
+}
+
+type portalHTTPHandler struct {
+	stdhttp.Handler
+	router *mux.Router
 }
 
 // publicRouteMiddleware 拒绝未声明或受保护的入口；M0-06 尚无授权业务。 / Reject undeclared or protected endpoints until licensing authorization is implemented.

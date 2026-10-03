@@ -23,6 +23,7 @@ import (
 
 	"cdn-go/app/admin/service/internal/data"
 	"cdn-go/app/admin/service/internal/data/channel"
+	"cdn-go/app/admin/service/internal/data/ent"
 	"cdn-go/app/admin/service/internal/data/enttest"
 
 	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
@@ -64,6 +65,7 @@ func ssePayloadAt(t *testing.T, p *payloadRecordingPublisher, idx int) map[strin
 // notifySeamEnv 按生产装配的形状把两侧接起来：Registry 里放 InternalMessageSender，
 // InternalMessageService 的 notifier 换成 NotificationService。
 type notifySeamEnv struct {
+	client   *ent.Client
 	im       *InternalMessageService
 	notifier *NotificationService
 	ctx      context.Context
@@ -106,7 +108,7 @@ func newNotifySeamEnv(t *testing.T) *notifySeamEnv {
 		&authenticationV1.UserTokenPayload{UserId: 88},
 	)
 
-	return &notifySeamEnv{im: im, notifier: notifier, ctx: ctx, pub: pub}
+	return &notifySeamEnv{client: entClient.Client(), im: im, notifier: notifier, ctx: ctx, pub: pub}
 }
 
 func (e *notifySeamEnv) deliveries(t *testing.T) []*notificationV1.NotificationDelivery {
@@ -228,7 +230,7 @@ func TestBroadcastSsePayloadCarriesRecipientId(t *testing.T) {
 
 	// 广播在 asynq handler 的 ctx 上跑：viewer 按任务 payload 的租户重建，与 HTTP 请求 ctx 无关。
 	broadcastCtx := viewer.WithContext(context.Background(), appViewer.NewUserViewer(0, 7, 0, "", nil))
-	e.im.executeBroadcast(broadcastCtx, msg.GetId(), 1, "广播标题", "广播正文")
+	require.NoError(t, e.im.executeBroadcast(broadcastCtx, msg.GetId(), 1, "广播标题", "广播正文"))
 
 	require.Len(t, e.pub.events, 3, "三个收件人各推一条")
 	for i := range e.pub.events {

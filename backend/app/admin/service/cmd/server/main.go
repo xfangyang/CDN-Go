@@ -6,9 +6,6 @@ import (
 	"os"
 
 	"github.com/go-kratos/kratos/v2"
-	"github.com/go-kratos/kratos/v2/transport"
-	"github.com/go-kratos/kratos/v2/transport/http"
-	"github.com/tx7do/kratos-transport/transport/asynq"
 
 	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
@@ -38,38 +35,26 @@ import (
 	//_ "github.com/tx7do/kratos-bootstrap/tracer"
 
 	cdnConf "cdn-go/api/gen/go/cdn/conf/v1"
-	"cdn-go/app/admin/service/internal/server"
+	"cdn-go/pkg/appconfig"
 	appCrypto "cdn-go/pkg/crypto"
-	"cdn-go/pkg/diagnostics"
 	"cdn-go/pkg/serviceid"
+	"github.com/spf13/cobra"
 )
 
 var version = "1.0.0"
 
 // go build -ldflags "-X main.version=x.y.z"
 
-func newApp(
-	ctx *bootstrap.Context,
-	hs *http.Server,
-	as *asynq.Server,
-	ss *server.SSEServer,
-	ds *diagnostics.Server,
-) *kratos.App {
-	// asynq / sse 在配置缺失时返回 nil（typed-nil）。
-	// kratos 的 app.Run() 会对每个 server 调 Start()/Stop()，
-	// 把 typed-nil 指针当作 transport.Server 解引用会 panic。
-	// 因此这里跳过未配置的服务器，使"未配置 asynq/SSE"的部署能正常启动。
-	servers := []transport.Server{hs}
-	if as != nil {
-		servers = append(servers, as)
+// initApp 按显式子命令选择独立装配。 / Dispatch to independently wired process roles.
+func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
+	switch appconfig.RuntimeMode(ctx) {
+	case "api":
+		return initAPIApp(ctx)
+	case "task":
+		return initTaskApp(ctx)
+	default:
+		return nil, nil, fmt.Errorf("explicit api or task mode is required")
 	}
-	if ss != nil {
-		servers = append(servers, ss)
-	}
-	if ds != nil {
-		servers = append(servers, ds)
-	}
-	return bootstrap.NewApp(ctx, servers...)
 }
 
 func runApp() error {
@@ -83,7 +68,7 @@ func runApp() error {
 	)
 	ctx.RegisterCustomConfig("storage", &cdnConf.StorageConfig{})
 	ctx.RegisterCustomConfig("diagnostics", &cdnConf.DiagnosticsConfig{})
-	return bootstrap.RunApp(ctx, initApp, registerMigrationCommand)
+	return bootstrap.RunApp(ctx, initApp, registerMigrationCommand, func(root *cobra.Command) { appconfig.RegisterRuntimeCommands(root, ctx) })
 }
 
 // initGlobalEncryptorFromEnv 从环境变量读取加密密钥并初始化全局加密器。
@@ -100,6 +85,7 @@ func initGlobalEncryptorFromEnv() {
 
 func main() {
 	if err := runApp(); err != nil {
-		panic(err)
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
 	}
 }

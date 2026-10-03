@@ -460,8 +460,9 @@ async function handleTestSend() {
         <a-button type="link" size="small" @click.stop="openEdit(row)">
           {{ $t('common.edit') }}
         </a-button>
-        <!-- 测试发送只对 EMAIL 行有意义：它测的就是这一个 SMTP 账号能否握手发信。
-             WEBHOOK 的"当场试一次"在路由规则页（那里测的是事件 → 渠道 → 台账整条链）。 -->
+        <!-- 测试邮件仅适用于 EMAIL 渠道：接口预检并提交任务，后台完成 SMTP 投递后写入投递记录。
+             Test email requests validate and enqueue; the worker records the SMTP delivery result.
+             WEBHOOK 可在路由规则页提交测试，结果同样以投递记录为准。 -->
         <a-button
           v-if="row.type === 'EMAIL'"
           type="link"

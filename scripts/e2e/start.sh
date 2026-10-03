@@ -1,10 +1,10 @@
 #!/bin/sh
-# M0-07: real disposable admin services and isolated user/license test portals.
+# M0-08: embedded production portals and isolated development test portals.
 set -eu
 umask 077
 
 root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
-for tool in go docker pnpm; do
+for tool in go docker pnpm make; do
   command -v "$tool" >/dev/null 2>&1 || {
     printf '%s\n' "E2E requires $tool on PATH" >&2
     exit 1

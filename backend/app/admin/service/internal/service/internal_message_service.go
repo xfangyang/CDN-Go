@@ -34,7 +34,7 @@ import (
 
 // TaskEnqueuer 投递一次性 asynq 任务的接口。
 // 由独立的 data.TaskQueue 实现，配置 asynq 时在 wiring 注入，
-// 未配置 asynq 时 InternalMessageService.taskEnqueuer 为 nil，广播回退到 goroutine。
+// 未配置队列时拒绝广播。 / Broadcasts require a configured producer.
 type TaskEnqueuer interface {
 	NewTask(typeName string, msg any, opts ...asynq.Option) error
 }
@@ -109,7 +109,7 @@ func NewInternalMessageService(
 		userRepo:                     userRepo,
 		// 默认空操作发布者：SSE 未配置时不 panic；配置后由 RegisterInternalMessagePublisher 覆盖
 		internalMessagePublisher: noopInternalMessagePublisher{},
-		// taskEnqueuer 默认 nil：asynq 未配置时广播回退到 goroutine；
+		// taskEnqueuer 默认 nil：未装配队列时拒绝广播。 / Missing queue wiring rejects broadcasts.
 		// 配置后由 RegisterTaskEnqueuer 覆盖
 		taskEnqueuer: nil,
 		// notifier 默认"未装配"实现（一律报错）：装配后由 RegisterNotifier 换成 NotificationService
@@ -130,7 +130,7 @@ func (s *InternalMessageService) RegisterNotifier(notifier Notifier) {
 }
 
 // RegisterTaskEnqueuer 注入 asynq 任务入队能力。
-// 在 NewAsynqServer 中由 asynq_server.go 调用（与 RegisterInternalMessagePublisher 同模式）。
+// 由 API 装配注入独立队列客户端。 / API wiring injects a producer independently from the worker.
 func (s *InternalMessageService) RegisterTaskEnqueuer(enqueuer TaskEnqueuer) {
 	s.taskEnqueuer = enqueuer
 }
@@ -304,6 +304,7 @@ func (s *InternalMessageService) SendMessage(ctx context.Context, req *internalM
 	var msg *internalMessageV1.InternalMessage
 	if msg, err = s.internalMessageRepo.Create(ctx, &internalMessageV1.CreateInternalMessageRequest{
 		Data: &internalMessageV1.InternalMessage{
+			SenderId:   trans.Ptr(operator.GetUserId()),
 			Title:      req.Title,
 			Content:    trans.Ptr(req.GetContent()),
 			Status:     trans.Ptr(internalMessageV1.InternalMessage_PUBLISHED),
@@ -318,44 +319,33 @@ func (s *InternalMessageService) SendMessage(ctx context.Context, req *internalM
 	}
 
 	if req.GetTargetAll() {
-		// 全员广播：消息本体已落库，fan-out 投递改为 asynq 任务。
-		// 进程重启后未完成的投递由 asynq 自动重试（而非旧 goroutine 路径的静默丢失），
-		// 重试幂等性由 (message_id, recipient_user_id) 唯一约束 + CreateBulk 的
-		// ON CONFLICT DO NOTHING 保证。asynq 未配置时回退到后台 goroutine。
-		msgId := msg.GetId()
-		senderId := msg.GetCreatedBy()
-		title := msg.GetTitle()
-		content := msg.GetContent()
-		vc, _ := viewer.FromContext(ctx)
-
-		if s.taskEnqueuer != nil {
-			if err := s.taskEnqueuer.NewTask(task.BroadcastMessageTaskType, &task.BroadcastMessageTaskData{
-				MessageId: msgId,
-				TenantId:  operator.GetTenantId(),
-			}); err != nil {
-				s.log.Errorf(ctx, "enqueue broadcast task for message [%d] failed, falling back to goroutine: %s", msgId, err)
-				s.fanoutBroadcastGoroutine(msgId, senderId, title, content, vc)
-			}
-		} else {
-			s.fanoutBroadcastGoroutine(msgId, senderId, title, content, vc)
+		// M0-08：广播只入队，故障交给调用方，不在 API 回退执行。 / Broadcasts only enqueue; API processes never run fan-out.
+		if s.taskEnqueuer == nil {
+			return nil, errors.New("broadcast task queue is not configured")
+		}
+		if err := s.taskEnqueuer.NewTask(task.BroadcastMessageTaskType, &task.BroadcastMessageTaskData{
+			MessageId: msg.GetId(), TenantId: operator.GetTenantId(),
+		}, asynq.Timeout(defaultBroadcastTimeout)); err != nil {
+			return nil, err
 		}
 	} else {
-		// 定向发送：人数少，仍同步执行，但改走通知域的缝——
-		// 路由表定渠道（INTERNAL_MESSAGE → INTERNAL），缝落台账 + 调 INTERNAL 渠道落收件行。
-		// 部分失败照旧只记日志、不影响 HTTP 结论（收件箱与台账各自留有痕迹）。
+		// 定向发送由通知域按规则选渠道并记台账；API 只入队，task 执行 INTERNAL 收件持久化。
+		// Directed delivery uses the notification ledger; only workers persist recipients.
+		// M0-08：入队错误必须返回，不把没有投递的消息报告成功。 / Return enqueue failures instead of reporting delivery success.
 		if req.RecipientUserId != nil {
 			if err := s.deliverViaNotifier(ctx, msg.GetId(), req.GetRecipientUserId(), operator.GetUserId(), msg.GetTitle(), msg.GetContent()); err != nil {
 				s.log.Errorf(ctx, "send message [%d] to user [%d] failed: %s", msg.GetId(), req.GetRecipientUserId(), err)
+				return nil, err
 			}
 		} else {
-			var failCount int
+			var failures []error
 			for _, uid := range req.TargetUserIds {
 				if err := s.deliverViaNotifier(ctx, msg.GetId(), uid, operator.GetUserId(), msg.GetTitle(), msg.GetContent()); err != nil {
-					failCount++
+					failures = append(failures, err)
 				}
 			}
-			if failCount > 0 {
-				s.log.Warnf(ctx, "send message [%d]: %d/%d target users failed", msg.GetId(), failCount, len(req.TargetUserIds))
+			if len(failures) > 0 {
+				return nil, errors.Join(failures...)
 			}
 		}
 	}
@@ -455,13 +445,13 @@ func (s *InternalMessageService) sendNotification(ctx context.Context, messageId
 
 	var err error
 	var entity *internalMessageV1.InternalMessageRecipient
-	if entity, err = s.internalMessageRecipientRepo.Create(ctx, recipient); err != nil {
+	if entity, err = s.internalMessageRecipientRepo.CreateIfMissing(ctx, recipient); err != nil {
 		s.log.Errorf(ctx, "send message failed, send to user failed, %s", err)
 		return err
 	}
-	recipient.Id = entity.Id
-
-	s.publishNotification(ctx, recipient)
+	// 回读状态避免重试把已读事件伪装成新收件；正文不在收件表存储。 / Preserve persisted read state; the recipient table does not store message text.
+	entity.Title, entity.Content = recipient.Title, recipient.Content
+	s.publishNotification(ctx, entity)
 
 	return nil
 }
@@ -494,7 +484,7 @@ func viewerTenantID(ctx context.Context) uint32 {
 }
 
 // executeBroadcast 执行全员广播 fan-out：按页拉取用户 + 分批幂等写入收件记录 + 逐条 SSE 推送。
-// 由 AsyncBroadcastMessage（asynq handler）和 fanoutBroadcastGoroutine（回退路径）共用。
+// 仅由异步处理器执行。 / Executed only by the asynchronous handler.
 // 注意 viewer：ent 的 TenantPrivacy 在 viewer 缺失时会返回 error，调用方必须传入带 viewer 的 ctx。
 //
 // 收件行的 tenant_id 逐行取自**收件用户自己**（受众 DTO 上的 tenant_id），不取 viewer 的：
@@ -502,7 +492,7 @@ func viewerTenantID(ctx context.Context) uint32 {
 // 租户 0，而收件箱读取按读者租户过滤 → 租户用户一行都读不到（父消息行本身也是 tenant 0，
 // 读侧的回填同因，见 internal_message_recipient_service.go 的 ListUserInbox）。
 // 租户管理员的广播不受影响：受众已被隐私层筛成本租户，逐行取值与 viewer 同值。
-func (s *InternalMessageService) executeBroadcast(ctx context.Context, messageId, senderUserId uint32, title, content string) {
+func (s *InternalMessageService) executeBroadcast(ctx context.Context, messageId, senderUserId uint32, title, content string) error {
 	now := time.Now()
 
 	broadcastTenantId := viewerTenantID(ctx)
@@ -518,7 +508,7 @@ func (s *InternalMessageService) executeBroadcast(ctx context.Context, messageId
 		})
 		if err != nil {
 			s.log.Errorf(ctx, "broadcast message [%d]: list users (page %d) failed: %s", messageId, page, err)
-			break
+			return err
 		}
 		if len(users.GetItems()) == 0 {
 			break
@@ -542,6 +532,7 @@ func (s *InternalMessageService) executeBroadcast(ctx context.Context, messageId
 		// 通知面板在第一行守卫处静默丢弃整场广播（详见仓储方法注释）。
 		if err := s.internalMessageRecipientRepo.CreateBulk(ctx, recipients); err != nil {
 			s.log.Errorf(ctx, "broadcast message [%d]: bulk insert recipients (page %d) partial fail: %s", messageId, page, err)
+			return err
 		}
 		total += len(recipients)
 
@@ -551,8 +542,9 @@ func (s *InternalMessageService) executeBroadcast(ctx context.Context, messageId
 		}
 		recipientIds, err := s.internalMessageRecipientRepo.IdsByMessageAndRecipients(ctx, messageId, userIds)
 		if err != nil {
-			// 回读失败不中断：宁可推一条缺 id 的通知，也不丢掉整个广播。
+			// 回读失败交给任务重试，不能发布缺失身份的收件事件。 / Retry failed reads rather than publish recipients without IDs.
 			s.log.Errorf(ctx, "broadcast message [%d]: read back recipient ids (page %d) failed: %s", messageId, page, err)
+			return err
 		}
 		for _, recipient := range recipients {
 			recipient.Id = trans.Ptr(recipientIds[recipient.GetRecipientUserId()])
@@ -565,20 +557,7 @@ func (s *InternalMessageService) executeBroadcast(ctx context.Context, messageId
 	}
 
 	s.log.Infof(ctx, "broadcast message [%d] to %d recipients done", messageId, total)
-}
-
-// fanoutBroadcastGoroutine 是 asynq 未配置时的回退路径：
-// 在脱离请求的后台 ctx 上异步执行 fan-out（客户端断连不会中断投递）。
-// viewer 从请求 ctx 取出后贴到后台 ctx，保持租户可见性。
-func (s *InternalMessageService) fanoutBroadcastGoroutine(messageId, senderUserId uint32, title, content string, vc viewer.Context) {
-	go func() {
-		broadcastCtx, cancel := context.WithTimeout(context.Background(), defaultBroadcastTimeout)
-		defer cancel()
-		if vc != nil {
-			broadcastCtx = viewer.WithContext(broadcastCtx, vc)
-		}
-		s.executeBroadcast(broadcastCtx, messageId, senderUserId, title, content)
-	}()
+	return nil
 }
 
 // AsyncBroadcastMessage 是 asynq 广播任务的 handler。
@@ -588,6 +567,16 @@ func (s *InternalMessageService) fanoutBroadcastGoroutine(messageId, senderUserI
 // 注意：asynq handler 的 ctx 不携带请求期的 viewer，需按 payload 的发送方租户重建，
 // 否则 ent 租户隐私层会拒绝查询。
 func (s *InternalMessageService) AsyncBroadcastMessage(taskType string, taskData *task.BroadcastMessageTaskData) error {
+	return s.AsyncBroadcastMessageWithContext(context.Background(), taskType, taskData)
+}
+
+// AsyncBroadcastMessageWithContext 保留 Asynq 取消和任务超时。 / Preserve Asynq cancellation and task deadlines.
+func (s *InternalMessageService) AsyncBroadcastMessageWithContext(parent context.Context, taskType string, taskData *task.BroadcastMessageTaskData) error {
+	if taskData == nil || taskData.MessageId == 0 {
+		return errors.New("broadcast task payload is empty")
+	}
+	parent, cancel := context.WithTimeout(parent, defaultBroadcastTimeout)
+	defer cancel()
 	s.log.Infof(context.Background(), "AsyncBroadcastMessage [%s] messageId=%d tenantId=%d", taskType, taskData.MessageId, taskData.TenantId)
 
 	// asynq handler 的 ctx 不携带请求期的 viewer，ent 的 TenantPrivacy 会拒绝无 viewer 的查询。
@@ -596,9 +585,9 @@ func (s *InternalMessageService) AsyncBroadcastMessage(taskType string, taskData
 	// 升级前已入队的旧任务无 tenant_id 字段，按 tid==0 处理，退化为升级前的行为。
 	var ctx context.Context
 	if taskData.TenantId == 0 {
-		ctx = appViewer.NewSystemViewerContext(context.Background())
+		ctx = appViewer.NewSystemViewerContext(parent)
 	} else {
-		ctx = viewer.WithContext(context.Background(), appViewer.NewUserViewer(0, uint64(taskData.TenantId), 0, "", nil))
+		ctx = viewer.WithContext(parent, appViewer.NewUserViewer(0, uint64(taskData.TenantId), 0, "", nil))
 	}
 
 	msg, err := s.internalMessageRepo.Get(ctx, &internalMessageV1.GetInternalMessageRequest{
@@ -611,7 +600,5 @@ func (s *InternalMessageService) AsyncBroadcastMessage(taskType string, taskData
 		return err
 	}
 
-	s.executeBroadcast(ctx, taskData.MessageId, msg.GetCreatedBy(), msg.GetTitle(), msg.GetContent())
-
-	return nil
+	return s.executeBroadcast(ctx, taskData.MessageId, msg.GetCreatedBy(), msg.GetTitle(), msg.GetContent())
 }

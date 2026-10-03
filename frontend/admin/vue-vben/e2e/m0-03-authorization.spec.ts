@@ -47,7 +47,7 @@ test('M0-03 R-AUTH-06 anonymous APIs deny access and portal diagnostics are abse
   );
   expect([401, 403]).toContain(sync.status());
 
-  for (const port of ['7788', '7789']) {
+  for (const endpoint of [runtime.apiURL, runtime.licenseURL]) {
     for (const path of [
       '/docs',
       '/openapi.yaml',
@@ -55,8 +55,7 @@ test('M0-03 R-AUTH-06 anonymous APIs deny access and portal diagnostics are abse
       '/debug/pprof/',
       '/debug/pprof/goroutine',
     ]) {
-      const url = new URL(path, runtime.apiURL);
-      url.port = port;
+      const url = new URL(path, endpoint);
       const response = await request.get(url.href);
       expect(response.status()).toBe(404);
     }
@@ -68,8 +67,7 @@ test('M0-03 U-005 SSE requires a header token and the administrators own stream'
 }) => {
   const runtime = await readRuntime();
   const session = await loginSession(page);
-  const endpoint = new URL('/events', runtime.apiURL);
-  endpoint.port = '7789';
+  const endpoint = new URL(runtime.sseURL);
   endpoint.searchParams.set('stream', String(session.userId));
 
   // Node fetch avoids CORS hiding a rejected response and Playwright request

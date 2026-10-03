@@ -87,17 +87,17 @@ env:
 	echo "LAST_TAG: $(LAST_TAG)"
 	echo "VERSION: $(VERSION)"
 
-# build golang application
+# Delivery builds always include complete frontend resources.
 build: api openapi
-	go build $(GOFLAGS) -ldflags "$(LDFLAGS)" -o ./bin/ ./...
+	$(MAKE) -C $(MKFILE_DIR).. build
 
-# build golang application only
 build_only:
-	go build $(GOFLAGS) -ldflags "$(LDFLAGS)" -o ./bin/ ./...
+	$(MAKE) -C $(MKFILE_DIR).. build
 
-# run application
+# Run the explicit API process after preparing embedded resources.
 run: api openapi
-	go run $(GOFLAGS) -ldflags "$(LDFLAGS)" ./cmd/server -c ./configs
+	$(MKFILE_DIR)../scripts/build.sh --prepare-web
+	go run $(GOFLAGS) -ldflags "$(LDFLAGS)" ./cmd/server api -c ./configs
 
 # build service app
 app: api openapi ent build

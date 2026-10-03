@@ -42,6 +42,7 @@ type NotificationService struct {
 	// taskEnqueuer 异步派发能力。默认 nil（asynq 未配置）＝全部事件走同步投递；
 	// 配置后由 wiring 注入独立队列客户端，无需构造 worker。
 	taskEnqueuer TaskEnqueuer
+	producerOnly bool
 }
 
 func NewNotificationService(
@@ -59,9 +60,14 @@ func NewNotificationService(
 }
 
 // RegisterTaskEnqueuer 注入 asynq 任务入队能力，与 InternalMessageService 同模式：
-// 构造期留 nil（＝纯同步投递），装配期由 NewAsynqServer 覆盖。
+// 构造期留 nil，按任务执行上下文保留同步投递；API 使用 RegisterProducerOnly。 / Task execution retains synchronous delivery; API wiring uses RegisterProducerOnly.
 func (s *NotificationService) RegisterTaskEnqueuer(enqueuer TaskEnqueuer) {
 	s.taskEnqueuer = enqueuer
+}
+
+// RegisterProducerOnly 强制 API 只投递，不在队列故障时发送通知。 / API processes only enqueue and never fall back to delivery.
+func (s *NotificationService) RegisterProducerOnly(enqueuer TaskEnqueuer) {
+	s.taskEnqueuer, s.producerOnly = enqueuer, true
 }
 
 // dispatchRoute 一次投递的路由结论：走哪个渠道、要不要交给队列。
@@ -177,7 +183,7 @@ func (s *NotificationService) SendDirect(ctx context.Context, req *notificationV
 		}, errors.Join(errors.New(reason), recordErr)
 	}
 
-	if route.isAsync {
+	if route.isAsync || s.producerOnly {
 		if resp, dispatched, dispatchErr := s.dispatchAsync(ctx, deliveryId, req, sender); dispatched {
 			return resp, dispatchErr
 		}
@@ -290,6 +296,9 @@ func (s *NotificationService) dispatchAsync(
 	sender channel.Sender,
 ) (*notificationV1.SendNotificationResponse, bool, error) {
 	if s.taskEnqueuer == nil {
+		if s.producerOnly {
+			return nil, true, errors.New("notification task queue is not configured")
+		}
 		return nil, false, nil
 	}
 
@@ -322,6 +331,11 @@ func (s *NotificationService) dispatchAsync(
 		asynq.MaxRetry(notificationDispatchMaxRetry),
 		asynq.Timeout(notificationDispatchTimeout),
 	); err != nil {
+		if s.producerOnly {
+			// 入队失败明确结算，不把未消费任务记为发送成功。 / Record enqueue failure without claiming delivery.
+			recordErr := s.markResult(ctx, deliveryId, &data.DeliveryOutcome{Status: notificationV1.DeliveryStatus_FAILED, LastError: "task enqueue failed"})
+			return &notificationV1.SendNotificationResponse{DeliveryId: deliveryId, Status: notificationV1.DeliveryStatus_FAILED}, true, errors.Join(err, recordErr)
+		}
 		// 队列挂了不能顺带把通知丢掉：退回同步投递，结论照旧当场给出。
 		s.log.Errorf(ctx, "enqueue dispatch for delivery [%d] failed, falling back to inline send: %s",
 			deliveryId, err.Error())
@@ -362,6 +376,10 @@ func (s *NotificationService) AsyncNotificationDispatch(ctx context.Context, _ s
 	if row.GetStatus() != notificationV1.DeliveryStatus_SENDING {
 		s.log.Infof(ctx, "delivery [%d] already settled as %s, skip dispatch", deliveryId, row.GetStatus().String())
 		return nil
+	}
+	// M0-08：异步站内信没有请求 viewer，固定单租户任务使用系统身份。 / Internal deliveries need a system viewer outside request handling.
+	if row.GetChannel() == notificationV1.Channel_INTERNAL {
+		ctx = appViewer.NewSystemViewerContext(ctx)
 	}
 
 	sender, registered := s.channels.Sender(row.GetChannel())

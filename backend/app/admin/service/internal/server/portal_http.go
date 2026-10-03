@@ -39,6 +39,8 @@ func createPortalHTTPServer(cfg *conf.Bootstrap, inventory *routepolicy.HTTPRout
 		return nil, fmt.Errorf("REST transport must expose the actual mux, received %T", srv.Handler)
 	}
 	closePortalFallback(router)
+	// 不预先规范化路径，交由各门户拒绝穿越和跨目录请求。 / Reject traversal in the portal instead of redirecting a cleaned path.
+	router.SkipClean(true)
 	srv.Handler = inventory.Capture(router)
 	if cors != nil {
 		options := []handlers.CORSOption{handlers.AllowedHeaders(cors.Headers), handlers.AllowedMethods(cors.Methods), handlers.AllowedOrigins(cors.Origins)}
@@ -47,7 +49,13 @@ func createPortalHTTPServer(cfg *conf.Bootstrap, inventory *routepolicy.HTTPRout
 		}
 		srv.Handler = handlers.CORS(options...)(srv.Handler)
 	}
+	srv.Handler = &portalHTTPHandler{Handler: srv.Handler, router: router}
 	return srv, nil
+}
+
+type portalHTTPHandler struct {
+	stdhttp.Handler
+	router *mux.Router
 }
 
 func closePortalFallback(router *mux.Router) {

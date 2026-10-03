@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"testing/fstest"
 
 	"github.com/go-kratos/kratos/v2/middleware"
 	kratoshttp "github.com/go-kratos/kratos/v2/transport/http"
@@ -30,10 +31,10 @@ func TestM006HealthHTTPAndIsolation(t *testing.T) {
 	global := http.DefaultServeMux
 	http.DefaultServeMux = http.NewServeMux()
 	t.Cleanup(func() { http.DefaultServeMux = global })
-	http.DefaultServeMux.HandleFunc("/global-only", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusTeapot) })
+	http.DefaultServeMux.HandleFunc("/global-only.js", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusTeapot) })
 	cfg := licenseConfig()
 	ctx := bootstrap.NewContextWithParam(context.Background(), nil, cfg, bLogger.NopLogger())
-	server, err := NewRestServer(ctx, service.NewHealthService())
+	server, err := NewRestServer(ctx, service.NewHealthService(), licensePortalTestFiles())
 	require.NoError(t, err)
 	require.True(t, cfg.Server.Rest.EnablePprof, "constructing a safe transport must not mutate shared configuration")
 	actual := httptest.NewServer(server)
@@ -42,7 +43,7 @@ func TestM006HealthHTTPAndIsolation(t *testing.T) {
 		method, path string
 		status       int
 	}{
-		{http.MethodGet, "/healthz", 200}, {http.MethodPost, "/healthz", 405}, {http.MethodGet, "/docs", 404}, {http.MethodGet, "/docs/openapi.yaml", 404}, {http.MethodGet, "/debug/pprof", 404}, {http.MethodGet, "/debug/pprof/goroutine", 404}, {http.MethodGet, "/global-only", 404}, {http.MethodGet, "/api/admin/v1/users", 404}, {http.MethodPost, "/api/admin/v1/login", 404}, {http.MethodPost, "/license/client/v1/activate", 404},
+		{http.MethodGet, "/healthz", 200}, {http.MethodPost, "/healthz", 405}, {http.MethodGet, "/docs", 404}, {http.MethodGet, "/docs/openapi.yaml", 404}, {http.MethodGet, "/debug/pprof", 404}, {http.MethodGet, "/debug/pprof/goroutine", 404}, {http.MethodGet, "/global-only.js", 404}, {http.MethodGet, "/api/admin/v1/users", 404}, {http.MethodPost, "/api/admin/v1/login", 404}, {http.MethodPost, "/license/client/v1/activate", 404},
 	} {
 		t.Run(test.method+test.path, func(t *testing.T) {
 			request, err := http.NewRequestWithContext(context.Background(), test.method, actual.URL+test.path, nil)
@@ -94,10 +95,11 @@ func TestM006ActualRouteInventory(t *testing.T) {
 			server, err := createRestServer(licenseConfig(), inventory)
 			require.NoError(t, err)
 			licensev1.RegisterHealthServiceHTTPServer(server, service.NewHealthService())
+			require.NoError(t, mountWebUI(server, licensePortalTestFiles()))
 			require.NoError(t, validateRoutes(registry, inventory))
-			router, ok := server.Handler.(*mux.Router)
+			transport, ok := server.Handler.(*portalHTTPHandler)
 			require.True(t, ok)
-			register(server, router)
+			register(server, transport.router)
 			require.Error(t, validateRoutes(registry, inventory))
 		})
 	}
@@ -122,9 +124,50 @@ func TestM006PublicRouteGate(t *testing.T) {
 	require.Contains(t, response.Body.String(), "UNDECLARED_ROUTE")
 	_, err = publicRouteMiddleware(registry)(middleware.Handler(func(context.Context, any) (any, error) { t.Fatal("missing transport executed"); return nil, nil }))(context.Background(), nil)
 	require.Error(t, err)
-	_, err = NewRestServer(nil, service.NewHealthService())
+	_, err = NewRestServer(nil, service.NewHealthService(), licensePortalTestFiles())
 	require.Error(t, err)
 	ctx := bootstrap.NewContextWithParam(context.Background(), nil, &conf.Bootstrap{}, bLogger.NopLogger())
-	_, err = NewRestServer(ctx, service.NewHealthService())
+	_, err = NewRestServer(ctx, service.NewHealthService(), licensePortalTestFiles())
 	require.Error(t, err)
+}
+
+func licensePortalTestFiles() fstest.MapFS {
+	return fstest.MapFS{
+		"web/license/index.html":        {Data: []byte("<!doctype html><title>license portal</title>")},
+		"web/license/assets/license.js": {Data: []byte("export const license = true;")},
+	}
+}
+
+// M0-08：授权门户仅提供自己的页面及资源，API/诊断错误保持 JSON。 / Serve only license pages and resources while retaining JSON API and diagnostic errors.
+func TestM008LicenseWebPortal(t *testing.T) {
+	ctx := bootstrap.NewContextWithParam(context.Background(), nil, licenseConfig(), bLogger.NopLogger())
+	server, err := NewRestServer(ctx, service.NewHealthService(), licensePortalTestFiles())
+	require.NoError(t, err)
+	for _, tc := range []struct {
+		method, path, content string
+		status                int
+	}{
+		{http.MethodGet, "/", "license portal", 200}, {http.MethodGet, "/about", "license portal", 200},
+		{http.MethodGet, "/assets/license.js", "export const license", 200}, {http.MethodHead, "/assets/license.js", "", 200},
+		{http.MethodGet, "/admin/", "NOT_FOUND", 404}, {http.MethodGet, "/user/about", "NOT_FOUND", 404},
+		{http.MethodGet, "/healthz/extra", "NOT_FOUND", 404}, {http.MethodHead, "/healthz", "METHOD_NOT_ALLOWED", 405},
+		{http.MethodGet, "/license/client/v1/activate", "NOT_FOUND", 404}, {http.MethodPost, "/license/client/v1/activate", "NOT_FOUND", 404},
+		{http.MethodGet, "/assets/missing.js", "NOT_FOUND", 404}, {http.MethodGet, "/assets/", "NOT_FOUND", 404},
+		{http.MethodGet, "/api/admin/v1/users", "NOT_FOUND", 404}, {http.MethodGet, "/debug/pprof/", "NOT_FOUND", 404},
+		{http.MethodGet, "/../about", "NOT_FOUND", 404}, {http.MethodGet, "/%2fabout", "NOT_FOUND", 404},
+	} {
+		t.Run(tc.method+tc.path, func(t *testing.T) {
+			request := httptest.NewRequest(tc.method, tc.path, nil)
+			request.Header.Set("Accept", "text/html")
+			response := httptest.NewRecorder()
+			server.ServeHTTP(response, request)
+			require.Equal(t, tc.status, response.Code)
+			require.Contains(t, response.Body.String(), tc.content)
+			if tc.status >= 400 {
+				require.Contains(t, response.Header().Get("Content-Type"), "application/json")
+			}
+		})
+	}
+	_, err = NewRestServer(ctx, service.NewHealthService(), fstest.MapFS{})
+	require.ErrorContains(t, err, "not built")
 }

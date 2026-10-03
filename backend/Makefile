@@ -94,19 +94,13 @@ ts:
 	buf generate --template buf.vue-vben.admin.typescript.gen.yaml && \
 	buf generate --template buf.vue-vben.license.typescript.gen.yaml
 
-# build all service applications
+# Build delivery binaries with all three production portals.
 build: api openapi
-	$(foreach dir, $(dir $(realpath $(SRCS_MK))),\
-      cd $(dir);\
-      make build;\
-    )
+	$(MAKE) -C .. build
 
-# only build all service applications without generating api and openapi
+# Skip generation, but never omit embedded frontend resources.
 build_only:
-	$(foreach dir, $(dir $(realpath $(SRCS_MK))),\
-      cd $(dir);\
-      make build_only;\
-    )
+	$(MAKE) -C .. build
 
 # export configuration to etcd
 export:

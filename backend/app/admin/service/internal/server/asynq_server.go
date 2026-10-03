@@ -1,6 +1,7 @@
 package server
 
 import (
+	"fmt"
 	"github.com/go-kratos/kratos/v2/log"
 
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
@@ -15,20 +16,21 @@ import (
 
 // NewAsynqServer creates a new asynq server.
 func NewAsynqServer(ctx *bootstrap.Context, taskService *service.SystemTaskService, internalMessageService *service.InternalMessageService, notificationService *service.NotificationService) (*asynqServer.Server, error) {
-	cfg := ctx.GetConfig()
+	cfg := data.TaskQueueConfig(ctx)
 
-	if cfg == nil || cfg.Server == nil || cfg.Server.Asynq == nil {
-		return nil, nil
+	if cfg == nil {
+		return nil, fmt.Errorf("asynq configuration is required for task process")
 	}
 
-	redisOpt, err := data.TaskRedisConnOpt(cfg.Server.Asynq)
+	redisOpt, err := data.TaskRedisConnOpt(cfg)
 	if err != nil {
 		return nil, err
 	}
 	srv := bootstrapAsynq.NewAsynqServer(
-		cfg.Server.Asynq,
+		cfg,
 		asynqServer.WithEnableKeepAlive(false),
 		asynqServer.WithRedisConnOpt(redisOpt),
+		asynqServer.WithGracefullyShutdown(true),
 	)
 
 	// 注册审计日志归档任务 handler（等保 ≥6 个月留存：超期行导出 JSONL 后删除）。
@@ -41,7 +43,7 @@ func NewAsynqServer(ctx *bootstrap.Context, taskService *service.SystemTaskServi
 	// 注册站内信广播任务 handler。该任务为一次性投递任务（非周期），
 	// 由 InternalMessageService.SendMessage 在消息落库后入队，handler 从 DB 取回消息本体后执行 fan-out。
 	// 重试幂等性由 (message_id, recipient_user_id) 唯一约束 + CreateBulk 的 ON CONFLICT DO NOTHING 保证。
-	if err = asynqServer.RegisterSubscriber(srv, task.BroadcastMessageTaskType, internalMessageService.AsyncBroadcastMessage); err != nil {
+	if err = asynqServer.RegisterSubscriberWithCtx(srv, task.BroadcastMessageTaskType, internalMessageService.AsyncBroadcastMessageWithContext); err != nil {
 		log.Error(err)
 		return nil, err
 	}

@@ -1,0 +1,493 @@
+//go:build integration
+
+package main
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"encoding/base64"
+	"encoding/json"
+	"io"
+	"net"
+	"net/http"
+	"net/netip"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+
+	"github.com/hibiken/asynq"
+	"github.com/jackc/pgx/v5"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/network"
+	"github.com/redis/go-redis/v9"
+	"github.com/stretchr/testify/require"
+	"github.com/testcontainers/testcontainers-go"
+	"github.com/testcontainers/testcontainers-go/wait"
+	utilcrypto "github.com/tx7do/go-utils/crypto"
+
+	"cdn-go/pkg/task"
+)
+
+// M0-08：真实 API 只入队；task 消费、重启和重投保留收件与通知幂等性。 / Real processes preserve producer-only APIs and idempotent delivery across worker restarts and replays.
+func TestM008RuntimeProcesses(t *testing.T) {
+	root, err := filepath.Abs("../../..")
+	require.NoError(t, err)
+	f := &fixture{root: root, temp: t.TempDir()}
+	defer func() { require.NoError(t, f.cleanup()) }()
+	buildContext, stopBuild := context.WithTimeout(t.Context(), 5*time.Minute)
+	buildErr := f.prepareBinaries(buildContext)
+	stopBuild()
+	require.NoError(t, buildErr)
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Minute)
+	defer cancel()
+	binary := filepath.Join(f.binaryDir, "cdn-master")
+	postgres := runtimeContainer(t, ctx, "postgres:17-alpine", "5432", map[string]string{
+		"POSTGRES_DB": "cdn_go_e2e", "POSTGRES_USER": "e2e", "POSTGRES_PASSWORD": fakeDatabasePassword,
+	}, nil)
+	dsn := "postgres://e2e:" + fakeDatabasePassword + "@" + postgres + "/cdn_go_e2e?sslmode=disable"
+	apiAddress, obsoleteSSE := runtimeFreeAddress(t), runtimeFreeAddress(t)
+	configDir := filepath.Join(f.temp, "api-configs")
+	require.NoError(t, f.writeMasterConfig(configDir, dsn, "127.0.0.1:0", apiAddress, obsoleteSSE))
+	env := append(cleanEnvironment(), "CDN_GO_CRYPTO_KEY="+fakeSigningKey, "AUDIT_ARCHIVE_DIR="+filepath.Join(f.temp, "audit"))
+	runtimeRejectPendingMigrations(t, ctx, binary, configDir, env, dsn)
+	runtimeMigrate(t, ctx, binary, configDir, env, dsn)
+	redisAddress := runtimeContainer(t, ctx, "redis:7.2-alpine", "6379", nil, []string{"redis-server", "--save", "", "--appendonly", "no"})
+	require.NoError(t, f.writeMasterConfig(configDir, dsn, redisAddress, apiAddress, obsoleteSSE))
+	api, err := f.start("integration master api", f.binaryDir, env, binary, "api", "--conf", configDir)
+	require.NoError(t, err)
+	endpoint := "http://" + apiAddress
+	require.NoError(t, waitFrontend(ctx, api, endpoint+"/api/admin/v1/captcha"))
+	require.NoError(t, replaceFixturePassword(ctx, dsn))
+	db, err := pgx.Connect(ctx, dsn)
+	require.NoError(t, err)
+	t.Cleanup(func() { require.NoError(t, db.Close(context.Background())) })
+	cache := redis.NewClient(&redis.Options{Addr: redisAddress})
+	t.Cleanup(func() { require.NoError(t, cache.Close()) })
+	queueOptions := asynq.RedisClientOpt{Addr: redisAddress, DB: 1}
+	inspector := asynq.NewInspector(queueOptions)
+	t.Cleanup(func() { require.NoError(t, inspector.Close()) })
+	producer := asynq.NewClient(queueOptions)
+	t.Cleanup(func() { require.NoError(t, producer.Close()) })
+	client := &http.Client{Timeout: 5 * time.Second}
+	t.Cleanup(client.CloseIdleConnections)
+	token, userID := runtimeLogin(t, ctx, client, cache, endpoint)
+
+	streamContext, stopStream := context.WithCancel(ctx)
+	defer stopStream()
+	streamRequest, err := http.NewRequestWithContext(streamContext, http.MethodGet, endpoint+"/events?stream="+strconv.FormatUint(uint64(userID), 10), nil)
+	require.NoError(t, err)
+	streamRequest.Header.Set("Authorization", "Bearer "+token)
+	streamClient := &http.Client{}
+	t.Cleanup(streamClient.CloseIdleConnections)
+	stream, err := streamClient.Do(streamRequest)
+	require.NoError(t, err)
+	defer func() { require.NoError(t, stream.Body.Close()) }()
+	require.Equal(t, http.StatusOK, stream.StatusCode)
+	require.Contains(t, stream.Header.Get("Content-Type"), "text/event-stream")
+	streamIDs, streamDone := runtimeStreamIDs(stream.Body)
+
+	broadcastID := runtimeSendMessage(t, ctx, client, endpoint, token, map[string]any{"targetAll": true})
+	directID := runtimeSendMessage(t, ctx, client, endpoint, token, map[string]any{"recipientUserId": userID})
+	servers, err := inspector.Servers()
+	require.NoError(t, err)
+	require.Empty(t, servers, "API must not start a queue consumer")
+	schedules, err := inspector.SchedulerEntries()
+	require.NoError(t, err)
+	require.Empty(t, schedules, "API must not register scheduled jobs")
+	pending, err := inspector.ListPendingTasks("default")
+	require.NoError(t, err)
+	require.Len(t, pending, 2, "both real HTTP operations must enqueue without delivering")
+	payloads := map[string][]byte{}
+	for _, queued := range pending {
+		payloads[queued.Type] = queued.Payload
+	}
+	require.Len(t, payloads, 2)
+	require.Contains(t, payloads, task.BroadcastMessageTaskType)
+	require.Contains(t, payloads, task.NotificationDispatchTaskType)
+	require.Zero(t, runtimeRecipientCount(t, ctx, db, broadcastID))
+	require.Zero(t, runtimeRecipientCount(t, ctx, db, directID))
+	before := runtimeDelivery(t, ctx, db, directID)
+	require.Equal(t, "SENDING", before.status)
+	require.Zero(t, before.attempts)
+	// API 就绪和真实投递后仍不得出现消费者、调度器或收件行。 / Observe the ready API after submission without permitting background work.
+	require.Never(t, func() bool {
+		active, queryErr := inspector.Servers()
+		require.NoError(t, queryErr)
+		return len(active) != 0 || runtimeRecipientCount(t, ctx, db, broadcastID) != 0 || runtimeRecipientCount(t, ctx, db, directID) != 0
+	}, time.Second, 100*time.Millisecond)
+
+	// 占住 task 声明的两个端口，真实 worker 仍必须启动。 / Occupy both declared task ports while requiring the real worker to start.
+	taskHTTP, taskSSE := runtimeOccupiedAddress(t), runtimeOccupiedAddress(t)
+	taskConfig := filepath.Join(f.temp, "task-configs")
+	require.NoError(t, f.writeMasterConfig(taskConfig, dsn, redisAddress, taskHTTP, taskSSE))
+	worker, err := f.start("integration master task", f.binaryDir, env, binary, "task", "--conf", taskConfig)
+	require.NoError(t, err)
+	require.Eventually(t, func() bool {
+		runtimeRequireAlive(t, worker)
+		entries, listErr := inspector.SchedulerEntries()
+		require.NoError(t, listErr)
+		return len(entries) == 2
+	}, 20*time.Second, 100*time.Millisecond)
+	var users int
+	require.NoError(t, db.QueryRow(ctx, "SELECT count(*) FROM sys_users WHERE deleted_at IS NULL").Scan(&users))
+	require.Eventually(t, func() bool {
+		runtimeRequireAlive(t, worker)
+		return runtimeRecipientCount(t, ctx, db, broadcastID) == users && runtimeRecipientCount(t, ctx, db, directID) == 1 && runtimeDelivery(t, ctx, db, directID).status == "SENT"
+	}, 20*time.Second, 100*time.Millisecond)
+	runtimeAwaitEvents(t, streamIDs, streamDone, broadcastID, directID)
+	after := runtimeDelivery(t, ctx, db, directID)
+	require.Equal(t, 1, after.attempts)
+	initialRecipients := runtimeRecipientSnapshot(t, ctx, db, broadcastID, directID)
+	runtimeStopProcess(t, f, worker)
+
+	// 进程停止后重复入队，重启必须消费但不能重复创建收件行或再次发送已完成通知。 / Replay while stopped; restart consumes tasks without repeating completed delivery.
+	var replayIDs []string
+	for _, kind := range []string{task.BroadcastMessageTaskType, task.NotificationDispatchTaskType} {
+		queued, enqueueErr := producer.EnqueueContext(ctx, asynq.NewTask(kind, payloads[kind]), asynq.Retention(time.Minute), asynq.MaxRetry(0))
+		require.NoError(t, enqueueErr)
+		replayIDs = append(replayIDs, queued.ID)
+	}
+	worker, err = f.start("integration restarted task", f.binaryDir, env, binary, "task", "--conf", taskConfig)
+	require.NoError(t, err)
+	require.Eventually(t, func() bool {
+		runtimeRequireAlive(t, worker)
+		for _, id := range replayIDs {
+			info, taskErr := inspector.GetTaskInfo("default", id)
+			require.NoError(t, taskErr)
+			if info.State != asynq.TaskStateCompleted {
+				return false
+			}
+		}
+		return true
+	}, 20*time.Second, 100*time.Millisecond)
+	require.Equal(t, initialRecipients, runtimeRecipientSnapshot(t, ctx, db, broadcastID, directID))
+	require.Equal(t, after, runtimeDelivery(t, ctx, db, directID))
+	runtimeStopProcess(t, f, worker)
+	runtimeAutomaticRetry(t, ctx, f, db, inspector, client, endpoint, token, binary, taskConfig, env, users)
+	// 保持真实 SSE 连接直到 API 停止，以验证流清理先于 HTTP 关停等待。 / Keep SSE open during API shutdown to verify stream cleanup does not deadlock HTTP shutdown.
+	runtimeStopProcess(t, f, api)
+	select {
+	case streamErr := <-streamDone:
+		require.NoError(t, streamErr)
+	case <-time.After(3 * time.Second):
+		t.Fatal("API shutdown did not close the active SSE connection")
+	}
+}
+
+// 只在临时数据库注入首次写入失败，观察真实队列自行退避重试，不调用手动重投 API。 / Inject one temporary database failure and observe Asynq's automatic retry without manual replay.
+func runtimeAutomaticRetry(t *testing.T, ctx context.Context, f *fixture, db *pgx.Conn, inspector *asynq.Inspector, client *http.Client, endpoint, token, binary, configDir string, env []string, recipients int) {
+	t.Helper()
+	messageID := runtimeSendMessage(t, ctx, client, endpoint, token, map[string]any{"targetAll": true})
+	_, err := db.Exec(ctx, `CREATE SEQUENCE e2e_broadcast_attempt;
+CREATE FUNCTION e2e_fail_first_broadcast() RETURNS trigger LANGUAGE plpgsql AS $body$
+BEGIN
+  IF NEW.message_id = `+strconv.FormatUint(uint64(messageID), 10)+` AND nextval('e2e_broadcast_attempt') = 1 THEN
+    RAISE EXCEPTION 'M0-08 test-only transient insert failure';
+  END IF;
+  RETURN NEW;
+END
+$body$;
+CREATE TRIGGER e2e_fail_first_broadcast BEFORE INSERT ON internal_message_recipients
+FOR EACH ROW EXECUTE FUNCTION e2e_fail_first_broadcast();`)
+	require.NoError(t, err)
+	pending, err := inspector.ListPendingTasks("default")
+	require.NoError(t, err)
+	var target *asynq.TaskInfo
+	for _, queued := range pending {
+		if queued.Type != task.BroadcastMessageTaskType {
+			continue
+		}
+		var payload struct {
+			MessageID uint32 `json:"message_id"`
+		}
+		require.NoError(t, json.Unmarshal(queued.Payload, &payload))
+		if payload.MessageID == messageID {
+			require.Nil(t, target, "the new broadcast must enqueue exactly once")
+			target = queued
+		}
+	}
+	require.NotNil(t, target, "the new broadcast task must be pending before worker startup")
+	worker, err := f.start("integration automatic-retry task", f.binaryDir, env, binary, "task", "--conf", configDir)
+	require.NoError(t, err)
+	require.Eventually(t, func() bool {
+		runtimeRequireAlive(t, worker)
+		info, taskErr := inspector.GetTaskInfo("default", target.ID)
+		require.NoError(t, taskErr)
+		return info.State == asynq.TaskStateRetry && info.Retried == 1 && strings.Contains(info.LastErr, "M0-08 test-only transient insert failure")
+	}, 15*time.Second, 100*time.Millisecond)
+	require.Zero(t, runtimeRecipientCount(t, ctx, db, messageID), "the failed broadcast must not create recipients")
+	require.Eventually(t, func() bool {
+		runtimeRequireAlive(t, worker)
+		return runtimeRecipientCount(t, ctx, db, messageID) == recipients
+	}, 75*time.Second, 100*time.Millisecond)
+	var attempts int
+	require.NoError(t, db.QueryRow(ctx, "SELECT last_value FROM e2e_broadcast_attempt").Scan(&attempts))
+	require.Equal(t, recipients+1, attempts, "one failed write followed by one successful write per recipient")
+	_, err = db.Exec(ctx, `DROP TRIGGER e2e_fail_first_broadcast ON internal_message_recipients;
+DROP FUNCTION e2e_fail_first_broadcast(); DROP SEQUENCE e2e_broadcast_attempt;`)
+	require.NoError(t, err)
+	runtimeStopProcess(t, f, worker)
+}
+
+type runtimeDeliveryState struct {
+	id, attempts int
+	status       string
+}
+
+// 两个显式进程必须在 Redis 尚不可用时先拒绝未执行迁移，且不能自行创建业务表。 / Both roles reject pending migrations before Redis startup without creating business tables.
+func runtimeRejectPendingMigrations(t *testing.T, ctx context.Context, binary, configDir string, env []string, dsn string) {
+	t.Helper()
+	for _, role := range []string{"api", "task"} {
+		deadline, cancel := context.WithTimeout(ctx, 10*time.Second)
+		command := exec.CommandContext(deadline, binary, role, "--conf", configDir)
+		command.Dir, command.Env = filepath.Dir(binary), env
+		command.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+		command.Cancel = func() error { return syscall.Kill(-command.Process.Pid, syscall.SIGKILL) }
+		command.WaitDelay = time.Second
+		output, err := command.CombinedOutput()
+		expired := deadline.Err()
+		cancel()
+		require.Error(t, err, "%s must refuse an unmigrated database", role)
+		require.NoError(t, expired, "%s must reject migrations before its deadline", role)
+		require.True(t, strings.Contains(string(output), "pending migrations"), "%s must report pending migrations", role)
+	}
+	db, err := pgx.Connect(ctx, dsn)
+	require.NoError(t, err)
+	defer func() { require.NoError(t, db.Close(context.Background())) }()
+	var tables int
+	require.NoError(t, db.QueryRow(ctx, "SELECT count(*) FROM information_schema.tables WHERE table_schema='public'").Scan(&tables))
+	require.Zero(t, tables, "rejected startup must leave the new database unchanged")
+}
+
+// 迁移失败只输出脱敏后的末尾诊断，不暴露临时连接串或测试密钥。 / Keep only redacted trailing diagnostics on migration failure.
+func runtimeMigrate(t *testing.T, ctx context.Context, binary, configDir string, env []string, dsn string) {
+	t.Helper()
+	command := exec.CommandContext(ctx, binary, "migrate", "--conf", configDir)
+	command.Dir, command.Env = filepath.Dir(binary), env
+	command.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	command.Cancel = func() error { return syscall.Kill(-command.Process.Pid, syscall.SIGKILL) }
+	command.WaitDelay = 5 * time.Second
+	var output bytes.Buffer
+	command.Stdout, command.Stderr = &output, &output
+	err := command.Run()
+	diagnostic := strings.NewReplacer(dsn, "[redacted]", fakePassword, "[redacted]", fakeDatabasePassword, "[redacted]", fakeSigningKey, "[redacted]").Replace(output.String())
+	lines := strings.Split(diagnostic, "\n")
+	if len(lines) > 30 {
+		lines = lines[len(lines)-30:]
+	}
+	require.NoError(t, err, "migration diagnostic: %s", strings.Join(lines, "\n"))
+}
+
+func runtimeDelivery(t *testing.T, ctx context.Context, db *pgx.Conn, messageID uint32) runtimeDeliveryState {
+	t.Helper()
+	var state runtimeDeliveryState
+	require.NoError(t, db.QueryRow(ctx, "SELECT id, status, COALESCE(attempts,0) FROM sys_notification_deliveries WHERE related_id=$1", messageID).Scan(&state.id, &state.status, &state.attempts))
+	return state
+}
+
+func runtimeRecipientCount(t *testing.T, ctx context.Context, db *pgx.Conn, messageID uint32) int {
+	t.Helper()
+	var count int
+	require.NoError(t, db.QueryRow(ctx, "SELECT count(*) FROM internal_message_recipients WHERE message_id=$1", messageID).Scan(&count))
+	return count
+}
+
+func runtimeRecipientSnapshot(t *testing.T, ctx context.Context, db *pgx.Conn, first, second uint32) string {
+	t.Helper()
+	var snapshot string
+	require.NoError(t, db.QueryRow(ctx, `SELECT json_agg(json_build_array(id, message_id, recipient_user_id) ORDER BY id)::text
+FROM internal_message_recipients WHERE message_id IN ($1,$2)`, first, second).Scan(&snapshot))
+	return snapshot
+}
+
+func runtimeSendMessage(t *testing.T, ctx context.Context, client *http.Client, endpoint, token string, recipient map[string]any) uint32 {
+	t.Helper()
+	recipient["type"], recipient["title"], recipient["content"] = "NOTIFICATION", "M0-08 test-only message", "M0-08 test-only content"
+	var response struct {
+		MessageID uint32 `json:"messageId"`
+	}
+	runtimeJSON(t, ctx, client, http.MethodPost, endpoint+"/api/admin/v1/internal-message/send", recipient, http.Header{"Authorization": {"Bearer " + token}}, &response)
+	require.NotZero(t, response.MessageID)
+	return response.MessageID
+}
+
+// 凭据只在内存中组装，不输出 HTTP 头、请求体或令牌。 / Keep credentials in memory and never print headers, request bodies or tokens.
+func runtimeLogin(t *testing.T, ctx context.Context, client *http.Client, cache *redis.Client, endpoint string) (string, uint32) {
+	t.Helper()
+	var captcha struct {
+		ID string `json:"captchaId"`
+	}
+	runtimeJSON(t, ctx, client, http.MethodGet, endpoint+"/api/admin/v1/captcha", nil, nil, &captcha)
+	require.NotEmpty(t, captcha.ID)
+	keys, err := cache.Keys(ctx, "*:captcha:"+captcha.ID).Result()
+	require.NoError(t, err)
+	require.Len(t, keys, 1)
+	answer, err := cache.Get(ctx, keys[0]).Result()
+	require.NoError(t, err)
+	encoded, err := utilcrypto.AesEncrypt([]byte(fakePassword), utilcrypto.DefaultAESKey, nil)
+	require.NoError(t, err)
+	var login struct {
+		Token string `json:"access_token"`
+	}
+	runtimeJSON(t, ctx, client, http.MethodPost, endpoint+"/api/admin/v1/login", map[string]any{
+		"grant_type": "password", "client_type": "admin", "username": "admin", "password": base64.StdEncoding.EncodeToString(encoded),
+	}, http.Header{"X-Captcha-Id": {captcha.ID}, "X-Captcha-Value": {answer}}, &login)
+	if login.Token == "" {
+		t.Fatal("real login returned no access token")
+	}
+	var profile struct {
+		ID uint32 `json:"id"`
+	}
+	runtimeJSON(t, ctx, client, http.MethodGet, endpoint+"/api/admin/v1/me", nil, http.Header{"Authorization": {"Bearer " + login.Token}}, &profile)
+	require.NotZero(t, profile.ID)
+	return login.Token, profile.ID
+}
+
+func runtimeJSON(t *testing.T, ctx context.Context, client *http.Client, method, endpoint string, value any, headers http.Header, target any) {
+	t.Helper()
+	var body io.Reader
+	if value != nil {
+		encoded, err := json.Marshal(value)
+		require.NoError(t, err)
+		body = bytes.NewReader(encoded)
+	}
+	request, err := http.NewRequestWithContext(ctx, method, endpoint, body)
+	require.NoError(t, err)
+	if headers != nil {
+		request.Header = headers.Clone()
+	}
+	request.Header.Set("Content-Type", "application/json")
+	response, err := client.Do(request)
+	require.NoError(t, err)
+	defer func() { require.NoError(t, response.Body.Close()) }()
+	require.Equal(t, http.StatusOK, response.StatusCode, "real HTTP endpoint must succeed")
+	require.NoError(t, json.NewDecoder(io.LimitReader(response.Body, 1024*1024)).Decode(target))
+}
+
+func runtimeStreamIDs(body io.Reader) (<-chan uint32, <-chan error) {
+	ids, done := make(chan uint32, 16), make(chan error, 1)
+	go func() {
+		scanner := bufio.NewScanner(body)
+		for scanner.Scan() {
+			data, ok := strings.CutPrefix(scanner.Text(), "data:")
+			if !ok {
+				continue
+			}
+			var event struct {
+				MessageID uint32 `json:"messageId"`
+			}
+			if err := json.Unmarshal([]byte(strings.TrimSpace(data)), &event); err != nil {
+				done <- err
+				return
+			}
+			if event.MessageID != 0 {
+				ids <- event.MessageID
+			}
+		}
+		done <- scanner.Err()
+	}()
+	return ids, done
+}
+
+func runtimeAwaitEvents(t *testing.T, ids <-chan uint32, done <-chan error, expected ...uint32) {
+	t.Helper()
+	wanted := map[uint32]bool{}
+	for _, id := range expected {
+		wanted[id] = true
+	}
+	timeout := time.NewTimer(10 * time.Second)
+	defer timeout.Stop()
+	for len(wanted) > 0 {
+		select {
+		case id := <-ids:
+			delete(wanted, id)
+		case err := <-done:
+			require.NoError(t, err)
+			t.Fatal("SSE closed before both worker-generated messages arrived")
+		case <-timeout.C:
+			t.Fatal("same-origin SSE did not receive both worker-generated messages")
+		}
+	}
+}
+
+func runtimeRequireAlive(t *testing.T, process *child) {
+	t.Helper()
+	select {
+	case <-process.exited:
+		t.Fatalf("%s exited before verification", process.name)
+	default:
+	}
+}
+
+func runtimeStopProcess(t *testing.T, f *fixture, process *child) {
+	t.Helper()
+	runtimeRequireAlive(t, process)
+	require.NoError(t, process.cmd.Process.Signal(syscall.SIGTERM))
+	select {
+	case <-process.exited:
+		require.True(t, process.cmd.ProcessState.Success(), "%s must exit cleanly", process.name)
+	case <-time.After(8 * time.Second):
+		t.Fatalf("%s did not stop gracefully", process.name)
+	}
+	for index, candidate := range f.children {
+		if candidate == process {
+			f.children = append(f.children[:index], f.children[index+1:]...)
+			break
+		}
+	}
+}
+
+func runtimeFreeAddress(t *testing.T) string {
+	t.Helper()
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	address := listener.Addr().String()
+	require.NoError(t, listener.Close())
+	return address
+}
+
+func runtimeOccupiedAddress(t *testing.T) string {
+	t.Helper()
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	t.Cleanup(func() { require.NoError(t, listener.Close()) })
+	return listener.Addr().String()
+}
+
+// 真实依赖由 testcontainers 管理，发布端口仅绑定回环，测试结束始终回收。 / Testcontainers owns real dependencies with loopback-only bindings and unconditional cleanup.
+func runtimeContainer(t *testing.T, ctx context.Context, image, port string, env map[string]string, command []string) string {
+	t.Helper()
+	setup, cancel := context.WithTimeout(ctx, 90*time.Second)
+	defer cancel()
+	endpoint := network.MustParsePort(port + "/tcp")
+	request := testcontainers.ContainerRequest{
+		Image: image, Env: env, Cmd: command, ExposedPorts: []string{port + "/tcp"},
+		HostConfigModifier: func(host *container.HostConfig) {
+			host.PortBindings = network.PortMap{endpoint: {{HostIP: netip.MustParseAddr("127.0.0.1"), HostPort: "0"}}}
+		},
+		WaitingFor: wait.ForListeningPort(port + "/tcp"),
+	}
+	if strings.HasPrefix(image, "postgres:") {
+		request.Tmpfs = map[string]string{"/var/lib/postgresql/data": "rw,size=512m"}
+		request.WaitingFor = wait.ForLog("database system is ready to accept connections").WithOccurrence(2)
+	}
+	instance, err := testcontainers.GenericContainer(setup, testcontainers.GenericContainerRequest{ContainerRequest: request, Started: true})
+	if instance != nil {
+		t.Cleanup(func() {
+			cleanup, stop := context.WithTimeout(context.Background(), 20*time.Second)
+			defer stop()
+			require.NoError(t, instance.Terminate(cleanup))
+		})
+	}
+	require.NoError(t, err)
+	ports, err := instance.Ports(setup)
+	require.NoError(t, err)
+	require.Len(t, ports[endpoint], 1)
+	require.Equal(t, "127.0.0.1", ports[endpoint][0].HostIP.String())
+	return net.JoinHostPort("127.0.0.1", ports[endpoint][0].HostPort)
+}

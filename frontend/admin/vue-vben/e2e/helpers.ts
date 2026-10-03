@@ -8,9 +8,12 @@ import { expect } from '@playwright/test';
 
 interface Runtime {
   apiURL: string;
+  binaryDirectory: string;
   captchaPrefix: string;
+  licenseURL: string;
   password: string;
   redisContainer: string;
+  sseURL: string;
   username: string;
 }
 
@@ -23,12 +26,12 @@ export async function readRuntime(): Promise<Runtime> {
       'utf8',
     ),
   ) as Runtime;
-  if (
-    !['[::1]', '127.0.0.1', 'localhost'].includes(
-      new URL(runtime.apiURL).hostname,
-    )
-  ) {
-    throw new Error('M0-02 browser tests require an isolated local API');
+  for (const endpoint of [runtime.apiURL, runtime.sseURL, runtime.licenseURL]) {
+    if (
+      !['[::1]', '127.0.0.1', 'localhost'].includes(new URL(endpoint).hostname)
+    ) {
+      throw new Error('Browser tests require isolated local services');
+    }
   }
   if (!runtime.redisContainer || !runtime.captchaPrefix) {
     throw new Error('The isolated captcha store is not configured');

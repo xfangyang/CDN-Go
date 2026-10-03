@@ -15,6 +15,7 @@
   "globalEnv": ["NODE_ENV"],
   "tasks": {
     "build": {
+      "env": ["VITE_*"],
       "dependsOn": ["^build"],
       "outputs": [
         "dist/**",

@@ -64,8 +64,9 @@ func newSSETestServerWithAutoStream(t *testing.T, autoStream bool) (*SSEServer, 
 		return subject == "test-only-admin", nil
 	}}
 	inventory := routepolicy.NewHTTPRoutes()
-	server, err := NewSseServer(ctx, service.NewInternalMessageService(ctx, nil, nil, nil, nil), checker, engine, registry, inventory)
+	server, err := NewSseServer(ctx, service.NewInternalMessageService(ctx, nil, nil, nil, nil), checker, engine, registry)
 	require.NoError(t, err)
+	inventory.Capture(server.Handler)
 	t.Cleanup(func() {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 		defer cancel()
@@ -131,11 +132,12 @@ func TestSSE_R_AUTH_06_RealSubscriptionAndStableInventory(t *testing.T) {
 	server, inventory := newSSETestServer(t)
 	before, err := inventory.Endpoints()
 	require.NoError(t, err)
-	done := make(chan error, 1)
-	go func() { done <- server.Start(context.Background()) }()
+	require.NoError(t, server.Start(context.Background()))
+	network := httptest.NewServer(server.Handler)
+	t.Cleanup(network.Close)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	request, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://"+server.listener.Addr().String()+"/events?stream=42", nil)
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, network.URL+"/events?stream=42", nil)
 	require.NoError(t, err)
 	request.Header.Set("Authorization", "Bearer test-only-admin")
 	response, err := http.DefaultClient.Do(request)
@@ -150,7 +152,6 @@ func TestSSE_R_AUTH_06_RealSubscriptionAndStableInventory(t *testing.T) {
 	stopCtx, stopCancel := context.WithTimeout(context.Background(), time.Second)
 	defer stopCancel()
 	require.NoError(t, server.Stop(stopCtx))
-	require.NoError(t, <-done)
 }
 
 // R-AUTH-06：公开路由也按真实方法和模板登记。 / Runtime declarations use actual methods and templates, including public routes.

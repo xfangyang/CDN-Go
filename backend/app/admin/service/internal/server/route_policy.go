@@ -15,7 +15,7 @@ const OperationSSEPreflight = "/admin.service.v1.InternalMessageService/Subscrib
 
 // NewRouteRegistry 返回显式审核的门户路由声明。空 SSE 路径表示该监听器未启用。 / Build reviewed portal policies, omitting SSE when disabled.
 func NewRouteRegistry(ssePath string) (*routepolicy.Registry, error) {
-	routes := adminRoutePolicies()
+	routes := append(adminRoutePolicies(), webRoutePolicies()...)
 	if ssePath != "" {
 		routes = append(routes, routepolicy.Route{
 			Method: http.MethodGet, Path: ssePath, Operation: OperationSSESubscribe,
@@ -26,6 +26,18 @@ func NewRouteRegistry(ssePath string) (*routepolicy.Registry, error) {
 		})
 	}
 	return routepolicy.New(routes)
+}
+
+// 静态入口不执行登录，但仍显式登记门户以接受完整性检查。 / Static entry points are public and explicitly assigned to their portals.
+func webRoutePolicies() []routepolicy.Route {
+	return []routepolicy.Route{
+		{Method: http.MethodGet, Path: "/admin", Public: true, Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodHead, Path: "/admin", Public: true, Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/{web_path:.*}", Public: true, Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodHead, Path: "/admin/{web_path:.*}", Public: true, Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/{web_path:.*}", Public: true, Portal: routepolicy.PortalUser},
+		{Method: http.MethodHead, Path: "/{web_path:.*}", Public: true, Portal: routepolicy.PortalUser},
+	}
 }
 
 // adminRoutePolicies 是人工维护的固定声明，不从 proto、OpenAPI 或实际路由自动补齐。 / Maintain explicit policies independently of generated or registered routes.

@@ -3,6 +3,11 @@ import { defineConfig, devices } from '@playwright/test';
 const adminURL = process.env.E2E_BASE_URL || 'http://127.0.0.1:15666/admin/';
 const userURL = 'http://127.0.0.1:15667/';
 const licenseURL = 'http://127.0.0.1:15668/';
+const adminTests = [
+  '**/m0-02-baseline.spec.ts',
+  '**/m0-03-authorization.spec.ts',
+  '**/m0-04-contract.spec.ts',
+];
 
 export default defineConfig({
   expect: { timeout: 15_000 },
@@ -12,12 +17,7 @@ export default defineConfig({
   projects: [
     {
       name: 'admin',
-      testMatch: [
-        '**/m0-02-baseline.spec.ts',
-        '**/m0-03-authorization.spec.ts',
-        '**/m0-04-contract.spec.ts',
-        '**/m0-07-namespaces.spec.ts',
-      ],
+      testMatch: [...adminTests, '**/m0-07-namespaces.spec.ts'],
       use: { ...devices['Desktop Chrome'], baseURL: adminURL },
     },
     {
@@ -29,6 +29,19 @@ export default defineConfig({
       name: 'license',
       testMatch: '**/m0-07-portals.spec.ts',
       use: { ...devices['Desktop Chrome'], baseURL: licenseURL },
+    },
+    {
+      name: 'embedded-admin',
+      testMatch: [...adminTests, '**/m0-08-notification-rule.spec.ts'],
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: 'http://127.0.0.1:7788/admin/',
+      },
+    },
+    {
+      name: 'embedded-portals',
+      testMatch: '**/m0-08-embedded.spec.ts',
+      use: { ...devices['Desktop Chrome'], baseURL: 'http://127.0.0.1:7788/' },
     },
   ],
   reporter: 'list',

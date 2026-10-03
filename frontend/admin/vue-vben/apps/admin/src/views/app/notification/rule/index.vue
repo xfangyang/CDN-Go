@@ -17,8 +17,6 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   fetchListNotificationRules,
   NOTIFICATION_RULE_UPDATE_MASK,
-  notificationRuleAsyncToColor,
-  notificationRuleAsyncToName,
   notificationRuleChannelOptionList,
   notificationRuleChannelToColor,
   notificationRuleChannelToName,
@@ -34,11 +32,10 @@ import {
 } from '#/api';
 
 /**
- * 通知路由规则管理（业务事件 → 投递渠道 + 派发方式）
+ * 通知路由规则管理（业务事件 → 投递渠道）
  *
  * 这张表是投递时的唯一真相：改完这一行，下一次投递立刻按新路由走（服务端不缓存）。
- * 两个决定来自同一行，所以「渠道」与「派发方式」必须一起看：异步 = 请求入队即回，
- * 结论由队列回写台账；同步 = 当场拨号，接口的回话就是投递结论。
+ * 通知统一后台投递，页面只展示真实派发方式，结果以投递记录为准。
  *
  * 删掉一行 = 「这个事件不再通知」：服务端不会在下次启动补回来（播种只在空表时执行），
  * 但那条事件的调用会拿到「没有启用路由规则」的报错（不静默丢通知）。
@@ -126,9 +123,9 @@ const gridOptions: VxeGridProps<NotificationRule> = {
       width: 110,
     },
     {
-      title: $t('page.notificationRule.isAsync'),
-      field: 'isAsync',
-      slots: { default: 'isAsync' },
+      title: $t('page.notificationRule.dispatchMode'),
+      field: 'dispatchMode',
+      formatter: () => $t('page.notificationRule.backgroundDelivery'),
       width: 110,
     },
     {
@@ -178,13 +175,11 @@ const editingId = ref<number>();
 const form = reactive<{
   channel?: RuleChannel;
   eventType?: RuleEventType;
-  isAsync: boolean;
   isEnabled: boolean;
   remark: string;
 }>({
   channel: 'EMAIL',
   eventType: undefined,
-  isAsync: true,
   isEnabled: true,
   remark: '',
 });
@@ -192,7 +187,6 @@ const form = reactive<{
 function resetForm() {
   form.eventType = undefined;
   form.channel = 'EMAIL';
-  form.isAsync = true;
   form.isEnabled = true;
   form.remark = '';
 }
@@ -209,7 +203,6 @@ function openEdit(row: NotificationRule) {
   editingId.value = row.id;
   form.eventType = row.eventType;
   form.channel = row.channel;
-  form.isAsync = !!row.isAsync;
   form.isEnabled = !!row.isEnabled;
   form.remark = row.remark || '';
   editOpen.value = true;
@@ -227,22 +220,23 @@ async function handleSave() {
 
   editSaving.value = true;
   try {
-    // CRUD 的请求体必须包 data；掩码固定四列，eventType 不在其中（见 NOTIFICATION_RULE_UPDATE_MASK）
+    // 编辑只更新可配置字段，保留数据库中的既有派发标记。 / Preserve stored dispatch flags when editing configurable fields.
     const data = {
       channel: form.channel,
       eventType: form.eventType,
-      isAsync: form.isAsync,
       isEnabled: form.isEnabled,
       remark: form.remark,
     };
     if (editMode.value === 'create') {
-      await createRule({ data });
+      await createRule({ data: { ...data, isAsync: true } });
       message.success($t('page.notificationRule.createSuccess'));
     } else if (editingId.value) {
       await updateRule({
         data,
         id: editingId.value,
-        updateMask: NOTIFICATION_RULE_UPDATE_MASK,
+        updateMask: NOTIFICATION_RULE_UPDATE_MASK.split(',')
+          .filter((field) => field !== 'isAsync')
+          .join(','),
       });
       message.success($t('page.notificationRule.updateSuccess'));
     }
@@ -297,7 +291,7 @@ async function handleTestDispatch() {
       id,
       target: testTargetValue.value || undefined,
     });
-    // 异步规则回的是 SENDING：这次只是「已交给队列」，说「已投递」会把它读成已经送达
+    // SENDING 表示已提交，不能误报为已完成投递。 / SENDING confirms submission, not completed delivery.
     notification.success({
       message:
         resp.status === 'SENDING'
@@ -339,11 +333,6 @@ async function handleTestDispatch() {
           {{ notificationRuleChannelToName(row.channel) }}
         </a-tag>
         <template v-else>-</template>
-      </template>
-      <template #isAsync="{ row }">
-        <a-tag :color="notificationRuleAsyncToColor(row.isAsync)">
-          {{ notificationRuleAsyncToName(row.isAsync) }}
-        </a-tag>
       </template>
       <template #isEnabled="{ row }">
         <a-tag :color="notificationRuleEnabledToColor(row.isEnabled)">
@@ -427,10 +416,10 @@ async function handleTestDispatch() {
           </a-select>
         </a-form-item>
         <a-form-item
-          :label="$t('page.notificationRule.isAsync')"
-          :help="$t('page.notificationRule.isAsyncHint')"
+          :label="$t('page.notificationRule.dispatchMode')"
+          :help="$t('page.notificationRule.backgroundDeliveryHint')"
         >
-          <a-switch v-model:checked="form.isAsync" />
+          <a-tag>{{ $t('page.notificationRule.backgroundDelivery') }}</a-tag>
         </a-form-item>
         <a-form-item
           :label="$t('page.notificationRule.isEnabled')"

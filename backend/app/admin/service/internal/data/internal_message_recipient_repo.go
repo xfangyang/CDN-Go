@@ -190,6 +190,36 @@ func (r *InternalMessageRecipientRepo) Create(ctx context.Context, req *internal
 	return r.mapper.ToDTO(entity), nil
 }
 
+// CreateIfMissing 仅首次投递写入收件行，重试保留已读状态和原时间。 / Insert once; retries preserve the original recipient state and timestamps.
+func (r *InternalMessageRecipientRepo) CreateIfMissing(ctx context.Context, req *internalMessageV1.InternalMessageRecipient) (*internalMessageV1.InternalMessageRecipient, error) {
+	if req == nil || req.GetMessageId() == 0 || req.GetRecipientUserId() == 0 {
+		return nil, internalMessageV1.ErrorBadRequest("message and recipient IDs are required")
+	}
+	builder := r.entClient.Client().InternalMessageRecipient.Create().
+		SetNillableTenantID(req.TenantId).
+		SetNillableMessageID(req.MessageId).
+		SetNillableRecipientUserID(req.RecipientUserId).
+		SetNillableStatus(r.statusConverter.ToEntity(req.Status)).
+		SetNillableReceivedAt(timeutil.TimestamppbToTime(req.ReceivedAt)).
+		SetNillableReadAt(timeutil.TimestamppbToTime(req.ReadAt)).
+		SetCreatedAt(time.Now())
+	// 只忽略这一业务唯一键的冲突，其它数据库错误仍返回。 / Ignore only this business-key conflict; propagate other database failures.
+	if err := r.entClient.Client().InternalMessageRecipient.CreateBulk(builder).
+		OnConflict(sql.ConflictColumns(internalmessagerecipient.FieldMessageID, internalmessagerecipient.FieldRecipientUserID)).
+		DoNothing().Exec(ctx); err != nil {
+		r.log.Errorf(ctx, "insert internal message recipient failed: %s", err.Error())
+		return nil, internalMessageV1.ErrorInternalServerError("insert internal message recipient failed")
+	}
+	entity, err := r.entClient.Client().InternalMessageRecipient.Query().
+		Where(internalmessagerecipient.MessageIDEQ(req.GetMessageId()), internalmessagerecipient.RecipientUserIDEQ(req.GetRecipientUserId())).
+		Only(ctx)
+	if err != nil {
+		r.log.Errorf(ctx, "read internal message recipient after delivery failed: %s", err.Error())
+		return nil, internalMessageV1.ErrorInternalServerError("read internal message recipient after delivery failed")
+	}
+	return r.mapper.ToDTO(entity), nil
+}
+
 // recipientInsertBatchSize 批量插入收件记录的单批行数。
 // 控制单条 INSERT 语句的大小，避免超过 max_allowed_packet 或单事务过大。
 const recipientInsertBatchSize = 500

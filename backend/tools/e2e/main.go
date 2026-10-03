@@ -1,4 +1,4 @@
-// M0-07：三个门户共用隔离服务生命周期，管理端使用真实 PostgreSQL 和 Redis。 / Three portals share one isolated lifecycle; admin uses real PostgreSQL and Redis.
+// M0-08：内嵌生产门户和开发测试门户共用隔离服务生命周期。 / Embedded production and development test portals share one isolated lifecycle.
 // 从 backend/ 构建，沿用应用固定依赖。 / Build from backend/ with the application's pinned dependencies.
 package main
 
@@ -14,10 +14,12 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"syscall"
@@ -44,6 +46,7 @@ type child struct {
 
 type fixture struct {
 	root, temp, runID, lock, runtime string
+	binaryDir                        string
 	containers                       []string
 	children                         []*child
 }
@@ -52,6 +55,7 @@ type dependencies struct {
 	configDir string
 	dsn       string
 	redis     string
+	redisAddr string
 }
 
 func main() {
@@ -97,7 +101,7 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 		// An unknown file must not be overwritten or removed by this run.
 		return errors.New("runtime.json already exists; inspect the previous fixture before retrying")
 	}
-	for _, port := range []string{"7788", "7789", "15666", "15667", "15668"} {
+	for _, port := range []string{"7788", "7789", "7790", "7791", "7792", "7793", "15666", "15667", "15668"} {
 		listener, listenErr := net.Listen("tcp", "127.0.0.1:"+port)
 		if listenErr != nil {
 			return fmt.Errorf("E2E port %s unavailable: %w", port, listenErr)
@@ -115,17 +119,10 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 		return err
 	}
 	f.runID = hex.EncodeToString(random[:])
-	apiBinary := filepath.Join(f.temp, "admin-server")
-	fmt.Println("E2E: building the current backend")
-	build := exec.CommandContext(ctx, "go", "build", "-o", apiBinary, "./app/admin/service/cmd/server")
-	build.Dir = filepath.Join(root, "backend")
-	build.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
-	build.Cancel = func() error { return syscall.Kill(-build.Process.Pid, syscall.SIGKILL) }
-	build.WaitDelay = 8 * time.Second
-	build.Stdout, build.Stderr = os.Stdout, os.Stderr
-	if err = build.Run(); err != nil {
-		return fmt.Errorf("build backend: %w", err)
+	if err = f.prepareBinaries(ctx); err != nil {
+		return err
 	}
+	apiBinary := filepath.Join(f.binaryDir, "cdn-master")
 	backendEnv := cleanEnvironment()
 	backendEnv = append(backendEnv,
 		"CDN_GO_CRYPTO_KEY="+fakeSigningKey,
@@ -134,7 +131,7 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 	if err != nil {
 		return err
 	}
-	api, err := f.start("backend", filepath.Join(root, "backend/app/admin/service"), backendEnv, apiBinary, "-c", deps.configDir)
+	api, err := f.start("master api", f.binaryDir, backendEnv, apiBinary, "api", "--conf", deps.configDir)
 	if err != nil {
 		return err
 	}
@@ -178,6 +175,9 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 	if err = replaceFixturePassword(ctx, deps.dsn); err != nil {
 		return err
 	}
+	if err = f.startProductionProcesses(ctx, deps, backendEnv); err != nil {
+		return err
+	}
 	key, err := output(ctx, "docker", "exec", deps.redis, "redis-cli", "--scan", "--pattern", "*:captcha:"+captchaID)
 	if err != nil {
 		return err
@@ -188,6 +188,8 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 	runtime, err := json.Marshal(map[string]string{
 		"redisContainer": deps.redis, "captchaPrefix": strings.TrimSuffix(key, captchaID),
 		"username": "admin", "password": fakePassword, "apiURL": apiURL,
+		"sseURL": apiURL + "/events", "licenseURL": "http://127.0.0.1:7790/",
+		"binaryDirectory": f.binaryDir,
 	})
 	if err != nil {
 		return err
@@ -202,7 +204,7 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 		return err
 	}
 	frontendEnv := append(cleanEnvironment(),
-		"VITE_GLOB_API_URL="+apiURL, "VITE_GLOB_SSE_URL=http://127.0.0.1:7789/events",
+		"VITE_GLOB_API_URL="+apiURL, "VITE_GLOB_SSE_URL="+apiURL+"/events",
 		"VITE_AES_KEY="+string(utilcrypto.DefaultAESKey))
 	// 两个桩门户先就绪，最后开放 Playwright 等待的管理端。 / Start stub portals before exposing the admin readiness URL to Playwright.
 	for _, app := range []struct{ name, port string }{{"user", "15667"}, {"license", "15668"}} {
@@ -220,8 +222,136 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 	if err != nil {
 		return err
 	}
-	fmt.Println("E2E: API, user and license ready; starting admin at http://127.0.0.1:15666/admin/")
+	fmt.Println("E2E: embedded portals and isolated workers ready; starting development admin at http://127.0.0.1:15666/admin/")
 	return waitChildren(ctx, f.children)
+}
+
+// M0-08：只将内嵌资源的程序复制到空运行目录，不复制任何前端文件。 / Copy only programs with embedded assets into an empty working directory, without frontend files.
+func (f *fixture) prepareBinaries(ctx context.Context) error {
+	fmt.Println("E2E: building Linux amd64 delivery binaries with embedded production portals")
+	if err := f.buildCommand(ctx, "make", "build"); err != nil {
+		return err
+	}
+	sourceDir := filepath.Join(f.root, "dist")
+	if runtime.GOOS != "linux" || runtime.GOARCH != "amd64" {
+		fmt.Printf("E2E: building native %s/%s development regression binaries; Linux deliverables remain in dist\n", runtime.GOOS, runtime.GOARCH)
+		if err := f.buildCommand(ctx, "sh", filepath.Join(f.root, "scripts/build.sh"), "--native"); err != nil {
+			return err
+		}
+		sourceDir = filepath.Join(sourceDir, "native")
+	}
+	f.binaryDir = filepath.Join(f.temp, "run")
+	if err := os.Mkdir(f.binaryDir, 0700); err != nil {
+		return err
+	}
+	for _, name := range []string{"cdn-master", "cdn-license"} {
+		if err := copyBinary(filepath.Join(sourceDir, name), filepath.Join(f.binaryDir, name)); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (f *fixture) buildCommand(ctx context.Context, command string, args ...string) error {
+	build := exec.CommandContext(ctx, command, args...)
+	build.Dir, build.Env = f.root, cleanEnvironment()
+	build.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	build.Cancel = func() error { return syscall.Kill(-build.Process.Pid, syscall.SIGKILL) }
+	build.WaitDelay = 8 * time.Second
+	build.Stdout, build.Stderr = os.Stdout, os.Stderr
+	if err := build.Run(); err != nil {
+		return fmt.Errorf("build embedded binaries: %w", err)
+	}
+	return nil
+}
+
+func copyBinary(source, destination string) (err error) {
+	input, err := os.Open(source)
+	if err != nil {
+		return err
+	}
+	defer func() { err = errors.Join(err, input.Close()) }()
+	output, err := os.OpenFile(destination, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0700)
+	if err != nil {
+		return err
+	}
+	_, copyErr := io.Copy(output, input)
+	return errors.Join(copyErr, output.Close())
+}
+
+// M0-08：授权中心独立数据库；两种任务进程均没有门户监听。 / License uses a separate database; neither task process serves a portal.
+func (f *fixture) startProductionProcesses(ctx context.Context, deps dependencies, env []string) error {
+	licenseDSN, err := createLicenseDatabase(ctx, deps.dsn)
+	if err != nil {
+		return err
+	}
+	licenseConfig := filepath.Join(f.temp, "license-configs")
+	if err = writeLicenseConfig(licenseConfig, licenseDSN, "127.0.0.1:7790"); err != nil {
+		return err
+	}
+	licenseBinary := filepath.Join(f.binaryDir, "cdn-license")
+	if err = f.migrate(ctx, licenseBinary, licenseConfig, env); err != nil {
+		return err
+	}
+	license, err := f.start("license api", f.binaryDir, env, licenseBinary, "api", "--conf", licenseConfig)
+	if err != nil {
+		return err
+	}
+	if err = waitFrontend(ctx, license, "http://127.0.0.1:7790/healthz"); err != nil {
+		return fmt.Errorf("license readiness: %w", err)
+	}
+	masterTaskConfig := filepath.Join(f.temp, "master-task-configs")
+	if err = f.writeMasterConfig(masterTaskConfig, deps.dsn, deps.redisAddr, "127.0.0.1:7791", "127.0.0.1:7792"); err != nil {
+		return err
+	}
+	if _, err = f.start("master task", f.binaryDir, env, filepath.Join(f.binaryDir, "cdn-master"), "task", "--conf", masterTaskConfig); err != nil {
+		return err
+	}
+	licenseTaskConfig := filepath.Join(f.temp, "license-task-configs")
+	if err = writeLicenseConfig(licenseTaskConfig, licenseDSN, "127.0.0.1:7793"); err != nil {
+		return err
+	}
+	_, err = f.start("license task", f.binaryDir, env, licenseBinary, "task", "--conf", licenseTaskConfig)
+	return err
+}
+
+func createLicenseDatabase(ctx context.Context, masterDSN string) (dsn string, err error) {
+	connection, err := pgx.Connect(ctx, masterDSN)
+	if err != nil {
+		return "", fmt.Errorf("connect temporary database for license fixture: %s", strings.ReplaceAll(err.Error(), fakeDatabasePassword, "[redacted]"))
+	}
+	defer func() {
+		closeCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		err = errors.Join(err, connection.Close(closeCtx))
+	}()
+	if _, err = connection.Exec(ctx, "CREATE DATABASE cdn_go_e2e_license"); err != nil {
+		return "", fmt.Errorf("create temporary license database: %w", err)
+	}
+	parsed, err := url.Parse(masterDSN)
+	if err != nil {
+		return "", fmt.Errorf("invalid temporary database URL: %s", strings.ReplaceAll(err.Error(), masterDSN, "[redacted]"))
+	}
+	parsed.Path = "/cdn_go_e2e_license"
+	return parsed.String(), nil
+}
+
+func writeLicenseConfig(dir, dsn, address string) error {
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		return err
+	}
+	config := fmt.Sprintf(`server:
+  rest:
+    addr: %q
+    timeout: 10s
+data:
+  database:
+    driver: postgres
+    source: %q
+logger:
+  type: std
+`, address, dsn)
+	return os.WriteFile(filepath.Join(dir, "fixture.yaml"), []byte(config), 0600)
 }
 
 // 等待任一托管进程退出，错误传播后由统一清理回收全部资源。 / Propagate any managed process exit before shared cleanup reclaims every resource.
@@ -330,6 +460,7 @@ func (f *fixture) prepareDependencies(ctx context.Context, apiBinary string, bac
 	if err = f.writeConfig(deps.configDir, deps.dsn, redisAddress); err != nil {
 		return dependencies{}, err
 	}
+	deps.redisAddr = redisAddress
 	return deps, nil
 }
 
@@ -337,7 +468,7 @@ func (f *fixture) migrate(ctx context.Context, apiBinary, configDir string, back
 	ctx, cancel := context.WithTimeout(ctx, 90*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, apiBinary, "migrate", "--conf", configDir)
-	cmd.Dir, cmd.Env = filepath.Join(f.root, "backend/app/admin/service"), backendEnv
+	cmd.Dir, cmd.Env = filepath.Dir(apiBinary), backendEnv
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	cmd.Cancel = func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL) }
 	cmd.WaitDelay = 8 * time.Second
@@ -375,6 +506,10 @@ func replaceFixturePassword(ctx context.Context, dsn string) (err error) {
 }
 
 func (f *fixture) writeConfig(dir, dsn, redisAddress string) error {
+	return f.writeMasterConfig(dir, dsn, redisAddress, "127.0.0.1:7788", "127.0.0.1:7789")
+}
+
+func (f *fixture) writeMasterConfig(dir, dsn, redisAddress, restAddress, sseAddress string) error {
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return err
 	}
@@ -384,7 +519,7 @@ func (f *fixture) writeConfig(dir, dsn, redisAddress string) error {
 	}
 	config := fmt.Sprintf(`server:
   rest:
-    addr: "127.0.0.1:7788"
+    addr: %q
     timeout: 10s
     cors:
       allow_credentials: true
@@ -397,7 +532,7 @@ func (f *fixture) writeConfig(dir, dsn, redisAddress string) error {
       enable_validate: true
       enable_metadata: true
   sse:
-    addr: "127.0.0.1:7789"
+    addr: %q
     codec: json
     path: /events
     auto_stream: true
@@ -438,7 +573,7 @@ logger:
   type: std
 storage:
   root_dir: %q
-`, redisAddress, dsn, redisAddress, fakeSigningKey, storage)
+`, restAddress, sseAddress, redisAddress, dsn, redisAddress, fakeSigningKey, storage)
 	return os.WriteFile(filepath.Join(dir, "fixture.yaml"), []byte(config), 0600)
 }
 

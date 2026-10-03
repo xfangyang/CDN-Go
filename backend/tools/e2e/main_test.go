@@ -58,6 +58,58 @@ func TestM007FrontendReadiness(t *testing.T) {
 	}
 }
 
+// M0-08：运行目录只能包含复制的可执行文件，不携带外部前端资源。 / The runtime copy contains only the executable, without external frontend resources.
+func TestM008CopyDeliveryBinary(t *testing.T) {
+	dir := t.TempDir()
+	source := filepath.Join(dir, "delivery")
+	destination := filepath.Join(dir, "run", "cdn-master")
+	if err := os.Mkdir(filepath.Dir(destination), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(source, []byte("M0-08 fake executable"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := copyBinary(source, destination); err != nil {
+		t.Fatal(err)
+	}
+	if got := readFixtureFile(t, destination); got != "M0-08 fake executable" {
+		t.Fatal("binary copy changed contents")
+	}
+	info, err := os.Stat(destination)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Mode().Perm() != 0700 {
+		t.Fatal("binary copy must be private and executable")
+	}
+	if err = copyBinary(source, destination); !errors.Is(err, os.ErrExist) {
+		t.Fatal("binary copy must not overwrite an existing runtime file")
+	}
+}
+
+// M0-08：任务模式与授权中心使用各自声明的监听地址，供浏览器验证没有监听。 / Task and license configurations declare separate addresses for negative listener checks.
+func TestM008TaskAndLicenseConfiguration(t *testing.T) {
+	f := &fixture{temp: t.TempDir()}
+	dir := filepath.Join(f.temp, "master-task")
+	if err := f.writeMasterConfig(dir, "fake-e2e-dsn", "127.0.0.1:16379", "127.0.0.1:7791", "127.0.0.1:7792"); err != nil {
+		t.Fatal(err)
+	}
+	config := readFixtureFile(t, filepath.Join(dir, "fixture.yaml"))
+	for _, address := range []string{"127.0.0.1:7791", "127.0.0.1:7792"} {
+		if !strings.Contains(config, address) {
+			t.Fatalf("missing task address %s", address)
+		}
+	}
+	dir = filepath.Join(f.temp, "license-task")
+	if err := writeLicenseConfig(dir, "fake-e2e-license-dsn", "127.0.0.1:7793"); err != nil {
+		t.Fatal(err)
+	}
+	config = readFixtureFile(t, filepath.Join(dir, "fixture.yaml"))
+	if !strings.Contains(config, "fake-e2e-license-dsn") || !strings.Contains(config, "127.0.0.1:7793") {
+		t.Fatal("license fixture configuration lost its isolated settings")
+	}
+}
+
 // M0-05：迁移失败阻止 Redis 和应用启动。 / Failed migration blocks Redis and application startup.
 func TestM005MigrationFailureStopsDependencies(t *testing.T) {
 	f, binary, eventsPath := fakeDependencyCommands(t, "23")
