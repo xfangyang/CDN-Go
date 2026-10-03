@@ -1,8 +1,9 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
 import { $t } from '@vben/locales';
+import { useAccessStore } from '@vben/stores';
 import { formatDateTime } from '@vben/utils';
 
 import { Avatar, Descriptions, DescriptionsItem } from 'ant-design-vue';
@@ -11,7 +12,6 @@ import { type identityservicev1_User as User } from '#/api';
 import { fetchUser, genderToColor, genderToName } from '#/api';
 import { parseResourceHiddenFields } from '#/utils';
 import { getRandomColor } from '#/utils/color';
-import { useAccessStore } from '@vben/stores';
 
 const props = defineProps({
   userId: { type: Number, default: undefined },
@@ -77,16 +77,28 @@ reload();
             {{ role }}
           </a-tag>
         </DescriptionsItem>
-        <DescriptionsItem v-if="!userHiddenFields.has('mobile')" :label="$t('page.user.detail.desc.mobile')">
+        <DescriptionsItem
+          v-if="!userHiddenFields.has('mobile')"
+          :label="$t('page.user.detail.desc.mobile')"
+        >
           {{ data?.mobile }}
         </DescriptionsItem>
-        <DescriptionsItem v-if="!userHiddenFields.has('email')" :label="$t('page.user.detail.desc.email')">
+        <DescriptionsItem
+          v-if="!userHiddenFields.has('email')"
+          :label="$t('page.user.detail.desc.email')"
+        >
           {{ data?.email }}
         </DescriptionsItem>
-        <DescriptionsItem v-if="!userHiddenFields.has('region')" :label="$t('page.user.detail.desc.region')">
+        <DescriptionsItem
+          v-if="!userHiddenFields.has('region')"
+          :label="$t('page.user.detail.desc.region')"
+        >
           {{ data?.region }}
         </DescriptionsItem>
-        <DescriptionsItem v-if="!userHiddenFields.has('address')" :label="$t('page.user.detail.desc.address')">
+        <DescriptionsItem
+          v-if="!userHiddenFields.has('address')"
+          :label="$t('page.user.detail.desc.address')"
+        >
           {{ data?.address }}
         </DescriptionsItem>
 
@@ -113,10 +125,16 @@ reload();
         <DescriptionsItem :label="$t('ui.table.createdAt')">
           {{ formatDateTime(data?.createdAt ?? '') }}
         </DescriptionsItem>
-        <DescriptionsItem v-if="!userHiddenFields.has('lastLoginAt')" :label="$t('page.user.detail.desc.lastLoginAt')">
+        <DescriptionsItem
+          v-if="!userHiddenFields.has('lastLoginAt')"
+          :label="$t('page.user.detail.desc.lastLoginAt')"
+        >
           {{ data?.lastLoginAt }}
         </DescriptionsItem>
-        <DescriptionsItem v-if="!userHiddenFields.has('lastLoginIp')" :label="$t('page.user.detail.desc.lastLoginIp')">
+        <DescriptionsItem
+          v-if="!userHiddenFields.has('lastLoginIp')"
+          :label="$t('page.user.detail.desc.lastLoginIp')"
+        >
           {{ data?.lastLoginIp }}
         </DescriptionsItem>
       </Descriptions>
@@ -127,40 +145,41 @@ reload();
 <style scoped>
 .basic-info-container {
   display: flex;
+  flex-wrap: wrap; /* 小屏幕自动换行 */
   gap: 32px; /* 头像与信息的间距 */
   padding: 24px;
-  flex-wrap: wrap; /* 小屏幕自动换行 */
 }
 
 .avatar-section {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 16px;
+  align-items: center;
 }
 
 .avatar {
-  width: 140px;
-  height: 140px;
-  border-radius: 50%; /* 确保是正圆形（部分组件可能默认非圆形） */
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 140px;
+  height: 140px;
   overflow: hidden; /* 防止头像或文字溢出圆形 */
+  border-radius: 50%; /* 确保是正圆形（部分组件可能默认非圆形） */
 }
 
 /* 首字母占位样式：占满容器并居中 */
 .avatar-placeholder {
-  /* 充满整个头像容器 */
-  width: 100%;
-  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
+
+  /* 充满整个头像容器 */
+  width: 100%;
+  height: 100%;
   font-size: 85px;
   font-weight: 700;
-  color: hsl(var(--foreground));
   line-height: 1; /* 消除行高带来的垂直偏移 */
+  color: hsl(var(--foreground));
   text-transform: uppercase; /* 统一转为大写，视觉更规整 */
 }
 
@@ -180,8 +199,8 @@ reload();
 }
 
 :deep(.ant-descriptions-item-label) {
-  font-weight: 500;
   width: 120px;
+  font-weight: 500;
 }
 
 .mt-4 {

@@ -131,7 +131,10 @@
     >
       <path d="M70 22 A40 40 0 1 0 82 50 L56 50" />
       <g transform="translate(126,0)"><circle cx="42" cy="50" r="40" /></g>
-      <path transform="translate(254,0)" d="M10 0 L30 100 L48 30 L66 100 L86 0" />
+      <path
+        transform="translate(254,0)"
+        d="M10 0 L30 100 L48 30 L66 100 L86 0"
+      />
       <path transform="translate(384,0)" d="M10 0 L10 100" />
       <path transform="translate(438,0)" d="M10 100 L10 0 L74 100 L74 0" />
       <path
@@ -150,46 +153,58 @@
   transform-box: view-box;
   transform-origin: 280px 268px;
 }
+
 .gw-ring1 {
   animation: gw-spin 48s linear infinite;
 }
+
 .gw-ring2 {
   animation: gw-spin 70s linear infinite reverse;
 }
+
 .gw-orbit {
   animation: gw-spin 36s linear infinite;
 }
+
 .gw-orbit2 {
   animation: gw-spin 52s linear infinite reverse;
 }
+
 .gw-streak {
   animation: gw-drift 9s ease-in-out infinite alternate;
 }
+
 .gw-s2 {
   animation-duration: 12s;
   animation-delay: -4s;
 }
+
 .gw-s3 {
   animation-duration: 10s;
   animation-delay: -2s;
 }
+
 .gw-s4 {
   animation-duration: 13s;
   animation-delay: -6s;
 }
+
 @keyframes gw-spin {
   to {
     transform: rotate(360deg);
   }
 }
+
 @keyframes gw-drift {
   from {
     transform: translateX(-16px);
   }
+
   to {
     transform: translateX(16px);
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .gw-ring1,
   .gw-ring2,

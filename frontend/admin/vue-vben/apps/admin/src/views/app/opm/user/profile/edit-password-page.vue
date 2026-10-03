@@ -1,14 +1,14 @@
-﻿<script setup lang="ts">
-import { Page } from '@vben/common-ui';
+<script setup lang="ts">
 import { ref } from 'vue';
+
+import { Page } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
 import { notification } from 'ant-design-vue';
 
-import { useAuthStore } from '#/stores';
-
 import { useVbenForm } from '#/adapter/form';
 import { getMe, useChangePassword } from '#/api';
+import { useAuthStore } from '#/stores';
 
 const { mutateAsync: changePassword } = useChangePassword();
 
@@ -57,7 +57,6 @@ const [BaseForm, baseFormApi] = useVbenForm({
 });
 
 async function handleSubmit() {
-
   // 校验输入的数据
   const validate = await baseFormApi.validate();
   if (!validate.valid) {

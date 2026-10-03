@@ -186,28 +186,34 @@ const slowLogColumns = [
 .redis-cache-monitor-page {
   padding: 16px;
 }
+
 .card-title {
   font-weight: 600;
 }
+
 .section-header {
   display: flex;
-  align-items: center;
   gap: 8px;
+  align-items: center;
   cursor: pointer;
 }
+
 .toggle-hint {
+  margin-left: auto;
   font-size: 12px;
   color: var(--muted-foreground);
-  margin-left: auto;
 }
+
 .collapsed-hint {
   padding: 4px 0;
   font-size: 12px;
   color: var(--muted-foreground);
 }
+
 .entry-value {
   word-break: break-all;
 }
+
 .disclaimer {
   margin-top: 16px;
   font-size: 12px;

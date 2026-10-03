@@ -100,11 +100,7 @@ onMounted(() => {
         <i class="vben-grid-skeleton__head-bar"></i>
       </span>
     </div>
-    <div
-      v-for="row in visibleRows"
-      :key="row"
-      class="vben-grid-skeleton__row"
-    >
+    <div v-for="row in visibleRows" :key="row" class="vben-grid-skeleton__row">
       <span
         v-for="(cell, cellIndex) in cells"
         :key="cell.key"
@@ -179,7 +175,8 @@ onMounted(() => {
     transparent 100%
   );
   background-size: 300% 100%;
-  animation: vben-grid-skeleton-shimmer 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: vben-grid-skeleton-shimmer 2.4s cubic-bezier(0.4, 0, 0.2, 1)
+    infinite;
 }
 
 @keyframes vben-grid-skeleton-shimmer {

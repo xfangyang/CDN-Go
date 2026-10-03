@@ -1,4 +1,4 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type {
   dictservicev1_DictEntryI18n as DictEntryI18n,
@@ -220,7 +220,6 @@ const [Drawer, drawerApi] = useVbenDrawer({
   },
 
   async onConfirm() {
-
     // 校验输入的数据
     const validate = await baseFormApi.validate();
     if (!validate.valid) {
@@ -232,7 +231,6 @@ const [Drawer, drawerApi] = useVbenDrawer({
 
     // 获取表单数据
     const values = await baseFormApi.getValues();
-
 
     try {
       await (data.value?.create
@@ -273,7 +271,6 @@ const [Drawer, drawerApi] = useVbenDrawer({
       }
 
       setLoading(false);
-
     }
   },
 });

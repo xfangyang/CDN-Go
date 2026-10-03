@@ -1,4 +1,4 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
 
 import { h, watch } from 'vue';
@@ -10,7 +10,6 @@ import { isEqual } from '@vben/utils';
 import { notification } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import TableExportButton from '#/components/TableExportButton.vue';
 import {
   statusList,
   statusToColor,
@@ -18,6 +17,7 @@ import {
   useDeletePermissionGroup,
 } from '#/api';
 import { type permissionservicev1_PermissionGroup as PermissionGroup } from '#/api';
+import TableExportButton from '#/components/TableExportButton.vue';
 import { $t } from '#/locales';
 import { usePermissionViewStore } from '#/views/app/permission/permission/permission-view.state';
 
@@ -97,7 +97,6 @@ const gridOptions: VxeGridProps<PermissionGroup> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-
         return await permissionViewStore.fetchGroupList(
           page.currentPage,
           page.pageSize,
@@ -173,7 +172,6 @@ function openDrawer(create: boolean, row?: any) {
 
 /* 创建 */
 function handleCreate() {
-
   openDrawer(true);
 }
 
@@ -184,7 +182,6 @@ function handleEdit(row: any) {
 
 /* 删除 */
 async function handleDelete(row: any) {
-
   try {
     await deletePermissionGroup({ id: row.id });
 
@@ -232,7 +229,11 @@ watch(
       <a-button class="mr-2" @click="collapseAll">
         {{ $t('ui.tree.collapse_all') }}
       </a-button>
-          <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="export" />
+      <TableExportButton
+        :fetcher="exportFetcher"
+        :columns="gridOptions.columns"
+        filename="export"
+      />
     </template>
     <template #status="{ row }">
       <a-tag :color="statusToColor(row.status)">

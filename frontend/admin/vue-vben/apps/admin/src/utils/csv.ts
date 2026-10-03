@@ -17,7 +17,7 @@ function escapeCsvCell(value: unknown): string {
   if (value === null || value === undefined) return '';
   const str = String(value);
   if (/[",\n\r]/.test(str)) {
-    return `"${str.replace(/"/g, '""')}"`;
+    return `"${str.replaceAll('"', '""')}"`;
   }
   return str;
 }
@@ -27,13 +27,17 @@ function triggerDownload(blob: Blob, filename: string) {
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
-  document.body.appendChild(a);
+  document.body.append(a);
   a.click();
-  document.body.removeChild(a);
+  a.remove();
   URL.revokeObjectURL(url);
 }
 
-export function downloadCsv(filename: string, columns: CsvColumn[], rows: any[]): void {
+export function downloadCsv(
+  filename: string,
+  columns: CsvColumn[],
+  rows: any[],
+): void {
   const header = columns.map((c) => escapeCsvCell(c.title)).join(',');
   const lines = rows.map((row) =>
     columns.map((c) => escapeCsvCell((row as any)?.[c.key])).join(','),
@@ -44,7 +48,11 @@ export function downloadCsv(filename: string, columns: CsvColumn[], rows: any[])
   triggerDownload(blob, filename);
 }
 
-async function downloadXlsx(filename: string, columns: CsvColumn[], rows: any[]): Promise<void> {
+async function downloadXlsx(
+  filename: string,
+  columns: CsvColumn[],
+  rows: any[],
+): Promise<void> {
   const workbook = new ExcelJS.Workbook();
   const sheet = workbook.addWorksheet('Sheet1');
   sheet.addRow(columns.map((c) => c.title));

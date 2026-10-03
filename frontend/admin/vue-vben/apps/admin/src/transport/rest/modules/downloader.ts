@@ -1,4 +1,4 @@
-﻿import type { AxiosRequestConfig } from 'axios';
+import type { AxiosRequestConfig } from 'axios';
 
 import type { RequestClient } from '../request-client';
 import type { RequestResponse } from '../types';

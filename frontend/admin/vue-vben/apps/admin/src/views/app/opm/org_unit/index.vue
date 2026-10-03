@@ -1,4 +1,4 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { h } from 'vue';
@@ -21,8 +21,8 @@ import {
   statusList,
   useDeleteOrgUnit,
 } from '#/api';
-import { $t } from '#/locales';
 import TableExportButton from '#/components/TableExportButton.vue';
+import { $t } from '#/locales';
 
 import OrgDrawer from './org-drawer.vue';
 
@@ -99,7 +99,6 @@ const gridOptions: VxeGridProps<OrgUnit> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-
         return await fetchListOrgUnits(
           new PaginationQuery({
             paging: { page: page.currentPage, pageSize: page.pageSize },
@@ -174,7 +173,6 @@ function openDrawer(create: boolean, row?: any) {
 
 /* 创建 */
 function handleCreate() {
-
   openDrawer(true);
 }
 
@@ -185,7 +183,6 @@ function handleEdit(row: any) {
 
 /* 删除 */
 async function handleDelete(row: any) {
-
   try {
     await deleteOrgUnit({ id: row.id });
 
@@ -223,7 +220,11 @@ const collapseAll = () => {
         <a-button class="mr-2" @click="collapseAll">
           {{ $t('ui.tree.collapse_all') }}
         </a-button>
-        <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="org-units" />
+        <TableExportButton
+          :fetcher="exportFetcher"
+          :columns="gridOptions.columns"
+          filename="org-units"
+        />
       </template>
       <template #status="{ row }">
         <a-tag :color="orgUnitStatusToColor(row.status)">

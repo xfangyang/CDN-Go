@@ -1,5 +1,4 @@
 import type { Recordable, UserInfo } from '@vben/types';
-import { encryptPassword } from '#/utils';
 
 import { ref } from 'vue';
 
@@ -10,12 +9,20 @@ import { resetAllStores, useAccessStore, useUserStore } from '@vben/stores';
 import { notification } from 'ant-design-vue';
 import { defineStore } from 'pinia';
 
-import { fetchMyPermissionCode, fetchUserProfile, loginMutation, logoutMutation, refreshTokenMutation, verifyMfaMutation } from '#/api/composables';
+import {
+  fetchMyPermissionCode,
+  fetchUserProfile,
+  loginMutation,
+  logoutMutation,
+  refreshTokenMutation,
+  verifyMfaMutation,
+} from '#/api/composables';
 import { $t } from '#/locales';
 import { queryClient } from '#/plugins/vue-query';
 import { router } from '#/router';
 import { setCaptchaHeaders } from '#/transport/rest';
 import { globalSSEClient } from '#/transport/sse';
+import { encryptPassword } from '#/utils';
 
 type RefreshTokenFunc = () => Promise<string> | string;
 
@@ -29,7 +36,7 @@ let refreshCallback: null | RefreshTokenFunc = null;
  * refresh_exp 为非 HttpOnly cookie，仅含过期时间戳，无敏感信息。
  * 由后端在登录/刷新时写入。返回毫秒级时间戳或 null（cookie 不存在/已过期）。
  */
-function getRefreshExpireAt(): number | null {
+function getRefreshExpireAt(): null | number {
   const match = document.cookie
     .split('; ')
     .find((row) => row.startsWith('refresh_exp='));
@@ -37,7 +44,7 @@ function getRefreshExpireAt(): number | null {
   const parts = match.split('=');
   const raw = parts.length >= 2 ? parts[1] : undefined;
   if (raw === undefined) return null;
-  const val = parseInt(raw, 10);
+  const val = Number.parseInt(raw, 10);
   if (!Number.isFinite(val) || val <= 0) return null;
   return val * 1000;
 }
@@ -84,10 +91,14 @@ export const useAuthStore = defineStore('auth', () => {
       if ((resp as any).mfa_operation_id) {
         accessStore.mfaOperationId = (resp as any).mfa_operation_id as string;
         // 携带当前 redirect 到挑战页，验证通过后回到原目标页
-        const redirect = (router.currentRoute.value.query.redirect as string) || '';
-        await router.push({ name: 'MfaChallenge', query: redirect ? { redirect } : {} });
+        const redirect =
+          (router.currentRoute.value.query.redirect as string) || '';
+        await router.push({
+          name: 'MfaChallenge',
+          query: redirect ? { redirect } : {},
+        });
         return { userInfo: null };
-        }
+      }
 
       userInfo = await applySuccessfulLogin(resp as any, onSuccess);
     } catch (error) {
@@ -120,7 +131,7 @@ export const useAuthStore = defineStore('auth', () => {
   async function applySuccessfulLogin(
     resp: any,
     onSuccess?: () => Promise<void> | void,
-  ): Promise<UserInfo | null> {
+  ): Promise<null | UserInfo> {
     const accessToken = resp.access_token;
     let expiresAt = resp.expires_in;
 
@@ -189,7 +200,7 @@ export const useAuthStore = defineStore('auth', () => {
       loginLoading.value = true;
       const resp = await verifyMfaMutation.execute({
         operationId: opId,
-        totpCode: totpCode,
+        totpCode,
       } as any);
       accessStore.mfaOperationId = null;
       userInfo = await applySuccessfulLogin(resp as any, onSuccess);
@@ -233,7 +244,6 @@ export const useAuthStore = defineStore('auth', () => {
    * @param redirect 是否重定向到登录页
    */
   async function _doLogout(redirect: boolean = true) {
-
     // 停止定时刷新
     _stopRefreshTimer();
 

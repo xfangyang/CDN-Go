@@ -1,14 +1,14 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { LoginTrendResponse } from '#/api/generated/admin/service/v1';
 
 import { computed, ref, watch } from 'vue';
 
-import { usePreferences } from '@vben/preferences';
 import {
   EchartsUI,
   type EchartsUIType,
   useEcharts,
 } from '@vben/plugins/echarts';
+import { usePreferences } from '@vben/preferences';
 
 import { getAccentColor } from './chart-theme';
 

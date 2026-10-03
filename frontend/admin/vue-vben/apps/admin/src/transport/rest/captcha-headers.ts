@@ -6,7 +6,7 @@
  * 作为旁路：由 auth store 在调用 loginMutation.execute 前设置，
  * transport.unary 消费后即清除（一次性）。
  */
-let pendingCaptchaHeaders: Record<string, string> | null = null;
+let pendingCaptchaHeaders: null | Record<string, string> = null;
 
 export function setCaptchaHeaders(id: string, value: string) {
   pendingCaptchaHeaders = {
@@ -15,7 +15,7 @@ export function setCaptchaHeaders(id: string, value: string) {
   };
 }
 
-export function consumeCaptchaHeaders(): Record<string, string> | null {
+export function consumeCaptchaHeaders(): null | Record<string, string> {
   const headers = pendingCaptchaHeaders;
   pendingCaptchaHeaders = null;
   return headers;

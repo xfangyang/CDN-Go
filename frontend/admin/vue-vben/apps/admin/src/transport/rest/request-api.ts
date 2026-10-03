@@ -1,4 +1,4 @@
-﻿import { RequestClient } from './request-client';
+import { RequestClient } from './request-client';
 
 export function requestApi({
   path,

@@ -6,8 +6,8 @@ import { computed, h, onMounted, ref } from 'vue';
 import { AuthenticationLogin, z } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
-import { useAuthStore } from '#/stores';
 import { fetchGenerateCaptcha } from '#/api/composables';
+import { useAuthStore } from '#/stores';
 
 defineOptions({ name: 'Login' });
 
@@ -146,13 +146,13 @@ async function handleSubmit(values: Record<string, any>) {
       >
         {{ $t('authentication.welcomeBack') }} 👋🏻
       </h2>
-      <p class="text-muted-foreground text-sm lg:text-md">
+      <p class="text-muted-foreground lg:text-md text-sm">
         {{ $t('authentication.loginSubtitle') }}
       </p>
     </div>
 
     <div
-      class="rounded-3xl border border-border bg-card p-8 shadow-[0_12px_40px_-8px_rgba(0,107,230,0.18)]"
+      class="border-border bg-card rounded-3xl border p-8 shadow-[0_12px_40px_-8px_rgba(0,107,230,0.18)]"
     >
       <AuthenticationLogin
         :form-schema="formSchema"

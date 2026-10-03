@@ -24,9 +24,11 @@ import AccessKeyDrawer from './access-key-drawer.vue';
 const { mutateAsync: deleteAccessKey } = useDeleteAccessKey();
 
 function copyResetSecret() {
-  navigator.clipboard?.writeText(resetSecretValue.value).catch((err: unknown) => {
-    console.error('copy secret failed:', err);
-  });
+  navigator.clipboard
+    ?.writeText(resetSecretValue.value)
+    .catch((error: unknown) => {
+      console.error('copy secret failed:', error);
+    });
 }
 const resetMutation = useResetAccessKeySecret();
 const resetSecretVisible = ref(false);
@@ -164,10 +166,8 @@ function handleDelete(row: AccessKey) {
   );
 }
 
-const exportFetcher = (
-  page: number,
-  pageSize: number,
-) => fetchListAccessKeys(new PaginationQuery({ paging: { page, pageSize } }));
+const exportFetcher = (page: number, pageSize: number) =>
+  fetchListAccessKeys(new PaginationQuery({ paging: { page, pageSize } }));
 void exportFetcher;
 </script>
 
@@ -235,7 +235,9 @@ void exportFetcher;
       />
       <a-input :value="resetSecretValue" readonly>
         <template #addonAfter>
-          <a @click="copyResetSecret">{{ $t('page.accessKey.secretCopied') }}</a>
+          <a @click="copyResetSecret">{{
+            $t('page.accessKey.secretCopied')
+          }}</a>
         </template>
       </a-input>
     </a-modal>

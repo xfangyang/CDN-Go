@@ -37,11 +37,10 @@ async function viteInjectAppLoadingPlugin(
   let publicPath = '/';
 
   return {
-    enforce: 'pre',
-    name: 'vite:inject-app-loading',
     configResolved(config) {
       publicPath = ensureTrailingSlash(config.base);
     },
+    enforce: 'pre',
     async generateBundle() {
       if (!isBuild) {
         return;
@@ -52,6 +51,7 @@ async function viteInjectAppLoadingPlugin(
         type: 'asset',
       });
     },
+    name: 'vite:inject-app-loading',
     transformIndexHtml: {
       handler(html) {
         const re = /<body\s*>/;

@@ -32,7 +32,4 @@ export interface SSEClientConfig {
  * SSE 连接状态
  */
 export type SSEConnectionStatus =
-  | 'connected'
-  | 'connecting'
-  | 'disconnected'
-  | 'error';
+  'connected' | 'connecting' | 'disconnected' | 'error';

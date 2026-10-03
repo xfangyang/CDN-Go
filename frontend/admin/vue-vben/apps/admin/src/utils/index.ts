@@ -1,4 +1,4 @@
-﻿/**
+/**
  * 深度克隆一个值，支持对象、数组、Map、Set、Date、RegExp 等类型，且能处理循环引用。
  * @param value
  */
@@ -126,7 +126,10 @@ export function filterNumbers(arr: unknown[]): number[] {
  * 会被后端当作菜单/API ID 处理，可能造成越权绑定。
  * 这里用叶子集合对 checkedKeys 求交集，只保留真正的叶子 ID。
  */
-export function extractLeafIds(checkedKeys: unknown[], treeData: any[]): number[] {
+export function extractLeafIds(
+  checkedKeys: unknown[],
+  treeData: any[],
+): number[] {
   if (!Array.isArray(checkedKeys) || !Array.isArray(treeData)) return [];
   const leafIds = new Set<number>();
   const collect = (nodes: any[]) => {
@@ -140,8 +143,10 @@ export function extractLeafIds(checkedKeys: unknown[], treeData: any[]): number[
   };
   collect(treeData);
   return checkedKeys
-    .filter((v): v is number => typeof v === 'number' && !isNaN(v) && leafIds.has(v))
-    .map((v) => Number(v));
+    .filter(
+      (v): v is number => typeof v === 'number' && !isNaN(v) && leafIds.has(v),
+    )
+    .map(Number);
 }
 
 export * from './crypto';

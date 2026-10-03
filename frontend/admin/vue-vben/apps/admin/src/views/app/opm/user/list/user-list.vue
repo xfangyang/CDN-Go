@@ -1,17 +1,21 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
 
 import { h, watch } from 'vue';
 
 import { useVbenDrawer, type VbenFormProps } from '@vben/common-ui';
-import { LucideFilePenLine, LucideInfo, LucideShieldOff, LucideTrash2 } from '@vben/icons';
+import {
+  LucideFilePenLine,
+  LucideInfo,
+  LucideShieldOff,
+  LucideTrash2,
+} from '@vben/icons';
+import { useAccessStore } from '@vben/stores';
 import { isEqual } from '@vben/utils';
 
 import { notification } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import TableExportButton from '#/components/TableExportButton.vue';
-import { useAccessStore } from '@vben/stores';
 import { type identityservicev1_User as User } from '#/api';
 import {
   disableMfa,
@@ -25,6 +29,7 @@ import {
   userStatusToColor,
   userStatusToName,
 } from '#/api';
+import TableExportButton from '#/components/TableExportButton.vue';
 import { $t } from '#/locales';
 import { router } from '#/router';
 import { parseResourceHiddenFields } from '#/utils';
@@ -197,64 +202,64 @@ const gridOptions: VxeGridProps<User> = {
     },
   },
 
-  columns: ([
-    { title: $t('ui.table.seq'), type: 'seq', width: 50 },
-    { title: $t('page.user.table.username'), field: 'username', width: 120 },
-    { title: $t('page.user.table.realname'), field: 'realname', width: 100 },
-    { title: $t('page.user.table.nickname'), field: 'nickname', width: 100 },
-    { title: $t('page.user.table.email'), field: 'email', width: 160 },
-    { title: $t('page.user.table.mobile'), field: 'mobile', width: 130 },
-    {
-      title: $t('page.user.table.orgUnitId'),
-      field: 'orgUnitNames',
-      slots: { default: 'orgUnit' },
-      width: 130,
-    },
-    {
-      title: $t('page.user.table.positionId'),
-      field: 'positionNames',
-      slots: { default: 'position' },
-      width: 130,
-    },
-    {
-      title: $t('page.user.table.roleId'),
-      field: 'roleNames',
-      slots: { default: 'role' },
-      width: 100,
-      showOverflow: 'tooltip',
-    },
-    {
-      title: $t('page.user.table.status'),
-      field: 'status',
-      width: 95,
-      slots: { default: 'status' },
-    },
-    {
-      title: $t('page.user.table.lastLoginAt'),
-      field: 'lastLoginAt',
-      formatter: 'formatDateTime',
-      width: 160,
-    },
-    {
-      title: $t('ui.table.createdAt'),
-      field: 'createdAt',
-      formatter: 'formatDateTime',
-      width: 160,
-    },
-    { title: $t('ui.table.remark'), field: 'remark', width: 250 },
+  columns: (
+    [
+      { title: $t('ui.table.seq'), type: 'seq', width: 50 },
+      { title: $t('page.user.table.username'), field: 'username', width: 120 },
+      { title: $t('page.user.table.realname'), field: 'realname', width: 100 },
+      { title: $t('page.user.table.nickname'), field: 'nickname', width: 100 },
+      { title: $t('page.user.table.email'), field: 'email', width: 160 },
+      { title: $t('page.user.table.mobile'), field: 'mobile', width: 130 },
+      {
+        title: $t('page.user.table.orgUnitId'),
+        field: 'orgUnitNames',
+        slots: { default: 'orgUnit' },
+        width: 130,
+      },
+      {
+        title: $t('page.user.table.positionId'),
+        field: 'positionNames',
+        slots: { default: 'position' },
+        width: 130,
+      },
+      {
+        title: $t('page.user.table.roleId'),
+        field: 'roleNames',
+        slots: { default: 'role' },
+        width: 100,
+        showOverflow: 'tooltip',
+      },
+      {
+        title: $t('page.user.table.status'),
+        field: 'status',
+        width: 95,
+        slots: { default: 'status' },
+      },
+      {
+        title: $t('page.user.table.lastLoginAt'),
+        field: 'lastLoginAt',
+        formatter: 'formatDateTime',
+        width: 160,
+      },
+      {
+        title: $t('ui.table.createdAt'),
+        field: 'createdAt',
+        formatter: 'formatDateTime',
+        width: 160,
+      },
+      { title: $t('ui.table.remark'), field: 'remark', width: 250 },
 
-    {
-      title: $t('ui.table.action'),
-      field: 'action',
-      fixed: 'right',
-      slots: { default: 'action' },
-      // 4 个图标按钮（详情/编辑/重置MFA/删除）实际渲染约 130px+，
-      // 列宽 120 时删除按钮溢出 fixed 列容器被裁剪，无法点击
-      width: 160,
-    },
-  ] satisfies VxeGridProps<User>['columns']).filter(
-    (col) => !userHiddenFields.has(col.field as string),
-  ),
+      {
+        title: $t('ui.table.action'),
+        field: 'action',
+        fixed: 'right',
+        slots: { default: 'action' },
+        // 4 个图标按钮（详情/编辑/重置MFA/删除）实际渲染约 130px+，
+        // 列宽 120 时删除按钮溢出 fixed 列容器被裁剪，无法点击
+        width: 160,
+      },
+    ] satisfies VxeGridProps<User>['columns']
+  ).filter((col) => !userHiddenFields.has(col.field as string)),
 };
 
 const gridEvents: VxeGridListeners<User> = {
@@ -310,13 +315,14 @@ async function handleResetMfa(row: any) {
   try {
     await disableMfa({ userId: row.id, method: 'TOTP' } as any);
     notification.success({ message: $t('page.user.resetMfaSuccess') });
-  } catch (err: any) {
-    notification.error({ message: err?.message || $t('page.user.resetMfaFailed') });
+  } catch (error: any) {
+    notification.error({
+      message: error?.message || $t('page.user.resetMfaFailed'),
+    });
   }
 }
 
 async function handleDelete(row: any) {
-
   try {
     await deleteUser(row.id);
 
@@ -354,7 +360,11 @@ watch(
       <a-button type="primary" @click="handleCreate">
         {{ $t('page.user.button.create') }}
       </a-button>
-          <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="export" />
+      <TableExportButton
+        :fetcher="exportFetcher"
+        :columns="gridOptions.columns"
+        filename="export"
+      />
     </template>
     <template #status="{ row }">
       <a-tag :color="userStatusToColor(row.status)">

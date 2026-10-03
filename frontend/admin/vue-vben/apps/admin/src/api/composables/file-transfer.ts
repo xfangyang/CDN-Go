@@ -92,14 +92,15 @@ export async function uploadFile(
     sourceFileName: fileData.name,
     storageObject: { bucketName, fileDirectory },
   };
-  const response = await RequestClient.getInstance().request<storageservicev1_UploadFileResponse>(
-    'admin/v1/file/upload',
-    {
-      method: method === 'put' ? 'PUT' : 'POST',
-      data: body,
-      onUploadProgress,
-    },
-  );
+  const response =
+    await RequestClient.getInstance().request<storageservicev1_UploadFileResponse>(
+      'admin/v1/file/upload',
+      {
+        method: method === 'put' ? 'PUT' : 'POST',
+        data: body,
+        onUploadProgress,
+      },
+    );
   if (!response?.publicUrl) {
     throw new Error('The file upload response is missing its public URL');
   }
@@ -110,15 +111,15 @@ function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(reader.error ?? new Error('文件读取失败'));
-    reader.onload = () => {
+    reader.addEventListener('load', () => {
       const dataUrl = String(reader.result ?? '');
       const idx = dataUrl.indexOf('base64,');
-      if (idx < 0) {
+      if (idx === -1) {
         reject(new Error('The file reader did not return base64 content'));
         return;
       }
       resolve(dataUrl.slice(idx + 'base64,'.length));
-    };
+    });
     reader.readAsDataURL(file);
   });
 }

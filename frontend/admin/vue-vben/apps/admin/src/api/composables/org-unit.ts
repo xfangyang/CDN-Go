@@ -63,7 +63,8 @@ export function useCreateOrgUnit(
   options?: UseMutationOptions<object, Error, Record<string, any>>,
 ) {
   return useMutation({
-    mutationFn: (values) => apiClient.orgUnitService.Create({ data: { ...values } as OrgUnit }),
+    mutationFn: (values) =>
+      apiClient.orgUnitService.Create({ data: { ...values } as OrgUnit }),
     ...options,
   });
 }
@@ -175,15 +176,15 @@ export function orgUnitTypeToName(orgUnitType: OrgUnit_Type) {
 const ORG_UNIT_COLOR_MAP: Record<
   string,
   | 'blue'
-  | 'green'
-  | 'purple'
-  | 'orange'
   | 'cyan'
-  | 'red'
-  | 'volcano'
+  | 'default'
   | 'geekblue'
   | 'gold'
-  | 'default'
+  | 'green'
+  | 'orange'
+  | 'purple'
+  | 'red'
+  | 'volcano'
 > = {
   BRANCH: 'blue',
   COMMITTEE: 'green',
@@ -202,15 +203,15 @@ export function orgUnitTypeToColor(
   orgUnitType: OrgUnit_Type,
 ):
   | 'blue'
-  | 'green'
-  | 'purple'
-  | 'orange'
   | 'cyan'
-  | 'red'
-  | 'volcano'
+  | 'default'
   | 'geekblue'
   | 'gold'
-  | 'default' {
+  | 'green'
+  | 'orange'
+  | 'purple'
+  | 'red'
+  | 'volcano' {
   return ORG_UNIT_COLOR_MAP[orgUnitType as string] ?? 'default';
 }
 

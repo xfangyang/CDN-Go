@@ -134,9 +134,11 @@ const [Drawer, drawerApi] = useVbenDrawer({
 });
 
 function copySecret() {
-  navigator.clipboard?.writeText(createdSecret.value).catch((err: unknown) => {
-    console.error('copy secret failed:', err);
-  });
+  navigator.clipboard
+    ?.writeText(createdSecret.value)
+    .catch((error: unknown) => {
+      console.error('copy secret failed:', error);
+    });
   notification.success({ message: $t('page.accessKey.secretCopied') });
 }
 

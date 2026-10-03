@@ -38,7 +38,7 @@ function exportColumns() {
     .map((c) => ({ title: c.title as string, key: c.field as string }));
 }
 
-async function handleMenuClick(info: { key: string | number }) {
+async function handleMenuClick(info: { key: number | string }) {
   const format = String(info.key) as TableExportFormat;
   if (format !== 'csv' && format !== 'xlsx') return;
 
@@ -67,8 +67,8 @@ async function handleMenuClick(info: { key: string | number }) {
     );
     message.success($t('ui.export.success', { count: sliced.length }));
     emit('exported', sliced.length);
-  } catch (err: any) {
-    message.error(`${$t('ui.export.failed')}：${err?.message ?? ''}`);
+  } catch (error: any) {
+    message.error(`${$t('ui.export.failed')}：${error?.message ?? ''}`);
   } finally {
     exporting.value = false;
   }

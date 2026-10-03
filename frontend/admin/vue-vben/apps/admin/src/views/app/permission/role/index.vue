@@ -1,4 +1,4 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { h } from 'vue';
@@ -18,8 +18,8 @@ import {
   useDeleteRole,
 } from '#/api';
 import { type permissionservicev1_Role as Role } from '#/api';
-import { $t } from '#/locales';
 import TableExportButton from '#/components/TableExportButton.vue';
+import { $t } from '#/locales';
 
 import RoleDrawer from './role-drawer.vue';
 
@@ -86,7 +86,6 @@ const gridOptions: VxeGridProps<Role> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-
         return await fetchListRoles(
           new PaginationQuery({
             paging: { page: page.currentPage, pageSize: page.pageSize },
@@ -151,7 +150,6 @@ function openDrawer(create: boolean, row?: any) {
 
 /* 创建 */
 function handleCreate() {
-
   openDrawer(true);
 }
 
@@ -162,7 +160,6 @@ function handleEdit(row: any) {
 
 /* 删除 */
 async function handleDelete(row: any) {
-
   try {
     await deleteRole({ id: row.id });
 
@@ -186,7 +183,11 @@ async function handleDelete(row: any) {
         <a-button class="mr-2" type="primary" @click="handleCreate">
           {{ $t('page.role.button.create') }}
         </a-button>
-        <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="roles" />
+        <TableExportButton
+          :fetcher="exportFetcher"
+          :columns="gridOptions.columns"
+          filename="roles"
+        />
       </template>
       <template #status="{ row }">
         <a-tag :color="statusToColor(row.status)">

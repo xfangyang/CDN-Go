@@ -1,4 +1,4 @@
-﻿import type { HttpResponse } from './types';
+import type { HttpResponse } from './types';
 
 /**
  * 创建更新掩码字符串

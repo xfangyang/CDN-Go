@@ -30,8 +30,7 @@ const readHsl = (varName: string): string => {
 };
 
 /** 返回主题感知的系列色数组，用于 ECharts 多系列区分。 */
-export const getSeriesColors = (): string[] =>
-  THEME_VARS.map(readHsl);
+export const getSeriesColors = (): string[] => THEME_VARS.map(readHsl);
 
 /** 返回主题感知的单一强调色（用于单系列 / axisPointer 等）。 */
 export const getAccentColor = (index: number): string => {

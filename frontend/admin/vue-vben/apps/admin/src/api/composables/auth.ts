@@ -23,7 +23,6 @@ export async function logout() {
   return apiClient.authenticationService.Logout({});
 }
 
-
 export async function generateCaptcha() {
   return apiClient.authenticationService.GenerateCaptcha({});
 }

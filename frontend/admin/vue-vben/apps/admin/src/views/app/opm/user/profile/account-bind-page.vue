@@ -1,20 +1,18 @@
 <script lang="ts" setup>
-
 import { computed, reactive, ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
-import { $t } from '@vben/locales';
 import { IconifyIcon } from '@vben/icons';
+import { $t } from '@vben/locales';
 
 import { List, message } from 'ant-design-vue';
 
 import { apiClient, useGetUserProfile } from '#/api';
 import { queryClient } from '#/plugins/vue-query';
 
+const emit = defineEmits<{ switchTab: [key: string] }>();
 const ListItem = List.Item;
 const ListItemMeta = List.Item.Meta;
-
-const emit = defineEmits<{ switchTab: [key: string] }>();
 
 const { data: user } = useGetUserProfile();
 
@@ -89,7 +87,9 @@ async function handleSendCode() {
     codeSent.value = true;
     message.success($t('page.user.profile.bind.vcodeSent'));
   } catch (error: any) {
-    message.error(error?.message || $t('page.user.profile.bind.vcodeSendFailed'));
+    message.error(
+      error?.message || $t('page.user.profile.bind.vcodeSendFailed'),
+    );
   } finally {
     sending.value = false;
   }
@@ -116,7 +116,6 @@ async function handleVerify() {
     verifying.value = false;
   }
 }
-
 </script>
 
 <template>
@@ -141,7 +140,11 @@ async function handleVerify() {
                 class="extra"
                 @click="openBind"
               >
-                {{ user?.email ? $t('page.user.profile.bind.rebind') : $t('page.user.profile.bind.bindNow') }}
+                {{
+                  user?.email
+                    ? $t('page.user.profile.bind.rebind')
+                    : $t('page.user.profile.bind.bindNow')
+                }}
               </a-button>
               <a-button
                 type="link"
@@ -181,8 +184,16 @@ async function handleVerify() {
               v-model:value="bindForm.code"
               :placeholder="$t('page.user.profile.bind.vcodePlaceholder')"
             />
-            <a-button :disabled="codeSent" :loading="sending" @click="handleSendCode">
-              {{ codeSent ? $t('page.user.profile.bind.codeSent') : $t('page.user.profile.bind.sendVcode') }}
+            <a-button
+              :disabled="codeSent"
+              :loading="sending"
+              @click="handleSendCode"
+            >
+              {{
+                codeSent
+                  ? $t('page.user.profile.bind.codeSent')
+                  : $t('page.user.profile.bind.sendVcode')
+              }}
             </a-button>
           </div>
         </a-form-item>

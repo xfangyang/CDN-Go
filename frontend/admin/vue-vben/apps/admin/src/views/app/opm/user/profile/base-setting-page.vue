@@ -1,4 +1,4 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { identityservicev1_User as User } from '#/api';
 
 import { ref } from 'vue';
@@ -88,7 +88,6 @@ const [BaseForm, baseFormApi] = useVbenForm({
 });
 
 async function handleSubmit() {
-
   // 校验输入的数据
   const validate = await baseFormApi.validate();
   if (!validate.valid) {

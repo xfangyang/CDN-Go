@@ -1,15 +1,20 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { AnalysisOverviewItem } from '@vben/common-ui';
+
+import { computed } from 'vue';
 
 import {
   AnalysisChartCard,
   AnalysisChartsTabs,
   AnalysisOverview,
 } from '@vben/common-ui';
-import { SvgBellIcon, SvgCakeIcon, SvgCardIcon, SvgDownloadIcon } from '@vben/icons';
+import {
+  SvgBellIcon,
+  SvgCakeIcon,
+  SvgCardIcon,
+  SvgDownloadIcon,
+} from '@vben/icons';
 import { $t } from '@vben/locales';
-
-import { computed } from 'vue';
 
 import {
   useDashboardOverview,

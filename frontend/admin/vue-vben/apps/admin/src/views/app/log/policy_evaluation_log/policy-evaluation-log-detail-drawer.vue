@@ -14,13 +14,10 @@ const row = ref<permissionservicev1_PolicyEvaluationLog>();
 const [Drawer, drawerApi] = useVbenDrawer({
   footer: false,
   onOpenChange(isOpen: boolean) {
-    if (isOpen) {
-      row.value =
-        drawerApi.getData<{ row: permissionservicev1_PolicyEvaluationLog }>()
-          ?.row;
-    } else {
-      row.value = undefined;
-    }
+    row.value = isOpen
+      ? drawerApi.getData<{ row: permissionservicev1_PolicyEvaluationLog }>()
+          ?.row
+      : undefined;
   },
 });
 
@@ -28,11 +25,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
 const prettyContext = computed(() => {
   if (!row.value?.evaluationContext) return '-';
   try {
-    return JSON.stringify(
-      JSON.parse(row.value.evaluationContext),
-      null,
-      2,
-    );
+    return JSON.stringify(JSON.parse(row.value.evaluationContext), null, 2);
   } catch {
     return row.value.evaluationContext;
   }
@@ -52,9 +45,9 @@ const prettyContext = computed(() => {
           }}</span>
         </template>
         <Descriptions :column="2" bordered>
-          <DescriptionsItem
-            :label="$t('page.policyEvaluationLog.createdAt')"
-          >{{ row?.createdAt || '-' }}</DescriptionsItem>
+          <DescriptionsItem :label="$t('page.policyEvaluationLog.createdAt')">
+            {{ row?.createdAt || '-' }}
+          </DescriptionsItem>
           <DescriptionsItem :label="$t('page.policyEvaluationLog.result')">
             <Tag :color="row?.result ? 'green' : 'red'">
               {{
@@ -64,31 +57,37 @@ const prettyContext = computed(() => {
               }}
             </Tag>
           </DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.policyEvaluationLog.policyId')"
-          >{{ row?.policyId ?? '-' }}</DescriptionsItem>
+          <DescriptionsItem :label="$t('page.policyEvaluationLog.policyId')">
+            {{ row?.policyId ?? '-' }}
+          </DescriptionsItem>
           <DescriptionsItem
             :label="$t('page.policyEvaluationLog.permissionId')"
-          >{{ row?.permissionId ?? '-' }}</DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.policyEvaluationLog.userId')"
-          >{{ row?.userId ?? '-' }}</DescriptionsItem>
+          >
+            {{ row?.permissionId ?? '-' }}
+          </DescriptionsItem>
+          <DescriptionsItem :label="$t('page.policyEvaluationLog.userId')">
+            {{ row?.userId ?? '-' }}
+          </DescriptionsItem>
           <DescriptionsItem
             :label="$t('page.policyEvaluationLog.membershipId')"
-          >{{ row?.membershipId ?? '-' }}</DescriptionsItem>
+          >
+            {{ row?.membershipId ?? '-' }}
+          </DescriptionsItem>
           <DescriptionsItem
             :label="$t('page.policyEvaluationLog.requestMethod')"
-          >{{ row?.requestMethod || '-' }}</DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.policyEvaluationLog.requestPath')"
-          >{{ row?.requestPath || '-' }}</DescriptionsItem>
+          >
+            {{ row?.requestMethod || '-' }}
+          </DescriptionsItem>
+          <DescriptionsItem :label="$t('page.policyEvaluationLog.requestPath')">
+            {{ row?.requestPath || '-' }}
+          </DescriptionsItem>
 
-          <DescriptionsItem
-            :label="$t('page.policyEvaluationLog.ipAddress')"
-          >{{ row?.ipAddress || '-' }}</DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.policyEvaluationLog.traceId')"
-          >{{ row?.traceId || '-' }}</DescriptionsItem>
+          <DescriptionsItem :label="$t('page.policyEvaluationLog.ipAddress')">
+            {{ row?.ipAddress || '-' }}
+          </DescriptionsItem>
+          <DescriptionsItem :label="$t('page.policyEvaluationLog.traceId')">
+            {{ row?.traceId || '-' }}
+          </DescriptionsItem>
         </Descriptions>
       </Card>
 
@@ -126,14 +125,10 @@ const prettyContext = computed(() => {
           }}</span>
         </template>
         <Descriptions :column="1" bordered>
-          <DescriptionsItem
-            :label="$t('page.policyEvaluationLog.logHash')"
-          >
+          <DescriptionsItem :label="$t('page.policyEvaluationLog.logHash')">
             <span class="hash-text">{{ row?.logHash || '-' }}</span>
           </DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.policyEvaluationLog.signature')"
-          >
+          <DescriptionsItem :label="$t('page.policyEvaluationLog.signature')">
             <span class="hash-text">{{ row?.signature || '-' }}</span>
           </DescriptionsItem>
         </Descriptions>
@@ -148,16 +143,16 @@ const prettyContext = computed(() => {
 }
 
 .detail-pre {
-  margin: 0;
-  padding: 8px 12px;
   max-height: 260px;
+  padding: 8px 12px;
+  margin: 0;
   overflow: auto;
-  border-radius: 6px;
   font-size: 12px;
   line-height: 1.6;
-  white-space: pre-wrap;
   word-break: break-all;
+  white-space: pre-wrap;
   background-color: rgb(128 128 128 / 10%);
+  border-radius: 6px;
 }
 
 .hash-text {

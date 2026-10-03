@@ -18,8 +18,7 @@ interface RequestInterceptorConfig {
   fulfilled?: (
     config: InternalAxiosRequestConfig,
   ) =>
-    | InternalAxiosRequestConfig<any>
-    | Promise<InternalAxiosRequestConfig<any>>;
+    InternalAxiosRequestConfig<any> | Promise<InternalAxiosRequestConfig<any>>;
   rejected?: (error: any) => any;
 }
 

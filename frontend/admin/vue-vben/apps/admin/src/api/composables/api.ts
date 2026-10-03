@@ -56,7 +56,9 @@ export function useCreateApi(
 ) {
   return useMutation({
     mutationFn: (values) =>
-      apiClient.apiService.Create({ data: { ...values } as permissionservicev1_Api }),
+      apiClient.apiService.Create({
+        data: { ...values } as permissionservicev1_Api,
+      }),
     ...options,
   });
 }

@@ -95,10 +95,13 @@ async function bootstrap(namespace: string) {
           // 并启动定时器 + 连接 SSE。返回权限码供路由守卫使用。
           await authStore.getUserPermissionCodes();
         }
-      } catch (e) {
+      } catch (error) {
         // 必须带出真实错误：固定话术会把 refresh 端点 500/网络错等真因
         // 掩盖成"cookie 无效"（vue-element 同位置的四层回归排查教训）
-        console.warn('[Bootstrap] 静默恢复失败（refresh cookie 可能无效或过期）:', e);
+        console.warn(
+          '[Bootstrap] 静默恢复失败（refresh cookie 可能无效或过期）:',
+          error,
+        );
       }
     }
   }
@@ -123,7 +126,7 @@ async function bootstrap(namespace: string) {
  * 从 refresh_exp cookie 读取 refresh token 的过期时间戳（Unix 秒）。
  * 返回毫秒级时间戳或 null（cookie 不存在/已过期）。
  */
-function getRefreshExpireAt(): number | null {
+function getRefreshExpireAt(): null | number {
   const match = document.cookie
     .split('; ')
     .find((row) => row.startsWith('refresh_exp='));
@@ -131,7 +134,7 @@ function getRefreshExpireAt(): number | null {
   const parts = match.split('=');
   const raw = parts.length >= 2 ? parts[1] : undefined;
   if (raw === undefined) return null;
-  const val = parseInt(raw, 10);
+  const val = Number.parseInt(raw, 10);
   if (!Number.isFinite(val) || val <= 0) return null;
   return val * 1000;
 }
@@ -151,7 +154,7 @@ function getErrorMsg(error: unknown) {
   // 网络错误
   const errStr = String(error ?? '');
   if (errStr.includes('Network Error')) {
-    return $t(i18nPrefix + 'error.networkError');
+    return $t(`${i18nPrefix}error.networkError`);
   }
 
   // 超时
@@ -161,7 +164,7 @@ function getErrorMsg(error: unknown) {
     'message' in error &&
     String(error.message).includes('timeout')
   ) {
-    return $t(i18nPrefix + 'error.timeout');
+    return $t(`${i18nPrefix}error.timeout`);
   }
 
   // 获取后端返回数据
@@ -179,7 +182,7 @@ function getErrorMsg(error: unknown) {
   if (resData) {
     const { reason } = resData;
     if (reason) {
-      const key = i18nPrefix + `reason.${reason}`;
+      const key = `${i18nPrefix}reason.${reason}`;
       if ($te(key)) {
         return $t(key);
       }
@@ -187,7 +190,7 @@ function getErrorMsg(error: unknown) {
   }
 
   // 兜底
-  return $t(i18nPrefix + 'error.unknownError');
+  return $t(`${i18nPrefix}error.unknownError`);
 }
 
 export { bootstrap };

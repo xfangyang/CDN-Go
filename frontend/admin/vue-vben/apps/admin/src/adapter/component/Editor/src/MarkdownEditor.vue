@@ -5,8 +5,8 @@ import { preferences } from '@vben/preferences';
 
 import { type EditorProps, MdEditor } from 'md-editor-v3';
 
-import { $t } from '#/locales';
 import { uploadFile } from '#/api';
+import { $t } from '#/locales';
 
 import { isDarkMode } from './utils';
 

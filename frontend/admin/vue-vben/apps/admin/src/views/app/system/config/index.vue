@@ -17,8 +17,8 @@ import {
   useDeleteConfig,
 } from '#/api';
 import { type configservicev1_Config as SysConfig } from '#/api';
-import { $t } from '#/locales';
 import TableExportButton from '#/components/TableExportButton.vue';
+import { $t } from '#/locales';
 
 import ConfigDrawer from './config-drawer.vue';
 
@@ -179,7 +179,11 @@ async function handleDelete(row: any) {
         <a-button class="mr-2" type="primary" @click="handleCreate">
           {{ $t('page.config.button.create') }}
         </a-button>
-        <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="configs" />
+        <TableExportButton
+          :fetcher="exportFetcher"
+          :columns="gridOptions.columns"
+          filename="configs"
+        />
       </template>
       <template #valueType="{ row }">
         <a-tag :color="configValueTypeToColor(row.valueType)">
@@ -188,7 +192,11 @@ async function handleDelete(row: any) {
       </template>
       <template #isBuiltIn="{ row }">
         <a-tag :color="row.isBuiltIn ? 'gold' : 'default'">
-          {{ row.isBuiltIn ? $t('page.config.builtInTag') : $t('page.config.customTag') }}
+          {{
+            row.isBuiltIn
+              ? $t('page.config.builtInTag')
+              : $t('page.config.customTag')
+          }}
         </a-tag>
       </template>
       <template #action="{ row }">

@@ -220,9 +220,9 @@ export class SSEClient {
       // 会让 Promise reject。这里必须捕获，否则会变成 Unhandled Promise Rejection，
       // 且 this.status 会永久停在 'connecting'，导致后续 connect() 被状态守卫挡住、
       // 再也连不上。失败时重置为 disconnected 以允许后续重连。
-      this._connectByFetchEventSource(targetUrl).catch((err) => {
+      this._connectByFetchEventSource(targetUrl).catch((error) => {
         this.status = 'disconnected';
-        console.error('[SSE] connect failed:', err);
+        console.error('[SSE] connect failed:', error);
       });
     }
 
@@ -241,7 +241,10 @@ export class SSEClient {
    * @param eventName
    * @param handler
    */
-  off<T = unknown>(eventName: SSEEventName, handler?: SSEEventHandler<T>): void {
+  off<T = unknown>(
+    eventName: SSEEventName,
+    handler?: SSEEventHandler<T>,
+  ): void {
     const handlers = this.handlers.get(eventName);
     if (!handlers) return;
 

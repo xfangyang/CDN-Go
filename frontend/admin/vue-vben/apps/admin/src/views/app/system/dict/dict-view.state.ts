@@ -1,4 +1,4 @@
-﻿import { preferences } from '@vben/preferences';
+import { preferences } from '@vben/preferences';
 
 import { defineStore } from 'pinia';
 

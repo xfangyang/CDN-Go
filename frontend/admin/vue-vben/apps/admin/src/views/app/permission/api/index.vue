@@ -17,8 +17,8 @@ import {
   useSyncApisApi,
 } from '#/api';
 import { type permissionservicev1_Api as Api } from '#/api';
-import { $t } from '#/locales';
 import TableExportButton from '#/components/TableExportButton.vue';
+import { $t } from '#/locales';
 
 import ApiDrawer from './api-drawer.vue';
 
@@ -86,7 +86,6 @@ const gridOptions: VxeGridProps<Api> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-
         return await fetchListApis(
           new PaginationQuery({
             paging: { page: page.currentPage, pageSize: page.pageSize },
@@ -162,7 +161,6 @@ function handleEdit(row: any) {
 
 /* 删除 */
 async function handleDelete(row: any) {
-
   try {
     await deleteApi({ id: row.id });
 
@@ -179,7 +177,6 @@ async function handleDelete(row: any) {
 }
 
 async function handleSync() {
-
   try {
     await syncApis();
 
@@ -217,7 +214,11 @@ async function handleSync() {
             {{ $t('page.api.button.sync') }}
           </a-button>
         </a-popconfirm>
-        <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="apis" />
+        <TableExportButton
+          :fetcher="exportFetcher"
+          :columns="gridOptions.columns"
+          filename="apis"
+        />
       </template>
       <template #action="{ row }">
         <a-button

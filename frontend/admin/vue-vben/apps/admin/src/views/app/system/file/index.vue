@@ -1,4 +1,4 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { h } from 'vue';
@@ -19,8 +19,8 @@ import {
   useDownloadFile,
   useUploadFile,
 } from '#/api';
-import { $t } from '#/locales';
 import TableExportButton from '#/components/TableExportButton.vue';
+import { $t } from '#/locales';
 
 import FileDrawer from './file-drawer.vue';
 
@@ -68,7 +68,6 @@ const gridOptions: VxeGridProps<File> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-
         return await fetchListFiles(
           new PaginationQuery({
             paging: {
@@ -135,7 +134,6 @@ const [Drawer] = useVbenDrawer({
 async function handleUploadFile(options: any) {
   const { file, onSuccess, onError } = options;
 
-
   try {
     const res = await uploadFile({
       bucketName: 'images',
@@ -184,7 +182,6 @@ async function handleDownloadFile(row: any) {
 
 /* 删除 */
 async function handleDelete(row: any) {
-
   try {
     await deleteFile({ id: row.id });
 
@@ -211,7 +208,11 @@ async function handleDelete(row: any) {
             {{ $t('page.file.button.upload') }}
           </a-button>
         </Upload>
-        <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="files" />
+        <TableExportButton
+          :fetcher="exportFetcher"
+          :columns="gridOptions.columns"
+          filename="files"
+        />
       </template>
       <template #provider="{ row }">
         <a-tag :color="ossProviderColor(row.provider)">

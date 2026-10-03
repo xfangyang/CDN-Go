@@ -1,15 +1,15 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { StatusDistributionResponse } from '#/api/generated/admin/service/v1';
 
 import { computed, ref, watch } from 'vue';
 
 import { $t } from '@vben/locales';
-import { usePreferences } from '@vben/preferences';
 import {
   EchartsUI,
   type EchartsUIType,
   useEcharts,
 } from '@vben/plugins/echarts';
+import { usePreferences } from '@vben/preferences';
 
 import { getSeriesColors } from './chart-theme';
 
@@ -25,14 +25,18 @@ const { isDark } = usePreferences();
 // 这里经 i18n 转成本地化文案展示。
 const statusLabel = (label?: string): string => {
   switch (label) {
-    case 'SUCCESS':
-      return $t('enum.loginAuditLog.status.SUCCESS');
-    case 'FAILED':
+    case 'FAILED': {
       return $t('enum.loginAuditLog.status.FAILED');
-    case 'PARTIAL':
+    }
+    case 'PARTIAL': {
       return $t('enum.loginAuditLog.status.PARTIAL');
-    default:
+    }
+    case 'SUCCESS': {
+      return $t('enum.loginAuditLog.status.SUCCESS');
+    }
+    default: {
       return label ?? '';
+    }
   }
 };
 

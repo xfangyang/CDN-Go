@@ -64,7 +64,9 @@ async function loadCommonPlugins(
 
     {
       condition: !isBuild && devtools,
-      plugins: async () => [(await import('vite-plugin-vue-devtools')).default()],
+      plugins: async () => [
+        (await import('vite-plugin-vue-devtools')).default(),
+      ],
     },
     {
       condition: injectMetadata,

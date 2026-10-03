@@ -42,8 +42,9 @@ export function useCreateNotificationChannel(
   >,
 ) {
   return useMutation({
-    mutationFn: (req: notification_channelservicev1_CreateNotificationChannelRequest) =>
-      apiClient.notificationChannelService.CreateNotificationChannel(req),
+    mutationFn: (
+      req: notification_channelservicev1_CreateNotificationChannelRequest,
+    ) => apiClient.notificationChannelService.CreateNotificationChannel(req),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [LIST_KEY] });
     },
@@ -59,8 +60,9 @@ export function useUpdateNotificationChannel(
   >,
 ) {
   return useMutation({
-    mutationFn: (req: notification_channelservicev1_UpdateNotificationChannelRequest) =>
-      apiClient.notificationChannelService.UpdateNotificationChannel(req),
+    mutationFn: (
+      req: notification_channelservicev1_UpdateNotificationChannelRequest,
+    ) => apiClient.notificationChannelService.UpdateNotificationChannel(req),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [LIST_KEY] });
     },
@@ -76,8 +78,9 @@ export function useDeleteNotificationChannel(
   >,
 ) {
   return useMutation({
-    mutationFn: (req: notification_channelservicev1_DeleteNotificationChannelRequest) =>
-      apiClient.notificationChannelService.DeleteNotificationChannel(req),
+    mutationFn: (
+      req: notification_channelservicev1_DeleteNotificationChannelRequest,
+    ) => apiClient.notificationChannelService.DeleteNotificationChannel(req),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [LIST_KEY] });
     },

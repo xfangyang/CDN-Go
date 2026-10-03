@@ -3,6 +3,7 @@
 .dark[data-theme='default'] {
   /* 2026-09-08：暗色中性色对齐设计语言规范（docs/design-language.md §2.3，
      近黑蓝系，与 react 端定稿一致）：大底 #0B0F19 / 表面 #111827 / 浮层 #1C2128 */
+
   /* Default background color of <body />...etc */
   --background: 220.91deg 39.29% 10.98%;
 

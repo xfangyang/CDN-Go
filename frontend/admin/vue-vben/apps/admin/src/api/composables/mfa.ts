@@ -46,24 +46,31 @@ export async function confirmEnrollMfa(
   return apiClient.mfaService.ConfirmEnrollMethod(request);
 }
 
-export async function disableMfa(request: authenticationservicev1_DisableMFARequest) {
+export async function disableMfa(
+  request: authenticationservicev1_DisableMFARequest,
+) {
   return apiClient.mfaService.DisableMFA(request);
 }
 
 // ------------------------------
 // MFA 挑战验证（Mutation - 给 Store 调用）
 // ------------------------------
-export const verifyMfaMutation = queryClient.getMutationCache().build(queryClient, {
-  mutationKey: ['mfa-verify'],
-  mutationFn: verifyMfaChallenge,
-  retry: 0,
-});
+export const verifyMfaMutation = queryClient
+  .getMutationCache()
+  .build(queryClient, {
+    mutationKey: ['mfa-verify'],
+    mutationFn: verifyMfaChallenge,
+    retry: 0,
+  });
 
 // ------------------------------
 // 获取 MFA 状态（Query）
 // ------------------------------
 export function useGetMfaStatus(
-  options?: UseQueryOptions<authenticationservicev1_GetMFAStatusResponse, Error>,
+  options?: UseQueryOptions<
+    authenticationservicev1_GetMFAStatusResponse,
+    Error
+  >,
 ) {
   return useQuery({
     queryKey: ['mfa-status'],
@@ -73,7 +80,10 @@ export function useGetMfaStatus(
 }
 
 export function useListEnrolledMethods(
-  options?: UseQueryOptions<authenticationservicev1_ListEnrolledMethodsResponse, Error>,
+  options?: UseQueryOptions<
+    authenticationservicev1_ListEnrolledMethodsResponse,
+    Error
+  >,
 ) {
   return useQuery({
     queryKey: ['mfa-enrolled'],
@@ -111,10 +121,15 @@ export function useConfirmEnrollMfa(
 }
 
 export function useDisableMfa(
-  options?: UseMutationOptions<{}, Error, authenticationservicev1_DisableMFARequest>,
+  options?: UseMutationOptions<
+    {},
+    Error,
+    authenticationservicev1_DisableMFARequest
+  >,
 ) {
   return useMutation({
-    mutationFn: (req: authenticationservicev1_DisableMFARequest) => disableMfa(req),
+    mutationFn: (req: authenticationservicev1_DisableMFARequest) =>
+      disableMfa(req),
     ...options,
   });
 }

@@ -47,7 +47,8 @@ export function useListInternalMessages(
 ) {
   return useQuery({
     queryKey: ['listInternalMessages', query],
-    queryFn: () => apiClient.internalMessageService.ListMessage(query.toRawParams()),
+    queryFn: () =>
+      apiClient.internalMessageService.ListMessage(query.toRawParams()),
     ...options,
   });
 }
@@ -55,7 +56,8 @@ export function useListInternalMessages(
 export async function fetchListInternalMessages(params: PaginationQuery) {
   return queryClient.fetchQuery({
     queryKey: ['listInternalMessages', params],
-    queryFn: () => apiClient.internalMessageService.ListMessage(params.toRawParams()),
+    queryFn: () =>
+      apiClient.internalMessageService.ListMessage(params.toRawParams()),
     staleTime: 0,
     retry: 0,
   });
@@ -152,7 +154,8 @@ export function useListMessageCategories(
 ) {
   return useQuery({
     queryKey: ['listMessageCategories', query],
-    queryFn: () => apiClient.internalMessageCategoryService.List(query.toRawParams()),
+    queryFn: () =>
+      apiClient.internalMessageCategoryService.List(query.toRawParams()),
     ...options,
   });
 }
@@ -160,7 +163,8 @@ export function useListMessageCategories(
 export async function fetchListMessageCategories(params: PaginationQuery) {
   return queryClient.fetchQuery({
     queryKey: ['listMessageCategories', params],
-    queryFn: () => apiClient.internalMessageCategoryService.List(params.toRawParams()),
+    queryFn: () =>
+      apiClient.internalMessageCategoryService.List(params.toRawParams()),
     staleTime: 0,
     retry: 0,
   });
@@ -181,7 +185,7 @@ export function useGetMessageCategory(
 }
 
 export function useCreateMessageCategory(
-  options?: UseMutationOptions<object, Error, Record<string, any>>
+  options?: UseMutationOptions<object, Error, Record<string, any>>,
 ) {
   return useMutation({
     mutationFn: (values) =>
@@ -237,7 +241,10 @@ export function useListUserInbox(
 ) {
   return useQuery({
     queryKey: ['listUserInbox', query],
-    queryFn: () => apiClient.internalMessageRecipientService.ListUserInbox(query.toRawParams()),
+    queryFn: () =>
+      apiClient.internalMessageRecipientService.ListUserInbox(
+        query.toRawParams(),
+      ),
     ...options,
   });
 }
@@ -245,7 +252,10 @@ export function useListUserInbox(
 export async function fetchListUserInbox(params: PaginationQuery) {
   return queryClient.fetchQuery({
     queryKey: ['listUserInbox', params],
-    queryFn: () => apiClient.internalMessageRecipientService.ListUserInbox(params.toRawParams()),
+    queryFn: () =>
+      apiClient.internalMessageRecipientService.ListUserInbox(
+        params.toRawParams(),
+      ),
     staleTime: 0,
     retry: 0,
   });
@@ -259,7 +269,10 @@ export function useDeleteNotificationFromInbox(
   >,
 ) {
   return useMutation({
-    mutationFn: (data) => apiClient.internalMessageRecipientService.DeleteNotificationFromInbox(data),
+    mutationFn: (data) =>
+      apiClient.internalMessageRecipientService.DeleteNotificationFromInbox(
+        data,
+      ),
     ...options,
   });
 }
@@ -272,7 +285,8 @@ export function useMarkNotificationAsRead(
   >,
 ) {
   return useMutation({
-    mutationFn: (data) => apiClient.internalMessageRecipientService.MarkNotificationAsRead(data),
+    mutationFn: (data) =>
+      apiClient.internalMessageRecipientService.MarkNotificationAsRead(data),
     ...options,
   });
 }
@@ -325,7 +339,7 @@ export function internalMessageStatusLabel(
 // 语义：PUBLISHED=success，SCHEDULED=warning，REVOKED=error，其余/default=default。
 const INTERNAL_MESSAGE_STATUS_COLOR_MAP: Record<
   string,
-  'success' | 'warning' | 'error' | 'default'
+  'default' | 'error' | 'success' | 'warning'
 > = {
   ARCHIVED: 'default',
   DELETED: 'default',
@@ -338,7 +352,7 @@ const INTERNAL_MESSAGE_STATUS_COLOR_MAP: Record<
 
 export function internalMessageStatusColor(
   status: InternalMessage_Status,
-): 'success' | 'warning' | 'error' | 'default' {
+): 'default' | 'error' | 'success' | 'warning' {
   return INTERNAL_MESSAGE_STATUS_COLOR_MAP[status as string] ?? 'default';
 }
 
@@ -351,7 +365,7 @@ export function internalMessageTypeLabel(value: InternalMessage_Type): string {
 // 类型分类色使用 antd 预设调色板名（由主题 token 驱动，亮/暗自动切换）。
 const INTERNAL_MESSAGE_TYPE_COLOR_MAP: Record<
   string,
-  'green' | 'blue' | 'purple' | 'default'
+  'blue' | 'default' | 'green' | 'purple'
 > = {
   GROUP: 'green',
   NOTIFICATION: 'blue',
@@ -361,7 +375,7 @@ const INTERNAL_MESSAGE_TYPE_COLOR_MAP: Record<
 
 export function internalMessageTypeColor(
   type: InternalMessage_Type,
-): 'green' | 'blue' | 'purple' | 'default' {
+): 'blue' | 'default' | 'green' | 'purple' {
   return INTERNAL_MESSAGE_TYPE_COLOR_MAP[type as string] ?? 'default';
 }
 
@@ -377,7 +391,7 @@ export function internalMessageRecipientStatusLabel(
 // 语义：REVOKED=error，其余/default=default。theme 参数保留以维持调用签名兼容，但不再生效。
 const INTERNAL_MESSAGE_RECIPIENT_COLOR_MAP: Record<
   string,
-  'error' | 'default'
+  'default' | 'error'
 > = {
   DELETED: 'default',
   READ: 'default',
@@ -390,8 +404,6 @@ const INTERNAL_MESSAGE_RECIPIENT_COLOR_MAP: Record<
 export function internalMessageRecipientStatusColor(
   status: InternalMessageRecipient_Status,
   _theme: 'dark' | 'light' = 'light',
-): 'error' | 'default' {
-  return (
-    INTERNAL_MESSAGE_RECIPIENT_COLOR_MAP[status as string] ?? 'default'
-  );
+): 'default' | 'error' {
+  return INTERNAL_MESSAGE_RECIPIENT_COLOR_MAP[status as string] ?? 'default';
 }

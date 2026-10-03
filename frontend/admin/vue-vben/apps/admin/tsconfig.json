@@ -4,12 +4,8 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "#/*": [
-        "./src/*"
-      ],
-      "$/*": [
-        "./generated/*"
-      ]
+      "#/*": ["./src/*"],
+      "$/*": ["./generated/*"]
     }
   },
   "references": [
@@ -21,6 +17,6 @@
     "src/**/*.ts",
     "src/**/*.tsx",
     "src/**/*.vue",
-    "generated/**/*.ts",
+    "generated/**/*.ts"
   ]
 }

@@ -1,4 +1,4 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { TreeProps } from 'ant-design-vue';
 
 import { onMounted, ref, watch } from 'vue';

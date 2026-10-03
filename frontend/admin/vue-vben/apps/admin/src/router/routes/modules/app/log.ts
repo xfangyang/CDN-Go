@@ -1,4 +1,4 @@
-﻿import type { RouteRecordRaw } from 'vue-router';
+import type { RouteRecordRaw } from 'vue-router';
 
 import { BasicLayout } from '#/layouts';
 import { $t } from '#/locales';
@@ -95,7 +95,8 @@ const log: RouteRecordRaw[] = [
           title: $t('menu.log.redisCacheMonitor'),
           authority: ['sys:platform_admin'],
         },
-        component: () => import('#/views/app/log/redis_cache_monitor/index.vue'),
+        component: () =>
+          import('#/views/app/log/redis_cache_monitor/index.vue'),
       },
     ],
   },

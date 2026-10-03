@@ -17,10 +17,9 @@ function createLintAction() {
   };
   defineLintCommand({ command: () => command } as unknown as CAC);
   const registeredAction = action.mock.calls[0]?.[0];
-  if (!registeredAction) throw new Error('The lint command action was not registered');
-  return registeredAction as (options: {
-    format?: boolean;
-  }) => Promise<void>;
+  if (!registeredAction)
+    throw new Error('The lint command action was not registered');
+  return registeredAction as (options: { format?: boolean }) => Promise<void>;
 }
 
 describe('lint command orchestration (M0-02)', () => {

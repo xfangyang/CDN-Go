@@ -28,17 +28,13 @@ import { EmptyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
 import { preferences, usePreferences } from '@vben/preferences';
 import { cloneDeep, cn, mergeWithArrayOverride } from '@vben/utils';
-import {
-  VbenButton,
-  VbenHelpTooltip,
-  VbenLoading,
-} from '@vben-core/shadcn-ui';
+import { VbenButton, VbenHelpTooltip, VbenLoading } from '@vben-core/shadcn-ui';
 
 import { VxeGrid, VxeUI } from 'vxe-table';
 
-import GridTableSkeleton from './table-skeleton.vue';
 import { extendProxyOptions } from './extends';
 import { useTableForm } from './init';
+import GridTableSkeleton from './table-skeleton.vue';
 
 import 'vxe-table/styles/cssvar.scss';
 import 'vxe-pc-ui/styles/cssvar.scss';
@@ -138,7 +134,9 @@ function retryQuery() {
 // 所以要等横幅上屏后手动 recalculate，否则表体按没有横幅的高度铺满、分页被顶出卡片
 watch(queryError, () => {
   nextTick(() => {
-    const grid = props.api.grid as unknown as { recalculate?: (flag: boolean) => any };
+    const grid = props.api.grid as unknown as {
+      recalculate?: (flag: boolean) => any;
+    };
     grid?.recalculate?.(true);
   });
 });
@@ -310,7 +308,7 @@ const delegatedSlots = computed(() => {
   const resultSlots: string[] = [];
 
   for (const key of Object.keys(slots)) {
-    if (!['empty', 'form', 'loading', 'top', TOOLBAR_ACTIONS].includes(key)) {
+    if (!['empty', 'form', 'loading', TOOLBAR_ACTIONS, 'top'].includes(key)) {
       resultSlots.push(key);
     }
   }

@@ -1,22 +1,17 @@
 <script lang="ts" setup>
 import type { TableColumnsType } from 'ant-design-vue';
 
-import { computed, ref } from 'vue';
+import type { online_sessionservicev1_OnlineSession as OnlineSession } from '#/api/generated/admin/service/v1';
 
-import { formatDateTime } from '@vben/utils';
+import { computed, ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
 import { $t } from '@vben/locales';
+import { formatDateTime } from '@vben/utils';
 
 import { message, Popconfirm, Tag } from 'ant-design-vue';
 
-import {
-  useListMyOnlineSessions,
-  useRevokeMyOnlineSession,
-} from '#/api';
-import type {
-  online_sessionservicev1_OnlineSession as OnlineSession,
-} from '#/api/generated/admin/service/v1';
+import { useListMyOnlineSessions, useRevokeMyOnlineSession } from '#/api';
 
 const { data, isLoading } = useListMyOnlineSessions();
 const { mutateAsync: revoke } = useRevokeMyOnlineSession();
@@ -27,9 +22,21 @@ const submitting = ref(false);
 const items = computed(() => (data.value?.items ?? []) as OnlineSession[]);
 
 const columns: TableColumnsType = [
-  { title: $t('page.onlineSession.clientType'), dataIndex: 'clientType', width: 110 },
-  { title: $t('page.onlineSession.ipAddress'), dataIndex: 'ipAddress', width: 150 },
-  { title: $t('page.onlineSession.userAgent'), dataIndex: 'userAgent', ellipsis: true },
+  {
+    title: $t('page.onlineSession.clientType'),
+    dataIndex: 'clientType',
+    width: 110,
+  },
+  {
+    title: $t('page.onlineSession.ipAddress'),
+    dataIndex: 'ipAddress',
+    width: 150,
+  },
+  {
+    title: $t('page.onlineSession.userAgent'),
+    dataIndex: 'userAgent',
+    ellipsis: true,
+  },
   { title: $t('page.onlineSession.loginAt'), dataIndex: 'loginAt', width: 180 },
   { title: $t('page.onlineSession.status'), key: 'status', width: 150 },
 ];

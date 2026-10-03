@@ -38,7 +38,8 @@ export function useListOperationAuditLogs(
 export async function fetchListOperationAuditLogs(params: PaginationQuery) {
   return queryClient.fetchQuery({
     queryKey: ['listOperationAuditLogs', params],
-    queryFn: () => apiClient.operationAuditLogService.List(params.toRawParams()),
+    queryFn: () =>
+      apiClient.operationAuditLogService.List(params.toRawParams()),
     staleTime: 0,
     retry: 0,
   });
@@ -75,13 +76,13 @@ export const operationAuditLogActionList = computed(() => [
 const OPERATION_AUDIT_LOG_ACTION_COLOR_MAP: Record<
   string,
   | 'blue'
-  | 'geekblue'
-  | 'red'
-  | 'purple'
-  | 'magenta'
-  | 'green'
   | 'cyan'
   | 'default'
+  | 'geekblue'
+  | 'green'
+  | 'magenta'
+  | 'purple'
+  | 'red'
 > = {
   CREATE: 'blue',
   UPDATE: 'geekblue',
@@ -99,16 +100,14 @@ export function operationAuditLogActionToColor(
   action: OperationActionType,
 ):
   | 'blue'
-  | 'geekblue'
-  | 'red'
-  | 'purple'
-  | 'magenta'
-  | 'green'
   | 'cyan'
-  | 'default' {
-  return (
-    OPERATION_AUDIT_LOG_ACTION_COLOR_MAP[action as string] ?? 'default'
-  );
+  | 'default'
+  | 'geekblue'
+  | 'green'
+  | 'magenta'
+  | 'purple'
+  | 'red' {
+  return OPERATION_AUDIT_LOG_ACTION_COLOR_MAP[action as string] ?? 'default';
 }
 
 export function operationAuditLogActionToName(action: OperationActionType) {

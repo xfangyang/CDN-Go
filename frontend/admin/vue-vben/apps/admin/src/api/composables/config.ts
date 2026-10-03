@@ -62,7 +62,9 @@ export function useCreateConfig(
 ) {
   return useMutation({
     mutationFn: (values) =>
-      apiClient.configService.Create({ data: { ...values } as configservicev1_Config }),
+      apiClient.configService.Create({
+        data: { ...values } as configservicev1_Config,
+      }),
     ...options,
   });
 }
@@ -86,7 +88,11 @@ export function useUpdateConfig(
 }
 
 export function useDeleteConfig(
-  options?: UseMutationOptions<object, Error, configservicev1_DeleteConfigRequest>,
+  options?: UseMutationOptions<
+    object,
+    Error,
+    configservicev1_DeleteConfigRequest
+  >,
 ) {
   return useMutation({
     mutationFn: (req) => apiClient.configService.Delete(req),
@@ -113,7 +119,7 @@ export function configValueTypeToName(valueType: any) {
 // 类型分类色使用 antd 预设调色板名（由主题 token 驱动，亮/暗自动切换）。
 const CONFIG_VALUE_TYPE_COLOR_MAP: Record<
   string,
-  'blue' | 'purple' | 'orange' | 'default'
+  'blue' | 'default' | 'orange' | 'purple'
 > = {
   STRING: 'blue',
   BOOL: 'purple',
@@ -123,6 +129,6 @@ const CONFIG_VALUE_TYPE_COLOR_MAP: Record<
 
 export function configValueTypeToColor(
   valueType: any,
-): 'blue' | 'purple' | 'orange' | 'default' {
+): 'blue' | 'default' | 'orange' | 'purple' {
   return CONFIG_VALUE_TYPE_COLOR_MAP[valueType as string] ?? 'default';
 }

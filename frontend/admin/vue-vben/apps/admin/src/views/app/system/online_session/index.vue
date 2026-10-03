@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { online_sessionservicev1_OnlineSession as OnlineSession } from '#/api/generated/admin/service/v1';
 
 import { h } from 'vue';
 
@@ -9,14 +10,8 @@ import { LucideLogOut } from '@vben/icons';
 import { notification, type TagProps } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { fetchListOnlineSessions, useForceLogoutSession } from '#/api';
 import TableExportButton from '#/components/TableExportButton.vue';
-import {
-  fetchListOnlineSessions,
-  useForceLogoutSession,
-} from '#/api';
-import type {
-  online_sessionservicev1_OnlineSession as OnlineSession,
-} from '#/api/generated/admin/service/v1';
 import { $t } from '#/locales';
 
 const { mutateAsync: forceLogout } = useForceLogoutSession();
@@ -67,14 +62,22 @@ const gridOptions: VxeGridProps<OnlineSession> = {
 
   columns: [
     { title: $t('ui.table.seq'), type: 'seq', width: 50 },
-    { title: $t('page.onlineSession.username'), field: 'username', minWidth: 120 },
+    {
+      title: $t('page.onlineSession.username'),
+      field: 'username',
+      minWidth: 120,
+    },
     {
       title: $t('page.onlineSession.clientType'),
       field: 'clientType',
       width: 100,
       slots: { default: 'clientType' },
     },
-    { title: $t('page.onlineSession.ipAddress'), field: 'ipAddress', minWidth: 130 },
+    {
+      title: $t('page.onlineSession.ipAddress'),
+      field: 'ipAddress',
+      minWidth: 130,
+    },
     {
       title: $t('page.onlineSession.userAgent'),
       field: 'userAgent',
@@ -138,7 +141,11 @@ async function handleForceLogout(row: OnlineSession) {
   <Page auto-content-height>
     <Grid :table-title="$t('page.onlineSession.moduleName')">
       <template #toolbar-tools>
-        <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="export" />
+        <TableExportButton
+          :fetcher="exportFetcher"
+          :columns="gridOptions.columns"
+          filename="export"
+        />
       </template>
 
       <template #clientType="{ row }">

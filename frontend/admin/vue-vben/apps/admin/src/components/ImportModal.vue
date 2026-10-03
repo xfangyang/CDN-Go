@@ -5,7 +5,11 @@ import { $t } from '@vben/locales';
 
 import { message } from 'ant-design-vue';
 
-import { generateImportTemplate, runImportFile, type ImportField } from '#/utils/import';
+import {
+  generateImportTemplate,
+  type ImportField,
+  runImportFile,
+} from '#/utils/import';
 
 /**
  * 通用 Excel 导入弹窗：客户端模板下载 + xlsx 解析 + 逐行落库。
@@ -13,11 +17,11 @@ import { generateImportTemplate, runImportFile, type ImportField } from '#/utils
  * { data } 包裹/校验/租户隔离/审计全走既有链路。
  */
 const props = defineProps<{
+  /** 单行落库动作（页面既有 create mutation 的 mutateAsync） */
+  createRow: (values: Record<string, any>) => Promise<any>;
   /** 可导入字段（label 即模板表头） */
   fields: ImportField[];
   open: boolean;
-  /** 单行落库动作（页面既有 create mutation 的 mutateAsync） */
-  createRow: (values: Record<string, any>) => Promise<any>;
 }>();
 
 const emit = defineEmits<{
@@ -59,9 +63,9 @@ async function handleDownloadTemplate() {
   const a = document.createElement('a');
   a.href = url;
   a.download = 'import-template.xlsx';
-  document.body.appendChild(a);
+  document.body.append(a);
   a.click();
-  document.body.removeChild(a);
+  a.remove();
   URL.revokeObjectURL(url);
 }
 
@@ -69,13 +73,17 @@ async function handleOk() {
   if (!file.value) return;
   submitting.value = true;
   try {
-    const imported = await runImportFile(file.value, props.fields, props.createRow);
+    const imported = await runImportFile(
+      file.value,
+      props.fields,
+      props.createRow,
+    );
     message.success($t('ui.import.importSuccess', { count: imported }));
     reset();
     emit('success', imported);
     emit('close');
-  } catch (err: any) {
-    message.error(`${$t('ui.import.importFailed')}：${err?.message ?? ''}`);
+  } catch (error: any) {
+    message.error(`${$t('ui.import.importFailed')}：${error?.message ?? ''}`);
   } finally {
     submitting.value = false;
   }

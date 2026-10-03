@@ -38,12 +38,7 @@ interface RouteMeta {
    * 徽标颜色
    */
   badgeVariants?:
-    | 'default'
-    | 'destructive'
-    | 'primary'
-    | 'success'
-    | 'warning'
-    | string;
+    'default' | 'destructive' | 'primary' | 'success' | 'warning' | string;
   /**
    * 当前路由的子级在菜单中不展现
    * @default false

@@ -105,7 +105,9 @@ const currentOptions = computed(() => {
       :upload-image="uploadImage"
       :options="currentOptions"
       :auto-detect-language="
-        editorType === EditorType.CODE ? codeOptions?.autoDetectLanguage : undefined
+        editorType === EditorType.CODE
+          ? codeOptions?.autoDetectLanguage
+          : undefined
       "
       @update:model-value="handleUpdate"
       @change="handleChange"

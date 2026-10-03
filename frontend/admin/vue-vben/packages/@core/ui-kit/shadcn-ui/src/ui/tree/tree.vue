@@ -1,8 +1,7 @@
 <script lang="ts" setup>
+import type { ClassType, Recordable } from '@vben-core/typings';
 import type { Arrayable } from '@vueuse/core';
 import type { FlattenedItem } from 'radix-vue';
-
-import type { ClassType, Recordable } from '@vben-core/typings';
 
 import type { TreeProps } from './types';
 
@@ -250,14 +249,14 @@ function onSelect(item: FlattenedItem<Recordable<any>>, isSelected: boolean) {
 }
 
 defineExpose({
+  checkAll,
   collapseAll,
   collapseNodes,
   expandAll,
   expandNodes,
-  checkAll,
-  unCheckAll,
   expandToLevel,
   getItemByValue,
+  unCheckAll,
 });
 </script>
 <template>

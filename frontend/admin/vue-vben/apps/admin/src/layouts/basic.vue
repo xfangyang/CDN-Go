@@ -1,7 +1,7 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { NotificationItem } from '@vben/layouts';
 
-import { computed, ref, watch, onUnmounted } from 'vue';
+import { computed, onUnmounted, ref, watch } from 'vue';
 
 import { AuthenticationLoginExpiredModal } from '@vben/common-ui';
 import { useWatermark } from '@vben/hooks';
@@ -78,9 +78,7 @@ async function reloadMessages() {
   );
 
   // 整体替换而非 push，避免重复挂载/多次调用时同一批消息被累积进列表。
-  notifications.value = (resp.items ?? []).map(
-    convertInternalMessageRecipient,
-  );
+  notifications.value = (resp.items ?? []).map(convertInternalMessageRecipient);
 }
 
 /**
@@ -209,7 +207,6 @@ function handleSseNotification(
   data: InternalMessageRecipient,
   _event: MessageEvent,
 ) {
-
   if (!hasMessage(data)) {
     notifications.value.unshift(convertInternalMessageRecipient(data));
   }

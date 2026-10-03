@@ -17,10 +17,6 @@ interface AccessState {
    */
   accessCodes: string[];
   /**
-   * 字段权限隐藏字段集（"资源.字段" 串，如 "User.email"，来自 GetMyPermissionCode）
-   */
-  hiddenFields: string[];
-  /**
    * 可访问的菜单列表
    */
   accessMenus: MenuRecordRaw[];
@@ -37,6 +33,10 @@ interface AccessState {
    */
   accessTokenExpireTime?: number;
   /**
+   * 字段权限隐藏字段集（"资源.字段" 串，如 "User.email"，来自 GetMyPermissionCode）
+   */
+  hiddenFields: string[];
+  /**
    * 是否已经检查过权限
    */
   isAccessChecked: boolean;
@@ -49,7 +49,7 @@ interface AccessState {
    * MFA 挑战操作标识：登录密码校验通过但需二次验证时，后端返回。
    * 非空表示当前处于 MFA 挑战待验证阶段，前端据此跳挑战页。
    */
-  mfaOperationId: string | null;
+  mfaOperationId: null | string;
 }
 
 /**
@@ -81,9 +81,6 @@ export const useAccessStore = defineStore('core-access', {
     setAccessCodes(codes: string[]) {
       this.accessCodes = codes;
     },
-    setHiddenFields(fields: string[]) {
-      this.hiddenFields = fields;
-    },
     setAccessMenus(menus: MenuRecordRaw[]) {
       this.accessMenus = menus;
     },
@@ -95,6 +92,9 @@ export const useAccessStore = defineStore('core-access', {
     },
     setAccessTokenExpireTime(accessTokenExpireTime: number) {
       this.accessTokenExpireTime = accessTokenExpireTime;
+    },
+    setHiddenFields(fields: string[]) {
+      this.hiddenFields = fields;
     },
     setIsAccessChecked(isAccessChecked: boolean) {
       this.isAccessChecked = isAccessChecked;
@@ -112,11 +112,11 @@ export const useAccessStore = defineStore('core-access', {
   },
   state: (): AccessState => ({
     accessCodes: [],
-    hiddenFields: [],
     accessMenus: [],
     accessRoutes: [],
     accessToken: null,
     accessTokenExpireTime: undefined,
+    hiddenFields: [],
     isAccessChecked: false,
     loginExpired: false,
     mfaOperationId: null,

@@ -41,9 +41,7 @@ export function useListNotificationDeliveries(
   });
 }
 
-export async function fetchListNotificationDeliveries(
-  params: PaginationQuery,
-) {
+export async function fetchListNotificationDeliveries(params: PaginationQuery) {
   return queryClient.fetchQuery({
     queryKey: [LIST_KEY, params],
     queryFn: () =>
@@ -122,13 +120,7 @@ export const notificationDeliveryStatusList = computed(() => [
 // 状态色对应 react 端语义：SENDING=processing/blue、SENT=success/green、
 // FAILED=error/red、SKIPPED=warning/orange（SKIPPED 是"没发出去过"，FAILED 才是"被退回"）。
 type DeliveryTagColor =
-  | 'blue'
-  | 'cyan'
-  | 'default'
-  | 'green'
-  | 'orange'
-  | 'purple'
-  | 'red';
+  'blue' | 'cyan' | 'default' | 'green' | 'orange' | 'purple' | 'red';
 
 const DELIVERY_STATUS_COLOR_MAP: Record<string, DeliveryTagColor> = {
   SENDING: 'blue',

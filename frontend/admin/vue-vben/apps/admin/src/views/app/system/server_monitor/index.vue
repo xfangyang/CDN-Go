@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { server_monitorservicev1_ServerMonitorInfo as ServerMonitorInfo } from '#/api/generated/admin/service/v1';
+
 import { computed } from 'vue';
 
 import { Page } from '@vben/common-ui';
@@ -15,9 +17,6 @@ import {
 } from 'ant-design-vue';
 
 import { useServerMonitorInfo } from '#/api';
-import type {
-  server_monitorservicev1_ServerMonitorInfo as ServerMonitorInfo,
-} from '#/api/generated/admin/service/v1';
 
 /**
  * 服务监控页面（只读）：Go 运行时 / 数据库连接池 / 主机信息。
@@ -26,7 +25,9 @@ import type {
  */
 const { data, isLoading } = useServerMonitorInfo();
 
-const info = computed(() => (data.value ?? undefined) as ServerMonitorInfo | undefined);
+const info = computed(
+  () => (data.value ?? undefined) as ServerMonitorInfo | undefined,
+);
 const go = computed(() => info.value?.go);
 const db = computed(() => info.value?.database);
 const host = computed(() => info.value?.host);
@@ -43,8 +44,8 @@ function fmtBytes(bytes?: number | string): string {
 function fmtUptime(seconds?: number | string): string {
   const s = Number(seconds ?? 0);
   if (!Number.isFinite(s)) return '-';
-  const d = Math.floor(s / 86400);
-  const h = Math.floor((s % 86400) / 3600);
+  const d = Math.floor(s / 86_400);
+  const h = Math.floor((s % 86_400) / 3600);
   const m = Math.floor((s % 3600) / 60);
   if (d > 0) return `${d}d ${h}h ${m}m`;
   if (h > 0) return `${h}h ${m}m`;
@@ -59,7 +60,11 @@ function fmtUptime(seconds?: number | string): string {
     </div>
     <template v-else>
       <!-- 数据库连接池 -->
-      <Card size="small" class="mb-4" :title="$t('page.serverMonitor.database')">
+      <Card
+        size="small"
+        class="mb-4"
+        :title="$t('page.serverMonitor.database')"
+      >
         <template #extra>
           <Tag v-if="db?.pingOk === true" color="success">
             {{ $t('page.serverMonitor.pingOk') }}
@@ -72,7 +77,9 @@ function fmtUptime(seconds?: number | string): string {
           <DescriptionsItem :label="$t('page.serverMonitor.dbDriver')">
             {{ db.driver || '-' }}
           </DescriptionsItem>
-          <DescriptionsItem :label="$t('page.serverMonitor.maxOpenConnections')">
+          <DescriptionsItem
+            :label="$t('page.serverMonitor.maxOpenConnections')"
+          >
             {{ db.maxOpenConnections ?? '-' }}
           </DescriptionsItem>
           <DescriptionsItem :label="$t('page.serverMonitor.openConnections')">
@@ -84,7 +91,10 @@ function fmtUptime(seconds?: number | string): string {
           <DescriptionsItem :label="$t('page.serverMonitor.idleConnections')">
             {{ db.idleConnections ?? '-' }}
           </DescriptionsItem>
-          <DescriptionsItem v-if="db.pingError" :label="$t('page.serverMonitor.pingError')">
+          <DescriptionsItem
+            v-if="db.pingError"
+            :label="$t('page.serverMonitor.pingError')"
+          >
             <span class="text-destructive">{{ db.pingError }}</span>
           </DescriptionsItem>
         </Descriptions>
@@ -92,7 +102,11 @@ function fmtUptime(seconds?: number | string): string {
       </Card>
 
       <!-- Go 运行时 -->
-      <Card size="small" class="mb-4" :title="$t('page.serverMonitor.goRuntime')">
+      <Card
+        size="small"
+        class="mb-4"
+        :title="$t('page.serverMonitor.goRuntime')"
+      >
         <Descriptions v-if="go" :column="2" size="small" bordered>
           <DescriptionsItem :label="$t('page.serverMonitor.goVersion')">
             {{ go.version || '-' }}
@@ -111,7 +125,9 @@ function fmtUptime(seconds?: number | string): string {
           </DescriptionsItem>
           <DescriptionsItem :label="$t('page.serverMonitor.uptime')">
             {{ fmtUptime(go.uptimeSeconds) }}
-            <span v-if="go.startedAt">({{ formatDateTime(go.startedAt) }})</span>
+            <span v-if="go.startedAt"
+              >({{ formatDateTime(go.startedAt) }})</span
+            >
           </DescriptionsItem>
         </Descriptions>
         <Empty v-else :description="$t('page.serverMonitor.noData')" />
@@ -133,9 +149,11 @@ function fmtUptime(seconds?: number | string): string {
         <Empty v-else :description="$t('page.serverMonitor.noData')" />
       </Card>
 
-      <p class="mt-4 text-sm text-muted-foreground">
+      <p class="text-muted-foreground mt-4 text-sm">
         {{ $t('page.serverMonitor.disclaimer') }}
-        <span v-if="info?.collectedAt">({{ formatDateTime(info.collectedAt) }})</span>
+        <span v-if="info?.collectedAt"
+          >({{ formatDateTime(info.collectedAt) }})</span
+        >
       </p>
     </template>
   </Page>

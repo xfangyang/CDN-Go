@@ -9,8 +9,7 @@ export default defineComponent({
   props: {
     content: {
       default: undefined as
-        | PropType<(() => any) | Component | string>
-        | undefined,
+        PropType<(() => any) | Component | string> | undefined,
       type: [Object, String, Function],
     },
   },

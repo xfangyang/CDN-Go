@@ -1,6 +1,5 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { Component } from 'vue';
-
 import { ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
@@ -9,8 +8,8 @@ import { $t } from '@vben/locales';
 import AccountBindPage from './account-bind-page.vue';
 import BaseSettingPage from './base-setting-page.vue';
 import EditPasswordPage from './edit-password-page.vue';
-import SecureSettingPage from './secure-setting-page.vue';
 import MySessionsPage from './my-sessions-page.vue';
+import SecureSettingPage from './secure-setting-page.vue';
 
 const settingList: { component: Component; key: string; name: string }[] = [
   {

@@ -21,12 +21,9 @@ const row = ref<auditservicev1_DataAccessAuditLog>();
 const [Drawer, drawerApi] = useVbenDrawer({
   footer: false,
   onOpenChange(isOpen: boolean) {
-    if (isOpen) {
-      row.value =
-        drawerApi.getData<{ row: auditservicev1_DataAccessAuditLog }>()?.row;
-    } else {
-      row.value = undefined;
-    }
+    row.value = isOpen
+      ? drawerApi.getData<{ row: auditservicev1_DataAccessAuditLog }>()?.row
+      : undefined;
   },
 });
 
@@ -47,9 +44,9 @@ const signatureText = computed(() => row.value?.signature || '-');
           }}</span>
         </template>
         <Descriptions :column="2" bordered>
-          <DescriptionsItem
-            :label="$t('page.dataAccessAuditLog.createdAt')"
-          >{{ row?.createdAt || '-' }}</DescriptionsItem>
+          <DescriptionsItem :label="$t('page.dataAccessAuditLog.createdAt')">
+            {{ row?.createdAt || '-' }}
+          </DescriptionsItem>
           <DescriptionsItem :label="$t('page.dataAccessAuditLog.success')">
             <Tag :color="successToColor(row?.success ?? false)">
               {{
@@ -68,12 +65,10 @@ const signatureText = computed(() => row.value?.signature || '-');
             </Tag>
             <span v-else>-</span>
           </DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.dataAccessAuditLog.tableName')"
-          >{{ row?.tableName || '-' }}</DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.dataAccessAuditLog.dataCategory')"
-          >
+          <DescriptionsItem :label="$t('page.dataAccessAuditLog.tableName')">
+            {{ row?.tableName || '-' }}
+          </DescriptionsItem>
+          <DescriptionsItem :label="$t('page.dataAccessAuditLog.dataCategory')">
             <Tag
               v-if="row?.dataCategory"
               :color="dataAccessAuditLogCategoryToColor(row.dataCategory)"
@@ -84,35 +79,39 @@ const signatureText = computed(() => row.value?.signature || '-');
           </DescriptionsItem>
           <DescriptionsItem
             :label="$t('page.dataAccessAuditLog.sensitiveLevel')"
-          >{{ row?.sensitiveLevel || '-' }}</DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.dataAccessAuditLog.latencyMs')"
-          >{{ row?.latencyMs ?? '-' }}</DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.dataAccessAuditLog.affectedRows')"
-          >{{ row?.affectedRows ?? '-' }}</DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.dataAccessAuditLog.username')"
-          >{{ row?.username || '-' }}</DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.dataAccessAuditLog.userId')"
-          >{{ row?.userId ?? '-' }}</DescriptionsItem>
+          >
+            {{ row?.sensitiveLevel || '-' }}
+          </DescriptionsItem>
+          <DescriptionsItem :label="$t('page.dataAccessAuditLog.latencyMs')">
+            {{ row?.latencyMs ?? '-' }}
+          </DescriptionsItem>
+          <DescriptionsItem :label="$t('page.dataAccessAuditLog.affectedRows')">
+            {{ row?.affectedRows ?? '-' }}
+          </DescriptionsItem>
+          <DescriptionsItem :label="$t('page.dataAccessAuditLog.username')">
+            {{ row?.username || '-' }}
+          </DescriptionsItem>
+          <DescriptionsItem :label="$t('page.dataAccessAuditLog.userId')">
+            {{ row?.userId ?? '-' }}
+          </DescriptionsItem>
 
-          <DescriptionsItem
-            :label="$t('page.dataAccessAuditLog.dbUser')"
-          >{{ row?.dbUser || '-' }}</DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.dataAccessAuditLog.dataSource')"
-          >{{ row?.dataSource || '-' }}</DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.dataAccessAuditLog.ipAddress')"
-          >{{ row?.ipAddress || '-' }}</DescriptionsItem>
+          <DescriptionsItem :label="$t('page.dataAccessAuditLog.dbUser')">
+            {{ row?.dbUser || '-' }}
+          </DescriptionsItem>
+          <DescriptionsItem :label="$t('page.dataAccessAuditLog.dataSource')">
+            {{ row?.dataSource || '-' }}
+          </DescriptionsItem>
+          <DescriptionsItem :label="$t('page.dataAccessAuditLog.ipAddress')">
+            {{ row?.ipAddress || '-' }}
+          </DescriptionsItem>
           <DescriptionsItem
             :label="$t('page.dataAccessAuditLog.businessPurpose')"
-          >{{ row?.businessPurpose || '-' }}</DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.dataAccessAuditLog.dataId')"
-          >{{ row?.dataId || '-' }}</DescriptionsItem>
+          >
+            {{ row?.businessPurpose || '-' }}
+          </DescriptionsItem>
+          <DescriptionsItem :label="$t('page.dataAccessAuditLog.dataId')">
+            {{ row?.dataId || '-' }}
+          </DescriptionsItem>
         </Descriptions>
       </Card>
 
@@ -124,14 +123,12 @@ const signatureText = computed(() => row.value?.signature || '-');
         </template>
         <pre class="detail-pre">{{ row?.sqlText || '-' }}</pre>
         <Descriptions class="mt-3" :column="2" bordered>
-          <DescriptionsItem
-            :label="$t('page.dataAccessAuditLog.sqlDigest')"
-          >
+          <DescriptionsItem :label="$t('page.dataAccessAuditLog.sqlDigest')">
             <span class="hash-text">{{ row?.sqlDigest || '-' }}</span>
           </DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.dataAccessAuditLog.maskingRules')"
-          >{{ row?.maskingRules || '-' }}</DescriptionsItem>
+          <DescriptionsItem :label="$t('page.dataAccessAuditLog.maskingRules')">
+            {{ row?.maskingRules || '-' }}
+          </DescriptionsItem>
           <DescriptionsItem :label="$t('page.dataAccessAuditLog.dataMasked')">
             <Tag :color="row?.dataMasked ? 'green' : 'default'">
               {{
@@ -141,9 +138,9 @@ const signatureText = computed(() => row.value?.signature || '-');
               }}
             </Tag>
           </DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.dataAccessAuditLog.requestId')"
-          >{{ row?.requestId || '-' }}</DescriptionsItem>
+          <DescriptionsItem :label="$t('page.dataAccessAuditLog.requestId')">
+            {{ row?.requestId || '-' }}
+          </DescriptionsItem>
         </Descriptions>
       </Card>
 
@@ -154,14 +151,10 @@ const signatureText = computed(() => row.value?.signature || '-');
           }}</span>
         </template>
         <Descriptions :column="1" bordered>
-          <DescriptionsItem
-            :label="$t('page.dataAccessAuditLog.logHash')"
-          >
+          <DescriptionsItem :label="$t('page.dataAccessAuditLog.logHash')">
             <span class="hash-text">{{ row?.logHash || '-' }}</span>
           </DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.dataAccessAuditLog.signature')"
-          >
+          <DescriptionsItem :label="$t('page.dataAccessAuditLog.signature')">
             <span class="hash-text">{{ signatureText }}</span>
           </DescriptionsItem>
         </Descriptions>
@@ -176,16 +169,16 @@ const signatureText = computed(() => row.value?.signature || '-');
 }
 
 .detail-pre {
-  margin: 0;
-  padding: 8px 12px;
   max-height: 260px;
+  padding: 8px 12px;
+  margin: 0;
   overflow: auto;
-  border-radius: 6px;
   font-size: 12px;
   line-height: 1.6;
-  white-space: pre-wrap;
   word-break: break-all;
+  white-space: pre-wrap;
   background-color: rgb(128 128 128 / 10%);
+  border-radius: 6px;
 }
 
 .hash-text {

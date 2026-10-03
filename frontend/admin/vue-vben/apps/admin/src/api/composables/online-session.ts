@@ -8,9 +8,9 @@ import type {
 
 import {
   useMutation,
+  type UseMutationOptions,
   useQuery,
   useQueryClient,
-  type UseMutationOptions,
   type UseQueryOptions,
 } from '@tanstack/vue-query';
 
@@ -44,7 +44,10 @@ export async function fetchListOnlineSessions(params: OnlineSessionListParams) {
 // ==============================
 
 export function useListMyOnlineSessions(
-  options?: UseQueryOptions<online_sessionservicev1_ListOnlineSessionResponse, Error>,
+  options?: UseQueryOptions<
+    online_sessionservicev1_ListOnlineSessionResponse,
+    Error
+  >,
 ) {
   return useQuery({
     queryKey: [MY_KEY],

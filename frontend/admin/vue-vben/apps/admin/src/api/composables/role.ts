@@ -56,7 +56,9 @@ export function useCreateRole(
 ) {
   return useMutation({
     mutationFn: (values) =>
-      apiClient.roleService.Create({ data: { ...values } as permissionservicev1_Role }),
+      apiClient.roleService.Create({
+        data: { ...values } as permissionservicev1_Role,
+      }),
     ...options,
   });
 }

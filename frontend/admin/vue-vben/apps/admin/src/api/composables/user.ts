@@ -124,7 +124,13 @@ export function useUpdateUser(
   return useMutation({
     // proto UpdateUserRequest.password 是顶层字段且要求 AES 密文：
     // 留在 data/updateMask 里后端读不到，会静默跳过重置密码（200 但密码未变）
-    mutationFn: ({ id, values }: { id: number; values: Record<string, any> }) => {
+    mutationFn: ({
+      id,
+      values,
+    }: {
+      id: number;
+      values: Record<string, any>;
+    }) => {
       const { password, ...data } = values ?? {};
       return apiClient.userService.Update({
         id,
@@ -168,7 +174,9 @@ export function useEditUserPassword(
     mutationFn: (data) =>
       apiClient.userService.EditUserPassword({
         ...data,
-        newPassword: data.newPassword ? encryptPassword(data.newPassword) : data.newPassword,
+        newPassword: data.newPassword
+          ? encryptPassword(data.newPassword)
+          : data.newPassword,
       }),
     ...options,
   });
@@ -191,7 +199,7 @@ export const userStatusList = computed(() => [
 // 语义：NORMAL=success，PENDING=warning，LOCKED=error，其余/default=default。
 const USER_STATUS_COLOR_MAP: Record<
   string,
-  'success' | 'warning' | 'error' | 'default'
+  'default' | 'error' | 'success' | 'warning'
 > = {
   NORMAL: 'success',
   DISABLED: 'default',
@@ -205,7 +213,7 @@ const USER_STATUS_COLOR_MAP: Record<
 
 export function userStatusToColor(
   status: User_Status,
-): 'success' | 'warning' | 'error' | 'default' {
+): 'default' | 'error' | 'success' | 'warning' {
   return USER_STATUS_COLOR_MAP[status as string] ?? 'default';
 }
 
@@ -230,7 +238,7 @@ export function genderToName(gender?: User_Gender) {
 // 性别为无敏感语义的二元分类，使用 antd 预设调色板名（由主题 token 驱动）。
 export function genderToColor(
   gender?: User_Gender,
-): 'magenta' | 'blue' | 'default' {
+): 'blue' | 'default' | 'magenta' {
   switch (gender) {
     case 'FEMALE': {
       return 'magenta';

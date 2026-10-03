@@ -1,4 +1,4 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
 
 import { h } from 'vue';
@@ -9,9 +9,9 @@ import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
 import { notification } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import TableExportButton from '#/components/TableExportButton.vue';
 import { type dictservicev1_DictType as DictType } from '#/api';
 import { enableBoolToColor, enableBoolToName, useDeleteDictType } from '#/api';
+import TableExportButton from '#/components/TableExportButton.vue';
 import { $t } from '#/locales';
 import { useDictViewStore } from '#/views/app/system/dict/dict-view.state';
 
@@ -145,7 +145,6 @@ function handleEdit(row: any) {
 
 /* 删除 */
 async function handleDelete(row: any) {
-
   try {
     await deleteDictType({ ids: [row.id] });
 
@@ -168,7 +167,11 @@ async function handleDelete(row: any) {
       <a-button type="primary" @click="handleCreate">
         {{ $t('page.dict.button.create') }}
       </a-button>
-          <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="export" />
+      <TableExportButton
+        :fetcher="exportFetcher"
+        :columns="gridOptions.columns"
+        filename="export"
+      />
     </template>
     <template #isEnabled="{ row }">
       <a-tag :color="enableBoolToColor(row.isEnabled)">

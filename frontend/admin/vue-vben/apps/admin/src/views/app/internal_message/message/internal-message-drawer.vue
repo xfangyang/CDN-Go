@@ -1,4 +1,4 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import { computed, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
@@ -178,7 +178,6 @@ const [Drawer, drawerApi] = useVbenDrawer({
   },
 
   async onConfirm() {
-
     // 校验输入的数据
     const validate = await baseFormApi.validate();
     if (!validate.valid) {
@@ -190,7 +189,6 @@ const [Drawer, drawerApi] = useVbenDrawer({
     // 获取表单数据；sendScope/targetUserIds 是前端选择发送范围的控制字段，
     // 不随报文提交（protojson 对未知字段报错）
     const { sendScope, targetUserIds, ...rest } = await baseFormApi.getValues();
-
 
     try {
       await (data.value?.create
@@ -240,7 +238,6 @@ function onOpenDrawer() {
   baseFormApi.setValues(data.value?.row);
 
   setLoading(false);
-
 }
 
 async function onCloseDrawer() {
@@ -256,7 +253,6 @@ function setLoading(loading: boolean) {
 }
 
 async function handleUploadImage(_file: File): Promise<string> {
-
   try {
     return '';
   } catch (error) {

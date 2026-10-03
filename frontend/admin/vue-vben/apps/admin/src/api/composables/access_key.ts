@@ -1,12 +1,13 @@
+import type {
+  access_keyservicev1_CreateAccessKeyResponse,
+  access_keyservicev1_ResetAccessKeySecretRequest,
+  access_keyservicev1_AccessKey as AccessKey,
+} from '#/api/generated/admin/service/v1';
+
 import { useMutation, type UseMutationOptions } from '@tanstack/vue-query';
 
 import { apiClient } from '#/api/client';
 import { makeUpdateMask, type PaginationQuery } from '#/transport/rest';
-import type {
-  access_keyservicev1_CreateAccessKeyResponse,
-  access_keyservicev1_ResetAccessKeySecretRequest,
-} from '#/api/generated/admin/service/v1';
-import type { access_keyservicev1_AccessKey as AccessKey } from '#/api/generated/admin/service/v1';
 
 export async function fetchListAccessKeys(query: PaginationQuery) {
   return apiClient.accessKeyService.List(query.toRawParams());
@@ -28,7 +29,11 @@ export function useCreateAccessKey(
 }
 
 export function useUpdateAccessKey(
-  options?: UseMutationOptions<{}, Error, { id: number; values: Record<string, any> }>,
+  options?: UseMutationOptions<
+    {},
+    Error,
+    { id: number; values: Record<string, any> }
+  >,
 ) {
   return useMutation({
     mutationFn: ({ id, values }: { id: number; values: Record<string, any> }) =>

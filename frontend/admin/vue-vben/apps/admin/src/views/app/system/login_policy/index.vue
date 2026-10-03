@@ -1,4 +1,4 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { h } from 'vue';
@@ -21,8 +21,8 @@ import {
   PaginationQuery,
   useDeleteLoginPolicy,
 } from '#/api';
-import { $t } from '#/locales';
 import TableExportButton from '#/components/TableExportButton.vue';
+import { $t } from '#/locales';
 
 import LoginPolicyDrawer from './login-policy-drawer.vue';
 
@@ -84,7 +84,6 @@ const gridOptions: VxeGridProps<LoginPolicy> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-
         return await fetchListLoginPolicies(
           new PaginationQuery({
             paging: {
@@ -168,7 +167,6 @@ function handleEdit(row: any) {
 
 /* 删除 */
 async function handleDelete(row: any) {
-
   try {
     await deleteLoginPolicy({ id: row.id });
 
@@ -192,7 +190,11 @@ async function handleDelete(row: any) {
         <a-button type="primary" class="mr-2" @click="handleCreate">
           {{ $t('page.loginPolicy.button.create') }}
         </a-button>
-        <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="login-policies" />
+        <TableExportButton
+          :fetcher="exportFetcher"
+          :columns="gridOptions.columns"
+          filename="login-policies"
+        />
       </template>
       <template #type="{ row }">
         <a-tag :color="loginPolicyTypeToColor(row.type)">

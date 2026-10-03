@@ -38,7 +38,7 @@ Mentions, Rate, Divider, Space, DefaultButton, PrimaryButton, ApiTree
 ### 配置驱动模式（不要自己写逻辑）
 
 | 场景 | 配置方式 | 不要做 |
-|---|---|---|
+| --- | --- | --- |
 | 表格列日期格式化 | `formatter: 'formatDateTime'` | Slot 中用 dayjs 格式化 |
 | 表单必填校验 | `rules: 'required'` / `'selectRequired'` | 用 Zod 或自定义校验函数 |
 | 列表数据加载 | `proxyConfig.ajax.query` | 手动 watch + ref + async function |
@@ -128,13 +128,22 @@ generated/  +  client.ts  →  composables/  →  views/stores
 生成的 `ApiClient` 通过 `ClientTransport` 接口发送请求，`client.ts` 将 `requestApi` 适配为 `ClientTransport`（保留 token 注入、错误拦截、自动刷新等逻辑）：
 
 ```typescript
-import { type ClientTransport, createApiClient } from '#/api/generated/admin/service/v1';
+import {
+  type ClientTransport,
+  createApiClient,
+} from '#/api/generated/admin/service/v1';
 import { requestApi } from '#/transport/rest';
 
 const transport: ClientTransport = {
-  unary(path, method, body, _meta) { return requestApi({ body, method, path }); },
-  serverStream(path, _meta) { throw new Error(`serverStream not supported: ${path}`); },
-  duplexStream(path, _meta) { throw new Error(`duplexStream not supported: ${path}`); },
+  unary(path, method, body, _meta) {
+    return requestApi({ body, method, path });
+  },
+  serverStream(path, _meta) {
+    throw new Error(`serverStream not supported: ${path}`);
+  },
+  duplexStream(path, _meta) {
+    throw new Error(`duplexStream not supported: ${path}`);
+  },
 };
 export const apiClient = createApiClient(transport);
 ```
@@ -153,7 +162,12 @@ import type {
 
 import { computed } from 'vue';
 import { i18n } from '@vben/locales';
-import { useMutation, type UseMutationOptions, useQuery, type UseQueryOptions } from '@tanstack/vue-query';
+import {
+  useMutation,
+  type UseMutationOptions,
+  useQuery,
+  type UseQueryOptions,
+} from '@tanstack/vue-query';
 import { apiClient } from '#/api/client';
 import { queryClient } from '#/plugins/vue-query';
 import { makeUpdateMask, type PaginationQuery } from '#/transport/rest';
@@ -161,37 +175,75 @@ import { makeUpdateMask, type PaginationQuery } from '#/transport/rest';
 const t = i18n.global.t;
 
 // 列表 — 组件内 hook
-export function useListXxxs(query: PaginationQuery, options?: UseQueryOptions<xxxservicev1_ListXxxResponse, Error>) {
-  return useQuery({ queryKey: ['listXxxs', query], queryFn: () => apiClient.xxxService.List(query.toRawParams()), ...options });
+export function useListXxxs(
+  query: PaginationQuery,
+  options?: UseQueryOptions<xxxservicev1_ListXxxResponse, Error>,
+) {
+  return useQuery({
+    queryKey: ['listXxxs', query],
+    queryFn: () => apiClient.xxxService.List(query.toRawParams()),
+    ...options,
+  });
 }
 
 // 列表 — Store / 外部调用
 export async function fetchListXxxs(params: PaginationQuery) {
-  return queryClient.fetchQuery({ queryKey: ['listXxxs', params], queryFn: () => apiClient.xxxService.List(params.toRawParams()), retry: 0 });
+  return queryClient.fetchQuery({
+    queryKey: ['listXxxs', params],
+    queryFn: () => apiClient.xxxService.List(params.toRawParams()),
+    retry: 0,
+  });
 }
 
 // 详情 — 组件内 hook
-export function useGetXxx(req: xxxservicev1_GetXxxRequest, options?: UseQueryOptions<xxxservicev1_Xxx, Error>) {
-  return useQuery({ queryKey: ['getXxx', req], queryFn: () => apiClient.xxxService.Get(req), ...options });
+export function useGetXxx(
+  req: xxxservicev1_GetXxxRequest,
+  options?: UseQueryOptions<xxxservicev1_Xxx, Error>,
+) {
+  return useQuery({
+    queryKey: ['getXxx', req],
+    queryFn: () => apiClient.xxxService.Get(req),
+    ...options,
+  });
 }
 
 // 创建
-export function useCreateXxx(options?: UseMutationOptions<object, Error, { data: xxxservicev1_Xxx }>) {
-  return useMutation({ mutationFn: ({ data }) => apiClient.xxxService.Create({ data }), ...options });
+export function useCreateXxx(
+  options?: UseMutationOptions<object, Error, { data: xxxservicev1_Xxx }>,
+) {
+  return useMutation({
+    mutationFn: ({ data }) => apiClient.xxxService.Create({ data }),
+    ...options,
+  });
 }
 
 // 更新（自动生成 updateMask）
-export function useUpdateXxx(options?: UseMutationOptions<object, Error, { id: number; values: Record<string, any> }>) {
+export function useUpdateXxx(
+  options?: UseMutationOptions<
+    object,
+    Error,
+    { id: number; values: Record<string, any> }
+  >,
+) {
   return useMutation({
     mutationFn: ({ id, values }: { id: number; values: Record<string, any> }) =>
-      apiClient.xxxService.Update({ id, data: { ...values } as any, updateMask: makeUpdateMask(Object.keys(values ?? {})) }),
+      apiClient.xxxService.Update({
+        id,
+        data: { ...values } as any,
+        updateMask: makeUpdateMask(Object.keys(values ?? {})),
+      }),
     ...options,
   });
 }
 
 // 删除
-export function useDeleteXxx(options?: UseMutationOptions<object, Error, number>) {
-  return useMutation({ mutationFn: (id) => apiClient.xxxService.Delete({ id }), ...options });
+export function useDeleteXxx(
+  options?: UseMutationOptions<object, Error, number>,
+) {
+  return useMutation({
+    mutationFn: (id) => apiClient.xxxService.Delete({ id }),
+    ...options,
+  });
 }
 
 // 枚举与工具函数
@@ -199,12 +251,23 @@ export const xxxStatusList = computed(() => [
   { value: 'ON', label: t('enum.xxx.status.ON') },
   { value: 'OFF', label: t('enum.xxx.status.OFF') },
 ]);
-const XXX_STATUS_COLOR_MAP: Record<string, string> = { ON: '#52C41A', OFF: '#909399', DEFAULT: '#86909C' };
+const XXX_STATUS_COLOR_MAP: Record<string, string> = {
+  ON: '#52C41A',
+  OFF: '#909399',
+  DEFAULT: '#86909C',
+};
 export function xxxStatusToColor(status: Xxx_Status) {
-  return XXX_STATUS_COLOR_MAP[status as string] ?? XXX_STATUS_COLOR_MAP.DEFAULT ?? '#86909C';
+  return (
+    XXX_STATUS_COLOR_MAP[status as string] ??
+    XXX_STATUS_COLOR_MAP.DEFAULT ??
+    '#86909C'
+  );
 }
 export function xxxStatusToName(status?: Xxx_Status) {
-  const map: Record<string, string> = { ON: t('enum.xxx.status.ON'), OFF: t('enum.xxx.status.OFF') };
+  const map: Record<string, string> = {
+    ON: t('enum.xxx.status.ON'),
+    OFF: t('enum.xxx.status.OFF'),
+  };
   return map[status as string] ?? '';
 }
 ```
@@ -213,19 +276,22 @@ export function xxxStatusToName(status?: Xxx_Status) {
 
 ### Query Key 命名约定
 
-| 操作 | Query Key 格式 | 示例 |
-|---|---|---|
-| 列表 | `["list{Entity}s", query]` | `["listUsers", query]` |
-| 详情 | `["get{Entity}", req]` | `["getUser", { id: 1 }]` |
+| 操作 | Query Key 格式             | 示例                     |
+| ---- | -------------------------- | ------------------------ |
+| 列表 | `["list{Entity}s", query]` | `["listUsers", query]`   |
+| 详情 | `["get{Entity}", req]`     | `["getUser", { id: 1 }]` |
 
 ### PaginationQuery 使用模式
 
 ```typescript
-new PaginationQuery({ paging: { page: 1, pageSize: 20 } });                           // 基础分页
-new PaginationQuery({ paging: { page: 1, pageSize: 20 }, formValues: { status: 'ON' } }); // 带搜索
-new PaginationQuery({ orderBy: ['-created_at', 'name'] });                              // 带排序
-new PaginationQuery({ formValues: { status: 'ON' } });                                  // 不分页
-new PaginationQuery({ fieldMask: 'id,name,status' });                                   // 指定字段
+new PaginationQuery({ paging: { page: 1, pageSize: 20 } }); // 基础分页
+new PaginationQuery({
+  paging: { page: 1, pageSize: 20 },
+  formValues: { status: 'ON' },
+}); // 带搜索
+new PaginationQuery({ orderBy: ['-created_at', 'name'] }); // 带排序
+new PaginationQuery({ formValues: { status: 'ON' } }); // 不分页
+new PaginationQuery({ fieldMask: 'id,name,status' }); // 指定字段
 ```
 
 ---
@@ -243,7 +309,7 @@ views/app/{module}/
 ### 核心概念：Grid 的两套 Schema
 
 | 配置项 | 作用 | 位置 |
-|---|---|---|
+| --- | --- | --- |
 | `formOptions.schema` | **搜索表单**（表格上方的筛选区域） | 使用 `#/adapter/form` 的 VbenForm 组件 |
 | `gridOptions.columns` | **表格列**（数据展示区域） | 使用 VxeTable 的列配置 |
 
@@ -252,7 +318,7 @@ views/app/{module}/
 ### 搜索表单可用组件
 
 | component | 用途 | 关键 props |
-|---|---|---|
+| --- | --- | --- |
 | `Input` | 文本输入 | `placeholder`, `allowClear` |
 | `InputNumber` | 数字输入 | `placeholder`, `allowClear`, `defaultValue` |
 | `Select` | 下拉选择 | `options`, `showSearch`, `allowClear`, `filterOption` |
@@ -269,7 +335,7 @@ views/app/{module}/
 ### 表格列类型
 
 | 用法 | 配置方式 |
-|---|---|
+| --- | --- |
 | 序号列 | `{ type: 'seq' }` |
 | 普通文本列 | `{ title, field }` |
 | 嵌套对象字段 | `{ title, field: 'meta.title' }`（支持点号路径） |
@@ -285,12 +351,18 @@ views/app/{module}/
 ```html
 <!-- 状态 Tag -->
 <template #status="{ row }">
-  <a-tag :color="xxxStatusToColor(row.status)">{{ xxxStatusToName(row.status) }}</a-tag>
+  <a-tag :color="xxxStatusToColor(row.status)"
+    >{{ xxxStatusToName(row.status) }}</a-tag
+  >
 </template>
 
 <!-- 操作列 -->
 <template #action="{ row }">
-  <a-button type="link" :icon="h(LucideFilePenLine)" @click.stop="handleEdit(row)" />
+  <a-button
+    type="link"
+    :icon="h(LucideFilePenLine)"
+    @click.stop="handleEdit(row)"
+  />
   <a-popconfirm
     :cancel-text="$t('ui.button.cancel')"
     :ok-text="$t('ui.button.ok')"
@@ -310,7 +382,7 @@ views/app/{module}/
 const gridOptions: VxeGridProps<Xxx> = {
   toolbarConfig: { custom: true, export: true, refresh: true, zoom: true },
   exportConfig: {},
-  pagerConfig: {},                    // 启用分页（树形表格设 enabled: false）
+  pagerConfig: {}, // 启用分页（树形表格设 enabled: false）
   rowConfig: { isHover: true },
   height: 'auto',
   stripe: true,
@@ -326,7 +398,7 @@ const gridOptions: VxeGridProps<Xxx> = {
       },
     },
   },
-  columns: [ /* ... */ ],
+  columns: [/* ... */],
 };
 ```
 
@@ -340,7 +412,7 @@ const gridOptions: VxeGridProps<Xxx> = {
 const [BaseForm, baseFormApi] = useVbenForm({
   showDefaultActions: false,
   commonConfig: { componentProps: { class: 'w-full' } },
-  schema: [ /* ... */ ],
+  schema: [/* ... */],
 });
 ```
 
@@ -396,7 +468,7 @@ export default routes;
 ## Vben 框架 API 速查
 
 | API | 关键方法 |
-|---|---|
+| --- | --- |
 | **Page** | `<Page auto-content-height>` 必须包裹，禁止 `<div>` |
 | **Grid** | `gridApi.reload()`, `gridApi.grid?.setAllTreeExpand(true/false)` |
 | **Drawer** | `drawerApi.open/close/setData({create,row})/getData<T>()/setState({loading})` |
@@ -449,9 +521,8 @@ vxe-table 的巨型递归类型与 `DeepPartial` 展开做结构比较时极易�
 
 ## 常见错误与纠正
 
-
 | 错误做法 | 正确做法 |
-|---|---|
+| --- | --- |
 | 原生 `<span style="color:red">正常</span>` | `<a-tag :color="statusToColor(row.status)">` |
 | `window.confirm('确定删除?')` | `<a-popconfirm>` |
 | 原生 `<button>` | `<a-button type="primary/link">` |

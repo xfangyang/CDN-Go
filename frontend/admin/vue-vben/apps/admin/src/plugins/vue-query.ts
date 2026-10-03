@@ -1,4 +1,4 @@
-﻿import type { App } from 'vue';
+import type { App } from 'vue';
 import { defineAsyncComponent } from 'vue';
 
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query';

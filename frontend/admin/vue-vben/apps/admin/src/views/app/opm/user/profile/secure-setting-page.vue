@@ -1,4 +1,4 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import { Page } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
@@ -6,10 +6,9 @@ import { List } from 'ant-design-vue';
 
 import MfaManagement from './MfaManagement.vue';
 
+const emit = defineEmits<{ switchTab: [key: string] }>();
 const ListItem = List.Item;
 const ListItemMeta = List.Item.Meta;
-
-const emit = defineEmits<{ switchTab: [key: string] }>();
 
 // 密保问题/备用邮箱等演示条目已移除：后端无对应能力。
 // 手机/邮箱绑定状态展示在“账号绑定”页；修改密码入口跳转对应 tab。

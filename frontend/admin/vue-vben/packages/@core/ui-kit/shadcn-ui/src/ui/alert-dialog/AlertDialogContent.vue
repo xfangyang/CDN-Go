@@ -1,10 +1,9 @@
 <script setup lang="ts">
+import type { ClassType } from '@vben-core/typings';
 import type {
   AlertDialogContentEmits,
   AlertDialogContentProps,
 } from 'radix-vue';
-
-import type { ClassType } from '@vben-core/typings';
 
 import { computed, ref } from 'vue';
 
@@ -20,19 +19,19 @@ import AlertDialogOverlay from './AlertDialogOverlay.vue';
 
 const props = withDefaults(
   defineProps<
-    AlertDialogContentProps & {
+    {
       centered?: boolean;
       class?: ClassType;
       modal?: boolean;
       open?: boolean;
       overlayBlur?: number;
       zIndex?: number;
-    }
+    } & AlertDialogContentProps
   >(),
   { modal: true },
 );
 const emits = defineEmits<
-  AlertDialogContentEmits & { close: []; closed: []; opened: [] }
+  { close: []; closed: []; opened: [] } & AlertDialogContentEmits
 >();
 
 const delegatedProps = computed(() => {

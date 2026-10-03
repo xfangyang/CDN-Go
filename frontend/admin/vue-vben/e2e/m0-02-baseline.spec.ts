@@ -31,12 +31,16 @@ test('M0-02 real login, file upload, signed download and avatar upload', async (
     name: filename,
   });
   expect((await uploadResponse).status()).toBe(200);
-  const row = page.locator('.vxe-body--row').filter({ hasText: filename }).first();
+  const row = page
+    .locator('.vxe-body--row')
+    .filter({ hasText: filename })
+    .first();
   await expect(row).toBeVisible();
   await expect(row).toContainText('本地');
 
   const downloadResponse = page.waitForResponse(
-    (response) => new URL(response.url()).pathname === '/admin/v1/file/download',
+    (response) =>
+      new URL(response.url()).pathname === '/admin/v1/file/download',
   );
   await row.getByRole('button').first().click();
   const signedResponse = await downloadResponse;
@@ -68,7 +72,9 @@ test('M0-02 real login, file upload, signed download and avatar upload', async (
   const avatar = page.locator('.avatar-preview img');
   await expect(avatar).toBeVisible();
   await expect
-    .poll(() => avatar.evaluate((element: HTMLImageElement) => element.naturalWidth))
+    .poll(() =>
+      avatar.evaluate((element: HTMLImageElement) => element.naturalWidth),
+    )
     .toBeGreaterThan(0);
 });
 
@@ -79,7 +85,7 @@ test('M0-02 file list shows loading and empty states', async ({ page }) => {
   });
   await page.route('**/admin/v1/files?*', async (route) => {
     await waiting;
-    await route.fulfill({ json: { items: [], total: 0 } });
+    await route.fulfill({ json: { total: 0, items: [] } });
   });
   try {
     await openFiles(page);

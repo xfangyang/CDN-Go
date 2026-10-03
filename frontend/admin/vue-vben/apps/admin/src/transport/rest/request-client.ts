@@ -27,15 +27,15 @@ class RequestClient {
   // ==========================
   // 静态单例管理
   // ==========================
-  private static _instance: null | RequestClient = null; // eslint-disable-line no-use-before-define
-
-  private readonly instance: AxiosInstance;
+  private static _instance: null | RequestClient = null;
 
   /**
    * 错误消息提取函数（由应用层注入，接入 i18n；未注入时回退到 getDefaultErrorMsg）。
    * 仅基于 reason 翻译，不返回后端 message。
    */
   private readonly getErrorMsg: (error: unknown) => string;
+
+  private readonly instance: AxiosInstance;
 
   public addRequestInterceptor: InterceptorManager['addRequestInterceptor'];
 

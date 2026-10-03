@@ -30,7 +30,8 @@ export function useListDataAccessAuditLogs(
 ) {
   return useQuery({
     queryKey: ['listDataAccessAuditLogs', query],
-    queryFn: () => apiClient.dataAccessAuditLogService.List(query.toRawParams()),
+    queryFn: () =>
+      apiClient.dataAccessAuditLogService.List(query.toRawParams()),
     ...options,
   });
 }
@@ -38,7 +39,8 @@ export function useListDataAccessAuditLogs(
 export async function fetchListDataAccessAuditLogs(params: PaginationQuery) {
   return queryClient.fetchQuery({
     queryKey: ['listDataAccessAuditLogs', params],
-    queryFn: () => apiClient.dataAccessAuditLogService.List(params.toRawParams()),
+    queryFn: () =>
+      apiClient.dataAccessAuditLogService.List(params.toRawParams()),
     staleTime: 0,
     retry: 0,
   });
@@ -100,13 +102,13 @@ export const dataAccessAuditLogAccessTypeList = computed(() => [
 const DATA_ACCESS_AUDIT_LOG_ACCESS_TYPE_COLOR_MAP: Record<
   string,
   | 'blue'
-  | 'geekblue'
-  | 'red'
-  | 'green'
   | 'cyan'
-  | 'purple'
-  | 'magenta'
   | 'default'
+  | 'geekblue'
+  | 'green'
+  | 'magenta'
+  | 'purple'
+  | 'red'
 > = {
   SELECT: 'blue',
   INSERT: 'geekblue',
@@ -130,13 +132,13 @@ export function dataAccessAuditLogAccessTypeToColor(
   accessType: AccessType,
 ):
   | 'blue'
-  | 'geekblue'
-  | 'red'
-  | 'green'
   | 'cyan'
-  | 'purple'
+  | 'default'
+  | 'geekblue'
+  | 'green'
   | 'magenta'
-  | 'default' {
+  | 'purple'
+  | 'red' {
   return (
     DATA_ACCESS_AUDIT_LOG_ACCESS_TYPE_COLOR_MAP[accessType as string] ??
     'default'
@@ -175,12 +177,22 @@ export const dataAccessAuditLogCategoryList = computed(() => [
     value: 'SYSTEM_CONFIG',
     label: t('enum.dataAccessAuditLog.dataCategory.SYSTEM_CONFIG'),
   },
-  { value: 'UNKNOWN', label: t('enum.dataAccessAuditLog.dataCategory.UNKNOWN') },
+  {
+    value: 'UNKNOWN',
+    label: t('enum.dataAccessAuditLog.dataCategory.UNKNOWN'),
+  },
 ]);
 
 const DATA_ACCESS_AUDIT_LOG_CATEGORY_COLOR_MAP: Record<
   string,
-  'blue' | 'geekblue' | 'red' | 'green' | 'cyan' | 'purple' | 'orange' | 'default'
+  | 'blue'
+  | 'cyan'
+  | 'default'
+  | 'geekblue'
+  | 'green'
+  | 'orange'
+  | 'purple'
+  | 'red'
 > = {
   USER_DATA: 'blue',
   ORG_DATA: 'cyan',
@@ -193,15 +205,19 @@ const DATA_ACCESS_AUDIT_LOG_CATEGORY_COLOR_MAP: Record<
 
 export function dataAccessAuditLogCategoryToColor(
   category: string | undefined,
-): 'blue' | 'geekblue' | 'red' | 'green' | 'cyan' | 'purple' | 'orange' | 'default' {
-  return (
-    DATA_ACCESS_AUDIT_LOG_CATEGORY_COLOR_MAP[category ?? ''] ?? 'default'
-  );
+):
+  | 'blue'
+  | 'cyan'
+  | 'default'
+  | 'geekblue'
+  | 'green'
+  | 'orange'
+  | 'purple'
+  | 'red' {
+  return DATA_ACCESS_AUDIT_LOG_CATEGORY_COLOR_MAP[category ?? ''] ?? 'default';
 }
 
-export function dataAccessAuditLogCategoryToName(
-  category: string | undefined,
-) {
+export function dataAccessAuditLogCategoryToName(category: string | undefined) {
   if (!category) {
     return '';
   }

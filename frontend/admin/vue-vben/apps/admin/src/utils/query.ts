@@ -1,4 +1,4 @@
-﻿/**
+/**
  * 查询操作符类型
  */
 export type QueryOperator =
@@ -78,8 +78,7 @@ export interface LogicalQueryNode {
  * };
  */
 export type QueryRule =
-  | (BaseQueryCondition | LogicalQueryNode)[]
-  | LogicalQueryNode;
+  (BaseQueryCondition | LogicalQueryNode)[] | LogicalQueryNode;
 
 /**
  * 判断是否为纯对象

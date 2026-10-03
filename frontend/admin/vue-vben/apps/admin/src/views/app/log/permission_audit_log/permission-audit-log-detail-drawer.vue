@@ -18,12 +18,9 @@ const row = ref<auditservicev1_PermissionAuditLog>();
 const [Drawer, drawerApi] = useVbenDrawer({
   footer: false,
   onOpenChange(isOpen: boolean) {
-    if (isOpen) {
-      row.value =
-        drawerApi.getData<{ row: auditservicev1_PermissionAuditLog }>()?.row;
-    } else {
-      row.value = undefined;
-    }
+    row.value = isOpen
+      ? drawerApi.getData<{ row: auditservicev1_PermissionAuditLog }>()?.row
+      : undefined;
   },
 });
 </script>
@@ -41,9 +38,9 @@ const [Drawer, drawerApi] = useVbenDrawer({
           }}</span>
         </template>
         <Descriptions :column="2" bordered>
-          <DescriptionsItem
-            :label="$t('page.permissionAuditLog.createdAt')"
-          >{{ row?.createdAt || '-' }}</DescriptionsItem>
+          <DescriptionsItem :label="$t('page.permissionAuditLog.createdAt')">
+            {{ row?.createdAt || '-' }}
+          </DescriptionsItem>
           <DescriptionsItem :label="$t('page.permissionAuditLog.action')">
             <Tag
               v-if="row?.action"
@@ -53,31 +50,31 @@ const [Drawer, drawerApi] = useVbenDrawer({
             </Tag>
             <span v-else>-</span>
           </DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.permissionAuditLog.targetType')"
-          >{{ row?.targetType || '-' }}</DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.permissionAuditLog.targetId')"
-          >{{ row?.targetId || '-' }}</DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.permissionAuditLog.targetName')"
-          >{{ row?.targetName || '-' }}</DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.permissionAuditLog.operatorId')"
-          >{{ row?.operatorId ?? '-' }}</DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.permissionAuditLog.operatorName')"
-          >{{ row?.operatorName || '-' }}</DescriptionsItem>
+          <DescriptionsItem :label="$t('page.permissionAuditLog.targetType')">
+            {{ row?.targetType || '-' }}
+          </DescriptionsItem>
+          <DescriptionsItem :label="$t('page.permissionAuditLog.targetId')">
+            {{ row?.targetId || '-' }}
+          </DescriptionsItem>
+          <DescriptionsItem :label="$t('page.permissionAuditLog.targetName')">
+            {{ row?.targetName || '-' }}
+          </DescriptionsItem>
+          <DescriptionsItem :label="$t('page.permissionAuditLog.operatorId')">
+            {{ row?.operatorId ?? '-' }}
+          </DescriptionsItem>
+          <DescriptionsItem :label="$t('page.permissionAuditLog.operatorName')">
+            {{ row?.operatorName || '-' }}
+          </DescriptionsItem>
 
-          <DescriptionsItem
-            :label="$t('page.permissionAuditLog.ipAddress')"
-          >{{ row?.ipAddress || '-' }}</DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.permissionAuditLog.reason')"
-          >{{ row?.reason || '-' }}</DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.permissionAuditLog.requestId')"
-          >{{ row?.requestId || '-' }}</DescriptionsItem>
+          <DescriptionsItem :label="$t('page.permissionAuditLog.ipAddress')">
+            {{ row?.ipAddress || '-' }}
+          </DescriptionsItem>
+          <DescriptionsItem :label="$t('page.permissionAuditLog.reason')">
+            {{ row?.reason || '-' }}
+          </DescriptionsItem>
+          <DescriptionsItem :label="$t('page.permissionAuditLog.requestId')">
+            {{ row?.requestId || '-' }}
+          </DescriptionsItem>
         </Descriptions>
       </Card>
 
@@ -106,14 +103,10 @@ const [Drawer, drawerApi] = useVbenDrawer({
           }}</span>
         </template>
         <Descriptions :column="1" bordered>
-          <DescriptionsItem
-            :label="$t('page.permissionAuditLog.logHash')"
-          >
+          <DescriptionsItem :label="$t('page.permissionAuditLog.logHash')">
             <span class="hash-text">{{ row?.logHash || '-' }}</span>
           </DescriptionsItem>
-          <DescriptionsItem
-            :label="$t('page.permissionAuditLog.signature')"
-          >
+          <DescriptionsItem :label="$t('page.permissionAuditLog.signature')">
             <span class="hash-text">{{ row?.signature || '-' }}</span>
           </DescriptionsItem>
         </Descriptions>
@@ -128,16 +121,16 @@ const [Drawer, drawerApi] = useVbenDrawer({
 }
 
 .detail-pre {
-  margin: 0;
-  padding: 8px 12px;
   max-height: 260px;
+  padding: 8px 12px;
+  margin: 0;
   overflow: auto;
-  border-radius: 6px;
   font-size: 12px;
   line-height: 1.6;
-  white-space: pre-wrap;
   word-break: break-all;
+  white-space: pre-wrap;
   background-color: rgb(128 128 128 / 10%);
+  border-radius: 6px;
 }
 
 .hash-text {

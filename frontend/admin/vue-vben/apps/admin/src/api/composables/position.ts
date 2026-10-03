@@ -64,7 +64,9 @@ export function useCreatePosition(
 ) {
   return useMutation({
     mutationFn: (values) =>
-      apiClient.positionService.Create({ data: { ...values } as identityservicev1_Position }),
+      apiClient.positionService.Create({
+        data: { ...values } as identityservicev1_Position,
+      }),
     ...options,
   });
 }
@@ -126,7 +128,7 @@ export function membershipPositionStatusToName(status: any) {
 // 语义：ACTIVE=success，LEAVE/PROBATION=warning，其余/default=default。
 const MEMBERSHIP_POSITION_STATUS_COLOR_MAP: Record<
   string,
-  'success' | 'warning' | 'default'
+  'default' | 'success' | 'warning'
 > = {
   PROBATION: 'warning',
   ACTIVE: 'success',
@@ -139,7 +141,7 @@ const MEMBERSHIP_POSITION_STATUS_COLOR_MAP: Record<
 
 export function membershipPositionStatusToColor(
   status: Position_Status,
-): 'success' | 'warning' | 'default' {
+): 'default' | 'success' | 'warning' {
   return MEMBERSHIP_POSITION_STATUS_COLOR_MAP[status as string] ?? 'default';
 }
 
@@ -162,7 +164,7 @@ export function positionTypeToName(status: Position_Status) {
 // 不再需要 light/dark 双套调色板。theme 参数保留以维持调用签名兼容，但不再生效。
 const POSITION_TYPE_COLOR_MAP: Record<
   string,
-  'blue' | 'purple' | 'orange' | 'green' | 'cyan' | 'default'
+  'blue' | 'cyan' | 'default' | 'green' | 'orange' | 'purple'
 > = {
   REGULAR: 'blue',
   LEADER: 'purple',
@@ -176,6 +178,6 @@ const POSITION_TYPE_COLOR_MAP: Record<
 export function positionTypeToColor(
   positionType: Position_Type,
   _theme: 'dark' | 'light' = 'light',
-): 'blue' | 'purple' | 'orange' | 'green' | 'cyan' | 'default' {
+): 'blue' | 'cyan' | 'default' | 'green' | 'orange' | 'purple' {
   return POSITION_TYPE_COLOR_MAP[positionType as string] ?? 'default';
 }

@@ -60,8 +60,8 @@ export async function runImportFile(
     try {
       await createRow(mapped);
       imported += 1;
-    } catch (err: any) {
-      throw new Error(`row ${i}: ${err?.message ?? String(err)}`);
+    } catch (error: any) {
+      throw new Error(`row ${i}: ${error?.message ?? String(error)}`);
     }
   }
   return imported;

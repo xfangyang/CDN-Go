@@ -64,18 +64,16 @@ export function useGetLoginAuditLog(
 // 状态色使用 antd 预设状态名（由主题 token 驱动，亮/暗自动切换），替代原硬编码 hex 调色板。
 // 语义：SUCCESS/LOW=success，PARTIAL/LOCKED/SESSION_EXPIRED/KICKED_OUT/PASSWORD_RESET/MEDIUM=warning，
 // FAILED/HIGH=error，UNSPECIFIED/LOGOUT/default=default。
-type LoginAuditStatusColor = 'success' | 'error' | 'warning' | 'default';
+type LoginAuditStatusColor = 'default' | 'error' | 'success' | 'warning';
 
-const LOGIN_AUDIT_LOG_STATUS_COLOR_MAP: Record<
-  string,
-  LoginAuditStatusColor
-> = {
-  STATUS_UNSPECIFIED: 'default',
-  SUCCESS: 'success',
-  FAILED: 'error',
-  PARTIAL: 'warning',
-  LOCKED: 'warning',
-};
+const LOGIN_AUDIT_LOG_STATUS_COLOR_MAP: Record<string, LoginAuditStatusColor> =
+  {
+    STATUS_UNSPECIFIED: 'default',
+    SUCCESS: 'success',
+    FAILED: 'error',
+    PARTIAL: 'warning',
+    LOCKED: 'warning',
+  };
 
 const LOGIN_AUDIT_LOG_ACTION_TYPE_COLOR_MAP: Record<
   string,
@@ -116,9 +114,7 @@ export function getLoginAuditLogActionTypeColor(
 export function getLoginAuditLogRiskLevelColor(
   riskLevel: LoginAuditLog_RiskLevel,
 ): LoginAuditStatusColor {
-  return (
-    LOGIN_AUDIT_LOG_RISK_LEVEL_COLOR_MAP[riskLevel as string] ?? 'default'
-  );
+  return LOGIN_AUDIT_LOG_RISK_LEVEL_COLOR_MAP[riskLevel as string] ?? 'default';
 }
 
 export function loginAuditLogStatusToName(status: LoginAuditLog_Status) {
@@ -126,14 +122,14 @@ export function loginAuditLogStatusToName(status: LoginAuditLog_Status) {
     case 'FAILED': {
       return t('enum.loginAuditLog.status.FAILED');
     }
+    case 'LOCKED': {
+      return t('enum.loginAuditLog.status.LOCKED');
+    }
     case 'PARTIAL': {
       return t('enum.loginAuditLog.status.PARTIAL');
     }
     case 'SUCCESS': {
       return t('enum.loginAuditLog.status.SUCCESS');
-    }
-    case 'LOCKED': {
-      return t('enum.loginAuditLog.status.LOCKED');
     }
     default: {
       return '';

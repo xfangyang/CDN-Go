@@ -1,4 +1,4 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { Page, type VbenFormProps } from '@vben/common-ui';
@@ -87,7 +87,6 @@ const gridOptions: VxeGridProps<InternalMessageRecipient> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-
         let startTime: any;
         let endTime: any;
         if (

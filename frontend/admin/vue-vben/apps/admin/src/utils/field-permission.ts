@@ -8,7 +8,7 @@
 
 /** 从 "资源.字段" 串数组解析出指定资源的隐藏字段名集合 */
 export function parseResourceHiddenFields(
-  entries: string[] | undefined | null,
+  entries: null | string[] | undefined,
   resource: string,
 ): Set<string> {
   const result = new Set<string>();
@@ -24,7 +24,7 @@ export function parseResourceHiddenFields(
 
 /** 判断指定资源的某字段是否被隐藏 */
 export function isFieldHidden(
-  entries: string[] | undefined | null,
+  entries: null | string[] | undefined,
   resource: string,
   field: string,
 ): boolean {

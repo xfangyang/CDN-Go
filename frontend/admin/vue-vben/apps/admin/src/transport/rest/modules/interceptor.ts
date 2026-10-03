@@ -1,4 +1,4 @@
-﻿import type { AxiosInstance, AxiosResponse } from 'axios';
+import type { AxiosInstance, AxiosResponse } from 'axios';
 
 import type {
   RequestInterceptorConfig,

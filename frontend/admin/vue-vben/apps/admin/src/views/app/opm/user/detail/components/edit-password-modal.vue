@@ -1,4 +1,4 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
@@ -51,7 +51,6 @@ const [Modal, modalApi] = useVbenModal({
   },
 
   async onConfirm() {
-
     // 校验输入的数据
     const validate = await baseFormApi.validate();
     if (!validate.valid) {
@@ -100,7 +99,6 @@ const [Modal, modalApi] = useVbenModal({
       data.value = modalApi.getData<any>();
 
       setLoading(false);
-
     }
   },
 });

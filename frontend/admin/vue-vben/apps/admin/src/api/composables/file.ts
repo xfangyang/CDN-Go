@@ -63,7 +63,9 @@ export function useCreateFile(
 ) {
   return useMutation({
     mutationFn: (values) =>
-      apiClient.fileService.Create({ data: { ...values } as storageservicev1_File }),
+      apiClient.fileService.Create({
+        data: { ...values } as storageservicev1_File,
+      }),
     ...options,
   });
 }

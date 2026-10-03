@@ -1,7 +1,6 @@
+import type { Recordable } from '@vben-core/typings';
 import type { Arrayable } from '@vueuse/core';
 import type { FlattenedItem } from 'radix-vue';
-
-import type { Recordable } from '@vben-core/typings';
 
 export interface TreeProps {
   /** 单选时允许取消已有选项 */
@@ -47,6 +46,7 @@ export function treePropsDefaults() {
     autoCheckParent: true,
     bordered: false,
     checkStrictly: false,
+    childrenField: 'children',
     defaultExpandedKeys: () => [],
     defaultExpandedLevel: 0,
     disabled: false,
@@ -57,6 +57,5 @@ export function treePropsDefaults() {
     showIcon: true,
     transition: true,
     valueField: 'value',
-    childrenField: 'children',
   };
 }

@@ -1,4 +1,4 @@
-﻿import type { RouteRecordRaw } from 'vue-router';
+import type { RouteRecordRaw } from 'vue-router';
 
 import { BasicLayout } from '#/layouts';
 import { $t } from '#/locales';
@@ -54,8 +54,7 @@ const internal_message: RouteRecordRaw[] = [
           hideInMenu: true,
           authority: ['sys:platform_admin', 'sys:tenant_manager'],
         },
-        component: () =>
-          import('#/views/app/internal_message/inbox/index.vue'),
+        component: () => import('#/views/app/internal_message/inbox/index.vue'),
       },
     ],
   },

@@ -107,7 +107,7 @@ export function statusToColor(
 // ==============================
 
 // 语义：成功=success，失败=error（均由 antd 主题 token 驱动，暗黑自动切换）
-export function successToColor(success: boolean): 'success' | 'error' {
+export function successToColor(success: boolean): 'error' | 'success' {
   return success ? 'success' : 'error';
 }
 

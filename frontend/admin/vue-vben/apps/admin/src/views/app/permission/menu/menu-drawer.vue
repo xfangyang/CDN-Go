@@ -1,4 +1,4 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { ChangeEvent } from 'ant-design-vue/es/_util/EventInterface';
 
 import { computed, reactive, ref } from 'vue';
@@ -309,7 +309,6 @@ const [Drawer, drawerApi] = useVbenDrawer({
   },
 
   async onConfirm() {
-
     // 校验输入的数据
     const validate = await baseFormApi.validate();
     if (!validate.valid) {
@@ -323,13 +322,16 @@ const [Drawer, drawerApi] = useVbenDrawer({
 
     // 剔除纯 UI 字段（分割线），避免进入 updateMask 导致后端校验失败。
     // 注意 getValues() 返回的是响应式对象，delete 可能不生效，必须用解构拷贝
-    const { divider1: _ignoredDivider, divider2: _ignoredDivider2, ...menuValues } = values;
+    const {
+      divider1: _ignoredDivider,
+      divider2: _ignoredDivider2,
+      ...menuValues
+    } = values;
     const finalValues = { ...menuValues };
     if (!finalValues.parentId) {
       // 父级为空时删除键，避免 parentId:0 进 mask 触发后端外键违约
       delete finalValues.parentId;
     }
-
 
     try {
       await (data.value?.create

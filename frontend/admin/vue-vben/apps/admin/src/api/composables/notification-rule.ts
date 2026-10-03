@@ -185,11 +185,11 @@ export const notificationRuleChannelList = computed(() => [
 
 // 可新建的渠道：SMS 还没有投递实现，给个选了也发不出去的选项只会把人引向
 // 「配好了怎么没收到」，所以表单选项与搜索框都只出这三个（与 react 端 channelOptions 一致）。
-const RULE_OPTION_CHANNELS = ['EMAIL', 'INTERNAL', 'WEBHOOK'];
+const RULE_OPTION_CHANNELS = new Set(['EMAIL', 'INTERNAL', 'WEBHOOK']);
 
 export const notificationRuleChannelOptionList = computed(() =>
   notificationRuleChannelList.value.filter((item) =>
-    RULE_OPTION_CHANNELS.includes(item.value as string),
+    RULE_OPTION_CHANNELS.has(item.value as string),
   ),
 );
 
@@ -214,13 +214,7 @@ export function notificationRuleChannelToName(
 // 颜色与文案对应 react 端语义：异步=geekblue（"还没定案"）、同步=default；
 // 启用=success、停用=default（停用不是错误，是让那个事件报"没有启用路由规则"）。
 type RuleTagColor =
-  | 'blue'
-  | 'cyan'
-  | 'default'
-  | 'geekblue'
-  | 'green'
-  | 'purple'
-  | 'success';
+  'blue' | 'cyan' | 'default' | 'geekblue' | 'green' | 'purple' | 'success';
 
 const RULE_CHANNEL_COLOR_MAP: Record<string, RuleTagColor> = {
   EMAIL: 'blue',

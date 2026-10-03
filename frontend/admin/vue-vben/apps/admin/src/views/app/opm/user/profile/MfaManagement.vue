@@ -1,15 +1,15 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue';
 
-import { Button, Image, Input, Modal, notification } from 'ant-design-vue';
-
 import { $t } from '@vben/locales';
 
+import { Button, Image, Input, Modal, notification } from 'ant-design-vue';
+
 import {
-  useGetMfaStatus,
-  useStartEnrollMfa,
   useConfirmEnrollMfa,
   useDisableMfa,
+  useGetMfaStatus,
+  useStartEnrollMfa,
 } from '#/api/composables';
 
 // 已绑定的 TOTP 因子列表（不含 secret）
@@ -36,7 +36,9 @@ const startEnroll = useStartEnrollMfa({
       opId.value = resp.operationId ?? '';
       enrollVisible.value = true;
     } else {
-      notification.error({ message: $t('authentication.mfaEnrollStartFailed') });
+      notification.error({
+        message: $t('authentication.mfaEnrollStartFailed'),
+      });
     }
   },
   onError: (err: Error) =>
@@ -56,7 +58,9 @@ const confirmEnroll = useConfirmEnrollMfa({
     }
   },
   onError: (err: Error) =>
-    notification.error({ message: err.message || $t('authentication.mfaBindFailed') }),
+    notification.error({
+      message: err.message || $t('authentication.mfaBindFailed'),
+    }),
 });
 
 const disableMfa = useDisableMfa({
@@ -65,7 +69,9 @@ const disableMfa = useDisableMfa({
     refetch();
   },
   onError: (err: Error) =>
-    notification.error({ message: err.message || $t('authentication.mfaUnbindFailed') }),
+    notification.error({
+      message: err.message || $t('authentication.mfaUnbindFailed'),
+    }),
 });
 
 const handleStartEnroll = () => {
@@ -163,7 +169,9 @@ const handleUnbind = () => {
           @keyup.enter="handleConfirmEnroll"
         />
         <div class="enroll-footer">
-          <Button @click="closeEnroll">{{ $t('authentication.mfaCancel') }}</Button>
+          <Button @click="closeEnroll">
+            {{ $t('authentication.mfaCancel') }}
+          </Button>
           <Button
             type="primary"
             :loading="confirmEnroll.isPending.value"

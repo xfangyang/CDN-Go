@@ -1,4 +1,4 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { h } from 'vue';
@@ -17,8 +17,8 @@ import {
   PaginationQuery,
   useDeleteLanguage,
 } from '#/api';
-import { $t } from '#/locales';
 import TableExportButton from '#/components/TableExportButton.vue';
+import { $t } from '#/locales';
 
 import LanguageDrawer from './language-drawer.vue';
 
@@ -72,7 +72,6 @@ const gridOptions: VxeGridProps<dictservicev1_Language> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-
         return await fetchListLanguages(
           new PaginationQuery({
             paging: {
@@ -175,7 +174,6 @@ function handleEdit(row: any) {
 
 /* 删除 */
 async function handleDelete(row: any) {
-
   try {
     await deleteLanguage({ id: row.id });
 
@@ -199,7 +197,11 @@ async function handleDelete(row: any) {
         <a-button type="primary" class="mr-2" @click="handleCreate">
           {{ $t('page.language.button.create') }}
         </a-button>
-        <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="languages" />
+        <TableExportButton
+          :fetcher="exportFetcher"
+          :columns="gridOptions.columns"
+          filename="languages"
+        />
       </template>
       <template #isEnabled="{ row }">
         <a-tag :color="enableBoolToColor(row.isEnabled)">

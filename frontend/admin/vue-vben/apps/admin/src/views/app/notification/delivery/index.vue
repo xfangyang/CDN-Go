@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { notificationservicev1_NotificationDelivery as NotificationDelivery } from '#/api';
 
 import { Page, type VbenFormProps } from '@vben/common-ui';
 
@@ -15,9 +16,6 @@ import {
   notificationDeliveryStatusToColor,
   notificationDeliveryStatusToName,
   PaginationQuery,
-} from '#/api';
-import type {
-  notificationservicev1_NotificationDelivery as NotificationDelivery,
 } from '#/api';
 import { $t } from '#/locales';
 

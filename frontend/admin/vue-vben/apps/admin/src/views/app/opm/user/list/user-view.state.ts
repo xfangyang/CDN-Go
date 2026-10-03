@@ -1,14 +1,10 @@
-﻿import { defineStore } from 'pinia';
+import { defineStore } from 'pinia';
 
 import {
   type identityservicev1_ListOrgUnitResponse as ListOrgUnitResponse,
   type identityservicev1_ListUserResponse as ListUserResponse,
 } from '#/api';
-import {
-  fetchListOrgUnits,
-  fetchListUsers,
-  PaginationQuery,
-} from '#/api';
+import { fetchListOrgUnits, fetchListUsers, PaginationQuery } from '#/api';
 
 interface UserViewState {
   loading: boolean; // 加载状态
@@ -75,10 +71,7 @@ export const useUserViewStore = defineStore('user-view', {
           }),
         );
       } catch (error) {
-        console.error(
-          `获取组织[${this.currentOrgUnitId}]的用户失败:`,
-          error,
-        );
+        console.error(`获取组织[${this.currentOrgUnitId}]的用户失败:`, error);
         this.resetUserList();
       } finally {
         this.loading = false;
@@ -98,6 +91,5 @@ export const useUserViewStore = defineStore('user-view', {
     setCurrentOrgUnitId(orgUnitId: number | undefined) {
       this.currentOrgUnitId = orgUnitId;
     },
-
   },
 });

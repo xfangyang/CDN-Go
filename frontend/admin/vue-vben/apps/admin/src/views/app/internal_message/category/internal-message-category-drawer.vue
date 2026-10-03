@@ -1,4 +1,4 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import { computed, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
@@ -100,7 +100,6 @@ const [Drawer, drawerApi] = useVbenDrawer({
   },
 
   async onConfirm() {
-
     // 校验输入的数据
     const validate = await baseFormApi.validate();
     if (!validate.valid) {
@@ -115,11 +114,13 @@ const [Drawer, drawerApi] = useVbenDrawer({
     // InternalMessageCategory proto 没有 remark 字段，残留会进 updateMask 触发 invalid field mask 500
     const { remark: _ignoredRemark, ...categoryValues } = values;
 
-
     try {
       await (data.value?.create
         ? createMessageCategory(categoryValues)
-        : updateMessageCategory({ id: data.value.row.id, values: categoryValues }));
+        : updateMessageCategory({
+            id: data.value.row.id,
+            values: categoryValues,
+          }));
 
       notification.success({
         message: data.value?.create
@@ -148,7 +149,6 @@ const [Drawer, drawerApi] = useVbenDrawer({
       baseFormApi.setValues(data.value?.row);
 
       setLoading(false);
-
     }
   },
 });

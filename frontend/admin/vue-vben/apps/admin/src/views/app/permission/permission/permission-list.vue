@@ -1,4 +1,4 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { h, watch } from 'vue';
@@ -10,7 +10,6 @@ import { isEqual } from '@vben/utils';
 import { notification } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import TableExportButton from '#/components/TableExportButton.vue';
 import {
   statusList,
   statusToColor,
@@ -19,6 +18,7 @@ import {
   useSyncPermissions,
 } from '#/api';
 import { type permissionservicev1_Permission as Permission } from '#/api';
+import TableExportButton from '#/components/TableExportButton.vue';
 import { $t } from '#/locales';
 import { usePermissionViewStore } from '#/views/app/permission/permission/permission-view.state';
 
@@ -93,7 +93,6 @@ const gridOptions: VxeGridProps<Permission> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-
         return await permissionViewStore.fetchPermissionList(
           permissionViewStore.currentGroupId,
           page.currentPage,
@@ -135,7 +134,12 @@ const gridOptions: VxeGridProps<Permission> = {
 };
 
 const exportFetcher = (page: number, pageSize: number) =>
-  permissionViewStore.fetchPermissionList(permissionViewStore.currentGroupId, page, pageSize, {});
+  permissionViewStore.fetchPermissionList(
+    permissionViewStore.currentGroupId,
+    page,
+    pageSize,
+    {},
+  );
 
 const [Grid, gridApi] = useVbenVxeGrid({ gridOptions, formOptions });
 
@@ -161,7 +165,6 @@ function openDrawer(create: boolean, row?: any) {
 
 /* 创建 */
 function handleCreate() {
-
   openDrawer(true);
 }
 
@@ -172,7 +175,6 @@ function handleEdit(row: any) {
 
 /* 删除 */
 async function handleDelete(row: any) {
-
   try {
     await deletePermission({ id: row.id });
 
@@ -190,7 +192,6 @@ async function handleDelete(row: any) {
 
 /* 同步权限 */
 async function handleSyncPermissions() {
-
   try {
     await syncPermissions();
     permissionViewStore.reloadGroupList();
@@ -237,7 +238,11 @@ watch(
           {{ $t('page.permission.button.syncPermissions') }}
         </a-button>
       </a-popconfirm>
-          <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="export" />
+      <TableExportButton
+        :fetcher="exportFetcher"
+        :columns="gridOptions.columns"
+        filename="export"
+      />
     </template>
     <template #status="{ row }">
       <a-tag :color="statusToColor(row.status)">

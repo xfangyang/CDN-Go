@@ -48,7 +48,8 @@ export function useOperationActionDistribution(
 ) {
   return useQuery({
     queryKey: ['operationActionDistribution'],
-    queryFn: () => apiClient.dashboardService.GetOperationActionDistribution({}),
+    queryFn: () =>
+      apiClient.dashboardService.GetOperationActionDistribution({}),
     ...options,
   });
 }
@@ -65,4 +66,3 @@ export function useLoginStatusDistribution(
     ...options,
   });
 }
-

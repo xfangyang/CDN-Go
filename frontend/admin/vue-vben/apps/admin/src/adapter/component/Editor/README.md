@@ -64,15 +64,15 @@ const handleUploadImage = async (file: File): Promise<string> => {
     // 创建 FormData
     const formData = new FormData();
     formData.append('file', file);
-    
+
     // 调用上传接口
     const response = await fetch('/api/upload/image', {
       method: 'POST',
       body: formData,
     });
-    
+
     const data = await response.json();
-    
+
     if (data.success) {
       message.success('Image uploaded successfully');
       return data.url; // 返回图片 URL
@@ -121,23 +121,15 @@ export enum EditorType {
     <a-select-option :value="EditorType.MARKDOWN">
       Markdown Editor
     </a-select-option>
-    <a-select-option :value="EditorType.CODE">
-      Code Editor
-    </a-select-option>
-    <a-select-option :value="EditorType.JSON">
-      JSON Editor
-    </a-select-option>
+    <a-select-option :value="EditorType.CODE"> Code Editor </a-select-option>
+    <a-select-option :value="EditorType.JSON"> JSON Editor </a-select-option>
     <a-select-option :value="EditorType.PLAIN_TEXT">
       Plain Text Editor
     </a-select-option>
   </a-select>
 
   <!-- 编辑器 -->
-  <Editor
-    v-model="content"
-    :editor-type="editorType"
-    :height="600"
-  />
+  <Editor v-model="content" :editor-type="editorType" :height="600" />
 </template>
 ```
 
@@ -178,23 +170,13 @@ const handleUploadImage = async (file: File): Promise<string> => {
   />
 
   <!-- JSON 编辑器 -->
-  <JsonEditor
-    v-model="jsonData"
-    :height="500"
-  />
+  <JsonEditor v-model="jsonData" :height="500" />
 
   <!-- 代码编辑器 -->
-  <CodeEditor
-    v-model="code"
-    language="javascript"
-    :height="500"
-  />
+  <CodeEditor v-model="code" language="javascript" :height="500" />
 
   <!-- 纯文本编辑器 -->
-  <PlainTextEditor
-    v-model="text"
-    :height="500"
-  />
+  <PlainTextEditor v-model="text" :height="500" />
 </template>
 ```
 
@@ -203,7 +185,7 @@ const handleUploadImage = async (file: File): Promise<string> => {
 ### Editor 组件
 
 | Prop | 类型 | 默认值 | 说明 |
-|------|------|--------|------|
+| --- | --- | --- | --- |
 | modelValue | string | - | 编辑器内容（v-model） |
 | editorType | EditorType \| string | RICH_TEXT | 编辑器类型 |
 | height | string \| number | 500 | 编辑器高度 |
@@ -231,6 +213,7 @@ const handleUploadImage = async (file: File): Promise<string> => {
 ```
 
 **Tiptap Editor 功能特性：**
+
 - ✅ 标题（H1/H2/H3）、段落格式
 - ✅ 文本样式：加粗、斜体、删除线、下划线、行内代码
 - ✅ 上标、下标
@@ -250,7 +233,6 @@ const handleUploadImage = async (file: File): Promise<string> => {
 - ✅ 暗黑模式适配
 - ✅ 实时字数统计、光标位置显示
 
-
 ### Markdown 编辑器配置
 
 ```typescript
@@ -265,6 +247,7 @@ const handleUploadImage = async (file: File): Promise<string> => {
 ```
 
 **Markdown Editor 功能特性：**
+
 - ✅ Markdown 语法支持（标题、列表、引用、代码块等）
 - ✅ 实时预览（支持切换编辑/预览/双栏模式）
 - ✅ 工具栏：格式化、插入表格、链接、图片、Emoji
@@ -290,6 +273,7 @@ const handleUploadImage = async (file: File): Promise<string> => {
 ```
 
 **JSON Editor 功能特性：**
+
 - ✅ 树形视图展示
 - ✅ 语法高亮
 - ✅ 折叠/展开节点
@@ -312,6 +296,7 @@ const handleUploadImage = async (file: File): Promise<string> => {
 ```
 
 **Code Editor 功能特性：**
+
 - ✅ 多语言支持（JavaScript、TypeScript、JSON、HTML、CSS、Python 等）
 - ✅ 语法高亮
 - ✅ 代码补全
@@ -337,6 +322,7 @@ const handleUploadImage = async (file: File): Promise<string> => {
 ```
 
 **PlainText Editor 功能特性：**
+
 - ✅ 简洁轻量
 - ✅ 纯文本输入
 - ✅ 字符计数
@@ -345,13 +331,13 @@ const handleUploadImage = async (file: File): Promise<string> => {
 
 ## Events
 
-| Event | 参数 | 说明 |
-|-------|------|------|
-| update:modelValue | value: string | 内容更新 |
-| change | value: string | 内容变化 |
-| ready | editor?: any | 编辑器加载完成（部分编辑器返回实例） |
-| imageUpload | file: File | 图片上传事件（Tiptap/Markdown） |
-| error | error: Error | 错误事件（JSON 编辑器） |
+| Event             | 参数          | 说明                                 |
+| ----------------- | ------------- | ------------------------------------ |
+| update:modelValue | value: string | 内容更新                             |
+| change            | value: string | 内容变化                             |
+| ready             | editor?: any  | 编辑器加载完成（部分编辑器返回实例） |
+| imageUpload       | file: File    | 图片上传事件（Tiptap/Markdown）      |
+| error             | error: Error  | 错误事件（JSON 编辑器）              |
 
 ## 在 Post 编辑页面中的使用
 
@@ -441,18 +427,18 @@ const handleUploadImage = async (file: File): Promise<string> => {
   try {
     const formData = new FormData();
     formData.append('file', file);
-    
+
     const { data } = await axios.post('/api/upload/image', formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
     });
-    
+
     if (data.success) {
       message.success('图片上传成功');
       return data.url;
     }
-    
+
     throw new Error(data.message || '上传失败');
   } catch (error) {
     message.error(`图片上传失败: ${error.message}`);
@@ -487,7 +473,7 @@ const handleUploadImage = async (file: File): Promise<string> => {
   try {
     // 1. 获取 OSS 临时凭证
     const { data: credentials } = await axios.get('/api/oss/credentials');
-    
+
     // 2. 初始化 OSS 客户端
     const client = new OSS({
       region: credentials.region,
@@ -496,15 +482,15 @@ const handleUploadImage = async (file: File): Promise<string> => {
       stsToken: credentials.securityToken,
       bucket: credentials.bucket,
     });
-    
+
     // 3. 生成文件名
     const timestamp = Date.now();
     const ext = file.name.split('.').pop();
     const fileName = `images/${timestamp}.${ext}`;
-    
+
     // 4. 上传到 OSS
     const result = await client.put(fileName, file);
-    
+
     message.success('图片上传成功');
     return result.url;
   } catch (error) {
@@ -528,6 +514,7 @@ const handleUploadImage = async (file: File): Promise<string> => {
 Tiptap Editor 支持插入带语法高亮的代码块，使用 `lowlight` 的 `all` 预设支持 **200+ 种编程语言**：
 
 **常用语言列表（部分）：**
+
 - JavaScript, TypeScript, Python, Java, C++, C, C#
 - Go, Rust, PHP, Ruby, Swift, Kotlin
 - HTML, CSS, SCSS, Less, JSON, YAML, XML
@@ -535,6 +522,7 @@ Tiptap Editor 支持插入带语法高亮的代码块，使用 `lowlight` 的 `a
 - 以及其他 180+ 种语言
 
 **技术实现：**
+
 ```typescript
 import { all, createLowlight } from 'lowlight';
 // all 预设包含所有 200+ 种语言，无需额外注册
@@ -542,6 +530,7 @@ const lowlight = createLowlight(all);
 ```
 
 > **注意**：使用 `all` 预设会包含所有语言，打包体积较大（~500KB）。如果需要优化体积，可以改用 `common` 预设 + 按需注册：
+>
 > ```typescript
 > import { common, createLowlight } from 'lowlight';
 > import python from 'highlight.js/lib/languages/python';
@@ -552,12 +541,14 @@ const lowlight = createLowlight(all);
 **使用方式：**
 
 #### 方式 1：通过工具栏插入
+
 1. 点击工具栏中的"代码块"按钮（`</>`图标）
 2. 在弹出的对话框中选择编程语言
 3. 输入代码内容
 4. 点击确认插入
 
 #### 方式 2：直接在代码块内切换语言（推荐✨）
+
 1. 点击代码块进入编辑状态
 2. 在代码块右上角的下拉框中选择语言
 3. 语法高亮会自动更新
@@ -567,14 +558,12 @@ const lowlight = createLowlight(all);
 
 ```vue
 <template>
-  <TiptapEditor
-    v-model="content"
-    :height="600"
-  />
+  <TiptapEditor v-model="content" :height="600" />
 </template>
 ```
 
 **功能特性：**
+
 - ✅ 语法高亮显示（200+ 种语言）
 - ✅ **右上角内联语言选择器**（实时切换语言）
 - ✅ 使用等宽字体
@@ -587,6 +576,7 @@ const lowlight = createLowlight(all);
 Tiptap Editor 支持插入视频文件，支持常见的视频格式：
 
 **支持的视频格式：**
+
 - MP4 (H.264)
 - WebM
 - Ogg
@@ -600,6 +590,7 @@ Tiptap Editor 支持插入视频文件，支持常见的视频格式：
 4. 点击确认插入
 
 **功能特性：**
+
 - ✅ 支持多种视频格式
 - ✅ 自定义视频宽度
 - ✅ 响应式适配（自动调整高度）
@@ -613,19 +604,18 @@ Tiptap Editor 支持插入视频文件，支持常见的视频格式：
 
 ```vue
 <template>
-  <TiptapEditor
-    v-model="content"
-    :height="600"
-  />
+  <TiptapEditor v-model="content" :height="600" />
 </template>
 ```
 
 **视频URL示例：**
+
 - 相对路径：`/videos/sample.mp4`
 - 绝对路径：`https://example.com/video.mp4`
 - 本地上传：需配合视频上传功能使用
 
 **注意事项：**
+
 1. 视频文件需要可通过URL访问
 2. 建议使用 MP4 格式以获得最佳兼容性
 3. 大视频文件建议使用 CDN 或视频托管服务
@@ -636,6 +626,7 @@ Tiptap Editor 支持插入视频文件，支持常见的视频格式：
 Tiptap Editor 支持插入 iframe，用于嵌入外部内容如 YouTube 视频、Figma 设计、CodePen 演示等：
 
 **支持的内容类型：**
+
 - YouTube 视频
 - Figma 设计
 - CodePen 演示
@@ -652,6 +643,7 @@ Tiptap Editor 支持插入 iframe，用于嵌入外部内容如 YouTube 视频�
 6. 点击确认插入
 
 **功能特性：**
+
 - ✅ 支持多种嵌入式内容源
 - ✅ 自定义宽度（100%, 75%, 50%, 640px, 800px）
 - ✅ 自定义高度（300px, 500px, 100%）
@@ -677,6 +669,7 @@ Tiptap Editor 支持插入 iframe，用于嵌入外部内容如 YouTube 视频�
 - Google 文档：`https://docs.google.com/document/d/DOC_ID/preview`
 
 **注意事项：**
+
 1. 确保使用正确的 embed URL（不是普通链接）
 2. 某些服务可能需要登录或权限才能访问
 3. 嵌入内容的加载速度取决于源服务器
@@ -744,14 +737,14 @@ const handleUploadImage = async (file: File): Promise<string> => {
     message.error('只支持 JPG、PNG、GIF、WebP 格式的图片');
     throw new Error('Invalid file type');
   }
-  
+
   // 验证文件大小（5MB）
   const maxSize = 5 * 1024 * 1024;
   if (file.size > maxSize) {
     message.error('图片大小不能超过 5MB');
     throw new Error('File too large');
   }
-  
+
   // 执行上传
   // ...
 };

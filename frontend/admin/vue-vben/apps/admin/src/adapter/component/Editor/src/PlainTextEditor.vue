@@ -86,8 +86,8 @@ defineExpose({
   width: 100%;
   min-height: 300px;
   padding: 12px;
-  font-family: Monaco, Menlo, 'Ubuntu Mono', Consolas, source-code-pro,
-    monospace;
+  font-family:
+    Monaco, Menlo, 'Ubuntu Mono', Consolas, source-code-pro, monospace;
   font-size: 14px;
   line-height: 1.6;
   color: hsl(var(--foreground));

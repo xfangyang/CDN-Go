@@ -8,8 +8,6 @@ import type {
   identityservicev1_VerifyContactRequest,
 } from '#/api/generated/admin/service/v1';
 
-import { encryptPassword } from '#/utils';
-
 import {
   useMutation,
   type UseMutationOptions,
@@ -20,6 +18,7 @@ import {
 import { apiClient } from '#/api/client';
 import { queryClient } from '#/plugins/vue-query';
 import { makeUpdateMask } from '#/transport/rest';
+import { encryptPassword } from '#/utils';
 import { resolveFileUrl } from '#/utils/file-url';
 
 // 供非 Vue 上下文使用的纯函数

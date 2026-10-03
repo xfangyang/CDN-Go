@@ -1,12 +1,12 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { h } from 'vue';
 
 import { Page, useVbenDrawer, type VbenFormProps } from '@vben/common-ui';
 import { LucideEye } from '@vben/icons';
 
 import dayjs from 'dayjs';
-
-import { h } from 'vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -136,7 +136,6 @@ const gridOptions: VxeGridProps<PermissionAuditLog> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-
         let startTime: any;
         let endTime: any;
         if (
@@ -215,11 +214,11 @@ function handleView(row: PermissionAuditLog) {
 }
 
 // 导出全部：按当前条件聚合拉取（上限 1 万行）生成 CSV
-async function handleExportAll(info: { key: string | number }) {
+async function handleExportAll(info: { key: number | string }) {
   const format = String(info.key);
   if (format !== 'csv' && format !== 'xlsx') return;
   const pageSize = 1000;
-  const maxRows = 10000;
+  const maxRows = 10_000;
   const rows: any[] = [];
   for (let p = 1; rows.length < maxRows; p++) {
     const resp = await fetchListPermissionAuditLogs(
@@ -233,9 +232,13 @@ async function handleExportAll(info: { key: string | number }) {
   const cols = gridColumns
     .filter((c) => c.field)
     .map((c) => ({ title: c.title as string, key: c.field as string }));
-  await downloadTableFile(format, `permission-audit-logs-${Date.now()}`, cols, rows.slice(0, maxRows));
+  await downloadTableFile(
+    format,
+    `permission-audit-logs-${Date.now()}`,
+    cols,
+    rows.slice(0, maxRows),
+  );
 }
-
 </script>
 
 <template>
@@ -246,8 +249,12 @@ async function handleExportAll(info: { key: string | number }) {
           <a-button>{{ $t('ui.button.exportAll') }}</a-button>
           <template #overlay>
             <a-menu @click="handleExportAll">
-              <a-menu-item key="csv">{{ $t('ui.button.exportFormatCsv') }}</a-menu-item>
-              <a-menu-item key="xlsx">{{ $t('ui.button.exportFormatXlsx') }}</a-menu-item>
+              <a-menu-item key="csv">
+                {{ $t('ui.button.exportFormatCsv') }}
+              </a-menu-item>
+              <a-menu-item key="xlsx">
+                {{ $t('ui.button.exportFormatXlsx') }}
+              </a-menu-item>
             </a-menu>
           </template>
         </a-dropdown>
@@ -258,11 +265,7 @@ async function handleExportAll(info: { key: string | number }) {
         </a-tag>
       </template>
       <template #action="{ row }">
-        <a-button
-          type="link"
-          :icon="h(LucideEye)"
-          @click="handleView(row)"
-        />
+        <a-button type="link" :icon="h(LucideEye)" @click="handleView(row)" />
       </template>
     </Grid>
     <Drawer />

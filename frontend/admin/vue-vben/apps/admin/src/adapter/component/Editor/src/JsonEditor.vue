@@ -10,9 +10,10 @@ import {
 } from 'vue';
 
 import { preferences } from '@vben/preferences';
-import { $t } from '#/locales';
 
 import VueJsonEditor from 'json-editor-vue';
+
+import { $t } from '#/locales';
 
 // vanilla-jsoneditor 暗色主题通过内联 <style> 引入（间接依赖无法直接 import）
 
@@ -320,17 +321,6 @@ onUnmounted(() => {
 <style scoped>
 /* ============ 容器 ============ */
 .json-editor-container {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  border: 1px solid hsl(var(--border));
-  border-radius: 8px;
-  background-color: hsl(var(--background));
-  transition:
-    border-color 0.2s cubic-bezier(0.08, 0.82, 0.17, 1),
-    box-shadow 0.2s cubic-bezier(0.08, 0.82, 0.17, 1);
   /* vanilla-jsoneditor 内置 --jse-* 变量体系 */
   --jse-theme-color: hsl(var(--accent-lighter));
   --jse-theme-color-highlight: hsl(var(--accent));
@@ -339,6 +329,18 @@ onUnmounted(() => {
   --jse-button-primary-background: hsl(var(--primary) / 10%);
   --jse-button-primary-background-highlight: hsl(var(--primary) / 15%);
   --jse-button-primary-color: hsl(var(--primary));
+
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: hsl(var(--background));
+  border: 1px solid hsl(var(--border));
+  border-radius: 8px;
+  transition:
+    border-color 0.2s cubic-bezier(0.08, 0.82, 0.17, 1),
+    box-shadow 0.2s cubic-bezier(0.08, 0.82, 0.17, 1);
 }
 
 /* 聚焦态 */

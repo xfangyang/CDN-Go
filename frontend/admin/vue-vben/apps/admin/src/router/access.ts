@@ -38,7 +38,7 @@ async function generateAccess(options: GenerateMenuAndRoutesOptions) {
 
   // 后端模式: 先尝试从后端获取路由，如果为空或失败则降级到前端模式
   let effectiveMode = preferences.app.accessMode;
-  let cachedBackendRoutes: RouteRecordStringComponent[] | null = null;
+  let cachedBackendRoutes: null | RouteRecordStringComponent[] = null;
 
   if (effectiveMode === 'backend') {
     message.loading({

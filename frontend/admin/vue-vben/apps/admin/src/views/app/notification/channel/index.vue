@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { notification_channelservicev1_NotificationChannel as NotificationChannel } from '#/api/generated/admin/service/v1';
 
 import { reactive, ref } from 'vue';
 
@@ -17,9 +18,6 @@ import {
   useUpdateNotificationChannel,
 } from '#/api';
 import TableExportButton from '#/components/TableExportButton.vue';
-import type {
-  notification_channelservicev1_NotificationChannel as NotificationChannel,
-} from '#/api/generated/admin/service/v1';
 
 const { mutateAsync: createChannel } = useCreateNotificationChannel();
 const { mutateAsync: updateChannel } = useUpdateNotificationChannel();
@@ -62,16 +60,32 @@ const gridOptions: VxeGridProps<NotificationChannel> = {
   },
   columns: [
     { title: $t('ui.table.seq'), type: 'seq', width: 50 },
-    { title: $t('page.notificationChannel.name'), field: 'name', minWidth: 140 },
+    {
+      title: $t('page.notificationChannel.name'),
+      field: 'name',
+      minWidth: 140,
+    },
     {
       title: $t('page.notificationChannel.type'),
       field: 'type',
       width: 110,
       slots: { default: 'type' },
     },
-    { title: $t('page.notificationChannel.smtpHost'), field: 'smtpHost', minWidth: 150 },
-    { title: $t('page.notificationChannel.smtpPort'), field: 'smtpPort', width: 80 },
-    { title: $t('page.notificationChannel.smtpFrom'), field: 'smtpFrom', minWidth: 170 },
+    {
+      title: $t('page.notificationChannel.smtpHost'),
+      field: 'smtpHost',
+      minWidth: 150,
+    },
+    {
+      title: $t('page.notificationChannel.smtpPort'),
+      field: 'smtpPort',
+      width: 80,
+    },
+    {
+      title: $t('page.notificationChannel.smtpFrom'),
+      field: 'smtpFrom',
+      minWidth: 170,
+    },
     {
       title: $t('page.notificationChannel.smtpTls'),
       field: 'smtpTls',
@@ -153,7 +167,7 @@ function typeColor(type?: string): string {
 
 // 出站风格：值与后端 webhook_style.go 里的同一组字符串逐字相同（枚举按名字配对）。
 // 这一列可空，读到空值时按 CUSTOM 显示——它的实际行为就是 CUSTOM，写"自有方案"比 "-" 更像事实；
-//（本机实测：PG 加列带 DEFAULT，存量行已被回填成 'CUSTOM'，空值只剩直接写 SQL 置 NULL 的行。）
+// （本机实测：PG 加列带 DEFAULT，存量行已被回填成 'CUSTOM'，空值只剩直接写 SQL 置 NULL 的行。）
 // EMAIL 行没有这一列，才显示 "-"。
 function signStyleLabel(row: NotificationChannel): string {
   if (row.type !== 'WEBHOOK') return '-';
@@ -186,7 +200,8 @@ const WEBHOOK_TEMPLATE_VARS = [
   .join(' ');
 
 // 示例取自钉钉那一档的内置形状：留空时后端就发这个形状，示例只是提示"可以改写"。
-const WEBHOOK_TEMPLATE_EXAMPLE = '{"msgtype":"text","text":{"content":"{{title}}"}}';
+const WEBHOOK_TEMPLATE_EXAMPLE =
+  '{"msgtype":"text","text":{"content":"{{title}}"}}';
 
 // ============ 创建/编辑 ============
 const editOpen = ref(false);
@@ -214,11 +229,20 @@ function openCreate() {
   editMode.value = 'create';
   editingId.value = undefined;
   Object.assign(form, {
-    name: '', type: 'EMAIL', smtpHost: '', smtpPort: 587, smtpUsername: '',
-    password: '', smtpFrom: '', smtpTls: 'START_TLS',
-    webhookUrl: '', webhookSignStyle: 'CUSTOM', webhookPayloadTemplate: '',
+    name: '',
+    type: 'EMAIL',
+    smtpHost: '',
+    smtpPort: 587,
+    smtpUsername: '',
+    password: '',
+    smtpFrom: '',
+    smtpTls: 'START_TLS',
+    webhookUrl: '',
+    webhookSignStyle: 'CUSTOM',
+    webhookPayloadTemplate: '',
     webhookSecret: '',
-    enabled: true, remark: '',
+    enabled: true,
+    remark: '',
   });
   editOpen.value = true;
 }
@@ -326,7 +350,9 @@ async function handleDelete(row: NotificationChannel) {
     await gridApi.reload();
   } catch (error: any) {
     console.error('[notification-channel] delete failed', error);
-    notification.error({ message: error?.message || $t('ui.notification.delete_failed') });
+    notification.error({
+      message: error?.message || $t('ui.notification.delete_failed'),
+    });
   }
 }
 
@@ -342,7 +368,9 @@ async function handleToggleEnabled(row: NotificationChannel) {
     await gridApi.reload();
   } catch (error: any) {
     console.error('[notification-channel] toggle enabled failed', error);
-    notification.error({ message: error?.message || $t('ui.notification.update_failed') });
+    notification.error({
+      message: error?.message || $t('ui.notification.update_failed'),
+    });
   }
 }
 
@@ -366,7 +394,9 @@ async function handleTestSend() {
   testSaving.value = true;
   try {
     await sendTest({ id: testTarget.value.id, recipient: testRecipient.value });
-    notification.success({ message: $t('page.notificationChannel.testSendSuccess') });
+    notification.success({
+      message: $t('page.notificationChannel.testSendSuccess'),
+    });
     testOpen.value = false;
   } catch (error: any) {
     console.error('[notification-channel] test send failed', error);
@@ -386,10 +416,16 @@ async function handleTestSend() {
         <a-button type="primary" class="mr-2" @click="openCreate">
           {{ $t('page.notificationChannel.create') }}
         </a-button>
-        <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="notification-channels" />
+        <TableExportButton
+          :fetcher="exportFetcher"
+          :columns="gridOptions.columns"
+          filename="notification-channels"
+        />
       </template>
       <template #type="{ row }">
-        <a-tag v-if="row.type" :color="typeColor(row.type)">{{ typeLabel(row.type) }}</a-tag>
+        <a-tag v-if="row.type" :color="typeColor(row.type)">
+          {{ typeLabel(row.type) }}
+        </a-tag>
         <template v-else>-</template>
       </template>
       <template #tls="{ row }">{{ tlsLabel(row.smtpTls) }}</template>
@@ -401,13 +437,17 @@ async function handleTestSend() {
         <a-tag v-if="row.hasPassword" color="success">
           {{ $t('page.notificationChannel.passwordSet') }}
         </a-tag>
-        <a-tag v-else>{{ $t('page.notificationChannel.passwordNotSet') }}</a-tag>
+        <a-tag v-else>
+          {{ $t('page.notificationChannel.passwordNotSet') }}
+        </a-tag>
       </template>
       <template #hasWebhookSecret="{ row }">
         <a-tag v-if="row.hasWebhookSecret" color="success">
           {{ $t('page.notificationChannel.passwordSet') }}
         </a-tag>
-        <a-tag v-else>{{ $t('page.notificationChannel.passwordNotSet') }}</a-tag>
+        <a-tag v-else>
+          {{ $t('page.notificationChannel.passwordNotSet') }}
+        </a-tag>
       </template>
       <template #enabled="{ row }">
         <a-switch
@@ -446,7 +486,11 @@ async function handleTestSend() {
     <!-- 创建/编辑 -->
     <a-modal
       v-model:open="editOpen"
-      :title="editMode === 'create' ? $t('page.notificationChannel.create') : $t('page.notificationChannel.edit')"
+      :title="
+        editMode === 'create'
+          ? $t('page.notificationChannel.create')
+          : $t('page.notificationChannel.edit')
+      "
       :confirm-loading="editSaving"
       destroy-on-close
       @ok="handleSave"
@@ -505,7 +549,11 @@ async function handleTestSend() {
                这里不复制一份，否则两处会漂）。 -->
           <a-form-item
             :label="$t('page.notificationChannel.webhookPayloadTemplate')"
-            :help="$t('page.notificationChannel.webhookPayloadTemplateHint', { vars: WEBHOOK_TEMPLATE_VARS })"
+            :help="
+              $t('page.notificationChannel.webhookPayloadTemplateHint', {
+                vars: WEBHOOK_TEMPLATE_VARS,
+              })
+            "
           >
             <a-textarea
               v-model:value="form.webhookPayloadTemplate"
@@ -530,10 +578,18 @@ async function handleTestSend() {
         </template>
         <template v-else>
           <a-form-item :label="$t('page.notificationChannel.smtpHost')">
-            <a-input v-model:value="form.smtpHost" placeholder="smtp.example.com" />
+            <a-input
+              v-model:value="form.smtpHost"
+              placeholder="smtp.example.com"
+            />
           </a-form-item>
           <a-form-item :label="$t('page.notificationChannel.smtpPort')">
-            <a-input-number v-model:value="form.smtpPort" :min="1" :max="65535" class="w-full" />
+            <a-input-number
+              v-model:value="form.smtpPort"
+              :min="1"
+              :max="65535"
+              class="w-full"
+            />
           </a-form-item>
           <a-form-item :label="$t('page.notificationChannel.smtpUsername')">
             <a-input v-model:value="form.smtpUsername" />
@@ -552,7 +608,10 @@ async function handleTestSend() {
             />
           </a-form-item>
           <a-form-item :label="$t('page.notificationChannel.smtpFrom')">
-            <a-input v-model:value="form.smtpFrom" placeholder="noreply@example.com" />
+            <a-input
+              v-model:value="form.smtpFrom"
+              placeholder="noreply@example.com"
+            />
           </a-form-item>
           <a-form-item :label="$t('page.notificationChannel.smtpTls')">
             <a-select v-model:value="form.smtpTls">
@@ -581,7 +640,9 @@ async function handleTestSend() {
     <a-modal
       v-model:open="testOpen"
       :title="
-        $t('page.notificationChannel.testSendTitle', { name: testTarget?.name || '' })
+        $t('page.notificationChannel.testSendTitle', {
+          name: testTarget?.name || '',
+        })
       "
       :confirm-loading="testSaving"
       @ok="handleTestSend"

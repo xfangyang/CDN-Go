@@ -23,7 +23,8 @@ export function useListPolicyEvaluationLogs(
 ) {
   return useQuery({
     queryKey: ['listPolicyEvaluationLogs', query],
-    queryFn: () => apiClient.policyEvaluationLogService.List(query.toRawParams()),
+    queryFn: () =>
+      apiClient.policyEvaluationLogService.List(query.toRawParams()),
     ...options,
   });
 }
@@ -31,7 +32,8 @@ export function useListPolicyEvaluationLogs(
 export async function fetchListPolicyEvaluationLogs(params: PaginationQuery) {
   return queryClient.fetchQuery({
     queryKey: ['listPolicyEvaluationLogs', params],
-    queryFn: () => apiClient.policyEvaluationLogService.List(params.toRawParams()),
+    queryFn: () =>
+      apiClient.policyEvaluationLogService.List(params.toRawParams()),
     staleTime: 0,
     retry: 0,
   });

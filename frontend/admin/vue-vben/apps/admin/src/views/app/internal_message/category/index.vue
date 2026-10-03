@@ -1,4 +1,4 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { h } from 'vue';
@@ -17,8 +17,8 @@ import {
   PaginationQuery,
   useDeleteMessageCategory,
 } from '#/api';
-import { $t } from '#/locales';
 import TableExportButton from '#/components/TableExportButton.vue';
+import { $t } from '#/locales';
 
 import InternalMessageCategoryDrawer from './internal-message-category-drawer.vue';
 
@@ -120,7 +120,9 @@ const gridOptions: VxeGridProps<InternalMessageCategory> = {
 };
 
 const exportFetcher = (page: number, pageSize: number) =>
-  fetchListMessageCategories(new PaginationQuery({ paging: { page, pageSize } }));
+  fetchListMessageCategories(
+    new PaginationQuery({ paging: { page, pageSize } }),
+  );
 
 const [Grid, gridApi] = useVbenVxeGrid({ gridOptions, formOptions });
 
@@ -148,7 +150,6 @@ function openDrawer(create: boolean, row?: any) {
 
 /* 创建 */
 function handleCreate() {
-
   openDrawer(true);
 }
 
@@ -159,7 +160,6 @@ function handleEdit(row: any) {
 
 /* 删除 */
 async function handleDelete(row: any) {
-
   try {
     await deleteMessageCategory({ id: row.id });
 
@@ -183,7 +183,11 @@ async function handleDelete(row: any) {
         <a-button class="mr-2" type="primary" @click="handleCreate">
           {{ $t('page.internalMessageCategory.button.create') }}
         </a-button>
-        <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="im-categories" />
+        <TableExportButton
+          :fetcher="exportFetcher"
+          :columns="gridOptions.columns"
+          filename="im-categories"
+        />
       </template>
       <template #isEnabled="{ row }">
         <a-tag :color="enableBoolToColor(row.isEnabled)">

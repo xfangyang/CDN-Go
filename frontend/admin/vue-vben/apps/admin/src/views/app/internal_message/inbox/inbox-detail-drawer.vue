@@ -7,10 +7,11 @@ import type {
 import { computed, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
+import { useUserStore } from '@vben/stores';
 import { dateUtil } from '@vben/utils';
 
+import { notification, Spin } from 'ant-design-vue';
 import DOMPurify from 'dompurify';
-import { Spin } from 'ant-design-vue';
 
 import {
   fetchGetInternalMessage,
@@ -19,8 +20,6 @@ import {
   useMarkNotificationAsRead,
 } from '#/api';
 import { $t } from '#/locales';
-import { useUserStore } from '@vben/stores';
-import { notification } from 'ant-design-vue';
 
 const userStore = useUserStore();
 const { mutateAsync: markNotificationAsRead } = useMarkNotificationAsRead();
@@ -31,7 +30,9 @@ const row = ref<InternalMessageRecipient>();
 // 消息完整内容（含富文本正文）
 const detail = ref<InternalMessage>();
 
-const getTitle = computed(() => row.value?.title || $t('page.internalMessage.detail'));
+const getTitle = computed(
+  () => row.value?.title || $t('page.internalMessage.detail'),
+);
 
 /**
  * 富文本正文经 DOMPurify 净化后再渲染，避免存储型 XSS。
@@ -143,11 +144,11 @@ async function loadDetail() {
           </div>
         </div>
 
-        <div class="border-t border-border my-4" />
+        <div class="border-border my-4 border-t"></div>
 
         <!-- 正文（富文本，已净化） -->
         <!-- eslint-disable-next-line vue/no-v-html -->
-        <div class="message-detail__content" v-html="sanitizedContent" />
+        <div class="message-detail__content" v-html="sanitizedContent"></div>
       </div>
     </Spin>
   </Drawer>

@@ -1,15 +1,15 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { ActionDistributionResponse } from '#/api/generated/admin/service/v1';
 
 import { computed, ref, watch } from 'vue';
 
 import { $t } from '@vben/locales';
-import { usePreferences } from '@vben/preferences';
 import {
   EchartsUI,
   type EchartsUIType,
   useEcharts,
 } from '@vben/plugins/echarts';
+import { usePreferences } from '@vben/preferences';
 
 import { getSeriesColors } from './chart-theme';
 
@@ -25,26 +25,36 @@ const { isDark } = usePreferences();
 // 这里经 i18n 转成本地化文案展示，复用操作审计日志模块的 action.* 翻译。
 const actionLabel = (label?: string): string => {
   switch (label) {
-    case 'CREATE':
-      return $t('enum.operationAuditLog.action.CREATE');
-    case 'UPDATE':
-      return $t('enum.operationAuditLog.action.UPDATE');
-    case 'DELETE':
-      return $t('enum.operationAuditLog.action.DELETE');
-    case 'READ':
-      return $t('enum.operationAuditLog.action.READ');
-    case 'ASSIGN':
+    case 'ASSIGN': {
       return $t('enum.operationAuditLog.action.ASSIGN');
-    case 'UNASSIGN':
-      return $t('enum.operationAuditLog.action.UNASSIGN');
-    case 'EXPORT':
+    }
+    case 'CREATE': {
+      return $t('enum.operationAuditLog.action.CREATE');
+    }
+    case 'DELETE': {
+      return $t('enum.operationAuditLog.action.DELETE');
+    }
+    case 'EXPORT': {
       return $t('enum.operationAuditLog.action.EXPORT');
-    case 'IMPORT':
+    }
+    case 'IMPORT': {
       return $t('enum.operationAuditLog.action.IMPORT');
-    case 'OTHER':
+    }
+    case 'OTHER': {
       return $t('enum.operationAuditLog.action.OTHER');
-    default:
+    }
+    case 'READ': {
+      return $t('enum.operationAuditLog.action.READ');
+    }
+    case 'UNASSIGN': {
+      return $t('enum.operationAuditLog.action.UNASSIGN');
+    }
+    case 'UPDATE': {
+      return $t('enum.operationAuditLog.action.UPDATE');
+    }
+    default: {
       return label ?? '';
+    }
   }
 };
 const buildOption = (): any => {

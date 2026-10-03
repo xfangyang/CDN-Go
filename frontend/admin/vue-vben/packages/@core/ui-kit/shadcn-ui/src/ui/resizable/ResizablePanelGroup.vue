@@ -2,7 +2,6 @@
 import type { SplitterGroupEmits, SplitterGroupProps } from 'radix-vue';
 
 import type { HTMLAttributes } from 'vue';
-
 import { computed } from 'vue';
 
 import { cn } from '@vben-core/shared/utils';
@@ -10,7 +9,7 @@ import { cn } from '@vben-core/shared/utils';
 import { SplitterGroup, useForwardPropsEmits } from 'radix-vue';
 
 const props = defineProps<
-  SplitterGroupProps & { class?: HTMLAttributes['class'] }
+  { class?: HTMLAttributes['class'] } & SplitterGroupProps
 >();
 const emits = defineEmits<SplitterGroupEmits>();
 

@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type {
+  notificationservicev1_NotificationRule as NotificationRule,
   notificationservicev1_Channel as RuleChannel,
   notificationservicev1_EventType as RuleEventType,
-  notificationservicev1_NotificationRule as NotificationRule,
 } from '#/api';
 
 import { reactive, ref } from 'vue';
@@ -260,7 +260,9 @@ async function handleSave() {
 async function handleDelete(row: NotificationRule) {
   try {
     await deleteRule({ id: row.id });
-    notification.success({ message: $t('page.notificationRule.deleteSuccess') });
+    notification.success({
+      message: $t('page.notificationRule.deleteSuccess'),
+    });
     await gridApi.reload();
   } catch (error: any) {
     console.error('[notification-rule] delete failed', error);
@@ -310,8 +312,7 @@ async function handleTestDispatch() {
   } catch (error: any) {
     console.error('[notification-rule] test dispatch failed', error);
     notification.error({
-      message:
-        error?.message || $t('page.notificationRule.testDispatchFailed'),
+      message: error?.message || $t('page.notificationRule.testDispatchFailed'),
     });
   } finally {
     testSaving.value = false;
@@ -331,7 +332,10 @@ async function handleTestDispatch() {
         {{ notificationRuleEventTypeToName(row.eventType) || '-' }}
       </template>
       <template #channel="{ row }">
-        <a-tag v-if="row.channel" :color="notificationRuleChannelToColor(row.channel)">
+        <a-tag
+          v-if="row.channel"
+          :color="notificationRuleChannelToColor(row.channel)"
+        >
           {{ notificationRuleChannelToName(row.channel) }}
         </a-tag>
         <template v-else>-</template>
@@ -355,7 +359,11 @@ async function handleTestDispatch() {
           v-if="row.channel !== 'INTERNAL'"
           :title="$t('page.notificationRule.testDispatchHint')"
         >
-          <a-button type="link" size="small" @click.stop="openTestDispatch(row)">
+          <a-button
+            type="link"
+            size="small"
+            @click.stop="openTestDispatch(row)"
+          >
             {{ $t('page.notificationRule.testDispatch') }}
           </a-button>
         </a-tooltip>

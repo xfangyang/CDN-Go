@@ -71,7 +71,9 @@ export function useCreateLoginPolicy(
 ) {
   return useMutation({
     mutationFn: (values) =>
-      apiClient.loginPolicyService.Create({ data: { ...values } as authenticationservicev1_LoginPolicy }),
+      apiClient.loginPolicyService.Create({
+        data: { ...values } as authenticationservicev1_LoginPolicy,
+      }),
     ...options,
   });
 }
@@ -127,7 +129,7 @@ export const loginPolicyMethodList = computed(() => [
 // 类型分类色使用 antd 预设调色板名（由主题 token 驱动，亮/暗自动切换）。
 const LOGIN_POLICY_METHOD_COLOR_MAP: Record<
   string,
-  'blue' | 'orange' | 'red' | 'default'
+  'blue' | 'default' | 'orange' | 'red'
 > = {
   IP: 'blue',
   MAC: 'default',
@@ -139,7 +141,7 @@ const LOGIN_POLICY_METHOD_COLOR_MAP: Record<
 
 export function loginPolicyMethodToColor(
   methodName: LoginPolicy_Method,
-): 'blue' | 'orange' | 'red' | 'default' {
+): 'blue' | 'default' | 'orange' | 'red' {
   return LOGIN_POLICY_METHOD_COLOR_MAP[methodName as string] ?? 'default';
 }
 
@@ -153,7 +155,7 @@ export function loginPolicyTypeToName(typeName: LoginPolicy_Type) {
 // 'gray' 非预设色，改为 'default' 由主题 token 提供中性色。
 export function loginPolicyTypeToColor(
   typeName: LoginPolicy_Type,
-): 'red' | 'green' | 'default' {
+): 'default' | 'green' | 'red' {
   switch (typeName) {
     case 'BLACKLIST': {
       return 'red';

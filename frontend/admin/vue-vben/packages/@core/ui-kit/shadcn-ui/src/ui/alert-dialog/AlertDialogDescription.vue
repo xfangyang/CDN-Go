@@ -7,7 +7,7 @@ import { cn } from '@vben-core/shared/utils';
 
 import { AlertDialogDescription, useForwardProps } from 'radix-vue';
 
-const props = defineProps<AlertDialogDescriptionProps & { class?: any }>();
+const props = defineProps<{ class?: any } & AlertDialogDescriptionProps>();
 
 const delegatedProps = computed(() => {
   const { class: _, ...delegated } = props;

@@ -30,7 +30,8 @@ export function useListPermissionAuditLogs(
 ) {
   return useQuery({
     queryKey: ['listPermissionAuditLogs', query],
-    queryFn: () => apiClient.permissionAuditLogService.List(query.toRawParams()),
+    queryFn: () =>
+      apiClient.permissionAuditLogService.List(query.toRawParams()),
     ...options,
   });
 }
@@ -38,7 +39,8 @@ export function useListPermissionAuditLogs(
 export async function fetchListPermissionAuditLogs(params: PaginationQuery) {
   return queryClient.fetchQuery({
     queryKey: ['listPermissionAuditLogs', params],
-    queryFn: () => apiClient.permissionAuditLogService.List(params.toRawParams()),
+    queryFn: () =>
+      apiClient.permissionAuditLogService.List(params.toRawParams()),
     staleTime: 0,
     retry: 0,
   });
@@ -89,12 +91,7 @@ export const permissionAuditLogActionList = computed(() => [
 // 类型分类色使用 antd 预设调色板名（由主题 token 驱动，亮/暗自动切换）。
 const PERMISSION_AUDIT_LOG_ACTION_COLOR_MAP: Record<
   string,
-  | 'green'
-  | 'red'
-  | 'orange'
-  | 'blue'
-  | 'geekblue'
-  | 'default'
+  'blue' | 'default' | 'geekblue' | 'green' | 'orange' | 'red'
 > = {
   GRANT: 'green',
   REVOKE: 'red',
@@ -116,10 +113,8 @@ const PERMISSION_AUDIT_LOG_ACTION_COLOR_MAP: Record<
 
 export function permissionAuditLogActionToColor(
   action: PermissionAuditActionType,
-): 'green' | 'red' | 'orange' | 'blue' | 'geekblue' | 'default' {
-  return (
-    PERMISSION_AUDIT_LOG_ACTION_COLOR_MAP[action as string] ?? 'default'
-  );
+): 'blue' | 'default' | 'geekblue' | 'green' | 'orange' | 'red' {
+  return PERMISSION_AUDIT_LOG_ACTION_COLOR_MAP[action as string] ?? 'default';
 }
 
 export function permissionAuditLogActionToName(

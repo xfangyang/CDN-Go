@@ -29,6 +29,7 @@
   /* --vxe-ui-input-disabled-background-color: #262727; */
 
   /* loading */
+
   /* 这层底色摘掉：vxe 在每次装列 / 载数据时都会点亮遮罩（isColLoading / isRowLoading），
      那是内部状态、不受 proxyConfig.showLoading 与我们的 250ms 阈值管，留着就是每次刷新闪一下灰。
      真正该出现的加载态由 use-vxe-grid 的 #loading 槽按 delayedLoading 渲染，

@@ -57,7 +57,9 @@ export function useCreateLanguage(
 ) {
   return useMutation({
     mutationFn: (values) =>
-      apiClient.languageService.Create({ data: { ...values } as dictservicev1_Language }),
+      apiClient.languageService.Create({
+        data: { ...values } as dictservicev1_Language,
+      }),
     ...options,
   });
 }

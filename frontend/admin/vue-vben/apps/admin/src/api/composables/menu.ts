@@ -215,7 +215,7 @@ export function menuTypeToName(menuType: any): string {
 // 保留各类型区分度，避免硬编码 hex 在暗黑下产生刺眼浅色块。
 export function menuTypeToColor(
   menuType: Menu_Type,
-): 'red' | 'green' | 'blue' | 'purple' | 'default' {
+): 'blue' | 'default' | 'green' | 'purple' | 'red' {
   switch (menuType) {
     case 'BUTTON': {
       return 'red';

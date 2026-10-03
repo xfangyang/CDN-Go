@@ -1,5 +1,6 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { ImportField } from '#/utils/import';
 
 import { h, ref } from 'vue';
 
@@ -24,9 +25,8 @@ import {
 } from '#/api';
 import { type identityservicev1_Position as Position } from '#/api';
 import ImportModal from '#/components/ImportModal.vue';
-import type { ImportField } from '#/utils/import';
-import { $t } from '#/locales';
 import TableExportButton from '#/components/TableExportButton.vue';
+import { $t } from '#/locales';
 
 import PositionDrawer from './position-drawer.vue';
 
@@ -130,7 +130,6 @@ const gridOptions: VxeGridProps<Position> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-
         return await fetchListPositions(
           new PaginationQuery({
             paging: { page: page.currentPage, pageSize: page.pageSize },
@@ -226,7 +225,6 @@ function openDrawer(create: boolean, row?: any) {
 
 /* 创建 */
 function handleCreate() {
-
   openDrawer(true);
 }
 
@@ -237,7 +235,6 @@ function handleEdit(row: any) {
 
 /* 删除 */
 async function handleDelete(row: any) {
-
   try {
     await deletePosition({ id: row.id });
 
@@ -264,7 +261,11 @@ async function handleDelete(row: any) {
         <a-button class="mr-2" @click="importOpen = true">
           {{ $t('ui.import.title') }}
         </a-button>
-        <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="positions" />
+        <TableExportButton
+          :fetcher="exportFetcher"
+          :columns="gridOptions.columns"
+          filename="positions"
+        />
       </template>
       <template #status="{ row }">
         <a-tag :color="statusToColor(row.status)">

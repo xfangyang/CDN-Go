@@ -23,9 +23,9 @@ import {
   useSyncMenus,
 } from '#/api';
 import { type permissionservicev1_Menu as Menu } from '#/api';
-import { accessRoutes } from '#/router/routes';
-import { $t } from '#/locales';
 import TableExportButton from '#/components/TableExportButton.vue';
+import { $t } from '#/locales';
+import { accessRoutes } from '#/router/routes';
 import { getRandomColor } from '#/utils/color';
 
 import MenuDrawer from './menu-drawer.vue';
@@ -94,7 +94,6 @@ const gridOptions: VxeGridProps<Menu> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-
         return await fetchListMenus(
           new PaginationQuery({
             paging: { page: page.currentPage, pageSize: page.pageSize },
@@ -177,7 +176,6 @@ function openDrawer(create: boolean, row?: any) {
 
 /* 创建 */
 function handleCreate() {
-
   openDrawer(true);
 }
 
@@ -188,7 +186,6 @@ function handleEdit(row: any) {
 
 /* 删除 */
 async function handleDelete(row: any) {
-
   try {
     await deleteMenu({ id: row.id });
 
@@ -258,7 +255,11 @@ function normalizeAuthority(authority: unknown): string[] {
         <a-button class="mr-2" @click="collapseAll">
           {{ $t('ui.tree.collapse_all') }}
         </a-button>
-        <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="menus" />
+        <TableExportButton
+          :fetcher="exportFetcher"
+          :columns="gridOptions.columns"
+          filename="menus"
+        />
       </template>
       <template #title="{ row }">
         <div class="flex w-full items-center gap-1">

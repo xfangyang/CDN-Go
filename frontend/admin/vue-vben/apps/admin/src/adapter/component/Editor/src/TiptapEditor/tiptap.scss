@@ -1,4 +1,5 @@
 /* ============ CSS 变量（对接 Vben 框架主题系统） ============ */
+
 /*
  * 所有颜色统一通过 hsl(var(--xxx)) 引用框架 CSS 变量，
  * 亮/暗模式由框架自动切换，无需手动维护两套配色。
@@ -21,6 +22,7 @@
   /* 代码色系 */
   --tte-code-bg: hsl(var(--muted));
   --tte-code-text: hsl(var(--destructive));
+
   /* 代码块使用深色背景（亮暗模式统一，与 GitHub 风格一致） */
   --tte-codeblock-bg: hsl(222deg 47% 11%);
   --tte-codeblock-text: hsl(210deg 20% 98%);
@@ -62,15 +64,16 @@
   --tte-hl-meta: hsl(218deg 14% 71%);
   --tte-hl-built-in: hsl(39deg 67% 66%);
 
-  margin: 0 !important;
-  padding: 0 !important;
   box-sizing: border-box !important;
   display: flex !important;
   flex-direction: column !important;
   width: 100% !important;
   height: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
   overflow: hidden !important;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background-color: var(--tte-bg-primary);
   border: 1px solid var(--tte-border-primary) !important;
   border-radius: 8px !important;
@@ -98,8 +101,7 @@
   width: 100% !important;
   height: 100% !important;
   min-height: 0 !important;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
+  overflow: hidden auto !important;
   background-color: var(--tte-bg-primary) !important;
 }
 
@@ -109,21 +111,22 @@
   width: 100% !important;
   height: 100% !important;
   min-height: 260px;
-  padding: 16px 16px 40px 16px;
+  padding: 16px 16px 40px;
   font-size: 14px;
   line-height: 1.6;
   color: var(--tte-text-primary);
   word-wrap: break-word;
   white-space: pre-wrap;
+  cursor: text;
   background-color: transparent;
   outline: none;
-  cursor: text;
   transition:
     background-color 0.2s ease,
     color 0.2s ease !important;
 }
 
 /* Placeholder */
+
 /* prettier-ignore */
 .tiptap-editor-wrapper :deep(.ProseMirror p.is-editor-empty:first-child::before) {
   float: left;
@@ -157,7 +160,7 @@
 
 /* Paragraphs & Lists */
 .tiptap-editor-wrapper :deep(.ProseMirror p) {
-  margin: 0 0 8px 0;
+  margin: 0 0 8px;
 }
 
 .tiptap-editor-wrapper :deep(.ProseMirror ul),
@@ -203,7 +206,8 @@
 .tiptap-editor-wrapper
   :deep(.ProseMirror pre .code-block-language-selector select) {
   padding: 2px 20px 2px 8px;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-size: 11px;
   color: hsl(0deg 0% 65%);
   text-transform: uppercase;
@@ -418,8 +422,8 @@
   font-family: Monaco, Menlo, 'Courier New', monospace;
   font-size: 13px;
   line-height: 1.5;
-  resize: vertical;
   color: var(--tte-text-primary);
+  resize: vertical;
   background-color: var(--tte-bg-primary);
   border: 1px solid var(--tte-border-primary);
   border-radius: 4px;

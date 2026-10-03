@@ -1,4 +1,4 @@
-﻿import type { Router } from 'vue-router';
+import type { Router } from 'vue-router';
 
 import { DEFAULT_HOME_PATH, LOGIN_PATH } from '@vben/constants';
 import { preferences } from '@vben/preferences';
@@ -110,7 +110,10 @@ function setupAccessGuard(router: Router) {
     try {
       await dictStore.fetchAllDictEntries();
     } catch (error) {
-      console.warn('[Guard] 字典预加载失败，页面将以未翻译字典码降级渲染:', error);
+      console.warn(
+        '[Guard] 字典预加载失败，页面将以未翻译字典码降级渲染:',
+        error,
+      );
     }
 
     // 生成菜单和路由

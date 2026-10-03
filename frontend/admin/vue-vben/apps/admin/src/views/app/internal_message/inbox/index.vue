@@ -10,7 +10,6 @@ import { useUserStore } from '@vben/stores';
 import { notification } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import TableExportButton from '#/components/TableExportButton.vue';
 import { type internal_messageservicev1_InternalMessageRecipient as InternalMessageRecipient } from '#/api';
 import {
   fetchListUserInbox,
@@ -21,6 +20,7 @@ import {
   useDeleteNotificationFromInbox,
   useMarkNotificationAsRead,
 } from '#/api';
+import TableExportButton from '#/components/TableExportButton.vue';
 import { $t } from '#/locales';
 
 import InboxDetailDrawer from './inbox-detail-drawer.vue';
@@ -206,14 +206,18 @@ async function handleDelete(row: any) {
   <Page auto-content-height>
     <Grid :table-title="$t('page.user.detail.tab.internalMessage')">
       <template #toolbar-tools>
-        <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="export" />
+        <TableExportButton
+          :fetcher="exportFetcher"
+          :columns="gridOptions.columns"
+          filename="export"
+        />
       </template>
 
       <template #title="{ row }">
         <!-- 未读消息标题加粗，便于和已读区分 -->
         <span
           :class="{ 'font-semibold': row.status !== 'READ' }"
-          class="cursor-pointer hover:text-primary"
+          class="hover:text-primary cursor-pointer"
           @click="handleView(row)"
         >
           {{ row.title }}
@@ -225,11 +229,7 @@ async function handleDelete(row: any) {
         </a-tag>
       </template>
       <template #action="{ row }">
-        <a-button
-          type="link"
-          :icon="h(LucideEye)"
-          @click="handleView(row)"
-        />
+        <a-button type="link" :icon="h(LucideEye)" @click="handleView(row)" />
         <a-button
           v-if="row.status !== 'READ'"
           type="link"

@@ -1,4 +1,4 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { h } from 'vue';
@@ -22,8 +22,8 @@ import {
   PaginationQuery,
   useDeleteInternalMessage,
 } from '#/api';
-import { $t } from '#/locales';
 import TableExportButton from '#/components/TableExportButton.vue';
+import { $t } from '#/locales';
 
 import InternalMessageDrawer from './internal-message-drawer.vue';
 
@@ -119,7 +119,6 @@ const gridOptions: VxeGridProps<InternalMessage> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-
         return await fetchListInternalMessages(
           new PaginationQuery({
             paging: {
@@ -173,7 +172,9 @@ const gridOptions: VxeGridProps<InternalMessage> = {
 };
 
 const exportFetcher = (page: number, pageSize: number) =>
-  fetchListInternalMessages(new PaginationQuery({ paging: { page, pageSize } }));
+  fetchListInternalMessages(
+    new PaginationQuery({ paging: { page, pageSize } }),
+  );
 
 const [Grid, gridApi] = useVbenVxeGrid({ gridOptions, formOptions });
 
@@ -211,7 +212,6 @@ function handleEdit(row: any) {
 
 /* 删除 */
 async function handleDelete(row: any) {
-
   try {
     await deleteInternalMessage({ id: row.id });
 
@@ -235,7 +235,11 @@ async function handleDelete(row: any) {
         <a-button class="mr-2" type="primary" @click="handleCreate">
           {{ $t('page.internalMessage.button.create') }}
         </a-button>
-        <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="im-messages" />
+        <TableExportButton
+          :fetcher="exportFetcher"
+          :columns="gridOptions.columns"
+          filename="im-messages"
+        />
       </template>
       <template #status="{ row }">
         <a-tag :color="internalMessageStatusColor(row.status)">

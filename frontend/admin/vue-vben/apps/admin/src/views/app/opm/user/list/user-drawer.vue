@@ -1,8 +1,9 @@
-﻿<script lang="ts" setup>
+<script lang="ts" setup>
 import { computed, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
 import { $t } from '@vben/locales';
+import { useAccessStore } from '@vben/stores';
 
 import { notification } from 'ant-design-vue';
 
@@ -21,9 +22,7 @@ import {
   type identityservicev1_OrgUnit as OrgUnit,
   type identityservicev1_Position as Position,
 } from '#/api';
-import { useAccessStore } from '@vben/stores';
 import { parseResourceHiddenFields } from '#/utils';
-
 
 const { mutateAsync: createUser } = useCreateUser();
 const { mutateAsync: updateUser } = useUpdateUser();
@@ -137,7 +136,6 @@ const [BaseForm, baseFormApi] = useVbenForm({
           return result.items;
         },
         onChange: async (orgUnitId: any) => {
-
           if (!orgUnitId) {
             await baseFormApi.setValues(
               {
@@ -275,7 +273,6 @@ const [Drawer, drawerApi] = useVbenDrawer({
   },
 
   async onConfirm() {
-
     // 校验输入的数据
     const validate = await baseFormApi.validate();
     if (!validate.valid) {
@@ -287,7 +284,6 @@ const [Drawer, drawerApi] = useVbenDrawer({
 
     // 获取表单数据
     const values = await baseFormApi.getValues();
-
 
     try {
       // proto CreateUserRequest.password 是顶层字段，放在 data 里会被后端当成未设置。
@@ -334,7 +330,6 @@ const [Drawer, drawerApi] = useVbenDrawer({
       }
 
       setLoading(false);
-
     }
   },
 });

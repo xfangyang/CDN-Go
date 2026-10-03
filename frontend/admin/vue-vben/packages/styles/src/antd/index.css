@@ -86,10 +86,10 @@
 }
 
 html.dark {
-  --cdngo-primary-text: color-mix(in srgb, hsl(var(--primary)) 70%, #ffffff);
-  --cdngo-success-text: color-mix(in srgb, hsl(var(--success)) 90%, #ffffff);
-  --cdngo-warning-text: color-mix(in srgb, hsl(var(--warning)) 90%, #ffffff);
-  --cdngo-danger-text: color-mix(in srgb, hsl(var(--destructive)) 90%, #ffffff);
+  --cdngo-primary-text: color-mix(in srgb, hsl(var(--primary)) 70%, #fff);
+  --cdngo-success-text: color-mix(in srgb, hsl(var(--success)) 90%, #fff);
+  --cdngo-warning-text: color-mix(in srgb, hsl(var(--warning)) 90%, #fff);
+  --cdngo-danger-text: color-mix(in srgb, hsl(var(--destructive)) 90%, #fff);
 
   /* 暗色侧数字保持亮色：#22d3ee 在 L1 表面 9.82:1 */
   --metric-cyan: #22d3ee;
@@ -144,11 +144,11 @@ html:not(.dark) .ant-tag.ant-tag-orange {
 }
 
 html.dark .ant-tag.ant-tag-purple {
-  color: color-mix(in srgb, #854eca 80%, #ffffff) !important;
+  color: color-mix(in srgb, #854eca 80%, #fff) !important;
 }
 
 html.dark .ant-tag.ant-tag-geekblue {
-  color: color-mix(in srgb, #5273e0 80%, #ffffff) !important;
+  color: color-mix(in srgb, #5273e0 80%, #fff) !important;
 }
 
 /* 链接型按钮与危险文字按钮：暗色主色实测 2.85~2.90、danger 3.34~3.93 → 文字档 5.89 / 5.51 */

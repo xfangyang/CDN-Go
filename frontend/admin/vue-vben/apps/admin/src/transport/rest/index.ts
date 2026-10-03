@@ -1,4 +1,4 @@
-﻿export * from './captcha-headers';
+export * from './captcha-headers';
 export * from './pagination';
 export * from './preset-interceptors';
 export * from './request-api';

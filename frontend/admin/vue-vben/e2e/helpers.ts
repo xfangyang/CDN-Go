@@ -18,10 +18,15 @@ const execute = promisify(execFile);
 
 export async function readRuntime(): Promise<Runtime> {
   const runtime = JSON.parse(
-    await readFile(new URL('../.cache/m0-02/runtime.json', import.meta.url), 'utf8'),
+    await readFile(
+      new URL('../.cache/m0-02/runtime.json', import.meta.url),
+      'utf8',
+    ),
   ) as Runtime;
   if (
-    !['127.0.0.1', '[::1]', 'localhost'].includes(new URL(runtime.apiURL).hostname)
+    !['[::1]', '127.0.0.1', 'localhost'].includes(
+      new URL(runtime.apiURL).hostname,
+    )
   ) {
     throw new Error('M0-02 browser tests require an isolated local API');
   }
@@ -53,7 +58,9 @@ export async function login(page: Page): Promise<void> {
   ]);
   const answer = stdout.trim();
   if (!answer) {
-    throw new Error('The isolated captcha store has no answer for this request');
+    throw new Error(
+      'The isolated captcha store has no answer for this request',
+    );
   }
   await page.locator('input[autocomplete="username"]').fill(runtime.username);
   await page
@@ -67,7 +74,7 @@ export async function login(page: Page): Promise<void> {
       new URL(candidate.url()).pathname === '/admin/v1/login' &&
       candidate.request().method() === 'POST',
   );
-  await page.getByRole('button', { name: 'login', exact: true }).click();
+  await page.getByRole('button', { exact: true, name: 'login' }).click();
   expect((await loginResponse).status()).toBe(200);
   await expect(page).not.toHaveURL(/#\/auth\//);
 }
