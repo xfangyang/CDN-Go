@@ -24,14 +24,16 @@ export type PresetColorName = (typeof PRESET_COLORS)[number];
 const hashString = (str: string): number => {
   let hash = 0;
   for (let i = 0; i < str.length; i++) {
-    hash = str.charCodeAt(i) + ((hash << 5) - hash);
+    // Preserve UTF-16 code units so existing colors, including emoji, stay stable.
+    const codeUnit = str.slice(i, i + 1).codePointAt(0) ?? 0;
+    hash = codeUnit + ((hash << 5) - hash);
   }
   return Math.abs(hash);
 };
 
 export const getRandomColor = (str: string): PresetColorName => {
   const hue = hashString(str) % PRESET_COLORS.length;
-  return PRESET_COLORS[hue]!;
+  return PRESET_COLORS[hue] ?? PRESET_COLORS[0];
 };
 
 /**
@@ -40,5 +42,5 @@ export const getRandomColor = (str: string): PresetColorName => {
  */
 export const getCharColor = (char: string): PresetColorName => {
   const hue = hashString(char) % PRESET_COLORS.length;
-  return PRESET_COLORS[hue]!;
+  return PRESET_COLORS[hue] ?? PRESET_COLORS[0];
 };

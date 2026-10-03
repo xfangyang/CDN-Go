@@ -122,7 +122,7 @@ export function useConfirmEnrollMfa(
 
 export function useDisableMfa(
   options?: UseMutationOptions<
-    {},
+    Awaited<ReturnType<typeof disableMfa>>,
     Error,
     authenticationservicev1_DisableMFARequest
   >,

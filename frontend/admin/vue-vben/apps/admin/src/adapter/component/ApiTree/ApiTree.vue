@@ -131,15 +131,14 @@ function transformData(data: OptionsItem[]): OptionsItem[] {
       const tempKey = `temp-key-${index}-${Date.now()}`;
       console.warn(`自动生成临时key: ${tempKey}`);
     }
+    const valueKey = numberToString ? `${value}` : value;
     return {
       ...objectOmit(item, [labelField, valueField, childrenField]),
       title: get(item, labelField),
       // 确保key有效：优先用value，否则用临时key
       key:
         value !== undefined && value !== null
-          ? numberToString
-            ? `${value}`
-            : value
+          ? valueKey
           : `temp-key-${index}-${Date.now()}`,
       ...(childrenField && item[childrenField]
         ? { children: transformData(item[childrenField]) }

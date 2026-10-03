@@ -83,7 +83,7 @@ function hasOperatorSuffix(key: string): boolean {
     'search',
     'starts_with',
     'startswith',
-  ].includes(key.slice(idx + 2)!.toLowerCase());
+  ].includes(key.slice(idx + 2).toLowerCase());
 }
 
 export class PaginationQuery {
@@ -160,7 +160,7 @@ export class PaginationQuery {
     const fuzzy = Object.fromEntries(
       Object.entries(cleaned).map(([key, value]) => [
         typeof value === 'string' &&
-        !/(_id$|Id$|ID$|^id$)/.test(key) &&
+        !/_id$|Id$|ID$|^id$/.test(key) &&
         !hasOperatorSuffix(key)
           ? `${key}__contains`
           : key,
@@ -170,7 +170,11 @@ export class PaginationQuery {
 
     if (needCleanTenant) {
       // 删除租户相关字段 tenant_id 和 tenantId
-      const { tenant_id, tenantId, ...rest } = fuzzy as Record<string, unknown>;
+      const {
+        tenant_id: _tenant_id,
+        tenantId: _tenantId,
+        ...rest
+      } = fuzzy as Record<string, unknown>;
 
       // 过滤掉空对象
       if (Object.keys(rest).length === 0) {

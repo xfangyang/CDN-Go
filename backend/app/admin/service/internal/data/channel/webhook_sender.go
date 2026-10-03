@@ -283,7 +283,7 @@ func (s *WebhookSender) Send(ctx context.Context, req *SendRequest) (*SendReceip
 		return &SendReceipt{ChannelID: account.ID}, fmt.Errorf("webhook: build request for channel [%d] failed: %w", account.ID, err)
 	}
 	httpReq.Header.Set("Content-Type", "application/json; charset=utf-8")
-	httpReq.Header.Set("User-Agent", "go-wind-admin-notification/1.0")
+	httpReq.Header.Set("User-Agent", "cdn-go-notification/1.0")
 	if outbound.signatureHeader != "" {
 		httpReq.Header.Set(headerTimestamp, outbound.timestampHeader)
 		httpReq.Header.Set(headerSignature, outbound.signatureHeader)

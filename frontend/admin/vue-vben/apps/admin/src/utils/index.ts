@@ -136,7 +136,7 @@ export function extractLeafIds(
     for (const node of nodes) {
       if (node.children && node.children.length > 0) {
         collect(node.children);
-      } else if (typeof node.key === 'number' && !isNaN(node.key)) {
+      } else if (typeof node.key === 'number' && !Number.isNaN(node.key)) {
         leafIds.add(node.key);
       }
     }
@@ -144,7 +144,8 @@ export function extractLeafIds(
   collect(treeData);
   return checkedKeys
     .filter(
-      (v): v is number => typeof v === 'number' && !isNaN(v) && leafIds.has(v),
+      (v): v is number =>
+        typeof v === 'number' && !Number.isNaN(v) && leafIds.has(v),
     )
     .map(Number);
 }

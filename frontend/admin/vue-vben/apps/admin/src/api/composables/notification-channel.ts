@@ -54,7 +54,11 @@ export function useCreateNotificationChannel(
 
 export function useUpdateNotificationChannel(
   options?: UseMutationOptions<
-    {},
+    Awaited<
+      ReturnType<
+        typeof apiClient.notificationChannelService.UpdateNotificationChannel
+      >
+    >,
     Error,
     notification_channelservicev1_UpdateNotificationChannelRequest
   >,
@@ -72,7 +76,11 @@ export function useUpdateNotificationChannel(
 
 export function useDeleteNotificationChannel(
   options?: UseMutationOptions<
-    {},
+    Awaited<
+      ReturnType<
+        typeof apiClient.notificationChannelService.DeleteNotificationChannel
+      >
+    >,
     Error,
     notification_channelservicev1_DeleteNotificationChannelRequest
   >,
@@ -90,7 +98,9 @@ export function useDeleteNotificationChannel(
 
 export function useSendTestEmail(
   options?: UseMutationOptions<
-    {},
+    Awaited<
+      ReturnType<typeof apiClient.notificationChannelService.SendTestEmail>
+    >,
     Error,
     notification_channelservicev1_SendTestEmailRequest
   >,

@@ -12,8 +12,8 @@ defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'image-upload', event: Event): void;
-  (e: 'markdown-import', event: Event): void;
+  (e: 'imageUpload', event: Event): void;
+  (e: 'markdownImport', event: Event): void;
 }>();
 
 const fileInputRef = defineModel<File | undefined>('fileInputRef');
@@ -212,8 +212,8 @@ P
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2" stroke-width="2" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h8M12 8v8" /></svg>
       </button>
       <button type="button" class="tb" :title="$t('ui.editor.importMarkdown')" @click="actions.importMarkdown">MD</button>
-      <input ref="fileInputRef" type="file" accept="image/*" class="hidden" @change="emit('image-upload', $event)" />
-      <input ref="markdownInputRef" type="file" accept=".md,text/markdown" class="hidden" @change="emit('markdown-import', $event)" />
+      <input ref="fileInputRef" type="file" accept="image/*" class="hidden" @change="emit('imageUpload', $event)" />
+      <input ref="markdownInputRef" type="file" accept=".md,text/markdown" class="hidden" @change="emit('markdownImport', $event)" />
     </div>
   </div>
 </template>

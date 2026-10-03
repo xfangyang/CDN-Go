@@ -78,7 +78,9 @@ async function reloadMessages() {
   );
 
   // 整体替换而非 push，避免重复挂载/多次调用时同一批消息被累积进列表。
-  notifications.value = (resp.items ?? []).map(convertInternalMessageRecipient);
+  notifications.value = (resp.items ?? []).map((item) =>
+    convertInternalMessageRecipient(item),
+  );
 }
 
 /**

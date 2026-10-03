@@ -85,6 +85,7 @@ export const authenticateResponseInterceptor = ({
       if (client.isRefreshing) {
         config.__isRetryRequest = true;
         return new Promise((resolve, reject) => {
+          let timer: ReturnType<typeof setTimeout>;
           const callback = (newToken: string) => {
             clearTimeout(timer);
             // 刷新失败时队列会以空串唤醒：此时重发注定再吃 401，
@@ -100,7 +101,7 @@ export const authenticateResponseInterceptor = ({
             config.headers.Authorization = formatToken(newToken);
             resolve(client.request(config.url, { ...config }));
           };
-          const timer = setTimeout(() => {
+          timer = setTimeout(() => {
             client.refreshTokenQueue = client.refreshTokenQueue.filter(
               (cb) => cb !== callback,
             );

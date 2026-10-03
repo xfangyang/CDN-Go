@@ -253,12 +253,7 @@ function setLoading(loading: boolean) {
 }
 
 async function handleUploadImage(_file: File): Promise<string> {
-  try {
-    return '';
-  } catch (error) {
-    console.error('Image upload failed:', error);
-    return '';
-  }
+  return '';
 }
 </script>
 

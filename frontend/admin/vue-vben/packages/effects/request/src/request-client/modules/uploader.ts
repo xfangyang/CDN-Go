@@ -26,12 +26,11 @@ class FileUploader {
     // 手动写死会导致 boundary 丢失，后端无法解析请求体。
     // null 会覆盖客户端默认的 JSON 请求头，且不会作为请求头发送。
     // 仅删除调用方的值会让 Axios 在合并配置时重新带入默认值。
-    const headers: Record<string, any> = { ...config?.headers };
-    for (const key of Object.keys(headers)) {
-      if (key.toLowerCase() === 'content-type') {
-        delete headers[key];
-      }
-    }
+    const headers: Record<string, any> = Object.fromEntries(
+      Object.entries(config?.headers ?? {}).filter(
+        ([key]) => key.toLowerCase() !== 'content-type',
+      ),
+    );
     headers['Content-Type'] = null;
     const finalConfig: AxiosRequestConfig = { ...config, headers };
 

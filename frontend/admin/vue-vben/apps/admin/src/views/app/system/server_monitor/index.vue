@@ -125,9 +125,9 @@ function fmtUptime(seconds?: number | string): string {
           </DescriptionsItem>
           <DescriptionsItem :label="$t('page.serverMonitor.uptime')">
             {{ fmtUptime(go.uptimeSeconds) }}
-            <span v-if="go.startedAt"
-              >({{ formatDateTime(go.startedAt) }})</span
-            >
+            <span v-if="go.startedAt">
+              {{ `(${formatDateTime(go.startedAt)})` }}
+            </span>
           </DescriptionsItem>
         </Descriptions>
         <Empty v-else :description="$t('page.serverMonitor.noData')" />
@@ -151,9 +151,9 @@ function fmtUptime(seconds?: number | string): string {
 
       <p class="text-muted-foreground mt-4 text-sm">
         {{ $t('page.serverMonitor.disclaimer') }}
-        <span v-if="info?.collectedAt"
-          >({{ formatDateTime(info.collectedAt) }})</span
-        >
+        <span v-if="info?.collectedAt">
+          {{ `(${formatDateTime(info.collectedAt)})` }}
+        </span>
       </p>
     </template>
   </Page>

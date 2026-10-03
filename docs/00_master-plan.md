@@ -1425,7 +1425,7 @@ Linux x86_64，systemd：Ubuntu 22.04 和 24.04、Debian 12 和 13、Rocky Linux
 ### M0 工程基线与技术验证
 
 - [x] M0-01 初始化 `CDN-Go` 仓库：引入 GoWind（记录上游提交号到 `docs/decisions/0001-gowind-baseline.md`）；上游文档移到 `docs/gowind/`；拷贝本文为 `docs/00_master-plan.md`；写 `AGENTS.md`。（2026-10-03 已完成）
-- [ ] M0-02 裁剪底座：
+- [x] M0-02 裁剪底座：（2026-10-03 已完成，等待审查后再执行 M0-03）
   - 删除 `vue-element`、`react` 前端和 AI 模块（含 pgvector 依赖）。
   - 按 R-AUTH-07 和 R-AUTH-09 闲置多租户：实现租户号校验函数并接入登录和刷新令牌；关闭租户管理、租户套餐（`docs/gowind/plan_billing.md`）、租户到期扫描的入口和定时任务；隐藏角色的数据范围和字段权限配置界面。
   - 删除 GoWind 的脚本系统（`pkg/scripting` 及其管理页、钩子、脚本任务桥）和“自定义定时任务”管理功能（`sys_tasks` 的管理接口与页面）。GoWind 在代码中注册的系统任务（审计归档、通知派发与台账清扫）保留。

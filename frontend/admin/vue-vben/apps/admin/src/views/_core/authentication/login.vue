@@ -88,13 +88,6 @@ const formSchema = computed((): VbenFormSchema[] => {
         placeholder: $t('authentication.usernameTip'),
         autocomplete: 'username',
       },
-      dependencies: {
-        trigger(values) {
-          if (values.selectAccount) {
-          }
-        },
-        triggerFields: ['selectAccount'],
-      },
       fieldName: 'username',
       label: $t('authentication.username'),
       rules: z.string().min(1, { message: $t('authentication.usernameTip') }),

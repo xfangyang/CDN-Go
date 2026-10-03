@@ -82,7 +82,12 @@ async function loadDetail() {
     // 注意：用收件记录 id（recipientId），而非 messageId。
     const userId = userStore.userInfo?.id ?? 0;
     const recipientId = row.value?.id;
-    if (userId && recipientId != null && row.value?.status !== 'READ') {
+    if (
+      userId &&
+      recipientId !== null &&
+      recipientId !== undefined &&
+      row.value?.status !== 'READ'
+    ) {
       try {
         await markNotificationAsRead({
           userId,

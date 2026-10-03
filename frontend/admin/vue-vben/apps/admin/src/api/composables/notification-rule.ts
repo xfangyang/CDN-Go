@@ -95,7 +95,11 @@ export function useCreateNotificationRule(
  */
 export function useUpdateNotificationRule(
   options?: UseMutationOptions<
-    {},
+    Awaited<
+      ReturnType<
+        typeof apiClient.notificationRuleService.UpdateNotificationRule
+      >
+    >,
     Error,
     notificationservicev1_UpdateNotificationRuleRequest
   >,
@@ -112,7 +116,11 @@ export function useUpdateNotificationRule(
 
 export function useDeleteNotificationRule(
   options?: UseMutationOptions<
-    {},
+    Awaited<
+      ReturnType<
+        typeof apiClient.notificationRuleService.DeleteNotificationRule
+      >
+    >,
     Error,
     notificationservicev1_DeleteNotificationRuleRequest
   >,

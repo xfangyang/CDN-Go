@@ -3,3 +3,4 @@
 | 日期 | 任务编号 | 结果 | 验证命令 | 备注 |
 | --- | --- | --- | --- | --- |
 | 2026-10-03 | M0-01 | 完成 | 无（只调整目录和文档，未改代码） | 引入 GoWind 上游 `39e5b244`；上游文档移到 `docs/gowind/`；写入总体规格、AGENTS.md、决策记录 0001 |
+| 2026-10-03 | M0-02 | 完成，停止等待审查 | `go -C backend build ./...`；`pnpm --dir frontend/admin/vue-vben run check:type`（每类裁剪后均通过）；`make check`（退出 0） | 六类裁剪、本地存储、零租户校验、固定工具链与 CI 完成；U-002/003/004 按确认落实；自动格式独立提交；全量 Go lint 0 issues、Buf/生成一致性/前端 lint/类型检查通过，单测 287/287、Playwright 3/3；[验证记录](validation/M0-02.md)、[完整门禁输出](validation/M0-02-make-check.txt)；未进入 M0-03 |

@@ -30,7 +30,8 @@ test('M0-02 real login, file upload, signed download and avatar upload', async (
     mimeType: 'image/png',
     name: filename,
   });
-  expect((await uploadResponse).status()).toBe(200);
+  const completedUploadResponse = await uploadResponse;
+  expect(completedUploadResponse.status()).toBe(200);
   const row = page
     .locator('.vxe-body--row')
     .filter({ hasText: filename })
@@ -68,7 +69,8 @@ test('M0-02 real login, file upload, signed download and avatar upload', async (
     mimeType: 'image/png',
     name: 'm0-02-avatar.png',
   });
-  expect((await avatarResponse).status()).toBe(200);
+  const completedAvatarResponse = await avatarResponse;
+  expect(completedAvatarResponse.status()).toBe(200);
   const avatar = page.locator('.avatar-preview img');
   await expect(avatar).toBeVisible();
   await expect

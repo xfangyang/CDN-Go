@@ -23,7 +23,7 @@ const props = withDefaults(
     filename?: string;
     maxRows?: number;
   }>(),
-  { filename: 'export', maxRows: 10_000 },
+  { columns: () => [], filename: 'export', maxRows: 10_000 },
 );
 
 const emit = defineEmits<{

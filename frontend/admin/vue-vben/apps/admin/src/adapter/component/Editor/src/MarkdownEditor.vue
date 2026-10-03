@@ -150,11 +150,7 @@ const updateEditorHeight = () => {
   } else if (typeof props.height === 'string') {
     // 处理带px的字符串（如"800px"）
     const pxMatch = props.height.match(/^(\d+)px$/);
-    if (pxMatch) {
-      editorHeight.value = Number(pxMatch[1]);
-    } else {
-      editorHeight.value = 600; // 兜底
-    }
+    editorHeight.value = pxMatch ? Number(pxMatch[1]) : 600; // 兜底
   }
 };
 
@@ -346,6 +342,9 @@ html.dark .markdown-editor-wrapper .md-editor.md-editor-dark {
   --md-border-color: hsl(var(--accent-dark));
   --md-border-hover-color: hsl(var(--accent-darker));
   --md-border-active-color: hsl(var(--primary));
+
+  /* 编辑器外层背景 */
+  background-color: hsl(var(--background)) !important;
 }
 
 /* 工具栏背景 */
@@ -383,11 +382,6 @@ html.dark .markdown-editor-wrapper .md-editor.md-editor-dark .cm-content {
 }
 
 html.dark .markdown-editor-wrapper .md-editor.md-editor-dark .cm-editor {
-  background-color: hsl(var(--background)) !important;
-}
-
-/* 编辑器外层背景 */
-html.dark .markdown-editor-wrapper .md-editor.md-editor-dark {
   background-color: hsl(var(--background)) !important;
 }
 

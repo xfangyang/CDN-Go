@@ -23,6 +23,8 @@ import AccessKeyDrawer from './access-key-drawer.vue';
 
 const { mutateAsync: deleteAccessKey } = useDeleteAccessKey();
 
+const resetSecretValue = ref('');
+
 function copyResetSecret() {
   navigator.clipboard
     ?.writeText(resetSecretValue.value)
@@ -32,7 +34,6 @@ function copyResetSecret() {
 }
 const resetMutation = useResetAccessKeySecret();
 const resetSecretVisible = ref(false);
-const resetSecretValue = ref('');
 const resettingId = ref(0);
 
 const formOptions: VbenFormProps = {

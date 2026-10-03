@@ -30,7 +30,7 @@ export function useCreateAccessKey(
 
 export function useUpdateAccessKey(
   options?: UseMutationOptions<
-    {},
+    Awaited<ReturnType<typeof apiClient.accessKeyService.Update>>,
     Error,
     { id: number; values: Record<string, any> }
   >,
@@ -47,7 +47,11 @@ export function useUpdateAccessKey(
 }
 
 export function useDeleteAccessKey(
-  options?: UseMutationOptions<{}, Error, { id: number }>,
+  options?: UseMutationOptions<
+    Awaited<ReturnType<typeof apiClient.accessKeyService.Delete>>,
+    Error,
+    { id: number }
+  >,
 ) {
   return useMutation({
     mutationFn: (req: { id: number }) => apiClient.accessKeyService.Delete(req),

@@ -504,7 +504,7 @@ export const useAuthStore = defineStore('auth', () => {
   function _connectSSEServer() {
     const token = accessStore.accessToken ?? '';
     const userId = userStore.userInfo?.id;
-    if (!token || userId == null) {
+    if (!token || userId === null || userId === undefined) {
       console.warn('[SSE] No access token or userId, skip connection');
       return;
     }
@@ -521,7 +521,7 @@ export const useAuthStore = defineStore('auth', () => {
   function _reconnectSSEServer(): void {
     const token = accessStore.accessToken ?? '';
     const userId = userStore.userInfo?.id;
-    if (!token || userId == null) {
+    if (!token || userId === null || userId === undefined) {
       console.warn('[SSE] No access token or userId, skip reconnect');
       return;
     }

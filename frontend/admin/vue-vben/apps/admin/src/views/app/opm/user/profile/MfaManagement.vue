@@ -27,6 +27,14 @@ const secret = ref('');
 const opId = ref('');
 const confirmCode = ref('');
 
+const closeEnroll = () => {
+  enrollVisible.value = false;
+  qrUri.value = '';
+  secret.value = '';
+  opId.value = '';
+  confirmCode.value = '';
+};
+
 const startEnroll = useStartEnrollMfa({
   onSuccess: (resp: any) => {
     const totpResult = resp?.result?.totp ?? resp?.totp;
@@ -85,14 +93,6 @@ const handleConfirmEnroll = () => {
     operationId: opId.value,
     totpCode: confirmCode.value,
   } as any);
-};
-
-const closeEnroll = () => {
-  enrollVisible.value = false;
-  qrUri.value = '';
-  secret.value = '';
-  opId.value = '';
-  confirmCode.value = '';
 };
 
 const handleUnbind = () => {

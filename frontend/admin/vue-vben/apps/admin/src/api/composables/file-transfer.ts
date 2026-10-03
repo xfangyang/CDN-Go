@@ -110,7 +110,9 @@ export async function uploadFile(
 function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(reader.error ?? new Error('文件读取失败'));
+    reader.addEventListener('error', () =>
+      reject(reader.error ?? new Error('文件读取失败')),
+    );
     reader.addEventListener('load', () => {
       const dataUrl = String(reader.result ?? '');
       const idx = dataUrl.indexOf('base64,');

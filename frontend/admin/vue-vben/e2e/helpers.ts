@@ -75,7 +75,8 @@ export async function login(page: Page): Promise<void> {
       candidate.request().method() === 'POST',
   );
   await page.getByRole('button', { exact: true, name: 'login' }).click();
-  expect((await loginResponse).status()).toBe(200);
+  const completedLoginResponse = await loginResponse;
+  expect(completedLoginResponse.status()).toBe(200);
   await expect(page).not.toHaveURL(/#\/auth\//);
 }
 
