@@ -1,0 +1,93 @@
+{
+  "stats": {
+    "users": "Users",
+    "visits": "Visits",
+    "downloads": "Downloads",
+    "usage": "Usage",
+    "totalUsers": "Total Users",
+    "totalVisits": "Total Visits",
+    "totalDownloads": "Total Downloads",
+    "totalUsage": "Total Usage",
+    "total": "Total",
+    "userCount": "Total Users",
+    "roleCount": "Total Roles",
+    "todayLoginCount": "Today's Logins",
+    "todayOperationCount": "Today's Operation Audits"
+  },
+  "charts": {
+    "visitTrend": "Visit Trend",
+    "monthlyVisits": "Monthly Visits",
+    "visitCount": "Visit Count",
+    "visitSource": "Visit Source",
+    "loginTrend": "Login Trend",
+    "operationActionDistribution": "Operation Action Distribution",
+    "loginStatusDistribution": "Login Success/Failure Ratio"
+  },
+  "sources": {
+    "searchEngine": "Search Engine",
+    "directAccess": "Direct Access",
+    "emailMarketing": "Email Marketing",
+    "allianceAdvertising": "Alliance Advertising"
+  },
+  "categories": {
+    "outsourcing": "Outsourcing",
+    "remote": "Remote",
+    "customization": "Customization",
+    "technicalSupport": "Technical Support"
+  },
+  "devices": {
+    "webpage": "Webpage",
+    "other": "Other",
+    "thirdParty": "Third Party",
+    "client": "Client",
+    "ipad": "iPad",
+    "mobile": "Mobile"
+  },
+  "data": {
+    "visit": "Visit",
+    "trend": "Trend",
+    "monthlyVisitCount": "Monthly Visits"
+  },
+  "months": {
+    "jan": "Jan",
+    "feb": "Feb",
+    "mar": "Mar",
+    "apr": "Apr",
+    "may": "May",
+    "jun": "Jun",
+    "jul": "Jul",
+    "aug": "Aug",
+    "sep": "Sep",
+    "oct": "Oct",
+    "nov": "Nov",
+    "dec": "Dec"
+  },
+  "aiInsights": {
+    "title": "Security & Anomaly Insights",
+    "subtitle": "24h audit trail · behavior pattern mining",
+    "generate": "Scan now",
+    "regenerate": "Rescan",
+    "empty": "Click \"Scan now\" to mine the last 24h of audit details for anomalies.",
+    "noAnomaly": "No anomalous behavior patterns detected in the last 24 hours.",
+    "failed": "Scan failed",
+    "assessment": "AI Assessment",
+    "generatedAt": "Generated at {{time}}",
+    "alerts": {
+      "bruteForce": {
+        "title": "Possible credential guessing: {{count}} failed logins for account {{username}} in 24h",
+        "detail": "Last failure from IP {{ip}}. Verify whether it was the account owner; reset the password and temporarily block the source if needed."
+      },
+      "nightOps": {
+        "title": "Off-hours activity: account {{username}} ran {{count}} operations between 00:00-06:00 local time",
+        "detail": "Late-night activity deviates from normal patterns. If this was not a planned change window, check with the account owner."
+      },
+      "failedOps": {
+        "title": "Clustered failures: account {{username}} had {{count}} failed operations ({{total}} total) in 24h",
+        "detail": "Repeated failures may indicate missing permissions or probing. Review the failed resources and reasons in the operation log."
+      },
+      "sensitiveOps": {
+        "title": "{{count}} sensitive operations detected (delete/export/authorization changes)"
+      }
+    }
+  }
+}

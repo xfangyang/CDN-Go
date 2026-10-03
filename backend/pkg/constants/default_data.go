@@ -1,0 +1,1154 @@
+package constants
+
+import (
+	"strconv"
+	"time"
+
+	"github.com/tx7do/go-utils/timeutil"
+	"github.com/tx7do/go-utils/trans"
+
+	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
+	configV1 "go-wind-admin/api/gen/go/config/service/v1"
+	dictV1 "go-wind-admin/api/gen/go/dict/service/v1"
+	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
+	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
+	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
+
+	passwordPolicy "go-wind-admin/pkg/password"
+)
+
+const (
+	// DefaultAdminUserName 系统初始化默认管理员用户名
+	DefaultAdminUserName = "admin"
+
+	// DefaultUserPassword 系统初始化默认密码（管理员与普通用户统一，须满足
+	// pkg/password 复杂度策略：≥8位且至少3类字符——种子凭证经 prepareCredential
+	// 入库时会做复杂度校验，不达标会被拒、初始化半途而废，admin 从此无法登录）
+	DefaultUserPassword = "Abcd@1234"
+
+	// PlatformTenantID 平台管理员租户ID
+	PlatformTenantID = uint32(0)
+)
+
+// DefaultPermissionGroups 系统初始化默认权限组数据
+var DefaultPermissionGroups = []*permissionV1.PermissionGroup{
+	{
+		//Id:        trans.Ptr(uint32(1)),
+		Name:      trans.Ptr("系统管理"),
+		Path:      trans.Ptr("/"),
+		Module:    trans.Ptr(SystemPermissionModule),
+		SortOrder: trans.Ptr(uint32(1)),
+		Status:    trans.Ptr(permissionV1.PermissionGroup_ON),
+	},
+	{
+		//Id:        trans.Ptr(uint32(2)),
+		ParentId:  trans.Ptr(uint32(1)),
+		Name:      trans.Ptr("系统权限"),
+		Path:      trans.Ptr("/1/2/"),
+		Module:    trans.Ptr(SystemPermissionModule),
+		SortOrder: trans.Ptr(uint32(1)),
+		Status:    trans.Ptr(permissionV1.PermissionGroup_ON),
+	},
+	{
+		//Id:        trans.Ptr(uint32(3)),
+		ParentId:  trans.Ptr(uint32(1)),
+		Name:      trans.Ptr("租户管理"),
+		Path:      trans.Ptr("/1/3/"),
+		Module:    trans.Ptr(SystemPermissionModule),
+		SortOrder: trans.Ptr(uint32(2)),
+		Status:    trans.Ptr(permissionV1.PermissionGroup_ON),
+	},
+	{
+		//Id:        trans.Ptr(uint32(4)),
+		ParentId:  trans.Ptr(uint32(1)),
+		Name:      trans.Ptr("审计管理"),
+		Path:      trans.Ptr("/1/4/"),
+		Module:    trans.Ptr(SystemPermissionModule),
+		SortOrder: trans.Ptr(uint32(3)),
+		Status:    trans.Ptr(permissionV1.PermissionGroup_ON),
+	},
+	{
+		//Id:        trans.Ptr(uint32(5)),
+		ParentId:  trans.Ptr(uint32(1)),
+		Name:      trans.Ptr("安全策略"),
+		Path:      trans.Ptr("/1/5/"),
+		Module:    trans.Ptr(SystemPermissionModule),
+		SortOrder: trans.Ptr(uint32(4)),
+		Status:    trans.Ptr(permissionV1.PermissionGroup_ON),
+	},
+}
+
+// DefaultPermissions 系统初始化默认权限数据
+var DefaultPermissions = []*permissionV1.Permission{
+	{
+		//Id:          trans.Ptr(uint32(1)),
+		GroupId:     trans.Ptr(uint32(2)),
+		Name:        trans.Ptr("访问后台"),
+		Description: trans.Ptr("允许用户访问系统后台管理界面"),
+		Code:        trans.Ptr(SystemAccessBackendPermissionCode),
+		Status:      trans.Ptr(permissionV1.Permission_ON),
+	},
+	{
+		//Id:          trans.Ptr(uint32(2)),
+		GroupId:     trans.Ptr(uint32(2)),
+		Name:        trans.Ptr("平台管理员权限"),
+		Description: trans.Ptr("拥有系统所有功能的操作权限，可管理租户、用户、角色及所有资源"),
+		Code:        trans.Ptr(SystemPlatformAdminPermissionCode),
+		Status:      trans.Ptr(permissionV1.Permission_ON),
+		// 后台左侧菜单读的是「角色 → 权限 → sys_permission_menus」这条链（GetNavigation 无超管绕过），
+		// 所以 DefaultMenus 里加一行还不够，新菜单必须同时出现在这里，否则播种出来的平台管理员看不见它。
+		// 已部署实例的权限行早已存在、这段不会再跑，须在「权限管理」里勾上新菜单。
+		MenuIds: []uint32{
+			1, 2, 3, 4, 5, 6,
+			10, 11, 12,
+			20, 21, 22, 23, 24,
+			30, 31, 32, 33, 34,
+			40, 41, 42,
+			50, 51, 52, 53, 54, 55, 56, 57,
+			60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71,
+			72, 73, 74,
+			80, 81, 82, 83, 84,
+		},
+		ApiIds: []uint32{
+			1, 2, 3, 4, 5, 6, 7, 8, 9,
+			10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+			20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
+			30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
+			40, 41, 42, 43, 44, 45, 46, 47, 48, 49,
+			50, 51, 52, 53, 54, 55, 56, 57, 58, 59,
+			60, 61, 62, 63, 64, 65, 66, 67, 68, 69,
+			70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+			80, 81, 82, 83, 84, 85, 86, 87, 88, 89,
+			90, 91, 92, 93, 94, 95, 96, 97, 98, 99,
+			100, 101, 102, 103, 104, 105, 106, 107, 108, 109,
+			110, 111, 112, 113, 114, 115, 116, 117, 118, 119,
+			120, 121, 122, 123, 124, 125, 126, 127, 128, 129,
+			130, 131, 132, 133, 134, 135, 136,
+		},
+	},
+	{
+		//Id:          trans.Ptr(uint32(3)),
+		GroupId:     trans.Ptr(uint32(3)),
+		Name:        trans.Ptr("租户管理员权限"),
+		Description: trans.Ptr("拥有租户内所有功能的操作权限，可管理用户、角色及租户内所有资源"),
+		Code:        trans.Ptr(SystemTenantManagerPermissionCode),
+		Status:      trans.Ptr(permissionV1.Permission_ON),
+		MenuIds: []uint32{
+			1, 2,
+			20, 21, 22, 23, 24,
+			30, 32, 33, 34,
+			40, 41,
+			50, 51,
+			60, 61, 62, 63,
+		},
+		ApiIds: []uint32{
+			1, 2, 3, 4, 5, 6, 7, 8, 9,
+			10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+			20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
+			30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
+			40, 41, 42, 43, 44, 45, 46, 47, 48, 49,
+			50, 51, 52, 53, 54, 55, 56, 57, 58, 59,
+			60, 61, 62, 63, 64, 65, 66, 67, 68, 69,
+			70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+			80, 81, 82, 83, 84, 85, 86, 87, 88, 89,
+			90, 91, 92, 93, 94, 95, 96, 97, 98, 99,
+			100, 101, 102, 103, 104, 105, 106, 107, 108, 109,
+			110, 111, 112, 113, 114, 115, 116, 117, 118, 119,
+			120, 121, 122, 123, 124, 125, 126, 127, 128,
+		},
+	},
+
+	{
+		//Id:          trans.Ptr(uint32(4)),
+		GroupId:     trans.Ptr(uint32(3)),
+		Name:        trans.Ptr("管理租户"),
+		Description: trans.Ptr("允许创建/修改/删除租户"),
+		Code:        trans.Ptr(SystemManageTenantsPermissionCode),
+		Status:      trans.Ptr(permissionV1.Permission_ON),
+	},
+	{
+		//Id:          trans.Ptr(uint32(5)),
+		GroupId:     trans.Ptr(uint32(4)),
+		Name:        trans.Ptr("查看审计日志"),
+		Description: trans.Ptr("允许查看系统操作日志"),
+		Code:        trans.Ptr(SystemAuditLogsPermissionCode),
+		Status:      trans.Ptr(permissionV1.Permission_ON),
+	},
+}
+
+// DefaultRoles 系统初始化默认角色数据
+var DefaultRoles = []*permissionV1.Role{
+	{
+		//Id:          trans.Ptr(uint32(1)),
+		Name:        trans.Ptr(DefaultPlatformAdminRoleName),
+		Code:        trans.Ptr(PlatformAdminRoleCode),
+		Status:      trans.Ptr(permissionV1.Role_ON),
+		Description: trans.Ptr("拥有系统所有功能的操作权限，可管理租户、用户、角色及所有资源"),
+		IsProtected: trans.Ptr(true),
+		Type:        trans.Ptr(permissionV1.Role_SYSTEM),
+		SortOrder:   trans.Ptr(uint32(1)),
+		Permissions: []uint32{1, 2, 4},
+	},
+	{
+		//Id:          trans.Ptr(uint32(2)),
+		Name:        trans.Ptr(DefaultTenantManagerRoleName + "模板"),
+		Code:        trans.Ptr(TenantAdminTemplateRoleCode),
+		Status:      trans.Ptr(permissionV1.Role_ON),
+		Description: trans.Ptr("租户管理员角色，拥有租户内所有功能的操作权限，可管理用户、角色及租户内所有资源"),
+		IsProtected: trans.Ptr(true),
+		Type:        trans.Ptr(permissionV1.Role_TEMPLATE),
+		SortOrder:   trans.Ptr(uint32(2)),
+		Permissions: []uint32{1, 3},
+	},
+}
+
+// DefaultRoleMetadata 系统初始化默认角色元数据
+var DefaultRoleMetadata = []*permissionV1.RoleMetadata{
+	{
+		//Id:              trans.Ptr(uint32(1)),
+		RoleId:          trans.Ptr(uint32(1)),
+		IsTemplate:      trans.Ptr(false),
+		TemplateVersion: trans.Ptr(int32(1)),
+		Scope:           permissionV1.RoleMetadata_PLATFORM.Enum(),
+		SyncPolicy:      permissionV1.RoleMetadata_AUTO.Enum(),
+	},
+	{
+		//Id:              trans.Ptr(uint32(2)),
+		RoleId:          trans.Ptr(uint32(2)),
+		IsTemplate:      trans.Ptr(true),
+		TemplateFor:     trans.Ptr(TenantAdminRoleCode),
+		TemplateVersion: trans.Ptr(int32(1)),
+		Scope:           permissionV1.RoleMetadata_TENANT.Enum(),
+		SyncPolicy:      permissionV1.RoleMetadata_AUTO.Enum(),
+	},
+}
+
+// DefaultUsers 系统初始化默认用户数据
+var DefaultUsers = []*identityV1.User{
+	{
+		//Id:       trans.Ptr(uint32(1)),
+		TenantId: trans.Ptr(uint32(0)),
+		Username: trans.Ptr(DefaultAdminUserName),
+		Realname: trans.Ptr("喵个咪"),
+		Nickname: trans.Ptr("鹳狸猿"),
+		Region:   trans.Ptr("中国"),
+		Email:    trans.Ptr("admin@gmail.com"),
+	},
+}
+
+// DefaultUserCredentials 系统初始化默认用户凭证数据
+var DefaultUserCredentials = []*authenticationV1.UserCredential{
+	{
+		UserId:         trans.Ptr(uint32(1)),
+		TenantId:       trans.Ptr(uint32(0)),
+		IdentityType:   authenticationV1.UserCredential_USERNAME.Enum(),
+		Identifier:     trans.Ptr(DefaultAdminUserName),
+		CredentialType: authenticationV1.UserCredential_PASSWORD_HASH.Enum(),
+		Credential:     trans.Ptr(DefaultUserPassword),
+		IsPrimary:      trans.Ptr(true),
+		Status:         authenticationV1.UserCredential_ENABLED.Enum(),
+	},
+}
+
+// DefaultUserRoles 系统初始化默认用户角色关系数据
+var DefaultUserRoles = []*permissionV1.UserRole{
+	{
+		UserId:    trans.Ptr(uint32(1)),
+		TenantId:  trans.Ptr(uint32(0)),
+		RoleId:    trans.Ptr(uint32(1)),
+		IsPrimary: trans.Ptr(true),
+		Status:    permissionV1.UserRole_ACTIVE.Enum(),
+	},
+}
+
+// DefaultMemberships 系统初始化默认用户成员关系数据
+var DefaultMemberships = []*identityV1.Membership{
+	{
+		UserId:    trans.Ptr(uint32(1)),
+		TenantId:  trans.Ptr(uint32(0)),
+		Status:    identityV1.Membership_ACTIVE.Enum(),
+		IsPrimary: trans.Ptr(true),
+		RoleIds:   []uint32{1},
+	},
+}
+
+// DefaultLanguages 系统初始化默认语言数据
+var DefaultLanguages = []*dictV1.Language{
+	{LanguageCode: trans.Ptr("zh-CN"), LanguageName: trans.Ptr("中文（简体）"), NativeName: trans.Ptr("简体中文"), IsDefault: trans.Ptr(true), IsEnabled: trans.Ptr(true), SortOrder: trans.Uint32(0)},
+	{LanguageCode: trans.Ptr("zh-TW"), LanguageName: trans.Ptr("中文（繁体）"), NativeName: trans.Ptr("繁體中文"), IsDefault: trans.Ptr(false), IsEnabled: trans.Ptr(true), SortOrder: trans.Uint32(100)},
+	{LanguageCode: trans.Ptr("en-US"), LanguageName: trans.Ptr("英语"), NativeName: trans.Ptr("English"), IsDefault: trans.Ptr(false), IsEnabled: trans.Ptr(true), SortOrder: trans.Uint32(1)},
+	{LanguageCode: trans.Ptr("ja-JP"), LanguageName: trans.Ptr("日语"), NativeName: trans.Ptr("日本語"), IsDefault: trans.Ptr(false), IsEnabled: trans.Ptr(true), SortOrder: trans.Uint32(100)},
+	{LanguageCode: trans.Ptr("ko-KR"), LanguageName: trans.Ptr("韩语"), NativeName: trans.Ptr("한국어"), IsDefault: trans.Ptr(false), IsEnabled: trans.Ptr(true), SortOrder: trans.Uint32(100)},
+	{LanguageCode: trans.Ptr("es-ES"), LanguageName: trans.Ptr("西班牙语"), NativeName: trans.Ptr("Español"), IsDefault: trans.Ptr(false), IsEnabled: trans.Ptr(true), SortOrder: trans.Uint32(100)},
+	{LanguageCode: trans.Ptr("fr-FR"), LanguageName: trans.Ptr("法语"), NativeName: trans.Ptr("Français"), IsDefault: trans.Ptr(false), IsEnabled: trans.Ptr(true), SortOrder: trans.Uint32(100)},
+}
+
+// ComponentToModule 根据前端组件路径前缀推断所属业务功能模块。
+// 用于默认菜单和存量菜单的 module 字段回填（套餐白名单依赖此字段过滤）。
+// catalog 容器节点（component 为 "BasicLayout" 或空）返回 UNSPECIFIED，不参与白名单过滤。
+func ComponentToModule(component string) identityV1.Module {
+	switch {
+	case component == "BasicLayout" || component == "":
+		return identityV1.Module_MODULE_UNSPECIFIED
+	case len(component) >= 10 && component[:10] == "dashboard/":
+		return identityV1.Module_DASHBOARD
+	case len(component) >= 8 && component[:8] == "app/opm/":
+		return identityV1.Module_OPM
+	case len(component) >= 11 && component[:11] == "app/system/":
+		return identityV1.Module_SYSTEM
+	case len(component) >= 9 && component[:9] == "app/dict/":
+		return identityV1.Module_DICT
+	case len(component) >= 11 && component[:11] == "app/tenant/":
+		return identityV1.Module_TENANT
+	case len(component) >= 15 && component[:15] == "app/permission/":
+		return identityV1.Module_PERMISSION
+	case len(component) >= 8 && component[:8] == "app/log/":
+		return identityV1.Module_LOG
+	case len(component) >= 21 && component[:21] == "app/internal_message/":
+		return identityV1.Module_INTERNAL_MESSAGE
+	case len(component) >= 9 && component[:9] == "app/file/":
+		return identityV1.Module_FILE
+	case len(component) >= 9 && component[:9] == "app/task/":
+		return identityV1.Module_TASK
+	case len(component) >= 7 && component[:7] == "app/ai/":
+		return identityV1.Module_AI
+	default:
+		return identityV1.Module_MODULE_UNSPECIFIED
+	}
+}
+
+// DefaultMenus 系统初始化默认菜单数据
+var DefaultMenus = []*permissionV1.Menu{
+	{
+		Id:        trans.Ptr(uint32(1)),
+		ParentId:  nil,
+		Type:      permissionV1.Menu_CATALOG.Enum(),
+		Name:      trans.Ptr("Dashboard"),
+		Path:      trans.Ptr("/dashboard"),
+		Component: trans.Ptr("BasicLayout"),
+		Status:    permissionV1.Menu_ON.Enum(),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Order:     trans.Ptr(int32(-1)),
+			Title:     trans.Ptr("page.dashboard.title"),
+			Icon:      trans.Ptr("lucide:layout-dashboard"),
+			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(2)),
+		ParentId:  trans.Ptr(uint32(1)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("Analytics"),
+		Path:      trans.Ptr("/analytics"),
+		Component: trans.Ptr("dashboard/analytics/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Order:     trans.Ptr(int32(-1)),
+			Title:     trans.Ptr("page.dashboard.analytics"),
+			Icon:      trans.Ptr("lucide:area-chart"),
+			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
+			AffixTab:  trans.Ptr(true),
+		},
+	},
+
+	{
+		Id:        trans.Ptr(uint32(3)),
+		ParentId:  nil,
+		Type:      permissionV1.Menu_CATALOG.Enum(),
+		Name:      trans.Ptr("Profile"),
+		Path:      trans.Ptr("/profile"),
+		Component: trans.Ptr("BasicLayout"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:      trans.Ptr("menu.profile.settings"),
+			HideInMenu: trans.Ptr(true),
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(4)),
+		ParentId:  trans.Ptr(uint32(3)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("ProfilePage"),
+		Path:      trans.Ptr("/profile"),
+		Component: trans.Ptr("app/opm/user/profile/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:      trans.Ptr("menu.profile.settings"),
+			Icon:       trans.Ptr("lucide:user-pen"),
+			HideInMenu: trans.Ptr(true),
+		},
+	},
+
+	{
+		Id:        trans.Ptr(uint32(5)),
+		ParentId:  nil,
+		Type:      permissionV1.Menu_CATALOG.Enum(),
+		Name:      trans.Ptr("Inbox"),
+		Path:      trans.Ptr("/inbox"),
+		Component: trans.Ptr("BasicLayout"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:      trans.Ptr("menu.profile.internalMessage"),
+			HideInMenu: trans.Ptr(true),
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(6)),
+		ParentId:  trans.Ptr(uint32(5)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("InboxPage"),
+		Path:      trans.Ptr("/inbox"),
+		Component: trans.Ptr("app/internal_message/inbox/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:      trans.Ptr("menu.profile.internalMessage"),
+			Icon:       trans.Ptr("lucide:message-circle-more"),
+			HideInMenu: trans.Ptr(true),
+		},
+	},
+
+	{
+		Id:        trans.Ptr(uint32(10)),
+		ParentId:  nil,
+		Type:      permissionV1.Menu_CATALOG.Enum(),
+		Name:      trans.Ptr("TenantManagement"),
+		Path:      trans.Ptr("/tenant"),
+		Redirect:  trans.Ptr("/tenant/members"),
+		Component: trans.Ptr("BasicLayout"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Order:     trans.Ptr(int32(2000)),
+			Title:     trans.Ptr("menu.tenant.moduleName"),
+			Icon:      trans.Ptr("lucide:building-2"),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(11)),
+		ParentId:  trans.Ptr(uint32(10)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("TenantMemberManagement"),
+		Path:      trans.Ptr("members"),
+		Component: trans.Ptr("app/tenant/tenant/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Order:     trans.Ptr(int32(1)),
+			Title:     trans.Ptr("menu.tenant.member"),
+			Icon:      trans.Ptr("lucide:users"),
+			Authority: []string{"sys:platform_admin"},
+			AffixTab:  trans.Ptr(true),
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(12)),
+		ParentId:  trans.Ptr(uint32(10)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("PlanManagement"),
+		Path:      trans.Ptr("plans"),
+		Component: trans.Ptr("app/tenant/plan/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Order:     trans.Ptr(int32(2)),
+			Title:     trans.Ptr("menu.tenant.plan"),
+			Icon:      trans.Ptr("lucide:package"),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+
+	{
+		Id:        trans.Ptr(uint32(20)),
+		ParentId:  nil,
+		Type:      permissionV1.Menu_CATALOG.Enum(),
+		Name:      trans.Ptr("OrganizationalPersonnelManagement"),
+		Path:      trans.Ptr("/opm"),
+		Redirect:  trans.Ptr("/opm/users"),
+		Component: trans.Ptr("BasicLayout"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Order:     trans.Ptr(int32(2001)),
+			Title:     trans.Ptr("menu.opm.moduleName"),
+			Icon:      trans.Ptr("lucide:users"),
+			KeepAlive: trans.Ptr(true),
+			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(21)),
+		ParentId:  trans.Ptr(uint32(20)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("OrgUnitManagement"),
+		Path:      trans.Ptr("org-units"),
+		Component: trans.Ptr("app/opm/org_unit/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Order:     trans.Ptr(int32(1)),
+			Title:     trans.Ptr("menu.opm.orgUnit"),
+			Icon:      trans.Ptr("lucide:layers"),
+			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(22)),
+		ParentId:  trans.Ptr(uint32(20)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("PositionManagement"),
+		Path:      trans.Ptr("positions"),
+		Component: trans.Ptr("app/opm/position/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Order:     trans.Ptr(int32(2)),
+			Title:     trans.Ptr("menu.opm.position"),
+			Icon:      trans.Ptr("lucide:briefcase"),
+			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(23)),
+		ParentId:  trans.Ptr(uint32(20)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("UserManagement"),
+		Path:      trans.Ptr("users"),
+		Component: trans.Ptr("app/opm/user/list/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Order:     trans.Ptr(int32(3)),
+			Title:     trans.Ptr("menu.opm.user"),
+			Icon:      trans.Ptr("lucide:user"),
+			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(24)),
+		ParentId:  trans.Ptr(uint32(20)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("UserDetail"),
+		Path:      trans.Ptr("users/detail/:id"),
+		Component: trans.Ptr("app/opm/user/detail/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:      trans.Ptr("menu.opm.userDetail"),
+			Authority:  []string{"sys:platform_admin", "sys:tenant_manager"},
+			HideInMenu: trans.Ptr(true),
+		},
+	},
+
+	{
+		Id:        trans.Ptr(uint32(30)),
+		ParentId:  nil,
+		Type:      permissionV1.Menu_CATALOG.Enum(),
+		Name:      trans.Ptr("PermissionManagement"),
+		Path:      trans.Ptr("/permission"),
+		Redirect:  trans.Ptr("/permission/codes"),
+		Component: trans.Ptr("BasicLayout"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Order:     trans.Ptr(int32(2002)),
+			Title:     trans.Ptr("menu.permission.moduleName"),
+			Icon:      trans.Ptr("lucide:shield-check"),
+			KeepAlive: trans.Ptr(true),
+			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(31)),
+		ParentId:  trans.Ptr(uint32(30)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("PermissionPointManagement"),
+		Path:      trans.Ptr("codes"),
+		Component: trans.Ptr("app/permission/permission/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.permission.permission"),
+			Icon:      trans.Ptr("lucide:shield-ellipsis"),
+			Order:     trans.Ptr(int32(1)),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(32)),
+		ParentId:  trans.Ptr(uint32(30)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("RoleManagement"),
+		Path:      trans.Ptr("roles"),
+		Component: trans.Ptr("app/permission/role/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.permission.role"),
+			Icon:      trans.Ptr("lucide:shield-user"),
+			Order:     trans.Ptr(int32(2)),
+			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(33)),
+		ParentId:  trans.Ptr(uint32(30)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("MenuManagement"),
+		Path:      trans.Ptr("menus"),
+		Component: trans.Ptr("app/permission/menu/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.permission.menu"),
+			Icon:      trans.Ptr("lucide:square-menu"),
+			Order:     trans.Ptr(int32(1)),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(34)),
+		ParentId:  trans.Ptr(uint32(30)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("APIManagement"),
+		Path:      trans.Ptr("apis"),
+		Component: trans.Ptr("app/permission/api/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.permission.api"),
+			Icon:      trans.Ptr("lucide:route"),
+			Order:     trans.Ptr(int32(2)),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+
+	{
+		Id:        trans.Ptr(uint32(40)),
+		ParentId:  nil,
+		Type:      permissionV1.Menu_CATALOG.Enum(),
+		Name:      trans.Ptr("InternalMessageManagement"),
+		Path:      trans.Ptr("/internal-message"),
+		Redirect:  trans.Ptr("/internal-message/messages"),
+		Component: trans.Ptr("BasicLayout"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Order:     trans.Ptr(int32(2003)),
+			Title:     trans.Ptr("menu.internalMessage.moduleName"),
+			Icon:      trans.Ptr("lucide:mail"),
+			KeepAlive: trans.Ptr(true),
+			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(41)),
+		ParentId:  trans.Ptr(uint32(40)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("InternalMessageList"),
+		Path:      trans.Ptr("messages"),
+		Component: trans.Ptr("app/internal_message/message/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.internalMessage.internalMessage"),
+			Icon:      trans.Ptr("lucide:message-circle-more"),
+			Order:     trans.Ptr(int32(1)),
+			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(42)),
+		ParentId:  trans.Ptr(uint32(40)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("InternalMessageCategoryManagement"),
+		Path:      trans.Ptr("categories"),
+		Component: trans.Ptr("app/internal_message/category/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.internalMessage.internalMessageCategory"),
+			Icon:      trans.Ptr("lucide:calendar-check"),
+			Order:     trans.Ptr(int32(2)),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+
+	{
+		Id:        trans.Ptr(uint32(50)),
+		ParentId:  nil,
+		Type:      permissionV1.Menu_CATALOG.Enum(),
+		Name:      trans.Ptr("LogAuditManagement"),
+		Path:      trans.Ptr("/log"),
+		Redirect:  trans.Ptr("/log/login-audit-logs"),
+		Component: trans.Ptr("BasicLayout"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Order:     trans.Ptr(int32(2004)),
+			Title:     trans.Ptr("menu.log.moduleName"),
+			Icon:      trans.Ptr("lucide:logs"),
+			KeepAlive: trans.Ptr(true),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(51)),
+		ParentId:  trans.Ptr(uint32(50)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("LoginAuditLog"),
+		Path:      trans.Ptr("login-audit-logs"),
+		Component: trans.Ptr("app/log/login_audit_log/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.log.loginAuditLog"),
+			Icon:      trans.Ptr("lucide:user-lock"),
+			Order:     trans.Ptr(int32(1)),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(52)),
+		ParentId:  trans.Ptr(uint32(50)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("ApiAuditLog"),
+		Path:      trans.Ptr("api-audit-logs"),
+		Component: trans.Ptr("app/log/api_audit_log/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.log.apiAuditLog"),
+			Icon:      trans.Ptr("lucide:file-clock"),
+			Order:     trans.Ptr(int32(2)),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(53)),
+		ParentId:  trans.Ptr(uint32(50)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("OperationAuditLog"),
+		Path:      trans.Ptr("operation-audit-logs"),
+		Component: trans.Ptr("app/log/operation_audit_log/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.log.operationAuditLog"),
+			Icon:      trans.Ptr("lucide:shield-ellipsis"),
+			Order:     trans.Ptr(int32(3)),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(54)),
+		ParentId:  trans.Ptr(uint32(50)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("DataAccessAuditLog"),
+		Path:      trans.Ptr("data-access-audit-logs"),
+		Component: trans.Ptr("app/log/data_access_audit_log/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.log.dataAccessAuditLog"),
+			Icon:      trans.Ptr("lucide:shield-check"),
+			Order:     trans.Ptr(int32(4)),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(55)),
+		ParentId:  trans.Ptr(uint32(50)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("PermissionAuditLog"),
+		Path:      trans.Ptr("permission-audit-logs"),
+		Component: trans.Ptr("app/log/permission_audit_log/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.log.permissionAuditLog"),
+			Icon:      trans.Ptr("lucide:shield-alert"),
+			Order:     trans.Ptr(int32(5)),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(56)),
+		ParentId:  trans.Ptr(uint32(50)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("PolicyEvaluationLog"),
+		Path:      trans.Ptr("policy-evaluation-logs"),
+		Component: trans.Ptr("app/log/policy_evaluation_log/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.log.policyEvaluationLog"),
+			Icon:      trans.Ptr("lucide:gavel"),
+			Order:     trans.Ptr(int32(6)),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(57)),
+		ParentId:  trans.Ptr(uint32(50)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("RedisCacheMonitor"),
+		Path:      trans.Ptr("redis-cache-monitor"),
+		Component: trans.Ptr("app/log/redis_cache_monitor/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.log.redisCacheMonitor"),
+			Icon:      trans.Ptr("lucide:database"),
+			Order:     trans.Ptr(int32(7)),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+
+	{
+		Id:        trans.Ptr(uint32(60)),
+		ParentId:  nil,
+		Type:      permissionV1.Menu_CATALOG.Enum(),
+		Name:      trans.Ptr("System"),
+		Path:      trans.Ptr("/system"),
+		Redirect:  trans.Ptr("/system/dict"),
+		Component: trans.Ptr("BasicLayout"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Order:     trans.Ptr(int32(2005)),
+			Title:     trans.Ptr("menu.system.moduleName"),
+			Icon:      trans.Ptr("lucide:settings"),
+			KeepAlive: trans.Ptr(true),
+			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(61)),
+		ParentId:  trans.Ptr(uint32(60)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("DictManagement"),
+		Path:      trans.Ptr("dict"),
+		Component: trans.Ptr("app/system/dict/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.system.dict"),
+			Icon:      trans.Ptr("lucide:library-big"),
+			Order:     trans.Ptr(int32(3)),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(62)),
+		ParentId:  trans.Ptr(uint32(60)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("FileManagement"),
+		Path:      trans.Ptr("files"),
+		Component: trans.Ptr("app/system/file/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.system.file"),
+			Icon:      trans.Ptr("lucide:file-search"),
+			Order:     trans.Ptr(int32(4)),
+			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(63)),
+		ParentId:  trans.Ptr(uint32(60)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("TaskManagement"),
+		Path:      trans.Ptr("tasks"),
+		Component: trans.Ptr("app/system/task/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.system.task"),
+			Icon:      trans.Ptr("lucide:list-todo"),
+			Order:     trans.Ptr(int32(5)),
+			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(64)),
+		ParentId:  trans.Ptr(uint32(60)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("LoginPolicyManagement"),
+		Path:      trans.Ptr("login-policies"),
+		Component: trans.Ptr("app/system/login_policy/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.system.loginPolicy"),
+			Icon:      trans.Ptr("lucide:shield-x"),
+			Order:     trans.Ptr(int32(6)),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(65)),
+		ParentId:  trans.Ptr(uint32(60)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("LanguageManagement"),
+		Path:      trans.Ptr("languages"),
+		Component: trans.Ptr("app/system/language/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.system.language"),
+			Icon:      trans.Ptr("lucide:globe"),
+			Order:     trans.Ptr(int32(7)),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(70)),
+		ParentId:  trans.Ptr(uint32(60)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("AccessKeyManagement"),
+		Path:      trans.Ptr("access-keys"),
+		Component: trans.Ptr("app/system/access_key/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.system.accessKeys"),
+			Icon:      trans.Ptr("lucide:key-round"),
+			Order:     trans.Ptr(int32(9)),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(66)),
+		ParentId:  trans.Ptr(uint32(60)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("ConfigManagement"),
+		Path:      trans.Ptr("configs"),
+		Component: trans.Ptr("app/system/config/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.system.config"),
+			Icon:      trans.Ptr("lucide:sliders-horizontal"),
+			Order:     trans.Ptr(int32(8)),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(67)),
+		ParentId:  trans.Ptr(uint32(60)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("ScriptManagement"),
+		Path:      trans.Ptr("scripts"),
+		Component: trans.Ptr("app/system/script/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.system.scripts"),
+			Icon:      trans.Ptr("lucide:file-code-2"),
+			Order:     trans.Ptr(int32(11)),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(69)),
+		ParentId:  trans.Ptr(uint32(60)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("OnlineSessionManagement"),
+		Path:      trans.Ptr("online-sessions"),
+		Component: trans.Ptr("app/system/online_session/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.system.onlineSessions"),
+			Icon:      trans.Ptr("lucide:monitor"),
+			Order:     trans.Ptr(int32(8)),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(71)),
+		ParentId:  trans.Ptr(uint32(60)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("ServerMonitor"),
+		Path:      trans.Ptr("server-monitor"),
+		Component: trans.Ptr("app/system/server_monitor/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.system.serverMonitor"),
+			Icon:      trans.Ptr("lucide:activity"),
+			Order:     trans.Ptr(int32(9)),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+	// 通知域自成一级菜单。站内信只是本域的一个 INTERNAL 渠道，把渠道/规则/台账挂到
+	// /internal-message 下面等于让域挂在它自己的一个叶子渠道下，故与它平级。
+	// 组件前缀 app/notification/ 落不进 ComponentToModule 的任何 case ⇒ module 为 NULL，
+	// 这是刻意的：套餐白名单对未归类菜单直接放行（filterMenusByPlanWhitelist 的 m.Module == nil
+	// 分支），这三页只由 sys:platform_admin 权限码与「角色→权限→菜单」授权把关。
+	{
+		Id:        trans.Ptr(uint32(74)),
+		ParentId:  nil,
+		Type:      permissionV1.Menu_CATALOG.Enum(),
+		Name:      trans.Ptr("NotificationManagement"),
+		Path:      trans.Ptr("/notification"),
+		Redirect:  trans.Ptr("/notification/channels"),
+		Component: trans.Ptr("BasicLayout"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Order:     trans.Ptr(int32(2006)),
+			Title:     trans.Ptr("menu.notification.moduleName"),
+			Icon:      trans.Ptr("lucide:bell-ring"),
+			KeepAlive: trans.Ptr(true),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(68)),
+		ParentId:  trans.Ptr(uint32(74)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("NotificationChannelManagement"),
+		Path:      trans.Ptr("channels"),
+		Component: trans.Ptr("app/notification/channel/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.notification.channels"),
+			Icon:      trans.Ptr("lucide:mail"),
+			Order:     trans.Ptr(int32(1)),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+	{
+		// 路由规则（事件 → 渠道 + 同步/异步）：投递时的唯一真相，删一行即停一条路由
+		Id:        trans.Ptr(uint32(73)),
+		ParentId:  trans.Ptr(uint32(74)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("NotificationRuleManagement"),
+		Path:      trans.Ptr("rules"),
+		Component: trans.Ptr("app/notification/rule/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.notification.rules"),
+			Icon:      trans.Ptr("lucide:git-branch"),
+			Order:     trans.Ptr(int32(2)),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+	{
+		// 投递台账：每次投递一行，是规则 + 渠道配置跑出来的结果，故排在两者之后
+		Id:        trans.Ptr(uint32(72)),
+		ParentId:  trans.Ptr(uint32(74)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("NotificationDeliveryManagement"),
+		Path:      trans.Ptr("deliveries"),
+		Component: trans.Ptr("app/notification/delivery/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.notification.deliveries"),
+			Icon:      trans.Ptr("lucide:send"),
+			Order:     trans.Ptr(int32(3)),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+	{
+		// AI 域：对话助手（普通用户）+ 模型提供商管理（平台管理员）。
+		// 对话页不加 Authority（登录即可用）；提供商管理只留给平台管理员。
+		Id:        trans.Ptr(uint32(80)),
+		ParentId:  nil,
+		Type:      permissionV1.Menu_CATALOG.Enum(),
+		Name:      trans.Ptr("AiAssistant"),
+		Path:      trans.Ptr("/ai"),
+		Redirect:  trans.Ptr("/ai/chat"),
+		Component: trans.Ptr("BasicLayout"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Order:     trans.Ptr(int32(2007)),
+			Title:     trans.Ptr("menu.ai.moduleName"),
+			Icon:      trans.Ptr("lucide:sparkles"),
+			KeepAlive: trans.Ptr(true),
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(81)),
+		ParentId:  trans.Ptr(uint32(80)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("AiChat"),
+		Path:      trans.Ptr("chat"),
+		Component: trans.Ptr("app/ai/chat/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.ai.chat"),
+			Icon:      trans.Ptr("lucide:message-circle"),
+			Order:     trans.Ptr(int32(1)),
+			KeepAlive: trans.Ptr(true),
+		},
+	},
+	{
+		// 智能问数：NL→只读 SQL，平台管理员专属（SQL 直触全平台原生表）
+		Id:        trans.Ptr(uint32(83)),
+		ParentId:  trans.Ptr(uint32(80)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("AiQuery"),
+		Path:      trans.Ptr("query"),
+		Component: trans.Ptr("app/ai/query/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title: trans.Ptr("menu.ai.query"),
+			Icon:  trans.Ptr("lucide:search-code"),
+			Order: trans.Ptr(int32(3)),
+		},
+	},
+	{
+		Id:        trans.Ptr(uint32(82)),
+		ParentId:  trans.Ptr(uint32(80)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("AiProviderManagement"),
+		Path:      trans.Ptr("providers"),
+		Component: trans.Ptr("app/ai/provider/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.ai.providers"),
+			Icon:      trans.Ptr("lucide:cpu"),
+			Order:     trans.Ptr(int32(2)),
+			Authority: []string{"sys:platform_admin"},
+		},
+	},
+}
+
+// DefaultConfigs 系统初始化内置平台参数（等保口令策略阈值）。
+// 键与默认值单源引自 pkg/password 的同名常量，保证种子行与 accessor 缺省回退一致；
+// 服务启动时按键缺一补一（键已存在、值已被管理员改过的行不覆盖），is_built_in 可改不可删。
+var DefaultConfigs = []*configV1.Config{
+	{
+		Key:       trans.Ptr(passwordPolicy.ConfigKeyMinLen),
+		Name:      trans.Ptr("Password minimum length"),
+		Value:     trans.Ptr(strconv.Itoa(passwordPolicy.DefaultMinLen)),
+		ValueType: configV1.Config_INT.Enum(),
+		IsBuiltIn: trans.Ptr(true),
+	},
+	{
+		Key:       trans.Ptr(passwordPolicy.ConfigKeyMaxAgeDays),
+		Name:      trans.Ptr("Password maximum age in days (0 disables expiry)"),
+		Value:     trans.Ptr(strconv.Itoa(passwordPolicy.DefaultMaxAgeDays)),
+		ValueType: configV1.Config_INT.Enum(),
+		IsBuiltIn: trans.Ptr(true),
+	},
+	{
+		Key:       trans.Ptr(passwordPolicy.ConfigKeyHistoryCount),
+		Name:      trans.Ptr("Password history retention count (0 disables history check)"),
+		Value:     trans.Ptr(strconv.Itoa(passwordPolicy.DefaultHistoryCount)),
+		ValueType: configV1.Config_INT.Enum(),
+		IsBuiltIn: trans.Ptr(true),
+	},
+}
+
+// DefaultNotificationRules 通知路由规则的初始四行。
+//
+// 它们是 docs/notification_domain_design.md §3.5 那张 Go 静态表（eventChannels +
+// asyncDispatchEvents）的平移结果：前两个验证码事件异步（SMTP 往返不该占住 HTTP），
+// 渠道测试邮件与站内信同步（前者的产物就是报错原文，后者要在同一趟里回收件行主键）。
+//
+// INTERNAL_MESSAGE 一行看起来多余（站内信本来就走 INTERNAL 渠道），但它是这条路由的
+// 唯一声明处：删掉它，站内信的生产点就会退回"自己 new 收件行、自己推 SSE、不留台账"。
+//
+// 播种只在 sys_notification_rules 为空表时执行一次（同 DefaultMenus 的 count==0 守卫）：
+// 管理员删掉一行是"这个事件不再通知"的决定，重启不该把它复活。代价写在
+// service/notification_rule_service.go 的 init 注释里。
+var DefaultNotificationRules = []*notificationV1.NotificationRule{
+	{
+		EventType: notificationV1.EventType_PASSWORD_RESET_CODE.Enum(),
+		Channel:   notificationV1.Channel_EMAIL.Enum(),
+		IsAsync:   trans.Ptr(true),
+		IsEnabled: trans.Ptr(true),
+		Remark:    trans.Ptr("找回密码验证码邮件：入队即回“已发送”，不等 SMTP 往返"),
+	},
+	{
+		EventType: notificationV1.EventType_CONTACT_BIND_CODE.Enum(),
+		Channel:   notificationV1.Channel_EMAIL.Enum(),
+		IsAsync:   trans.Ptr(true),
+		IsEnabled: trans.Ptr(true),
+		Remark:    trans.Ptr("换绑邮箱验证码邮件：同上"),
+	},
+	{
+		EventType: notificationV1.EventType_CHANNEL_TEST_EMAIL.Enum(),
+		Channel:   notificationV1.Channel_EMAIL.Enum(),
+		IsAsync:   trans.Ptr(false),
+		IsEnabled: trans.Ptr(true),
+		Remark:    trans.Ptr("渠道配置测试邮件：这个接口的产物就是投递结论，必须同步"),
+	},
+	{
+		EventType: notificationV1.EventType_INTERNAL_MESSAGE.Enum(),
+		Channel:   notificationV1.Channel_INTERNAL.Enum(),
+		IsAsync:   trans.Ptr(false),
+		IsEnabled: trans.Ptr(true),
+		Remark:    trans.Ptr("站内信：收件行主键要在同一趟里回给调用方（SSE 载荷依赖它）"),
+	},
+}
