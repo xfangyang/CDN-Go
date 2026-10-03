@@ -1,4 +1,4 @@
-import type { server_monitorservicev1_ServerMonitorInfo } from '#/api/generated/admin/service/v1';
+import type { server_monitorservicev1_ServerMonitorInfo } from '@cdn/api/admin';
 
 import { useQuery, type UseQueryOptions } from '@tanstack/vue-query';
 

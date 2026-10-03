@@ -2,7 +2,7 @@ import type {
   access_keyservicev1_CreateAccessKeyResponse,
   access_keyservicev1_ResetAccessKeySecretRequest,
   access_keyservicev1_AccessKey as AccessKey,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
 
 import { useMutation, type UseMutationOptions } from '@tanstack/vue-query';
 

@@ -5,7 +5,7 @@ import type {
   identityservicev1_OrgUnit as OrgUnit,
   identityservicev1_OrgUnit_Status as OrgUnit_Status,
   identityservicev1_OrgUnit_Type as OrgUnit_Type,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
 
 import { computed } from 'vue';
 

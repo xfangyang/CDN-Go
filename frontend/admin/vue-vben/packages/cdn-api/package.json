@@ -1,0 +1,28 @@
+{
+  "name": "@cdn/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit --skipLibCheck"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./admin": {
+      "types": "./src/generated/admin/admin/service/v1/index.ts",
+      "default": "./src/generated/admin/admin/service/v1/index.ts"
+    },
+    "./license": {
+      "types": "./src/generated/license/license/admin/service/v1/index.ts",
+      "default": "./src/generated/license/license/admin/service/v1/index.ts"
+    }
+  },
+  "devDependencies": {
+    "@vben/tsconfig": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

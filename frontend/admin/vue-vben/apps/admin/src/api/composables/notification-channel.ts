@@ -4,7 +4,7 @@ import type {
   notification_channelservicev1_NotificationChannel,
   notification_channelservicev1_SendTestEmailRequest,
   notification_channelservicev1_UpdateNotificationChannelRequest,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
 
 import { useMutation, type UseMutationOptions } from '@tanstack/vue-query';
 

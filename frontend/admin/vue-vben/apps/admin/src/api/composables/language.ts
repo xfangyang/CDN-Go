@@ -4,7 +4,7 @@ import type {
   dictservicev1_GetLanguageRequest,
   dictservicev1_Language,
   dictservicev1_ListLanguageResponse,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
 
 import {
   useMutation,

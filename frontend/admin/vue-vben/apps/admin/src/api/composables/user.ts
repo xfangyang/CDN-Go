@@ -7,7 +7,7 @@ import type {
   identityservicev1_UserExistsResponse,
   identityservicev1_User_Gender as User_Gender,
   identityservicev1_User_Status as User_Status,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
 
 import { computed } from 'vue';
 

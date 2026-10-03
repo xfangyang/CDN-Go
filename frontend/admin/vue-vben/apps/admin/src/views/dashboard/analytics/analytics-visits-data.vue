@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ActionDistributionResponse } from '#/api/generated/admin/service/v1';
+import type { ActionDistributionResponse } from '#/api';
 
 import { computed, ref, watch } from 'vue';
 

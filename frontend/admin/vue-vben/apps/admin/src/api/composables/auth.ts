@@ -2,7 +2,7 @@ import type {
   authenticationservicev1_GenerateCaptchaResponse,
   authenticationservicev1_LoginRequest,
   authenticationservicev1_LoginResponse,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
 
 import {
   useMutation,

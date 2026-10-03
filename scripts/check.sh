@@ -18,7 +18,9 @@ run go -C backend vet ./...
   run golangci-lint run --config .golangci.yml --max-issues-per-linter=0 --max-same-issues=0 --build-tags=integration
 )
 run go -C backend test ./...
-run go -C backend test -tags=integration -count=1 ./...
+# Serialize Docker test packages to avoid shared reaper creation races.
+# Concurrency tests inside each package still run with their original assertions.
+run go -C backend test -tags=integration -p 1 -count=1 ./...
 run docker compose --env-file deploy/dev/.env.example -f deploy/dev/compose.yaml config --quiet
 run make migrate-check
 (
@@ -29,7 +31,8 @@ run ./scripts/check-generated.sh
 run pnpm --dir frontend/admin/vue-vben run lint
 run pnpm --dir frontend/admin/vue-vben run check:type
 run pnpm --dir frontend/admin/vue-vben test
-run pnpm --dir frontend/admin/vue-vben exec playwright test e2e/m0-02-baseline.spec.ts e2e/m0-03-authorization.spec.ts e2e/m0-04-contract.spec.ts
+run pnpm --dir frontend/admin/vue-vben run build
+run pnpm --dir frontend/admin/vue-vben exec playwright test
 
 if [ -d edge ] && [ -n "$(find edge -type f -name '*.lua' -print -quit)" ]; then
   printf 'Lua sources exist; add their syntax, lint and tests to this gate.\n' >&2

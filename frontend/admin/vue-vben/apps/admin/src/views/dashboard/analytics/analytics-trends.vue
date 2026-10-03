@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { LoginTrendResponse } from '#/api/generated/admin/service/v1';
+import type { LoginTrendResponse } from '#/api';
 
 import { computed, ref, watch } from 'vue';
 

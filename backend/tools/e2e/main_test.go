@@ -3,12 +3,60 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 )
+
+// M0-07：任一门户退出都结束夹具，不能只监督管理端。 / Any portal exit must stop the fixture, not only the admin portal.
+func TestM007AnyPortalExitStopsFixture(t *testing.T) {
+	for _, name := range []string{"Vite admin", "Vite user", "Vite license"} {
+		t.Run(name, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			var children []*child
+			want := errors.New("test-only frontend exit")
+			for _, portal := range []string{"Vite admin", "Vite user", "Vite license"} {
+				process := &child{name: portal, done: make(chan error, 1)}
+				if portal == name {
+					process.done <- want
+				}
+				children = append(children, process)
+			}
+			err := waitChildren(ctx, children)
+			if !errors.Is(err, want) || !strings.Contains(err.Error(), name) {
+				t.Fatalf("unexpected process failure: %v", err)
+			}
+		})
+	}
+}
+
+// M0-07：门户须返回成功状态，提前退出不能视为就绪。 / A portal must respond successfully; early exit is not readiness.
+func TestM007FrontendReadiness(t *testing.T) {
+	for _, ready := range []bool{false, true} {
+		t.Run(fmt.Sprint(ready), func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				if !ready {
+					w.WriteHeader(http.StatusServiceUnavailable)
+				}
+			}))
+			defer server.Close()
+			process := &child{exited: make(chan struct{})}
+			if !ready {
+				close(process.exited)
+			}
+			err := waitFrontend(t.Context(), process, server.URL)
+			if (err == nil) != ready {
+				t.Fatalf("readiness mismatch: %v", err)
+			}
+		})
+	}
+}
 
 // M0-05：迁移失败阻止 Redis 和应用启动。 / Failed migration blocks Redis and application startup.
 func TestM005MigrationFailureStopsDependencies(t *testing.T) {

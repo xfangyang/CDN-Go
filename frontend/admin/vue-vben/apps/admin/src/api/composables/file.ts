@@ -4,7 +4,7 @@ import type {
   storageservicev1_File,
   storageservicev1_GetFileRequest,
   storageservicev1_ListFileResponse,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
 
 import { computed } from 'vue';
 

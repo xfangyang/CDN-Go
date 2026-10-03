@@ -21,4 +21,4 @@ inputs:
 
 plugins:
   - local: protoc-gen-typescript-http-json
-    out: ../../frontend/admin/vue-vben/apps/admin/src/api/generated
+    out: ../../frontend/admin/vue-vben/packages/cdn-api/src/generated/admin

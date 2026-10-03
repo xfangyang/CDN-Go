@@ -5,7 +5,7 @@ import type {
   authenticationservicev1_LoginPolicy,
   authenticationservicev1_LoginPolicy_Method as LoginPolicy_Method,
   authenticationservicev1_LoginPolicy_Type as LoginPolicy_Type,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
 
 import { computed } from 'vue';
 

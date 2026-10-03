@@ -1,5 +1,5 @@
-// M0-02 uses real application code against disposable PostgreSQL and Redis.
-// Build this helper from backend/ to use the application's pinned dependencies.
+// M0-07：三个门户共用隔离服务生命周期，管理端使用真实 PostgreSQL 和 Redis。 / Three portals share one isolated lifecycle; admin uses real PostgreSQL and Redis.
+// 从 backend/ 构建，沿用应用固定依赖。 / Build from backend/ with the application's pinned dependencies.
 package main
 
 import (
@@ -97,7 +97,7 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 		// An unknown file must not be overwritten or removed by this run.
 		return errors.New("runtime.json already exists; inspect the previous fixture before retrying")
 	}
-	for _, port := range []string{"7788", "7789", "15666"} {
+	for _, port := range []string{"7788", "7789", "15666", "15667", "15668"} {
 		listener, listenErr := net.Listen("tcp", "127.0.0.1:"+port)
 		if listenErr != nil {
 			return fmt.Errorf("E2E port %s unavailable: %w", port, listenErr)
@@ -204,19 +204,75 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 	frontendEnv := append(cleanEnvironment(),
 		"VITE_GLOB_API_URL="+apiURL, "VITE_GLOB_SSE_URL=http://127.0.0.1:7789/events",
 		"VITE_AES_KEY="+string(utilcrypto.DefaultAESKey))
-	vite, err := f.start("Vite", filepath.Join(root, "frontend/admin/vue-vben/apps/admin"), frontendEnv,
+	// 两个桩门户先就绪，最后开放 Playwright 等待的管理端。 / Start stub portals before exposing the admin readiness URL to Playwright.
+	for _, app := range []struct{ name, port string }{{"user", "15667"}, {"license", "15668"}} {
+		vite, startErr := f.start("Vite "+app.name, filepath.Join(root, "frontend/admin/vue-vben/apps", app.name), cleanEnvironment(),
+			"pnpm", "exec", "vite", "--host", "127.0.0.1", "--port", app.port, "--strictPort", "--mode", "e2e")
+		if startErr != nil {
+			return startErr
+		}
+		if err = waitFrontend(ctx, vite, "http://127.0.0.1:"+app.port+"/"); err != nil {
+			return fmt.Errorf("%s frontend readiness: %w", app.name, err)
+		}
+	}
+	_, err = f.start("Vite admin", filepath.Join(root, "frontend/admin/vue-vben/apps/admin"), frontendEnv,
 		"pnpm", "exec", "vite", "--host", "127.0.0.1", "--port", "15666", "--strictPort", "--mode", "development")
 	if err != nil {
 		return err
 	}
-	fmt.Println("E2E: API ready; starting Vben at http://127.0.0.1:15666")
+	fmt.Println("E2E: API, user and license ready; starting admin at http://127.0.0.1:15666/admin/")
+	return waitChildren(ctx, f.children)
+}
+
+// 等待任一托管进程退出，错误传播后由统一清理回收全部资源。 / Propagate any managed process exit before shared cleanup reclaims every resource.
+func waitChildren(ctx context.Context, children []*child) error {
+	stopped := make(chan error, len(children))
+	for _, process := range children {
+		go func() {
+			select {
+			case <-ctx.Done():
+			case err := <-process.done:
+				stopped <- fmt.Errorf("%s stopped unexpectedly: %w", process.name, err)
+			}
+		}()
+	}
 	select {
 	case <-ctx.Done():
 		return ctx.Err()
-	case err = <-api.done:
-		return fmt.Errorf("backend stopped unexpectedly: %w", err)
-	case err = <-vite.done:
-		return fmt.Errorf("vite stopped unexpectedly: %w", err)
+	case err := <-stopped:
+		return err
+	}
+}
+
+// 仅探测本地前端，进程退出或超时立即失败。 / Probe local frontend readiness and fail on exit or timeout.
+func waitFrontend(ctx context.Context, process *child, url string) error {
+	ctx, cancel := context.WithTimeout(ctx, 90*time.Second)
+	defer cancel()
+	client := &http.Client{Timeout: 2 * time.Second}
+	defer client.CloseIdleConnections()
+	ticker := time.NewTicker(200 * time.Millisecond)
+	defer ticker.Stop()
+	for {
+		request, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+		if err != nil {
+			return err
+		}
+		response, err := client.Do(request)
+		if err == nil {
+			if closeErr := response.Body.Close(); closeErr != nil {
+				return closeErr
+			}
+			if response.StatusCode == http.StatusOK {
+				return nil
+			}
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-process.exited:
+			return errors.New("frontend exited before readiness")
+		case <-ticker.C:
+		}
 	}
 }
 
@@ -390,7 +446,7 @@ func cleanEnvironment() []string {
 	var env []string
 	for _, entry := range os.Environ() {
 		name, _, _ := strings.Cut(entry, "=")
-		if strings.HasPrefix(name, "VITE_") || strings.HasPrefix(name, "GWA_") || strings.HasPrefix(name, "GOWIND_") || strings.HasPrefix(name, "CDN_GO_") || strings.HasPrefix(name, "CDN_MASTER_") || strings.HasPrefix(name, "AUDIT_") {
+		if strings.HasPrefix(name, "VITE_") || strings.HasPrefix(name, "GWA_") || strings.HasPrefix(name, "GOWIND_") || strings.HasPrefix(name, "CDN_") || strings.HasPrefix(name, "AUDIT_") {
 			continue
 		}
 		env = append(env, entry)

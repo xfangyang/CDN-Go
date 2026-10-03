@@ -1,0 +1,15 @@
+{
+  "brand": "CDN-Go · Licensing and store",
+  "title": "Licensing and store",
+  "home": "Home",
+  "about": "About this app",
+  "language": "简体中文",
+  "notImplemented": "This application is being prepared. Its features are not available yet.",
+  "scope": "This application will provide licensing administration and a store. Sign-in, orders and licensing actions are not available yet.",
+  "loading": "Loading",
+  "empty": "No content available",
+  "error": "Content could not be loaded. Please retry.",
+  "retry": "Retry",
+  "refresh": "Refresh",
+  "notFound": "Page not found"
+}

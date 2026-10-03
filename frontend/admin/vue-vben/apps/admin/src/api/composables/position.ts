@@ -5,7 +5,7 @@ import type {
   identityservicev1_Position,
   identityservicev1_Position_Status as Position_Status,
   identityservicev1_Position_Type as Position_Type,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
 
 import { computed } from 'vue';
 

@@ -1,19 +1,41 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const baseURL = process.env.E2E_BASE_URL || 'http://127.0.0.1:15666';
+const adminURL = process.env.E2E_BASE_URL || 'http://127.0.0.1:15666/admin/';
+const userURL = 'http://127.0.0.1:15667/';
+const licenseURL = 'http://127.0.0.1:15668/';
 
 export default defineConfig({
   expect: { timeout: 15_000 },
   forbidOnly: true,
   fullyParallel: false,
   outputDir: '.cache/m0-02/results',
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    {
+      name: 'admin',
+      testMatch: [
+        '**/m0-02-baseline.spec.ts',
+        '**/m0-03-authorization.spec.ts',
+        '**/m0-04-contract.spec.ts',
+        '**/m0-07-namespaces.spec.ts',
+      ],
+      use: { ...devices['Desktop Chrome'], baseURL: adminURL },
+    },
+    {
+      name: 'user',
+      testMatch: '**/m0-07-portals.spec.ts',
+      use: { ...devices['Desktop Chrome'], baseURL: userURL },
+    },
+    {
+      name: 'license',
+      testMatch: '**/m0-07-portals.spec.ts',
+      use: { ...devices['Desktop Chrome'], baseURL: licenseURL },
+    },
+  ],
   reporter: 'list',
   retries: 0,
   testDir: './e2e',
   timeout: 60_000,
   use: {
-    baseURL,
     screenshot: 'off',
     trace: 'off',
     video: 'off',
@@ -23,7 +45,7 @@ export default defineConfig({
     gracefulShutdown: { signal: 'SIGTERM', timeout: 10_000 },
     reuseExistingServer: process.env.E2E_REUSE_SERVER === '1',
     timeout: 600_000,
-    url: baseURL,
+    url: adminURL,
   },
   workers: 1,
 });

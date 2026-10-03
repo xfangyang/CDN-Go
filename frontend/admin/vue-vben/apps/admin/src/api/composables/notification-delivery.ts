@@ -3,7 +3,8 @@ import type {
   notificationservicev1_DeliveryStatus,
   notificationservicev1_EventType,
   notificationservicev1_ListNotificationDeliveryResponse,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
+
 import type { PaginationQuery } from '#/transport/rest';
 
 import { computed } from 'vue';

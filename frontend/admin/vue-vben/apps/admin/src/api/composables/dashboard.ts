@@ -3,7 +3,7 @@ import type {
   DashboardOverviewResponse,
   LoginTrendResponse,
   StatusDistributionResponse,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
 
 import { useQuery, type UseQueryOptions } from '@tanstack/vue-query';
 

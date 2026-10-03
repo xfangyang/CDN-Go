@@ -2,7 +2,8 @@ import type {
   permissionservicev1_GetPolicyEvaluationLogRequest,
   permissionservicev1_ListPolicyEvaluationLogResponse,
   permissionservicev1_PolicyEvaluationLog,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
+
 import type { PaginationQuery } from '#/transport/rest';
 
 import { useQuery, type UseQueryOptions } from '@tanstack/vue-query';

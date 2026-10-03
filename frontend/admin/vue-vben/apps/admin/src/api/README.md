@@ -7,7 +7,7 @@
 API 层采用 **两层架构**，将后端 gRPC/HTTP 接口封装为前端可用的 Vue Query hooks：
 
 ```
-generated/           ← 第 1 层：protobuf 自动生成的 TypeScript 类型 + ApiClient + Service Client
+@cdn/api/admin       ← 第 1 层：protobuf 自动生成的 TypeScript 类型 + ApiClient + Service Client
   （由 protoc-gen-typescript-http 生成，不要手动编辑）
 
 client.ts            ← 适配层：创建 apiClient 单例，将 requestApi 适配为 ClientTransport
@@ -26,9 +26,6 @@ composables/         ← 第 2 层：Vue Query hooks 层，面向业务组件的
 src/api/
 ├── index.ts                        # 统一导出入口
 ├── client.ts                       # apiClient 单例（ClientTransport 适配器）
-├── generated/
-│   └── admin/service/v1/           # protobuf 自动生成的代码（勿手动修改）
-│       └── index.ts                # 所有类型 + ApiClient + createXxxServiceClient 工厂
 └── composables/                    # Vue Query hooks 层（一个文件对应一个后端 Service）
     ├── shared.ts                   # 通用枚举工具（enable/status/成功失败等）
     ├── auth.ts                     # 认证 hooks
@@ -37,6 +34,8 @@ src/api/
     ├── ...其余见下方模块速查表
     └── index.ts                    # 统一导出
 ```
+
+生成文件位于工作区 `packages/cdn-api/src/generated/`，由 `@cdn/api/admin` 和 `@cdn/api/license` 分别导出。共享包不持有认证状态；各应用创建自己的客户端和传输实例。在仓库根目录运行 `make -C backend ts` 可同时重新生成两个入口。
 
 ---
 
@@ -128,7 +127,7 @@ apiClient.dictTypeService; // 字典类型
 
 ```ts
 // client.ts 核心逻辑
-import { createApiClient, type ClientTransport } from "#/api/generated/admin/service/v1";
+import { createApiClient, type ClientTransport } from "@cdn/api/admin";
 import { requestApi } from "#/transport/rest";
 
 const transport: ClientTransport = {
@@ -384,7 +383,7 @@ import { methodList } from '#/api';
 
 ### 第 1 步：确认 generated 层已有类型
 
-确保 protobuf 已重新生成，`#/api/generated/admin/service/v1` 中包含：
+确保 protobuf 已重新生成，`@cdn/api/admin` 中包含：
 
 - `notificationservicev1_*` 类型
 - ApiClient 中已有 `notificationService` getter
@@ -397,7 +396,7 @@ import { methodList } from '#/api';
 import type {
   notificationservicev1_Notification,
   notificationservicev1_ListNotificationResponse,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
 
 import { useMutation, useQuery } from '@tanstack/vue-query';
 

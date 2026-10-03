@@ -3,7 +3,8 @@ import type {
   auditservicev1_DataAccessAuditLog,
   auditservicev1_GetDataAccessAuditLogRequest,
   auditservicev1_ListDataAccessAuditLogResponse,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
+
 import type { PaginationQuery } from '#/transport/rest';
 
 import { computed } from 'vue';

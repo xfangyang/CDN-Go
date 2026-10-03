@@ -4,7 +4,7 @@ import type {
   online_sessionservicev1_ListOnlineSessionResponse,
   online_sessionservicev1_RevokeMyOnlineSessionRequest,
   online_sessionservicev1_RevokeMyOnlineSessionResponse,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
 
 import {
   useMutation,

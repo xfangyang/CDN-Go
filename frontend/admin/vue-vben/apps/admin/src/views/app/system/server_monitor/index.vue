@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { server_monitorservicev1_ServerMonitorInfo as ServerMonitorInfo } from '#/api/generated/admin/service/v1';
+import type { server_monitorservicev1_ServerMonitorInfo as ServerMonitorInfo } from '#/api';
 
 import { computed } from 'vue';
 

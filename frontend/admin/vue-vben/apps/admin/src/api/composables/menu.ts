@@ -1,5 +1,3 @@
-import type { RouteRecordRaw } from 'vue-router';
-
 import type {
   permissionservicev1_Menu as Menu,
   permissionservicev1_Menu_Type as Menu_Type,
@@ -9,7 +7,8 @@ import type {
   permissionservicev1_Menu,
   permissionservicev1_MenuMeta,
   permissionservicev1_SyncMenusRequest,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
+import type { RouteRecordRaw } from 'vue-router';
 
 import { computed } from 'vue';
 

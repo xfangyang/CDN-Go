@@ -2,7 +2,8 @@ import type {
   auditservicev1_ApiAuditLog,
   auditservicev1_GetApiAuditLogRequest,
   auditservicev1_ListApiAuditLogResponse,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
+
 import type { PaginationQuery } from '#/transport/rest';
 
 import { useQuery, type UseQueryOptions } from '@tanstack/vue-query';

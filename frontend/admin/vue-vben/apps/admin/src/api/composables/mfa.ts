@@ -7,7 +7,7 @@ import type {
   authenticationservicev1_StartEnrollMethodRequest,
   authenticationservicev1_StartEnrollMethodResponse,
   authenticationservicev1_VerifyMFAChallengeRequest,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
 
 import {
   useMutation,

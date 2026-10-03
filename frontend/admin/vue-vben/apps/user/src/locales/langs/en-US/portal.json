@@ -1,0 +1,15 @@
+{
+  "brand": "CDN-Go · User portal",
+  "title": "User portal",
+  "home": "Home",
+  "about": "About this app",
+  "language": "简体中文",
+  "notImplemented": "This application is being prepared. Its features are not available yet.",
+  "scope": "This application will provide account and CDN service management. Sign-in and business actions are not available yet.",
+  "loading": "Loading",
+  "empty": "No content available",
+  "error": "Content could not be loaded. Please retry.",
+  "retry": "Retry",
+  "refresh": "Refresh",
+  "notFound": "Page not found"
+}

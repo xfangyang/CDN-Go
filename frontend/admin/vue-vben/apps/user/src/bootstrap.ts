@@ -1,0 +1,27 @@
+import { createApp } from 'vue';
+
+import { initStores } from '@vben/stores';
+import '@vben/styles';
+import '@vben/styles/antd';
+
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
+
+import { setupI18n } from '#/locales';
+
+import App from './app.vue';
+import { registerGlobComp } from './registerGlobComp';
+import { router } from './router';
+
+export async function bootstrap(namespace: string) {
+  const app = createApp(App);
+  registerGlobComp(app);
+  await setupI18n(app);
+  await initStores(app, { namespace });
+  app.use(VueQueryPlugin, { queryClient: new QueryClient() });
+  app.config.errorHandler = (error, _instance, info) => {
+    console.error('[PortalError]', info, error);
+  };
+  app.use(router);
+  await router.isReady();
+  app.mount('#app');
+}

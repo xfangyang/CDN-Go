@@ -11,13 +11,13 @@ export const overridesPreferences = defineOverridesPreferences({
     name: import.meta.env.VITE_APP_TITLE,
     accessMode: import.meta.env.VITE_ROUTER_ACCESS_MODE,
     // 覆盖框架默认头像。
-    defaultAvatar: '/default-avatar.png',
+    defaultAvatar: `${import.meta.env.BASE_URL}default-avatar.png`,
   },
   copyright: {
     companyName: 'CDN-Go',
     companySiteLink: '',
   },
   logo: {
-    source: '/logo.svg',
+    source: `${import.meta.env.BASE_URL}logo.svg`,
   },
 });

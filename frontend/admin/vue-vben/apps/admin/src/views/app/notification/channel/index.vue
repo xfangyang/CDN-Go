@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { notification_channelservicev1_NotificationChannel as NotificationChannel } from '#/api/generated/admin/service/v1';
+import type { notification_channelservicev1_NotificationChannel as NotificationChannel } from '#/api';
 
 import { reactive, ref } from 'vue';
 

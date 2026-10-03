@@ -6,7 +6,7 @@ import type {
   identityservicev1_UploadAvatarResponse,
   identityservicev1_User,
   identityservicev1_VerifyContactRequest,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
 
 import {
   useMutation,

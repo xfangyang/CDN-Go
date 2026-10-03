@@ -5,7 +5,8 @@ import type {
   auditservicev1_LoginAuditLog_ActionType as LoginAuditLog_ActionType,
   auditservicev1_LoginAuditLog_RiskLevel as LoginAuditLog_RiskLevel,
   auditservicev1_LoginAuditLog_Status as LoginAuditLog_Status,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
+
 import type { PaginationQuery } from '#/transport/rest';
 
 import { computed } from 'vue';

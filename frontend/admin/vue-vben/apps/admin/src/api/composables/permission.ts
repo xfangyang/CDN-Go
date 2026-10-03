@@ -3,7 +3,7 @@ import type {
   permissionservicev1_DeletePermissionRequest,
   permissionservicev1_GetPermissionRequest,
   permissionservicev1_ListPermissionResponse,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
 
 import {
   useMutation,

@@ -3,7 +3,8 @@ import type {
   auditservicev1_ListPermissionAuditLogResponse,
   auditservicev1_PermissionAuditLog,
   auditservicev1_PermissionAuditLog_ActionType as PermissionAuditActionType,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
+
 import type { PaginationQuery } from '#/transport/rest';
 
 import { computed } from 'vue';

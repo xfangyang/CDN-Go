@@ -16,7 +16,7 @@ import type {
   internal_messageservicev1_InternalMessage_Status as InternalMessage_Status,
   internal_messageservicev1_InternalMessage_Type as InternalMessage_Type,
   internal_messageservicev1_InternalMessageRecipient_Status as InternalMessageRecipient_Status,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
 
 import { computed } from 'vue';
 

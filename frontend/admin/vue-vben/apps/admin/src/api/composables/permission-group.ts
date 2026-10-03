@@ -3,7 +3,7 @@ import type {
   permissionservicev1_DeletePermissionGroupRequest,
   permissionservicev1_GetPermissionGroupRequest,
   permissionservicev1_ListPermissionGroupResponse,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
 
 import { i18n } from '@vben/locales';
 

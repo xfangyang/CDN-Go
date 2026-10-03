@@ -3,7 +3,7 @@ import type {
   configservicev1_DeleteConfigRequest,
   configservicev1_GetConfigRequest,
   configservicev1_ListConfigResponse,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
 
 import { computed } from 'vue';
 

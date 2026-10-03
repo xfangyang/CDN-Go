@@ -59,7 +59,7 @@ test('M0-02 real login, file upload, signed download and avatar upload', async (
   expect(downloaded.status()).toBe(200);
   expect(await downloaded.body()).toEqual(image);
 
-  await page.goto('/#/profile');
+  await page.goto('./#/profile');
   const avatarResponse = page.waitForResponse(
     (response) =>
       new URL(response.url()).pathname === '/api/admin/v1/me/avatar' &&

@@ -8,7 +8,7 @@
 
 **核心技术栈**: Vue 3.5, Ant Design Vue 4.2, Tailwind CSS, Shadcn-ui, Pinia, Vue Router, Vue Query (TanStack Query), VxeTable, i18n, Axios
 
-**应用入口**: `apps/admin/src/`
+**应用入口**: `apps/{admin,user,license}/src/`。生成客户端位于 `packages/cdn-api/src/generated/`，通过 `@cdn/api/admin`、`@cdn/api/license` 导出；各应用分别持有传输和认证状态。
 
 ## Vben 框架核心机制
 
@@ -52,7 +52,6 @@ Mentions, Rate, Divider, Space, DefaultButton, PrimaryButton, ApiTree
 ```
 apps/admin/src/
 ├── api/                  # API 层（两层架构）
-│   ├── generated/        # ← protobuf 自动生成，禁止手动编辑
 │   ├── client.ts         # ← ApiClient 单例（ClientTransport 适配器）
 │   └── composables/      # ← Vue Query hooks 层：use*/fetch*/枚举工具
 ├── adapter/              # VbenForm + VxeTable 适配器配置
@@ -91,7 +90,7 @@ import { notification } from 'ant-design-vue';
 
 ### 数据层约定
 
-1. **禁止直接引用 `#/api/generated/` 路径** — 业务层通过 `#/api` 统一入口导入
+1. **禁止业务层直接引用共享生成目录或 `@cdn/api`** — views/stores 通过本应用 `#/api` 统一入口导入；API adapter/composables 可以引用 `@cdn/api/admin` 或 `@cdn/api/license`。`packages/cdn-api/src/generated/` 只由 Buf 生成，禁止手工编辑。
 2. **composables 直接使用 `apiClient`** — 导入 `apiClient` from `#/api/client`，调用 `apiClient.xxxService.Method()`
 3. **组件内用 `use*` hooks，组件外（Store/路由守卫）用 `fetch*` 函数**
 4. **更新操作只传变化字段** — `useUpdate*` 内部自动生成 `updateMask`
@@ -117,7 +116,7 @@ import { notification } from 'ant-design-vue';
 ## API 两层架构
 
 ```
-generated/  +  client.ts  →  composables/  →  views/stores
+@cdn/api  +  client.ts  →  composables/  →  views/stores
 (自动生成)     (ApiClient 单例)   (Vue Query hooks)
 ```
 
@@ -128,10 +127,7 @@ generated/  +  client.ts  →  composables/  →  views/stores
 生成的 `ApiClient` 通过 `ClientTransport` 接口发送请求，`client.ts` 将 `requestApi` 适配为 `ClientTransport`（保留 token 注入、错误拦截、自动刷新等逻辑）：
 
 ```typescript
-import {
-  type ClientTransport,
-  createApiClient,
-} from '#/api/generated/admin/service/v1';
+import { type ClientTransport, createApiClient } from '@cdn/api/admin';
 import { requestApi } from '#/transport/rest';
 
 const transport: ClientTransport = {
@@ -158,7 +154,7 @@ import type {
   xxxservicev1_ListXxxResponse,
   xxxservicev1_Xxx,
   xxxservicev1_Xxx_Status as Xxx_Status,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
 
 import { computed } from 'vue';
 import { i18n } from '@vben/locales';

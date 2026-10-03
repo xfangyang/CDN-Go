@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { StatusDistributionResponse } from '#/api/generated/admin/service/v1';
+import type { StatusDistributionResponse } from '#/api';
 
 import { computed, ref, watch } from 'vue';
 

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { online_sessionservicev1_OnlineSession as OnlineSession } from '#/api/generated/admin/service/v1';
+import type { online_sessionservicev1_OnlineSession as OnlineSession } from '#/api';
 
 import { h } from 'vue';
 

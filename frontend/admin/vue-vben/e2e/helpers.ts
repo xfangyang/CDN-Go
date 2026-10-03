@@ -41,7 +41,7 @@ export async function login(page: Page): Promise<void> {
   const captchaResponse = page.waitForResponse(
     (response) => new URL(response.url()).pathname === '/api/admin/v1/captcha',
   );
-  await page.goto('/#/auth/login');
+  await page.goto('./#/auth/login');
   const response = await captchaResponse;
   expect(response.status()).toBe(200);
   const captcha = (await response.json()) as { captchaId?: string };
@@ -81,7 +81,7 @@ export async function login(page: Page): Promise<void> {
 }
 
 export async function openFiles(page: Page): Promise<void> {
-  await page.goto('/#/system/files');
+  await page.goto('./#/system/files');
   await expect(page.locator('.vxe-grid')).toBeVisible();
 }
 

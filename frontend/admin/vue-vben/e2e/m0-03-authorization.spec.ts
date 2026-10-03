@@ -6,7 +6,7 @@ test('M0-03 R-AUTH-06 administrator logs in and synchronizes real APIs', async (
   page,
 }) => {
   await login(page);
-  await page.goto('/#/permission/apis');
+  await page.goto('./#/permission/apis');
   await expect(page.locator('.vxe-grid')).toBeVisible();
   await expect(page.locator('.vxe-body--row').first()).toBeVisible();
 

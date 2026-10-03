@@ -4,7 +4,7 @@ export async function ignores(): Promise<Linter.Config[]> {
   return [
     {
       ignores: [
-        'apps/admin/src/api/generated/**',
+        'packages/cdn-api/src/generated/**',
         '**/node_modules',
         '**/dist',
         '**/dist-*',

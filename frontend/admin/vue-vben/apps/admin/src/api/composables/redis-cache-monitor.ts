@@ -1,4 +1,4 @@
-import type { redis_cacheservicev1_RedisCacheMonitorInfo } from '#/api/generated/admin/service/v1';
+import type { redis_cacheservicev1_RedisCacheMonitorInfo } from '@cdn/api/admin';
 
 import { useQuery, type UseQueryOptions } from '@tanstack/vue-query';
 

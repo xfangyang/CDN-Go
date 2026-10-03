@@ -2,7 +2,7 @@
 import type {
   redis_cacheservicev1_RedisCacheMonitorInfo,
   redis_cacheservicev1_SlowLogEntry,
-} from '#/api/generated/admin/service/v1';
+} from '#/api';
 
 import { computed, ref } from 'vue';
 

@@ -8,7 +8,8 @@ import type {
   notificationservicev1_TestDispatchNotificationRequest,
   notificationservicev1_TestDispatchNotificationResponse,
   notificationservicev1_UpdateNotificationRuleRequest,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
+
 import type { PaginationQuery } from '#/transport/rest';
 
 import { computed } from 'vue';

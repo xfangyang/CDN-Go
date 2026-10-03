@@ -1,4 +1,4 @@
-import type { storageservicev1_UploadFileResponse } from '#/api/generated/admin/service/v1';
+import type { storageservicev1_UploadFileResponse } from '@cdn/api/admin';
 
 import { useMutation, type UseMutationOptions } from '@tanstack/vue-query';
 

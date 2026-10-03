@@ -3,7 +3,7 @@ import type {
   permissionservicev1_GetRoleRequest,
   permissionservicev1_ListRoleResponse,
   permissionservicev1_Role,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
 
 import {
   useMutation,

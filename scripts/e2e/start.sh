@@ -1,5 +1,5 @@
 #!/bin/sh
-# M0-02: real, disposable services for the Playwright webServer lifecycle.
+# M0-07: real disposable admin services and isolated user/license test portals.
 set -eu
 umask 077
 

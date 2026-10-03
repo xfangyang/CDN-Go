@@ -5,7 +5,7 @@ import type {
   dictservicev1_GetDictTypeRequest,
   dictservicev1_ListDictEntryResponse,
   dictservicev1_ListDictTypeResponse,
-} from '#/api/generated/admin/service/v1';
+} from '@cdn/api/admin';
 
 import {
   useMutation,
