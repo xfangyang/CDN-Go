@@ -359,6 +359,13 @@ GoWind 上游的开发指南保存在 `docs/gowind/UPSTREAM_AGENTS.md`，后端�
 6. 默认数据（管理员、角色、菜单、权限）由服务启动时在 Go 代码中播种（`pkg/constants/default_data.go`），不使用 SQL 种子脚本。上游播种的固定管理员密码只允许出现在本地开发环境；生产安装必须改为随机密码并强制首次修改（R-AUTH-05，第 15.2 节）。
 7. 文本搜索条件用 `contains`，ID 类字段不参与模糊搜索。
 8. 上游的“react 先行，再移植到 vue-vben”工序不适用于本项目：本项目只有 Vben 一套前端，直接在 Vben 实现。实现新页面前先读 `frontend/admin/vue-vben/AGENTS.md` 和 `docs/gowind/crud_module_guide/` 中的 Vben 部分。
+9. Buf 检查（U-003，项目所有者 2026-10-03 确认）：
+   - 保留 `STANDARD` 规则集。`RPC_REQUEST_RESPONSE_UNIQUE`、`RPC_REQUEST_STANDARD_NAME`、`RPC_RESPONSE_STANDARD_NAME` 三条在整个模块用 `except` 关闭，因为本项目沿用 GoWind 的写法：BFF 接口复用领域消息，列表请求统一用 `pagination.PagingRequest`，新接口同样如此。
+   - 其余规则对新增的 `cdn/`、`license/` proto 严格执行。新枚举值带枚举名前缀，零值为 `*_UNSPECIFIED`，JSON 中输出带前缀的完整名称。
+   - GoWind 保留的 proto 对 `ENUM_VALUE_PREFIX`、`ENUM_ZERO_VALUE_SUFFIX`、`ENUM_VALUE_UPPER_SNAKE_CASE`、`FIELD_LOWER_SNAKE_CASE` 用 `ignore_only` 逐个路径豁免，不改名，以免改变现有 JSON 字面值和 Go 字段名。不得整目录 `ignore`。`IMPORT_USED` 直接修复。
+10. 前端检查（U-004，项目所有者 2026-10-03 确认）：
+    - 保持现有 ESLint、Prettier、Stylelint 规则，不放宽、不加忽略注释。上游存量问题中能自动修复的，用 `pnpm run format` 一次性修复，单独提交，提交中不得夹带手工修改；其余手工修复。
+    - 生成的 TypeScript 代码不参与 ESLint 和 Prettier，在忽略文件中只列出生成目录；它的正确性由“重新生成后无差异”的检查保证，不得手改生成文件。
 
 ---
 
