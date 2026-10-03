@@ -119,7 +119,8 @@
 | --- | --- |
 | 后端语言 | Go 1.26 或更高（GoWind 要求） |
 | 后端框架 | go-kratos v2（随 GoWind），Protobuf 与 Buf 定义接口 |
-| ORM 与迁移 | Ent；版本化迁移用 Atlas（`ent` 官方支持），不使用自动迁移上线 |
+| ORM 与迁移 | 只用 Ent（删除 GoWind 的 GORM 平行实现）；迁移文件在开发时用 Atlas 生成，运行时由 `cdn-master migrate` 内嵌执行，客户机器上不安装 Atlas 命令行（第 6.3 节） |
+| 文件存储 | 本地磁盘（`/opt/cdn-go/data/files`），替换 GoWind 的 MinIO 实现；不部署 MinIO |
 | 数据库 | PostgreSQL 17 |
 | 缓存与队列 | Redis 7.2 或更高；异步任务用 Asynq（随 GoWind） |
 | 鉴权 | JWT（随 GoWind）、Casbin（随 GoWind，必须启用） |
@@ -234,7 +235,7 @@ CDN-Go/
     templates/                   nginx 配置模板（由 Agent 内嵌使用）
     pages/                       挑战页、错误页默认模板
     test/                        busted 单元测试与集成测试
-  frontend/vue-vben/             Vben 工作区
+  frontend/admin/vue-vben/       Vben 工作区（保持 GoWind 原路径，避免上游文档和各级 AGENTS.md 的相对路径失效）
     apps/admin  apps/user  apps/license   三个应用
     packages/cdn-api             由 Buf 生成的 TypeScript 接口客户端
   deploy/
@@ -270,12 +271,21 @@ GoWind 的 `vue-element` 和 `react` 两套前端、AI 模块在 M0 删除。多
 5. 失败：使用 Kratos 错误格式，HTTP 状态码加响应体 `{"code":409,"reason":"SITE_DOMAIN_DUPLICATE","message":"域名已被其他网站使用","metadata":{...}}`。
    - `reason` 是稳定的英文大写业务错误码，前端据此显示文案；`message` 是默认中文提示。
    - 错误码按服务定义在 proto 枚举中（例如 `cdn_admin_error.proto`），写法与 GoWind 的 `admin_error.proto` 相同。
-6. ID：数据库用 `bigint` 自增；proto 中用 `uint64`，protojson 会自动输出为字符串。
+6. ID：
+   - 本项目新建的表（`cdn_`、`lic_` 前缀）用 `bigint` 自增，proto 中用 `uint64`，protojson 会自动输出为字符串。
+   - GoWind 自带的表（用户、角色、菜单、权限、日志等）保持上游的 32 位 ID，不做改造；新表引用它们时（例如 `user_id`）列类型用 `bigint`。
+   - 前端类型生成器必须把所有 64 位整数字段（包括列表的 `total`、数组和 map 中的值）生成为 `string`，不得生成为 `number`。上游的 `protoc-gen-typescript-http` 目前生成为 `number`，在 M0-04 修正。
+   - 列表的 `total` 是 64 位整数，接口返回十进制字符串；前端分页组件在确认处于安全整数范围后再转换为数字。
 7. 时间：数据库用 `timestamptz` 存 UTC；proto 中用 `google.protobuf.Timestamp`，接口输出 RFC 3339 UTC 字符串；前端按部署配置的时区显示，默认 `Asia/Shanghai`。前端发送时间范围前先转换为 UTC。
 8. 金额：数据库 `NUMERIC(20,6)`，接口用十进制字符串，例如 `"12.50"`。币种目前只有 USDT，显示两位小数。
 9. 流量：内部一律用字节（int64）。显示时 1 KB = 1024 B，1 GB = 1024³ B，1 TB = 1024⁴ B。
 10. 带宽：内部用 bit/s（int64）。显示时 1 Mbps = 10⁶ bit/s，1 Gbps = 10⁹ bit/s。
-11. 幂等：创建订单、充值、提交交易哈希、购买套餐等写操作接受请求头 `Idempotency-Key`，同一用户、同一键 24 小时内返回第一次的结果。
+11. 幂等：创建订单、充值、提交交易哈希、购买套餐等写操作接受请求头 `Idempotency-Key`，同一用户、同一键 24 小时内返回第一次的结果。具体规则（项目所有者 2026-10-03 确认）：
+    - 只有显式登记的业务动作启用幂等，不对所有写接口统一缓存。
+    - 实现方式：HTTP 中间件只负责读取请求头并放入上下文；幂等检查是一个业务层函数，由业务在自己的数据库事务里调用，幂等记录与业务变更在同一事务中提交。不得做成在事务之外缓存响应的中间件。
+    - 范围：同一服务、同一身份、同一个键在所有接口间共用。键相同但接口或规范化后的请求内容不同，返回 409 `IDEMPOTENCY_CONFLICT`；同一请求仍在执行中，返回 409 `IDEMPOTENCY_IN_PROGRESS`。
+    - 只重放已提交的结果。事务回滚（包括余额不足之类的业务校验失败）不保存记录，允许用同一个键重试。
+    - 重放前重新检查认证和授权。
 12. 敏感字段（私钥、DNS 凭据、API Secret、激活码）只写不读：新增或修改时提交，查询时只返回“已设置”和末 4 位。
 
 ### 6.3 数据库约定
@@ -284,7 +294,11 @@ GoWind 的 `vue-element` 和 `react` 两套前端、AI 模块在 M0 删除。多
 - 每张业务表有 `id`、`created_at`、`updated_at`；需要软删除的表有 `deleted_at`，唯一约束用部分唯一索引排除已删除行。
 - 被多人编辑的配置表（网站、套餐方案、线路、规则组等）加 `revision` 列做乐观锁，修改时比对，不一致返回 `CONFLICT_REVISION`。
 - 敏感字段加密保存：AES-256-GCM，随机 nonce，密文前缀带 `key_id`，支持两把密钥轮换。密钥文件在 `/opt/cdn-go/conf/keys/`，权限 0600，不进数据库。
-- 迁移：Atlas 版本化迁移文件随发行包发布；升级时先备份再执行，执行失败整体回滚。
+- 迁移：
+  - 开发时用 Ent 的版本化迁移和 Atlas 生成 SQL 迁移文件及 `atlas.sum`；历史迁移提交后只追加，不得改写。
+  - 迁移文件用 `go:embed` 内嵌到 `cdn-master` 和 `cdn-license`，由 `migrate` 子命令执行：先校验 `atlas.sum`，再在一个事务中执行全部待执行迁移，任一失败整体回滚。客户机器上不安装 Atlas 命令行，既少一个依赖，也避免其官方二进制的许可证问题（在 M0-05 的决策记录中核实）。
+  - 服务启动时发现有未执行的迁移，直接报错退出，不自动建表或修表。
+  - 升级时先备份再执行迁移。
 
 ### 6.4 归属隔离
 
@@ -1407,21 +1421,25 @@ Linux x86_64，systemd：Ubuntu 22.04 和 24.04、Debian 12 和 13、Rocky Linux
 - [ ] M0-02 裁剪底座：
   - 删除 `vue-element`、`react` 前端和 AI 模块（含 pgvector 依赖）。
   - 按 R-AUTH-07 和 R-AUTH-09 闲置多租户：实现租户号校验函数并接入登录和刷新令牌；关闭租户管理、租户套餐（`docs/gowind/plan_billing.md`）、租户到期扫描的入口和定时任务；隐藏角色的数据范围和字段权限配置界面。
+  - 删除 GoWind 的脚本系统（`pkg/scripting` 及其管理页、钩子、脚本任务桥）和“自定义定时任务”管理功能（`sys_tasks` 的管理接口与页面）。GoWind 在代码中注册的系统任务（审计归档、通知派发与台账清扫）保留。
+  - 删除 GORM 平行实现（`internal/data/gorm/`、`wiring_gorm.go` 及相关构建标签），只保留 Ent。
+  - 用本地磁盘存储替换 MinIO：实现与现有 MinIO 客户端相同用途的存储接口（头像、文件上传、下载签名），文件保存在配置的目录（生产默认 `/opt/cdn-go/data/files`），删除 MinIO 配置和依赖；删除 GoWind 的“导出 JSON 备份到 MinIO”任务（数据库备份按第 15.5 节在 M9 实现）。
   - 删除或改写上游 `.github/` 工作流，使其只检查本项目保留的部分。
   - Go 模块路径和品牌名称改为本项目名称。
+  - 建立根目录 `make check`，接入当时已有的 Go、Buf、前端检查；没有 Lua 代码时报告“不适用”，不得伪造通过。
   - 每删除一类内容后执行一次后端编译和 `pnpm run check:type`，保证全绿。
 - [ ] M0-03 启用 Casbin 默认拒绝；实现“所有路由必须声明权限或标记公开”的测试（R-AUTH-06）。
-- [ ] M0-04 落实接口约定：错误体、字符串 ID、时间、金额、分页排序、幂等键中间件（第 6.2 节）。
-- [ ] M0-05 切换到 Atlas 版本化迁移；PostgreSQL 17 本地开发环境（`deploy/dev/compose.yaml`，只用于开发）。
+- [ ] M0-04 落实接口约定（第 6.2 节）：错误体、新表的 64 位 ID 与前端类型生成器修正、时间、金额、列表字段白名单与分页上限、幂等（读取请求头的中间件加事务内的业务层函数）。GoWind 自带表的 32 位 ID 不改。
+- [ ] M0-05 版本化迁移（第 6.3 节）：Ent 加 Atlas 生成迁移文件；`cdn-master migrate` 内嵌执行并整批事务回滚；启动时检查未执行迁移；PostgreSQL 17 本地开发环境（`deploy/dev/compose.yaml`，只用于开发）；Atlas 许可证核实写入决策记录。
 - [ ] M0-06 在 `backend/app/` 下建立授权中心服务骨架；建立 `pkg/licenseproto`、`pkg/agentproto`、`pkg/configbundle` 空包。
-- [ ] M0-07 Vben 工作区建立 `admin`、`user`、`license` 三个应用和生成的接口客户端包。
-- [ ] M0-08 单二进制构建：前端内嵌，`cdn-master api|task` 子命令；`make check` 全部接入。
+- [ ] M0-07 在现有 Vben 工作区（`frontend/admin/vue-vben`，不迁移目录）建立 `admin`、`user`、`license` 三个应用和生成的接口客户端包。
+- [ ] M0-08 单二进制构建：前端内嵌，`cdn-master api|task` 子命令；`api` 进程提供 HTTP、内嵌前端、SSE，只向队列投递任务；`task` 进程运行队列消费和代码中注册的系统定时任务，不开门户端口；`make check` 全部接入。
 - [ ] M0-09 技术验证：在 glibc 2.28 环境构建 OpenResty 运行包（含 libinjection），在第 15.1 节的系统上运行；用 FFI 调用 libinjection；验证 `ssl_client_hello_by_lua` 能否计算 JA3（第 10.6 节）；核对 libinjection 许可证。
 - [ ] M0-10 技术验证：单节点 ES 9 开启 TLS；为节点创建只有 `create_doc` 权限的 API Key；Filebeat 写入数据流成功。
 - [ ] M0-11 压测脚手架：按第 17.3 节的 CDNFly 测试方法写好 `edge/bench/` 的脚本和三台机器的准备步骤；在 16 vCPU 机器上测“未加载 Lua 的 OpenResty 直接返回 200”和“最简 JS 挑战原型”两个基线，确认硬件有条件达到第 17.3 节的门禁，记录结果。
 - [ ] M0-12 写 `docs/decisions/0002-versions.md`，固定所有版本。
 
-验收：`make check` 通过；三个前端能启动并登录；M0-09 到 M0-11 的验证结果写入决策记录。
+验收：`make check` 通过；管理端能真实登录；用户端和授权中心两个应用能独立构建和启动，用测试桩验证加载、空态、错误、成功和路由跳转（真实登录分别在 M2 和 M1 实现，不得提前勾选）；M0-09 到 M0-11 的验证结果写入决策记录。
 
 ### M1 授权中心与商店
 
