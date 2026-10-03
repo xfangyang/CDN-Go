@@ -141,3 +141,26 @@
 - U-003：模块级三项 RPC `except` 与 GoWind 逐路径四项命名 `ignore_only` 已落实；未重命名菜单字段或旧枚举，未使用整目录忽略；清理无用 import 后 `buf lint` 退出 0。
 - U-004：全部类别完成后只执行一次 `pnpm run format`，纯自动修改单独提交为 `3030fb8`；提交后类型检查及 277 项单测通过。剩余项保行为修复，最终前端 lint、类型检查、287 项单测和 3 项 Playwright 全部通过。生成 TS 未手改，重新生成无差异门禁通过。
 - 根 `make check` 退出 0，Lua 明确报告不适用。没有新增未决规格问题。详细原始命令、环境问题及处理见 [M0-02 验证记录](validation/M0-02.md)，[完整通过输出](validation/M0-02-make-check.txt) 已保存。
+
+## U-005 Swagger、pprof 和 SSE 的路由权限归属
+
+- 发现于：2026-10-03、M0-03；M0-02 已由项目所有者审查通过，实施基线为 `96c5d31`。
+- 问题：总体规格 R-AUTH-06 和已批准 M0 计划要求每条真实路由声明权限或明确公开，并覆盖文档、SSE 和手写路由。但以下三个保留入口没有明确的权限点或公开约定：
+  - Swagger UI 与内嵌 OpenAPI：`rest_server.go` 使用上游 Swagger 注册器登记 `/docs/` 前缀及 `/docs/openapi.yaml`；`configs/server.yaml` 默认启用。当前入口绕过 RPC 认证授权链，规格未说明继续公开还是限制为特定管理员。
+  - pprof：同一配置默认启用，bootstrap 在 `/debug/pprof`、`/debug/profile`、`/debug/heap` 等路径注册诊断处理器，当前不经过 RPC 认证授权链；没有对应的既有权限编码。
+  - SSE：配置路径为 `/events`。`InternalMessageService.HandleAuthorize` 验证 ACCESS 令牌及 `stream == 当前用户ID`，但不执行 Casbin 判定；没有既有的 SSE 权限点。不能自行把它标为公开，或任选一个业务权限改变可订阅的人群。
+- 技术核查：Kratos `WalkRoute` 跳过未声明 HTTP Method 的路由，上述 Swagger/pprof 注册方式会被遗漏。完整性检查需要覆盖这些真实入口，不能利用枚举遗漏通过测试。GoWind 已有 API 权限编码由 `ConvertCodeByPath(method, path)` 生成，不使用新增 CDN 接口的命名规则批量改名。
+- 建议确认的方案（尚未实施）：
+
+  | 入口 | 建议策略 | 所属门户 |
+  | --- | --- | --- |
+  | Swagger UI、OpenAPI 文档与静态资源 | 需要认证及既有 `sys:platform_admin` 权限 | admin |
+  | pprof 全部诊断入口 | 默认关闭；显式开启后需要认证及 `sys:platform_admin` 权限 | admin |
+  | SSE `/events` | 需要认证及既有 `sys:access_backend` 权限，并继续强制只能订阅自己的用户流 | admin |
+
+- 另一选择：项目所有者逐项指定公开性、权限编码和默认开关；若 SSE 需要独立控制订阅权限，请明确使用的权限点。签名文件读取的公开例外已经明确，不属于本次未决项，仍需验证签名与有效期。
+- 临时做法：立即暂停 M0-03，尚未建立或应用这三类路由的策略，没有新增临时授权放行分支。无歧义部分的 Casbin 构造、失败传播及对应调用点适配保留为未提交草稿；尚未完成本任务验证，不勾选任务、不更新完成进度。相关路由策略将在确认后集中到 `pkg/routepolicy` 的显式登记表。
+- 停止时验证状态：`backend/` 下的 `go test ./pkg/authorizer/...` 编译完成，但 `TestAuthorizer_R_AUTH_06_DefaultDenyAndExplicitGrant` 的参数化路径授权断言失败（`/users/{id}` 与 `/users/42` 的匹配尚待处理）；没有把该测试记为通过。未执行本任务全仓编译、根 `make check` 或 Playwright；实现草稿未提交。
+- 影响范围：M0-03 的路由登记、真实路由完整性测试、认证授权及 Playwright；后续 M0-04 的路径前缀调整、M0-08 的 HTTP/SSE 入口集成。
+- 停点依据：根 `AGENTS.md` 的“涉及计费金额、授权判定、DNS 写入或数据删除的规则存在歧义”必须先询问，以及本轮项目所有者的“如遇新的规格歧义，记录到 UNKNOWN 并停下询问”。
+- 状态：待确认。M0-03 未完成；M0-04 至 M0-08 尚未开始。
