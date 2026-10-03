@@ -3,22 +3,19 @@ package server
 import (
 	"context"
 
-	"github.com/go-kratos/kratos/v2/log"
+	"github.com/go-kratos/kratos/v2/errors"
 	"github.com/go-kratos/kratos/v2/middleware"
 	"github.com/go-kratos/kratos/v2/middleware/logging"
 	"github.com/go-kratos/kratos/v2/middleware/recovery"
 	"github.com/go-kratos/kratos/v2/middleware/selector"
+	"github.com/go-kratos/kratos/v2/transport"
 	"github.com/go-kratos/kratos/v2/transport/http"
 
 	authz "github.com/tx7do/kratos-authz/middleware"
 
-	swaggerUI "github.com/tx7do/kratos-swagger-ui"
-
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
-	"github.com/tx7do/kratos-bootstrap/rpc"
 
-	"cdn-go/app/admin/service/cmd/server/assets"
 	"cdn-go/app/admin/service/internal/data"
 	"cdn-go/app/admin/service/internal/service"
 
@@ -26,15 +23,16 @@ import (
 	auditV1 "cdn-go/api/gen/go/audit/service/v1"
 
 	"cdn-go/pkg/authorizer"
-	appViewer "cdn-go/pkg/entgo/viewer"
 	"cdn-go/pkg/middleware/auth"
 	applogging "cdn-go/pkg/middleware/logging"
 	"cdn-go/pkg/middleware/validate"
+	"cdn-go/pkg/routepolicy"
 )
 
 // NewRestMiddleware 创建中间件
 func NewRestMiddleware(
 	ctx *bootstrap.Context,
+	registry *routepolicy.Registry,
 	accessTokenChecker auth.AccessTokenChecker,
 	tenantAccessChecker auth.TenantAccessChecker,
 	authorizer *authorizer.Authorizer,
@@ -71,33 +69,14 @@ func NewRestMiddleware(
 		}),
 	))
 
-	// 输入校验：对所有 RPC（含白名单内的 login/register/refresh/MFA）调用生成代码的
-	// Validate()。放 selector 外，否则白名单路由会被跳过——而它们恰是最需要校验入参的。
+	// 输入校验：对所有 RPC（含公开的 login/refresh/MFA）调用生成代码的
+	// Validate()。放 selector 外，公开路由也必须校验入参。
 	// 当前业务 proto 尚未补 (validate.rules)，多数 Validate() 返回 nil；补规则后再生效。
 	ms = append(ms, validate.Validator())
 
-	// add white list for authentication.
-	rpc.AddWhiteList(
-		adminV1.OperationAuthenticationServiceLogin,
-		adminV1.OperationAuthenticationServiceGenerateCaptcha,
-		adminV1.OperationAuthenticationServiceVerifyCaptcha,
-		// 刷新令牌接口免鉴权：refresh token 现以 HttpOnly Cookie 传输且为自描述 JWT，
-		// 可脱离 access token 独立鉴权。页面刷新后 access token 丢失时，前端凭
-		// refresh cookie 静默恢复会话，不再强制重新登录。
-		adminV1.OperationAuthenticationServiceRefreshToken,
-		// MFA 登录挑战验证免鉴权：operation_id 由登录流程签发，见 doGrantTypePassword 的 MFA 闸门。
-		// 仅此一个 MFA RPC 免鉴权；管理侧 RPC（GetMFAStatus 等）走正常 auth+authz。
-		adminV1.OperationMfaServiceVerifyMFAChallenge,
-		// 找回密码两个端点免鉴权：验证码发送与凭码重置，
-		// 重置成功后会吊销该用户全部会话。
-		// OpenAPI 令牌交换免鉴权：AK/SK 本身即为认证凭据。
-		adminV1.OperationAccessKeyServiceIssueToken,
-		adminV1.OperationAuthenticationServiceForgotPassword,
-		adminV1.OperationAuthenticationServiceResetPasswordByCode,
-		//OperationFileTransferServiceDownloadFile,
-		//OperationFileTransferServicePostUploadFile,
-		//OperationFileTransferServicePutUploadFile,
-	)
+	// R-AUTH-06：公开例外来自显式登记 / Authentication exemptions come only from the explicit route
+	// declaration. A missing declaration fails closed even before bootstrap checks.
+	ms = append(ms, routeDeclarationMiddleware(registry))
 
 	ms = append(ms, selector.Server(
 		auth.Server(
@@ -108,7 +87,10 @@ func NewRestMiddleware(
 		),
 		authz.Server(newEvalLoggingEngine(authorizer.Engine(), policyEvaluationLogRepo)),
 	).
-		Match(rpc.NewRestWhiteListMatcher()).
+		Match(func(ctx context.Context, _ string) bool {
+			route, ok := declaredRoute(ctx, registry)
+			return !ok || !route.Public
+		}).
 		Build(),
 	)
 
@@ -120,7 +102,7 @@ func NewRestServer(
 	ctx *bootstrap.Context,
 
 	middlewares []middleware.Middleware,
-	authorizer *authorizer.Authorizer,
+	inventory *routepolicy.HTTPRoutes,
 
 	authenticationService *service.AuthenticationService,
 	mfaService *service.MfaService,
@@ -174,85 +156,50 @@ func NewRestServer(
 		return nil, nil
 	}
 
-	srv, err := rpc.CreateRestServer(cfg,
-		middlewares...,
-	)
+	srv, err := createPortalHTTPServer(cfg, inventory, middlewares...)
 	if err != nil {
 		return nil, err
 	}
 
-	apiService.RegisterRouteWalker(srv)
-
-	adminV1.RegisterAuthenticationServiceHTTPServer(srv, authenticationService)
-
-	adminV1.RegisterMfaServiceHTTPServer(srv, mfaService)
-
-	adminV1.RegisterUserProfileServiceHTTPServer(srv, userProfileService)
-
-	adminV1.RegisterAdminPortalServiceHTTPServer(srv, portalService)
-	adminV1.RegisterLoginPolicyServiceHTTPServer(srv, loginPolicyService)
-
-	adminV1.RegisterDictTypeServiceHTTPServer(srv, dictTypeService)
-	adminV1.RegisterDictEntryServiceHTTPServer(srv, dictEntryService)
-	adminV1.RegisterLanguageServiceHTTPServer(srv, languageService)
-
-	adminV1.RegisterApiServiceHTTPServer(srv, apiService)
-	adminV1.RegisterMenuServiceHTTPServer(srv, menuService)
-	adminV1.RegisterPermissionServiceHTTPServer(srv, permissionService)
-	adminV1.RegisterPermissionGroupServiceHTTPServer(srv, permissionGroupService)
-	adminV1.RegisterPolicyEvaluationLogServiceHTTPServer(srv, policyEvaluationLogService)
-	adminV1.RegisterPermissionAuditLogServiceHTTPServer(srv, permissionAuditLogService)
-
-	// 字段权限装饰器在最内层（紧贴业务实现），静态脱敏 redact 在外层兜底；
-	// 两者都按"清值"裁剪，protojson 默认不输出未填充字段，效果等价于移除字段。
-	adminV1.RegisterUserServiceHTTPServer(srv, adminV1.RedactedUserServiceServer(
-		service.NewFieldPermissionUserServiceServer(&userServiceServerAdapter{UserServiceHTTPServer: userService}),
-		nil))
-	adminV1.RegisterOrgUnitServiceHTTPServer(srv, orgUnitService)
-	adminV1.RegisterRoleServiceHTTPServer(srv, roleService)
-	adminV1.RegisterPositionServiceHTTPServer(srv, positionService)
-
-	adminV1.RegisterLoginAuditLogServiceHTTPServer(srv, loginAuditLogService)
-	adminV1.RegisterApiAuditLogServiceHTTPServer(srv, apiAuditLogService)
-	adminV1.RegisterOperationAuditLogServiceHTTPServer(srv, operationAuditLogService)
-	adminV1.RegisterDataAccessAuditLogServiceHTTPServer(srv, dataAccessAuditLogService)
-	adminV1.RegisterRedisCacheMonitorServiceHTTPServer(srv, redisCacheMonitorService)
-	adminV1.RegisterServerMonitorServiceHTTPServer(srv, serverMonitorService)
-	adminV1.RegisterNotificationChannelServiceHTTPServer(srv, notificationChannelService)
-	adminV1.RegisterNotificationServiceHTTPServer(srv, notificationService)
-	adminV1.RegisterOnlineSessionServiceHTTPServer(srv, onlineSessionService)
-	adminV1.RegisterDashboardServiceHTTPServer(srv, dashboardService)
-
-	adminV1.RegisterFileServiceHTTPServer(srv, fileService)
-
-	// 注册文件传输服务，用于处理文件上传下载等功能
-	// TODO 它不能够使用代码生成器生成的Handler，需要手动注册。代码生成器生成的Handler无法处理文件上传下载的请求。
-	// 但，代码生成器生成代码可以提供给OpenAPI使用。
-	registerFileTransferServiceHandler(srv, fileTransferService)
-
-	adminV1.RegisterInternalMessageServiceHTTPServer(srv, internalMessageService)
-	adminV1.RegisterInternalMessageCategoryServiceHTTPServer(srv, internalMessageCategoryService)
-	adminV1.RegisterInternalMessageRecipientServiceHTTPServer(srv, internalMessageRecipientService)
-
-	// register:route ── 新模块路由在此行后注册(make register 工具锚点,勿删)
-	adminV1.RegisterNotificationRuleServiceHTTPServer(srv, notificationRuleService)
-	adminV1.RegisterAccessKeyServiceHTTPServer(srv, accessKeyService)
-	adminV1.RegisterConfigServiceHTTPServer(srv, configService)
-
-	if cfg.GetServer().GetRest().GetEnableSwagger() {
-		swaggerUI.RegisterSwaggerUIServerWithOption(
-			srv,
-			swaggerUI.WithTitle("CDN-Go"),
-			swaggerUI.WithMemoryData(assets.OpenApiData, "yaml"),
-		)
-	}
-
-	if authorizer != nil {
-		if err = authorizer.ResetPolicies(appViewer.NewSystemViewerContext(ctx.Context())); err != nil {
-			log.Errorf("reset policies error: %v", err)
-		}
-	}
-
+	registerAdminRoutes(srv, RestServices{
+		// register:value ── 新模块服务值在此行后注册(make register 工具锚点,勿删)
+		authenticationService:           authenticationService,
+		mfaService:                      mfaService,
+		loginPolicyService:              loginPolicyService,
+		portalService:                   portalService,
+		fileService:                     fileService,
+		fileTransferService:             fileTransferService,
+		dictTypeService:                 dictTypeService,
+		dictEntryService:                dictEntryService,
+		languageService:                 languageService,
+		userService:                     userService,
+		userProfileService:              userProfileService,
+		roleService:                     roleService,
+		positionService:                 positionService,
+		orgUnitService:                  orgUnitService,
+		menuService:                     menuService,
+		apiService:                      apiService,
+		permissionService:               permissionService,
+		permissionGroupService:          permissionGroupService,
+		permissionAuditLogService:       permissionAuditLogService,
+		policyEvaluationLogService:      policyEvaluationLogService,
+		loginAuditLogService:            loginAuditLogService,
+		apiAuditLogService:              apiAuditLogService,
+		operationAuditLogService:        operationAuditLogService,
+		dataAccessAuditLogService:       dataAccessAuditLogService,
+		redisCacheMonitorService:        redisCacheMonitorService,
+		serverMonitorService:            serverMonitorService,
+		notificationChannelService:      notificationChannelService,
+		notificationService:             notificationService,
+		onlineSessionService:            onlineSessionService,
+		dashboardService:                dashboardService,
+		internalMessageService:          internalMessageService,
+		internalMessageCategoryService:  internalMessageCategoryService,
+		internalMessageRecipientService: internalMessageRecipientService,
+		notificationRuleService:         notificationRuleService,
+		accessKeyService:                accessKeyService,
+		configService:                   configService,
+	})
 	return srv, nil
 }
 
@@ -261,4 +208,127 @@ func NewRestServer(
 type userServiceServerAdapter struct {
 	adminV1.UnsafeUserServiceServer
 	adminV1.UserServiceHTTPServer
+}
+
+// RestServices 是生产与测试共用的注册清单 / Shared production and completeness-test handler inventory.
+type RestServices struct {
+	// register:field ── 新模块服务字段在此行后注册(make register 工具锚点,勿删)
+	authenticationService           *service.AuthenticationService
+	mfaService                      *service.MfaService
+	loginPolicyService              *service.LoginPolicyService
+	portalService                   *service.AdminPortalService
+	fileService                     *service.FileService
+	fileTransferService             *service.FileTransferService
+	dictTypeService                 *service.DictTypeService
+	dictEntryService                *service.DictEntryService
+	languageService                 *service.LanguageService
+	userService                     *service.UserService
+	userProfileService              *service.UserProfileService
+	roleService                     *service.RoleService
+	positionService                 *service.PositionService
+	orgUnitService                  *service.OrgUnitService
+	menuService                     *service.MenuService
+	apiService                      *service.ApiService
+	permissionService               *service.PermissionService
+	permissionGroupService          *service.PermissionGroupService
+	permissionAuditLogService       *service.PermissionAuditLogService
+	policyEvaluationLogService      *service.PolicyEvaluationLogService
+	loginAuditLogService            *service.LoginAuditLogService
+	apiAuditLogService              *service.ApiAuditLogService
+	operationAuditLogService        *service.OperationAuditLogService
+	dataAccessAuditLogService       *service.DataAccessAuditLogService
+	redisCacheMonitorService        *service.RedisCacheMonitorService
+	serverMonitorService            *service.ServerMonitorService
+	notificationChannelService      *service.NotificationChannelService
+	notificationService             *service.NotificationService
+	onlineSessionService            *service.OnlineSessionService
+	dashboardService                *service.DashboardService
+	internalMessageService          *service.InternalMessageService
+	internalMessageCategoryService  *service.InternalMessageCategoryService
+	internalMessageRecipientService *service.InternalMessageRecipientService
+	notificationRuleService         *service.NotificationRuleService
+	accessKeyService                *service.AccessKeyService
+	configService                   *service.ConfigService
+}
+
+func registerAdminRoutes(srv *http.Server, services RestServices) {
+	adminV1.RegisterAuthenticationServiceHTTPServer(srv, services.authenticationService)
+
+	adminV1.RegisterMfaServiceHTTPServer(srv, services.mfaService)
+
+	adminV1.RegisterUserProfileServiceHTTPServer(srv, services.userProfileService)
+
+	adminV1.RegisterAdminPortalServiceHTTPServer(srv, services.portalService)
+	adminV1.RegisterLoginPolicyServiceHTTPServer(srv, services.loginPolicyService)
+
+	adminV1.RegisterDictTypeServiceHTTPServer(srv, services.dictTypeService)
+	adminV1.RegisterDictEntryServiceHTTPServer(srv, services.dictEntryService)
+	adminV1.RegisterLanguageServiceHTTPServer(srv, services.languageService)
+
+	adminV1.RegisterApiServiceHTTPServer(srv, services.apiService)
+	adminV1.RegisterMenuServiceHTTPServer(srv, services.menuService)
+	adminV1.RegisterPermissionServiceHTTPServer(srv, services.permissionService)
+	adminV1.RegisterPermissionGroupServiceHTTPServer(srv, services.permissionGroupService)
+	adminV1.RegisterPolicyEvaluationLogServiceHTTPServer(srv, services.policyEvaluationLogService)
+	adminV1.RegisterPermissionAuditLogServiceHTTPServer(srv, services.permissionAuditLogService)
+
+	// 字段权限装饰器在最内层（紧贴业务实现），静态脱敏 redact 在外层兜底；
+	// 两者都按"清值"裁剪，protojson 默认不输出未填充字段，效果等价于移除字段。
+	adminV1.RegisterUserServiceHTTPServer(srv, adminV1.RedactedUserServiceServer(
+		service.NewFieldPermissionUserServiceServer(&userServiceServerAdapter{UserServiceHTTPServer: services.userService}),
+		nil))
+	adminV1.RegisterOrgUnitServiceHTTPServer(srv, services.orgUnitService)
+	adminV1.RegisterRoleServiceHTTPServer(srv, services.roleService)
+	adminV1.RegisterPositionServiceHTTPServer(srv, services.positionService)
+
+	adminV1.RegisterLoginAuditLogServiceHTTPServer(srv, services.loginAuditLogService)
+	adminV1.RegisterApiAuditLogServiceHTTPServer(srv, services.apiAuditLogService)
+	adminV1.RegisterOperationAuditLogServiceHTTPServer(srv, services.operationAuditLogService)
+	adminV1.RegisterDataAccessAuditLogServiceHTTPServer(srv, services.dataAccessAuditLogService)
+	adminV1.RegisterRedisCacheMonitorServiceHTTPServer(srv, services.redisCacheMonitorService)
+	adminV1.RegisterServerMonitorServiceHTTPServer(srv, services.serverMonitorService)
+	adminV1.RegisterNotificationChannelServiceHTTPServer(srv, services.notificationChannelService)
+	adminV1.RegisterNotificationServiceHTTPServer(srv, services.notificationService)
+	adminV1.RegisterOnlineSessionServiceHTTPServer(srv, services.onlineSessionService)
+	adminV1.RegisterDashboardServiceHTTPServer(srv, services.dashboardService)
+
+	adminV1.RegisterFileServiceHTTPServer(srv, services.fileService)
+
+	// 注册文件传输服务，用于处理文件上传下载等功能
+	// TODO 它不能够使用代码生成器生成的Handler，需要手动注册。代码生成器生成的Handler无法处理文件上传下载的请求。
+	// 但，代码生成器生成代码可以提供给OpenAPI使用。
+	registerFileTransferServiceHandler(srv, services.fileTransferService)
+
+	adminV1.RegisterInternalMessageServiceHTTPServer(srv, services.internalMessageService)
+	adminV1.RegisterInternalMessageCategoryServiceHTTPServer(srv, services.internalMessageCategoryService)
+	adminV1.RegisterInternalMessageRecipientServiceHTTPServer(srv, services.internalMessageRecipientService)
+
+	// register:route ── 新模块路由在此行后注册(make register 工具锚点,勿删)
+	adminV1.RegisterNotificationRuleServiceHTTPServer(srv, services.notificationRuleService)
+	adminV1.RegisterAccessKeyServiceHTTPServer(srv, services.accessKeyService)
+	adminV1.RegisterConfigServiceHTTPServer(srv, services.configService)
+
+}
+
+func declaredRoute(ctx context.Context, registry *routepolicy.Registry) (routepolicy.Route, bool) {
+	tr, ok := transport.FromServerContext(ctx)
+	if !ok {
+		return routepolicy.Route{}, false
+	}
+	htr, ok := tr.(*http.Transport)
+	if !ok || htr.Request() == nil {
+		return routepolicy.Route{}, false
+	}
+	return registry.Lookup(htr.Request().Method, htr.PathTemplate())
+}
+
+func routeDeclarationMiddleware(registry *routepolicy.Registry) middleware.Middleware {
+	return func(next middleware.Handler) middleware.Handler {
+		return func(ctx context.Context, req any) (any, error) {
+			if _, ok := declaredRoute(ctx, registry); !ok {
+				return nil, errors.Forbidden("UNDECLARED_ROUTE", "route is not declared")
+			}
+			return next(ctx, req)
+		}
+	}
 }

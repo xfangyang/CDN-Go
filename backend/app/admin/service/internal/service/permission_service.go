@@ -5,7 +5,6 @@ import (
 	"sort"
 	"strings"
 
-	"entgo.io/ent/dialect/sql"
 	"github.com/tx7do/go-utils/aggregator"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 	"google.golang.org/protobuf/types/known/emptypb"
@@ -22,8 +21,8 @@ import (
 
 	"cdn-go/pkg/authorizer"
 	"cdn-go/pkg/constants"
-	appViewer "cdn-go/pkg/entgo/viewer"
 	"cdn-go/pkg/middleware/auth"
+	"cdn-go/pkg/routepolicy"
 	"cdn-go/pkg/utils/converter"
 )
 
@@ -40,10 +39,10 @@ type PermissionService struct {
 
 	roleRepo *data.RoleRepo
 
-	authorizer *authorizer.Authorizer
+	authorizer  *authorizer.Authorizer
+	routePolicy *routepolicy.Registry
 
 	menuPermissionConverter *converter.MenuPermissionConverter
-	apiPermissionConverter  *converter.ApiPermissionConverter
 }
 
 func NewPermissionService(
@@ -64,28 +63,20 @@ func NewPermissionService(
 		roleRepo:                roleRepo,
 		authorizer:              authorizer,
 		menuPermissionConverter: converter.NewMenuPermissionConverter(),
-		apiPermissionConverter:  converter.NewApiPermissionConverter(),
 	}
-
-	svc.init()
 
 	return svc
 }
 
-func (s *PermissionService) init() {
-	ctx := appViewer.NewSystemViewerContext(context.Background())
-	if count, _ := s.permissionRepo.Count(ctx, nil); count.Count == 0 {
-		_ = s.createDefaultPermissions(ctx)
+func (s *PermissionService) RegisterRoutePolicy(registry *routepolicy.Registry) {
+	s.routePolicy = registry
+}
 
-		apiCount, _ := s.apiRepo.Count(ctx, nil)
-
-		var menusCount int
-		menusCount, _ = s.menuRepo.Count(ctx, []func(s *sql.Selector){})
-
-		if apiCount.Count > 0 && menusCount > 0 {
-			_, _ = s.SyncPermissions(ctx, &emptypb.Empty{})
-		}
+func (s *PermissionService) init(ctx context.Context) error {
+	if err := s.createDefaultPermissions(ctx); err != nil {
+		return err
 	}
+	return s.syncPermissions(ctx, false)
 }
 
 func (s *PermissionService) extractRelationIDs(
@@ -325,11 +316,11 @@ func (s *PermissionService) appendAPis(
 
 	codes := make(map[string]*moduleApis)
 	for _, api := range apis.Items {
-		//code := s.apiPermissionConverter.ConvertCodeByOperationID(api.GetOperation())
-		code := s.apiPermissionConverter.ConvertCodeByPath(api.GetMethod(), api.GetPath())
-		if code == "" {
+		route, registered := s.routePolicy.Lookup(api.GetMethod(), api.GetPath())
+		if !registered || route.Public || strings.HasPrefix(route.Permission, constants.SystemPermissionCodePrefix) {
 			continue
 		}
+		code := route.Permission
 
 		s.log.Debugf(ctx, "appendAPis: processing api [%s] [%s] with code [%s]", api.GetMethod(), api.GetPath(), code)
 
@@ -411,15 +402,21 @@ func menuPathToModuleName(menuPath string) string {
 
 // SyncPermissions 同步权限点
 func (s *PermissionService) SyncPermissions(ctx context.Context, _ *emptypb.Empty) (*emptypb.Empty, error) {
+	if err := s.syncPermissions(ctx, true); err != nil {
+		return nil, err
+	}
+	return &emptypb.Empty{}, nil
+}
+
+func (s *PermissionService) syncPermissions(ctx context.Context, reset bool) error {
+	if s.routePolicy == nil {
+		return adminV1.ErrorInternalServerError("validated route policy registry is missing")
+	}
 	// 获取操作人信息
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
-		return nil, err
+		return err
 	}
-
-	// 清理菜单相关权限
-	_ = s.permissionRepo.TruncateBizPermissions(ctx)
-	_ = s.permissionGroupRepo.TruncateBizGroup(ctx)
 
 	// 查询所有启用的菜单
 	menus, err := s.menuRepo.List(ctx, &paginationV1.PagingRequest{
@@ -430,7 +427,7 @@ func (s *PermissionService) SyncPermissions(ctx context.Context, _ *emptypb.Empt
 		OrderBy: trans.Ptr("id desc"),
 	}, false)
 	if err != nil {
-		return nil, err
+		return err
 	}
 
 	s.menuPermissionConverter.ComposeMenuPaths(menus.Items)
@@ -490,54 +487,18 @@ func (s *PermissionService) SyncPermissions(ctx context.Context, _ *emptypb.Empt
 	}
 
 	// 为权限追加对应的 API 资源 ID 列表
-	_ = s.appendAPis(ctx, &permissions, &mapPermissions, operator.UserId)
-
-	var finalPermissionGroups []*permissionV1.PermissionGroup
-	if finalPermissionGroups, err = s.permissionGroupRepo.BatchCreate(ctx, permissionGroups); err != nil {
-		s.log.Errorf(ctx, "batch create permission groups failed: %s", err.Error())
-		return nil, err
-	}
-	//for _, pg := range permissionGroups {
-	//	var npg *permissionV1.PermissionGroup
-	//	if npg, err = s.permissionGroupRepo.Create(ctx, &permissionV1.CreatePermissionGroupRequest{Data: pg}); err != nil {
-	//		s.log.Errorf(ctx, "batch create permission groups failed: %s", err.Error())
-	//		return nil, err
-	//	}
-	//	finalPermissionGroups = append(finalPermissionGroups, npg)
-	//}
-
-	// 为权限分配权限组 ID
-	for _, pg := range finalPermissionGroups {
-		curPers := mapPermissions[pg.GetModule()]
-		for _, p := range curPers {
-			p.GroupId = pg.Id
-		}
+	if err = s.appendAPis(ctx, &permissions, &mapPermissions, operator.UserId); err != nil {
+		return err
 	}
 
-	if err = s.permissionRepo.BatchCreate(ctx, permissions); err != nil {
-		s.log.Errorf(ctx, "batch create permissions failed: %s", err.Error())
-		return nil, err
+	if err = s.persistMissingPermissions(ctx, permissionGroups, permissions, mapPermissions); err != nil {
+		return err
 	}
-
-	// 重置权限策略
-	if err = s.authorizer.ResetPolicies(ctx); err != nil {
-		return nil, err
+	if err = s.syncSystemRoutePermissions(ctx); err != nil {
+		return err
 	}
-
-	return &emptypb.Empty{}, nil
-}
-
-func (s *PermissionService) createDefaultPermissions(ctx context.Context) error {
-	var err error
-
-	for _, d := range constants.DefaultPermissions {
-		if err = s.permissionRepo.Create(ctx, &permissionV1.CreatePermissionRequest{
-			Data: d,
-		}); err != nil {
-			s.log.Errorf(ctx, "create default permission %s failed: %v", d.GetCode(), err)
-			return err
-		}
+	if reset {
+		return s.authorizer.ResetPolicies(ctx)
 	}
-
 	return nil
 }

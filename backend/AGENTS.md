@@ -20,7 +20,7 @@ Go 模块路径: `cdn-go`
 | API 定义 | Protocol Buffers 3 (buf 工具链)  |
 | 依赖注入   | 手写构造注入 (cmd/server/wiring_ent.go) |
 | 认证     | JWT (kratos-authn)            |
-| 授权     | Casbin / OPA (kratos-authz)   |
+| 授权     | Casbin 默认拒绝 (kratos-authz)   |
 | 异步任务   | Asynq                         |
 | 实时推送   | SSE                           |
 | 可观测性   | OpenTelemetry                 |
@@ -101,8 +101,9 @@ Proto (API 定义) → Service (业务逻辑) → Data/Repo (数据访问)
 
 - 位置: `app/admin/service/internal/server/rest_server.go`
 - 注册所有 Service 到 HTTP Server
-- 配置认证/授权中间件 (白名单机制)
-- 支持 Swagger UI
+- 使用显式路由权限登记表配置认证/授权，并核验实际 HTTP 处理器
+- Swagger UI/OpenAPI 不通过 HTTP 提供；内嵌 OpenAPI 仅用于接口同步
+- pprof 使用独立回环监听器，默认关闭；SSE 仅接受 Authorization 头并校验权限和本人消息流
 
 ## 依赖装配 (手写 wiring)
 
@@ -115,8 +116,8 @@ Proto (API 定义) → Service (业务逻辑) → Data/Repo (数据访问)
 make register ENTITY=product    # 在 backend/ 根目录执行
 ```
 
-一条命令完成全部五处登记: `wiring_ent.go` 的仓储构造行、服务构造行、`NewRestServer` 实参,以及
-`rest_server.go` 的服务形参与路由注册调用。注入位置由文件内的 `register:*` 锚点注释标记,
+一条命令完成全部七处装配登记: `wiring_ent.go` 的仓储构造行、服务构造行、`NewRestServer` 实参,以及
+`rest_server.go` 的服务形参、`RestServices` 字段及值、路由注册调用。还须手工在 `route_policy.go` 声明权限或公开属性及门户，漏项会使路由完整性门禁失败。注入位置由文件内的 `register:*` 锚点注释标记,
 工具可重复执行(幂等)。仅覆盖标准 CRUD 形态(`New<Ent>Repo(ctx, entClient)` /
 `New<Ent>Service(ctx, <ent>Repo)`),依赖更多的模块需手工调整注入行。
 
@@ -310,14 +311,16 @@ func (s *ProductService) Create(ctx context.Context, req *pb.CreateProductReques
 
 编辑 `rest_server.go`:
 1. 在 `NewRestServer` 参数中添加 `productService *service.ProductService`
-2. 注册 HTTP handler: `adminV1.RegisterProductServiceHTTPServer(srv, productService)`
+2. 在 `RestServices` 和构造值中加入服务字段
+3. 在 `registerAdminRoutes` 注册：`adminV1.RegisterProductServiceHTTPServer(srv, services.productService)`
+4. 在 `route_policy.go` 逐路由声明权限或公开属性和门户
 
-(这两处也可由 Step 9 的 `make register` 自动注入,手工编辑可省略。)
+(服务装配与 HTTP 注册可由 Step 9 的 `make register` 自动注入，权限声明须人工审核。)
 
 ### Step 9: 注册依赖装配
 
 ```bash
-make register ENTITY=product    # 自动注入 wiring_ent.go 三处 + rest_server.go 两处(含 Step 8 两项)
+make register ENTITY=product    # 自动注入 wiring_ent.go 三处 + rest_server.go 四处（不自动授予权限）
 ```
 
 或手工编辑 `cmd/server/wiring_ent.go` 对应分层小节:仓储行 `productRepo := data.NewProductRepo(ctx, entClient)`、
@@ -328,7 +331,8 @@ make register ENTITY=product    # 自动注入 wiring_ent.go 三处 + rest_serve
 
 ```bash
 gow run        # 无需先构建
-# 访问 http://localhost:7788/docs 验证
+# 使用已认证的接口请求验证；Swagger UI 不对外提供
+go test ./app/admin/service/internal/server/...
 ```
 
 ## 构建与运行
@@ -377,7 +381,8 @@ gow run        # 无需先构建
 | `data.yaml`   | 数据库连接配置              |
 | `auth.yaml`   | 认证(JWT)配置            |
 | `logger.yaml` | 日志配置                 |
-| `oss.yaml`    | 对象存储配置               |
+| `storage.yaml` | 本地文件存储配置 |
+| `diagnostics.yaml` | 独立回环 pprof 配置（默认关闭） |
 | `client.yaml` | 客户端配置                |
 
 ## 编码约定

@@ -14,8 +14,7 @@
 //     平台操作人全量可见 + GroupName 富集（组存在时回填组名）。
 //   - Create/Update/Delete：参数校验、操作人盖章、单字段掩码更新、删除清空。
 //
-// 跳过项：真实 Casbin 策略引擎（authorizer 一律 noop 引擎 + 桩 provider）、
-// 跨实例策略重载广播。
+// 本文件使用真实 Casbin 和桩策略数据，不覆盖跨实例广播。 / Use real Casbin with stub policies; cross-instance broadcasts are out of scope.
 package service
 
 import (
@@ -32,7 +31,6 @@ import (
 	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 
-	crudViewer "github.com/tx7do/go-crud/viewer"
 	adminV1 "cdn-go/api/gen/go/admin/service/v1"
 	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
@@ -44,7 +42,9 @@ import (
 	"cdn-go/pkg/constants"
 	appViewer "cdn-go/pkg/entgo/viewer"
 	"cdn-go/pkg/middleware/auth"
+	"cdn-go/pkg/routepolicy"
 	"cdn-go/pkg/utils/converter"
+	crudViewer "github.com/tx7do/go-crud/viewer"
 )
 
 // newPermissionServiceForTest 白盒构造 PermissionService，逐字段对齐
@@ -56,7 +56,9 @@ func newPermissionServiceForTest(t *testing.T) (*PermissionService, *ent.Client)
 	t.Helper()
 	entClient := enttest.NewEntClientForTest(t)
 	bootstrapCtx := bootstrap.NewContextWithParam(context.Background(), nil,
-		&conf.Bootstrap{Authz: &conf.Authorization{Type: "noop"}}, bLogger.NopLogger())
+		&conf.Bootstrap{Authz: &conf.Authorization{Type: "casbin"}}, bLogger.NopLogger())
+	authz, err := authorizer.NewAuthorizer(bootstrapCtx, stubAuthzProvider{})
+	require.NoError(t, err)
 	svc := &PermissionService{
 		log:                     bLogger.NewHelper(bLogger.NopLogger()),
 		permissionRepo:          data.NewPermissionRepoForTest(entClient),
@@ -64,10 +66,12 @@ func newPermissionServiceForTest(t *testing.T) (*PermissionService, *ent.Client)
 		menuRepo:                data.NewMenuRepoForTest(entClient),
 		apiRepo:                 data.NewApiRepoForTest(entClient),
 		roleRepo:                data.NewRoleRepoForTest(entClient),
-		authorizer:              authorizer.NewAuthorizer(bootstrapCtx, stubAuthzProvider{}),
+		authorizer:              authz,
 		menuPermissionConverter: converter.NewMenuPermissionConverter(),
-		apiPermissionConverter:  converter.NewApiPermissionConverter(),
 	}
+	registry, err := routepolicy.New(nil)
+	require.NoError(t, err)
+	svc.RegisterRoutePolicy(registry)
 	return svc, entClient.Client()
 }
 
@@ -94,40 +98,53 @@ func TestPermissionService_InitSeeding(t *testing.T) {
 	svc, client := newPermissionServiceForTest(t)
 	ctx := enttest.NewSystemViewerCtx(context.Background())
 
-	svc.init()
+	require.NoError(t, svc.init(auth.NewContext(ctx, &authenticationV1.UserTokenPayload{})))
 	cnt, err := client.Permission.Query().Count(ctx)
 	require.NoError(t, err)
 	require.Equal(t, len(constants.DefaultPermissions), int(cnt),
 		"init() 空表应把全部默认权限落库")
 
-	svc.init()
+	require.NoError(t, svc.init(auth.NewContext(ctx, &authenticationV1.UserTokenPayload{})))
 	cnt2, err := client.Permission.Query().Count(ctx)
 	require.NoError(t, err)
 	require.Equal(t, cnt, cnt2, "非空表二次 init 不应重复播种")
 }
 
-// TestPermissionService_InitSkipsSyncWhenNoApisOrMenus 验证 init() 的
-// SyncPermissions 触发条件：api 表或菜单表为空时（此例两表皆空）
-// 即使权限表为空播种后也不触发同步（menusCount==0 分支）。
-func TestPermissionService_InitSkipsSyncWhenNoApisOrMenus(t *testing.T) {
+// M0-03: 初始化保留自定义组，默认关联使用实际 ID。 / Preserve custom groups and bind defaults by actual IDs.
+func TestPermissionService_InitPreservesCustomGroups(t *testing.T) {
 	svc, client := newPermissionServiceForTest(t)
 	ctx := enttest.NewSystemViewerCtx(context.Background())
 	seedPermissionGroups(t, svc, ctx, 5)
-
-	svc.init()
-
-	groupCnt, err := client.PermissionGroup.Query().Count(ctx)
+	before, err := client.PermissionGroup.Query().All(ctx)
 	require.NoError(t, err)
-	require.Equal(t, 5, groupCnt, "占位组应保持 5 条（SyncPermissions 未触发，未追加未分类组）")
+	require.NoError(t, svc.init(auth.NewContext(ctx, &authenticationV1.UserTokenPayload{})))
+	for _, group := range before {
+		after, getErr := client.PermissionGroup.Get(ctx, group.ID)
+		require.NoError(t, getErr)
+		require.Equal(t, group.Name, after.Name)
+		require.Equal(t, group.Module, after.Module)
+	}
+	for _, seed := range constants.DefaultPermissions {
+		rows, listErr := svc.permissionRepo.List(ctx, allPermissionsRequest(), nil)
+		require.NoError(t, listErr)
+		var found bool
+		for _, item := range rows.Items {
+			if item.GetCode() == seed.GetCode() {
+				found = true
+				require.Greater(t, item.GetGroupId(), uint32(5))
+			}
+		}
+		require.True(t, found, "default permission must exist")
+	}
 }
 
 // TestPermissionService_syncWithOpenAPI_EmptyPaths（原空壳测试的实装）：
 // 无 paths 键的文档 → "paths is nil" 内部错误且接口表不落行；
-// 空 paths 对象 → 同步空集成功不落行；真实内嵌文档 → SyncApis 播种接口表。
+// 空 paths 仍按登记表同步，真实文档只补充元信息。 / Empty paths still use the registry; real documents supply metadata.
 func TestPermissionService_syncWithOpenAPI_EmptyPaths(t *testing.T) {
 	entClient := enttest.NewEntClientForTest(t)
 	apiSvc := newApiServiceForTest(t, entClient)
-	ctx := enttest.NewSystemViewerCtx(context.Background())
+	ctx := auth.NewContext(enttest.NewSystemViewerCtx(context.Background()), &authenticationV1.UserTokenPayload{})
 
 	orig := assets.OpenApiData
 	defer func() { assets.OpenApiData = orig }()
@@ -142,12 +159,12 @@ func TestPermissionService_syncWithOpenAPI_EmptyPaths(t *testing.T) {
 	require.NoError(t, qerr)
 	require.Zero(t, cnt, "失败分支不应落任何接口行")
 
-	// 空 paths 对象：同步空集成功
+	// M0-03: SSE 等手写路由可以没有 OpenAPI 元信息。 / Hand-written routes such as SSE may lack OpenAPI metadata.
 	assets.OpenApiData = []byte("openapi: 3.0.0\ninfo:\n  title: empty-paths-test\n  version: \"1.0\"\npaths: {}\n")
-	require.NoError(t, apiSvc.syncWithOpenAPI(ctx), "空 paths 对象应同步空集成功")
+	require.NoError(t, apiSvc.syncWithOpenAPI(ctx), "空元信息文档应保留真实登记路由")
 	cnt, qerr = entClient.Client().Api.Query().Count(ctx)
 	require.NoError(t, qerr)
-	require.Zero(t, cnt, "空集同步不应落行")
+	require.Equal(t, 1, cnt, "真实登记路由不依赖 OpenAPI 元信息")
 
 	// 真实内嵌文档：SyncApis 全链路播种接口表
 	assets.OpenApiData = orig
@@ -203,6 +220,9 @@ func TestPermissionService_SyncPermissions_MenuAndApiDerived(t *testing.T) {
 		},
 	}))
 
+	registry, err := routepolicy.New([]routepolicy.Route{{Method: "GET", Path: "/api/v1/bizgrp/entries", Operation: "test/bizgrp/List", Permission: converter.NewApiPermissionConverter().ConvertCodeByPath("GET", "/api/v1/bizgrp/entries"), Portal: routepolicy.PortalAdmin}})
+	require.NoError(t, err)
+	svc.RegisterRoutePolicy(registry)
 	_, err = svc.SyncPermissions(opCtx, &emptypb.Empty{})
 	require.NoError(t, err, "SyncPermissions 应成功")
 
@@ -254,7 +274,7 @@ func TestPermissionService_ListAndGetTenantScoping(t *testing.T) {
 	svc, _ := newPermissionServiceForTest(t)
 	ctx := enttest.NewSystemViewerCtx(context.Background())
 	seedPermissionGroups(t, svc, ctx, 5)
-	svc.init()
+	require.NoError(t, svc.init(auth.NewContext(ctx, &authenticationV1.UserTokenPayload{})))
 	platformCtx := auth.NewContext(ctx, &authenticationV1.UserTokenPayload{UserId: 7})
 	// 租户操作人：查看器须与令牌租户一致（生产由认证中间件成对注入）
 	tenantCtx := auth.NewContext(
@@ -270,8 +290,9 @@ func TestPermissionService_ListAndGetTenantScoping(t *testing.T) {
 		"平台操作人应看到全部播种的默认权限")
 	require.Len(t, listResp.GetItems(), len(constants.DefaultPermissions))
 	for _, item := range listResp.GetItems() {
-		require.Equal(t, "PermSvcGroup", item.GetGroupName(),
-			"组存在时组名应经富集回填（占位组的名称）")
+		group, groupErr := svc.permissionGroupRepo.Get(ctx, &permissionV1.GetPermissionGroupRequest{QueryBy: &permissionV1.GetPermissionGroupRequest_Id{Id: item.GetGroupId()}})
+		require.NoError(t, groupErr)
+		require.Equal(t, group.GetName(), item.GetGroupName(), "组名须按实际关联 ID 富集")
 	}
 	item := listResp.GetItems()[0]
 

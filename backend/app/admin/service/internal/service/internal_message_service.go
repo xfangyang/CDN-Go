@@ -3,7 +3,6 @@ package service
 import (
 	"context"
 	"errors"
-	"net/http"
 	"strconv"
 	"time"
 
@@ -23,7 +22,6 @@ import (
 	"cdn-go/app/admin/service/internal/data"
 
 	adminV1 "cdn-go/api/gen/go/admin/service/v1"
-	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 	identityV1 "cdn-go/api/gen/go/identity/service/v1"
 	internalMessageV1 "cdn-go/api/gen/go/internal_message/service/v1"
 	notificationV1 "cdn-go/api/gen/go/notification/service/v1"
@@ -83,8 +81,6 @@ type InternalMessageService struct {
 	internalMessagePublisher InternalMessagePublisher
 	taskEnqueuer             TaskEnqueuer
 	notifier                 Notifier
-	authenticator            *data.Authenticator
-	clientType               authenticationV1.ClientType
 }
 
 // unwiredNotifier 是 Notifier 的未装配占位实现。
@@ -104,8 +100,6 @@ func NewInternalMessageService(
 	internalMessageCategoryRepo *data.InternalMessageCategoryRepo,
 	internalMessageRecipientRepo *data.InternalMessageRecipientRepo,
 	userRepo data.UserRepo,
-	authenticator *data.Authenticator,
-	clientType authenticationV1.ClientType,
 ) *InternalMessageService {
 	return &InternalMessageService{
 		log:                          ctx.NewLoggerHelper("internal-message/service/admin-service"),
@@ -113,8 +107,6 @@ func NewInternalMessageService(
 		internalMessageCategoryRepo:  internalMessageCategoryRepo,
 		internalMessageRecipientRepo: internalMessageRecipientRepo,
 		userRepo:                     userRepo,
-		authenticator:                authenticator,
-		clientType:                   clientType,
 		// 默认空操作发布者：SSE 未配置时不 panic；配置后由 RegisterInternalMessagePublisher 覆盖
 		internalMessagePublisher: noopInternalMessagePublisher{},
 		// taskEnqueuer 默认 nil：asynq 未配置时广播回退到 goroutine；
@@ -141,51 +133,6 @@ func (s *InternalMessageService) RegisterNotifier(notifier Notifier) {
 // 在 NewAsynqServer 中由 asynq_server.go 调用（与 RegisterInternalMessagePublisher 同模式）。
 func (s *InternalMessageService) RegisterTaskEnqueuer(enqueuer TaskEnqueuer) {
 	s.taskEnqueuer = enqueuer
-}
-
-func (s *InternalMessageService) HandleAuthorize(r *http.Request, token string) error {
-	//s.log.Debugf(context.Background(), "authorizing token: %s", token)
-	//s.log.Debugf(context.Background(), "authorizing token HEADER: %s", req.Header.Get("Authorization"))
-
-	resp, err := s.authenticator.Authenticate(context.Background(), &authenticationV1.ValidateTokenRequest{
-		ClientType:    s.clientType,
-		Token:         token,
-		TokenCategory: authenticationV1.TokenCategory_ACCESS,
-	})
-	if err != nil {
-		s.log.Errorf(context.Background(), "token authentication failed: %s", err)
-		return err
-	}
-
-	if resp.GetIsBlocked() {
-		s.log.Warnf(context.Background(), "token is blocked: %s", token)
-		return authenticationV1.ErrorForbidden("token is blocked")
-	}
-	if !resp.GetIsValid() {
-		s.log.Warnf(context.Background(), "token is invalid: %s", token)
-		return authenticationV1.ErrorUnauthorized("invalid token")
-	}
-
-	// 越权校验：streamID 已从 access token 改为 userId，必须保证订阅者只能订阅自己的流，
-	// 否则用户 A 可通过 ?stream=<userB_id> 收到 B 的站内信通知。
-	// （此前 streamID 即 token 字符串、不可伪造，无需此校验。）
-	tokenUserId := resp.GetPayload().GetUserId()
-	streamParam := r.URL.Query().Get("stream")
-	if streamParam == "" {
-		return authenticationV1.ErrorForbidden("stream user mismatch")
-	}
-	streamUserId, err := strconv.ParseUint(streamParam, 10, 32)
-	if err != nil {
-		return authenticationV1.ErrorForbidden("stream user mismatch")
-	}
-	if uint32(streamUserId) != tokenUserId {
-		s.log.Warnf(context.Background(), "stream user mismatch: token uid=%d, stream uid=%d", tokenUserId, streamUserId)
-		return authenticationV1.ErrorForbidden("stream user mismatch")
-	}
-
-	s.log.Debugf(context.Background(), "token authenticated successfully, userId: [%d]", tokenUserId)
-
-	return nil
 }
 
 func (s *InternalMessageService) HandleSubscribe(streamID sse.StreamID, _ *sse.Subscriber) {

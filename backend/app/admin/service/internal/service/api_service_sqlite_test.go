@@ -4,7 +4,6 @@ import (
 	"context"
 	"testing"
 
-	"github.com/go-kratos/kratos/v2/transport/http"
 	"github.com/stretchr/testify/require"
 	"github.com/tx7do/go-utils/trans"
 	"google.golang.org/protobuf/types/known/emptypb"
@@ -26,10 +25,10 @@ import (
 	"cdn-go/app/admin/service/internal/data/enttest"
 	"cdn-go/pkg/authorizer"
 	"cdn-go/pkg/middleware/auth"
+	"cdn-go/pkg/routepolicy"
 )
 
-// stubAuthzProvider 是 authorizer.Provider 的本地测试桩：
-// 无模型、无策略数据（noop 引擎的 ResetPolicies 在取数后直接返回 nil）。
+// stubAuthzProvider 返回空模型和空策略。 / Supply empty models and policies for the real Casbin test engine.
 type stubAuthzProvider struct{}
 
 func (stubAuthzProvider) ProvideModels(string) authorizer.ModelDataMap { return nil }
@@ -38,51 +37,37 @@ func (stubAuthzProvider) ProvidePolicies(context.Context) (authorizer.Permission
 	return nil, nil
 }
 
-// stubRouteWalker 是 RouteWalker 接口的本地测试桩：按预置路由表回调遍历函数。
-type stubRouteWalker struct {
-	routes []http.RouteInfo
-}
-
-func (s *stubRouteWalker) WalkRoute(fn http.WalkRouteFunc) error {
-	for _, r := range s.routes {
-		if err := fn(r); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-// newApiServiceForTest 白盒构造 ApiService，逐字段对齐 NewApiService 的装配：
-// log 用 NopLogger helper，repo 走 data.NewApiRepoForTest，authorizer 用真实
-// NewAuthorizer 构造的 noop 引擎实例（provider 为本地桩，ResetPolicies 走 noop
-// 引擎分支直接成功），routeWalker 由各用例按需注入。
+// newApiServiceForTest 装配真实仓储、Casbin 和静默日志。 / Build real repositories and Casbin with a no-op logger.
+// 策略数据使用本地桩，登记表可由用例替换。 / Use a stub policy provider and a replaceable route registry.
 func newApiServiceForTest(t *testing.T, entClient *entCrud.EntClient[*ent.Client]) *ApiService {
 	t.Helper()
-	authz := authorizer.NewAuthorizer(
+	authz, err := authorizer.NewAuthorizer(
 		bootstrap.NewContextWithParam(
 			context.Background(), nil,
-			&conf.Bootstrap{Authz: &conf.Authorization{Type: "noop"}},
+			&conf.Bootstrap{Authz: &conf.Authorization{Type: "casbin"}},
 			bLogger.NopLogger(),
 		),
 		stubAuthzProvider{},
 	)
+	require.NoError(t, err)
+	registry, err := routepolicy.New([]routepolicy.Route{{Method: "GET", Path: "/admin/v1/users", Operation: "test/users/List", Permission: "user:view", Portal: routepolicy.PortalAdmin}})
+	require.NoError(t, err)
 	return &ApiService{
 		log:         bLogger.NewHelper(bLogger.NopLogger()),
 		repo:        data.NewApiRepoForTest(entClient),
 		authorizer:  authz,
-		routeWalker: nil,
+		routePolicy: registry,
 	}
 }
 
-// TestApiServiceSqlite_InitSeedsApiTableFromOpenAPI 空表上调用 init() 应从内嵌
-// OpenAPI 文档同步出全部接口资源（count==0 守卫的正分支）；表非空时再次 init()
-// 不应重复同步；List 应返回同步后的全量行。
+// TestApiServiceSqlite_InitSeedsApiTableFromOpenAPI 同步登记路由并校验重复初始化。 / Sync registered routes and verify repeat initialization.
+// 内嵌文档补充元信息，列表返回全部登记资源。 / Embedded metadata enriches registered resources returned by List.
 func TestApiServiceSqlite_InitSeedsApiTableFromOpenAPI(t *testing.T) {
 	entClient := enttest.NewEntClientForTest(t)
 	svc := newApiServiceForTest(t, entClient)
 	ctx := enttest.NewSystemViewerCtx(context.Background())
 
-	svc.init()
+	require.NoError(t, svc.init(auth.NewContext(ctx, &authenticationV1.UserTokenPayload{})))
 
 	cnt, err := entClient.Client().Api.Query().Count(ctx)
 	require.NoError(t, err)
@@ -93,40 +78,36 @@ func TestApiServiceSqlite_InitSeedsApiTableFromOpenAPI(t *testing.T) {
 	require.Equal(t, uint64(cnt), listResp.Total, "List 应统计全部已同步行")
 	require.Len(t, listResp.Items, cnt, "List 应返回全部已同步行")
 
-	// 表非空：再次 init() 不应重复同步（守卫负分支）
-	svc.init()
+	// 再次同步不产生重复资源。 / Repeated synchronization must not duplicate resources.
+	require.NoError(t, svc.init(auth.NewContext(ctx, &authenticationV1.UserTokenPayload{})))
 	cnt2, err := entClient.Client().Api.Query().Count(ctx)
 	require.NoError(t, err)
 	require.Equal(t, cnt, cnt2, "非空表上重复 init() 不应追加或重置行")
 }
 
-// TestApiServiceSqlite_GetWalkRouteData 验证 GetWalkRouteData 把 RouteWalker
-// 遍历到的路由组装成列表（Total 与条目一一对应，状态统一置 ON）；
-// 未注册 walker 时应返回错误。
+// M0-03: 调试路由必须使用已校验的 REST 和 SSE 清单。 / Debug inventory must match the validated REST and SSE inventory.
 func TestApiServiceSqlite_GetWalkRouteData(t *testing.T) {
 	entClient := enttest.NewEntClientForTest(t)
 	svc := newApiServiceForTest(t, entClient)
 	ctx := enttest.NewSystemViewerCtx(context.Background())
-
+	svc.RegisterRoutePolicy(nil)
 	_, err := svc.GetWalkRouteData(ctx, &emptypb.Empty{})
-	require.Error(t, err, "未注册 RouteWalker 时应返回错误")
-
-	svc.RegisterRouteWalker(&stubRouteWalker{routes: []http.RouteInfo{
-		{Path: "/stub-alpha", Method: "GET"},
-		{Path: "/stub-beta", Method: "POST"},
-	}})
-
+	require.Error(t, err)
+	registry, err := routepolicy.New([]routepolicy.Route{
+		{Path: "/admin/v1/users", Method: "GET", Operation: "test/users/List", Permission: "user:view", Portal: routepolicy.PortalAdmin},
+		{Path: "/events", Method: "GET", Operation: "test/events/Subscribe", Permission: "sys:access_backend", Portal: routepolicy.PortalAdmin},
+	})
+	require.NoError(t, err)
+	svc.RegisterRoutePolicy(registry)
 	resp, err := svc.GetWalkRouteData(ctx, &emptypb.Empty{})
-	require.NoError(t, err, "注册 walker 后遍历应成功")
-	require.Equal(t, uint64(2), resp.GetTotal(), "Total 应等于遍历到的路由数")
-	require.Len(t, resp.GetItems(), 2, "条目数应等于遍历到的路由数")
-	require.Equal(t, "/stub-alpha", resp.GetItems()[0].GetPath(), "第 1 条应保持 walker 给出的路径")
-	require.Equal(t, "GET", resp.GetItems()[0].GetMethod(), "第 1 条应保持 walker 给出的方法")
-	require.Equal(t, "/stub-beta", resp.GetItems()[1].GetPath(), "第 2 条应保持 walker 给出的路径")
-	require.Equal(t, "POST", resp.GetItems()[1].GetMethod(), "第 2 条应保持 walker 给出的方法")
-	for _, item := range resp.GetItems() {
-		require.Equal(t, permissionV1.Api_ON, item.GetStatus(), "遍历产物的状态应统一置为 ON")
+	require.NoError(t, err)
+	require.Equal(t, uint64(2), resp.GetTotal())
+	paths := make([]string, 0, len(resp.Items))
+	for _, item := range resp.Items {
+		paths = append(paths, item.GetPath())
+		require.Equal(t, permissionV1.Api_ON, item.GetStatus())
 	}
+	require.ElementsMatch(t, []string{"/admin/v1/users", "/events"}, paths)
 }
 
 // TestApiServiceSqlite_CreateGetUpdateDelete 验证服务层 CRUD：

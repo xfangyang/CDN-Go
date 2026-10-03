@@ -7,6 +7,7 @@ import (
 	"github.com/tx7do/go-utils/trans"
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/emptypb"
 
 	"cdn-go/app/admin/service/internal/data"
@@ -15,7 +16,6 @@ import (
 	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
 
 	"cdn-go/pkg/constants"
-	appViewer "cdn-go/pkg/entgo/viewer"
 	"cdn-go/pkg/middleware/auth"
 )
 
@@ -33,23 +33,20 @@ func NewMenuService(ctx *bootstrap.Context, menuRepo *data.MenuRepo) *MenuServic
 		menuRepo: menuRepo,
 	}
 
-	svc.init()
-
 	return svc
 }
 
-func (s *MenuService) init() {
-	ctx := appViewer.NewSystemViewerContext(context.Background())
-	if count, _ := s.menuRepo.Count(ctx, nil); count == 0 {
-		_ = s.createDefaultMenus(ctx)
+func (s *MenuService) init(ctx context.Context) error {
+	count, err := s.menuRepo.Count(ctx, nil)
+	if err != nil {
+		return err
 	}
-
-	// 种子是带显式 ID 插入的，PG 的 identity 序列不会因此前进；不对齐的话
-	// 「新建菜单」与菜单同步的新增分支必撞 sys_menus_pkey（HTTP 500）。
-	// 放在 count==0 守卫之外：已部署实例的序列同样落后，需要每次启动自愈。
-	if err := s.menuRepo.AlignIdentitySequence(ctx); err != nil {
-		s.log.Errorf(ctx, "菜单 id 序列对齐失败: %v", err)
+	if count == 0 {
+		if err = s.createDefaultMenus(ctx); err != nil {
+			return err
+		}
 	}
+	return s.menuRepo.AlignIdentitySequence(ctx)
 }
 
 func (s *MenuService) List(ctx context.Context, req *paginationV1.PagingRequest) (*permissionV1.ListMenuResponse, error) {
@@ -159,7 +156,8 @@ func (s *MenuService) SyncMenus(ctx context.Context, req *permissionV1.SyncMenus
 }
 
 func (s *MenuService) createDefaultMenus(ctx context.Context) error {
-	for _, m := range constants.DefaultMenus {
+	for _, seed := range constants.DefaultMenus {
+		m := proto.Clone(seed).(*permissionV1.Menu)
 		m.Module = trans.Ptr(constants.ComponentToModule(m.GetComponent()))
 		if err := s.menuRepo.Create(ctx, &permissionV1.CreateMenuRequest{Data: m}); err != nil {
 			s.log.Errorf(ctx, "create default menu err: %v", err)

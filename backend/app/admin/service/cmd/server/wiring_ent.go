@@ -1,6 +1,10 @@
 package main
 
 import (
+	cdnConf "cdn-go/api/gen/go/cdn/conf/v1"
+	"cdn-go/pkg/diagnostics"
+	"cdn-go/pkg/routepolicy"
+	"fmt"
 	"github.com/go-kratos/kratos/v2"
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 
@@ -37,6 +41,27 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		for i := len(cleanups) - 1; i >= 0; i-- {
 			cleanups[i]()
 		}
+	}
+
+	registry, err := server.NewRouteRegistry(server.SSEPath(ctx))
+	if err != nil {
+		rollback()
+		return nil, nil, err
+	}
+
+	var diagnosticConfig *cdnConf.Diagnostics
+	if value, ok := ctx.GetCustomConfig("diagnostics"); ok {
+		typed, ok := value.(*cdnConf.DiagnosticsConfig)
+		if !ok {
+			rollback()
+			return nil, nil, fmt.Errorf("invalid diagnostics configuration")
+		}
+		diagnosticConfig = typed.GetDiagnostics()
+	}
+	diagnosticServer, err := diagnostics.New(diagnosticConfig.GetPprofEnabled(), diagnosticConfig.GetPprofAddress())
+	if err != nil {
+		rollback()
+		return nil, nil, err
 	}
 
 	// ═══════════════════════ 一、基础设施 ═══════════════════════
@@ -148,8 +173,12 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	// ═══════════════════════ 三、认证与鉴权 ═══════════════════════
 
 	tenantAccessChecker := data.NewTenantAccessCheckerImpl(ctx, entClient)
-	authorizerProvider := data.NewAuthorizerProvider(ctx, roleRepo, apiRepo)
-	authz := authorizer.NewAuthorizer(ctx, authorizerProvider)
+	authorizerProvider := data.NewAuthorizerProvider(ctx, roleRepo, apiRepo, registry)
+	authz, err := authorizer.NewAuthorizer(ctx, authorizerProvider)
+	if err != nil {
+		rollback()
+		return nil, nil, err
+	}
 
 	// ═══════════════════════ 四、服务层(internal/service) ═══════════════════════
 
@@ -205,7 +234,7 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	adminPortalService := service.NewAdminPortalService(ctx, menuRepo, roleRepo, userRepo, permissionRepo, planModuleRepo, tenantRepo)
 
 	// 站内信
-	internalMessageService := service.NewInternalMessageService(ctx, internalMessageRepo, internalMessageCategoryRepo, internalMessageRecipientRepo, userRepo, authenticator, clientType)
+	internalMessageService := service.NewInternalMessageService(ctx, internalMessageRepo, internalMessageCategoryRepo, internalMessageRecipientRepo, userRepo)
 	internalMessageCategoryService := service.NewInternalMessageCategoryService(ctx, internalMessageCategoryRepo)
 	internalMessageRecipientService := service.NewInternalMessageRecipientService(ctx, internalMessageRepo, internalMessageRecipientRepo)
 
@@ -232,10 +261,11 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 
 	// ═══════════════════════ 五、传输层(internal/server) ═══════════════════════
 
-	restMiddlewares := server.NewRestMiddleware(ctx, accessTokenChecker, tenantAccessChecker, authz,
+	restInventory, sseInventory := routepolicy.NewHTTPRoutes(), routepolicy.NewHTTPRoutes()
+	restMiddlewares := server.NewRestMiddleware(ctx, registry, accessTokenChecker, tenantAccessChecker, authz,
 		apiAuditLogRepo, loginAuditLogRepo, operationAuditLogRepo, permissionAuditLogRepo, dataAccessAuditLogRepo, policyEvaluationLogRepo)
 
-	restServer, err := server.NewRestServer(ctx, restMiddlewares, authz,
+	restServer, err := server.NewRestServer(ctx, restMiddlewares, restInventory,
 		authenticationService, mfaService, loginPolicyService,
 		adminPortalService,
 		fileService, fileTransferService,
@@ -263,7 +293,40 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		return nil, nil, err
 	}
 
-	sseServer := server.NewSseServer(ctx, internalMessageService)
-
-	return newApp(ctx, restServer, asynqServer, sseServer), rollback, nil
+	sseServer, err := server.NewSseServer(ctx, internalMessageService, accessTokenChecker, authz.Engine(), registry, sseInventory)
+	if err != nil {
+		rollback()
+		return nil, nil, err
+	}
+	if sseServer != nil {
+		cleanups = append(cleanups, func() {
+			if err := sseServer.CloseListener(); err != nil {
+				ctx.NewLoggerHelper("bootstrap").Errorf(ctx.Context(), "close SSE listener: %v", err)
+			}
+		})
+	}
+	endpoints, err := restInventory.Endpoints()
+	if err != nil {
+		rollback()
+		return nil, nil, err
+	}
+	if sseServer != nil {
+		sseEndpoints, err := sseInventory.Endpoints()
+		if err != nil {
+			rollback()
+			return nil, nil, err
+		}
+		endpoints = append(endpoints, sseEndpoints...)
+	}
+	if err := registry.ValidateRoutes(endpoints); err != nil {
+		rollback()
+		return nil, nil, err
+	}
+	apiService.RegisterRoutePolicy(registry)
+	permissionService.RegisterRoutePolicy(registry)
+	if err := service.BootstrapPermissions(ctx.Context(), roleService, apiService, permissionService, menuService, userService); err != nil {
+		rollback()
+		return nil, nil, err
+	}
+	return newApp(ctx, restServer, asynqServer, sseServer, diagnosticServer), rollback, nil
 }

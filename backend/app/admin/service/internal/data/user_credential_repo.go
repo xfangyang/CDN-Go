@@ -1,9 +1,9 @@
 package data
 
 import (
+	identityV1 "cdn-go/api/gen/go/identity/service/v1"
 	"context"
 	"encoding/base64"
-	identityV1 "cdn-go/api/gen/go/identity/service/v1"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -161,23 +161,31 @@ func (r *UserCredentialRepo) Create(ctx context.Context, req *authenticationV1.C
 }
 
 func (r *UserCredentialRepo) CreateWithTx(ctx context.Context, tx *ent.Tx, data *authenticationV1.UserCredential) error {
+	if err := r.prepareCredentialData(ctx, data); err != nil {
+		return err
+	}
+	return r.insertPreparedCredentialWithTx(ctx, tx, data)
+}
+
+// 校验并哈希凭据，可在事务占用连接之前读取密码配置。 / Validate and hash credentials before a transaction holds a database connection.
+func (r *UserCredentialRepo) prepareCredentialData(ctx context.Context, data *authenticationV1.UserCredential) error {
 	if data == nil {
 		return authenticationV1.ErrorBadRequest("invalid request")
 	}
-
-	var err error
-
 	if data.Credential != nil {
-		var newCredential string
-		newCredential, err = r.prepareCredential(ctx, r.credentialTypeConverter.ToEntity(data.CredentialType), data.GetCredential())
+		newCredential, err := r.prepareCredential(ctx, r.credentialTypeConverter.ToEntity(data.CredentialType), data.GetCredential())
 		if err != nil {
-			// 口令策略（复杂度等）错误原样透传，便于前端给出可操作的提示
+			// 保留原始口令策略错误。 / Preserve the original password policy error.
 			r.log.Warnf(ctx, "prepare new credential rejected: %s", err.Error())
 			return err
 		}
 		data.Credential = trans.Ptr(newCredential)
 	}
+	return nil
+}
 
+// 仅插入已校验的凭据，不再读取配置或重复哈希。 / Insert prepared credentials without reading configuration or hashing again.
+func (r *UserCredentialRepo) insertPreparedCredentialWithTx(ctx context.Context, tx *ent.Tx, data *authenticationV1.UserCredential) error {
 	builder := tx.UserCredential.Create()
 	builder.
 		SetUserID(data.GetUserId()).
@@ -193,8 +201,8 @@ func (r *UserCredentialRepo) CreateWithTx(ctx context.Context, tx *ent.Tx, data 
 		SetNillableProviderAccountID(data.ProviderAccountId).
 		SetCreatedAt(time.Now())
 
-	if err = builder.Exec(ctx); err != nil {
-		r.log.Errorf(ctx, "insert user credential failed: %s [%v]", err.Error(), data)
+	if err := builder.Exec(ctx); err != nil {
+		r.log.Errorf(ctx, "insert user credential failed: %s", err.Error())
 		return authenticationV1.ErrorInternalServerError("insert user credential failed")
 	}
 

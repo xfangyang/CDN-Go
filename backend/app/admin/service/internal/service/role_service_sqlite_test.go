@@ -6,9 +6,7 @@
 //   - Create / Delete 基本路径：Create 走 auth.FromContext 操作人注入（CreatedBy 回填）
 //     与默认角色播种；Delete 走非保护角色删除 + 关联清理。
 //
-// 桩说明：Create/Update/Delete 尾部会调 authorizer.ResetPolicies，nil 会 panic，
-// 按 NewAuthorizer 的 noop 引擎形态构造最小可用 authorizer（Provider 桩返回空策略，
-// noop 引擎的 ResetPolicies 直接返回 nil）。
+// 写操作会重载权限，测试装配真实 Casbin 和空策略桩。 / Writes reload policies, so tests use real Casbin with an empty provider.
 package service
 
 import (
@@ -34,8 +32,7 @@ import (
 	"cdn-go/pkg/middleware/auth"
 )
 
-// roleServiceAuthProviderStub：authorizer.Provider 桩，返回空模型/空策略，
-// 仅供 noop 引擎的 ResetPolicies 走通（noop 分支不消费策略数据）。
+// roleServiceAuthProviderStub 返回空模型和空策略供重载验证。 / Supply empty models and policies for reload tests.
 type roleServiceAuthProviderStub struct{}
 
 func (roleServiceAuthProviderStub) ProvideModels(string) authorizer.ModelDataMap { return nil }
@@ -44,22 +41,22 @@ func (roleServiceAuthProviderStub) ProvidePolicies(context.Context) (authorizer.
 	return nil, nil
 }
 
-// newRoleServiceForTest 白盒复刻 NewRoleService 的字段初始化：
-// log 换 NopLogger，repo 用 testkit 构造器，authorizer 用 noop 引擎最小桩；
-// 并复刻生产构造器的 svc.init()（空表时播种 constants.DefaultRoles）。
+// newRoleServiceForTest 装配仓储和真实 Casbin 后显式播种。 / Build repositories and real Casbin, then seed explicitly.
 func newRoleServiceForTest(t *testing.T) *RoleService {
 	t.Helper()
 	entClient := enttest.NewEntClientForTest(t)
-	// noop 引擎形态：Authz 配置为默认类型（空串 → noop 分支），日志用 NopLogger。
+	// 显式配置 Casbin，日志使用 NopLogger。 / Configure Casbin explicitly with a no-op logger.
 	bootstrapCtx := bootstrap.NewContextWithParam(context.Background(), nil,
-		&conf.Bootstrap{Authz: &conf.Authorization{}}, bLogger.NopLogger())
+		&conf.Bootstrap{Authz: &conf.Authorization{Type: "casbin"}}, bLogger.NopLogger())
+	authz, err := authorizer.NewAuthorizer(bootstrapCtx, roleServiceAuthProviderStub{})
+	require.NoError(t, err)
 	svc := &RoleService{
 		log:        bLogger.NewHelper(bLogger.NopLogger()),
-		authorizer: authorizer.NewAuthorizer(bootstrapCtx, roleServiceAuthProviderStub{}),
+		authorizer: authz,
 		roleRepo:   data.NewRoleRepoForTest(entClient),
 		tenantRepo: data.NewTenantRepoForTest(entClient),
 	}
-	svc.init()
+	require.NoError(t, svc.init(enttest.NewSystemViewerCtx(context.Background()), nil))
 	return svc
 }
 

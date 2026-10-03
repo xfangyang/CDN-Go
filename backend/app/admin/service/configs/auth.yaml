@@ -10,6 +10,6 @@ authn:
     private_key: ""
     public_key: ""
 
-# M0-03 will enable Casbin and verify default denial.
+# R-AUTH-06: startup requires Casbin; missing policies deny access.
 authz:
-  type: noop
+  type: casbin

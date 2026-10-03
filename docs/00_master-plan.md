@@ -1430,7 +1430,7 @@ Linux x86_64，systemd：Ubuntu 22.04 和 24.04、Debian 12 和 13、Rocky Linux
 ### M0 工程基线与技术验证
 
 - [x] M0-01 初始化 `CDN-Go` 仓库：引入 GoWind（记录上游提交号到 `docs/decisions/0001-gowind-baseline.md`）；上游文档移到 `docs/gowind/`；拷贝本文为 `docs/00_master-plan.md`；写 `AGENTS.md`。（2026-10-03 已完成）
-- [x] M0-02 裁剪底座：（2026-10-03 已完成，等待审查后再执行 M0-03）
+- [x] M0-02 裁剪底座：（2026-10-03 已完成，审查通过）
   - 删除 `vue-element`、`react` 前端和 AI 模块（含 pgvector 依赖）。
   - 按 R-AUTH-07 和 R-AUTH-09 闲置多租户：实现租户号校验函数并接入登录和刷新令牌；关闭租户管理、租户套餐（`docs/gowind/plan_billing.md`）、租户到期扫描的入口和定时任务；隐藏角色的数据范围和字段权限配置界面。
   - 删除 GoWind 的脚本系统（`pkg/scripting` 及其管理页、钩子、脚本任务桥）和“自定义定时任务”管理功能（`sys_tasks` 的管理接口与页面）。GoWind 在代码中注册的系统任务（审计归档、通知派发与台账清扫）保留。
@@ -1440,7 +1440,7 @@ Linux x86_64，systemd：Ubuntu 22.04 和 24.04、Debian 12 和 13、Rocky Linux
   - Go 模块路径和品牌名称改为本项目名称。
   - 建立根目录 `make check`，接入当时已有的 Go、Buf、前端检查；没有 Lua 代码时报告“不适用”，不得伪造通过。
   - 每删除一类内容后执行一次后端编译和 `pnpm run check:type`，保证全绿。
-- [ ] M0-03 启用 Casbin 默认拒绝；实现“所有路由必须声明权限或标记公开”的测试（R-AUTH-06）。
+- [x] M0-03 启用 Casbin 默认拒绝；实现“所有路由必须声明权限或标记公开”的测试（R-AUTH-06）。
 - [ ] M0-04 落实接口约定（第 6.2 节）：错误体、新表的 64 位 ID 与前端类型生成器修正、时间、金额、列表字段白名单与分页上限、幂等（读取请求头的中间件加事务内的业务层函数）。GoWind 自带表的 32 位 ID 不改。
 - [ ] M0-05 版本化迁移（第 6.3 节）：Ent 加 Atlas 生成迁移文件；`cdn-master migrate` 内嵌执行并整批事务回滚；启动时检查未执行迁移；PostgreSQL 17 本地开发环境（`deploy/dev/compose.yaml`，只用于开发）；Atlas 许可证核实写入决策记录。
 - [ ] M0-06 在 `backend/app/` 下建立授权中心服务骨架；建立 `pkg/licenseproto`、`pkg/agentproto`、`pkg/configbundle` 空包。

@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"net/url"
+	"strings"
 
 	"github.com/go-kratos/kratos/v2/transport/http"
 	"github.com/tx7do/go-utils/trans"
@@ -45,8 +46,8 @@ func (a *ApiAuditLogMiddleware) Handle(ctx context.Context, htr *http.Transport,
 	apiAuditLog := &auditV1.ApiAuditLog{}
 
 	clientIp := getClientRealIP(htr.Request())
-	referer, _ := url.QueryUnescape(htr.RequestHeader().Get(HeaderKeyReferer))
-	requestUri, _ := url.QueryUnescape(htr.Request().RequestURI)
+	referer := redactURLCredentials(htr.RequestHeader().Get(HeaderKeyReferer))
+	requestUri := redactURLCredentials(htr.Request().RequestURI)
 	bodyBytes, _ := io.ReadAll(htr.Request().Body)
 
 	apiAuditLog.HttpMethod = trans.Ptr(htr.Request().Method)
@@ -88,6 +89,41 @@ func (a *ApiAuditLogMiddleware) Handle(ctx context.Context, htr *http.Transport,
 		ctx = appViewer.NewSystemViewerContext(ctx)
 		_ = a.op.writeApiLogFunc(ctx, apiAuditLog)
 	}
+}
+
+// 签名图片共用审计链，签名不可落日志 / Signed image requests use the common audit chain; their signature is an
+// access credential and must not be retained in request URLs or Referer values.
+func redactURLCredentials(raw string) string {
+	parsed, err := url.Parse(raw)
+	if err != nil {
+		return ""
+	}
+	query, err := url.ParseQuery(parsed.RawQuery)
+	if err != nil {
+		parsed.RawQuery = "[invalid query]"
+		return parsed.String()
+	}
+	changed := false
+	for key := range query {
+		switch strings.ToLower(key) {
+		case "sig", "signature", "token", "access_token", "refresh_token", "api_key", "secret":
+			query.Set(key, "[redacted]")
+			changed = true
+		}
+	}
+	if parsed.User != nil {
+		parsed.User = nil
+		changed = true
+	}
+	if changed {
+		parsed.RawQuery = query.Encode()
+		raw = parsed.String()
+	}
+	decoded, err := url.QueryUnescape(raw)
+	if err != nil {
+		return ""
+	}
+	return decoded
 }
 
 // hashLog 计算日志的 SHA256 哈希（十六进制小写字符串）

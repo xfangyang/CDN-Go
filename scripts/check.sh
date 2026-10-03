@@ -26,7 +26,7 @@ run ./scripts/check-generated.sh
 run pnpm --dir frontend/admin/vue-vben run lint
 run pnpm --dir frontend/admin/vue-vben run check:type
 run pnpm --dir frontend/admin/vue-vben test
-run pnpm --dir frontend/admin/vue-vben exec playwright test e2e/m0-02-baseline.spec.ts
+run pnpm --dir frontend/admin/vue-vben exec playwright test e2e/m0-02-baseline.spec.ts e2e/m0-03-authorization.spec.ts
 
 if [ -d edge ] && [ -n "$(find edge -type f -name '*.lua' -print -quit)" ]; then
   printf 'Lua sources exist; add their syntax, lint and tests to this gate.\n' >&2

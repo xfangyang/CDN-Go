@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package cdn.conf.v1;
+
+// 从完整应用配置读取 / DiagnosticsConfig is scanned from the complete application configuration.
+message DiagnosticsConfig {
+  Diagnostics diagnostics = 1;
+}
+
+message Diagnostics {
+  // 默认关闭且不使用门户监听器 / Disabled by default; never served on a portal listener.
+  bool pprof_enabled = 1;
+  // 空值默认 127.0.0.1:6060，仅接受回环 IP / Empty selects 127.0.0.1:6060; only loopback IPs are accepted.
+  string pprof_address = 2;
+}

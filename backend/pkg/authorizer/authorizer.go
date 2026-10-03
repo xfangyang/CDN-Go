@@ -3,251 +3,127 @@ package authorizer
 import (
 	"context"
 	"fmt"
+	"sync"
 
-	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
+	"github.com/casbin/casbin/v2/model"
 
 	authzEngine "github.com/tx7do/kratos-authz/engine"
 	"github.com/tx7do/kratos-authz/engine/casbin"
-	"github.com/tx7do/kratos-authz/engine/noop"
-	"github.com/tx7do/kratos-authz/engine/opa"
-
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 )
 
-// Authorizer 权限管理器
+// 精确匹配已解析的路由模板，避免参数权限覆盖固定路径。 / Match resolved templates exactly to protect static sibling routes.
+// 保留 GoWind 角色、方法和域语义。 / Preserve GoWind role, method and domain semantics.
+const casbinModel = `
+[request_definition]
+r = sub, obj, act, dom
+[policy_definition]
+p = sub, obj, act, dom
+[role_definition]
+g = _, _, _
+[policy_effect]
+e = some(where (p.eft == allow))
+[matchers]
+m = g(r.sub, p.sub, r.dom) && r.obj == p.obj && (regexMatch(r.act, p.act) || p.act == 'ANY') && (keyMatch(r.dom, p.dom) || p.dom == '*')
+`
+
+type engineFactory func(context.Context) (authzEngine.Engine, error)
+
+// Authorizer 仅允许 Casbin，策略加载失败时拒绝访问。 / Authorizer requires Casbin and denies access when loading fails.
 type Authorizer struct {
-	log *bLogger.Helper
-
-	engine   authzEngine.Engine
-	provider Provider
+	log       *bLogger.Helper
+	engine    *policyEngine
+	provider  Provider
+	newEngine engineFactory
+	resetMu   sync.Mutex
 }
 
-func NewAuthorizer(
-	ctx *bootstrap.Context,
-	provider Provider,
-) *Authorizer {
-	a := &Authorizer{
-		log:      ctx.NewLoggerHelper("authorizer"),
-		provider: provider,
-	}
+func NewAuthorizer(ctx *bootstrap.Context, provider Provider) (*Authorizer, error) {
+	return newAuthorizer(ctx, provider, func(ctx context.Context) (authzEngine.Engine, error) {
+		policyModel, err := model.NewModelFromString(casbinModel)
+		if err != nil {
+			return nil, fmt.Errorf("parse casbin model: %w", err)
+		}
+		return casbin.NewEngine(ctx, casbin.WithModel(policyModel))
+	})
+}
 
+func newAuthorizer(ctx *bootstrap.Context, provider Provider, factory engineFactory) (*Authorizer, error) {
 	if ctx == nil {
-		a.log.Warn(ctx.Context(), "bootstrap context is nil")
-		return a
+		return nil, fmt.Errorf("authorization bootstrap context is required")
 	}
-
-	if ctx.GetConfig() == nil {
-		a.log.Warn(ctx.Context(), "config is nil")
-		return a
+	if ctx.GetConfig() == nil || ctx.GetConfig().Authz == nil {
+		return nil, fmt.Errorf("authorization configuration is required")
 	}
-
-	if ctx.GetConfig().Authz == nil {
-		a.log.Warn(ctx.Context(), "authorization config is nil")
-		return a
+	if kind := ctx.GetConfig().Authz.GetType(); kind != "casbin" {
+		return nil, fmt.Errorf("authorization engine must be casbin, got %q", kind)
 	}
-
-	a.init(ctx.Context(), ctx.GetConfig().Authz)
-
-	return a
+	if provider == nil {
+		return nil, fmt.Errorf("authorization policy provider is required")
+	}
+	if err := ctx.Context().Err(); err != nil {
+		return nil, fmt.Errorf("initialize authorization: %w", err)
+	}
+	engine, err := factory(ctx.Context())
+	if err != nil {
+		return nil, fmt.Errorf("initialize casbin engine: %w", err)
+	}
+	if engine == nil || engine.Name() != "casbin" {
+		return nil, fmt.Errorf("casbin initialization returned an invalid engine")
+	}
+	return &Authorizer{
+		log:       ctx.NewLoggerHelper("authorizer"),
+		engine:    &policyEngine{current: engine},
+		provider:  provider,
+		newEngine: factory,
+	}, nil
 }
 
-func (a *Authorizer) init(ctx context.Context, cfg *conf.Authorization) {
-	a.engine = a.newEngine(ctx, cfg)
+// Engine 返回稳定代理，刷新失败对已有中间件立即生效。 / Engine returns a stable proxy that exposes reload failures to middleware.
+func (a *Authorizer) Engine() authzEngine.Engine { return a.engine }
 
-	//if err := a.ResetPolicies(ctx); err != nil {
-	//	a.log.Errorf("reset policies error: %v", err)
-	//}
-}
-
-func (a *Authorizer) Engine() authzEngine.Engine {
-	return a.engine
-}
-
-// ResetPolicies 重置策略
+// ResetPolicies 先拒绝访问，再完整替换策略。 / ResetPolicies denies access before replacing the complete policy snapshot.
 func (a *Authorizer) ResetPolicies(ctx context.Context) error {
-	//a.log.Info("*******************reset policies")
+	a.resetMu.Lock()
+	defer a.resetMu.Unlock()
 
+	a.engine.replace(denyAllEngine{})
+	if err := ctx.Err(); err != nil {
+		return fmt.Errorf("reload authorization policies: %w", err)
+	}
 	result, err := a.provider.ProvidePolicies(ctx)
 	if err != nil {
-		a.log.Errorf(ctx, "provide authorizer data error: %v", err)
-		return err
+		return fmt.Errorf("provide authorization policies: %w", err)
 	}
-
-	//a.log.Debugf("roles [%d] apis [%d]", len(roles.Items), len(apis.Items))
-	//a.log.Debugf("Generating policies for engine: %s", a.engine.Name())
-
-	var policies authzEngine.PolicyMap
-
-	switch a.engine.Name() {
-	case "casbin":
-		if policies, err = a.generateCasbinPolicies(result); err != nil {
-			a.log.Errorf(ctx, "generate casbin policies error: %v", err)
-			return err
-		}
-
-	case "opa":
-		if policies, err = a.generateOpaPolicies(result); err != nil {
-			a.log.Errorf(ctx, "generate OPA policies error: %v", err)
-			return err
-		}
-
-	case "noop":
-		return nil
-
-	default:
-		err = fmt.Errorf("unknown engine name: %s", a.engine.Name())
-		a.log.Warnf(ctx, "%s", err.Error())
-		return err
+	policies := a.generateCasbinPolicies(result)
+	candidate, err := a.newEngine(ctx)
+	if err != nil {
+		return fmt.Errorf("initialize casbin policy engine: %w", err)
 	}
-
-	//a.log.Debugf("***************** policy rules len: %v", len(policies))
-
-	if err = a.engine.SetPolicies(ctx, policies, nil); err != nil {
-		a.log.Errorf(ctx, "set policies error: %v", err)
-		return err
+	if candidate == nil || candidate.Name() != "casbin" {
+		return fmt.Errorf("casbin policy initialization returned an invalid engine")
 	}
-
-	a.log.Infof(ctx, "reloaded policy rules [%d] successfully for engine: %s", len(policies), a.engine.Name())
-
+	if err = candidate.SetPolicies(ctx, policies, nil); err != nil {
+		return fmt.Errorf("load casbin policies: %w", err)
+	}
+	if err = ctx.Err(); err != nil {
+		return fmt.Errorf("reload authorization policies: %w", err)
+	}
+	a.engine.replace(candidate)
+	a.log.Infof(ctx, "reloaded authorization policies for %d roles", len(result))
 	return nil
 }
 
-// generateCasbinPolicies 生成 Casbin 策略
-func (a *Authorizer) generateCasbinPolicies(data PermissionDataMap) (authzEngine.PolicyMap, error) {
+// generateCasbinPolicies 保留 GoWind 权限映射。 / generateCasbinPolicies preserves GoWind role, route, method and tenant mappings.
+func (a *Authorizer) generateCasbinPolicies(data PermissionDataMap) authzEngine.PolicyMap {
 	var rules []casbin.PolicyRule
-
-	for roleCode, aRules := range data {
-		for _, api := range aRules {
+	for roleCode, apis := range data {
+		for _, api := range apis {
 			rules = append(rules, casbin.PolicyRule{
-				PType: "p",
-				V0:    roleCode,
-				V1:    api.Path,
-				V2:    api.Method,
-				V3:    api.Domain,
+				PType: "p", V0: roleCode, V1: api.Path, V2: api.Method, V3: api.Domain,
 			})
 		}
 	}
-
-	policies := authzEngine.PolicyMap{
-		"policies": rules,
-		"projects": authzEngine.MakeProjects(),
-	}
-
-	return policies, nil
-}
-
-// generateOpaPolicies 生成 OPA 策略
-func (a *Authorizer) generateOpaPolicies(data PermissionDataMap) (authzEngine.PolicyMap, error) {
-	type OpaPolicyPath struct {
-		Pattern string `json:"pattern"`
-		Method  string `json:"method"`
-	}
-
-	policies := make(authzEngine.PolicyMap, len(data))
-
-	for roleCode, aRule := range data {
-		paths := make([]OpaPolicyPath, 0, len(aRule))
-
-		for _, api := range aRule {
-			paths = append(paths, OpaPolicyPath{
-				Pattern: api.Path,
-				Method:  api.Method,
-			})
-
-			//a.log.Debugf("OPA Policy - Role: [%s], Path: [%s], Method: [%s]", roleCode, api.Path, api.Method)
-		}
-
-		policies[roleCode] = paths
-	}
-
-	return policies, nil
-}
-
-// newEngine 创建权限引擎
-func (a *Authorizer) newEngine(ctx context.Context, cfg *conf.Authorization) authzEngine.Engine {
-	if cfg == nil {
-		return nil
-	}
-
-	switch cfg.GetType() {
-	default:
-		fallthrough
-	case "noop":
-		return a.newEngineNoop(ctx)
-
-	case "casbin":
-		return a.newEngineCasbin(ctx)
-
-	case "opa":
-		return a.newEngineOPA(ctx)
-
-	case "zanzibar":
-		return a.newEngineZanzibar(ctx)
-	}
-}
-
-// newEngineZanzibar 创建 Zanzibar 引擎（未实现）
-func (a *Authorizer) newEngineZanzibar(_ context.Context) authzEngine.Engine {
-	return nil
-}
-
-// newEngineNoop 创建 Noop 引擎
-func (a *Authorizer) newEngineNoop(ctx context.Context) authzEngine.Engine {
-	state, err := noop.NewEngine(ctx)
-	if err != nil {
-		a.log.Errorf(ctx, "new noop engine error: %v", err)
-		return nil
-	}
-	return state
-}
-
-// newEngineCasbin 创建 Casbin 引擎
-func (a *Authorizer) newEngineCasbin(ctx context.Context) authzEngine.Engine {
-	state, err := casbin.NewEngine(ctx)
-	if err != nil {
-		a.log.Errorf(ctx, "init casbin engine error: %v", err)
-		return nil
-	}
-	return state
-}
-
-// newEngineOPA 创建 OPA 引擎
-func (a *Authorizer) newEngineOPA(ctx context.Context) authzEngine.Engine {
-	modelName := "rbac.rego"
-	models := a.provider.ProvideModels("opa")
-	var model []byte
-	var ok bool
-	if model, ok = models[modelName]; ok {
-		a.log.Infof(ctx, "load custom OPA model: %s", modelName)
-	} else {
-		a.log.Errorf(ctx, "OPA model not found: %s", modelName)
-		return nil
-	}
-
-	state, err := opa.NewEngine(ctx,
-		opa.WithModulesFromString(map[string]string{
-			modelName: string(model),
-		}),
-	)
-	if err != nil {
-		a.log.Errorf(ctx, "init opa engine error: %v", err)
-		return nil
-	}
-
-	// 模型有效性探测：上游 WithModulesFromString 对无法解析的自定义模型吞错，
-	// NewEngine 随即回退编译内置资产策略并正常返回引擎。此处显式再走一次解析：
-	// 出错即证明引擎当前跑的是内置资产策略而非运营者部署的模型——此前该分支
-	// 只记日志仍返回引擎（带错误语义静默上线），改为返回 denyAllEngine
-	// 全量拒绝（fail-closed），并高声报错提示运营者修复模型。
-	if err = state.InitModulesFromString(map[string]string{
-		modelName: string(model),
-	}); err != nil {
-		a.log.Errorf(ctx,
-			"custom OPA model [%s] failed to parse, engine rejected (all requests will be denied until fixed): %v",
-			modelName, err)
-		return denyAllEngine{}
-	}
-
-	return state
+	return authzEngine.PolicyMap{"policies": rules, "projects": authzEngine.MakeProjects()}
 }

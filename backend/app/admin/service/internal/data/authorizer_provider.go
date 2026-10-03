@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+	"fmt"
 	"strconv"
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
@@ -9,65 +10,80 @@ import (
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
-	"cdn-go/app/admin/service/cmd/server/assets"
-
 	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
+	"cdn-go/app/admin/service/internal/data/ent/permission"
+	"cdn-go/app/admin/service/internal/data/ent/permissionapi"
+	"cdn-go/app/admin/service/internal/data/ent/rolepermission"
 
 	"cdn-go/pkg/authorizer"
 	"cdn-go/pkg/constants"
 	appViewer "cdn-go/pkg/entgo/viewer"
+	"cdn-go/pkg/routepolicy"
 )
+
+type authorizerRoleRepository interface {
+	List(context.Context, *paginationV1.PagingRequest) (*permissionV1.ListRoleResponse, error)
+	GetRolePermissionApiIDs(context.Context, uint32) ([]uint32, error)
+}
+
+type authorizerAPIRepository interface {
+	GetApiByIDs(context.Context, []uint32) ([]*permissionV1.Api, error)
+}
 
 // AuthorizerProvider 权限数据提供者
 type AuthorizerProvider struct {
 	log *bLogger.Helper
 
-	roleRepo *RoleRepo
-	apiRepo  *ApiRepo
+	roleRepo authorizerRoleRepository
+	apiRepo  authorizerAPIRepository
+	registry *routepolicy.Registry
 }
 
 func NewAuthorizerProvider(
 	ctx *bootstrap.Context,
 	roleRepo *RoleRepo,
 	apiRepo *ApiRepo,
+	registry *routepolicy.Registry,
 ) authorizer.Provider {
 	return &AuthorizerProvider{
 		log:      ctx.NewLoggerHelper("authorizer-data-provider/data/admin-service"),
-		roleRepo: roleRepo,
+		roleRepo: activeAuthorizerRoles{roleRepo},
 		apiRepo:  apiRepo,
+		registry: registry,
 	}
 }
 
 // ProvideModels 提供模型数据
 func (p *AuthorizerProvider) ProvideModels(engineName string) authorizer.ModelDataMap {
-	switch engineName {
-	case "casbin":
-		return make(map[string][]byte)
-	case "opa":
-		return map[string][]byte{
-			"rbac.rego": assets.OpaRbacRego,
-		}
+	if engineName == "casbin" {
+		return make(authorizer.ModelDataMap)
 	}
 	return nil
 }
 
 // ProvidePolicies 提供策略数据
-func (p *AuthorizerProvider) ProvidePolicies(_ context.Context) (authorizer.PermissionDataMap, error) {
-	// 策略装载需要全量角色/权限数据，统一以 SystemViewer 跑，忽略调用方 ctx 的 viewer
-	ctx := appViewer.NewSystemViewerContext(context.Background())
+func (p *AuthorizerProvider) ProvidePolicies(ctx context.Context) (authorizer.PermissionDataMap, error) {
+	if p.registry == nil {
+		return nil, fmt.Errorf("authorization route registry is required")
+	}
+	// 系统视角读取保留调用方上下文。 / System reads preserve caller cancellation, deadlines and tracing.
+	ctx = appViewer.NewSystemViewerContext(ctx)
 
 	roles, err := p.roleRepo.List(ctx, &paginationV1.PagingRequest{NoPaging: trans.Ptr(true)})
 	if err != nil {
-		p.log.Errorf(context.Background(), "failed to list roles: %v", err)
-		return nil, err
+		p.log.Errorf(ctx, "failed to list roles: %v", err)
+		return nil, fmt.Errorf("list authorization roles: %w", err)
+	}
+
+	if roles == nil {
+		return nil, fmt.Errorf("authorization roles response is missing")
 	}
 
 	result := make(authorizer.PermissionDataMap)
 	var apiIDs []uint32
 	var apis []*permissionV1.Api
 	for _, role := range roles.Items {
-		//p.log.Infof(context.Background(), _, "processing role: %s", role.GetCode())
-		if role == nil {
+		if role == nil || role.GetStatus() != permissionV1.Role_ON {
 			continue
 		}
 		if role.GetCode() == "" {
@@ -79,8 +95,7 @@ func (p *AuthorizerProvider) ProvidePolicies(_ context.Context) (authorizer.Perm
 
 		apiIDs, err = p.roleRepo.GetRolePermissionApiIDs(ctx, role.GetId())
 		if err != nil {
-			p.log.Errorf(context.Background(), "failed to get role [%d] permission api ids: %v", role.GetId(), err)
-			continue
+			return nil, fmt.Errorf("get authorization APIs for role %d: %w", role.GetId(), err)
 		}
 
 		// 角色未绑定任何 API 时直接跳过：GetApiByIDs 对空集合返回 400，
@@ -91,16 +106,16 @@ func (p *AuthorizerProvider) ProvidePolicies(_ context.Context) (authorizer.Perm
 
 		apis, err = p.apiRepo.GetApiByIDs(ctx, apiIDs)
 		if err != nil {
-			p.log.Errorf(context.Background(), "failed to list apis by ids: %v", err)
-			continue
+			return nil, fmt.Errorf("load authorization APIs for role %d: %w", role.GetId(), err)
 		}
 
 		var authorizerDataArray authorizer.PermissionDataArray
 		for _, api := range apis {
-			if api == nil {
+			if api == nil || api.GetStatus() != permissionV1.Api_ON {
 				continue
 			}
-			if api.GetPath() == "" || api.GetMethod() == "" {
+			route, declared := p.registry.Lookup(api.GetMethod(), api.GetPath())
+			if !declared || route.Public {
 				continue
 			}
 
@@ -116,5 +131,48 @@ func (p *AuthorizerProvider) ProvidePolicies(_ context.Context) (authorizer.Perm
 		}
 	}
 
+	return result, nil
+}
+
+// activeAuthorizerRoles 只收紧授权查询。 / activeAuthorizerRoles narrows authorization reads without changing management lists.
+// 现有角色编辑器按权限 ID 创建 ON/ALLOW 关联。 / The role editor creates ON/ALLOW links from permission IDs.
+// DENY 不生成允许策略，不改变多角色裁决。 / DENY links never grant access or add cross-role deny precedence.
+type activeAuthorizerRoles struct{ *RoleRepo }
+
+func (r activeAuthorizerRoles) GetRolePermissionApiIDs(ctx context.Context, roleID uint32) ([]uint32, error) {
+	assigned, err := r.entClient.Client().RolePermission.Query().Where(
+		rolepermission.RoleIDEQ(roleID),
+		rolepermission.StatusEQ(rolepermission.StatusOn),
+		rolepermission.EffectEQ(rolepermission.EffectAllow),
+	).Select(rolepermission.FieldPermissionID).Ints(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list active role permissions: %w", err)
+	}
+	if len(assigned) == 0 {
+		return nil, nil
+	}
+	ids := make([]uint32, len(assigned))
+	for i, id := range assigned {
+		ids[i] = uint32(id)
+	}
+	enabled, err := r.entClient.Client().Permission.Query().Where(
+		permission.IDIn(ids...), permission.StatusEQ(permission.StatusOn),
+	).IDs(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list enabled permissions: %w", err)
+	}
+	if len(enabled) == 0 {
+		return nil, nil
+	}
+	apiIDs, err := r.entClient.Client().PermissionApi.Query().Where(
+		permissionapi.PermissionIDIn(enabled...),
+	).Select(permissionapi.FieldAPIID).Ints(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list active permission APIs: %w", err)
+	}
+	result := make([]uint32, len(apiIDs))
+	for i, id := range apiIDs {
+		result[i] = uint32(id)
+	}
 	return result, nil
 }

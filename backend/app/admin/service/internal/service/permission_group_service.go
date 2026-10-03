@@ -40,8 +40,6 @@ func NewPermissionGroupService(
 		permissionRepo:      permissionRepo,
 	}
 
-	svc.init()
-
 	return svc
 }
 

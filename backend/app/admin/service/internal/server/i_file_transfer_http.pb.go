@@ -42,13 +42,19 @@ func registerFileTransferServiceHandler(srv *http.Server, svc fileTransferServic
 
 	r.GET("admin/v1/file/download", _FileTransferService_DownloadFile_HTTP_Handler(svc))
 
-	// 签名图片代理（免鉴权：签名即凭证）。手动注册的路由未设置 Operation，
-	// selector 按 Operation 匹配的 auth 中间件天然不应用；安全性由
-	// HMAC 签名 + 过期时间在 handler 内校验保证。
+	// R-AUTH-06：签名图片显式登记为公开 / Signed images are explicitly public in the route registry.
+	// They still pass through the common middleware and verify their signature.
 	r.GET("admin/v1/file/image", func(ctx http.Context) error {
-		return svc.ServeImageHandler(ctx.Response(), ctx.Request())
+		http.SetOperation(ctx, OperationFileTransferServiceImage)
+		h := ctx.Middleware(func(_ context.Context, _ any) (any, error) {
+			return nil, svc.ServeImageHandler(ctx.Response(), ctx.Request())
+		})
+		_, err := h(ctx, nil)
+		return err
 	})
 }
+
+const OperationFileTransferServiceImage = "/admin.service.v1.FileTransferService/Image"
 
 const OperationFileTransferServicePostUploadFile = "/admin.service.v1.FileTransferService/PostUploadFile"
 const OperationFileTransferServicePutUploadFile = "/admin.service.v1.FileTransferService/PutUploadFile"

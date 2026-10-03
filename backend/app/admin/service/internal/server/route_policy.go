@@ -1,0 +1,238 @@
+package server
+
+import (
+	"net/http"
+
+	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	"cdn-go/pkg/constants"
+	"cdn-go/pkg/routepolicy"
+)
+
+// OperationSSESubscribe 是 SSE 传输层操作标识；授权使用既有 sys:access_backend。 / Identify subscriptions while retaining the existing backend-access permission.
+const OperationSSESubscribe = "/admin.service.v1.InternalMessageService/Subscribe"
+
+const OperationSSEPreflight = "/admin.service.v1.InternalMessageService/SubscribePreflight"
+
+// NewRouteRegistry 返回显式审核的门户路由声明。空 SSE 路径表示该监听器未启用。 / Build reviewed portal policies, omitting SSE when disabled.
+func NewRouteRegistry(ssePath string) (*routepolicy.Registry, error) {
+	routes := adminRoutePolicies()
+	if ssePath != "" {
+		routes = append(routes, routepolicy.Route{
+			Method: http.MethodGet, Path: ssePath, Operation: OperationSSESubscribe,
+			Permission: constants.SystemAccessBackendPermissionCode, Portal: routepolicy.PortalAdmin,
+		}, routepolicy.Route{
+			Method: http.MethodOptions, Path: ssePath, Operation: OperationSSEPreflight,
+			Public: true, Portal: routepolicy.PortalAdmin,
+		})
+	}
+	return routepolicy.New(routes)
+}
+
+// adminRoutePolicies 是人工维护的固定声明，不从 proto、OpenAPI 或实际路由自动补齐。 / Maintain explicit policies independently of generated or registered routes.
+// GoWind 保留接口的权限值沿用 ConvertCodeByPath；新增路由必须单独声明才能通过门禁。
+func adminRoutePolicies() []routepolicy.Route {
+	return []routepolicy.Route{
+		// AuthenticationService
+		{Method: http.MethodPost, Path: "/admin/v1/login", Operation: adminV1.OperationAuthenticationServiceLogin, Public: true, Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/logout", Operation: adminV1.OperationAuthenticationServiceLogout, Permission: "logout:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/forgot-password", Operation: adminV1.OperationAuthenticationServiceForgotPassword, Public: true, Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/reset-password-by-code", Operation: adminV1.OperationAuthenticationServiceResetPasswordByCode, Public: true, Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/refresh-token", Operation: adminV1.OperationAuthenticationServiceRefreshToken, Public: true, Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/captcha", Operation: adminV1.OperationAuthenticationServiceGenerateCaptcha, Public: true, Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/captcha/verify", Operation: adminV1.OperationAuthenticationServiceVerifyCaptcha, Public: true, Portal: routepolicy.PortalAdmin},
+		// MfaService
+		{Method: http.MethodGet, Path: "/admin/v1/mfa/status", Operation: adminV1.OperationMfaServiceGetMFAStatus, Permission: "mfa:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/mfa/methods", Operation: adminV1.OperationMfaServiceListEnrolledMethods, Permission: "mfa:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/mfa/enroll/start", Operation: adminV1.OperationMfaServiceStartEnrollMethod, Permission: "mfa:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/mfa/enroll/confirm", Operation: adminV1.OperationMfaServiceConfirmEnrollMethod, Permission: "mfa:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/mfa/disable", Operation: adminV1.OperationMfaServiceDisableMFA, Permission: "mfa:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodDelete, Path: "/admin/v1/mfa/{credential_id}", Operation: adminV1.OperationMfaServiceRevokeMFADevice, Permission: "mfa:delete", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/mfa/verify", Operation: adminV1.OperationMfaServiceVerifyMFAChallenge, Public: true, Portal: routepolicy.PortalAdmin},
+		// UserProfileService
+		{Method: http.MethodGet, Path: "/admin/v1/me", Operation: adminV1.OperationUserProfileServiceGetUser, Permission: "me:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPut, Path: "/admin/v1/me", Operation: adminV1.OperationUserProfileServiceUpdateUser, Permission: "me:edit", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/me/password", Operation: adminV1.OperationUserProfileServiceChangePassword, Permission: "me:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/me/avatar", Operation: adminV1.OperationUserProfileServiceUploadAvatar, Permission: "me:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodDelete, Path: "/admin/v1/me/avatar", Operation: adminV1.OperationUserProfileServiceDeleteAvatar, Permission: "me:delete", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/me/contact", Operation: adminV1.OperationUserProfileServiceBindContact, Permission: "me:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/me/contact/verify", Operation: adminV1.OperationUserProfileServiceVerifyContact, Permission: "me:create", Portal: routepolicy.PortalAdmin},
+		// AdminPortalService
+		{Method: http.MethodGet, Path: "/admin/v1/routes", Operation: adminV1.OperationAdminPortalServiceGetNavigation, Permission: "route:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/perm-codes", Operation: adminV1.OperationAdminPortalServiceGetMyPermissionCode, Permission: "perm-code:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/initial-context", Operation: adminV1.OperationAdminPortalServiceGetInitialContext, Permission: "initial-context:view", Portal: routepolicy.PortalAdmin},
+		// LoginPolicyService
+		{Method: http.MethodGet, Path: "/admin/v1/login-policies", Operation: adminV1.OperationLoginPolicyServiceList, Permission: "login-policy:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/login-policies/{id}", Operation: adminV1.OperationLoginPolicyServiceGet, Permission: "login-policy:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/login-policies", Operation: adminV1.OperationLoginPolicyServiceCreate, Permission: "login-policy:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPut, Path: "/admin/v1/login-policies/{id}", Operation: adminV1.OperationLoginPolicyServiceUpdate, Permission: "login-policy:edit", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodDelete, Path: "/admin/v1/login-policies/{id}", Operation: adminV1.OperationLoginPolicyServiceDelete, Permission: "login-policy:delete", Portal: routepolicy.PortalAdmin},
+		// DictTypeService
+		{Method: http.MethodGet, Path: "/admin/v1/dict/types", Operation: adminV1.OperationDictTypeServiceList, Permission: "dict:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/dict/types/code/{code}", Operation: adminV1.OperationDictTypeServiceGet, Permission: "dict:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/dict/types/{id}", Operation: adminV1.OperationDictTypeServiceGet, Permission: "dict:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/dict/types", Operation: adminV1.OperationDictTypeServiceCreate, Permission: "dict:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPut, Path: "/admin/v1/dict/types/{id}", Operation: adminV1.OperationDictTypeServiceUpdate, Permission: "dict:edit", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodDelete, Path: "/admin/v1/dict/types", Operation: adminV1.OperationDictTypeServiceDelete, Permission: "dict:delete", Portal: routepolicy.PortalAdmin},
+		// DictEntryService
+		{Method: http.MethodGet, Path: "/admin/v1/dict/entries", Operation: adminV1.OperationDictEntryServiceList, Permission: "dict:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/dict/entries", Operation: adminV1.OperationDictEntryServiceCreate, Permission: "dict:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPut, Path: "/admin/v1/dict/entries/{id}", Operation: adminV1.OperationDictEntryServiceUpdate, Permission: "dict:edit", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodDelete, Path: "/admin/v1/dict/entries", Operation: adminV1.OperationDictEntryServiceDelete, Permission: "dict:delete", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/dict/entries/by-type-code", Operation: adminV1.OperationDictEntryServiceListByTypeCode, Permission: "dict:view", Portal: routepolicy.PortalAdmin},
+		// LanguageService
+		{Method: http.MethodGet, Path: "/admin/v1/dict/langs", Operation: adminV1.OperationLanguageServiceList, Permission: "dict:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/dict/langs/{id}", Operation: adminV1.OperationLanguageServiceGet, Permission: "dict:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/dict/langs", Operation: adminV1.OperationLanguageServiceCreate, Permission: "dict:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPut, Path: "/admin/v1/dict/langs/{id}", Operation: adminV1.OperationLanguageServiceUpdate, Permission: "dict:edit", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodDelete, Path: "/admin/v1/dict/langs", Operation: adminV1.OperationLanguageServiceDelete, Permission: "dict:delete", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/dict/langs/batch", Operation: adminV1.OperationLanguageServiceBatchCreate, Permission: "dict:create", Portal: routepolicy.PortalAdmin},
+		// ApiService
+		{Method: http.MethodGet, Path: "/admin/v1/apis", Operation: adminV1.OperationApiServiceList, Permission: "api:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/apis/{id}", Operation: adminV1.OperationApiServiceGet, Permission: "api:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/apis", Operation: adminV1.OperationApiServiceCreate, Permission: "api:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPut, Path: "/admin/v1/apis/{id}", Operation: adminV1.OperationApiServiceUpdate, Permission: "api:edit", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodDelete, Path: "/admin/v1/apis/{id}", Operation: adminV1.OperationApiServiceDelete, Permission: "api:delete", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/apis/sync", Operation: adminV1.OperationApiServiceSyncApis, Permission: "api:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/apis/walk-route", Operation: adminV1.OperationApiServiceGetWalkRouteData, Permission: "api:view", Portal: routepolicy.PortalAdmin},
+		// MenuService
+		{Method: http.MethodGet, Path: "/admin/v1/menus", Operation: adminV1.OperationMenuServiceList, Permission: "menu:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/menus/{id}", Operation: adminV1.OperationMenuServiceGet, Permission: "menu:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/menus", Operation: adminV1.OperationMenuServiceCreate, Permission: "menu:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPut, Path: "/admin/v1/menus/{id}", Operation: adminV1.OperationMenuServiceUpdate, Permission: "menu:edit", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodDelete, Path: "/admin/v1/menus/{id}", Operation: adminV1.OperationMenuServiceDelete, Permission: "menu:delete", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/menus/sync", Operation: adminV1.OperationMenuServiceSyncMenus, Permission: "menu:create", Portal: routepolicy.PortalAdmin},
+		// PermissionService
+		{Method: http.MethodGet, Path: "/admin/v1/permissions", Operation: adminV1.OperationPermissionServiceList, Permission: "permission:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/permissions/{id}", Operation: adminV1.OperationPermissionServiceGet, Permission: "permission:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/permissions", Operation: adminV1.OperationPermissionServiceCreate, Permission: "permission:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPut, Path: "/admin/v1/permissions/{id}", Operation: adminV1.OperationPermissionServiceUpdate, Permission: "permission:edit", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodDelete, Path: "/admin/v1/permissions/{id}", Operation: adminV1.OperationPermissionServiceDelete, Permission: "permission:delete", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/permissions/sync:perms", Operation: adminV1.OperationPermissionServiceSyncPermissions, Permission: "permission:create", Portal: routepolicy.PortalAdmin},
+		// PermissionGroupService
+		{Method: http.MethodGet, Path: "/admin/v1/permission-groups", Operation: adminV1.OperationPermissionGroupServiceList, Permission: "permission-group:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/permission-groups/{id}", Operation: adminV1.OperationPermissionGroupServiceGet, Permission: "permission-group:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/permission-groups", Operation: adminV1.OperationPermissionGroupServiceCreate, Permission: "permission-group:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPut, Path: "/admin/v1/permission-groups/{id}", Operation: adminV1.OperationPermissionGroupServiceUpdate, Permission: "permission-group:edit", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodDelete, Path: "/admin/v1/permission-groups/{id}", Operation: adminV1.OperationPermissionGroupServiceDelete, Permission: "permission-group:delete", Portal: routepolicy.PortalAdmin},
+		// PolicyEvaluationLogService
+		{Method: http.MethodGet, Path: "/admin/v1/policy-evaluation-logs", Operation: adminV1.OperationPolicyEvaluationLogServiceList, Permission: "policy-evaluation-log:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/policy-evaluation-logs/{id}", Operation: adminV1.OperationPolicyEvaluationLogServiceGet, Permission: "policy-evaluation-log:view", Portal: routepolicy.PortalAdmin},
+		// PermissionAuditLogService
+		{Method: http.MethodGet, Path: "/admin/v1/permission-audit-logs", Operation: adminV1.OperationPermissionAuditLogServiceList, Permission: "permission-audit-log:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/permission-audit-logs/{id}", Operation: adminV1.OperationPermissionAuditLogServiceGet, Permission: "permission-audit-log:view", Portal: routepolicy.PortalAdmin},
+		// UserService
+		{Method: http.MethodGet, Path: "/admin/v1/users", Operation: adminV1.OperationUserServiceList, Permission: "user:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/users/username/{username}", Operation: adminV1.OperationUserServiceGet, Permission: "user:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/users/{id}", Operation: adminV1.OperationUserServiceGet, Permission: "user:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/users", Operation: adminV1.OperationUserServiceCreate, Permission: "user:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPut, Path: "/admin/v1/users/{id}", Operation: adminV1.OperationUserServiceUpdate, Permission: "user:edit", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodDelete, Path: "/admin/v1/users/username/{username}", Operation: adminV1.OperationUserServiceDelete, Permission: "user:delete", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodDelete, Path: "/admin/v1/users/{id}", Operation: adminV1.OperationUserServiceDelete, Permission: "user:delete", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/users:exists", Operation: adminV1.OperationUserServiceUserExists, Permission: "user:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/users/{user_id}/password", Operation: adminV1.OperationUserServiceEditUserPassword, Permission: "user:create", Portal: routepolicy.PortalAdmin},
+		// OrgUnitService
+		{Method: http.MethodGet, Path: "/admin/v1/org-units", Operation: adminV1.OperationOrgUnitServiceList, Permission: "org-unit:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/org-units/{id}", Operation: adminV1.OperationOrgUnitServiceGet, Permission: "org-unit:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/org-units", Operation: adminV1.OperationOrgUnitServiceCreate, Permission: "org-unit:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPut, Path: "/admin/v1/org-units/{id}", Operation: adminV1.OperationOrgUnitServiceUpdate, Permission: "org-unit:edit", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodDelete, Path: "/admin/v1/org-units/{id}", Operation: adminV1.OperationOrgUnitServiceDelete, Permission: "org-unit:delete", Portal: routepolicy.PortalAdmin},
+		// RoleService
+		{Method: http.MethodGet, Path: "/admin/v1/roles", Operation: adminV1.OperationRoleServiceList, Permission: "role:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/roles/{id}", Operation: adminV1.OperationRoleServiceGet, Permission: "role:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/roles", Operation: adminV1.OperationRoleServiceCreate, Permission: "role:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPut, Path: "/admin/v1/roles/{id}", Operation: adminV1.OperationRoleServiceUpdate, Permission: "role:edit", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodDelete, Path: "/admin/v1/roles/{id}", Operation: adminV1.OperationRoleServiceDelete, Permission: "role:delete", Portal: routepolicy.PortalAdmin},
+		// PositionService
+		{Method: http.MethodGet, Path: "/admin/v1/positions", Operation: adminV1.OperationPositionServiceList, Permission: "position:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/positions/{id}", Operation: adminV1.OperationPositionServiceGet, Permission: "position:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/positions", Operation: adminV1.OperationPositionServiceCreate, Permission: "position:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPut, Path: "/admin/v1/positions/{id}", Operation: adminV1.OperationPositionServiceUpdate, Permission: "position:edit", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodDelete, Path: "/admin/v1/positions/{id}", Operation: adminV1.OperationPositionServiceDelete, Permission: "position:delete", Portal: routepolicy.PortalAdmin},
+		// LoginAuditLogService
+		{Method: http.MethodGet, Path: "/admin/v1/login-audit-logs", Operation: adminV1.OperationLoginAuditLogServiceList, Permission: "login-audit-log:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/login-audit-logs/{id}", Operation: adminV1.OperationLoginAuditLogServiceGet, Permission: "login-audit-log:view", Portal: routepolicy.PortalAdmin},
+		// ApiAuditLogService
+		{Method: http.MethodGet, Path: "/admin/v1/api-audit-logs", Operation: adminV1.OperationApiAuditLogServiceList, Permission: "api-audit-log:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/api-audit-logs/{id}", Operation: adminV1.OperationApiAuditLogServiceGet, Permission: "api-audit-log:view", Portal: routepolicy.PortalAdmin},
+		// OperationAuditLogService
+		{Method: http.MethodGet, Path: "/admin/v1/operation-audit-logs", Operation: adminV1.OperationOperationAuditLogServiceList, Permission: "operation-audit-log:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/operation-audit-logs/{id}", Operation: adminV1.OperationOperationAuditLogServiceGet, Permission: "operation-audit-log:view", Portal: routepolicy.PortalAdmin},
+		// DataAccessAuditLogService
+		{Method: http.MethodGet, Path: "/admin/v1/data-access-audit-logs", Operation: adminV1.OperationDataAccessAuditLogServiceList, Permission: "datum-access-audit-log:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/data-access-audit-logs/{id}", Operation: adminV1.OperationDataAccessAuditLogServiceGet, Permission: "datum-access-audit-log:view", Portal: routepolicy.PortalAdmin},
+		// RedisCacheMonitorService
+		{Method: http.MethodGet, Path: "/admin/v1/redis-cache-monitor", Operation: adminV1.OperationRedisCacheMonitorServiceGet, Permission: "redi-cache-monitor:view", Portal: routepolicy.PortalAdmin},
+		// ServerMonitorService
+		{Method: http.MethodGet, Path: "/admin/v1/server-monitor", Operation: adminV1.OperationServerMonitorServiceGet, Permission: "server-monitor:view", Portal: routepolicy.PortalAdmin},
+		// NotificationChannelService
+		{Method: http.MethodGet, Path: "/admin/v1/notification-channels", Operation: adminV1.OperationNotificationChannelServiceListNotificationChannel, Permission: "notification-channel:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/notification-channels/{id}", Operation: adminV1.OperationNotificationChannelServiceGetNotificationChannel, Permission: "notification-channel:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/notification-channels", Operation: adminV1.OperationNotificationChannelServiceCreateNotificationChannel, Permission: "notification-channel:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPut, Path: "/admin/v1/notification-channels/{id}", Operation: adminV1.OperationNotificationChannelServiceUpdateNotificationChannel, Permission: "notification-channel:edit", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodDelete, Path: "/admin/v1/notification-channels/{id}", Operation: adminV1.OperationNotificationChannelServiceDeleteNotificationChannel, Permission: "notification-channel:delete", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/notification-channels/{id}/send-test-email", Operation: adminV1.OperationNotificationChannelServiceSendTestEmail, Permission: "notification-channel:create", Portal: routepolicy.PortalAdmin},
+		// NotificationService
+		{Method: http.MethodGet, Path: "/admin/v1/notification-deliveries", Operation: adminV1.OperationNotificationServiceListNotificationDelivery, Permission: "notification-delivery:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/notification-deliveries/{id}", Operation: adminV1.OperationNotificationServiceGetNotificationDelivery, Permission: "notification-delivery:view", Portal: routepolicy.PortalAdmin},
+		// OnlineSessionService
+		{Method: http.MethodGet, Path: "/admin/v1/online-session/sessions", Operation: adminV1.OperationOnlineSessionServiceListOnlineSession, Permission: "online-session:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/online-session/force-logout", Operation: adminV1.OperationOnlineSessionServiceForceLogoutSession, Permission: "online-session:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/online-session/my-sessions", Operation: adminV1.OperationOnlineSessionServiceListMyOnlineSession, Permission: "online-session:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/online-session/my-sessions/revoke", Operation: adminV1.OperationOnlineSessionServiceRevokeMyOnlineSession, Permission: "online-session:create", Portal: routepolicy.PortalAdmin},
+		// DashboardService
+		{Method: http.MethodGet, Path: "/admin/v1/dashboard/overview", Operation: adminV1.OperationDashboardServiceGetOverview, Permission: "dashboard:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/dashboard/login-trend", Operation: adminV1.OperationDashboardServiceGetLoginTrend, Permission: "dashboard:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/dashboard/operation-action-distribution", Operation: adminV1.OperationDashboardServiceGetOperationActionDistribution, Permission: "dashboard:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/dashboard/login-status-distribution", Operation: adminV1.OperationDashboardServiceGetLoginStatusDistribution, Permission: "dashboard:view", Portal: routepolicy.PortalAdmin},
+		// FileService
+		{Method: http.MethodGet, Path: "/admin/v1/files", Operation: adminV1.OperationFileServiceList, Permission: "file:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/files/{id}", Operation: adminV1.OperationFileServiceGet, Permission: "file:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/files", Operation: adminV1.OperationFileServiceCreate, Permission: "file:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPut, Path: "/admin/v1/files/{id}", Operation: adminV1.OperationFileServiceUpdate, Permission: "file:edit", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodDelete, Path: "/admin/v1/files/{id}", Operation: adminV1.OperationFileServiceDelete, Permission: "file:delete", Portal: routepolicy.PortalAdmin},
+		// InternalMessageService
+		{Method: http.MethodGet, Path: "/admin/v1/internal-message/messages", Operation: adminV1.OperationInternalMessageServiceListMessage, Permission: "internal-message:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/internal-message/messages/{id}", Operation: adminV1.OperationInternalMessageServiceGetMessage, Permission: "internal-message:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPut, Path: "/admin/v1/internal-message/messages/{id}", Operation: adminV1.OperationInternalMessageServiceUpdateMessage, Permission: "internal-message:edit", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodDelete, Path: "/admin/v1/internal-message/messages/{id}", Operation: adminV1.OperationInternalMessageServiceDeleteMessage, Permission: "internal-message:delete", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/internal-message/send", Operation: adminV1.OperationInternalMessageServiceSendMessage, Permission: "internal-message:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/internal-message/revoke", Operation: adminV1.OperationInternalMessageServiceRevokeMessage, Permission: "internal-message:create", Portal: routepolicy.PortalAdmin},
+		// InternalMessageCategoryService
+		{Method: http.MethodGet, Path: "/admin/v1/internal-message/categories", Operation: adminV1.OperationInternalMessageCategoryServiceList, Permission: "internal-message:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/internal-message/categories/{id}", Operation: adminV1.OperationInternalMessageCategoryServiceGet, Permission: "internal-message:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/internal-message/categories", Operation: adminV1.OperationInternalMessageCategoryServiceCreate, Permission: "internal-message:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPut, Path: "/admin/v1/internal-message/categories/{id}", Operation: adminV1.OperationInternalMessageCategoryServiceUpdate, Permission: "internal-message:edit", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodDelete, Path: "/admin/v1/internal-message/categories/{id}", Operation: adminV1.OperationInternalMessageCategoryServiceDelete, Permission: "internal-message:delete", Portal: routepolicy.PortalAdmin},
+		// InternalMessageRecipientService
+		{Method: http.MethodGet, Path: "/admin/v1/internal-message/inbox", Operation: adminV1.OperationInternalMessageRecipientServiceListUserInbox, Permission: "internal-message:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/internal-message/inbox/delete", Operation: adminV1.OperationInternalMessageRecipientServiceDeleteNotificationFromInbox, Permission: "internal-message:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/internal-message/read", Operation: adminV1.OperationInternalMessageRecipientServiceMarkNotificationAsRead, Permission: "internal-message:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/internal-message/status", Operation: adminV1.OperationInternalMessageRecipientServiceMarkNotificationsStatus, Permission: "internal-message:create", Portal: routepolicy.PortalAdmin},
+		// NotificationRuleService
+		{Method: http.MethodGet, Path: "/admin/v1/notification-rules", Operation: adminV1.OperationNotificationRuleServiceListNotificationRule, Permission: "notification-rule:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/notification-rules/{id}", Operation: adminV1.OperationNotificationRuleServiceGetNotificationRule, Permission: "notification-rule:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/notification-rules", Operation: adminV1.OperationNotificationRuleServiceCreateNotificationRule, Permission: "notification-rule:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPut, Path: "/admin/v1/notification-rules/{id}", Operation: adminV1.OperationNotificationRuleServiceUpdateNotificationRule, Permission: "notification-rule:edit", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodDelete, Path: "/admin/v1/notification-rules/{id}", Operation: adminV1.OperationNotificationRuleServiceDeleteNotificationRule, Permission: "notification-rule:delete", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/notification-rules/{id}/test-dispatch", Operation: adminV1.OperationNotificationRuleServiceTestDispatchNotification, Permission: "notification-rule:create", Portal: routepolicy.PortalAdmin},
+		// AccessKeyService
+		{Method: http.MethodGet, Path: "/admin/v1/access-keys", Operation: adminV1.OperationAccessKeyServiceList, Permission: "access-key:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/access-keys/{id}", Operation: adminV1.OperationAccessKeyServiceGet, Permission: "access-key:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/access-keys", Operation: adminV1.OperationAccessKeyServiceCreate, Permission: "access-key:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPut, Path: "/admin/v1/access-keys/{id}", Operation: adminV1.OperationAccessKeyServiceUpdate, Permission: "access-key:edit", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodDelete, Path: "/admin/v1/access-keys/{id}", Operation: adminV1.OperationAccessKeyServiceDelete, Permission: "access-key:delete", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPut, Path: "/admin/v1/access-keys/{id}/secret", Operation: adminV1.OperationAccessKeyServiceResetSecret, Permission: "access-key:edit", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/access-keys/token", Operation: adminV1.OperationAccessKeyServiceIssueToken, Public: true, Portal: routepolicy.PortalAdmin},
+		// ConfigService
+		{Method: http.MethodGet, Path: "/admin/v1/configs", Operation: adminV1.OperationConfigServiceList, Permission: "config:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/configs/{id}", Operation: adminV1.OperationConfigServiceGet, Permission: "config:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/admin/v1/configs", Operation: adminV1.OperationConfigServiceCreate, Permission: "config:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPut, Path: "/admin/v1/configs/{id}", Operation: adminV1.OperationConfigServiceUpdate, Permission: "config:edit", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodDelete, Path: "/admin/v1/configs/{id}", Operation: adminV1.OperationConfigServiceDelete, Permission: "config:delete", Portal: routepolicy.PortalAdmin},
+		// FileTransferService
+		{Method: http.MethodPost, Path: "/admin/v1/file/upload", Operation: OperationFileTransferServicePostUploadFile, Permission: "file:create", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPut, Path: "/admin/v1/file/upload", Operation: OperationFileTransferServicePutUploadFile, Permission: "file:edit", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/file/download", Operation: OperationFileTransferServiceDownloadFile, Permission: "file:view", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/admin/v1/file/image", Operation: OperationFileTransferServiceImage, Public: true, Portal: routepolicy.PortalPublic},
+	}
+}

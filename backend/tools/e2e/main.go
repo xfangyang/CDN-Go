@@ -288,8 +288,6 @@ func (f *fixture) writeConfig(dir, dsn, redisAddress string) error {
   rest:
     addr: "127.0.0.1:7788"
     timeout: 10s
-    enable_swagger: false
-    enable_pprof: false
     cors:
       allow_credentials: true
       origins: ["http://127.0.0.1:15666"]
@@ -338,7 +336,7 @@ authn:
     access_token_expires: 5400s
     refresh_token_expires: 43200s
 authz:
-  type: noop
+  type: casbin
 logger:
   type: std
 storage:

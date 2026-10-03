@@ -226,6 +226,8 @@ func TestServer_ValidToken_ContextInjection(t *testing.T) {
 	require.Equal(t, []string{"ROLE_ADMIN"}, *claims.Subjects)
 	require.Equal(t, authzEngine.Action("ANY"), *claims.Action)
 	require.Equal(t, authzEngine.Resource("/fake.Test/Op"), *claims.Resource)
+	require.NotNil(t, claims.Project)
+	require.Equal(t, authzEngine.Project("0"), *claims.Project)
 }
 
 // TestServer_InjectionsDisabled 显式关闭 Ent / metadata / authz 注入时，

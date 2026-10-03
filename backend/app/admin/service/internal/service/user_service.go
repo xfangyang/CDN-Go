@@ -21,7 +21,6 @@ import (
 	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
 
 	"cdn-go/pkg/constants"
-	appViewer "cdn-go/pkg/entgo/viewer"
 	"cdn-go/pkg/middleware/auth"
 	"cdn-go/pkg/singletenant"
 	"cdn-go/pkg/utils"
@@ -68,30 +67,34 @@ func NewUserService(
 		authenticator:      authenticator,
 	}
 
-	svc.init()
-
 	return svc
 }
 
-func (s *UserService) init() {
-	ctx := appViewer.NewSystemViewerContext(context.Background())
-
-	if count, _ := s.userRepo.Count(ctx, nil); count == 0 {
-		if err := s.createDefaultUser(ctx); err != nil {
-			s.log.Errorf(ctx, "init default user data failed: %v", err)
-		}
-		return
+func (s *UserService) init(ctx context.Context) error {
+	count, err := s.userRepo.Count(ctx, nil)
+	if err != nil {
+		return err
 	}
-
-	// 自愈历史缺陷：空库部署时默认凭证曾因 admin 不满足等保口令复杂度被拒
-	// （issue #58），初始化半途而废——用户行已建、凭证行缺失且错误被吞，
-	// admin 从此无法登录。正常路径下每个用户创建时必带凭证，凭证表为空
-	// 只可能是初始化半途失败所致；彼时 admin 是空表首行，id 必为 1，按种子补种。
-	if count, _ := s.userCredentialRepo.Count(ctx, nil); count == 0 {
-		if err := s.createDefaultUserCredentials(ctx, 0); err != nil {
-			s.log.Errorf(ctx, "reseed default user credentials failed: %v", err)
-		}
+	if count == 0 {
+		return s.createDefaultUser(ctx)
 	}
+	credentialCount, err := s.userCredentialRepo.Count(ctx, nil)
+	if err != nil {
+		return err
+	}
+	if credentialCount == 0 {
+		users, listErr := s.userRepo.List(ctx, allPermissionsRequest())
+		if listErr != nil {
+			return listErr
+		}
+		for _, user := range users.Items {
+			if user.GetTenantId() == 0 && user.GetUsername() == constants.DefaultAdminUserName {
+				return s.createDefaultUserCredentials(ctx, user.GetId())
+			}
+		}
+		return adminV1.ErrorInternalServerError("default account is missing for credential initialization")
+	}
+	return nil
 }
 
 func (s *UserService) extractRelationIDs(
@@ -710,56 +713,39 @@ func (s *UserService) EditUserPassword(ctx context.Context, req *identityV1.Edit
 
 // createDefaultUser 创建默认用户，即超级用户
 func (s *UserService) createDefaultUser(ctx context.Context) error {
-	var err error
-
-	// 创建默认用户
-	var defaultUserID uint32
-	for _, user := range constants.DefaultUsers {
-		var created *identityV1.User
-		if created, err = s.userRepo.Create(ctx, &identityV1.CreateUserRequest{
-			Data: user,
-		}); err != nil {
-			s.log.Errorf(ctx, "create default user err: %v", err)
-			return err
-		}
-		if created.GetId() > 0 {
-			defaultUserID = created.GetId()
-		}
-	}
-
-	// 创建默认用户凭证（绑定实际生成的用户 ID，auto_increment 不保证首行是 1）
-	if err = s.createDefaultUserCredentials(ctx, defaultUserID); err != nil {
+	roles, err := s.roleRepo.List(ctx, allPermissionsRequest())
+	if err != nil {
 		return err
 	}
-
-	switch constants.DefaultUserTenantRelationType {
-	default:
-		fallthrough
-	case constants.UserTenantRelationOneToOne:
-		// 创建默认用户角色关联关系
-		for _, userRole := range constants.DefaultUserRoles {
-			if err = s.userRepo.AssignUserRole(ctx, userRole); err != nil {
-				s.log.Errorf(ctx, "create default user role relation err: %v", err)
-				return err
-			}
-		}
-
-	case constants.UserTenantRelationOneToMany:
-		// 创建默认用户租户关联关系
-		for _, membership := range constants.DefaultMemberships {
-			if err = s.membershipRepo.AssignTenantMembershipWith(ctx, membership); err != nil {
-				s.log.Errorf(ctx, "create default user membership err: %v", err)
-				return err
+	roleIDs := make(map[uint32]uint32)
+	for index, seed := range constants.DefaultRoles {
+		for _, role := range roles.Items {
+			if role.GetTenantId() == 0 && role.GetCode() == seed.GetCode() {
+				roleIDs[uint32(index+1)] = role.GetId()
 			}
 		}
 	}
+	for _, relation := range constants.DefaultUserRoles {
+		if roleIDs[relation.GetRoleId()] == 0 {
+			return adminV1.ErrorInternalServerError("default account role is missing")
+		}
+	}
 
-	return err
+	for _, seed := range constants.DefaultUsers {
+		user := proto.Clone(seed).(*identityV1.User)
+		for _, relation := range constants.DefaultUserRoles {
+			user.RoleIds = append(user.RoleIds, roleIDs[relation.GetRoleId()])
+		}
+		if _, err = s.userCredentialRepo.CreateUserWithCredentials(ctx, s.userRepo, user, constants.DefaultUserCredentials); err != nil {
+			s.log.Errorf(ctx, "create default account failed: %v", err)
+			return err
+		}
+	}
+	return nil
 }
 
-// createDefaultUserCredentials 种入默认用户凭证。
-// overrideUserID > 0 时覆盖种子里的 UserId（初始化路径绑定实际生成的用户 ID）；
-// 为 0 时保留种子原值（自愈补种路径，此时 admin 即空表首行 id=1）。
+// createDefaultUserCredentials 播种默认凭证并绑定实际用户 ID。 / Seed credentials bound to the resolved user ID.
+// overrideUserID > 0 时覆盖种子 ID，供初始化和补种使用。 / A positive override replaces the seed ID during initialization or reseeding.
 func (s *UserService) createDefaultUserCredentials(ctx context.Context, overrideUserID uint32) error {
 	for _, userCredential := range constants.DefaultUserCredentials {
 		credential := proto.Clone(userCredential).(*authenticationV1.UserCredential)

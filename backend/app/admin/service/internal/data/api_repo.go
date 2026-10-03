@@ -233,7 +233,11 @@ func (r *ApiRepo) Create(ctx context.Context, req *permissionV1.CreateApiRequest
 }
 
 func (r *ApiRepo) newApiCreate(api *permissionV1.Api) *ent.APICreate {
-	builder := r.entClient.Client().Api.Create().
+	return r.newApiCreateWithBuilder(r.entClient.Client().Api.Create(), api)
+}
+
+func (r *ApiRepo) newApiCreateWithBuilder(builder *ent.APICreate, api *permissionV1.Api) *ent.APICreate {
+	builder = builder.
 		SetNillableDescription(api.Description).
 		SetNillableModule(api.Module).
 		SetNillableModuleDescription(api.ModuleDescription).
@@ -241,6 +245,7 @@ func (r *ApiRepo) newApiCreate(api *permissionV1.Api) *ent.APICreate {
 		SetNillablePath(api.Path).
 		SetNillableMethod(api.Method).
 		SetNillableScope(r.scopeConverter.ToEntity(api.Scope)).
+		SetNillableStatus(r.statusConverter.ToEntity(api.Status)).
 		SetNillableCreatedBy(api.CreatedBy).
 		SetCreatedAt(time.Now())
 
@@ -311,6 +316,7 @@ func (r *ApiRepo) Update(ctx context.Context, req *permissionV1.UpdateApiRequest
 				SetNillablePath(req.Data.Path).
 				SetNillableMethod(req.Data.Method).
 				SetNillableScope(r.scopeConverter.ToEntity(req.Data.Scope)).
+				SetNillableStatus(r.statusConverter.ToEntity(req.Data.Status)).
 				SetNillableUpdatedBy(req.Data.UpdatedBy).
 				SetUpdatedAt(time.Now())
 

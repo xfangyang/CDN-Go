@@ -1,13 +1,8 @@
 package service
 
 import (
-	"strings"
-
-	"fmt"
-
 	"context"
 
-	"github.com/go-kratos/kratos/v2/transport/http"
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
@@ -25,13 +20,9 @@ import (
 
 	"cdn-go/pkg/authorizer"
 	"cdn-go/pkg/constants"
-	appViewer "cdn-go/pkg/entgo/viewer"
 	"cdn-go/pkg/middleware/auth"
+	"cdn-go/pkg/routepolicy"
 )
-
-type RouteWalker interface {
-	WalkRoute(fn http.WalkRouteFunc) error
-}
 
 type ApiService struct {
 	adminV1.ApiServiceHTTPServer
@@ -40,7 +31,8 @@ type ApiService struct {
 
 	repo        *data.ApiRepo
 	authorizer  *authorizer.Authorizer
-	routeWalker RouteWalker
+	routePolicy *routepolicy.Registry
+	afterSync   func(context.Context) error
 }
 
 func NewApiService(
@@ -54,26 +46,19 @@ func NewApiService(
 		authorizer: authorizer,
 	}
 
-	svc.init()
-
 	return svc
 }
 
-func (s *ApiService) init() {
-	ctx := appViewer.NewSystemViewerContext(context.Background())
-	if count, _ := s.repo.Count(ctx, nil); count.Count == 0 {
-		_, _ = s.SyncApis(ctx, &emptypb.Empty{})
-	}
-	// SyncApis 内部的对齐只在空表首启（或手工触发同步）时跑到；已部署实例的
-	// sys_apis 序列被上一次同步的显式 ID 留在原地，只能靠这条启动期自愈补上。
-	// 重复执行是幂等的（只前进不回退）。
-	if err := s.repo.AlignIdentitySequence(ctx); err != nil {
-		s.log.Errorf(ctx, "接口 id 序列对齐失败: %v", err)
-	}
+// RegisterRoutePolicy 接收经传输路由校验后的登记表。 / Receive the registry only after validating transport inventory.
+func (s *ApiService) RegisterRoutePolicy(registry *routepolicy.Registry) {
+	s.routePolicy = registry
 }
 
-func (s *ApiService) RegisterRouteWalker(routeWalker RouteWalker) {
-	s.routeWalker = routeWalker
+func (s *ApiService) init(ctx context.Context) error {
+	if err := s.repo.AlignIdentitySequence(ctx); err != nil {
+		return err
+	}
+	return s.syncWithOpenAPI(ctx)
 }
 
 func (s *ApiService) List(ctx context.Context, req *paginationV1.PagingRequest) (*permissionV1.ListApiResponse, error) {
@@ -153,132 +138,86 @@ func (s *ApiService) Delete(ctx context.Context, req *permissionV1.DeleteApiRequ
 }
 
 func (s *ApiService) SyncApis(ctx context.Context, _ *emptypb.Empty) (*emptypb.Empty, error) {
-	_ = s.repo.Truncate(ctx)
-
-	//if err := s.syncWithWalkRoute(ctx); err != nil {
-	//	return nil, err
-	//}
-
-	if err := s.syncWithOpenAPI(ctx); err != nil {
+	if _, err := auth.FromContext(ctx); err != nil {
 		return nil, err
 	}
-
-	// 重建是 truncate + 按显式 ID 逐行写入，PG 的序列不会跟着走；不对齐的话
-	// 之后「新建 API」必撞 sys_apis_pkey（HTTP 500）。
-	if err := s.repo.AlignIdentitySequence(ctx); err != nil {
-		s.log.Errorf(ctx, "接口 id 序列对齐失败: %v", err)
+	if err := s.init(ctx); err != nil {
+		return nil, err
 	}
-
-	// 重置权限策略
+	if s.afterSync != nil {
+		if err := s.afterSync(ctx); err != nil {
+			return nil, err
+		}
+	}
 	if err := s.authorizer.ResetPolicies(ctx); err != nil {
 		return nil, err
 	}
-
 	return &emptypb.Empty{}, nil
 }
 
-// syncWithOpenAPI 使用 OpenAPI 文档同步 API 资源
+// syncWithOpenAPI 仅用文档补充实际登记路由的元信息。 / Use OpenAPI only as metadata for registered routes.
+// M0-03: 保留的 proto 不得重新启用已移除 HTTP 服务。 / Retained proto definitions cannot re-enable removed HTTP services.
 func (s *ApiService) syncWithOpenAPI(ctx context.Context) error {
 	loader := openapi3.NewLoader()
 	doc, err := loader.LoadFromData(assets.OpenApiData)
 	if err != nil {
-		// 此前用 log.Fatal（os.Exit 直接终止进程），其后的 return 是死代码。
-		// 启动期同步失败应返回错误由上层决定，而非杀掉整个进程。
-		s.log.Errorf(ctx, "加载 OpenAPI 文档失败: %v", err)
+		s.log.Errorf(ctx, "load OpenAPI document failed: %v", err)
 		return adminV1.ErrorInternalServerError("load OpenAPI document failed")
 	}
-
-	if doc == nil {
-		s.log.Error(ctx, "OpenAPI 文档为空")
-		return adminV1.ErrorInternalServerError("OpenAPI document is nil")
-	}
-	if doc.Paths == nil {
-		s.log.Error(ctx, "OpenAPI 文档的路径为空")
+	if doc == nil || doc.Paths == nil {
 		return adminV1.ErrorInternalServerError("OpenAPI document paths is nil")
 	}
-
-	var count uint32 = 0
+	if s.routePolicy == nil {
+		return adminV1.ErrorInternalServerError("validated route policy registry is missing")
+	}
+	operator, err := auth.FromContext(ctx)
+	if err != nil {
+		return err
+	}
 	var apiList []*permissionV1.Api
-
-	// 遍历所有路径和操作
-	for path, pathItem := range doc.Paths.Map() {
-		for method, operation := range pathItem.Operations() {
-
-			var module string
-			var moduleDescription string
-			if len(operation.Tags) > 0 {
-				tag := doc.Tags.Get(operation.Tags[0])
-				if tag != nil {
-					module = tag.Name
-					moduleDescription = tag.Description
-				}
-			}
-
-			var businessModule = identityV1.Module_MODULE_UNSPECIFIED
-			if module != "" {
-				if bm, ok := constants.ServiceTagToBusinessModule[module]; ok {
-					businessModule = bm
-				}
-			}
-			if strings.Contains(path, "ai/query") {
-				fmt.Printf("[sync-debug] path=%s module=%q businessModule=%v\n", path, module, businessModule)
-			}
-
-			count++
-
-			apiList = append(apiList, &permissionV1.Api{
-				Id:                trans.Ptr(count),
-				Path:              trans.Ptr(path),
-				Method:            trans.Ptr(method),
-				Module:            trans.Ptr(module),
-				ModuleDescription: trans.Ptr(moduleDescription),
-				BusinessModule:    trans.Ptr(businessModule),
-				Description:       trans.Ptr(operation.Description),
-				Operation:         trans.Ptr(operation.OperationID),
-			})
+	for _, route := range s.routePolicy.Routes() {
+		resource := &permissionV1.Api{
+			Path:      trans.Ptr(route.Path),
+			Method:    trans.Ptr(route.Method),
+			Operation: trans.Ptr(route.Operation),
+			Status:    permissionV1.Api_ON.Enum(),
+			CreatedBy: trans.Ptr(operator.UserId),
+			UpdatedBy: trans.Ptr(operator.UserId),
 		}
+		if path := doc.Paths.Value(route.Path); path != nil {
+			if operation := path.GetOperation(route.Method); operation != nil {
+				resource.Operation = trans.Ptr(operation.OperationID)
+				resource.Description = trans.Ptr(operation.Description)
+				if len(operation.Tags) > 0 {
+					module := operation.Tags[0]
+					resource.Module = trans.Ptr(module)
+					if tag := doc.Tags.Get(module); tag != nil {
+						resource.ModuleDescription = trans.Ptr(tag.Description)
+					}
+					if businessModule, ok := constants.ServiceTagToBusinessModule[module]; ok && businessModule != identityV1.Module_MODULE_UNSPECIFIED {
+						resource.BusinessModule = trans.Ptr(businessModule)
+					}
+				}
+			}
+		}
+		apiList = append(apiList, resource)
 	}
-
-	for i, res := range apiList {
-		res.Id = trans.Ptr(uint32(i + 1))
-		// 请求自身的 id 必须同步设置：repo.Update 的 id==0 守卫在
-		// AllowMissing 分支之前，缺省时整批请求被静默弹回（历史上
-		// 接口同步因此从未写入任何行）。
-		_ = s.repo.Update(ctx, &permissionV1.UpdateApiRequest{
-			Id:           res.GetId(),
-			AllowMissing: trans.Ptr(true),
-			Data:         res,
-		})
-	}
-
-	return nil
+	return s.repo.SyncRegisteredAPIs(ctx, apiList)
 }
 
-// GetWalkRouteData 获取通过 WalkRoute 获取的路由数据，用于调试
+// GetWalkRouteData 返回已校验的完整路由，包含独立 SSE。 / Expose validated inventory including separately served SSE routes.
 func (s *ApiService) GetWalkRouteData(_ context.Context, _ *emptypb.Empty) (*permissionV1.ListApiResponse, error) {
-	if s.routeWalker == nil {
-		return nil, adminV1.ErrorInternalServerError("router walker is nil")
+	if s.routePolicy == nil {
+		return nil, adminV1.ErrorInternalServerError("validated route policy registry is missing")
 	}
-
-	resp := &permissionV1.ListApiResponse{
-		Items: []*permissionV1.Api{},
-	}
-	var count uint32 = 0
-	if err := s.routeWalker.WalkRoute(func(info http.RouteInfo) error {
-		//log.Infof("Path[%s] Method[%s]", info.Path, info.Method)
-		count++
+	resp := &permissionV1.ListApiResponse{Items: []*permissionV1.Api{}}
+	for index, route := range s.routePolicy.Routes() {
 		resp.Items = append(resp.Items, &permissionV1.Api{
-			Id:     trans.Ptr(count),
-			Path:   trans.Ptr(info.Path),
-			Method: trans.Ptr(info.Method),
-			Status: trans.Ptr(permissionV1.Api_ON),
+			Id: trans.Ptr(uint32(index + 1)), Path: trans.Ptr(route.Path),
+			Method: trans.Ptr(route.Method), Operation: trans.Ptr(route.Operation),
+			Status: permissionV1.Api_ON.Enum(),
 		})
-		return nil
-	}); err != nil {
-		s.log.Errorf(context.Background(), "failed to walk route: %v", err)
-		return nil, adminV1.ErrorInternalServerError("failed to walk route")
 	}
-	resp.Total = uint64(count)
-
+	resp.Total = uint64(len(resp.Items))
 	return resp, nil
 }

@@ -27,7 +27,6 @@ import (
 	"cdn-go/app/admin/service/internal/data/enttest"
 	"cdn-go/pkg/task"
 
-	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 	identityV1 "cdn-go/api/gen/go/identity/service/v1"
 	internalMessageV1 "cdn-go/api/gen/go/internal_message/service/v1"
 
@@ -65,8 +64,6 @@ func newInternalMessageServiceForTest(t *testing.T) *InternalMessageService {
 		internalMessageCategoryRepo:  data.NewInternalMessageCategoryRepoForTest(entClient),
 		internalMessageRecipientRepo: data.NewInternalMessageRecipientRepoForTest(entClient),
 		userRepo:                     &internalMessageServiceUserRepoStub{},
-		authenticator:                nil,
-		clientType:                   authenticationV1.ClientType_admin,
 		internalMessagePublisher:     noopInternalMessagePublisher{},
 		taskEnqueuer:                 nil,
 		notifier:                     unwiredNotifier{},

@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"reflect"
+	"strconv"
 
 	"github.com/go-kratos/kratos/v2/transport"
 	"github.com/go-kratos/kratos/v2/transport/http"
@@ -37,6 +38,7 @@ func processAuthz(
 		Subjects: trans.Ptr(tokenPayload.GetRoles()),
 		Action:   trans.Ptr(action),
 		Resource: trans.Ptr(path),
+		Project:  trans.Ptr(authzEngine.Project(strconv.FormatUint(uint64(tokenPayload.GetTenantId()), 10))),
 	}
 
 	ctx = authz.NewContext(ctx, &authzClaims)

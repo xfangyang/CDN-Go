@@ -8,6 +8,7 @@ import (
 	"github.com/tx7do/go-utils/trans"
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/emptypb"
 
 	"cdn-go/app/admin/service/internal/data"
@@ -18,7 +19,6 @@ import (
 
 	"cdn-go/pkg/authorizer"
 	"cdn-go/pkg/constants"
-	appViewer "cdn-go/pkg/entgo/viewer"
 	"cdn-go/pkg/middleware/auth"
 	"cdn-go/pkg/utils"
 )
@@ -47,16 +47,11 @@ func NewRoleService(
 		tenantRepo: tenantRepo,
 	}
 
-	svc.init()
-
 	return svc
 }
 
-func (s *RoleService) init() {
-	ctx := appViewer.NewSystemViewerContext(context.Background())
-	if count, _ := s.roleRepo.Count(ctx, nil); count == 0 {
-		_ = s.createDefaultRoles(ctx)
-	}
+func (s *RoleService) init(ctx context.Context, permissionIDs map[uint32]uint32) error {
+	return s.createDefaultRoles(ctx, permissionIDs)
 }
 
 func (s *RoleService) extractRelationIDs(
@@ -296,10 +291,31 @@ func (s *RoleService) GetRolesByRoleIds(ctx context.Context, req *permissionV1.G
 }
 
 // createDefaultRoles 创建默认角色(包括超级管理员)
-func (s *RoleService) createDefaultRoles(ctx context.Context) error {
-	var err error
-
-	for _, d := range constants.DefaultRoles {
+func (s *RoleService) createDefaultRoles(ctx context.Context, permissionIDs map[uint32]uint32) error {
+	existing, err := s.roleRepo.List(ctx, allPermissionsRequest())
+	if err != nil {
+		return err
+	}
+	byCode := make(map[string]bool)
+	for _, item := range existing.Items {
+		if item.GetTenantId() == 0 {
+			byCode[item.GetCode()] = true
+		}
+	}
+	for _, seed := range constants.DefaultRoles {
+		if byCode[seed.GetCode()] {
+			continue
+		}
+		d := proto.Clone(seed).(*permissionV1.Role)
+		if permissionIDs != nil {
+			for index, id := range d.Permissions {
+				mapped := permissionIDs[id]
+				if mapped == 0 {
+					return adminV1.ErrorInternalServerError("default role permission is missing")
+				}
+				d.Permissions[index] = mapped
+			}
+		}
 		err = s.roleRepo.Create(ctx, &permissionV1.CreateRoleRequest{
 			Data: d,
 		})

@@ -9,7 +9,6 @@ import (
 	"github.com/go-kratos/kratos/v2/transport"
 	"github.com/go-kratos/kratos/v2/transport/http"
 	"github.com/tx7do/kratos-transport/transport/asynq"
-	"github.com/tx7do/kratos-transport/transport/sse"
 
 	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
@@ -39,7 +38,9 @@ import (
 	//_ "github.com/tx7do/kratos-bootstrap/tracer"
 
 	cdnConf "cdn-go/api/gen/go/cdn/conf/v1"
+	"cdn-go/app/admin/service/internal/server"
 	appCrypto "cdn-go/pkg/crypto"
+	"cdn-go/pkg/diagnostics"
 	"cdn-go/pkg/serviceid"
 )
 
@@ -51,7 +52,8 @@ func newApp(
 	ctx *bootstrap.Context,
 	hs *http.Server,
 	as *asynq.Server,
-	ss *sse.Server,
+	ss *server.SSEServer,
+	ds *diagnostics.Server,
 ) *kratos.App {
 	// asynq / sse 在配置缺失时返回 nil（typed-nil）。
 	// kratos 的 app.Run() 会对每个 server 调 Start()/Stop()，
@@ -63,6 +65,9 @@ func newApp(
 	}
 	if ss != nil {
 		servers = append(servers, ss)
+	}
+	if ds != nil {
+		servers = append(servers, ds)
 	}
 	return bootstrap.NewApp(ctx, servers...)
 }
@@ -83,6 +88,7 @@ func runApp() error {
 		},
 	)
 	ctx.RegisterCustomConfig("storage", &cdnConf.StorageConfig{})
+	ctx.RegisterCustomConfig("diagnostics", &cdnConf.DiagnosticsConfig{})
 	return bootstrap.RunApp(ctx, initApp)
 }
 
