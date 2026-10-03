@@ -20,5 +20,5 @@ inputs:
       - protos/admin/service/v1
 
 plugins:
-  - local: protoc-gen-typescript-http
+  - local: protoc-gen-typescript-http-json
     out: ../../frontend/admin/vue-vben/apps/admin/src/api/generated

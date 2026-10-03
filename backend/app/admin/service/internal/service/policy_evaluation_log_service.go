@@ -33,6 +33,12 @@ func NewPolicyEvaluationLogService(
 }
 
 func (s *PolicyEvaluationLogService) List(ctx context.Context, req *paginationV1.PagingRequest) (*permissionV1.ListPolicyEvaluationLogResponse, error) {
+	validated, err := prepareAdminList(req, "PolicyEvaluationLog")
+	if err != nil {
+		return nil, err
+	}
+	req = validated
+
 	resp, err := s.policyEvaluationLogRepo.List(ctx, req)
 	if err != nil {
 		return nil, err

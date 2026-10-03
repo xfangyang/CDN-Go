@@ -62,6 +62,12 @@ func (s *ApiService) init(ctx context.Context) error {
 }
 
 func (s *ApiService) List(ctx context.Context, req *paginationV1.PagingRequest) (*permissionV1.ListApiResponse, error) {
+	validated, err := prepareAdminList(req, "Api")
+	if err != nil {
+		return nil, err
+	}
+	req = validated
+
 	return s.repo.List(ctx, req)
 }
 

@@ -1441,7 +1441,7 @@ Linux x86_64，systemd：Ubuntu 22.04 和 24.04、Debian 12 和 13、Rocky Linux
   - 建立根目录 `make check`，接入当时已有的 Go、Buf、前端检查；没有 Lua 代码时报告“不适用”，不得伪造通过。
   - 每删除一类内容后执行一次后端编译和 `pnpm run check:type`，保证全绿。
 - [x] M0-03 启用 Casbin 默认拒绝；实现“所有路由必须声明权限或标记公开”的测试（R-AUTH-06）。
-- [ ] M0-04 落实接口约定（第 6.2 节）：错误体、新表的 64 位 ID 与前端类型生成器修正、时间、金额、列表字段白名单与分页上限、幂等（读取请求头的中间件加事务内的业务层函数）。GoWind 自带表的 32 位 ID 不改。
+- [x] M0-04 落实接口约定（第 6.2 节）：错误体、新表的 64 位 ID 与前端类型生成器修正、时间、金额、列表字段白名单与分页上限、幂等（读取请求头的中间件加事务内的业务层函数）。GoWind 自带表的 32 位 ID 不改。
 - [ ] M0-05 版本化迁移（第 6.3 节）：Ent 加 Atlas 生成迁移文件；`cdn-master migrate` 内嵌执行并整批事务回滚；启动时检查未执行迁移；PostgreSQL 17 本地开发环境（`deploy/dev/compose.yaml`，只用于开发）；Atlas 许可证核实写入决策记录。
 - [ ] M0-06 在 `backend/app/` 下建立授权中心服务骨架；建立 `pkg/licenseproto`、`pkg/agentproto`、`pkg/configbundle` 空包。
 - [ ] M0-07 在现有 Vben 工作区（`frontend/admin/vue-vben`，不迁移目录）建立 `admin`、`user`、`license` 三个应用和生成的接口客户端包。

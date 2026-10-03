@@ -57,6 +57,7 @@ func TestLocalStore_UploadReadSignDelete(t *testing.T) {
 	require.NotEmpty(t, info.Checksum)
 	address, err := url.Parse(download)
 	require.NoError(t, err)
+	require.Equal(t, "/api/admin/v1/file/image", address.Path, "M0-04: signed download uses the admin API prefix")
 	query := address.Query()
 	bucket, key, err := VerifySignedPath(query.Get("path"), query.Get("expires"), query.Get("sig"))
 	require.NoError(t, err)

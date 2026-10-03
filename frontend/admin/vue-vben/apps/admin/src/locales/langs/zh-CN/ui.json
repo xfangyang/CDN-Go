@@ -276,7 +276,11 @@
       "NOT_EXTENDED": "未扩展",
       "NETWORK_AUTHENTICATION_REQUIRED": "需要网络认证",
       "NETWORK_READ_TIMEOUT_ERROR": "网络读取超时",
-      "NETWORK_CONNECT_TIMEOUT_ERROR": "网络连接超时"
+      "NETWORK_CONNECT_TIMEOUT_ERROR": "网络连接超时",
+      "PAGINATION_TOTAL_INVALID": "列表总数无效或超出安全显示范围，请缩小查询范围",
+      "IDEMPOTENCY_CONFLICT": "幂等键已用于其他请求",
+      "IDEMPOTENCY_IN_PROGRESS": "同一请求正在处理中，请稍后重试",
+      "CONFLICT_REVISION": "数据已更新，请刷新后重试"
     }
   },
   "import": {

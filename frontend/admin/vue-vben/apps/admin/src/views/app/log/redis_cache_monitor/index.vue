@@ -45,7 +45,7 @@ const sections = computed(() => {
     name: string;
   }[];
 });
-const dbSize = computed(() => info.value?.dbSize ?? 0);
+const dbSize = computed(() => info.value?.dbSize ?? '0');
 const slowlog = computed(
   () => (info.value?.slowlog ?? []) as redis_cacheservicev1_SlowLogEntry[],
 );
@@ -95,7 +95,7 @@ const slowLogColumns = [
         </template>
         <Descriptions :column="1" bordered>
           <DescriptionsItem :label="$t('page.redisCacheMonitor.dbSize')">
-            <Tag :color="dbSize > 0 ? 'orange' : 'default'">
+            <Tag :color="dbSize !== '0' ? 'orange' : 'default'">
               {{ String(dbSize) }}
             </Tag>
           </DescriptionsItem>

@@ -48,13 +48,13 @@ type AuthenticationServiceHTTPServer interface {
 
 func RegisterAuthenticationServiceHTTPServer(s *http.Server, srv AuthenticationServiceHTTPServer) {
 	r := s.Route("/")
-	r.POST("/admin/v1/login", _AuthenticationService_Login0_HTTP_Handler(srv))
-	r.POST("/admin/v1/logout", _AuthenticationService_Logout0_HTTP_Handler(srv))
-	r.POST("/admin/v1/forgot-password", _AuthenticationService_ForgotPassword0_HTTP_Handler(srv))
-	r.POST("/admin/v1/reset-password-by-code", _AuthenticationService_ResetPasswordByCode0_HTTP_Handler(srv))
-	r.POST("/admin/v1/refresh-token", _AuthenticationService_RefreshToken0_HTTP_Handler(srv))
-	r.GET("/admin/v1/captcha", _AuthenticationService_GenerateCaptcha0_HTTP_Handler(srv))
-	r.POST("/admin/v1/captcha/verify", _AuthenticationService_VerifyCaptcha0_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/login", _AuthenticationService_Login0_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/logout", _AuthenticationService_Logout0_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/forgot-password", _AuthenticationService_ForgotPassword0_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/reset-password-by-code", _AuthenticationService_ResetPasswordByCode0_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/refresh-token", _AuthenticationService_RefreshToken0_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/captcha", _AuthenticationService_GenerateCaptcha0_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/captcha/verify", _AuthenticationService_VerifyCaptcha0_HTTP_Handler(srv))
 }
 
 func _AuthenticationService_Login0_HTTP_Handler(srv AuthenticationServiceHTTPServer) func(ctx http.Context) error {
@@ -236,7 +236,7 @@ func NewAuthenticationServiceHTTPClient(client *http.Client) AuthenticationServi
 // ForgotPassword 忘记密码：向已绑定邮箱的用户发送重置验证码（免鉴权；不泄露用户是否存在）
 func (c *AuthenticationServiceHTTPClientImpl) ForgotPassword(ctx context.Context, in *v1.ForgotPasswordRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
 	var out emptypb.Empty
-	pattern := "/admin/v1/forgot-password"
+	pattern := "/api/admin/v1/forgot-password"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationAuthenticationServiceForgotPassword))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -250,7 +250,7 @@ func (c *AuthenticationServiceHTTPClientImpl) ForgotPassword(ctx context.Context
 // GenerateCaptcha 生成验证码
 func (c *AuthenticationServiceHTTPClientImpl) GenerateCaptcha(ctx context.Context, in *emptypb.Empty, opts ...http.CallOption) (*v1.GenerateCaptchaResponse, error) {
 	var out v1.GenerateCaptchaResponse
-	pattern := "/admin/v1/captcha"
+	pattern := "/api/admin/v1/captcha"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationAuthenticationServiceGenerateCaptcha))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -264,7 +264,7 @@ func (c *AuthenticationServiceHTTPClientImpl) GenerateCaptcha(ctx context.Contex
 // Login 登录
 func (c *AuthenticationServiceHTTPClientImpl) Login(ctx context.Context, in *v1.LoginRequest, opts ...http.CallOption) (*v1.LoginResponse, error) {
 	var out v1.LoginResponse
-	pattern := "/admin/v1/login"
+	pattern := "/api/admin/v1/login"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationAuthenticationServiceLogin))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -278,7 +278,7 @@ func (c *AuthenticationServiceHTTPClientImpl) Login(ctx context.Context, in *v1.
 // Logout 登出
 func (c *AuthenticationServiceHTTPClientImpl) Logout(ctx context.Context, in *emptypb.Empty, opts ...http.CallOption) (*emptypb.Empty, error) {
 	var out emptypb.Empty
-	pattern := "/admin/v1/logout"
+	pattern := "/api/admin/v1/logout"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationAuthenticationServiceLogout))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -292,7 +292,7 @@ func (c *AuthenticationServiceHTTPClientImpl) Logout(ctx context.Context, in *em
 // RefreshToken 刷新认证令牌
 func (c *AuthenticationServiceHTTPClientImpl) RefreshToken(ctx context.Context, in *v1.LoginRequest, opts ...http.CallOption) (*v1.LoginResponse, error) {
 	var out v1.LoginResponse
-	pattern := "/admin/v1/refresh-token"
+	pattern := "/api/admin/v1/refresh-token"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationAuthenticationServiceRefreshToken))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -306,7 +306,7 @@ func (c *AuthenticationServiceHTTPClientImpl) RefreshToken(ctx context.Context, 
 // ResetPasswordByCode 凭验证码重置密码（免鉴权；重置后吊销该用户全部会话）
 func (c *AuthenticationServiceHTTPClientImpl) ResetPasswordByCode(ctx context.Context, in *v1.ResetPasswordByCodeRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
 	var out emptypb.Empty
-	pattern := "/admin/v1/reset-password-by-code"
+	pattern := "/api/admin/v1/reset-password-by-code"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationAuthenticationServiceResetPasswordByCode))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -320,7 +320,7 @@ func (c *AuthenticationServiceHTTPClientImpl) ResetPasswordByCode(ctx context.Co
 // VerifyCaptcha 验证验证码
 func (c *AuthenticationServiceHTTPClientImpl) VerifyCaptcha(ctx context.Context, in *v1.VerifyCaptchaRequest, opts ...http.CallOption) (*v1.VerifyCaptchaResponse, error) {
 	var out v1.VerifyCaptchaResponse
-	pattern := "/admin/v1/captcha/verify"
+	pattern := "/api/admin/v1/captcha/verify"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationAuthenticationServiceVerifyCaptcha))
 	opts = append(opts, http.PathTemplate(pattern))

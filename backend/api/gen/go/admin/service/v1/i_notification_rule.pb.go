@@ -28,14 +28,14 @@ var File_admin_service_v1_i_notification_rule_proto protoreflect.FileDescriptor
 
 const file_admin_service_v1_i_notification_rule_proto_rawDesc = "" +
 	"\n" +
-	"*admin/service/v1/i_notification_rule.proto\x12\x10admin.service.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1epagination/v1/pagination.proto\x1a/notification/service/v1/notification_rule.proto2\xf1\a\n" +
-	"\x17NotificationRuleService\x12\x8e\x01\n" +
-	"\x14ListNotificationRule\x12\x19.pagination.PagingRequest\x1a5.notification.service.v1.ListNotificationRuleResponse\"$\x82\xd3\xe4\x93\x02\x1e\x12\x1c/admin/v1/notification-rules\x12\xa0\x01\n" +
-	"\x13GetNotificationRule\x123.notification.service.v1.GetNotificationRuleRequest\x1a).notification.service.v1.NotificationRule\")\x82\xd3\xe4\x93\x02#\x12!/admin/v1/notification-rules/{id}\x12\xa4\x01\n" +
-	"\x16CreateNotificationRule\x126.notification.service.v1.CreateNotificationRuleRequest\x1a).notification.service.v1.NotificationRule\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/admin/v1/notification-rules\x12\x96\x01\n" +
-	"\x16UpdateNotificationRule\x126.notification.service.v1.UpdateNotificationRuleRequest\x1a\x16.google.protobuf.Empty\",\x82\xd3\xe4\x93\x02&:\x01*\x1a!/admin/v1/notification-rules/{id}\x12\x93\x01\n" +
-	"\x16DeleteNotificationRule\x126.notification.service.v1.DeleteNotificationRuleRequest\x1a\x16.google.protobuf.Empty\")\x82\xd3\xe4\x93\x02#*!/admin/v1/notification-rules/{id}\x12\xcb\x01\n" +
-	"\x18TestDispatchNotification\x128.notification.service.v1.TestDispatchNotificationRequest\x1a9.notification.service.v1.TestDispatchNotificationResponse\":\x82\xd3\xe4\x93\x024:\x01*\"//admin/v1/notification-rules/{id}/test-dispatchB\xbc\x01\n" +
+	"*admin/service/v1/i_notification_rule.proto\x12\x10admin.service.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1epagination/v1/pagination.proto\x1a/notification/service/v1/notification_rule.proto2\x89\b\n" +
+	"\x17NotificationRuleService\x12\x92\x01\n" +
+	"\x14ListNotificationRule\x12\x19.pagination.PagingRequest\x1a5.notification.service.v1.ListNotificationRuleResponse\"(\x82\xd3\xe4\x93\x02\"\x12 /api/admin/v1/notification-rules\x12\xa4\x01\n" +
+	"\x13GetNotificationRule\x123.notification.service.v1.GetNotificationRuleRequest\x1a).notification.service.v1.NotificationRule\"-\x82\xd3\xe4\x93\x02'\x12%/api/admin/v1/notification-rules/{id}\x12\xa8\x01\n" +
+	"\x16CreateNotificationRule\x126.notification.service.v1.CreateNotificationRuleRequest\x1a).notification.service.v1.NotificationRule\"+\x82\xd3\xe4\x93\x02%:\x01*\" /api/admin/v1/notification-rules\x12\x9a\x01\n" +
+	"\x16UpdateNotificationRule\x126.notification.service.v1.UpdateNotificationRuleRequest\x1a\x16.google.protobuf.Empty\"0\x82\xd3\xe4\x93\x02*:\x01*\x1a%/api/admin/v1/notification-rules/{id}\x12\x97\x01\n" +
+	"\x16DeleteNotificationRule\x126.notification.service.v1.DeleteNotificationRuleRequest\x1a\x16.google.protobuf.Empty\"-\x82\xd3\xe4\x93\x02'*%/api/admin/v1/notification-rules/{id}\x12\xcf\x01\n" +
+	"\x18TestDispatchNotification\x128.notification.service.v1.TestDispatchNotificationRequest\x1a9.notification.service.v1.TestDispatchNotificationResponse\">\x82\xd3\xe4\x93\x028:\x01*\"3/api/admin/v1/notification-rules/{id}/test-dispatchB\xbc\x01\n" +
 	"\x14com.admin.service.v1B\x16INotificationRuleProtoP\x01Z*cdn-go/api/gen/go/admin/service/v1;adminpb\xa2\x02\x03ASX\xaa\x02\x10Admin.Service.V1\xca\x02\x10Admin\\Service\\V1\xe2\x02\x1cAdmin\\Service\\V1\\GPBMetadata\xea\x02\x12Admin::Service::V1b\x06proto3"
 
 var file_admin_service_v1_i_notification_rule_proto_goTypes = []any{

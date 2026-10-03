@@ -5,8 +5,7 @@ import { h } from 'vue';
 
 import { Page, useVbenDrawer, type VbenFormProps } from '@vben/common-ui';
 import { LucideEye } from '@vben/icons';
-
-import dayjs from 'dayjs';
+import { dateInputToUTC, deploymentNow } from '@vben/utils';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -103,35 +102,44 @@ const formOptions: VbenFormProps = {
         presets: [
           {
             label: $t('ui.dateRange.today'),
-            value: [dayjs().startOf('day'), dayjs().endOf('day')],
+            value: [
+              deploymentNow().startOf('day'),
+              deploymentNow().endOf('day'),
+            ],
           },
           {
             label: $t('ui.dateRange.yesterday'),
             value: [
-              dayjs().subtract(1, 'day').startOf('day'),
-              dayjs().subtract(1, 'day').endOf('day'),
+              deploymentNow().subtract(1, 'day').startOf('day'),
+              deploymentNow().subtract(1, 'day').endOf('day'),
             ],
           },
           {
             label: $t('ui.dateRange.thisWeek'),
-            value: [dayjs().startOf('week'), dayjs().endOf('week')],
+            value: [
+              deploymentNow().startOf('week'),
+              deploymentNow().endOf('week'),
+            ],
           },
           {
             label: $t('ui.dateRange.lastWeek'),
             value: [
-              dayjs().subtract(1, 'week').startOf('week'),
-              dayjs().subtract(1, 'week').endOf('week'),
+              deploymentNow().subtract(1, 'week').startOf('week'),
+              deploymentNow().subtract(1, 'week').endOf('week'),
             ],
           },
           {
             label: $t('ui.dateRange.thisMonth'),
-            value: [dayjs().startOf('month'), dayjs().endOf('month')],
+            value: [
+              deploymentNow().startOf('month'),
+              deploymentNow().endOf('month'),
+            ],
           },
           {
             label: $t('ui.dateRange.lastMonth'),
             value: [
-              dayjs().subtract(1, 'month').startOf('month'),
-              dayjs().subtract(1, 'month').endOf('month'),
+              deploymentNow().subtract(1, 'month').startOf('month'),
+              deploymentNow().subtract(1, 'month').endOf('month'),
             ],
           },
         ],
@@ -165,12 +173,8 @@ const gridOptions: VxeGridProps<LoginAuditLog> = {
           formValues.loginTime !== undefined &&
           formValues.loginTime.length === 2
         ) {
-          startTime = dayjs(formValues.loginTime[0]).format(
-            'YYYY-MM-DD HH:mm:ss',
-          );
-          endTime = dayjs(formValues.loginTime[1]).format(
-            'YYYY-MM-DD HH:mm:ss',
-          );
+          startTime = dateInputToUTC(formValues.loginTime[0]);
+          endTime = dateInputToUTC(formValues.loginTime[1]);
         }
 
         return await fetchListLoginAuditLogs(

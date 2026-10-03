@@ -12,6 +12,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/dictentryi18n"
 	"cdn-go/app/admin/service/internal/data/ent/dicttype"
 	"cdn-go/app/admin/service/internal/data/ent/file"
+	"cdn-go/app/admin/service/internal/data/ent/idempotencyrecord"
 	"cdn-go/app/admin/service/internal/data/ent/internalmessage"
 	"cdn-go/app/admin/service/internal/data/ent/internalmessagecategory"
 	"cdn-go/app/admin/service/internal/data/ent/internalmessagerecipient"
@@ -54,6 +55,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/userposition"
 	"cdn-go/app/admin/service/internal/data/ent/userrole"
 	"context"
+	"time"
 
 	"entgo.io/ent"
 	"entgo.io/ent/privacy"
@@ -294,6 +296,79 @@ func init() {
 	fileDescID := fileMixinFields0[0].Descriptor()
 	// file.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	file.IDValidator = fileDescID.Validators[0].(func(uint32) error)
+	idempotencyrecordMixin := schema.IdempotencyRecord{}.Mixin()
+	idempotencyrecordMixinFields0 := idempotencyrecordMixin[0].Fields()
+	_ = idempotencyrecordMixinFields0
+	idempotencyrecordMixinFields1 := idempotencyrecordMixin[1].Fields()
+	_ = idempotencyrecordMixinFields1
+	idempotencyrecordFields := schema.IdempotencyRecord{}.Fields()
+	_ = idempotencyrecordFields
+	// idempotencyrecordDescCreatedAt is the schema descriptor for created_at field.
+	idempotencyrecordDescCreatedAt := idempotencyrecordMixinFields1[0].Descriptor()
+	// idempotencyrecord.DefaultCreatedAt holds the default value on creation for the created_at field.
+	idempotencyrecord.DefaultCreatedAt = idempotencyrecordDescCreatedAt.Default.(func() time.Time)
+	// idempotencyrecordDescUpdatedAt is the schema descriptor for updated_at field.
+	idempotencyrecordDescUpdatedAt := idempotencyrecordMixinFields1[1].Descriptor()
+	// idempotencyrecord.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	idempotencyrecord.DefaultUpdatedAt = idempotencyrecordDescUpdatedAt.Default.(func() time.Time)
+	// idempotencyrecord.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	idempotencyrecord.UpdateDefaultUpdatedAt = idempotencyrecordDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// idempotencyrecordDescService is the schema descriptor for service field.
+	idempotencyrecordDescService := idempotencyrecordFields[0].Descriptor()
+	// idempotencyrecord.ServiceValidator is a validator for the "service" field. It is called by the builders before save.
+	idempotencyrecord.ServiceValidator = idempotencyrecordDescService.Validators[0].(func(string) error)
+	// idempotencyrecordDescIdentityKind is the schema descriptor for identity_kind field.
+	idempotencyrecordDescIdentityKind := idempotencyrecordFields[1].Descriptor()
+	// idempotencyrecord.IdentityKindValidator is a validator for the "identity_kind" field. It is called by the builders before save.
+	idempotencyrecord.IdentityKindValidator = idempotencyrecordDescIdentityKind.Validators[0].(func(string) error)
+	// idempotencyrecordDescIdentityID is the schema descriptor for identity_id field.
+	idempotencyrecordDescIdentityID := idempotencyrecordFields[2].Descriptor()
+	// idempotencyrecord.IdentityIDValidator is a validator for the "identity_id" field. It is called by the builders before save.
+	idempotencyrecord.IdentityIDValidator = idempotencyrecordDescIdentityID.Validators[0].(func(uint64) error)
+	// idempotencyrecordDescKeyHash is the schema descriptor for key_hash field.
+	idempotencyrecordDescKeyHash := idempotencyrecordFields[3].Descriptor()
+	// idempotencyrecord.KeyHashValidator is a validator for the "key_hash" field. It is called by the builders before save.
+	idempotencyrecord.KeyHashValidator = func() func(string) error {
+		validators := idempotencyrecordDescKeyHash.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(key_hash string) error {
+			for _, fn := range fns {
+				if err := fn(key_hash); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// idempotencyrecordDescFingerprint is the schema descriptor for fingerprint field.
+	idempotencyrecordDescFingerprint := idempotencyrecordFields[4].Descriptor()
+	// idempotencyrecord.FingerprintValidator is a validator for the "fingerprint" field. It is called by the builders before save.
+	idempotencyrecord.FingerprintValidator = func() func(string) error {
+		validators := idempotencyrecordDescFingerprint.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(fingerprint string) error {
+			for _, fn := range fns {
+				if err := fn(fingerprint); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// idempotencyrecordDescWriterXid is the schema descriptor for writer_xid field.
+	idempotencyrecordDescWriterXid := idempotencyrecordFields[6].Descriptor()
+	// idempotencyrecord.WriterXidValidator is a validator for the "writer_xid" field. It is called by the builders before save.
+	idempotencyrecord.WriterXidValidator = idempotencyrecordDescWriterXid.Validators[0].(func(string) error)
+	// idempotencyrecordDescID is the schema descriptor for id field.
+	idempotencyrecordDescID := idempotencyrecordMixinFields0[0].Descriptor()
+	// idempotencyrecord.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	idempotencyrecord.IDValidator = idempotencyrecordDescID.Validators[0].(func(uint64) error)
 	internalmessageMixin := schema.InternalMessage{}.Mixin()
 	internalmessage.Policy = privacy.NewPolicies(internalmessageMixin[3], schema.InternalMessage{})
 	internalmessage.Hooks[0] = func(next ent.Mutator) ent.Mutator {

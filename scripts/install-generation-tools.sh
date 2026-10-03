@@ -112,4 +112,6 @@ done
   go build -trimpath -o "$install_dir/protoc-gen-typescript-http" .
 )
 printf 'Installed TypeScript generator and common module at %s\n' "$typescript_version"
+# M0-04: build the descriptor-based protojson adapter from this checkout.
+go -C "$repo_dir/backend" build -trimpath -o "$install_dir/protoc-gen-typescript-http-json" ./tools/protoc-gen-typescript-http-json
 printf 'Generation tools are available in %s\n' "$install_dir"

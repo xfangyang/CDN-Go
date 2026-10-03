@@ -43,11 +43,11 @@ type FileServiceHTTPServer interface {
 
 func RegisterFileServiceHTTPServer(s *http.Server, srv FileServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/admin/v1/files", _FileService_List7_HTTP_Handler(srv))
-	r.GET("/admin/v1/files/{id}", _FileService_Get7_HTTP_Handler(srv))
-	r.POST("/admin/v1/files", _FileService_Create5_HTTP_Handler(srv))
-	r.PUT("/admin/v1/files/{id}", _FileService_Update5_HTTP_Handler(srv))
-	r.DELETE("/admin/v1/files/{id}", _FileService_Delete5_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/files", _FileService_List7_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/files/{id}", _FileService_Get7_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/files", _FileService_Create5_HTTP_Handler(srv))
+	r.PUT("/api/admin/v1/files/{id}", _FileService_Update5_HTTP_Handler(srv))
+	r.DELETE("/api/admin/v1/files/{id}", _FileService_Delete5_HTTP_Handler(srv))
 }
 
 func _FileService_List7_HTTP_Handler(srv FileServiceHTTPServer) func(ctx http.Context) error {
@@ -184,7 +184,7 @@ func NewFileServiceHTTPClient(client *http.Client) FileServiceHTTPClient {
 // Create 创建文件
 func (c *FileServiceHTTPClientImpl) Create(ctx context.Context, in *v11.CreateFileRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
 	var out emptypb.Empty
-	pattern := "/admin/v1/files"
+	pattern := "/api/admin/v1/files"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationFileServiceCreate))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -198,7 +198,7 @@ func (c *FileServiceHTTPClientImpl) Create(ctx context.Context, in *v11.CreateFi
 // Delete 删除文件
 func (c *FileServiceHTTPClientImpl) Delete(ctx context.Context, in *v11.DeleteFileRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
 	var out emptypb.Empty
-	pattern := "/admin/v1/files/{id}"
+	pattern := "/api/admin/v1/files/{id}"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationFileServiceDelete))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -212,7 +212,7 @@ func (c *FileServiceHTTPClientImpl) Delete(ctx context.Context, in *v11.DeleteFi
 // Get 查询文件详情
 func (c *FileServiceHTTPClientImpl) Get(ctx context.Context, in *v11.GetFileRequest, opts ...http.CallOption) (*v11.File, error) {
 	var out v11.File
-	pattern := "/admin/v1/files/{id}"
+	pattern := "/api/admin/v1/files/{id}"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationFileServiceGet))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -226,7 +226,7 @@ func (c *FileServiceHTTPClientImpl) Get(ctx context.Context, in *v11.GetFileRequ
 // List 查询文件列表
 func (c *FileServiceHTTPClientImpl) List(ctx context.Context, in *v1.PagingRequest, opts ...http.CallOption) (*v11.ListFileResponse, error) {
 	var out v11.ListFileResponse
-	pattern := "/admin/v1/files"
+	pattern := "/api/admin/v1/files"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationFileServiceList))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -240,7 +240,7 @@ func (c *FileServiceHTTPClientImpl) List(ctx context.Context, in *v1.PagingReque
 // Update 更新文件
 func (c *FileServiceHTTPClientImpl) Update(ctx context.Context, in *v11.UpdateFileRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
 	var out emptypb.Empty
-	pattern := "/admin/v1/files/{id}"
+	pattern := "/api/admin/v1/files/{id}"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationFileServiceUpdate))
 	opts = append(opts, http.PathTemplate(pattern))

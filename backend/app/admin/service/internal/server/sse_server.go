@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	kerrors "github.com/go-kratos/kratos/v2/errors"
 	"github.com/gorilla/mux"
 	authzEngine "github.com/tx7do/kratos-authz/engine"
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
@@ -17,8 +18,10 @@ import (
 	sseServer "github.com/tx7do/kratos-transport/transport/sse"
 
 	"cdn-go/app/admin/service/internal/service"
+	"cdn-go/pkg/apicontract"
 	"cdn-go/pkg/middleware/auth"
 	"cdn-go/pkg/routepolicy"
+	"github.com/go-kratos/kratos/v2/log"
 )
 
 // SSEServer 固定启动前的处理器集合 / Owns the listener lifecycle. Upstream Start adds a methodless route
@@ -89,15 +92,38 @@ func NewSseServer(ctx *bootstrap.Context, internalMessageService *service.Intern
 	}
 	srv := bootstrapSSE.NewSseServer(cfg,
 		sseServer.WithListener(listener),
+		sseServer.WithCORSAllowOrigin("*"),
 		sseServer.WithTokenExtractor(headerSSEToken),
-		sseServer.WithAuthorizeFunc(authorizeSSE(checker, engine, route)),
 		sseServer.WithSubscriberFunction(internalMessageService.HandleSubscribe),
 	)
 	result := &SSEServer{Server: srv, listener: listener}
 	srv.ReadHeaderTimeout = 5 * time.Second
 	router := mux.NewRouter()
 	closePortalFallback(router)
-	router.HandleFunc(path, srv.ServeHTTP).Methods(http.MethodGet, http.MethodOptions)
+	// M0-04：在流响应开始前统一编码认证错误 / Encode authentication failures before starting the SSE stream.
+	authorize := authorizeSSE(checker, engine, route)
+	router.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		if r.Method == http.MethodGet {
+			if err := authorize(r, headerSSEToken(r)); err != nil {
+				if errors.Is(err, sseServer.ErrForbidden) {
+					err = kerrors.Forbidden("FORBIDDEN", "没有访问权限").WithCause(err)
+				}
+				apicontract.ErrorEncoder(w, r, err)
+				return
+			}
+		}
+		if r.Method == http.MethodOptions {
+			srv.ServeHTTP(w, r)
+			return
+		}
+		flusher, ok := w.(http.Flusher)
+		if !ok {
+			apicontract.ErrorEncoder(w, r, kerrors.InternalServer("INTERNAL_SERVER_ERROR", "当前连接不支持消息流"))
+			return
+		}
+		srv.ServeHTTP(&sseContractWriter{ResponseWriter: w, flusher: flusher, request: r}, r)
+	}).Methods(http.MethodGet, http.MethodOptions)
 	// 上游私有路由器不参与服务 / The old private router is never served, including during Start.
 	srv.Handler = inventory.Capture(router)
 	internalMessageService.RegisterInternalMessagePublisher(srv)
@@ -147,5 +173,43 @@ func authorizeSSE(checker auth.AccessTokenChecker, engine authzEngine.Authorizer
 			}
 		}
 		return sseServer.ErrForbidden
+	}
+}
+
+// M0-04：保留流刷新能力，将上游开始流之前的错误转换为公共格式 / Keep streaming flush support and normalize upstream pre-stream errors.
+type sseContractWriter struct {
+	http.ResponseWriter
+	flusher         http.Flusher
+	request         *http.Request
+	started, failed bool
+}
+
+func (w *sseContractWriter) WriteHeader(code int) {
+	if w.started {
+		return
+	}
+	w.started = true
+	if code >= http.StatusBadRequest {
+		w.failed = true
+		w.Header().Del("Connection")
+		apicontract.ErrorEncoder(w.ResponseWriter, w.request, kerrors.New(code, "INTERNAL_SERVER_ERROR", "消息流暂时不可用"))
+		return
+	}
+	w.ResponseWriter.WriteHeader(code)
+}
+func (w *sseContractWriter) Write(value []byte) (int, error) {
+	if !w.started {
+		w.WriteHeader(http.StatusOK)
+	}
+	if w.failed {
+		// 上游诊断不写到客户端；该分支只接收固定版本的 SSE 服务错误 / Log upstream SSE diagnostics rather than appending them to the JSON response.
+		log.Errorf("SSE transport error: %s", value)
+		return len(value), nil
+	}
+	return w.ResponseWriter.Write(value)
+}
+func (w *sseContractWriter) Flush() {
+	if !w.failed {
+		w.flusher.Flush()
 	}
 }

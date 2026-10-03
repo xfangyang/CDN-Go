@@ -8,50 +8,52 @@ dayjs.extend(timezone);
 dayjs.extend(relativeTime);
 
 const dateUtil = dayjs;
-
-// 统一以上海时区展示时间。注意：setDefault 仅影响 dayjs.tz(input) 的解析，
-// 不影响 dayjs(input)（按浏览器本地时区）。因此 formatDate 内必须使用
-// dateUtil.tz(...) 才能让该默认时区真正生效，否则跨时区客户端会显示偏差。
-const DEFAULT_TZ = 'Asia/Shanghai';
-dayjs.tz.setDefault(DEFAULT_TZ);
-dateUtil.tz.setDefault(DEFAULT_TZ);
+let displayTimeZone = 'Asia/Shanghai';
 
 export { dateUtil };
 
-export function formatDate(time: number | string, format = 'YYYY-MM-DD') {
-  if (time === null || time === undefined || time === '') {
-    return '';
-  }
-  if (isDate(time)) {
-    return dateUtil.tz(time, DEFAULT_TZ).format(format);
-  }
-
-  try {
-    // 使用 tz 解析：后端返回的 UTC 时间（如 2026-08-06T12:00:00Z）
-    // 会被统一转换为上海时区展示，避免随浏览器本地时区漂移。
-    const date = dateUtil.tz(time, DEFAULT_TZ);
-    if (!date.isValid()) {
-      // throw new Error('Invalid date');
-      return '';
-    }
-    return date.format(format);
-  } catch (error) {
-    console.error(`Error formatting date: ${error}`);
-    return time;
-  }
+/** M0-04 / 6.2(7): use one deployment timezone independently of the browser. */
+export function setDisplayTimeZone(timeZone: string) {
+  new Intl.DateTimeFormat('en', { timeZone }).format();
+  displayTimeZone = timeZone;
+  dayjs.tz.setDefault(timeZone);
 }
 
-export function formatDateTime(time: number | string) {
-  if (time === null || time === undefined || time === '') {
-    return '';
-  }
+export function deploymentNow() {
+  return dateUtil().tz(displayTimeZone);
+}
+
+export function formatDate(
+  time: Date | number | string,
+  format = 'YYYY-MM-DD',
+) {
+  if (time === null || time === undefined || time === '') return '';
+  // Parse the instant first; dayjs.tz(string, zone) instead parses wall time.
+  const date = dateUtil.utc(time).tz(displayTimeZone);
+  return date.isValid() ? date.format(format) : '';
+}
+
+export function formatDateTime(time: Date | number | string) {
   return formatDate(time, 'YYYY-MM-DD HH:mm:ss');
 }
 
-export function isDate(value: any): value is Date {
+/** Convert picker wall time in the deployment timezone to RFC3339 UTC. */
+export function dateInputToUTC(value: Date | dayjs.Dayjs | string): string {
+  const input = dateUtil.isDayjs(value)
+    ? value.format('YYYY-MM-DD HH:mm:ss.SSS')
+    : value;
+  const date =
+    typeof input === 'string' && !/(?:Z|[+-]\d{2}:?\d{2})$/i.test(input)
+      ? dateUtil.tz(input, displayTimeZone)
+      : dateUtil(input);
+  if (!date.isValid()) throw new RangeError('INVALID_DATE');
+  return date.utc().toISOString();
+}
+
+export function isDate(value: unknown): value is Date {
   return value instanceof Date;
 }
 
-export function isDayjsObject(value: any): value is dayjs.Dayjs {
+export function isDayjsObject(value: unknown): value is dayjs.Dayjs {
   return dateUtil.isDayjs(value);
 }

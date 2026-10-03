@@ -139,6 +139,12 @@ func (s *PermissionService) enrichRelations(ctx context.Context, permissions []*
 }
 
 func (s *PermissionService) List(ctx context.Context, req *paginationV1.PagingRequest) (*permissionV1.ListPermissionResponse, error) {
+	validated, err := prepareAdminList(req, "Permission")
+	if err != nil {
+		return nil, err
+	}
+	req = validated
+
 	// 获取操作人信息
 	operator, err := auth.FromContext(ctx)
 	if err != nil {

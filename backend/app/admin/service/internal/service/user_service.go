@@ -316,6 +316,12 @@ func (s *UserService) enrichRelations(ctx context.Context, users []*identityV1.U
 }
 
 func (s *UserService) List(ctx context.Context, req *paginationV1.PagingRequest) (*identityV1.ListUserResponse, error) {
+	validated, err := prepareAdminList(req, "User")
+	if err != nil {
+		return nil, err
+	}
+	req = validated
+
 	resp, err := s.userRepo.List(ctx, req)
 	if err != nil {
 		return nil, err

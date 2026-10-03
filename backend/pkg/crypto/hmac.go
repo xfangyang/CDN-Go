@@ -1,28 +1,37 @@
 package crypto
 
 import (
+	"crypto/hkdf"
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
 )
 
-// SignData 用全局加密器密钥对 data 计算 HMAC-SHA256 签名（hex 编码）。
-// 用于签名 URL 场景（如编辑器图片的代理访问链接）：
-// 签名即凭证，需配合有效期在调用方自行拼接校验。
-// 全局加密器未初始化（CDN_GO_CRYPTO_KEY 未配置）时返回错误——
-// 此时签名能力不可用，调用方应拒绝生成签名 URL 而非降级为无签名。
+// 文件签名的固定用途，变更版本会使旧签名失效 / Fixed, versioned file URL signing purpose.
+const fileURLSigningInfo = "cdn-go/file-url-sign/v1"
+
+// SignData 仅为文件 URL 签名，从主密钥派生用途子密钥 / SignData signs file URLs using a purpose-specific HKDF key.
+// 未配置主密钥时拒绝签名 / Missing encryption configuration fails closed.
 func SignData(data string) (string, error) {
-	enc := GetGlobalEncryptor()
-	if enc == nil || len(enc.key) == 0 {
+	return GetGlobalEncryptor().signFileURL(data)
+}
+
+func (e *Encryptor) signFileURL(data string) (string, error) {
+	if e == nil || len(e.key) == 0 {
 		return "", fmt.Errorf("global encryptor is not initialized: signing unavailable")
 	}
-	mac := hmac.New(sha256.New, enc.key)
+	key, err := hkdf.Key(sha256.New, e.key, nil, fileURLSigningInfo, sha256.Size)
+	if err != nil {
+		return "", fmt.Errorf("derive file signing key: %w", err)
+	}
+	defer clear(key)
+	mac := hmac.New(sha256.New, key)
 	mac.Write([]byte(data))
 	return hex.EncodeToString(mac.Sum(nil)), nil
 }
 
-// VerifyData 校验 SignData 生成的签名（恒定时间比较）。
+// VerifyData 恒定时间验证文件 URL 签名 / VerifyData compares file URL signatures in constant time.
 func VerifyData(data, signature string) bool {
 	expected, err := SignData(data)
 	if err != nil {

@@ -273,7 +273,11 @@
       "NOT_EXTENDED": "Not extended",
       "NETWORK_AUTHENTICATION_REQUIRED": "Network authentication required",
       "NETWORK_READ_TIMEOUT_ERROR": "Network read timeout",
-      "NETWORK_CONNECT_TIMEOUT_ERROR": "Network connect timeout"
+      "NETWORK_CONNECT_TIMEOUT_ERROR": "Network connect timeout",
+      "PAGINATION_TOTAL_INVALID": "The list total is invalid or exceeds the safe display range. Narrow your query.",
+      "IDEMPOTENCY_CONFLICT": "The idempotency key was already used for another request.",
+      "IDEMPOTENCY_IN_PROGRESS": "This request is still processing. Try again later.",
+      "CONFLICT_REVISION": "The data has changed. Refresh and try again."
     }
   },
   "import": {

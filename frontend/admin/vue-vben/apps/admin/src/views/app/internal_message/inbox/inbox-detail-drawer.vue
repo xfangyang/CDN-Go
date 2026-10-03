@@ -8,7 +8,7 @@ import { computed, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
 import { useUserStore } from '@vben/stores';
-import { dateUtil } from '@vben/utils';
+import { formatDateTime } from '@vben/utils';
 
 import { notification, Spin } from 'ant-design-vue';
 import DOMPurify from 'dompurify';
@@ -44,15 +44,11 @@ const sanitizedContent = computed(() => {
 });
 
 const publishTime = computed(() =>
-  detail.value?.createdAt
-    ? dateUtil(detail.value.createdAt as string).format('YYYY-MM-DD HH:mm:ss')
-    : '',
+  detail.value?.createdAt ? formatDateTime(detail.value.createdAt) : '',
 );
 
 const readTime = computed(() =>
-  row.value?.readAt
-    ? dateUtil(row.value.readAt as string).format('YYYY-MM-DD HH:mm:ss')
-    : '',
+  row.value?.readAt ? formatDateTime(row.value.readAt) : '',
 );
 
 const [Drawer, drawerApi] = useVbenDrawer({

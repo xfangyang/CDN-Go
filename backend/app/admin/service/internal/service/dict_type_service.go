@@ -36,6 +36,12 @@ func NewDictTypeService(
 }
 
 func (s *DictTypeService) List(ctx context.Context, req *paginationV1.PagingRequest) (*dictV1.ListDictTypeResponse, error) {
+	validated, err := prepareAdminList(req, "DictType")
+	if err != nil {
+		return nil, err
+	}
+	req = validated
+
 	return s.dictTypeRepo.List(ctx, req)
 }
 

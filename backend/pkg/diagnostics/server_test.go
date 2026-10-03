@@ -44,7 +44,7 @@ func TestServer_M0_03_IsolatedHandlers(t *testing.T) {
 		server.http.Handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, path, nil))
 		assert.Equal(t, http.StatusOK, response.Code, path)
 	}
-	for _, path := range []string{"/", "/admin/v1/users", "/debug/heap", "/debug/pprof/unknown"} {
+	for _, path := range []string{"/", "/api/admin/v1/users", "/debug/heap", "/debug/pprof/unknown"} {
 		response := httptest.NewRecorder()
 		server.http.Handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, path, nil))
 		assert.Equal(t, http.StatusNotFound, response.Code, path)

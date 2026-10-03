@@ -17,7 +17,9 @@ import (
 	"github.com/go-kratos/kratos/v2/encoding"
 	_ "github.com/go-kratos/kratos/v2/encoding/json"
 
+	"cdn-go/pkg/apicontract"
 	"cdn-go/pkg/oss"
+	kerrors "github.com/go-kratos/kratos/v2/errors"
 
 	storageV1 "cdn-go/api/gen/go/storage/service/v1"
 )
@@ -37,21 +39,47 @@ const maxUploadRequestBytes = ((oss.MaxUploadSize + 2) / 3 * 4) + (1 << 20)
 func registerFileTransferServiceHandler(srv *http.Server, svc fileTransferService) {
 	r := srv.Route("/")
 
-	r.POST("admin/v1/file/upload", _FileTransferService_PostUploadFile_HTTP_Handler(svc))
-	r.PUT("admin/v1/file/upload", _FileTransferService_PutUploadFile_HTTP_Handler(svc))
+	r.POST("api/admin/v1/file/upload", _FileTransferService_PostUploadFile_HTTP_Handler(svc))
+	r.PUT("api/admin/v1/file/upload", _FileTransferService_PutUploadFile_HTTP_Handler(svc))
 
-	r.GET("admin/v1/file/download", _FileTransferService_DownloadFile_HTTP_Handler(svc))
+	r.GET("api/admin/v1/file/download", _FileTransferService_DownloadFile_HTTP_Handler(svc))
 
 	// R-AUTH-06：签名图片显式登记为公开 / Signed images are explicitly public in the route registry.
 	// They still pass through the common middleware and verify their signature.
-	r.GET("admin/v1/file/image", func(ctx http.Context) error {
+	r.GET("api/admin/v1/file/image", func(ctx http.Context) error {
 		http.SetOperation(ctx, OperationFileTransferServiceImage)
+		response := &fileResponseWriter{ResponseWriter: ctx.Response()}
 		h := ctx.Middleware(func(_ context.Context, _ any) (any, error) {
-			return nil, svc.ServeImageHandler(ctx.Response(), ctx.Request())
+			return nil, svc.ServeImageHandler(response, ctx.Request())
 		})
 		_, err := h(ctx, nil)
+		if err != nil && response.started {
+			// 审计已收到失败，开始写文件后仅记录错误，禁止追加 JSON。 / Middleware has observed the failure; never append JSON after starting a file response.
+			log.Errorf("signed file response failed after headers: %v", err)
+			return nil
+		}
 		return err
 	})
+}
+
+// fileResponseWriter 记录真实响应是否已开始，不缓存文件内容。 / Track response commitment without buffering file content.
+type fileResponseWriter struct {
+	stdhttp.ResponseWriter
+	started bool
+}
+
+func (w *fileResponseWriter) WriteHeader(code int) {
+	if code >= stdhttp.StatusOK {
+		w.started = true
+	}
+	w.ResponseWriter.WriteHeader(code)
+}
+
+func (w *fileResponseWriter) Write(value []byte) (int, error) {
+	if !w.started {
+		w.WriteHeader(stdhttp.StatusOK)
+	}
+	return w.ResponseWriter.Write(value)
 }
 
 const OperationFileTransferServiceImage = "/admin.service.v1.FileTransferService/Image"
@@ -190,7 +218,7 @@ func _FileTransferService_DownloadFile_HTTP_Handler(svc fileTransferService) fun
 		reply := out.(*storageV1.DownloadFileResponse)
 		rw := ctx.Response()
 		if rw == nil {
-			return ctx.Result(500, "response writer not available")
+			return kerrors.InternalServer("INTERNAL_SERVER_ERROR", "响应写入器不可用")
 		}
 
 		data := reply.GetFile()
@@ -230,12 +258,12 @@ func _FileTransferService_DownloadFile_HTTP_Handler(svc fileTransferService) fun
 			r := strings.TrimPrefix(rangeHeader, "bytes=")
 			parts := strings.SplitN(r, "-", 2)
 			if len(parts) != 2 {
-				return ctx.Result(400, "invalid Range header")
+				return apicontract.InvalidArgument("文件范围参数无效")
 			}
 
 			start, err1 := strconv.ParseInt(parts[0], 10, 64)
 			if err1 != nil || start < 0 {
-				return ctx.Result(400, "invalid Range start")
+				return apicontract.InvalidArgument("文件范围参数无效")
 			}
 
 			var end int64
@@ -244,12 +272,12 @@ func _FileTransferService_DownloadFile_HTTP_Handler(svc fileTransferService) fun
 			} else {
 				end, err1 = strconv.ParseInt(parts[1], 10, 64)
 				if err1 != nil || end < start {
-					return ctx.Result(400, "invalid Range end")
+					return apicontract.InvalidArgument("文件范围参数无效")
 				}
 			}
 
 			if start >= total {
-				return ctx.Result(416, "requested range not satisfiable")
+				return kerrors.New(416, "RANGE_NOT_SATISFIABLE", "请求的文件范围不存在")
 			}
 			if end >= total {
 				end = total - 1
@@ -263,10 +291,10 @@ func _FileTransferService_DownloadFile_HTTP_Handler(svc fileTransferService) fun
 			// 返回 206 并写入指定区间
 			rw.WriteHeader(206)
 			if _, err = reader.Seek(start, io.SeekStart); err != nil {
-				return ctx.Result(500, err.Error())
+				return err
 			}
 			if _, err = io.CopyN(rw, reader, length); err != nil {
-				return ctx.Result(500, err.Error())
+				return err
 			}
 			return nil
 		}
@@ -275,7 +303,7 @@ func _FileTransferService_DownloadFile_HTTP_Handler(svc fileTransferService) fun
 		rw.Header().Set("Content-Length", strconv.FormatInt(total, 10))
 		rw.WriteHeader(200)
 		if _, err = io.Copy(rw, reader); err != nil {
-			return ctx.Result(500, err.Error())
+			return err
 		}
 		return nil
 	}

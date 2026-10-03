@@ -31,6 +31,12 @@ func NewLoginAuditLogService(ctx *bootstrap.Context, repo *data.LoginAuditLogRep
 }
 
 func (s *LoginAuditLogService) List(ctx context.Context, req *paginationV1.PagingRequest) (*auditV1.ListLoginAuditLogResponse, error) {
+	validated, err := prepareAdminList(req, "LoginAuditLog")
+	if err != nil {
+		return nil, err
+	}
+	req = validated
+
 	return s.repo.List(ctx, req)
 }
 

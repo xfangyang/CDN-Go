@@ -22,8 +22,8 @@ export const useUserViewStore = defineStore('user-view', {
   state: (): UserViewState => ({
     currentOrgUnitId: undefined,
     loading: false,
-    userList: { items: [], total: 0 },
-    orgUnitList: { items: [], total: 0 },
+    userList: { items: [], total: '0' },
+    orgUnitList: { items: [], total: '0' },
   }),
 
   actions: {
@@ -81,11 +81,11 @@ export const useUserViewStore = defineStore('user-view', {
     },
 
     resetOrgUnitList() {
-      this.orgUnitList = { items: [], total: 0 };
+      this.orgUnitList = { items: [], total: '0' };
     },
 
     resetUserList() {
-      this.userList = { items: [], total: 0 };
+      this.userList = { items: [], total: '0' };
     },
 
     setCurrentOrgUnitId(orgUnitId: number | undefined) {

@@ -51,6 +51,12 @@ func (s *ConfigService) init() {
 }
 
 func (s *ConfigService) List(ctx context.Context, req *paginationV1.PagingRequest) (*configV1.ListConfigResponse, error) {
+	validated, err := prepareAdminList(req, "Config")
+	if err != nil {
+		return nil, err
+	}
+	req = validated
+
 	return s.configRepo.List(ctx, req)
 }
 

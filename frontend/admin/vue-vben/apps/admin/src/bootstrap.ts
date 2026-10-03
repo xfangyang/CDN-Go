@@ -5,6 +5,7 @@ import { preferences } from '@vben/preferences';
 import { initStores, useAccessStore } from '@vben/stores';
 import '@vben/styles';
 import '@vben/styles/antd';
+import { setDisplayTimeZone } from '@vben/utils';
 
 import lucide from '@iconify/json/json/lucide.json';
 import { addCollection } from '@iconify/vue';
@@ -12,7 +13,7 @@ import { useTitle } from '@vueuse/core';
 
 import { $t, $te, setupI18n } from '#/locales';
 import { setupVueQuery } from '#/plugins/vue-query';
-import { type HttpResponse, RequestClient } from '#/transport/rest';
+import { getLocalizedErrorMsg, RequestClient } from '#/transport/rest';
 
 import { initComponentAdapter } from './adapter/component';
 import App from './app.vue';
@@ -61,6 +62,8 @@ async function bootstrap(namespace: string) {
   // 必须在 initStores 之后，因为 getToken 依赖 accessStore
   const accessStore = useAccessStore();
   const authStore = useAuthStore();
+  setDisplayTimeZone(import.meta.env.VITE_GLOB_TIME_ZONE || 'Asia/Shanghai');
+
   RequestClient.init(import.meta.env.VITE_GLOB_API_URL, {
     getToken: () => accessStore.accessToken,
     refreshToken: () => authStore.refreshToken(),
@@ -139,58 +142,9 @@ function getRefreshExpireAt(): null | number {
   return val * 1000;
 }
 
-/**
- * 获取错误提示文本。
- *
- * 错误提示统一基于后端返回的 reason 字段经 i18n 翻译得到，
- * 不再依赖后端 message 字段（该字段后续将被移除）。
- * - 网络错误 / 超时：走对应的 i18n 文案
- * - reason 命中 i18n 映射：返回翻译文案
- * - 其余（无 reason 或无对应翻译）：返回通用兜底文案
- */
+/** Translate stable API reasons while retaining the original Kratos error. */
 function getErrorMsg(error: unknown) {
-  const i18nPrefix = 'ui.request.';
-
-  // 网络错误
-  const errStr = String(error ?? '');
-  if (errStr.includes('Network Error')) {
-    return $t(`${i18nPrefix}error.networkError`);
-  }
-
-  // 超时
-  if (
-    error &&
-    typeof error === 'object' &&
-    'message' in error &&
-    String(error.message).includes('timeout')
-  ) {
-    return $t(`${i18nPrefix}error.timeout`);
-  }
-
-  // 获取后端返回数据
-  const resData =
-    error &&
-    typeof error === 'object' &&
-    'response' in error &&
-    error.response &&
-    typeof error.response === 'object' &&
-    'data' in error.response
-      ? (error.response.data as HttpResponse)
-      : undefined;
-
-  // 仅基于 reason 查询 i18n；不再回退到后端 message
-  if (resData) {
-    const { reason } = resData;
-    if (reason) {
-      const key = `${i18nPrefix}reason.${reason}`;
-      if ($te(key)) {
-        return $t(key);
-      }
-    }
-  }
-
-  // 兜底
-  return $t(`${i18nPrefix}error.unknownError`);
+  return getLocalizedErrorMsg(error, $t, $te);
 }
 
 export { bootstrap };

@@ -539,6 +539,38 @@ var (
 			},
 		},
 	}
+	// CdnIdempotencyRecordsColumns holds the columns for the "cdn_idempotency_records" table.
+	CdnIdempotencyRecordsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "service", Type: field.TypeString},
+		{Name: "identity_kind", Type: field.TypeString},
+		{Name: "identity_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "key_hash", Type: field.TypeString, Size: 64},
+		{Name: "fingerprint", Type: field.TypeString, Size: 64},
+		{Name: "result", Type: field.TypeBytes},
+		{Name: "writer_xid", Type: field.TypeString},
+		{Name: "expires_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+	}
+	// CdnIdempotencyRecordsTable holds the schema information for the "cdn_idempotency_records" table.
+	CdnIdempotencyRecordsTable = &schema.Table{
+		Name:       "cdn_idempotency_records",
+		Columns:    CdnIdempotencyRecordsColumns,
+		PrimaryKey: []*schema.Column{CdnIdempotencyRecordsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "idempotencyrecord_service_identity_kind_identity_id_key_hash",
+				Unique:  true,
+				Columns: []*schema.Column{CdnIdempotencyRecordsColumns[3], CdnIdempotencyRecordsColumns[4], CdnIdempotencyRecordsColumns[5], CdnIdempotencyRecordsColumns[6]},
+			},
+			{
+				Name:    "idempotencyrecord_expires_at",
+				Unique:  false,
+				Columns: []*schema.Column{CdnIdempotencyRecordsColumns[10]},
+			},
+		},
+	}
 	// InternalMessagesColumns holds the columns for the "internal_messages" table.
 	InternalMessagesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
@@ -3179,6 +3211,7 @@ var (
 		SysDictEntryI18nTable,
 		SysDictTypesTable,
 		FilesTable,
+		CdnIdempotencyRecordsTable,
 		InternalMessagesTable,
 		InternalMessageCategoriesTable,
 		InternalMessageRecipientsTable,
@@ -3264,6 +3297,9 @@ func init() {
 		Table:     "files",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
+	}
+	CdnIdempotencyRecordsTable.Annotation = &entsql.Annotation{
+		Table: "cdn_idempotency_records",
 	}
 	InternalMessagesTable.Annotation = &entsql.Annotation{
 		Table:     "internal_messages",

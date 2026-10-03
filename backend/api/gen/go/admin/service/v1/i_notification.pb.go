@@ -27,10 +27,10 @@ var File_admin_service_v1_i_notification_proto protoreflect.FileDescriptor
 
 const file_admin_service_v1_i_notification_proto_rawDesc = "" +
 	"\n" +
-	"%admin/service/v1/i_notification.proto\x12\x10admin.service.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1epagination/v1/pagination.proto\x1a*notification/service/v1/notification.proto2\xe7\x02\n" +
-	"\x13NotificationService\x12\x9b\x01\n" +
-	"\x18ListNotificationDelivery\x12\x19.pagination.PagingRequest\x1a9.notification.service.v1.ListNotificationDeliveryResponse\")\x82\xd3\xe4\x93\x02#\x12!/admin/v1/notification-deliveries\x12\xb1\x01\n" +
-	"\x17GetNotificationDelivery\x127.notification.service.v1.GetNotificationDeliveryRequest\x1a-.notification.service.v1.NotificationDelivery\".\x82\xd3\xe4\x93\x02(\x12&/admin/v1/notification-deliveries/{id}B\xb8\x01\n" +
+	"%admin/service/v1/i_notification.proto\x12\x10admin.service.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1epagination/v1/pagination.proto\x1a*notification/service/v1/notification.proto2\xef\x02\n" +
+	"\x13NotificationService\x12\x9f\x01\n" +
+	"\x18ListNotificationDelivery\x12\x19.pagination.PagingRequest\x1a9.notification.service.v1.ListNotificationDeliveryResponse\"-\x82\xd3\xe4\x93\x02'\x12%/api/admin/v1/notification-deliveries\x12\xb5\x01\n" +
+	"\x17GetNotificationDelivery\x127.notification.service.v1.GetNotificationDeliveryRequest\x1a-.notification.service.v1.NotificationDelivery\"2\x82\xd3\xe4\x93\x02,\x12*/api/admin/v1/notification-deliveries/{id}B\xb8\x01\n" +
 	"\x14com.admin.service.v1B\x12INotificationProtoP\x01Z*cdn-go/api/gen/go/admin/service/v1;adminpb\xa2\x02\x03ASX\xaa\x02\x10Admin.Service.V1\xca\x02\x10Admin\\Service\\V1\xe2\x02\x1cAdmin\\Service\\V1\\GPBMetadata\xea\x02\x12Admin::Service::V1b\x06proto3"
 
 var file_admin_service_v1_i_notification_proto_goTypes = []any{

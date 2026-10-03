@@ -204,19 +204,19 @@ import "catalog/service/v1/product.proto";
 
 service ProductService {
   rpc List (pagination.PagingRequest) returns (catalog.service.v1.ListProductResponse) {
-    option (google.api.http) = { get: "/admin/v1/products" };
+    option (google.api.http) = { get: "/api/admin/v1/products" };
   }
   rpc Get (catalog.service.v1.GetProductRequest) returns (catalog.service.v1.Product) {
-    option (google.api.http) = { get: "/admin/v1/products/{id}" };
+    option (google.api.http) = { get: "/api/admin/v1/products/{id}" };
   }
   rpc Create (catalog.service.v1.CreateProductRequest) returns (google.protobuf.Empty) {
-    option (google.api.http) = { post: "/admin/v1/products" body: "*" };
+    option (google.api.http) = { post: "/api/admin/v1/products" body: "*" };
   }
   rpc Update (catalog.service.v1.UpdateProductRequest) returns (google.protobuf.Empty) {
-    option (google.api.http) = { put: "/admin/v1/products/{id}" body: "*" };
+    option (google.api.http) = { put: "/api/admin/v1/products/{id}" body: "*" };
   }
   rpc Delete (catalog.service.v1.DeleteProductRequest) returns (google.protobuf.Empty) {
-    option (google.api.http) = { delete: "/admin/v1/products/{id}" };
+    option (google.api.http) = { delete: "/api/admin/v1/products/{id}" };
   }
   // 注意: 源领域有 Count RPC，但 BFF 层可选择性不暴露
 }

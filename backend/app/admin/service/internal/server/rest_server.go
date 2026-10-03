@@ -24,6 +24,7 @@ import (
 
 	"cdn-go/pkg/authorizer"
 	"cdn-go/pkg/middleware/auth"
+	idempotencyMiddleware "cdn-go/pkg/middleware/idempotency"
 	applogging "cdn-go/pkg/middleware/logging"
 	"cdn-go/pkg/middleware/validate"
 	"cdn-go/pkg/routepolicy"
@@ -72,7 +73,7 @@ func NewRestMiddleware(
 	// 输入校验：对所有 RPC（含公开的 login/refresh/MFA）调用生成代码的
 	// Validate()。放 selector 外，公开路由也必须校验入参。
 	// 当前业务 proto 尚未补 (validate.rules)，多数 Validate() 返回 nil；补规则后再生效。
-	ms = append(ms, validate.Validator())
+	ms = append(ms, validate.Validator(), idempotencyMiddleware.Server())
 
 	// R-AUTH-06：公开例外来自显式登记 / Authentication exemptions come only from the explicit route
 	// declaration. A missing declaration fails closed even before bootstrap checks.

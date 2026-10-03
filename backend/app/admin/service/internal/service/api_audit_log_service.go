@@ -69,6 +69,12 @@ func (s *ApiAuditLogService) queryApis(ctx context.Context, path, method string)
 }
 
 func (s *ApiAuditLogService) List(ctx context.Context, req *paginationV1.PagingRequest) (*auditV1.ListApiAuditLogResponse, error) {
+	validated, err := prepareAdminList(req, "ApiAuditLog")
+	if err != nil {
+		return nil, err
+	}
+	req = validated
+
 	resp, err := s.apiAuditLogRepo.List(ctx, req)
 	if err != nil {
 		return nil, err

@@ -1,6 +1,7 @@
 package service
 
 import (
+	"cdn-go/pkg/listquery"
 	"context"
 	"sort"
 	"strings"
@@ -42,6 +43,9 @@ func NewOnlineSessionService(
 // ListOnlineSession 返回当前在线会话列表，支持按用户名/IP 关键词过滤，
 // 按登录时间倒序排序后在内存中分页。
 func (s *OnlineSessionService) ListOnlineSession(ctx context.Context, req *onlineSessionV1.ListOnlineSessionRequest) (*onlineSessionV1.ListOnlineSessionResponse, error) {
+	if err := listquery.CheckPageSize(req.GetPageSize()); err != nil {
+		return nil, err
+	}
 	entries, err := s.authenticator.ListSessionEntries(ctx)
 	if err != nil {
 		s.log.Errorf(ctx, "list session entries failed: %v", err)

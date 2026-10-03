@@ -11,14 +11,14 @@ service FileTransferService {
   // 下载文件
   rpc DownloadFile (storage.service.v1.DownloadFileRequest) returns (storage.service.v1.DownloadFileResponse) {
     option (google.api.http) = {
-      get: "/admin/v1/file/download"
+      get: "/api/admin/v1/file/download"
     };
   }
 
   // 上传文件 PUT 方式
   rpc PutUploadFile (storage.service.v1.UploadFileRequest) returns (storage.service.v1.UploadFileResponse) {
     option (google.api.http) = {
-      put: "/admin/v1/file/upload",
+      put: "/api/admin/v1/file/upload",
       body: "*"
     };
   }
@@ -26,7 +26,7 @@ service FileTransferService {
   // 上传文件 POST 方式
   rpc PostUploadFile (storage.service.v1.UploadFileRequest) returns (storage.service.v1.UploadFileResponse) {
     option (google.api.http) = {
-      post: "/admin/v1/file/upload",
+      post: "/api/admin/v1/file/upload",
       body: "*"
     };
   }

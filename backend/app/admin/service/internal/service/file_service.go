@@ -40,6 +40,12 @@ func NewFileService(
 }
 
 func (s *FileService) List(ctx context.Context, req *paginationV1.PagingRequest) (*storageV1.ListFileResponse, error) {
+	validated, err := prepareAdminList(req, "File")
+	if err != nil {
+		return nil, err
+	}
+	req = validated
+
 	return s.fileRepo.List(ctx, req)
 }
 

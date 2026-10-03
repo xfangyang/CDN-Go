@@ -35,9 +35,9 @@ type FileTransferServiceHTTPServer interface {
 
 func RegisterFileTransferServiceHTTPServer(s *http.Server, srv FileTransferServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/admin/v1/file/download", _FileTransferService_DownloadFile0_HTTP_Handler(srv))
-	r.PUT("/admin/v1/file/upload", _FileTransferService_PutUploadFile0_HTTP_Handler(srv))
-	r.POST("/admin/v1/file/upload", _FileTransferService_PostUploadFile0_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/file/download", _FileTransferService_DownloadFile0_HTTP_Handler(srv))
+	r.PUT("/api/admin/v1/file/upload", _FileTransferService_PutUploadFile0_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/file/upload", _FileTransferService_PostUploadFile0_HTTP_Handler(srv))
 }
 
 func _FileTransferService_DownloadFile0_HTTP_Handler(srv FileTransferServiceHTTPServer) func(ctx http.Context) error {
@@ -123,7 +123,7 @@ func NewFileTransferServiceHTTPClient(client *http.Client) FileTransferServiceHT
 // DownloadFile 下载文件
 func (c *FileTransferServiceHTTPClientImpl) DownloadFile(ctx context.Context, in *v1.DownloadFileRequest, opts ...http.CallOption) (*v1.DownloadFileResponse, error) {
 	var out v1.DownloadFileResponse
-	pattern := "/admin/v1/file/download"
+	pattern := "/api/admin/v1/file/download"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationFileTransferServiceDownloadFile))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -137,7 +137,7 @@ func (c *FileTransferServiceHTTPClientImpl) DownloadFile(ctx context.Context, in
 // PostUploadFile 上传文件 POST 方式
 func (c *FileTransferServiceHTTPClientImpl) PostUploadFile(ctx context.Context, in *v1.UploadFileRequest, opts ...http.CallOption) (*v1.UploadFileResponse, error) {
 	var out v1.UploadFileResponse
-	pattern := "/admin/v1/file/upload"
+	pattern := "/api/admin/v1/file/upload"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationFileTransferServicePostUploadFile))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -151,7 +151,7 @@ func (c *FileTransferServiceHTTPClientImpl) PostUploadFile(ctx context.Context, 
 // PutUploadFile 上传文件 PUT 方式
 func (c *FileTransferServiceHTTPClientImpl) PutUploadFile(ctx context.Context, in *v1.UploadFileRequest, opts ...http.CallOption) (*v1.UploadFileResponse, error) {
 	var out v1.UploadFileResponse
-	pattern := "/admin/v1/file/upload"
+	pattern := "/api/admin/v1/file/upload"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationFileTransferServicePutUploadFile))
 	opts = append(opts, http.PathTemplate(pattern))

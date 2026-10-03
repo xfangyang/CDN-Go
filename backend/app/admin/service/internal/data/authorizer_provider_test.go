@@ -71,7 +71,7 @@ func TestAuthorizerProvider_R_AUTH_06_PropagatesRepositoryFailures(t *testing.T)
 					if stage == "APIs" && ids[0] == 2 {
 						return nil, boom
 					}
-					return []*permissionV1.Api{{Path: trans.Ptr("/admin/v1/users"), Method: trans.Ptr("GET"), Status: permissionV1.Api_ON.Enum()}}, nil
+					return []*permissionV1.Api{{Path: trans.Ptr("/api/admin/v1/users"), Method: trans.Ptr("GET"), Status: permissionV1.Api_ON.Enum()}}, nil
 				}),
 			}
 			result, err := provider.ProvidePolicies(context.Background())
@@ -128,14 +128,14 @@ func TestAuthorizerProvider_R_AUTH_06_SystemContextAndMapping(t *testing.T) {
 		apiRepo: authorizerAPIRepoStub(func(ctx context.Context, ids []uint32) ([]*permissionV1.Api, error) {
 			checkContext(ctx)
 			require.Equal(t, []uint32{42}, ids)
-			return []*permissionV1.Api{{Path: trans.Ptr("/admin/v1/users/{id}"), Method: trans.Ptr("GET"), Status: permissionV1.Api_ON.Enum()}}, nil
+			return []*permissionV1.Api{{Path: trans.Ptr("/api/admin/v1/users/{id}"), Method: trans.Ptr("GET"), Status: permissionV1.Api_ON.Enum()}}, nil
 		}),
 	}
 	policies, err := provider.ProvidePolicies(base)
 	require.NoError(t, err)
 	assert.Equal(t, []uint32{1, 2}, roleIDs, "template and disabled roles must not be granted")
 	assert.Equal(t, authorizer.PermissionDataMap{"platform:admin": {
-		{Path: "/admin/v1/users/{id}", Method: "GET", Domain: "0"},
+		{Path: "/api/admin/v1/users/{id}", Method: "GET", Domain: "0"},
 	}}, policies)
 
 	cancel()
@@ -164,8 +164,8 @@ func TestAuthorizerProvider_R_AUTH_06_RejectsMissingRoleResponse(t *testing.T) {
 func authorizerTestRegistry(t *testing.T) *routepolicy.Registry {
 	t.Helper()
 	registry, err := routepolicy.New([]routepolicy.Route{
-		{Method: "GET", Path: "/admin/v1/users", Permission: "user:view", Operation: "list", Portal: routepolicy.PortalAdmin},
-		{Method: "GET", Path: "/admin/v1/users/{id}", Permission: "user:view", Operation: "get", Portal: routepolicy.PortalAdmin},
+		{Method: "GET", Path: "/api/admin/v1/users", Permission: "user:view", Operation: "list", Portal: routepolicy.PortalAdmin},
+		{Method: "GET", Path: "/api/admin/v1/users/{id}", Permission: "user:view", Operation: "get", Portal: routepolicy.PortalAdmin},
 		{Method: "GET", Path: "/public", Public: true, Portal: routepolicy.PortalPublic},
 	})
 	require.NoError(t, err)
@@ -184,16 +184,16 @@ func TestAuthorizerProvider_R_AUTH_06_OnlyEnabledDeclaredAPIs(t *testing.T) {
 		},
 		apiRepo: authorizerAPIRepoStub(func(context.Context, []uint32) ([]*permissionV1.Api, error) {
 			return []*permissionV1.Api{
-				{Path: trans.Ptr("/admin/v1/users"), Method: trans.Ptr("GET"), Status: permissionV1.Api_ON.Enum()},
-				{Path: trans.Ptr("/admin/v1/users/{id}"), Method: trans.Ptr("GET"), Status: permissionV1.Api_OFF.Enum()},
-				{Path: trans.Ptr("/admin/v1/undeclared"), Method: trans.Ptr("GET"), Status: permissionV1.Api_ON.Enum()},
+				{Path: trans.Ptr("/api/admin/v1/users"), Method: trans.Ptr("GET"), Status: permissionV1.Api_ON.Enum()},
+				{Path: trans.Ptr("/api/admin/v1/users/{id}"), Method: trans.Ptr("GET"), Status: permissionV1.Api_OFF.Enum()},
+				{Path: trans.Ptr("/api/admin/v1/undeclared"), Method: trans.Ptr("GET"), Status: permissionV1.Api_ON.Enum()},
 				{Path: trans.Ptr("/public"), Method: trans.Ptr("GET"), Status: permissionV1.Api_ON.Enum()},
 			}, nil
 		}),
 	}
 	policies, err := provider.ProvidePolicies(context.Background())
 	require.NoError(t, err)
-	assert.Equal(t, authorizer.PermissionDataMap{"platform:admin": {{Path: "/admin/v1/users", Method: "GET", Domain: "0"}}}, policies)
+	assert.Equal(t, authorizer.PermissionDataMap{"platform:admin": {{Path: "/api/admin/v1/users", Method: "GET", Domain: "0"}}}, policies)
 	provider.registry = nil
 	policies, err = provider.ProvidePolicies(context.Background())
 	require.Error(t, err)

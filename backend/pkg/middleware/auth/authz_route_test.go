@@ -23,7 +23,7 @@ type routeTestPolicyProvider struct{}
 func (routeTestPolicyProvider) ProvideModels(string) authorizer.ModelDataMap { return nil }
 func (routeTestPolicyProvider) ProvidePolicies(context.Context) (authorizer.PermissionDataMap, error) {
 	return authorizer.PermissionDataMap{"platform:viewer": {
-		{Path: "/admin/v1/apis/{id}", Method: "GET", Domain: "0"},
+		{Path: "/api/admin/v1/apis/{id}", Method: "GET", Domain: "0"},
 	}}, nil
 }
 
@@ -41,7 +41,7 @@ func TestServer_R_AUTH_06_ParameterizedRouteUsesExactPolicy(t *testing.T) {
 		wrapped := ctx.Middleware(func(c context.Context, _ interface{}) (interface{}, error) {
 			claims, ok := authzMw.FromContext(c)
 			require.True(t, ok)
-			require.Equal(t, "/admin/v1/apis/{id}", string(*claims.Resource))
+			require.Equal(t, "/api/admin/v1/apis/{id}", string(*claims.Resource))
 			require.NotNil(t, claims.Project)
 			require.Equal(t, "0", string(*claims.Project))
 			reached++
@@ -55,18 +55,18 @@ func TestServer_R_AUTH_06_ParameterizedRouteUsesExactPolicy(t *testing.T) {
 	}
 	routes := srv.Route("/")
 	// 先注册固定路径，避免被参数路由匹配。 / Register the static route first so the parameter route cannot consume it.
-	routes.GET("/admin/v1/apis/walk-route", handler)
-	routes.GET("/admin/v1/apis/{id}", handler)
-	routes.POST("/admin/v1/apis/{id}", handler)
+	routes.GET("/api/admin/v1/apis/walk-route", handler)
+	routes.GET("/api/admin/v1/apis/{id}", handler)
+	routes.POST("/api/admin/v1/apis/{id}", handler)
 	for _, tc := range []struct {
 		name, method, path string
 		authenticated      bool
 		status             int
 	}{
-		{"parameterized authorized", http.MethodGet, "/admin/v1/apis/42", true, http.StatusOK},
-		{"sibling requires own grant", http.MethodGet, "/admin/v1/apis/walk-route", true, http.StatusForbidden},
-		{"other method denied", http.MethodPost, "/admin/v1/apis/42", true, http.StatusForbidden},
-		{"anonymous denied", http.MethodGet, "/admin/v1/apis/42", false, http.StatusUnauthorized},
+		{"parameterized authorized", http.MethodGet, "/api/admin/v1/apis/42", true, http.StatusOK},
+		{"sibling requires own grant", http.MethodGet, "/api/admin/v1/apis/walk-route", true, http.StatusForbidden},
+		{"other method denied", http.MethodPost, "/api/admin/v1/apis/42", true, http.StatusForbidden},
+		{"anonymous denied", http.MethodGet, "/api/admin/v1/apis/42", false, http.StatusUnauthorized},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			request := httptest.NewRequest(tc.method, tc.path, nil)

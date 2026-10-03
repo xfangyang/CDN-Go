@@ -50,6 +50,12 @@ func (s *LanguageService) init() {
 }
 
 func (s *LanguageService) List(ctx context.Context, req *paginationV1.PagingRequest) (*dictV1.ListLanguageResponse, error) {
+	validated, err := prepareAdminList(req, "Language")
+	if err != nil {
+		return nil, err
+	}
+	req = validated
+
 	resp, err := s.languageRepo.List(ctx, req)
 	if err != nil {
 		return nil, err

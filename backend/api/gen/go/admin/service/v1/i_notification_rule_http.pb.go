@@ -46,12 +46,12 @@ type NotificationRuleServiceHTTPServer interface {
 
 func RegisterNotificationRuleServiceHTTPServer(s *http.Server, srv NotificationRuleServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/admin/v1/notification-rules", _NotificationRuleService_ListNotificationRule0_HTTP_Handler(srv))
-	r.GET("/admin/v1/notification-rules/{id}", _NotificationRuleService_GetNotificationRule0_HTTP_Handler(srv))
-	r.POST("/admin/v1/notification-rules", _NotificationRuleService_CreateNotificationRule0_HTTP_Handler(srv))
-	r.PUT("/admin/v1/notification-rules/{id}", _NotificationRuleService_UpdateNotificationRule0_HTTP_Handler(srv))
-	r.DELETE("/admin/v1/notification-rules/{id}", _NotificationRuleService_DeleteNotificationRule0_HTTP_Handler(srv))
-	r.POST("/admin/v1/notification-rules/{id}/test-dispatch", _NotificationRuleService_TestDispatchNotification0_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/notification-rules", _NotificationRuleService_ListNotificationRule0_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/notification-rules/{id}", _NotificationRuleService_GetNotificationRule0_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/notification-rules", _NotificationRuleService_CreateNotificationRule0_HTTP_Handler(srv))
+	r.PUT("/api/admin/v1/notification-rules/{id}", _NotificationRuleService_UpdateNotificationRule0_HTTP_Handler(srv))
+	r.DELETE("/api/admin/v1/notification-rules/{id}", _NotificationRuleService_DeleteNotificationRule0_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/notification-rules/{id}/test-dispatch", _NotificationRuleService_TestDispatchNotification0_HTTP_Handler(srv))
 }
 
 func _NotificationRuleService_ListNotificationRule0_HTTP_Handler(srv NotificationRuleServiceHTTPServer) func(ctx http.Context) error {
@@ -215,7 +215,7 @@ func NewNotificationRuleServiceHTTPClient(client *http.Client) NotificationRuleS
 // CreateNotificationRule 创建路由规则
 func (c *NotificationRuleServiceHTTPClientImpl) CreateNotificationRule(ctx context.Context, in *v11.CreateNotificationRuleRequest, opts ...http.CallOption) (*v11.NotificationRule, error) {
 	var out v11.NotificationRule
-	pattern := "/admin/v1/notification-rules"
+	pattern := "/api/admin/v1/notification-rules"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationNotificationRuleServiceCreateNotificationRule))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -229,7 +229,7 @@ func (c *NotificationRuleServiceHTTPClientImpl) CreateNotificationRule(ctx conte
 // DeleteNotificationRule 删除路由规则
 func (c *NotificationRuleServiceHTTPClientImpl) DeleteNotificationRule(ctx context.Context, in *v11.DeleteNotificationRuleRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
 	var out emptypb.Empty
-	pattern := "/admin/v1/notification-rules/{id}"
+	pattern := "/api/admin/v1/notification-rules/{id}"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationNotificationRuleServiceDeleteNotificationRule))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -243,7 +243,7 @@ func (c *NotificationRuleServiceHTTPClientImpl) DeleteNotificationRule(ctx conte
 // GetNotificationRule 查询路由规则详情
 func (c *NotificationRuleServiceHTTPClientImpl) GetNotificationRule(ctx context.Context, in *v11.GetNotificationRuleRequest, opts ...http.CallOption) (*v11.NotificationRule, error) {
 	var out v11.NotificationRule
-	pattern := "/admin/v1/notification-rules/{id}"
+	pattern := "/api/admin/v1/notification-rules/{id}"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationNotificationRuleServiceGetNotificationRule))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -257,7 +257,7 @@ func (c *NotificationRuleServiceHTTPClientImpl) GetNotificationRule(ctx context.
 // ListNotificationRule 查询路由规则列表
 func (c *NotificationRuleServiceHTTPClientImpl) ListNotificationRule(ctx context.Context, in *v1.PagingRequest, opts ...http.CallOption) (*v11.ListNotificationRuleResponse, error) {
 	var out v11.ListNotificationRuleResponse
-	pattern := "/admin/v1/notification-rules"
+	pattern := "/api/admin/v1/notification-rules"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationNotificationRuleServiceListNotificationRule))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -271,7 +271,7 @@ func (c *NotificationRuleServiceHTTPClientImpl) ListNotificationRule(ctx context
 // TestDispatchNotification 测试投递：按这条规则当场走一遍完整投递链
 func (c *NotificationRuleServiceHTTPClientImpl) TestDispatchNotification(ctx context.Context, in *v11.TestDispatchNotificationRequest, opts ...http.CallOption) (*v11.TestDispatchNotificationResponse, error) {
 	var out v11.TestDispatchNotificationResponse
-	pattern := "/admin/v1/notification-rules/{id}/test-dispatch"
+	pattern := "/api/admin/v1/notification-rules/{id}/test-dispatch"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationNotificationRuleServiceTestDispatchNotification))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -285,7 +285,7 @@ func (c *NotificationRuleServiceHTTPClientImpl) TestDispatchNotification(ctx con
 // UpdateNotificationRule 更新路由规则
 func (c *NotificationRuleServiceHTTPClientImpl) UpdateNotificationRule(ctx context.Context, in *v11.UpdateNotificationRuleRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
 	var out emptypb.Empty
-	pattern := "/admin/v1/notification-rules/{id}"
+	pattern := "/api/admin/v1/notification-rules/{id}"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationNotificationRuleServiceUpdateNotificationRule))
 	opts = append(opts, http.PathTemplate(pattern))

@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"slices"
-	"strconv"
 	"strings"
 	"time"
 
@@ -14,7 +13,6 @@ import (
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	entCrud "github.com/tx7do/go-crud/entgo"
-	"github.com/tx7do/go-crud/pagination"
 
 	"github.com/tx7do/go-utils/copierutil"
 	"github.com/tx7do/go-utils/mapper"
@@ -310,94 +308,10 @@ func (r *userRepo) List(ctx context.Context, req *paginationV1.PagingRequest) (*
 		return nil, err
 	}
 
-	excludeConditions := pagination.FilterFields(filterExpr, []string{
-		"org_unit_id", "org_unit_ids",
-		"position_id", "position_ids",
-		"role_id", "role_ids",
-	})
-
-	var orgUnitIDs []uint32
-	var positionIDs []uint32
-	var roleIDs []uint32
-	for _, cond := range excludeConditions {
-		//r.log.Debugf(ctx, "excluding filter condition: field=%s operator=%s value=%v", cond.GetField(), cond.GetOp(), cond.GetValue())
-
-		var val uint64
-		switch cond.GetField() {
-		case "org_unit_id":
-			if val, err = strconv.ParseUint(cond.GetValue(), 10, 64); err == nil {
-				orgUnitIDs = append(orgUnitIDs, uint32(val))
-			} else {
-				r.log.Errorf(ctx, "parse org_unit_id value failed: %s", err.Error())
-			}
-		case "org_unit_ids":
-			for _, v := range cond.GetValues() {
-				if val, err = strconv.ParseUint(v, 10, 64); err == nil {
-					orgUnitIDs = append(orgUnitIDs, uint32(val))
-				} else {
-					r.log.Errorf(ctx, "parse org_unit_ids value failed: %s", err.Error())
-				}
-			}
-
-		case "position_id":
-			if val, err = strconv.ParseUint(cond.GetValue(), 10, 64); err == nil {
-				positionIDs = append(positionIDs, uint32(val))
-			} else {
-				r.log.Errorf(ctx, "parse position_id value failed: %s", err.Error())
-			}
-		case "position_ids":
-			for _, v := range cond.GetValues() {
-				if val, err = strconv.ParseUint(v, 10, 64); err == nil {
-					positionIDs = append(positionIDs, uint32(val))
-				} else {
-					r.log.Errorf(ctx, "parse position_ids value failed: %s", err.Error())
-				}
-			}
-
-		case "role_id":
-			if val, err = strconv.ParseUint(cond.GetValue(), 10, 64); err == nil {
-				roleIDs = append(roleIDs, uint32(val))
-			} else {
-				r.log.Errorf(ctx, "parse role_id value failed: %s", err.Error())
-			}
-		case "role_ids":
-			for _, v := range cond.GetValues() {
-				if val, err = strconv.ParseUint(v, 10, 64); err == nil {
-					roleIDs = append(roleIDs, uint32(val))
-				} else {
-					r.log.Errorf(ctx, "parse role_ids value failed: %s", err.Error())
-				}
-			}
-		}
-	}
-
-	var mergedUserIDs []uint32
-	mergedUserIDs, err = r.queryUserIDsByRelationIDs(ctx, roleIDs, orgUnitIDs, positionIDs)
-	if err != nil {
-		r.log.Errorf(ctx, "query user ids by relation ids failed: %s", err.Error())
+	if err = rewriteListConditions(filterExpr, func(condition *paginationV1.FilterCondition) error {
+		return r.rewriteUserRelationCondition(ctx, condition)
+	}); err != nil {
 		return nil, err
-	}
-
-	//r.log.Debugf(ctx, "filtered user ids by relation ids: [%v] [%v] [%v] [%v]", roleIDs, orgUnitIDs, positionIDs, mergedUserIDs)
-
-	hasRelationFilter := len(roleIDs) > 0 || len(orgUnitIDs) > 0 || len(positionIDs) > 0
-	if hasRelationFilter && len(mergedUserIDs) == 0 {
-		// 如果有关系过滤条件但没有匹配的用户ID，直接返回空结果
-		return &identityV1.ListUserResponse{Total: 0, Items: nil}, nil
-	}
-
-	if len(mergedUserIDs) > 0 {
-		filterExpr.Conditions = append(filterExpr.Conditions, &paginationV1.FilterCondition{
-			Field: "id",
-			Op:    paginationV1.Operator_IN,
-			Values: func() []string {
-				values := make([]string, 0, len(mergedUserIDs))
-				for _, id := range mergedUserIDs {
-					values = append(values, strconv.FormatUint(uint64(id), 10))
-				}
-				return values
-			}(),
-		})
 	}
 
 	req.FilteringType = &paginationV1.PagingRequest_FilterExpr{FilterExpr: filterExpr}
@@ -416,9 +330,9 @@ func (r *userRepo) List(ctx context.Context, req *paginationV1.PagingRequest) (*
 	}
 
 	for _, item := range resp.Items {
-		roleIDs, positionIDs, orgUnitIDs, err = r.ListUserRelationIDs(ctx, item.GetId())
-		if err != nil {
-			r.log.Errorf(ctx, "list user relation ids failed: %s", err.Error())
+		roleIDs, positionIDs, orgUnitIDs, relationErr := r.ListUserRelationIDs(ctx, item.GetId())
+		if relationErr != nil {
+			r.log.Errorf(ctx, "list user relation ids failed: %s", relationErr.Error())
 			continue
 		}
 		item.RoleIds = roleIDs

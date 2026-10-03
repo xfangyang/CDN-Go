@@ -99,6 +99,12 @@ func (s *PositionService) enrichRelations(ctx context.Context, positions []*iden
 }
 
 func (s *PositionService) List(ctx context.Context, req *paginationV1.PagingRequest) (*identityV1.ListPositionResponse, error) {
+	validated, err := prepareAdminList(req, "Position")
+	if err != nil {
+		return nil, err
+	}
+	req = validated
+
 	resp, err := s.positionRepo.List(ctx, req)
 	if err != nil {
 		return nil, err

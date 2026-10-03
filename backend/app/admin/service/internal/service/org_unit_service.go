@@ -130,6 +130,12 @@ func (s *OrgUnitService) enrichRelations(ctx context.Context, orgUnits []*identi
 }
 
 func (s *OrgUnitService) List(ctx context.Context, req *paginationV1.PagingRequest) (*identityV1.ListOrgUnitResponse, error) {
+	validated, err := prepareAdminList(req, "OrgUnit")
+	if err != nil {
+		return nil, err
+	}
+	req = validated
+
 	resp, err := s.orgUnitRepo.List(ctx, req)
 	if err != nil {
 		return nil, err

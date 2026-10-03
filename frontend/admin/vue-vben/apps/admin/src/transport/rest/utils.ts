@@ -28,7 +28,7 @@ export function defaultIdGenerator(): string {
 
 /**
  * 默认的错误消息提取（不依赖 i18n，纯逻辑 fallback）
- * 仅基于 reason；不再回退到后端 message 字段（该字段后续将被移除）。
+ * 仅基于稳定的 reason；保留后端 message 字段但不把它当翻译键。
  * 如需 i18n 翻译，通过 RequestClientCallbacks.getErrorMsg 注入。
  */
 export function getDefaultErrorMsg(error: unknown): string {
@@ -72,6 +72,21 @@ export function getDefaultErrorMsg(error: unknown): string {
 
   // 2. 兜底：不再回退到后端 message 字段
   return 'Unknown Error';
+}
+
+/** M0-04 / 6.2(5): map stable reasons while leaving the original error intact. */
+export function getLocalizedErrorMsg(
+  error: unknown,
+  translate: (key: string) => string,
+  hasTranslation: (key: string) => boolean,
+): string {
+  const reason = getDefaultErrorMsg(error);
+  if (reason === 'Network Error')
+    return translate('ui.request.error.networkError');
+  if (reason === 'Request Timeout')
+    return translate('ui.request.error.timeout');
+  const key = `ui.request.reason.${reason}`;
+  return translate(hasTranslation(key) ? key : 'ui.request.error.unknownError');
 }
 
 export function bindMethods<T extends object>(instance: T): void {

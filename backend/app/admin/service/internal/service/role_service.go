@@ -114,6 +114,12 @@ func (s *RoleService) enrichRelations(ctx context.Context, roles []*permissionV1
 }
 
 func (s *RoleService) List(ctx context.Context, req *paginationV1.PagingRequest) (*permissionV1.ListRoleResponse, error) {
+	validated, err := prepareAdminList(req, "Role")
+	if err != nil {
+		return nil, err
+	}
+	req = validated
+
 	resp, err := s.roleRepo.List(ctx, req)
 	if err != nil {
 		return nil, err

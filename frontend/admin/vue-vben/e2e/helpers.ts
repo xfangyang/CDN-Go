@@ -39,7 +39,7 @@ export async function readRuntime(): Promise<Runtime> {
 export async function login(page: Page): Promise<void> {
   const runtime = await readRuntime();
   const captchaResponse = page.waitForResponse(
-    (response) => new URL(response.url()).pathname === '/admin/v1/captcha',
+    (response) => new URL(response.url()).pathname === '/api/admin/v1/captcha',
   );
   await page.goto('/#/auth/login');
   const response = await captchaResponse;
@@ -71,7 +71,7 @@ export async function login(page: Page): Promise<void> {
 
   const loginResponse = page.waitForResponse(
     (candidate) =>
-      new URL(candidate.url()).pathname === '/admin/v1/login' &&
+      new URL(candidate.url()).pathname === '/api/admin/v1/login' &&
       candidate.request().method() === 'POST',
   );
   await page.getByRole('button', { exact: true, name: 'login' }).click();
@@ -83,4 +83,26 @@ export async function login(page: Page): Promise<void> {
 export async function openFiles(page: Page): Promise<void> {
   await page.goto('/#/system/files');
   await expect(page.locator('.vxe-grid')).toBeVisible();
+}
+
+// Credentials stay in process memory. The shared configuration disables traces,
+// videos and screenshots; assertions only print status codes or public metadata.
+export async function loginSession(page: Page) {
+  const response = page.waitForResponse(
+    (candidate) =>
+      new URL(candidate.url()).pathname === '/api/admin/v1/login' &&
+      candidate.request().method() === 'POST',
+  );
+  const profile = page.waitForResponse(
+    (candidate) => new URL(candidate.url()).pathname === '/api/admin/v1/me',
+  );
+  await login(page);
+  const loginResponse = await response;
+  const profileResponse = await profile;
+  const body = (await loginResponse.json()) as { access_token?: string };
+  const user = (await profileResponse.json()) as { id?: number };
+  if (!body.access_token || !user.id) {
+    throw new Error('The isolated administrator session is incomplete');
+  }
+  return { token: body.access_token, userId: user.id };
 }

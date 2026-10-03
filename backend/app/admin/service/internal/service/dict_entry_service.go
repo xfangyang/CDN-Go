@@ -36,6 +36,12 @@ func NewDictEntryService(
 }
 
 func (s *DictEntryService) List(ctx context.Context, req *paginationV1.PagingRequest) (*dictV1.ListDictEntryResponse, error) {
+	validated, err := prepareAdminList(req, "DictEntry")
+	if err != nil {
+		return nil, err
+	}
+	req = validated
+
 	return s.dictEntryRepo.List(ctx, req)
 }
 

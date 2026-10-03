@@ -1,12 +1,12 @@
 package service
 
 import (
+	"cdn-go/app/admin/service/internal/data"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"cdn-go/app/admin/service/internal/data"
 	"google.golang.org/protobuf/types/known/timestamppb"
 	"io"
 	"net"
@@ -25,9 +25,11 @@ import (
 	adminV1 "cdn-go/api/gen/go/admin/service/v1"
 	storageV1 "cdn-go/api/gen/go/storage/service/v1"
 
+	"cdn-go/pkg/apicontract"
 	"cdn-go/pkg/middleware/auth"
 	"cdn-go/pkg/netutil"
 	"cdn-go/pkg/oss"
+	kerrors "github.com/go-kratos/kratos/v2/errors"
 )
 
 type FileTransferService struct {
@@ -233,26 +235,75 @@ func (s *FileTransferService) directUploadFile(ctx context.Context, req *storage
 func (s *FileTransferService) ServeImageHandler(w http.ResponseWriter, r *http.Request) (err error) {
 	q := r.URL.Query()
 	if q.Get("path") == "" || q.Get("expires") == "" || q.Get("sig") == "" {
-		http.Error(w, "missing parameters", http.StatusBadRequest)
-		return nil
+		return apicontract.InvalidArgument("缺少文件签名参数")
 	}
 	bucket, key, verifyErr := oss.VerifySignedPath(q.Get("path"), q.Get("expires"), q.Get("sig"))
 	if verifyErr != nil {
-		http.Error(w, "invalid or expired file URL", http.StatusForbidden)
-		return nil
+		return kerrors.Forbidden("FORBIDDEN", "文件链接无效或已过期").WithCause(verifyErr)
 	}
 	reader, info, openErr := s.mc.Open(r.Context(), bucket, key)
 	if openErr != nil {
-		http.Error(w, "object not found", http.StatusNotFound)
-		return nil
+		return kerrors.NotFound("NOT_FOUND", "文件不存在").WithCause(openErr)
 	}
 	defer func() { err = errors.Join(err, reader.Close()) }()
 	w.Header().Set("Content-Type", info.ContentType)
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	expires, _ := strconv.ParseInt(q.Get("expires"), 10, 64)
 	w.Header().Set("Cache-Control", "private, max-age="+strconv.FormatInt(max(0, expires-time.Now().Unix()), 10))
-	http.ServeContent(w, r, path.Base(key), info.ModifiedAt, reader)
-	return nil
+	response := &fileContentWriter{ResponseWriter: w}
+	http.ServeContent(response, r, path.Base(key), info.ModifiedAt, reader)
+	return response.failure
+}
+
+// fileContentWriter 将流开始前的失败交回中间件；成功内容直接写出，不缓冲文件。 / Return pre-stream failures to middleware and stream successful content without buffering.
+type fileContentWriter struct {
+	http.ResponseWriter
+	started  bool
+	rejected bool
+	failure  error
+}
+
+func (w *fileContentWriter) WriteHeader(code int) {
+	if w.started {
+		return
+	}
+	w.started = true
+	if code >= http.StatusBadRequest {
+		w.rejected = true
+		w.Header().Del("Content-Length")
+		switch code {
+		case http.StatusPreconditionFailed:
+			w.failure = kerrors.New(code, "PRECONDITION_FAILED", "文件请求条件不满足")
+		case http.StatusRequestedRangeNotSatisfiable:
+			w.failure = kerrors.New(code, "RANGE_NOT_SATISFIABLE", "请求的文件范围不存在")
+		default:
+			w.failure = kerrors.New(code, "INTERNAL_SERVER_ERROR", "文件响应失败")
+		}
+		return
+	}
+	w.ResponseWriter.WriteHeader(code)
+}
+
+func (w *fileContentWriter) Write(value []byte) (int, error) {
+	if !w.started {
+		w.WriteHeader(http.StatusOK)
+	}
+	if w.rejected {
+		// 不附加标准库的纯文本错误，避免绕过统一错误体。 / Discard standard-library error text so the shared encoder owns the response.
+		return len(value), nil
+	}
+	if w.failure != nil {
+		return 0, w.failure
+	}
+	n, err := w.ResponseWriter.Write(value)
+	if err == nil && n != len(value) {
+		err = io.ErrShortWrite
+	}
+	if err != nil {
+		// ServeContent 不返回复制错误；保留实际失败供审计观察。 / ServeContent discards copy errors, so retain the failure for auditing.
+		w.failure = err
+	}
+	return n, err
 }
 
 // presignedUploadFile 预签名上传文件

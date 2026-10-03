@@ -79,6 +79,12 @@ func (s *NotificationRuleService) init() {
 }
 
 func (s *NotificationRuleService) ListNotificationRule(ctx context.Context, req *paginationV1.PagingRequest) (*notificationV1.ListNotificationRuleResponse, error) {
+	validated, err := prepareAdminList(req, "NotificationRule")
+	if err != nil {
+		return nil, err
+	}
+	req = validated
+
 	if err := requirePlatformAdmin(ctx, s.log, "notification routing rules"); err != nil {
 		return nil, err
 	}

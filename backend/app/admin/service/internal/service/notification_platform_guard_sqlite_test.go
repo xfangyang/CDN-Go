@@ -3,7 +3,7 @@
 // 为什么单独一个文件、为什么值得测：渠道 / 路由规则 / 投递台账三张表都没有 tenant_id 列，
 // 租户侧一旦能写就改得动全站的事件路由，一旦能读就读到全平台的 SMTP 主机与投递记录。
 // 2026-09-20 之前挡着租户的是"这两个服务没登记进 ServiceTagToBusinessModule ⇒ 闸门按未归类拒绝"
-// 这一层偶然（渠道服务登记了 SYSTEM，所以那时 GET/POST /admin/v1/notification-channels
+// 这一层偶然（渠道服务登记了 SYSTEM，所以那时 GET/POST /api/admin/v1/notification-channels
 // 用企业版租户令牌实测是 **200**，并且真落了一行）。判定挪到显式层之后，这条测试锁的就是
 // "偶然"变成"有意"这件事本身 —— 所以它要覆盖全部 14 个方法，漏一个就等于没挡。
 package service

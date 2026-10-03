@@ -12,7 +12,7 @@ info:
         url: https://github.com/tx7do/go-wind-admin/blob/master/LICENSE
     version: "1.0"
 paths:
-    /admin/v1/access-keys:
+    /api/admin/v1/access-keys:
         get:
             tags:
                 - AccessKeyService
@@ -108,7 +108,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/CreateAccessKeyResponse'
-    /admin/v1/access-keys/token:
+    /api/admin/v1/access-keys/token:
         post:
             tags:
                 - AccessKeyService
@@ -129,7 +129,7 @@ paths:
                                 $ref: '#/components/schemas/IssueTokenResponse'
             security:
                 - {}
-    /admin/v1/access-keys/{id}:
+    /api/admin/v1/access-keys/{id}:
         get:
             tags:
                 - AccessKeyService
@@ -196,7 +196,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/access-keys/{id}/secret:
+    /api/admin/v1/access-keys/{id}/secret:
         put:
             tags:
                 - AccessKeyService
@@ -222,7 +222,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/CreateAccessKeyResponse'
-    /admin/v1/api-audit-logs:
+    /api/admin/v1/api-audit-logs:
         get:
             tags:
                 - ApiAuditLogService
@@ -300,7 +300,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ListApiAuditLogResponse'
-    /admin/v1/api-audit-logs/{id}:
+    /api/admin/v1/api-audit-logs/{id}:
         get:
             tags:
                 - ApiAuditLogService
@@ -325,7 +325,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ApiAuditLog'
-    /admin/v1/apis:
+    /api/admin/v1/apis:
         get:
             tags:
                 - ApiService
@@ -418,7 +418,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/apis/sync:
+    /api/admin/v1/apis/sync:
         post:
             tags:
                 - ApiService
@@ -432,7 +432,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/apis/walk-route:
+    /api/admin/v1/apis/walk-route:
         get:
             tags:
                 - ApiService
@@ -445,7 +445,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ListApiResponse'
-    /admin/v1/apis/{id}:
+    /api/admin/v1/apis/{id}:
         get:
             tags:
                 - ApiService
@@ -508,7 +508,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/captcha:
+    /api/admin/v1/captcha:
         get:
             tags:
                 - AuthenticationService
@@ -523,7 +523,7 @@ paths:
                                 $ref: '#/components/schemas/GenerateCaptchaResponse'
             security:
                 - {}
-    /admin/v1/captcha/verify:
+    /api/admin/v1/captcha/verify:
         post:
             tags:
                 - AuthenticationService
@@ -544,7 +544,7 @@ paths:
                                 $ref: '#/components/schemas/VerifyCaptchaResponse'
             security:
                 - {}
-    /admin/v1/configs:
+    /api/admin/v1/configs:
         get:
             tags:
                 - ConfigService
@@ -637,7 +637,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/configs/{id}:
+    /api/admin/v1/configs/{id}:
         get:
             tags:
                 - ConfigService
@@ -700,7 +700,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/dashboard/login-status-distribution:
+    /api/admin/v1/dashboard/login-status-distribution:
         get:
             tags:
                 - DashboardService
@@ -713,7 +713,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/StatusDistributionResponse'
-    /admin/v1/dashboard/login-trend:
+    /api/admin/v1/dashboard/login-trend:
         get:
             tags:
                 - DashboardService
@@ -732,7 +732,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/LoginTrendResponse'
-    /admin/v1/dashboard/operation-action-distribution:
+    /api/admin/v1/dashboard/operation-action-distribution:
         get:
             tags:
                 - DashboardService
@@ -745,7 +745,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ActionDistributionResponse'
-    /admin/v1/dashboard/overview:
+    /api/admin/v1/dashboard/overview:
         get:
             tags:
                 - DashboardService
@@ -758,7 +758,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/DashboardOverviewResponse'
-    /admin/v1/data-access-audit-logs:
+    /api/admin/v1/data-access-audit-logs:
         get:
             tags:
                 - DataAccessAuditLogService
@@ -836,7 +836,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ListDataAccessAuditLogResponse'
-    /admin/v1/data-access-audit-logs/{id}:
+    /api/admin/v1/data-access-audit-logs/{id}:
         get:
             tags:
                 - DataAccessAuditLogService
@@ -861,7 +861,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/DataAccessAuditLog'
-    /admin/v1/dict/entries:
+    /api/admin/v1/dict/entries:
         get:
             tags:
                 - DictEntryService
@@ -971,7 +971,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/dict/entries/by-type-code:
+    /api/admin/v1/dict/entries/by-type-code:
         get:
             tags:
                 - DictEntryService
@@ -993,7 +993,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ListDictEntryByTypeCodeResponse'
-    /admin/v1/dict/entries/{id}:
+    /api/admin/v1/dict/entries/{id}:
         put:
             tags:
                 - DictEntryService
@@ -1016,7 +1016,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/dict/langs:
+    /api/admin/v1/dict/langs:
         get:
             tags:
                 - LanguageService
@@ -1124,7 +1124,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/dict/langs/batch:
+    /api/admin/v1/dict/langs/batch:
         post:
             tags:
                 - LanguageService
@@ -1140,7 +1140,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/dict/langs/{id}:
+    /api/admin/v1/dict/langs/{id}:
         get:
             tags:
                 - LanguageService
@@ -1191,7 +1191,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/dict/types:
+    /api/admin/v1/dict/types:
         get:
             tags:
                 - DictTypeService
@@ -1301,7 +1301,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/dict/types/code/{code}:
+    /api/admin/v1/dict/types/code/{code}:
         get:
             tags:
                 - DictTypeService
@@ -1330,7 +1330,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/DictType'
-    /admin/v1/dict/types/{id}:
+    /api/admin/v1/dict/types/{id}:
         get:
             tags:
                 - DictTypeService
@@ -1381,7 +1381,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/file/download:
+    /api/admin/v1/file/download:
         get:
             tags:
                 - FileTransferService
@@ -1442,7 +1442,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/DownloadFileResponse'
-    /admin/v1/file/upload:
+    /api/admin/v1/file/upload:
         put:
             tags:
                 - FileTransferService
@@ -1479,7 +1479,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/UploadFileResponse'
-    /admin/v1/files:
+    /api/admin/v1/files:
         get:
             tags:
                 - FileService
@@ -1572,7 +1572,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/files/{id}:
+    /api/admin/v1/files/{id}:
         get:
             tags:
                 - FileService
@@ -1635,7 +1635,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/forgot-password:
+    /api/admin/v1/forgot-password:
         post:
             tags:
                 - AuthenticationService
@@ -1653,7 +1653,7 @@ paths:
                     content: {}
             security:
                 - {}
-    /admin/v1/initial-context:
+    /api/admin/v1/initial-context:
         get:
             tags:
                 - AdminPortalService
@@ -1666,7 +1666,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/InitialContextResponse'
-    /admin/v1/internal-message/categories:
+    /api/admin/v1/internal-message/categories:
         get:
             tags:
                 - InternalMessageCategoryService
@@ -1759,7 +1759,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/internal-message/categories/{id}:
+    /api/admin/v1/internal-message/categories/{id}:
         get:
             tags:
                 - InternalMessageCategoryService
@@ -1822,7 +1822,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/internal-message/inbox:
+    /api/admin/v1/internal-message/inbox:
         get:
             tags:
                 - InternalMessageRecipientService
@@ -1900,7 +1900,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ListUserInboxResponse'
-    /admin/v1/internal-message/inbox/delete:
+    /api/admin/v1/internal-message/inbox/delete:
         post:
             tags:
                 - InternalMessageRecipientService
@@ -1916,7 +1916,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/internal-message/messages:
+    /api/admin/v1/internal-message/messages:
         get:
             tags:
                 - InternalMessageService
@@ -1994,7 +1994,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ListInternalMessageResponse'
-    /admin/v1/internal-message/messages/{id}:
+    /api/admin/v1/internal-message/messages/{id}:
         get:
             tags:
                 - InternalMessageService
@@ -2057,7 +2057,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/internal-message/read:
+    /api/admin/v1/internal-message/read:
         post:
             tags:
                 - InternalMessageRecipientService
@@ -2073,7 +2073,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/internal-message/revoke:
+    /api/admin/v1/internal-message/revoke:
         post:
             tags:
                 - InternalMessageService
@@ -2089,7 +2089,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/internal-message/send:
+    /api/admin/v1/internal-message/send:
         post:
             tags:
                 - InternalMessageService
@@ -2108,7 +2108,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/SendMessageResponse'
-    /admin/v1/internal-message/status:
+    /api/admin/v1/internal-message/status:
         post:
             tags:
                 - InternalMessageRecipientService
@@ -2124,7 +2124,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/login:
+    /api/admin/v1/login:
         post:
             tags:
                 - AuthenticationService
@@ -2145,7 +2145,7 @@ paths:
                                 $ref: '#/components/schemas/LoginResponse'
             security:
                 - {}
-    /admin/v1/login-audit-logs:
+    /api/admin/v1/login-audit-logs:
         get:
             tags:
                 - LoginAuditLogService
@@ -2223,7 +2223,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ListLoginAuditLogResponse'
-    /admin/v1/login-audit-logs/{id}:
+    /api/admin/v1/login-audit-logs/{id}:
         get:
             tags:
                 - LoginAuditLogService
@@ -2248,7 +2248,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/LoginAuditLog'
-    /admin/v1/login-policies:
+    /api/admin/v1/login-policies:
         get:
             tags:
                 - LoginPolicyService
@@ -2341,7 +2341,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/login-policies/{id}:
+    /api/admin/v1/login-policies/{id}:
         get:
             tags:
                 - LoginPolicyService
@@ -2404,7 +2404,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/logout:
+    /api/admin/v1/logout:
         post:
             tags:
                 - AuthenticationService
@@ -2418,7 +2418,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/me:
+    /api/admin/v1/me:
         get:
             tags:
                 - UserProfileService
@@ -2446,7 +2446,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/me/avatar:
+    /api/admin/v1/me/avatar:
         post:
             tags:
                 - UserProfileService
@@ -2474,7 +2474,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/me/contact:
+    /api/admin/v1/me/contact:
         post:
             tags:
                 - UserProfileService
@@ -2490,7 +2490,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/me/contact/verify:
+    /api/admin/v1/me/contact/verify:
         post:
             tags:
                 - UserProfileService
@@ -2506,7 +2506,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/me/password:
+    /api/admin/v1/me/password:
         post:
             tags:
                 - UserProfileService
@@ -2522,7 +2522,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/menus:
+    /api/admin/v1/menus:
         get:
             tags:
                 - MenuService
@@ -2615,7 +2615,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/menus/sync:
+    /api/admin/v1/menus/sync:
         post:
             tags:
                 - MenuService
@@ -2631,7 +2631,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/menus/{id}:
+    /api/admin/v1/menus/{id}:
         get:
             tags:
                 - MenuService
@@ -2699,7 +2699,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/mfa/disable:
+    /api/admin/v1/mfa/disable:
         post:
             tags:
                 - MfaService
@@ -2718,7 +2718,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/mfa/enroll/confirm:
+    /api/admin/v1/mfa/enroll/confirm:
         post:
             tags:
                 - MfaService
@@ -2737,7 +2737,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ConfirmEnrollMethodResponse'
-    /admin/v1/mfa/enroll/start:
+    /api/admin/v1/mfa/enroll/start:
         post:
             tags:
                 - MfaService
@@ -2756,7 +2756,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/StartEnrollMethodResponse'
-    /admin/v1/mfa/methods:
+    /api/admin/v1/mfa/methods:
         get:
             tags:
                 - MfaService
@@ -2774,7 +2774,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ListEnrolledMethodsResponse'
-    /admin/v1/mfa/status:
+    /api/admin/v1/mfa/status:
         get:
             tags:
                 - MfaService
@@ -2793,7 +2793,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/GetMFAStatusResponse'
-    /admin/v1/mfa/verify:
+    /api/admin/v1/mfa/verify:
         post:
             tags:
                 - MfaService
@@ -2816,7 +2816,7 @@ paths:
                                 $ref: '#/components/schemas/LoginResponse'
             security:
                 - {}
-    /admin/v1/mfa/{credentialId}:
+    /api/admin/v1/mfa/{credentialId}:
         delete:
             tags:
                 - MfaService
@@ -2835,7 +2835,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/notification-channels:
+    /api/admin/v1/notification-channels:
         get:
             tags:
                 - NotificationChannelService
@@ -2931,7 +2931,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/NotificationChannel'
-    /admin/v1/notification-channels/{id}:
+    /api/admin/v1/notification-channels/{id}:
         get:
             tags:
                 - NotificationChannelService
@@ -2989,7 +2989,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/notification-channels/{id}/send-test-email:
+    /api/admin/v1/notification-channels/{id}/send-test-email:
         post:
             tags:
                 - NotificationChannelService
@@ -3012,7 +3012,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/notification-deliveries:
+    /api/admin/v1/notification-deliveries:
         get:
             tags:
                 - NotificationService
@@ -3090,7 +3090,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ListNotificationDeliveryResponse'
-    /admin/v1/notification-deliveries/{id}:
+    /api/admin/v1/notification-deliveries/{id}:
         get:
             tags:
                 - NotificationService
@@ -3110,7 +3110,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/NotificationDelivery'
-    /admin/v1/notification-rules:
+    /api/admin/v1/notification-rules:
         get:
             tags:
                 - NotificationRuleService
@@ -3206,7 +3206,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/NotificationRule'
-    /admin/v1/notification-rules/{id}:
+    /api/admin/v1/notification-rules/{id}:
         get:
             tags:
                 - NotificationRuleService
@@ -3264,7 +3264,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/notification-rules/{id}/test-dispatch:
+    /api/admin/v1/notification-rules/{id}/test-dispatch:
         post:
             tags:
                 - NotificationRuleService
@@ -3290,7 +3290,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/TestDispatchNotificationResponse'
-    /admin/v1/online-session/force-logout:
+    /api/admin/v1/online-session/force-logout:
         post:
             tags:
                 - OnlineSessionService
@@ -3309,7 +3309,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ForceLogoutSessionResponse'
-    /admin/v1/online-session/my-sessions:
+    /api/admin/v1/online-session/my-sessions:
         get:
             tags:
                 - OnlineSessionService
@@ -3322,7 +3322,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ListOnlineSessionResponse'
-    /admin/v1/online-session/my-sessions/revoke:
+    /api/admin/v1/online-session/my-sessions/revoke:
         post:
             tags:
                 - OnlineSessionService
@@ -3341,7 +3341,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/RevokeMyOnlineSessionResponse'
-    /admin/v1/online-session/sessions:
+    /api/admin/v1/online-session/sessions:
         get:
             tags:
                 - OnlineSessionService
@@ -3372,7 +3372,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ListOnlineSessionResponse'
-    /admin/v1/operation-audit-logs:
+    /api/admin/v1/operation-audit-logs:
         get:
             tags:
                 - OperationAuditLogService
@@ -3450,7 +3450,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ListOperationAuditLogResponse'
-    /admin/v1/operation-audit-logs/{id}:
+    /api/admin/v1/operation-audit-logs/{id}:
         get:
             tags:
                 - OperationAuditLogService
@@ -3475,7 +3475,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/OperationAuditLog'
-    /admin/v1/org-units:
+    /api/admin/v1/org-units:
         get:
             tags:
                 - OrgUnitService
@@ -3568,7 +3568,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/org-units/{id}:
+    /api/admin/v1/org-units/{id}:
         get:
             tags:
                 - OrgUnitService
@@ -3631,7 +3631,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/perm-codes:
+    /api/admin/v1/perm-codes:
         get:
             tags:
                 - AdminPortalService
@@ -3644,7 +3644,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ListPermissionCodeResponse'
-    /admin/v1/permission-audit-logs:
+    /api/admin/v1/permission-audit-logs:
         get:
             tags:
                 - PermissionAuditLogService
@@ -3722,7 +3722,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ListPermissionAuditLogResponse'
-    /admin/v1/permission-audit-logs/{id}:
+    /api/admin/v1/permission-audit-logs/{id}:
         get:
             tags:
                 - PermissionAuditLogService
@@ -3747,7 +3747,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/PermissionAuditLog'
-    /admin/v1/permission-groups:
+    /api/admin/v1/permission-groups:
         get:
             tags:
                 - PermissionGroupService
@@ -3840,7 +3840,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/permission-groups/{id}:
+    /api/admin/v1/permission-groups/{id}:
         get:
             tags:
                 - PermissionGroupService
@@ -3903,7 +3903,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/permissions:
+    /api/admin/v1/permissions:
         get:
             tags:
                 - PermissionService
@@ -3996,7 +3996,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/permissions/sync:perms:
+    /api/admin/v1/permissions/sync:perms:
         post:
             tags:
                 - PermissionService
@@ -4010,7 +4010,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/permissions/{id}:
+    /api/admin/v1/permissions/{id}:
         get:
             tags:
                 - PermissionService
@@ -4086,7 +4086,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/plan-modules:
+    /api/admin/v1/plan-modules:
         get:
             tags:
                 - PlanModuleService
@@ -4194,7 +4194,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/plan-modules/{id}:
+    /api/admin/v1/plan-modules/{id}:
         get:
             tags:
                 - PlanModuleService
@@ -4241,7 +4241,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/plan-quotas:
+    /api/admin/v1/plan-quotas:
         get:
             tags:
                 - PlanQuotaService
@@ -4349,7 +4349,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/plan-quotas/{id}:
+    /api/admin/v1/plan-quotas/{id}:
         put:
             tags:
                 - PlanQuotaService
@@ -4372,7 +4372,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/plans:
+    /api/admin/v1/plans:
         get:
             tags:
                 - PlanService
@@ -4480,7 +4480,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/plans/{id}:
+    /api/admin/v1/plans/{id}:
         get:
             tags:
                 - PlanService
@@ -4527,7 +4527,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/policy-evaluation-logs:
+    /api/admin/v1/policy-evaluation-logs:
         get:
             tags:
                 - PolicyEvaluationLogService
@@ -4605,7 +4605,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ListPolicyEvaluationLogResponse'
-    /admin/v1/policy-evaluation-logs/{id}:
+    /api/admin/v1/policy-evaluation-logs/{id}:
         get:
             tags:
                 - PolicyEvaluationLogService
@@ -4630,7 +4630,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/PolicyEvaluationLog'
-    /admin/v1/positions:
+    /api/admin/v1/positions:
         get:
             tags:
                 - PositionService
@@ -4723,7 +4723,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/positions/{id}:
+    /api/admin/v1/positions/{id}:
         get:
             tags:
                 - PositionService
@@ -4794,7 +4794,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/redis-cache-monitor:
+    /api/admin/v1/redis-cache-monitor:
         get:
             tags:
                 - RedisCacheMonitorService
@@ -4807,7 +4807,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/RedisCacheMonitorInfo'
-    /admin/v1/refresh-token:
+    /api/admin/v1/refresh-token:
         post:
             tags:
                 - AuthenticationService
@@ -4826,7 +4826,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/LoginResponse'
-    /admin/v1/reset-password-by-code:
+    /api/admin/v1/reset-password-by-code:
         post:
             tags:
                 - AuthenticationService
@@ -4844,7 +4844,7 @@ paths:
                     content: {}
             security:
                 - {}
-    /admin/v1/roles:
+    /api/admin/v1/roles:
         get:
             tags:
                 - RoleService
@@ -4937,7 +4937,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/roles/{id}:
+    /api/admin/v1/roles/{id}:
         get:
             tags:
                 - RoleService
@@ -5008,7 +5008,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/routes:
+    /api/admin/v1/routes:
         get:
             tags:
                 - AdminPortalService
@@ -5021,7 +5021,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ListRouteResponse'
-    /admin/v1/server-monitor:
+    /api/admin/v1/server-monitor:
         get:
             tags:
                 - ServerMonitorService
@@ -5034,7 +5034,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ServerMonitorInfo'
-    /admin/v1/tenants:
+    /api/admin/v1/tenants:
         get:
             tags:
                 - TenantService
@@ -5127,7 +5127,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/tenants/{id}:
+    /api/admin/v1/tenants/{id}:
         get:
             tags:
                 - TenantService
@@ -5198,7 +5198,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/tenants/{id}/cleanup:
+    /api/admin/v1/tenants/{id}/cleanup:
         post:
             tags:
                 - TenantService
@@ -5221,7 +5221,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/tenants/{id}/usage:
+    /api/admin/v1/tenants/{id}/usage:
         get:
             tags:
                 - TenantService
@@ -5241,7 +5241,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/TenantUsage'
-    /admin/v1/tenants:exists:
+    /api/admin/v1/tenants:exists:
         get:
             tags:
                 - TenantService
@@ -5263,7 +5263,7 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/TenantExistsResponse'
-    /admin/v1/tenants:with-admin:
+    /api/admin/v1/tenants:with-admin:
         post:
             tags:
                 - TenantService
@@ -5279,7 +5279,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/users:
+    /api/admin/v1/users:
         get:
             tags:
                 - UserService
@@ -5372,7 +5372,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/users/username/{username}:
+    /api/admin/v1/users/username/{username}:
         get:
             tags:
                 - UserService
@@ -5421,7 +5421,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/users/{id}:
+    /api/admin/v1/users/{id}:
         get:
             tags:
                 - UserService
@@ -5492,7 +5492,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/users/{userId}/password:
+    /api/admin/v1/users/{userId}/password:
         post:
             tags:
                 - UserService
@@ -5515,7 +5515,7 @@ paths:
                 "200":
                     description: OK
                     content: {}
-    /admin/v1/users:exists:
+    /api/admin/v1/users:exists:
         get:
             tags:
                 - UserService
@@ -10326,8 +10326,8 @@ components:
             type: oauth2
             flows:
                 password:
-                    tokenUrl: /admin/v1/login
-                    refreshUrl: /admin/v1/refresh-token
+                    tokenUrl: /api/admin/v1/login
+                    refreshUrl: /api/admin/v1/refresh-token
                     scopes: {}
 security:
     - OAuth2PasswordBearer: []

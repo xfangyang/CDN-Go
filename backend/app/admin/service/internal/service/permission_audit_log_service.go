@@ -33,6 +33,12 @@ func NewPermissionAuditLogService(
 }
 
 func (s *PermissionAuditLogService) List(ctx context.Context, req *paginationV1.PagingRequest) (*auditV1.ListPermissionAuditLogResponse, error) {
+	validated, err := prepareAdminList(req, "PermissionAuditLog")
+	if err != nil {
+		return nil, err
+	}
+	req = validated
+
 	resp, err := s.permissionAuditLogRepo.List(ctx, req)
 	if err != nil {
 		return nil, err

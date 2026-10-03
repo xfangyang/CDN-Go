@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/base64"
+	kerrors "github.com/go-kratos/kratos/v2/errors"
 	"image"
 	"image/png"
 	"net/http"
@@ -111,8 +112,9 @@ func TestFileTransferService_LocalMediaRejectsInvalidAccess(t *testing.T) {
 			}
 			query := url.Values{"path": {test.path}, "expires": {expires}, "sig": {sig}}
 			response := httptest.NewRecorder()
-			require.NoError(t, svc.ServeImageHandler(response, httptest.NewRequest(http.MethodGet, "/admin/v1/file/image?"+query.Encode(), nil)))
-			require.Equal(t, http.StatusForbidden, response.Code)
+			err = svc.ServeImageHandler(response, httptest.NewRequest(http.MethodGet, "/api/admin/v1/file/image?"+query.Encode(), nil))
+			require.Equal(t, int32(http.StatusForbidden), kerrors.FromError(err).Code)
+			require.Empty(t, response.Body.String(), "M0-04: the error must reach audit middleware before HTTP encoding")
 		})
 	}
 	_, err = svc.UploadFile(context.Background(), &storageV1.UploadFileRequest{Source: &storageV1.UploadFileRequest_Presign{Presign: &storageV1.PresignOption{}}})

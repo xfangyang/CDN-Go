@@ -17,14 +17,14 @@ service NotificationService {
   // 查询投递台账列表
   rpc ListNotificationDelivery(pagination.PagingRequest) returns (notification.service.v1.ListNotificationDeliveryResponse) {
     option (google.api.http) = {
-      get: "/admin/v1/notification-deliveries"
+      get: "/api/admin/v1/notification-deliveries"
     };
   }
 
   // 查询投递台账详情
   rpc GetNotificationDelivery(notification.service.v1.GetNotificationDeliveryRequest) returns (notification.service.v1.NotificationDelivery) {
     option (google.api.http) = {
-      get: "/admin/v1/notification-deliveries/{id}"
+      get: "/api/admin/v1/notification-deliveries/{id}"
     };
   }
 }

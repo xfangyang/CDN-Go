@@ -40,7 +40,7 @@ export async function downloadFile(
 
   // The HTTP endpoint returns file bytes for direct downloads, not proto JSON.
   const blob = await RequestClient.getInstance().request<Blob>(
-    'admin/v1/file/download',
+    'api/admin/v1/file/download',
     {
       method: 'GET',
       params: {
@@ -88,13 +88,13 @@ export async function uploadFile(
   const body = {
     file,
     mime: fileData.type,
-    size: fileData.size,
+    size: String(fileData.size),
     sourceFileName: fileData.name,
     storageObject: { bucketName, fileDirectory },
   };
   const response =
     await RequestClient.getInstance().request<storageservicev1_UploadFileResponse>(
-      'admin/v1/file/upload',
+      'api/admin/v1/file/upload',
       {
         method: method === 'put' ? 'PUT' : 'POST',
         data: body,

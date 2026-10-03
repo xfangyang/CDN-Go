@@ -3,6 +3,7 @@ package server
 import (
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	kratosHTTP "github.com/go-kratos/kratos/v2/transport/http"
@@ -29,26 +30,26 @@ func TestRoutePolicy_R_AUTH_06_ActualAdminRoutes(t *testing.T) {
 
 	// 同一个 RPC 的 additional bindings 也必须逐条登记。 / Declare every additional binding separately.
 	for _, endpoint := range []routepolicy.Endpoint{
-		{Method: http.MethodGet, Path: "/admin/v1/users/{id}"},
-		{Method: http.MethodGet, Path: "/admin/v1/users/username/{username}"},
-		{Method: http.MethodDelete, Path: "/admin/v1/users/{id}"},
-		{Method: http.MethodDelete, Path: "/admin/v1/users/username/{username}"},
-		{Method: http.MethodGet, Path: "/admin/v1/dict/types/{id}"},
-		{Method: http.MethodGet, Path: "/admin/v1/dict/types/code/{code}"},
-		{Method: http.MethodPost, Path: "/admin/v1/file/upload"},
-		{Method: http.MethodPut, Path: "/admin/v1/file/upload"},
-		{Method: http.MethodGet, Path: "/admin/v1/file/download"},
-		{Method: http.MethodGet, Path: "/admin/v1/file/image"},
+		{Method: http.MethodGet, Path: "/api/admin/v1/users/{id}"},
+		{Method: http.MethodGet, Path: "/api/admin/v1/users/username/{username}"},
+		{Method: http.MethodDelete, Path: "/api/admin/v1/users/{id}"},
+		{Method: http.MethodDelete, Path: "/api/admin/v1/users/username/{username}"},
+		{Method: http.MethodGet, Path: "/api/admin/v1/dict/types/{id}"},
+		{Method: http.MethodGet, Path: "/api/admin/v1/dict/types/code/{code}"},
+		{Method: http.MethodPost, Path: "/api/admin/v1/file/upload"},
+		{Method: http.MethodPut, Path: "/api/admin/v1/file/upload"},
+		{Method: http.MethodGet, Path: "/api/admin/v1/file/download"},
+		{Method: http.MethodGet, Path: "/api/admin/v1/file/image"},
 	} {
 		require.Contains(t, actual, endpoint)
 	}
 	assertDisabledTenantRoutesAbsent(t, actual)
 
 	// 新增真实路由时，不能自动从清单生成一个公开政策来让检查通过。 / New routes must fail until explicitly reviewed and declared.
-	server.Route("/").GET("/admin/v1/unreviewed", func(kratosHTTP.Context) error { return nil })
+	server.Route("/").GET("/api/admin/v1/unreviewed", func(kratosHTTP.Context) error { return nil })
 	actual, err = inventory.Endpoints()
 	require.NoError(t, err)
-	require.ErrorContains(t, registry.ValidateRoutes(actual), "undeclared actual route: GET /admin/v1/unreviewed")
+	require.ErrorContains(t, registry.ValidateRoutes(actual), "undeclared actual route: GET /api/admin/v1/unreviewed")
 }
 
 func routePolicyTestConfig() *conf.Bootstrap {
@@ -116,15 +117,15 @@ func TestRoutePolicy_R_AUTH_06_PublicRoutesAreExplicit(t *testing.T) {
 		}
 	}
 	require.ElementsMatch(t, []routepolicy.Endpoint{
-		{Method: http.MethodPost, Path: "/admin/v1/login"},
-		{Method: http.MethodPost, Path: "/admin/v1/forgot-password"},
-		{Method: http.MethodPost, Path: "/admin/v1/reset-password-by-code"},
-		{Method: http.MethodPost, Path: "/admin/v1/refresh-token"},
-		{Method: http.MethodGet, Path: "/admin/v1/captcha"},
-		{Method: http.MethodPost, Path: "/admin/v1/captcha/verify"},
-		{Method: http.MethodPost, Path: "/admin/v1/mfa/verify"},
-		{Method: http.MethodPost, Path: "/admin/v1/access-keys/token"},
-		{Method: http.MethodGet, Path: "/admin/v1/file/image"},
+		{Method: http.MethodPost, Path: "/api/admin/v1/login"},
+		{Method: http.MethodPost, Path: "/api/admin/v1/forgot-password"},
+		{Method: http.MethodPost, Path: "/api/admin/v1/reset-password-by-code"},
+		{Method: http.MethodPost, Path: "/api/admin/v1/refresh-token"},
+		{Method: http.MethodGet, Path: "/api/admin/v1/captcha"},
+		{Method: http.MethodPost, Path: "/api/admin/v1/captcha/verify"},
+		{Method: http.MethodPost, Path: "/api/admin/v1/mfa/verify"},
+		{Method: http.MethodPost, Path: "/api/admin/v1/access-keys/token"},
+		{Method: http.MethodGet, Path: "/api/admin/v1/file/image"},
 	}, actual)
 }
 
@@ -150,4 +151,31 @@ func TestRoutePolicy_R_AUTH_06_SSEAndNonPortalEntrypoints(t *testing.T) {
 	require.NoError(t, err)
 	_, ok = disabled.Lookup(http.MethodGet, "/events")
 	require.False(t, ok)
+}
+
+// M0-04：真实注册路由全部使用新前缀，旧路径不保留别名 / All actual admin handlers use the API prefix without legacy aliases.
+func TestM004ActualAdminPrefixAndErrorBodies(t *testing.T) {
+	inventory := routepolicy.NewHTTPRoutes()
+	server, err := createPortalHTTPServer(routePolicyTestConfig(), inventory)
+	require.NoError(t, err)
+	registerAdminRoutes(server, RestServices{})
+	actual, err := inventory.Endpoints()
+	require.NoError(t, err)
+	for _, endpoint := range actual {
+		require.True(t, strings.HasPrefix(endpoint.Path, "/api/admin/v1/"), endpoint.Path)
+	}
+	for _, path := range []string{"/admin/v1/users", "/admin/v1/login", "/not-an-api"} {
+		response := httptest.NewRecorder()
+		server.ServeHTTP(response, httptest.NewRequest(http.MethodGet, path, nil))
+		require.Equal(t, http.StatusNotFound, response.Code)
+		require.JSONEq(t, `{"code":404,"reason":"NOT_FOUND","message":"资源不存在","metadata":{}}`, response.Body.String())
+	}
+	// 错误 JSON 在调用业务前被拒绝 / Invalid JSON is rejected before invoking a service.
+	request := httptest.NewRequest(http.MethodPost, "/api/admin/v1/login", strings.NewReader("{"))
+	request.Header.Set("Content-Type", "application/json")
+	response := httptest.NewRecorder()
+	server.ServeHTTP(response, request)
+	require.Equal(t, http.StatusBadRequest, response.Code)
+	require.Contains(t, response.Body.String(), `"reason":"CODEC"`)
+	require.Contains(t, response.Body.String(), `"message":"请求参数无效"`)
 }

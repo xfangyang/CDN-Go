@@ -2,7 +2,10 @@ import { h } from 'vue';
 
 import { setupVbenVxeTable, useVbenVxeGrid } from '@vben/plugins/vxe-table';
 
-import { Button, Image } from 'ant-design-vue';
+import { Button, Image, notification } from 'ant-design-vue';
+
+import { $t } from '#/locales';
+import { toPaginationTotal } from '#/transport/rest/pagination';
 
 import { useVbenForm } from './form';
 
@@ -24,7 +27,19 @@ setupVbenVxeTable({
           autoLoad: true,
           response: {
             result: 'items',
-            total: 'total',
+            total: ({ data }) => {
+              try {
+                return toPaginationTotal(data?.total);
+              } catch (error) {
+                const message = $t(
+                  'ui.request.reason.PAGINATION_TOTAL_INVALID',
+                );
+                notification.error({ message });
+                throw new Error(message, {
+                  cause: error,
+                });
+              }
+            },
             list: 'items',
           },
           showActiveMsg: true,

@@ -176,7 +176,7 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 			return errors.New("backend exited before readiness")
 		default:
 		}
-		request, e := http.NewRequestWithContext(ctx, http.MethodGet, apiURL+"/admin/v1/captcha", nil)
+		request, e := http.NewRequestWithContext(ctx, http.MethodGet, apiURL+"/api/admin/v1/captcha", nil)
 		if e != nil {
 			return e
 		}
@@ -292,7 +292,7 @@ func (f *fixture) writeConfig(dir, dsn, redisAddress string) error {
       allow_credentials: true
       origins: ["http://127.0.0.1:15666"]
       methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]
-      headers: ["X-Requested-With", "X-Request-ID", "Content-Type", "Authorization", "X-Captcha-Id", "X-Captcha-Value"]
+      headers: ["X-Requested-With", "X-Request-ID", "Content-Type", "Authorization", "Idempotency-Key", "X-Captcha-Id", "X-Captcha-Value"]
     middleware:
       enable_logging: false
       enable_recovery: true

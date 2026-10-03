@@ -22,7 +22,7 @@ test('M0-02 real login, file upload, signed download and avatar upload', async (
   await openFiles(page);
   const uploadResponse = page.waitForResponse(
     (response) =>
-      new URL(response.url()).pathname === '/admin/v1/file/upload' &&
+      new URL(response.url()).pathname === '/api/admin/v1/file/upload' &&
       response.request().method() === 'POST',
   );
   await page.locator('input[type="file"]').setInputFiles({
@@ -41,7 +41,7 @@ test('M0-02 real login, file upload, signed download and avatar upload', async (
 
   const downloadResponse = page.waitForResponse(
     (response) =>
-      new URL(response.url()).pathname === '/admin/v1/file/download',
+      new URL(response.url()).pathname === '/api/admin/v1/file/download',
   );
   await row.getByRole('button').first().click();
   const signedResponse = await downloadResponse;
@@ -54,6 +54,7 @@ test('M0-02 real login, file upload, signed download and avatar upload', async (
   if (signedURL.origin !== new URL(runtime.apiURL).origin) {
     throw new Error('The signed file must be served by the local API');
   }
+  expect(signedURL.pathname).toBe('/api/admin/v1/file/image');
   const downloaded = await page.request.get(signedURL.href);
   expect(downloaded.status()).toBe(200);
   expect(await downloaded.body()).toEqual(image);
@@ -61,7 +62,7 @@ test('M0-02 real login, file upload, signed download and avatar upload', async (
   await page.goto('/#/profile');
   const avatarResponse = page.waitForResponse(
     (response) =>
-      new URL(response.url()).pathname === '/admin/v1/me/avatar' &&
+      new URL(response.url()).pathname === '/api/admin/v1/me/avatar' &&
       response.request().method() === 'POST',
   );
   await page.locator('input[type="file"][accept="image/*"]').setInputFiles({
@@ -85,9 +86,9 @@ test('M0-02 file list shows loading and empty states', async ({ page }) => {
   const waiting = new Promise<void>((resolve) => {
     releaseResponse = resolve;
   });
-  await page.route('**/admin/v1/files?*', async (route) => {
+  await page.route('**/api/admin/v1/files?*', async (route) => {
     await waiting;
-    await route.fulfill({ json: { total: 0, items: [] } });
+    await route.fulfill({ json: { total: '0', items: [] } });
   });
   try {
     await openFiles(page);
@@ -104,7 +105,7 @@ test('M0-02 upload failure shows an error and does not add a file', async ({
 }) => {
   const filename = 'm0-02-rejected.png';
   await openFiles(page);
-  await page.route('**/admin/v1/file/upload', (route) =>
+  await page.route('**/api/admin/v1/file/upload', (route) =>
     route.fulfill({
       json: { code: 500, message: 'M0-02 simulated upload failure' },
       status: 500,

@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package cdn.admin.service.v1;
+
+import "errors/errors.proto";
+
+// CDN 接口错误；HTTP reason 去掉枚举类型前缀 / CDN API errors; HTTP reasons omit the enum type prefix.
+enum CdnAdminErrorReason {
+  option (errors.default_code) = 500;
+  CDN_ADMIN_ERROR_REASON_UNSPECIFIED = 0;
+  CDN_ADMIN_ERROR_REASON_BAD_REQUEST = 1 [(errors.code) = 400];
+  CDN_ADMIN_ERROR_REASON_IDEMPOTENCY_CONFLICT = 2 [(errors.code) = 409];
+  CDN_ADMIN_ERROR_REASON_IDEMPOTENCY_IN_PROGRESS = 3 [(errors.code) = 409];
+  CDN_ADMIN_ERROR_REASON_CONFLICT_REVISION = 4 [(errors.code) = 409];
+  CDN_ADMIN_ERROR_REASON_INTERNAL_SERVER_ERROR = 5 [(errors.code) = 500];
+}

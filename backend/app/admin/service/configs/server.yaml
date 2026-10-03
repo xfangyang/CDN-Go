@@ -11,6 +11,7 @@ server:
         - "X-Request-ID"
         - "Content-Type"
         - "Authorization"
+        - "Idempotency-Key"
         - "X-Captcha-Id"
         - "X-Captcha-Value"
       methods:

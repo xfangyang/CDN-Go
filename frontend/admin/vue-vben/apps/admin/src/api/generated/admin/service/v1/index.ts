@@ -162,7 +162,7 @@ export function createAccessKeyServiceClient(
 ): AccessKeyService {
   return {
     List(request) {
-      const path = `/admin/v1/access-keys`;
+      const path = `/api/admin/v1/access-keys`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -233,7 +233,7 @@ export function createAccessKeyServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/access-keys/${request.id}`;
+      const path = `/api/admin/v1/access-keys/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.accessKey) {
@@ -256,7 +256,7 @@ export function createAccessKeyServiceClient(
       }) as Promise<access_keyservicev1_AccessKey>;
     },
     Create(request) {
-      const path = `/admin/v1/access-keys`;
+      const path = `/api/admin/v1/access-keys`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'AccessKeyService',
@@ -267,7 +267,7 @@ export function createAccessKeyServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/access-keys/${request.id}`;
+      const path = `/api/admin/v1/access-keys/${request.id}`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -280,7 +280,7 @@ export function createAccessKeyServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/access-keys/${request.id}`;
+      const path = `/api/admin/v1/access-keys/${request.id}`;
       const body = null;
       return transport.unary(path, 'DELETE', body, {
         service: 'AccessKeyService',
@@ -291,7 +291,7 @@ export function createAccessKeyServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/access-keys/${request.id}/secret`;
+      const path = `/api/admin/v1/access-keys/${request.id}/secret`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -301,7 +301,7 @@ export function createAccessKeyServiceClient(
       }) as Promise<access_keyservicev1_CreateAccessKeyResponse>;
     },
     IssueToken(request) {
-      const path = `/admin/v1/access-keys/token`;
+      const path = `/api/admin/v1/access-keys/token`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'AccessKeyService',
@@ -325,7 +325,7 @@ export type pagination_PagingRequest = {
   // 是否不分页，如果为true，则page和pageSize参数无效。
   noPaging?: boolean;
   // 跳过的记录数（从0开始，默认0）
-  offset?: number;
+  offset?: string;
   // 排序条件
   orderBy?: string;
   // 当前页码（从1开始，默认1）
@@ -476,7 +476,7 @@ type wellKnownFieldMask = string;
 // 查询访问凭证列表 - 回应
 export type access_keyservicev1_ListAccessKeyResponse = {
   items: access_keyservicev1_AccessKey[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // OpenAPI 访问凭证（AK/SK）
@@ -691,7 +691,7 @@ export function createAdminPortalServiceClient(
 ): AdminPortalService {
   return {
     GetNavigation(_request) {
-      const path = `/admin/v1/routes`;
+      const path = `/api/admin/v1/routes`;
       const body = null;
       return transport.unary(path, 'GET', body, {
         service: 'AdminPortalService',
@@ -699,7 +699,7 @@ export function createAdminPortalServiceClient(
       }) as Promise<ListRouteResponse>;
     },
     GetMyPermissionCode(_request) {
-      const path = `/admin/v1/perm-codes`;
+      const path = `/api/admin/v1/perm-codes`;
       const body = null;
       return transport.unary(path, 'GET', body, {
         service: 'AdminPortalService',
@@ -707,7 +707,7 @@ export function createAdminPortalServiceClient(
       }) as Promise<ListPermissionCodeResponse>;
     },
     GetInitialContext(_request) {
-      const path = `/admin/v1/initial-context`;
+      const path = `/api/admin/v1/initial-context`;
       const body = null;
       return transport.unary(path, 'GET', body, {
         service: 'AdminPortalService',
@@ -753,7 +753,7 @@ export function createApiServiceClient(
 ): ApiService {
   return {
     List(request) {
-      const path = `/admin/v1/apis`;
+      const path = `/api/admin/v1/apis`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -824,7 +824,7 @@ export function createApiServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/apis/${request.id}`;
+      const path = `/api/admin/v1/apis/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.viewMask) {
@@ -842,7 +842,7 @@ export function createApiServiceClient(
       }) as Promise<permissionservicev1_Api>;
     },
     Create(request) {
-      const path = `/admin/v1/apis`;
+      const path = `/api/admin/v1/apis`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'ApiService',
@@ -853,7 +853,7 @@ export function createApiServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/apis/${request.id}`;
+      const path = `/api/admin/v1/apis/${request.id}`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -866,7 +866,7 @@ export function createApiServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/apis/${request.id}`;
+      const path = `/api/admin/v1/apis/${request.id}`;
       const body = null;
       return transport.unary(path, 'DELETE', body, {
         service: 'ApiService',
@@ -874,7 +874,7 @@ export function createApiServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
     SyncApis(request) {
-      const path = `/admin/v1/apis/sync`;
+      const path = `/api/admin/v1/apis/sync`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'ApiService',
@@ -882,7 +882,7 @@ export function createApiServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
     GetWalkRouteData(_request) {
-      const path = `/admin/v1/apis/walk-route`;
+      const path = `/api/admin/v1/apis/walk-route`;
       const body = null;
       return transport.unary(path, 'GET', body, {
         service: 'ApiService',
@@ -894,7 +894,7 @@ export function createApiServiceClient(
 // 查询列表 - 回应
 export type permissionservicev1_ListApiResponse = {
   items: permissionservicev1_Api[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // API资源
@@ -979,7 +979,7 @@ export function createApiAuditLogServiceClient(
 ): ApiAuditLogService {
   return {
     List(request) {
-      const path = `/admin/v1/api-audit-logs`;
+      const path = `/api/admin/v1/api-audit-logs`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -1050,7 +1050,7 @@ export function createApiAuditLogServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/api-audit-logs/${request.id}`;
+      const path = `/api/admin/v1/api-audit-logs/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.viewMask) {
@@ -1072,7 +1072,7 @@ export function createApiAuditLogServiceClient(
 // 查询API审计日志列表 - 回应
 export type auditservicev1_ListApiAuditLogResponse = {
   items: auditservicev1_ApiAuditLog[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 接口审计日志
@@ -1114,8 +1114,8 @@ export type auditservicev1_GeoLocation = {
   city?: string;
   countryCode?: string;
   isp?: string;
-  latitude?: number;
-  longitude?: number;
+  latitude?: string;
+  longitude?: string;
   province?: string;
 };
 
@@ -1198,7 +1198,7 @@ export function createAuthenticationServiceClient(
 ): AuthenticationService {
   return {
     Login(request) {
-      const path = `/admin/v1/login`;
+      const path = `/api/admin/v1/login`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'AuthenticationService',
@@ -1206,7 +1206,7 @@ export function createAuthenticationServiceClient(
       }) as Promise<authenticationservicev1_LoginResponse>;
     },
     Logout(request) {
-      const path = `/admin/v1/logout`;
+      const path = `/api/admin/v1/logout`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'AuthenticationService',
@@ -1214,7 +1214,7 @@ export function createAuthenticationServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
     ForgotPassword(request) {
-      const path = `/admin/v1/forgot-password`;
+      const path = `/api/admin/v1/forgot-password`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'AuthenticationService',
@@ -1222,7 +1222,7 @@ export function createAuthenticationServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
     ResetPasswordByCode(request) {
-      const path = `/admin/v1/reset-password-by-code`;
+      const path = `/api/admin/v1/reset-password-by-code`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'AuthenticationService',
@@ -1230,7 +1230,7 @@ export function createAuthenticationServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
     RefreshToken(request) {
-      const path = `/admin/v1/refresh-token`;
+      const path = `/api/admin/v1/refresh-token`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'AuthenticationService',
@@ -1238,7 +1238,7 @@ export function createAuthenticationServiceClient(
       }) as Promise<authenticationservicev1_LoginResponse>;
     },
     GenerateCaptcha(_request) {
-      const path = `/admin/v1/captcha`;
+      const path = `/api/admin/v1/captcha`;
       const body = null;
       return transport.unary(path, 'GET', body, {
         service: 'AuthenticationService',
@@ -1246,7 +1246,7 @@ export function createAuthenticationServiceClient(
       }) as Promise<authenticationservicev1_GenerateCaptchaResponse>;
     },
     VerifyCaptcha(request) {
-      const path = `/admin/v1/captcha/verify`;
+      const path = `/api/admin/v1/captcha/verify`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'AuthenticationService',
@@ -1291,13 +1291,13 @@ export type authenticationservicev1_ClientType =
 // 用户后台登录 - 回应
 export type authenticationservicev1_LoginResponse = {
   access_token: string | undefined;
-  expires_in: number | undefined;
+  expires_in: string | undefined;
   id_token?: string;
   // MFA 挑战操作标识：当用户绑定了 MFA 因子且密码校验通过时，服务端不签发 access_token，
   // 而是返回此 operation_id。前端据此跳转 MFA 挑战页，提交 TOTP 验证码到 MFAService.VerifyMFAChallenge。
   // 该字段非空时 access_token 必为空字符串；验证通过后由 VerifyMFAChallenge 返回真 token。
   mfa_operation_id?: string;
-  refresh_expires_in?: number;
+  refresh_expires_in?: string;
   refresh_token?: string;
   scope?: string;
   token_type: authenticationservicev1_TokenType | undefined;
@@ -1363,7 +1363,7 @@ export function createConfigServiceClient(
 ): ConfigService {
   return {
     List(request) {
-      const path = `/admin/v1/configs`;
+      const path = `/api/admin/v1/configs`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -1434,7 +1434,7 @@ export function createConfigServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/configs/${request.id}`;
+      const path = `/api/admin/v1/configs/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.viewMask) {
@@ -1452,7 +1452,7 @@ export function createConfigServiceClient(
       }) as Promise<configservicev1_Config>;
     },
     Create(request) {
-      const path = `/admin/v1/configs`;
+      const path = `/api/admin/v1/configs`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'ConfigService',
@@ -1463,7 +1463,7 @@ export function createConfigServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/configs/${request.id}`;
+      const path = `/api/admin/v1/configs/${request.id}`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -1476,7 +1476,7 @@ export function createConfigServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/configs/${request.id}`;
+      const path = `/api/admin/v1/configs/${request.id}`;
       const body = null;
       return transport.unary(path, 'DELETE', body, {
         service: 'ConfigService',
@@ -1488,7 +1488,7 @@ export function createConfigServiceClient(
 // 查询系统参数列表 - 回应
 export type configservicev1_ListConfigResponse = {
   items: configservicev1_Config[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 系统参数（动态 KV 运行时配置；区别于字典管理的业务枚举，本表只承载平台全局系统开关）
@@ -1602,7 +1602,7 @@ export function createDashboardServiceClient(
 ): DashboardService {
   return {
     GetOverview(_request) {
-      const path = `/admin/v1/dashboard/overview`;
+      const path = `/api/admin/v1/dashboard/overview`;
       const body = null;
       return transport.unary(path, 'GET', body, {
         service: 'DashboardService',
@@ -1610,7 +1610,7 @@ export function createDashboardServiceClient(
       }) as Promise<DashboardOverviewResponse>;
     },
     GetLoginTrend(request) {
-      const path = `/admin/v1/dashboard/login-trend`;
+      const path = `/api/admin/v1/dashboard/login-trend`;
       const body = null;
       const queryParams: string[] = [];
       if (request.days) {
@@ -1628,7 +1628,7 @@ export function createDashboardServiceClient(
       }) as Promise<LoginTrendResponse>;
     },
     GetOperationActionDistribution(_request) {
-      const path = `/admin/v1/dashboard/operation-action-distribution`;
+      const path = `/api/admin/v1/dashboard/operation-action-distribution`;
       const body = null;
       return transport.unary(path, 'GET', body, {
         service: 'DashboardService',
@@ -1636,7 +1636,7 @@ export function createDashboardServiceClient(
       }) as Promise<ActionDistributionResponse>;
     },
     GetLoginStatusDistribution(_request) {
-      const path = `/admin/v1/dashboard/login-status-distribution`;
+      const path = `/api/admin/v1/dashboard/login-status-distribution`;
       const body = null;
       return transport.unary(path, 'GET', body, {
         service: 'DashboardService',
@@ -1662,7 +1662,7 @@ export function createDataAccessAuditLogServiceClient(
 ): DataAccessAuditLogService {
   return {
     List(request) {
-      const path = `/admin/v1/data-access-audit-logs`;
+      const path = `/api/admin/v1/data-access-audit-logs`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -1733,7 +1733,7 @@ export function createDataAccessAuditLogServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/data-access-audit-logs/${request.id}`;
+      const path = `/api/admin/v1/data-access-audit-logs/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.viewMask) {
@@ -1755,7 +1755,7 @@ export function createDataAccessAuditLogServiceClient(
 // 查询数据访问审计日志列表 - 回应
 export type auditservicev1_ListDataAccessAuditLogResponse = {
   items: auditservicev1_DataAccessAuditLog[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 数据访问审计日志
@@ -1850,7 +1850,7 @@ export function createDictEntryServiceClient(
 ): DictEntryService {
   return {
     List(request) {
-      const path = `/admin/v1/dict/entries`;
+      const path = `/api/admin/v1/dict/entries`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -1918,7 +1918,7 @@ export function createDictEntryServiceClient(
       }) as Promise<dictservicev1_ListDictEntryResponse>;
     },
     Create(request) {
-      const path = `/admin/v1/dict/entries`;
+      const path = `/api/admin/v1/dict/entries`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'DictEntryService',
@@ -1929,7 +1929,7 @@ export function createDictEntryServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/dict/entries/${request.id}`;
+      const path = `/api/admin/v1/dict/entries/${request.id}`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -1939,7 +1939,7 @@ export function createDictEntryServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
     Delete(request) {
-      const path = `/admin/v1/dict/entries`;
+      const path = `/api/admin/v1/dict/entries`;
       const body = null;
       const queryParams: string[] = [];
       if (request.ids) {
@@ -1959,7 +1959,7 @@ export function createDictEntryServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
     ListByTypeCode(request) {
-      const path = `/admin/v1/dict/entries/by-type-code`;
+      const path = `/api/admin/v1/dict/entries/by-type-code`;
       const body = null;
       const queryParams: string[] = [];
       if (request.typeCode) {
@@ -1986,7 +1986,7 @@ export function createDictEntryServiceClient(
 // 查询字典项列表 - 回应
 export type dictservicev1_ListDictEntryResponse = {
   items: dictservicev1_DictEntry[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 字典项
@@ -2054,7 +2054,7 @@ export interface DictTypeService {
   Get(
     request: dictservicev1_GetDictTypeRequest,
   ): Promise<dictservicev1_DictType>;
-  /** Alternate HTTP binding #1 of Get: GET /admin/v1/dict/types/code/{code} */
+  /** Alternate HTTP binding #1 of Get: GET /api/admin/v1/dict/types/code/{code} */
   GetAlt1(
     request: dictservicev1_GetDictTypeRequest,
   ): Promise<dictservicev1_DictType>;
@@ -2077,7 +2077,7 @@ export function createDictTypeServiceClient(
 ): DictTypeService {
   return {
     List(request) {
-      const path = `/admin/v1/dict/types`;
+      const path = `/api/admin/v1/dict/types`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -2148,7 +2148,7 @@ export function createDictTypeServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/dict/types/${request.id}`;
+      const path = `/api/admin/v1/dict/types/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.code) {
@@ -2171,12 +2171,12 @@ export function createDictTypeServiceClient(
       }) as Promise<dictservicev1_DictType>;
     },
 
-    // Alternate HTTP binding #1 of Get: GET /admin/v1/dict/types/code/{code}
+    // Alternate HTTP binding #1 of Get: GET /api/admin/v1/dict/types/code/{code}
     GetAlt1(request) {
       if (request.code === undefined || request.code === null) {
         throw new Error('missing required field request.code');
       }
-      const path = `/admin/v1/dict/types/code/${request.code}`;
+      const path = `/api/admin/v1/dict/types/code/${request.code}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.id) {
@@ -2199,7 +2199,7 @@ export function createDictTypeServiceClient(
       }) as Promise<dictservicev1_DictType>;
     },
     Create(request) {
-      const path = `/admin/v1/dict/types`;
+      const path = `/api/admin/v1/dict/types`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'DictTypeService',
@@ -2210,7 +2210,7 @@ export function createDictTypeServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/dict/types/${request.id}`;
+      const path = `/api/admin/v1/dict/types/${request.id}`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -2220,7 +2220,7 @@ export function createDictTypeServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
     Delete(request) {
-      const path = `/admin/v1/dict/types`;
+      const path = `/api/admin/v1/dict/types`;
       const body = null;
       const queryParams: string[] = [];
       if (request.ids) {
@@ -2244,7 +2244,7 @@ export function createDictTypeServiceClient(
 // 查询字典类型列表 - 回应
 export type dictservicev1_ListDictTypeResponse = {
   items: dictservicev1_DictType[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 字典类型
@@ -2318,7 +2318,7 @@ export function createFileServiceClient(
 ): FileService {
   return {
     List(request) {
-      const path = `/admin/v1/files`;
+      const path = `/api/admin/v1/files`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -2389,7 +2389,7 @@ export function createFileServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/files/${request.id}`;
+      const path = `/api/admin/v1/files/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.viewMask) {
@@ -2407,7 +2407,7 @@ export function createFileServiceClient(
       }) as Promise<storageservicev1_File>;
     },
     Create(request) {
-      const path = `/admin/v1/files`;
+      const path = `/api/admin/v1/files`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'FileService',
@@ -2418,7 +2418,7 @@ export function createFileServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/files/${request.id}`;
+      const path = `/api/admin/v1/files/${request.id}`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -2431,7 +2431,7 @@ export function createFileServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/files/${request.id}`;
+      const path = `/api/admin/v1/files/${request.id}`;
       const body = null;
       return transport.unary(path, 'DELETE', body, {
         service: 'FileService',
@@ -2443,7 +2443,7 @@ export function createFileServiceClient(
 // 查询列表 - 回应
 export type storageservicev1_ListFileResponse = {
   items: storageservicev1_File[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 文件
@@ -2464,7 +2464,7 @@ export type storageservicev1_File = {
   linkUrl?: string;
   provider?: storageservicev1_OSSProvider;
   saveFileName?: string;
-  size?: number;
+  size?: string;
   sizeFormat?: string;
   tenantId?: number;
   tenantName?: string;
@@ -2529,7 +2529,7 @@ export function createFileTransferServiceClient(
 ): FileTransferService {
   return {
     DownloadFile(request) {
-      const path = `/admin/v1/file/download`;
+      const path = `/api/admin/v1/file/download`;
       const body = null;
       const queryParams: string[] = [];
       if (request.fileId) {
@@ -2597,7 +2597,7 @@ export function createFileTransferServiceClient(
       }) as Promise<storageservicev1_DownloadFileResponse>;
     },
     PutUploadFile(request) {
-      const path = `/admin/v1/file/upload`;
+      const path = `/api/admin/v1/file/upload`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'PUT', body, {
         service: 'FileTransferService',
@@ -2605,7 +2605,7 @@ export function createFileTransferServiceClient(
       }) as Promise<storageservicev1_UploadFileResponse>;
     },
     PostUploadFile(request) {
-      const path = `/admin/v1/file/upload`;
+      const path = `/api/admin/v1/file/upload`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'FileTransferService',
@@ -2622,9 +2622,9 @@ export type storageservicev1_DownloadFileRequest = {
   fileId?: number;
   preferPresignedUrl?: boolean;
   presignExpireSeconds?: number;
-  rangeEnd?: number;
+  rangeEnd?: string;
   // 可选的分段下载范围（闭区间 start，开区间 end；为 0/0 表示全量）
-  rangeStart?: number;
+  rangeStart?: string;
   storageObject?: storageservicev1_StorageObject;
 };
 
@@ -2641,7 +2641,7 @@ export type storageservicev1_DownloadFileResponse = {
   downloadUrl?: string;
   file?: string;
   mime: string | undefined;
-  size: number | undefined;
+  size: string | undefined;
   sourceFileName: string | undefined;
   storagePath: string | undefined;
   updatedAt?: wellKnownTimestamp;
@@ -2651,7 +2651,7 @@ export type storageservicev1_UploadFileRequest = {
   file?: string;
   mime?: string;
   presign?: storageservicev1_PresignOption;
-  size?: number;
+  size?: string;
   sourceFileName?: string;
   storageObject: storageservicev1_StorageObject | undefined;
 };
@@ -2703,7 +2703,7 @@ export function createInternalMessageServiceClient(
 ): InternalMessageService {
   return {
     ListMessage(request) {
-      const path = `/admin/v1/internal-message/messages`;
+      const path = `/api/admin/v1/internal-message/messages`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -2774,7 +2774,7 @@ export function createInternalMessageServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/internal-message/messages/${request.id}`;
+      const path = `/api/admin/v1/internal-message/messages/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.viewMask) {
@@ -2795,7 +2795,7 @@ export function createInternalMessageServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/internal-message/messages/${request.id}`;
+      const path = `/api/admin/v1/internal-message/messages/${request.id}`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -2808,7 +2808,7 @@ export function createInternalMessageServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/internal-message/messages/${request.id}`;
+      const path = `/api/admin/v1/internal-message/messages/${request.id}`;
       const body = null;
       return transport.unary(path, 'DELETE', body, {
         service: 'InternalMessageService',
@@ -2816,7 +2816,7 @@ export function createInternalMessageServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
     SendMessage(request) {
-      const path = `/admin/v1/internal-message/send`;
+      const path = `/api/admin/v1/internal-message/send`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'InternalMessageService',
@@ -2824,7 +2824,7 @@ export function createInternalMessageServiceClient(
       }) as Promise<internal_messageservicev1_SendMessageResponse>;
     },
     RevokeMessage(request) {
-      const path = `/admin/v1/internal-message/revoke`;
+      const path = `/api/admin/v1/internal-message/revoke`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'InternalMessageService',
@@ -2836,7 +2836,7 @@ export function createInternalMessageServiceClient(
 // 查询站内信消息列表 - 回应
 export type internal_messageservicev1_ListInternalMessageResponse = {
   items: internal_messageservicev1_InternalMessage[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 站内信消息
@@ -2945,7 +2945,7 @@ export function createInternalMessageCategoryServiceClient(
 ): InternalMessageCategoryService {
   return {
     List(request) {
-      const path = `/admin/v1/internal-message/categories`;
+      const path = `/api/admin/v1/internal-message/categories`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -3016,7 +3016,7 @@ export function createInternalMessageCategoryServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/internal-message/categories/${request.id}`;
+      const path = `/api/admin/v1/internal-message/categories/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.viewMask) {
@@ -3034,7 +3034,7 @@ export function createInternalMessageCategoryServiceClient(
       }) as Promise<internal_messageservicev1_InternalMessageCategory>;
     },
     Create(request) {
-      const path = `/admin/v1/internal-message/categories`;
+      const path = `/api/admin/v1/internal-message/categories`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'InternalMessageCategoryService',
@@ -3045,7 +3045,7 @@ export function createInternalMessageCategoryServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/internal-message/categories/${request.id}`;
+      const path = `/api/admin/v1/internal-message/categories/${request.id}`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -3058,7 +3058,7 @@ export function createInternalMessageCategoryServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/internal-message/categories/${request.id}`;
+      const path = `/api/admin/v1/internal-message/categories/${request.id}`;
       const body = null;
       return transport.unary(path, 'DELETE', body, {
         service: 'InternalMessageCategoryService',
@@ -3070,7 +3070,7 @@ export function createInternalMessageCategoryServiceClient(
 // 查询站内信消息分类列表 - 回应
 export type internal_messageservicev1_ListInternalMessageCategoryResponse = {
   items: internal_messageservicev1_InternalMessageCategory[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 站内信消息分类
@@ -3140,7 +3140,7 @@ export function createInternalMessageRecipientServiceClient(
 ): InternalMessageRecipientService {
   return {
     ListUserInbox(request) {
-      const path = `/admin/v1/internal-message/inbox`;
+      const path = `/api/admin/v1/internal-message/inbox`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -3208,7 +3208,7 @@ export function createInternalMessageRecipientServiceClient(
       }) as Promise<internal_messageservicev1_ListUserInboxResponse>;
     },
     DeleteNotificationFromInbox(request) {
-      const path = `/admin/v1/internal-message/inbox/delete`;
+      const path = `/api/admin/v1/internal-message/inbox/delete`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'InternalMessageRecipientService',
@@ -3216,7 +3216,7 @@ export function createInternalMessageRecipientServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
     MarkNotificationAsRead(request) {
-      const path = `/admin/v1/internal-message/read`;
+      const path = `/api/admin/v1/internal-message/read`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'InternalMessageRecipientService',
@@ -3224,7 +3224,7 @@ export function createInternalMessageRecipientServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
     MarkNotificationsStatus(request) {
-      const path = `/admin/v1/internal-message/status`;
+      const path = `/api/admin/v1/internal-message/status`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'InternalMessageRecipientService',
@@ -3235,7 +3235,7 @@ export function createInternalMessageRecipientServiceClient(
 }
 export type internal_messageservicev1_ListUserInboxResponse = {
   items: internal_messageservicev1_InternalMessageRecipient[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 站内信消息用户接收信息
@@ -3319,7 +3319,7 @@ export function createLanguageServiceClient(
 ): LanguageService {
   return {
     List(request) {
-      const path = `/admin/v1/dict/langs`;
+      const path = `/api/admin/v1/dict/langs`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -3390,7 +3390,7 @@ export function createLanguageServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/dict/langs/${request.id}`;
+      const path = `/api/admin/v1/dict/langs/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.code) {
@@ -3413,7 +3413,7 @@ export function createLanguageServiceClient(
       }) as Promise<dictservicev1_Language>;
     },
     Create(request) {
-      const path = `/admin/v1/dict/langs`;
+      const path = `/api/admin/v1/dict/langs`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'LanguageService',
@@ -3424,7 +3424,7 @@ export function createLanguageServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/dict/langs/${request.id}`;
+      const path = `/api/admin/v1/dict/langs/${request.id}`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -3434,7 +3434,7 @@ export function createLanguageServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
     Delete(request) {
-      const path = `/admin/v1/dict/langs`;
+      const path = `/api/admin/v1/dict/langs`;
       const body = null;
       const queryParams: string[] = [];
       if (request.id) {
@@ -3452,7 +3452,7 @@ export function createLanguageServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
     BatchCreate(request) {
-      const path = `/admin/v1/dict/langs/batch`;
+      const path = `/api/admin/v1/dict/langs/batch`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'LanguageService',
@@ -3464,7 +3464,7 @@ export function createLanguageServiceClient(
 // 语言列表 - 答复
 export type dictservicev1_ListLanguageResponse = {
   items: dictservicev1_Language[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 语言
@@ -3530,7 +3530,7 @@ export function createLoginAuditLogServiceClient(
 ): LoginAuditLogService {
   return {
     List(request) {
-      const path = `/admin/v1/login-audit-logs`;
+      const path = `/api/admin/v1/login-audit-logs`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -3601,7 +3601,7 @@ export function createLoginAuditLogServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/login-audit-logs/${request.id}`;
+      const path = `/api/admin/v1/login-audit-logs/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.viewMask) {
@@ -3623,7 +3623,7 @@ export function createLoginAuditLogServiceClient(
 // 查询登录审计日志列表 - 回应
 export type auditservicev1_ListLoginAuditLogResponse = {
   items: auditservicev1_LoginAuditLog[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 登录审计日志
@@ -3717,7 +3717,7 @@ export function createLoginPolicyServiceClient(
 ): LoginPolicyService {
   return {
     List(request) {
-      const path = `/admin/v1/login-policies`;
+      const path = `/api/admin/v1/login-policies`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -3788,7 +3788,7 @@ export function createLoginPolicyServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/login-policies/${request.id}`;
+      const path = `/api/admin/v1/login-policies/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.viewMask) {
@@ -3806,7 +3806,7 @@ export function createLoginPolicyServiceClient(
       }) as Promise<authenticationservicev1_LoginPolicy>;
     },
     Create(request) {
-      const path = `/admin/v1/login-policies`;
+      const path = `/api/admin/v1/login-policies`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'LoginPolicyService',
@@ -3817,7 +3817,7 @@ export function createLoginPolicyServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/login-policies/${request.id}`;
+      const path = `/api/admin/v1/login-policies/${request.id}`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -3830,7 +3830,7 @@ export function createLoginPolicyServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/login-policies/${request.id}`;
+      const path = `/api/admin/v1/login-policies/${request.id}`;
       const body = null;
       return transport.unary(path, 'DELETE', body, {
         service: 'LoginPolicyService',
@@ -3842,7 +3842,7 @@ export function createLoginPolicyServiceClient(
 // 查询登录策略列表 - 回应
 export type authenticationservicev1_ListLoginPolicyResponse = {
   items: authenticationservicev1_LoginPolicy[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 登录策略
@@ -3935,7 +3935,7 @@ export function createMenuServiceClient(
 ): MenuService {
   return {
     List(request) {
-      const path = `/admin/v1/menus`;
+      const path = `/api/admin/v1/menus`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -4006,7 +4006,7 @@ export function createMenuServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/menus/${request.id}`;
+      const path = `/api/admin/v1/menus/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.viewMask) {
@@ -4024,7 +4024,7 @@ export function createMenuServiceClient(
       }) as Promise<permissionservicev1_Menu>;
     },
     Create(request) {
-      const path = `/admin/v1/menus`;
+      const path = `/api/admin/v1/menus`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'MenuService',
@@ -4035,7 +4035,7 @@ export function createMenuServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/menus/${request.id}`;
+      const path = `/api/admin/v1/menus/${request.id}`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -4048,7 +4048,7 @@ export function createMenuServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/menus/${request.id}`;
+      const path = `/api/admin/v1/menus/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.operatorId) {
@@ -4066,7 +4066,7 @@ export function createMenuServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
     SyncMenus(request) {
-      const path = `/admin/v1/menus/sync`;
+      const path = `/api/admin/v1/menus/sync`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'MenuService',
@@ -4078,7 +4078,7 @@ export function createMenuServiceClient(
 // 查询菜单列表 - 回应
 export type permissionservicev1_ListMenuResponse = {
   items: permissionservicev1_Menu[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 菜单
@@ -4209,7 +4209,7 @@ export function createMfaServiceClient(
 ): MfaService {
   return {
     GetMFAStatus(request) {
-      const path = `/admin/v1/mfa/status`;
+      const path = `/api/admin/v1/mfa/status`;
       const body = null;
       const queryParams: string[] = [];
       if (request.userId) {
@@ -4227,7 +4227,7 @@ export function createMfaServiceClient(
       }) as Promise<authenticationservicev1_GetMFAStatusResponse>;
     },
     ListEnrolledMethods(request) {
-      const path = `/admin/v1/mfa/methods`;
+      const path = `/api/admin/v1/mfa/methods`;
       const body = null;
       const queryParams: string[] = [];
       if (request.userId) {
@@ -4245,7 +4245,7 @@ export function createMfaServiceClient(
       }) as Promise<authenticationservicev1_ListEnrolledMethodsResponse>;
     },
     StartEnrollMethod(request) {
-      const path = `/admin/v1/mfa/enroll/start`;
+      const path = `/api/admin/v1/mfa/enroll/start`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'MfaService',
@@ -4253,7 +4253,7 @@ export function createMfaServiceClient(
       }) as Promise<authenticationservicev1_StartEnrollMethodResponse>;
     },
     ConfirmEnrollMethod(request) {
-      const path = `/admin/v1/mfa/enroll/confirm`;
+      const path = `/api/admin/v1/mfa/enroll/confirm`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'MfaService',
@@ -4261,7 +4261,7 @@ export function createMfaServiceClient(
       }) as Promise<authenticationservicev1_ConfirmEnrollMethodResponse>;
     },
     DisableMFA(request) {
-      const path = `/admin/v1/mfa/disable`;
+      const path = `/api/admin/v1/mfa/disable`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'MfaService',
@@ -4272,7 +4272,7 @@ export function createMfaServiceClient(
       if (request.credentialId === undefined || request.credentialId === null) {
         throw new Error('missing required field request.credential_id');
       }
-      const path = `/admin/v1/mfa/${request.credentialId}`;
+      const path = `/api/admin/v1/mfa/${request.credentialId}`;
       const body = null;
       return transport.unary(path, 'DELETE', body, {
         service: 'MfaService',
@@ -4280,7 +4280,7 @@ export function createMfaServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
     VerifyMFAChallenge(request) {
-      const path = `/admin/v1/mfa/verify`;
+      const path = `/api/admin/v1/mfa/verify`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'MfaService',
@@ -4448,7 +4448,7 @@ export function createNotificationServiceClient(
 ): NotificationService {
   return {
     ListNotificationDelivery(request) {
-      const path = `/admin/v1/notification-deliveries`;
+      const path = `/api/admin/v1/notification-deliveries`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -4519,7 +4519,7 @@ export function createNotificationServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/notification-deliveries/${request.id}`;
+      const path = `/api/admin/v1/notification-deliveries/${request.id}`;
       const body = null;
       return transport.unary(path, 'GET', body, {
         service: 'NotificationService',
@@ -4531,7 +4531,7 @@ export function createNotificationServiceClient(
 // 查询投递台账列表 - 回应
 export type notificationservicev1_ListNotificationDeliveryResponse = {
   items: notificationservicev1_NotificationDelivery[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 一条通知 × 一个渠道 × 一个收件人 = 一行投递台账
@@ -4624,7 +4624,7 @@ export function createNotificationChannelServiceClient(
 ): NotificationChannelService {
   return {
     ListNotificationChannel(request) {
-      const path = `/admin/v1/notification-channels`;
+      const path = `/api/admin/v1/notification-channels`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -4695,7 +4695,7 @@ export function createNotificationChannelServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/notification-channels/${request.id}`;
+      const path = `/api/admin/v1/notification-channels/${request.id}`;
       const body = null;
       return transport.unary(path, 'GET', body, {
         service: 'NotificationChannelService',
@@ -4703,7 +4703,7 @@ export function createNotificationChannelServiceClient(
       }) as Promise<notification_channelservicev1_NotificationChannel>;
     },
     CreateNotificationChannel(request) {
-      const path = `/admin/v1/notification-channels`;
+      const path = `/api/admin/v1/notification-channels`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'NotificationChannelService',
@@ -4714,7 +4714,7 @@ export function createNotificationChannelServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/notification-channels/${request.id}`;
+      const path = `/api/admin/v1/notification-channels/${request.id}`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -4727,7 +4727,7 @@ export function createNotificationChannelServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/notification-channels/${request.id}`;
+      const path = `/api/admin/v1/notification-channels/${request.id}`;
       const body = null;
       return transport.unary(path, 'DELETE', body, {
         service: 'NotificationChannelService',
@@ -4738,7 +4738,7 @@ export function createNotificationChannelServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/notification-channels/${request.id}/send-test-email`;
+      const path = `/api/admin/v1/notification-channels/${request.id}/send-test-email`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -4752,7 +4752,7 @@ export function createNotificationChannelServiceClient(
 // 查询通知渠道列表 - 回应
 export type notification_channelservicev1_ListNotificationChannelResponse = {
   items: notification_channelservicev1_NotificationChannel[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 通知渠道
@@ -4876,7 +4876,7 @@ export function createNotificationRuleServiceClient(
 ): NotificationRuleService {
   return {
     ListNotificationRule(request) {
-      const path = `/admin/v1/notification-rules`;
+      const path = `/api/admin/v1/notification-rules`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -4947,7 +4947,7 @@ export function createNotificationRuleServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/notification-rules/${request.id}`;
+      const path = `/api/admin/v1/notification-rules/${request.id}`;
       const body = null;
       return transport.unary(path, 'GET', body, {
         service: 'NotificationRuleService',
@@ -4955,7 +4955,7 @@ export function createNotificationRuleServiceClient(
       }) as Promise<notificationservicev1_NotificationRule>;
     },
     CreateNotificationRule(request) {
-      const path = `/admin/v1/notification-rules`;
+      const path = `/api/admin/v1/notification-rules`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'NotificationRuleService',
@@ -4966,7 +4966,7 @@ export function createNotificationRuleServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/notification-rules/${request.id}`;
+      const path = `/api/admin/v1/notification-rules/${request.id}`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -4979,7 +4979,7 @@ export function createNotificationRuleServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/notification-rules/${request.id}`;
+      const path = `/api/admin/v1/notification-rules/${request.id}`;
       const body = null;
       return transport.unary(path, 'DELETE', body, {
         service: 'NotificationRuleService',
@@ -4990,7 +4990,7 @@ export function createNotificationRuleServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/notification-rules/${request.id}/test-dispatch`;
+      const path = `/api/admin/v1/notification-rules/${request.id}/test-dispatch`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -5004,7 +5004,7 @@ export function createNotificationRuleServiceClient(
 // 查询路由规则列表 - 回应
 export type notificationservicev1_ListNotificationRuleResponse = {
   items: notificationservicev1_NotificationRule[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 一条业务事件类型 → 一行规则（event_type 唯一）
@@ -5088,7 +5088,7 @@ export function createOnlineSessionServiceClient(
 ): OnlineSessionService {
   return {
     ListOnlineSession(request) {
-      const path = `/admin/v1/online-session/sessions`;
+      const path = `/api/admin/v1/online-session/sessions`;
       const body = null;
       const queryParams: string[] = [];
       if (request.keyword) {
@@ -5116,7 +5116,7 @@ export function createOnlineSessionServiceClient(
       }) as Promise<online_sessionservicev1_ListOnlineSessionResponse>;
     },
     ForceLogoutSession(request) {
-      const path = `/admin/v1/online-session/force-logout`;
+      const path = `/api/admin/v1/online-session/force-logout`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'OnlineSessionService',
@@ -5124,7 +5124,7 @@ export function createOnlineSessionServiceClient(
       }) as Promise<online_sessionservicev1_ForceLogoutSessionResponse>;
     },
     ListMyOnlineSession(_request) {
-      const path = `/admin/v1/online-session/my-sessions`;
+      const path = `/api/admin/v1/online-session/my-sessions`;
       const body = null;
       return transport.unary(path, 'GET', body, {
         service: 'OnlineSessionService',
@@ -5132,7 +5132,7 @@ export function createOnlineSessionServiceClient(
       }) as Promise<online_sessionservicev1_ListOnlineSessionResponse>;
     },
     RevokeMyOnlineSession(request) {
-      const path = `/admin/v1/online-session/my-sessions/revoke`;
+      const path = `/api/admin/v1/online-session/my-sessions/revoke`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'OnlineSessionService',
@@ -5154,7 +5154,7 @@ export type online_sessionservicev1_ListOnlineSessionRequest = {
 // 查询在线会话列表 - 回应
 export type online_sessionservicev1_ListOnlineSessionResponse = {
   items: online_sessionservicev1_OnlineSession[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 在线会话
@@ -5215,7 +5215,7 @@ export function createOperationAuditLogServiceClient(
 ): OperationAuditLogService {
   return {
     List(request) {
-      const path = `/admin/v1/operation-audit-logs`;
+      const path = `/api/admin/v1/operation-audit-logs`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -5286,7 +5286,7 @@ export function createOperationAuditLogServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/operation-audit-logs/${request.id}`;
+      const path = `/api/admin/v1/operation-audit-logs/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.viewMask) {
@@ -5308,7 +5308,7 @@ export function createOperationAuditLogServiceClient(
 // 查询操作审计日志列表 - 回应
 export type auditservicev1_ListOperationAuditLogResponse = {
   items: auditservicev1_OperationAuditLog[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 操作审计日志
@@ -5382,7 +5382,7 @@ export function createOrgUnitServiceClient(
 ): OrgUnitService {
   return {
     List(request) {
-      const path = `/admin/v1/org-units`;
+      const path = `/api/admin/v1/org-units`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -5453,7 +5453,7 @@ export function createOrgUnitServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/org-units/${request.id}`;
+      const path = `/api/admin/v1/org-units/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.viewMask) {
@@ -5471,7 +5471,7 @@ export function createOrgUnitServiceClient(
       }) as Promise<identityservicev1_OrgUnit>;
     },
     Create(request) {
-      const path = `/admin/v1/org-units`;
+      const path = `/api/admin/v1/org-units`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'OrgUnitService',
@@ -5482,7 +5482,7 @@ export function createOrgUnitServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/org-units/${request.id}`;
+      const path = `/api/admin/v1/org-units/${request.id}`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -5495,7 +5495,7 @@ export function createOrgUnitServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/org-units/${request.id}`;
+      const path = `/api/admin/v1/org-units/${request.id}`;
       const body = null;
       return transport.unary(path, 'DELETE', body, {
         service: 'OrgUnitService',
@@ -5507,7 +5507,7 @@ export function createOrgUnitServiceClient(
 // 获取组织单元列表 - 答复
 export type identityservicev1_ListOrgUnitResponse = {
   items: identityservicev1_OrgUnit[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 组织单元
@@ -5627,7 +5627,7 @@ export function createPermissionServiceClient(
 ): PermissionService {
   return {
     List(request) {
-      const path = `/admin/v1/permissions`;
+      const path = `/api/admin/v1/permissions`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -5698,7 +5698,7 @@ export function createPermissionServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/permissions/${request.id}`;
+      const path = `/api/admin/v1/permissions/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.code) {
@@ -5721,7 +5721,7 @@ export function createPermissionServiceClient(
       }) as Promise<permissionservicev1_Permission>;
     },
     Create(request) {
-      const path = `/admin/v1/permissions`;
+      const path = `/api/admin/v1/permissions`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'PermissionService',
@@ -5732,7 +5732,7 @@ export function createPermissionServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/permissions/${request.id}`;
+      const path = `/api/admin/v1/permissions/${request.id}`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -5745,7 +5745,7 @@ export function createPermissionServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/permissions/${request.id}`;
+      const path = `/api/admin/v1/permissions/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.code) {
@@ -5768,7 +5768,7 @@ export function createPermissionServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
     SyncPermissions(request) {
-      const path = `/admin/v1/permissions/sync:perms`;
+      const path = `/api/admin/v1/permissions/sync:perms`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'PermissionService',
@@ -5780,7 +5780,7 @@ export function createPermissionServiceClient(
 // 查询列表 - 回应
 export type permissionservicev1_ListPermissionResponse = {
   items: permissionservicev1_Permission[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 权限点
@@ -5850,7 +5850,7 @@ export function createPermissionAuditLogServiceClient(
 ): PermissionAuditLogService {
   return {
     List(request) {
-      const path = `/admin/v1/permission-audit-logs`;
+      const path = `/api/admin/v1/permission-audit-logs`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -5921,7 +5921,7 @@ export function createPermissionAuditLogServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/permission-audit-logs/${request.id}`;
+      const path = `/api/admin/v1/permission-audit-logs/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.viewMask) {
@@ -5943,7 +5943,7 @@ export function createPermissionAuditLogServiceClient(
 // 查询权限变更审计日志列表 - 回应
 export type auditservicev1_ListPermissionAuditLogResponse = {
   items: auditservicev1_PermissionAuditLog[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 权限变更审计日志
@@ -6019,7 +6019,7 @@ export function createPermissionGroupServiceClient(
 ): PermissionGroupService {
   return {
     List(request) {
-      const path = `/admin/v1/permission-groups`;
+      const path = `/api/admin/v1/permission-groups`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -6090,7 +6090,7 @@ export function createPermissionGroupServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/permission-groups/${request.id}`;
+      const path = `/api/admin/v1/permission-groups/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.viewMask) {
@@ -6108,7 +6108,7 @@ export function createPermissionGroupServiceClient(
       }) as Promise<permissionservicev1_PermissionGroup>;
     },
     Create(request) {
-      const path = `/admin/v1/permission-groups`;
+      const path = `/api/admin/v1/permission-groups`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'PermissionGroupService',
@@ -6119,7 +6119,7 @@ export function createPermissionGroupServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/permission-groups/${request.id}`;
+      const path = `/api/admin/v1/permission-groups/${request.id}`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -6132,7 +6132,7 @@ export function createPermissionGroupServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/permission-groups/${request.id}`;
+      const path = `/api/admin/v1/permission-groups/${request.id}`;
       const body = null;
       return transport.unary(path, 'DELETE', body, {
         service: 'PermissionGroupService',
@@ -6144,7 +6144,7 @@ export function createPermissionGroupServiceClient(
 // 查询列表 - 回应
 export type permissionservicev1_ListPermissionGroupResponse = {
   items: permissionservicev1_PermissionGroup[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 权限组
@@ -6223,7 +6223,7 @@ export function createPlanServiceClient(
 ): PlanService {
   return {
     List(request) {
-      const path = `/admin/v1/plans`;
+      const path = `/api/admin/v1/plans`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -6294,7 +6294,7 @@ export function createPlanServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/plans/${request.id}`;
+      const path = `/api/admin/v1/plans/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.viewMask) {
@@ -6312,7 +6312,7 @@ export function createPlanServiceClient(
       }) as Promise<identityservicev1_Plan>;
     },
     Create(request) {
-      const path = `/admin/v1/plans`;
+      const path = `/api/admin/v1/plans`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'PlanService',
@@ -6323,7 +6323,7 @@ export function createPlanServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/plans/${request.id}`;
+      const path = `/api/admin/v1/plans/${request.id}`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -6333,7 +6333,7 @@ export function createPlanServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
     Delete(request) {
-      const path = `/admin/v1/plans`;
+      const path = `/api/admin/v1/plans`;
       const body = null;
       const queryParams: string[] = [];
       if (request.id) {
@@ -6355,7 +6355,7 @@ export function createPlanServiceClient(
 // 套餐列表 - 答复
 export type identityservicev1_ListPlanResponse = {
   items: identityservicev1_Plan[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 套餐
@@ -6440,7 +6440,7 @@ export function createPlanModuleServiceClient(
 ): PlanModuleService {
   return {
     List(request) {
-      const path = `/admin/v1/plan-modules`;
+      const path = `/api/admin/v1/plan-modules`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -6511,7 +6511,7 @@ export function createPlanModuleServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/plan-modules/${request.id}`;
+      const path = `/api/admin/v1/plan-modules/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.viewMask) {
@@ -6529,7 +6529,7 @@ export function createPlanModuleServiceClient(
       }) as Promise<identityservicev1_PlanModule>;
     },
     Create(request) {
-      const path = `/admin/v1/plan-modules`;
+      const path = `/api/admin/v1/plan-modules`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'PlanModuleService',
@@ -6540,7 +6540,7 @@ export function createPlanModuleServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/plan-modules/${request.id}`;
+      const path = `/api/admin/v1/plan-modules/${request.id}`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -6550,7 +6550,7 @@ export function createPlanModuleServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
     Delete(request) {
-      const path = `/admin/v1/plan-modules`;
+      const path = `/api/admin/v1/plan-modules`;
       const body = null;
       const queryParams: string[] = [];
       if (request.id) {
@@ -6572,7 +6572,7 @@ export function createPlanModuleServiceClient(
 // 套餐模块列表 - 答复
 export type identityservicev1_ListPlanModuleResponse = {
   items: identityservicev1_PlanModule[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 套餐模块
@@ -6637,7 +6637,7 @@ export function createPlanQuotaServiceClient(
 ): PlanQuotaService {
   return {
     List(request) {
-      const path = `/admin/v1/plan-quotas`;
+      const path = `/api/admin/v1/plan-quotas`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -6705,7 +6705,7 @@ export function createPlanQuotaServiceClient(
       }) as Promise<identityservicev1_ListPlanQuotaResponse>;
     },
     Create(request) {
-      const path = `/admin/v1/plan-quotas`;
+      const path = `/api/admin/v1/plan-quotas`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'PlanQuotaService',
@@ -6716,7 +6716,7 @@ export function createPlanQuotaServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/plan-quotas/${request.id}`;
+      const path = `/api/admin/v1/plan-quotas/${request.id}`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -6726,7 +6726,7 @@ export function createPlanQuotaServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
     Delete(request) {
-      const path = `/admin/v1/plan-quotas`;
+      const path = `/api/admin/v1/plan-quotas`;
       const body = null;
       const queryParams: string[] = [];
       if (request.id) {
@@ -6748,7 +6748,7 @@ export function createPlanQuotaServiceClient(
 // 套餐配额列表 - 答复
 export type identityservicev1_ListPlanQuotaResponse = {
   items: identityservicev1_PlanQuota[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 套餐配额
@@ -6760,7 +6760,7 @@ export type identityservicev1_PlanQuota = {
   id?: number;
   planId?: number;
   quotaType?: identityservicev1_PlanQuota_QuotaType;
-  quotaValue?: number;
+  quotaValue?: string;
   updatedAt?: wellKnownTimestamp;
   updatedBy?: number;
 };
@@ -6806,7 +6806,7 @@ export function createPolicyEvaluationLogServiceClient(
 ): PolicyEvaluationLogService {
   return {
     List(request) {
-      const path = `/admin/v1/policy-evaluation-logs`;
+      const path = `/api/admin/v1/policy-evaluation-logs`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -6877,7 +6877,7 @@ export function createPolicyEvaluationLogServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/policy-evaluation-logs/${request.id}`;
+      const path = `/api/admin/v1/policy-evaluation-logs/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.viewMask) {
@@ -6899,7 +6899,7 @@ export function createPolicyEvaluationLogServiceClient(
 // 查询策略评估日志列表 - 回应
 export type permissionservicev1_ListPolicyEvaluationLogResponse = {
   items: permissionservicev1_PolicyEvaluationLog[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 策略评估日志
@@ -6958,7 +6958,7 @@ export function createPositionServiceClient(
 ): PositionService {
   return {
     List(request) {
-      const path = `/admin/v1/positions`;
+      const path = `/api/admin/v1/positions`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -7029,7 +7029,7 @@ export function createPositionServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/positions/${request.id}`;
+      const path = `/api/admin/v1/positions/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.name) {
@@ -7057,7 +7057,7 @@ export function createPositionServiceClient(
       }) as Promise<identityservicev1_Position>;
     },
     Create(request) {
-      const path = `/admin/v1/positions`;
+      const path = `/api/admin/v1/positions`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'PositionService',
@@ -7068,7 +7068,7 @@ export function createPositionServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/positions/${request.id}`;
+      const path = `/api/admin/v1/positions/${request.id}`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -7081,7 +7081,7 @@ export function createPositionServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/positions/${request.id}`;
+      const path = `/api/admin/v1/positions/${request.id}`;
       const body = null;
       return transport.unary(path, 'DELETE', body, {
         service: 'PositionService',
@@ -7093,7 +7093,7 @@ export function createPositionServiceClient(
 // 获取职位列表 - 答复
 export type identityservicev1_ListPositionResponse = {
   items: identityservicev1_Position[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 职位
@@ -7178,7 +7178,7 @@ export function createRedisCacheMonitorServiceClient(
 ): RedisCacheMonitorService {
   return {
     Get(_request) {
-      const path = `/admin/v1/redis-cache-monitor`;
+      const path = `/api/admin/v1/redis-cache-monitor`;
       const body = null;
       return transport.unary(path, 'GET', body, {
         service: 'RedisCacheMonitorService',
@@ -7193,7 +7193,7 @@ export type redis_cacheservicev1_GetRedisCacheMonitorRequest = {
 
 // Redis缓存监控信息
 export type redis_cacheservicev1_RedisCacheMonitorInfo = {
-  dbSize: number | undefined;
+  dbSize: string | undefined;
   sections: redis_cacheservicev1_InfoSection[] | undefined;
   slowlog: redis_cacheservicev1_SlowLogEntry[] | undefined;
 };
@@ -7216,8 +7216,8 @@ export type redis_cacheservicev1_SlowLogEntry = {
   clientAddr: string | undefined;
   clientName: string | undefined;
   createdAt: undefined | wellKnownTimestamp;
-  durationUsec: number | undefined;
-  id: number | undefined;
+  durationUsec: string | undefined;
+  id: string | undefined;
 };
 
 // 角色管理服务
@@ -7249,7 +7249,7 @@ export function createRoleServiceClient(
 ): RoleService {
   return {
     List(request) {
-      const path = `/admin/v1/roles`;
+      const path = `/api/admin/v1/roles`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -7320,7 +7320,7 @@ export function createRoleServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/roles/${request.id}`;
+      const path = `/api/admin/v1/roles/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.name) {
@@ -7348,7 +7348,7 @@ export function createRoleServiceClient(
       }) as Promise<permissionservicev1_Role>;
     },
     Create(request) {
-      const path = `/admin/v1/roles`;
+      const path = `/api/admin/v1/roles`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'RoleService',
@@ -7359,7 +7359,7 @@ export function createRoleServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/roles/${request.id}`;
+      const path = `/api/admin/v1/roles/${request.id}`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -7372,7 +7372,7 @@ export function createRoleServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/roles/${request.id}`;
+      const path = `/api/admin/v1/roles/${request.id}`;
       const body = null;
       return transport.unary(path, 'DELETE', body, {
         service: 'RoleService',
@@ -7384,7 +7384,7 @@ export function createRoleServiceClient(
 // 角色列表 - 答复
 export type permissionservicev1_ListRoleResponse = {
   items: permissionservicev1_Role[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 角色
@@ -7473,7 +7473,7 @@ export function createServerMonitorServiceClient(
 ): ServerMonitorService {
   return {
     Get(_request) {
-      const path = `/admin/v1/server-monitor`;
+      const path = `/api/admin/v1/server-monitor`;
       const body = null;
       return transport.unary(path, 'GET', body, {
         service: 'ServerMonitorService',
@@ -7497,11 +7497,11 @@ export type server_monitorservicev1_ServerMonitorInfo = {
 // Go 运行时信息
 export type server_monitorservicev1_GoRuntimeInfo = {
   gcCycles?: number;
-  memAllocBytes?: number;
-  memSysBytes?: number;
+  memAllocBytes?: string;
+  memSysBytes?: string;
   numGoroutine?: number;
   startedAt?: wellKnownTimestamp;
-  uptimeSeconds?: number;
+  uptimeSeconds?: string;
   version?: string;
 };
 
@@ -7569,7 +7569,7 @@ export function createTenantServiceClient(
 ): TenantService {
   return {
     List(request) {
-      const path = `/admin/v1/tenants`;
+      const path = `/api/admin/v1/tenants`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -7640,7 +7640,7 @@ export function createTenantServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/tenants/${request.id}`;
+      const path = `/api/admin/v1/tenants/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.code) {
@@ -7668,7 +7668,7 @@ export function createTenantServiceClient(
       }) as Promise<identityservicev1_Tenant>;
     },
     Create(request) {
-      const path = `/admin/v1/tenants`;
+      const path = `/api/admin/v1/tenants`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'TenantService',
@@ -7679,7 +7679,7 @@ export function createTenantServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/tenants/${request.id}`;
+      const path = `/api/admin/v1/tenants/${request.id}`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -7692,7 +7692,7 @@ export function createTenantServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/tenants/${request.id}`;
+      const path = `/api/admin/v1/tenants/${request.id}`;
       const body = null;
       return transport.unary(path, 'DELETE', body, {
         service: 'TenantService',
@@ -7700,7 +7700,7 @@ export function createTenantServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
     CreateTenantWithAdminUser(request) {
-      const path = `/admin/v1/tenants:with-admin`;
+      const path = `/api/admin/v1/tenants:with-admin`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'TenantService',
@@ -7708,7 +7708,7 @@ export function createTenantServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
     TenantExists(request) {
-      const path = `/admin/v1/tenants:exists`;
+      const path = `/api/admin/v1/tenants:exists`;
       const body = null;
       const queryParams: string[] = [];
       if (request.code) {
@@ -7734,7 +7734,7 @@ export function createTenantServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/tenants/${request.id}/usage`;
+      const path = `/api/admin/v1/tenants/${request.id}/usage`;
       const body = null;
       return transport.unary(path, 'GET', body, {
         service: 'TenantService',
@@ -7745,7 +7745,7 @@ export function createTenantServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/tenants/${request.id}/cleanup`;
+      const path = `/api/admin/v1/tenants/${request.id}/cleanup`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -7759,7 +7759,7 @@ export function createTenantServiceClient(
 // 租户列表 - 答复
 export type identityservicev1_ListTenantResponse = {
   items: identityservicev1_Tenant[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 租户
@@ -7915,19 +7915,19 @@ export type identityservicev1_GetTenantUsageRequest = {
 
 // 租户用量与配额
 export type identityservicev1_TenantUsage = {
-  apiCallCount: number | undefined;
+  apiCallCount: string | undefined;
   planId?: number;
   planName?: string;
   quotas: identityservicev1_QuotaUsage[] | undefined;
-  storageUsedBytes: number | undefined;
+  storageUsedBytes: string | undefined;
   tenantId: number | undefined;
-  userCount: number | undefined;
+  userCount: string | undefined;
 };
 
 // 配额用量项
 export type identityservicev1_QuotaUsage = {
   quotaType: identityservicev1_PlanQuota_QuotaType | undefined;
-  quotaValue: number | undefined;
+  quotaValue: string | undefined;
 };
 
 // 清理租户数据 - 请求
@@ -7945,7 +7945,7 @@ export interface UserService {
   Get(
     request: identityservicev1_GetUserRequest,
   ): Promise<identityservicev1_User>;
-  /** Alternate HTTP binding #1 of Get: GET /admin/v1/users/username/{username} */
+  /** Alternate HTTP binding #1 of Get: GET /api/admin/v1/users/username/{username} */
   GetAlt1(
     request: identityservicev1_GetUserRequest,
   ): Promise<identityservicev1_User>;
@@ -7961,7 +7961,7 @@ export interface UserService {
   Delete(
     request: identityservicev1_DeleteUserRequest,
   ): Promise<wellKnownEmpty>;
-  /** Alternate HTTP binding #1 of Delete: DELETE /admin/v1/users/username/{username} */
+  /** Alternate HTTP binding #1 of Delete: DELETE /api/admin/v1/users/username/{username} */
   DeleteAlt1(
     request: identityservicev1_DeleteUserRequest,
   ): Promise<wellKnownEmpty>;
@@ -7980,7 +7980,7 @@ export function createUserServiceClient(
 ): UserService {
   return {
     List(request) {
-      const path = `/admin/v1/users`;
+      const path = `/api/admin/v1/users`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -8051,7 +8051,7 @@ export function createUserServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/users/${request.id}`;
+      const path = `/api/admin/v1/users/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.username) {
@@ -8074,12 +8074,12 @@ export function createUserServiceClient(
       }) as Promise<identityservicev1_User>;
     },
 
-    // Alternate HTTP binding #1 of Get: GET /admin/v1/users/username/{username}
+    // Alternate HTTP binding #1 of Get: GET /api/admin/v1/users/username/{username}
     GetAlt1(request) {
       if (request.username === undefined || request.username === null) {
         throw new Error('missing required field request.username');
       }
-      const path = `/admin/v1/users/username/${request.username}`;
+      const path = `/api/admin/v1/users/username/${request.username}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.id) {
@@ -8102,7 +8102,7 @@ export function createUserServiceClient(
       }) as Promise<identityservicev1_User>;
     },
     Create(request) {
-      const path = `/admin/v1/users`;
+      const path = `/api/admin/v1/users`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'UserService',
@@ -8113,7 +8113,7 @@ export function createUserServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/users/${request.id}`;
+      const path = `/api/admin/v1/users/${request.id}`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
@@ -8126,7 +8126,7 @@ export function createUserServiceClient(
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/admin/v1/users/${request.id}`;
+      const path = `/api/admin/v1/users/${request.id}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.username) {
@@ -8144,12 +8144,12 @@ export function createUserServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
 
-    // Alternate HTTP binding #1 of Delete: DELETE /admin/v1/users/username/{username}
+    // Alternate HTTP binding #1 of Delete: DELETE /api/admin/v1/users/username/{username}
     DeleteAlt1(request) {
       if (request.username === undefined || request.username === null) {
         throw new Error('missing required field request.username');
       }
-      const path = `/admin/v1/users/username/${request.username}`;
+      const path = `/api/admin/v1/users/username/${request.username}`;
       const body = null;
       const queryParams: string[] = [];
       if (request.id) {
@@ -8167,7 +8167,7 @@ export function createUserServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
     UserExists(request) {
-      const path = `/admin/v1/users:exists`;
+      const path = `/api/admin/v1/users:exists`;
       const body = null;
       const queryParams: string[] = [];
       if (request.id) {
@@ -8193,7 +8193,7 @@ export function createUserServiceClient(
       if (request.userId === undefined || request.userId === null) {
         throw new Error('missing required field request.user_id');
       }
-      const path = `/admin/v1/users/${request.userId}/password`;
+      const path = `/api/admin/v1/users/${request.userId}/password`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["userId"];
       const body = JSON.stringify(bodyMap);
@@ -8207,7 +8207,7 @@ export function createUserServiceClient(
 // 获取用户列表 - 答复
 export type identityservicev1_ListUserResponse = {
   items: identityservicev1_User[] | undefined;
-  total: number | undefined;
+  total: string | undefined;
 };
 
 // 获取用户数据 - 请求
@@ -8294,7 +8294,7 @@ export function createUserProfileServiceClient(
 ): UserProfileService {
   return {
     GetUser(_request) {
-      const path = `/admin/v1/me`;
+      const path = `/api/admin/v1/me`;
       const body = null;
       return transport.unary(path, 'GET', body, {
         service: 'UserProfileService',
@@ -8302,7 +8302,7 @@ export function createUserProfileServiceClient(
       }) as Promise<identityservicev1_User>;
     },
     UpdateUser(request) {
-      const path = `/admin/v1/me`;
+      const path = `/api/admin/v1/me`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'PUT', body, {
         service: 'UserProfileService',
@@ -8310,7 +8310,7 @@ export function createUserProfileServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
     ChangePassword(request) {
-      const path = `/admin/v1/me/password`;
+      const path = `/api/admin/v1/me/password`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'UserProfileService',
@@ -8318,7 +8318,7 @@ export function createUserProfileServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
     UploadAvatar(request) {
-      const path = `/admin/v1/me/avatar`;
+      const path = `/api/admin/v1/me/avatar`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'UserProfileService',
@@ -8326,7 +8326,7 @@ export function createUserProfileServiceClient(
       }) as Promise<identityservicev1_UploadAvatarResponse>;
     },
     DeleteAvatar(_request) {
-      const path = `/admin/v1/me/avatar`;
+      const path = `/api/admin/v1/me/avatar`;
       const body = null;
       return transport.unary(path, 'DELETE', body, {
         service: 'UserProfileService',
@@ -8334,7 +8334,7 @@ export function createUserProfileServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
     BindContact(request) {
-      const path = `/admin/v1/me/contact`;
+      const path = `/api/admin/v1/me/contact`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'UserProfileService',
@@ -8342,7 +8342,7 @@ export function createUserProfileServiceClient(
       }) as Promise<wellKnownEmpty>;
     },
     VerifyContact(request) {
-      const path = `/admin/v1/me/contact/verify`;
+      const path = `/api/admin/v1/me/contact/verify`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
         service: 'UserProfileService',

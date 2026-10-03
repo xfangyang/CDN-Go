@@ -49,7 +49,7 @@ const CaptchaEnabled = true
 const (
 	refreshTokenCookieName = "refresh_token"
 	refreshExpCookieName   = "refresh_exp"
-	refreshCookiePath      = "/admin/v1/refresh-token"
+	refreshCookiePath      = "/api/admin/v1/refresh-token"
 )
 
 // resolveCookieSecure 按请求的实际传输层判断是否加 Secure 属性：
@@ -265,9 +265,9 @@ func (s *AuthenticationService) Login(ctx context.Context, req *authenticationV1
 		return s.doGrantTypePassword(ctx, req)
 
 	case authenticationV1.GrantType_refresh_token:
-		// refresh token 刷新已迁移到 /admin/v1/refresh-token 端点（HttpOnly Cookie 传输），
+		// refresh token 刷新已迁移到 /api/admin/v1/refresh-token 端点（HttpOnly Cookie 传输），
 		// login 端点不再处理 refresh_token grant type。
-		return nil, authenticationV1.ErrorInvalidGrantType("use /admin/v1/refresh-token for token refresh")
+		return nil, authenticationV1.ErrorInvalidGrantType("use /api/admin/v1/refresh-token for token refresh")
 
 	case authenticationV1.GrantType_client_credentials:
 		return s.doGrantTypeClientCredentials(ctx, req)

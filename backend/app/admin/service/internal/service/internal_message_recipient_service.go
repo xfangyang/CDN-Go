@@ -39,6 +39,12 @@ func NewInternalMessageRecipientService(
 
 // ListUserInbox 获取用户的收件箱列表 (通知类)
 func (s *InternalMessageRecipientService) ListUserInbox(ctx context.Context, req *paginationV1.PagingRequest) (*internalMessageV1.ListUserInboxResponse, error) {
+	validated, err := prepareAdminList(req, "InternalMessageRecipient")
+	if err != nil {
+		return nil, err
+	}
+	req = validated
+
 	resp, err := s.internalMessageRecipientRepo.List(ctx, req)
 	if err != nil {
 		return nil, err

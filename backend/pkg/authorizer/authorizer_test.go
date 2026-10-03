@@ -35,8 +35,8 @@ func casbinContext() *bootstrap.Context {
 }
 func samplePermData() PermissionDataMap {
 	return PermissionDataMap{
-		"platform:admin":  {{Path: "/admin/v1/users", Method: "GET", Domain: "0"}},
-		"platform:viewer": {{Path: "/admin/v1/users/{id}", Method: "GET", Domain: "0"}},
+		"platform:admin":  {{Path: "/api/admin/v1/users", Method: "GET", Domain: "0"}},
+		"platform:viewer": {{Path: "/api/admin/v1/users/{id}", Method: "GET", Domain: "0"}},
 	}
 }
 
@@ -86,7 +86,7 @@ func TestAuthorizer_R_AUTH_06_DefaultDenyAndExplicitGrant(t *testing.T) {
 	require.NoError(t, err)
 	cached := a.Engine()
 	ctx := context.Background()
-	allowed, err := cached.IsAuthorized(ctx, "platform:admin", "GET", "/admin/v1/users", "0")
+	allowed, err := cached.IsAuthorized(ctx, "platform:admin", "GET", "/api/admin/v1/users", "0")
 	require.NoError(t, err)
 	require.False(t, allowed)
 	require.NoError(t, a.ResetPolicies(ctx))
@@ -95,18 +95,18 @@ func TestAuthorizer_R_AUTH_06_DefaultDenyAndExplicitGrant(t *testing.T) {
 		subject, action, path, domain string
 		allowed                       bool
 	}{
-		{"platform:admin", "GET", "/admin/v1/users", "0", true},
-		{"platform:viewer", "GET", "/admin/v1/users/42", "0", false},
-		{"platform:viewer", "GET", "/admin/v1/users/{id}", "0", true},
-		{"platform:viewer", "GET", "/admin/v1/users/walk-route", "0", false},
-		{"platform:viewer", "GET", "/admin/v1/users/42/roles", "0", false},
-		{"platform:viewer", "GET", "/admin/v1/users/", "0", false},
-		{"platform:viewer", "GET", "/admin/v1/users", "0", false},
-		{"", "GET", "/admin/v1/users", "0", false},
-		{"unbound-role", "GET", "/admin/v1/users", "0", false},
-		{"platform:admin", "DELETE", "/admin/v1/users", "0", false},
-		{"platform:admin", "GET", "/admin/v1/unregistered", "0", false},
-		{"platform:admin", "GET", "/admin/v1/users", "9", false},
+		{"platform:admin", "GET", "/api/admin/v1/users", "0", true},
+		{"platform:viewer", "GET", "/api/admin/v1/users/42", "0", false},
+		{"platform:viewer", "GET", "/api/admin/v1/users/{id}", "0", true},
+		{"platform:viewer", "GET", "/api/admin/v1/users/walk-route", "0", false},
+		{"platform:viewer", "GET", "/api/admin/v1/users/42/roles", "0", false},
+		{"platform:viewer", "GET", "/api/admin/v1/users/", "0", false},
+		{"platform:viewer", "GET", "/api/admin/v1/users", "0", false},
+		{"", "GET", "/api/admin/v1/users", "0", false},
+		{"unbound-role", "GET", "/api/admin/v1/users", "0", false},
+		{"platform:admin", "DELETE", "/api/admin/v1/users", "0", false},
+		{"platform:admin", "GET", "/api/admin/v1/unregistered", "0", false},
+		{"platform:admin", "GET", "/api/admin/v1/users", "9", false},
 	} {
 		allowed, err = cached.IsAuthorized(ctx, authzEngine.Subject(tc.subject), authzEngine.Action(tc.action), authzEngine.Resource(tc.path), authzEngine.Project(tc.domain))
 		require.NoError(t, err)
@@ -114,7 +114,7 @@ func TestAuthorizer_R_AUTH_06_DefaultDenyAndExplicitGrant(t *testing.T) {
 	}
 	provider.policyData = nil
 	require.NoError(t, a.ResetPolicies(ctx))
-	allowed, err = cached.IsAuthorized(ctx, "platform:admin", "GET", "/admin/v1/users", "0")
+	allowed, err = cached.IsAuthorized(ctx, "platform:admin", "GET", "/api/admin/v1/users", "0")
 	require.NoError(t, err)
 	assert.False(t, allowed, "an empty successful snapshot must revoke old grants")
 }
@@ -132,10 +132,10 @@ func (e *failingPolicyEngine) SetPolicies(context.Context, authzEngine.PolicyMap
 func assertAllDenied(t *testing.T, engine authzEngine.Engine) {
 	t.Helper()
 	ctx := context.Background()
-	allowed, err := engine.IsAuthorized(ctx, "platform:admin", "GET", "/admin/v1/users", "0")
+	allowed, err := engine.IsAuthorized(ctx, "platform:admin", "GET", "/api/admin/v1/users", "0")
 	assert.False(t, allowed)
 	assert.ErrorIs(t, err, errDenyAllEngine)
-	projects, err := engine.ProjectsAuthorized(ctx, nil, "GET", "/admin/v1/users", nil)
+	projects, err := engine.ProjectsAuthorized(ctx, nil, "GET", "/api/admin/v1/users", nil)
 	assert.Empty(t, projects)
 	assert.ErrorIs(t, err, errDenyAllEngine)
 	pairs, err := engine.FilterAuthorizedPairs(ctx, nil, nil)
@@ -157,7 +157,7 @@ func TestResetPolicies_R_AUTH_06_FailuresRemainDenied(t *testing.T) {
 			require.NoError(t, err)
 			require.NoError(t, a.ResetPolicies(context.Background()))
 			cached := a.Engine()
-			allowed, err := cached.IsAuthorized(context.Background(), "platform:admin", "GET", "/admin/v1/users", "0")
+			allowed, err := cached.IsAuthorized(context.Background(), "platform:admin", "GET", "/api/admin/v1/users", "0")
 			require.NoError(t, err)
 			require.True(t, allowed)
 			ctx := context.Background()
@@ -208,7 +208,7 @@ func TestResetPolicies_R_AUTH_06_DeniesDuringReloadAndRecovers(t *testing.T) {
 	assertAllDenied(t, cached)
 	close(release)
 	require.NoError(t, <-done)
-	allowed, err := cached.IsAuthorized(context.Background(), "platform:admin", "GET", "/admin/v1/users", "0")
+	allowed, err := cached.IsAuthorized(context.Background(), "platform:admin", "GET", "/api/admin/v1/users", "0")
 	require.NoError(t, err)
 	assert.True(t, allowed)
 }
@@ -219,8 +219,8 @@ func TestGenerateCasbinPolicies_R_AUTH_06_PreservesGoWindCodes(t *testing.T) {
 	require.NoError(t, err)
 	policies := a.generateCasbinPolicies(samplePermData())
 	assert.ElementsMatch(t, []casbin.PolicyRule{
-		{PType: "p", V0: "platform:admin", V1: "/admin/v1/users", V2: "GET", V3: "0"},
-		{PType: "p", V0: "platform:viewer", V1: "/admin/v1/users/{id}", V2: "GET", V3: "0"},
+		{PType: "p", V0: "platform:admin", V1: "/api/admin/v1/users", V2: "GET", V3: "0"},
+		{PType: "p", V0: "platform:viewer", V1: "/api/admin/v1/users/{id}", V2: "GET", V3: "0"},
 	}, policies["policies"])
 	assert.Empty(t, policies["projects"])
 }

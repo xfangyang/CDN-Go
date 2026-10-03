@@ -45,6 +45,12 @@ func NewNotificationChannelService(
 }
 
 func (s *NotificationChannelService) ListNotificationChannel(ctx context.Context, req *paginationV1.PagingRequest) (*notificationChannelV1.ListNotificationChannelResponse, error) {
+	validated, err := prepareAdminList(req, "NotificationChannel")
+	if err != nil {
+		return nil, err
+	}
+	req = validated
+
 	if err := requirePlatformAdmin(ctx, s.log, "notification channels"); err != nil {
 		return nil, err
 	}

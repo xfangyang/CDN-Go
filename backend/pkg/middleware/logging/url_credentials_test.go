@@ -8,8 +8,8 @@ import (
 // M0-03：签名图片审计不得记录凭据 / Signed image auditing must not log credentials.
 func TestAuditURLCredentials(t *testing.T) {
 	for _, raw := range []string{
-		"/admin/v1/file/image?path=b/k&sig=fake-signature&expires=123",
-		"https://example.invalid/admin/v1/file/image?sig=fake-signature",
+		"/api/admin/v1/file/image?path=b/k&sig=fake-signature&expires=123",
+		"https://example.invalid/api/admin/v1/file/image?sig=fake-signature",
 		"/events?%74oken=fake-signature&stream=42",
 		"/events?token=fake-signature&token=fake-signature",
 	} {

@@ -19,7 +19,7 @@ const props = withDefaults(
     fetcher: (
       page: number,
       pageSize: number,
-    ) => Promise<{ items?: any[]; total?: number }>;
+    ) => Promise<{ items?: any[]; total?: string }>;
     filename?: string;
     maxRows?: number;
   }>(),
@@ -51,7 +51,7 @@ async function handleMenuClick(info: { key: number | string }) {
   exporting.value = true;
   try {
     const rows: any[] = [];
-    const pageSize = 1000;
+    const pageSize = 100;
     for (let p = 1; rows.length < props.maxRows; p++) {
       const resp = await props.fetcher(p, pageSize);
       const items = resp.items ?? [];
@@ -68,6 +68,7 @@ async function handleMenuClick(info: { key: number | string }) {
     message.success($t('ui.export.success', { count: sliced.length }));
     emit('exported', sliced.length);
   } catch (error: any) {
+    console.error('Table export failed:', error);
     message.error(`${$t('ui.export.failed')}：${error?.message ?? ''}`);
   } finally {
     exporting.value = false;

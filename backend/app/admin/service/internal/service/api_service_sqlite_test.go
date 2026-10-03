@@ -50,7 +50,7 @@ func newApiServiceForTest(t *testing.T, entClient *entCrud.EntClient[*ent.Client
 		stubAuthzProvider{},
 	)
 	require.NoError(t, err)
-	registry, err := routepolicy.New([]routepolicy.Route{{Method: "GET", Path: "/admin/v1/users", Operation: "test/users/List", Permission: "user:view", Portal: routepolicy.PortalAdmin}})
+	registry, err := routepolicy.New([]routepolicy.Route{{Method: "GET", Path: "/api/admin/v1/users", Operation: "test/users/List", Permission: "user:view", Portal: routepolicy.PortalAdmin}})
 	require.NoError(t, err)
 	return &ApiService{
 		log:         bLogger.NewHelper(bLogger.NopLogger()),
@@ -94,7 +94,7 @@ func TestApiServiceSqlite_GetWalkRouteData(t *testing.T) {
 	_, err := svc.GetWalkRouteData(ctx, &emptypb.Empty{})
 	require.Error(t, err)
 	registry, err := routepolicy.New([]routepolicy.Route{
-		{Path: "/admin/v1/users", Method: "GET", Operation: "test/users/List", Permission: "user:view", Portal: routepolicy.PortalAdmin},
+		{Path: "/api/admin/v1/users", Method: "GET", Operation: "test/users/List", Permission: "user:view", Portal: routepolicy.PortalAdmin},
 		{Path: "/events", Method: "GET", Operation: "test/events/Subscribe", Permission: "sys:access_backend", Portal: routepolicy.PortalAdmin},
 	})
 	require.NoError(t, err)
@@ -107,7 +107,7 @@ func TestApiServiceSqlite_GetWalkRouteData(t *testing.T) {
 		paths = append(paths, item.GetPath())
 		require.Equal(t, permissionV1.Api_ON, item.GetStatus())
 	}
-	require.ElementsMatch(t, []string{"/admin/v1/users", "/events"}, paths)
+	require.ElementsMatch(t, []string{"/api/admin/v1/users", "/events"}, paths)
 }
 
 // TestApiServiceSqlite_CreateGetUpdateDelete 验证服务层 CRUD：

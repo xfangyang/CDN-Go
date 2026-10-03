@@ -35,8 +35,13 @@ func (f sseAuthorizerFunc) IsAuthorized(ctx context.Context, subject authzEngine
 
 func newSSETestServer(t *testing.T) (*SSEServer, *routepolicy.HTTPRoutes) {
 	t.Helper()
+	return newSSETestServerWithAutoStream(t, true)
+}
+
+func newSSETestServerWithAutoStream(t *testing.T, autoStream bool) (*SSEServer, *routepolicy.HTTPRoutes) {
+	t.Helper()
 	ctx := bootstrap.NewContextWithParam(context.Background(), nil, &conf.Bootstrap{Server: &conf.Server{Sse: &conf.Server_SSE{
-		Network: "tcp", Addr: "127.0.0.1:0", Path: "/events", AutoStream: true,
+		Network: "tcp", Addr: "127.0.0.1:0", Path: "/events", AutoStream: autoStream,
 	}}}, bLogger.NopLogger())
 	registry, err := NewRouteRegistry("/events")
 	require.NoError(t, err)
@@ -103,6 +108,13 @@ func TestSSE_R_AUTH_06_HeaderPermissionAndOwnStream(t *testing.T) {
 			response := httptest.NewRecorder()
 			server.Handler.ServeHTTP(response, req)
 			require.Equal(t, tc.status, response.Code, response.Body.String())
+			// M0-04：SSE 开始前的失败也遵守统一错误体 / Pre-stream failures use the shared error body.
+			require.Contains(t, response.Header().Get("Content-Type"), "application/json")
+			require.Contains(t, response.Body.String(), `"reason":`)
+			require.Contains(t, response.Body.String(), `"metadata":{}`)
+			if tc.status == http.StatusUnauthorized || tc.status == http.StatusForbidden {
+				require.Equal(t, "*", response.Header().Get("Access-Control-Allow-Origin"))
+			}
 		})
 	}
 	response := httptest.NewRecorder()
@@ -175,6 +187,7 @@ func TestRouteDeclarationMiddleware_R_AUTH_06_RealHTTP(t *testing.T) {
 		response := httptest.NewRecorder()
 		srv.ServeHTTP(response, httptest.NewRequest(tc.method, tc.path, nil))
 		require.Equal(t, tc.status, response.Code, response.Body.String())
+
 	}
 	assert.Equal(t, 2, reached)
 	_, err = routeDeclarationMiddleware(registry)(func(context.Context, any) (any, error) { t.Fatal("missing transport reached handler"); return nil, nil })(context.Background(), nil)
@@ -193,5 +206,23 @@ func TestPortal_R_AUTH_06_DefaultMuxIsolation(t *testing.T) {
 		response := httptest.NewRecorder()
 		srv.ServeHTTP(response, httptest.NewRequest(method, "/debug/pprof/", nil))
 		assert.Equal(t, http.StatusNotFound, response.Code)
+	}
+}
+
+// M0-04：允许关闭自动建流，缺失流和非流连接仍返回 JSON 错误 / Missing streams and unsupported writers keep the JSON error contract.
+func TestM004SSETransportErrors(t *testing.T) {
+	for _, autoStream := range []bool{false, true} {
+		server, _ := newSSETestServerWithAutoStream(t, autoStream)
+		request := httptest.NewRequest(http.MethodGet, "/events?stream=42", nil)
+		request.Header.Set("Authorization", "Bearer test-only-admin")
+		response := httptest.NewRecorder()
+		var writer http.ResponseWriter = response
+		if autoStream {
+			writer = struct{ http.ResponseWriter }{response}
+		}
+		server.Handler.ServeHTTP(writer, request)
+		require.Equal(t, http.StatusInternalServerError, response.Code)
+		require.Contains(t, response.Header().Get("Content-Type"), "application/json")
+		require.JSONEq(t, `{"code":500,"reason":"INTERNAL_SERVER_ERROR","message":"服务内部错误","metadata":{}}`, response.Body.String())
 	}
 }

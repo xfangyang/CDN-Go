@@ -50,6 +50,12 @@ func (s *MenuService) init(ctx context.Context) error {
 }
 
 func (s *MenuService) List(ctx context.Context, req *paginationV1.PagingRequest) (*permissionV1.ListMenuResponse, error) {
+	validated, err := prepareAdminList(req, "Menu")
+	if err != nil {
+		return nil, err
+	}
+	req = validated
+
 	ret, err := s.menuRepo.List(ctx, req, false)
 	if err != nil {
 

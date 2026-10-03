@@ -44,11 +44,11 @@ func TestHTTPRoutes_R_AUTH_06_ExactRoutesInsideFilters(t *testing.T) {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { next.ServeHTTP(w, r) })
 	}
 	server := kratosHTTP.NewServer(kratosHTTP.Filter(wrapper, inventory.Capture))
-	server.Route("/admin/v1").GET("/users/{id}", func(kratosHTTP.Context) error { return nil })
-	server.Route("/admin/v1").PUT("/users/{id}", func(kratosHTTP.Context) error { return nil })
+	server.Route("/api/admin/v1").GET("/users/{id}", func(kratosHTTP.Context) error { return nil })
+	server.Route("/api/admin/v1").PUT("/users/{id}", func(kratosHTTP.Context) error { return nil })
 	endpoints, err := inventory.Endpoints()
 	require.NoError(t, err)
-	require.Equal(t, []Endpoint{{Method: http.MethodGet, Path: "/admin/v1/users/{id}"}, {Method: http.MethodPut, Path: "/admin/v1/users/{id}"}}, endpoints)
+	require.Equal(t, []Endpoint{{Method: http.MethodGet, Path: "/api/admin/v1/users/{id}"}, {Method: http.MethodPut, Path: "/api/admin/v1/users/{id}"}}, endpoints)
 }
 
 // R-AUTH-06：捕获缺失、错序或重用时不能把空清单当作成功。 / Fail when capture is missing, misplaced or reused.

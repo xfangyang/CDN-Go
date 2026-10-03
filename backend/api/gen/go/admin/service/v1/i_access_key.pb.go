@@ -29,16 +29,16 @@ var File_admin_service_v1_i_access_key_proto protoreflect.FileDescriptor
 
 const file_admin_service_v1_i_access_key_proto_rawDesc = "" +
 	"\n" +
-	"#admin/service/v1/i_access_key.proto\x12\x10admin.service.v1\x1a\x1cgoogle/api/annotations.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1epagination/v1/pagination.proto\x1a&access_key/service/v1/access_key.proto2\xa7\a\n" +
-	"\x10AccessKeyService\x12n\n" +
-	"\x04List\x12\x19.pagination.PagingRequest\x1a,.access_key.service.v1.ListAccessKeyResponse\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/admin/v1/access-keys\x12w\n" +
-	"\x03Get\x12*.access_key.service.v1.GetAccessKeyRequest\x1a .access_key.service.v1.AccessKey\"\"\x82\xd3\xe4\x93\x02\x1c\x12\x1a/admin/v1/access-keys/{id}\x12\x89\x01\n" +
-	"\x06Create\x12-.access_key.service.v1.CreateAccessKeyRequest\x1a..access_key.service.v1.CreateAccessKeyResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/admin/v1/access-keys\x12v\n" +
-	"\x06Update\x12-.access_key.service.v1.UpdateAccessKeyRequest\x1a\x16.google.protobuf.Empty\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\x1a\x1a/admin/v1/access-keys/{id}\x12s\n" +
-	"\x06Delete\x12-.access_key.service.v1.DeleteAccessKeyRequest\x1a\x16.google.protobuf.Empty\"\"\x82\xd3\xe4\x93\x02\x1c*\x1a/admin/v1/access-keys/{id}\x12\x9f\x01\n" +
-	"\vResetSecret\x122.access_key.service.v1.ResetAccessKeySecretRequest\x1a..access_key.service.v1.CreateAccessKeyResponse\",\x82\xd3\xe4\x93\x02&:\x01*\x1a!/admin/v1/access-keys/{id}/secret\x12\x8e\x01\n" +
+	"#admin/service/v1/i_access_key.proto\x12\x10admin.service.v1\x1a\x1cgoogle/api/annotations.proto\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1epagination/v1/pagination.proto\x1a&access_key/service/v1/access_key.proto2\xc3\a\n" +
+	"\x10AccessKeyService\x12r\n" +
+	"\x04List\x12\x19.pagination.PagingRequest\x1a,.access_key.service.v1.ListAccessKeyResponse\"!\x82\xd3\xe4\x93\x02\x1b\x12\x19/api/admin/v1/access-keys\x12{\n" +
+	"\x03Get\x12*.access_key.service.v1.GetAccessKeyRequest\x1a .access_key.service.v1.AccessKey\"&\x82\xd3\xe4\x93\x02 \x12\x1e/api/admin/v1/access-keys/{id}\x12\x8d\x01\n" +
+	"\x06Create\x12-.access_key.service.v1.CreateAccessKeyRequest\x1a..access_key.service.v1.CreateAccessKeyResponse\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/api/admin/v1/access-keys\x12z\n" +
+	"\x06Update\x12-.access_key.service.v1.UpdateAccessKeyRequest\x1a\x16.google.protobuf.Empty\")\x82\xd3\xe4\x93\x02#:\x01*\x1a\x1e/api/admin/v1/access-keys/{id}\x12w\n" +
+	"\x06Delete\x12-.access_key.service.v1.DeleteAccessKeyRequest\x1a\x16.google.protobuf.Empty\"&\x82\xd3\xe4\x93\x02 *\x1e/api/admin/v1/access-keys/{id}\x12\xa3\x01\n" +
+	"\vResetSecret\x122.access_key.service.v1.ResetAccessKeySecretRequest\x1a..access_key.service.v1.CreateAccessKeyResponse\"0\x82\xd3\xe4\x93\x02*:\x01*\x1a%/api/admin/v1/access-keys/{id}/secret\x12\x92\x01\n" +
 	"\n" +
-	"IssueToken\x12(.access_key.service.v1.IssueTokenRequest\x1a).access_key.service.v1.IssueTokenResponse\"+\xbaG\x02Z\x00\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/admin/v1/access-keys/tokenB\xb5\x01\n" +
+	"IssueToken\x12(.access_key.service.v1.IssueTokenRequest\x1a).access_key.service.v1.IssueTokenResponse\"/\xbaG\x02Z\x00\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/api/admin/v1/access-keys/tokenB\xb5\x01\n" +
 	"\x14com.admin.service.v1B\x0fIAccessKeyProtoP\x01Z*cdn-go/api/gen/go/admin/service/v1;adminpb\xa2\x02\x03ASX\xaa\x02\x10Admin.Service.V1\xca\x02\x10Admin\\Service\\V1\xe2\x02\x1cAdmin\\Service\\V1\\GPBMetadata\xea\x02\x12Admin::Service::V1b\x06proto3"
 
 var file_admin_service_v1_i_access_key_proto_goTypes = []any{

@@ -20,7 +20,7 @@ import { useServerMonitorInfo } from '#/api';
 
 /**
  * 服务监控页面（只读）：Go 运行时 / 数据库连接池 / 主机信息。
- * 数据来自 GET /admin/v1/server-monitor（composable 内置 10s 轮询），无任何写操作。
+ * 数据来自 GET /api/admin/v1/server-monitor（composable 内置 10s 轮询），无任何写操作。
  * 布局对齐 react 基准：三张全宽卡片纵向堆叠，Descriptions 两列。
  */
 const { data, isLoading } = useServerMonitorInfo();

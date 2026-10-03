@@ -33,6 +33,12 @@ func NewLoginPolicyService(ctx *bootstrap.Context, repo *data.LoginPolicyRepo) *
 }
 
 func (s *LoginPolicyService) List(ctx context.Context, req *paginationV1.PagingRequest) (*authenticationV1.ListLoginPolicyResponse, error) {
+	validated, err := prepareAdminList(req, "LoginPolicy")
+	if err != nil {
+		return nil, err
+	}
+	req = validated
+
 	return s.repo.List(ctx, req)
 }
 

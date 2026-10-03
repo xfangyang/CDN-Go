@@ -261,7 +261,7 @@ func (s *LocalStore) SignedURL(ctx context.Context, bucket, key string, expiry t
 		return "", fmt.Errorf("sign file URL: %w", err)
 	}
 	query := url.Values{"path": {storagePath}, "expires": {expires}, "sig": {sig}}
-	return "/admin/v1/file/image?" + query.Encode(), nil
+	return "/api/admin/v1/file/image?" + query.Encode(), nil
 }
 
 // VerifySignedPath 验证凭证后解析规范对象路径，禁止过期、篡改及越界路径。

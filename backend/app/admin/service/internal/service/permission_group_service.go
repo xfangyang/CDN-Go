@@ -51,6 +51,12 @@ func (s *PermissionGroupService) init() {
 }
 
 func (s *PermissionGroupService) List(ctx context.Context, req *paginationV1.PagingRequest) (*permissionV1.ListPermissionGroupResponse, error) {
+	validated, err := prepareAdminList(req, "PermissionGroup")
+	if err != nil {
+		return nil, err
+	}
+	req = validated
+
 	return s.permissionGroupRepo.List(ctx, req, true)
 }
 

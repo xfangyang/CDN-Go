@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
 import { $t } from '@vben/locales';
+import { dateInputToUTC } from '@vben/utils';
 
 import { notification } from 'ant-design-vue';
 
@@ -88,7 +89,9 @@ const [Drawer, drawerApi] = useVbenDrawer({
         const resp = await createAccessKey({
           name: values.name,
           status: values.status,
-          expiresAt: expiresAtRange[1] ?? undefined,
+          expiresAt: expiresAtRange[1]
+            ? dateInputToUTC(expiresAtRange[1])
+            : undefined,
         });
         notification.success({
           message: $t('ui.notification.create_success'),
@@ -105,14 +108,17 @@ const [Drawer, drawerApi] = useVbenDrawer({
           values: {
             name: values.name,
             status: values.status,
-            expiresAt: expiresAtRange[1] ?? undefined,
+            expiresAt: expiresAtRange[1]
+              ? dateInputToUTC(expiresAtRange[1])
+              : undefined,
           },
         });
         notification.success({
           message: $t('ui.notification.update_success'),
         });
       }
-    } catch {
+    } catch (error) {
+      console.error('Access key update failed:', error);
       notification.error({
         message: data.value?.create
           ? $t('ui.notification.create_failed')

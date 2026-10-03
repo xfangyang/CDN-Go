@@ -13,9 +13,6 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
-	"github.com/tx7do/go-utils/trans"
-	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	accesskeyV1 "cdn-go/api/gen/go/access_key/service/v1"
 	adminV1 "cdn-go/api/gen/go/admin/service/v1"
 	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
@@ -23,6 +20,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/accesskey"
 	"cdn-go/pkg/middleware/auth"
 	"cdn-go/pkg/netutil"
+	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
+	"github.com/tx7do/go-utils/trans"
+	"github.com/tx7do/kratos-bootstrap/bootstrap"
 )
 
 // AK 前缀与长度：AK 公开可见（16 字节 hex），SK 高熵（32 字节 hex）只在创建响应中出现一次。
@@ -56,6 +56,12 @@ func NewAccessKeyService(
 }
 
 func (s *AccessKeyService) List(ctx context.Context, req *paginationV1.PagingRequest) (*accesskeyV1.ListAccessKeyResponse, error) {
+	validated, err := prepareAdminList(req, "AccessKey")
+	if err != nil {
+		return nil, err
+	}
+	req = validated
+
 	return s.repo.List(ctx, req)
 }
 

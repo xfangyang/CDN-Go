@@ -33,8 +33,8 @@ type NotificationServiceHTTPServer interface {
 
 func RegisterNotificationServiceHTTPServer(s *http.Server, srv NotificationServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/admin/v1/notification-deliveries", _NotificationService_ListNotificationDelivery0_HTTP_Handler(srv))
-	r.GET("/admin/v1/notification-deliveries/{id}", _NotificationService_GetNotificationDelivery0_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/notification-deliveries", _NotificationService_ListNotificationDelivery0_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/notification-deliveries/{id}", _NotificationService_GetNotificationDelivery0_HTTP_Handler(srv))
 }
 
 func _NotificationService_ListNotificationDelivery0_HTTP_Handler(srv NotificationServiceHTTPServer) func(ctx http.Context) error {
@@ -96,7 +96,7 @@ func NewNotificationServiceHTTPClient(client *http.Client) NotificationServiceHT
 // GetNotificationDelivery 查询投递台账详情
 func (c *NotificationServiceHTTPClientImpl) GetNotificationDelivery(ctx context.Context, in *v11.GetNotificationDeliveryRequest, opts ...http.CallOption) (*v11.NotificationDelivery, error) {
 	var out v11.NotificationDelivery
-	pattern := "/admin/v1/notification-deliveries/{id}"
+	pattern := "/api/admin/v1/notification-deliveries/{id}"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationNotificationServiceGetNotificationDelivery))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -110,7 +110,7 @@ func (c *NotificationServiceHTTPClientImpl) GetNotificationDelivery(ctx context.
 // ListNotificationDelivery 查询投递台账列表
 func (c *NotificationServiceHTTPClientImpl) ListNotificationDelivery(ctx context.Context, in *v1.PagingRequest, opts ...http.CallOption) (*v11.ListNotificationDeliveryResponse, error) {
 	var out v11.ListNotificationDeliveryResponse
-	pattern := "/admin/v1/notification-deliveries"
+	pattern := "/api/admin/v1/notification-deliveries"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationNotificationServiceListNotificationDelivery))
 	opts = append(opts, http.PathTemplate(pattern))

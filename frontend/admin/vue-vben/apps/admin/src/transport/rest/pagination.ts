@@ -255,5 +255,18 @@ export class PaginationQuery {
  */
 export type PaginationResult<T> = {
   items: T[]; // 数据项
-  total: number; // 总数
+  total: string; // protojson uint64
 };
+
+/** M0-04 / 6.2(6): convert a decimal total only when the UI can represent it exactly. */
+export function toPaginationTotal(value: unknown): number {
+  if (value === undefined) return 0;
+  if (typeof value !== 'string' || !/^(?:0|[1-9]\d*)$/.test(value)) {
+    throw new TypeError('PAGINATION_TOTAL_INVALID');
+  }
+  const total = Number(value);
+  if (!Number.isSafeInteger(total)) {
+    throw new RangeError('PAGINATION_TOTAL_OVERFLOW');
+  }
+  return total;
+}

@@ -33,6 +33,12 @@ func NewInternalMessageCategoryService(ctx *bootstrap.Context, repo *data.Intern
 }
 
 func (s *InternalMessageCategoryService) List(ctx context.Context, req *paginationV1.PagingRequest) (*internalMessageV1.ListInternalMessageCategoryResponse, error) {
+	validated, err := prepareAdminList(req, "InternalMessageCategory")
+	if err != nil {
+		return nil, err
+	}
+	req = validated
+
 	return s.repo.List(ctx, req)
 }
 

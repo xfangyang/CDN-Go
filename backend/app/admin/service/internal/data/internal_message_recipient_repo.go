@@ -114,6 +114,17 @@ func (r *InternalMessageRecipientRepo) List(ctx context.Context, req *pagination
 		builder.Where(internalmessagerecipient.RecipientUserIDEQ(uint32(vc.UserID())))
 	}
 
+	filterExpr, err := r.repository.ConvertFilterByPagingRequest(req)
+	if err != nil {
+		return nil, err
+	}
+	if err = rewriteListConditions(filterExpr, func(condition *paginationV1.FilterCondition) error {
+		return r.rewriteMessageCondition(ctx, condition)
+	}); err != nil {
+		return nil, err
+	}
+	req.FilteringType = &paginationV1.PagingRequest_FilterExpr{FilterExpr: filterExpr}
+
 	ret, err := r.repository.ListWithPaging(ctx, builder, builder.Clone(), req)
 	if err != nil {
 		return nil, err

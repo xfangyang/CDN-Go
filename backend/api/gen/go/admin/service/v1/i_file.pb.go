@@ -28,13 +28,13 @@ var File_admin_service_v1_i_file_proto protoreflect.FileDescriptor
 
 const file_admin_service_v1_i_file_proto_rawDesc = "" +
 	"\n" +
-	"\x1dadmin/service/v1/i_file.proto\x12\x10admin.service.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1epagination/v1/pagination.proto\x1a\x1dstorage/service/v1/file.proto2\x88\x04\n" +
-	"\vFileService\x12`\n" +
-	"\x04List\x12\x19.pagination.PagingRequest\x1a$.storage.service.v1.ListFileResponse\"\x17\x82\xd3\xe4\x93\x02\x11\x12\x0f/admin/v1/files\x12a\n" +
-	"\x03Get\x12\".storage.service.v1.GetFileRequest\x1a\x18.storage.service.v1.File\"\x1c\x82\xd3\xe4\x93\x02\x16\x12\x14/admin/v1/files/{id}\x12c\n" +
-	"\x06Create\x12%.storage.service.v1.CreateFileRequest\x1a\x16.google.protobuf.Empty\"\x1a\x82\xd3\xe4\x93\x02\x14:\x01*\"\x0f/admin/v1/files\x12h\n" +
-	"\x06Update\x12%.storage.service.v1.UpdateFileRequest\x1a\x16.google.protobuf.Empty\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\x1a\x14/admin/v1/files/{id}\x12e\n" +
-	"\x06Delete\x12%.storage.service.v1.DeleteFileRequest\x1a\x16.google.protobuf.Empty\"\x1c\x82\xd3\xe4\x93\x02\x16*\x14/admin/v1/files/{id}B\xb0\x01\n" +
+	"\x1dadmin/service/v1/i_file.proto\x12\x10admin.service.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1epagination/v1/pagination.proto\x1a\x1dstorage/service/v1/file.proto2\x9c\x04\n" +
+	"\vFileService\x12d\n" +
+	"\x04List\x12\x19.pagination.PagingRequest\x1a$.storage.service.v1.ListFileResponse\"\x1b\x82\xd3\xe4\x93\x02\x15\x12\x13/api/admin/v1/files\x12e\n" +
+	"\x03Get\x12\".storage.service.v1.GetFileRequest\x1a\x18.storage.service.v1.File\" \x82\xd3\xe4\x93\x02\x1a\x12\x18/api/admin/v1/files/{id}\x12g\n" +
+	"\x06Create\x12%.storage.service.v1.CreateFileRequest\x1a\x16.google.protobuf.Empty\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/admin/v1/files\x12l\n" +
+	"\x06Update\x12%.storage.service.v1.UpdateFileRequest\x1a\x16.google.protobuf.Empty\"#\x82\xd3\xe4\x93\x02\x1d:\x01*\x1a\x18/api/admin/v1/files/{id}\x12i\n" +
+	"\x06Delete\x12%.storage.service.v1.DeleteFileRequest\x1a\x16.google.protobuf.Empty\" \x82\xd3\xe4\x93\x02\x1a*\x18/api/admin/v1/files/{id}B\xb0\x01\n" +
 	"\x14com.admin.service.v1B\n" +
 	"IFileProtoP\x01Z*cdn-go/api/gen/go/admin/service/v1;adminpb\xa2\x02\x03ASX\xaa\x02\x10Admin.Service.V1\xca\x02\x10Admin\\Service\\V1\xe2\x02\x1cAdmin\\Service\\V1\\GPBMetadata\xea\x02\x12Admin::Service::V1b\x06proto3"
 

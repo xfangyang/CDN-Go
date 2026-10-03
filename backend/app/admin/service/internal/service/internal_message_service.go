@@ -199,6 +199,12 @@ func (s *InternalMessageService) enrichRelations(ctx context.Context, messages [
 }
 
 func (s *InternalMessageService) ListMessage(ctx context.Context, req *paginationV1.PagingRequest) (*internalMessageV1.ListInternalMessageResponse, error) {
+	validated, err := prepareAdminList(req, "InternalMessage")
+	if err != nil {
+		return nil, err
+	}
+	req = validated
+
 	resp, err := s.internalMessageRepo.List(ctx, req)
 	if err != nil {
 		return nil, err

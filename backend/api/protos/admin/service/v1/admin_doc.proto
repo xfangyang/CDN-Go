@@ -38,8 +38,8 @@ option (gnostic.openapi.v3.document) = {
               type: "oauth2";
               flows: {
                 password: {
-                  token_url: "/admin/v1/login";
-                  refresh_url: "/admin/v1/refresh-token";
+                  token_url: "/api/admin/v1/login";
+                  refresh_url: "/api/admin/v1/refresh-token";
                   scopes: {}
                 }
               }

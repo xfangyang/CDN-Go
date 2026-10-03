@@ -4,6 +4,7 @@ import (
 	"fmt"
 	stdhttp "net/http"
 
+	"github.com/go-kratos/kratos/v2/errors"
 	"github.com/go-kratos/kratos/v2/middleware"
 	"github.com/go-kratos/kratos/v2/transport/http"
 	"github.com/gorilla/handlers"
@@ -12,6 +13,7 @@ import (
 	"github.com/tx7do/kratos-bootstrap/rpc"
 	"google.golang.org/protobuf/proto"
 
+	"cdn-go/pkg/apicontract"
 	"cdn-go/pkg/routepolicy"
 )
 
@@ -31,6 +33,7 @@ func createPortalHTTPServer(cfg *conf.Bootstrap, inventory *routepolicy.HTTPRout
 	if err != nil {
 		return nil, err
 	}
+	http.ErrorEncoder(apicontract.ErrorEncoder)(srv)
 	router, ok := srv.Handler.(*mux.Router)
 	if !ok {
 		return nil, fmt.Errorf("REST transport must expose the actual mux, received %T", srv.Handler)
@@ -48,8 +51,10 @@ func createPortalHTTPServer(cfg *conf.Bootstrap, inventory *routepolicy.HTTPRout
 }
 
 func closePortalFallback(router *mux.Router) {
-	router.NotFoundHandler = stdhttp.NotFoundHandler()
-	router.MethodNotAllowedHandler = stdhttp.HandlerFunc(func(w stdhttp.ResponseWriter, _ *stdhttp.Request) {
-		w.WriteHeader(stdhttp.StatusMethodNotAllowed)
+	router.NotFoundHandler = stdhttp.HandlerFunc(func(w stdhttp.ResponseWriter, r *stdhttp.Request) {
+		apicontract.ErrorEncoder(w, r, errors.NotFound("NOT_FOUND", "资源不存在"))
+	})
+	router.MethodNotAllowedHandler = stdhttp.HandlerFunc(func(w stdhttp.ResponseWriter, r *stdhttp.Request) {
+		apicontract.ErrorEncoder(w, r, errors.New(stdhttp.StatusMethodNotAllowed, "METHOD_NOT_ALLOWED", "请求方法不受支持"))
 	})
 }

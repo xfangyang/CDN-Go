@@ -49,13 +49,13 @@ type AccessKeyServiceHTTPServer interface {
 
 func RegisterAccessKeyServiceHTTPServer(s *http.Server, srv AccessKeyServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/admin/v1/access-keys", _AccessKeyService_List0_HTTP_Handler(srv))
-	r.GET("/admin/v1/access-keys/{id}", _AccessKeyService_Get0_HTTP_Handler(srv))
-	r.POST("/admin/v1/access-keys", _AccessKeyService_Create0_HTTP_Handler(srv))
-	r.PUT("/admin/v1/access-keys/{id}", _AccessKeyService_Update0_HTTP_Handler(srv))
-	r.DELETE("/admin/v1/access-keys/{id}", _AccessKeyService_Delete0_HTTP_Handler(srv))
-	r.PUT("/admin/v1/access-keys/{id}/secret", _AccessKeyService_ResetSecret0_HTTP_Handler(srv))
-	r.POST("/admin/v1/access-keys/token", _AccessKeyService_IssueToken0_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/access-keys", _AccessKeyService_List0_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/access-keys/{id}", _AccessKeyService_Get0_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/access-keys", _AccessKeyService_Create0_HTTP_Handler(srv))
+	r.PUT("/api/admin/v1/access-keys/{id}", _AccessKeyService_Update0_HTTP_Handler(srv))
+	r.DELETE("/api/admin/v1/access-keys/{id}", _AccessKeyService_Delete0_HTTP_Handler(srv))
+	r.PUT("/api/admin/v1/access-keys/{id}/secret", _AccessKeyService_ResetSecret0_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/access-keys/token", _AccessKeyService_IssueToken0_HTTP_Handler(srv))
 }
 
 func _AccessKeyService_List0_HTTP_Handler(srv AccessKeyServiceHTTPServer) func(ctx http.Context) error {
@@ -243,7 +243,7 @@ func NewAccessKeyServiceHTTPClient(client *http.Client) AccessKeyServiceHTTPClie
 // Create 创建访问凭证（响应中的 secret 仅本次明文返回，服务端只存 SHA-256 摘要）
 func (c *AccessKeyServiceHTTPClientImpl) Create(ctx context.Context, in *v11.CreateAccessKeyRequest, opts ...http.CallOption) (*v11.CreateAccessKeyResponse, error) {
 	var out v11.CreateAccessKeyResponse
-	pattern := "/admin/v1/access-keys"
+	pattern := "/api/admin/v1/access-keys"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationAccessKeyServiceCreate))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -257,7 +257,7 @@ func (c *AccessKeyServiceHTTPClientImpl) Create(ctx context.Context, in *v11.Cre
 // Delete 删除访问凭证
 func (c *AccessKeyServiceHTTPClientImpl) Delete(ctx context.Context, in *v11.DeleteAccessKeyRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
 	var out emptypb.Empty
-	pattern := "/admin/v1/access-keys/{id}"
+	pattern := "/api/admin/v1/access-keys/{id}"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationAccessKeyServiceDelete))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -271,7 +271,7 @@ func (c *AccessKeyServiceHTTPClientImpl) Delete(ctx context.Context, in *v11.Del
 // Get 查询访问凭证详情
 func (c *AccessKeyServiceHTTPClientImpl) Get(ctx context.Context, in *v11.GetAccessKeyRequest, opts ...http.CallOption) (*v11.AccessKey, error) {
 	var out v11.AccessKey
-	pattern := "/admin/v1/access-keys/{id}"
+	pattern := "/api/admin/v1/access-keys/{id}"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationAccessKeyServiceGet))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -285,7 +285,7 @@ func (c *AccessKeyServiceHTTPClientImpl) Get(ctx context.Context, in *v11.GetAcc
 // IssueToken 令牌交换（机器对机器）：AK/SK 换短期 JWT。免鉴权端点——本身即是认证。
 func (c *AccessKeyServiceHTTPClientImpl) IssueToken(ctx context.Context, in *v11.IssueTokenRequest, opts ...http.CallOption) (*v11.IssueTokenResponse, error) {
 	var out v11.IssueTokenResponse
-	pattern := "/admin/v1/access-keys/token"
+	pattern := "/api/admin/v1/access-keys/token"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationAccessKeyServiceIssueToken))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -299,7 +299,7 @@ func (c *AccessKeyServiceHTTPClientImpl) IssueToken(ctx context.Context, in *v11
 // List 分页查询访问凭证列表
 func (c *AccessKeyServiceHTTPClientImpl) List(ctx context.Context, in *v1.PagingRequest, opts ...http.CallOption) (*v11.ListAccessKeyResponse, error) {
 	var out v11.ListAccessKeyResponse
-	pattern := "/admin/v1/access-keys"
+	pattern := "/api/admin/v1/access-keys"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationAccessKeyServiceList))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -313,7 +313,7 @@ func (c *AccessKeyServiceHTTPClientImpl) List(ctx context.Context, in *v1.Paging
 // ResetSecret 重置密钥：生成新 Secret（响应明文返回一次）
 func (c *AccessKeyServiceHTTPClientImpl) ResetSecret(ctx context.Context, in *v11.ResetAccessKeySecretRequest, opts ...http.CallOption) (*v11.CreateAccessKeyResponse, error) {
 	var out v11.CreateAccessKeyResponse
-	pattern := "/admin/v1/access-keys/{id}/secret"
+	pattern := "/api/admin/v1/access-keys/{id}/secret"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationAccessKeyServiceResetSecret))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -327,7 +327,7 @@ func (c *AccessKeyServiceHTTPClientImpl) ResetSecret(ctx context.Context, in *v1
 // Update 更新访问凭证（名称/状态/过期时间）
 func (c *AccessKeyServiceHTTPClientImpl) Update(ctx context.Context, in *v11.UpdateAccessKeyRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
 	var out emptypb.Empty
-	pattern := "/admin/v1/access-keys/{id}"
+	pattern := "/api/admin/v1/access-keys/{id}"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationAccessKeyServiceUpdate))
 	opts = append(opts, http.PathTemplate(pattern))

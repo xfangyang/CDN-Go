@@ -40,15 +40,22 @@ git -C "$repo_dir" ls-files --cached --others --exclude-standard -z -- \
   done
 cp -R "$work_dir" "$before_dir"
 
+# Build the adapter from the copied sources, so an old installed binary cannot
+# hide a change to the descriptor-based TypeScript JSON contract.
+mkdir -p "$temp_dir/bin"
+go -C "$work_dir/backend" build -trimpath -o "$temp_dir/bin/protoc-gen-typescript-http-json" ./tools/protoc-gen-typescript-http-json
+export PATH="$temp_dir/bin:$PATH"
+
 # gow api covers every retained Buf template (Go, TypeScript and OpenAPI).
-# Both commands may tidy modules, so this happens only in the disposable copy.
+# Generation runs only in the disposable copy. Fixed gow ent cannot enable
+# sql/execquery, so use the repository Makefile for the complete Ent feature set.
 (
   cd "$work_dir/backend"
   gow api
   for schema_dir in app/*/service/internal/data/ent/schema; do
     service_name=${schema_dir#app/}
     service_name=${service_name%%/*}
-    gow ent "$service_name"
+    make -C "app/$service_name/service" ent
   done
 )
 

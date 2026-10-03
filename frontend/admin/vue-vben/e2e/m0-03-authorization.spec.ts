@@ -1,30 +1,6 @@
-import type { Page } from '@playwright/test';
-
 import { expect, test } from '@playwright/test';
 
-import { login, readRuntime } from './helpers';
-
-// Credentials stay in process memory. The shared configuration disables traces,
-// videos and screenshots; assertions only print status codes or public metadata.
-async function loginSession(page: Page) {
-  const response = page.waitForResponse(
-    (candidate) =>
-      new URL(candidate.url()).pathname === '/admin/v1/login' &&
-      candidate.request().method() === 'POST',
-  );
-  const profile = page.waitForResponse(
-    (candidate) => new URL(candidate.url()).pathname === '/admin/v1/me',
-  );
-  await login(page);
-  const loginResponse = await response;
-  const profileResponse = await profile;
-  const body = (await loginResponse.json()) as { access_token?: string };
-  const user = (await profileResponse.json()) as { id?: number };
-  if (!body.access_token || !user.id) {
-    throw new Error('The isolated administrator session is incomplete');
-  }
-  return { token: body.access_token, userId: user.id };
-}
+import { login, loginSession, readRuntime } from './helpers';
 
 test('M0-03 R-AUTH-06 administrator logs in and synchronizes real APIs', async ({
   page,
@@ -36,12 +12,12 @@ test('M0-03 R-AUTH-06 administrator logs in and synchronizes real APIs', async (
 
   const synchronized = page.waitForResponse(
     (response) =>
-      new URL(response.url()).pathname === '/admin/v1/apis/sync' &&
+      new URL(response.url()).pathname === '/api/admin/v1/apis/sync' &&
       response.request().method() === 'POST',
   );
   const reloaded = page.waitForResponse(
     (response) =>
-      new URL(response.url()).pathname === '/admin/v1/apis' &&
+      new URL(response.url()).pathname === '/api/admin/v1/apis' &&
       response.request().method() === 'GET',
   );
   await page.getByRole('button', { exact: true, name: '同步API' }).click();
@@ -61,12 +37,12 @@ test('M0-03 R-AUTH-06 anonymous APIs deny access and portal diagnostics are abse
   request,
 }) => {
   const runtime = await readRuntime();
-  for (const path of ['/admin/v1/users', '/admin/v1/apis']) {
+  for (const path of ['/api/admin/v1/users', '/api/admin/v1/apis']) {
     const response = await request.get(new URL(path, runtime.apiURL).href);
     expect([401, 403]).toContain(response.status());
   }
   const sync = await request.post(
-    new URL('/admin/v1/apis/sync', runtime.apiURL).href,
+    new URL('/api/admin/v1/apis/sync', runtime.apiURL).href,
     { data: {} },
   );
   expect([401, 403]).toContain(sync.status());

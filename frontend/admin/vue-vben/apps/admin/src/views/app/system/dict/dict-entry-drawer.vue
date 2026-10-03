@@ -175,7 +175,7 @@ const gridOptions: VxeGridProps<DictEntryI18n> = {
           });
         }
 
-        return { items: gridData, total: gridData.length };
+        return { items: gridData, total: String(gridData.length) };
       },
     },
   },

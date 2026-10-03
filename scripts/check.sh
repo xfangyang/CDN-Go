@@ -15,9 +15,10 @@ run go -C backend build ./...
 run go -C backend vet ./...
 (
   cd backend
-  run golangci-lint run --config .golangci.yml --max-issues-per-linter=0 --max-same-issues=0
+  run golangci-lint run --config .golangci.yml --max-issues-per-linter=0 --max-same-issues=0 --build-tags=integration
 )
 run go -C backend test ./...
+run go -C backend test -tags=integration -count=1 ./app/admin/service/internal/...
 (
   cd backend/api
   run buf lint
@@ -26,11 +27,11 @@ run ./scripts/check-generated.sh
 run pnpm --dir frontend/admin/vue-vben run lint
 run pnpm --dir frontend/admin/vue-vben run check:type
 run pnpm --dir frontend/admin/vue-vben test
-run pnpm --dir frontend/admin/vue-vben exec playwright test e2e/m0-02-baseline.spec.ts e2e/m0-03-authorization.spec.ts
+run pnpm --dir frontend/admin/vue-vben exec playwright test e2e/m0-02-baseline.spec.ts e2e/m0-03-authorization.spec.ts e2e/m0-04-contract.spec.ts
 
 if [ -d edge ] && [ -n "$(find edge -type f -name '*.lua' -print -quit)" ]; then
   printf 'Lua sources exist; add their syntax, lint and tests to this gate.\n' >&2
   exit 1
 fi
-printf '\nLua: 不适用（M0-02 尚无节点 Lua 代码）。\n'
+printf '\nLua: 不适用（仓库尚无节点 Lua 代码）。\n'
 printf 'make check: 全部通过。\n'
