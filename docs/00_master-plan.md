@@ -398,6 +398,11 @@ GoWind 上游的开发指南保存在 `docs/gowind/UPSTREAM_AGENTS.md`，后端�
 ### 7.3 权限
 
 - Casbin 默认拒绝。每个接口在 proto 注解或路由表里声明权限点；没有声明、也没有标记为公开的路由，在 `make check` 的路由权限测试中直接失败（R-AUTH-06）。
+- 非业务入口（U-005，项目所有者 2026-10-03 确认）：
+  - Swagger UI 和 OpenAPI 文档不通过 HTTP 提供，删除 Swagger UI 注册和 `enable_swagger` 配置。内嵌的 `openapi.yaml` 只用于接口同步。开放 API 的对外文档另行发布。
+  - pprof 默认关闭，不注册在门户和节点通讯端口上。开启时单独监听 `127.0.0.1` 的独立端口（配置项，默认 `127.0.0.1:6060`），只能通过本机或 SSH 隧道访问，不进入门户路由登记表。启动时如果配置成非回环地址，直接报错退出。
+  - SSE（`/events`）登记为 `admin` 门户，要求 `sys:access_backend` 权限，令牌只从 `Authorization` 头读取（不接受网址参数），并且只能订阅自己的消息流。
+  - 路由完整性测试必须覆盖所有真实注册的 HTTP 处理器（包括不带方法声明的前缀路由），不能只依赖框架的路由遍历。
 - 权限点命名：`cdn:{模块}:{动作}`，例如 `cdn:site:create`、`cdn:finance:approve`。
 - 预置管理员角色：`super_admin`（全部）、`cdn_operator`（除财务审核和系统设置外的全部）、`cdn_finance`（财务与订单）、`cdn_viewer`（只读）。
 - 终端用户只有一个角色 `cdn_customer`，只能访问 `/api/user/v1`，另有开放 API 的权限范围。
