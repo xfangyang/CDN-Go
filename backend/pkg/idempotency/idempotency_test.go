@@ -3,6 +3,7 @@ package idempotency
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -15,17 +16,19 @@ type testRepository struct {
 	err                error
 	claims, saves      int
 	savedScope         Scope
-	savedFingerprint   [32]byte
+	savedFingerprint   string
+	savedResult        []byte
 	completed, expires time.Time
 }
 
-func (r *testRepository) Claim(_ context.Context, scope Scope, fingerprint [32]byte, _ time.Time) (*Record, error) {
+func (r *testRepository) Claim(_ context.Context, scope Scope, fingerprint string, _ time.Time) (*Record, error) {
 	r.claims++
 	r.savedScope, r.savedFingerprint = scope, fingerprint
 	return r.record, r.err
 }
-func (r *testRepository) Save(_ context.Context, scope Scope, fingerprint [32]byte, result []byte, completed, expires time.Time) error {
+func (r *testRepository) Save(_ context.Context, scope Scope, fingerprint string, result []byte, completed, expires time.Time) error {
 	r.saves++
+	r.savedResult = result
 	r.savedScope, r.savedFingerprint, r.completed, r.expires = scope, fingerprint, completed, expires
 	r.record = &Record{Fingerprint: fingerprint, Result: append([]byte(nil), result...), ExpiresAt: expires}
 	return r.err
@@ -127,5 +130,22 @@ func TestNormalizeProto_M0_04_Deterministic(t *testing.T) {
 	require.Equal(t, Fingerprint("write", a), Fingerprint("write", b))
 	require.NotEqual(t, Fingerprint("ab", []byte("c")), Fingerprint("a", []byte("bc")))
 	_, err = NormalizeProto(nil)
+	require.ErrorIs(t, err, ErrInvalid)
+}
+
+// M0-R1：空结果写非 NULL，版本前缀不超过既有列宽。 / Persist empty bytes and version the fingerprint within the existing column width.
+func TestM0R1IdempotencyNilResultAndFingerprintVersion(t *testing.T) {
+	executor, err := New("master", "write")
+	require.NoError(t, err)
+	repo := &testRepository{}
+	req := Request{Identity: Identity{Kind: "test-user", ID: 1}, Action: "write", Key: "test-only-key"}
+	_, err = executor.Execute(context.Background(), repo, req, func(context.Context) error { return nil }, func(context.Context) ([]byte, error) { return nil, nil })
+	require.NoError(t, err)
+	require.NotNil(t, repo.savedResult)
+	require.Empty(t, repo.savedResult)
+	require.True(t, strings.HasPrefix(repo.savedFingerprint, "v1:"))
+	require.LessOrEqual(t, len(repo.savedFingerprint), 64)
+	req.Key = "invalid key"
+	_, err = executor.Execute(context.Background(), repo, req, func(context.Context) error { return nil }, func(context.Context) ([]byte, error) { t.Fatal("invalid key executed work"); return nil, nil })
 	require.ErrorIs(t, err, ErrInvalid)
 }

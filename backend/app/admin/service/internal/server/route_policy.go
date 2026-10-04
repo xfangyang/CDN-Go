@@ -234,7 +234,7 @@ func adminRoutePolicies() []routepolicy.Route {
 		{Method: http.MethodPut, Path: "/api/admin/v1/access-keys/{id}", Operation: adminV1.OperationAccessKeyServiceUpdate, Permission: "access-key:edit", Portal: routepolicy.PortalAdmin},
 		{Method: http.MethodDelete, Path: "/api/admin/v1/access-keys/{id}", Operation: adminV1.OperationAccessKeyServiceDelete, Permission: "access-key:delete", Portal: routepolicy.PortalAdmin},
 		{Method: http.MethodPut, Path: "/api/admin/v1/access-keys/{id}/secret", Operation: adminV1.OperationAccessKeyServiceResetSecret, Permission: "access-key:edit", Portal: routepolicy.PortalAdmin},
-		{Method: http.MethodPost, Path: "/api/admin/v1/access-keys/token", Operation: adminV1.OperationAccessKeyServiceIssueToken, Public: true, Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/api/admin/v1/access-keys/token", Operation: adminV1.OperationAccessKeyServiceIssueToken, Public: true, Portal: routepolicy.PortalOpen},
 		// ConfigService
 		{Method: http.MethodGet, Path: "/api/admin/v1/configs", Operation: adminV1.OperationConfigServiceList, Permission: "config:view", Portal: routepolicy.PortalAdmin},
 		{Method: http.MethodGet, Path: "/api/admin/v1/configs/{id}", Operation: adminV1.OperationConfigServiceGet, Permission: "config:view", Portal: routepolicy.PortalAdmin},

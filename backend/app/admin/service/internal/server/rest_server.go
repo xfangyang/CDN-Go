@@ -11,6 +11,7 @@ import (
 	"github.com/go-kratos/kratos/v2/transport"
 	"github.com/go-kratos/kratos/v2/transport/http"
 
+	authzEngine "github.com/tx7do/kratos-authz/engine"
 	authz "github.com/tx7do/kratos-authz/middleware"
 
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
@@ -79,23 +80,28 @@ func NewRestMiddleware(
 	// declaration. A missing declaration fails closed even before bootstrap checks.
 	ms = append(ms, routeDeclarationMiddleware(registry))
 
-	ms = append(ms, selector.Server(
+	ms = append(ms, routeAuthorizationMiddleware(registry, accessTokenChecker, tenantAccessChecker, newEvalLoggingEngine(authorizer.Engine(), policyEvaluationLogRepo)))
+
+	return ms
+}
+
+// routeAuthorizationMiddleware 供生产和完整路由拒绝测试共用。 / Share the actual authorization gate with route rejection tests.
+func routeAuthorizationMiddleware(registry *routepolicy.Registry, accessTokenChecker auth.AccessTokenChecker, tenantAccessChecker auth.TenantAccessChecker, engine authzEngine.Authorizer) middleware.Middleware {
+	return selector.Server(
 		auth.Server(
 			auth.WithAccessTokenChecker(accessTokenChecker),
 			auth.WithTenantAccessChecker(tenantAccessChecker),
 			auth.WithInjectMetadata(false),
 			auth.WithInjectEnt(true),
 		),
-		authz.Server(newEvalLoggingEngine(authorizer.Engine(), policyEvaluationLogRepo)),
+		authz.Server(engine),
 	).
 		Match(func(ctx context.Context, _ string) bool {
 			route, ok := declaredRoute(ctx, registry)
 			return !ok || !route.Public
 		}).
-		Build(),
-	)
+		Build()
 
-	return ms
 }
 
 // NewRestServer new an REST server.

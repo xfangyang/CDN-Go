@@ -18,6 +18,13 @@ service ApiService {
     };
   }
 
+  // 查询路由数据
+  rpc GetWalkRouteData (google.protobuf.Empty) returns (permission.service.v1.ListApiResponse) {
+    option (google.api.http) = {
+      get: "/api/admin/v1/apis/walk-route"
+    };
+  }
+
   // 查询API资源详情
   rpc Get (permission.service.v1.GetApiRequest) returns (permission.service.v1.Api) {
     option (google.api.http) = {
@@ -56,10 +63,5 @@ service ApiService {
     };
   }
 
-  // 查询路由数据
-  rpc GetWalkRouteData (google.protobuf.Empty) returns (permission.service.v1.ListApiResponse) {
-    option (google.api.http) = {
-      get: "/api/admin/v1/apis/walk-route"
-    };
-  }
+
 }

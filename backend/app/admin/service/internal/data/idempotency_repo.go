@@ -18,18 +18,18 @@ import (
 // IdempotencyRepo 绑定现有 PostgreSQL 事务，生命周期不超过该事务。 / IdempotencyRepo binds to an existing PostgreSQL transaction for its lifetime.
 type IdempotencyRepo struct {
 	tx     *ent.Tx
-	claims map[idempotency.Scope][32]byte
+	claims map[idempotency.Scope]string
 }
 
 func NewIdempotencyRepo(tx *ent.Tx) (*IdempotencyRepo, error) {
 	if tx == nil {
 		return nil, fmt.Errorf("idempotency requires an existing transaction")
 	}
-	return &IdempotencyRepo{tx: tx, claims: make(map[idempotency.Scope][32]byte)}, nil
+	return &IdempotencyRepo{tx: tx, claims: make(map[idempotency.Scope]string)}, nil
 }
 
 // Claim 只重放已提交的记录；同一仓储实例不重放本事务刚写入的结果。 / Claim replays committed records, never a result just written through this transaction-bound instance.
-func (r *IdempotencyRepo) Claim(ctx context.Context, scope idempotency.Scope, fingerprint [32]byte, now time.Time) (result *idempotency.Record, err error) {
+func (r *IdempotencyRepo) Claim(ctx context.Context, scope idempotency.Scope, fingerprint string, now time.Time) (result *idempotency.Record, err error) {
 	if previous, claimed := r.claims[scope]; claimed {
 		if previous != fingerprint {
 			return nil, idempotency.ErrConflict
@@ -87,7 +87,7 @@ func (r *IdempotencyRepo) Claim(ctx context.Context, scope idempotency.Scope, fi
 	return nil, nil
 }
 
-func (r *IdempotencyRepo) Save(ctx context.Context, scope idempotency.Scope, fingerprint [32]byte, result []byte, completed, expires time.Time) error {
+func (r *IdempotencyRepo) Save(ctx context.Context, scope idempotency.Scope, fingerprint string, result []byte, completed, expires time.Time) error {
 	if previous, claimed := r.claims[scope]; !claimed || previous != fingerprint {
 		return fmt.Errorf("idempotency result requires a matching transaction claim")
 	}
@@ -95,9 +95,12 @@ func (r *IdempotencyRepo) Save(ctx context.Context, scope idempotency.Scope, fin
 	if err != nil {
 		return err
 	}
+	if result == nil {
+		result = []byte{}
+	}
 	_, err = r.tx.IdempotencyRecord.Create().
 		SetService(scope.Service).SetIdentityKind(scope.Identity.Kind).SetIdentityID(scope.Identity.ID).
-		SetKeyHash(keyHash(scope.Key)).SetFingerprint(hex.EncodeToString(fingerprint[:])).
+		SetKeyHash(keyHash(scope.Key)).SetFingerprint(fingerprint).
 		SetResult(result).SetWriterXid(writer).SetCreatedAt(completed.UTC()).SetUpdatedAt(completed.UTC()).SetExpiresAt(expires.UTC()).Save(ctx)
 	if err != nil {
 		return fmt.Errorf("save idempotency result: %w", err)
@@ -105,7 +108,7 @@ func (r *IdempotencyRepo) Save(ctx context.Context, scope idempotency.Scope, fin
 	return nil
 }
 
-func (r *IdempotencyRepo) find(ctx context.Context, scope idempotency.Scope, requested [32]byte, now time.Time) (*idempotency.Record, error) {
+func (r *IdempotencyRepo) find(ctx context.Context, scope idempotency.Scope, requested string, now time.Time) (*idempotency.Record, error) {
 	entity, err := r.tx.IdempotencyRecord.Query().Where(scopePredicates(scope)...).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
@@ -116,21 +119,18 @@ func (r *IdempotencyRepo) find(ctx context.Context, scope idempotency.Scope, req
 	if !now.Before(entity.ExpiresAt) {
 		return nil, nil
 	}
-	fingerprint, err := hex.DecodeString(entity.Fingerprint)
-	if err != nil || len(fingerprint) != sha256.Size {
-		return nil, fmt.Errorf("invalid stored idempotency fingerprint")
-	}
+	fingerprint := entity.Fingerprint
 	writer, err := r.transactionID(ctx)
 	if err != nil {
 		return nil, err
 	}
 	if entity.WriterXid == writer {
-		if [32]byte(fingerprint) != requested {
+		if fingerprint != requested {
 			return nil, idempotency.ErrConflict
 		}
 		return nil, idempotency.ErrInProgress
 	}
-	return &idempotency.Record{Fingerprint: [32]byte(fingerprint), Result: entity.Result, ExpiresAt: entity.ExpiresAt}, nil
+	return &idempotency.Record{Fingerprint: fingerprint, Result: entity.Result, ExpiresAt: entity.ExpiresAt}, nil
 }
 
 func scopePredicates(scope idempotency.Scope) []predicate.IdempotencyRecord {
@@ -142,7 +142,7 @@ func keyHash(key string) string {
 	return hex.EncodeToString(hash[:])
 }
 
-func lockHashes(scope idempotency.Scope, fingerprint [32]byte) ([32]byte, [32]byte) {
+func lockHashes(scope idempotency.Scope, fingerprint string) ([32]byte, [32]byte) {
 	input := []byte("cdn-go/idempotency/scope/v1")
 	input = binary.BigEndian.AppendUint64(input, uint64(len(scope.Service)))
 	input = append(input, scope.Service...)
@@ -152,7 +152,7 @@ func lockHashes(scope idempotency.Scope, fingerprint [32]byte) ([32]byte, [32]by
 	input = append(input, scope.Key...)
 	scopeHash := sha256.Sum256(input)
 	requestInput := append([]byte("cdn-go/idempotency/request/v1"), scopeHash[:]...)
-	requestInput = append(requestInput, fingerprint[:]...)
+	requestInput = append(requestInput, fingerprint...)
 	return scopeHash, sha256.Sum256(requestInput)
 }
 

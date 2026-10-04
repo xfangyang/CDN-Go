@@ -31,40 +31,40 @@ const file_admin_service_v1_i_api_proto_rawDesc = "" +
 	"\x1cadmin/service/v1/i_api.proto\x12\x10admin.service.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1epagination/v1/pagination.proto\x1a\x1fpermission/service/v1/api.proto2\xfd\x05\n" +
 	"\n" +
 	"ApiService\x12e\n" +
-	"\x04List\x12\x19.pagination.PagingRequest\x1a&.permission.service.v1.ListApiResponse\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/api/admin/v1/apis\x12h\n" +
+	"\x04List\x12\x19.pagination.PagingRequest\x1a&.permission.service.v1.ListApiResponse\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/api/admin/v1/apis\x12y\n" +
+	"\x10GetWalkRouteData\x12\x16.google.protobuf.Empty\x1a&.permission.service.v1.ListApiResponse\"%\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/admin/v1/apis/walk-route\x12h\n" +
 	"\x03Get\x12$.permission.service.v1.GetApiRequest\x1a\x1a.permission.service.v1.Api\"\x1f\x82\xd3\xe4\x93\x02\x19\x12\x17/api/admin/v1/apis/{id}\x12h\n" +
 	"\x06Create\x12'.permission.service.v1.CreateApiRequest\x1a\x16.google.protobuf.Empty\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/api/admin/v1/apis\x12m\n" +
 	"\x06Update\x12'.permission.service.v1.UpdateApiRequest\x1a\x16.google.protobuf.Empty\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\x1a\x17/api/admin/v1/apis/{id}\x12j\n" +
 	"\x06Delete\x12'.permission.service.v1.DeleteApiRequest\x1a\x16.google.protobuf.Empty\"\x1f\x82\xd3\xe4\x93\x02\x19*\x17/api/admin/v1/apis/{id}\x12^\n" +
-	"\bSyncApis\x12\x16.google.protobuf.Empty\x1a\x16.google.protobuf.Empty\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/api/admin/v1/apis/sync\x12y\n" +
-	"\x10GetWalkRouteData\x12\x16.google.protobuf.Empty\x1a&.permission.service.v1.ListApiResponse\"%\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/admin/v1/apis/walk-routeB\xaf\x01\n" +
+	"\bSyncApis\x12\x16.google.protobuf.Empty\x1a\x16.google.protobuf.Empty\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/api/admin/v1/apis/syncB\xaf\x01\n" +
 	"\x14com.admin.service.v1B\tIApiProtoP\x01Z*cdn-go/api/gen/go/admin/service/v1;adminpb\xa2\x02\x03ASX\xaa\x02\x10Admin.Service.V1\xca\x02\x10Admin\\Service\\V1\xe2\x02\x1cAdmin\\Service\\V1\\GPBMetadata\xea\x02\x12Admin::Service::V1b\x06proto3"
 
 var file_admin_service_v1_i_api_proto_goTypes = []any{
 	(*v1.PagingRequest)(nil),     // 0: pagination.PagingRequest
-	(*v11.GetApiRequest)(nil),    // 1: permission.service.v1.GetApiRequest
-	(*v11.CreateApiRequest)(nil), // 2: permission.service.v1.CreateApiRequest
-	(*v11.UpdateApiRequest)(nil), // 3: permission.service.v1.UpdateApiRequest
-	(*v11.DeleteApiRequest)(nil), // 4: permission.service.v1.DeleteApiRequest
-	(*emptypb.Empty)(nil),        // 5: google.protobuf.Empty
+	(*emptypb.Empty)(nil),        // 1: google.protobuf.Empty
+	(*v11.GetApiRequest)(nil),    // 2: permission.service.v1.GetApiRequest
+	(*v11.CreateApiRequest)(nil), // 3: permission.service.v1.CreateApiRequest
+	(*v11.UpdateApiRequest)(nil), // 4: permission.service.v1.UpdateApiRequest
+	(*v11.DeleteApiRequest)(nil), // 5: permission.service.v1.DeleteApiRequest
 	(*v11.ListApiResponse)(nil),  // 6: permission.service.v1.ListApiResponse
 	(*v11.Api)(nil),              // 7: permission.service.v1.Api
 }
 var file_admin_service_v1_i_api_proto_depIdxs = []int32{
 	0, // 0: admin.service.v1.ApiService.List:input_type -> pagination.PagingRequest
-	1, // 1: admin.service.v1.ApiService.Get:input_type -> permission.service.v1.GetApiRequest
-	2, // 2: admin.service.v1.ApiService.Create:input_type -> permission.service.v1.CreateApiRequest
-	3, // 3: admin.service.v1.ApiService.Update:input_type -> permission.service.v1.UpdateApiRequest
-	4, // 4: admin.service.v1.ApiService.Delete:input_type -> permission.service.v1.DeleteApiRequest
-	5, // 5: admin.service.v1.ApiService.SyncApis:input_type -> google.protobuf.Empty
-	5, // 6: admin.service.v1.ApiService.GetWalkRouteData:input_type -> google.protobuf.Empty
+	1, // 1: admin.service.v1.ApiService.GetWalkRouteData:input_type -> google.protobuf.Empty
+	2, // 2: admin.service.v1.ApiService.Get:input_type -> permission.service.v1.GetApiRequest
+	3, // 3: admin.service.v1.ApiService.Create:input_type -> permission.service.v1.CreateApiRequest
+	4, // 4: admin.service.v1.ApiService.Update:input_type -> permission.service.v1.UpdateApiRequest
+	5, // 5: admin.service.v1.ApiService.Delete:input_type -> permission.service.v1.DeleteApiRequest
+	1, // 6: admin.service.v1.ApiService.SyncApis:input_type -> google.protobuf.Empty
 	6, // 7: admin.service.v1.ApiService.List:output_type -> permission.service.v1.ListApiResponse
-	7, // 8: admin.service.v1.ApiService.Get:output_type -> permission.service.v1.Api
-	5, // 9: admin.service.v1.ApiService.Create:output_type -> google.protobuf.Empty
-	5, // 10: admin.service.v1.ApiService.Update:output_type -> google.protobuf.Empty
-	5, // 11: admin.service.v1.ApiService.Delete:output_type -> google.protobuf.Empty
-	5, // 12: admin.service.v1.ApiService.SyncApis:output_type -> google.protobuf.Empty
-	6, // 13: admin.service.v1.ApiService.GetWalkRouteData:output_type -> permission.service.v1.ListApiResponse
+	6, // 8: admin.service.v1.ApiService.GetWalkRouteData:output_type -> permission.service.v1.ListApiResponse
+	7, // 9: admin.service.v1.ApiService.Get:output_type -> permission.service.v1.Api
+	1, // 10: admin.service.v1.ApiService.Create:output_type -> google.protobuf.Empty
+	1, // 11: admin.service.v1.ApiService.Update:output_type -> google.protobuf.Empty
+	1, // 12: admin.service.v1.ApiService.Delete:output_type -> google.protobuf.Empty
+	1, // 13: admin.service.v1.ApiService.SyncApis:output_type -> google.protobuf.Empty
 	7, // [7:14] is the sub-list for method output_type
 	0, // [0:7] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name

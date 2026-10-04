@@ -1,9 +1,11 @@
 package idempotency
 
 import (
+	"cdn-go/pkg/apicontract"
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	kratosHTTP "github.com/go-kratos/kratos/v2/transport/http"
@@ -32,5 +34,32 @@ func TestServer_M0_04_ReadOnlyHeader(t *testing.T) {
 		srv.ServeHTTP(httptest.NewRecorder(), req)
 		srv.ServeHTTP(httptest.NewRecorder(), req)
 		require.Equal(t, 2, calls)
+	}
+}
+
+// M0-R1：只允许单个 1–128 可见 ASCII 键，缺失头仍可不用幂等。 / Validate header syntax without consuming business payloads.
+func TestM0R1InvalidIdempotencyHeaders(t *testing.T) {
+	for _, tc := range []struct {
+		values []string
+		status int
+	}{
+		{nil, 200}, {[]string{"!"}, 200}, {[]string{strings.Repeat("~", 128)}, 200},
+		{[]string{""}, 400}, {[]string{strings.Repeat("x", 129)}, 400}, {[]string{"has space"}, 400},
+		{[]string{"中文"}, 400}, {[]string{"a\tb"}, 400}, {[]string{"a\x7fb"}, 400}, {[]string{"first", "second"}, 400},
+	} {
+		srv := kratosHTTP.NewServer(kratosHTTP.Middleware(Server()), kratosHTTP.ErrorEncoder(apicontract.ErrorEncoder))
+		called := false
+		srv.Route("/").POST("/test", func(ctx kratosHTTP.Context) error {
+			_, err := ctx.Middleware(func(context.Context, any) (any, error) { called = true; return nil, nil })(ctx, nil)
+			return err
+		})
+		request := httptest.NewRequest("POST", "/test", nil)
+		if tc.values != nil {
+			request.Header[Header] = tc.values
+		}
+		response := httptest.NewRecorder()
+		srv.ServeHTTP(response, request)
+		require.Equal(t, tc.status, response.Code, "values=%q body=%s", tc.values, response.Body.String())
+		require.Equal(t, tc.status == 200, called)
 	}
 }

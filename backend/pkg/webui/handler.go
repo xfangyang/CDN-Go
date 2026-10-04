@@ -11,6 +11,7 @@ import (
 	"mime"
 	"net/http"
 	"path"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -197,12 +198,30 @@ func (h *Handler) serve(w http.ResponseWriter, r *http.Request, name string, dat
 	if name == "index.html" {
 		w.Header().Set("Cache-Control", "no-cache")
 	}
-	if contentType := mime.TypeByExtension(path.Ext(name)); contentType != "" {
-		w.Header().Set("Content-Type", contentType)
+	if name != "index.html" && hashedResource.MatchString(path.Base(name)) {
+		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
 	}
+	contentType := resourceMIME[strings.ToLower(path.Ext(name))]
+	if contentType == "" {
+		contentType = "application/octet-stream"
+	}
+	w.Header().Set("Content-Type", contentType)
 	http.ServeContent(w, r, name, time.Time{}, bytes.NewReader(data))
 }
 
 func notFound(w http.ResponseWriter, r *http.Request) {
 	apicontract.ErrorEncoder(w, r, kratoserrors.NotFound("NOT_FOUND", "资源不存在"))
+}
+
+// Vite 默认哈希至少八字符；未版本化文件不应用永久缓存。 / Vite's default hash has eight characters; unversioned files remain revalidatable.
+var hashedResource = regexp.MustCompile(`[-.][A-Za-z0-9_-]{8,}\.[A-Za-z0-9]+$`)
+
+// 固定 MIME 不读取宿主机的 mime.types。 / Fixed MIME types do not depend on host configuration.
+var resourceMIME = map[string]string{
+	".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
+	".css": "text/css; charset=utf-8", ".json": "application/json", ".map": "application/json",
+	".svg": "image/svg+xml", ".ico": "image/x-icon", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+	".gif": "image/gif", ".webp": "image/webp", ".avif": "image/avif",
+	".woff": "font/woff", ".woff2": "font/woff2", ".ttf": "font/ttf", ".otf": "font/otf", ".eot": "application/vnd.ms-fontobject",
+	".txt": "text/plain; charset=utf-8", ".wasm": "application/wasm", ".mp4": "video/mp4", ".webm": "video/webm", ".mp3": "audio/mpeg",
 }

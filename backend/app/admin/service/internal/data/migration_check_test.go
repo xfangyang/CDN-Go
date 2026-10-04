@@ -84,7 +84,7 @@ func TestM005NewEntClientMigrationCheck(t *testing.T) {
 	const staleDSN = "postgres://test_only_user:Test-only-stale-config-password@127.0.0.1:1/test_only_invalid?sslmode=disable"
 	cfg := &conf.Bootstrap{Data: &conf.Data{Database: &conf.Data_Database{Driver: "postgres", Source: staleDSN}, Redis: &conf.Data_Redis{Addr: "127.0.0.1:1"}}}
 	bootstrapCtx := bootstrap.NewContextWithParam(ctx, nil, cfg, bLogger.NopLogger())
-	runner, err := migrate.New(migrations.Files)
+	runner, err := migrate.New(migrations.Files, migrate.Options{Service: migrate.Master})
 	require.NoError(t, err)
 	client, cleanup, err := NewEntClient(bootstrapCtx)
 	require.ErrorIs(t, err, migrate.ErrPending)
@@ -101,7 +101,7 @@ func TestM005NewEntClientMigrationCheck(t *testing.T) {
 	require.NotNil(t, client)
 	require.NotNil(t, cleanup)
 	t.Cleanup(cleanup)
-	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename <> 'cdn_go_schema_migrations'").Scan(&tables))
+	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename <> 'cdn_schema_migrations'").Scan(&tables))
 	require.Equal(t, 49, tables)
 	viewerCtx := enttest.NewSystemViewerCtx(ctx)
 	userCount, err := client.Client().User.Query().Count(viewerCtx)
@@ -114,11 +114,11 @@ func TestM005NewEntClientMigrationCheck(t *testing.T) {
 	require.NoError(t, err)
 	require.Zero(t, recordCount)
 	var historyBefore, historyAfter string
-	require.NoError(t, db.QueryRowContext(ctx, "SELECT json_agg(row_to_json(h) ORDER BY position)::text FROM public.cdn_go_schema_migrations h").Scan(&historyBefore))
+	require.NoError(t, db.QueryRowContext(ctx, "SELECT json_agg(row_to_json(h) ORDER BY position)::text FROM public.cdn_schema_migrations h").Scan(&historyBefore))
 	require.NoError(t, runner.Apply(ctx, db))
-	require.NoError(t, db.QueryRowContext(ctx, "SELECT json_agg(row_to_json(h) ORDER BY position)::text FROM public.cdn_go_schema_migrations h").Scan(&historyAfter))
+	require.NoError(t, db.QueryRowContext(ctx, "SELECT json_agg(row_to_json(h) ORDER BY position)::text FROM public.cdn_schema_migrations h").Scan(&historyAfter))
 	require.Equal(t, historyBefore, historyAfter, "repeat migration must not rewrite history")
-	_, err = db.ExecContext(ctx, "UPDATE public.cdn_go_schema_migrations SET checksum='test-only-tampered-history'")
+	_, err = db.ExecContext(ctx, "UPDATE public.cdn_schema_migrations SET checksum='test-only-tampered-history'")
 	require.NoError(t, err)
 	rejected, rejectedCleanup, err := NewEntClient(bootstrapCtx)
 	require.Error(t, err)
@@ -126,6 +126,6 @@ func TestM005NewEntClientMigrationCheck(t *testing.T) {
 	require.Contains(t, err.Error(), "matching manifest prefix")
 	require.Nil(t, rejected)
 	require.Nil(t, rejectedCleanup)
-	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename <> 'cdn_go_schema_migrations'").Scan(&tables))
+	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename <> 'cdn_schema_migrations'").Scan(&tables))
 	require.Equal(t, 49, tables)
 }

@@ -2,14 +2,17 @@ package authorizer
 
 import (
 	"context"
-	"errors"
 	"sync"
+
+	"github.com/go-kratos/kratos/v2/errors"
 
 	authzEngine "github.com/tx7do/kratos-authz/engine"
 )
 
-// errDenyAllEngine 在策略未就绪时拒绝访问。 / errDenyAllEngine denies access until policies are ready.
-var errDenyAllEngine = errors.New("authorization policies are unavailable")
+// ErrUnavailable 在策略未就绪时返回稳定的 503 错误。 / ErrUnavailable reports a stable 503 until policies are ready.
+var ErrUnavailable = errors.New(503, "AUTHZ_UNAVAILABLE", "权限服务暂时不可用")
+
+var errDenyAllEngine = ErrUnavailable
 
 // denyAllEngine 拒绝所有判定与策略写入。 / denyAllEngine rejects all decisions and policy writes.
 type denyAllEngine struct{}

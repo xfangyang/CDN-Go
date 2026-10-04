@@ -53,6 +53,7 @@ func newBootstrapTestEnv(t *testing.T) *bootstrapTestEnv {
 	apiRepo, roleRepo := data.NewApiRepoForTest(client), data.NewRoleRepoForTest(client)
 	authz, err := authorizer.NewAuthorizer(bctx, data.NewAuthorizerProvider(bctx, roleRepo, apiRepo, registry))
 	require.NoError(t, err)
+	t.Cleanup(authz.Close)
 	api := NewApiService(bctx, apiRepo, authz)
 	api.RegisterRoutePolicy(registry)
 	menuRepo := data.NewMenuRepoForTest(client)
@@ -126,8 +127,8 @@ func TestBootstrapPermissionsInitializesAccountAndRegisteredRoutes(t *testing.T)
 	require.Contains(t, access.GetApiIds(), sse.ID)
 }
 
-// M0-03: 重复启动和手工同步保留资源 ID 与手工关系。 / Repeats and manual sync preserve IDs and user-managed relationships.
-func TestBootstrapPermissionsRepeatPreservesCustomGrants(t *testing.T) {
+// M0-R1 / R-AUTH-06：重建绑定删除手工关联，资源 ID 和角色权限分配保持。 / Rebuild bindings while preserving IDs and role assignments.
+func TestBootstrapPermissionsRepeatRemovesUndeclaredBindings(t *testing.T) {
 	e := newBootstrapTestEnv(t)
 	require.NoError(t, e.run(context.Background()))
 	apisBefore, err := e.client.Api.Query().All(e.ctx)
@@ -145,6 +146,11 @@ func TestBootstrapPermissionsRepeatPreservesCustomGrants(t *testing.T) {
 		Code: trans.Ptr("custom:role"), Name: trans.Ptr("custom role"), Status: permissionV1.Role_ON.Enum(),
 		Type: permissionV1.Role_SYSTEM.Enum(), Permissions: []uint32{custom.ID},
 	}}))
+	require.NoError(t, e.api.authorizer.ResetPolicies(e.ctx))
+	beforeAllowed, err := e.api.authorizer.Engine().IsAuthorized(e.ctx, "custom:role", "GET", "/api/admin/v1/users", "0")
+	require.NoError(t, err)
+	require.False(t, beforeAllowed, "manual bindings cannot authorize even before synchronization")
+
 	require.NoError(t, e.run(context.Background()))
 	requestCtx := auth.NewContext(e.ctx, &authenticationV1.UserTokenPayload{UserId: 1})
 	_, err = e.api.SyncApis(requestCtx, &emptypb.Empty{})
@@ -163,10 +169,10 @@ func TestBootstrapPermissionsRepeatPreservesCustomGrants(t *testing.T) {
 	}
 	grant, err := e.permission.permissionRepo.Get(e.ctx, &permissionV1.GetPermissionRequest{QueryBy: &permissionV1.GetPermissionRequest_Id{Id: custom.ID}})
 	require.NoError(t, err)
-	require.Equal(t, []uint32{usersAPI.ID}, grant.GetApiIds())
+	require.Empty(t, grant.GetApiIds())
 	allowed, err := e.api.authorizer.Engine().IsAuthorized(e.ctx, "custom:role", "GET", "/api/admin/v1/users", "0")
 	require.NoError(t, err)
-	require.True(t, allowed)
+	require.False(t, allowed)
 	credentials, err := e.client.UserCredential.Query().Count(e.ctx)
 	require.NoError(t, err)
 	require.Equal(t, 1, credentials)
@@ -187,7 +193,7 @@ func TestBootstrapPermissionsReturnsInitializationErrors(t *testing.T) {
 }
 
 // M0-03: 同码新增路由并入原权限。 / New routes with the same code join the existing permission.
-// 权限 ID、角色授权和手工 API 关联保持。 / Preserve permission IDs, role grants, and manual API links.
+// 权限 ID 和角色授权保持。 / Preserve permission IDs and role grants.
 func TestBootstrapPermissionsSyncMergesNewAPIsForExistingCode(t *testing.T) {
 	e := newBootstrapTestEnv(t)
 	require.NoError(t, e.run(context.Background()))

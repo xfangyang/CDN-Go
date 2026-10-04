@@ -1,6 +1,7 @@
 package service
 
 import (
+	"cdn-go/pkg/constants"
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
@@ -161,8 +162,8 @@ func (s *AccessKeyService) Delete(ctx context.Context, req *accesskeyV1.DeleteAc
 }
 
 // IssueToken 令牌交换（免鉴权）：校验 AK/SK 后签发租户作用域的机器令牌。
-// 令牌 userId=0（机器身份）、tenant=凭证归属租户、无角色——下游的租户隔离、
-// Api 表闸门与审计照常生效；authz 启用后机器令牌默认无任何角色权限。
+// 令牌 userId=0、tenant=凭证归属租户，使用保留角色 sys:machine。
+// 租户隔离和审计照常生效，保留角色不从角色管理获得门户权限。
 func (s *AccessKeyService) IssueToken(ctx context.Context, req *accesskeyV1.IssueTokenRequest) (*accesskeyV1.IssueTokenResponse, error) {
 	if req == nil || req.GetAccessKey() == "" || req.GetSecret() == "" {
 		return nil, adminV1.ErrorBadRequest("access key and secret are required")
@@ -207,7 +208,7 @@ func (s *AccessKeyService) IssueToken(ctx context.Context, req *accesskeyV1.Issu
 		UserId:   0, // 机器身份：无对应用户行
 		TenantId: entity.TenantID,
 		Username: trans.Ptr("ak:" + req.GetAccessKey()),
-		Roles:    []string{"machine"}, // authz 中间件要求非空 subject；noop 引擎全放行，casbin 下默认无策略=fail-closed
+		Roles:    []string{constants.MachineRoleCode}, // 保留角色默认没有门户策略 / Reserved role has no portal grants.
 	}
 	accessToken, expires, err := s.authenticator.CreateMachineToken(ctx, payload)
 	if err != nil {

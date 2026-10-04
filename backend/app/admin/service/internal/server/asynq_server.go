@@ -65,6 +65,10 @@ func NewAsynqServer(ctx *bootstrap.Context, taskService *service.SystemTaskServi
 		return nil, err
 	}
 
+	if err = asynqServer.RegisterSubscriberWithCtx(srv, task.IdempotencyCleanupTaskType, taskService.AsyncIdempotencyCleanup); err != nil {
+		return nil, err
+	}
+
 	// 注册代码定义的系统定时任务
 	if err = taskService.RegisterPeriodicTasks(srv); err != nil {
 		log.Error(err)

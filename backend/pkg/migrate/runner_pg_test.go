@@ -94,23 +94,23 @@ func TestM005Postgres(t *testing.T) {
 		execMigrationTest(t, db, "CREATE SCHEMA public")
 	}
 	runnerFor := func(contents map[string]string) *Runner {
-		runner, err := New(migrationFS(t, contents))
+		runner, err := newMasterRunner(migrationFS(t, contents))
 		require.NoError(t, err)
 		return runner
 	}
 	first := map[string]string{"0001_initial.sql": "CREATE TABLE sample(id bigint PRIMARY KEY); INSERT INTO sample VALUES (1);"}
 	t.Run("empty_and_readonly_pending", func(t *testing.T) {
 		empty := runnerFor(nil)
-		require.NoError(t, empty.Check(ctx, db))
+		require.ErrorIs(t, empty.Check(ctx, db), ErrPending)
 		require.NoError(t, empty.Apply(ctx, db))
 		runner := runnerFor(first)
 		require.ErrorIs(t, runner.Check(ctx, db), ErrPending)
-		require.Equal(t, 0, migrationCount(t, db, "SELECT count(*) FROM pg_tables WHERE schemaname='public'"))
+		require.Equal(t, 1, migrationCount(t, db, "SELECT count(*) FROM pg_tables WHERE schemaname='public'"))
 		require.NoError(t, runner.Apply(ctx, db))
 		require.NoError(t, runner.Check(ctx, db))
 		require.NoError(t, runner.Apply(ctx, db))
 		require.Equal(t, 1, migrationCount(t, db, "SELECT count(*) FROM sample"))
-		require.Equal(t, 1, migrationCount(t, db, "SELECT count(*) FROM public.cdn_go_schema_migrations"))
+		require.Equal(t, 1, migrationCount(t, db, "SELECT count(*) FROM public.cdn_schema_migrations"))
 	})
 	t.Run("second_file_failure_rolls_back_entire_batch", func(t *testing.T) {
 		reset()
@@ -122,7 +122,7 @@ func TestM005Postgres(t *testing.T) {
 		pending := runnerFor(map[string]string{"0001_initial.sql": first["0001_initial.sql"], "0002_pending.sql": "INSERT INTO sample VALUES (2);", "0003_fail.sql": "INSERT INTO sample VALUES (3); SELECT test_only_missing_function();"})
 		require.Error(t, pending.Apply(ctx, db))
 		require.Equal(t, 1, migrationCount(t, db, "SELECT count(*) FROM sample"))
-		require.Equal(t, 1, migrationCount(t, db, "SELECT count(*) FROM public.cdn_go_schema_migrations"))
+		require.Equal(t, 1, migrationCount(t, db, "SELECT count(*) FROM public.cdn_schema_migrations"))
 	})
 	t.Run("concurrent_apply_executes_once", func(t *testing.T) {
 		reset()
@@ -140,10 +140,10 @@ func TestM005Postgres(t *testing.T) {
 			require.NoError(t, err)
 		}
 		require.Equal(t, 1, migrationCount(t, db, "SELECT count(*) FROM sample"))
-		require.Equal(t, 1, migrationCount(t, db, "SELECT count(*) FROM public.cdn_go_schema_migrations"))
+		require.Equal(t, 1, migrationCount(t, db, "SELECT count(*) FROM public.cdn_schema_migrations"))
 	})
 	t.Run("history_is_strict_manifest_prefix", func(t *testing.T) {
-		for _, corrupt := range []string{"UPDATE public.cdn_go_schema_migrations SET checksum='test-only-tampered'", "UPDATE public.cdn_go_schema_migrations SET name='0001_wrong.sql'", "UPDATE public.cdn_go_schema_migrations SET position=2", "INSERT INTO public.cdn_go_schema_migrations(position,name,checksum) VALUES(2,'0002_unknown.sql','test-only-unknown')"} {
+		for _, corrupt := range []string{"UPDATE public.cdn_schema_migrations SET checksum='test-only-tampered'", "UPDATE public.cdn_schema_migrations SET name='0001_wrong.sql'", "UPDATE public.cdn_schema_migrations SET position=2", "INSERT INTO public.cdn_schema_migrations(position,name,checksum) VALUES(2,'0002_unknown.sql','test-only-unknown')"} {
 			reset()
 			base := runnerFor(first)
 			require.NoError(t, base.Apply(ctx, db))
@@ -172,7 +172,7 @@ CREATE TABLE function_result(value text); INSERT INTO function_result SELECT sam
 		require.ErrorIs(t, runner.Check(ctx, db), ErrPending)
 		require.NoError(t, runner.Apply(ctx, db))
 		require.NoError(t, runner.Check(ctx, db))
-		require.Equal(t, 2, migrationCount(t, db, "SELECT count(*) FROM public.cdn_go_schema_migrations"))
+		require.Equal(t, 2, migrationCount(t, db, "SELECT count(*) FROM public.cdn_schema_migrations"))
 		var result string
 		require.NoError(t, db.QueryRowContext(ctx, "SELECT value FROM function_result").Scan(&result))
 		require.Equal(t, "hello; world", result)
@@ -181,7 +181,7 @@ CREATE TABLE function_result(value text); INSERT INTO function_result SELECT sam
 		reset()
 		tx, err := db.BeginTx(ctx, nil)
 		require.NoError(t, err)
-		_, err = tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock($1)", lockID)
+		_, err = tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock($1)", serviceLockID(string(Master)))
 		require.NoError(t, err)
 		deadline, stop := context.WithTimeout(ctx, 50*time.Millisecond)
 		defer stop()
@@ -189,5 +189,86 @@ CREATE TABLE function_result(value text); INSERT INTO function_result SELECT sam
 		require.NoError(t, tx.Rollback())
 		require.Equal(t, 0, migrationCount(t, db, "SELECT count(*) FROM pg_tables WHERE schemaname='public'"))
 		require.NoError(t, runnerFor(first).Apply(ctx, db))
+	})
+}
+
+// M0-R1：误连、首次并发认领、咨询锁与 DDL 锁超时均在真实 PostgreSQL 验证。 / Verify service isolation, competing ownership claims and both lock deadlines on PostgreSQL.
+func TestM0R1MigrationIsolationAndTimeout(t *testing.T) {
+	db := migrationPostgres(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 40*time.Second)
+	defer cancel()
+	reset := func() { execMigrationTest(t, db, "DROP SCHEMA public CASCADE; CREATE SCHEMA public") }
+	runner := func(service Service, files map[string]string) *Runner {
+		r, err := New(migrationFS(t, files), Options{Service: service, LockTimeout: 80 * time.Millisecond})
+		require.NoError(t, err)
+		return r
+	}
+	for _, owner := range []Service{Master, License} {
+		t.Run(string(owner), func(t *testing.T) {
+			reset()
+			first := runner(owner, nil)
+			require.NoError(t, first.Apply(ctx, db))
+			require.NoError(t, first.Check(ctx, db))
+			other := Master
+			if owner == Master {
+				other = License
+			}
+			second := runner(other, nil)
+			require.ErrorIs(t, second.Check(ctx, db), ErrServiceIdentity)
+			require.ErrorIs(t, second.Apply(ctx, db), ErrServiceIdentity)
+			require.Equal(t, 1, migrationCount(t, db, "SELECT count(*) FROM pg_tables WHERE schemaname='public'"))
+		})
+	}
+	t.Run("legacy_unowned_rejected", func(t *testing.T) {
+		for _, table := range []string{"cdn_go_schema_migrations", "test_only_unowned"} {
+			reset()
+			execMigrationTest(t, db, "CREATE TABLE "+table+"(id int)")
+			require.ErrorIs(t, runner(License, nil).Apply(ctx, db), ErrServiceIdentity)
+		}
+	})
+	t.Run("first_claim_race", func(t *testing.T) {
+		reset()
+		results := make(chan error, 2)
+		start := make(chan struct{})
+		for _, service := range []Service{Master, License} {
+			r := runner(service, nil)
+			go func() { <-start; results <- r.Apply(ctx, db) }()
+		}
+		close(start)
+		first, second := <-results, <-results
+		if first != nil {
+			first, second = second, first
+		}
+		require.NoError(t, first)
+		require.ErrorIs(t, second, ErrServiceIdentity)
+	})
+	t.Run("advisory_wait_has_own_timeout", func(t *testing.T) {
+		reset()
+		r := runner(Master, nil)
+		tx, err := db.BeginTx(ctx, nil)
+		require.NoError(t, err)
+		_, err = tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock($1)", r.lockID)
+		require.NoError(t, err)
+		started := time.Now()
+		require.Error(t, r.Apply(ctx, db))
+		require.Less(t, time.Since(started), 2*time.Second)
+		require.NoError(t, tx.Rollback())
+		require.NoError(t, r.Apply(ctx, db))
+	})
+	t.Run("ddl_lock_timeout_rolls_back_batch", func(t *testing.T) {
+		reset()
+		initial := map[string]string{"0001_initial.sql": "CREATE TABLE test_lock(id bigint)"}
+		require.NoError(t, runner(Master, initial).Apply(ctx, db))
+		holder, err := db.BeginTx(ctx, nil)
+		require.NoError(t, err)
+		_, err = holder.ExecContext(ctx, "LOCK TABLE test_lock IN ACCESS EXCLUSIVE MODE")
+		require.NoError(t, err)
+		extended := map[string]string{"0001_initial.sql": initial["0001_initial.sql"], "0002_append.sql": "CREATE TABLE test_rollback(id bigint); ALTER TABLE test_lock ADD COLUMN value text;"}
+		started := time.Now()
+		require.ErrorContains(t, runner(Master, extended).Apply(ctx, db), "lock timeout")
+		require.Less(t, time.Since(started), 2*time.Second)
+		require.NoError(t, holder.Rollback())
+		require.Equal(t, 0, migrationCount(t, db, "SELECT count(*) FROM pg_tables WHERE tablename='test_rollback'"))
+		require.Equal(t, 1, migrationCount(t, db, "SELECT count(*) FROM cdn_schema_migrations"))
 	})
 }

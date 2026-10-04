@@ -1,8 +1,8 @@
 package server
 
 import (
+	"cdn-go/pkg/authorizer"
 	"context"
-	"errors"
 	"net/http"
 	"net/http/httptest"
 	_ "net/http/pprof" // The portal must reject handlers really present on DefaultServeMux.
@@ -59,7 +59,7 @@ func newSSETestServerWithAutoStream(t *testing.T, autoStream bool) (*SSEServer, 
 		assert.Equal(t, authzEngine.Resource("/events"), resource)
 		assert.Equal(t, authzEngine.Project("0"), project)
 		if subject == "test-only-engine-error" {
-			return false, errors.New("injected authorization failure")
+			return false, authorizer.ErrUnavailable
 		}
 		return subject == "test-only-admin", nil
 	}}
@@ -94,7 +94,7 @@ func TestSSE_R_AUTH_06_HeaderPermissionAndOwnStream(t *testing.T) {
 		{"duplicate headers", "/events?stream=42", []string{"Bearer test-only-admin", "Bearer test-only-admin"}, http.StatusUnauthorized},
 		{"wrong scheme", "/events?stream=42", []string{"Basic test-only-admin"}, http.StatusUnauthorized},
 		{"permission missing", "/events?stream=42", []string{"Bearer test-only-denied"}, http.StatusForbidden},
-		{"engine unavailable", "/events?stream=42", []string{"Bearer test-only-engine-error"}, http.StatusForbidden},
+		{"engine unavailable", "/events?stream=42", []string{"Bearer test-only-engine-error"}, http.StatusServiceUnavailable},
 		{"another user", "/events?stream=43", []string{"Bearer test-only-admin"}, http.StatusForbidden},
 		{"missing stream", "/events", []string{"Bearer test-only-admin"}, http.StatusForbidden},
 		{"duplicate streams", "/events?stream=42&stream=43", []string{"Bearer test-only-admin"}, http.StatusForbidden},
@@ -113,6 +113,9 @@ func TestSSE_R_AUTH_06_HeaderPermissionAndOwnStream(t *testing.T) {
 			require.Contains(t, response.Header().Get("Content-Type"), "application/json")
 			require.Contains(t, response.Body.String(), `"reason":`)
 			require.Contains(t, response.Body.String(), `"metadata":{}`)
+			if tc.status == http.StatusServiceUnavailable {
+				require.Contains(t, response.Body.String(), `"reason":"AUTHZ_UNAVAILABLE"`)
+			}
 			if tc.status == http.StatusUnauthorized || tc.status == http.StatusForbidden {
 				require.Equal(t, "*", response.Header().Get("Access-Control-Allow-Origin"))
 			}

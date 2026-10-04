@@ -3,7 +3,9 @@ package authorizer
 import (
 	"context"
 	"errors"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -149,12 +151,13 @@ func assertAllDenied(t *testing.T, engine authzEngine.Engine) {
 
 // R-AUTH-06：取数、初始化或加载失败撤销旧授权。 / Provider, initialization and loading failures revoke cached grants.
 func TestResetPolicies_R_AUTH_06_FailuresRemainDenied(t *testing.T) {
-	for _, stage := range []string{"provider", "initialization", "invalid engine", "loading", "cancellation"} {
+	for _, stage := range []string{"provider", "initialization", "invalid engine", "loading"} {
 		t.Run(stage, func(t *testing.T) {
 			boom := errors.New("injected policy failure")
 			provider := &stubProvider{policyData: samplePermData()}
 			a, err := NewAuthorizer(casbinContext(), provider)
 			require.NoError(t, err)
+			t.Cleanup(a.Close)
 			require.NoError(t, a.ResetPolicies(context.Background()))
 			cached := a.Engine()
 			allowed, err := cached.IsAuthorized(context.Background(), "platform:admin", "GET", "/api/admin/v1/users", "0")
@@ -170,11 +173,6 @@ func TestResetPolicies_R_AUTH_06_FailuresRemainDenied(t *testing.T) {
 				a.newEngine = func(context.Context) (authzEngine.Engine, error) { return nil, nil }
 			case "loading":
 				a.newEngine = func(context.Context) (authzEngine.Engine, error) { return &failingPolicyEngine{err: boom}, nil }
-			case "cancellation":
-				var cancel context.CancelFunc
-				ctx, cancel = context.WithCancel(ctx)
-				cancel()
-				boom = context.Canceled
 			}
 			err = a.ResetPolicies(ctx)
 			require.Error(t, err)
@@ -186,31 +184,63 @@ func TestResetPolicies_R_AUTH_06_FailuresRemainDenied(t *testing.T) {
 	}
 }
 
-// R-AUTH-06：重载期间拒绝访问，成功后恢复。 / Reloading denies access until the new snapshot succeeds.
-func TestResetPolicies_R_AUTH_06_DeniesDuringReloadAndRecovers(t *testing.T) {
+// R-AUTH-06 / M0-R1：失败后自动恢复，取消的请求不会阻止恢复。 / Recover automatically despite request cancellation.
+func TestResetPolicies_R_AUTH_06_AutomaticRecovery(t *testing.T) {
+	var failing atomic.Bool
+	provider := &stubProvider{provide: func(ctx context.Context) (PermissionDataMap, error) {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		if failing.Load() {
+			return nil, errors.New("transient failure")
+		}
+		return samplePermData(), nil
+	}}
+	a, err := NewAuthorizer(casbinContext(), provider)
+	require.NoError(t, err)
+	t.Cleanup(a.Close)
+	a.retryDelay = time.Millisecond
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	require.NoError(t, a.ResetPolicies(ctx))
+	failing.Store(true)
+	require.ErrorIs(t, a.ResetPolicies(ctx), ErrUnavailable)
+	assertAllDenied(t, a.Engine())
+	failing.Store(false)
+	require.Eventually(t, func() bool {
+		allowed, err := a.Engine().IsAuthorized(context.Background(), "platform:admin", "GET", "/api/admin/v1/users", "0")
+		return err == nil && allowed
+	}, time.Second, time.Millisecond)
+}
+
+// R-AUTH-06 / M0-R1：构建成功之前保留上一份策略，发布后完整撤销旧权限。 / Keep the old snapshot until replacement succeeds.
+func TestResetPolicies_R_AUTH_06_AtomicReplacement(t *testing.T) {
 	provider := &stubProvider{policyData: samplePermData()}
 	a, err := NewAuthorizer(casbinContext(), provider)
 	require.NoError(t, err)
+	t.Cleanup(a.Close)
 	require.NoError(t, a.ResetPolicies(context.Background()))
-	cached := a.Engine()
-	provider.provideErr = errors.New("transient failure")
-	require.Error(t, a.ResetPolicies(context.Background()))
-	assertAllDenied(t, cached)
 	entered, release := make(chan struct{}), make(chan struct{})
-	provider.provide = func(context.Context) (PermissionDataMap, error) {
+	provider.provide = func(ctx context.Context) (PermissionDataMap, error) {
 		close(entered)
-		<-release
-		return samplePermData(), nil
+		select {
+		case <-release:
+			return nil, nil
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
 	}
 	done := make(chan error, 1)
 	go func() { done <- a.ResetPolicies(context.Background()) }()
 	<-entered
-	assertAllDenied(t, cached)
-	close(release)
-	require.NoError(t, <-done)
-	allowed, err := cached.IsAuthorized(context.Background(), "platform:admin", "GET", "/api/admin/v1/users", "0")
+	allowed, err := a.Engine().IsAuthorized(context.Background(), "platform:admin", "GET", "/api/admin/v1/users", "0")
 	require.NoError(t, err)
 	assert.True(t, allowed)
+	close(release)
+	require.NoError(t, <-done)
+	allowed, err = a.Engine().IsAuthorized(context.Background(), "platform:admin", "GET", "/api/admin/v1/users", "0")
+	require.NoError(t, err)
+	assert.False(t, allowed)
 }
 
 // R-AUTH-06：保留 GoWind 角色编码和租户匹配。 / Policy generation preserves GoWind role codes and tenant matching.

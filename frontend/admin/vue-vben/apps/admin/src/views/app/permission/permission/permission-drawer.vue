@@ -10,8 +10,6 @@ import { useVbenForm } from '#/adapter/form';
 import {
   buildMenuTree,
   buildPermissionGroupTree,
-  convertApiToTree,
-  fetchListApis,
   fetchListMenus,
   fetchListPermissionGroups,
   PaginationQuery,
@@ -26,10 +24,8 @@ const { mutateAsync: updatePermission } = useUpdatePermission();
 
 const data = ref();
 
-// 保存两个树当前的 treeData，供提交时用 extractLeafIds 做叶子交集过滤，
-// 剥离父节点（菜单目录/API 模块分组）的 ID，避免父子联动下父 ID 混入提交。
+// 保存菜单树的叶子 ID，避免提交目录 ID。
 const menuTreeData = ref<any[]>([]);
-const apiTreeData = ref<any[]>([]);
 
 const getTitle = computed(() =>
   data.value?.create
@@ -149,28 +145,6 @@ const [BaseForm, baseFormApi] = useVbenForm({
         },
       },
     },
-    {
-      component: 'ApiTree',
-      fieldName: 'apiIds',
-      componentProps: {
-        title: $t('page.permission.apiIds'),
-        toolbar: true,
-        search: true,
-        checkable: true,
-        numberToString: false,
-        loadingSlot: 'suffixIcon',
-        childrenField: 'children',
-        labelField: 'title',
-        valueField: 'key',
-        api: async () => {
-          const data = await fetchListApis(new PaginationQuery({}));
-          const tree = convertApiToTree(data.items ?? []);
-          // 保存当前 treeData，供提交时用 extractLeafIds 做叶子交集过滤
-          apiTreeData.value = tree;
-          return tree;
-        },
-      },
-    },
   ],
 });
 
@@ -194,16 +168,8 @@ const [Drawer, drawerApi] = useVbenDrawer({
     // @ts-ignore JSON.stringify
     const finalValues = deepClone(values);
 
-    if (
-      finalValues.apiIds !== null &&
-      Array.isArray(finalValues.apiIds) &&
-      finalValues.apiIds.length > 0
-    ) {
-      // 用叶子交集剥离父节点（API 模块分组）ID：父子联动下勾选父分组下全部子 API
-      // 会使父分组被自动勾选，其 key（分组 ID，数字）混入 checkedKeys，
-      // filterNumbers 无法过滤数字父 key，会被后端当作 API ID 处理。
-      finalValues.apiIds = extractLeafIds(values.apiIds, apiTreeData.value);
-    }
+    // 接口绑定由路由登记表维护，表单不提交该字段。
+    delete finalValues.apiIds;
 
     if (
       finalValues.menuIds !== null &&

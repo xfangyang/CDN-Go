@@ -2,6 +2,7 @@
 package routepolicy
 
 import (
+	"cdn-go/pkg/constants"
 	"errors"
 	"fmt"
 	"net/http"
@@ -129,4 +130,15 @@ func validateEndpoint(endpoint Endpoint) error {
 		return fmt.Errorf("route %s has invalid path %q", endpoint.Method, endpoint.Path)
 	}
 	return nil
+}
+
+// PermissionCodes 是接口绑定的唯一来源，保留平台管理员的完整管理权限。 / Sole source for API bindings, including the existing platform administrator grant.
+func (r Route) PermissionCodes() []string {
+	if r.Public {
+		return nil
+	}
+	if r.Permission == constants.SystemPlatformAdminPermissionCode {
+		return []string{r.Permission}
+	}
+	return []string{r.Permission, constants.SystemPlatformAdminPermissionCode}
 }

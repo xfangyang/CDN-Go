@@ -46,3 +46,8 @@ func ExtractRoleCodeFromTemplate(roleCode string) string {
 	}
 	return roleCode
 }
+
+// MachineRoleCode 只供访问密钥令牌使用，不能通过角色管理创建。 / Reserved exclusively for access-key tokens.
+const MachineRoleCode = "sys:machine"
+
+func IsReservedRoleCode(code string) bool { return code == MachineRoleCode }

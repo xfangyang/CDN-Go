@@ -262,18 +262,17 @@ func (s *TenantService) CreateTenantWithAdminUser(ctx context.Context, req *iden
 	// 不同租户允许使用相同 username。此前按 username 跨租户全局查重会误判冲突、
 	// 且在平台上下文(tid=0)下跨租户泄露用户名存在性。租户内唯一性由 DB 唯一索引保证。
 
-	tx, cleanup, err := s.tenantRepo.BeginTx(ctx)
+	tx, _, err := s.tenantRepo.BeginTx(ctx)
 	if err != nil {
 		s.log.Errorf(ctx, "begin tx err: %v", err)
 		return nil, err
 	}
+	committed := false
 	defer func() {
-		if cleanup != nil {
-			cleanup()
-		}
-
-		if err == nil {
-			_ = s.authorizer.ResetPolicies(ctx)
+		if !committed {
+			if rollbackErr := tx.Rollback(); rollbackErr != nil {
+				s.log.Errorf(ctx, "rollback tenant transaction: %v", rollbackErr)
+			}
 		}
 	}()
 
@@ -320,6 +319,14 @@ func (s *TenantService) CreateTenantWithAdminUser(ctx context.Context, req *iden
 	// assign admin user id to tenant
 	if err = s.tenantRepo.AssignTenantAdmin(ctx, tx, *tenant.Id, *adminUser.Id); err != nil {
 		s.log.Errorf(ctx, "assign admin user id to tenant err: %v", err)
+		return nil, err
+	}
+
+	if err = tx.Commit(); err != nil {
+		return nil, err
+	}
+	committed = true
+	if err = s.authorizer.ResetPolicies(ctx); err != nil {
 		return nil, err
 	}
 

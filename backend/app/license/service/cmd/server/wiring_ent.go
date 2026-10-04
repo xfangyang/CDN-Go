@@ -6,7 +6,6 @@ import (
 	"cdn-go/app/license/service/internal/service"
 	"cdn-go/app/license/service/migrations"
 	"cdn-go/pkg/appconfig"
-	"cdn-go/pkg/migrate"
 	"errors"
 	"fmt"
 	"github.com/go-kratos/kratos/v2"
@@ -22,7 +21,7 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	// GetConfig 返回副本，环境覆盖与连接构造必须使用同一份配置。 / GetConfig returns a copy; use the same configuration for overrides and connection construction.
 	cfg := ctx.GetConfig()
 	appconfig.ApplyEnvironment(cfg, "CDN_LICENSE")
-	runner, err := migrate.New(migrations.Files)
+	runner, err := appconfig.MigrationRunner("CDN_LICENSE", migrations.Files)
 	if err != nil {
 		return nil, nil, err
 	}

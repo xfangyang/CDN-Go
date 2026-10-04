@@ -2,7 +2,10 @@
 package idempotency
 
 import (
+	"cdn-go/pkg/apicontract"
+	"cdn-go/pkg/idempotency"
 	"context"
+	"strings"
 
 	"github.com/go-kratos/kratos/v2/middleware"
 	"github.com/go-kratos/kratos/v2/transport"
@@ -22,6 +25,13 @@ func Server() middleware.Middleware {
 			value := ""
 			if tr, ok := transport.FromServerContext(ctx); ok {
 				value = tr.RequestHeader().Get(Header)
+				for _, name := range tr.RequestHeader().Keys() {
+					if strings.EqualFold(name, Header) {
+						if len(tr.RequestHeader().Values(name)) != 1 || idempotency.ValidateKey(value) != nil {
+							return nil, apicontract.InvalidArgument("Idempotency-Key 必须为 1 到 128 个可见 ASCII 字符").WithCause(idempotency.ErrInvalid)
+						}
+					}
+				}
 			}
 			return next(context.WithValue(ctx, keyContext{}, value), request)
 		}

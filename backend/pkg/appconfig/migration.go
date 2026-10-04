@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 )
 
 // MigrationCommand 共用参数与取消处理，跳过服务和 daemon 装配。 / Share flags and cancellation while skipping service and daemon wiring.
@@ -41,7 +42,7 @@ func MigrationCommand(run func(context.Context, string) error) *cobra.Command {
 
 // RunMigrations 只加载当前服务配置并执行嵌入迁移。 / Load only this service's configuration and apply embedded migrations.
 func RunMigrations(ctx context.Context, path, prefix string, source fs.FS) (resultErr error) {
-	runner, err := migrate.New(source)
+	runner, err := MigrationRunner(prefix, source)
 	if err != nil {
 		return fmt.Errorf("validate embedded migrations: %w", err)
 	}
@@ -55,4 +56,26 @@ func RunMigrations(ctx context.Context, path, prefix string, source fs.FS) (resu
 	}
 	defer func() { resultErr = errors.Join(resultErr, driver.Close()) }()
 	return runner.Apply(ctx, driver.DB())
+}
+
+// MigrationRunner 使用服务专属环境项控制锁等待。 / Configure lock waits through the service-specific environment namespace.
+func MigrationRunner(prefix string, source fs.FS) (*migrate.Runner, error) {
+	var service migrate.Service
+	switch prefix {
+	case "CDN_MASTER":
+		service = migrate.Master
+	case "CDN_LICENSE":
+		service = migrate.License
+	default:
+		return nil, fmt.Errorf("unknown migration configuration prefix %q", prefix)
+	}
+	timeout := migrate.DefaultLockTimeout
+	if value := os.Getenv(prefix + "_MIGRATION_LOCK_TIMEOUT"); value != "" {
+		parsed, err := time.ParseDuration(value)
+		if err != nil || parsed < time.Millisecond {
+			return nil, fmt.Errorf("%s_MIGRATION_LOCK_TIMEOUT must be a duration of at least 1ms", prefix)
+		}
+		timeout = parsed
+	}
+	return migrate.New(source, migrate.Options{Service: service, LockTimeout: timeout})
 }

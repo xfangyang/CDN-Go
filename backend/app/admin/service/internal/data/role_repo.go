@@ -425,6 +425,9 @@ func (r *RoleRepo) Create(ctx context.Context, req *permissionV1.CreateRoleReque
 	if req == nil || req.Data == nil {
 		return permissionV1.ErrorBadRequest("invalid parameter")
 	}
+	if constants.IsReservedRoleCode(req.Data.GetCode()) {
+		return permissionV1.ErrorBadRequest("reserved role code")
+	}
 
 	var tx *ent.Tx
 	tx, err = r.entClient.Client().Tx(ctx)
@@ -453,6 +456,9 @@ func (r *RoleRepo) Create(ctx context.Context, req *permissionV1.CreateRoleReque
 func (r *RoleRepo) CreateWithTx(ctx context.Context, tx *ent.Tx, data *permissionV1.Role) (dto *permissionV1.Role, err error) {
 	if data == nil {
 		return nil, permissionV1.ErrorBadRequest("invalid parameter")
+	}
+	if constants.IsReservedRoleCode(data.GetCode()) {
+		return nil, permissionV1.ErrorBadRequest("reserved role code")
 	}
 
 	builder := tx.Role.Create().
@@ -552,6 +558,10 @@ func (r *RoleRepo) Update(ctx context.Context, req *permissionV1.UpdateRoleReque
 	if req == nil || req.Data == nil {
 		return permissionV1.ErrorBadRequest("invalid parameter")
 	}
+	if constants.IsReservedRoleCode(req.Data.GetCode()) {
+		return permissionV1.ErrorBadRequest("reserved role code")
+	}
+
 	if req.GetId() == 0 {
 		return permissionV1.ErrorBadRequest("id is required")
 	}

@@ -5,6 +5,7 @@ set -eu
 version=2.14.0
 repo_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 install_dir=${1:-"$repo_dir/bin"}
+. "$repo_dir/scripts/tool-cache.sh"
 if [ "$#" -gt 1 ]; then
   printf 'Usage: %s [install-directory]\n' "$0" >&2
   exit 2
@@ -40,6 +41,15 @@ sha256() {
   fi
 }
 
+binary=$install_dir/golangci-lint
+identity=$version-$platform-$expected
+if cached_binary "$binary" "$identity"; then
+  installed_version=$("$binary" version)
+  case "$installed_version" in
+    "golangci-lint has version $version "*) printf '%s (verified installation; skipping)\n' "$installed_version"; exit 0 ;;
+  esac
+fi
+
 mkdir -p "$install_dir/.cache"
 temp_dir=$(mktemp -d "$install_dir/.golangci-lint.XXXXXX")
 trap 'rm -rf "$temp_dir"' EXIT
@@ -61,7 +71,7 @@ if [ ! -f "$archive" ] || [ "$(sha256 "$archive")" != "$expected" ]; then
   mv -f "$temp_dir/$archive_name" "$archive"
 fi
 
-# Compare with a freshly extracted, checksum-verified release on every invocation.
+# Establish or repair the local stamp from the checksum-verified official release.
 member=golangci-lint-$version-$platform/golangci-lint
 tar -xzf "$archive" -C "$temp_dir" "$member"
 binary=$install_dir/golangci-lint
@@ -74,3 +84,5 @@ case "$installed_version" in
   "golangci-lint has version $version "*) printf '%s\n' "$installed_version" ;;
   *) printf 'golangci-lint version verification failed\n' >&2; exit 1 ;;
 esac
+
+stamp_binary "$binary" "$identity"

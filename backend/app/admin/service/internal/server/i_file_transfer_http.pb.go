@@ -109,15 +109,18 @@ func fileUploadHandler(svc fileTransferService, operation string) func(http.Cont
 				}
 			}
 		}()
-		in, err := bindUploadRequest(ctx)
-		if err != nil {
-			return err
-		}
-		defer func() { in.Source = nil }()
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return svc.UploadFile(ctx, req.(*storageV1.UploadFileRequest))
+		h := ctx.Middleware(func(authenticated context.Context, _ any) (any, error) {
+			in, err := bindUploadRequest(ctx)
+			if err != nil {
+				return nil, err
+			}
+			defer func() { in.Source = nil }()
+			if err := in.Validate(); err != nil {
+				return nil, apicontract.InvalidArgument("请求参数无效").WithCause(err)
+			}
+			return svc.UploadFile(authenticated, in)
 		})
-		out, err := h(ctx, in)
+		out, err := h(ctx, nil)
 		if err != nil {
 			return err
 		}

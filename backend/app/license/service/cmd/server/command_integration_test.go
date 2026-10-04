@@ -43,8 +43,8 @@ func TestM006LicenseProcessIsolation(t *testing.T) {
 	licenseDB, masterDB, licenseDSN, masterDSN := licenseProcessPostgres(t, ctx)
 	_, err := masterDB.ExecContext(ctx, `CREATE TABLE public.master_sentinel(id integer PRIMARY KEY, value text NOT NULL);
 INSERT INTO public.master_sentinel VALUES (1, 'test-only-master-sentinel');
-CREATE TABLE public.cdn_go_schema_migrations(position bigint PRIMARY KEY, name text NOT NULL, checksum text NOT NULL);
-INSERT INTO public.cdn_go_schema_migrations VALUES (1, '0001_test_only_master.sql', 'test-only-master-history');`)
+CREATE TABLE public.cdn_schema_migrations(position bigint PRIMARY KEY, name text NOT NULL, checksum text NOT NULL);
+INSERT INTO public.cdn_schema_migrations VALUES (1, '0001_test_only_master.sql', 'test-only-master-history');`)
 	require.NoError(t, err)
 	// 主控历史与授权中心空清单冲突，误用主控连接必须失败。 / Master history conflicts with the empty license manifest, making an accidental master connection fail.
 	masterBefore := licenseMasterSnapshot(t, ctx, masterDB)
@@ -113,7 +113,7 @@ count(*) FILTER (WHERE datname='master_process_test') FROM pg_stat_activity WHER
 	require.Equal(t, masterBefore, licenseMasterSnapshot(t, ctx, masterDB))
 
 	// M0-08：api/task 都拒绝与内嵌清单不一致的迁移历史，检查发生在监听前。 / Both modes reject incompatible migration history before opening listeners.
-	for _, mode := range []string{"api", "task"} {
+	for _, mode := range []string{"api", "task", "migrate"} {
 		badEnv := licenseProcessEnvironment(masterDSN, masterDSN)
 		startupCtx, stopStartup := context.WithTimeout(ctx, 10*time.Second)
 		command := licenseTestCommand(startupCtx, badEnv, binary, mode, "--conf", configDir)
@@ -192,15 +192,15 @@ func licenseMasterSnapshot(t *testing.T, ctx context.Context, db *sql.DB) string
 	require.NoError(t, db.QueryRowContext(ctx, `SELECT json_build_object(
 'tables', (SELECT json_agg(tablename ORDER BY tablename) FROM pg_tables WHERE schemaname='public'),
 'sentinel', (SELECT json_agg(row_to_json(s) ORDER BY id) FROM public.master_sentinel s),
-'history', (SELECT json_agg(row_to_json(h) ORDER BY position) FROM public.cdn_go_schema_migrations h))::text`).Scan(&snapshot))
+'history', (SELECT json_agg(row_to_json(h) ORDER BY position) FROM public.cdn_schema_migrations h))::text`).Scan(&snapshot))
 	return snapshot
 }
 
 func assertLicenseEmptyDatabase(t *testing.T, ctx context.Context, db *sql.DB) {
 	t.Helper()
 	var tables int
-	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public'").Scan(&tables))
-	require.Zero(t, tables, "the empty license manifest must not create master GoWind tables or seed data")
+	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename <> 'lic_schema_migrations'").Scan(&tables))
+	require.Zero(t, tables, "the empty license manifest must only create its own history table")
 }
 
 func licenseTestAddress(t *testing.T) string {

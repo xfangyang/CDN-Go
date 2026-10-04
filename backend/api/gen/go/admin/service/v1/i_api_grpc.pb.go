@@ -23,12 +23,12 @@ const _ = grpc.SupportPackageIsVersion9
 
 const (
 	ApiService_List_FullMethodName             = "/admin.service.v1.ApiService/List"
+	ApiService_GetWalkRouteData_FullMethodName = "/admin.service.v1.ApiService/GetWalkRouteData"
 	ApiService_Get_FullMethodName              = "/admin.service.v1.ApiService/Get"
 	ApiService_Create_FullMethodName           = "/admin.service.v1.ApiService/Create"
 	ApiService_Update_FullMethodName           = "/admin.service.v1.ApiService/Update"
 	ApiService_Delete_FullMethodName           = "/admin.service.v1.ApiService/Delete"
 	ApiService_SyncApis_FullMethodName         = "/admin.service.v1.ApiService/SyncApis"
-	ApiService_GetWalkRouteData_FullMethodName = "/admin.service.v1.ApiService/GetWalkRouteData"
 )
 
 // ApiServiceClient is the client API for ApiService service.
@@ -39,6 +39,8 @@ const (
 type ApiServiceClient interface {
 	// 查询API资源列表
 	List(ctx context.Context, in *v1.PagingRequest, opts ...grpc.CallOption) (*v11.ListApiResponse, error)
+	// 查询路由数据
+	GetWalkRouteData(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*v11.ListApiResponse, error)
 	// 查询API资源详情
 	Get(ctx context.Context, in *v11.GetApiRequest, opts ...grpc.CallOption) (*v11.Api, error)
 	// 创建API资源
@@ -49,8 +51,6 @@ type ApiServiceClient interface {
 	Delete(ctx context.Context, in *v11.DeleteApiRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// 同步API资源
 	SyncApis(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*emptypb.Empty, error)
-	// 查询路由数据
-	GetWalkRouteData(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*v11.ListApiResponse, error)
 }
 
 type apiServiceClient struct {
@@ -65,6 +65,16 @@ func (c *apiServiceClient) List(ctx context.Context, in *v1.PagingRequest, opts 
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(v11.ListApiResponse)
 	err := c.cc.Invoke(ctx, ApiService_List_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *apiServiceClient) GetWalkRouteData(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*v11.ListApiResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v11.ListApiResponse)
+	err := c.cc.Invoke(ctx, ApiService_GetWalkRouteData_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -121,16 +131,6 @@ func (c *apiServiceClient) SyncApis(ctx context.Context, in *emptypb.Empty, opts
 	return out, nil
 }
 
-func (c *apiServiceClient) GetWalkRouteData(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*v11.ListApiResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(v11.ListApiResponse)
-	err := c.cc.Invoke(ctx, ApiService_GetWalkRouteData_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 // ApiServiceServer is the server API for ApiService service.
 // All implementations must embed UnimplementedApiServiceServer
 // for forward compatibility.
@@ -139,6 +139,8 @@ func (c *apiServiceClient) GetWalkRouteData(ctx context.Context, in *emptypb.Emp
 type ApiServiceServer interface {
 	// 查询API资源列表
 	List(context.Context, *v1.PagingRequest) (*v11.ListApiResponse, error)
+	// 查询路由数据
+	GetWalkRouteData(context.Context, *emptypb.Empty) (*v11.ListApiResponse, error)
 	// 查询API资源详情
 	Get(context.Context, *v11.GetApiRequest) (*v11.Api, error)
 	// 创建API资源
@@ -149,8 +151,6 @@ type ApiServiceServer interface {
 	Delete(context.Context, *v11.DeleteApiRequest) (*emptypb.Empty, error)
 	// 同步API资源
 	SyncApis(context.Context, *emptypb.Empty) (*emptypb.Empty, error)
-	// 查询路由数据
-	GetWalkRouteData(context.Context, *emptypb.Empty) (*v11.ListApiResponse, error)
 	mustEmbedUnimplementedApiServiceServer()
 }
 
@@ -163,6 +163,9 @@ type UnimplementedApiServiceServer struct{}
 
 func (UnimplementedApiServiceServer) List(context.Context, *v1.PagingRequest) (*v11.ListApiResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method List not implemented")
+}
+func (UnimplementedApiServiceServer) GetWalkRouteData(context.Context, *emptypb.Empty) (*v11.ListApiResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetWalkRouteData not implemented")
 }
 func (UnimplementedApiServiceServer) Get(context.Context, *v11.GetApiRequest) (*v11.Api, error) {
 	return nil, status.Error(codes.Unimplemented, "method Get not implemented")
@@ -178,9 +181,6 @@ func (UnimplementedApiServiceServer) Delete(context.Context, *v11.DeleteApiReque
 }
 func (UnimplementedApiServiceServer) SyncApis(context.Context, *emptypb.Empty) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method SyncApis not implemented")
-}
-func (UnimplementedApiServiceServer) GetWalkRouteData(context.Context, *emptypb.Empty) (*v11.ListApiResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetWalkRouteData not implemented")
 }
 func (UnimplementedApiServiceServer) mustEmbedUnimplementedApiServiceServer() {}
 func (UnimplementedApiServiceServer) testEmbeddedByValue()                    {}
@@ -217,6 +217,24 @@ func _ApiService_List_Handler(srv interface{}, ctx context.Context, dec func(int
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ApiServiceServer).List(ctx, req.(*v1.PagingRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ApiService_GetWalkRouteData_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ApiServiceServer).GetWalkRouteData(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ApiService_GetWalkRouteData_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ApiServiceServer).GetWalkRouteData(ctx, req.(*emptypb.Empty))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -311,24 +329,6 @@ func _ApiService_SyncApis_Handler(srv interface{}, ctx context.Context, dec func
 	return interceptor(ctx, in, info, handler)
 }
 
-func _ApiService_GetWalkRouteData_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(emptypb.Empty)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ApiServiceServer).GetWalkRouteData(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: ApiService_GetWalkRouteData_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ApiServiceServer).GetWalkRouteData(ctx, req.(*emptypb.Empty))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 // ApiService_ServiceDesc is the grpc.ServiceDesc for ApiService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -339,6 +339,10 @@ var ApiService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "List",
 			Handler:    _ApiService_List_Handler,
+		},
+		{
+			MethodName: "GetWalkRouteData",
+			Handler:    _ApiService_GetWalkRouteData_Handler,
 		},
 		{
 			MethodName: "Get",
@@ -359,10 +363,6 @@ var ApiService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SyncApis",
 			Handler:    _ApiService_SyncApis_Handler,
-		},
-		{
-			MethodName: "GetWalkRouteData",
-			Handler:    _ApiService_GetWalkRouteData_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

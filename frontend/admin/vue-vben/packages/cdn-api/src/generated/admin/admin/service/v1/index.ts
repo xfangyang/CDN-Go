@@ -722,6 +722,10 @@ export interface ApiService {
   List(
     request: pagination_PagingRequest,
   ): Promise<permissionservicev1_ListApiResponse>;
+  // 查询路由数据
+  GetWalkRouteData(
+    request: wellKnownEmpty,
+  ): Promise<permissionservicev1_ListApiResponse>;
   // 查询API资源详情
   Get(
     request: permissionservicev1_GetApiRequest,
@@ -742,10 +746,6 @@ export interface ApiService {
   SyncApis(
     request: wellKnownEmpty,
   ): Promise<wellKnownEmpty>;
-  // 查询路由数据
-  GetWalkRouteData(
-    request: wellKnownEmpty,
-  ): Promise<permissionservicev1_ListApiResponse>;
 }
 
 export function createApiServiceClient(
@@ -820,6 +820,14 @@ export function createApiServiceClient(
         method: 'List',
       }) as Promise<permissionservicev1_ListApiResponse>;
     },
+    GetWalkRouteData(_request) {
+      const path = `/api/admin/v1/apis/walk-route`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'ApiService',
+        method: 'GetWalkRouteData',
+      }) as Promise<permissionservicev1_ListApiResponse>;
+    },
     Get(request) {
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
@@ -880,14 +888,6 @@ export function createApiServiceClient(
         service: 'ApiService',
         method: 'SyncApis',
       }) as Promise<wellKnownEmpty>;
-    },
-    GetWalkRouteData(_request) {
-      const path = `/api/admin/v1/apis/walk-route`;
-      const body = null;
-      return transport.unary(path, 'GET', body, {
-        service: 'ApiService',
-        method: 'GetWalkRouteData',
-      }) as Promise<permissionservicev1_ListApiResponse>;
     },
   };
 }

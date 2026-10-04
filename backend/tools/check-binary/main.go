@@ -7,12 +7,17 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 )
 
 func verify(path string) (resultErr error) {
 	info, err := buildinfo.ReadFile(path)
 	if err != nil {
 		return err
+	}
+	expected := map[string]string{"cdn-master": "cdn-go/app/admin/service/cmd/server", "cdn-license": "cdn-go/app/license/service/cmd/server"}[filepath.Base(path)]
+	if expected == "" || info.Path != expected {
+		return fmt.Errorf("delivery contains a non-service executable: %s", info.Path)
 	}
 	settings := map[string]string{}
 	for _, setting := range info.Settings {

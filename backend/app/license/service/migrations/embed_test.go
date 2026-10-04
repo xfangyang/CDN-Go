@@ -25,7 +25,7 @@ func TestM006EmptyMigrationManifest(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, rawExpected, rawActual)
 
-	runner, err := migrate.New(Files)
+	runner, err := migrate.New(Files, migrate.Options{Service: migrate.License})
 	require.NoError(t, err)
 	require.NotNil(t, runner)
 }

@@ -18,10 +18,10 @@ import (
 
 type conflictRepository struct{ err error }
 
-func (r conflictRepository) Claim(context.Context, idempotency.Scope, [32]byte, time.Time) (*idempotency.Record, error) {
+func (r conflictRepository) Claim(context.Context, idempotency.Scope, string, time.Time) (*idempotency.Record, error) {
 	return nil, r.err
 }
-func (conflictRepository) Save(context.Context, idempotency.Scope, [32]byte, []byte, time.Time, time.Time) error {
+func (conflictRepository) Save(context.Context, idempotency.Scope, string, []byte, time.Time, time.Time) error {
 	panic("conflict cannot save")
 }
 
@@ -30,9 +30,11 @@ func TestIdempotent_M0_04_HTTPReasons(t *testing.T) {
 	for _, test := range []struct {
 		err             error
 		reason, message string
+		status          int
 	}{
-		{idempotency.ErrConflict, "IDEMPOTENCY_CONFLICT", "幂等键已用于其他请求"},
-		{idempotency.ErrInProgress, "IDEMPOTENCY_IN_PROGRESS", "相同请求正在处理中"},
+		{idempotency.ErrConflict, "IDEMPOTENCY_CONFLICT", "幂等键已用于其他请求", 409},
+		{idempotency.ErrInProgress, "IDEMPOTENCY_IN_PROGRESS", "相同请求正在处理中", 409},
+		{idempotency.ErrInvalid, "BAD_REQUEST", "请求参数无效", 400},
 	} {
 		t.Run(test.reason, func(t *testing.T) {
 			executor, err := idempotency.New("master", "POST /test")
@@ -50,14 +52,14 @@ func TestIdempotent_M0_04_HTTPReasons(t *testing.T) {
 			request.Header.Set(idempotencyHeader.Header, "test-only-key")
 			response := httptest.NewRecorder()
 			srv.ServeHTTP(response, request)
-			require.Equal(t, http.StatusConflict, response.Code)
+			require.Equal(t, test.status, response.Code)
 			var body struct {
 				Code            int
 				Reason, Message string
 				Metadata        map[string]string
 			}
 			require.NoError(t, json.Unmarshal(response.Body.Bytes(), &body))
-			require.Equal(t, 409, body.Code)
+			require.Equal(t, test.status, body.Code)
 			require.Equal(t, test.reason, body.Reason)
 			require.Equal(t, test.message, body.Message)
 			require.NotNil(t, body.Metadata)

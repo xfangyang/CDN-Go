@@ -204,7 +204,13 @@ func TestAuthorizerProvider_R_AUTH_06_OnlyEnabledDeclaredAPIs(t *testing.T) {
 func TestAuthorizerProvider_R_AUTH_06_ActivePermissionQuery(t *testing.T) {
 	client := enttest.NewEntClientForTest(t)
 	ctx := enttest.NewSystemViewerCtx(context.Background())
-	roles := activeAuthorizerRoles{&RoleRepo{entClient: client}}
+	registry, err := routepolicy.New([]routepolicy.Route{
+		{Method: "GET", Path: "/api/admin/v1/fixture", Operation: "test", Permission: "test:permission:0", Portal: routepolicy.PortalAdmin},
+	})
+	require.NoError(t, err)
+	roles := activeAuthorizerRoles{RoleRepo: &RoleRepo{entClient: client}, registry: registry}
+	_, err = client.Client().Api.Create().SetID(100).SetPath("/api/admin/v1/fixture").SetMethod("GET").Save(ctx)
+	require.NoError(t, err)
 	for i, tc := range []struct {
 		status     permission.Status
 		linkStatus rolepermission.Status

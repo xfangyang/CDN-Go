@@ -177,6 +177,8 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		return nil, nil, err
 	}
 
+	cleanups = append(cleanups, authz.Close)
+
 	// ═══════════════════════ 四、服务层(internal/service) ═══════════════════════
 
 	// 通知投递：渠道注册表（EMAIL / WEBHOOK / INTERNAL）→ NotificationService → 各业务 service 只拿 Notifier。

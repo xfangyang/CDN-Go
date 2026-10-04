@@ -3,14 +3,11 @@ package service
 import (
 	"context"
 	"fmt"
-	"slices"
 	"sort"
-	"strings"
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	"github.com/tx7do/go-utils/trans"
 	"google.golang.org/protobuf/proto"
-	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
 	adminV1 "cdn-go/api/gen/go/admin/service/v1"
 	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
@@ -134,8 +131,7 @@ func (s *PermissionService) defaultPermissionIDs(ctx context.Context) (map[uint3
 	return result, nil
 }
 
-// persistMissingPermissions 保留已有 ID、元信息和手工授权。 / Preserve existing IDs, metadata, and manual grants.
-// 同步仅补充发现的资源，不清除自定义授权。 / Discover resources without erasing custom authorization.
+// persistMissingPermissions 保留已有 ID、元信息及角色分配，接口绑定单独重建。 / Preserve IDs, metadata and role grants; rebuild API bindings separately.
 func (s *PermissionService) persistMissingPermissions(ctx context.Context, groups []*permissionV1.PermissionGroup, permissions []*permissionV1.Permission, grouped map[string][]*permissionV1.Permission) error {
 	existingGroups, err := s.permissionGroupRepo.List(ctx, allPermissionsRequest(), false)
 	if err != nil {
@@ -181,21 +177,11 @@ func (s *PermissionService) persistMissingPermissions(ctx context.Context, group
 	}
 	sort.Slice(permissions, func(i, j int) bool { return permissions[i].GetCode() < permissions[j].GetCode() })
 	for _, item := range permissions {
-		if current := existingCodes[item.GetCode()]; current != nil {
-			// 将显式声明的新 API 合并到已有权限。 / Merge explicitly declared APIs into the existing permission.
-			// 保留用户维护的元信息和授权关系。 / Preserve user-managed metadata and grants.
-			ids := uniquePermissionIDs(append(append([]uint32(nil), current.ApiIds...), item.ApiIds...))
-			if !slices.Equal(ids, uniquePermissionIDs(append([]uint32(nil), current.ApiIds...))) {
-				if err = s.permissionRepo.Update(ctx, &permissionV1.UpdatePermissionRequest{
-					Id: current.GetId(), Data: &permissionV1.Permission{ApiIds: ids},
-					UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"api_ids"}},
-				}); err != nil {
-					return err
-				}
-				current.ApiIds = ids
-			}
+		if existingCodes[item.GetCode()] != nil {
 			continue
 		}
+		item.ApiIds = nil
+
 		if err = s.permissionRepo.Create(ctx, &permissionV1.CreatePermissionRequest{Data: item}); err != nil {
 			return err
 		}
@@ -203,50 +189,9 @@ func (s *PermissionService) persistMissingPermissions(ctx context.Context, group
 	return nil
 }
 
-// syncSystemRoutePermissions 只维护已声明的系统权限。 / Maintain only declared system permissions.
-// SSE 属于 sys:access_backend，平台管理员沿用全 API 语义。 / SSE uses sys:access_backend; platform admins retain all-API access.
+// syncSystemRoutePermissions 在同一事务内重建完整接口绑定。 / Rebuild every registry-defined API binding atomically.
 func (s *PermissionService) syncSystemRoutePermissions(ctx context.Context) error {
-	if s.routePolicy == nil {
-		return adminV1.ErrorInternalServerError("validated route policy registry is missing")
-	}
-	apis, err := s.apiRepo.List(ctx, &paginationV1.PagingRequest{
-		NoPaging: trans.Ptr(true), FilteringType: &paginationV1.PagingRequest_Query{Query: `{"status":"ON"}`},
-	})
-	if err != nil {
-		return err
-	}
-	bindings := map[string][]uint32{constants.SystemPlatformAdminPermissionCode: {}}
-	for _, api := range apis.Items {
-		route, registered := s.routePolicy.Lookup(api.GetMethod(), api.GetPath())
-		if !registered {
-			continue
-		}
-		bindings[constants.SystemPlatformAdminPermissionCode] = append(bindings[constants.SystemPlatformAdminPermissionCode], api.GetId())
-		if !route.Public && strings.HasPrefix(route.Permission, constants.SystemPermissionCodePrefix) {
-			bindings[route.Permission] = append(bindings[route.Permission], api.GetId())
-		}
-	}
-	permissions, err := s.permissionRepo.List(ctx, allPermissionsRequest(), nil)
-	if err != nil {
-		return err
-	}
-	for _, item := range permissions.Items {
-		ids, declared := bindings[item.GetCode()]
-		if !declared {
-			continue
-		}
-		if item.GetCode() != constants.SystemPlatformAdminPermissionCode {
-			ids = append(ids, item.GetApiIds()...)
-		}
-		ids = uniquePermissionIDs(ids)
-		if err = s.permissionRepo.Update(ctx, &permissionV1.UpdatePermissionRequest{
-			Id: item.GetId(), Data: &permissionV1.Permission{ApiIds: ids},
-			UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"api_ids"}},
-		}); err != nil {
-			return err
-		}
-	}
-	return nil
+	return s.permissionRepo.RebuildRouteBindings(ctx, s.routePolicy)
 }
 
 func uniquePermissionIDs(ids []uint32) []uint32 {

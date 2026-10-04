@@ -40,6 +40,7 @@ build_dir=$(mktemp -d "$output_dir/.build.XXXXXX")
 trap 'rm -rf "$build_dir"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
+# Explicit service entrypoints only: cmd/... would also ship development tools such as migrategen.
 CGO_ENABLED="$build_cgo" GOOS="$build_target_os" GOARCH="$build_target_arch" go -C "$repo_dir/backend" build -trimpath -ldflags='-s -w' -o "$build_dir/cdn-master" ./app/admin/service/cmd/server
 CGO_ENABLED="$build_cgo" GOOS="$build_target_os" GOARCH="$build_target_arch" go -C "$repo_dir/backend" build -trimpath -ldflags='-s -w' -o "$build_dir/cdn-license" ./app/license/service/cmd/server
 mv "$build_dir/cdn-master" "$output_dir/cdn-master"

@@ -25,10 +25,11 @@ type AuditLogArchiver interface {
 type SystemTaskService struct {
 	log                 *bLogger.Helper
 	auditLogArchiveRepo AuditLogArchiver
+	idempotencyCleaner  IdempotencyCleaner
 }
 
-func NewSystemTaskService(ctx *bootstrap.Context, archive AuditLogArchiver) *SystemTaskService {
-	return &SystemTaskService{log: ctx.NewLoggerHelper("system-task/service/admin-service"), auditLogArchiveRepo: archive}
+func NewSystemTaskService(ctx *bootstrap.Context, archive AuditLogArchiver, cleaner IdempotencyCleaner) *SystemTaskService {
+	return &SystemTaskService{log: ctx.NewLoggerHelper("system-task/service/admin-service"), auditLogArchiveRepo: archive, idempotencyCleaner: cleaner}
 }
 
 // RegisterPeriodicTasks 注册固定系统任务 / Register code-defined system schedules.
@@ -38,11 +39,13 @@ func (s *SystemTaskService) RegisterPeriodicTasks(scheduler interface {
 	for _, entry := range []struct {
 		cron, taskType string
 		payload        any
+		uniqueFor      time.Duration
 	}{
-		{task.AuditLogArchiveCronSpec, task.AuditLogArchiveTaskType, &task.AuditLogArchiveTaskData{}},
-		{task.NotificationDeliverySweepCronSpec, task.NotificationDeliverySweepTaskType, &task.NotificationDeliverySweepTaskData{}},
+		{task.AuditLogArchiveCronSpec, task.AuditLogArchiveTaskType, &task.AuditLogArchiveTaskData{}, 24 * time.Hour},
+		{task.NotificationDeliverySweepCronSpec, task.NotificationDeliverySweepTaskType, &task.NotificationDeliverySweepTaskData{}, 5 * time.Minute},
+		{task.IdempotencyCleanupCronSpec, task.IdempotencyCleanupTaskType, &task.IdempotencyCleanupTaskData{}, time.Hour},
 	} {
-		if _, err := scheduler.NewPeriodicTask(entry.cron, entry.taskType, entry.payload); err != nil {
+		if _, err := scheduler.NewPeriodicTask(entry.cron, entry.taskType, entry.payload, asynq.Unique(entry.uniqueFor)); err != nil {
 			return fmt.Errorf("register system task %s: %w", entry.taskType, err)
 		}
 	}
@@ -82,4 +85,32 @@ func (s *SystemTaskService) AsyncAuditLogArchive(taskType string, taskData *task
 		s.log.Infof(ctx, "audit log archived: %s -> %d rows (dir=%s)", table, n, outDir)
 	}
 	return nil
+}
+
+// IdempotencyCleaner 仅暴露有界过期清理。 / Expose bounded expiry cleanup only.
+type IdempotencyCleaner interface {
+	DeleteExpired(context.Context, int) (int64, error)
+}
+
+// AsyncIdempotencyCleanup 每批提交并遵守任务取消，不持有无限事务。 / Commit each batch and respect worker cancellation.
+func (s *SystemTaskService) AsyncIdempotencyCleanup(ctx context.Context, _ string, _ *task.IdempotencyCleanupTaskData) error {
+	if s.idempotencyCleaner == nil {
+		return fmt.Errorf("idempotency cleaner is not configured")
+	}
+	ctx, cancel := context.WithTimeout(appViewer.NewSystemViewerContext(ctx), 5*time.Minute)
+	defer cancel()
+	const batch = 1000
+	for {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		count, err := s.idempotencyCleaner.DeleteExpired(ctx, batch)
+		if err != nil {
+			s.log.Errorf(ctx, "idempotency cleanup failed: %v", err)
+			return err
+		}
+		if count < batch {
+			return nil
+		}
+	}
 }

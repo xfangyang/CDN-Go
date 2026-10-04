@@ -154,7 +154,7 @@ func (s *RoleService) Get(ctx context.Context, req *permissionV1.GetRoleRequest)
 }
 
 func (s *RoleService) Create(ctx context.Context, req *permissionV1.CreateRoleRequest) (*emptypb.Empty, error) {
-	if req.Data == nil {
+	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
 
@@ -176,13 +176,14 @@ func (s *RoleService) Create(ctx context.Context, req *permissionV1.CreateRoleRe
 
 	if err = s.authorizer.ResetPolicies(ctx); err != nil {
 		s.log.Errorf(ctx, "reset policies error: %v", err)
+		return nil, err
 	}
 
 	return &emptypb.Empty{}, nil
 }
 
 func (s *RoleService) Update(ctx context.Context, req *permissionV1.UpdateRoleRequest) (*emptypb.Empty, error) {
-	if req.Data == nil {
+	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
 
@@ -242,6 +243,7 @@ func (s *RoleService) Update(ctx context.Context, req *permissionV1.UpdateRoleRe
 
 	if err = s.authorizer.ResetPolicies(ctx); err != nil {
 		s.log.Errorf(ctx, "reset policies error: %v", err)
+		return nil, err
 	}
 
 	return &emptypb.Empty{}, nil
@@ -256,6 +258,7 @@ func (s *RoleService) Delete(ctx context.Context, req *permissionV1.DeleteRoleRe
 
 	if err = s.authorizer.ResetPolicies(ctx); err != nil {
 		s.log.Errorf(ctx, "reset policies error: %v", err)
+		return nil, err
 	}
 
 	return &emptypb.Empty{}, nil

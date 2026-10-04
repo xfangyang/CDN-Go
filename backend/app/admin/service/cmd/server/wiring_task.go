@@ -32,7 +32,7 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	channels.Register(service.NewInternalMessageSender(messages))
 	notifications := service.NewNotificationService(ctx, data.NewNotificationDeliveryRepo(ctx, entClient), data.NewNotificationRuleRepo(ctx, entClient), channels)
 	messages.RegisterNotifier(notifications)
-	systemTasks := service.NewSystemTaskService(ctx, data.NewAuditLogArchiveRepo(ctx, entClient))
+	systemTasks := service.NewSystemTaskService(ctx, data.NewAuditLogArchiveRepo(ctx, entClient), data.NewIdempotencyCleaner(entClient.Client()))
 	worker, err := server.NewAsynqServer(ctx, systemTasks, messages, notifications)
 	if err != nil {
 		cleanup()

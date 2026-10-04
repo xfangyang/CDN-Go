@@ -7,6 +7,7 @@ const adminTests = [
   '**/m0-02-baseline.spec.ts',
   '**/m0-03-authorization.spec.ts',
   '**/m0-04-contract.spec.ts',
+  '**/m0-r1-permissions.spec.ts',
 ];
 
 export default defineConfig({

@@ -325,6 +325,40 @@ func TestIdempotencyPostgres_M0_04(t *testing.T) {
 		}
 	})
 
+	t.Run("M0R1_nil_results_and_expiry_cleanup", func(t *testing.T) {
+		tx, repo := idempotencyTx(t, client, ctx)
+		request := idempotencyRequest("test-only-empty-result")
+		_, err := executor.Execute(ctx, repo, request, allow, func(context.Context) ([]byte, error) { return nil, nil })
+		require.NoError(t, err)
+		require.NoError(t, tx.Commit())
+		rows, err := client.QueryContext(ctx, "SELECT result IS NOT NULL AND octet_length(result) = 0, fingerprint LIKE 'v1:%' FROM cdn_idempotency_records WHERE key_hash = $1", keyHash(request.Key))
+		require.NoError(t, err)
+		require.True(t, rows.Next())
+		var nonnull, versioned bool
+		require.NoError(t, rows.Scan(&nonnull, &versioned))
+		require.NoError(t, rows.Close())
+		require.True(t, nonnull)
+		require.True(t, versioned)
+		// 同一事务固定 now()，精确测试边界。 / Transaction-stable now() proves the strict expiry boundary.
+		boundary, _ := idempotencyTx(t, client, ctx)
+		_, err = boundary.ExecContext(ctx, "UPDATE cdn_idempotency_records SET expires_at = now()")
+		require.NoError(t, err)
+		cleaner := NewIdempotencyCleaner(boundary)
+		count, err := cleaner.DeleteExpired(ctx, 2)
+		require.NoError(t, err)
+		require.Zero(t, count)
+		_, err = boundary.ExecContext(ctx, "UPDATE cdn_idempotency_records SET expires_at = now() - interval '1 microsecond'")
+		require.NoError(t, err)
+		count, err = cleaner.DeleteExpired(ctx, 2)
+		require.NoError(t, err)
+		require.Equal(t, int64(2), count)
+		// 未提交且持锁的行不被并发清理器删除。 / Concurrent cleaners skip rows locked by this transaction.
+		count, err = NewIdempotencyCleaner(client).DeleteExpired(ctx, 1000)
+		require.NoError(t, err)
+		require.Zero(t, count)
+		require.NoError(t, boundary.Rollback())
+	})
+
 	t.Run("postgres_column_contracts", func(t *testing.T) {
 		rows, err := client.QueryContext(ctx, "SELECT column_name, data_type FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'cdn_idempotency_records'")
 		require.NoError(t, err)

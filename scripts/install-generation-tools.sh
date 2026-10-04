@@ -4,6 +4,7 @@ set -eu
 
 repo_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 install_dir=${1:-"$repo_dir/bin"}
+. "$repo_dir/scripts/tool-cache.sh"
 if [ "$#" -gt 1 ]; then
   printf 'Usage: %s [install-directory]\n' "$0" >&2
   exit 2
@@ -55,6 +56,9 @@ case "$(uname -s)-$(uname -m)" in
     exit 1
     ;;
 esac
+if [ -x "$install_dir/protoc" ] && [ "$("$install_dir/protoc" --version)" = "libprotoc $protoc_version" ] && [ -f "$install_dir/include/google/protobuf/descriptor.proto" ]; then
+  printf 'protoc %s already installed; skipping.\n' "$protoc_version"
+else
 printf 'Installing protoc %s (%s)\n' "$protoc_version" "$protoc_platform"
 curl --fail --silent --show-error --location --retry 3 --connect-timeout 15 --max-time 180 \
   "https://github.com/protocolbuffers/protobuf/releases/download/v$protoc_version/protoc-$protoc_version-$protoc_platform.zip" \
@@ -74,10 +78,21 @@ mkdir -p "$install_dir/include"
 cp -R protoc/include/. "$install_dir/include/"
 "$install_dir/protoc" --version
 
+fi
+
 while IFS= read -r tool; do
   [ -n "$tool" ] || continue
-  printf 'Installing %s\n' "$tool"
-  go install -trimpath "$tool"
+  package=${tool%@*}
+  tool_version=${tool##*@}
+  name=${package##*/}
+  case "$name" in v[0-9]*) parent=${package%/*}; name=${parent##*/} ;; esac
+  if installed_go_tool "$install_dir/$name" "$package" "$tool_version"; then
+    printf '%s %s already installed; skipping.\n' "$name" "$tool_version"
+  else
+    printf 'Installing %s\n' "$tool"
+    go install -trimpath "$tool"
+    installed_go_tool "$install_dir/$name" "$package" "$tool_version" || exit 1
+  fi
 done <<'TOOLS'
 github.com/tx7do/go-wind-toolkit/gowind/cmd/gow@v1.0.2-0.20260831125122-5bb4931991b2
 github.com/bufbuild/buf/cmd/buf@v1.72.0
@@ -95,6 +110,9 @@ TOOLS
 # replace. Download both modules at the same commit and preserve that layout.
 typescript_version=v0.0.0-20260930120145-e3d2a3635e9c
 toolkit=github.com/tx7do/go-wind-toolkit
+if cached_binary "$install_dir/protoc-gen-typescript-http" "$typescript_version"; then
+  printf 'TypeScript generator %s already installed; skipping.\n' "$typescript_version"
+else
 for module in protoc-gen-typescript-http protoc-gen-common; do
   dependency=$toolkit/$module@$typescript_version
   go mod download "$dependency"
@@ -112,6 +130,22 @@ done
   go build -trimpath -o "$install_dir/protoc-gen-typescript-http" .
 )
 printf 'Installed TypeScript generator and common module at %s\n' "$typescript_version"
+stamp_binary "$install_dir/protoc-gen-typescript-http" "$typescript_version"
+fi
 # M0-04: build the descriptor-based protojson adapter from this checkout.
-go -C "$repo_dir/backend" build -trimpath -o "$install_dir/protoc-gen-typescript-http-json" ./tools/protoc-gen-typescript-http-json
+# Hash source, module locks and compiler identity; a stale local adapter must rebuild.
+{
+  go version
+  go env GOHOSTOS GOHOSTARCH
+  for source in "$repo_dir/backend/tools/protoc-gen-typescript-http-json/"*.go "$repo_dir/backend/go.mod" "$repo_dir/backend/go.sum"; do
+    sha256_file "$source"
+  done
+} > "$temp_dir/adapter-inputs"
+adapter_version=$(sha256_file "$temp_dir/adapter-inputs")
+if cached_binary "$install_dir/protoc-gen-typescript-http-json" "$adapter_version"; then
+  printf 'TypeScript JSON adapter matches sources; skipping.\n'
+else
+  go -C "$repo_dir/backend" build -trimpath -o "$install_dir/protoc-gen-typescript-http-json" ./tools/protoc-gen-typescript-http-json
+  stamp_binary "$install_dir/protoc-gen-typescript-http-json" "$adapter_version"
+fi
 printf 'Generation tools are available in %s\n' "$install_dir"

@@ -2,6 +2,7 @@ package webui
 
 import (
 	"io/fs"
+	"mime"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -144,5 +145,45 @@ func TestM008NavigationAcceptNegotiation(t *testing.T) {
 			handler.ServeHTTP(response, request)
 			require.Equal(t, test.status, response.Code)
 		})
+	}
+}
+
+// M0-R1：哈希资源长期不可变，入口重新校验，字体图标 MIME 独立于宿主机。 / Cache hashed assets immutably while revalidating HTML and supplying built-in MIME types.
+func TestM0R1AssetCachingAndBuiltInMIME(t *testing.T) {
+	files := testFiles()
+	cases := []struct {
+		name, kind string
+		immutable  bool
+	}{
+		{"assets/app-Dx43_aBc.js", "text/javascript; charset=utf-8", true},
+		{"assets/font-Abcd1234.woff", "font/woff", true}, {"assets/font-Abcd1234.woff2", "font/woff2", true},
+		{"assets/logo-Abcd1234.svg", "image/svg+xml", true}, {"favicon.ico", "image/x-icon", false},
+		{"_app.config.js", "text/javascript; charset=utf-8", false},
+	}
+	for _, tc := range cases {
+		files[tc.name] = &fstest.MapFile{Data: []byte("test-only resource")}
+	}
+	old := mime.TypeByExtension(".woff2")
+	require.NoError(t, mime.AddExtensionType(".woff2", "application/test-only-wrong-host"))
+	t.Cleanup(func() { require.NoError(t, mime.AddExtensionType(".woff2", old)) })
+	handler, err := New(files, Options{BasePath: "/"})
+	require.NoError(t, err)
+	for _, tc := range cases {
+		for _, method := range []string{"GET", "HEAD"} {
+			response := httptest.NewRecorder()
+			handler.ServeHTTP(response, httptest.NewRequest(method, "/"+tc.name, nil))
+			require.Equal(t, 200, response.Code)
+			require.Equal(t, tc.kind, response.Header().Get("Content-Type"))
+			if tc.immutable {
+				require.Equal(t, "public, max-age=31536000, immutable", response.Header().Get("Cache-Control"))
+			} else {
+				require.NotContains(t, response.Header().Get("Cache-Control"), "immutable")
+			}
+		}
+	}
+	for _, target := range []string{"/", "/index.html", "/about/details"} {
+		response := httptest.NewRecorder()
+		handler.ServeHTTP(response, httptest.NewRequest("GET", target, nil))
+		require.Equal(t, "no-cache", response.Header().Get("Cache-Control"))
 	}
 }

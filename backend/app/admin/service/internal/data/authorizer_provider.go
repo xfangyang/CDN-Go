@@ -3,6 +3,7 @@ package data
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strconv"
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
@@ -11,8 +12,8 @@ import (
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
 	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
+	"cdn-go/app/admin/service/internal/data/ent/api"
 	"cdn-go/app/admin/service/internal/data/ent/permission"
-	"cdn-go/app/admin/service/internal/data/ent/permissionapi"
 	"cdn-go/app/admin/service/internal/data/ent/rolepermission"
 
 	"cdn-go/pkg/authorizer"
@@ -47,7 +48,7 @@ func NewAuthorizerProvider(
 ) authorizer.Provider {
 	return &AuthorizerProvider{
 		log:      ctx.NewLoggerHelper("authorizer-data-provider/data/admin-service"),
-		roleRepo: activeAuthorizerRoles{roleRepo},
+		roleRepo: activeAuthorizerRoles{RoleRepo: roleRepo, registry: registry},
 		apiRepo:  apiRepo,
 		registry: registry,
 	}
@@ -89,7 +90,7 @@ func (p *AuthorizerProvider) ProvidePolicies(ctx context.Context) (authorizer.Pe
 		if role.GetCode() == "" {
 			continue
 		}
-		if constants.IsTemplateRoleCode(role.GetCode()) {
+		if constants.IsTemplateRoleCode(role.GetCode()) || constants.IsReservedRoleCode(role.GetCode()) {
 			continue
 		}
 
@@ -137,7 +138,10 @@ func (p *AuthorizerProvider) ProvidePolicies(ctx context.Context) (authorizer.Pe
 // activeAuthorizerRoles 只收紧授权查询。 / activeAuthorizerRoles narrows authorization reads without changing management lists.
 // 现有角色编辑器按权限 ID 创建 ON/ALLOW 关联。 / The role editor creates ON/ALLOW links from permission IDs.
 // DENY 不生成允许策略，不改变多角色裁决。 / DENY links never grant access or add cross-role deny precedence.
-type activeAuthorizerRoles struct{ *RoleRepo }
+type activeAuthorizerRoles struct {
+	*RoleRepo
+	registry *routepolicy.Registry
+}
 
 func (r activeAuthorizerRoles) GetRolePermissionApiIDs(ctx context.Context, roleID uint32) ([]uint32, error) {
 	assigned, err := r.entClient.Client().RolePermission.Query().Where(
@@ -155,24 +159,35 @@ func (r activeAuthorizerRoles) GetRolePermissionApiIDs(ctx context.Context, role
 	for i, id := range assigned {
 		ids[i] = uint32(id)
 	}
-	enabled, err := r.entClient.Client().Permission.Query().Where(
+
+	codes, err := r.entClient.Client().Permission.Query().Where(
 		permission.IDIn(ids...), permission.StatusEQ(permission.StatusOn),
-	).IDs(ctx)
+	).Select(permission.FieldCode).Strings(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("list enabled permissions: %w", err)
+		return nil, fmt.Errorf("list enabled permission codes: %w", err)
 	}
-	if len(enabled) == 0 {
-		return nil, nil
+	if r.registry == nil {
+		return nil, fmt.Errorf("authorization route registry is required")
 	}
-	apiIDs, err := r.entClient.Client().PermissionApi.Query().Where(
-		permissionapi.PermissionIDIn(enabled...),
-	).Select(permissionapi.FieldAPIID).Ints(ctx)
+	apis, err := r.entClient.Client().Api.Query().Where(api.StatusEQ(api.StatusOn)).All(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("list active permission APIs: %w", err)
+		return nil, fmt.Errorf("list enabled APIs: %w", err)
 	}
-	result := make([]uint32, len(apiIDs))
-	for i, id := range apiIDs {
-		result[i] = uint32(id)
+	var result []uint32
+	for _, item := range apis {
+		if item.Method == nil || item.Path == nil {
+			continue
+		}
+		route, ok := r.registry.Lookup(*item.Method, *item.Path)
+		if !ok {
+			continue
+		}
+		for _, code := range route.PermissionCodes() {
+			if slices.Contains(codes, code) {
+				result = append(result, item.ID)
+				break
+			}
+		}
 	}
 	return result, nil
 }

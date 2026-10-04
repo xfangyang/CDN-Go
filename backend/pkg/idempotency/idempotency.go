@@ -4,6 +4,7 @@ package idempotency
 import (
 	"context"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -42,7 +43,7 @@ type Request struct {
 
 // Record 仅表示已提交结果，不能返回其他事务的未提交内容。 / Record represents only committed results, never another transaction's uncommitted data.
 type Record struct {
-	Fingerprint [32]byte
+	Fingerprint string
 	Result      []byte
 	ExpiresAt   time.Time
 }
@@ -50,9 +51,9 @@ type Record struct {
 // Repository 必须绑定调用方事务，不得自行提交或另开事务。 / Repository binds to the caller's transaction and never opens or commits one.
 type Repository interface {
 	// Claim 原子取得当前请求执行权或读取已提交结果。 / Claim atomically acquires execution or returns a committed result.
-	Claim(context.Context, Scope, [32]byte, time.Time) (*Record, error)
+	Claim(context.Context, Scope, string, time.Time) (*Record, error)
 	// Save 与业务变更使用同一事务，最终由调用方提交。 / Save shares the business transaction, which the caller commits.
-	Save(context.Context, Scope, [32]byte, []byte, time.Time, time.Time) error
+	Save(context.Context, Scope, string, []byte, time.Time, time.Time) error
 }
 
 // Executor 只对构造时显式登记的动作启用幂等。 / Executor enables idempotency only for explicitly registered actions.
@@ -100,6 +101,9 @@ func (e *Executor) Execute(ctx context.Context, repo Repository, request Request
 		result, err := work(ctx)
 		return Outcome{Result: result}, err
 	}
+	if err := ValidateKey(request.Key); err != nil {
+		return Outcome{}, err
+	}
 	if _, registered := e.actions[request.Action]; !registered || repo == nil {
 		return Outcome{}, fmt.Errorf("%w: registered action and transaction repository are required", ErrInvalid)
 	}
@@ -119,6 +123,9 @@ func (e *Executor) Execute(ctx context.Context, repo Repository, request Request
 	if err != nil {
 		return Outcome{}, err
 	}
+	if result == nil {
+		result = []byte{}
+	}
 	completed := e.now().UTC()
 	if err = repo.Save(ctx, scope, fingerprint, result, completed, completed.Add(Retention)); err != nil {
 		return Outcome{}, err
@@ -127,11 +134,12 @@ func (e *Executor) Execute(ctx context.Context, repo Repository, request Request
 }
 
 // Fingerprint 对动作及规范化请求分段编码，避免拼接歧义。 / Fingerprint length-prefixes action and normalized request to avoid ambiguous concatenation.
-func Fingerprint(action string, normalized []byte) [32]byte {
+func Fingerprint(action string, normalized []byte) string {
 	input := binary.BigEndian.AppendUint64(nil, uint64(len(action)))
 	input = append(input, action...)
 	input = append(input, normalized...)
-	return sha256.Sum256(input)
+	hash := sha256.Sum256(input)
+	return "v1:" + base64.RawURLEncoding.EncodeToString(hash[:])
 }
 
 // NormalizeProto 对已完成业务规范化的消息稳定编码。 / NormalizeProto deterministically encodes a business-normalized message.
@@ -140,4 +148,17 @@ func NormalizeProto(message proto.Message) ([]byte, error) {
 		return nil, fmt.Errorf("%w: request is required", ErrInvalid)
 	}
 	return (proto.MarshalOptions{Deterministic: true}).Marshal(message)
+}
+
+// ValidateKey 限制为 1 至 128 字节的可见 ASCII，空白与控制字符均拒绝。 / Require 1–128 visible ASCII bytes.
+func ValidateKey(key string) error {
+	if len(key) < 1 || len(key) > 128 {
+		return ErrInvalid
+	}
+	for _, b := range []byte(key) {
+		if b < 0x21 || b > 0x7e {
+			return ErrInvalid
+		}
+	}
+	return nil
 }

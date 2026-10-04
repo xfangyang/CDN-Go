@@ -2,7 +2,8 @@
 
 - 日期：2026-10-03
 - 状态：按总体规格第 6.3、6.8 节及已确认的 M0-05 计划实施
-- 范围：主控数据库迁移；授权中心后续复用执行器
+- 范围：主控与授权中心共用执行器，各自持有独立数据库与迁移历史
+- M0-R1 复核：2026-10-04
 
 ## 背景与结论
 
@@ -27,6 +28,25 @@ Ent 模型是数据库结构的唯一来源。开发时使用仓库已固定的 
 Apache-2.0 的再分发条款要求保留适用的许可证、版权及归属通知，修改上游文件时标注修改，并处理上游适用的 NOTICE。本项目未修改 Ent/Atlas 源码。后续客户发行包应将实际链接的 Ent/Atlas 及其他依赖的适用许可证和通知纳入第三方许可清单；这与是否安装 CLI 是两件事。[Apache-2.0 第 4 节原文](https://github.com/ariga/atlas/blob/v1.3.0/LICENSE)
 
 客户发行边界：发行本项目二进制、内嵌 SQL/校验清单及依赖许可通知；不打包官方默认 Atlas 二进制、社区 CLI、开发 PostgreSQL 容器或 `migrategen`。不使用 Atlas Cloud、`atlas login`、Pro 功能或外部许可证服务。这里记录的是采用的工程边界，不对未采用的官方二进制或具体商业合同作法律许可结论。
+
+## M0-R1：实际链接包按模块核对
+
+本次使用 `go list -deps` 分别核对 `./app/admin/service/cmd/server`、`./app/license/service/cmd/server`、`./app/admin/service/cmd/migrategen`，三者当前均引用以下完整包集合。服务链接 Ent/Bootstrap 的数据库适配代码，所以不能只列执行器直接 import 的 `sql/migrate`，也不能把 MySQL/SQLite 包的链接误写成运行时支持这些数据库；运行时数据库仍只允许 PostgreSQL。
+
+| Go 模块与固定版本 | 实际包（相对于模块根） | 许可证与源码 |
+| --- | --- | --- |
+| `ariga.io/atlas v1.3.0` | `schemahcl`；`sql/schema`、`sql/migrate`、`sql/sqlclient`、`sql/sqlspec`、`sql/sqltool`；`sql/internal/sqlx`、`sql/internal/specutil`；`sql/postgres`、`sql/postgres/internal/postgresop`；`sql/mysql`、`sql/mysql/internal/mysqlversion`；`sql/sqlite` | Apache-2.0，[固定版本目录](https://github.com/ariga/atlas/tree/v1.3.0)、[LICENSE](https://github.com/ariga/atlas/blob/v1.3.0/LICENSE) |
+| `github.com/hashicorp/hcl/v2 v2.24.0` | 模块根；`ext/customdecode`、`ext/tryfunc`、`gohcl`、`hclparse`、`hclsyntax`、`hclwrite`、`json` | **MPL-2.0**，不是 Atlas 的 Apache-2.0；[固定版本 LICENSE](https://github.com/hashicorp/hcl/blob/v2.24.0/LICENSE)、[固定版本源码](https://github.com/hashicorp/hcl/tree/v2.24.0) |
+
+HCL 是实际链接的独立模块，应在 M9 发行许可清单中单独保留其版权、MPL-2.0 文本及所用版本的源码获取信息；当前未修改 HCL 源码。发行前依据 MPL 第 3 节核对覆盖代码的源码提供和可执行形式分发要求，不把该模块归入 Apache-2.0。[HCL 许可证第 3 节](https://github.com/hashicorp/hcl/blob/v2.24.0/LICENSE)
+
+复核命令（在 `backend` 下，对三个入口各执行一次）：
+
+```sh
+go list -deps -f '{{if .Module}}{{if or (eq .Module.Path "ariga.io/atlas") (eq .Module.Path "github.com/hashicorp/hcl/v2")}}{{.Module.Path}} {{.Module.Version}} {{.ImportPath}}{{end}}{{end}}' ./app/admin/service/cmd/server
+go list -deps -f '{{if .Module}}{{if or (eq .Module.Path "ariga.io/atlas") (eq .Module.Path "github.com/hashicorp/hcl/v2")}}{{.Module.Path}} {{.Module.Version}} {{.ImportPath}}{{end}}{{end}}' ./app/license/service/cmd/server
+go list -deps -f '{{if .Module}}{{if or (eq .Module.Path "ariga.io/atlas") (eq .Module.Path "github.com/hashicorp/hcl/v2")}}{{.Module.Path}} {{.Module.Version}} {{.ImportPath}}{{end}}{{end}}' ./app/admin/service/cmd/migrategen
+```
 
 ## 开源 CLI 的固定源码自编译方式
 
@@ -71,6 +91,8 @@ ATLAS_NO_UPDATE_NOTIFIER=true ../../../atlas-community version
 ```sh
 cdn-master migrate --conf /opt/cdn-go/conf
 ```
+
+M0-R1：主控历史表为 `cdn_schema_migrations`，授权中心为 `lic_schema_migrations`。执行器必须显式指定服务身份；另一服务历史、旧通用历史或无归属的非空数据库均拒绝，不自动重命名或改写历史。空迁移清单也需执行 `migrate` 建立所属服务的空历史表。每个服务的咨询锁 ID 从服务名派生，另以共同归属锁串行化首次空库认领，避免两个服务同时占用同库。事务的 `lock_timeout` 及咨询锁等待默认 30s，分别由 `CDN_MASTER_MIGRATION_LOCK_TIMEOUT`、`CDN_LICENSE_MIGRATION_LOCK_TIMEOUT` 覆盖。
 
 命令使用二进制内嵌的 SQL 与 `atlas.sum`，不读取外部迁移目录，也不调用 Atlas CLI。配置目录应替换为部署环境实际目录；数据库连接信息由进程环境提供，不写入命令历史。
 

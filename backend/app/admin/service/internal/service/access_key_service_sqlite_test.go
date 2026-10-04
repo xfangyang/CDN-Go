@@ -15,6 +15,7 @@
 package service
 
 import (
+	"cdn-go/pkg/constants"
 	"context"
 	"crypto/sha256"
 	"encoding/base64"
@@ -329,6 +330,10 @@ func TestAccessKeyServiceSqlite_IssueTokenFlow(t *testing.T) {
 	hdr, derr := base64.RawURLEncoding.DecodeString(parts[0])
 	require.NoError(t, derr)
 	require.Contains(t, string(hdr), `"alg":"HS256"`, "JWT 头应声明测试认证器的 HS256 算法")
+	// M0-R1：机器令牌仅使用保留角色码。 / Machine tokens use the reserved role code.
+	payload, decodeErr := base64.RawURLEncoding.DecodeString(parts[1])
+	require.NoError(t, decodeErr)
+	require.Contains(t, string(payload), constants.MachineRoleCode)
 
 	// 成功交换应 Reset 掉预置的失败计数（本次自增从 1 重新开始）。
 	locked, attempts, _, err = svc.rateLimiter.CheckAndIncr(ctx, "", ak)

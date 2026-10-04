@@ -148,7 +148,7 @@ func authorizeSSE(checker auth.AccessTokenChecker, engine authzEngine.Authorizer
 		for _, role := range payload.GetRoles() {
 			allowed, err := engine.IsAuthorized(r.Context(), authzEngine.Subject(role), authzEngine.Action(route.Method), authzEngine.Resource(route.Path), authzEngine.Project(strconv.FormatUint(uint64(payload.GetTenantId()), 10)))
 			if err != nil {
-				return errors.Join(sseServer.ErrForbidden, err)
+				return err
 			}
 			if allowed {
 				return nil

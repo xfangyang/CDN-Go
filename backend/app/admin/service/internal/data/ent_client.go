@@ -12,7 +12,6 @@ import (
 	_ "cdn-go/app/admin/service/internal/data/ent/runtime"
 	"cdn-go/app/admin/service/migrations"
 	"cdn-go/pkg/appconfig"
-	"cdn-go/pkg/migrate"
 )
 
 // NewEntClient 只读核验版本化迁移后创建客户端，不自动建表。 / Check versioned migrations before constructing the client; never create schema at startup.
@@ -26,7 +25,7 @@ func NewEntClient(ctx *bootstrap.Context) (*entCrud.EntClient[*ent.Client], func
 	}
 	// GetConfig 返回副本，环境覆盖后必须继续使用同一份配置。 / GetConfig returns a clone; consume the same config after environment overrides.
 	appconfig.ApplyEnvironment(cfg, "CDN_MASTER")
-	runner, err := migrate.New(migrations.Files)
+	runner, err := appconfig.MigrationRunner("CDN_MASTER", migrations.Files)
 	if err != nil {
 		return nil, nil, fmt.Errorf("validate embedded master migrations: %w", err)
 	}

@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"slices"
 	"sort"
 	"strings"
 
@@ -218,8 +219,12 @@ func (s *PermissionService) Get(ctx context.Context, req *permissionV1.GetPermis
 }
 
 func (s *PermissionService) Create(ctx context.Context, req *permissionV1.CreatePermissionRequest) (*emptypb.Empty, error) {
-	if req.Data == nil {
+	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
+	}
+
+	if len(req.Data.ApiIds) > 0 {
+		return nil, adminV1.ErrorBadRequest("接口绑定由路由登记表管理")
 	}
 
 	// 获取操作人信息
@@ -243,8 +248,12 @@ func (s *PermissionService) Create(ctx context.Context, req *permissionV1.Create
 }
 
 func (s *PermissionService) Update(ctx context.Context, req *permissionV1.UpdatePermissionRequest) (*emptypb.Empty, error) {
-	if req.Data == nil {
+	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
+	}
+
+	if len(req.Data.ApiIds) > 0 || slices.Contains(req.GetUpdateMask().GetPaths(), "api_ids") || slices.Contains(req.GetUpdateMask().GetPaths(), "apiIds") {
+		return nil, adminV1.ErrorBadRequest("接口绑定由路由登记表管理")
 	}
 
 	// 获取操作人信息

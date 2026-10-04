@@ -131,8 +131,19 @@ func TestM008RuntimeProcesses(t *testing.T) {
 		runtimeRequireAlive(t, worker)
 		entries, listErr := inspector.SchedulerEntries()
 		require.NoError(t, listErr)
-		return len(entries) == 2
+		return len(entries) == 3
 	}, 20*time.Second, 100*time.Millisecond)
+	// M0-R1：直接复用真实调度登记中的任务及选项，证明同周期重复入队被 Redis 拒绝。 / Reuse real scheduler options to verify duplicate periodic jobs are rejected by Redis.
+	schedules, err = inspector.SchedulerEntries()
+	require.NoError(t, err)
+	require.Len(t, schedules, 3)
+	for _, schedule := range schedules {
+		options := append(append([]asynq.Option{}, schedule.Opts...), asynq.Queue("test-only-periodic"))
+		_, enqueueErr := producer.EnqueueContext(ctx, schedule.Task, options...)
+		require.NoError(t, enqueueErr, schedule.Task.Type())
+		_, enqueueErr = producer.EnqueueContext(ctx, schedule.Task, options...)
+		require.ErrorIs(t, enqueueErr, asynq.ErrDuplicateTask, schedule.Task.Type())
+	}
 	var users int
 	require.NoError(t, db.QueryRow(ctx, "SELECT count(*) FROM sys_users WHERE deleted_at IS NULL").Scan(&users))
 	require.Eventually(t, func() bool {

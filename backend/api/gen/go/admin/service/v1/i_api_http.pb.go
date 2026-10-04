@@ -50,12 +50,12 @@ type ApiServiceHTTPServer interface {
 func RegisterApiServiceHTTPServer(s *http.Server, srv ApiServiceHTTPServer) {
 	r := s.Route("/")
 	r.GET("/api/admin/v1/apis", _ApiService_List1_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/apis/walk-route", _ApiService_GetWalkRouteData0_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/apis/{id}", _ApiService_Get1_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/apis", _ApiService_Create1_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/apis/{id}", _ApiService_Update1_HTTP_Handler(srv))
 	r.DELETE("/api/admin/v1/apis/{id}", _ApiService_Delete1_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/apis/sync", _ApiService_SyncApis0_HTTP_Handler(srv))
-	r.GET("/api/admin/v1/apis/walk-route", _ApiService_GetWalkRouteData0_HTTP_Handler(srv))
 }
 
 func _ApiService_List1_HTTP_Handler(srv ApiServiceHTTPServer) func(ctx http.Context) error {
@@ -67,6 +67,25 @@ func _ApiService_List1_HTTP_Handler(srv ApiServiceHTTPServer) func(ctx http.Cont
 		http.SetOperation(ctx, OperationApiServiceList)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
 			return srv.List(ctx, req.(*v1.PagingRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v11.ListApiResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _ApiService_GetWalkRouteData0_HTTP_Handler(srv ApiServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in emptypb.Empty
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationApiServiceGetWalkRouteData)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetWalkRouteData(ctx, req.(*emptypb.Empty))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
@@ -186,25 +205,6 @@ func _ApiService_SyncApis0_HTTP_Handler(srv ApiServiceHTTPServer) func(ctx http.
 			return err
 		}
 		reply := out.(*emptypb.Empty)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _ApiService_GetWalkRouteData0_HTTP_Handler(srv ApiServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in emptypb.Empty
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationApiServiceGetWalkRouteData)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetWalkRouteData(ctx, req.(*emptypb.Empty))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*v11.ListApiResponse)
 		return ctx.Result(200, reply)
 	}
 }
