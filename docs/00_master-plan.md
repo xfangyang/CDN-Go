@@ -1176,7 +1176,7 @@ Agent 在注册和心跳时上报 `supported_schema_versions` 和能力列表（
 
 - OpenResty 用 `log_format ... escape=json` 写 JSON 行到 `/var/log/cdn-go/access.json`；字段见第 11.2 节。请求头、响应头、请求体是否记录，按网站设置决定。
 - Filebeat 读取后写入 ES 数据流 `cdn-access`、`cdn-stream-access`、`cdn-waf`；使用主控为该节点创建的 ES API Key，权限只有对这几个数据流的 `create_doc`。
-- 如果实测证明固定版本的 Filebeat 只有 `create_doc` 无法连接或写入（项目所有者 2026-10-03 确认的退路）：先只增加集群动作 `cluster:monitor/main`（读取版本信息）；ES 不接受这种写法时，改为增加集群权限 `monitor`。除此之外不得增加任何索引读取、写入、管理或 `auto_configure` 权限；数据流、模板和 ILM 由主控预先创建。实际采用的权限和失败证据写入决策记录。
+- 如果实测证明固定版本的 Filebeat 只有 `create_doc` 无法连接或写入（项目所有者 2026-10-03 确认的退路）：先只增加集群动作 `cluster:monitor/main`（读取版本信息）；ES 不接受这种写法，或者加上后 Filebeat 仍因缺少其他集群只读动作被拒绝时（U-007：9.5.4 还需要 `cluster:monitor/xpack/license/get`），改为增加集群权限 `monitor`，不逐个追加动作。除此之外不得增加任何索引读取、写入、管理或 `auto_configure` 权限；数据流、模板和 ILM 由主控预先创建。实际采用的权限和失败证据写入决策记录。
 - 节点删除或禁用时，主控吊销该 API Key（R-NODE-03）。
 
 ### 10.11 L2 回源
