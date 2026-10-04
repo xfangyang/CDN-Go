@@ -1,0 +1,297 @@
+[
+  {
+    "component": "libinjection-4.0.0",
+    "file": "libinjection-4.0.0/COPYING",
+    "sha256": "0f99a954c6c009245b50c8fbd64de90b8667350df40a72a0f2b2843a521d24c9"
+  },
+  {
+    "component": "openresty-1.31.1.1",
+    "file": "openresty-1.31.1.1/COPYRIGHT",
+    "sha256": "db9cc61814b06cffc464af6137a1640f8402f863659e19686b2e93900d2b9614"
+  },
+  {
+    "component": "LuaJIT-2.1-20260415",
+    "file": "LuaJIT-2.1-20260415/COPYRIGHT",
+    "sha256": "15477efb3696e3c49979294a2a79f9ef11e83a2414124629f996805a8967a14d"
+  },
+  {
+    "component": "array-var-nginx-module-0.06",
+    "file": "array-var-nginx-module-0.06/README.md",
+    "sha256": "996bcfba20a1e48595121df9cbc7e7c057e92fa2b00ed1febc3eca18981f3bfc"
+  },
+  {
+    "component": "drizzle-nginx-module-0.1.13",
+    "file": "drizzle-nginx-module-0.1.13/README.markdown",
+    "sha256": "289ed65b32feff90cb0247fbd7ab6c0e1dc95209c580797156a6da25131ad1e3"
+  },
+  {
+    "component": "echo-nginx-module-0.64",
+    "file": "echo-nginx-module-0.64/LICENSE",
+    "sha256": "0cabca4798f98d247f9ed7d06c2a4fed0e7750b82b0498f57f34fe9214bff360"
+  },
+  {
+    "component": "encrypted-session-nginx-module-0.09",
+    "file": "encrypted-session-nginx-module-0.09/README.md",
+    "sha256": "094d7a94df583d233d447ff98c888af28071d6518a4baec966bfadd21ee69b62"
+  },
+  {
+    "component": "form-input-nginx-module-0.12",
+    "file": "form-input-nginx-module-0.12/README.md",
+    "sha256": "a97d41f41120f61b63552c5e363612c2b02df4e23b066bbd526e83f10966a7bc"
+  },
+  {
+    "component": "headers-more-nginx-module-0.39",
+    "file": "headers-more-nginx-module-0.39/LICENSE",
+    "sha256": "33bb9d08f2d8090f1b7592f658df3f76b0aeb927e4e589439725a092af75f720"
+  },
+  {
+    "component": "iconv-nginx-module-0.14",
+    "file": "iconv-nginx-module-0.14/README.markdown",
+    "sha256": "d957e12f5dc048a3509b62b3012c98fa88942c46ea7a1f08e73bc9938f8e1515"
+  },
+  {
+    "component": "lua-cjson-2.1.0.17",
+    "file": "lua-cjson-2.1.0.17/LICENSE",
+    "sha256": "9576e82ef5013fbe80b3bd446a7d9ddd47328baa2186c31d3d885e2a9a8cd31e"
+  },
+  {
+    "component": "lua-rds-parser-0.06",
+    "file": "lua-rds-parser-0.06/README",
+    "sha256": "975276fddd02ea3b33455f83c6ac7011c5b03a4674da04c7d992f34e0f5d30c1"
+  },
+  {
+    "component": "lua-redis-parser-0.13",
+    "file": "lua-redis-parser-0.13/README.markdown",
+    "sha256": "350cf4015ebfc1cc832b948a1ac0c173dbb6f3321d8b113974f7fa28b065964b"
+  },
+  {
+    "component": "lua-resty-core-0.1.34rc3",
+    "file": "lua-resty-core-0.1.34rc3/README.markdown",
+    "sha256": "47ff1d38840b240fe10d6806118b0a021ec7d3c7ec682eafd80ab70fa97b5e81"
+  },
+  {
+    "component": "lua-resty-dns-0.23",
+    "file": "lua-resty-dns-0.23/README.markdown",
+    "sha256": "a731e5d6c7e71e0dbb67fcebb12b724abe2995beda8a9e6797c52b34e141e40d"
+  },
+  {
+    "component": "lua-resty-limit-traffic-0.09",
+    "file": "lua-resty-limit-traffic-0.09/README.md",
+    "sha256": "841b4435991e83ca16bf8add02072243c7981de3c6fea6cba66de65074b6cfee"
+  },
+  {
+    "component": "lua-resty-lock-0.09",
+    "file": "lua-resty-lock-0.09/README.markdown",
+    "sha256": "ad5c425b9d32f163e004a2f0b1851925724e43cdb7451e17775adc08fbf8b536"
+  },
+  {
+    "component": "lua-resty-lrucache-0.15",
+    "file": "lua-resty-lrucache-0.15/README.markdown",
+    "sha256": "58c8c26b3e4aefee2beb54cadec2d95d8c1bf4ef84eec222f653e50f7226909e"
+  },
+  {
+    "component": "lua-resty-memcached-0.17",
+    "file": "lua-resty-memcached-0.17/README.markdown",
+    "sha256": "05cecff524f900d47e332b9cfb61ee15f0b96c207c28f5b7e5e966f039f5f655"
+  },
+  {
+    "component": "lua-resty-mysql-0.30",
+    "file": "lua-resty-mysql-0.30/README.markdown",
+    "sha256": "43076e155ad11189b71e526abc259f6f0ba8e7a56a88d97ced60435d65d5193c"
+  },
+  {
+    "component": "lua-resty-openssl-1.7.1",
+    "file": "lua-resty-openssl-1.7.1/LICENSE",
+    "sha256": "2d6dac6dac45b8d1cde5f03a8b1a60674ff698f9437b4490af122437581aa622"
+  },
+  {
+    "component": "lua-resty-redis-0.33",
+    "file": "lua-resty-redis-0.33/README.markdown",
+    "sha256": "a400f0042d54bee2667f9f069feb98f916321ac34703f4d6a38951ceec74be7b"
+  },
+  {
+    "component": "lua-resty-rsa-1.1.1",
+    "file": "lua-resty-rsa-1.1.1/LICENSE",
+    "sha256": "eeac8fb3aa9433a6dae0a83b1024710e9c28459196410db05fc1fb107fb18cc2"
+  },
+  {
+    "component": "lua-resty-shell-0.03",
+    "file": "lua-resty-shell-0.03/README.md",
+    "sha256": "78fd4b2a54041ba687da88b3619864e699a35611803a9b0a3b992a462f378fc5"
+  },
+  {
+    "component": "lua-resty-signal-0.04",
+    "file": "lua-resty-signal-0.04/README.md",
+    "sha256": "6364444aa078785a8a6d7a3586a4f1e376b42888b3fcb89d6a0a2b49964e988c"
+  },
+  {
+    "component": "lua-resty-string-0.17",
+    "file": "lua-resty-string-0.17/README.markdown",
+    "sha256": "c4469e4f41f4b7adc33c4ecf451b0aa2c09d2d04fb72dfbdd26f7a0400d37720"
+  },
+  {
+    "component": "lua-resty-upload-0.11",
+    "file": "lua-resty-upload-0.11/README.markdown",
+    "sha256": "c31345792327d28b305b1e3d7aa6fb08e9e7c94b18be596034ae571b20a1f528"
+  },
+  {
+    "component": "lua-resty-upstream-healthcheck-0.09",
+    "file": "lua-resty-upstream-healthcheck-0.09/README.markdown",
+    "sha256": "6eb5f03f898dfe17c716d2575ba93ce3e53e9d0a6a51c6c73a89c7def5a4877c"
+  },
+  {
+    "component": "lua-resty-websocket-0.13",
+    "file": "lua-resty-websocket-0.13/README.markdown",
+    "sha256": "df71bd49b581c15294ee572ce8336f61249a6a81c0022e0113cf06a7d189b79c"
+  },
+  {
+    "component": "lua-tablepool-0.03",
+    "file": "lua-tablepool-0.03/README.md",
+    "sha256": "fd20de7166cbce5ce08c1a2b892ba4103085c82cc713ff5f45100231321635be"
+  },
+  {
+    "component": "memc-nginx-module-0.20",
+    "file": "memc-nginx-module-0.20/README.markdown",
+    "sha256": "c9e69b44b68bba9dea100d0db9ccf8974154ad88a63ff05ba95fafde175837ac"
+  },
+  {
+    "component": "nginx-1.31.1",
+    "file": "nginx-1.31.1/LICENSE",
+    "sha256": "08845fe39e06b51dad7685c28140ab49577a86e947523e16b536a46caf89ad5c"
+  },
+  {
+    "component": "ngx_coolkit-0.2",
+    "file": "ngx_coolkit-0.2/LICENSE",
+    "sha256": "b37b0a781ce4f8d76e091a4ce60e3a8616201b514b107b0a10613acc0689adbc"
+  },
+  {
+    "component": "ngx_devel_kit-0.3.4",
+    "file": "ngx_devel_kit-0.3.4/LICENSE",
+    "sha256": "da2aa31cf7715a44e72fb4dda824a1138b64898d3f20b11bce37cee10871a9e0"
+  },
+  {
+    "component": "ngx_lua-0.10.31rc5",
+    "file": "ngx_lua-0.10.31rc5/README.markdown",
+    "sha256": "1a3121a93911def2b41f09e29315c5423994e1acae56af17a33d1ceb9dcbbee3"
+  },
+  {
+    "component": "ngx_lua_upstream-0.08",
+    "file": "ngx_lua_upstream-0.08/README.md",
+    "sha256": "0c7ffd37415cc2fc8459d996593b208636de7067a1c519e55be04b3db7494077"
+  },
+  {
+    "component": "ngx_postgres-1.0",
+    "file": "ngx_postgres-1.0/LICENSE",
+    "sha256": "e3e830ffb7a0f9de60245ebd374a08c5e22305209975cffa5cd0d8e781c24fdc"
+  },
+  {
+    "component": "ngx_stream_lua-0.0.19rc4",
+    "file": "ngx_stream_lua-0.0.19rc4/LICENSE",
+    "sha256": "bea110f350c1fec4d9e726ff9ea5247373276f044ee3518038f703065babad30"
+  },
+  {
+    "component": "opm-0.0.9",
+    "file": "opm-0.0.9/README.md",
+    "sha256": "abad97d4e92d201030b81194529eb743fd892f716e9c4050db12384da0780ec5"
+  },
+  {
+    "component": "pod",
+    "file": "pod/LICENSE",
+    "sha256": "08845fe39e06b51dad7685c28140ab49577a86e947523e16b536a46caf89ad5c"
+  },
+  {
+    "component": "pod",
+    "file": "pod/license_copyright.pod",
+    "sha256": "c6c1f65e5e2b116b12f74ac63fd4d4da68857608f96b16e3d3b6c058135aa39d"
+  },
+  {
+    "component": "rds-csv-nginx-module-0.10",
+    "file": "rds-csv-nginx-module-0.10/README.md",
+    "sha256": "9b4bf8f1cc334a5aa1c44e5fa052ef105d79521c863b517641488e6fe8b34cc8"
+  },
+  {
+    "component": "rds-json-nginx-module-0.17",
+    "file": "rds-json-nginx-module-0.17/README.md",
+    "sha256": "a49bd6c3cdf5a696ba8449a844cbc326d2db88171ee02f485e6491bc63522b7f"
+  },
+  {
+    "component": "redis-nginx-module-0.41",
+    "file": "redis-nginx-module-0.41/LICENSE",
+    "sha256": "47ba318a0312bdd9e5863fc57b4d723303ef85f321ab2e380982ad9fa03d97ef"
+  },
+  {
+    "component": "redis2-nginx-module-0.15",
+    "file": "redis2-nginx-module-0.15/README.markdown",
+    "sha256": "541f018493290dc3c3456af9783775ed5c3811f069d876984a382485b875efdc"
+  },
+  {
+    "component": "resty-cli-0.32",
+    "file": "resty-cli-0.32/README.md",
+    "sha256": "4e774aa3225c4e22461fb7b218941f9dbd16fafd788f1516c4d6d16647a357c4"
+  },
+  {
+    "component": "set-misc-nginx-module-0.33",
+    "file": "set-misc-nginx-module-0.33/README.markdown",
+    "sha256": "6b46e60bb3695cdf3d6337207d00463be988224fcf1ec2138fa1b14a24c1220a"
+  },
+  {
+    "component": "srcache-nginx-module-0.33",
+    "file": "srcache-nginx-module-0.33/README.markdown",
+    "sha256": "4b4981c8517ea46d7889d9be6b72986382da96a5af4e933c04d8c25fa5726198"
+  },
+  {
+    "component": "xss-nginx-module-0.07",
+    "file": "xss-nginx-module-0.07/README.md",
+    "sha256": "e3b2a48855c69e95b20e898b798f7b5ffaaff637b14a0d1f045efc8dca72b64e"
+  },
+  {
+    "component": "openssl-3.5.9",
+    "file": "openssl-3.5.9/LICENSE.txt",
+    "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+  },
+  {
+    "component": "pcre2-10.49",
+    "file": "pcre2-10.49/COPYING",
+    "sha256": "99272c55f3dcfa07a8a7e15a5c1a33096e4727de74241d65fa049fccfdd59507"
+  },
+  {
+    "component": "pcre2-10.49",
+    "file": "pcre2-10.49/LICENCE.md",
+    "sha256": "197d8a73ffee0d6b09adba2f9c677b5f5aede24edf89258a68e48248d010d811"
+  },
+  {
+    "component": "sljit",
+    "file": "sljit/LICENSE",
+    "sha256": "5f216505c0f6ea3273caec89e766eef93cdeb7bbb0c429f9360116d7c938feeb"
+  },
+  {
+    "component": "zlib-1.3.2",
+    "file": "zlib-1.3.2/LICENSE",
+    "sha256": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2"
+  },
+  {
+    "component": "libgcc",
+    "file": "libgcc/COPYING",
+    "sha256": "231f7edcc7352d7734a96eef0b8030f77982678c516876fcb81e25b32d68564c"
+  },
+  {
+    "component": "libgcc",
+    "file": "libgcc/COPYING.LIB",
+    "sha256": "32434afcc8666ba060e111d715bfdb6c2d5dd8a35fa4d3ab8ad67d8f850d2f2b"
+  },
+  {
+    "component": "libgcc",
+    "file": "libgcc/COPYING.RUNTIME",
+    "sha256": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74"
+  },
+  {
+    "component": "libgcc",
+    "file": "libgcc/COPYING3",
+    "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+  },
+  {
+    "component": "libgcc",
+    "file": "libgcc/COPYING3.LIB",
+    "sha256": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c"
+  }
+]

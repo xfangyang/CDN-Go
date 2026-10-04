@@ -1,0 +1,5 @@
+--- a/configure
++++ b/configure
+@@ -705 +705 @@
+-        push @ngx_rpaths, "$luajit_prefix/lib";
++        # CDN-Go links its supplied LuaJIT statically; no absolute runtime search path.

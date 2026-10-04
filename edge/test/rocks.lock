@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "luarocks": {
+    "version": "3.12.2",
+    "file": "luarocks-3.12.2.tar.gz",
+    "url": "https://luarocks.org/releases/luarocks-3.12.2.tar.gz",
+    "sha256": "b0e0c85205841ddd7be485f53d6125766d18a81d226588d2366931e9a1484492"
+  },
+  "rocks": [
+    {
+      "name": "luafilesystem",
+      "version": "1.9.0-1",
+      "file": "luafilesystem-1.9.0-1.src.rock",
+      "url": "https://luarocks.org/luafilesystem-1.9.0-1.src.rock",
+      "sha256": "3de68d619f6ad95a27f4728814375447d921305194b7050dee6199057c31282f"
+    },
+    {
+      "name": "luasystem",
+      "version": "0.7.1-1",
+      "file": "luasystem-0.7.1-1.src.rock",
+      "url": "https://luarocks.org/luasystem-0.7.1-1.src.rock",
+      "sha256": "8c117ec62b223333d8494c5dd2158bffb972ac7cf501ac8d0eb0e856211383ed"
+    },
+    {
+      "name": "dkjson",
+      "version": "2.11-1",
+      "file": "dkjson-2.11-1.src.rock",
+      "url": "https://luarocks.org/dkjson-2.11-1.src.rock",
+      "sha256": "ddf3444076d3cf9a63dd797e56cbcf764e0d121de8456bc23a7d7acb4dcb1506"
+    },
+    {
+      "name": "say",
+      "version": "1.4.1-3",
+      "file": "say-1.4.1-3.src.rock",
+      "url": "https://luarocks.org/say-1.4.1-3.src.rock",
+      "sha256": "90a1c0253ec38d6628007eef0b424d0707d0f3e0442fce478a627111eb02bb07"
+    },
+    {
+      "name": "lua_cliargs",
+      "version": "3.0-2",
+      "file": "lua_cliargs-3.0-2.src.rock",
+      "url": "https://luarocks.org/lua_cliargs-3.0-2.src.rock",
+      "sha256": "3c79981292aab72dbfba9eb5c006bb37c5f42ee73d7062b15fdd840c00b70d63"
+    },
+    {
+      "name": "luassert",
+      "version": "1.9.0-1",
+      "file": "luassert-1.9.0-1.src.rock",
+      "url": "https://luarocks.org/luassert-1.9.0-1.src.rock",
+      "sha256": "146a7b2ec8e0cadf7dbca6dc993debcd2090e0e4fdf5c632d9f4ec20670357dd"
+    },
+    {
+      "name": "lua-term",
+      "version": "0.8-1",
+      "file": "lua-term-0.8-1.rockspec",
+      "url": "https://luarocks.org/lua-term-0.8-1.rockspec",
+      "sha256": "401fdb79f234a0904805d68cf9afb3b904fc7539347fe6432d0c6ad487a4489c",
+      "source": {
+        "file": "lua-term-0.08.tar.gz",
+        "url": "https://codeload.github.com/hoelzro/lua-term/tar.gz/refs/tags/0.08",
+        "sha256": "8ff94f390ea9d98c734699373ca3b0ce500d651b2ab1cb8d7d2336fc5b79cded",
+        "directory": "lua-term-0.08"
+      }
+    },
+    {
+      "name": "penlight",
+      "version": "1.15.0-1",
+      "file": "penlight-1.15.0-1.src.rock",
+      "url": "https://luarocks.org/penlight-1.15.0-1.src.rock",
+      "sha256": "ba138b8bbc916f42adb5b876c48d254114f416e8867902f8c34fea2788140973"
+    },
+    {
+      "name": "mediator_lua",
+      "version": "1.1.2-0",
+      "file": "mediator_lua-1.1.2-0.rockspec",
+      "url": "https://luarocks.org/mediator_lua-1.1.2-0.rockspec",
+      "sha256": "751debefe0aa00fa93c0ae6371922055289e9948b0231d1430c214118fdb3f3b",
+      "source": {
+        "file": "mediator_lua-1.1.2-0.tar.gz",
+        "url": "https://codeload.github.com/Olivine-Labs/mediator_lua/tar.gz/v1.1.2-0",
+        "sha256": "faf5859fd2081be4e9e4fb8873a2dc65f7eff3fd93d6dd14da65f8e123fcff9b",
+        "directory": "mediator_lua-1.1.2-0"
+      }
+    },
+    {
+      "name": "busted",
+      "version": "2.2.0-1",
+      "file": "busted-2.2.0-1.src.rock",
+      "url": "https://luarocks.org/busted-2.2.0-1.src.rock",
+      "sha256": "6a9415c62ba03e3b8c210acb3b04df2a779146c9dd78caa02d67f47a13d14476"
+    },
+    {
+      "name": "argparse",
+      "version": "0.7.2-1",
+      "file": "argparse-0.7.2-1.src.rock",
+      "url": "https://luarocks.org/argparse-0.7.2-1.src.rock",
+      "sha256": "c122a25224876e93bd380ceb51af28cd8a72296e098b2eed4f06d85f54f1a0b4"
+    },
+    {
+      "name": "luacheck",
+      "version": "1.2.0-1",
+      "file": "luacheck-1.2.0-1.src.rock",
+      "url": "https://luarocks.org/luacheck-1.2.0-1.src.rock",
+      "sha256": "b1428283951e2a5f5f4011a0f57ce819af394421be631c910aa76c97ebad624f"
+    }
+  ]
+}

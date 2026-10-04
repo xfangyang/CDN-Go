@@ -1,0 +1,12 @@
+{
+  "tag": "v4.0.0",
+  "tag_object": "7a8c4b67ddd0df7ed629b0336d92a86c5b3e1ef5",
+  "commit": "211782219663f889f471650150df12b623c5766e",
+  "verification_source": "https://api.github.com/repos/libinjection/libinjection/git/tags/7a8c4b67ddd0df7ed629b0336d92a86c5b3e1ef5",
+  "github_verification": {
+    "verified": true,
+    "reason": "valid",
+    "verified_at": "2026-03-24T19:45:02Z"
+  },
+  "note": "GitHub signed-tag verification, not a detached signature over the codeload archive; archive SHA256 is pinned separately."
+}

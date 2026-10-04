@@ -1,0 +1,416 @@
+{
+  "schema": 1,
+  "platform": "linux/amd64",
+  "packages": [
+    {
+      "file": "cpp-8.5.0-29.el8_10.alma.1.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/cpp-8.5.0-29.el8_10.alma.1.x86_64.rpm",
+      "sha256": "da23d8ac35c48a3b78af1710d0dec2d5c7fafa5d632eb332231d58a8c5a36dad"
+    },
+    {
+      "file": "diffutils-3.6-6.el8.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/diffutils-3.6-6.el8.x86_64.rpm",
+      "sha256": "6a4a315f5dbfedfa5d8483552019acfb9dd904b93e8dd0e8a4436905a00a7d3b"
+    },
+    {
+      "file": "gcc-8.5.0-29.el8_10.alma.1.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/gcc-8.5.0-29.el8_10.alma.1.x86_64.rpm",
+      "sha256": "0f065d1dae8289bf0a38078579c1b3f6a8fc4751a161cd47e62a6c08cdccc873"
+    },
+    {
+      "file": "glibc-devel-2.28-251.el8_10.40.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/glibc-devel-2.28-251.el8_10.40.x86_64.rpm",
+      "sha256": "65ab18aab90295af0ee1942c84c17c86bcf17f9cb4b7347e32ae8f76ceb136c5"
+    },
+    {
+      "file": "glibc-headers-2.28-251.el8_10.40.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/glibc-headers-2.28-251.el8_10.40.x86_64.rpm",
+      "sha256": "7a2c4259ebc9714153f07dcb86329cbd6267bc7bcd16a84557a72adfb4835e12"
+    },
+    {
+      "file": "gnupg2-2.2.20-4.el8_10.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/gnupg2-2.2.20-4.el8_10.x86_64.rpm",
+      "sha256": "af5092896913e3d783dbd9b93c46405fa01958177522ffdb955c6ec9578c3499"
+    },
+    {
+      "file": "gnupg2-smime-2.2.20-4.el8_10.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/gnupg2-smime-2.2.20-4.el8_10.x86_64.rpm",
+      "sha256": "ab779d6b6d086f6973a5b2020e9da1e9820972caac1fff3d86a547e849ff80ae"
+    },
+    {
+      "file": "groff-base-1.22.3-18.el8.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/groff-base-1.22.3-18.el8.x86_64.rpm",
+      "sha256": "9123c67de913c866951e247751f80dc3e00cd0d1c33f4426957bf9ce3c78f350"
+    },
+    {
+      "file": "gzip-1.9-15.el8_10.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/gzip-1.9-15.el8_10.x86_64.rpm",
+      "sha256": "055339d5d9efee8e9719a934db8fe5b44b259772fbf57e0aa05add531d74042a"
+    },
+    {
+      "file": "isl-0.16.1-6.el8.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/AppStream/x86_64/os/Packages/isl-0.16.1-6.el8.x86_64.rpm",
+      "sha256": "aa14a1d838e68b59ff712c2b221a058eaf554b3151469f57c9abd2d3e1a0c47b"
+    },
+    {
+      "file": "kernel-headers-4.18.0-553.170.1.el8_10.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/kernel-headers-4.18.0-553.170.1.el8_10.x86_64.rpm",
+      "sha256": "ae412111fb46499160cca29a68153c619fcddeec31ab2ff8f5bc7c1b51b8f1bb"
+    },
+    {
+      "file": "libgomp-8.5.0-29.el8_10.alma.1.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/libgomp-8.5.0-29.el8_10.alma.1.x86_64.rpm",
+      "sha256": "d69a53d2c7571c86502abcc3dab4183a42c67863ee27155288cb8243e1dea5ff"
+    },
+    {
+      "file": "libmpc-1.1.0-9.1.el8.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/AppStream/x86_64/os/Packages/libmpc-1.1.0-9.1.el8.x86_64.rpm",
+      "sha256": "792b9e61af52cbbf5018114edb2a131590b5909e916920afb7a07374dbee95f7"
+    },
+    {
+      "file": "libpkgconf-1.4.2-1.el8.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/libpkgconf-1.4.2-1.el8.x86_64.rpm",
+      "sha256": "935b4690a34ca2544a6d938372cdc643feae963446d5e1ef6f3b8cf1ba221473"
+    },
+    {
+      "file": "libsecret-0.18.6-1.el8.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/libsecret-0.18.6-1.el8.x86_64.rpm",
+      "sha256": "7c638fb84420877ececa269596262eb9ca1779295c6027c407199019cbee8b41"
+    },
+    {
+      "file": "libxcrypt-devel-4.1.1-6.el8.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/libxcrypt-devel-4.1.1-6.el8.x86_64.rpm",
+      "sha256": "c370e6338926c45830f0451be2666da2a2aafca18468d2a30304fc8f20736798"
+    },
+    {
+      "file": "make-4.2.1-11.el8.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/make-4.2.1-11.el8.x86_64.rpm",
+      "sha256": "d6105876c33a4e02637ccaa95c10cc5bac769833ef00e6ddbb2ea942a87491ab"
+    },
+    {
+      "file": "ncurses-6.1-10.20180224.el8.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/ncurses-6.1-10.20180224.el8.x86_64.rpm",
+      "sha256": "7f590108b77d33a67f79d88201edbba049e67876f8d31171d61db6bf3fc6caf2"
+    },
+    {
+      "file": "openssl-1.1.1k-17.el8_6.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/openssl-1.1.1k-17.el8_6.x86_64.rpm",
+      "sha256": "0fb9ee3fd939cd6ab891f421225a3344e844c08b26032b1300088f8924448939"
+    },
+    {
+      "file": "patch-2.7.6-11.el8.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/patch-2.7.6-11.el8.x86_64.rpm",
+      "sha256": "1f9a8f360df63ed2408452eb33d5d291285d3ba4c4c11ea80c3ab845bd4a1c3c"
+    },
+    {
+      "file": "perl-Carp-1.42-396.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-Carp-1.42-396.el8.noarch.rpm",
+      "sha256": "476db2514611f018c9834cdaf89fcc3f7dc07655865640e504efd77c615e10af"
+    },
+    {
+      "file": "perl-Data-Dumper-2.167-399.el8.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-Data-Dumper-2.167-399.el8.x86_64.rpm",
+      "sha256": "34a881c32c313be7042a58313b7de9f92bf9fadf0a047035704f4b1830eac637"
+    },
+    {
+      "file": "perl-Digest-1.17-395.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-Digest-1.17-395.el8.noarch.rpm",
+      "sha256": "102214998fc6ee96792ab20b9f6a9653efa47ac21b3f675938646352443f8433"
+    },
+    {
+      "file": "perl-Digest-MD5-2.55-396.el8.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-Digest-MD5-2.55-396.el8.x86_64.rpm",
+      "sha256": "dc5e87ef333bfe199ff51ab27496af13d44133a86bfcfad941f7f9adf9565ea0"
+    },
+    {
+      "file": "perl-Encode-2.97-3.el8.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-Encode-2.97-3.el8.x86_64.rpm",
+      "sha256": "800bfe0a7c9cbbd3f09a37a94340e6381907c1de6354e8d97f2f73b0674e67f9"
+    },
+    {
+      "file": "perl-Errno-1.28-423.el8_10.1.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-Errno-1.28-423.el8_10.1.x86_64.rpm",
+      "sha256": "07eb435f9af4bb6c70c87ee832edfb21989309923b1ea91afb84344ed21e37f5"
+    },
+    {
+      "file": "perl-Exporter-5.72-396.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-Exporter-5.72-396.el8.noarch.rpm",
+      "sha256": "9e9e904a2aeb7326460d3fe76bd9d56e11931588890a5221251b0bcbc926d109"
+    },
+    {
+      "file": "perl-ExtUtils-MM-Utils-7.34-1.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/AppStream/x86_64/os/Packages/perl-ExtUtils-MM-Utils-7.34-1.el8.noarch.rpm",
+      "sha256": "c42fa5970ccc7f90fd09affd22553e1c74398fb4898ce6490313694b91d3d399"
+    },
+    {
+      "file": "perl-File-Path-2.15-2.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-File-Path-2.15-2.el8.noarch.rpm",
+      "sha256": "6011b4af4183b19dc0e8b80b84bf4f70fb02d0fc9f37b3b211807f245573d5eb"
+    },
+    {
+      "file": "perl-File-Temp-0.230.600-1.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-File-Temp-0.230.600-1.el8.noarch.rpm",
+      "sha256": "8fe75519fae10d6fc20b81a23f6e2a2dc4acf6977adabbba8e9cd73074bd7015"
+    },
+    {
+      "file": "perl-Getopt-Long-2.50-4.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-Getopt-Long-2.50-4.el8.noarch.rpm",
+      "sha256": "a319c67b83223c3e8e4fd8b982bb9647c8efcea370027d0dd5d3279791c21e77"
+    },
+    {
+      "file": "perl-HTTP-Tiny-0.074-3.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-HTTP-Tiny-0.074-3.el8.noarch.rpm",
+      "sha256": "ac53b5b2e88f474fb3660b4fe58994503f913e5edd932987797c33832f8b2f61"
+    },
+    {
+      "file": "perl-IO-1.38-423.el8_10.1.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-IO-1.38-423.el8_10.1.x86_64.rpm",
+      "sha256": "b127a19df464424776d05a6a4128ab13112c3841b51ae9e87efe276efbc5a450"
+    },
+    {
+      "file": "perl-IO-Socket-IP-0.39-5.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-IO-Socket-IP-0.39-5.el8.noarch.rpm",
+      "sha256": "21598b0bee41b803905b0baf4ac3df21d3902ebb327701c1f14f01f97d33a369"
+    },
+    {
+      "file": "perl-IO-Socket-SSL-2.066-4.module_el8.6.0+2811+fe6c84b0.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/AppStream/x86_64/os/Packages/perl-IO-Socket-SSL-2.066-4.module_el8.6.0+2811+fe6c84b0.noarch.rpm",
+      "sha256": "cc3d00c283b86723ada6e386463e9650937239b277ef12d7d030a90690b98235"
+    },
+    {
+      "file": "perl-IPC-Cmd-1.02-1.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/AppStream/x86_64/os/Packages/perl-IPC-Cmd-1.02-1.el8.noarch.rpm",
+      "sha256": "fcb9a72453cc625c0bb63ee407f8405fe91e18ccc6867f62115266b347e02e66"
+    },
+    {
+      "file": "perl-Locale-Maketext-1.28-396.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/AppStream/x86_64/os/Packages/perl-Locale-Maketext-1.28-396.el8.noarch.rpm",
+      "sha256": "6a1dc8cce060b47edb5848bae65faabeb66786c31e1447eb7ca32b2eb2edee8f"
+    },
+    {
+      "file": "perl-Locale-Maketext-Simple-0.21-423.el8_10.1.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/AppStream/x86_64/os/Packages/perl-Locale-Maketext-Simple-0.21-423.el8_10.1.noarch.rpm",
+      "sha256": "69ad917d5863d134dcd7de8f5952d8b06a7e996919eeb902d7643f2a22802fa1"
+    },
+    {
+      "file": "perl-MIME-Base64-3.15-396.el8.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-MIME-Base64-3.15-396.el8.x86_64.rpm",
+      "sha256": "22f197e4c10db803ca796166ae15cf6eea4306e2f336b3f5d0617de3fd5e5f70"
+    },
+    {
+      "file": "perl-Module-CoreList-5.20181130-1.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/AppStream/x86_64/os/Packages/perl-Module-CoreList-5.20181130-1.el8.noarch.rpm",
+      "sha256": "3544008ee6452aebaf0d7efafbf34cb189893a3707992426f6dbb80afa483d58"
+    },
+    {
+      "file": "perl-Module-Load-0.32-395.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/AppStream/x86_64/os/Packages/perl-Module-Load-0.32-395.el8.noarch.rpm",
+      "sha256": "114174c90e21cf23ef054c33f4fb9da4dd9380d891651dd826499b098017fc55"
+    },
+    {
+      "file": "perl-Module-Load-Conditional-0.68-395.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/AppStream/x86_64/os/Packages/perl-Module-Load-Conditional-0.68-395.el8.noarch.rpm",
+      "sha256": "b569b76a4f147a6a1f376ac3b6e17d8f5b165fcf8108505a3596a4ac02eb4066"
+    },
+    {
+      "file": "perl-Module-Metadata-1.000033-395.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/AppStream/x86_64/os/Packages/perl-Module-Metadata-1.000033-395.el8.noarch.rpm",
+      "sha256": "d4e295ddaee9c101517ecd595615fc9f87922f7c4ecf2d6bce24770690f6b52b"
+    },
+    {
+      "file": "perl-Mozilla-CA-20160104-7.module_el8.5.0+2812+ed912d05.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/AppStream/x86_64/os/Packages/perl-Mozilla-CA-20160104-7.module_el8.5.0+2812+ed912d05.noarch.rpm",
+      "sha256": "09a19fa96f21a8441ca9ca4e2fd3741cae02b7b7fa855229bde094ada7b57d9c"
+    },
+    {
+      "file": "perl-Net-SSLeay-1.88-2.module_el8.6.0+2811+fe6c84b0.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/AppStream/x86_64/os/Packages/perl-Net-SSLeay-1.88-2.module_el8.6.0+2811+fe6c84b0.x86_64.rpm",
+      "sha256": "dcd43a15f2dc102a0aef0cc9bddcc5c5c7f495038e57b621e7e47290e528edc0"
+    },
+    {
+      "file": "perl-Params-Check-0.38-395.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/AppStream/x86_64/os/Packages/perl-Params-Check-0.38-395.el8.noarch.rpm",
+      "sha256": "8bf636ca3250f4d038a343dcd1e6dda4829dccd83a19bce764ff2b1ef47a274a"
+    },
+    {
+      "file": "perl-PathTools-3.74-1.el8.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-PathTools-3.74-1.el8.x86_64.rpm",
+      "sha256": "8b56b2a59ab023f40a235c1366d493293cc2aecd7e5a02990f99f910fe8ecc3c"
+    },
+    {
+      "file": "perl-Pod-Escapes-1.07-395.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-Pod-Escapes-1.07-395.el8.noarch.rpm",
+      "sha256": "a61ea3d66a9a955a481378c942293f5aea3e3878584099285533bf930f0f89ba"
+    },
+    {
+      "file": "perl-Pod-Perldoc-3.28-396.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-Pod-Perldoc-3.28-396.el8.noarch.rpm",
+      "sha256": "f46d0834c81ea2f369c1b97b3c78ab7b88a95e2469563bd7adcfb14a43e455fc"
+    },
+    {
+      "file": "perl-Pod-Simple-3.35-395.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-Pod-Simple-3.35-395.el8.noarch.rpm",
+      "sha256": "1f3a0f073c913cfa4f9d2bd33991a20f2911a722aa63ccb8624db91ab1c4f4fc"
+    },
+    {
+      "file": "perl-Pod-Usage-1.69-395.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-Pod-Usage-1.69-395.el8.noarch.rpm",
+      "sha256": "59d1989fe39975ecdccb3d75750ad92f955779c4f24d2c555d2df7571a49215e"
+    },
+    {
+      "file": "perl-Scalar-List-Utils-1.49-2.el8.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-Scalar-List-Utils-1.49-2.el8.x86_64.rpm",
+      "sha256": "04a6ae4484f3439a5f5b2ce35de16a653638b652327c30e7407bd6125d973275"
+    },
+    {
+      "file": "perl-Socket-2.027-3.el8.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-Socket-2.027-3.el8.x86_64.rpm",
+      "sha256": "f6fe58dc6651f16110cfa41d994663011f10ac74be5f20091f533c7a281c006a"
+    },
+    {
+      "file": "perl-Storable-3.11-3.el8.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-Storable-3.11-3.el8.x86_64.rpm",
+      "sha256": "6d8603639015b6bbb232441a3414d265df5089ceee70ecbffe2f234c11929fdd"
+    },
+    {
+      "file": "perl-Term-ANSIColor-4.06-396.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-Term-ANSIColor-4.06-396.el8.noarch.rpm",
+      "sha256": "5e05d2e151182d00064d08081251515ac086b0bc981c0a1add101fc637c98481"
+    },
+    {
+      "file": "perl-Term-Cap-1.17-395.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-Term-Cap-1.17-395.el8.noarch.rpm",
+      "sha256": "1c4714b8b590b58c2d91b100fedd3a0ea7d2442c95347b3f490b0aa989137c54"
+    },
+    {
+      "file": "perl-Text-ParseWords-3.30-395.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-Text-ParseWords-3.30-395.el8.noarch.rpm",
+      "sha256": "17a4c7fe3fcd5b8695a88a7efbf38b4df2451a3c564b2318dfe97300d539f70f"
+    },
+    {
+      "file": "perl-Text-Tabs+Wrap-2013.0523-395.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-Text-Tabs+Wrap-2013.0523-395.el8.noarch.rpm",
+      "sha256": "7af29fc26706a2f555e11ba06eea8a9ec837afc7b1849169880625c04b17472a"
+    },
+    {
+      "file": "perl-Time-HiRes-1.9758-2.el8.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/AppStream/x86_64/os/Packages/perl-Time-HiRes-1.9758-2.el8.x86_64.rpm",
+      "sha256": "230012f3f5b2403976f29ef2f390a43758d206eb84b26ff5d4d5209794ab9392"
+    },
+    {
+      "file": "perl-Time-Local-1.280-1.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-Time-Local-1.280-1.el8.noarch.rpm",
+      "sha256": "3e75941a32aa1099cb73a40c041216dda91481fb324a75ca88d9b561029d7987"
+    },
+    {
+      "file": "perl-Time-Piece-1.31-423.el8_10.1.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/AppStream/x86_64/os/Packages/perl-Time-Piece-1.31-423.el8_10.1.x86_64.rpm",
+      "sha256": "46f3c614783576789e414f86c57d14c88ecf8006e571c68c5c56a11a62e94a7f"
+    },
+    {
+      "file": "perl-URI-1.73-3.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-URI-1.73-3.el8.noarch.rpm",
+      "sha256": "de1db7f8101938405a2780df970be70c81d5b381a4207ebd5d6a74a69aca489d"
+    },
+    {
+      "file": "perl-Unicode-Normalize-1.25-396.el8.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-Unicode-Normalize-1.25-396.el8.x86_64.rpm",
+      "sha256": "b0dee943f040b432075246008f0eccc995b5d2f27d13828645b561d747739876"
+    },
+    {
+      "file": "perl-constant-1.33-396.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-constant-1.33-396.el8.noarch.rpm",
+      "sha256": "74fbc72e146427004c396950ac40619107393d8fbbfa9ed7524d5052df615490"
+    },
+    {
+      "file": "perl-interpreter-5.26.3-423.el8_10.1.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-interpreter-5.26.3-423.el8_10.1.x86_64.rpm",
+      "sha256": "8ea621a530027baf2faaf72dafb20397b74027e88a5fd8a10a0a6b4cd2cc4ee1"
+    },
+    {
+      "file": "perl-libnet-3.11-3.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-libnet-3.11-3.el8.noarch.rpm",
+      "sha256": "f0d473aa95fa95601fc777d8002745f1a01ed8701cca5e4020c9f88223952d0a"
+    },
+    {
+      "file": "perl-libs-5.26.3-423.el8_10.1.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-libs-5.26.3-423.el8_10.1.x86_64.rpm",
+      "sha256": "1fa8d97e3067588813e6fca5450220d80e7c40cada1106ee6786582f33775fcd"
+    },
+    {
+      "file": "perl-macros-5.26.3-423.el8_10.1.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-macros-5.26.3-423.el8_10.1.x86_64.rpm",
+      "sha256": "ed823bd9281d2a471c754435d0f67363a2aa6d4684f6e2846b0219f49dec7462"
+    },
+    {
+      "file": "perl-parent-0.237-1.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-parent-0.237-1.el8.noarch.rpm",
+      "sha256": "1552b5cfb4a845185ad5b129e0ce48dc43f9ad1ab79748ee3afbc897cc72c650"
+    },
+    {
+      "file": "perl-podlators-4.11-1.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-podlators-4.11-1.el8.noarch.rpm",
+      "sha256": "e101dfa9ec424357a924ab3cd487ac7c59ffdbbcffb5e2cab6942cd03cb268fa"
+    },
+    {
+      "file": "perl-threads-2.21-2.el8.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-threads-2.21-2.el8.x86_64.rpm",
+      "sha256": "8ced54ae141165ff9b2a1efe01b6839f154f58deb7db7c42403107a326d53ad3"
+    },
+    {
+      "file": "perl-threads-shared-1.58-2.el8.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/perl-threads-shared-1.58-2.el8.x86_64.rpm",
+      "sha256": "9b31dc02508584c3b6e292fb2334fbea7144877346206f8ae0e0d32a1c79dbb8"
+    },
+    {
+      "file": "perl-version-0.99.24-1.el8.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/AppStream/x86_64/os/Packages/perl-version-0.99.24-1.el8.x86_64.rpm",
+      "sha256": "f68552dc974257d74a85592a30f288dde1cb46b867517a8e96319d4228f1177f"
+    },
+    {
+      "file": "pinentry-1.1.0-2.el8.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/AppStream/x86_64/os/Packages/pinentry-1.1.0-2.el8.x86_64.rpm",
+      "sha256": "42d57a695e61121956f9d61bac11284494e4b8bf2886689a8d12e44cbb6d738a"
+    },
+    {
+      "file": "pkgconf-1.4.2-1.el8.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/pkgconf-1.4.2-1.el8.x86_64.rpm",
+      "sha256": "f0f9d7140b8a1e48c5f0634f2003bbf59ce07cc646d456e4a438a4e32bee3bda"
+    },
+    {
+      "file": "pkgconf-m4-1.4.2-1.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/pkgconf-m4-1.4.2-1.el8.noarch.rpm",
+      "sha256": "407d8f1259773f53b0651f27e777b64ea6f531655f5a2f9a11d35e25fbd5dace"
+    },
+    {
+      "file": "pkgconf-pkg-config-1.4.2-1.el8.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/pkgconf-pkg-config-1.4.2-1.el8.x86_64.rpm",
+      "sha256": "96e84d363b497ad4135c778f54ead5f20088b24452071b0f1660fa4c6851068a"
+    },
+    {
+      "file": "platform-python-pip-9.0.3-24.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/platform-python-pip-9.0.3-24.el8.noarch.rpm",
+      "sha256": "63402b863ac174e505b3893972f2bad90cf53e261be2d6b16c49c02706b70fbd"
+    },
+    {
+      "file": "python3-pip-9.0.3-24.el8.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/AppStream/x86_64/os/Packages/python3-pip-9.0.3-24.el8.noarch.rpm",
+      "sha256": "c61dec36753221171eed81050d75f3a75be4e9749b5b5bad69b822bc0829e6f4"
+    },
+    {
+      "file": "python3-setuptools-39.2.0-9.el8_10.noarch.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/python3-setuptools-39.2.0-9.el8_10.noarch.rpm",
+      "sha256": "b955b3212cd82ad61528adfab418f9940961cb5d1d7193958c8d669946708bac"
+    },
+    {
+      "file": "python36-3.6.8-39.module_el8.10.0+3769+3838165b.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/AppStream/x86_64/os/Packages/python36-3.6.8-39.module_el8.10.0+3769+3838165b.x86_64.rpm",
+      "sha256": "e587cb00544e6bceb1be6b0fe252bd0e8ded07e378a6f22358d6e27ea609dd25"
+    },
+    {
+      "file": "tar-1.30-13.el8_10.x86_64.rpm",
+      "url": "https://repo.almalinux.org/almalinux/8.10/BaseOS/x86_64/os/Packages/tar-1.30-13.el8_10.x86_64.rpm",
+      "sha256": "056181e5e2754670f54947c073694989385b4706860b976e2e0ed232e1ea8b1c"
+    }
+  ]
+}

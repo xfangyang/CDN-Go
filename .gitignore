@@ -52,3 +52,7 @@ deploy/dev/.env
 
 # M0-08 self-contained delivery executables.
 /dist/
+
+# Downloaded and compiled edge inputs; source locks and signatures are tracked.
+/edge/.work/
+__pycache__/

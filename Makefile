@@ -1,4 +1,4 @@
-.PHONY: check build tools migrate-diff migrate-check test-integration
+.PHONY: check check-full edge-build edge-check build tools migrate-diff migrate-check test-integration
 
 tools:
 	./scripts/install-golangci-lint.sh
@@ -6,6 +6,15 @@ tools:
 
 check: tools
 	./scripts/check.sh
+
+check-full:
+	./scripts/check-full.sh
+
+edge-build:
+	python3 edge/build/runtime.py
+
+edge-check:
+	./scripts/check-edge.sh
 
 # Build both delivery binaries with their complete production portals.
 build:
@@ -20,4 +29,4 @@ migrate-check:
 	./scripts/generate-migration.sh --check
 
 test-integration: tools build
-	PATH="$(CURDIR)/bin:$$PATH" go -C backend test -tags=integration -p 1 -count=1 ./...
+	PATH="$(CURDIR)/bin:$$PATH" ./scripts/check-integration.sh

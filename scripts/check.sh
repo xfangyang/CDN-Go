@@ -20,9 +20,8 @@ run go -C backend vet ./...
   run golangci-lint run --config .golangci.yml --max-issues-per-linter=0 --max-same-issues=0 --build-tags=integration
 )
 run go -C backend test ./...
-# Serialize Docker test packages to avoid shared reaper creation races.
-# Concurrency tests inside each package still run with their original assertions.
-run go -C backend test -tags=integration -p 1 -count=1 ./...
+# Isolate package sessions as well as execution; retain all tests and assertions.
+run ./scripts/check-integration.sh
 run docker compose --env-file deploy/dev/.env.example -f deploy/dev/compose.yaml config --quiet
 run make migrate-check
 (
@@ -35,9 +34,12 @@ run pnpm --dir frontend/admin/vue-vben run check:type
 run pnpm --dir frontend/admin/vue-vben test
 run pnpm --dir frontend/admin/vue-vben exec playwright test
 
-if [ -d edge ] && [ -n "$(find edge -type f -name '*.lua' -print -quit)" ]; then
-  printf 'Lua sources exist; add their syntax, lint and tests to this gate.\n' >&2
-  exit 1
+run ./scripts/check-edge.sh --if-changed
+if python3 edge/build/runtime.py --cached-only; then
+  printf '运行包缓存有效，Ubuntu 24.04 amd64 的 FFI/JA3 已随 Go 集成测试验证；六系统矩阵需 make check-full。\n'
+else
+  status=$?
+  if [ "$status" -ne 3 ]; then exit "$status"; fi
 fi
-printf '\nLua: 不适用（仓库尚无节点 Lua 代码）。\n'
+printf '六系统矩阵、运行包构建、ES/Filebeat：未运行（需 make check-full）。\n'
 printf 'make check: 全部通过。\n'

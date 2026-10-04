@@ -1,0 +1,237 @@
+{
+  "schema": 1,
+  "archive": "openresty-1.31.1.1.tar.gz",
+  "algorithm": "SHA256 of sorted relative path + NUL + file bytes + NUL; regular files only",
+  "components": [
+    {
+      "component": "LuaJIT-2.1-20260415",
+      "source_files": 238,
+      "tree_sha256": "f1ba9390840c031c6d056136e670adae9ff5bcb5a60215a0d3784ed2781e05b2"
+    },
+    {
+      "component": "array-var-nginx-module-0.06",
+      "source_files": 9,
+      "tree_sha256": "22cb5a63f3ef2502f964a1d1b980d6aead4e3ecfafcc80e970769f26e5dfe4a1"
+    },
+    {
+      "component": "drizzle-nginx-module-0.1.13",
+      "source_files": 44,
+      "tree_sha256": "69272acd7b3523a721ea0d0a400320966704abb0d1dde83700b7a8b420c57e98"
+    },
+    {
+      "component": "echo-nginx-module-0.64",
+      "source_files": 55,
+      "tree_sha256": "5b8ee1cf7713f2ed01adc922658cc2ed305be07c923549cabc7f1f7dabdec943"
+    },
+    {
+      "component": "encrypted-session-nginx-module-0.09",
+      "source_files": 9,
+      "tree_sha256": "835c4eb9c596505b7f688982c211476f85e8c7427b7a6fc19dec03d853c80b55"
+    },
+    {
+      "component": "form-input-nginx-module-0.12",
+      "source_files": 14,
+      "tree_sha256": "7fa3a6ca980e15430efd55876f32495b61d4f97ac318308d5c2da1517255b708"
+    },
+    {
+      "component": "headers-more-nginx-module-0.39",
+      "source_files": 26,
+      "tree_sha256": "3a1d8ccab4597b40a1dceb74819d12b12443b056963b22eb415cdac96d5a49ef"
+    },
+    {
+      "component": "iconv-nginx-module-0.14",
+      "source_files": 11,
+      "tree_sha256": "2ea7daec73938063f24c1bd074e41f5c29527ecaa996b4c8a517578eb7119673"
+    },
+    {
+      "component": "lua-cjson-2.1.0.17",
+      "source_files": 40,
+      "tree_sha256": "4c00f2102e8f8010169a26354ef7a28d32be4c7e9af130369a7b2ed8d3101bbd"
+    },
+    {
+      "component": "lua-rds-parser-0.06",
+      "source_files": 9,
+      "tree_sha256": "d56a63cb1b996927dbc6f786030e0735db485c7b66c44fae4575f30f1eae2110"
+    },
+    {
+      "component": "lua-redis-parser-0.13",
+      "source_files": 8,
+      "tree_sha256": "601375d00ce1d48a983a5df2c6467cf0c63f8221417515e67a7fbe7e9f437642"
+    },
+    {
+      "component": "lua-resty-core-0.1.34rc3",
+      "source_files": 228,
+      "tree_sha256": "e0caabbff114aaf49997f7c3d1a6f0f3938f603c1700bf27da021f0fc386629d"
+    },
+    {
+      "component": "lua-resty-dns-0.23",
+      "source_files": 9,
+      "tree_sha256": "8e6e454ac381c11d58e916a3b023a475f642698073ddcfaa671f7a86073c8b3b"
+    },
+    {
+      "component": "lua-resty-limit-traffic-0.09",
+      "source_files": 16,
+      "tree_sha256": "9e4225b1b92fca127a458ca2989088ffa0e50e4e2a90dc293c7f9aa38c1010fc"
+    },
+    {
+      "component": "lua-resty-lock-0.09",
+      "source_files": 6,
+      "tree_sha256": "5b39408653cfc9958408f2c478d284db748750544f6c2714571511654b3df372"
+    },
+    {
+      "component": "lua-resty-lrucache-0.15",
+      "source_files": 24,
+      "tree_sha256": "67a97a1a088fea831968dd21e3cad94d79b61eca67d8433407778828b5a125d1"
+    },
+    {
+      "component": "lua-resty-memcached-0.17",
+      "source_files": 15,
+      "tree_sha256": "36d237a1c81a751be2a4a1481bade075ea01c1de8f9e230bbaa240d87349c57f"
+    },
+    {
+      "component": "lua-resty-mysql-0.30",
+      "source_files": 25,
+      "tree_sha256": "95b764f207dc236ec0dac4a05cd38f80090b1d57fc917568b9f2885570c4daff"
+    },
+    {
+      "component": "lua-resty-openssl-1.7.1",
+      "source_files": 171,
+      "tree_sha256": "78580827379669aedbc949bb02889c67fcccecdcdf23aa2999d2735c5d931dec"
+    },
+    {
+      "component": "lua-resty-redis-0.33",
+      "source_files": 20,
+      "tree_sha256": "7d670959f2eb87023d267d839753ce02ca0365532ea6ca8335ab3ae1ffc8906e"
+    },
+    {
+      "component": "lua-resty-rsa-1.1.1",
+      "source_files": 13,
+      "tree_sha256": "58fde7d48d5a291da69c1a6e2152156bbac81b4f933faffcb0dfb29b435b2ed4"
+    },
+    {
+      "component": "lua-resty-shell-0.03",
+      "source_files": 9,
+      "tree_sha256": "5d3361f675edd5a714e70a2a8f47610fc4a257e07feae5ade1b4965b881878ec"
+    },
+    {
+      "component": "lua-resty-signal-0.04",
+      "source_files": 9,
+      "tree_sha256": "30fd5300cf7840d678e4273584b0a076c33fba985072e6baa858ff4761886122"
+    },
+    {
+      "component": "lua-resty-string-0.17",
+      "source_files": 25,
+      "tree_sha256": "cdf2cb8129bca92d2fbc23011aac09c28257de38796ccabe6a38d0b4a43e5a7d"
+    },
+    {
+      "component": "lua-resty-upload-0.11",
+      "source_files": 8,
+      "tree_sha256": "e36ee793b989f7f162118cb43497500c1c9be18501136ec091c25c4e047f2662"
+    },
+    {
+      "component": "lua-resty-upstream-healthcheck-0.09",
+      "source_files": 15,
+      "tree_sha256": "189911eaeb10ca1ffb7b2176316b18862371c174883d4fcc3b398beb7d9ad5b8"
+    },
+    {
+      "component": "lua-resty-websocket-0.13",
+      "source_files": 19,
+      "tree_sha256": "5764edeab0c79114be6cce35110a44aeceab3f6817c560cc7f6a42bb1b1d296b"
+    },
+    {
+      "component": "lua-tablepool-0.03",
+      "source_files": 5,
+      "tree_sha256": "6c243d5848cc3afbd2591d4e2f420b84603437287936914e3245ff6b16a37590"
+    },
+    {
+      "component": "memc-nginx-module-0.20",
+      "source_files": 45,
+      "tree_sha256": "36fa84badb723bcbae941607b596b8ba76fff32ec6c1ab18316d54195d4fcaed"
+    },
+    {
+      "component": "nginx-1.31.1",
+      "source_files": 514,
+      "tree_sha256": "ae8518d8d7424dbf9046ce56682a83cd914dcd2cf7636118c1f63af63ec36fe7"
+    },
+    {
+      "component": "ngx_coolkit-0.2",
+      "source_files": 14,
+      "tree_sha256": "fbeabc43cb35a2ac755fb426d6e8f17a609c95472938ecbd4a10a032669cfb74"
+    },
+    {
+      "component": "ngx_devel_kit-0.3.4",
+      "source_files": 87,
+      "tree_sha256": "ed0bf7e90455b8f2b914f23ff6799ee1c68201d3dfb44e12e037f21d49ecb740"
+    },
+    {
+      "component": "ngx_lua-0.10.31rc5",
+      "source_files": 423,
+      "tree_sha256": "e6660146644125517f5acacdc046395ed3f8d9ece8e72b1d61a6547d08495183"
+    },
+    {
+      "component": "ngx_lua_upstream-0.08",
+      "source_files": 10,
+      "tree_sha256": "62ae44c1184d41faf0b8c8684543995b1d0c44c5494564f861ccb74666ea7b04"
+    },
+    {
+      "component": "ngx_postgres-1.0",
+      "source_files": 42,
+      "tree_sha256": "26d97d706b737d0cad4dab28caa0c1bc6806d75a485d49671fb523b2af15ea72"
+    },
+    {
+      "component": "ngx_stream_lua-0.0.19rc4",
+      "source_files": 258,
+      "tree_sha256": "48eb2c894e3468ca3d742c4d1b241eca6e88de21685949e0f64c02fc220d7548"
+    },
+    {
+      "component": "opm-0.0.9",
+      "source_files": 60,
+      "tree_sha256": "df7dcc16aeaf9d680a2ddcb7f1bc52f30e2f191213506c5d68d3556812ba8b7f"
+    },
+    {
+      "component": "pod",
+      "source_files": 221,
+      "tree_sha256": "672c6857d478a0f991d6b0e49b50282d17458beee071769db4cee7629fa268c6"
+    },
+    {
+      "component": "rds-csv-nginx-module-0.10",
+      "source_files": 24,
+      "tree_sha256": "33206174bbdc07b67773e1f0db5565f3827732173625290596e724401d3403c4"
+    },
+    {
+      "component": "rds-json-nginx-module-0.17",
+      "source_files": 36,
+      "tree_sha256": "db3c82041b73ba9078a0536558038e3259d0db20a97960b499e8d36de38497b9"
+    },
+    {
+      "component": "redis-nginx-module-0.41",
+      "source_files": 9,
+      "tree_sha256": "174fcda0c8046e6e41c1336f1b6632e04829ab6f4dcd913ed46f61c2df08da03"
+    },
+    {
+      "component": "redis2-nginx-module-0.15",
+      "source_files": 24,
+      "tree_sha256": "b3378c2b3787500ba313c98534dc694d178730a14ae1021e92cadfe79687ca0a"
+    },
+    {
+      "component": "resty-cli-0.32",
+      "source_files": 14,
+      "tree_sha256": "179d22bb00f303f686664c8e71294a27b1dcc5efa0d5430338ad339066bce950"
+    },
+    {
+      "component": "set-misc-nginx-module-0.33",
+      "source_files": 57,
+      "tree_sha256": "e341bea5dcaca15b4c48c6e5a3bb2c61991f97f2513e41c31b7e0cb3d5391224"
+    },
+    {
+      "component": "srcache-nginx-module-0.33",
+      "source_files": 58,
+      "tree_sha256": "e9ebbdfdb61155533b588f2ef5b3d29739dc28f3cbd50d7b38d3df661c2a18e0"
+    },
+    {
+      "component": "xss-nginx-module-0.07",
+      "source_files": 16,
+      "tree_sha256": "3d8086bde3f27cd00257e8bfc57e4e5fc87a316de6cce560bb5fae697fc02b15"
+    }
+  ]
+}

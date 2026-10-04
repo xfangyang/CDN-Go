@@ -13,6 +13,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-go@v5
         with:
           go-version-file: backend/go.mod
@@ -30,5 +32,35 @@ jobs:
         run: pnpm --dir frontend/admin/vue-vben exec playwright install --with-deps chromium
       # make tools pins golangci-lint 2.14.0 and verifies its release SHA256.
       # Includes embedded production builds, real process separation and browser tests.
-      - name: Complete build and validation gate
+      - name: Determine change base
+        env:
+          BEFORE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          base="${PR_BASE:-$BEFORE}"
+          if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null; then
+            echo "CDN_EDGE_BASE_REF=$base" >> "$GITHUB_ENV"
+            export CDN_EDGE_BASE_REF="$base"
+          fi
+      - name: Determine full gate requirement
+        id: full
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ] || [ -z "${CDN_EDGE_BASE_REF:-}" ] ||
+             ! git diff --quiet "$CDN_EDGE_BASE_REF" HEAD -- edge/ deploy/dev/es-probe/; then
+            echo 'required=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Cache verified runtime inputs and package
+        if: steps.full.outputs.required == 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            edge/.work/sources
+            edge/.work/rpms
+            dist/edge
+          key: edge-${{ runner.arch }}-${{ hashFiles('edge/build/**', 'edge/lua/**', 'edge/licenses/**', 'edge/test/tools/**', 'edge/VERSION', 'edge/deps.lock.json', 'edge/images.lock.json', 'edge/bundled-components.lock.json', 'edge/.dockerignore') }}
+      - name: Daily validation gate
+        if: steps.full.outputs.required != 'true'
         run: make check
+      - name: Full runtime and integration gate
+        if: steps.full.outputs.required == 'true'
+        run: make check-full

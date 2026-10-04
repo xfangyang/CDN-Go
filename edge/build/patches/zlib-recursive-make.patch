@@ -1,0 +1,10 @@
+--- a/Makefile
++++ b/Makefile
+@@ -5 +5 @@
+-	make -f Makefile.in distclean
++	$(MAKE) -f Makefile.in distclean
+--- a/Makefile.in
++++ b/Makefile.in
+@@ -398 +398 @@
+-	printf '\ndistclean:\n\tmake -f Makefile.in distclean\n' >> Makefile ; \
++	printf '\ndistclean:\n\t$$(MAKE) -f Makefile.in distclean\n' >> Makefile ; \

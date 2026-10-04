@@ -1,0 +1,37 @@
+--- a/bundle/ngx_lua-0.10.31rc5/src/ngx_http_lua_ssl_client_helloby.c
++++ b/bundle/ngx_lua-0.10.31rc5/src/ngx_http_lua_ssl_client_helloby.c
+@@ -840,0 +841,34 @@
++/* CDN-Go M0-09: no borrowed pointer survives the ClientHello callback. */
++extern int cdn_SSL_client_hello_get0_raw_extensions(SSL *s,
++    const unsigned char **out, size_t *outlen);
++
++int
++ngx_http_cdn_ffi_client_hello(ngx_http_request_t *r, unsigned int *version,
++    const unsigned char **ciphers, size_t *ciphers_len,
++    const unsigned char **extensions, size_t *extensions_len, char **err)
++{
++    ngx_http_lua_ctx_t *ctx;
++    SSL *ssl;
++    if (r == NULL || r->connection == NULL || r->connection->ssl == NULL
++        || r->connection->ssl->connection == NULL)
++    {
++        *err = "no SSL request";
++        return NGX_ERROR;
++    }
++    ctx = ngx_http_get_module_ctx(r, ngx_http_lua_module);
++    if (ctx == NULL || ctx->context != NGX_HTTP_LUA_CONTEXT_SSL_CLIENT_HELLO) {
++        *err = "ClientHello phase required";
++        return NGX_ERROR;
++    }
++    ssl = r->connection->ssl->connection;
++    *version = SSL_client_hello_get0_legacy_version(ssl);
++    *ciphers_len = SSL_client_hello_get0_ciphers(ssl, ciphers);
++    if (*ciphers_len == 0 || (*ciphers_len % 2) != 0
++        || !cdn_SSL_client_hello_get0_raw_extensions(ssl, extensions, extensions_len))
++    {
++        *err = "invalid ClientHello fields";
++        return NGX_ERROR;
++    }
++    return NGX_OK;
++}
++

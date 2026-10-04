@@ -166,3 +166,23 @@
 - 状态：已确认（2026-10-03，项目所有者），规则已写入总体规格第 7.3 节（`112c234`）。
 - 确认结论：移除 Swagger UI/OpenAPI HTTP 入口、配置及依赖，内嵌 OpenAPI 仅供接口同步；pprof 默认关闭，单独监听可配置的回环地址（默认 `127.0.0.1:6060`），非回环配置启动失败，不进入门户路由登记表；SSE 属于 admin，要求 `sys:access_backend`，仅接受 Authorization 头且只能订阅本人流。完整性检查须枚举真实处理器，包括未声明方法的前缀路由。参数路径授权匹配属于实现问题，直接修复并测试。
 - 原建议中的 Swagger 认证方案不采用。以上结论取代暂停时的建议，继续执行 M0-03。
+
+## U-006 M0-09 完整门禁与 M0-10 ES 验证的执行衔接
+
+- 发现于：2026-10-04、M0-09；规格基线为 `8530e0b`。
+- 问题：项目所有者要求按 M0-09 → M0-10 → M0-11A → M0-12 顺序逐项完成、验证和单独提交；同时要求 M0-09 完成前通过 `make check-full`，其定义已包含 ES/Filebeat 实测。批准计划把 ES/Filebeat 的环境、脚本和集成测试安排在 M0-10，当前仓库尚无该验证入口。因此需要明确：M0-09 的完整门禁是否暂不包含 ES，或是否允许把 ES 验证公共基础设施前置到 M0-09 的验收之前。不能把尚未实现的 ES 验证当成通过。
+- 更正：本次实施期间曾在计划第 6.7 节草稿中自行补记“M0-09 尚未建立的 ES 验证待 M0-10 接入”，该解释并未获得项目所有者确认，现已撤回。没有以此执行通过 `make check-full`、勾选任务或创建完成提交。
+- 待确认选项：
+  1. M0-09 的 `check-full` 暂按日常门禁、运行包、六系统矩阵、FFI/JA3 验收，明确 ES 未运行；从 M0-10 起 ES/Filebeat 必须纳入完整门禁。
+  2. M0-09 完成前先建立并运行 M0-10 所需的 ES/Filebeat 公共验证基础设施；请明确这部分提前纳入 M0-09 提交是否可以，M0-10 再单独完成其验证记录和决策。
+- 临时做法：停止实施，保留未提交草稿；检查入口隔离在 `scripts/check-full.sh`，缺少 ES 验证入口时明确退出 1，不输出完整通过。尚未更新任务完成进度、勾选总体规格或创建任务提交。没有创建或连接云服务器。
+- 停止时验证状态：
+  - OpenResty、OpenSSL、PCRE2、zlib 源码的 SHA256 和发布签名通过；libinjection 固定 archive SHA256 与已确认值一致，GitHub tag 对应固定提交且其签名验证状态为 valid。82 个固定 RPM 的签名检查通过。
+  - Lua 工具及递归依赖已固定版本和 SHA256，从空安装目录安装成功。`scripts/check-edge.sh`：语法通过、luacheck 0 warnings / 0 errors、busted 6 successes。
+  - `go test -tags=integration -run '^$' ./internal/integration/edge` 编译通过；该包 `golangci-lint run --config .golangci.yml --build-tags=integration ./internal/integration/edge/...` 为 0 issues。真实运行包、FFI/JA3 和六系统测试尚未通过，不记为完成。
+  - `python3 edge/build/runtime.py` 构建失败：补齐固定 Perl Time::Piece、diffutils 后，zlib 的递归 make 报 `write jobserver: Bad file descriptor`。这是待修复的构建实现问题，无版本或签名变更，不作为需要所有者决定的问题。
+  - 首次 `make check`：Go build/vet/lint/单测/集成测试、迁移一致性、Buf、生成一致性、前端 lint/类型检查/329 项单测通过；Playwright 为 6 passed / 22 failed，22 项均在 Chromium 启动阶段遇到 macOS 沙箱 `bootstrap_check_in ... Permission denied`。后续需在允许浏览器启动的执行环境复跑；不改测试断言或放宽门禁。
+- 影响范围：M0-09 完成条件、M0-10 验证基础设施首次建立时间及提交归属。
+- 停点依据：本轮项目所有者明确要求“新的规格歧义记录到 UNKNOWN.md 并停下询问”，以及根 AGENTS.md 的逐项执行和不得自行偏离规格要求。
+- 状态：已确认（2026-10-04，项目所有者）：方案 1。
+- 确认结论：M0-09 的完整门禁为日常门禁、运行包构建、六系统矩阵与 FFI/JA3 实测；ES/Filebeat 输出“未运行（M0-10 接入）”，不计为通过；最终只写“M0-09 范围全部通过”。从 M0-10 起强制运行 ES/Filebeat 验证，入口缺失则退出 1。构建 jobserver 错误自行修复并记录，Playwright 在允许浏览器启动的环境重跑完整门禁，不修改断言或跳过。宿主机 Python 最低版本纳入 M0-12 清单。

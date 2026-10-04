@@ -1,0 +1,52 @@
+/opt/cdn-openresty/nginx/sbin/nginx
+  Machine:                           Advanced Micro Devices X86-64
+ 0x0000000000000001 (NEEDED)             Shared library: [libdl.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libpthread.so.0]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+GLIBC_2.2.5
+GLIBC_2.3
+GLIBC_2.3.2
+GLIBC_2.3.4
+GLIBC_2.4
+GLIBC_2.7
+GLIBC_2.10
+GLIBC_2.11
+GLIBC_2.12
+GLIBC_2.14
+GLIBC_2.17
+GLIBC_2.25
+GLIBC_2.27
+GLIBC_2.28
+/opt/cdn-openresty/luajit/bin/luajit-2.1.ROLLING
+  Machine:                           Advanced Micro Devices X86-64
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libdl.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+GLIBC_2.2.5
+GLIBC_2.7
+GLIBC_2.14
+/opt/cdn-openresty/lib/libinjection.so.4
+  Machine:                           Advanced Micro Devices X86-64
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+GLIBC_2.2.5
+GLIBC_2.4
+GLIBC_2.14
+/opt/cdn-openresty/lualib/cjson.so
+  Machine:                           Advanced Micro Devices X86-64
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+GLIBC_2.2.5
+GLIBC_2.14
+/opt/cdn-openresty/lualib/librestysignal.so
+  Machine:                           Advanced Micro Devices X86-64
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+GLIBC_2.2.5
+/opt/cdn-openresty/lualib/rds/parser.so
+  Machine:                           Advanced Micro Devices X86-64
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+GLIBC_2.2.5
+/opt/cdn-openresty/lualib/redis/parser.so
+  Machine:                           Advanced Micro Devices X86-64
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+GLIBC_2.2.5
+GLIBC_2.14

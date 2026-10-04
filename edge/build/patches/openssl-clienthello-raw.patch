@@ -1,0 +1,16 @@
+--- a/ssl/ssl_lib.c
++++ b/ssl/ssl_lib.c
+@@ -6867,0 +6868,13 @@
++/* CDN-Go M0-09: read-only access to the original extension block.
++ * Do not substitute pre_proc_exts: it omits unknown extensions. */
++int cdn_SSL_client_hello_get0_raw_extensions(SSL *s,
++    const unsigned char **out, size_t *outlen)
++{
++    const SSL_CONNECTION *sc = SSL_CONNECTION_FROM_SSL(s);
++    if (sc == NULL || sc->clienthello == NULL || out == NULL || outlen == NULL)
++        return 0;
++    *out = PACKET_data(&sc->clienthello->extensions);
++    *outlen = PACKET_remaining(&sc->clienthello->extensions);
++    return 1;
++}
++

@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "platform": "linux/amd64",
+  "builder": {
+    "image": "almalinux@sha256:e6d31b01fca10ed4f914e84e1139c3a40d6acf3d8346224a32f3e5649b1a3f7d",
+    "version": "8.10",
+    "glibc": "2.28"
+  },
+  "runtime_matrix": [
+    {
+      "name": "ubuntu:22.04",
+      "image": "ubuntu@sha256:08ea48a03a3e78ebc7cd526e6a275053223aadd88bfc09cc49b06d5281525fde"
+    },
+    {
+      "name": "ubuntu:24.04",
+      "image": "ubuntu@sha256:f610ab94648195aa356059f5b41d6085c9d4d903c072430cdd1af7bdb646106b"
+    },
+    {
+      "name": "debian:12-slim",
+      "image": "debian@sha256:f3034a6ec3c1205360777c4aae76234998866ad18806ae62b63a3f84ccad782b"
+    },
+    {
+      "name": "debian:13-slim",
+      "image": "debian@sha256:7792b1f7702a86946cd518db72b6a407302c3e9bc1635634368b878189e8221c"
+    },
+    {
+      "name": "quay.io/rockylinux/rockylinux:9",
+      "image": "quay.io/rockylinux/rockylinux@sha256:ed654c694190a670bb5c33f68995b862214fc96ffbdca95e07a8935ba0a3717d"
+    },
+    {
+      "name": "almalinux:9",
+      "image": "almalinux@sha256:dc973f4dffd28a1e6ae4d1662086d83bac34cd26f3b701e7ba51f4dcb300c80d"
+    }
+  ]
+}
