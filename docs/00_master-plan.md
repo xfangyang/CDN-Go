@@ -1176,6 +1176,7 @@ Agent 在注册和心跳时上报 `supported_schema_versions` 和能力列表（
 
 - OpenResty 用 `log_format ... escape=json` 写 JSON 行到 `/var/log/cdn-go/access.json`；字段见第 11.2 节。请求头、响应头、请求体是否记录，按网站设置决定。
 - Filebeat 读取后写入 ES 数据流 `cdn-access`、`cdn-stream-access`、`cdn-waf`；使用主控为该节点创建的 ES API Key，权限只有对这几个数据流的 `create_doc`。
+- 如果实测证明固定版本的 Filebeat 只有 `create_doc` 无法连接或写入（项目所有者 2026-10-03 确认的退路）：先只增加集群动作 `cluster:monitor/main`（读取版本信息）；ES 不接受这种写法时，改为增加集群权限 `monitor`。除此之外不得增加任何索引读取、写入、管理或 `auto_configure` 权限；数据流、模板和 ILM 由主控预先创建。实际采用的权限和失败证据写入决策记录。
 - 节点删除或禁用时，主控吊销该 API Key（R-NODE-03）。
 
 ### 10.11 L2 回源
@@ -1448,9 +1449,11 @@ Linux x86_64，systemd：Ubuntu 22.04 和 24.04、Debian 12 和 13、Rocky Linux
 - [x] M0-08 单二进制构建：前端内嵌，`cdn-master api|task` 子命令；`api` 进程提供 HTTP、内嵌前端、SSE，只向队列投递任务；`task` 进程运行队列消费和代码中注册的系统定时任务，不开门户端口；`make check` 全部接入。
 - [x] M0-R1 审查修复：授权重载自动恢复与 503、登记表唯一绑定来源、机器保留角色、服务迁移隔离与锁超时、幂等清理及契约、上传前置鉴权、周期去重、静态缓存/MIME、开发 SSE、交付入口与工具缓存、Atlas/HCL 许可记录；回归及完整门禁通过。完成后停止，等待审查，不进入 M0-09。
 - [ ] M0-09 技术验证：在 glibc 2.28 环境构建 OpenResty 运行包（含 libinjection），在第 15.1 节的系统上运行；用 FFI 调用 libinjection；验证 `ssl_client_hello_by_lua` 能否计算 JA3（第 10.6 节）；核对 libinjection 许可证。
-- [ ] M0-10 技术验证：单节点 ES 9 开启 TLS；为节点创建只有 `create_doc` 权限的 API Key；Filebeat 写入数据流成功。
+- [ ] M0-10 技术验证：单节点 ES 9 开启 TLS；为节点创建只有 `create_doc` 权限的 API Key（不可行时按第 10.10 节的退路）；Filebeat 写入数据流成功。
 - [ ] M0-11 压测脚手架：按第 17.3 节的 CDNFly 测试方法写好 `edge/bench/` 的脚本和三台机器的准备步骤；在 16 vCPU 机器上测“未加载 Lua 的 OpenResty 直接返回 200”和“最简 JS 挑战原型”两个基线，确认硬件有条件达到第 17.3 节的门禁，记录结果。
 - [ ] M0-12 写 `docs/decisions/0002-versions.md`，固定所有版本。
+
+M0-11 分两步：M0-11A 只写脚本和准备文档；M0-11B 在项目所有者提供三台机器并批准后执行真实基线。执行顺序为 M0-09 → M0-10 → M0-11A → M0-12；M0-12 完成后可以开始 M1，M0-11B 在机器到位后补做（项目所有者 2026-10-03 确认）。M0-11B 完成前，M0-11 不勾选，M0 不算整体验收；M3（节点运行时与配置渲染）开始前必须完成 M0-11B。
 
 验收：`make check` 通过；管理端能真实登录；用户端和授权中心两个应用能独立构建和启动，用测试桩验证加载、空态、错误、成功和路由跳转（真实登录分别在 M2 和 M1 实现，不得提前勾选）；M0-09 到 M0-11 的验证结果写入决策记录。
 
