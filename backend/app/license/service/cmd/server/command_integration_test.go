@@ -138,7 +138,7 @@ func licenseProcessPostgres(t *testing.T, ctx context.Context) (*sql.DB, *sql.DB
 	postgresPort := network.MustParsePort("5432/tcp")
 	postgres, err := testcontainers.GenericContainer(setupCtx, testcontainers.GenericContainerRequest{
 		ContainerRequest: testcontainers.ContainerRequest{
-			Image:        "postgres:17-alpine",
+			Image:        "postgres:17.11-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24",
 			Name:         fmt.Sprintf("cdn-go-license-process-test-%d", time.Now().UnixNano()),
 			ExposedPorts: []string{"5432/tcp"},
 			Tmpfs:        map[string]string{"/var/lib/postgresql/data": "rw,size=256m"},

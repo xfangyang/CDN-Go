@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "task": "M0-12",
+  "retrieved_at": "2026-10-04T16:03:32.944056+00:00",
+  "purpose": "Exact official host/development and linux/amd64 CI toolchain archive references; inventory only, not an installer or a platform execution claim.",
+  "metadata_sources": [
+    {
+      "url": "https://go.dev/dl/?mode=json&include=all",
+      "sha256": "1ed915f72633d0a72eaa2f462740153db4fe347cb56f7d1e25ec44868568f13e",
+      "retrieval": "HTTPS with certificate verification",
+      "local_evidence_name": "go-releases.json"
+    },
+    {
+      "url": "https://nodejs.org/dist/v24.12.0/SHASUMS256.txt",
+      "sha256": "379ddb0712938bd5f318b3c6235594478e02894f03b0a82343ac9d704e254e57",
+      "retrieval": "HTTPS with certificate verification",
+      "local_evidence_name": "node-SHASUMS256.txt"
+    }
+  ],
+  "signature_verification": {
+    "node_shasums_pgp_verified": false,
+    "node_signature_url": "https://nodejs.org/dist/v24.12.0/SHASUMS256.txt.sig",
+    "status": "not_performed_no_existing_PGP_verification_evidence_found",
+    "note": "These SHA256 values were read from the official HTTPS metadata. The metadata was not authenticated against a separately verified release signing key in this task; do not describe this as a PGP signature verification."
+  },
+  "archives": [
+    {
+      "name": "Go",
+      "version": "1.26.4",
+      "os": "darwin",
+      "arch": "amd64",
+      "upstream_arch": "amd64",
+      "filename": "go1.26.4.darwin-amd64.tar.gz",
+      "url": "https://go.dev/dl/go1.26.4.darwin-amd64.tar.gz",
+      "sha256": "05dc9b5f9997744520aaebb3d5deaa7c755371aebbfb7f97c2511a9f3367538d",
+      "bytes": 67816160,
+      "checksum_source": "https://go.dev/dl/?mode=json&include=all",
+      "state": "official_checksum_metadata_observed_archive_not_downloaded"
+    },
+    {
+      "name": "Node.js",
+      "version": "24.12.0",
+      "os": "darwin",
+      "arch": "amd64",
+      "upstream_arch": "x64",
+      "filename": "node-v24.12.0-darwin-x64.tar.gz",
+      "url": "https://nodejs.org/dist/v24.12.0/node-v24.12.0-darwin-x64.tar.gz",
+      "sha256": "b82ea4c62fd08e250cab59d625e75d77cc5b0a3d60c6698ebee4545c88a169c5",
+      "checksum_source": "https://nodejs.org/dist/v24.12.0/SHASUMS256.txt",
+      "state": "official_checksum_metadata_observed_archive_not_downloaded"
+    },
+    {
+      "name": "Go",
+      "version": "1.26.4",
+      "os": "darwin",
+      "arch": "arm64",
+      "upstream_arch": "arm64",
+      "filename": "go1.26.4.darwin-arm64.tar.gz",
+      "url": "https://go.dev/dl/go1.26.4.darwin-arm64.tar.gz",
+      "sha256": "b62ad2b6d7d2464f12a5bcad7ff47f19d08325773b5efd21610e445a05a9bf53",
+      "bytes": 64723756,
+      "checksum_source": "https://go.dev/dl/?mode=json&include=all",
+      "state": "official_checksum_metadata_observed_archive_not_downloaded"
+    },
+    {
+      "name": "Node.js",
+      "version": "24.12.0",
+      "os": "darwin",
+      "arch": "arm64",
+      "upstream_arch": "arm64",
+      "filename": "node-v24.12.0-darwin-arm64.tar.gz",
+      "url": "https://nodejs.org/dist/v24.12.0/node-v24.12.0-darwin-arm64.tar.gz",
+      "sha256": "319f221adc5e44ff0ed57e8a441b2284f02b8dc6fc87b8eb92a6a93643fd8080",
+      "checksum_source": "https://nodejs.org/dist/v24.12.0/SHASUMS256.txt",
+      "state": "official_checksum_metadata_observed_archive_not_downloaded"
+    },
+    {
+      "name": "Go",
+      "version": "1.26.4",
+      "os": "linux",
+      "arch": "amd64",
+      "upstream_arch": "amd64",
+      "filename": "go1.26.4.linux-amd64.tar.gz",
+      "url": "https://go.dev/dl/go1.26.4.linux-amd64.tar.gz",
+      "sha256": "1153d3d50e0ac764b447adfe05c2bcf08e889d42a02e0fe0259bd47f6733ad7f",
+      "bytes": 66861266,
+      "checksum_source": "https://go.dev/dl/?mode=json&include=all",
+      "state": "official_checksum_metadata_observed_archive_not_downloaded"
+    },
+    {
+      "name": "Node.js",
+      "version": "24.12.0",
+      "os": "linux",
+      "arch": "amd64",
+      "upstream_arch": "x64",
+      "filename": "node-v24.12.0-linux-x64.tar.gz",
+      "url": "https://nodejs.org/dist/v24.12.0/node-v24.12.0-linux-x64.tar.gz",
+      "sha256": "6159227e0af7d7c3c6bb2fa900452b04a6cb8841a702a79acc613209d70b04d0",
+      "checksum_source": "https://nodejs.org/dist/v24.12.0/SHASUMS256.txt",
+      "state": "official_checksum_metadata_observed_archive_not_downloaded"
+    },
+    {
+      "name": "Go",
+      "version": "1.26.4",
+      "os": "linux",
+      "arch": "arm64",
+      "upstream_arch": "arm64",
+      "filename": "go1.26.4.linux-arm64.tar.gz",
+      "url": "https://go.dev/dl/go1.26.4.linux-arm64.tar.gz",
+      "sha256": "ef758ae7c6cf9267c9c0ef080b8965f453d89ab2d25d9eb22de4405925238768",
+      "bytes": 63740285,
+      "checksum_source": "https://go.dev/dl/?mode=json&include=all",
+      "state": "official_checksum_metadata_observed_archive_not_downloaded"
+    },
+    {
+      "name": "Node.js",
+      "version": "24.12.0",
+      "os": "linux",
+      "arch": "arm64",
+      "upstream_arch": "arm64",
+      "filename": "node-v24.12.0-linux-arm64.tar.gz",
+      "url": "https://nodejs.org/dist/v24.12.0/node-v24.12.0-linux-arm64.tar.gz",
+      "sha256": "9b2a2eeb98a8eb37361224e2a1d060300ad2dd143af58dfdb16de785df0f1228",
+      "checksum_source": "https://nodejs.org/dist/v24.12.0/SHASUMS256.txt",
+      "state": "official_checksum_metadata_observed_archive_not_downloaded"
+    }
+  ],
+  "verification_boundaries": [
+    "Only the official JSON metadata and SHASUMS256.txt were downloaded.",
+    "No toolchain archives were downloaded, installed or executed in this inventory task.",
+    "Checksums are expected upstream values; no downloaded-archive digest comparison or four-platform run is claimed.",
+    "Existing repository tool versions and lock files are unchanged."
+  ]
+}

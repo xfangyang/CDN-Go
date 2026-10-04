@@ -2,7 +2,7 @@ name: cdn-go-dev
 
 services:
   postgres:
-    image: postgres:17-alpine
+    image: postgres:17.11-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
     environment:
       POSTGRES_USER: cdn_dev
       POSTGRES_DB: cdn_master
@@ -19,7 +19,7 @@ services:
       retries: 30
 
   redis:
-    image: redis:7.2-alpine
+    image: redis:7.2.16-alpine@sha256:29e8589c3f9ba699b5f7aa4b3c7733c58852a3626439e619aa0ee78de08c6ca0
     command: [redis-server, --appendonly, "yes"]
     ports:
       - "127.0.0.1:${CDN_DEV_REDIS_PORT:-16379}:6379"

@@ -3,8 +3,7 @@
 ##################################
 
 # 使用官方的 Go 基础镜像作为构建环境
-ARG GO_VERSION=1.26.4
-FROM golang:${GO_VERSION}-alpine AS builder
+FROM golang:1.26.4-alpine@sha256:3ad57304ad93bbec8548a0437ad9e06a455660655d9af011d58b993f6f615648 AS builder
 
 ARG SERVICE_NAME=admin
 ARG APP_VERSION=1.0.0
@@ -15,9 +14,8 @@ WORKDIR /src
 # 复制项目源代码到工作目录
 COPY . /src
 
-# 下载依赖，国内代理链：首选 goproxy.cn，备选 direct（直接下载）
-# 增加 GOSUMDB 配置避免校验服务器访问失败
-RUN GOPROXY=https://goproxy.cn,direct GOSUMDB=off go mod download
+# Download fixed modules using Go checksum verification.
+RUN go mod download && go mod verify
 
 # 编译可执行文件（使用WORKDIR和相对路径，而不是cd）
 RUN CGO_ENABLED=0 \
@@ -37,12 +35,12 @@ RUN mkdir -p /src/bin/configs && \
 ##################################
 
 # 使用 Alpine 作为基础镜像，因为它非常轻量级
-FROM docker.io/alpine:latest
+FROM alpine:3.23.2@sha256:865b95f46d98cf867a156fe4a135ad3fe50d2056aa3f25ed31662dff6da4eb62
 
 ARG SERVICE_NAME=app
 
 # 安装必要的证书（如果应用程序需要进行 HTTPS 请求）
-RUN apk --no-cache add ca-certificates
+COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 
 # 设置工作目录
 WORKDIR /app

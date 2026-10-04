@@ -409,7 +409,7 @@ func waitFrontend(ctx context.Context, process *child, url string) error {
 // M0-05：先完成显式迁移，再启动 Redis 和应用。 / Migrate before starting Redis or the application.
 func (f *fixture) prepareDependencies(ctx context.Context, apiBinary string, backendEnv []string) (dependencies, error) {
 	fmt.Println("E2E: starting isolated PostgreSQL 17")
-	postgres, err := f.container(ctx, "postgres", "5432", "postgres:17-alpine",
+	postgres, err := f.container(ctx, "postgres", "5432", "postgres:17.11-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24",
 		[]string{"--tmpfs", "/var/lib/postgresql/data:rw,size=512m", "-e", "POSTGRES_DB=cdn_go_e2e", "-e", "POSTGRES_USER=e2e", "-e", "POSTGRES_PASSWORD=" + fakeDatabasePassword}, nil)
 	if err != nil {
 		return dependencies{}, err
@@ -437,7 +437,7 @@ func (f *fixture) prepareDependencies(ctx context.Context, apiBinary string, bac
 		return dependencies{}, err
 	}
 	fmt.Println("E2E: migrations complete; starting isolated Redis 7.2")
-	deps.redis, err = f.container(ctx, "redis", "6379", "redis:7.2-alpine", nil, []string{"redis-server", "--save", "", "--appendonly", "no"})
+	deps.redis, err = f.container(ctx, "redis", "6379", "redis:7.2.16-alpine@sha256:29e8589c3f9ba699b5f7aa4b3c7733c58852a3626439e619aa0ee78de08c6ca0", nil, []string{"redis-server", "--save", "", "--appendonly", "no"})
 	if err != nil {
 		return dependencies{}, err
 	}

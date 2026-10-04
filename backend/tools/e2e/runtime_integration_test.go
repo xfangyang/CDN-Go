@@ -46,7 +46,7 @@ func TestM008RuntimeProcesses(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Minute)
 	defer cancel()
 	binary := filepath.Join(f.binaryDir, "cdn-master")
-	postgres := runtimeContainer(t, ctx, "postgres:17-alpine", "5432", map[string]string{
+	postgres := runtimeContainer(t, ctx, "postgres:17.11-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24", "5432", map[string]string{
 		"POSTGRES_DB": "cdn_go_e2e", "POSTGRES_USER": "e2e", "POSTGRES_PASSWORD": fakeDatabasePassword,
 	}, nil)
 	dsn := "postgres://e2e:" + fakeDatabasePassword + "@" + postgres + "/cdn_go_e2e?sslmode=disable"
@@ -56,7 +56,7 @@ func TestM008RuntimeProcesses(t *testing.T) {
 	env := append(cleanEnvironment(), "CDN_GO_CRYPTO_KEY="+fakeSigningKey, "AUDIT_ARCHIVE_DIR="+filepath.Join(f.temp, "audit"))
 	runtimeRejectPendingMigrations(t, ctx, binary, configDir, env, dsn)
 	runtimeMigrate(t, ctx, binary, configDir, env, dsn)
-	redisAddress := runtimeContainer(t, ctx, "redis:7.2-alpine", "6379", nil, []string{"redis-server", "--save", "", "--appendonly", "no"})
+	redisAddress := runtimeContainer(t, ctx, "redis:7.2.16-alpine@sha256:29e8589c3f9ba699b5f7aa4b3c7733c58852a3626439e619aa0ee78de08c6ca0", "6379", nil, []string{"redis-server", "--save", "", "--appendonly", "no"})
 	require.NoError(t, f.writeMasterConfig(configDir, dsn, redisAddress, apiAddress, obsoleteSSE))
 	api, err := f.start("integration master api", f.binaryDir, env, binary, "api", "--conf", configDir)
 	require.NoError(t, err)

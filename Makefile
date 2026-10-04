@@ -1,8 +1,11 @@
-.PHONY: check check-full edge-build edge-check bench-check es-check build tools migrate-diff migrate-check test-integration
+.PHONY: versions-check check check-full edge-build edge-check bench-check es-check build tools migrate-diff migrate-check test-integration
 
 tools:
 	./scripts/install-golangci-lint.sh
 	./scripts/install-generation-tools.sh
+
+versions-check:
+	./scripts/check-versions.sh
 
 check: tools
 	./scripts/check.sh

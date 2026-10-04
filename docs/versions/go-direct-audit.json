@@ -1,0 +1,1161 @@
+[
+  {
+    "path": "ariga.io/atlas",
+    "version": "v1.3.0",
+    "purpose": "Atlas SQL 差异与内嵌迁移执行",
+    "license": "Apache-2.0",
+    "license_file": "LICENSE",
+    "license_sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
+    "source": "https://github.com/ariga/atlas/tree/9a6bc601212130aaaefcbc8dd36c710baf9716ff",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/ariga/atlas",
+      "Hash": "9a6bc601212130aaaefcbc8dd36c710baf9716ff",
+      "Ref": "refs/tags/v1.3.0"
+    },
+    "sum": "h1:/ZQLypoRURfNO0VJmXUNz8k6lGoeJLDPlSOZOhxG/1U=",
+    "go_mod_sum": "h1:v8ltuOKxFAU8ZF33HNfQs1iRWKuP3hJfu+dU0VE5O0Y=",
+    "service_reachable": true
+  },
+  {
+    "path": "entgo.io/ent",
+    "version": "v0.14.6",
+    "purpose": "Ent schema、实体与仓储生成/运行时",
+    "license": "Apache-2.0",
+    "license_file": "LICENSE",
+    "license_sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
+    "source": "https://github.com/ent/ent/tree/e0ba79d911cca949468293d4e2899d4c61cfc823",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/ent/ent",
+      "Hash": "e0ba79d911cca949468293d4e2899d4c61cfc823",
+      "Ref": "refs/tags/v0.14.6"
+    },
+    "sum": "h1:/f2696BpwuWAEEG6PVGWflg6+Inrpq4pRWuNlWz/Skk=",
+    "go_mod_sum": "h1:z46QBUdGC+BATwsedbDuREfSS0oSCV+csdEYlL4p73s=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/alicebob/miniredis/v2",
+    "version": "v2.39.0",
+    "purpose": "Redis 单元测试夹具",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "9964909ed0def8840643886cdc465b063b5978827bac01b886b15a47488064d4",
+    "source": "https://github.com/alicebob/miniredis/tree/a8d2cd285c7fdc958a0a4b0b50b639a0170e95c4",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/alicebob/miniredis",
+      "Hash": "a8d2cd285c7fdc958a0a4b0b50b639a0170e95c4",
+      "Ref": "refs/tags/v2.39.0"
+    },
+    "sum": "h1:M7WbmV5BmV56L8KTG0rw6vEQ+woTOghpDgin2xv4A0g=",
+    "go_mod_sum": "h1:TcL7YfarKPGDAthEtl5NBeHZfeUQj6OXMm/+iu5cLMM=",
+    "service_reachable": false
+  },
+  {
+    "path": "github.com/casbin/casbin/v2",
+    "version": "v2.135.0",
+    "purpose": "默认拒绝授权策略引擎",
+    "license": "Apache-2.0",
+    "license_file": "LICENSE",
+    "license_sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1",
+    "source": "https://github.com/casbin/casbin/tree/5fc9fd80389499ebc0603c136db5ac98a357bff2",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/casbin/casbin",
+      "Hash": "5fc9fd80389499ebc0603c136db5ac98a357bff2",
+      "Ref": "refs/tags/v2.135.0"
+    },
+    "sum": "h1:6BLkMQiGotYyS5yYeWgW19vxqugUlvHFkFiLnLR/bxk=",
+    "go_mod_sum": "h1:FmcfntdXLTcYXv/hxgNntcRPqAbwOG9xsism0yXT+18=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/envoyproxy/protoc-gen-validate",
+    "version": "v1.3.3",
+    "purpose": "生成请求 Validate 方法及校验运行时",
+    "license": "Apache-2.0",
+    "license_file": "LICENSE",
+    "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "source": "https://github.com/envoyproxy/protoc-gen-validate/tree/92b9a7df69ca9f71bfc492f7a90adf4d36eab569",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/envoyproxy/protoc-gen-validate",
+      "Hash": "92b9a7df69ca9f71bfc492f7a90adf4d36eab569",
+      "Ref": "refs/tags/v1.3.3"
+    },
+    "sum": "h1:MVQghNeW+LZcmXe7SY1V36Z+WFMDjpqGAGacLe2T0ds=",
+    "go_mod_sum": "h1:TsndJ/ngyIdQRhMcVVGDDHINPLWB7C82oDArY51KfB0=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/getkin/kin-openapi",
+    "version": "v0.149.0",
+    "purpose": "内嵌 OpenAPI 解析与接口同步",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "612a11e78c07e12765d9cf3866e3edc5f8212c541602721b14e465311afb3aa6",
+    "source": "https://github.com/getkin/kin-openapi/tree/1a812b4b73ede7fa295c63a5c89d1ca7250dcc07",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/getkin/kin-openapi",
+      "Hash": "1a812b4b73ede7fa295c63a5c89d1ca7250dcc07",
+      "Ref": "refs/tags/v0.149.0"
+    },
+    "sum": "h1:ZbhmVJ4yq5RZDUsyP8lcBcGMsjsaTqXEFt6isdtMDfA=",
+    "go_mod_sum": "h1:1+BHDzstro+P5CKtPy1X4PfofnFgmRe6uvMy9+r9fKY=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/go-kratos/kratos/v2",
+    "version": "v2.9.2",
+    "purpose": "服务/配置/HTTP/gRPC 基础框架",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "3b44929bdd575a570c42165d4fd4eac57a5055745d2ecf3f121aa6a084cf9230",
+    "source": "https://github.com/go-kratos/kratos/tree/b9fab9a5a5ab76268bafaebc68eefcd558c20119",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/go-kratos/kratos",
+      "Hash": "b9fab9a5a5ab76268bafaebc68eefcd558c20119",
+      "Ref": "refs/tags/v2.9.2"
+    },
+    "sum": "h1:px8GJQBeLpquDKQWQ9zohEWiLA8n4D/pv7aH3asvUvo=",
+    "go_mod_sum": "h1:Jc7jaeYd4RAPjetun2C+oFAOO7HNMHTT/Z4LxpuEDJM=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/golang-jwt/jwt/v5",
+    "version": "v5.3.1",
+    "purpose": "JWT 签发与校验",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "fe26ca41577b9b2b4448050a24b25e5753af66b5d5945d5d36094e7790bfcb2f",
+    "source": "https://github.com/golang-jwt/jwt/tree/7ceae619e739dc8a7bf577214aa8ebf26668e9db",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/golang-jwt/jwt",
+      "Hash": "7ceae619e739dc8a7bf577214aa8ebf26668e9db",
+      "Ref": "refs/tags/v5.3.1"
+    },
+    "sum": "h1:kYf81DTWFe7t+1VvL7eS+jKFVWaUnK9cB1qbwn63YCY=",
+    "go_mod_sum": "h1:fxCRLWMO43lRc8nhHWY6LGqRcf+1gQWArsqaEUEa5bE=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/google/gnostic",
+    "version": "v0.7.1",
+    "purpose": "OpenAPI/protobuf 文档模型",
+    "license": "Apache-2.0",
+    "license_file": "LICENSE",
+    "license_sha256": "8c6db340475136df3c1201d458fa5755698eace76e510471ecc9d857d6083dac",
+    "source": "https://github.com/google/gnostic/tree/39aedcfe9f00c4336420c8ed927fb0f803f921f2",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/google/gnostic",
+      "Hash": "39aedcfe9f00c4336420c8ed927fb0f803f921f2",
+      "Ref": "refs/tags/v0.7.1"
+    },
+    "sum": "h1:t5Kc7j/8kYr8t2u11rykRrPPovlEMG4+xdc/SpekATs=",
+    "go_mod_sum": "h1:KSw6sxnxEBFM8jLPfJd46xZP+yQcfE8XkiqfZx5zR28=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/gorilla/handlers",
+    "version": "v1.5.2",
+    "purpose": "HTTP CORS 等处理器",
+    "license": "BSD-3-Clause",
+    "license_file": "LICENSE",
+    "license_sha256": "0b77fdea862f869ef4f201ac5649bdbd38ccb055c7f6454dffae9e2adb4941c1",
+    "source": "https://github.com/gorilla/handlers/tree/02b3ca3432ded5ecc34ba10c90017113835a1ec0",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/gorilla/handlers",
+      "Hash": "02b3ca3432ded5ecc34ba10c90017113835a1ec0",
+      "Ref": "refs/tags/v1.5.2"
+    },
+    "sum": "h1:cLTUSsNkgcwhgRqvCNmdbRWG0A3N4F+M2nWKdScwyEE=",
+    "go_mod_sum": "h1:dX+xVpaxdSw+q0Qek8SSsl3dfMk3jNddUkMzo0GtH0w=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/gorilla/mux",
+    "version": "v1.8.1",
+    "purpose": "HTTP 路由匹配",
+    "license": "BSD-3-Clause",
+    "license_file": "LICENSE",
+    "license_sha256": "0b77fdea862f869ef4f201ac5649bdbd38ccb055c7f6454dffae9e2adb4941c1",
+    "source": "https://github.com/gorilla/mux/tree/b4617d0b9670ad14039b2739167fd35a60f557c5",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/gorilla/mux",
+      "Hash": "b4617d0b9670ad14039b2739167fd35a60f557c5",
+      "Ref": "refs/tags/v1.8.1"
+    },
+    "sum": "h1:TuBL49tXwgrFYWhqrNgrUNEY92u81SPhu7sTdzQEiWY=",
+    "go_mod_sum": "h1:AKf9I4AEqPTmMytcMc0KkNouC66V3BtZ4qD5fmWSiMQ=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/hibiken/asynq",
+    "version": "v0.26.0",
+    "purpose": "Redis 异步队列与周期任务",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "eb4e388868ffc171de2f42cda88885210d65b26f17865f3616b43b1f101a8a3e",
+    "source": "https://github.com/hibiken/asynq/tree/d704b68a426d1d3a6c707f9661d29296e1350775",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/hibiken/asynq",
+      "Hash": "d704b68a426d1d3a6c707f9661d29296e1350775",
+      "Ref": "refs/heads/master"
+    },
+    "sum": "h1:1Zxr92MlDnb1Zt/QR5g2vSCqUS03i95lUfqx5X7/wrw=",
+    "go_mod_sum": "h1:Qk4e57bTnWDoyJ67VkchuV6VzSM9IQW2nPvAGuDyw58=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/jackc/pgx/v5",
+    "version": "v5.11.0",
+    "purpose": "PostgreSQL 驱动与迁移连接",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "467f95e074fe23079a5623ed652619682692041b8551da27e3c2ddb9659a1507",
+    "source": "https://github.com/jackc/pgx/tree/5e583fa7aabfa88b796292f849fc9d7d75ac159d",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/jackc/pgx",
+      "Hash": "5e583fa7aabfa88b796292f849fc9d7d75ac159d",
+      "Ref": "refs/tags/v5.11.0"
+    },
+    "sum": "h1:IzBBtyK9AHqf98cctWFifYSci2hgQR/cd56wB4p+ogg=",
+    "go_mod_sum": "h1:mal1tBGAFfLHvZzaYh77YS/eC6IX9OWbRV1QIIM0Jn4=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/jinzhu/copier",
+    "version": "v0.4.0",
+    "purpose": "结构体值复制",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "04a07632499685c7614e52e822b0ac0ec0767b4e9b2a3e8ae7cb52ed0d4df3c7",
+    "source": "https://github.com/jinzhu/copier/tree/70b1d4e41a98ca3ef7f468ade5c515e4193405df",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/jinzhu/copier",
+      "Hash": "70b1d4e41a98ca3ef7f468ade5c515e4193405df",
+      "Ref": "refs/tags/v0.4.0"
+    },
+    "sum": "h1:w3ciUoD19shMCRargcpm0cm91ytaBhDvuRpz1ODO/U8=",
+    "go_mod_sum": "h1:DfbEm0FYsaqBcKcFuvmOZb218JkPGtvSHsKg8S8hyyg=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/jinzhu/inflection",
+    "version": "v1.0.0",
+    "purpose": "模型名称单复数转换",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "a2e27d9b06edb292d37f31504b59a9f56f5211db26e21873fa060b1184801129",
+    "source": "https://github.com/jinzhu/inflection/tree/v1.0.0",
+    "origin": {
+      "URL": "https://github.com/jinzhu/inflection",
+      "Ref": "refs/tags/v1.0.0"
+    },
+    "sum": "h1:K317FqzuhWc8YvSVlFMCCUb36O/S9MCKRDI7QkRKD/E=",
+    "go_mod_sum": "h1:h+uFLlag+Qp1Va5pdKtLDYj+kHp5pxUVkryuEj+Srlc=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/lib/pq",
+    "version": "v1.12.3",
+    "purpose": "GoWind 保留 PostgreSQL SQL 驱动",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "97124ae88383d1220994d57118d689e73a36401eb832c1ce7b15723984e716b7",
+    "source": "https://github.com/lib/pq/tree/1f3e3d92865dd313b4e146968684d7e3836c76e8",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/lib/pq",
+      "Hash": "1f3e3d92865dd313b4e146968684d7e3836c76e8",
+      "Ref": "refs/tags/v1.12.3"
+    },
+    "sum": "h1:tTWxr2YLKwIvK90ZXEw8GP7UFHtcbTtty8zsI+YjrfQ=",
+    "go_mod_sum": "h1:/p+8NSbOcwzAEI7wiMXFlgydTwcgTr3OSKMsD2BitpA=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/mileusna/useragent",
+    "version": "v1.3.5",
+    "purpose": "审计日志 User-Agent 解析",
+    "license": "MIT",
+    "license_file": "LICENSE.md",
+    "license_sha256": "f76af28d3d364793ac0e1dd90629d400b1f74448d4be7daa57a92f3a695fd6ae",
+    "source": "https://github.com/mileusna/useragent/tree/8bf5b3ac2462bfc85897fa8c1afcf81d90eda947",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/mileusna/useragent",
+      "Hash": "8bf5b3ac2462bfc85897fa8c1afcf81d90eda947",
+      "Ref": "refs/tags/v1.3.5"
+    },
+    "sum": "h1:SJM5NzBmh/hO+4LGeATKpaEX9+b4vcGg2qXGLiNGDws=",
+    "go_mod_sum": "h1:3d8TOmwL/5I8pJjyVDteHtgDGcefrFUX4ccGOMKNYYc=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/moby/moby/api",
+    "version": "v1.55.0",
+    "purpose": "集成测试 Docker API",
+    "license": "Apache-2.0",
+    "license_file": "LICENSE",
+    "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "source": "https://github.com/moby/moby/tree/b6c53c270450e3a0fd47c276ce1008f525e76884/api",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/moby/moby",
+      "Subdir": "api",
+      "Hash": "b6c53c270450e3a0fd47c276ce1008f525e76884",
+      "Ref": "refs/tags/api/v1.55.0"
+    },
+    "sum": "h1:2/sexvQyqIWS8pRSCFddBfpW2qE7vR7FCL+vN8pxwMc=",
+    "go_mod_sum": "h1:+RQ6wluLwtYaTd1WnPLykIDPekkuyD/ROWQClE83pzs=",
+    "service_reachable": false
+  },
+  {
+    "path": "github.com/pquerna/otp",
+    "version": "v1.5.0",
+    "purpose": "TOTP 验证",
+    "license": "Apache-2.0",
+    "license_file": "LICENSE",
+    "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "source": "https://github.com/pquerna/otp/tree/5971b1ef1d6652fec2caed37f11e5cacd9249f78",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/pquerna/otp",
+      "Hash": "5971b1ef1d6652fec2caed37f11e5cacd9249f78",
+      "Ref": "refs/tags/v1.5.0"
+    },
+    "sum": "h1:NMMR+WrmaqXU4EzdGJEE1aUUI0AMRzsp96fFFWNPwxs=",
+    "go_mod_sum": "h1:dkJfzwRKNiegxyNb54X/3fLwhCynbMspSyWKnvi1AEg=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/redis/go-redis/v9",
+    "version": "v9.22.0",
+    "purpose": "Redis 缓存/队列访问",
+    "license": "BSD-2-Clause",
+    "license_file": "LICENSE",
+    "license_sha256": "a3a7dff87da3927db65cb4c87b1cfbc96ca2755704461a485d457be7ae300a86",
+    "source": "https://github.com/redis/go-redis/tree/c7f59a2a950eb5131cc27bfff716d6d3382e4490",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/redis/go-redis",
+      "Hash": "c7f59a2a950eb5131cc27bfff716d6d3382e4490",
+      "Ref": "refs/tags/v9.22.0"
+    },
+    "sum": "h1:laDvpYXTJtZLloinw1fA5Kqd6HAEH2XKxOkG/PDq2F0=",
+    "go_mod_sum": "h1:y2g0Wj8rQvuK0ELM+oxSudcLtC09JScs98I/X9gRWY4=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/shopspring/decimal",
+    "version": "v1.4.0",
+    "purpose": "pkg/money 精确金额辅助库",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "b92ba0f6ee02f2309628bfdadb123668a17c016e475ba477b857d33470d9d625",
+    "source": "https://github.com/shopspring/decimal/tree/a2e78c6cff3451d68a784428ce443e5a9021a89f",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/shopspring/decimal",
+      "Hash": "a2e78c6cff3451d68a784428ce443e5a9021a89f",
+      "Ref": "refs/tags/v1.4.0"
+    },
+    "sum": "h1:bxl37RwXBklmTi0C79JfXCEBD1cqqHt0bbgBAGFp81k=",
+    "go_mod_sum": "h1:gawqmDU56v4yIKSwfBSFip1HdCCXN8/+DMd9qYNcwME=",
+    "service_reachable": false
+  },
+  {
+    "path": "github.com/spf13/cobra",
+    "version": "v1.10.2",
+    "purpose": "服务命令行入口",
+    "license": "Apache-2.0",
+    "license_file": "LICENSE.txt",
+    "license_sha256": "5e3400b93bbb099e83e52bab885e7441750673c21f97988ca3f1240639b63283",
+    "source": "https://github.com/spf13/cobra/tree/88b30ab89da2d0d0abb153818746c5a2d30eccec",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/spf13/cobra",
+      "Hash": "88b30ab89da2d0d0abb153818746c5a2d30eccec",
+      "Ref": "refs/tags/v1.10.2"
+    },
+    "sum": "h1:DMTTonx5m65Ic0GOoRY2c16WCbHxOOw6xxezuLaBpcU=",
+    "go_mod_sum": "h1:7C1pvHqHw5A4vrJfjNwvOdzYu0Gml16OCs2GRiTUUS4=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/stretchr/testify",
+    "version": "v1.12.1",
+    "purpose": "单元测试断言",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "f8e536c1c7b695810427095dc85f5f80d44ff7c10535e8a9486cf393e2599189",
+    "source": "https://github.com/stretchr/testify/tree/959dbdacf1533e155162811ea90c90117a420463",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/stretchr/testify",
+      "Hash": "959dbdacf1533e155162811ea90c90117a420463",
+      "Ref": "refs/tags/v1.12.1"
+    },
+    "sum": "h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=",
+    "go_mod_sum": "h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=",
+    "service_reachable": false
+  },
+  {
+    "path": "github.com/testcontainers/testcontainers-go",
+    "version": "v0.44.0",
+    "purpose": "PostgreSQL/Redis/运行包容器集成测试",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "a84eddc9908e1c4efacff577eb2885ea0233c75b890dff41c43e86ab67af889a",
+    "source": "https://github.com/testcontainers/testcontainers-go/tree/007bd6b1407fe3f2ab9487479e8bd841e16a1c97",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/testcontainers/testcontainers-go",
+      "Hash": "007bd6b1407fe3f2ab9487479e8bd841e16a1c97",
+      "Ref": "refs/tags/v0.44.0"
+    },
+    "sum": "h1:/Fwh6HY1mIikhnm9e7HwoxGycx0lzRAE0f5VQpjFxzI=",
+    "go_mod_sum": "h1:IcnwQrYTO86xHXu5bvMaBH7ATlbS3Qn1M1QWW3c66rE=",
+    "service_reachable": false
+  },
+  {
+    "path": "github.com/tx7do/go-crud/api",
+    "version": "v0.0.7",
+    "purpose": "GoWind 通用 CRUD API 消息",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "f03d80c886eddc8571f63a7875f2bfb9d17a1b03e6705ac94949949330f25ead",
+    "source": "https://github.com/tx7do/go-crud/tree/d84f6345d20e7485c48cf4a716878a6ca418fad6/api",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/go-crud",
+      "Subdir": "api",
+      "Hash": "d84f6345d20e7485c48cf4a716878a6ca418fad6",
+      "Ref": "refs/tags/api/v0.0.7"
+    },
+    "sum": "h1:SDMo1rkQ+Ey9T9vDljaO/Q6Ty3UFiDi3PFJXqKUpcxA=",
+    "go_mod_sum": "h1:++hrhWo1vnieqD7vn8Ft1Sg67PzM4lu9KDbeg+X6Cdc=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/go-crud/entgo",
+    "version": "v0.0.55",
+    "purpose": "GoWind Ent CRUD/过滤适配",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "f03d80c886eddc8571f63a7875f2bfb9d17a1b03e6705ac94949949330f25ead",
+    "source": "https://github.com/tx7do/go-crud/tree/a66fd69dd30411bf14de28a6f0ea3d8af8efee78/entgo",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/go-crud",
+      "Subdir": "entgo",
+      "Hash": "a66fd69dd30411bf14de28a6f0ea3d8af8efee78",
+      "Ref": "refs/tags/entgo/v0.0.55"
+    },
+    "sum": "h1:fbxGhiTtAqIyHsS7c1i4U9xu42zpvivHPlSBFGNdFbk=",
+    "go_mod_sum": "h1:7KCTCJpRKLoDoiJc0iwBB1jkEFxgju9stqFSWIERM94=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/go-crud/pagination",
+    "version": "v0.0.16",
+    "purpose": "分页请求与结果",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "f03d80c886eddc8571f63a7875f2bfb9d17a1b03e6705ac94949949330f25ead",
+    "source": "https://github.com/tx7do/go-crud/tree/6da211be12b0469b9deec2607ac44944d064a099/pagination",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/go-crud",
+      "Subdir": "pagination",
+      "Hash": "6da211be12b0469b9deec2607ac44944d064a099",
+      "Ref": "refs/tags/pagination/v0.0.16"
+    },
+    "sum": "h1:vzj50KnqeZTMjm+bf/hvpTy7X/0+1cQyqUIMKNkt4wo=",
+    "go_mod_sum": "h1:d8zSInft//2K6i3Gk320L//COCMXC5zrtcyh7XGroD4=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/go-crud/viewer",
+    "version": "v0.0.7",
+    "purpose": "请求身份/Ent viewer",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "f03d80c886eddc8571f63a7875f2bfb9d17a1b03e6705ac94949949330f25ead",
+    "source": "https://github.com/tx7do/go-crud/tree/6da211be12b0469b9deec2607ac44944d064a099/viewer",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/go-crud",
+      "Subdir": "viewer",
+      "Hash": "6da211be12b0469b9deec2607ac44944d064a099",
+      "Ref": "refs/tags/viewer/v0.0.7"
+    },
+    "sum": "h1:HF/1d85fv+fhZ8cNHtFCOOEQDEZUDQFUX3V0+RK5RJk=",
+    "go_mod_sum": "h1:t5MGistb4OfREu9aMj85eeYJqswnNpFRWgbL4nHTXiY=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/go-utils",
+    "version": "v1.1.40",
+    "purpose": "GoWind 通用辅助函数",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "f857d10bf55bbb970be4444a2471e49f87758aa7e675805aa8f5ba928261e6e9",
+    "source": "https://github.com/tx7do/go-utils/tree/67ec3305fb0494389482534a6692b71d4e388786",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/go-utils",
+      "Hash": "67ec3305fb0494389482534a6692b71d4e388786",
+      "Ref": "refs/tags/v1.1.40"
+    },
+    "sum": "h1:PA6ZpBRbYZNUc3xiSP6oRhMGa9iCXLzF5pwvZHJmpZQ=",
+    "go_mod_sum": "h1:A5zjhW0UTM6veYuCbq7/mcwDXaBw8UhBnvaLSwURBRg=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/go-utils/aggregator",
+    "version": "v0.0.5",
+    "purpose": "聚合辅助函数",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "f857d10bf55bbb970be4444a2471e49f87758aa7e675805aa8f5ba928261e6e9",
+    "source": "https://github.com/tx7do/go-utils/tree/4a2babed0b180ce3a85ff48273091e0194f43b10/aggregator",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/go-utils",
+      "Subdir": "aggregator",
+      "Hash": "4a2babed0b180ce3a85ff48273091e0194f43b10",
+      "Ref": "refs/tags/aggregator/v0.0.5"
+    },
+    "sum": "h1:JId6VIcIR27fMgxvwRPvcY3/9WBGZJKyKvZOdjKNJfc=",
+    "go_mod_sum": "h1:HCSOKLV4YfhiHm9unbqiJi2UAY3xo2oVvfUGSREW3+c=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/go-utils/captcha",
+    "version": "v0.0.4",
+    "purpose": "验证码生成",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "f857d10bf55bbb970be4444a2471e49f87758aa7e675805aa8f5ba928261e6e9",
+    "source": "https://github.com/tx7do/go-utils/tree/a1a84eebc62e89d0f73de155a877b083b8ec2aeb/captcha",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/go-utils",
+      "Subdir": "captcha",
+      "Hash": "a1a84eebc62e89d0f73de155a877b083b8ec2aeb",
+      "Ref": "refs/tags/captcha/v0.0.4"
+    },
+    "sum": "h1:Q5kKDNm+mN89uhz6O1f18B6UAI6DWAlJP9icJEHh308=",
+    "go_mod_sum": "h1:r8NGDV0A0wqaDPN7/5RzkK/p4aj2lu1JoIaZmmSpnmQ=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/go-utils/copierutil",
+    "version": "v0.0.8",
+    "purpose": "GoWind 字段复制封装",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "f857d10bf55bbb970be4444a2471e49f87758aa7e675805aa8f5ba928261e6e9",
+    "source": "https://github.com/tx7do/go-utils/tree/7f5a9eca30e7539603c56c35aee9aa60b3901b67/copierutil",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/go-utils",
+      "Subdir": "copierutil",
+      "Hash": "7f5a9eca30e7539603c56c35aee9aa60b3901b67",
+      "Ref": "refs/tags/copierutil/v0.0.8"
+    },
+    "sum": "h1:zH1qAEuJMO1xrO4A5A3xZllS4o6/E0F5q7xuaHHnRko=",
+    "go_mod_sum": "h1:bCTuve4AbL++mRTmMCsizZy5M6eNG9qiwQz5Hs+pd54=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/go-utils/crypto",
+    "version": "v0.0.2",
+    "purpose": "GoWind 保留加密辅助",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "f857d10bf55bbb970be4444a2471e49f87758aa7e675805aa8f5ba928261e6e9",
+    "source": "https://github.com/tx7do/go-utils/tree/066d16cc611cec9eb50ac64806f3ceb227a4bd59/crypto",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/go-utils",
+      "Subdir": "crypto",
+      "Hash": "066d16cc611cec9eb50ac64806f3ceb227a4bd59",
+      "Ref": "refs/tags/crypto/v0.0.2"
+    },
+    "sum": "h1:XjpPmjW8Sg598BkJzvqmPsfJ+wUewGLlpbZOG7Gkh+o=",
+    "go_mod_sum": "h1:acjesnMEiwadfDDTZQhyG3R3Q6Y0GX/sZQpGBApK7Gc=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/go-utils/geoip",
+    "version": "v1.1.8",
+    "purpose": "GoWind 保留 IP 归属辅助",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "f857d10bf55bbb970be4444a2471e49f87758aa7e675805aa8f5ba928261e6e9",
+    "source": "https://github.com/tx7do/go-utils/tree/10875a0265c91f84566dd11a6abdf291dc6458af/geoip",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/go-utils",
+      "Subdir": "geoip",
+      "Hash": "10875a0265c91f84566dd11a6abdf291dc6458af",
+      "Ref": "refs/tags/geoip/v1.1.8"
+    },
+    "sum": "h1:8t5xei9UIlEO4wPDRpgk3ZTOA6CBPc+JyxPr+Bmr77o=",
+    "go_mod_sum": "h1:0K8YEDGtvOLJtdwRbiILEtIWiYnGwi6dN9tkOvcr3G8=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/go-utils/id",
+    "version": "v0.0.6",
+    "purpose": "ID 辅助",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "f857d10bf55bbb970be4444a2471e49f87758aa7e675805aa8f5ba928261e6e9",
+    "source": "https://github.com/tx7do/go-utils/tree/594122bfb61f0f3d7ac01e006e3417fa436d6e1c/id",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/go-utils",
+      "Subdir": "id",
+      "Hash": "594122bfb61f0f3d7ac01e006e3417fa436d6e1c",
+      "Ref": "refs/tags/id/v0.0.6"
+    },
+    "sum": "h1:AFGGf5uxXrclOj//ZCwnkorfLcrhbGqyrVzHG3stuR8=",
+    "go_mod_sum": "h1:0jomL+PRLctsA5VA0C6D7EMB4NVKfZMuLPv8HeWih2w=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/go-utils/jwtutil",
+    "version": "v0.0.3",
+    "purpose": "JWT 辅助",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "f857d10bf55bbb970be4444a2471e49f87758aa7e675805aa8f5ba928261e6e9",
+    "source": "https://github.com/tx7do/go-utils/tree/4edbad8908f9f4a8a845741712559f87782d07d4/jwtutil",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/go-utils",
+      "Subdir": "jwtutil",
+      "Hash": "4edbad8908f9f4a8a845741712559f87782d07d4",
+      "Ref": "refs/tags/jwtutil/v0.0.3"
+    },
+    "sum": "h1:HaNjYY9NjskvbKlrGli5hPPxoL1JLBOJsOM03WF11Zg=",
+    "go_mod_sum": "h1:ds6CFEDu7tz3NEI6daDkcLwZ5ZD/FMOE8EBaSouId3E=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/go-utils/mapper",
+    "version": "v0.0.3",
+    "purpose": "模型映射",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "f857d10bf55bbb970be4444a2471e49f87758aa7e675805aa8f5ba928261e6e9",
+    "source": "https://github.com/tx7do/go-utils/tree/de36ab695dda6a8a3b1adcb0830518d302f78cc6/mapper",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/go-utils",
+      "Subdir": "mapper",
+      "Hash": "de36ab695dda6a8a3b1adcb0830518d302f78cc6",
+      "Ref": "refs/tags/mapper/v0.0.3"
+    },
+    "sum": "h1:Z7YoPVsa6I3lfWGSUoa9atujHWeF3kP+yKfS6Rkx5SM=",
+    "go_mod_sum": "h1:zziBbtoqCt8pRw+jmK9Ic9sRD7a2yCLWG40Hy2UCSCs=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/go-utils/password",
+    "version": "v0.0.2",
+    "purpose": "密码散列",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "f857d10bf55bbb970be4444a2471e49f87758aa7e675805aa8f5ba928261e6e9",
+    "source": "https://github.com/tx7do/go-utils/tree/16b6a884f7f3cd1a0e529b4db7a2eccd354af020/password",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/go-utils",
+      "Subdir": "password",
+      "Hash": "16b6a884f7f3cd1a0e529b4db7a2eccd354af020",
+      "Ref": "refs/tags/password/v0.0.2"
+    },
+    "sum": "h1:9zQhPgLefoZQjc8VCevY11rZAVzXCBuXBwf/1GR3yP4=",
+    "go_mod_sum": "h1:w5i/vuy8QYtqQGXkweltzjrvJxtUH7rEBzvwj59Lx8o=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/go-wind-toolkit/protoc-gen-go-redact",
+    "version": "v0.0.0-20260831125122-5bb4931991b2",
+    "purpose": "生成敏感字段脱敏方法及其运行时",
+    "license": "Apache-2.0",
+    "license_file": "LICENSE",
+    "license_sha256": "65a50dadfb4ab4f8f2c4136234166e4fe50c9b01472186d33b9c325cb303d266",
+    "source": "https://github.com/tx7do/go-wind-toolkit/tree/5bb4931991b2f4f559cede7ff534227624835a95/protoc-gen-go-redact",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/go-wind-toolkit",
+      "Subdir": "protoc-gen-go-redact",
+      "Hash": "5bb4931991b2f4f559cede7ff534227624835a95"
+    },
+    "sum": "h1:ySk000XN3lMJYPRBS12QKHgZkLAxnl68iCpqLKDGSRw=",
+    "go_mod_sum": "h1:6pZHTHo8t6GjYu8fEAJr/OTSEUCVn7ai6oCvVjRC+tY=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/kratos-authn",
+    "version": "v1.1.11",
+    "purpose": "认证身份抽象",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "7ae9a33952d4d71ba84d64efb5e35d24cdab267f9a88346af38f8c670db81e3c",
+    "source": "https://github.com/tx7do/kratos-authn/tree/356e3365ccc057795608c81e7b8bb2bf9092ada9",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/kratos-authn",
+      "Hash": "356e3365ccc057795608c81e7b8bb2bf9092ada9",
+      "Ref": "refs/tags/v1.1.11"
+    },
+    "sum": "h1:D8MPFjhcnGLf98hMmti89MfCLTMhWne5O9b4N2TKBqc=",
+    "go_mod_sum": "h1:9VSLu7MgL7ZHjH9NcMYlCpjlgOHLZWS1Xfx9omVY8/w=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/kratos-authn/engine/jwt",
+    "version": "v1.1.11",
+    "purpose": "JWT 认证引擎",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "7ae9a33952d4d71ba84d64efb5e35d24cdab267f9a88346af38f8c670db81e3c",
+    "source": "https://github.com/tx7do/kratos-authn/tree/8dbdb1d9bf393efd543b7069d632700dbb2d152e/engine/jwt",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/kratos-authn",
+      "Subdir": "engine/jwt",
+      "Hash": "8dbdb1d9bf393efd543b7069d632700dbb2d152e",
+      "Ref": "refs/tags/engine/jwt/v1.1.11"
+    },
+    "sum": "h1:/oe8UM1sceyv3OY4SwF2IQAUDN1J2BRAse17jAKf/SM=",
+    "go_mod_sum": "h1:2wR2o9oKHFb2op0Ypn8VM6iO9C/ZPzGm4U1kXXgB72w=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/kratos-authz",
+    "version": "v1.1.8",
+    "purpose": "授权抽象",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "7ae9a33952d4d71ba84d64efb5e35d24cdab267f9a88346af38f8c670db81e3c",
+    "source": "https://github.com/tx7do/kratos-authz/tree/1248d2f2b0b312f2de53dc3a0f0538acd5fdf875",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/kratos-authz",
+      "Hash": "1248d2f2b0b312f2de53dc3a0f0538acd5fdf875",
+      "Ref": "refs/tags/v1.1.8"
+    },
+    "sum": "h1:cO010t/6A0/YKj0HK/yTyjyG23SAs+HNJJAgGV5j1WI=",
+    "go_mod_sum": "h1:kjANoQ+HDzf0PWYJNoKptp4Yu7YfZ6r5TtYjshbksD0=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/kratos-authz/engine/casbin",
+    "version": "v1.1.12",
+    "purpose": "Casbin 授权适配",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "7ae9a33952d4d71ba84d64efb5e35d24cdab267f9a88346af38f8c670db81e3c",
+    "source": "https://github.com/tx7do/kratos-authz/tree/dbf7f130fd464a13a036a578c5038aad4d0f610c/engine/casbin",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/kratos-authz",
+      "Subdir": "engine/casbin",
+      "Hash": "dbf7f130fd464a13a036a578c5038aad4d0f610c",
+      "Ref": "refs/tags/engine/casbin/v1.1.12"
+    },
+    "sum": "h1:p42kLY2sjvQXBgEuM5a2FpTZ5ZnR4oQDA7LyGDkrHa8=",
+    "go_mod_sum": "h1:u5K/qrua0FdG4H/bu8NsUobd+Si/Y5RIlbBqeQ1T2qs=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/kratos-authz/middleware",
+    "version": "v1.1.13",
+    "purpose": "授权中间件",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "7ae9a33952d4d71ba84d64efb5e35d24cdab267f9a88346af38f8c670db81e3c",
+    "source": "https://github.com/tx7do/kratos-authz/tree/dbf7f130fd464a13a036a578c5038aad4d0f610c/middleware",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/kratos-authz",
+      "Subdir": "middleware",
+      "Hash": "dbf7f130fd464a13a036a578c5038aad4d0f610c",
+      "Ref": "refs/tags/middleware/v1.1.13"
+    },
+    "sum": "h1:f0kngtboah2zSnNvhTYxvZhacGLHPpYb+EeRNjPNxH4=",
+    "go_mod_sum": "h1:WYJL/rPpv38JR6XuPmZiPA50bi5WyxtO50o1RdodCS4=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/kratos-bootstrap/api",
+    "version": "v0.0.45",
+    "purpose": "启动配置 protobuf 模型",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "f857d10bf55bbb970be4444a2471e49f87758aa7e675805aa8f5ba928261e6e9",
+    "source": "https://github.com/tx7do/kratos-bootstrap/tree/73c769acfaf7d22fbf4c3d17bdb4525e35a0d980/api",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/kratos-bootstrap",
+      "Subdir": "api",
+      "Hash": "73c769acfaf7d22fbf4c3d17bdb4525e35a0d980",
+      "Ref": "refs/tags/api/v0.0.45"
+    },
+    "sum": "h1:r+SPRi6E6o9m7RibezGRdO598zlnFvYUK4jtAsTGt20=",
+    "go_mod_sum": "h1:p95OtykkiLNcN7CHHjIjb1IhMvJshhxxpYI4mNI4dxY=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/kratos-bootstrap/bootstrap",
+    "version": "v0.1.17",
+    "purpose": "服务启动与依赖装配",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "f857d10bf55bbb970be4444a2471e49f87758aa7e675805aa8f5ba928261e6e9",
+    "source": "https://github.com/tx7do/kratos-bootstrap/tree/f9a881a1e0b7d577aa7e998c481d133750d3145e/bootstrap",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/kratos-bootstrap",
+      "Subdir": "bootstrap",
+      "Hash": "f9a881a1e0b7d577aa7e998c481d133750d3145e",
+      "Ref": "refs/tags/bootstrap/v0.1.17"
+    },
+    "sum": "h1:OR6T5ik90XoJJ6uGuVrnl4glkkkmodeqQxyi6nUZOGE=",
+    "go_mod_sum": "h1:TAmHqyYOTtCUs0RWyLntaE5NFOMH4QR9+P1qNbFA5Do=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/kratos-bootstrap/cache/redis",
+    "version": "v0.1.2",
+    "purpose": "Redis 客户端装配",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "f857d10bf55bbb970be4444a2471e49f87758aa7e675805aa8f5ba928261e6e9",
+    "source": "https://github.com/tx7do/kratos-bootstrap/tree/28be66c6172f15d08a1f5a50463a6fe2522ae7c8/cache/redis",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/kratos-bootstrap",
+      "Subdir": "cache/redis",
+      "Hash": "28be66c6172f15d08a1f5a50463a6fe2522ae7c8",
+      "Ref": "refs/tags/cache/redis/v0.1.2"
+    },
+    "sum": "h1:J/gCUVDYjF+HkVgYYbkvbA312aNycxwh4flnKZjlHnE=",
+    "go_mod_sum": "h1:dhkt4frolJaoWUc9j166+crBPJAuWcYxSeMREXpxyDM=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/kratos-bootstrap/logger",
+    "version": "v0.1.3",
+    "purpose": "日志装配",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "f857d10bf55bbb970be4444a2471e49f87758aa7e675805aa8f5ba928261e6e9",
+    "source": "https://github.com/tx7do/kratos-bootstrap/tree/28be66c6172f15d08a1f5a50463a6fe2522ae7c8/logger",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/kratos-bootstrap",
+      "Subdir": "logger",
+      "Hash": "28be66c6172f15d08a1f5a50463a6fe2522ae7c8",
+      "Ref": "refs/tags/logger/v0.1.3"
+    },
+    "sum": "h1:nqKlP9rx6hhRpCMGt4eOvCl/ulWFpiFdguIsN7lFBv8=",
+    "go_mod_sum": "h1:jRQ68r97wTwXtYXo2ewTeUHaHWOytj0bYRvUsPH2fcE=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/kratos-bootstrap/rpc",
+    "version": "v0.1.3",
+    "purpose": "RPC 客户端装配",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "f857d10bf55bbb970be4444a2471e49f87758aa7e675805aa8f5ba928261e6e9",
+    "source": "https://github.com/tx7do/kratos-bootstrap/tree/d20307d6dd914043c261d37a132e71b21b9acffd/rpc",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/kratos-bootstrap",
+      "Subdir": "rpc",
+      "Hash": "d20307d6dd914043c261d37a132e71b21b9acffd",
+      "Ref": "refs/tags/rpc/v0.1.3"
+    },
+    "sum": "h1:B/aifjU4VMWH+R1nqwoQhdSblO9N1jvtfP05SdKQEGA=",
+    "go_mod_sum": "h1:BoWr7//y/2lIgEhgCp4sxNxGJ0U6GqWxN4FoyTTxpHw=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/kratos-bootstrap/transport/asynq",
+    "version": "v0.0.7",
+    "purpose": "Asynq 启动配置",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "f857d10bf55bbb970be4444a2471e49f87758aa7e675805aa8f5ba928261e6e9",
+    "source": "https://github.com/tx7do/kratos-bootstrap/tree/28be66c6172f15d08a1f5a50463a6fe2522ae7c8/transport/asynq",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/kratos-bootstrap",
+      "Subdir": "transport/asynq",
+      "Hash": "28be66c6172f15d08a1f5a50463a6fe2522ae7c8",
+      "Ref": "refs/tags/transport/asynq/v0.0.7"
+    },
+    "sum": "h1:aB5+3tghb1+/BrJm1/p6OH41PM9A1Hx29tj5Nr4/stU=",
+    "go_mod_sum": "h1:7l6AGBGDF6r1r8KX/k92zZlNNUT7tH+nv0SWtPFOGec=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/kratos-bootstrap/transport/sse",
+    "version": "v0.0.5",
+    "purpose": "SSE 启动配置",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "f857d10bf55bbb970be4444a2471e49f87758aa7e675805aa8f5ba928261e6e9",
+    "source": "https://github.com/tx7do/kratos-bootstrap/tree/28be66c6172f15d08a1f5a50463a6fe2522ae7c8/transport/sse",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/kratos-bootstrap",
+      "Subdir": "transport/sse",
+      "Hash": "28be66c6172f15d08a1f5a50463a6fe2522ae7c8",
+      "Ref": "refs/tags/transport/sse/v0.0.5"
+    },
+    "sum": "h1:gO6zSUecvt4mbHY/bUFng5qosdv6ipVxw8sKqbE4iaM=",
+    "go_mod_sum": "h1:Pnd2UnP1C4Lj+5ZORmAYAh00aU3pTHjjN3wdJNHCbNA=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/kratos-transport/broker",
+    "version": "v1.3.3",
+    "purpose": "消息 broker 抽象",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "b74a8005537dea5a4df9ebe77d26ed6e104a46333389f302cb4409775b1e0dba",
+    "source": "https://github.com/tx7do/kratos-transport/tree/f3c8d16d098db53f0b55601d5537c76beb51364d/broker",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/kratos-transport",
+      "Subdir": "broker",
+      "Hash": "f3c8d16d098db53f0b55601d5537c76beb51364d",
+      "Ref": "refs/tags/broker/v1.3.3"
+    },
+    "sum": "h1:5DodrQf8JW0jHOdnObHLgE1d9wLziv5qKUtsD4cTzXU=",
+    "go_mod_sum": "h1:fAV13/x6/LJltwwg9Ht0gtxeNZ6MfJlMVmyidAHszMI=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/kratos-transport/transport/asynq",
+    "version": "v1.3.14",
+    "purpose": "Asynq transport",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "b74a8005537dea5a4df9ebe77d26ed6e104a46333389f302cb4409775b1e0dba",
+    "source": "https://github.com/tx7do/kratos-transport/tree/035b95cc82b583141c560a093f422f3509a8d183/transport/asynq",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/kratos-transport",
+      "Subdir": "transport/asynq",
+      "Hash": "035b95cc82b583141c560a093f422f3509a8d183",
+      "Ref": "refs/tags/transport/asynq/v1.3.14"
+    },
+    "sum": "h1:NBnh9Nm8qVJI1AoALCLakoVTvvzu/hqZnII6QsoWX1g=",
+    "go_mod_sum": "h1:I1qqHw3mOwy7CdE+eZDApRw2QR+bWbez8PbxrODrKaQ=",
+    "service_reachable": true
+  },
+  {
+    "path": "github.com/tx7do/kratos-transport/transport/sse",
+    "version": "v1.3.8",
+    "purpose": "SSE transport",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "b74a8005537dea5a4df9ebe77d26ed6e104a46333389f302cb4409775b1e0dba",
+    "source": "https://github.com/tx7do/kratos-transport/tree/a695baf9a4babfee13a057072fb2b1fed4842d62/transport/sse",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/tx7do/kratos-transport",
+      "Subdir": "transport/sse",
+      "Hash": "a695baf9a4babfee13a057072fb2b1fed4842d62",
+      "Ref": "refs/tags/transport/sse/v1.3.8"
+    },
+    "sum": "h1:w38AlSYjfQnCvrpZbH6X13Rv0pB1c9qMk7sqkT5gHqE=",
+    "go_mod_sum": "h1:2luD0/3iS4gh9dWv3F3o/75/TbV302NN4mjkV1jLT1w=",
+    "service_reachable": true
+  },
+  {
+    "path": "go.einride.tech/aip",
+    "version": "v0.86.3",
+    "purpose": "API 过滤/AIP 语义辅助",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "cdf153f8e94703f8593ebd59268a6dd717cc7ab16f0fe0838537a0bce175ccdc",
+    "source": "https://github.com/einride/aip-go/tree/688b95e81d68b5cadd41fd03aa5f0ed56e2a1996",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/einride/aip-go",
+      "Hash": "688b95e81d68b5cadd41fd03aa5f0ed56e2a1996",
+      "Ref": "refs/tags/v0.86.3"
+    },
+    "sum": "h1:jg80Ec4XBPYg1i7avzrl3MJol/dUwmMMLHtcmEMyxgM=",
+    "go_mod_sum": "h1:dZuN/0sXeoscfWqsW8QLcLrGZdvsCC1B2R2CZ4kHmao=",
+    "service_reachable": true
+  },
+  {
+    "path": "go.opentelemetry.io/otel/trace",
+    "version": "v1.46.0",
+    "purpose": "链路上下文",
+    "license": "Apache-2.0",
+    "license_file": "LICENSE",
+    "license_sha256": "1ae07514be1d7bb33f0698f8d91fb51b8b9fe1463157ec1c72081a49b9bc6f40",
+    "source": "https://github.com/open-telemetry/opentelemetry-go/tree/58db4c898f5b5594f8ba78f156475bf48486e2f2/trace",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/open-telemetry/opentelemetry-go",
+      "Subdir": "trace",
+      "Hash": "58db4c898f5b5594f8ba78f156475bf48486e2f2",
+      "Ref": "refs/tags/trace/v1.46.0"
+    },
+    "sum": "h1:OULy7ccdJnZtJ0UDYFOIGaCmiWzJ8Vi2G/Rsu60qs1c=",
+    "go_mod_sum": "h1:J7GAXweO77XSFkB/rmAqk9D6ihszhFjLU+d9WuUxDLI=",
+    "service_reachable": true
+  },
+  {
+    "path": "golang.org/x/crypto",
+    "version": "v0.56.0",
+    "purpose": "HKDF/密码学辅助",
+    "license": "BSD-3-Clause",
+    "license_file": "LICENSE",
+    "license_sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+    "source": "https://go.googlesource.com/crypto/+/86efde54dc7069251a8b007026c500d28e4239ce",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://go.googlesource.com/crypto",
+      "Hash": "86efde54dc7069251a8b007026c500d28e4239ce",
+      "Ref": "refs/tags/v0.56.0"
+    },
+    "sum": "h1:GUh5Ii4J5jtcseSMiRqr1jXCNHoxjeV9Fmekc2oLy6Y=",
+    "go_mod_sum": "h1:OMW5y6CY9l38uPLmxU6l6pwcXp1obtLo3e6gT7gQR2I=",
+    "service_reachable": true
+  },
+  {
+    "path": "golang.org/x/net",
+    "version": "v0.58.0",
+    "purpose": "publicsuffix 等网络辅助",
+    "license": "BSD-3-Clause",
+    "license_file": "LICENSE",
+    "license_sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+    "source": "https://go.googlesource.com/net/+/acc78e0d2b2c855c0c4fbdcfe5f42a9e3d0f9778",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://go.googlesource.com/net",
+      "Hash": "acc78e0d2b2c855c0c4fbdcfe5f42a9e3d0f9778",
+      "Ref": "refs/tags/v0.58.0"
+    },
+    "sum": "h1:ynWG7rqYi4ccpTEuPZ2QGWHktVEM9DMCj9yzDE0Q7To=",
+    "go_mod_sum": "h1:YwCddHnFlT7eLQqVprV19OnhLGtc5xOKgE0RyqgfWAU=",
+    "service_reachable": true
+  },
+  {
+    "path": "google.golang.org/genproto",
+    "version": "v0.0.0-20260908043556-f8649ddbbfe6",
+    "purpose": "Google 公共 protobuf 模型",
+    "license": "Apache-2.0",
+    "license_file": "LICENSE",
+    "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "source": "https://github.com/googleapis/go-genproto/tree/f8649ddbbfe6e76f58061029cf4e6a13f77a23bf",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/googleapis/go-genproto",
+      "Hash": "f8649ddbbfe6e76f58061029cf4e6a13f77a23bf"
+    },
+    "sum": "h1:OcDDEHV1vAlW4F6JleIWQbShOUNy2SD/cWDKH+or7uw=",
+    "go_mod_sum": "h1:JfZ1Hyx5mAJgX/ip0vEicmPvzE6rIrbacB7rHMfjD7Q=",
+    "service_reachable": true
+  },
+  {
+    "path": "google.golang.org/genproto/googleapis/api",
+    "version": "v0.0.0-20260908043556-f8649ddbbfe6",
+    "purpose": "Google API 注解/HTTP 模型",
+    "license": "Apache-2.0",
+    "license_file": "LICENSE",
+    "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "source": "https://github.com/googleapis/go-genproto/tree/f8649ddbbfe6e76f58061029cf4e6a13f77a23bf/googleapis/api",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/googleapis/go-genproto",
+      "Subdir": "googleapis/api",
+      "Hash": "f8649ddbbfe6e76f58061029cf4e6a13f77a23bf"
+    },
+    "sum": "h1:O4Tjo2vlGeGM3+tNgwJrGj5fQHO2V71gDkFqbm328C8=",
+    "go_mod_sum": "h1:r4KD2hOq82JBWpTWkJ9NZLf6EwmRvAPIFmk7hPNtd+0=",
+    "service_reachable": true
+  },
+  {
+    "path": "google.golang.org/grpc",
+    "version": "v1.83.2",
+    "purpose": "gRPC 运行时",
+    "license": "Apache-2.0",
+    "license_file": "LICENSE",
+    "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "source": "https://github.com/grpc/grpc-go/tree/030ee8becb20ce4315d6bf2dfa26bdd876169dc4",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/grpc/grpc-go",
+      "Hash": "030ee8becb20ce4315d6bf2dfa26bdd876169dc4",
+      "Ref": "refs/tags/v1.83.2"
+    },
+    "sum": "h1:EManeRomTObA0BU7I8vXgg/78uE5MJ9M8B39EX2WscU=",
+    "go_mod_sum": "h1:YPI1hK3kDked6iHvgX3tR0y+nX/qpMFKhPgFsokw1S8=",
+    "service_reachable": true
+  },
+  {
+    "path": "google.golang.org/protobuf",
+    "version": "v1.36.12",
+    "purpose": "protobuf/protojson 运行时",
+    "license": "BSD-3-Clause",
+    "license_file": "LICENSE",
+    "license_sha256": "4835612df0098ca95f8e7d9e3bffcb02358d435dbb38057c844c99d7f725eb20",
+    "source": "https://go.googlesource.com/protobuf/+/cdd4c5f7406e82462949c7a65defa9f3029c162d",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://go.googlesource.com/protobuf",
+      "Hash": "cdd4c5f7406e82462949c7a65defa9f3029c162d",
+      "Ref": "refs/tags/v1.36.12"
+    },
+    "sum": "h1:pJOKDDOyeXErUroCihFAd5LQuwXBSpVnKGrj5o/fwxc=",
+    "go_mod_sum": "h1:HTf+CrKn2C3g5S8VImy6tdcUvCska2kB7j23XfzDpco=",
+    "service_reachable": true
+  },
+  {
+    "path": "modernc.org/sqlite",
+    "version": "v1.58.0",
+    "purpose": "SQLite 仓储测试夹具",
+    "license": "BSD-3-Clause；内含 SQLite public domain、sqlite-vec MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "c6fe05491a60ae13bcd223088d2705e36dede24e5587226231d2459ada5c4822",
+    "source": "https://gitlab.com/cznic/sqlite/-/tree/722282f38b49191a4e24569eeac960bc033bd8f0",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://gitlab.com/cznic/sqlite",
+      "Hash": "722282f38b49191a4e24569eeac960bc033bd8f0",
+      "Ref": "refs/tags/v1.58.0"
+    },
+    "sum": "h1:38u40/bwkfM7f0Myhosl+SEMltSDxnGdQf8o6Kjmys0=",
+    "go_mod_sum": "h1:rsD2CckafgObKC4DhBlGBf+RiHxkc3hINGt1Xw32tVY=",
+    "service_reachable": false
+  }
+]

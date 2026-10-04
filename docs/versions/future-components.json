@@ -1,0 +1,229 @@
+{
+  "schema": 1,
+  "task": "M0-12",
+  "observed_at": "2026-10-04",
+  "future_components": [
+    {
+      "name": "lego",
+      "module": "github.com/go-acme/lego/v5",
+      "version": "v5.5.2",
+      "commit": "452dc82113609488fb680acf8fc72712b1794f8d",
+      "commit_time": "2026-09-23T10:54:14Z",
+      "repository": "https://github.com/go-acme/lego",
+      "source_url": "https://proxy.golang.org/github.com/go-acme/lego/v5/@v/v5.5.2.zip",
+      "source_verification": {
+        "module_sum": "h1:SJ5cMZDoyg5hB6tYpZoFcwgzkJVJI1yu5f0N8gAEeVs=",
+        "go_mod_sum": "h1:d6S2VCJAVcPBSGAy+diFoCZbvfWo80tt0ZPSXDiq6PM=",
+        "zip_sha256": "5af4155c8716f1e9abc5b8d641502cab9ddc548742bd7db5ecfac7bfb85d1273",
+        "go_mod_sha256": "bbad4d92aeeb16cdb801adf72fab44bc4ddeac7534a9a0295c66c301ab05519c",
+        "sumdb": "sum.golang.org",
+        "method": "go mod download -json exact-version with GOTOOLCHAIN=local"
+      },
+      "license": {
+        "expression": "MIT",
+        "file": "LICENSE",
+        "url": "https://github.com/go-acme/lego/blob/452dc82113609488fb680acf8fc72712b1794f8d/LICENSE",
+        "sha256": "bf12923e71046c564f4163c00c3aa6b3581b51858f099a035f5baf2216addf6e"
+      },
+      "go_minimum": "1.26.0",
+      "target_platform": "source; target linux/amd64, development darwin/arm64; not built/integrated",
+      "status": "selected_for_later_integration_not_linked",
+      "first_use_milestone": "M6-06",
+      "notes": "ACME/DNS-01 SDK; no pre-existing project version is replaced. Go 1.26.4 satisfies v5.5.2 minimum; no DNS writes or ACME integration performed.",
+      "release_published_at": "2026-09-23T11:41:29Z"
+    },
+    {
+      "name": "garble",
+      "module": "mvdan.cc/garble",
+      "version": "v0.17.0",
+      "commit": "39c484d3007e9a608ac8692dab0b9bb5f71dfc2a",
+      "commit_time": "2026-07-26T15:06:11Z",
+      "repository": "https://github.com/burrowers/garble",
+      "source_url": "https://proxy.golang.org/mvdan.cc/garble/@v/v0.17.0.zip",
+      "source_verification": {
+        "module_sum": "h1:XJ6jJhlT8HTEU9Dd02nLDUciuyPDXGRopwy/Cuoo/0M=",
+        "go_mod_sum": "h1:LooTuz3tMwLVoqYPdt3aFxU75PC1lkrrRmUI+wqtmjs=",
+        "zip_sha256": "9c7a068ddf32f22a7d2eea8a0dddbfe5fa210d894fd21a80d2dd797d0d006d50",
+        "go_mod_sha256": "2705a482f9e25202d09398f3c6188e29c67f3755121cee70405be54a60b47c3b",
+        "sumdb": "sum.golang.org",
+        "method": "go mod download -json exact-version with GOTOOLCHAIN=local"
+      },
+      "license": {
+        "expression": "BSD-3-Clause",
+        "file": "LICENSE",
+        "url": "https://github.com/burrowers/garble/blob/39c484d3007e9a608ac8692dab0b9bb5f71dfc2a/LICENSE",
+        "sha256": "3b082048a13c3d08bf940f751480367789dbc0032a8e7f26a85163003b600209"
+      },
+      "go_minimum": "1.26.2",
+      "target_platform": "source; target linux/amd64, development darwin/arm64; not built/integrated",
+      "status": "selected_for_later_integration_not_linked",
+      "first_use_milestone": "M9-04, M9-05",
+      "notes": "v0.17.0 supports Go 1.26. Do not select v0.18.0: it drops Go 1.26 and requires 1.27. No obfuscated build claimed.",
+      "release_published_at": "2026-07-26T15:08:04Z",
+      "compatibility_source": "https://github.com/burrowers/garble/releases/tag/v0.17.0",
+      "tag_verification": {
+        "provider": "GitHub API",
+        "verified": true,
+        "reason": "valid",
+        "tag_object": "d7ab77e938860e8155fef0632e39f98dc1ff68f7"
+      }
+    },
+    {
+      "name": "ip2region Go binding",
+      "module": "github.com/lionsoul2014/ip2region/binding/golang",
+      "version": "v0.0.0-20260901011515-c1a1fc7d5941",
+      "commit": "c1a1fc7d5941760db3f8431dc05c48cf7f0e30a1",
+      "commit_time": "2026-09-01T01:15:15Z",
+      "repository": "https://github.com/lionsoul2014/ip2region",
+      "source_url": "https://proxy.golang.org/github.com/lionsoul2014/ip2region/binding/golang/@v/v0.0.0-20260901011515-c1a1fc7d5941.zip",
+      "source_verification": {
+        "module_sum": "h1:knKngPOsucH2kLIbCzq1FzD+pTGyDk6YictcVFU1uGE=",
+        "go_mod_sum": "h1:sj5LMpsqB4IWdwIrcmmBJM6m+rW/uOQLSGUPhKkqdh8=",
+        "zip_sha256": "114464bfaf2fefe74955ea087b8816a68092edec83e6bfba070125ac3dcb0f7e",
+        "go_mod_sha256": "b9316d651ec359a722e39c71d222871a2a0ded97971b8f35c5a986bae7fee098",
+        "sumdb": "sum.golang.org",
+        "method": "go mod download -json exact-version with GOTOOLCHAIN=local"
+      },
+      "license": {
+        "expression": "Apache-2.0 OR MIT",
+        "file": "binding/golang/LICENSE.md",
+        "url": "https://github.com/lionsoul2014/ip2region/blob/c1a1fc7d5941760db3f8431dc05c48cf7f0e30a1/binding/golang/LICENSE.md",
+        "sha256": "4416735adc725546aea1d352879eac20932e76bc3050a4c81ec9fa6a3a3a125c"
+      },
+      "go_minimum": "1.18",
+      "target_platform": "source; target linux/amd64, development darwin/arm64; not built/integrated",
+      "status": "selected_for_later_integration_not_linked",
+      "first_use_milestone": "M3-02 (geo artifacts/capabilities), M7-01/M7-05 (matching)",
+      "notes": "Repository v3.18.0 is not a /v3 module tag. Pin the binding submodule at its commit-derived pseudo-version. Select Apache-2.0 per specification and retain complete Apache/MIT license notices.",
+      "repository_release": "v3.18.0",
+      "selected_license": "Apache-2.0",
+      "release_published_at": "2026-09-08T01:41:37Z"
+    },
+    {
+      "name": "go-elasticsearch",
+      "module": "github.com/elastic/go-elasticsearch/v9",
+      "version": "v9.5.2",
+      "commit": "3057ff1608d6fb9b88efe1f550dfd953b720c0d0",
+      "commit_time": "2026-09-01T10:03:51Z",
+      "repository": "https://github.com/elastic/go-elasticsearch",
+      "source_url": "https://proxy.golang.org/github.com/elastic/go-elasticsearch/v9/@v/v9.5.2.zip",
+      "source_verification": {
+        "module_sum": "h1:+SnIMDLdfSSS+hIp2CZDQNUQZKd5JuViG3yGvJkrgA0=",
+        "go_mod_sum": "h1:EbZnYlTlbhNqRt98YW+QSM2SEKplN5o8J+G6d9STOVo=",
+        "zip_sha256": "348745eee5ba4dc09d8886f5c33cd5ca6f41c6b1461d2a0d4dce48263dd3471f",
+        "go_mod_sha256": "bf2bddeb69b28589eb46dcc7e547fe6fd753e1bcbc72bc00b5d71dc02453bb31",
+        "sumdb": "sum.golang.org",
+        "method": "go mod download -json exact-version with GOTOOLCHAIN=local"
+      },
+      "license": {
+        "expression": "Apache-2.0",
+        "file": "LICENSE",
+        "url": "https://github.com/elastic/go-elasticsearch/blob/3057ff1608d6fb9b88efe1f550dfd953b720c0d0/LICENSE",
+        "sha256": "51a94a9e94d814050a24af93bd0ea7a70aa3ebe766a7b2b367d4ef46763f8e48"
+      },
+      "go_minimum": "1.25",
+      "target_platform": "source; target linux/amd64, development darwin/arm64; not built/integrated",
+      "status": "selected_for_later_integration_not_linked",
+      "first_use_milestone": "M3-06 (metrics), M3-07 (API Key lifecycle), M8 (queries/ILM)",
+      "notes": "ES 9.5 client v9.5.2 matches the fixed ES 9.5.4 minor. Upstream README promises same/newer minor compatibility; no integration claim.",
+      "compatibility_source": "https://github.com/elastic/go-elasticsearch/blob/3057ff1608d6fb9b88efe1f550dfd953b720c0d0/README.md#compatibility"
+    },
+    {
+      "name": "ip2region IPv4 data",
+      "version": "v3.18.0@c1a1fc7d5941760db3f8431dc05c48cf7f0e30a1",
+      "repository_release": "v3.18.0",
+      "commit": "c1a1fc7d5941760db3f8431dc05c48cf7f0e30a1",
+      "source_url": "https://raw.githubusercontent.com/lionsoul2014/ip2region/c1a1fc7d5941760db3f8431dc05c48cf7f0e30a1/data/ip2region_v4.xdb",
+      "sha256": "8e31bbdccb5bf21028af10592d4312ec975da0bffa108c0c5d862a12190f9ad3",
+      "bytes": 11122036,
+      "git_blob_sha1": "c3d5915c69816dd3474943f0c826dcc2fd9aa562",
+      "git_blob_verified_against_release_tree": true,
+      "xdb_schema": 3,
+      "ip_version": 4,
+      "xdb_created_at": "2026-08-28T04:43:01+00:00",
+      "data_last_commit": "7e4c5b6761451c734db51e2b0652219ffc1aba36",
+      "data_last_commit_at": "2026-08-28T04:44:20Z",
+      "release_published_at": "2026-09-08T01:41:37Z",
+      "license": {
+        "expression": "Apache-2.0 OR MIT",
+        "selected": "Apache-2.0",
+        "file": "LICENSE.md",
+        "url": "https://github.com/lionsoul2014/ip2region/blob/c1a1fc7d5941760db3f8431dc05c48cf7f0e30a1/LICENSE.md",
+        "sha256": "fe01f2f8fcaafac539154e6aa80b0b7f8af54e01dc4d52322f72971991c6280e",
+        "scope": "Public dataset distributed inside the fixed repository; no separate data license or paid dataset selected."
+      },
+      "status": "downloaded_and_hash_header_verified_not_integrated",
+      "first_use_milestone": "M3-02; M7-01/M7-05",
+      "update_mechanism": "Upstream public data updates irregularly. Pin reviewed commit+SHA256, distribute as versioned artifacts; Agent validates hashes and omits missing/invalid geo capabilities (R-CC-06). No runtime floating latest or commercial data selected.",
+      "update_source": "https://github.com/lionsoul2014/ip2region/blob/c1a1fc7d5941760db3f8431dc05c48cf7f0e30a1/README.md#xdb-update"
+    },
+    {
+      "name": "ip2region IPv6 data",
+      "version": "v3.18.0@c1a1fc7d5941760db3f8431dc05c48cf7f0e30a1",
+      "repository_release": "v3.18.0",
+      "commit": "c1a1fc7d5941760db3f8431dc05c48cf7f0e30a1",
+      "source_url": "https://raw.githubusercontent.com/lionsoul2014/ip2region/c1a1fc7d5941760db3f8431dc05c48cf7f0e30a1/data/ip2region_v6.xdb",
+      "sha256": "939f6b46bd2b8bec3cf7c5ceb8ba782266ae9b1f35b5ba7916700dec0b7506ed",
+      "bytes": 37277813,
+      "git_blob_sha1": "15002d535f31336cc556b672a617186c827ea14c",
+      "git_blob_verified_against_release_tree": true,
+      "xdb_schema": 3,
+      "ip_version": 6,
+      "xdb_created_at": "2026-08-14T05:38:41+00:00",
+      "data_last_commit": "85a4f87cb9d6f59f153b316d953f0ae43867adfc",
+      "data_last_commit_at": "2026-08-14T05:40:37Z",
+      "release_published_at": "2026-09-08T01:41:37Z",
+      "license": {
+        "expression": "Apache-2.0 OR MIT",
+        "selected": "Apache-2.0",
+        "file": "LICENSE.md",
+        "url": "https://github.com/lionsoul2014/ip2region/blob/c1a1fc7d5941760db3f8431dc05c48cf7f0e30a1/LICENSE.md",
+        "sha256": "fe01f2f8fcaafac539154e6aa80b0b7f8af54e01dc4d52322f72971991c6280e",
+        "scope": "Public dataset distributed inside the fixed repository; no separate data license or paid dataset selected."
+      },
+      "status": "downloaded_and_hash_header_verified_not_integrated",
+      "first_use_milestone": "M3-02; M7-01/M7-05",
+      "update_mechanism": "Upstream public data updates irregularly. Pin reviewed commit+SHA256, distribute as versioned artifacts; Agent validates hashes and omits missing/invalid geo capabilities (R-CC-06). No runtime floating latest or commercial data selected.",
+      "update_source": "https://github.com/lionsoul2014/ip2region/blob/c1a1fc7d5941760db3f8431dc05c48cf7f0e30a1/README.md#xdb-update"
+    },
+    {
+      "name": "IPtoASN combined IPv4/IPv6 data",
+      "version": "snapshot-2026-10-04T14:37:49Z",
+      "source_url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+      "sha256": "ad7e82d36e00b8b7335690a39733c988cbb1363ab469f05b2694e39250fad0f1",
+      "uncompressed_sha256": "48cdcd28efdce4b4c288b38697bdf032a8f9317e203d65753e96bf66e4adb19a",
+      "bytes": 9002497,
+      "lines": 721997,
+      "http_last_modified": "Sun, 04 Oct 2026 14:37:49 GMT",
+      "gzip_created_at": "2026-10-04T14:37:49+00:00",
+      "retrieved_at": "2026-10-04T15:53:25.405913+00:00",
+      "license": {
+        "expression": "PDDL-1.0",
+        "declaration_url": "https://iptoasn.com/",
+        "declaration_html_sha256": "5c603f692dd16d48576d37f99df344fd374ae7c96a48b3360190f56a74049319",
+        "license_url": "https://opendatacommons.org/licenses/pddl/1-0/",
+        "license_html_sha256": "d482b3e685c940170cea889e2f8700d2b11484b9dbd6df4c3d781f0c70c9253a"
+      },
+      "status": "downloaded_gzip_hash_and_all_tsv_ranges_verified_not_integrated",
+      "first_use_milestone": "M3-02; M7-01/M7-05",
+      "upstream_update_interval": "hourly, as declared on iptoasn.com",
+      "source_reproducibility": "The official URL is mutable and does not identify an archived version. SHA256 locks this downloaded snapshot. Retain these exact bytes in the future artifact store before first integration. Later contents with a different hash are a new data version.",
+      "update_mechanism": "Obtain centrally, validate gzip/TSV and record date+SHA256; distribute a versioned artifact. Agent validates before advertising geo.asn. Do not silently overwrite locked bytes from the mutable URL.",
+      "rows_by_ip_version": {
+        "4": 538645,
+        "6": 183352
+      },
+      "non_iso_country_labels": {
+        "None": 140412,
+        "Unknown": 5257
+      },
+      "data_caveat": "Country column includes upstream None/Unknown placeholders; retain the raw dataset and define explicit unknown handling at first integration. Do not invent ISO country codes."
+    }
+  ],
+  "verification_boundaries": [
+    "No project go.mod/go.sum edits",
+    "No downloaded code executed or built",
+    "No cloud/load-test connections",
+    "Go modules verified through sum.golang.org; data hashes recorded; first-use integration remains deferred"
+  ]
+}

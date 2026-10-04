@@ -33,7 +33,7 @@ container_id=$(docker run -d --rm --publish 127.0.0.1::5432 \
   --env POSTGRES_DB=cdn_go_migrate_dev \
   --env POSTGRES_USER=cdn_go_migrate_dev \
   --env POSTGRES_PASSWORD=Test-only-migration-development-password \
-  postgres:17-alpine)
+  postgres:17.11-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24)
 port=$(docker port "$container_id" 5432/tcp)
 case "$port" in
   127.0.0.1:*) port=${port#127.0.0.1:} ;;

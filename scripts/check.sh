@@ -11,6 +11,9 @@ run() {
   "$@"
 }
 
+run ./scripts/check-versions.sh
+run python3 -m unittest discover -s scripts/tests -v
+run python3 scripts/check-test-images.py
 run make build
 run ./scripts/check-build.sh
 run go -C backend build ./...

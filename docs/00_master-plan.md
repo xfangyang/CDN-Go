@@ -1451,7 +1451,7 @@ Linux x86_64，systemd：Ubuntu 22.04 和 24.04、Debian 12 和 13、Rocky Linux
 - [x] M0-09 技术验证：在 glibc 2.28 环境构建 OpenResty 运行包（含 libinjection），在第 15.1 节的系统上运行；用 FFI 调用 libinjection；验证 `ssl_client_hello_by_lua` 能否计算 JA3（第 10.6 节）；核对 libinjection 许可证。
 - [x] M0-10 技术验证：单节点 ES 9 开启 TLS；为节点创建只有 `create_doc` 权限的 API Key（不可行时按第 10.10 节的退路）；Filebeat 写入数据流成功。
 - [ ] M0-11 压测脚手架：按第 17.3 节的 CDNFly 测试方法写好 `edge/bench/` 的脚本和三台机器的准备步骤；在 16 vCPU 机器上测“未加载 Lua 的 OpenResty 直接返回 200”和“最简 JS 挑战原型”两个基线，确认硬件有条件达到第 17.3 节的门禁，记录结果。
-- [ ] M0-12 写 `docs/decisions/0002-versions.md`，固定所有版本。
+- [x] M0-12 写 `docs/decisions/0002-versions.md`，固定所有版本。
 
 M0-11 分两步：M0-11A 只写脚本和准备文档；M0-11B 在项目所有者提供三台机器并批准后执行真实基线。执行顺序为 M0-09 → M0-10 → M0-11A → M0-12；M0-12 完成后可以开始 M1，M0-11B 在机器到位后补做（项目所有者 2026-10-03 确认）。M0-11B 完成前，M0-11 不勾选，M0 不算整体验收；M3（节点运行时与配置渲染）开始前必须完成 M0-11B。
 

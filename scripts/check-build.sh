@@ -12,6 +12,6 @@ for service in cdn-master cdn-license; do
   docker run --rm --platform linux/amd64 --network none --read-only \
     --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 \
     --mount "type=bind,src=$repo_dir/dist,dst=/delivery,readonly" \
-    --entrypoint "/delivery/$service" postgres:17-alpine --help >/dev/null
+    --entrypoint "/delivery/$service" postgres:17.11-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24 --help >/dev/null
   printf '%s: isolated Linux startup passed.\n' "$service"
 done

@@ -21,7 +21,7 @@ import (
 func TestGenerateDeterministicPostgres17(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
-	command := exec.CommandContext(ctx, "docker", "run", "-d", "--rm", "--publish", "127.0.0.1::5432", "--tmpfs", "/var/lib/postgresql/data:rw,size=256m", "--env", "POSTGRES_DB=cdn_go_migrate_dev", "--env", "POSTGRES_USER=cdn_go_migrate_dev", "--env", "POSTGRES_PASSWORD=Test-only-migration-development-password", "postgres:17-alpine")
+	command := exec.CommandContext(ctx, "docker", "run", "-d", "--rm", "--publish", "127.0.0.1::5432", "--tmpfs", "/var/lib/postgresql/data:rw,size=256m", "--env", "POSTGRES_DB=cdn_go_migrate_dev", "--env", "POSTGRES_USER=cdn_go_migrate_dev", "--env", "POSTGRES_PASSWORD=Test-only-migration-development-password", "postgres:17.11-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24")
 	output, err := command.Output()
 	require.NoError(t, err)
 	containerID := strings.TrimSpace(string(output))
