@@ -1,0 +1,19 @@
+elasticsearch: https://es:9200...
+  parse url... OK
+  connection...
+    parse host... OK
+    dns lookup... OK
+    addresses: 172.18.0.2
+    dial up... OK
+  TLS...
+    security: server's certificate chain verification is enabled
+    handshake... OK
+    TLS version: TLSv1.3
+    dial up... OK
+  talk to server... ERROR Connection marked as failed because the onConnect callback failed: could not connect to a compatible version of Elasticsearch: 403 Forbidden: {"error":{"root_cause":[{"type":"security_exception","reason":"action [cluster:monitor/xpack/license/get] is unauthorized for API key id [[REDACTED]] of user [elastic], this action is granted by the cluster privileges [monitor,manage,all]"}],"type":"security_exception","reason":"action [cluster:monitor/xpack/license/get] is unauthorized for API key id [[REDACTED]] of user [elastic], this action is granted by the cluster privileges [monitor,manage,all]"},"status":403}
+ Container cdn-go-m010-d70cd4fd7f0d-filebeat-run-80220f74af84 Creating
+ Container cdn-go-m010-d70cd4fd7f0d-filebeat-run-80220f74af84 Created
+
+
+filebeat-1  | {"log.level":"info","@timestamp":"2026-10-04T14:56:33.092Z","log.origin":{"function":"github.com/elastic/beats/v7/libbeat/cmd/instance.(*Beat).configure","file.name":"instance/beat.go","file.line":925},"message":"Home path: [/usr/share/filebeat] Config path: [/usr/share/filebeat] Data path: [/usr/share/filebeat/data] Logs path: [/usr/share/filebeat/logs]","service.name":"filebeat","ecs.version":"1.6.0"}
+filebeat-1  | {"log.level":"info","@timestamp":"2026-10-04T14:56:33.092Z","log.origin":{"function":"github.com/elastic/beats/v7/libbeat/cmd/instance.(*Beat).configure","file.name":"instance/beat.go","file.line":933},"message":"Beat ID: 42848e2d-2963-45a2-92db-bddfce15fbfc","service.name":"filebeat","ecs.version":"1.6.0"}

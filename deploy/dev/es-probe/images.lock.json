@@ -1,0 +1,15 @@
+{
+  "version": "9.5.4",
+  "elasticsearch": {
+    "repository": "docker.elastic.co/elasticsearch/elasticsearch",
+    "index": "sha256:82ac14f43fe701992e601f4cc81e1c0d7dbc5a2576d8cd736006452925df4026",
+    "amd64": "sha256:33178ff49e06da93e3c51c5d87401b26e7a6dea0ef9bb26539cfddc46478b420",
+    "arm64": "sha256:f3d6211f4f9acba5a6e3e8a867af18aa80a339e5f1cc8289b26669156e405c64"
+  },
+  "filebeat": {
+    "repository": "docker.elastic.co/beats/filebeat",
+    "index": "sha256:2dd1d5252f3d5d3f3104f8e908b88cb9dfb53faeab5beb8a01ce1593a8fc149d",
+    "amd64": "sha256:38fc1277130d8f49131e4d9ce76439ddbaf074f4384de3145ea8cdc45e6d6c2f",
+    "arm64": "sha256:c148f77791d6989c71d01b90f9ee864936929264838adbbdeae59cd5da4a0573"
+  }
+}

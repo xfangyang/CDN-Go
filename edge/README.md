@@ -14,7 +14,7 @@ make check-full
 - `edge-check`：仅在仓库的 `edge/.work/tools` 安装锁定的原生 LuaJIT、LuaRocks、busted、luacheck；检查语法、Lua 单测、缓存与源码校验失败回归，不编译 NGINX。
 - `edge-build`：在固定 AlmaLinux 8.10 镜像内校验源码签名和 RPM 签名，再编译。输入和产物 SHA256 都匹配才使用缓存。
 - `check`：保留全部后端、生成、前端和浏览器门禁；edge 输入变化才重跑 Lua 检查。有运行包缓存时进行单系统 FFI/JA3 回归，缺缓存明确报告“未运行（需 make check-full）”。不构建 OpenResty、不执行六系统矩阵或 ES。
-- `check-full`：运行日常门禁，再构建或复用运行包，在六个固定 amd64 系统镜像中测试。U-006 已确认：M0-09 阶段 ES/Filebeat 报告“未运行（M0-10 接入）”，最终结论限定为“M0-09 范围全部通过”；M0-10 起必须纳入 ES 验证。
+- `check-full`：运行日常门禁，再构建或复用运行包，在六个固定 amd64 系统镜像中测试。从 M0-10 起必须通过真实 ES/Filebeat TLS 和权限验证；缺少入口也退出 1。M0-09 历史记录中的 ES 未运行边界见 U-006。
 
 宿主机需 Python **3.10+**、Docker/Buildx、Go 及既有前端工具。原生 Lua 测试工具首次安装还需 C 编译器、make、tar、unzip；macOS 使用 Command Line Tools，Linux CI 使用其系统构建工具。宿主机 Python 只编排下载、散列、Docker 和测试工具；交付 C 二进制全部在固定容器编译。M0-12 汇总工具版本及验证环境。
 

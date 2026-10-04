@@ -1449,7 +1449,7 @@ Linux x86_64，systemd：Ubuntu 22.04 和 24.04、Debian 12 和 13、Rocky Linux
 - [x] M0-08 单二进制构建：前端内嵌，`cdn-master api|task` 子命令；`api` 进程提供 HTTP、内嵌前端、SSE，只向队列投递任务；`task` 进程运行队列消费和代码中注册的系统定时任务，不开门户端口；`make check` 全部接入。
 - [x] M0-R1 审查修复：授权重载自动恢复与 503、登记表唯一绑定来源、机器保留角色、服务迁移隔离与锁超时、幂等清理及契约、上传前置鉴权、周期去重、静态缓存/MIME、开发 SSE、交付入口与工具缓存、Atlas/HCL 许可记录；回归及完整门禁通过。完成后停止，等待审查，不进入 M0-09。
 - [x] M0-09 技术验证：在 glibc 2.28 环境构建 OpenResty 运行包（含 libinjection），在第 15.1 节的系统上运行；用 FFI 调用 libinjection；验证 `ssl_client_hello_by_lua` 能否计算 JA3（第 10.6 节）；核对 libinjection 许可证。
-- [ ] M0-10 技术验证：单节点 ES 9 开启 TLS；为节点创建只有 `create_doc` 权限的 API Key（不可行时按第 10.10 节的退路）；Filebeat 写入数据流成功。
+- [x] M0-10 技术验证：单节点 ES 9 开启 TLS；为节点创建只有 `create_doc` 权限的 API Key（不可行时按第 10.10 节的退路）；Filebeat 写入数据流成功。
 - [ ] M0-11 压测脚手架：按第 17.3 节的 CDNFly 测试方法写好 `edge/bench/` 的脚本和三台机器的准备步骤；在 16 vCPU 机器上测“未加载 Lua 的 OpenResty 直接返回 200”和“最简 JS 挑战原型”两个基线，确认硬件有条件达到第 17.3 节的门禁，记录结果。
 - [ ] M0-12 写 `docs/decisions/0002-versions.md`，固定所有版本。
 

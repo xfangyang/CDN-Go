@@ -1,0 +1,32 @@
+services:
+  es:
+    image: ${CDN_ES_IMAGE:?Use images.lock.json}
+    platform: ${CDN_ES_PLATFORM:-linux/amd64}
+    environment:
+      ELASTIC_PASSWORD: ${CDN_ES_PASSWORD:?Prepare first}
+      ES_JAVA_OPTS: -Xms1g -Xmx1g
+    ports: ['127.0.0.1:${CDN_ES_PORT:-19200}:9200']
+    volumes:
+      - ./elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro
+      - es_certs:/usr/share/elasticsearch/config/certs:ro
+      - es_data:/usr/share/elasticsearch/data
+    mem_limit: 3g
+  filebeat:
+    image: ${CDN_FILEBEAT_IMAGE:?Use images.lock.json}
+    platform: ${CDN_ES_PLATFORM:-linux/amd64}
+    user: '1000:0'
+    command: ['filebeat', '-e', '--strict.perms=false', '-c', '/probe/filebeat.yml']
+    environment:
+      CDN_ES_NODE_API_KEY: ${CDN_ES_NODE_API_KEY:-}
+    volumes:
+      - ./filebeat.yml:/probe/filebeat.yml:ro
+      - ${CDN_ES_PROBE_DIR:?Prepare first}/certs/ca:/probe/certs/ca:ro
+      - ${CDN_ES_PROBE_DIR:?Prepare first}/logs:/probe/logs:ro
+    profiles: [publish]
+    tmpfs:
+      - /usr/share/filebeat/data:uid=1000,gid=0,mode=0700
+volumes:
+  es_data:
+  es_certs:
+    external: true
+    name: ${CDN_ES_CERT_VOLUME:?Prepare first}

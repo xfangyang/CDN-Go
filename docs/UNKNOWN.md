@@ -186,3 +186,23 @@
 - 停点依据：本轮项目所有者明确要求“新的规格歧义记录到 UNKNOWN.md 并停下询问”，以及根 AGENTS.md 的逐项执行和不得自行偏离规格要求。
 - 状态：已确认（2026-10-04，项目所有者）：方案 1。
 - 确认结论：M0-09 的完整门禁为日常门禁、运行包构建、六系统矩阵与 FFI/JA3 实测；ES/Filebeat 输出“未运行（M0-10 接入）”，不计为通过；最终只写“M0-09 范围全部通过”。从 M0-10 起强制运行 ES/Filebeat 验证，入口缺失则退出 1。构建 jobserver 错误自行修复并记录，Playwright 在允许浏览器启动的环境重跑完整门禁，不修改断言或跳过。宿主机 Python 最低版本纳入 M0-12 清单。
+
+## U-007 ES 接受 main 动作，但 Filebeat 还要求读取许可证
+
+- 发现于：2026-10-04、M0-10；M0-09 已完成并提交 `aa9e384`。
+- 问题（确认前）：第 10.10 节原先只批准“ES 不接受 `cluster:monitor/main` 写法时”改用 `monitor`。固定 ES / Filebeat 9.5.4 的实际情况是：ES 接受该动作、Key 创建返回 200，但 Filebeat 的连接回调还调用许可证读取，返回 403，缺少 `cluster:monitor/xpack/license/get`。原条件没有覆盖“动作写法已被接受、但仍不足以连接”的情况；因此当时停止，未擅自扩大为 `monitor` 或自行加第二个动作。
+- 实测证据（原生 linux/arm64、官方固定镜像、完整 TLS 验证）：
+  1. 精确三个数据流的 `create_doc`、`cluster: []`：真实 `filebeat test output` 退出 1，403，拒绝动作 `cluster:monitor/main`。
+  2. 同样索引权限、`cluster: ["cluster:monitor/main"]`：创建 Key 成功，并通过管理员读回核验实际权限；`filebeat test output` 仍退出 1，403，拒绝动作 `cluster:monitor/xpack/license/get`。ES 的错误提示该动作由 `monitor/manage/all` 授予。
+  3. 未创建 `monitor` Key，未增加许可证动作或任何其他索引权限；未测试扩大权限后能否成功，不能把它记成已通过。
+- 证据位置：[第一次失败](validation/M0-10-create-doc-only.txt)、[main 动作后的失败](validation/M0-10-monitor-main.txt)、[状态与权限记录](validation/M0-10-permission-probe.json)、[决策 0006](decisions/0006-es-filebeat.md)。全部凭据已脱敏。
+- 原待确认方案：
+  1. 将已批准的退路补充为：ES 接受 main 动作但 Filebeat 仍因许可证读取被拒绝时，也允许改用集群 `monitor`；索引权限继续严格限定三个流的 `create_doc`。随后必须实际验证写入及全部负向用例，失败仍停止。
+  2. 只追加第二个精确集群动作 `cluster:monitor/xpack/license/get`，不授予完整 `monitor`；需确认此额外动作，随后实测。未验证它是否已足够。
+- 确认前临时做法：权限选择集中在 `scripts/es-probe.py` 的 `verify/new_key/beat`，该分支明确失败退出，有“不擅自从已接受的动作扩大到 monitor”回归测试；M0-10 草稿和失败证据保留未提交。所有本次容器、节点 Key、临时数据卷和证书卷均已清理；没有更改开发主库、真实节点或云服务器。
+- 确认前验证状态：TLS 正反例通过，预建三个目标数据流及用于越权测试的 `cdn-ban` 成功；真实写入及负向权限测试尚未通过。Shell/Python 语法、Compose 配置、8 项脚本单测和相关 Go 回归通过，相关 Go lint 为 0 issues。未运行 M0-10 的完整 `make check-full`，未勾选 M0-10，未开始 M0-11A/M0-12。
+- 停点依据：项目所有者要求“新的规格歧义记录到 UNKNOWN.md 并停下询问”，及根 AGENTS.md 关于授权判定歧义、偏离总体规格必须先确认的规定。
+- 状态：已确认（2026-10-03 项目所有者）：方案 1。
+- 确认结论：总体规格第 10.10 节已更新（`421803d`）。ES 接受 `cluster:monitor/main`，但 Filebeat 仍因缺少 `cluster:monitor/*` 集群只读动作被拒时，允许将集群权限改为 `["monitor"]`，不逐个追加动作；拒绝动作不是该前缀、无法确认拒绝动作或改用 `monitor` 后仍失败时，必须明确失败退出并记录询问。ES 不接受 main 动作写法时原已授权的退路保持。
+- 索引权限边界：始终只给 `cdn-access`、`cdn-stream-access`、`cdn-waf` 三个精确数据流的 `create_doc`；禁止增加读取、`write`、`index`、管理或 `auto_configure`。数据流、模板和 ILM 仍由主控预建。
+- 确认后验收要求：保留并改写权限选择回归测试，覆盖允许的只读动作退路及其他动作失败。实际运行 `filebeat test output`、三个流真实写入并由管理员读回核对；节点 Key 的 search/get、写入 `cdn-ban`、创建索引或模板、修改 ILM、删除数据流、使用 index/write 操作覆盖文档均须被拒。决策 0006 保留两次 403、权限原因及边界；完整 `make check` 和 `make check-full` 日志保存到 `docs/validation/` 后才可完成 M0-10。此确认不代表上述实测已通过。

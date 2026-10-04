@@ -63,4 +63,15 @@ jobs:
         run: make check
       - name: Full runtime and integration gate
         if: steps.full.outputs.required == 'true'
+        env:
+          CDN_ES_ARCH: amd64
         run: make check-full
+      - name: Save sanitized ES probe evidence
+        if: always() && steps.full.outputs.required == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: es-filebeat-validation
+          path: |
+            dist/validation/M0-10/run-*/report.json
+            dist/validation/M0-10/run-*/*-filebeat.txt
+          if-no-files-found: ignore

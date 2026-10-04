@@ -1,0 +1,107 @@
+{
+  "dynamic": "strict",
+  "properties": {
+    "@timestamp": {
+      "type": "date"
+    },
+    "request_id": {
+      "type": "keyword"
+    },
+    "node_id": {
+      "type": "long"
+    },
+    "site_id": {
+      "type": "long"
+    },
+    "user_id": {
+      "type": "long"
+    },
+    "host": {
+      "type": "keyword"
+    },
+    "uri": {
+      "type": "keyword"
+    },
+    "client_ip": {
+      "type": "ip"
+    },
+    "status": {
+      "type": "integer"
+    },
+    "bytes_sent": {
+      "type": "long"
+    },
+    "action": {
+      "type": "keyword"
+    },
+    "module": {
+      "type": "keyword"
+    },
+    "attack_type": {
+      "type": "keyword"
+    },
+    "agent": {
+      "properties": {
+        "type": {
+          "type": "keyword"
+        },
+        "version": {
+          "type": "keyword"
+        },
+        "ephemeral_id": {
+          "type": "keyword"
+        },
+        "id": {
+          "type": "keyword"
+        },
+        "name": {
+          "type": "keyword"
+        }
+      }
+    },
+    "ecs": {
+      "properties": {
+        "version": {
+          "type": "keyword"
+        }
+      }
+    },
+    "input": {
+      "properties": {
+        "type": {
+          "type": "keyword"
+        }
+      }
+    },
+    "fields": {
+      "properties": {
+        "stream": {
+          "type": "keyword"
+        }
+      }
+    },
+    "log": {
+      "properties": {
+        "offset": {
+          "type": "long"
+        },
+        "file": {
+          "properties": {
+            "path": {
+              "type": "keyword"
+            },
+            "device_id": {
+              "type": "keyword"
+            },
+            "inode": {
+              "type": "keyword"
+            },
+            "fingerprint": {
+              "type": "keyword"
+            }
+          }
+        }
+      }
+    }
+  }
+}

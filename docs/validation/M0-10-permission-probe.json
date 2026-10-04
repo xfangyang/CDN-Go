@@ -1,0 +1,114 @@
+{
+  "task": "M0-10",
+  "checks": [
+    {
+      "name": "HTTPS version",
+      "status": 200
+    },
+    {
+      "name": "anonymous rejected",
+      "status": 401
+    },
+    {
+      "name": "untrusted CA rejected",
+      "result": "rejected"
+    },
+    {
+      "name": "wrong hostname rejected",
+      "result": "rejected"
+    },
+    {
+      "name": "plaintext HTTP rejected",
+      "result": "rejected"
+    },
+    {
+      "name": "node TLS settings",
+      "status": 200
+    },
+    {
+      "name": "loaded TLS certificates",
+      "status": 200
+    },
+    {
+      "name": "ILM cdn-access",
+      "status": 200
+    },
+    {
+      "name": "template cdn-access",
+      "status": 200
+    },
+    {
+      "name": "precreated cdn-access",
+      "status": 200
+    },
+    {
+      "name": "ILM cdn-stream-access",
+      "status": 200
+    },
+    {
+      "name": "template cdn-stream-access",
+      "status": 200
+    },
+    {
+      "name": "precreated cdn-stream-access",
+      "status": 200
+    },
+    {
+      "name": "ILM cdn-waf",
+      "status": 200
+    },
+    {
+      "name": "template cdn-waf",
+      "status": 200
+    },
+    {
+      "name": "precreated cdn-waf",
+      "status": 200
+    },
+    {
+      "name": "ILM cdn-ban",
+      "status": 200
+    },
+    {
+      "name": "template cdn-ban",
+      "status": 200
+    },
+    {
+      "name": "precreated cdn-ban",
+      "status": 200
+    },
+    {
+      "name": "key privileges verified",
+      "status": 200
+    },
+    {
+      "name": "key privileges verified",
+      "status": 200
+    }
+  ],
+  "attempts": [
+    {
+      "cluster": [],
+      "indices": [
+        "create_doc"
+      ],
+      "test_output_exit": 1,
+      "real_filebeat_ingested": false,
+      "evidence": "create_doc_only-filebeat.txt"
+    },
+    {
+      "cluster": [
+        "cluster:monitor/main"
+      ],
+      "indices": [
+        "create_doc"
+      ],
+      "test_output_exit": 1,
+      "real_filebeat_ingested": false,
+      "evidence": "monitor_main-filebeat.txt"
+    }
+  ],
+  "platform": "linux/arm64",
+  "version": "9.5.4",
+  "result": "FAIL"
+}

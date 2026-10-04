@@ -1,0 +1,49 @@
+filebeat.inputs:
+  - type: filestream
+    id: cdn-access-probe
+    paths: [/probe/logs/access.json]
+    fields: {stream: cdn-access}
+    parsers: [{ndjson: {target: "", overwrite_keys: true, add_error_key: true}}]
+    prospector.scanner.fingerprint.length: 64
+    publisher_pipeline.disable_host: true
+  - type: filestream
+    id: cdn-stream-access-probe
+    paths: [/probe/logs/stream.json]
+    fields: {stream: cdn-stream-access}
+    parsers: [{ndjson: {target: "", overwrite_keys: true, add_error_key: true}}]
+    prospector.scanner.fingerprint.length: 64
+    publisher_pipeline.disable_host: true
+  - type: filestream
+    id: cdn-waf-probe
+    paths: [/probe/logs/waf.json]
+    fields: {stream: cdn-waf}
+    parsers: [{ndjson: {target: "", overwrite_keys: true, add_error_key: true}}]
+    prospector.scanner.fingerprint.length: 64
+    publisher_pipeline.disable_host: true
+processors:
+  - copy_fields:
+      fields: [{from: request_id, to: '@metadata._id'}]
+      fail_on_error: true
+      ignore_missing: false
+  - add_fields:
+      target: '@metadata'
+      fields: {op_type: create}
+setup.template.enabled: false
+setup.ilm.enabled: false
+setup.ilm.check_exists: false
+setup.dashboards.enabled: false
+monitoring.enabled: false
+http.enabled: false
+output.elasticsearch:
+  hosts: ['https://es:9200']
+  api_key: '${CDN_ES_NODE_API_KEY}'
+  index: '%{[fields.stream]}'
+  ssl.certificate_authorities: [/probe/certs/ca/ca.crt]
+  ssl.verification_mode: full
+  backoff.init: 1s
+  backoff.max: 2s
+  timeout: 10s
+  bulk_max_size: 10
+queue.mem.flush.timeout: 1s
+logging.level: info
+logging.metrics.enabled: false
