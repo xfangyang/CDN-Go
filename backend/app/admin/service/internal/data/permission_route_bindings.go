@@ -31,6 +31,14 @@ func (r *PermissionRepo) RebuildRouteBindings(ctx context.Context, registry *rou
 			byCode[*item.Code] = item.ID
 		}
 	}
+	// R-AUTH-06：先核对完整登记表，缺少权限点不得发布不完整绑定。 / Validate the entire registry before replacing bindings.
+	for _, route := range registry.Routes() {
+		for _, code := range route.PermissionCodes() {
+			if _, ok := byCode[code]; !ok {
+				return fmt.Errorf("registered permission %q is missing for %s %s", code, route.Method, route.Path)
+			}
+		}
+	}
 	apis, err := tx.Api.Query().All(ctx)
 	if err != nil {
 		return err
@@ -47,10 +55,7 @@ func (r *PermissionRepo) RebuildRouteBindings(ctx context.Context, registry *rou
 			continue
 		}
 		for _, code := range route.PermissionCodes() {
-			id, ok := byCode[code]
-			if !ok {
-				continue
-			}
+			id := byCode[code]
 			if err = tx.PermissionApi.Create().SetPermissionID(id).SetAPIID(item.ID).Exec(ctx); err != nil {
 				return err
 			}

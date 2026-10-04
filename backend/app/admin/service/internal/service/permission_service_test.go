@@ -223,6 +223,10 @@ func TestPermissionService_SyncPermissions_MenuAndApiDerived(t *testing.T) {
 	registry, err := routepolicy.New([]routepolicy.Route{{Method: "GET", Path: "/api/v1/bizgrp/entries", Operation: "test/bizgrp/List", Permission: converter.NewApiPermissionConverter().ConvertCodeByPath("GET", "/api/v1/bizgrp/entries"), Portal: routepolicy.PortalAdmin}})
 	require.NoError(t, err)
 	svc.RegisterRoutePolicy(registry)
+	// 完整登记绑定要求系统权限已播种，和生产启动顺序一致。 / Seed the system permission required by the registry, as startup does.
+	require.NoError(t, svc.permissionRepo.Create(ctx, &permissionV1.CreatePermissionRequest{Data: &permissionV1.Permission{
+		Code: trans.Ptr(constants.SystemPlatformAdminPermissionCode), Name: trans.Ptr("test-only platform access"), Status: permissionV1.Permission_ON.Enum(),
+	}}))
 	_, err = svc.SyncPermissions(opCtx, &emptypb.Empty{})
 	require.NoError(t, err, "SyncPermissions 应成功")
 
@@ -248,10 +252,13 @@ func TestPermissionService_SyncPermissions_MenuAndApiDerived(t *testing.T) {
 	// 权限：菜单派生两条（目录/子页面）+ 接口派生一条，全部归组 bizgrp
 	perms, err := client.Permission.Query().All(ctx)
 	require.NoError(t, err)
-	require.Len(t, perms, 3, "应落两条菜单派生权限与一条接口派生权限")
+	require.Len(t, perms, 4, "应保留系统权限，并落两条菜单派生权限与一条接口派生权限")
 	codes := map[string]bool{}
 	for _, p := range perms {
 		require.NotNil(t, p.Code, "派生权限应带代码")
+		if *p.Code == constants.SystemPlatformAdminPermissionCode {
+			continue
+		}
 		require.NotNil(t, p.GroupID, "派生权限应归组")
 		require.Equal(t, bizGroupID, *p.GroupID, "派生权限应归入同模块组")
 		codes[*p.Code] = true
@@ -265,7 +272,7 @@ func TestPermissionService_SyncPermissions_MenuAndApiDerived(t *testing.T) {
 	require.Equal(t, 2, menuLinks, "两条菜单派生权限应各建一条权限-菜单关联")
 	apiLinks, err := client.PermissionApi.Query().Count(ctx)
 	require.NoError(t, err)
-	require.Equal(t, 1, apiLinks, "接口派生权限应建一条权限-接口关联")
+	require.Equal(t, 2, apiLinks, "接口派生权限和系统权限各建一条登记关联")
 }
 
 // TestPermissionService_ListAndGetTenantScoping 验证 List/Get 的租户范围限定

@@ -178,6 +178,43 @@ func TestBootstrapPermissionsRepeatRemovesUndeclaredBindings(t *testing.T) {
 	require.Equal(t, 1, credentials)
 }
 
+// M0-R1 / R-AUTH-06：缺少主权限或系统权限时拒绝重建，原绑定不受部分修改。 / Missing registry permissions fail atomically.
+func TestM0R1MissingRegisteredPermissionFailsBindingRebuild(t *testing.T) {
+	for _, code := range []string{"user:view", constants.SystemPlatformAdminPermissionCode} {
+		t.Run(code, func(t *testing.T) {
+			e := newBootstrapTestEnv(t)
+			require.NoError(t, e.run(context.Background()))
+			// 保留权限行及其绑定，只移走登记编码，模拟数据库中的缺项。 / Preserve rows and bindings while removing the registered code.
+			_, err := e.client.Permission.Update().Where(entPermission.CodeEQ(code)).SetCode("test:missing-code").Save(e.ctx)
+			require.NoError(t, err)
+			before, err := e.client.PermissionApi.Query().All(e.ctx)
+			require.NoError(t, err)
+			require.NotEmpty(t, before)
+			err = e.permission.syncSystemRoutePermissions(e.ctx)
+			require.ErrorContains(t, err, "registered permission \""+code+"\" is missing")
+			after, err := e.client.PermissionApi.Query().All(e.ctx)
+			require.NoError(t, err)
+			require.Len(t, after, len(before))
+			for i, binding := range before {
+				require.Equal(t, binding.ID, after[i].ID)
+				require.Equal(t, binding.PermissionID, after[i].PermissionID)
+				require.Equal(t, binding.APIID, after[i].APIID)
+			}
+		})
+	}
+}
+
+// M0-R1 / R-AUTH-06：公开同步入口不能吞掉系统权限缺失。 / Propagate missing system permission errors through synchronization.
+func TestM0R1APISyncRejectsMissingSystemPermission(t *testing.T) {
+	e := newBootstrapTestEnv(t)
+	require.NoError(t, e.run(context.Background()))
+	_, err := e.client.Permission.Update().Where(entPermission.CodeEQ(constants.SystemPlatformAdminPermissionCode)).SetCode("test:missing-system-code").Save(e.ctx)
+	require.NoError(t, err)
+	ctx := auth.NewContext(e.ctx, &authenticationV1.UserTokenPayload{UserId: 1})
+	_, err = e.api.SyncApis(ctx, &emptypb.Empty{})
+	require.ErrorContains(t, err, "registered permission \""+constants.SystemPlatformAdminPermissionCode+"\" is missing")
+}
+
 // R-AUTH-06 / M0-03: 登记表缺失或存储操作取消时启动失败。 / Missing inventory or canceled storage work must stop startup.
 func TestBootstrapPermissionsReturnsInitializationErrors(t *testing.T) {
 	e := newBootstrapTestEnv(t)
