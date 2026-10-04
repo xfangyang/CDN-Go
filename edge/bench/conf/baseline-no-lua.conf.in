@@ -1,0 +1,19 @@
+# M0-11B / 17.3: this must use the separate binary built without Lua modules.
+# CC worker count/affinity must be explicitly approved for both same-host baselines.
+worker_processes @CC_WORKERS@;
+worker_cpu_affinity @CC_AFFINITY@;
+pid @OUTPUT@/nginx.pid;
+error_log @OUTPUT@/error.log warn;
+events { worker_connections 16384; }
+http {
+    access_log off;
+    gzip off;
+    proxy_cache off;
+    keepalive_requests 10000;
+    keepalive_timeout 30s;
+    default_type text/plain;
+    server {
+        listen @LISTEN_IP@:@LISTEN_PORT@;
+        location / { return 200 "ok\n"; }
+    }
+}

@@ -1,0 +1,33 @@
+# M0-11B/M7 / 17.3: small origin response; shared counter instead of access logs.
+worker_processes 12;
+pid @OUTPUT@/nginx.pid;
+error_log @OUTPUT@/error.log warn;
+events { worker_connections 16384; }
+http {
+    access_log off;
+    gzip off;
+    keepalive_requests 10000;
+    keepalive_timeout 30s;
+    lua_package_path '@RUNTIME@/lualib/?.lua;@RUNTIME@/lualib/?/init.lua;;';
+    lua_package_cpath '@RUNTIME@/lualib/?.so;;';
+    lua_shared_dict bench_origin_counts 1m;
+    server {
+        listen @LISTEN_IP@:@LISTEN_PORT@;
+        location = /waf-perf {
+            content_by_lua_block {
+                local count, err = ngx.shared.bench_origin_counts:incr('hits', 1, 0)
+                if not count then error(err) end
+                ngx.header.content_type = 'text/plain'
+                ngx.print('ok\n')
+            }
+        }
+        location = /__bench_count {
+            allow @COUNTER_CLIENT_IP@;
+            deny all;
+            content_by_lua_block {
+                ngx.header.content_type = 'application/json'
+                ngx.say('{"hits":', ngx.shared.bench_origin_counts:get('hits') or 0, '}')
+            }
+        }
+    }
+}

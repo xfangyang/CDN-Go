@@ -1,4 +1,4 @@
-.PHONY: check check-full edge-build edge-check es-check build tools migrate-diff migrate-check test-integration
+.PHONY: check check-full edge-build edge-check bench-check es-check build tools migrate-diff migrate-check test-integration
 
 tools:
 	./scripts/install-golangci-lint.sh
@@ -15,6 +15,9 @@ edge-build:
 
 edge-check:
 	./scripts/check-edge.sh
+
+bench-check:
+	./edge/bench/check-syntax.sh
 
 es-check:
 	./scripts/check-es-probe.sh

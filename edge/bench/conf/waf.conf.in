@@ -1,0 +1,36 @@
+# M7 / 17.3 pending: NEVER activate this incomplete template in M0.
+# Required real pipeline: ten modules in protection mode; auto-ban=false;
+# WAF log output=false, rate limiting=false, cache=false, gzip=false.
+# @WAF_ACCESS_HANDLER@ remains unresolved until the actual M7 integration exists.
+worker_processes 12;
+worker_cpu_affinity 0000000000010000 0000000000100000 0000000001000000 0000000010000000
+                    0000000100000000 0000001000000000 0000010000000000 0000100000000000
+                    0001000000000000 0010000000000000 0100000000000000 1000000000000000;
+pid @OUTPUT@/nginx.pid;
+error_log @OUTPUT@/error.log warn;
+events { worker_connections 16384; }
+http {
+    access_log off;
+    gzip off;
+    proxy_cache off;
+    keepalive_requests 10000;
+    keepalive_timeout 30s;
+    lua_package_path '@RUNTIME@/lualib/?.lua;@RUNTIME@/lualib/?/init.lua;;';
+    lua_package_cpath '@RUNTIME@/lualib/?.so;;';
+    upstream bench_origin {
+        server @ORIGIN_IP@:@ORIGIN_PORT@;
+        keepalive 10000;
+    }
+    server {
+        listen @LISTEN_IP@:@LISTEN_PORT@;
+        location = /waf-perf {
+            access_by_lua_file @WAF_ACCESS_HANDLER@;
+            proxy_http_version 1.1;
+            proxy_set_header Connection '';
+            proxy_connect_timeout 30s;
+            proxy_read_timeout 30s;
+            proxy_send_timeout 30s;
+            proxy_pass http://bench_origin;
+        }
+    }
+}

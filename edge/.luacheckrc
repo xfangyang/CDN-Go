@@ -2,3 +2,11 @@ std = "luajit"
 max_line_length = 120
 files["lua/cdn/fingerprint.lua"] = { globals = { "ngx" } }
 files["test/unit/**/*.lua"] = { std = "luajit+busted" }
+-- M0-11A: nginx and wrk supply these documented callbacks/thread exchange globals.
+files["bench/js-challenge.lua"] = { globals = { "ngx" } }
+for _, filename in ipairs({ "normal", "sqli", "xss" }) do
+    files["bench/" .. filename .. ".lua"] = {
+        read_globals = { "wrk", "bench_thread_id" },
+        globals = { "setup", "init", "request", "response", "done", "bench_responses", "bench_unexpected" },
+    }
+end

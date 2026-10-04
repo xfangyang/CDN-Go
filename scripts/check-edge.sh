@@ -29,6 +29,7 @@ if sys.argv[1] == '--if-changed' and marker.exists() and marker.read_text().stri
     print('Lua: edge/ 输入未变，复用已通过的语法、luacheck、busted 结果。')
     sys.exit(0)
 subprocess.run(['python3', 'scripts/install-edge-tools.py'], check=True)
+subprocess.run(['sh', 'edge/bench/check-syntax.sh'], check=True)
 subprocess.run(['python3', '-m', 'unittest', 'discover', '-s', 'edge/test/python', '-v'], check=True)
 for path in files:
     if path.suffix == '.lua':
@@ -36,7 +37,7 @@ for path in files:
         env['CDN_LUA_SOURCE'] = str(path)
         subprocess.run([str(edge / '.work/tools/bin/luajit'), '-e',
                         'assert(loadfile(os.getenv("CDN_LUA_SOURCE")))'], env=env, check=True)
-subprocess.run([str((edge / '.work/tools/bin/luacheck').resolve()), 'lua', 'test/unit'], cwd=edge, check=True)
+subprocess.run([str((edge / '.work/tools/bin/luacheck').resolve()), 'lua', 'test/unit', 'bench'], cwd=edge, check=True)
 env = os.environ.copy()
 env['LUA_PATH'] = './lua/?.lua;./lua/?/init.lua;;'
 subprocess.run([str((edge / '.work/tools/bin/busted').resolve()), 'test/unit'], cwd=edge, env=env, check=True)
