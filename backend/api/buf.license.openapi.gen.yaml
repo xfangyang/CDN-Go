@@ -11,8 +11,10 @@ inputs:
   - directory: protos
     paths:
       - protos/license/admin/service/v1
+      - protos/license/client/service/v1
 plugins:
   - local: protoc-gen-openapi
+    strategy: all
     out: ../app/license/service/cmd/server/assets
     opt:
       - naming=json

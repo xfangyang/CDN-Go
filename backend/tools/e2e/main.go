@@ -6,9 +6,12 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"crypto/ed25519"
 	"crypto/rand"
+	"crypto/x509"
 	"encoding/hex"
 	"encoding/json"
+	"encoding/pem"
 	"errors"
 	"fmt"
 	"io"
@@ -301,7 +304,19 @@ func (f *fixture) startProductionProcesses(ctx context.Context, deps dependencie
 	if err = os.WriteFile(keyFile, keyJSON, 0600); err != nil {
 		return err
 	}
-	licenseEnv := append(append([]string(nil), env...), "CDN_LICENSE_KEYS_FILE="+keyFile)
+	_, signingKey, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		return err
+	}
+	der, err := x509.MarshalPKCS8PrivateKey(signingKey)
+	if err != nil {
+		return err
+	}
+	signingFile := filepath.Join(f.temp, "license-test-only-signing.pem")
+	if err = os.WriteFile(signingFile, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der}), 0600); err != nil {
+		return err
+	}
+	licenseEnv := append(append([]string(nil), env...), "CDN_LICENSE_KEYS_FILE="+keyFile, "CDN_LICENSE_SIGNING_KEY_FILE="+signingFile, "CDN_LICENSE_REDIS_ADDR="+deps.redisAddr)
 	licenseBinary := filepath.Join(f.binaryDir, "cdn-license")
 	if err = f.migrate(ctx, licenseBinary, licenseConfig, env); err != nil {
 		return err

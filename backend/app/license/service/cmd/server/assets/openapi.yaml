@@ -3,8 +3,7 @@
 
 openapi: 3.0.3
 info:
-    title: HealthService API
-    description: HealthService 只报告授权中心进程健康，不代表业务授权可用。 / HealthService reports process health, not licensing readiness.
+    title: ""
     version: 0.0.1
 paths:
     /healthz:
@@ -20,13 +19,119 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/HealthResponse'
+    /license/client/v1/activate:
+        post:
+            tags:
+                - ClientService
+            operationId: ClientService_Activate
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ActivateRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/GrantResponse'
+    /license/client/v1/check:
+        post:
+            tags:
+                - ClientService
+            operationId: ClientService_Check
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CheckRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/GrantResponse'
 components:
     schemas:
+        ActivateRequest:
+            type: object
+            properties:
+                activationCode:
+                    type: string
+                deploymentId:
+                    type: string
+                machineCode:
+                    type: string
+                masterVersion:
+                    type: string
+                instanceCredential:
+                    type: string
+        CheckRequest:
+            type: object
+            properties:
+                bindingGeneration:
+                    type: string
+                machineCode:
+                    type: string
+                nodeCount:
+                    type: string
+                siteCount:
+                    type: string
+                masterVersion:
+                    type: string
+        GrantResponse:
+            type: object
+            properties:
+                grant:
+                    $ref: '#/components/schemas/LicenseGrant'
+                signature:
+                    type: string
         HealthResponse:
             type: object
             properties:
                 status:
                     type: string
             description: HealthResponse 返回进程状态。 / HealthResponse contains process status.
+        LicenseGrant:
+            type: object
+            properties:
+                schema:
+                    type: string
+                license_id:
+                    type: string
+                customer_name:
+                    type: string
+                deployment_id:
+                    type: string
+                bound_ip:
+                    type: string
+                machine_code_hash:
+                    type: string
+                node_limit:
+                    type: integer
+                    format: int32
+                features:
+                    type: array
+                    items:
+                        type: string
+                valid_from:
+                    type: string
+                expires_at:
+                    type: string
+                grace_days:
+                    type: integer
+                    format: int32
+                offline_lease_until:
+                    type: string
+                issued_at:
+                    type: string
+                binding_generation:
+                    type: string
 tags:
+    - name: ClientService
     - name: HealthService
+      description: HealthService 只报告授权中心进程健康，不代表业务授权可用。 / HealthService reports process health, not licensing readiness.

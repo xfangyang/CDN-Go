@@ -1,0 +1,19 @@
+syntax = "proto3";
+package license.service.v1;
+import "errors/errors.proto";
+enum LicenseErrorReason {
+  option (errors.default_code) = 500;
+  LICENSE_ERROR_REASON_UNSPECIFIED = 0 [(errors.code) = 500];
+  LICENSE_ERROR_REASON_INVALID_REQUEST = 1 [(errors.code) = 400];
+  LICENSE_ERROR_REASON_ACTIVATION_CODE_INVALID = 2 [(errors.code) = 401];
+  LICENSE_ERROR_REASON_BINDING_NOT_FOUND = 3 [(errors.code) = 401];
+  LICENSE_ERROR_REASON_BINDING_CONFLICT = 4 [(errors.code) = 409];
+  LICENSE_ERROR_REASON_BINDING_GENERATION_MISMATCH = 5 [(errors.code) = 409];
+  LICENSE_ERROR_REASON_SUSPENDED = 6 [(errors.code) = 403];
+  LICENSE_ERROR_REASON_REVOKED = 7 [(errors.code) = 403];
+  LICENSE_ERROR_REASON_IP_MISMATCH = 8 [(errors.code) = 403];
+  LICENSE_ERROR_REASON_MACHINE_MISMATCH = 9 [(errors.code) = 403];
+  LICENSE_ERROR_REASON_EXPIRED = 10 [(errors.code) = 403];
+  LICENSE_ERROR_REASON_HTTPS_REQUIRED = 11 [(errors.code) = 403];
+  LICENSE_ERROR_REASON_UNAVAILABLE = 12 [(errors.code) = 503];
+}

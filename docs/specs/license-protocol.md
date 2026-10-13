@@ -117,3 +117,22 @@ make check
 ```
 
 测试覆盖超过 JS 安全整数的 ID、bigint 上界、Unicode/代理项/转义/键序、非法数字/缺字段/重复键、所有签名字段篡改、错钥/用途隔离、请求原始正文变化、±300/301 秒、599/600 秒 nonce、32 路并发占用、Redis 接口错误/取消传播和机器码降级。M1-02 使用原子内存 nonce 仓储测试协议契约；真实 Redis 不是本项验收结果，保留 M1-03 集成验证。
+
+
+## 8. M1-03 HTTP 适配与部署
+
+真实入口是 `POST /license/client/v1/activate` 和 `POST /license/client/v1/check`，门户登记为 open，显式使用激活码/实例签名认证，不接受主控 JWT 代替。返回 `Cache-Control: no-store`；签名响应仍严格为本规范的 `{grant, signature}`，包括空 features 和零 grace_days，不能省略签名字段。
+
+激活 JSON 请求使用 `activationCode`、`deploymentId`、`machineCode`、`masterVersion`、`instanceCredential`。激活码接受 24 位大写 ASCII 字母/数字或每 4 位一组的六段连字符格式；规范化后只存 SHA-256。实例凭据必须是原始 32 字节的无填充 base64url。首次激活在授权行锁事务内起算、保存加密凭据、创建绑定、消费激活码并保存签名响应。响应丢失后，只有激活码、deployment、机器码、实例凭据、来源 IP 完全相同且绑定仍有效时才能恢复原响应；不会重新起算。重绑保持原起止时间。
+
+校验 JSON 使用 `bindingGeneration`（十进制字符串）、`machineCode`、`nodeCount`、`siteCount`（均为十进制字符串）及 `masterVersion`。四个签名头和 HMAC 仍按第 4 节；服务先读取受限原始正文并校验 HMAC，之后解析 JSON。nonce 使用授权中心独立 Redis 键空间 `cdn-license:client:nonce:v1:`，原子 SET NX、600 秒过期；Redis 错误返回 503。无论后续业务成功与否，已占用 nonce 不释放。
+
+U-014：同一未解除绑定、原凭据、当前 IP/机器条件均成立时，接受 1 到当前代次，返回当前代次且不推进代次；0 或未来代次返回 409 `BINDING_GENERATION_MISMATCH`。解绑后旧凭据失效；即使相同 deployment 已重绑也不能进入新绑定。业务事务重新核对认证时的绑定 ID 和凭据哈希，关闭认证后解绑的竞态。暂停、吊销、IP、机器码、宽限结束分别返回 403 的稳定 reason；当前绑定不存在返回 401。校验事件和绑定更新同事务，事件写入失败不签发成功结果。
+
+API 进程从 `CDN_LICENSE_SIGNING_KEY_FILE` 读取授权 Ed25519 PKCS#8 PEM 私钥，默认 `/opt/cdn-go/conf/keys/license-signing.pem`；文件必须是 0600 普通文件且非符号链接。文件缺失、权限错误或非 Ed25519 会在监听前退出。数据加密 keyring 仍独立使用 `CDN_LICENSE_KEYS_FILE`；私钥不入库。task 与 migrate 不加载签名私钥。Redis 使用已有 `data.redis` 配置及 `CDN_LICENSE_REDIS_ADDR` 等独立覆盖项。
+
+客户端接口必须在授权服务上终止 TLS：沿用 `server.rest.tls.file.cert_path`、`key_path` 配置证书文件（不提交私钥）。未配置 TLS 时健康页/门户可运行，但两个客户端 POST 一律返回 403 `HTTPS_REQUIRED`，`X-Forwarded-Proto` 不作为 TLS 证据。`scripts/build.sh` 明确以 `production` 标签构建；发布构建不接受明文开关。仅 `go build -tags=development` 且 `CDN_LICENSE_ENV=development`、`CDN_LICENSE_ALLOW_INSECURE_HTTP=true` 同时成立时允许开发 HTTP；同时存在 production 标签仍拒绝。
+
+默认仅以 TCP 连接地址作为来源，完全忽略转发头。确需代理时用 `CDN_LICENSE_TRUSTED_PROXIES` 显式配置逗号分隔 CIDR；仅连接对端属于可信段时读取单个 X-Forwarded-For，从右向左跳过可信代理并在首个不可信地址停止，不信任更左的客户端伪造部分。代理必须覆盖或正确追加 X-Forwarded-For；X-Real-IP、Forwarded 不参与授权 IP 判定。可信代理配置不豁免原生 TLS。
+
+本阶段用真实 PostgreSQL/Redis/本地 HTTPS 模拟主控验证；主控定时调度与离线模式仍属于 M2-06。

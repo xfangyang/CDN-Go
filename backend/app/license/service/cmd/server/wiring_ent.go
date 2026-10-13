@@ -1,10 +1,7 @@
 package main
 
 import (
-	"cdn-go/app/license/service/cmd/server/assets"
 	"cdn-go/app/license/service/internal/data"
-	"cdn-go/app/license/service/internal/server"
-	"cdn-go/app/license/service/internal/service"
 	"cdn-go/app/license/service/migrations"
 	"cdn-go/pkg/appconfig"
 	"errors"
@@ -51,9 +48,9 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		ctx.GetLogger().Info(ctx.Context(), "license task ready; no licensing jobs are registered yet")
 		return bootstrap.NewApp(ctx), cleanup, nil
 	}
-	httpServer, err := server.NewRestServer(ctx, service.NewHealthService(), assets.Web)
+	app, apiCleanup, err := initLicenseAPI(ctx, cfg, repositories)
 	if err != nil {
 		return nil, nil, errors.Join(err, driver.Close())
 	}
-	return bootstrap.NewApp(ctx, httpServer), cleanup, nil
+	return app, func() { apiCleanup(); cleanup() }, nil
 }

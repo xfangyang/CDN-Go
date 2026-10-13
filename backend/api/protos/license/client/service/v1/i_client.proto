@@ -1,0 +1,12 @@
+syntax = "proto3";
+package license.client.service.v1;
+import "google/api/annotations.proto";
+import "license/service/v1/client.proto";
+service ClientService {
+  rpc Activate(license.service.v1.ActivateRequest) returns (license.service.v1.GrantResponse) {
+    option (google.api.http) = {post: "/license/client/v1/activate" body: "*"};
+  }
+  rpc Check(license.service.v1.CheckRequest) returns (license.service.v1.GrantResponse) {
+    option (google.api.http) = {post: "/license/client/v1/check" body: "*"};
+  }
+}

@@ -1,0 +1,71 @@
+=== RUN   TestM103ClientPostgresRedisHTTPS
+2026/10/13 15:51:41 github.com/testcontainers/testcontainers-go - Connected to docker:
+  Server Version: 29.8.0
+  API Version: 1.55
+  Operating System: Docker Desktop
+  Total Memory: 7934 MB
+  Labels:
+    com.docker.desktop.address=unix:///Users/ifangyang/Library/Containers/com.docker.docker/Data/docker-cli.sock
+  Testcontainers for Go Version: v0.44.0
+  Resolved Docker Host: unix:///var/run/docker.sock
+  Resolved Docker Socket Path: /var/run/docker.sock
+  Test SessionID: 37373c85e284765e60cf3a2d2aa5a7dae90fe0fcc05ac50287e0b3a60835a3cd
+  Test ProcessID: 4a70641d-bd2f-4df8-b71d-a61b749e35a1
+2026/10/13 15:51:48 🐳 Creating container for image postgres:17.11-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
+2026/10/13 15:51:48 🐳 Creating container for image testcontainers/ryuk:0.14.0
+2026/10/13 15:51:48 ✅ Container created: 91a85830f216
+2026/10/13 15:51:48 🐳 Starting container: 91a85830f216
+2026/10/13 15:51:48 ✅ Container started: 91a85830f216
+2026/10/13 15:51:48 ⏳ Waiting for container id 91a85830f216 image: testcontainers/ryuk:0.14.0. Waiting for: all of: [log message "Started", port 8080/tcp to be listening]
+2026/10/13 15:51:48 Shell not found in container
+2026/10/13 15:51:48 🔔 Container is ready: 91a85830f216
+2026/10/13 15:51:48 ✅ Container created: f52a683a55c2
+2026/10/13 15:51:48 🐳 Starting container: f52a683a55c2
+2026/10/13 15:51:48 ✅ Container started: f52a683a55c2
+2026/10/13 15:51:48 ⏳ Waiting for container id f52a683a55c2 image: postgres:17.11-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24. Waiting for: log message "database system is ready to accept connections" (occurrence: 2)
+2026/10/13 15:51:49 🔔 Container is ready: f52a683a55c2
+2026/10/13 15:51:49 🐳 Creating container for image redis:7.2.16-alpine@sha256:29e8589c3f9ba699b5f7aa4b3c7733c58852a3626439e619aa0ee78de08c6ca0
+2026/10/13 15:51:49 ✅ Container created: 279f5c6da994
+2026/10/13 15:51:49 🐳 Starting container: 279f5c6da994
+2026/10/13 15:51:49 ✅ Container started: 279f5c6da994
+2026/10/13 15:51:49 ⏳ Waiting for container id 279f5c6da994 image: redis:7.2.16-alpine@sha256:29e8589c3f9ba699b5f7aa4b3c7733c58852a3626439e619aa0ee78de08c6ca0. Waiting for: log message "Ready to accept connections"
+2026/10/13 15:51:49 🔔 Container is ready: 279f5c6da994
+=== RUN   TestM103ClientPostgresRedisHTTPS/exact_retry_and_ciphertext
+=== RUN   TestM103ClientPostgresRedisHTTPS/same_code_concurrent_deployments
+=== RUN   TestM103ClientPostgresRedisHTTPS/same_deployment_competing_licenses
+=== RUN   TestM103ClientPostgresRedisHTTPS/sign_failure_rolls_back
+=== RUN   TestM103ClientPostgresRedisHTTPS/cancellation_rolls_back
+=== RUN   TestM103ClientPostgresRedisHTTPS/HTTP_and_forged_TLS_denied
+=== RUN   TestM103ClientPostgresRedisHTTPS/real_HTTPS_activation_ignores_spoofed_IP
+=== RUN   TestM103ClientPostgresRedisHTTPS/real_Redis_replay_and_timestamp_boundaries
+=== RUN   TestM103ClientPostgresRedisHTTPS/single_and_multi-generation_catch-up
+=== RUN   TestM103ClientPostgresRedisHTTPS/bad_HMAC_precedes_JSON_parsing
+=== RUN   TestM103ClientPostgresRedisHTTPS/released_credentials_cannot_authenticate_or_use_old_auth
+    client_integration_test.go:327:
+                Error Trace:	/Users/ifangyang/develop/CDN-Go/backend/app/license/service/internal/data/client_integration_test.go:327
+                Error:      	Received unexpected error:
+                                error: code = 400 reason = INVALID_REQUEST message = 授权请求未通过校验 metadata = map[] cause = <nil>
+                Test:       	TestM103ClientPostgresRedisHTTPS/released_credentials_cannot_authenticate_or_use_old_auth
+2026/10/13 15:51:49 🐳 Stopping container: 279f5c6da994
+2026/10/13 15:51:50 ✅ Container stopped: 279f5c6da994
+2026/10/13 15:51:50 🐳 Terminating container: 279f5c6da994
+2026/10/13 15:51:50 🚫 Container terminated: 279f5c6da994
+2026/10/13 15:51:50 🐳 Stopping container: f52a683a55c2
+2026/10/13 15:51:50 ✅ Container stopped: f52a683a55c2
+2026/10/13 15:51:50 🐳 Terminating container: f52a683a55c2
+2026/10/13 15:51:50 🚫 Container terminated: f52a683a55c2
+--- FAIL: TestM103ClientPostgresRedisHTTPS (8.98s)
+    --- PASS: TestM103ClientPostgresRedisHTTPS/exact_retry_and_ciphertext (0.03s)
+    --- PASS: TestM103ClientPostgresRedisHTTPS/same_code_concurrent_deployments (0.02s)
+    --- PASS: TestM103ClientPostgresRedisHTTPS/same_deployment_competing_licenses (0.02s)
+    --- PASS: TestM103ClientPostgresRedisHTTPS/sign_failure_rolls_back (0.02s)
+    --- PASS: TestM103ClientPostgresRedisHTTPS/cancellation_rolls_back (0.01s)
+    --- PASS: TestM103ClientPostgresRedisHTTPS/HTTP_and_forged_TLS_denied (0.00s)
+    --- PASS: TestM103ClientPostgresRedisHTTPS/real_HTTPS_activation_ignores_spoofed_IP (0.02s)
+    --- PASS: TestM103ClientPostgresRedisHTTPS/real_Redis_replay_and_timestamp_boundaries (0.02s)
+    --- PASS: TestM103ClientPostgresRedisHTTPS/single_and_multi-generation_catch-up (0.03s)
+    --- PASS: TestM103ClientPostgresRedisHTTPS/bad_HMAC_precedes_JSON_parsing (0.00s)
+    --- FAIL: TestM103ClientPostgresRedisHTTPS/released_credentials_cannot_authenticate_or_use_old_auth (0.01s)
+FAIL
+FAIL	cdn-go/app/license/service/internal/data	10.322s
+FAIL

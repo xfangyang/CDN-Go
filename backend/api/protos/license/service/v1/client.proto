@@ -1,0 +1,42 @@
+syntax = "proto3";
+package license.service.v1;
+import "redact/v1/redact.proto";
+
+service ClientService {
+  rpc Activate(ActivateRequest) returns (GrantResponse);
+  rpc Check(CheckRequest) returns (GrantResponse);
+}
+message ActivateRequest {
+  string activation_code = 1 [(redact.value).string = ""];
+  string deployment_id = 2;
+  string machine_code = 3 [(redact.value).string = ""];
+  string master_version = 4;
+  string instance_credential = 5 [(redact.value).string = ""];
+}
+message CheckRequest {
+  uint64 binding_generation = 1;
+  string machine_code = 2 [(redact.value).string = ""];
+  uint64 node_count = 3;
+  uint64 site_count = 4;
+  string master_version = 5;
+}
+message LicenseGrant {
+  string schema = 1;
+  uint64 license_id = 2 [json_name = "license_id"];
+  string customer_name = 3 [json_name = "customer_name"];
+  string deployment_id = 4 [json_name = "deployment_id"];
+  string bound_ip = 5 [json_name = "bound_ip"];
+  string machine_code_hash = 6 [json_name = "machine_code_hash"];
+  int32 node_limit = 7 [json_name = "node_limit"];
+  repeated string features = 8;
+  string valid_from = 9 [json_name = "valid_from"];
+  string expires_at = 10 [json_name = "expires_at"];
+  int32 grace_days = 11 [json_name = "grace_days"];
+  string offline_lease_until = 12 [json_name = "offline_lease_until"];
+  string issued_at = 13 [json_name = "issued_at"];
+  uint64 binding_generation = 14 [json_name = "binding_generation"];
+}
+message GrantResponse {
+  LicenseGrant grant = 1;
+  string signature = 2;
+}

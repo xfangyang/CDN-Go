@@ -12,7 +12,9 @@ inputs:
   - directory: protos
     paths:
       - protos/license/admin/service/v1
+      - protos/license/client/service/v1
 
 plugins:
   - local: protoc-gen-typescript-http-json
+    strategy: all
     out: ../../frontend/admin/vue-vben/packages/cdn-api/src/generated/license

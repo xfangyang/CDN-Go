@@ -41,8 +41,8 @@ trap 'rm -rf "$build_dir"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 # Explicit service entrypoints only: cmd/... would also ship development tools such as migrategen.
-CGO_ENABLED="$build_cgo" GOOS="$build_target_os" GOARCH="$build_target_arch" go -C "$repo_dir/backend" build -trimpath -ldflags='-s -w' -o "$build_dir/cdn-master" ./app/admin/service/cmd/server
-CGO_ENABLED="$build_cgo" GOOS="$build_target_os" GOARCH="$build_target_arch" go -C "$repo_dir/backend" build -trimpath -ldflags='-s -w' -o "$build_dir/cdn-license" ./app/license/service/cmd/server
+CGO_ENABLED="$build_cgo" GOOS="$build_target_os" GOARCH="$build_target_arch" go -C "$repo_dir/backend" build -tags=production -trimpath -ldflags='-s -w' -o "$build_dir/cdn-master" ./app/admin/service/cmd/server
+CGO_ENABLED="$build_cgo" GOOS="$build_target_os" GOARCH="$build_target_arch" go -C "$repo_dir/backend" build -tags=production -trimpath -ldflags='-s -w' -o "$build_dir/cdn-license" ./app/license/service/cmd/server
 mv "$build_dir/cdn-master" "$output_dir/cdn-master"
 mv "$build_dir/cdn-license" "$output_dir/cdn-license"
 printf 'Built %s/cdn-master (admin + user) and cdn-license (license), target=%s/%s CGO_ENABLED=%s, with embedded production portals.\n' "${output_dir#"$repo_dir/"}" "$build_target_os" "$build_target_arch" "$build_cgo"

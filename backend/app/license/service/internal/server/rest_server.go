@@ -19,17 +19,21 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	licensev1 "cdn-go/api/gen/go/license/admin/service/v1"
+	clientv1 "cdn-go/api/gen/go/license/client/service/v1"
 	"cdn-go/app/license/service/internal/service"
 	"cdn-go/pkg/apicontract"
 	"cdn-go/pkg/routepolicy"
 )
 
 // NewRestServer 登记健康探针和公开门户，启动前核验真实 mux 的完整路由。 / Register the health probe and public portal, then validate the complete actual mux.
-func NewRestServer(ctx *bootstrap.Context, health *service.HealthService, source fs.FS) (*http.Server, error) {
+func NewRestServer(ctx *bootstrap.Context, health *service.HealthService, source fs.FS, clients ...ClientOptions) (*http.Server, error) {
 	if ctx == nil || health == nil {
 		return nil, fmt.Errorf("license REST context and health service are required")
 	}
-	registry, err := newRouteRegistry()
+	if len(clients) > 1 || (len(clients) == 1 && clients[0].Service == nil) {
+		return nil, fmt.Errorf("invalid license client options")
+	}
+	registry, err := newRouteRegistry(len(clients) == 1)
 	if err != nil {
 		return nil, err
 	}
@@ -39,11 +43,19 @@ func NewRestServer(ctx *bootstrap.Context, health *service.HealthService, source
 		return nil, err
 	}
 	licensev1.RegisterHealthServiceHTTPServer(server, health)
+	if len(clients) == 1 {
+		clientv1.RegisterClientServiceHTTPServer(server, clients[0].Service)
+
+		http.ResponseEncoder(clientResponseEncoder)(server)
+	}
 	if err = mountWebUI(server, source); err != nil {
 		return nil, err
 	}
 	if err = validateRoutes(registry, inventory); err != nil {
 		return nil, err
+	}
+	if len(clients) == 1 {
+		server.Handler = clientFilter(server.Handler, clients[0])
 	}
 	return server, nil
 }
@@ -101,7 +113,7 @@ type portalHTTPHandler struct {
 	router *mux.Router
 }
 
-// publicRouteMiddleware 拒绝未声明或受保护的入口；M0-06 尚无授权业务。 / Reject undeclared or protected endpoints until licensing authorization is implemented.
+// publicRouteMiddleware 只放行显式声明的入口；open 客户端入口另经签名/激活码验证。 / Explicit open routes still require their dedicated client authentication.
 func publicRouteMiddleware(registry *routepolicy.Registry) middleware.Middleware {
 	return func(next middleware.Handler) middleware.Handler {
 		return func(ctx context.Context, request any) (any, error) {
@@ -114,7 +126,7 @@ func publicRouteMiddleware(registry *routepolicy.Registry) middleware.Middleware
 				return nil, errors.Forbidden("UNDECLARED_ROUTE", "接口未声明公开访问")
 			}
 			route, ok := registry.Lookup(httpTransport.Request().Method, httpTransport.PathTemplate())
-			if !ok || !route.Public || route.Portal != routepolicy.PortalPublic || route.Operation != httpTransport.Operation() {
+			if !ok || !route.Public || (route.Portal != routepolicy.PortalPublic && route.Portal != routepolicy.PortalOpen) || route.Operation != httpTransport.Operation() {
 				return nil, errors.Forbidden("UNDECLARED_ROUTE", "接口未声明公开访问")
 			}
 			return next(ctx, request)

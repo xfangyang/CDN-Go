@@ -1,0 +1,4 @@
+ok  	cdn-go/app/license/service/internal/biz	(cached)	coverage: 88.0% of statements
+ok  	cdn-go/pkg/licenseproto	(cached)	coverage: 91.5% of statements
+ok  	cdn-go/app/license/service/internal/server	2.669s	coverage: 61.1% of statements
+ok  	cdn-go/app/license/service/internal/service	1.540s	coverage: 31.2% of statements

@@ -5,9 +5,12 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/ed25519"
 	"crypto/rand"
+	"crypto/x509"
 	"database/sql"
 	"encoding/json"
+	"encoding/pem"
 	"errors"
 	"fmt"
 	"io"
@@ -40,7 +43,7 @@ func TestM006LicenseProcessIsolation(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Minute)
 	t.Cleanup(cancel)
 	binary := filepath.Join(t.TempDir(), "cdn-license")
-	build := licenseTestCommand(ctx, nil, "go", "build", "-o", binary, ".")
+	build := licenseTestCommand(ctx, nil, "go", "build", "-tags=production", "-o", binary, ".")
 	require.NoError(t, build.Run(), "build the isolated license executable")
 
 	licenseDB, masterDB, licenseDSN, masterDSN := licenseProcessPostgres(t, ctx)
@@ -90,13 +93,40 @@ INSERT INTO public.cdn_schema_migrations VALUES (1, '0001_test_only_master.sql',
 	require.NoError(t, err)
 	keyFile := filepath.Join(t.TempDir(), "test-only-keys.json")
 	require.NoError(t, os.WriteFile(keyFile, keyJSON, 0600))
+	_, signingKey, err := ed25519.GenerateKey(rand.Reader)
+	require.NoError(t, err)
+	der, err := x509.MarshalPKCS8PrivateKey(signingKey)
+	require.NoError(t, err)
+	signingFile := filepath.Join(t.TempDir(), "test-only-signing.pem")
+	require.NoError(t, os.WriteFile(signingFile, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der}), 0600))
 	env = append(env, "CDN_LICENSE_KEYS_FILE="+keyFile)
+	// M1-03：API 缺少签名私钥必须启动失败。 / Fail before listening without a signing key.
+	missingCtx, missingCancel := context.WithTimeout(ctx, 10*time.Second)
+	missing := licenseTestCommand(missingCtx, append(append([]string(nil), env...), "CDN_LICENSE_SIGNING_KEY_FILE="+filepath.Join(t.TempDir(), "absent.pem")), binary, "api", "--conf", configDir)
+	require.Error(t, missing.Run())
+	require.NoError(t, missingCtx.Err())
+	missingCancel()
+	env = append(env, "CDN_LICENSE_SIGNING_KEY_FILE="+signingFile, "CDN_LICENSE_ENV=development", "CDN_LICENSE_ALLOW_INSECURE_HTTP=true")
 
 	process := startLicenseTestProcess(t, ctx, env, binary, "api", "--conf", configDir)
 	client := &http.Client{Timeout: time.Second}
 	t.Cleanup(client.CloseIdleConnections)
 	url := "http://" + address
 	waitLicenseHealth(t, ctx, client, process, url+"/healthz")
+	// R-LIC-10：真实发布二进制忽略开发开关和伪造的 TLS 头。 / Release binary denies plaintext even with development flags.
+	for _, path := range []string{"/license/client/v1/activate", "/license/client/v1/check"} {
+		request, requestErr := http.NewRequestWithContext(ctx, http.MethodPost, url+path, strings.NewReader("{}"))
+		require.NoError(t, requestErr)
+		request.Header.Set("Content-Type", "application/json")
+		request.Header.Set("X-Forwarded-Proto", "https")
+		response, responseErr := client.Do(request)
+		require.NoError(t, responseErr)
+		raw, readErr := io.ReadAll(response.Body)
+		require.NoError(t, readErr)
+		require.NoError(t, response.Body.Close())
+		require.Equal(t, http.StatusForbidden, response.StatusCode)
+		require.Contains(t, string(raw), "HTTPS_REQUIRED")
+	}
 	for _, path := range []string{"/api/admin/v1/users", "/docs", "/docs/", "/debug", "/debug/pprof/", "/openapi.yaml"} {
 		request, requestErr := http.NewRequestWithContext(ctx, http.MethodGet, url+path, nil)
 		require.NoError(t, requestErr)
