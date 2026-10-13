@@ -3,8 +3,15 @@
 set -eu
 umask 077
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+service=admin
+if [ "${1:-}" = "--service" ]; then
+  [ "$#" -ge 2 ] || { printf "%s\n" "--service requires admin or license" >&2; exit 2; }
+  service=$2
+  shift 2
+fi
+case "$service" in admin|license) ;; *) printf "%s\n" "unknown migration service" >&2; exit 2 ;; esac
 if [ "$#" -ne 1 ]; then
-  printf '%s\n' 'usage: scripts/generate-migration.sh NAME|--check' >&2
+  printf '%s\n' 'usage: scripts/generate-migration.sh [--service admin|license] NAME|--check' >&2
   exit 2
 fi
 for tool in go docker git; do
@@ -26,7 +33,7 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 cd "$root/backend"
-go build -o "$build_dir/migrategen" ./app/admin/service/cmd/migrategen
+go build -o "$build_dir/migrategen" "./app/$service/service/cmd/migrategen"
 # 此凭据只用于一次性空开发库，不能用于真实服务。 / This obvious fake credential belongs only to the disposable empty development database.
 container_id=$(docker run -d --rm --publish 127.0.0.1::5432 \
   --tmpfs /var/lib/postgresql/data:rw,size=256m \

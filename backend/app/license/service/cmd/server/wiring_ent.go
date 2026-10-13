@@ -2,6 +2,7 @@ package main
 
 import (
 	"cdn-go/app/license/service/cmd/server/assets"
+	"cdn-go/app/license/service/internal/data"
 	"cdn-go/app/license/service/internal/server"
 	"cdn-go/app/license/service/internal/service"
 	"cdn-go/app/license/service/migrations"
@@ -32,8 +33,16 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	if err = runner.Check(ctx.Context(), driver.DB()); err != nil {
 		return nil, nil, errors.Join(err, driver.Close())
 	}
+	keys, err := appconfig.LicenseKeyring()
+	if err != nil {
+		return nil, nil, errors.Join(err, driver.Close())
+	}
+	repositories, err := data.New(driver, keys)
+	if err != nil {
+		return nil, nil, errors.Join(err, driver.Close())
+	}
 	cleanup := func() {
-		if err := driver.Close(); err != nil {
+		if err := repositories.Close(); err != nil {
 			ctx.GetLogger().Error(ctx.Context(), "close license database", "error", err)
 		}
 	}

@@ -30,12 +30,14 @@ build:
 	./scripts/build.sh
 
 # Generate a new migration in a disposable development database.
+SERVICE ?= admin
 migrate-diff:
-	./scripts/generate-migration.sh "$(NAME)"
+	./scripts/generate-migration.sh --service "$(SERVICE)" "$(NAME)"
 
 # Replay committed migrations and compare them with current Ent models.
 migrate-check:
-	./scripts/generate-migration.sh --check
+	./scripts/generate-migration.sh --service admin --check
+	./scripts/generate-migration.sh --service license --check
 
 test-integration: tools build
 	PATH="$(CURDIR)/bin:$$PATH" ./scripts/check-integration.sh

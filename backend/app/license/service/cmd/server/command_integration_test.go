@@ -5,6 +5,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -21,6 +22,8 @@ import (
 	"syscall"
 	"testing"
 	"time"
+
+	entMigrate "cdn-go/app/license/service/internal/data/ent/migrate"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/moby/moby/api/types/container"
@@ -46,14 +49,17 @@ INSERT INTO public.master_sentinel VALUES (1, 'test-only-master-sentinel');
 CREATE TABLE public.cdn_schema_migrations(position bigint PRIMARY KEY, name text NOT NULL, checksum text NOT NULL);
 INSERT INTO public.cdn_schema_migrations VALUES (1, '0001_test_only_master.sql', 'test-only-master-history');`)
 	require.NoError(t, err)
-	// 主控历史与授权中心空清单冲突，误用主控连接必须失败。 / Master history conflicts with the empty license manifest, making an accidental master connection fail.
+	// 主控历史不能被授权服务接受。 / License cannot accept master migration history.
 	masterBefore := licenseMasterSnapshot(t, ctx, masterDB)
+	// M0 的合法空历史升级为 M1 初始模型。 / Upgrade the valid M0 empty history.
+	_, err = licenseDB.ExecContext(ctx, `CREATE TABLE lic_schema_migrations(position bigint PRIMARY KEY, name text NOT NULL UNIQUE, checksum text NOT NULL, applied_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP)`)
+	require.NoError(t, err)
 	address := licenseTestAddress(t)
 	configDir := t.TempDir()
 	writeLicenseProcessConfig(t, configDir, licenseDSN, address)
 	env := licenseProcessEnvironment(masterDSN, "")
 	require.NoError(t, licenseTestCommand(ctx, env, binary, "migrate", "--conf", configDir).Run(), "migrate using the license configuration")
-	assertLicenseEmptyDatabase(t, ctx, licenseDB)
+	assertLicenseSchemaWithoutSeeds(t, ctx, licenseDB)
 
 	// 环境覆盖必须只认授权中心前缀，且不依赖 Redis。 / Only the license environment prefix may override configuration, without relying on Redis.
 	writeLicenseProcessConfig(t, configDir, "postgres://test_only_user:test-only-unused-password@127.0.0.1:0/test_only_unavailable?sslmode=disable", address)
@@ -61,8 +67,30 @@ INSERT INTO public.cdn_schema_migrations VALUES (1, '0001_test_only_master.sql',
 	for range 2 {
 		require.NoError(t, licenseTestCommand(ctx, env, binary, "migrate", "--conf", configDir).Run(), "repeat migration using the license environment")
 	}
-	assertLicenseEmptyDatabase(t, ctx, licenseDB)
+	assertLicenseSchemaWithoutSeeds(t, ctx, licenseDB)
 	require.Equal(t, masterBefore, licenseMasterSnapshot(t, ctx, masterDB))
+
+	// M1-01：迁移不需要数据密钥，但 api/task 必须缺钥即失败。
+	// Migrations need no data key; API/task must fail closed without one.
+	for _, mode := range []string{"api", "task"} {
+		startCtx, stop := context.WithTimeout(ctx, 10*time.Second)
+		command := licenseTestCommand(startCtx, append(append([]string(nil), env...), "CDN_LICENSE_KEYS_FILE="+filepath.Join(t.TempDir(), "absent.json")), binary, mode, "--conf", configDir)
+		var output bytes.Buffer
+		command.Stdout, command.Stderr = &output, &output
+		err := command.Run()
+		require.Error(t, err)
+		require.NoError(t, startCtx.Err())
+		require.Contains(t, output.String(), "encryption key file is unavailable")
+		stop()
+	}
+	key := make([]byte, 32)
+	_, err = rand.Read(key)
+	require.NoError(t, err)
+	keyJSON, err := json.Marshal(map[string]any{"active": "test-only", "keys": map[string][]byte{"test-only": key}})
+	require.NoError(t, err)
+	keyFile := filepath.Join(t.TempDir(), "test-only-keys.json")
+	require.NoError(t, os.WriteFile(keyFile, keyJSON, 0600))
+	env = append(env, "CDN_LICENSE_KEYS_FILE="+keyFile)
 
 	process := startLicenseTestProcess(t, ctx, env, binary, "api", "--conf", configDir)
 	client := &http.Client{Timeout: time.Second}
@@ -83,7 +111,7 @@ count(*) FILTER (WHERE datname='master_process_test') FROM pg_stat_activity WHER
 	require.Positive(t, licenseConnections, "the running license process must retain its own database connection")
 	require.Zero(t, masterConnections, "the license process must not connect to the master database")
 	process.stop(t)
-	assertLicenseEmptyDatabase(t, ctx, licenseDB)
+	assertLicenseSchemaWithoutSeeds(t, ctx, licenseDB)
 	require.Equal(t, masterBefore, licenseMasterSnapshot(t, ctx, masterDB))
 
 	// M0-08：占住门户端口仍能启动 task，且它只连接独立授权库。 / Task startup succeeds even with the portal port occupied and connects only to the license database.
@@ -109,7 +137,7 @@ count(*) FILTER (WHERE datname='master_process_test') FROM pg_stat_activity WHER
 	}, 10*time.Second, 100*time.Millisecond)
 	task.stop(t)
 	require.NoError(t, occupied.Close())
-	assertLicenseEmptyDatabase(t, ctx, licenseDB)
+	assertLicenseSchemaWithoutSeeds(t, ctx, licenseDB)
 	require.Equal(t, masterBefore, licenseMasterSnapshot(t, ctx, masterDB))
 
 	// M0-08：api/task 都拒绝与内嵌清单不一致的迁移历史，检查发生在监听前。 / Both modes reject incompatible migration history before opening listeners.
@@ -196,11 +224,17 @@ func licenseMasterSnapshot(t *testing.T, ctx context.Context, db *sql.DB) string
 	return snapshot
 }
 
-func assertLicenseEmptyDatabase(t *testing.T, ctx context.Context, db *sql.DB) {
+func assertLicenseSchemaWithoutSeeds(t *testing.T, ctx context.Context, db *sql.DB) {
 	t.Helper()
 	var tables int
 	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename <> 'lic_schema_migrations'").Scan(&tables))
-	require.Zero(t, tables, "the empty license manifest must only create its own history table")
+	require.Equal(t, len(entMigrate.Tables), tables)
+	for _, table := range entMigrate.Tables {
+		var count int
+		require.NoError(t, db.QueryRowContext(ctx, `SELECT count(*) FROM "`+table.Name+`"`).Scan(&count))
+		require.Zero(t, count, "M1-01 must not seed business or identity rows")
+	}
+
 }
 
 func licenseTestAddress(t *testing.T) string {

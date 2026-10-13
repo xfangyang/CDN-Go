@@ -109,3 +109,17 @@ go -C backend test -tags=integration ./app/admin/service/cmd/migrategen/...
 ```
 
 本次上述生成、结构差异检查、单元测试和 PostgreSQL 17 集成测试均通过；生成器与内嵌迁移包按现有 `backend/.golangci.yml` 检查为 0 条告警。生成器测试覆盖非法目标库、校验和篡改、提交后改写、序号缺口、并发文件变化和发布失败保护。真实 PostgreSQL 17 测试执行两次空库生成并逐字节比较，还重放内嵌历史验证与当前 Ent 模型无差异。运行时整批事务、并发迁移与启动检查由 `pkg/migrate` 和服务启动集成测试覆盖。
+
+## M1-01：双服务生成入口（2026-10-13）
+
+生成实现抽取为 `backend/pkg/migrategen`，两个服务在自己的 `cmd/migrategen` 薄入口传入各自 Ent Tables。新增 `scripts/generate-migration.sh --service license NAME` / `make migrate-diff SERVICE=license NAME=...`，省略服务时仍为 admin；`make migrate-check` 检查两个库。主控历史 SQL 原样保留；授权库新增自己的 `0001_initial.sql`（26 表），可从 M0 合法空历史升级，没有初始化账号或业务数据。
+
+授权服务仍用 `cdn-license migrate` 内嵌执行；API/task 要求迁移就绪和 0600 数据密钥文件，迁移命令本身不需数据密钥。错误 SQL 的整批回滚、迁移生成确定性、双库隔离和空历史升级均有 PostgreSQL 集成测试。
+
+复核新生成入口的依赖后，Atlas/HCL 的版本及完整包集合与上文一致，没有新增模块或许可证类别。原始命令（在 `backend` 执行）：
+
+```sh
+go list -deps -f '{{if .Module}}{{if or (eq .Module.Path "ariga.io/atlas") (eq .Module.Path "github.com/hashicorp/hcl/v2")}}{{.Module.Path}} {{.Module.Version}} {{.ImportPath}}{{end}}{{end}}' ./app/license/service/cmd/migrategen
+```
+
+M1-01 的实际验证与完整门禁输出见 `docs/validation/M1-01.md`。

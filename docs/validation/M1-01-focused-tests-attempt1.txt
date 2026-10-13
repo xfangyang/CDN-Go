@@ -1,0 +1,7 @@
+# cdn-go/app/license/service/internal/data [cdn-go/app/license/service/internal/data.test]
+app/license/service/internal/data/models_integration_test.go:176:66: cannot use "test-only-unpurchased-feature" (untyped string constant) as []string value in argument to d.Client.Order.UpdateOneID(created.ID).AppendFeatures
+FAIL	cdn-go/app/license/service/internal/data [build failed]
+ok  	cdn-go/pkg/money	1.412s
+ok  	cdn-go/pkg/crypto	1.780s
+ok  	cdn-go/pkg/migrategen	2.275s
+FAIL

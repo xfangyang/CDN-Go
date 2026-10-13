@@ -289,11 +289,24 @@ func (f *fixture) startProductionProcesses(ctx context.Context, deps dependencie
 	if err = writeLicenseConfig(licenseConfig, licenseDSN, "127.0.0.1:7790"); err != nil {
 		return err
 	}
+	key := make([]byte, 32)
+	if _, err = rand.Read(key); err != nil {
+		return err
+	}
+	keyJSON, err := json.Marshal(map[string]any{"active": "test-only", "keys": map[string][]byte{"test-only": key}})
+	if err != nil {
+		return err
+	}
+	keyFile := filepath.Join(f.temp, "license-test-only-keys.json")
+	if err = os.WriteFile(keyFile, keyJSON, 0600); err != nil {
+		return err
+	}
+	licenseEnv := append(append([]string(nil), env...), "CDN_LICENSE_KEYS_FILE="+keyFile)
 	licenseBinary := filepath.Join(f.binaryDir, "cdn-license")
 	if err = f.migrate(ctx, licenseBinary, licenseConfig, env); err != nil {
 		return err
 	}
-	license, err := f.start("license api", f.binaryDir, env, licenseBinary, "api", "--conf", licenseConfig)
+	license, err := f.start("license api", f.binaryDir, licenseEnv, licenseBinary, "api", "--conf", licenseConfig)
 	if err != nil {
 		return err
 	}
@@ -311,7 +324,7 @@ func (f *fixture) startProductionProcesses(ctx context.Context, deps dependencie
 	if err = writeLicenseConfig(licenseTaskConfig, licenseDSN, "127.0.0.1:7793"); err != nil {
 		return err
 	}
-	_, err = f.start("license task", f.binaryDir, env, licenseBinary, "task", "--conf", licenseTaskConfig)
+	_, err = f.start("license task", f.binaryDir, licenseEnv, licenseBinary, "task", "--conf", licenseTaskConfig)
 	return err
 }
 

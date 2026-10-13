@@ -68,7 +68,7 @@
   },
   "locked_files": {
     ".github/workflows/check.yml": "8dc4285458292a05744cc7535b322ddcc33b7d0c00c6f3e7c6b03285b8cc83a5",
-    "Makefile": "9186338f1654e4d40ccb5e92b429bd4026b369bbc1f3d763b6a0f456c82d8fdf",
+    "Makefile": "71f5c12d1d583d6d0d939b207b73b3cdba85ebae812bc2a1500d933fedff2425",
     "backend/Dockerfile": "8ef649b7b5247ea58a2f8e4c29638dcecf69cf34b65f8caa6cc57d5288494266",
     "backend/api/buf.admin.openapi.gen.yaml": "fd2a9fbd1feb6f31015d5d5f26cee739452597c96cebfccbb08ee656813146fc",
     "backend/api/buf.gen.yaml": "4df605dfb283c8988341b736e60d12c612fd55d1dc6a2ea82aa98fea0834c83f",
@@ -171,7 +171,7 @@
     "scripts/check-versions.sh": "8685f00d5361b0602203a1e4991aba1b22a87baaa8641bbc9cef69a7c2eee800",
     "scripts/check.sh": "41b0fa88dc6abeb9dc5ba5a3bd0dc0cc5d73aa216e9ecdb972888a84e811514c",
     "scripts/export-version-inventory.py": "c3172dee031119fb7b30725c29f2258d2a57414cc6770fa3e41b329b8f2a155d",
-    "scripts/generate-migration.sh": "2daf64b10d771222295f8387902dfeeacd5689498b3ea7f13cc8a8d9d302d82e",
+    "scripts/generate-migration.sh": "5c3e1a41b9d218e91db09c2226d97cb52ac85bb11348108deaf2f6714efe1be5",
     "scripts/install-generation-tools.sh": "fc4c866467c25473e9b3b9babb8a20883e1800d7bc8e27cdc0b455ec83d3b485",
     "scripts/install-golangci-lint.sh": "6ce3d631185fabab363cc31982ead17f2dc7bca38a49e2b28f6951158356c133",
     "scripts/tests/test_versions.py": "04a2411ecde1ea378a1787852757ebb214e81c89b49da4d8449dca065511fb8a"

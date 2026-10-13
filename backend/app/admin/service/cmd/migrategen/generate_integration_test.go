@@ -13,7 +13,9 @@ import (
 	"testing"
 	"time"
 
+	entMigrate "cdn-go/app/admin/service/internal/data/ent/migrate"
 	"cdn-go/app/admin/service/migrations"
+	"cdn-go/pkg/migrategen"
 	"github.com/stretchr/testify/require"
 )
 
@@ -51,10 +53,10 @@ func TestGenerateDeterministicPostgres17(t *testing.T) {
 				require.NoError(t, readErr)
 				require.NoError(t, os.WriteFile(filepath.Join(dir, entry.Name()), content, 0644))
 			}
-			require.NoError(t, run(ctx, options{directory: dir, check: true}, dsn))
+			require.NoError(t, migrategen.Run(ctx, migrategen.Options{Directory: dir, Check: true}, dsn, entMigrate.Tables))
 			continue
 		}
-		require.NoError(t, run(ctx, options{directory: dir, name: "initial"}, dsn))
+		require.NoError(t, migrategen.Run(ctx, migrategen.Options{Directory: dir, Name: "initial"}, dsn, entMigrate.Tables))
 		for _, name := range []string{"0001_initial.sql", "atlas.sum"} {
 			actual, readErr := os.ReadFile(filepath.Join(dir, name))
 			require.NoError(t, readErr)
@@ -64,6 +66,6 @@ func TestGenerateDeterministicPostgres17(t *testing.T) {
 				require.Equal(t, string(previous[name]), string(actual), name)
 			}
 		}
-		require.NoError(t, run(ctx, options{directory: dir, check: true}, dsn))
+		require.NoError(t, migrategen.Run(ctx, migrategen.Options{Directory: dir, Check: true}, dsn, entMigrate.Tables))
 	}
 }
