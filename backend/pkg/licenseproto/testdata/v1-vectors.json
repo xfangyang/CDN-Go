@@ -1,0 +1,48 @@
+{
+  "provenance": "M1-02 Python stdlib + OpenSSL 3.x; test-only labels; run reference.py to independently verify",
+  "seed_label": "CDN-GO TEST ONLY M1-02 ED25519 SEED; NEVER USE IN PRODUCTION",
+  "public_key_hex": "0606c2408c3ffc4367002dd5092163a01030bd8b51dcaf6d56f0885043001f90",
+  "grant": {
+    "schema": "v1",
+    "license_id": "9007199254740993",
+    "customer_name": "测试客户 <>& / \"\\\n\t\b\f\r 😀 é   ",
+    "deployment_id": "12345678-1234-4234-8234-123456789abc",
+    "bound_ip": "2001:db8::42",
+    "machine_code_hash": "8f15ed2aa83e18d0a664b07764fb2f89d280b16a12d574db2b5b3d182be0bec2",
+    "node_limit": 32,
+    "features": [
+      "waf",
+      "stream",
+      "测试/😀"
+    ],
+    "valid_from": "2026-10-13T00:00:00Z",
+    "expires_at": "2027-10-13T00:00:00Z",
+    "grace_days": 7,
+    "offline_lease_until": "2026-10-16T00:00:00Z",
+    "issued_at": "2026-10-13T00:00:00Z",
+    "binding_generation": "9223372036854775807"
+  },
+  "canonical": "{\"binding_generation\":\"9223372036854775807\",\"bound_ip\":\"2001:db8::42\",\"customer_name\":\"测试客户 \\u003c\\u003e\\u0026 / \\\"\\\\\\n\\t\\b\\f\\r 😀 é \\u2028\\u2029\",\"deployment_id\":\"12345678-1234-4234-8234-123456789abc\",\"expires_at\":\"2027-10-13T00:00:00Z\",\"features\":[\"waf\",\"stream\",\"测试/😀\"],\"grace_days\":7,\"issued_at\":\"2026-10-13T00:00:00Z\",\"license_id\":\"9007199254740993\",\"machine_code_hash\":\"8f15ed2aa83e18d0a664b07764fb2f89d280b16a12d574db2b5b3d182be0bec2\",\"node_limit\":32,\"offline_lease_until\":\"2026-10-16T00:00:00Z\",\"schema\":\"v1\",\"valid_from\":\"2026-10-13T00:00:00Z\"}",
+  "signing_input": "cdn-go-license-grant-v1\n{\"binding_generation\":\"9223372036854775807\",\"bound_ip\":\"2001:db8::42\",\"customer_name\":\"测试客户 \\u003c\\u003e\\u0026 / \\\"\\\\\\n\\t\\b\\f\\r 😀 é \\u2028\\u2029\",\"deployment_id\":\"12345678-1234-4234-8234-123456789abc\",\"expires_at\":\"2027-10-13T00:00:00Z\",\"features\":[\"waf\",\"stream\",\"测试/😀\"],\"grace_days\":7,\"issued_at\":\"2026-10-13T00:00:00Z\",\"license_id\":\"9007199254740993\",\"machine_code_hash\":\"8f15ed2aa83e18d0a664b07764fb2f89d280b16a12d574db2b5b3d182be0bec2\",\"node_limit\":32,\"offline_lease_until\":\"2026-10-16T00:00:00Z\",\"schema\":\"v1\",\"valid_from\":\"2026-10-13T00:00:00Z\"}",
+  "signing_input_sha256": "3b107a04ea5b58939309f541894e4da7777e4b04a2a8cd5edebb6fa236a4476a",
+  "signature": "fdKIhgt6kjyX05zc29BDrZts27WcUKKTaSrNO6VHgQ5xnRjzcMkREwib1uiFu2kMwdEVJ-0LLWuAKbGfNuz2Cw",
+  "request": {
+    "credential_label": "CDN-GO TEST ONLY M1-02 HMAC KEY; NEVER USE IN PRODUCTION",
+    "method": "POST",
+    "path": "/license/client/v1/check",
+    "deployment": "12345678-1234-4234-8234-123456789abc",
+    "timestamp": "1791849600",
+    "nonce": "00112233445566778899aabbccddeeff",
+    "body": "{\"bindingGeneration\":\"9223372036854775807\",\"machineCode\":\"524644f166978b622811f242af84d3192afe83092fab747c595a3b921b687ad7\",\"nodeCount\":2,\"siteCount\":\"9007199254740993\",\"masterVersion\":\"test-only\"}\n",
+    "body_sha256": "2e349c2e7b4a4cbeb7fdf0ab1af116c678d052a9b59ad8f13ed78284428a0b9f",
+    "signing_input": "POST\n/license/client/v1/check\n1791849600\n00112233445566778899aabbccddeeff\n2e349c2e7b4a4cbeb7fdf0ab1af116c678d052a9b59ad8f13ed78284428a0b9f",
+    "signature": "3406f9974410d59c90ac13fe8696a7ec5e998d4f8545f3b0b7d655a947ac6568"
+  },
+  "machine": {
+    "machine_id": "FAKE-MACHINE-ID-FOR-M1-02\n",
+    "product_uuid": "FAKE-PRODUCT-UUID-FOR-M1-02\n",
+    "code": "524644f166978b622811f242af84d3192afe83092fab747c595a3b921b687ad7",
+    "stored_hash": "8f15ed2aa83e18d0a664b07764fb2f89d280b16a12d574db2b5b3d182be0bec2",
+    "fallback_code": "7f8318f09c7ba46f16f3d28911a6cefe291e39edf714350e92ad9e61a363542d"
+  }
+}

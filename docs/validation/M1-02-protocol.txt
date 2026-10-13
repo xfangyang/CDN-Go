@@ -1,0 +1,3 @@
+M1-02 independent JSON / SHA256 / HMAC / OpenSSL Ed25519 vectors: PASS
+ok  	cdn-go/pkg/licenseproto	(cached)	coverage: 92.2% of statements
+ok  	cdn-go/pkg/licenseproto	0.186s

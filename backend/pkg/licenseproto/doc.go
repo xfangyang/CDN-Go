@@ -1,2 +1,3 @@
-// Package licenseproto 预留授权协议的共享格式、签名与验签，具体协议在 M1 定义。 / Package licenseproto reserves shared license formats and signing and verification support, with the protocol defined in M1.
+// Package licenseproto 实现主控与授权中心共用的 v1 授权协议。 / Package licenseproto implements the shared v1 license protocol.
+// 格式见 docs/specs/license-protocol.md；验签不代替授权状态判定。 / See the protocol specification; signature verification does not decide license status.
 package licenseproto
