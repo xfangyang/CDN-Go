@@ -5,6 +5,7 @@ package main
 import (
 	"bufio"
 	"bytes"
+	"cdn-go/internal/testsmtp"
 	"context"
 	"crypto/ed25519"
 	"crypto/rand"
@@ -53,6 +54,7 @@ type fixture struct {
 	binaryDir                        string
 	containers                       []string
 	children                         []*child
+	smtp                             *testsmtp.Server
 }
 
 type dependencies struct {
@@ -195,6 +197,7 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 		"sseURL": apiURL + "/events", "licenseURL": "https://127.0.0.1:7790/",
 		"binaryDirectory":   f.binaryDir,
 		"sellerInitialFile": filepath.Join(f.temp, "license-test-only-initial.txt"),
+		"smtpFile":          filepath.Join(f.temp, "test-only-mails.json"),
 	})
 	if err != nil {
 		return err
@@ -323,7 +326,7 @@ func (f *fixture) startProductionProcesses(ctx context.Context, deps dependencie
 	if err = os.WriteFile(signingFile, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der}), 0600); err != nil {
 		return err
 	}
-	licenseEnv := append(append([]string(nil), env...), "CDN_LICENSE_KEYS_FILE="+keyFile, "CDN_LICENSE_SIGNING_KEY_FILE="+signingFile, "CDN_LICENSE_REDIS_ADDR="+deps.redisAddr, "CDN_LICENSE_INITIAL_ADMIN_FILE="+filepath.Join(f.temp, "license-test-only-initial.txt"))
+	licenseEnv := append(append([]string(nil), env...), "CDN_LICENSE_KEYS_FILE="+keyFile, "CDN_LICENSE_SIGNING_KEY_FILE="+signingFile, "CDN_LICENSE_REDIS_ADDR="+deps.redisAddr, "CDN_LICENSE_INITIAL_ADMIN_FILE="+filepath.Join(f.temp, "license-test-only-initial.txt"), "CDN_LICENSE_TASK_REDIS_URI=redis://"+deps.redisAddr+"/2")
 	licenseBinary := filepath.Join(f.binaryDir, "cdn-license")
 	if err = f.migrate(ctx, licenseBinary, licenseConfig, env); err != nil {
 		return err
@@ -336,6 +339,28 @@ func (f *fixture) startProductionProcesses(ctx context.Context, deps dependencie
 		return fmt.Errorf("license readiness: %w", err)
 	}
 	if err = seedLicenseBrowserSellers(ctx, licenseDSN, key); err != nil {
+		return err
+	}
+	var messages []testsmtp.Message
+	var mailMu sync.Mutex
+	f.smtp, err = testsmtp.New(func(message testsmtp.Message) error {
+		mailMu.Lock()
+		defer mailMu.Unlock()
+		messages = append(messages, message)
+		raw, err := json.Marshal(messages)
+		if err != nil {
+			return err
+		}
+		path := filepath.Join(f.temp, "test-only-mails.json")
+		if err = os.WriteFile(path+".tmp", raw, 0600); err != nil {
+			return err
+		}
+		return os.Rename(path+".tmp", path)
+	})
+	if err != nil {
+		return err
+	}
+	if err = seedLicenseBrowserStore(ctx, licenseDSN, f.smtp.Addr()); err != nil {
 		return err
 	}
 
@@ -754,24 +779,26 @@ func (f *fixture) start(name, dir string, env []string, command string, args ...
 func (f *fixture) cleanup() error {
 	var errs []error
 	var wait sync.WaitGroup
+	processErrors := make(chan error, len(f.children))
 	for _, p := range f.children {
 		wait.Add(1)
 		go func(p *child) {
 			defer wait.Done()
-			if err := syscall.Kill(-p.cmd.Process.Pid, syscall.SIGTERM); err != nil && !errors.Is(err, syscall.ESRCH) {
-				fmt.Fprintf(os.Stderr, "stop %s: %v\n", p.name, err)
-			}
-			select {
-			case <-p.exited:
-			case <-time.After(8 * time.Second):
-			}
-			// Descendants may outlive their original process; terminate the group.
-			if err := syscall.Kill(-p.cmd.Process.Pid, syscall.SIGKILL); err != nil && !errors.Is(err, syscall.ESRCH) {
-				fmt.Fprintf(os.Stderr, "kill %s group: %v\n", p.name, err)
+			if err := stopChild(p, 8*time.Second, syscall.Kill); err != nil {
+				processErrors <- err
 			}
 		}(p)
 	}
 	wait.Wait()
+	close(processErrors)
+	for err := range processErrors {
+		errs = append(errs, err)
+	}
+	if f.smtp != nil {
+		if err := f.smtp.Close(); err != nil {
+			errs = append(errs, err)
+		}
+	}
 	for _, name := range f.containers {
 		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 		label, err := output(ctx, "docker", "inspect", "--format", `{{index .Config.Labels "cdn-go.e2e.run"}}`, name)
@@ -792,4 +819,33 @@ func (f *fixture) cleanup() error {
 		}
 	}
 	return errors.Join(errs...)
+}
+
+// Never signal a reaped child's stale process-group ID. SIGKILL is only for a still-running managed process.
+// 正常退出后不再对可能重用的进程组发信号；超时才强制终止，并传播真实清理错误。
+func stopChild(p *child, timeout time.Duration, signal func(int, syscall.Signal) error) error {
+	select {
+	case <-p.exited:
+		return nil
+	default:
+	}
+	if err := signal(-p.cmd.Process.Pid, syscall.SIGTERM); err != nil && !errors.Is(err, syscall.ESRCH) {
+		return fmt.Errorf("stop %s: %w", p.name, err)
+	}
+	timer := time.NewTimer(timeout)
+	defer timer.Stop()
+	select {
+	case <-p.exited:
+		return nil
+	case <-timer.C:
+	}
+	if err := signal(-p.cmd.Process.Pid, syscall.SIGKILL); err != nil && !errors.Is(err, syscall.ESRCH) {
+		return fmt.Errorf("kill %s group: %w", p.name, err)
+	}
+	select {
+	case <-p.exited:
+		return nil
+	case <-time.After(5 * time.Second):
+		return fmt.Errorf("managed %s did not exit after forced termination", p.name)
+	}
 }

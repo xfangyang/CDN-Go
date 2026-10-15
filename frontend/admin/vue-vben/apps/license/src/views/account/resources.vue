@@ -1,0 +1,313 @@
+<script setup lang="ts">
+import type { License, StoreOrder } from '#/api';
+
+import { ref } from 'vue';
+import { useRouter } from 'vue-router';
+
+import { Page, useVbenDrawer } from '@vben/common-ui';
+
+import { notification } from 'ant-design-vue';
+
+import { useVbenForm } from '#/adapter/form';
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import {
+  cancelStoreOrder,
+  claimStoreCode,
+  fetchStoreResource,
+  PaginationQuery,
+  proofStoreOrder,
+  storeApi,
+} from '#/api';
+import { $t } from '#/locales';
+
+const props = defineProps<{ resource: 'licenses' | 'orders' }>();
+const router = useRouter();
+const error = ref(false);
+const empty = ref(false);
+const selected = ref<StoreOrder>();
+const license = ref<License>();
+const code = ref('');
+const expires = ref('');
+const busy = ref(false);
+const key = ref(crypto.randomUUID());
+const fields =
+  props.resource === 'orders'
+    ? [
+        'id',
+        'number',
+        'kind',
+        'status',
+        'amountDue',
+        'network',
+        'walletAddress',
+        'licenseId',
+        'createdAt',
+      ]
+    : [
+        'id',
+        'status',
+        'durationDays',
+        'nodeLimit',
+        'features',
+        'validFrom',
+        'expiresAt',
+        'bound',
+      ];
+const [Grid, grid] = useVbenVxeGrid({
+  gridOptions: {
+    height: 'auto',
+    pagerConfig: { pageSize: 10 },
+    toolbarConfig: { refresh: true },
+    columns: [
+      ...fields.map((field) => ({
+        field,
+        title: $t(`store.${field}`),
+        minWidth: 140,
+        ...(field.endsWith('At') || field === 'validFrom'
+          ? { formatter: 'formatDateTime' }
+          : {}),
+      })),
+      {
+        field: 'operations',
+        title: $t('seller.actions'),
+        slots: { default: 'actions' },
+      },
+    ],
+    proxyConfig: {
+      ajax: {
+        query: async ({
+          page,
+        }: {
+          page: { currentPage: number; pageSize: number };
+        }) => {
+          error.value = false;
+          try {
+            const result = await fetchStoreResource(
+              props.resource,
+              new PaginationQuery({
+                paging: { page: page.currentPage, pageSize: page.pageSize },
+                orderBy: ['-id'],
+              }),
+            );
+            empty.value = !result.items?.length;
+            return result;
+          } catch (error_) {
+            console.error('[StoreList]', error_);
+            error.value = true;
+            throw error_;
+          }
+        },
+      },
+    },
+  },
+});
+const [ProofForm, proofForm] = useVbenForm({
+  showDefaultActions: false,
+  schema: [
+    {
+      fieldName: 'transactionHash',
+      component: 'Input',
+      label: $t('store.transactionHash'),
+      rules: 'required',
+      componentProps: { 'data-testid': 'store-proof-hash', maxlength: 64 },
+    },
+  ],
+});
+const [Drawer, drawer] = useVbenDrawer({
+  title: $t('store.orderDetails'),
+  footer: false,
+  onOpenChange: (open) => {
+    if (open) return;
+    code.value = '';
+    expires.value = '';
+    selected.value = undefined;
+    license.value = undefined;
+  },
+});
+async function detail(id: string) {
+  drawer.setState({ loading: true });
+  drawer.open();
+  code.value = '';
+  expires.value = '';
+  key.value = crypto.randomUUID();
+  try {
+    selected.value = await storeApi.storeOrderService.Get({ id });
+    license.value = selected.value.licenseId
+      ? await storeApi.storeLicenseService.Get({ id: selected.value.licenseId })
+      : undefined;
+    await proofForm.resetForm();
+  } catch (error_) {
+    console.error('[StoreOrderDetail]', error_);
+    notification.error({ message: $t('seller.failed') });
+  } finally {
+    drawer.setState({ loading: false });
+  }
+}
+async function action(kind: 'cancel' | 'claim' | 'proof' | 'reclaim') {
+  if (!selected.value?.id) return;
+  busy.value = true;
+  try {
+    const id = selected.value.id;
+    if (kind === 'proof') {
+      const validation = await proofForm.validate();
+      if (!validation.valid) return;
+      const v = await proofForm.getValues();
+      selected.value = await proofStoreOrder(id, v.transactionHash, key.value);
+    } else if (kind === 'cancel') {
+      selected.value = await cancelStoreOrder(id, key.value);
+    } else {
+      const result = await claimStoreCode(id, kind === 'reclaim');
+      code.value =
+        (result.activationCode || '').match(/.{1,6}/g)?.join('-') || '';
+      expires.value = result.expiresAt || '';
+    }
+    key.value = crypto.randomUUID();
+    await grid.reload();
+    notification.success({ message: $t('seller.success') });
+  } catch (error_) {
+    console.error('[StoreOrderAction]', error_);
+    notification.error({ message: $t('seller.failed') });
+  } finally {
+    busy.value = false;
+  }
+}
+</script>
+<template>
+  <Page auto-content-height>
+    <a-card :title="$t(`store.${resource}`)" :data-testid="`store-${resource}`">
+      <a-space class="mb-4">
+        <RouterLink to="/account/purchase">
+          {{ $t('store.purchase') }}
+        </RouterLink>
+        <a-button @click="grid.reload()">
+          {{ $t('seller.refresh') }}
+        </a-button>
+      </a-space>
+      <a-alert
+        v-if="error"
+        type="error"
+        :message="$t('seller.failed')"
+        data-testid="store-list-error"
+      />
+      <a-empty
+        v-if="empty && !error"
+        :description="$t('seller.empty')"
+        data-testid="store-list-empty"
+      />
+      <Grid>
+        <template #actions="{ row }">
+          <a-button
+            v-if="resource === 'orders'"
+            :data-testid="`store-order-${row.id}`"
+            @click="detail(row.id)"
+          >
+            {{ $t('store.details') }}
+          </a-button>
+          <a-button
+            v-else-if="row.status !== 'LICENSE_STATUS_REVOKED'"
+            @click="
+              router.push({
+                path: '/account/purchase',
+                query: { license: row.id },
+              })
+            "
+          >
+            {{ $t('store.renew') }}
+          </a-button>
+        </template>
+      </Grid>
+    </a-card>
+    <Drawer>
+      <template v-if="selected">
+        <a-descriptions :column="1" bordered>
+          <a-descriptions-item
+            v-for="field in [
+              'number',
+              'kind',
+              'status',
+              'nodeLimit',
+              'durationDays',
+              'features',
+              'currency',
+              'network',
+              'walletAddress',
+              'amountDue',
+              'amountReceived',
+              'transactionHash',
+              'reason',
+              'licenseId',
+            ]"
+            :key="field"
+            :label="$t(`store.${field}`)"
+          >
+            {{ selected[field as keyof StoreOrder] }}
+          </a-descriptions-item>
+        </a-descriptions>
+        <template v-if="selected.status === 'AWAITING_TRANSFER'">
+          <ProofForm />
+          <a-popconfirm
+            :ok-text="$t('seller.confirm')"
+            :cancel-text="$t('seller.cancel')"
+            :title="$t('store.confirmProof')"
+            @confirm="action('proof')"
+          >
+            <a-button :loading="busy" data-testid="store-proof-submit">
+              {{ $t('store.submitProof') }}
+            </a-button>
+          </a-popconfirm>
+          <a-popconfirm
+            :ok-text="$t('seller.confirm')"
+            :cancel-text="$t('seller.cancel')"
+            :title="$t('store.confirmCancel')"
+            @confirm="action('cancel')"
+          >
+            <a-button danger :loading="busy" data-testid="store-cancel-order">
+              {{ $t('seller.cancel') }}
+            </a-button>
+          </a-popconfirm>
+        </template>
+        <a-space
+          v-if="
+            selected.status === 'APPROVED' &&
+            license?.status === 'LICENSE_STATUS_ACTIVE' &&
+            !license.bound
+          "
+          class="mt-4"
+        >
+          <a-button
+            :loading="busy"
+            data-testid="store-claim"
+            @click="action('claim')"
+          >
+            {{ $t('store.claim') }}
+          </a-button>
+          <a-popconfirm
+            :ok-text="$t('seller.confirm')"
+            :cancel-text="$t('seller.cancel')"
+            :title="$t('store.reclaimWarning')"
+            @confirm="action('reclaim')"
+          >
+            <a-button danger :loading="busy" data-testid="store-reclaim">
+              {{ $t('store.reclaim') }}
+            </a-button>
+          </a-popconfirm>
+        </a-space>
+        <a-alert
+          v-if="code"
+          type="success"
+          :message="$t('store.codeOnce')"
+          class="mt-4"
+        >
+          <template #description>
+            <p data-testid="store-activation-code">
+              {{ code }}
+            </p>
+            <p>
+              {{ expires }}
+            </p>
+          </template>
+        </a-alert>
+      </template>
+    </Drawer>
+  </Page>
+</template>

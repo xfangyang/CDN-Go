@@ -44,4 +44,13 @@ func sellerRoutes() []routepolicy.Route {
 		{Method: "GET", Path: "/license/admin/v1/menus", Operation: pb.OperationMenuServiceList, Portal: routepolicy.PortalAdmin, Permission: "cdn:license_account:read"},
 	}
 }
-func FullRouteRegistry() (*routepolicy.Registry, error) { return newRouteRegistry(true, true) }
+
+// Partial composition is used by isolated seller-service tests; deployments include the store by default.
+// 独立销售方装配可省略商店，正式服务默认包含全部门户。
+func FullRouteRegistry(includeStore ...bool) (*routepolicy.Registry, error) {
+	enabled := true
+	if len(includeStore) > 0 {
+		enabled = includeStore[0]
+	}
+	return newRouteRegistry(true, true, enabled)
+}

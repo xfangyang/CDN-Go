@@ -1,0 +1,21 @@
+syntax = "proto3";
+package license.service.v1;
+import "google/protobuf/empty.proto";
+import "redact/v1/redact.proto";
+import "pagination/v1/pagination.proto";
+import "google/protobuf/timestamp.proto";
+service StoreSettingService {
+ rpc Get(google.protobuf.Empty) returns (StoreSetting);
+ rpc Save(StoreSetting) returns (StoreSetting);
+ rpc ListMail(pagination.PagingRequest) returns (ListStoreMailResponse);
+ rpc TestMail(TestStoreMailRequest) returns (google.protobuf.Empty);
+}
+message StoreSetting {
+ uint64 revision = 1; string title = 2; string description = 3; string installation_guide = 4;
+ string smtp_host = 5; uint32 smtp_port = 6; string smtp_username = 7;
+ string smtp_password = 8 [(redact.value).string = ""]; string smtp_from = 9; string smtp_tls_mode = 10; bool smtp_password_set = 11;
+}
+message TestStoreMailRequest { string email = 1; }
+
+message StoreMail { uint64 id = 1; string status = 2; int32 attempts = 3; google.protobuf.Timestamp next_attempt_at = 4; google.protobuf.Timestamp expires_at = 5; string last_error = 6; }
+message ListStoreMailResponse { repeated StoreMail items = 1; uint64 total = 2; }

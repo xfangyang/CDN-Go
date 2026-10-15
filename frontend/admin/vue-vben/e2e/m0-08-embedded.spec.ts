@@ -84,9 +84,18 @@ test('M0-08 production user and license deep links render without invoking test 
       await page.reload();
       await expect(page.getByTestId('portal-about')).toBeVisible();
       await page.getByTestId('nav-home').click();
-      await expect(page.getByTestId('portal-empty')).toBeVisible();
+      if (endpoint === runtime.licenseURL) {
+        await expect(page.getByTestId('portal-success')).toContainText(
+          'TEST ONLY License Store',
+        );
+        await expect(page.getByTestId('store-catalog')).toContainText(
+          'TEST ONLY store package',
+        );
+      } else {
+        await expect(page.getByTestId('portal-empty')).toBeVisible();
+        await expect(page.getByTestId('portal-success')).toHaveCount(0);
+      }
       await expect(page.getByTestId('portal-loading')).toHaveCount(0);
-      await expect(page.getByTestId('portal-success')).toHaveCount(0);
       expect(unexpected).toEqual([]);
     } finally {
       page.off('request', capture);

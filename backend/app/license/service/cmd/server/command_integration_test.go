@@ -107,6 +107,7 @@ INSERT INTO public.cdn_schema_migrations VALUES (1, '0001_test_only_master.sql',
 	require.NoError(t, missingCtx.Err())
 	missingCancel()
 	env = append(env, "CDN_LICENSE_INITIAL_ADMIN_FILE="+filepath.Join(t.TempDir(), "test-only-initial-admin.txt"), "CDN_LICENSE_SIGNING_KEY_FILE="+signingFile, "CDN_LICENSE_ENV=development", "CDN_LICENSE_ALLOW_INSECURE_HTTP=true")
+	env = append(env, "CDN_LICENSE_TASK_REDIS_URI="+licenseProcessQueue(t, ctx))
 
 	process := startLicenseTestProcess(t, ctx, env, binary, "api", "--conf", configDir)
 	client := &http.Client{Timeout: time.Second}
@@ -186,6 +187,21 @@ count(*) FILTER (WHERE datname='master_process_test') FROM pg_stat_activity WHER
 		require.True(t, strings.Contains(output.String(), "migration history"), "reject incompatible migration history")
 	}
 	require.Equal(t, masterBefore, licenseMasterSnapshot(t, ctx, masterDB))
+}
+
+// M1-05: the real task process now requires its own disposable Redis queue.
+// 任务进程连接隔离回环队列，不依赖本机已有 Redis。
+func licenseProcessQueue(t *testing.T, ctx context.Context) string {
+	t.Helper()
+	port := network.MustParsePort("6379/tcp")
+	c, err := testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{ContainerRequest: testcontainers.ContainerRequest{Image: "redis:7.2.16-alpine@sha256:29e8589c3f9ba699b5f7aa4b3c7733c58852a3626439e619aa0ee78de08c6ca0", ExposedPorts: []string{"6379/tcp"}, Cmd: []string{"redis-server", "--save", "", "--appendonly", "no"}, HostConfigModifier: func(h *container.HostConfig) {
+		h.PortBindings = network.PortMap{port: {{HostIP: netip.MustParseAddr("127.0.0.1"), HostPort: "0"}}}
+	}, WaitingFor: wait.ForLog("Ready to accept connections")}, Started: true})
+	require.NoError(t, err)
+	t.Cleanup(func() { require.NoError(t, c.Terminate(context.Background())) })
+	ports, err := c.Ports(ctx)
+	require.NoError(t, err)
+	return "redis://" + net.JoinHostPort("127.0.0.1", ports[port][0].HostPort) + "/2"
 }
 
 // 测试仅在独立容器中创建两个数据库，所有端口只绑定回环。 / Create two databases only in a disposable container with loopback-only ports.

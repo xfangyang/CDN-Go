@@ -11,7 +11,7 @@ import { expect } from '@playwright/test';
 import { readRuntime } from './helpers';
 
 const execute = promisify(execFile);
-export function testOnlyTOTP(secret: string) {
+export function testOnlyTOTP(secret: string, timestamp = Date.now()) {
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
   let bits = '';
   for (const character of secret.replaceAll('=', '').toUpperCase())
@@ -20,7 +20,7 @@ export function testOnlyTOTP(secret: string) {
     (bits.match(/.{8}/g) || []).map((value) => Number.parseInt(value, 2)),
   );
   const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
+  counter.writeBigUInt64BE(BigInt(Math.floor(timestamp / 30_000)));
   const mac = createHmac('sha1', key).update(counter).digest();
   const offset = (mac.at(-1) ?? 0) & 15;
   return ((mac.readUInt32BE(offset) & 2_147_483_647) % 1_000_000)

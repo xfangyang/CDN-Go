@@ -1,0 +1,4 @@
+ok  	cdn-go/app/license/service/internal/auth	2.879s	coverage: 4.9% of statements in ./app/license/service/internal/auth, ./app/license/service/internal/biz, ./app/license/service/internal/task
+ok  	cdn-go/app/license/service/internal/biz	8.649s	coverage: 66.7% of statements in ./app/license/service/internal/auth, ./app/license/service/internal/biz, ./app/license/service/internal/task
+ok  	cdn-go/app/license/service/internal/task	1.622s	coverage: 5.8% of statements in ./app/license/service/internal/auth, ./app/license/service/internal/biz, ./app/license/service/internal/task
+ok  	cdn-go/app/license/service/internal/data	27.103s	coverage: 68.2% of statements in ./app/license/service/internal/auth, ./app/license/service/internal/biz, ./app/license/service/internal/task

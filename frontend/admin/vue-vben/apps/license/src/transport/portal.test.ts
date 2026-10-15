@@ -13,14 +13,29 @@ describe('m0-07 test-only adapter boundary', () => {
     { dev: false, mode: 'production' },
     { dev: false, mode: 'e2e' },
     { dev: true, mode: 'development' },
-  ])('performs no request for DEV=$dev MODE=$mode', async ({ dev, mode }) => {
-    vi.stubEnv('DEV', dev);
-    vi.stubEnv('MODE', mode);
-    const fetch = vi.fn();
-    vi.stubGlobal('fetch', fetch);
-    expect(await readPortalContent()).toBeNull();
-    expect(fetch).not.toHaveBeenCalled();
-  });
+  ])(
+    'loads the real public site for DEV=$dev MODE=$mode',
+    async ({ dev, mode }) => {
+      vi.stubEnv('DEV', dev);
+      vi.stubEnv('MODE', mode);
+      const fetch = vi
+        .fn()
+        .mockResolvedValue(
+          new Response(
+            JSON.stringify({ title: 'TEST ONLY', description: 'TEST ONLY' }),
+          ),
+        );
+      vi.stubGlobal('fetch', fetch);
+      expect(await readPortalContent()).toEqual({
+        title: 'TEST ONLY',
+        description: 'TEST ONLY',
+      });
+      expect(fetch).toHaveBeenCalledWith('/license/store/v1/catalog/site', {
+        credentials: 'omit',
+        cache: 'no-store',
+      });
+    },
+  );
 
   it('loads a fixture only in explicit e2e development mode without credentials', async () => {
     vi.stubEnv('DEV', true);

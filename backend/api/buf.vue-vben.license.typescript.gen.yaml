@@ -13,6 +13,7 @@ inputs:
     paths:
       - protos/license/admin/service/v1
       - protos/license/client/service/v1
+      - protos/license/store/service/v1
 
 plugins:
   - local: protoc-gen-typescript-http-json

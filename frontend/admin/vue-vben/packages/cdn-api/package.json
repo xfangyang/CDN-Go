@@ -23,6 +23,10 @@
     "./license/client": {
       "types": "./src/generated/license/license/client/service/v1/index.ts",
       "default": "./src/generated/license/license/client/service/v1/index.ts"
+    },
+    "./license/store": {
+      "types": "./src/generated/license/license/store/service/v1/index.ts",
+      "default": "./src/generated/license/license/store/service/v1/index.ts"
     }
   },
   "devDependencies": {

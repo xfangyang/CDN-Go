@@ -1,0 +1,16 @@
+syntax = "proto3";
+package license.store.service.v1;
+import "google/api/annotations.proto";
+import "license/service/v1/store_account.proto";
+import "google/protobuf/empty.proto";
+service StoreAuthService {
+ rpc Verify(license.service.v1.StoreVerifyRequest) returns (license.service.v1.StoreSession) { option (google.api.http) = { post: "/license/store/v1/auth/verify" body: "*" }; }
+ rpc SendCode(license.service.v1.StoreEmailRequest) returns (google.protobuf.Empty) { option (google.api.http) = { post: "/license/store/v1/auth/email-code" body: "*" }; }
+ rpc Register(license.service.v1.StoreRegisterRequest) returns (google.protobuf.Empty) { option (google.api.http) = { post: "/license/store/v1/auth/register" body: "*" }; }
+ rpc Login(license.service.v1.StoreLoginRequest) returns (license.service.v1.StoreSession) { option (google.api.http) = { post: "/license/store/v1/auth/login" body: "*" }; }
+ rpc ResetPassword(license.service.v1.StoreRegisterRequest) returns (google.protobuf.Empty) { option (google.api.http) = { post: "/license/store/v1/auth/reset-password" body: "*" }; }
+ rpc Me(google.protobuf.Empty) returns (license.service.v1.StoreAccount) { option (google.api.http) = { get: "/license/store/v1/auth/me" }; }
+ rpc Logout(google.protobuf.Empty) returns (google.protobuf.Empty) { option (google.api.http) = { post: "/license/store/v1/auth/logout" body: "*" }; }
+ rpc EnrollTOTP(google.protobuf.Empty) returns (license.service.v1.StoreEnrollment) { option (google.api.http) = { post: "/license/store/v1/auth/totp/enroll" body: "*" }; }
+ rpc SetTOTP(license.service.v1.StoreTOTPRequest) returns (google.protobuf.Empty) { option (google.api.http) = { post: "/license/store/v1/auth/totp" body: "*" }; }
+}

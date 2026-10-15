@@ -13,6 +13,7 @@ interface Runtime {
   licenseURL: string;
   password: string;
   redisContainer: string;
+  smtpFile: string;
   sseURL: string;
   username: string;
 }

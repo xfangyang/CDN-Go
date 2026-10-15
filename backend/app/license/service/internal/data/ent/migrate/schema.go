@@ -359,6 +359,37 @@ var (
 			},
 		},
 	}
+	// LicEmailVerificationsColumns holds the columns for the "lic_email_verifications" table.
+	LicEmailVerificationsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "email", Type: field.TypeString},
+		{Name: "purpose", Type: field.TypeEnum, Enums: []string{"REGISTER", "RESET_PASSWORD"}},
+		{Name: "code_hash", Type: field.TypeString},
+		{Name: "attempts", Type: field.TypeInt32, Default: 0},
+		{Name: "expires_at", Type: field.TypeTime},
+		{Name: "sent_at", Type: field.TypeTime},
+		{Name: "consumed_at", Type: field.TypeTime, Nullable: true},
+	}
+	// LicEmailVerificationsTable holds the schema information for the "lic_email_verifications" table.
+	LicEmailVerificationsTable = &schema.Table{
+		Name:       "lic_email_verifications",
+		Columns:    LicEmailVerificationsColumns,
+		PrimaryKey: []*schema.Column{LicEmailVerificationsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "emailverification_email_purpose",
+				Unique:  true,
+				Columns: []*schema.Column{LicEmailVerificationsColumns[3], LicEmailVerificationsColumns[4]},
+			},
+			{
+				Name:    "emailverification_expires_at",
+				Unique:  false,
+				Columns: []*schema.Column{LicEmailVerificationsColumns[7]},
+			},
+		},
+	}
 	// LicIdempotencyRecordsColumns holds the columns for the "lic_idempotency_records" table.
 	LicIdempotencyRecordsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
@@ -961,6 +992,7 @@ var (
 		LicCheckEventsTable,
 		LicCustomersTable,
 		LicDownloadTokensTable,
+		LicEmailVerificationsTable,
 		LicIdempotencyRecordsTable,
 		LicLicensesTable,
 		LicMenusTable,
@@ -1075,6 +1107,13 @@ func init() {
 		"lic_download_tokens_hash_format":                 "token_hash ~ '^[0-9a-f]{64}$'",
 		"lic_download_tokens_id_positive":                 "id > 0",
 		"lic_download_tokens_release_id_positive":         "release_id > 0",
+	}
+	LicEmailVerificationsTable.Annotation = &entsql.Annotation{
+		Table: "lic_email_verifications",
+	}
+	LicEmailVerificationsTable.Annotation.Checks = map[string]string{
+		"lic_email_verifications_attempts":    "attempts >= 0 AND attempts <= 5",
+		"lic_email_verifications_id_positive": "id > 0",
 	}
 	LicIdempotencyRecordsTable.Annotation = &entsql.Annotation{
 		Table: "lic_idempotency_records",

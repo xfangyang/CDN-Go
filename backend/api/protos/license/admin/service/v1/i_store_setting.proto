@@ -1,0 +1,17 @@
+syntax = "proto3";
+package license.admin.service.v1;
+import "google/api/annotations.proto";
+import "license/service/v1/store_setting.proto";
+import "license/service/v1/store_account.proto";
+import "google/protobuf/empty.proto";
+import "pagination/v1/pagination.proto";
+service StoreSettingService {
+ rpc ListMail(pagination.PagingRequest) returns (license.service.v1.ListStoreMailResponse) { option (google.api.http) = { get: "/license/admin/v1/store-settings/mail-deliveries" }; }
+ rpc Get(google.protobuf.Empty) returns (license.service.v1.StoreSetting) { option (google.api.http) = { get: "/license/admin/v1/store-settings" }; }
+ rpc Save(license.service.v1.StoreSetting) returns (license.service.v1.StoreSetting) { option (google.api.http) = { put: "/license/admin/v1/store-settings" body: "*" }; }
+ rpc TestMail(license.service.v1.TestStoreMailRequest) returns (google.protobuf.Empty) { option (google.api.http) = { post: "/license/admin/v1/store-settings/test-mail" body: "*" }; }
+}
+service StoreAccountService {
+ rpc List(pagination.PagingRequest) returns (license.service.v1.ListStoreAccountResponse) { option (google.api.http) = { get: "/license/admin/v1/store-accounts" }; }
+ rpc LinkCustomer(license.service.v1.LinkStoreCustomerRequest) returns (license.service.v1.StoreAccount) { option (google.api.http) = { post: "/license/admin/v1/store-accounts/{id}/customer" body: "*" }; }
+}

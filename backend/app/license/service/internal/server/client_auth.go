@@ -17,6 +17,7 @@ import (
 
 type ClientOptions struct {
 	Seller  *service.SellerServices
+	Store   *service.StoreServices
 	Service *service.ClientService
 	Source  SourceIPPolicy
 }

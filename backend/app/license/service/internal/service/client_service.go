@@ -7,6 +7,7 @@ import (
 
 	pb "cdn-go/api/gen/go/license/service/v1"
 	"cdn-go/app/license/service/internal/biz"
+	"cdn-go/pkg/idempotency"
 	"cdn-go/pkg/licenseproto"
 	kerrors "github.com/go-kratos/kratos/v2/errors"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -40,6 +41,12 @@ func (s *ClientService) Error(err error) error {
 		return business
 	}
 	switch {
+	case errors.Is(err, idempotency.ErrInvalid):
+		return kerrors.BadRequest("INVALID_REQUEST", "请求参数无效")
+	case errors.Is(err, idempotency.ErrConflict):
+		return kerrors.Conflict("IDEMPOTENCY_CONFLICT", "幂等键已用于其他请求")
+	case errors.Is(err, idempotency.ErrInProgress):
+		return kerrors.Conflict("IDEMPOTENCY_IN_PROGRESS", "请求正在处理")
 	case errors.Is(err, licenseproto.ErrInvalid):
 		return kerrors.BadRequest(string(licenseproto.ErrInvalid), "请求参数无效")
 	case errors.Is(err, licenseproto.ErrSchema):

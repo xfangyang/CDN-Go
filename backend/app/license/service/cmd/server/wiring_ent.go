@@ -44,9 +44,12 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		}
 	}
 	if mode == "task" {
-		// M0-08 仅建立生命周期骨架；邮件、清理和订单任务在 M1 注册。 / M0-08 establishes the lifecycle only; mail, cleanup and order jobs are registered in M1.
-		ctx.GetLogger().Info(ctx.Context(), "license task ready; no licensing jobs are registered yet")
-		return bootstrap.NewApp(ctx), cleanup, nil
+		app, taskCleanup, err := initLicenseTask(ctx, cfg, repositories)
+		if err != nil {
+			cleanup()
+			return nil, nil, err
+		}
+		return app, func() { taskCleanup(); cleanup() }, nil
 	}
 	app, apiCleanup, err := initLicenseAPI(ctx, cfg, repositories)
 	if err != nil {

@@ -1,0 +1,9 @@
+syntax = "proto3";
+package license.store.service.v1;
+import "google/api/annotations.proto";
+import "license/service/v1/license.proto";
+import "pagination/v1/pagination.proto";
+service StoreLicenseService {
+ rpc List(pagination.PagingRequest) returns (license.service.v1.ListLicenseResponse) { option (google.api.http) = { get: "/license/store/v1/licenses" }; }
+ rpc Get(license.service.v1.GetLicenseRequest) returns (license.service.v1.License) { option (google.api.http) = { get: "/license/store/v1/licenses/{id}" }; }
+}

@@ -6,3 +6,6 @@ data:
     max_idle_connections: 5
     max_open_connections: 10
     connection_max_lifetime: 300s
+  redis:
+    addr: "127.0.0.1:6379"
+    db: 0

@@ -113,7 +113,7 @@ func TestM101MigrationRollbackAndEmptyHistoryUpgrade(t *testing.T) {
 	applyModels(t, ctx, db)
 	applyModels(t, ctx, db)
 	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM lic_schema_migrations").Scan(&count))
-	require.Equal(t, 1, count)
+	require.Equal(t, 2, count)
 	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public'").Scan(&count))
 	require.Equal(t, len(entMigrate.Tables)+1, count)
 	// bigint 身份、UTC 时间和数值精度从真实目录读取，不只检查生成代码。

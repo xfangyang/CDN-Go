@@ -12,9 +12,12 @@ import (
 	"cdn-go/app/license/service/internal/data"
 	"cdn-go/app/license/service/internal/server"
 	"cdn-go/app/license/service/internal/service"
+	"cdn-go/app/license/service/internal/task"
 	"cdn-go/pkg/authorizer"
 	"cdn-go/pkg/licenseproto"
+	"errors"
 	"github.com/go-kratos/kratos/v2"
+	"github.com/hibiken/asynq"
 	"github.com/redis/go-redis/v9"
 	"github.com/tx7do/go-utils/captcha"
 	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
@@ -65,6 +68,27 @@ func initLicenseAPI(ctx *bootstrap.Context, cfg *conf.Bootstrap, repositories *d
 		return nil, nil, err
 	}
 	defer clear(sessionKey)
+	if err = adminRepo.InitializeStore(ctx.Context(), registry); err != nil {
+		cleanup()
+		return nil, nil, err
+	}
+	settings, err := task.LoadConfig()
+	if err != nil {
+		cleanup()
+		return nil, nil, err
+	}
+	producer, enqueue, err := licenseProducer(cfg)
+	if err != nil {
+		cleanup()
+		return nil, nil, err
+	}
+	previousCleanup := cleanup
+	cleanup = func() {
+		if err := producer.Close(); err != nil {
+			ctx.GetLogger().Error(ctx.Context(), "close license producer", "error", err)
+		}
+		previousCleanup()
+	}
 	syncAPIs := func(c context.Context) error { return adminRepo.SyncBindings(c, registry, assets.OpenAPI) }
 	if err = syncAPIs(ctx.Context()); err != nil {
 		cleanup()
@@ -99,7 +123,34 @@ func initLicenseAPI(ctx *bootstrap.Context, cfg *conf.Bootstrap, repositories *d
 	}
 	cap := captcha.NewCaptcha(redisClient, captcha.WithKeyPrefix("cdn-license:seller:captcha"))
 	sellers := &service.SellerServices{Repo: adminRepo, Auth: biz.NewSellerAuth(adminRepo, cache, tokens, cap, time.Now), Licenses: biz.NewLicenseAdmin(adminRepo, time.Now), Authorizer: enforcer, CaptchaClient: cap, SyncAPIs: syncAPIs, Report: func(err error) { ctx.GetLogger().Error(ctx.Context(), "license seller operation failed", "error", err) }}
-	httpServer, err := server.NewRestServer(ctx, service.NewHealthService(), assets.Web, server.ClientOptions{Service: clientService, Source: source, Seller: sellers})
+	storeRepo := data.NewStoreRepo(repositories)
+	storeKey, err := storeRepo.StoreSessionKey(ctx.Context())
+	if err != nil {
+		enforcer.Close()
+		cleanup()
+		return nil, nil, err
+	}
+	defer clear(storeKey)
+	storeTokens, err := auth.NewStoreTokens(storeKey, cache, time.Now)
+	if err != nil {
+		enforcer.Close()
+		cleanup()
+		return nil, nil, err
+	}
+	orders, err := biz.NewOrders(storeRepo, time.Now, settings.OrderTimeout)
+	if err != nil {
+		enforcer.Close()
+		cleanup()
+		return nil, nil, err
+	}
+	store := &service.StoreServices{Repo: storeRepo, Auth: biz.NewStoreAuth(storeRepo, cache, storeTokens, time.Now), Orders: orders, Now: time.Now, CodeTTL: settings.CodeTTL, Authorizer: enforcer, Report: func(err error) { ctx.GetLogger().Error(ctx.Context(), "license store operation failed", "error", err) }, WakeMail: func(c context.Context) error {
+		err := enqueue(c, asynq.NewTask(task.DispatchType, nil), task.PeriodicOptions()...)
+		if errors.Is(err, asynq.ErrDuplicateTask) {
+			return nil
+		}
+		return err
+	}}
+	httpServer, err := server.NewRestServer(ctx, service.NewHealthService(), assets.Web, server.ClientOptions{Service: clientService, Source: source, Seller: sellers, Store: store})
 	if err != nil {
 		enforcer.Close()
 		cleanup()

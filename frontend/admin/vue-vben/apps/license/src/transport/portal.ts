@@ -2,6 +2,7 @@
 export interface PortalContent {
   description: string;
   title: string;
+  installationGuide?: string;
 }
 
 export async function readPortalContent(): Promise<null | PortalContent> {
@@ -10,5 +11,11 @@ export async function readPortalContent(): Promise<null | PortalContent> {
     const { readFixture } = await import('../testing/portal-adapter');
     return readFixture();
   }
-  return null;
+  const response = await fetch('/license/store/v1/catalog/site', {
+    credentials: 'omit',
+    cache: 'no-store',
+  });
+  if (!response.ok)
+    throw new Error(`Store site unavailable: ${response.status}`);
+  return response.json();
 }

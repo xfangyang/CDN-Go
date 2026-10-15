@@ -12,6 +12,7 @@ import (
 	"cdn-go/app/license/service/internal/data/ent/checkevent"
 	"cdn-go/app/license/service/internal/data/ent/customer"
 	"cdn-go/app/license/service/internal/data/ent/downloadtoken"
+	"cdn-go/app/license/service/internal/data/ent/emailverification"
 	"cdn-go/app/license/service/internal/data/ent/idempotencyrecord"
 	"cdn-go/app/license/service/internal/data/ent/license"
 	"cdn-go/app/license/service/internal/data/ent/menu"
@@ -436,6 +437,39 @@ func init() {
 	downloadtokenDescID := downloadtokenMixinFields0[0].Descriptor()
 	// downloadtoken.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	downloadtoken.IDValidator = downloadtokenDescID.Validators[0].(func(uint64) error)
+	emailverificationMixin := schema.EmailVerification{}.Mixin()
+	emailverificationMixinFields0 := emailverificationMixin[0].Fields()
+	_ = emailverificationMixinFields0
+	emailverificationMixinFields1 := emailverificationMixin[1].Fields()
+	_ = emailverificationMixinFields1
+	emailverificationFields := schema.EmailVerification{}.Fields()
+	_ = emailverificationFields
+	// emailverificationDescCreatedAt is the schema descriptor for created_at field.
+	emailverificationDescCreatedAt := emailverificationMixinFields1[0].Descriptor()
+	// emailverification.DefaultCreatedAt holds the default value on creation for the created_at field.
+	emailverification.DefaultCreatedAt = emailverificationDescCreatedAt.Default.(func() time.Time)
+	// emailverificationDescUpdatedAt is the schema descriptor for updated_at field.
+	emailverificationDescUpdatedAt := emailverificationMixinFields1[1].Descriptor()
+	// emailverification.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	emailverification.DefaultUpdatedAt = emailverificationDescUpdatedAt.Default.(func() time.Time)
+	// emailverification.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	emailverification.UpdateDefaultUpdatedAt = emailverificationDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// emailverificationDescEmail is the schema descriptor for email field.
+	emailverificationDescEmail := emailverificationFields[0].Descriptor()
+	// emailverification.EmailValidator is a validator for the "email" field. It is called by the builders before save.
+	emailverification.EmailValidator = emailverificationDescEmail.Validators[0].(func(string) error)
+	// emailverificationDescCodeHash is the schema descriptor for code_hash field.
+	emailverificationDescCodeHash := emailverificationFields[2].Descriptor()
+	// emailverification.CodeHashValidator is a validator for the "code_hash" field. It is called by the builders before save.
+	emailverification.CodeHashValidator = emailverificationDescCodeHash.Validators[0].(func(string) error)
+	// emailverificationDescAttempts is the schema descriptor for attempts field.
+	emailverificationDescAttempts := emailverificationFields[3].Descriptor()
+	// emailverification.DefaultAttempts holds the default value on creation for the attempts field.
+	emailverification.DefaultAttempts = emailverificationDescAttempts.Default.(int32)
+	// emailverificationDescID is the schema descriptor for id field.
+	emailverificationDescID := emailverificationMixinFields0[0].Descriptor()
+	// emailverification.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	emailverification.IDValidator = emailverificationDescID.Validators[0].(func(uint64) error)
 	idempotencyrecordMixin := schema.IdempotencyRecord{}.Mixin()
 	idempotencyrecordMixinFields0 := idempotencyrecordMixin[0].Fields()
 	_ = idempotencyrecordMixinFields0

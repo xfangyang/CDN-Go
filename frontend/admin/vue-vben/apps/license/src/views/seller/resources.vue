@@ -32,6 +32,9 @@ const module = computed(
   () =>
     ({
       customers: 'customer',
+      'payment-wallets': 'payment_wallet',
+      'store-packages': 'store_package',
+      'store-accounts': 'store_account',
       templates: 'template',
       licenses: 'license',
       permissions: 'permission',
@@ -40,11 +43,20 @@ const module = computed(
     })[mode.value] || 'permission',
 );
 const writable = computed(() =>
-  ['accounts', 'customers', 'licenses', 'roles', 'templates'].includes(
-    mode.value,
-  ),
+  [
+    'accounts',
+    'customers',
+    'licenses',
+    'payment-wallets',
+    'roles',
+    'store-packages',
+    'templates',
+  ].includes(mode.value),
 );
 const fields: Record<string, string[]> = {
+  'payment-wallets': ['name', 'currency', 'network', 'address', 'enabled'],
+  'store-packages': ['name', 'templateId', 'price', 'currency', 'enabled'],
+
   customers: ['name', 'email', 'notes'],
   templates: [
     'name',
@@ -60,6 +72,26 @@ const fields: Record<string, string[]> = {
   accounts: ['username', 'enabled', 'roleIds', 'initialPassword'],
 };
 const columns: Record<string, string[]> = {
+  'payment-wallets': [
+    'id',
+    'name',
+    'currency',
+    'network',
+    'address',
+    'enabled',
+    'revision',
+  ],
+  'store-packages': [
+    'id',
+    'name',
+    'templateId',
+    'price',
+    'currency',
+    'enabled',
+    'revision',
+  ],
+  'store-accounts': ['id', 'accountId', 'email', 'customerId', 'totpEnabled'],
+
   customers: ['id', 'name', 'email', 'notes', 'revision'],
   templates: [
     'id',
@@ -205,6 +237,8 @@ function fieldSchema(field: string): VbenFormSchema {
       showSearch: true,
       optionFilterProp: 'label',
     };
+  if (field === 'currency' || field === 'network')
+    componentProps = { readonly: true };
   if (['customerId', 'templateId'].includes(field))
     componentProps = { inputmode: 'numeric' };
   if (['code', 'username'].includes(field))
@@ -266,7 +300,11 @@ async function edit(row?: Record<string, unknown>) {
   form.setState({ schema: schema.value });
   drawer.open();
   await form.resetForm();
-  let defaults: Record<string, unknown> = { enabled: true };
+  let defaults: Record<string, unknown> = {
+    enabled: true,
+    currency: 'USDT',
+    network: 'TRC20',
+  };
   if (mode.value === 'templates')
     defaults = {
       durationDays: 30,
@@ -461,7 +499,12 @@ onMounted(() => form.setState({ schema: schema.value }));
         <template #actions="{ row }">
           <a-button
             v-if="
-              (['customers', 'templates'].includes(mode) &&
+              ([
+                'customers',
+                'templates',
+                'payment-wallets',
+                'store-packages',
+              ].includes(mode) &&
                 store.can(`cdn:license_${module}:update`)) ||
               (['roles', 'accounts'].includes(mode) &&
                 store.can('cdn:license_permission:manage'))
@@ -485,13 +528,16 @@ onMounted(() => form.setState({ schema: schema.value }));
         </template>
       </Grid>
     </a-card>
-    <Drawer><Form /></Drawer>
+    <Drawer>
+      <Form />
+    </Drawer>
     <ActionDrawer>
       <a-alert
         :message="$t('seller.actionWarning')"
         type="warning"
         class="mb-4"
-      /><ActionForm />
+      />
+      <ActionForm />
     </ActionDrawer>
   </Page>
 </template>

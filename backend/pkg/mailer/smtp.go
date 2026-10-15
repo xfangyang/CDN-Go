@@ -6,11 +6,13 @@ package mailer
 import (
 	"context"
 	"crypto/tls"
+	"errors"
 	"fmt"
 	"net"
 	"net/smtp"
 	"strconv"
 	"strings"
+	"time"
 
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 )
@@ -60,6 +62,8 @@ func IsSupportedTlsMode(mode string) bool {
 // 连接超时（Windows 上可达 20s+），而发送验证码邮件是登录链路里的同步调用，
 // 没有 ctx 就没有任何一层能把它打断。
 func SendMail(ctx context.Context, cfg SmtpConfig, to []string, subject, body string) error {
+	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	defer cancel()
 	if cfg.Host == "" || cfg.Port == 0 {
 		return fmt.Errorf("smtp host/port is not configured")
 	}
@@ -89,6 +93,11 @@ func SendMail(ctx context.Context, cfg SmtpConfig, to []string, subject, body st
 	}
 	if err != nil {
 		return fmt.Errorf("connect smtp server failed: %w", err)
+	}
+	if strings.EqualFold(cfg.TlsMode, "START_TLS") {
+		if _, ok := client.TLSConnectionState(); !ok {
+			return errors.Join(fmt.Errorf("SMTP server did not negotiate required STARTTLS"), client.Close())
+		}
 	}
 	closed := false
 	defer func() {
@@ -135,7 +144,22 @@ func dialSSL(ctx context.Context, addr, host string) (*smtp.Client, error) {
 	if err != nil {
 		return nil, err
 	}
-	return smtp.NewClient(conn, host)
+	return newSMTPClient(ctx, conn, host)
+}
+
+func newSMTPClient(ctx context.Context, conn net.Conn, host string) (*smtp.Client, error) {
+	deadline, ok := ctx.Deadline()
+	if !ok {
+		deadline = time.Now().Add(30 * time.Second)
+	}
+	if err := conn.SetDeadline(deadline); err != nil {
+		return nil, errors.Join(err, conn.Close())
+	}
+	client, err := smtp.NewClient(conn, host)
+	if err != nil {
+		return nil, errors.Join(err, conn.Close())
+	}
+	return client, nil
 }
 
 func dialStartTLS(ctx context.Context, addr, host string) (*smtp.Client, error) {
@@ -143,18 +167,16 @@ func dialStartTLS(ctx context.Context, addr, host string) (*smtp.Client, error) 
 	if err != nil {
 		return nil, err
 	}
-	client, err := smtp.NewClient(conn, host)
+	client, err := newSMTPClient(ctx, conn, host)
 	if err != nil {
-		_ = conn.Close()
 		return nil, err
 	}
 	if ok, _ := client.Extension("STARTTLS"); ok {
 		if err = client.StartTLS(&tls.Config{ServerName: host}); err != nil {
-			_ = client.Close()
-			return nil, fmt.Errorf("STARTTLS failed: %w", err)
+			return nil, errors.Join(fmt.Errorf("STARTTLS failed: %w", err), client.Close())
 		}
 	}
-	// 服务器不支持 STARTTLS 时按明文继续（内网调试 SMTP 常见）
+	// SendMail 会对 START_TLS 模式强制检查协商结果；NONE 模式允许本地明文 SMTP。
 	return client, nil
 }
 

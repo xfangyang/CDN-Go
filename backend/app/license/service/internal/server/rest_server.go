@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"fmt"
+	"io"
 	"io/fs"
 	stdhttp "net/http"
 	"time"
@@ -16,12 +17,15 @@ import (
 	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	"github.com/tx7do/kratos-bootstrap/rpc"
+	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 
 	licensev1 "cdn-go/api/gen/go/license/admin/service/v1"
 	clientv1 "cdn-go/api/gen/go/license/client/service/v1"
+	storev1 "cdn-go/api/gen/go/license/store/service/v1"
 	"cdn-go/app/license/service/internal/service"
 	"cdn-go/pkg/apicontract"
+	idempotencyMiddleware "cdn-go/pkg/middleware/idempotency"
 	"cdn-go/pkg/routepolicy"
 )
 
@@ -34,12 +38,16 @@ func NewRestServer(ctx *bootstrap.Context, health *service.HealthService, source
 		return nil, fmt.Errorf("invalid license client options")
 	}
 	seller := len(clients) == 1 && clients[0].Seller != nil
-	registry, err := newRouteRegistry(len(clients) == 1, seller)
+	store := len(clients) == 1 && clients[0].Store != nil
+	if store && !seller {
+		return nil, fmt.Errorf("store requires seller authorization services")
+	}
+	registry, err := newRouteRegistry(len(clients) == 1, seller, store)
 	if err != nil {
 		return nil, err
 	}
 	inventory := routepolicy.NewHTTPRoutes()
-	server, err := createRestServer(ctx.GetConfig(), inventory, publicRouteMiddleware(registry))
+	server, err := createRestServer(ctx.GetConfig(), inventory, publicRouteMiddleware(registry), idempotencyMiddleware.Server())
 	if err != nil {
 		return nil, err
 	}
@@ -61,15 +69,30 @@ func NewRestServer(ctx *bootstrap.Context, health *service.HealthService, source
 		licensev1.RegisterPermissionServiceHTTPServer(server, &service.PermissionService{S: s})
 		licensev1.RegisterMenuServiceHTTPServer(server, &service.MenuService{S: s})
 	}
+	if store {
+		s := clients[0].Store
+		storev1.RegisterStoreAuthServiceHTTPServer(server, &service.StoreAuthService{S: s})
+		storev1.RegisterStoreCatalogServiceHTTPServer(server, &service.StoreCatalogService{S: s})
+		storev1.RegisterStoreOrderServiceHTTPServer(server, &service.StoreOrderService{S: s})
+		storev1.RegisterStoreLicenseServiceHTTPServer(server, &service.StoreLicenseService{S: s})
+		licensev1.RegisterStoreSettingServiceHTTPServer(server, &service.StoreSettingService{S: s})
+		licensev1.RegisterStoreAccountServiceHTTPServer(server, &service.StoreAccountService{S: s})
+		licensev1.RegisterPaymentWalletServiceHTTPServer(server, &service.PaymentWalletService{S: s})
+		licensev1.RegisterStorePackageServiceHTTPServer(server, &service.StorePackageService{S: s})
+		licensev1.RegisterOrderServiceHTTPServer(server, &service.OrderService{S: s})
+	}
 	if err = mountWebUI(server, source); err != nil {
 		return nil, err
 	}
 	if err = validateRoutes(registry, inventory); err != nil {
 		return nil, err
 	}
+	router := server.Handler.(*portalHTTPHandler).router
 	if seller {
-		router := server.Handler.(*portalHTTPHandler).router
 		server.Handler = sellerFilter(server.Handler, router, registry, clients[0].Seller, clients[0].Source)
+	}
+	if store {
+		server.Handler = storeFilter(server.Handler, router, registry, clients[0].Store, clients[0].Source)
 	}
 	if len(clients) == 1 {
 		server.Handler = clientFilter(server.Handler, clients[0])
@@ -100,6 +123,7 @@ func createRestServer(cfg *conf.Bootstrap, inventory *routepolicy.HTTPRoutes, ms
 		return nil, err
 	}
 	http.ErrorEncoder(apicontract.ErrorEncoder)(server)
+	http.RequestDecoder(strictLicenseJSON)(server)
 	server.ReadHeaderTimeout = 5 * time.Second
 	router, ok := server.Handler.(*mux.Router)
 	if !ok {
@@ -125,6 +149,26 @@ func createRestServer(cfg *conf.Bootstrap, inventory *routepolicy.HTTPRoutes, ms
 	return server, nil
 }
 
+// Reject unknown money/ownership fields instead of silently accepting client-authoritative inputs.
+// 金额和归属只能由服务端确定；未知字段直接拒绝，不静默忽略。
+func strictLicenseJSON(r *stdhttp.Request, v any) error {
+	message, ok := v.(proto.Message)
+	if !ok {
+		return http.DefaultRequestDecoder(r, v)
+	}
+	raw, err := io.ReadAll(r.Body)
+	if err != nil {
+		return errors.BadRequest("INVALID_REQUEST", "请求正文无效").WithCause(err)
+	}
+	if len(raw) == 0 {
+		return nil
+	}
+	if err = protojson.Unmarshal(raw, message); err != nil {
+		return errors.BadRequest("INVALID_REQUEST", "请求正文无效").WithCause(err)
+	}
+	return nil
+}
+
 type portalHTTPHandler struct {
 	stdhttp.Handler
 	router *mux.Router
@@ -143,7 +187,7 @@ func publicRouteMiddleware(registry *routepolicy.Registry) middleware.Middleware
 				return nil, errors.Forbidden("UNDECLARED_ROUTE", "接口未声明公开访问")
 			}
 			route, ok := registry.Lookup(httpTransport.Request().Method, httpTransport.PathTemplate())
-			if !ok || (!route.Public && route.Portal != routepolicy.PortalAdmin) || (route.Portal != routepolicy.PortalPublic && route.Portal != routepolicy.PortalOpen && route.Portal != routepolicy.PortalAdmin) || route.Operation != httpTransport.Operation() {
+			if !ok || (!route.Public && route.Portal != routepolicy.PortalAdmin && route.Portal != routepolicy.PortalUser) || (route.Portal != routepolicy.PortalPublic && route.Portal != routepolicy.PortalOpen && route.Portal != routepolicy.PortalAdmin && route.Portal != routepolicy.PortalUser) || route.Operation != httpTransport.Operation() {
 				return nil, errors.Forbidden("UNDECLARED_ROUTE", "接口未声明公开访问")
 			}
 			return next(ctx, request)

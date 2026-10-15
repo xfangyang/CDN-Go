@@ -14,6 +14,11 @@ const pages = [
   ['check-events', 'check_event'],
   ['change-logs', 'change_log'],
   ['permissions', 'permission'],
+  ['store-settings', 'store_setting'],
+  ['payment-wallets', 'payment_wallet'],
+  ['store-packages', 'store_package'],
+  ['store-accounts', 'store_account'],
+  ['orders', 'order'],
 ];
 async function logout() {
   try {

@@ -33,6 +33,9 @@ type Customer func(*sql.Selector)
 // DownloadToken is the predicate function for downloadtoken builders.
 type DownloadToken func(*sql.Selector)
 
+// EmailVerification is the predicate function for emailverification builders.
+type EmailVerification func(*sql.Selector)
+
 // IdempotencyRecord is the predicate function for idempotencyrecord builders.
 type IdempotencyRecord func(*sql.Selector)
 

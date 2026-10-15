@@ -46,7 +46,7 @@ type PermissionServiceHTTPServer interface {
 
 func RegisterPermissionServiceHTTPServer(s *http.Server, srv PermissionServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/license/admin/v1/permissions", _PermissionService_List5_HTTP_Handler(srv))
+	r.GET("/license/admin/v1/permissions", _PermissionService_List7_HTTP_Handler(srv))
 	r.GET("/license/admin/v1/roles", _PermissionService_ListRoles0_HTTP_Handler(srv))
 	r.POST("/license/admin/v1/roles", _PermissionService_CreateRole0_HTTP_Handler(srv))
 	r.PUT("/license/admin/v1/roles/{id}", _PermissionService_UpdateRole0_HTTP_Handler(srv))
@@ -57,7 +57,7 @@ func RegisterPermissionServiceHTTPServer(s *http.Server, srv PermissionServiceHT
 	r.POST("/license/admin/v1/menus/sync", _PermissionService_SyncMenus0_HTTP_Handler(srv))
 }
 
-func _PermissionService_List5_HTTP_Handler(srv PermissionServiceHTTPServer) func(ctx http.Context) error {
+func _PermissionService_List7_HTTP_Handler(srv PermissionServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {

@@ -4,3 +4,6 @@ server:
     timeout: 10s
     middleware:
       enable_recovery: true
+  asynq:
+    # 独立授权队列，覆盖项 CDN_LICENSE_TASK_REDIS_URI。 / Dedicated license queue endpoint.
+    uri: "redis://127.0.0.1:6379/2"

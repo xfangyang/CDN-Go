@@ -1,0 +1,13 @@
+syntax = "proto3";
+package license.store.service.v1;
+import "google/api/annotations.proto";
+import "license/service/v1/order.proto";
+import "pagination/v1/pagination.proto";
+service StoreOrderService {
+ rpc List(pagination.PagingRequest) returns (license.service.v1.ListOrderResponse) { option (google.api.http) = { get: "/license/store/v1/orders" }; }
+ rpc Get(license.service.v1.GetOrderRequest) returns (license.service.v1.Order) { option (google.api.http) = { get: "/license/store/v1/orders/{id}" }; }
+ rpc Create(license.service.v1.CreateOrderRequest) returns (license.service.v1.Order) { option (google.api.http) = { post: "/license/store/v1/orders" body: "*" }; }
+ rpc SubmitProof(license.service.v1.SubmitOrderProofRequest) returns (license.service.v1.Order) { option (google.api.http) = { post: "/license/store/v1/orders/{id}/proof" body: "*" }; }
+ rpc Cancel(license.service.v1.GetOrderRequest) returns (license.service.v1.Order) { option (google.api.http) = { post: "/license/store/v1/orders/{id}/cancel" body: "*" }; }
+ rpc Claim(license.service.v1.ClaimActivationRequest) returns (license.service.v1.ClaimActivationResponse) { option (google.api.http) = { post: "/license/store/v1/orders/{id}/claim" body: "*" }; }
+}

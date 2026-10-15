@@ -81,5 +81,16 @@
   "active": "Active",
   "suspended": "Suspended",
   "revoked": "Revoked",
-  "bound": "Bound"
+  "bound": "Bound",
+  "currency": "Currency",
+  "price": "Price (USDT)",
+  "accountId": "Account ID",
+  "totpEnabled": "TOTP enabled",
+  "store-settings": "Store and mail settings",
+  "store-packages": "Store packages",
+  "payment-wallets": "Payment wallets",
+  "store-accounts": "Store accounts",
+  "orders": "Order reviews",
+  "network": "Network",
+  "address": "Payment address"
 }

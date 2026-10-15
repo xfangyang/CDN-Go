@@ -1,21 +1,22 @@
 <script setup lang="ts">
 import { Page } from '@vben/common-ui';
 
-import { usePortalContent } from '#/api';
+import { formatStoreAmount, usePortalContent, useStoreCatalog } from '#/api';
 import { $t } from '#/locales';
 
 const { data, isPending, isError, refetch } = usePortalContent();
+const catalog = useStoreCatalog();
 </script>
 
 <template>
   <Page auto-content-height :title="$t('portal.title')">
     <a-space direction="vertical" class="w-full" :size="24">
-      <a-alert
-        type="info"
-        show-icon
-        :message="$t('portal.notImplemented')"
-        :description="$t('portal.scope')"
-      />
+      <a-alert type="info" show-icon :message="$t('store.paymentRule')" />
+      <a-space>
+        <RouterLink to="/account/login" data-testid="nav-account">
+          {{ $t('store.brand') }}
+        </RouterLink>
+      </a-space>
       <a-card>
         <a-spin
           v-if="isPending"
@@ -32,8 +33,15 @@ const { data, isPending, isError, refetch } = usePortalContent();
           </a-button>
         </section>
         <section v-else-if="data" data-testid="portal-success">
-          <h2>{{ data.title }}</h2>
-          <p>{{ data.description }}</p>
+          <h2>
+            {{ data.title }}
+          </h2>
+          <p>
+            {{ data.description }}
+          </p>
+          <p class="whitespace-pre-wrap" data-testid="store-install-guide">
+            {{ data.installationGuide }}
+          </p>
           <a-button data-testid="portal-refresh" @click="refetch()">
             {{ $t('portal.refresh') }}
           </a-button>
@@ -43,6 +51,50 @@ const { data, isPending, isError, refetch } = usePortalContent();
           data-testid="portal-empty"
           :description="$t('portal.empty')"
         />
+      </a-card>
+      <a-card :title="$t('store.packages')" data-testid="store-catalog">
+        <a-spin v-if="catalog.isPending.value" :spinning="true" />
+        <a-alert
+          v-else-if="catalog.isError.value"
+          type="error"
+          :message="$t('seller.failed')"
+        >
+          <template #action>
+            <a-button @click="catalog.refetch()">
+              {{ $t('seller.retry') }}
+            </a-button>
+          </template>
+        </a-alert>
+        <a-empty
+          v-else-if="!catalog.data.value?.items?.length"
+          :description="$t('store.unavailable')"
+        />
+        <a-card
+          v-for="item in catalog.data.value?.items || []"
+          :key="item.id"
+          :title="item.name"
+          class="mb-4"
+        >
+          <a-descriptions :column="1">
+            <a-descriptions-item :label="$t('store.price')">
+              <a-tooltip :title="`${item.price} USDT`">
+                {{ formatStoreAmount(item.price) }} USDT
+              </a-tooltip>
+            </a-descriptions-item>
+            <a-descriptions-item :label="$t('store.durationDays')">
+              {{ item.durationDays }}
+            </a-descriptions-item>
+            <a-descriptions-item :label="$t('store.nodeLimit')">
+              {{ item.nodeLimit }}
+            </a-descriptions-item>
+            <a-descriptions-item :label="$t('store.features')">
+              {{ item.features?.join(', ') }}
+            </a-descriptions-item>
+          </a-descriptions>
+          <RouterLink to="/account/purchase">
+            {{ $t('store.purchase') }}
+          </RouterLink>
+        </a-card>
       </a-card>
     </a-space>
   </Page>

@@ -8,6 +8,11 @@ import Home from './home.vue';
 
 const { read } = vi.hoisted(() => ({ read: vi.fn() }));
 vi.mock('#/api/client', () => ({ apiClient: { portal: { read } } }));
+vi.mock('#/api/store-client', () => ({
+  storeClient: {
+    storeCatalogService: { Packages: async () => ({ items: [], total: '0' }) },
+  },
+}));
 vi.mock('@vben/common-ui', () => ({
   Page: { template: '<main><slot /></main>' },
 }));
@@ -63,7 +68,7 @@ describe('m0-07 portal presentation', () => {
     );
     const page = mountHome();
     expect(page.find('[data-testid="portal-loading"]').exists()).toBe(true);
-    expect(page.text()).toContain('portal.notImplemented');
+    expect(page.text()).toContain('store.paymentRule');
     resolve?.(null);
     await flushPromises();
     expect(page.find('[data-testid="portal-loading"]').exists()).toBe(false);

@@ -1,0 +1,90 @@
+[WebServer] [master task] time=2026-10-15T22:40:01.185+08:00 level=INFO msg="[asynq] Stopping processor" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8eaetbbhun2rchiij0 service.version=1.0.0 ts=2026-10-15T22:40:01+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] asynq: pid=94573 2026/10/15 14:40:01.195933 INFO: Scheduler stopped
+[WebServer] [master task] time=2026-10-15T22:40:01.195+08:00 level=INFO msg="[asynq] asynq scheduler stopped" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8eaetbbhun2rchiij0 service.version=1.0.0 ts=2026-10-15T22:40:01+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-15T22:40:01.196+08:00 level=INFO msg="[asynq] asynq server gracefully shutting down..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8eaetbbhun2rchiij0 service.version=1.0.0 ts=2026-10-15T22:40:01+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-15T22:40:01.196+08:00 level=INFO msg="[asynq] Starting graceful shutdown" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8eaetbbhun2rchiij0 service.version=1.0.0 ts=2026-10-15T22:40:01+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [license task] asynq: pid=94574 2026/10/15 14:40:01.197489 INFO: Scheduler stopped
+[WebServer] [license task] asynq: pid=94574 2026/10/15 14:40:01.197502 INFO: Starting graceful shutdown
+[WebServer] [master task] time=2026-10-15T22:40:01.366+08:00 level=INFO msg="[asynq] Processor stopped" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8eaetbbhun2rchiij0 service.version=1.0.0 ts=2026-10-15T22:40:01+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-15T22:40:01.366+08:00 level=INFO msg="[asynq] Waiting for all workers to finish..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8eaetbbhun2rchiij0 service.version=1.0.0 ts=2026-10-15T22:40:01+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-15T22:40:01.367+08:00 level=INFO msg="[asynq] All workers have finished" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8eaetbbhun2rchiij0 service.version=1.0.0 ts=2026-10-15T22:40:01+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-15T22:40:01.371+08:00 level=INFO msg="[asynq] Exiting" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8eaetbbhun2rchiij0 service.version=1.0.0 ts=2026-10-15T22:40:01+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-15T22:40:01.371+08:00 level=INFO msg="[asynq] asynq server gracefully stopped" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8eaetbbhun2rchiij0 service.version=1.0.0 ts=2026-10-15T22:40:01+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-15T22:40:01.371+08:00 level=INFO msg="[asynq] asynq server stopped successfully" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8eaetbbhun2rchiij0 service.version=1.0.0 ts=2026-10-15T22:40:01+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [license task] asynq: pid=94574 2026/10/15 14:40:01.400484 INFO: Waiting for all workers to finish...
+[WebServer] [license task] asynq: pid=94574 2026/10/15 14:40:01.400514 INFO: All workers have finished
+[WebServer] [license task] asynq: pid=94574 2026/10/15 14:40:01.402853 INFO: Exiting
+
+
+  1) [license-seller] › e2e/m1-license-store.spec.ts:102:1 › M1-05 purchase, proof, real seller approval, one-time claim and A/B isolation
+
+    Test timeout of 60000ms exceeded.
+
+    Error: page.waitForResponse: Test timeout of 60000ms exceeded.
+
+      37 |     .last()
+      38 |     .click();
+    > 39 |   const response = page.waitForResponse(
+         |                         ^
+      40 |     (r) =>
+      41 |       r.request().method() === 'POST' &&
+      42 |       new URL(r.url()).pathname === '/license/store/v1/orders',
+        at order (/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/e2e/m1-license-store.spec.ts:39:25)
+        at /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/e2e/m1-license-store.spec.ts:107:19
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: /确\s*认/ }).last()
+
+
+      23 |     .getByRole('button', { exact: true, name: /确\s*认/ })
+      24 |     .last()
+    > 25 |     .click();
+         |      ^
+      26 | }
+      27 | async function order(page: Page) {
+      28 |   await page.goto('/account/purchase');
+        at confirm (/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/e2e/m1-license-store.spec.ts:25:6)
+        at order (/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/e2e/m1-license-store.spec.ts:45:9)
+        at /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/e2e/m1-license-store.spec.ts:107:19
+
+    Error Context: .cache/m0-02/results/m1-license-store-M1-05-pur-63cfa-ime-claim-and-A-B-isolation-license-seller/error-context.md
+
+  2) [license-seller] › e2e/m1-license-store.spec.ts:182:1 › M1-05 cancellation is terminal and keeps orders queryable
+
+    Test timeout of 60000ms exceeded.
+
+    Error: page.waitForResponse: Test timeout of 60000ms exceeded.
+
+      37 |     .last()
+      38 |     .click();
+    > 39 |   const response = page.waitForResponse(
+         |                         ^
+      40 |     (r) =>
+      41 |       r.request().method() === 'POST' &&
+      42 |       new URL(r.url()).pathname === '/license/store/v1/orders',
+        at order (/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/e2e/m1-license-store.spec.ts:39:25)
+        at /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/e2e/m1-license-store.spec.ts:186:19
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: /确\s*认/ }).last()
+
+
+      23 |     .getByRole('button', { exact: true, name: /确\s*认/ })
+      24 |     .last()
+    > 25 |     .click();
+         |      ^
+      26 | }
+      27 | async function order(page: Page) {
+      28 |   await page.goto('/account/purchase');
+        at confirm (/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/e2e/m1-license-store.spec.ts:25:6)
+        at order (/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/e2e/m1-license-store.spec.ts:45:9)
+        at /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/e2e/m1-license-store.spec.ts:186:19
+
+    Error Context: .cache/m0-02/results/m1-license-store-M1-05-can-58b3e--and-keeps-orders-queryable-license-seller/error-context.md
+
+  2 failed
+    [license-seller] › e2e/m1-license-store.spec.ts:102:1 › M1-05 purchase, proof, real seller approval, one-time claim and A/B isolation
+    [license-seller] › e2e/m1-license-store.spec.ts:182:1 › M1-05 cancellation is terminal and keeps orders queryable
+  2 passed (3.6m)

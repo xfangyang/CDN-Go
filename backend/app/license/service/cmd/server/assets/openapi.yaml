@@ -858,6 +858,125 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /license/admin/v1/orders:
+        get:
+            tags:
+                - OrderService
+            operationId: OrderService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListOrderResponse'
+    /license/admin/v1/orders/{id}:
+        get:
+            tags:
+                - OrderService
+            operationId: OrderService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Order'
+    /license/admin/v1/orders/{id}/review:
+        post:
+            tags:
+                - OrderService
+            operationId: OrderService_Review
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ReviewOrderRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Order'
     /license/admin/v1/overview:
         get:
             tags:
@@ -870,6 +989,124 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/OverviewResponse'
+    /license/admin/v1/payment-wallets:
+        get:
+            tags:
+                - PaymentWalletService
+            operationId: PaymentWalletService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListPaymentWalletResponse'
+        post:
+            tags:
+                - PaymentWalletService
+            operationId: PaymentWalletService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreatePaymentWalletRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PaymentWallet'
+    /license/admin/v1/payment-wallets/{id}:
+        put:
+            tags:
+                - PaymentWalletService
+            operationId: PaymentWalletService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdatePaymentWalletRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PaymentWallet'
     /license/admin/v1/permissions:
         get:
             tags:
@@ -1065,6 +1302,346 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Role'
+    /license/admin/v1/store-accounts:
+        get:
+            tags:
+                - StoreAccountService
+            operationId: StoreAccountService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListStoreAccountResponse'
+    /license/admin/v1/store-accounts/{id}/customer:
+        post:
+            tags:
+                - StoreAccountService
+            operationId: StoreAccountService_LinkCustomer
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/LinkStoreCustomerRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/StoreAccount'
+    /license/admin/v1/store-packages:
+        get:
+            tags:
+                - StorePackageService
+            operationId: StorePackageService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListStorePackageResponse'
+        post:
+            tags:
+                - StorePackageService
+            operationId: StorePackageService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateStorePackageRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/StorePackage'
+    /license/admin/v1/store-packages/{id}:
+        put:
+            tags:
+                - StorePackageService
+            operationId: StorePackageService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateStorePackageRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/StorePackage'
+    /license/admin/v1/store-settings:
+        get:
+            tags:
+                - StoreSettingService
+            operationId: StoreSettingService_Get
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/StoreSetting'
+        put:
+            tags:
+                - StoreSettingService
+            operationId: StoreSettingService_Save
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/StoreSetting'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/StoreSetting'
+    /license/admin/v1/store-settings/mail-deliveries:
+        get:
+            tags:
+                - StoreSettingService
+            operationId: StoreSettingService_ListMail
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListStoreMailResponse'
+    /license/admin/v1/store-settings/test-mail:
+        post:
+            tags:
+                - StoreSettingService
+            operationId: StoreSettingService_TestMail
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/TestStoreMailRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
     /license/admin/v1/templates:
         get:
             tags:
@@ -1236,6 +1813,458 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/GrantResponse'
+    /license/store/v1/auth/email-code:
+        post:
+            tags:
+                - StoreAuthService
+            operationId: StoreAuthService_SendCode
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/StoreEmailRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /license/store/v1/auth/login:
+        post:
+            tags:
+                - StoreAuthService
+            operationId: StoreAuthService_Login
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/StoreLoginRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/StoreSession'
+    /license/store/v1/auth/logout:
+        post:
+            tags:
+                - StoreAuthService
+            operationId: StoreAuthService_Logout
+            requestBody:
+                content:
+                    application/json: {}
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /license/store/v1/auth/me:
+        get:
+            tags:
+                - StoreAuthService
+            operationId: StoreAuthService_Me
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/StoreAccount'
+    /license/store/v1/auth/register:
+        post:
+            tags:
+                - StoreAuthService
+            operationId: StoreAuthService_Register
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/StoreRegisterRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /license/store/v1/auth/reset-password:
+        post:
+            tags:
+                - StoreAuthService
+            operationId: StoreAuthService_ResetPassword
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/StoreRegisterRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /license/store/v1/auth/totp:
+        post:
+            tags:
+                - StoreAuthService
+            operationId: StoreAuthService_SetTOTP
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/StoreTOTPRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /license/store/v1/auth/totp/enroll:
+        post:
+            tags:
+                - StoreAuthService
+            operationId: StoreAuthService_EnrollTOTP
+            requestBody:
+                content:
+                    application/json: {}
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/StoreEnrollment'
+    /license/store/v1/auth/verify:
+        post:
+            tags:
+                - StoreAuthService
+            operationId: StoreAuthService_Verify
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/StoreVerifyRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/StoreSession'
+    /license/store/v1/catalog/packages:
+        get:
+            tags:
+                - StoreCatalogService
+            operationId: StoreCatalogService_Packages
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListStorePackageResponse'
+    /license/store/v1/catalog/site:
+        get:
+            tags:
+                - StoreCatalogService
+            operationId: StoreCatalogService_Site
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/StoreSetting'
+    /license/store/v1/catalog/wallets:
+        get:
+            tags:
+                - StoreCatalogService
+            operationId: StoreCatalogService_Wallets
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListPaymentWalletResponse'
+    /license/store/v1/licenses:
+        get:
+            tags:
+                - StoreLicenseService
+            operationId: StoreLicenseService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListLicenseResponse'
+    /license/store/v1/licenses/{id}:
+        get:
+            tags:
+                - StoreLicenseService
+            operationId: StoreLicenseService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/License'
+    /license/store/v1/orders:
+        get:
+            tags:
+                - StoreOrderService
+            operationId: StoreOrderService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListOrderResponse'
+        post:
+            tags:
+                - StoreOrderService
+            operationId: StoreOrderService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateOrderRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Order'
+    /license/store/v1/orders/{id}:
+        get:
+            tags:
+                - StoreOrderService
+            operationId: StoreOrderService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Order'
+    /license/store/v1/orders/{id}/cancel:
+        post:
+            tags:
+                - StoreOrderService
+            operationId: StoreOrderService_Cancel
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/GetOrderRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Order'
+    /license/store/v1/orders/{id}/claim:
+        post:
+            tags:
+                - StoreOrderService
+            operationId: StoreOrderService_Claim
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ClaimActivationRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ClaimActivationResponse'
+    /license/store/v1/orders/{id}/proof:
+        post:
+            tags:
+                - StoreOrderService
+            operationId: StoreOrderService_SubmitProof
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SubmitOrderProofRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Order'
 components:
     schemas:
         ActivateRequest:
@@ -1324,6 +2353,23 @@ components:
                     type: string
                 masterVersion:
                     type: string
+        ClaimActivationRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                reclaim:
+                    type: boolean
+        ClaimActivationResponse:
+            type: object
+            properties:
+                activationCode:
+                    type: string
+                expiresAt:
+                    type: string
+                    format: date-time
+                purpose:
+                    type: string
         CreateCustomerRequest:
             type: object
             properties:
@@ -1334,6 +2380,20 @@ components:
             properties:
                 data:
                     $ref: '#/components/schemas/License'
+        CreateOrderRequest:
+            type: object
+            properties:
+                storePackageId:
+                    type: string
+                paymentWalletId:
+                    type: string
+                renewLicenseId:
+                    type: string
+        CreatePaymentWalletRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/PaymentWallet'
         CreateRoleRequest:
             type: object
             properties:
@@ -1346,6 +2406,11 @@ components:
                     $ref: '#/components/schemas/SellerAccount'
                 initialPassword:
                     type: string
+        CreateStorePackageRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/StorePackage'
         CreateTemplateRequest:
             type: object
             properties:
@@ -1370,6 +2435,11 @@ components:
                 updatedAt:
                     type: string
                     format: date-time
+        GetOrderRequest:
+            type: object
+            properties:
+                id:
+                    type: string
         GoogleProtobufAny:
             type: object
             properties:
@@ -1453,6 +2523,13 @@ components:
                     type: string
                 binding_generation:
                     type: string
+        LinkStoreCustomerRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                customerId:
+                    type: string
         ListChangeLogResponse:
             type: object
             properties:
@@ -1498,6 +2575,24 @@ components:
                         $ref: '#/components/schemas/Menu'
                 total:
                     type: string
+        ListOrderResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Order'
+                total:
+                    type: string
+        ListPaymentWalletResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/PaymentWallet'
+                total:
+                    type: string
         ListPermissionResponse:
             type: object
             properties:
@@ -1523,6 +2618,33 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/SellerAccount'
+                total:
+                    type: string
+        ListStoreAccountResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/StoreAccount'
+                total:
+                    type: string
+        ListStoreMailResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/StoreMail'
+                total:
+                    type: string
+        ListStorePackageResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/StorePackage'
                 total:
                     type: string
         ListTemplateResponse:
@@ -1561,6 +2683,68 @@ components:
                         - $ref: '#/components/schemas/Any'
                     description: Mapped value
             description: Automatically-generated message used to represent maps of Any as ordered (name,value) pairs.
+        Order:
+            type: object
+            properties:
+                id:
+                    type: string
+                number:
+                    type: string
+                kind:
+                    type: string
+                status:
+                    type: string
+                customerId:
+                    type: string
+                storePackageId:
+                    type: string
+                templateId:
+                    type: string
+                paymentWalletId:
+                    type: string
+                licenseId:
+                    type: string
+                durationDays:
+                    type: integer
+                    format: uint32
+                nodeLimit:
+                    type: integer
+                    format: uint32
+                graceDays:
+                    type: integer
+                    format: uint32
+                offlineLeaseHours:
+                    type: integer
+                    format: uint32
+                features:
+                    type: array
+                    items:
+                        type: string
+                currency:
+                    type: string
+                network:
+                    type: string
+                walletAddress:
+                    type: string
+                amountDue:
+                    type: string
+                amountReceived:
+                    type: string
+                transactionHash:
+                    type: string
+                reason:
+                    type: string
+                expiresAt:
+                    type: string
+                    format: date-time
+                createdAt:
+                    type: string
+                    format: date-time
+                reviewedAt:
+                    type: string
+                    format: date-time
+                reviewerId:
+                    type: string
         OverviewResponse:
             type: object
             properties:
@@ -1576,6 +2760,23 @@ components:
                     type: string
                 bound:
                     type: string
+        PaymentWallet:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: string
+                name:
+                    type: string
+                currency:
+                    type: string
+                network:
+                    type: string
+                address:
+                    type: string
+                enabled:
+                    type: boolean
         Permission:
             type: object
             properties:
@@ -1584,6 +2785,19 @@ components:
                 code:
                     type: string
                 name:
+                    type: string
+        ReviewOrderRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                approve:
+                    type: boolean
+                transactionHash:
+                    type: string
+                amountReceived:
+                    type: string
+                reason:
                     type: string
         Role:
             type: object
@@ -1661,6 +2875,159 @@ components:
                     type: string
                 newPassword:
                     type: string
+        StoreAccount:
+            type: object
+            properties:
+                id:
+                    type: string
+                accountId:
+                    type: string
+                customerId:
+                    type: string
+                email:
+                    type: string
+                totpEnabled:
+                    type: boolean
+                emailVerifiedAt:
+                    type: string
+                    format: date-time
+        StoreEmailRequest:
+            type: object
+            properties:
+                email:
+                    type: string
+                purpose:
+                    type: string
+        StoreEnrollment:
+            type: object
+            properties:
+                enrollmentUri:
+                    type: string
+        StoreLoginRequest:
+            type: object
+            properties:
+                email:
+                    type: string
+                password:
+                    type: string
+                code:
+                    type: string
+        StoreMail:
+            type: object
+            properties:
+                id:
+                    type: string
+                status:
+                    type: string
+                attempts:
+                    type: integer
+                    format: int32
+                nextAttemptAt:
+                    type: string
+                    format: date-time
+                expiresAt:
+                    type: string
+                    format: date-time
+                lastError:
+                    type: string
+        StorePackage:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: string
+                name:
+                    type: string
+                templateId:
+                    type: string
+                price:
+                    type: string
+                currency:
+                    type: string
+                enabled:
+                    type: boolean
+                durationDays:
+                    type: integer
+                    format: uint32
+                nodeLimit:
+                    type: integer
+                    format: uint32
+                features:
+                    type: array
+                    items:
+                        type: string
+                graceDays:
+                    type: integer
+                    format: uint32
+                offlineLeaseHours:
+                    type: integer
+                    format: uint32
+        StoreRegisterRequest:
+            type: object
+            properties:
+                email:
+                    type: string
+                code:
+                    type: string
+                password:
+                    type: string
+        StoreSession:
+            type: object
+            properties:
+                accessToken:
+                    type: string
+                ticket:
+                    type: string
+        StoreSetting:
+            type: object
+            properties:
+                revision:
+                    type: string
+                title:
+                    type: string
+                description:
+                    type: string
+                installationGuide:
+                    type: string
+                smtpHost:
+                    type: string
+                smtpPort:
+                    type: integer
+                    format: uint32
+                smtpUsername:
+                    type: string
+                smtpPassword:
+                    type: string
+                smtpFrom:
+                    type: string
+                smtpTlsMode:
+                    type: string
+                smtpPasswordSet:
+                    type: boolean
+        StoreTOTPRequest:
+            type: object
+            properties:
+                enabled:
+                    type: boolean
+                password:
+                    type: string
+                code:
+                    type: string
+        StoreVerifyRequest:
+            type: object
+            properties:
+                ticket:
+                    type: string
+                code:
+                    type: string
+        SubmitOrderProofRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                transactionHash:
+                    type: string
         Template:
             type: object
             properties:
@@ -1694,6 +3061,11 @@ components:
                 updatedAt:
                     type: string
                     format: date-time
+        TestStoreMailRequest:
+            type: object
+            properties:
+                email:
+                    type: string
         UpdateCustomerRequest:
             type: object
             properties:
@@ -1701,6 +3073,18 @@ components:
                     type: string
                 data:
                     $ref: '#/components/schemas/Customer'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
+        UpdatePaymentWalletRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/PaymentWallet'
                 updateMask:
                     type: string
                     format: field-mask
@@ -1724,6 +3108,18 @@ components:
                     $ref: '#/components/schemas/SellerAccount'
                 revision:
                     type: string
+        UpdateStorePackageRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/StorePackage'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
         UpdateTemplateRequest:
             type: object
             properties:
@@ -1745,7 +3141,16 @@ tags:
       description: HealthService 只报告授权中心进程健康，不代表业务授权可用。 / HealthService reports process health, not licensing readiness.
     - name: LicenseService
     - name: MenuService
+    - name: OrderService
     - name: OverviewService
+    - name: PaymentWalletService
     - name: PermissionService
     - name: SellerAuthService
+    - name: StoreAccountService
+    - name: StoreAuthService
+    - name: StoreCatalogService
+    - name: StoreLicenseService
+    - name: StoreOrderService
+    - name: StorePackageService
+    - name: StoreSettingService
     - name: TemplateService

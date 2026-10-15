@@ -3,7 +3,10 @@ import type {
   licenseservicev1_LicenseActionRequest as ActionRequest,
   licenseservicev1_Customer as Customer,
   licenseservicev1_License as License,
+  licenseservicev1_PaymentWallet as PaymentWallet,
   licenseservicev1_Role as Role,
+  licenseservicev1_StorePackage as StorePackage,
+  licenseservicev1_StoreSetting as StoreSetting,
   licenseservicev1_Template as Template,
 } from '@cdn/api/license';
 
@@ -11,7 +14,15 @@ import { PaginationQuery } from '#/transport/rest/pagination';
 
 import { sellerApi } from './seller';
 
-export type { Account, ActionRequest, Customer, License, Role, Template };
+export type {
+  Account,
+  ActionRequest,
+  Customer,
+  License,
+  Role,
+  StoreSetting,
+  Template,
+};
 
 export async function fetchSellerOptions(kind: 'accounts' | 'roles') {
   const options: { label: string; value: string }[] = [];
@@ -46,17 +57,27 @@ export async function fetchResource(resource: string, query: PaginationQuery) {
     case 'check-events': {
       return sellerApi.checkEventService.List(q);
     }
+
     case 'customers': {
       return sellerApi.customerService.List(q);
     }
     case 'licenses': {
       return sellerApi.licenseService.List(q);
     }
+    case 'payment-wallets': {
+      return sellerApi.paymentWalletService.List(q);
+    }
     case 'permissions': {
       return sellerApi.permissionService.List(q);
     }
     case 'roles': {
       return sellerApi.permissionService.ListRoles(q);
+    }
+    case 'store-accounts': {
+      return sellerApi.storeAccountService.List(q);
+    }
+    case 'store-packages': {
+      return sellerApi.storePackageService.List(q);
     }
     case 'templates': {
       return sellerApi.templateService.List(q);
@@ -101,8 +122,23 @@ export async function saveResource(
           })
         : sellerApi.customerService.Create({ data: value });
     }
+
     case 'licenses': {
       return sellerApi.licenseService.Create({ data: data as License });
+    }
+    case 'payment-wallets': {
+      return id
+        ? sellerApi.paymentWalletService.Update({
+            id,
+            revision,
+            data: data as PaymentWallet,
+            updateMask: Object.keys(data)
+              .filter((key) => data[key] !== original?.[key])
+              .join(','),
+          })
+        : sellerApi.paymentWalletService.Create({
+            data: data as PaymentWallet,
+          });
     }
     case 'roles': {
       return id
@@ -112,6 +148,18 @@ export async function saveResource(
             data: data as Role,
           })
         : sellerApi.permissionService.CreateRole({ data: data as Role });
+    }
+    case 'store-packages': {
+      return id
+        ? sellerApi.storePackageService.Update({
+            id,
+            revision,
+            data: data as StorePackage,
+            updateMask: Object.keys(data)
+              .filter((key) => data[key] !== original?.[key])
+              .join(','),
+          })
+        : sellerApi.storePackageService.Create({ data: data as StorePackage });
     }
     case 'templates': {
       const value = {

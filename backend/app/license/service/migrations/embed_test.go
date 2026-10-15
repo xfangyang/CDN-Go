@@ -14,9 +14,10 @@ import (
 func TestM101LicenseMigrationManifest(t *testing.T) {
 	entries, err := fs.ReadDir(Files, ".")
 	require.NoError(t, err)
-	require.Len(t, entries, 2)
+	require.Len(t, entries, 3)
 	require.Equal(t, "0001_initial.sql", entries[0].Name())
-	require.Equal(t, atlas.HashFileName, entries[1].Name())
+	require.Equal(t, "0002_email_verifications.sql", entries[1].Name())
+	require.Equal(t, atlas.HashFileName, entries[2].Name())
 	contents, err := Files.ReadFile("0001_initial.sql")
 	require.NoError(t, err)
 	require.NotContains(t, string(contents), "cdn_")

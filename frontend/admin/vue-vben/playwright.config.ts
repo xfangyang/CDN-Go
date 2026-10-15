@@ -18,7 +18,11 @@ export default defineConfig({
   projects: [
     {
       name: 'license-seller',
-      testMatch: ['**/m1-license-auth.spec.ts', '**/m1-license-admin.spec.ts'],
+      testMatch: [
+        '**/m1-license-auth.spec.ts',
+        '**/m1-license-admin.spec.ts',
+        '**/m1-license-store.spec.ts',
+      ],
       use: {
         ...devices['Desktop Chrome'],
         baseURL: 'https://127.0.0.1:7790/',

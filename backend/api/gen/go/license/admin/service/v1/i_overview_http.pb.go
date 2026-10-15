@@ -29,10 +29,10 @@ type OverviewServiceHTTPServer interface {
 
 func RegisterOverviewServiceHTTPServer(s *http.Server, srv OverviewServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/license/admin/v1/overview", _OverviewService_Get2_HTTP_Handler(srv))
+	r.GET("/license/admin/v1/overview", _OverviewService_Get3_HTTP_Handler(srv))
 }
 
-func _OverviewService_Get2_HTTP_Handler(srv OverviewServiceHTTPServer) func(ctx http.Context) error {
+func _OverviewService_Get3_HTTP_Handler(srv OverviewServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in emptypb.Empty
 		if err := ctx.BindQuery(&in); err != nil {

@@ -68,7 +68,7 @@ func (r *AdminRepo) Initialize(ctx context.Context, registry *routepolicy.Regist
 					return err
 				}
 				for point, id := range points {
-					grant := code == "super_admin" || (strings.HasPrefix(point, "cdn:") && ((code == "cdn_operator" && !strings.Contains(point, "_permission:")) || (code == "cdn_viewer" && (strings.HasSuffix(point, ":read") || strings.HasSuffix(point, ":session"))) || (code == "cdn_finance" && (strings.HasPrefix(point, "cdn:license_account:") || point == "cdn:license_overview:read"))))
+					grant := defaultGrant(code, point)
 					if grant {
 						if err = tx.RolePermission.Create().SetRoleID(role.ID).SetPermissionID(id).Exec(ctx); err != nil {
 							return err

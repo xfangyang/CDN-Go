@@ -1,0 +1,140 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+
+import { Page } from '@vben/common-ui';
+
+import { notification } from 'ant-design-vue';
+
+import { useVbenForm } from '#/adapter/form';
+import { createStoreOrder, storeApi } from '#/api';
+import { $t } from '#/locales';
+
+const busy = ref(true);
+const error = ref(false);
+const empty = ref(false);
+const key = ref(crypto.randomUUID());
+const route = useRoute();
+const router = useRouter();
+const [Form, form] = useVbenForm({ showDefaultActions: false, schema: [] });
+async function load() {
+  busy.value = true;
+  error.value = false;
+  try {
+    const [p, w] = await Promise.all([
+      storeApi.storeCatalogService.Packages({}),
+      storeApi.storeCatalogService.Wallets({}),
+    ]);
+    let items = p.items || [];
+    if (route.query.license) {
+      const l = await storeApi.storeLicenseService.Get({
+        id: String(route.query.license),
+      });
+      items = items.filter(
+        (item) =>
+          item.nodeLimit === l.nodeLimit &&
+          JSON.stringify([...(item.features || [])].sort()) ===
+            JSON.stringify([...(l.features || [])].sort()),
+      );
+    }
+    empty.value = items.length === 0 || !w.items?.length;
+    form.setState({
+      schema: [
+        {
+          fieldName: 'storePackageId',
+          component: 'Select',
+          label: $t('store.package'),
+          rules: 'selectRequired',
+          componentProps: {
+            'data-testid': 'store-package',
+            options: items.map((i) => ({
+              value: i.id,
+              label: `${i.name} — ${i.price} USDT / ${i.durationDays}d`,
+            })),
+          },
+        },
+        {
+          fieldName: 'paymentWalletId',
+          component: 'Select',
+          label: $t('store.wallet'),
+          rules: 'selectRequired',
+          componentProps: {
+            'data-testid': 'store-wallet',
+            options: (w.items || []).map((i) => ({
+              value: i.id,
+              label: `${i.name} (${i.network}) ${i.address}`,
+            })),
+          },
+        },
+      ],
+    });
+  } catch (error_) {
+    console.error('[StorePurchaseLoad]', error_);
+    error.value = true;
+  } finally {
+    busy.value = false;
+  }
+}
+async function submit() {
+  const validation = await form.validate();
+  if (!validation.valid) return;
+  busy.value = true;
+  try {
+    const v = await form.getValues();
+    await createStoreOrder(
+      {
+        storePackageId: v.storePackageId,
+        paymentWalletId: v.paymentWalletId,
+        renewLicenseId: route.query.license
+          ? String(route.query.license)
+          : undefined,
+      },
+      key.value,
+    );
+    notification.success({ message: $t('seller.success') });
+    await router.push('/account/orders');
+  } catch (error_) {
+    console.error('[StorePurchase]', error_);
+    error.value = true;
+  } finally {
+    busy.value = false;
+  }
+}
+onMounted(load);
+</script>
+<template>
+  <Page auto-content-height>
+    <a-card :title="$t('store.purchase')" data-testid="store-purchase">
+      <a-alert type="info" :message="$t('store.paymentRule')" class="mb-4" />
+      <a-spin v-if="busy" :spinning="true" />
+      <a-alert v-if="error" type="error" :message="$t('seller.failed')">
+        <template #action>
+          <a-button @click="load">
+            {{ $t('seller.retry') }}
+          </a-button>
+        </template>
+      </a-alert>
+      <a-empty
+        v-if="empty && !busy"
+        :description="$t('store.unavailable')"
+        data-testid="store-unavailable"
+      />
+      <Form />
+      <a-popconfirm
+        :ok-text="$t('seller.confirm')"
+        :cancel-text="$t('seller.cancel')"
+        :title="$t('store.confirmOrder')"
+        @confirm="submit"
+      >
+        <a-button
+          type="primary"
+          :loading="busy"
+          :disabled="empty"
+          data-testid="store-create-order"
+        >
+          {{ $t('store.createOrder') }}
+        </a-button>
+      </a-popconfirm>
+    </a-card>
+  </Page>
+</template>

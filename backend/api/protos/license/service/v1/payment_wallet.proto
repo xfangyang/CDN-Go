@@ -1,0 +1,13 @@
+syntax = "proto3";
+package license.service.v1;
+import "pagination/v1/pagination.proto";
+import "google/protobuf/field_mask.proto";
+service PaymentWalletService {
+ rpc List(pagination.PagingRequest) returns (ListPaymentWalletResponse);
+ rpc Create(CreatePaymentWalletRequest) returns (PaymentWallet);
+ rpc Update(UpdatePaymentWalletRequest) returns (PaymentWallet);
+}
+message PaymentWallet { uint64 id = 1; uint64 revision = 2; string name = 3; string currency = 4; string network = 5; string address = 6; bool enabled = 7; }
+message ListPaymentWalletResponse { repeated PaymentWallet items = 1; uint64 total = 2; }
+message CreatePaymentWalletRequest { PaymentWallet data = 1; }
+message UpdatePaymentWalletRequest { uint64 id = 1; PaymentWallet data = 2; google.protobuf.FieldMask update_mask = 3; uint64 revision = 4; }

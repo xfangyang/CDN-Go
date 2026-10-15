@@ -1,0 +1,31 @@
+syntax = "proto3";
+package license.service.v1;
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+import "redact/v1/redact.proto";
+service StoreAuthService {
+ rpc SendCode(StoreEmailRequest) returns (google.protobuf.Empty);
+ rpc Register(StoreRegisterRequest) returns (google.protobuf.Empty);
+ rpc Login(StoreLoginRequest) returns (StoreSession);
+ rpc Verify(StoreVerifyRequest) returns (StoreSession);
+ rpc ResetPassword(StoreRegisterRequest) returns (google.protobuf.Empty);
+ rpc Me(google.protobuf.Empty) returns (StoreAccount);
+ rpc Logout(google.protobuf.Empty) returns (google.protobuf.Empty);
+ rpc EnrollTOTP(google.protobuf.Empty) returns (StoreEnrollment);
+ rpc SetTOTP(StoreTOTPRequest) returns (google.protobuf.Empty);
+}
+service StoreAccountService {
+ rpc List(pagination.PagingRequest) returns (ListStoreAccountResponse);
+ rpc LinkCustomer(LinkStoreCustomerRequest) returns (StoreAccount);
+}
+message StoreEmailRequest { string email = 1; string purpose = 2; }
+message StoreRegisterRequest { string email = 1; string code = 2 [(redact.value).string = ""]; string password = 3 [(redact.value).string = ""]; }
+message StoreLoginRequest { string email = 1; string password = 2 [(redact.value).string = ""]; string code = 3 [(redact.value).string = ""]; }
+message StoreSession { string access_token = 1 [(redact.value).string = ""]; string ticket = 2 [(redact.value).string = ""]; }
+message StoreVerifyRequest { string ticket = 1 [(redact.value).string = ""]; string code = 2 [(redact.value).string = ""]; }
+message StoreEnrollment { string enrollment_uri = 1 [(redact.value).string = ""]; }
+message StoreTOTPRequest { bool enabled = 1; string password = 2 [(redact.value).string = ""]; string code = 3 [(redact.value).string = ""]; }
+message StoreAccount { uint64 id = 1; uint64 account_id = 2; uint64 customer_id = 3; string email = 4; bool totp_enabled = 5; google.protobuf.Timestamp email_verified_at = 6; }
+message ListStoreAccountResponse { repeated StoreAccount items = 1; uint64 total = 2; }
+message LinkStoreCustomerRequest { uint64 id = 1; uint64 customer_id = 2; }

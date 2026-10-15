@@ -12,6 +12,7 @@ import (
 	"cdn-go/app/license/service/internal/data/ent/checkevent"
 	"cdn-go/app/license/service/internal/data/ent/customer"
 	"cdn-go/app/license/service/internal/data/ent/downloadtoken"
+	"cdn-go/app/license/service/internal/data/ent/emailverification"
 	"cdn-go/app/license/service/internal/data/ent/idempotencyrecord"
 	"cdn-go/app/license/service/internal/data/ent/license"
 	"cdn-go/app/license/service/internal/data/ent/menu"
@@ -107,6 +108,7 @@ func checkColumn(t, c string) error {
 			checkevent.Table:        checkevent.ValidColumn,
 			customer.Table:          customer.ValidColumn,
 			downloadtoken.Table:     downloadtoken.ValidColumn,
+			emailverification.Table: emailverification.ValidColumn,
 			idempotencyrecord.Table: idempotencyrecord.ValidColumn,
 			license.Table:           license.ValidColumn,
 			menu.Table:              menu.ValidColumn,

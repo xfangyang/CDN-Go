@@ -32,6 +32,8 @@ type Tx struct {
 	Customer *CustomerClient
 	// DownloadToken is the client for interacting with the DownloadToken builders.
 	DownloadToken *DownloadTokenClient
+	// EmailVerification is the client for interacting with the EmailVerification builders.
+	EmailVerification *EmailVerificationClient
 	// IdempotencyRecord is the client for interacting with the IdempotencyRecord builders.
 	IdempotencyRecord *IdempotencyRecordClient
 	// License is the client for interacting with the License builders.
@@ -206,6 +208,7 @@ func (tx *Tx) init() {
 	tx.CheckEvent = NewCheckEventClient(tx.config)
 	tx.Customer = NewCustomerClient(tx.config)
 	tx.DownloadToken = NewDownloadTokenClient(tx.config)
+	tx.EmailVerification = NewEmailVerificationClient(tx.config)
 	tx.IdempotencyRecord = NewIdempotencyRecordClient(tx.config)
 	tx.License = NewLicenseClient(tx.config)
 	tx.Menu = NewMenuClient(tx.config)

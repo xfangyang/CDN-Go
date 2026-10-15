@@ -1,0 +1,12 @@
+syntax = "proto3";
+package license.store.service.v1;
+import "google/api/annotations.proto";
+import "license/service/v1/store_setting.proto";
+import "license/service/v1/store_package.proto";
+import "license/service/v1/payment_wallet.proto";
+import "google/protobuf/empty.proto";
+service StoreCatalogService {
+ rpc Site(google.protobuf.Empty) returns (license.service.v1.StoreSetting) { option (google.api.http) = { get: "/license/store/v1/catalog/site" }; }
+ rpc Packages(google.protobuf.Empty) returns (license.service.v1.ListStorePackageResponse) { option (google.api.http) = { get: "/license/store/v1/catalog/packages" }; }
+ rpc Wallets(google.protobuf.Empty) returns (license.service.v1.ListPaymentWalletResponse) { option (google.api.http) = { get: "/license/store/v1/catalog/wallets" }; }
+}

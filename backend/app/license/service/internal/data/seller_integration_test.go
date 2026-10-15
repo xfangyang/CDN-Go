@@ -51,7 +51,7 @@ func TestM104SellerHTTPSAndTransactions(t *testing.T) {
 	applyModels(t, ctx, db)
 	redisClient := clientRedis(t, ctx)
 	repo := NewAdminRepo(d)
-	registry, err := server.FullRouteRegistry()
+	registry, err := server.FullRouteRegistry(false)
 	require.NoError(t, err)
 	initial := filepath.Join(t.TempDir(), "test-only-initial-admin.txt")
 	key, err := repo.Initialize(ctx, registry, initial)
