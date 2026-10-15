@@ -1,0 +1,17 @@
+syntax = "proto3";
+package license.service.v1;
+import "google/protobuf/empty.proto";
+import "redact/v1/redact.proto";
+
+service SellerAuthService {
+  rpc Captcha(google.protobuf.Empty) returns (CaptchaResponse);
+  rpc Login(SellerLoginRequest) returns (SellerLoginResponse);
+  rpc Verify(SellerVerifyRequest) returns (SellerLoginResponse);
+  rpc Me(google.protobuf.Empty) returns (SellerProfile);
+  rpc Logout(google.protobuf.Empty) returns (google.protobuf.Empty);
+}
+message CaptchaResponse { string id = 1; string image = 2; }
+message SellerLoginRequest { string username = 1; string password = 2 [(redact.value).string = ""]; string captcha_id = 3; string captcha_value = 4 [(redact.value).string = ""]; }
+message SellerVerifyRequest { string ticket = 1 [(redact.value).string = ""]; string code = 2 [(redact.value).string = ""]; string new_password = 3 [(redact.value).string = ""]; }
+message SellerLoginResponse { string ticket = 1 [(redact.value).string = ""]; string enrollment_uri = 2 [(redact.value).string = ""]; bool must_change_password = 3; string access_token = 4 [(redact.value).string = ""]; }
+message SellerProfile { uint64 id = 1; string username = 2; repeated string permissions = 3; }

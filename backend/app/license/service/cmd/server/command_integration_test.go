@@ -62,7 +62,7 @@ INSERT INTO public.cdn_schema_migrations VALUES (1, '0001_test_only_master.sql',
 	writeLicenseProcessConfig(t, configDir, licenseDSN, address)
 	env := licenseProcessEnvironment(masterDSN, "")
 	require.NoError(t, licenseTestCommand(ctx, env, binary, "migrate", "--conf", configDir).Run(), "migrate using the license configuration")
-	assertLicenseSchemaWithoutSeeds(t, ctx, licenseDB)
+	assertLicenseSchema(t, ctx, licenseDB, false)
 
 	// 环境覆盖必须只认授权中心前缀，且不依赖 Redis。 / Only the license environment prefix may override configuration, without relying on Redis.
 	writeLicenseProcessConfig(t, configDir, "postgres://test_only_user:test-only-unused-password@127.0.0.1:0/test_only_unavailable?sslmode=disable", address)
@@ -70,7 +70,7 @@ INSERT INTO public.cdn_schema_migrations VALUES (1, '0001_test_only_master.sql',
 	for range 2 {
 		require.NoError(t, licenseTestCommand(ctx, env, binary, "migrate", "--conf", configDir).Run(), "repeat migration using the license environment")
 	}
-	assertLicenseSchemaWithoutSeeds(t, ctx, licenseDB)
+	assertLicenseSchema(t, ctx, licenseDB, false)
 	require.Equal(t, masterBefore, licenseMasterSnapshot(t, ctx, masterDB))
 
 	// M1-01：迁移不需要数据密钥，但 api/task 必须缺钥即失败。
@@ -106,7 +106,7 @@ INSERT INTO public.cdn_schema_migrations VALUES (1, '0001_test_only_master.sql',
 	require.Error(t, missing.Run())
 	require.NoError(t, missingCtx.Err())
 	missingCancel()
-	env = append(env, "CDN_LICENSE_SIGNING_KEY_FILE="+signingFile, "CDN_LICENSE_ENV=development", "CDN_LICENSE_ALLOW_INSECURE_HTTP=true")
+	env = append(env, "CDN_LICENSE_INITIAL_ADMIN_FILE="+filepath.Join(t.TempDir(), "test-only-initial-admin.txt"), "CDN_LICENSE_SIGNING_KEY_FILE="+signingFile, "CDN_LICENSE_ENV=development", "CDN_LICENSE_ALLOW_INSECURE_HTTP=true")
 
 	process := startLicenseTestProcess(t, ctx, env, binary, "api", "--conf", configDir)
 	client := &http.Client{Timeout: time.Second}
@@ -141,7 +141,7 @@ count(*) FILTER (WHERE datname='master_process_test') FROM pg_stat_activity WHER
 	require.Positive(t, licenseConnections, "the running license process must retain its own database connection")
 	require.Zero(t, masterConnections, "the license process must not connect to the master database")
 	process.stop(t)
-	assertLicenseSchemaWithoutSeeds(t, ctx, licenseDB)
+	assertLicenseSchema(t, ctx, licenseDB, true)
 	require.Equal(t, masterBefore, licenseMasterSnapshot(t, ctx, masterDB))
 
 	// M0-08：占住门户端口仍能启动 task，且它只连接独立授权库。 / Task startup succeeds even with the portal port occupied and connects only to the license database.
@@ -167,7 +167,7 @@ count(*) FILTER (WHERE datname='master_process_test') FROM pg_stat_activity WHER
 	}, 10*time.Second, 100*time.Millisecond)
 	task.stop(t)
 	require.NoError(t, occupied.Close())
-	assertLicenseSchemaWithoutSeeds(t, ctx, licenseDB)
+	assertLicenseSchema(t, ctx, licenseDB, true)
 	require.Equal(t, masterBefore, licenseMasterSnapshot(t, ctx, masterDB))
 
 	// M0-08：api/task 都拒绝与内嵌清单不一致的迁移历史，检查发生在监听前。 / Both modes reject incompatible migration history before opening listeners.
@@ -254,15 +254,19 @@ func licenseMasterSnapshot(t *testing.T, ctx context.Context, db *sql.DB) string
 	return snapshot
 }
 
-func assertLicenseSchemaWithoutSeeds(t *testing.T, ctx context.Context, db *sql.DB) {
+func assertLicenseSchema(t *testing.T, ctx context.Context, db *sql.DB, bootstrapped bool) {
 	t.Helper()
 	var tables int
 	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename <> 'lic_schema_migrations'").Scan(&tables))
 	require.Equal(t, len(entMigrate.Tables), tables)
+	seedTables := map[string]bool{"lic_accounts": true, "lic_roles": true, "lic_permissions": true, "lic_apis": true, "lic_menus": true, "lic_account_roles": true, "lic_role_permissions": true, "lic_permission_apis": true, "lic_permission_menus": true, "lic_settings": true}
 	for _, table := range entMigrate.Tables {
+		if bootstrapped && seedTables[table.Name] {
+			continue
+		}
 		var count int
 		require.NoError(t, db.QueryRowContext(ctx, `SELECT count(*) FROM "`+table.Name+`"`).Scan(&count))
-		require.Zero(t, count, "M1-01 must not seed business or identity rows")
+		require.Zero(t, count, "migrate must not seed identities; API bootstrap must not seed customer business data")
 	}
 
 }

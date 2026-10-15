@@ -1,0 +1,8 @@
+syntax = "proto3";
+package license.service.v1;
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+
+service CheckEventService { rpc List(pagination.PagingRequest) returns (ListCheckEventResponse); }
+message CheckEvent { uint64 id = 1; uint64 license_id = 2; uint64 binding_id = 3; string result = 4; string source_ip = 5; string master_version = 6; uint64 node_count = 7; uint64 site_count = 8; google.protobuf.Timestamp created_at = 100; }
+message ListCheckEventResponse { repeated CheckEvent items = 1; uint64 total = 2; }

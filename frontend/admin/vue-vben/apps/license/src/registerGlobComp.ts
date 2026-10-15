@@ -5,15 +5,37 @@ import {
   Button,
   Card,
   ConfigProvider,
+  Descriptions,
   Empty,
+  Form,
+  Input,
+  InputNumber,
   Layout,
+  Modal,
+  Popconfirm,
+  QRCode,
+  Select,
   Space,
   Spin,
+  Statistic,
+  Switch,
+  Tag,
 } from 'ant-design-vue';
 
 export function registerGlobComp(app: App) {
   app
     .use(Alert)
+    .use(Input)
+    .use(InputNumber)
+    .use(Select)
+    .use(Switch)
+    .use(Tag)
+    .use(Popconfirm)
+    .use(QRCode)
+    .use(Descriptions)
+    .use(Statistic)
+    .use(Modal)
+    .use(Form)
     .use(Button)
     .use(Card)
     .use(ConfigProvider)

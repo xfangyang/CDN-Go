@@ -1,0 +1,94 @@
+import type { Page } from '@playwright/test';
+
+import { Buffer } from 'node:buffer';
+import { execFile } from 'node:child_process';
+import { createHmac } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { promisify } from 'node:util';
+
+import { expect } from '@playwright/test';
+
+import { readRuntime } from './helpers';
+
+const execute = promisify(execFile);
+export function testOnlyTOTP(secret: string) {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  let bits = '';
+  for (const character of secret.replaceAll('=', '').toUpperCase())
+    bits += alphabet.indexOf(character).toString(2).padStart(5, '0');
+  const key = Buffer.from(
+    (bits.match(/.{8}/g) || []).map((value) => Number.parseInt(value, 2)),
+  );
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
+  const mac = createHmac('sha1', key).update(counter).digest();
+  const offset = (mac.at(-1) ?? 0) & 15;
+  return ((mac.readUInt32BE(offset) & 2_147_483_647) % 1_000_000)
+    .toString()
+    .padStart(6, '0');
+}
+export async function loginSeller(
+  page: Page,
+  username: string,
+  initial = false,
+) {
+  const runtime = await readRuntime();
+  const [response] = await Promise.all([
+    page.waitForResponse(
+      (r) => new URL(r.url()).pathname === '/license/admin/v1/auth/captcha',
+    ),
+    page.goto('/seller/login'),
+  ]);
+  expect(response.status()).toBe(200);
+  const captcha = await response.json();
+  const { stdout } = await execute('docker', [
+    'exec',
+    runtime.redisContainer,
+    'redis-cli',
+    '--raw',
+    'GET',
+    `cdn-license:seller:captcha:${captcha.id}`,
+  ]);
+  let password = 'TestOnly-Seller1!';
+  if (initial) {
+    const content = await readFile(
+      (runtime as { sellerInitialFile: string } & typeof runtime)
+        .sellerInitialFile,
+      'utf8',
+    );
+    password = content.trim();
+  }
+  await page.getByTestId('seller-username').fill(username);
+  await page.getByTestId('seller-password').fill(password);
+  await page.getByTestId('seller-captcha-value').fill(stdout.trim());
+  const login = page.waitForResponse(
+    (r) => new URL(r.url()).pathname === '/license/admin/v1/auth/login',
+  );
+  await page.getByTestId('seller-submit').click();
+  const loginResponse = await login;
+  expect(loginResponse.status()).toBe(200);
+  const pending = await loginResponse.json();
+  expect(!!pending.ticket).toBe(true);
+  expect(!!pending.accessToken).toBe(false);
+  const denied = await page.request.get('/license/admin/v1/overview', {
+    headers: { Authorization: `Bearer ${pending.ticket}` },
+  });
+  expect(denied.status()).toBe(401);
+  let secret = 'JBSWY3DPEHPK3PXP'; // TEST ONLY isolated fixture account.
+  if (initial) {
+    expect(pending.mustChangePassword).toBe(true);
+    secret = new URL(pending.enrollmentUri).searchParams.get('secret') || '';
+    await page
+      .getByTestId('seller-new-password')
+      .fill('TestOnly-Seller-Changed2!');
+  }
+  await page.getByTestId('seller-code').fill(testOnlyTOTP(secret));
+  const verify = page.waitForResponse(
+    (r) => new URL(r.url()).pathname === '/license/admin/v1/auth/verify',
+  );
+  await page.getByTestId('seller-submit').click();
+  const verified = await verify;
+  expect(verified.status()).toBe(200);
+  await expect(page).toHaveURL(/\/seller\/overview/);
+  await expect(page.getByTestId('seller-overview')).toBeVisible();
+}

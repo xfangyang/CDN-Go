@@ -1,3 +1,5 @@
-# M0-06 只有显式公开的健康接口；M1 再接入身份与授权。 / Only explicitly public health exists; M1 will introduce identity and authorization.
+# 独立销售方会话使用授权库加密保存的随机会话密钥，不复用主控或实例凭据。
+# Independent seller sessions use an encrypted random key in the license database.
 authn: {}
-authz: {}
+authz:
+  type: casbin

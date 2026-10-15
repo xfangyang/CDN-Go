@@ -1,0 +1,497 @@
+<script setup lang="ts">
+import type { VbenFormSchema } from '#/adapter/form';
+
+import { computed, onMounted, ref } from 'vue';
+
+import { Page, useVbenDrawer } from '@vben/common-ui';
+
+import { notification } from 'ant-design-vue';
+
+import { useVbenForm } from '#/adapter/form';
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import {
+  fetchResource,
+  fetchSellerOptions,
+  licenseAction,
+  PaginationQuery,
+  saveResource,
+  sellerApi,
+  useSellerAuth,
+} from '#/api';
+import { $t } from '#/locales';
+
+const props = defineProps<{ resource: string }>();
+const mode = ref(props.resource);
+const store = useSellerAuth();
+const error = ref(false);
+const empty = ref(false);
+const original = ref<Record<string, unknown>>();
+const action = ref('');
+const options = ref<{ label: string; value: string }[]>([]);
+const module = computed(
+  () =>
+    ({
+      customers: 'customer',
+      templates: 'template',
+      licenses: 'license',
+      permissions: 'permission',
+      roles: 'permission',
+      accounts: 'permission',
+    })[mode.value] || 'permission',
+);
+const writable = computed(() =>
+  ['accounts', 'customers', 'licenses', 'roles', 'templates'].includes(
+    mode.value,
+  ),
+);
+const fields: Record<string, string[]> = {
+  customers: ['name', 'email', 'notes'],
+  templates: [
+    'name',
+    'durationDays',
+    'nodeLimit',
+    'graceDays',
+    'offlineLeaseHours',
+    'features',
+    'enabled',
+  ],
+  licenses: ['customerId', 'templateId'],
+  roles: ['code', 'name', 'permissionIds'],
+  accounts: ['username', 'enabled', 'roleIds', 'initialPassword'],
+};
+const columns: Record<string, string[]> = {
+  customers: ['id', 'name', 'email', 'notes', 'revision'],
+  templates: [
+    'id',
+    'name',
+    'durationDays',
+    'nodeLimit',
+    'graceDays',
+    'offlineLeaseHours',
+    'enabled',
+    'revision',
+  ],
+  licenses: [
+    'id',
+    'customerId',
+    'status',
+    'nodeLimit',
+    'durationDays',
+    'validFrom',
+    'expiresAt',
+    'deploymentId',
+    'boundIp',
+    'bindingGeneration',
+    'revision',
+  ],
+  'check-events': [
+    'id',
+    'licenseId',
+    'result',
+    'sourceIp',
+    'nodeCount',
+    'siteCount',
+    'masterVersion',
+    'createdAt',
+  ],
+  'change-logs': [
+    'id',
+    'licenseId',
+    'action',
+    'actorId',
+    'reason',
+    'details',
+    'createdAt',
+  ],
+  permissions: ['id', 'code', 'name'],
+  roles: ['id', 'code', 'name', 'permissionIds', 'revision'],
+  accounts: [
+    'id',
+    'username',
+    'enabled',
+    'mustChangePassword',
+    'totpConfigured',
+    'roleIds',
+    'revision',
+  ],
+};
+const [Grid, grid] = useVbenVxeGrid({
+  formOptions: {
+    schema: [
+      {
+        fieldName: ['change-logs', 'check-events', 'licenses'].includes(
+          mode.value,
+        )
+          ? 'licenseId'
+          : 'name',
+        component: 'Input',
+        label: $t('seller.search'),
+      },
+    ],
+  },
+  gridOptions: {
+    height: 'auto',
+    pagerConfig: { pageSize: 10 },
+    toolbarConfig: { refresh: true },
+    columns: [
+      ...(columns[mode.value] || []).map((field) => ({
+        field,
+        title: $t(`seller.${field}`),
+        minWidth: 140,
+        ...(field.endsWith('At') || field === 'validFrom'
+          ? { formatter: 'formatDateTime' }
+          : {}),
+      })),
+      {
+        field: 'operations',
+        title: $t('seller.actions'),
+        minWidth: 180,
+        slots: { default: 'actions' },
+      },
+    ],
+    proxyConfig: {
+      ajax: {
+        query: async (
+          { page }: { page: { currentPage: number; pageSize: number } },
+          values: Record<string, unknown>,
+        ) => {
+          error.value = false;
+          try {
+            let formValues = values;
+            if (mode.value === 'licenses' && values.licenseId)
+              formValues = { id: values.licenseId };
+            if (mode.value === 'accounts' && values.name)
+              formValues = { username: values.name };
+            const result = await fetchResource(
+              mode.value,
+              new PaginationQuery({
+                paging: { page: page.currentPage, pageSize: page.pageSize },
+                formValues,
+                orderBy: ['-id'],
+              }),
+            );
+            empty.value = !result.items?.length;
+            return result;
+          } catch (error_) {
+            console.error('[SellerList]', error_);
+            error.value = true;
+            throw error_;
+          }
+        },
+      },
+    },
+  },
+});
+function fieldSchema(field: string): VbenFormSchema {
+  let rules: VbenFormSchema['rules'] = 'required';
+  if (['email', 'features', 'initialPassword', 'notes'].includes(field))
+    rules = undefined;
+  if (field.endsWith('Ids')) rules = 'selectRequired';
+  let component: VbenFormSchema['component'] = 'Input';
+  if (field.endsWith('Ids')) component = 'Select';
+  if (field === 'enabled') component = 'Switch';
+  if (
+    ['durationDays', 'graceDays', 'nodeLimit', 'offlineLeaseHours'].includes(
+      field,
+    )
+  )
+    component = 'InputNumber';
+  if (field === 'initialPassword') component = 'InputPassword';
+  let componentProps: Record<string, unknown> = {};
+  if (field.endsWith('Ids'))
+    componentProps = {
+      mode: 'multiple',
+      options: options.value,
+      showSearch: true,
+      optionFilterProp: 'label',
+    };
+  if (['customerId', 'templateId'].includes(field))
+    componentProps = { inputmode: 'numeric' };
+  if (['code', 'username'].includes(field))
+    componentProps = { disabled: !!original.value };
+  componentProps['data-testid'] = `seller-field-${field}`;
+  return {
+    fieldName: field,
+    label: $t(`seller.${field}`),
+    rules,
+    component,
+    componentProps,
+    dependencies:
+      field === 'initialPassword'
+        ? { triggerFields: [], show: () => !original.value }
+        : undefined,
+  };
+}
+const schema = computed<VbenFormSchema[]>(() =>
+  (fields[mode.value] || [])
+    .filter((field) => field !== 'initialPassword' || !original.value)
+    .map((field) => fieldSchema(field)),
+);
+const [Form, form] = useVbenForm({
+  showDefaultActions: false,
+  schema: schema.value,
+});
+const [Drawer, drawer] = useVbenDrawer({
+  title: $t('seller.edit'),
+  confirmText: $t('seller.confirm'),
+  onConfirm: async () => {
+    const valid = await form.validate();
+    if (!valid.valid) return;
+    drawer.setState({ confirmLoading: true, loading: true });
+    try {
+      const values = await form.getValues();
+      await saveResource(mode.value, values, original.value);
+      await drawer.close();
+      notification.success({ message: $t('seller.success') });
+      await grid.reload();
+    } catch (error_) {
+      console.error('[SellerSave]', error_);
+      notification.error({ message: $t('seller.failed') });
+    } finally {
+      drawer.setState({ confirmLoading: false, loading: false });
+    }
+  },
+});
+async function edit(row?: Record<string, unknown>) {
+  original.value = row;
+  try {
+    if (mode.value === 'roles' || mode.value === 'accounts') {
+      options.value = await fetchSellerOptions(mode.value);
+    }
+  } catch (error_) {
+    console.error('[SellerOptions]', error_);
+    notification.error({ message: $t('seller.failed') });
+    return;
+  }
+  form.setState({ schema: schema.value });
+  drawer.open();
+  await form.resetForm();
+  let defaults: Record<string, unknown> = { enabled: true };
+  if (mode.value === 'templates')
+    defaults = {
+      durationDays: 30,
+      nodeLimit: 1,
+      graceDays: 7,
+      offlineLeaseHours: 72,
+      enabled: true,
+    };
+  if (row)
+    defaults = {
+      ...row,
+      features: Array.isArray(row.features)
+        ? row.features.join(',')
+        : row.features,
+    };
+  await form.setValues(defaults);
+}
+function actionSchema(name: string): VbenFormSchema[] {
+  const fields: VbenFormSchema[] = [
+    {
+      fieldName: 'reason',
+      component: 'Textarea',
+      label: $t('seller.reason'),
+      rules: 'required',
+    },
+  ];
+  if (name === 'extend')
+    fields.push({
+      fieldName: 'days',
+      component: 'InputNumber',
+      label: $t('seller.days'),
+      rules: 'required',
+      componentProps: { min: 1 },
+    });
+  if (name === 'node_limit')
+    fields.push({
+      fieldName: 'nodeLimit',
+      component: 'InputNumber',
+      label: $t('seller.nodeLimit'),
+      rules: 'required',
+      componentProps: { min: 1 },
+    });
+  return fields;
+}
+const [ActionForm, actionForm] = useVbenForm({
+  showDefaultActions: false,
+  schema: actionSchema(''),
+});
+const [ActionDrawer, actionDrawer] = useVbenDrawer({
+  title: $t('seller.confirmAction'),
+  confirmText: $t('seller.confirm'),
+  onConfirm: async () => {
+    const valid = await actionForm.validate();
+    if (!valid.valid) return;
+    actionDrawer.setState({ confirmLoading: true, loading: true });
+    try {
+      const value = await actionForm.getValues();
+      await licenseAction(action.value, {
+        id: original.value?.id as string,
+        revision: original.value?.revision as string,
+        reason: value.reason,
+        days: action.value === 'extend' ? value.days : undefined,
+        nodeLimit: action.value === 'node_limit' ? value.nodeLimit : undefined,
+      });
+      await actionDrawer.close();
+      notification.success({ message: $t('seller.success') });
+      await grid.reload();
+    } catch (error_) {
+      console.error('[SellerAction]', error_);
+      notification.error({ message: $t('seller.failed') });
+    } finally {
+      actionDrawer.setState({ confirmLoading: false, loading: false });
+    }
+  },
+});
+function actions(row: Record<string, unknown>) {
+  return [
+    'extend',
+    'suspend',
+    'resume',
+    'revoke',
+    'node_limit',
+    'unbind',
+  ].filter((name) => {
+    if (!store.can(`cdn:license_license:${name}`)) return false;
+    if (name === 'unbind') return !!row.bound;
+    if (row.status === 'LICENSE_STATUS_REVOKED') return false;
+    if (name === 'resume') return row.status === 'LICENSE_STATUS_SUSPENDED';
+    if (name === 'suspend') return row.status === 'LICENSE_STATUS_ACTIVE';
+    return true;
+  });
+}
+async function openAction(name: string, row: Record<string, unknown>) {
+  action.value = name;
+  original.value = row;
+  actionForm.setState({ schema: actionSchema(name) });
+  actionDrawer.open();
+  await actionForm.resetForm();
+}
+async function switchMode(value: string) {
+  mode.value = value;
+  await grid.setGridOptions({
+    columns: [
+      ...(columns[value] || []).map((field) => ({
+        field,
+        title: $t(`seller.${field}`),
+        minWidth: 140,
+      })),
+      {
+        field: 'operations',
+        title: $t('seller.actions'),
+        slots: { default: 'actions' },
+      },
+    ],
+  });
+  await grid.reload();
+}
+async function sync(kind: string) {
+  try {
+    await (kind === 'apis'
+      ? sellerApi.permissionService.SyncApis({})
+      : sellerApi.permissionService.SyncMenus({}));
+    notification.success({ message: $t('seller.success') });
+    await grid.reload();
+  } catch (error_) {
+    console.error('[SellerSync]', error_);
+    notification.error({ message: $t('seller.failed') });
+  }
+}
+onMounted(() => form.setState({ schema: schema.value }));
+</script>
+<template>
+  <Page auto-content-height>
+    <a-card :title="$t(`seller.${mode}`)" :data-testid="`seller-${mode}`">
+      <a-space class="mb-4" wrap>
+        <a-button
+          v-if="
+            (writable && store.can(`cdn:license_${module}:create`)) ||
+            (['roles', 'accounts'].includes(mode) &&
+              store.can('cdn:license_permission:manage'))
+          "
+          type="primary"
+          data-testid="seller-create"
+          @click="edit()"
+        >
+          {{ $t('seller.create') }}
+        </a-button>
+        <a-button data-testid="seller-refresh" @click="grid.reload()">
+          {{ $t('seller.refresh') }}
+        </a-button>
+        <template v-if="resource === 'permissions'">
+          <a-button
+            v-for="tab in ['permissions', 'roles', 'accounts']"
+            :key="tab"
+            :data-testid="`seller-tab-${tab}`"
+            @click="switchMode(tab)"
+          >
+            {{ $t(`seller.${tab}`) }}
+          </a-button>
+          <a-button
+            v-if="store.can('cdn:license_permission:manage')"
+            @click="sync('apis')"
+          >
+            {{ $t('seller.syncApis') }}
+          </a-button>
+          <a-button
+            v-if="store.can('cdn:license_permission:manage')"
+            @click="sync('menus')"
+          >
+            {{ $t('seller.syncMenus') }}
+          </a-button>
+        </template>
+      </a-space>
+      <a-alert
+        v-if="error"
+        type="error"
+        :message="$t('seller.failed')"
+        data-testid="seller-error"
+      >
+        <template #action>
+          <a-button @click="grid.reload()">
+            {{ $t('seller.retry') }}
+          </a-button>
+        </template>
+      </a-alert>
+      <a-empty
+        v-if="empty && !error"
+        :description="$t('seller.empty')"
+        data-testid="seller-empty"
+      />
+      <Grid data-testid="seller-grid">
+        <template #actions="{ row }">
+          <a-button
+            v-if="
+              (['customers', 'templates'].includes(mode) &&
+                store.can(`cdn:license_${module}:update`)) ||
+              (['roles', 'accounts'].includes(mode) &&
+                store.can('cdn:license_permission:manage'))
+            "
+            @click="edit(row)"
+          >
+            {{ $t('seller.edit') }}
+          </a-button>
+          <a-popconfirm
+            v-for="name in mode === 'licenses' ? actions(row) : []"
+            :key="name"
+            :title="$t('seller.actionWarning')"
+            :ok-text="$t('seller.confirm')"
+            :cancel-text="$t('seller.cancel')"
+            @confirm="openAction(name, row)"
+          >
+            <a-button :data-testid="`license-${name}`">
+              {{ $t(`seller.${name}`) }}
+            </a-button>
+          </a-popconfirm>
+        </template>
+      </Grid>
+    </a-card>
+    <Drawer><Form /></Drawer>
+    <ActionDrawer>
+      <a-alert
+        :message="$t('seller.actionWarning')"
+        type="warning"
+        class="mb-4"
+      /><ActionForm />
+    </ActionDrawer>
+  </Page>
+</template>

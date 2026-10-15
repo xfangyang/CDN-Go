@@ -1,0 +1,17 @@
+syntax = "proto3";
+package license.service.v1;
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/field_mask.proto";
+import "pagination/v1/pagination.proto";
+
+service CustomerService {
+  rpc List(pagination.PagingRequest) returns (ListCustomerResponse);
+  rpc Get(GetCustomerRequest) returns (Customer);
+  rpc Create(CreateCustomerRequest) returns (Customer);
+  rpc Update(UpdateCustomerRequest) returns (Customer);
+}
+message Customer { uint64 id = 1; uint64 revision = 2; string name = 3; string email = 4; string notes = 5; google.protobuf.Timestamp created_at = 100; google.protobuf.Timestamp updated_at = 101; }
+message ListCustomerResponse { repeated Customer items = 1; uint64 total = 2; }
+message GetCustomerRequest { uint64 id = 1; }
+message CreateCustomerRequest { Customer data = 1; }
+message UpdateCustomerRequest { uint64 id = 1; Customer data = 2; google.protobuf.FieldMask update_mask = 3; uint64 revision = 4; }

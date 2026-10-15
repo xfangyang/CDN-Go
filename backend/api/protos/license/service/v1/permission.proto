@@ -1,0 +1,27 @@
+syntax = "proto3";
+package license.service.v1;
+import "google/protobuf/empty.proto";
+import "pagination/v1/pagination.proto";
+import "redact/v1/redact.proto";
+
+service PermissionService {
+  rpc List(pagination.PagingRequest) returns (ListPermissionResponse);
+  rpc ListRoles(pagination.PagingRequest) returns (ListRoleResponse);
+  rpc CreateRole(CreateRoleRequest) returns (Role);
+  rpc UpdateRole(UpdateRoleRequest) returns (Role);
+  rpc ListAccounts(pagination.PagingRequest) returns (ListSellerAccountResponse);
+  rpc CreateAccount(CreateSellerAccountRequest) returns (SellerAccount);
+  rpc UpdateAccount(UpdateSellerAccountRequest) returns (SellerAccount);
+  rpc SyncApis(google.protobuf.Empty) returns (google.protobuf.Empty);
+  rpc SyncMenus(google.protobuf.Empty) returns (google.protobuf.Empty);
+}
+message Permission { uint64 id = 1; string code = 2; string name = 3; }
+message ListPermissionResponse { repeated Permission items = 1; uint64 total = 2; }
+message Role { uint64 id = 1; uint64 revision = 2; string code = 3; string name = 4; repeated uint64 permission_ids = 5; }
+message ListRoleResponse { repeated Role items = 1; uint64 total = 2; }
+message CreateRoleRequest { Role data = 1; }
+message UpdateRoleRequest { uint64 id = 1; Role data = 2; uint64 revision = 3; }
+message SellerAccount { uint64 id = 1; uint64 revision = 2; string username = 3; bool enabled = 4; bool must_change_password = 5; bool totp_configured = 6; repeated uint64 role_ids = 7; }
+message ListSellerAccountResponse { repeated SellerAccount items = 1; uint64 total = 2; }
+message CreateSellerAccountRequest { SellerAccount data = 1; string initial_password = 2 [(redact.value).string = ""]; }
+message UpdateSellerAccountRequest { uint64 id = 1; SellerAccount data = 2; uint64 revision = 3; }

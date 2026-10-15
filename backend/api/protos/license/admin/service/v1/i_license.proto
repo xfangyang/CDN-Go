@@ -1,0 +1,18 @@
+syntax = "proto3";
+package license.admin.service.v1;
+import "google/api/annotations.proto";
+import "license/service/v1/license.proto";
+
+import "pagination/v1/pagination.proto";
+
+service LicenseService {
+  rpc List(pagination.PagingRequest) returns (license.service.v1.ListLicenseResponse) { option (google.api.http) = { get: "/license/admin/v1/licenses" }; }
+  rpc Get(license.service.v1.GetLicenseRequest) returns (license.service.v1.License) { option (google.api.http) = { get: "/license/admin/v1/licenses/{id}" }; }
+  rpc Create(license.service.v1.CreateLicenseRequest) returns (license.service.v1.License) { option (google.api.http) = { post: "/license/admin/v1/licenses" body: "*" }; }
+  rpc Extend(license.service.v1.LicenseActionRequest) returns (license.service.v1.License) { option (google.api.http) = { post: "/license/admin/v1/licenses/{id}/extend" body: "*" }; }
+  rpc Suspend(license.service.v1.LicenseActionRequest) returns (license.service.v1.License) { option (google.api.http) = { post: "/license/admin/v1/licenses/{id}/suspend" body: "*" }; }
+  rpc Resume(license.service.v1.LicenseActionRequest) returns (license.service.v1.License) { option (google.api.http) = { post: "/license/admin/v1/licenses/{id}/resume" body: "*" }; }
+  rpc Revoke(license.service.v1.LicenseActionRequest) returns (license.service.v1.License) { option (google.api.http) = { post: "/license/admin/v1/licenses/{id}/revoke" body: "*" }; }
+  rpc SetNodeLimit(license.service.v1.LicenseActionRequest) returns (license.service.v1.License) { option (google.api.http) = { post: "/license/admin/v1/licenses/{id}/node-limit" body: "*" }; }
+  rpc Unbind(license.service.v1.LicenseActionRequest) returns (license.service.v1.License) { option (google.api.http) = { post: "/license/admin/v1/licenses/{id}/unbind" body: "*" }; }
+}

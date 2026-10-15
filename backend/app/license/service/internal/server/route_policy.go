@@ -18,5 +18,8 @@ func newRouteRegistry(clients ...bool) (*routepolicy.Registry, error) {
 	if len(clients) > 0 && clients[0] {
 		routes = append(routes, routepolicy.Route{Method: http.MethodPost, Path: activatePath, Operation: clientv1.OperationClientServiceActivate, Public: true, Portal: routepolicy.PortalOpen}, routepolicy.Route{Method: http.MethodPost, Path: checkPath, Operation: clientv1.OperationClientServiceCheck, Public: true, Portal: routepolicy.PortalOpen})
 	}
+	if len(clients) > 1 && clients[1] {
+		routes = append(routes, sellerRoutes()...)
+	}
 	return routepolicy.New(routes)
 }

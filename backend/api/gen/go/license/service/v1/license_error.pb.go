@@ -101,6 +101,88 @@ func (LicenseErrorReason) EnumDescriptor() ([]byte, []int) {
 	return file_license_service_v1_license_error_proto_rawDescGZIP(), []int{0}
 }
 
+type AdminErrorReason int32
+
+const (
+	AdminErrorReason_ADMIN_ERROR_REASON_UNSPECIFIED           AdminErrorReason = 0
+	AdminErrorReason_ADMIN_ERROR_REASON_INVALID_REQUEST       AdminErrorReason = 1
+	AdminErrorReason_ADMIN_ERROR_REASON_LICENSE_STATE_INVALID AdminErrorReason = 2
+	AdminErrorReason_ADMIN_ERROR_REASON_CONFLICT_REVISION     AdminErrorReason = 3
+	AdminErrorReason_ADMIN_ERROR_REASON_BINDING_CONFLICT      AdminErrorReason = 4
+	AdminErrorReason_ADMIN_ERROR_REASON_NOT_FOUND             AdminErrorReason = 5
+	AdminErrorReason_ADMIN_ERROR_REASON_FORBIDDEN             AdminErrorReason = 6
+	AdminErrorReason_ADMIN_ERROR_REASON_UNAUTHENTICATED       AdminErrorReason = 7
+	AdminErrorReason_ADMIN_ERROR_REASON_UNAVAILABLE           AdminErrorReason = 8
+	AdminErrorReason_ADMIN_ERROR_REASON_LOGIN_RATE_LIMITED    AdminErrorReason = 9
+	AdminErrorReason_ADMIN_ERROR_REASON_PASSWORD_POLICY       AdminErrorReason = 10
+	AdminErrorReason_ADMIN_ERROR_REASON_PASSWORD_UNCHANGED    AdminErrorReason = 11
+	AdminErrorReason_ADMIN_ERROR_REASON_TEMPLATE_DISABLED     AdminErrorReason = 12
+	AdminErrorReason_ADMIN_ERROR_REASON_RESOURCE_CONFLICT     AdminErrorReason = 13
+)
+
+// Enum value maps for AdminErrorReason.
+var (
+	AdminErrorReason_name = map[int32]string{
+		0:  "ADMIN_ERROR_REASON_UNSPECIFIED",
+		1:  "ADMIN_ERROR_REASON_INVALID_REQUEST",
+		2:  "ADMIN_ERROR_REASON_LICENSE_STATE_INVALID",
+		3:  "ADMIN_ERROR_REASON_CONFLICT_REVISION",
+		4:  "ADMIN_ERROR_REASON_BINDING_CONFLICT",
+		5:  "ADMIN_ERROR_REASON_NOT_FOUND",
+		6:  "ADMIN_ERROR_REASON_FORBIDDEN",
+		7:  "ADMIN_ERROR_REASON_UNAUTHENTICATED",
+		8:  "ADMIN_ERROR_REASON_UNAVAILABLE",
+		9:  "ADMIN_ERROR_REASON_LOGIN_RATE_LIMITED",
+		10: "ADMIN_ERROR_REASON_PASSWORD_POLICY",
+		11: "ADMIN_ERROR_REASON_PASSWORD_UNCHANGED",
+		12: "ADMIN_ERROR_REASON_TEMPLATE_DISABLED",
+		13: "ADMIN_ERROR_REASON_RESOURCE_CONFLICT",
+	}
+	AdminErrorReason_value = map[string]int32{
+		"ADMIN_ERROR_REASON_UNSPECIFIED":           0,
+		"ADMIN_ERROR_REASON_INVALID_REQUEST":       1,
+		"ADMIN_ERROR_REASON_LICENSE_STATE_INVALID": 2,
+		"ADMIN_ERROR_REASON_CONFLICT_REVISION":     3,
+		"ADMIN_ERROR_REASON_BINDING_CONFLICT":      4,
+		"ADMIN_ERROR_REASON_NOT_FOUND":             5,
+		"ADMIN_ERROR_REASON_FORBIDDEN":             6,
+		"ADMIN_ERROR_REASON_UNAUTHENTICATED":       7,
+		"ADMIN_ERROR_REASON_UNAVAILABLE":           8,
+		"ADMIN_ERROR_REASON_LOGIN_RATE_LIMITED":    9,
+		"ADMIN_ERROR_REASON_PASSWORD_POLICY":       10,
+		"ADMIN_ERROR_REASON_PASSWORD_UNCHANGED":    11,
+		"ADMIN_ERROR_REASON_TEMPLATE_DISABLED":     12,
+		"ADMIN_ERROR_REASON_RESOURCE_CONFLICT":     13,
+	}
+)
+
+func (x AdminErrorReason) Enum() *AdminErrorReason {
+	p := new(AdminErrorReason)
+	*p = x
+	return p
+}
+
+func (x AdminErrorReason) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AdminErrorReason) Descriptor() protoreflect.EnumDescriptor {
+	return file_license_service_v1_license_error_proto_enumTypes[1].Descriptor()
+}
+
+func (AdminErrorReason) Type() protoreflect.EnumType {
+	return &file_license_service_v1_license_error_proto_enumTypes[1]
+}
+
+func (x AdminErrorReason) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AdminErrorReason.Descriptor instead.
+func (AdminErrorReason) EnumDescriptor() ([]byte, []int) {
+	return file_license_service_v1_license_error_proto_rawDescGZIP(), []int{1}
+}
+
 var File_license_service_v1_license_error_proto protoreflect.FileDescriptor
 
 const file_license_service_v1_license_error_proto_rawDesc = "" +
@@ -120,7 +202,23 @@ const file_license_service_v1_license_error_proto_rawDesc = "" +
 	"\x1cLICENSE_ERROR_REASON_EXPIRED\x10\n" +
 	"\x1a\x04\xa8E\x93\x03\x12-\n" +
 	"#LICENSE_ERROR_REASON_HTTPS_REQUIRED\x10\v\x1a\x04\xa8E\x93\x03\x12*\n" +
-	" LICENSE_ERROR_REASON_UNAVAILABLE\x10\f\x1a\x04\xa8E\xf7\x03\x1a\x04\xa0E\xf4\x03B\xc5\x01\n" +
+	" LICENSE_ERROR_REASON_UNAVAILABLE\x10\f\x1a\x04\xa8E\xf7\x03\x1a\x04\xa0E\xf4\x03*\x9b\x05\n" +
+	"\x10AdminErrorReason\x12(\n" +
+	"\x1eADMIN_ERROR_REASON_UNSPECIFIED\x10\x00\x1a\x04\xa8E\xf4\x03\x12,\n" +
+	"\"ADMIN_ERROR_REASON_INVALID_REQUEST\x10\x01\x1a\x04\xa8E\x90\x03\x122\n" +
+	"(ADMIN_ERROR_REASON_LICENSE_STATE_INVALID\x10\x02\x1a\x04\xa8E\x99\x03\x12.\n" +
+	"$ADMIN_ERROR_REASON_CONFLICT_REVISION\x10\x03\x1a\x04\xa8E\x99\x03\x12-\n" +
+	"#ADMIN_ERROR_REASON_BINDING_CONFLICT\x10\x04\x1a\x04\xa8E\x99\x03\x12&\n" +
+	"\x1cADMIN_ERROR_REASON_NOT_FOUND\x10\x05\x1a\x04\xa8E\x94\x03\x12&\n" +
+	"\x1cADMIN_ERROR_REASON_FORBIDDEN\x10\x06\x1a\x04\xa8E\x93\x03\x12,\n" +
+	"\"ADMIN_ERROR_REASON_UNAUTHENTICATED\x10\a\x1a\x04\xa8E\x91\x03\x12(\n" +
+	"\x1eADMIN_ERROR_REASON_UNAVAILABLE\x10\b\x1a\x04\xa8E\xf7\x03\x12/\n" +
+	"%ADMIN_ERROR_REASON_LOGIN_RATE_LIMITED\x10\t\x1a\x04\xa8E\xad\x03\x12,\n" +
+	"\"ADMIN_ERROR_REASON_PASSWORD_POLICY\x10\n" +
+	"\x1a\x04\xa8E\x90\x03\x12/\n" +
+	"%ADMIN_ERROR_REASON_PASSWORD_UNCHANGED\x10\v\x1a\x04\xa8E\x90\x03\x12.\n" +
+	"$ADMIN_ERROR_REASON_TEMPLATE_DISABLED\x10\f\x1a\x04\xa8E\x99\x03\x12.\n" +
+	"$ADMIN_ERROR_REASON_RESOURCE_CONFLICT\x10\r\x1a\x04\xa8E\x99\x03\x1a\x04\xa0E\x90\x03B\xc5\x01\n" +
 	"\x16com.license.service.v1B\x11LicenseErrorProtoP\x01Z.cdn-go/api/gen/go/license/service/v1;servicev1\xa2\x02\x03LSX\xaa\x02\x12License.Service.V1\xca\x02\x12License\\Service\\V1\xe2\x02\x1eLicense\\Service\\V1\\GPBMetadata\xea\x02\x14License::Service::V1b\x06proto3"
 
 var (
@@ -135,9 +233,10 @@ func file_license_service_v1_license_error_proto_rawDescGZIP() []byte {
 	return file_license_service_v1_license_error_proto_rawDescData
 }
 
-var file_license_service_v1_license_error_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_license_service_v1_license_error_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
 var file_license_service_v1_license_error_proto_goTypes = []any{
 	(LicenseErrorReason)(0), // 0: license.service.v1.LicenseErrorReason
+	(AdminErrorReason)(0),   // 1: license.service.v1.AdminErrorReason
 }
 var file_license_service_v1_license_error_proto_depIdxs = []int32{
 	0, // [0:0] is the sub-list for method output_type
@@ -157,7 +256,7 @@ func file_license_service_v1_license_error_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_license_service_v1_license_error_proto_rawDesc), len(file_license_service_v1_license_error_proto_rawDesc)),
-			NumEnums:      1,
+			NumEnums:      2,
 			NumMessages:   0,
 			NumExtensions: 0,
 			NumServices:   0,

@@ -1,0 +1,10 @@
+syntax = "proto3";
+package license.admin.service.v1;
+import "google/api/annotations.proto";
+import "license/service/v1/change_log.proto";
+
+import "pagination/v1/pagination.proto";
+
+service ChangeLogService {
+  rpc List(pagination.PagingRequest) returns (license.service.v1.ListChangeLogResponse) { option (google.api.http) = { get: "/license/admin/v1/change-logs" }; }
+}

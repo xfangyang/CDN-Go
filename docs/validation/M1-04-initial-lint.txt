@@ -1,0 +1,100 @@
++ go -C /Users/ifangyang/develop/CDN-Go/backend test -tags=integration -p 1 -count=1 cdn-go/tools/check-binary
+?   	cdn-go/tools/check-binary	[no test files]
+
++ go -C /Users/ifangyang/develop/CDN-Go/backend test -tags=integration -p 1 -count=1 cdn-go/tools/e2e
+ok  	cdn-go/tools/e2e	88.934s
+
++ go -C /Users/ifangyang/develop/CDN-Go/backend test -tags=integration -p 1 -count=1 cdn-go/tools/protoc-gen-typescript-http-json
+ok  	cdn-go/tools/protoc-gen-typescript-http-json	0.196s
+
++ go -C /Users/ifangyang/develop/CDN-Go/backend test -tags=integration -p 1 -count=1 cdn-go/tools/register
+?   	cdn-go/tools/register	[no test files]
+
++ go -C /Users/ifangyang/develop/CDN-Go/backend test -tags=integration -p 1 -count=1 cdn-go/tools/webassets
+ok  	cdn-go/tools/webassets	0.170s
+
++ docker compose --env-file deploy/dev/.env.example -f deploy/dev/compose.yaml config --quiet
+
++ make migrate-check
+./scripts/generate-migration.sh --service admin --check
+migration history matches the Ent schema
+./scripts/generate-migration.sh --service license --check
+migration history matches the Ent schema
+
++ buf lint
+
++ ./scripts/check-generated.sh
+buf version: 1.72.0
+protoc version: libprotoc 33.2
+Generating proto code from YAML files in api directory...
+Running `buf generate` in api directory...
+Using template file: /private/var/folders/89/c78tc1k510g6nq0l7fhh13_h0000gn/T/cdn-go-generated.MPsLNG/work/backend/api/buf.admin.openapi.gen.yaml
+Using template file: /private/var/folders/89/c78tc1k510g6nq0l7fhh13_h0000gn/T/cdn-go-generated.MPsLNG/work/backend/api/buf.gen.yaml
+Using template file: /private/var/folders/89/c78tc1k510g6nq0l7fhh13_h0000gn/T/cdn-go-generated.MPsLNG/work/backend/api/buf.license.openapi.gen.yaml
+Using template file: /private/var/folders/89/c78tc1k510g6nq0l7fhh13_h0000gn/T/cdn-go-generated.MPsLNG/work/backend/api/buf.vue-vben.admin.typescript.gen.yaml
+Using template file: /private/var/folders/89/c78tc1k510g6nq0l7fhh13_h0000gn/T/cdn-go-generated.MPsLNG/work/backend/api/buf.vue-vben.license.typescript.gen.yaml
+Protobuf Code generation completed successfully.
+ent generate \
+				--feature privacy \
+				--feature entql \
+				--feature sql/modifier \
+				--feature sql/upsert \
+				--feature sql/lock \
+				--feature sql/execquery \
+				./internal/data/ent/schema
+ent generate \
+				--feature privacy \
+				--feature entql \
+				--feature sql/modifier \
+				--feature sql/upsert \
+				--feature sql/lock \
+				--feature sql/execquery \
+				./internal/data/ent/schema
+Generated Go, Ent, TypeScript and OpenAPI files match the current working files.
+
++ pnpm --dir frontend/admin/vue-vben run lint
+$ vsh lint
+Checking formatting...
+All matched files use Prettier code style!
+
+/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/apps/license/package.json
+  29:5  error  Expected object keys to be in ascending order. '@vben/plugins' should be before '@vben/preferences'  jsonc/sort-keys
+  30:5  error  Expected object keys to be in ascending order. 'pinia' should be before 'vue'                        jsonc/sort-keys
+  31:5  error  Expected object keys to be in ascending order. '@vben/icons' should be before '@vben/locales'        jsonc/sort-keys
+
+✖ 3 problems (3 errors, 0 warnings)
+  3 errors and 0 warnings potentially fixable with the `--fix` option.
+
+file:///Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/node_modules/.pnpm/execa@9.5.2/node_modules/execa/lib/return/final-error.js:6
+	return new ErrorClass(message, options);
+	       ^
+
+ExecaError: Command failed with exit code 1: eslint . --cache
+    at getFinalError (file:///Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/node_modules/.pnpm/execa@9.5.2/node_modules/execa/lib/return/final-error.js:6:9)
+    at makeError (file:///Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/node_modules/.pnpm/execa@9.5.2/node_modules/execa/lib/return/result.js:108:16)
+    at getAsyncResult (file:///Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/node_modules/.pnpm/execa@9.5.2/node_modules/execa/lib/methods/main-async.js:167:4)
+    at handlePromise (file:///Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/node_modules/.pnpm/execa@9.5.2/node_modules/execa/lib/methods/main-async.js:150:17)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async Promise.all (index 0)
+    at async CAC.runLint (/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/scripts/vsh/src/lint/index.ts:33:3) {
+  shortMessage: 'Command failed with exit code 1: eslint . --cache',
+  command: 'eslint . --cache',
+  escapedCommand: 'eslint . --cache',
+  cwd: '/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben',
+  durationMs: 18991.185625,
+  failed: true,
+  timedOut: false,
+  isCanceled: false,
+  isGracefullyCanceled: false,
+  isTerminated: false,
+  isMaxBuffer: false,
+  isForcefullyTerminated: false,
+  exitCode: 1,
+  stdio: [ undefined, undefined, undefined ],
+  ipcOutput: [],
+  pipedFrom: []
+}
+
+Node.js v24.12.0
+[ELIFECYCLE] Command failed with exit code 1.
+make: *** [check] Error 1

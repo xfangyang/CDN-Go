@@ -1,0 +1,76 @@
+
+  1) [license-seller] › e2e/m1-license-admin.spec.ts:112:1 › M1-04 roles bind permission points, seller accounts enroll separately, API sync remains controlled
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByTitle('cdn:license_customer:read', { exact: true })
+        - locator resolved to <div aria-selected="false" title="cdn:license_customer:read" class="ant-select-item ant-select-item-option">…</div>
+      - attempting click action
+        - waiting for element to be visible, enabled and stable
+        - element is not stable
+      - retrying click action
+        - waiting for element to be visible, enabled and stable
+      - element was detached from the DOM, retrying
+
+
+      124 |     .fill('TEST ONLY browser role');
+      125 |   await page.getByTestId('seller-field-permissionIds').locator('input').click();
+    > 126 |   await page.getByTitle('cdn:license_customer:read', { exact: true }).click();
+          |                                                                       ^
+      127 |   await page
+      128 |     .getByRole('dialog')
+      129 |     .getByRole('button', { name: /确\s*认/ })
+        at /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/e2e/m1-license-admin.spec.ts:126:71
+
+    Error Context: .cache/m0-02/results/m1-license-admin-M1-04-rol-61fe5-API-sync-remains-controlled-license-seller/error-context.md
+
+  2) [admin] › e2e/m0-03-authorization.spec.ts:36:1 › M0-03 R-AUTH-06 anonymous APIs deny access and portal diagnostics are absent
+
+    Error: apiRequestContext.get: self-signed certificate; if the root CA is installed locally, try running Node.js with --use-system-ca
+    Call log:
+      - → GET https://127.0.0.1:7790/docs
+        - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.8010.12 Safari/537.36
+        - accept: */*
+        - accept-encoding: gzip,deflate,br
+
+
+      57 |     ]) {
+      58 |       const url = new URL(path, endpoint);
+    > 59 |       const response = await request.get(url.href);
+         |                                      ^
+      60 |       expect(response.status()).toBe(404);
+      61 |     }
+      62 |   }
+        at /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/e2e/m0-03-authorization.spec.ts:59:38
+
+    Error Context: .cache/m0-02/results/m0-03-authorization-M0-03--41b43-rtal-diagnostics-are-absent-admin/error-context.md
+
+  3) [embedded-admin] › e2e/m0-03-authorization.spec.ts:36:1 › M0-03 R-AUTH-06 anonymous APIs deny access and portal diagnostics are absent
+
+    Error: apiRequestContext.get: self-signed certificate; if the root CA is installed locally, try running Node.js with --use-system-ca
+    Call log:
+      - → GET https://127.0.0.1:7790/docs
+        - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.8010.12 Safari/537.36
+        - accept: */*
+        - accept-encoding: gzip,deflate,br
+
+
+      57 |     ]) {
+      58 |       const url = new URL(path, endpoint);
+    > 59 |       const response = await request.get(url.href);
+         |                                      ^
+      60 |       expect(response.status()).toBe(404);
+      61 |     }
+      62 |   }
+        at /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/e2e/m0-03-authorization.spec.ts:59:38
+
+    Error Context: .cache/m0-02/results/m0-03-authorization-M0-03--41b43-rtal-diagnostics-are-absent-embedded-admin/error-context.md
+
+  3 failed
+    [license-seller] › e2e/m1-license-admin.spec.ts:112:1 › M1-04 roles bind permission points, seller accounts enroll separately, API sync remains controlled
+    [admin] › e2e/m0-03-authorization.spec.ts:36:1 › M0-03 R-AUTH-06 anonymous APIs deny access and portal diagnostics are absent
+    [embedded-admin] › e2e/m0-03-authorization.spec.ts:36:1 › M0-03 R-AUTH-06 anonymous APIs deny access and portal diagnostics are absent
+  30 passed (2.6m)
+make: *** [check] Error 1

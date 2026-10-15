@@ -1,0 +1,22 @@
+syntax = "proto3";
+package license.service.v1;
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+
+service LicenseService {
+  rpc List(pagination.PagingRequest) returns (ListLicenseResponse);
+  rpc Get(GetLicenseRequest) returns (License);
+  rpc Create(CreateLicenseRequest) returns (License);
+  rpc Extend(LicenseActionRequest) returns (License);
+  rpc Suspend(LicenseActionRequest) returns (License);
+  rpc Resume(LicenseActionRequest) returns (License);
+  rpc Revoke(LicenseActionRequest) returns (License);
+  rpc SetNodeLimit(LicenseActionRequest) returns (License);
+  rpc Unbind(LicenseActionRequest) returns (License);
+}
+enum LicenseStatus { LICENSE_STATUS_UNSPECIFIED = 0; LICENSE_STATUS_ACTIVE = 1; LICENSE_STATUS_SUSPENDED = 2; LICENSE_STATUS_REVOKED = 3; }
+message License { uint64 id = 1; uint64 revision = 2; uint64 customer_id = 3; uint64 template_id = 4; LicenseStatus status = 5; int32 duration_days = 6; int32 node_limit = 7; int32 grace_days = 8; int32 offline_lease_hours = 9; repeated string features = 10; google.protobuf.Timestamp valid_from = 11; google.protobuf.Timestamp expires_at = 12; uint64 binding_generation = 13; string deployment_id = 14; string bound_ip = 15; bool bound = 16; google.protobuf.Timestamp created_at = 100; google.protobuf.Timestamp updated_at = 101; }
+message ListLicenseResponse { repeated License items = 1; uint64 total = 2; }
+message GetLicenseRequest { uint64 id = 1; }
+message CreateLicenseRequest { License data = 1; }
+message LicenseActionRequest { uint64 id = 1; uint64 revision = 2; string reason = 3; int32 days = 4; int32 node_limit = 5; }

@@ -33,7 +33,8 @@ func NewRestServer(ctx *bootstrap.Context, health *service.HealthService, source
 	if len(clients) > 1 || (len(clients) == 1 && clients[0].Service == nil) {
 		return nil, fmt.Errorf("invalid license client options")
 	}
-	registry, err := newRouteRegistry(len(clients) == 1)
+	seller := len(clients) == 1 && clients[0].Seller != nil
+	registry, err := newRouteRegistry(len(clients) == 1, seller)
 	if err != nil {
 		return nil, err
 	}
@@ -48,11 +49,27 @@ func NewRestServer(ctx *bootstrap.Context, health *service.HealthService, source
 
 		http.ResponseEncoder(clientResponseEncoder)(server)
 	}
+	if seller {
+		s := clients[0].Seller
+		licensev1.RegisterSellerAuthServiceHTTPServer(server, &service.SellerAuthService{S: s})
+		licensev1.RegisterCustomerServiceHTTPServer(server, &service.CustomerService{S: s})
+		licensev1.RegisterTemplateServiceHTTPServer(server, &service.TemplateService{S: s})
+		licensev1.RegisterLicenseServiceHTTPServer(server, &service.LicenseService{S: s})
+		licensev1.RegisterCheckEventServiceHTTPServer(server, &service.CheckEventService{S: s})
+		licensev1.RegisterChangeLogServiceHTTPServer(server, &service.ChangeLogService{S: s})
+		licensev1.RegisterOverviewServiceHTTPServer(server, &service.OverviewService{S: s})
+		licensev1.RegisterPermissionServiceHTTPServer(server, &service.PermissionService{S: s})
+		licensev1.RegisterMenuServiceHTTPServer(server, &service.MenuService{S: s})
+	}
 	if err = mountWebUI(server, source); err != nil {
 		return nil, err
 	}
 	if err = validateRoutes(registry, inventory); err != nil {
 		return nil, err
+	}
+	if seller {
+		router := server.Handler.(*portalHTTPHandler).router
+		server.Handler = sellerFilter(server.Handler, router, registry, clients[0].Seller, clients[0].Source)
 	}
 	if len(clients) == 1 {
 		server.Handler = clientFilter(server.Handler, clients[0])
@@ -126,7 +143,7 @@ func publicRouteMiddleware(registry *routepolicy.Registry) middleware.Middleware
 				return nil, errors.Forbidden("UNDECLARED_ROUTE", "接口未声明公开访问")
 			}
 			route, ok := registry.Lookup(httpTransport.Request().Method, httpTransport.PathTemplate())
-			if !ok || !route.Public || (route.Portal != routepolicy.PortalPublic && route.Portal != routepolicy.PortalOpen) || route.Operation != httpTransport.Operation() {
+			if !ok || (!route.Public && route.Portal != routepolicy.PortalAdmin) || (route.Portal != routepolicy.PortalPublic && route.Portal != routepolicy.PortalOpen && route.Portal != routepolicy.PortalAdmin) || route.Operation != httpTransport.Operation() {
 				return nil, errors.Forbidden("UNDECLARED_ROUTE", "接口未声明公开访问")
 			}
 			return next(ctx, request)

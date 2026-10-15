@@ -1,0 +1,9 @@
+syntax = "proto3";
+package license.admin.service.v1;
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "license/service/v1/overview.proto";
+
+service OverviewService {
+  rpc Get(google.protobuf.Empty) returns (license.service.v1.OverviewResponse) { option (google.api.http) = { get: "/license/admin/v1/overview" }; }
+}

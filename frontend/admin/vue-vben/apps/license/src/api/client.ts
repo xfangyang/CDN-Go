@@ -1,4 +1,8 @@
-import { readPortalContent } from '#/transport/portal';
+import { createApiClient } from '@cdn/api/license';
 
-// 本地应用展示适配器，不是未定义的业务 API。 / A local presentation adapter, not an invented business API.
-export const apiClient = { portal: { read: readPortalContent } };
+import { readPortalContent } from '#/transport/portal';
+import { sellerTransport } from '#/transport/rest/client';
+
+export const apiClient = Object.assign(createApiClient(sellerTransport), {
+  portal: { read: readPortalContent },
+});

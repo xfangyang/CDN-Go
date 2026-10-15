@@ -8,6 +8,7 @@ import (
 	"context"
 	"crypto/ed25519"
 	"crypto/rand"
+	"crypto/tls"
 	"crypto/x509"
 	"encoding/hex"
 	"encoding/json"
@@ -191,8 +192,9 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 	runtime, err := json.Marshal(map[string]string{
 		"redisContainer": deps.redis, "captchaPrefix": strings.TrimSuffix(key, captchaID),
 		"username": "admin", "password": fakePassword, "apiURL": apiURL,
-		"sseURL": apiURL + "/events", "licenseURL": "http://127.0.0.1:7790/",
-		"binaryDirectory": f.binaryDir,
+		"sseURL": apiURL + "/events", "licenseURL": "https://127.0.0.1:7790/",
+		"binaryDirectory":   f.binaryDir,
+		"sellerInitialFile": filepath.Join(f.temp, "license-test-only-initial.txt"),
 	})
 	if err != nil {
 		return err
@@ -289,7 +291,12 @@ func (f *fixture) startProductionProcesses(ctx context.Context, deps dependencie
 		return err
 	}
 	licenseConfig := filepath.Join(f.temp, "license-configs")
-	if err = writeLicenseConfig(licenseConfig, licenseDSN, "127.0.0.1:7790"); err != nil {
+	licenseTLSDir := filepath.Join(f.temp, "license-tls")
+	roots, err := writeLicenseTLS(licenseTLSDir)
+	if err != nil {
+		return err
+	}
+	if err = writeLicenseConfig(licenseConfig, licenseDSN, "127.0.0.1:7790", licenseTLSDir); err != nil {
 		return err
 	}
 	key := make([]byte, 32)
@@ -316,7 +323,7 @@ func (f *fixture) startProductionProcesses(ctx context.Context, deps dependencie
 	if err = os.WriteFile(signingFile, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der}), 0600); err != nil {
 		return err
 	}
-	licenseEnv := append(append([]string(nil), env...), "CDN_LICENSE_KEYS_FILE="+keyFile, "CDN_LICENSE_SIGNING_KEY_FILE="+signingFile, "CDN_LICENSE_REDIS_ADDR="+deps.redisAddr)
+	licenseEnv := append(append([]string(nil), env...), "CDN_LICENSE_KEYS_FILE="+keyFile, "CDN_LICENSE_SIGNING_KEY_FILE="+signingFile, "CDN_LICENSE_REDIS_ADDR="+deps.redisAddr, "CDN_LICENSE_INITIAL_ADMIN_FILE="+filepath.Join(f.temp, "license-test-only-initial.txt"))
 	licenseBinary := filepath.Join(f.binaryDir, "cdn-license")
 	if err = f.migrate(ctx, licenseBinary, licenseConfig, env); err != nil {
 		return err
@@ -325,9 +332,13 @@ func (f *fixture) startProductionProcesses(ctx context.Context, deps dependencie
 	if err != nil {
 		return err
 	}
-	if err = waitFrontend(ctx, license, "http://127.0.0.1:7790/healthz"); err != nil {
+	if err = waitFrontend(ctx, license, "https://127.0.0.1:7790/healthz", roots); err != nil {
 		return fmt.Errorf("license readiness: %w", err)
 	}
+	if err = seedLicenseBrowserSellers(ctx, licenseDSN, key); err != nil {
+		return err
+	}
+
 	masterTaskConfig := filepath.Join(f.temp, "master-task-configs")
 	if err = f.writeMasterConfig(masterTaskConfig, deps.dsn, deps.redisAddr, "127.0.0.1:7791", "127.0.0.1:7792"); err != nil {
 		return err
@@ -364,7 +375,7 @@ func createLicenseDatabase(ctx context.Context, masterDSN string) (dsn string, e
 	return parsed.String(), nil
 }
 
-func writeLicenseConfig(dir, dsn, address string) error {
+func writeLicenseConfig(dir, dsn, address string, tlsDirs ...string) error {
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return err
 	}
@@ -379,6 +390,16 @@ data:
 logger:
   type: std
 `, address, dsn)
+	tlsDir := ""
+	if len(tlsDirs) > 0 {
+		tlsDir = tlsDirs[0]
+	}
+	cert := filepath.Join(tlsDir, "test-only-cert.pem")
+	if _, err := os.Stat(cert); err == nil {
+		config = strings.Replace(config, "    timeout: 10s", fmt.Sprintf("    timeout: 10s\n    tls:\n      file:\n        cert_path: %q\n        key_path: %q", cert, filepath.Join(tlsDir, "test-only-key.pem")), 1)
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
 	return os.WriteFile(filepath.Join(dir, "fixture.yaml"), []byte(config), 0600)
 }
 
@@ -403,10 +424,13 @@ func waitChildren(ctx context.Context, children []*child) error {
 }
 
 // 仅探测本地前端，进程退出或超时立即失败。 / Probe local frontend readiness and fail on exit or timeout.
-func waitFrontend(ctx context.Context, process *child, url string) error {
+func waitFrontend(ctx context.Context, process *child, url string, roots ...*x509.CertPool) error {
 	ctx, cancel := context.WithTimeout(ctx, 90*time.Second)
 	defer cancel()
 	client := &http.Client{Timeout: 2 * time.Second}
+	if len(roots) > 0 {
+		client.Transport = &http.Transport{TLSClientConfig: &tls.Config{MinVersion: tls.VersionTLS12, RootCAs: roots[0]}}
+	}
 	defer client.CloseIdleConnections()
 	ticker := time.NewTicker(200 * time.Millisecond)
 	defer ticker.Stop()

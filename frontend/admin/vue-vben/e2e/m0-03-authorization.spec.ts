@@ -56,7 +56,10 @@ test('M0-03 R-AUTH-06 anonymous APIs deny access and portal diagnostics are abse
       '/debug/pprof/goroutine',
     ]) {
       const url = new URL(path, endpoint);
-      const response = await request.get(url.href);
+      // M1-04: only the isolated license listener uses a temporary test certificate.
+      const response = await request.get(url.href, {
+        ignoreHTTPSErrors: endpoint === runtime.licenseURL,
+      });
       expect(response.status()).toBe(404);
     }
   }

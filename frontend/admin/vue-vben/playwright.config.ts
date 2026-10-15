@@ -17,6 +17,15 @@ export default defineConfig({
   outputDir: '.cache/m0-02/results',
   projects: [
     {
+      name: 'license-seller',
+      testMatch: ['**/m1-license-auth.spec.ts', '**/m1-license-admin.spec.ts'],
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: 'https://127.0.0.1:7790/',
+        ignoreHTTPSErrors: true,
+      },
+    },
+    {
       name: 'admin',
       testMatch: [...adminTests, '**/m0-07-namespaces.spec.ts'],
       use: { ...devices['Desktop Chrome'], baseURL: adminURL },
@@ -42,7 +51,11 @@ export default defineConfig({
     {
       name: 'embedded-portals',
       testMatch: '**/m0-08-embedded.spec.ts',
-      use: { ...devices['Desktop Chrome'], baseURL: 'http://127.0.0.1:7788/' },
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: 'http://127.0.0.1:7788/',
+        ignoreHTTPSErrors: true,
+      },
     },
   ],
   reporter: 'list',

@@ -166,3 +166,171 @@ func IsLicenseErrorReasonUnavailable(err error) bool {
 func ErrorLicenseErrorReasonUnavailable(format string, args ...interface{}) *errors.Error {
 	return errors.New(503, LicenseErrorReason_LICENSE_ERROR_REASON_UNAVAILABLE.String(), fmt.Sprintf(format, args...))
 }
+
+func IsAdminErrorReasonUnspecified(err error) bool {
+	if err == nil {
+		return false
+	}
+	e := errors.FromError(err)
+	return e.Reason == AdminErrorReason_ADMIN_ERROR_REASON_UNSPECIFIED.String() && e.Code == 500
+}
+
+func ErrorAdminErrorReasonUnspecified(format string, args ...interface{}) *errors.Error {
+	return errors.New(500, AdminErrorReason_ADMIN_ERROR_REASON_UNSPECIFIED.String(), fmt.Sprintf(format, args...))
+}
+
+func IsAdminErrorReasonInvalidRequest(err error) bool {
+	if err == nil {
+		return false
+	}
+	e := errors.FromError(err)
+	return e.Reason == AdminErrorReason_ADMIN_ERROR_REASON_INVALID_REQUEST.String() && e.Code == 400
+}
+
+func ErrorAdminErrorReasonInvalidRequest(format string, args ...interface{}) *errors.Error {
+	return errors.New(400, AdminErrorReason_ADMIN_ERROR_REASON_INVALID_REQUEST.String(), fmt.Sprintf(format, args...))
+}
+
+func IsAdminErrorReasonLicenseStateInvalid(err error) bool {
+	if err == nil {
+		return false
+	}
+	e := errors.FromError(err)
+	return e.Reason == AdminErrorReason_ADMIN_ERROR_REASON_LICENSE_STATE_INVALID.String() && e.Code == 409
+}
+
+func ErrorAdminErrorReasonLicenseStateInvalid(format string, args ...interface{}) *errors.Error {
+	return errors.New(409, AdminErrorReason_ADMIN_ERROR_REASON_LICENSE_STATE_INVALID.String(), fmt.Sprintf(format, args...))
+}
+
+func IsAdminErrorReasonConflictRevision(err error) bool {
+	if err == nil {
+		return false
+	}
+	e := errors.FromError(err)
+	return e.Reason == AdminErrorReason_ADMIN_ERROR_REASON_CONFLICT_REVISION.String() && e.Code == 409
+}
+
+func ErrorAdminErrorReasonConflictRevision(format string, args ...interface{}) *errors.Error {
+	return errors.New(409, AdminErrorReason_ADMIN_ERROR_REASON_CONFLICT_REVISION.String(), fmt.Sprintf(format, args...))
+}
+
+func IsAdminErrorReasonBindingConflict(err error) bool {
+	if err == nil {
+		return false
+	}
+	e := errors.FromError(err)
+	return e.Reason == AdminErrorReason_ADMIN_ERROR_REASON_BINDING_CONFLICT.String() && e.Code == 409
+}
+
+func ErrorAdminErrorReasonBindingConflict(format string, args ...interface{}) *errors.Error {
+	return errors.New(409, AdminErrorReason_ADMIN_ERROR_REASON_BINDING_CONFLICT.String(), fmt.Sprintf(format, args...))
+}
+
+func IsAdminErrorReasonNotFound(err error) bool {
+	if err == nil {
+		return false
+	}
+	e := errors.FromError(err)
+	return e.Reason == AdminErrorReason_ADMIN_ERROR_REASON_NOT_FOUND.String() && e.Code == 404
+}
+
+func ErrorAdminErrorReasonNotFound(format string, args ...interface{}) *errors.Error {
+	return errors.New(404, AdminErrorReason_ADMIN_ERROR_REASON_NOT_FOUND.String(), fmt.Sprintf(format, args...))
+}
+
+func IsAdminErrorReasonForbidden(err error) bool {
+	if err == nil {
+		return false
+	}
+	e := errors.FromError(err)
+	return e.Reason == AdminErrorReason_ADMIN_ERROR_REASON_FORBIDDEN.String() && e.Code == 403
+}
+
+func ErrorAdminErrorReasonForbidden(format string, args ...interface{}) *errors.Error {
+	return errors.New(403, AdminErrorReason_ADMIN_ERROR_REASON_FORBIDDEN.String(), fmt.Sprintf(format, args...))
+}
+
+func IsAdminErrorReasonUnauthenticated(err error) bool {
+	if err == nil {
+		return false
+	}
+	e := errors.FromError(err)
+	return e.Reason == AdminErrorReason_ADMIN_ERROR_REASON_UNAUTHENTICATED.String() && e.Code == 401
+}
+
+func ErrorAdminErrorReasonUnauthenticated(format string, args ...interface{}) *errors.Error {
+	return errors.New(401, AdminErrorReason_ADMIN_ERROR_REASON_UNAUTHENTICATED.String(), fmt.Sprintf(format, args...))
+}
+
+func IsAdminErrorReasonUnavailable(err error) bool {
+	if err == nil {
+		return false
+	}
+	e := errors.FromError(err)
+	return e.Reason == AdminErrorReason_ADMIN_ERROR_REASON_UNAVAILABLE.String() && e.Code == 503
+}
+
+func ErrorAdminErrorReasonUnavailable(format string, args ...interface{}) *errors.Error {
+	return errors.New(503, AdminErrorReason_ADMIN_ERROR_REASON_UNAVAILABLE.String(), fmt.Sprintf(format, args...))
+}
+
+func IsAdminErrorReasonLoginRateLimited(err error) bool {
+	if err == nil {
+		return false
+	}
+	e := errors.FromError(err)
+	return e.Reason == AdminErrorReason_ADMIN_ERROR_REASON_LOGIN_RATE_LIMITED.String() && e.Code == 429
+}
+
+func ErrorAdminErrorReasonLoginRateLimited(format string, args ...interface{}) *errors.Error {
+	return errors.New(429, AdminErrorReason_ADMIN_ERROR_REASON_LOGIN_RATE_LIMITED.String(), fmt.Sprintf(format, args...))
+}
+
+func IsAdminErrorReasonPasswordPolicy(err error) bool {
+	if err == nil {
+		return false
+	}
+	e := errors.FromError(err)
+	return e.Reason == AdminErrorReason_ADMIN_ERROR_REASON_PASSWORD_POLICY.String() && e.Code == 400
+}
+
+func ErrorAdminErrorReasonPasswordPolicy(format string, args ...interface{}) *errors.Error {
+	return errors.New(400, AdminErrorReason_ADMIN_ERROR_REASON_PASSWORD_POLICY.String(), fmt.Sprintf(format, args...))
+}
+
+func IsAdminErrorReasonPasswordUnchanged(err error) bool {
+	if err == nil {
+		return false
+	}
+	e := errors.FromError(err)
+	return e.Reason == AdminErrorReason_ADMIN_ERROR_REASON_PASSWORD_UNCHANGED.String() && e.Code == 400
+}
+
+func ErrorAdminErrorReasonPasswordUnchanged(format string, args ...interface{}) *errors.Error {
+	return errors.New(400, AdminErrorReason_ADMIN_ERROR_REASON_PASSWORD_UNCHANGED.String(), fmt.Sprintf(format, args...))
+}
+
+func IsAdminErrorReasonTemplateDisabled(err error) bool {
+	if err == nil {
+		return false
+	}
+	e := errors.FromError(err)
+	return e.Reason == AdminErrorReason_ADMIN_ERROR_REASON_TEMPLATE_DISABLED.String() && e.Code == 409
+}
+
+func ErrorAdminErrorReasonTemplateDisabled(format string, args ...interface{}) *errors.Error {
+	return errors.New(409, AdminErrorReason_ADMIN_ERROR_REASON_TEMPLATE_DISABLED.String(), fmt.Sprintf(format, args...))
+}
+
+func IsAdminErrorReasonResourceConflict(err error) bool {
+	if err == nil {
+		return false
+	}
+	e := errors.FromError(err)
+	return e.Reason == AdminErrorReason_ADMIN_ERROR_REASON_RESOURCE_CONFLICT.String() && e.Code == 409
+}
+
+func ErrorAdminErrorReasonResourceConflict(format string, args ...interface{}) *errors.Error {
+	return errors.New(409, AdminErrorReason_ADMIN_ERROR_REASON_RESOURCE_CONFLICT.String(), fmt.Sprintf(format, args...))
+}

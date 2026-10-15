@@ -1,0 +1,13 @@
+syntax = "proto3";
+package license.admin.service.v1;
+import "google/api/annotations.proto";
+import "license/service/v1/template.proto";
+
+import "pagination/v1/pagination.proto";
+
+service TemplateService {
+  rpc List(pagination.PagingRequest) returns (license.service.v1.ListTemplateResponse) { option (google.api.http) = { get: "/license/admin/v1/templates" }; }
+  rpc Get(license.service.v1.GetTemplateRequest) returns (license.service.v1.Template) { option (google.api.http) = { get: "/license/admin/v1/templates/{id}" }; }
+  rpc Create(license.service.v1.CreateTemplateRequest) returns (license.service.v1.Template) { option (google.api.http) = { post: "/license/admin/v1/templates" body: "*" }; }
+  rpc Update(license.service.v1.UpdateTemplateRequest) returns (license.service.v1.Template) { option (google.api.http) = { put: "/license/admin/v1/templates/{id}" body: "*" }; }
+}

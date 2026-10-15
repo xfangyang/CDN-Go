@@ -17,3 +17,21 @@ enum LicenseErrorReason {
   LICENSE_ERROR_REASON_HTTPS_REQUIRED = 11 [(errors.code) = 403];
   LICENSE_ERROR_REASON_UNAVAILABLE = 12 [(errors.code) = 503];
 }
+
+enum AdminErrorReason {
+  option (errors.default_code) = 400;
+  ADMIN_ERROR_REASON_UNSPECIFIED = 0 [(errors.code) = 500];
+  ADMIN_ERROR_REASON_INVALID_REQUEST = 1 [(errors.code) = 400];
+  ADMIN_ERROR_REASON_LICENSE_STATE_INVALID = 2 [(errors.code) = 409];
+  ADMIN_ERROR_REASON_CONFLICT_REVISION = 3 [(errors.code) = 409];
+  ADMIN_ERROR_REASON_BINDING_CONFLICT = 4 [(errors.code) = 409];
+  ADMIN_ERROR_REASON_NOT_FOUND = 5 [(errors.code) = 404];
+  ADMIN_ERROR_REASON_FORBIDDEN = 6 [(errors.code) = 403];
+  ADMIN_ERROR_REASON_UNAUTHENTICATED = 7 [(errors.code) = 401];
+  ADMIN_ERROR_REASON_UNAVAILABLE = 8 [(errors.code) = 503];
+  ADMIN_ERROR_REASON_LOGIN_RATE_LIMITED = 9 [(errors.code) = 429];
+  ADMIN_ERROR_REASON_PASSWORD_POLICY = 10 [(errors.code) = 400];
+  ADMIN_ERROR_REASON_PASSWORD_UNCHANGED = 11 [(errors.code) = 400];
+  ADMIN_ERROR_REASON_TEMPLATE_DISABLED = 12 [(errors.code) = 409];
+  ADMIN_ERROR_REASON_RESOURCE_CONFLICT = 13 [(errors.code) = 409];
+}

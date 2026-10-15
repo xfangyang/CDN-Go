@@ -1,0 +1,57 @@
+=== RUN   TestM104SellerHTTPSAndTransactions
+2026/10/15 20:53:03 github.com/testcontainers/testcontainers-go - Connected to docker:
+  Server Version: 29.8.0
+  API Version: 1.55
+  Operating System: Docker Desktop
+  Total Memory: 7934 MB
+  Labels:
+    com.docker.desktop.address=unix:///Users/ifangyang/Library/Containers/com.docker.docker/Data/docker-cli.sock
+  Testcontainers for Go Version: v0.44.0
+  Resolved Docker Host: unix:///var/run/docker.sock
+  Resolved Docker Socket Path: /var/run/docker.sock
+  Test SessionID: 991de6e5d2857d106072570efc204187070ad9dd27236ad06ee5c15f5c31c634
+  Test ProcessID: 896dfd41-8faf-4e26-8b69-2eb8a8d7c776
+2026/10/15 20:53:03 🐳 Creating container for image postgres:17.11-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
+2026/10/15 20:53:03 🐳 Creating container for image testcontainers/ryuk:0.14.0
+2026/10/15 20:53:03 ✅ Container created: 90eff721cd1c
+2026/10/15 20:53:03 🐳 Starting container: 90eff721cd1c
+2026/10/15 20:53:03 ✅ Container started: 90eff721cd1c
+2026/10/15 20:53:03 ⏳ Waiting for container id 90eff721cd1c image: testcontainers/ryuk:0.14.0. Waiting for: all of: [log message "Started", port 8080/tcp to be listening]
+2026/10/15 20:53:04 Shell not found in container
+2026/10/15 20:53:04 🔔 Container is ready: 90eff721cd1c
+2026/10/15 20:53:04 ✅ Container created: 9204bb279635
+2026/10/15 20:53:04 🐳 Starting container: 9204bb279635
+2026/10/15 20:53:04 ✅ Container started: 9204bb279635
+2026/10/15 20:53:04 ⏳ Waiting for container id 9204bb279635 image: postgres:17.11-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24. Waiting for: log message "database system is ready to accept connections" (occurrence: 2)
+2026/10/15 20:53:04 🔔 Container is ready: 9204bb279635
+2026/10/15 20:53:04 🐳 Creating container for image redis:7.2.16-alpine@sha256:29e8589c3f9ba699b5f7aa4b3c7733c58852a3626439e619aa0ee78de08c6ca0
+2026/10/15 20:53:05 ✅ Container created: 537179b949f0
+2026/10/15 20:53:05 🐳 Starting container: 537179b949f0
+2026/10/15 20:53:05 ✅ Container started: 537179b949f0
+2026/10/15 20:53:05 ⏳ Waiting for container id 537179b949f0 image: redis:7.2.16-alpine@sha256:29e8589c3f9ba699b5f7aa4b3c7733c58852a3626439e619aa0ee78de08c6ca0. Waiting for: log message "Ready to accept connections"
+2026/10/15 20:53:05 🔔 Container is ready: 537179b949f0
+=== RUN   TestM104SellerHTTPSAndTransactions/anonymous_and_no-permission_every_protected_route
+=== RUN   TestM104SellerHTTPSAndTransactions/real_captcha_password_change_and_TOTP
+=== RUN   TestM104SellerHTTPSAndTransactions/CRUD_snapshot_list_and_rejected_revision
+=== RUN   TestM104SellerHTTPSAndTransactions/U-015_terminal_state_and_audit_rollback
+=== RUN   TestM104SellerHTTPSAndTransactions/U-015_unbind_revoked_releases_deployment_and_kills_credentials
+=== RUN   TestM104SellerHTTPSAndTransactions/registry_is_sole_binding_source_and_missing_code_fails
+=== RUN   TestM104SellerHTTPSAndTransactions/policy_reload_detaches_cancellation_and_recovers_after_503
+2026/10/15 20:53:09 🐳 Stopping container: 537179b949f0
+2026/10/15 20:53:09 ✅ Container stopped: 537179b949f0
+2026/10/15 20:53:09 🐳 Terminating container: 537179b949f0
+2026/10/15 20:53:09 🚫 Container terminated: 537179b949f0
+2026/10/15 20:53:09 🐳 Stopping container: 9204bb279635
+2026/10/15 20:53:09 ✅ Container stopped: 9204bb279635
+2026/10/15 20:53:09 🐳 Terminating container: 9204bb279635
+2026/10/15 20:53:09 🚫 Container terminated: 9204bb279635
+--- PASS: TestM104SellerHTTPSAndTransactions (6.02s)
+    --- PASS: TestM104SellerHTTPSAndTransactions/anonymous_and_no-permission_every_protected_route (0.11s)
+    --- PASS: TestM104SellerHTTPSAndTransactions/real_captcha_password_change_and_TOTP (1.76s)
+    --- PASS: TestM104SellerHTTPSAndTransactions/CRUD_snapshot_list_and_rejected_revision (0.06s)
+    --- PASS: TestM104SellerHTTPSAndTransactions/U-015_terminal_state_and_audit_rollback (0.06s)
+    --- PASS: TestM104SellerHTTPSAndTransactions/U-015_unbind_revoked_releases_deployment_and_kills_credentials (0.03s)
+    --- PASS: TestM104SellerHTTPSAndTransactions/registry_is_sole_binding_source_and_missing_code_fails (0.31s)
+    --- PASS: TestM104SellerHTTPSAndTransactions/policy_reload_detaches_cancellation_and_recovers_after_503 (1.13s)
+PASS
+ok  	cdn-go/app/license/service/internal/data	9.011s

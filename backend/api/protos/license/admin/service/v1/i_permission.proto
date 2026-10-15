@@ -1,0 +1,19 @@
+syntax = "proto3";
+package license.admin.service.v1;
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "license/service/v1/permission.proto";
+
+import "pagination/v1/pagination.proto";
+
+service PermissionService {
+  rpc List(pagination.PagingRequest) returns (license.service.v1.ListPermissionResponse) { option (google.api.http) = { get: "/license/admin/v1/permissions" }; }
+  rpc ListRoles(pagination.PagingRequest) returns (license.service.v1.ListRoleResponse) { option (google.api.http) = { get: "/license/admin/v1/roles" }; }
+  rpc CreateRole(license.service.v1.CreateRoleRequest) returns (license.service.v1.Role) { option (google.api.http) = { post: "/license/admin/v1/roles" body: "*" }; }
+  rpc UpdateRole(license.service.v1.UpdateRoleRequest) returns (license.service.v1.Role) { option (google.api.http) = { put: "/license/admin/v1/roles/{id}" body: "*" }; }
+  rpc ListAccounts(pagination.PagingRequest) returns (license.service.v1.ListSellerAccountResponse) { option (google.api.http) = { get: "/license/admin/v1/accounts" }; }
+  rpc CreateAccount(license.service.v1.CreateSellerAccountRequest) returns (license.service.v1.SellerAccount) { option (google.api.http) = { post: "/license/admin/v1/accounts" body: "*" }; }
+  rpc UpdateAccount(license.service.v1.UpdateSellerAccountRequest) returns (license.service.v1.SellerAccount) { option (google.api.http) = { put: "/license/admin/v1/accounts/{id}" body: "*" }; }
+  rpc SyncApis(google.protobuf.Empty) returns (google.protobuf.Empty) { option (google.api.http) = { post: "/license/admin/v1/apis/sync" body: "*" }; }
+  rpc SyncMenus(google.protobuf.Empty) returns (google.protobuf.Empty) { option (google.api.http) = { post: "/license/admin/v1/menus/sync" body: "*" }; }
+}

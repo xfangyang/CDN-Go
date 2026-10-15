@@ -1,0 +1,8 @@
+syntax = "proto3";
+package license.service.v1;
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+
+service ChangeLogService { rpc List(pagination.PagingRequest) returns (ListChangeLogResponse); }
+message ChangeLog { uint64 id = 1; uint64 license_id = 2; uint64 customer_id = 3; string action = 4; string actor_kind = 5; uint64 actor_id = 6; string reason = 7; map<string,string> details = 8; google.protobuf.Timestamp created_at = 100; }
+message ListChangeLogResponse { repeated ChangeLog items = 1; uint64 total = 2; }

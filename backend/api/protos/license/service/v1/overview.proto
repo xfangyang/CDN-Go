@@ -1,0 +1,6 @@
+syntax = "proto3";
+package license.service.v1;
+import "google/protobuf/empty.proto";
+
+service OverviewService { rpc Get(google.protobuf.Empty) returns (OverviewResponse); }
+message OverviewResponse { uint64 customers = 1; uint64 licenses = 2; uint64 active = 3; uint64 suspended = 4; uint64 revoked = 5; uint64 bound = 6; }

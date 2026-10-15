@@ -1,0 +1,13 @@
+syntax = "proto3";
+package license.admin.service.v1;
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "license/service/v1/account.proto";
+
+service SellerAuthService {
+  rpc Captcha(google.protobuf.Empty) returns (license.service.v1.CaptchaResponse) { option (google.api.http) = { get: "/license/admin/v1/auth/captcha" }; }
+  rpc Login(license.service.v1.SellerLoginRequest) returns (license.service.v1.SellerLoginResponse) { option (google.api.http) = { post: "/license/admin/v1/auth/login" body: "*" }; }
+  rpc Verify(license.service.v1.SellerVerifyRequest) returns (license.service.v1.SellerLoginResponse) { option (google.api.http) = { post: "/license/admin/v1/auth/verify" body: "*" }; }
+  rpc Me(google.protobuf.Empty) returns (license.service.v1.SellerProfile) { option (google.api.http) = { get: "/license/admin/v1/auth/me" }; }
+  rpc Logout(google.protobuf.Empty) returns (google.protobuf.Empty) { option (google.api.http) = { post: "/license/admin/v1/auth/logout" body: "*" }; }
+}

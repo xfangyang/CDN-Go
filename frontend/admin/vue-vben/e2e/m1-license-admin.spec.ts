@@ -1,0 +1,177 @@
+import { expect, test } from '@playwright/test';
+
+import { loginSeller } from './license-helpers';
+
+test('M1-04 customer and template CRUD, license U-015 terminal actions and audit', async ({
+  page,
+}) => {
+  await loginSeller(page, 'test-only-operator');
+  await page.goto('/seller/customers');
+  await page.getByTestId('seller-create').click();
+  await page
+    .getByRole('textbox', { exact: true, name: /名称$/ })
+    .fill('TEST ONLY browser customer');
+  await page.getByRole('button', { exact: true, name: /确\s*认/ }).click();
+  await expect(
+    page.getByText('TEST ONLY browser customer', { exact: true }),
+  ).toBeVisible();
+  await page.goto('/seller/templates');
+  await page.getByTestId('seller-create').click();
+  await page
+    .getByRole('textbox', { exact: true, name: /名称$/ })
+    .fill('TEST ONLY browser template');
+  await page.getByRole('button', { exact: true, name: /确\s*认/ }).click();
+  await expect(
+    page.getByText('TEST ONLY browser template', { exact: true }),
+  ).toBeVisible();
+  await page.goto('/seller/licenses');
+  await page.getByTestId('seller-create').click();
+  await page.getByRole('textbox', { exact: true, name: /客户编号$/ }).fill('1');
+  await page.getByRole('textbox', { exact: true, name: /模板编号$/ }).fill('1');
+  await page.getByRole('button', { exact: true, name: /确\s*认/ }).click();
+  await expect(page.getByTestId('license-suspend')).toBeVisible();
+  await page.getByTestId('license-suspend').click();
+  await page.getByRole('button', { exact: true, name: /确\s*认/ }).click();
+  await page
+    .getByRole('textbox', { exact: true, name: /原因$/ })
+    .fill('TEST ONLY suspend');
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { exact: true, name: /确\s*认/ })
+    .click();
+  await expect(page.getByTestId('license-resume')).toBeVisible();
+  await page.getByTestId('license-revoke').click();
+  await page.getByRole('button', { exact: true, name: /确\s*认/ }).click();
+  await page
+    .getByRole('textbox', { exact: true, name: /原因$/ })
+    .fill('TEST ONLY revoke');
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { exact: true, name: /确\s*认/ })
+    .click();
+  await expect(
+    page.getByText('LICENSE_STATUS_REVOKED', { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByTestId('license-resume')).toHaveCount(0);
+  await expect(page.getByTestId('license-extend')).toHaveCount(0);
+  await page.goto('/seller/change-logs');
+  await expect(
+    page.getByText('TEST ONLY revoke', { exact: true }),
+  ).toBeVisible();
+});
+test('M1-04 all seller lists show loading, empty, error, retry and success', async ({
+  page,
+}) => {
+  await loginSeller(page, 'test-only-states');
+  for (const resource of [
+    'customers',
+    'templates',
+    'licenses',
+    'check-events',
+    'change-logs',
+    'permissions',
+    'roles',
+    'accounts',
+  ]) {
+    let release: (() => void) | undefined;
+    const paused = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route(`**/license/admin/v1/${resource}?*`, async (route) => {
+      await paused;
+      await route.fulfill({ json: { total: '0', items: [] }, status: 200 });
+    });
+    if (resource === 'roles' || resource === 'accounts') {
+      await page.goto('/seller/permissions');
+      await page.getByTestId(`seller-tab-${resource}`).click();
+    } else {
+      await page.goto(`/seller/${resource}`);
+    }
+    await expect(page.locator('.vxe-loading')).toBeVisible();
+    release?.();
+    await expect(page.getByTestId('seller-empty')).toBeVisible();
+    await page.unroute(`**/license/admin/v1/${resource}?*`);
+    await page.route(`**/license/admin/v1/${resource}?*`, (route) =>
+      route.fulfill({
+        json: {
+          code: 503,
+          message: 'TEST ONLY failure',
+          reason: 'TEST_ONLY_UNAVAILABLE',
+        },
+        status: 503,
+      }),
+    );
+    await page.getByTestId('seller-refresh').click();
+    await expect(page.getByTestId('seller-error')).toBeVisible();
+    await page.unroute(`**/license/admin/v1/${resource}?*`);
+    await page.getByTestId('seller-error').getByRole('button').click();
+    await expect(page.getByTestId('seller-error')).toHaveCount(0);
+  }
+});
+
+test('M1-04 roles bind permission points, seller accounts enroll separately, API sync remains controlled', async ({
+  page,
+}) => {
+  await loginSeller(page, 'test-only-permissions');
+  await page.goto('/seller/permissions');
+  await page.getByTestId('seller-tab-roles').click();
+  await page.getByTestId('seller-create').click();
+  await page
+    .getByRole('textbox', { name: /编码$/ })
+    .fill('test_only_browser_role');
+  await page
+    .getByRole('textbox', { name: /名称$/ })
+    .fill('TEST ONLY browser role');
+  const permissionInput = page
+    .getByTestId('seller-field-permissionIds')
+    .locator('input');
+  await permissionInput.click();
+  await permissionInput.fill('cdn:license_customer:read');
+  await page.getByTitle('cdn:license_customer:read', { exact: true }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /确\s*认/ })
+    .click();
+  await expect(
+    page.getByText('TEST ONLY browser role', { exact: true }),
+  ).toBeVisible();
+  await page.getByTestId('seller-tab-accounts').click();
+  await page.getByTestId('seller-create').click();
+  await page
+    .getByRole('textbox', { name: /账号$/ })
+    .fill('test-only-browser-created');
+  await page
+    .getByTestId('seller-field-initialPassword')
+    .fill('TestOnly-Created1!');
+  const roleInput = page.getByTestId('seller-field-roleIds').locator('input');
+  await roleInput.click();
+  await roleInput.fill('cdn_viewer');
+  await page.getByTitle('cdn_viewer', { exact: true }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /确\s*认/ })
+    .click();
+  await expect(
+    page.getByText('test-only-browser-created', { exact: true }),
+  ).toBeVisible();
+  const [apiSync] = await Promise.all([
+    page.waitForResponse(
+      (r) => new URL(r.url()).pathname === '/license/admin/v1/apis/sync',
+    ),
+    page.getByRole('button', { name: /同步接口/ }).click(),
+  ]);
+  expect(apiSync.status()).toBe(200);
+  await expect(
+    page.getByText('操作成功', { exact: true }).last(),
+  ).toBeVisible();
+  const [menuSync] = await Promise.all([
+    page.waitForResponse(
+      (r) => new URL(r.url()).pathname === '/license/admin/v1/menus/sync',
+    ),
+    page.getByRole('button', { name: /同步菜单/ }).click(),
+  ]);
+  expect(menuSync.status()).toBe(200);
+  await expect(
+    page.getByText('操作成功', { exact: true }).last(),
+  ).toBeVisible();
+});

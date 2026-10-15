@@ -1,0 +1,91 @@
+package auth
+
+import (
+	"context"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
+	"fmt"
+	"github.com/go-kratos/kratos/v2/errors"
+	"github.com/golang-jwt/jwt/v5"
+	"strconv"
+	"time"
+)
+
+const SellerAudience = "cdn-license:seller"
+
+type Claims struct {
+	Revision uint64 `json:"revision,string"`
+	jwt.RegisteredClaims
+}
+type SessionStore interface {
+	Put(context.Context, string, []byte, time.Duration) error
+	Get(context.Context, string) ([]byte, error)
+	Delete(context.Context, string) error
+	Take(context.Context, string) ([]byte, error)
+	Attempt(context.Context, string, int64, time.Duration) (int64, error)
+	Once(context.Context, string, time.Duration) (bool, error)
+}
+type Tokens struct {
+	key   []byte
+	store SessionStore
+	now   func() time.Time
+	ttl   time.Duration
+}
+
+func NewTokens(key []byte, s SessionStore, now func() time.Time) (*Tokens, error) {
+	if len(key) != 32 || s == nil || now == nil {
+		return nil, fmt.Errorf("license session key and store required")
+	}
+	return &Tokens{append([]byte(nil), key...), s, now, time.Hour}, nil
+}
+func RandomToken() (string, error) {
+	var b [32]byte
+	if _, err := rand.Read(b[:]); err != nil {
+		return "", err
+	}
+	return base64.RawURLEncoding.EncodeToString(b[:]), nil
+}
+func Key(prefix, raw string) string {
+	h := sha256.Sum256([]byte(raw))
+	return "cdn-license:seller:" + prefix + ":" + hex.EncodeToString(h[:])
+}
+func (t *Tokens) Issue(ctx context.Context, id, revision uint64) (string, error) {
+	sid, err := RandomToken()
+	if err != nil {
+		return "", err
+	}
+	now := t.now()
+	claims := Claims{Revision: revision, RegisteredClaims: jwt.RegisteredClaims{Issuer: "cdn-license", Subject: strconv.FormatUint(id, 10), Audience: jwt.ClaimStrings{SellerAudience}, ID: sid, IssuedAt: jwt.NewNumericDate(now), ExpiresAt: jwt.NewNumericDate(now.Add(t.ttl))}}
+	token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(t.key)
+	if err != nil {
+		return "", err
+	}
+	if err = t.store.Put(ctx, Key("session", sid), []byte(claims.Subject+":"+strconv.FormatUint(revision, 10)), t.ttl); err != nil {
+		return "", err
+	}
+	return token, nil
+}
+func (t *Tokens) Validate(ctx context.Context, raw string) (Principal, error) {
+	var c Claims
+	token, err := jwt.ParseWithClaims(raw, &c, func(*jwt.Token) (any, error) { return t.key, nil }, jwt.WithValidMethods([]string{"HS256"}), jwt.WithIssuer("cdn-license"), jwt.WithAudience(SellerAudience), jwt.WithExpirationRequired(), jwt.WithIssuedAt(), jwt.WithTimeFunc(t.now))
+	if err != nil || !token.Valid || len(c.Audience) != 1 || c.ID == "" || c.Revision == 0 {
+		return Principal{}, errors.Unauthorized("UNAUTHENTICATED", "登录凭据无效")
+	}
+	id, err := strconv.ParseUint(c.Subject, 10, 63)
+	if err != nil || id == 0 {
+		return Principal{}, errors.Unauthorized("UNAUTHENTICATED", "登录凭据无效")
+	}
+	value, err := t.store.Get(ctx, Key("session", c.ID))
+	if err != nil {
+		return Principal{}, err
+	}
+	if string(value) != c.Subject+":"+strconv.FormatUint(c.Revision, 10) {
+		return Principal{}, errors.Unauthorized("UNAUTHENTICATED", "会话已失效")
+	}
+	return Principal{id, c.Revision, c.ID}, nil
+}
+func (t *Tokens) Revoke(ctx context.Context, p Principal) error {
+	return t.store.Delete(ctx, Key("session", p.Session))
+}

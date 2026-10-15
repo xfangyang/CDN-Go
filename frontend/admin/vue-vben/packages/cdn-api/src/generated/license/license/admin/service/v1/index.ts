@@ -58,16 +58,1553 @@ export function createHealthServiceClient(
 // An empty JSON object
 type wellKnownEmpty = Record<never, never>;
 
+export interface SellerAuthService {
+  Captcha(
+    request: wellKnownEmpty,
+  ): Promise<licenseservicev1_CaptchaResponse>;
+  Login(
+    request: licenseservicev1_SellerLoginRequest,
+  ): Promise<licenseservicev1_SellerLoginResponse>;
+  Verify(
+    request: licenseservicev1_SellerVerifyRequest,
+  ): Promise<licenseservicev1_SellerLoginResponse>;
+  Me(
+    request: wellKnownEmpty,
+  ): Promise<licenseservicev1_SellerProfile>;
+  Logout(
+    request: wellKnownEmpty,
+  ): Promise<wellKnownEmpty>;
+}
+
+export function createSellerAuthServiceClient(
+  transport: ClientTransport,
+): SellerAuthService {
+  return {
+    Captcha(_request) {
+      const path = `/license/admin/v1/auth/captcha`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'SellerAuthService',
+        method: 'Captcha',
+      }) as Promise<licenseservicev1_CaptchaResponse>;
+    },
+    Login(request) {
+      const path = `/license/admin/v1/auth/login`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'SellerAuthService',
+        method: 'Login',
+      }) as Promise<licenseservicev1_SellerLoginResponse>;
+    },
+    Verify(request) {
+      const path = `/license/admin/v1/auth/verify`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'SellerAuthService',
+        method: 'Verify',
+      }) as Promise<licenseservicev1_SellerLoginResponse>;
+    },
+    Me(_request) {
+      const path = `/license/admin/v1/auth/me`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'SellerAuthService',
+        method: 'Me',
+      }) as Promise<licenseservicev1_SellerProfile>;
+    },
+    Logout(request) {
+      const path = `/license/admin/v1/auth/logout`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'SellerAuthService',
+        method: 'Logout',
+      }) as Promise<wellKnownEmpty>;
+    },
+  };
+}
+export type licenseservicev1_CaptchaResponse = {
+  id: string | undefined;
+  image: string | undefined;
+};
+
+export type licenseservicev1_SellerLoginRequest = {
+  captchaId: string | undefined;
+  captchaValue: string | undefined;
+  password: string | undefined;
+  username: string | undefined;
+};
+
+export type licenseservicev1_SellerLoginResponse = {
+  accessToken: string | undefined;
+  enrollmentUri: string | undefined;
+  mustChangePassword: boolean | undefined;
+  ticket: string | undefined;
+};
+
+export type licenseservicev1_SellerVerifyRequest = {
+  code: string | undefined;
+  newPassword: string | undefined;
+  ticket: string | undefined;
+};
+
+export type licenseservicev1_SellerProfile = {
+  id: string | undefined;
+  permissions: string[] | undefined;
+  username: string | undefined;
+};
+
+export interface ChangeLogService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<licenseservicev1_ListChangeLogResponse>;
+}
+
+export function createChangeLogServiceClient(
+  transport: ClientTransport,
+): ChangeLogService {
+  return {
+    List(request) {
+      const path = `/license/admin/v1/change-logs`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'ChangeLogService',
+        method: 'List',
+      }) as Promise<licenseservicev1_ListChangeLogResponse>;
+    },
+  };
+}
+// ------------------------------
+// 分页通用请求
+// ------------------------------
+export type pagination_PagingRequest = {
+  // 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+  fieldMask?: wellKnownFieldMask;
+  // Google AIP规范字符串过滤条件
+  filter?: string;
+  // 复杂过滤表达式（优先使用）
+  filterExpr?: pagination_FilterExpr;
+  // 最多返回的记录数（默认10，建议设置上限如100）
+  limit?: number;
+  // 是否不分页，如果为true，则page和pageSize参数无效。
+  noPaging?: boolean;
+  // 跳过的记录数（从0开始，默认0）
+  offset?: string;
+  // 排序条件
+  orderBy?: string;
+  // 当前页码（从1开始，默认1）
+  page?: number;
+  // 每页条数（默认10，建议设置上限如100）
+  pageSize?: number;
+  // JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+  query?: string;
+  // 排序规则
+  sorting: pagination_Sorting[] | undefined;
+  // 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+  token?: string;
+};
+
+// 过滤表达式
+export type pagination_FilterExpr = {
+  // 条件列表
+  conditions: pagination_FilterCondition[] | undefined;
+  // 子表达式列表
+  groups: pagination_FilterExpr[] | undefined;
+  // 过滤表达式类型
+  type: pagination_ExprType | undefined;
+};
+
+// 过滤表达式类型
+export type pagination_ExprType =
+  | 'AND'
+  | 'EXPR_TYPE_UNSPECIFIED'
+  | 'OR';
+// 过滤条件
+export type pagination_FilterCondition = {
+  // 日期时间部分（可选，仅在字段为日期时间类型时使用）
+  datePart?: pagination_DatePart;
+  // 过滤字段名
+  field: string | undefined;
+  // 当字段为 JSON/JSONB 类型时，可指定要抽取的子路径（例如: "meta.user.name" 或 JSONPath）
+  // 服务端应把此路径用于 JSON_EXTRACT / -> 操作，再对抽取结果应用 op。
+  jsonPath?: string;
+  // 当需要使用非字符串类型的比较值（对象/数组/数字/布尔）时使用此字段，
+  // 使用 google.protobuf.Value 能表达任意 JSON 值。
+  jsonValue?: wellKnownValue;
+  // 过滤操作符
+  op: pagination_Operator | undefined;
+  // 过滤值（单值）
+  value?: string;
+  // 过滤值（多值，如IN操作符）
+  values: string[] | undefined;
+};
+
+// 操作符枚举
+export type pagination_Operator =
+  | 'ARRAY_CONTAINS'
+  // 范围与正则
+  | 'BETWEEN'
+  // 语义化的字符串操作
+  | 'CONTAINS'
+  | 'ENDS_WITH'
+  // 基本比较
+  | 'EQ'
+  | 'EXACT'
+  | 'EXISTS'
+  | 'GT'
+  | 'GTE'
+  | 'ICONTAINS'
+  | 'IENDS_WITH'
+  | 'IEXACT'
+  | 'ILIKE'
+  // 集合操作
+  | 'IN'
+  | 'IREGEXP'
+  | 'IS_NOT_NULL'
+  // 空值判断
+  | 'IS_NULL'
+  | 'ISTARTS_WITH'
+  // JSON / 数组 / 集合相关（按需在服务端映射为具体 DB 运算）
+  | 'JSON_CONTAINS'
+  // 模糊 / 大小写不敏感模糊 / 非模糊
+  | 'LIKE'
+  | 'LT'
+  | 'LTE'
+  | 'NEQ'
+  | 'NIN'
+  | 'NOT_LIKE'
+  // 未指定
+  | 'OPERATOR_UNSPECIFIED'
+  | 'REGEXP'
+  | 'SEARCH'
+  | 'STARTS_WITH';
+type wellKnownValue = unknown;
+
+// 日期时间部分枚举
+export type pagination_DatePart =
+  | 'DATE'
+  | 'DATE_PART_UNSPECIFIED'
+  | 'DAY'
+  | 'HOUR'
+  | 'ISO_WEEK_DAY'
+  | 'ISO_YEAR'
+  | 'MICROSECOND'
+  | 'MINUTE'
+  | 'MONTH'
+  | 'QUARTER'
+  | 'SECOND'
+  | 'TIME'
+  | 'WEEK'
+  | 'WEEK_DAY'
+  | 'YEAR';
+// 排序规则（分页场景通常需配合排序保证结果稳定）
+export type pagination_Sorting = {
+  // 排序方向
+  direction: pagination_Sorting_Direction | undefined;
+  // 排序字段（如"id"、"create_time"）
+  field: string | undefined;
+};
+
+// 排序方向（ASC/DESC，默认ASC）
+export type pagination_Sorting_Direction =
+  | 'ASC'
+  | 'DESC';
+// In JSON, a field mask is encoded as a single string where paths are
+// separated by a comma. Fields name in each path are converted
+// to/from lower-camel naming conventions.
+// As an example, consider the following message declarations:
+//
+//     message Profile {
+//       User user = 1;
+//       Photo photo = 2;
+//     }
+//     message User {
+//       string display_name = 1;
+//       string address = 2;
+//     }
+//
+// In proto a field mask for `Profile` may look as such:
+//
+//     mask {
+//       paths: "user.display_name"
+//       paths: "photo"
+//     }
+//
+// In JSON, the same mask is represented as below:
+//
+//     {
+//       mask: "user.displayName,photo"
+//     }
+type wellKnownFieldMask = string;
+
+export type licenseservicev1_ListChangeLogResponse = {
+  items: licenseservicev1_ChangeLog[] | undefined;
+  total: string | undefined;
+};
+
+export type licenseservicev1_ChangeLog = {
+  action: string | undefined;
+  actorId: string | undefined;
+  actorKind: string | undefined;
+  createdAt: undefined | wellKnownTimestamp;
+  customerId: string | undefined;
+  details: { [key: string]: string } | undefined;
+  id: string | undefined;
+  licenseId: string | undefined;
+  reason: string | undefined;
+};
+
+// Encoded using RFC 3339, where generated output will always be Z-normalized
+// and uses 0, 3, 6 or 9 fractional digits.
+// Offsets other than "Z" are also accepted.
+type wellKnownTimestamp = string;
+
+export interface CheckEventService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<licenseservicev1_ListCheckEventResponse>;
+}
+
+export function createCheckEventServiceClient(
+  transport: ClientTransport,
+): CheckEventService {
+  return {
+    List(request) {
+      const path = `/license/admin/v1/check-events`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'CheckEventService',
+        method: 'List',
+      }) as Promise<licenseservicev1_ListCheckEventResponse>;
+    },
+  };
+}
+export type licenseservicev1_ListCheckEventResponse = {
+  items: licenseservicev1_CheckEvent[] | undefined;
+  total: string | undefined;
+};
+
+export type licenseservicev1_CheckEvent = {
+  bindingId: string | undefined;
+  createdAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  licenseId: string | undefined;
+  masterVersion: string | undefined;
+  nodeCount: string | undefined;
+  result: string | undefined;
+  siteCount: string | undefined;
+  sourceIp: string | undefined;
+};
+
+export interface CustomerService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<licenseservicev1_ListCustomerResponse>;
+  Get(
+    request: licenseservicev1_GetCustomerRequest,
+  ): Promise<licenseservicev1_Customer>;
+  Create(
+    request: licenseservicev1_CreateCustomerRequest,
+  ): Promise<licenseservicev1_Customer>;
+  Update(
+    request: licenseservicev1_UpdateCustomerRequest,
+  ): Promise<licenseservicev1_Customer>;
+}
+
+export function createCustomerServiceClient(
+  transport: ClientTransport,
+): CustomerService {
+  return {
+    List(request) {
+      const path = `/license/admin/v1/customers`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'CustomerService',
+        method: 'List',
+      }) as Promise<licenseservicev1_ListCustomerResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/license/admin/v1/customers/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'CustomerService',
+        method: 'Get',
+      }) as Promise<licenseservicev1_Customer>;
+    },
+    Create(request) {
+      const path = `/license/admin/v1/customers`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'CustomerService',
+        method: 'Create',
+      }) as Promise<licenseservicev1_Customer>;
+    },
+    Update(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/license/admin/v1/customers/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'CustomerService',
+        method: 'Update',
+      }) as Promise<licenseservicev1_Customer>;
+    },
+  };
+}
+export type licenseservicev1_ListCustomerResponse = {
+  items: licenseservicev1_Customer[] | undefined;
+  total: string | undefined;
+};
+
+export type licenseservicev1_Customer = {
+  createdAt: undefined | wellKnownTimestamp;
+  email: string | undefined;
+  id: string | undefined;
+  name: string | undefined;
+  notes: string | undefined;
+  revision: string | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+};
+
+export type licenseservicev1_GetCustomerRequest = {
+  id: string | undefined;
+};
+
+export type licenseservicev1_CreateCustomerRequest = {
+  data: licenseservicev1_Customer | undefined;
+};
+
+export type licenseservicev1_UpdateCustomerRequest = {
+  data: licenseservicev1_Customer | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+export interface LicenseService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<licenseservicev1_ListLicenseResponse>;
+  Get(
+    request: licenseservicev1_GetLicenseRequest,
+  ): Promise<licenseservicev1_License>;
+  Create(
+    request: licenseservicev1_CreateLicenseRequest,
+  ): Promise<licenseservicev1_License>;
+  Extend(
+    request: licenseservicev1_LicenseActionRequest,
+  ): Promise<licenseservicev1_License>;
+  Suspend(
+    request: licenseservicev1_LicenseActionRequest,
+  ): Promise<licenseservicev1_License>;
+  Resume(
+    request: licenseservicev1_LicenseActionRequest,
+  ): Promise<licenseservicev1_License>;
+  Revoke(
+    request: licenseservicev1_LicenseActionRequest,
+  ): Promise<licenseservicev1_License>;
+  SetNodeLimit(
+    request: licenseservicev1_LicenseActionRequest,
+  ): Promise<licenseservicev1_License>;
+  Unbind(
+    request: licenseservicev1_LicenseActionRequest,
+  ): Promise<licenseservicev1_License>;
+}
+
+export function createLicenseServiceClient(
+  transport: ClientTransport,
+): LicenseService {
+  return {
+    List(request) {
+      const path = `/license/admin/v1/licenses`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'LicenseService',
+        method: 'List',
+      }) as Promise<licenseservicev1_ListLicenseResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/license/admin/v1/licenses/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'LicenseService',
+        method: 'Get',
+      }) as Promise<licenseservicev1_License>;
+    },
+    Create(request) {
+      const path = `/license/admin/v1/licenses`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'LicenseService',
+        method: 'Create',
+      }) as Promise<licenseservicev1_License>;
+    },
+    Extend(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/license/admin/v1/licenses/${request.id}/extend`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'LicenseService',
+        method: 'Extend',
+      }) as Promise<licenseservicev1_License>;
+    },
+    Suspend(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/license/admin/v1/licenses/${request.id}/suspend`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'LicenseService',
+        method: 'Suspend',
+      }) as Promise<licenseservicev1_License>;
+    },
+    Resume(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/license/admin/v1/licenses/${request.id}/resume`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'LicenseService',
+        method: 'Resume',
+      }) as Promise<licenseservicev1_License>;
+    },
+    Revoke(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/license/admin/v1/licenses/${request.id}/revoke`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'LicenseService',
+        method: 'Revoke',
+      }) as Promise<licenseservicev1_License>;
+    },
+    SetNodeLimit(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/license/admin/v1/licenses/${request.id}/node-limit`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'LicenseService',
+        method: 'SetNodeLimit',
+      }) as Promise<licenseservicev1_License>;
+    },
+    Unbind(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/license/admin/v1/licenses/${request.id}/unbind`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'LicenseService',
+        method: 'Unbind',
+      }) as Promise<licenseservicev1_License>;
+    },
+  };
+}
+export type licenseservicev1_ListLicenseResponse = {
+  items: licenseservicev1_License[] | undefined;
+  total: string | undefined;
+};
+
+export type licenseservicev1_License = {
+  bindingGeneration: string | undefined;
+  bound: boolean | undefined;
+  boundIp: string | undefined;
+  createdAt: undefined | wellKnownTimestamp;
+  customerId: string | undefined;
+  deploymentId: string | undefined;
+  durationDays: number | undefined;
+  expiresAt: undefined | wellKnownTimestamp;
+  features: string[] | undefined;
+  graceDays: number | undefined;
+  id: string | undefined;
+  nodeLimit: number | undefined;
+  offlineLeaseHours: number | undefined;
+  revision: string | undefined;
+  status: licenseservicev1_LicenseStatus | undefined;
+  templateId: string | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+  validFrom: undefined | wellKnownTimestamp;
+};
+
+export type licenseservicev1_LicenseStatus =
+  | 'LICENSE_STATUS_ACTIVE'
+  | 'LICENSE_STATUS_REVOKED'
+  | 'LICENSE_STATUS_SUSPENDED'
+  | 'LICENSE_STATUS_UNSPECIFIED';
+export type licenseservicev1_GetLicenseRequest = {
+  id: string | undefined;
+};
+
+export type licenseservicev1_CreateLicenseRequest = {
+  data: licenseservicev1_License | undefined;
+};
+
+export type licenseservicev1_LicenseActionRequest = {
+  days: number | undefined;
+  id: string | undefined;
+  nodeLimit: number | undefined;
+  reason: string | undefined;
+  revision: string | undefined;
+};
+
+export interface MenuService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<licenseservicev1_ListMenuResponse>;
+}
+
+export function createMenuServiceClient(
+  transport: ClientTransport,
+): MenuService {
+  return {
+    List(request) {
+      const path = `/license/admin/v1/menus`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MenuService',
+        method: 'List',
+      }) as Promise<licenseservicev1_ListMenuResponse>;
+    },
+  };
+}
+export type licenseservicev1_ListMenuResponse = {
+  items: licenseservicev1_Menu[] | undefined;
+  total: string | undefined;
+};
+
+export type licenseservicev1_Menu = {
+  code: string | undefined;
+  component: string | undefined;
+  id: string | undefined;
+  name: string | undefined;
+  path: string | undefined;
+  sortOrder: number | undefined;
+};
+
+export interface OverviewService {
+  Get(
+    request: wellKnownEmpty,
+  ): Promise<licenseservicev1_OverviewResponse>;
+}
+
+export function createOverviewServiceClient(
+  transport: ClientTransport,
+): OverviewService {
+  return {
+    Get(_request) {
+      const path = `/license/admin/v1/overview`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'OverviewService',
+        method: 'Get',
+      }) as Promise<licenseservicev1_OverviewResponse>;
+    },
+  };
+}
+export type licenseservicev1_OverviewResponse = {
+  active: string | undefined;
+  bound: string | undefined;
+  customers: string | undefined;
+  licenses: string | undefined;
+  revoked: string | undefined;
+  suspended: string | undefined;
+};
+
+export interface PermissionService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<licenseservicev1_ListPermissionResponse>;
+  ListRoles(
+    request: pagination_PagingRequest,
+  ): Promise<licenseservicev1_ListRoleResponse>;
+  CreateRole(
+    request: licenseservicev1_CreateRoleRequest,
+  ): Promise<licenseservicev1_Role>;
+  UpdateRole(
+    request: licenseservicev1_UpdateRoleRequest,
+  ): Promise<licenseservicev1_Role>;
+  ListAccounts(
+    request: pagination_PagingRequest,
+  ): Promise<licenseservicev1_ListSellerAccountResponse>;
+  CreateAccount(
+    request: licenseservicev1_CreateSellerAccountRequest,
+  ): Promise<licenseservicev1_SellerAccount>;
+  UpdateAccount(
+    request: licenseservicev1_UpdateSellerAccountRequest,
+  ): Promise<licenseservicev1_SellerAccount>;
+  SyncApis(
+    request: wellKnownEmpty,
+  ): Promise<wellKnownEmpty>;
+  SyncMenus(
+    request: wellKnownEmpty,
+  ): Promise<wellKnownEmpty>;
+}
+
+export function createPermissionServiceClient(
+  transport: ClientTransport,
+): PermissionService {
+  return {
+    List(request) {
+      const path = `/license/admin/v1/permissions`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'PermissionService',
+        method: 'List',
+      }) as Promise<licenseservicev1_ListPermissionResponse>;
+    },
+    ListRoles(request) {
+      const path = `/license/admin/v1/roles`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'PermissionService',
+        method: 'ListRoles',
+      }) as Promise<licenseservicev1_ListRoleResponse>;
+    },
+    CreateRole(request) {
+      const path = `/license/admin/v1/roles`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'PermissionService',
+        method: 'CreateRole',
+      }) as Promise<licenseservicev1_Role>;
+    },
+    UpdateRole(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/license/admin/v1/roles/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'PermissionService',
+        method: 'UpdateRole',
+      }) as Promise<licenseservicev1_Role>;
+    },
+    ListAccounts(request) {
+      const path = `/license/admin/v1/accounts`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'PermissionService',
+        method: 'ListAccounts',
+      }) as Promise<licenseservicev1_ListSellerAccountResponse>;
+    },
+    CreateAccount(request) {
+      const path = `/license/admin/v1/accounts`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'PermissionService',
+        method: 'CreateAccount',
+      }) as Promise<licenseservicev1_SellerAccount>;
+    },
+    UpdateAccount(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/license/admin/v1/accounts/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'PermissionService',
+        method: 'UpdateAccount',
+      }) as Promise<licenseservicev1_SellerAccount>;
+    },
+    SyncApis(request) {
+      const path = `/license/admin/v1/apis/sync`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'PermissionService',
+        method: 'SyncApis',
+      }) as Promise<wellKnownEmpty>;
+    },
+    SyncMenus(request) {
+      const path = `/license/admin/v1/menus/sync`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'PermissionService',
+        method: 'SyncMenus',
+      }) as Promise<wellKnownEmpty>;
+    },
+  };
+}
+export type licenseservicev1_ListPermissionResponse = {
+  items: licenseservicev1_Permission[] | undefined;
+  total: string | undefined;
+};
+
+export type licenseservicev1_Permission = {
+  code: string | undefined;
+  id: string | undefined;
+  name: string | undefined;
+};
+
+export type licenseservicev1_ListRoleResponse = {
+  items: licenseservicev1_Role[] | undefined;
+  total: string | undefined;
+};
+
+export type licenseservicev1_Role = {
+  code: string | undefined;
+  id: string | undefined;
+  name: string | undefined;
+  permissionIds: string[] | undefined;
+  revision: string | undefined;
+};
+
+export type licenseservicev1_CreateRoleRequest = {
+  data: licenseservicev1_Role | undefined;
+};
+
+export type licenseservicev1_UpdateRoleRequest = {
+  data: licenseservicev1_Role | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+};
+
+export type licenseservicev1_ListSellerAccountResponse = {
+  items: licenseservicev1_SellerAccount[] | undefined;
+  total: string | undefined;
+};
+
+export type licenseservicev1_SellerAccount = {
+  enabled: boolean | undefined;
+  id: string | undefined;
+  mustChangePassword: boolean | undefined;
+  revision: string | undefined;
+  roleIds: string[] | undefined;
+  totpConfigured: boolean | undefined;
+  username: string | undefined;
+};
+
+export type licenseservicev1_CreateSellerAccountRequest = {
+  data: licenseservicev1_SellerAccount | undefined;
+  initialPassword: string | undefined;
+};
+
+export type licenseservicev1_UpdateSellerAccountRequest = {
+  data: licenseservicev1_SellerAccount | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+};
+
+export interface TemplateService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<licenseservicev1_ListTemplateResponse>;
+  Get(
+    request: licenseservicev1_GetTemplateRequest,
+  ): Promise<licenseservicev1_Template>;
+  Create(
+    request: licenseservicev1_CreateTemplateRequest,
+  ): Promise<licenseservicev1_Template>;
+  Update(
+    request: licenseservicev1_UpdateTemplateRequest,
+  ): Promise<licenseservicev1_Template>;
+}
+
+export function createTemplateServiceClient(
+  transport: ClientTransport,
+): TemplateService {
+  return {
+    List(request) {
+      const path = `/license/admin/v1/templates`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'TemplateService',
+        method: 'List',
+      }) as Promise<licenseservicev1_ListTemplateResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/license/admin/v1/templates/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'TemplateService',
+        method: 'Get',
+      }) as Promise<licenseservicev1_Template>;
+    },
+    Create(request) {
+      const path = `/license/admin/v1/templates`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'TemplateService',
+        method: 'Create',
+      }) as Promise<licenseservicev1_Template>;
+    },
+    Update(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/license/admin/v1/templates/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'TemplateService',
+        method: 'Update',
+      }) as Promise<licenseservicev1_Template>;
+    },
+  };
+}
+export type licenseservicev1_ListTemplateResponse = {
+  items: licenseservicev1_Template[] | undefined;
+  total: string | undefined;
+};
+
+export type licenseservicev1_Template = {
+  createdAt: undefined | wellKnownTimestamp;
+  durationDays: number | undefined;
+  enabled: boolean | undefined;
+  features: string[] | undefined;
+  graceDays: number | undefined;
+  id: string | undefined;
+  name: string | undefined;
+  nodeLimit: number | undefined;
+  offlineLeaseHours: number | undefined;
+  revision: string | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+};
+
+export type licenseservicev1_GetTemplateRequest = {
+  id: string | undefined;
+};
+
+export type licenseservicev1_CreateTemplateRequest = {
+  data: licenseservicev1_Template | undefined;
+};
+
+export type licenseservicev1_UpdateTemplateRequest = {
+  data: licenseservicev1_Template | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
 export class ApiClient {
+  private _changeLogService?: ChangeLogService;
+  private _checkEventService?: CheckEventService;
+  private _customerService?: CustomerService;
   private _healthService?: HealthService;
+  private _licenseService?: LicenseService;
+  private _menuService?: MenuService;
+  private _overviewService?: OverviewService;
+  private _permissionService?: PermissionService;
+  private _sellerAuthService?: SellerAuthService;
+  private _templateService?: TemplateService;
   private readonly _transport: ClientTransport;
 
   constructor(transport: ClientTransport) {
     this._transport = transport;
   }
 
+  get changeLogService(): ChangeLogService {
+    return this._changeLogService ??= createChangeLogServiceClient(this._transport);
+  }
+
+  get checkEventService(): CheckEventService {
+    return this._checkEventService ??= createCheckEventServiceClient(this._transport);
+  }
+
+  get customerService(): CustomerService {
+    return this._customerService ??= createCustomerServiceClient(this._transport);
+  }
+
   get healthService(): HealthService {
     return this._healthService ??= createHealthServiceClient(this._transport);
+  }
+
+  get licenseService(): LicenseService {
+    return this._licenseService ??= createLicenseServiceClient(this._transport);
+  }
+
+  get menuService(): MenuService {
+    return this._menuService ??= createMenuServiceClient(this._transport);
+  }
+
+  get overviewService(): OverviewService {
+    return this._overviewService ??= createOverviewServiceClient(this._transport);
+  }
+
+  get permissionService(): PermissionService {
+    return this._permissionService ??= createPermissionServiceClient(this._transport);
+  }
+
+  get sellerAuthService(): SellerAuthService {
+    return this._sellerAuthService ??= createSellerAuthServiceClient(this._transport);
+  }
+
+  get templateService(): TemplateService {
+    return this._templateService ??= createTemplateServiceClient(this._transport);
   }
 }
 

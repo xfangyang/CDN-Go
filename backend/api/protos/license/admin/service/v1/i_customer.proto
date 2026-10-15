@@ -1,0 +1,13 @@
+syntax = "proto3";
+package license.admin.service.v1;
+import "google/api/annotations.proto";
+import "license/service/v1/customer.proto";
+
+import "pagination/v1/pagination.proto";
+
+service CustomerService {
+  rpc List(pagination.PagingRequest) returns (license.service.v1.ListCustomerResponse) { option (google.api.http) = { get: "/license/admin/v1/customers" }; }
+  rpc Get(license.service.v1.GetCustomerRequest) returns (license.service.v1.Customer) { option (google.api.http) = { get: "/license/admin/v1/customers/{id}" }; }
+  rpc Create(license.service.v1.CreateCustomerRequest) returns (license.service.v1.Customer) { option (google.api.http) = { post: "/license/admin/v1/customers" body: "*" }; }
+  rpc Update(license.service.v1.UpdateCustomerRequest) returns (license.service.v1.Customer) { option (google.api.http) = { put: "/license/admin/v1/customers/{id}" body: "*" }; }
+}
