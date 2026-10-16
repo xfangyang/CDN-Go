@@ -20,6 +20,7 @@ import {
   Statistic,
   Switch,
   Tag,
+  Upload,
 } from 'ant-design-vue';
 
 export function registerGlobComp(app: App) {
@@ -42,5 +43,6 @@ export function registerGlobComp(app: App) {
     .use(Empty)
     .use(Layout)
     .use(Space)
-    .use(Spin);
+    .use(Spin)
+    .use(Upload);
 }

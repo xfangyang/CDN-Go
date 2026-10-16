@@ -7,6 +7,7 @@ import (
 	"cdn-go/app/license/service/internal/data/ent/activationcode"
 	"cdn-go/app/license/service/internal/data/ent/binding"
 	"cdn-go/app/license/service/internal/data/ent/changelog"
+	"cdn-go/app/license/service/internal/data/ent/downloadtoken"
 	"cdn-go/app/license/service/internal/data/ent/license"
 	"context"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -93,6 +94,10 @@ func (t *licenseAdminTx) Save(ctx context.Context) error {
 	row, err := u.Save(ctx)
 	if err == nil {
 		l.UpdatedAt = timestamppb.New(row.UpdatedAt)
+		// U-010：暂停撤销旧令牌，恢复不能复活；与状态和审计共用事务。 / Resuming never revives an old download token.
+		if l.Status == pb.LicenseStatus_LICENSE_STATUS_SUSPENDED || l.Status == pb.LicenseStatus_LICENSE_STATUS_REVOKED {
+			return t.tx.DownloadToken.Update().Where(downloadtoken.HasActivationCodeWith(activationcode.LicenseIDEQ(l.Id)), downloadtoken.RevokedAtIsNil()).SetRevokedAt(row.UpdatedAt).Exec(ctx)
+		}
 	}
 	return err
 }

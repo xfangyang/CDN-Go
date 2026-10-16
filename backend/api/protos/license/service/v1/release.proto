@@ -1,0 +1,37 @@
+syntax = "proto3";
+package license.service.v1;
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+import "redact/v1/redact.proto";
+
+service ReleaseService {
+  rpc List(pagination.PagingRequest) returns (ListReleaseResponse);
+  rpc Get(GetReleaseRequest) returns (Release);
+}
+service DownloadService {
+  rpc List(pagination.PagingRequest) returns (ListReleaseResponse);
+  rpc Token(DownloadTokenRequest) returns (DownloadTokenResponse);
+  rpc Manifest(GetReleaseRequest) returns (Release);
+}
+message ReleaseFile {
+  string name = 1;
+  string sha256 = 2;
+  int64 size = 3;
+}
+message Release {
+  uint64 id = 1;
+  string version = 2;
+  string channel = 3;
+  google.protobuf.Timestamp published_at = 4;
+  string minimum_upgrade_version = 5;
+  repeated ReleaseFile files = 6;
+  string signed_manifest = 7;
+  string signing_key_id = 8;
+}
+message GetReleaseRequest { uint64 id = 1; }
+message GetReleaseFileRequest { uint64 id = 1; string name = 2; }
+message ListReleaseResponse { repeated Release items = 1; uint64 total = 2; }
+message DownloadTokenRequest { uint64 release_id = 1; string activation_code = 2 [(redact.value).string = ""]; }
+message DownloadTokenResponse { string token = 1 [(redact.value).string = ""]; google.protobuf.Timestamp expires_at = 2; }
+// The HTTP upload is multipart, handled before the protobuf JSON decoder. / 上传由专用流式文件处理器处理。
+message UploadReleaseRequest { string signed_manifest = 1; }

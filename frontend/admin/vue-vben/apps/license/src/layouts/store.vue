@@ -26,7 +26,13 @@ async function logout() {
       <a-space wrap>
         <RouterLink to="/"> {{ $t('portal.home') }} </RouterLink>
         <RouterLink
-          v-for="path in ['orders', 'licenses', 'purchase', 'security']"
+          v-for="path in [
+            'orders',
+            'licenses',
+            'purchase',
+            'downloads',
+            'security',
+          ]"
           :key="path"
           :to="`/account/${path}`"
         >

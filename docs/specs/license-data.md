@@ -37,7 +37,7 @@
 | `lic_orders` | number、kind、status、customer_id/template_id/store_package_id/payment_wallet_id FK、license_id?、reviewer_id? FK、模板快照、currency/network/wallet_address、amount_due、amount_received?、transaction_hash?、reason、reviewed_at?、expires_at | 编号唯一；APPROVED 的网络+规范化哈希唯一；客户+时间、状态+到期索引；审核金额、审核人/时间/授权齐备；驳回必须有原因 |
 | `lic_releases` | version、channel（stable/trial）、published_at、minimum_upgrade_version、manifest、signature、signing_key_id | 版本+频道唯一；只存发行签名及 key ID，不存私钥 |
 | `lic_release_files` | release_id FK、name、storage_path、sha256、size | 发行+名称唯一；SHA-256 小写十六进制；尺寸非负 |
-| `lic_download_tokens` | activation_code_id、release_id FK、token_hash、expires_at、revoked_at? | token 哈希唯一；到期索引；令牌约束检查在 M1-07 实现 |
+| `lic_download_tokens` | activation_code_id、release_id FK、token_hash、expires_at、revoked_at? | token 哈希唯一；到期索引；M1-07 每次核对发行范围、码有效性/未消费、授权状态与期限，不依赖清理任务失效；明文不入库 |
 | `lic_idempotency_records` | service、identity_kind、identity_id、key_hash、fingerprint、result、writer_xid、expires_at | 服务/身份/键哈希唯一、到期索引；结果不可 NULL；不存原始键或一次性码 |
 | `lic_outbox` | topic、deduplication_key、payload_ciphertext、status、attempts、next_attempt_at、expires_at、last_error | 去重键唯一、状态+执行时间索引；负载加密；消费和清理在 M1-05 实现 |
 

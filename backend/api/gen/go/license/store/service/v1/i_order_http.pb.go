@@ -39,7 +39,7 @@ type StoreOrderServiceHTTPServer interface {
 
 func RegisterStoreOrderServiceHTTPServer(s *http.Server, srv StoreOrderServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/license/store/v1/orders", _StoreOrderService_List1_HTTP_Handler(srv))
+	r.GET("/license/store/v1/orders", _StoreOrderService_List2_HTTP_Handler(srv))
 	r.GET("/license/store/v1/orders/{id}", _StoreOrderService_Get1_HTTP_Handler(srv))
 	r.POST("/license/store/v1/orders", _StoreOrderService_Create0_HTTP_Handler(srv))
 	r.POST("/license/store/v1/orders/{id}/proof", _StoreOrderService_SubmitProof0_HTTP_Handler(srv))
@@ -47,7 +47,7 @@ func RegisterStoreOrderServiceHTTPServer(s *http.Server, srv StoreOrderServiceHT
 	r.POST("/license/store/v1/orders/{id}/claim", _StoreOrderService_Claim0_HTTP_Handler(srv))
 }
 
-func _StoreOrderService_List1_HTTP_Handler(srv StoreOrderServiceHTTPServer) func(ctx http.Context) error {
+func _StoreOrderService_List2_HTTP_Handler(srv StoreOrderServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {

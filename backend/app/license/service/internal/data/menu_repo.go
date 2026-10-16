@@ -15,7 +15,7 @@ func (r *AdminRepo) SyncMenus(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
-		for i, item := range []struct{ code, path, point string }{{"overview", "overview", "overview"}, {"customers", "customers", "customer"}, {"templates", "templates", "template"}, {"licenses", "licenses", "license"}, {"check-events", "check-events", "check_event"}, {"change-logs", "change-logs", "change_log"}, {"permissions", "permissions", "permission"}, {"store-settings", "store-settings", "store_setting"}, {"payment-wallets", "payment-wallets", "payment_wallet"}, {"store-packages", "store-packages", "store_package"}, {"store-accounts", "store-accounts", "store_account"}, {"orders", "orders", "order"}} {
+		for i, item := range []struct{ code, path, point string }{{"overview", "overview", "overview"}, {"customers", "customers", "customer"}, {"templates", "templates", "template"}, {"licenses", "licenses", "license"}, {"check-events", "check-events", "check_event"}, {"change-logs", "change-logs", "change_log"}, {"permissions", "permissions", "permission"}, {"store-settings", "store-settings", "store_setting"}, {"payment-wallets", "payment-wallets", "payment_wallet"}, {"store-packages", "store-packages", "store_package"}, {"store-accounts", "store-accounts", "store_account"}, {"orders", "orders", "order"}, {"releases", "releases", "release"}} {
 			if i >= 7 && !storeEnabled {
 				continue
 			}

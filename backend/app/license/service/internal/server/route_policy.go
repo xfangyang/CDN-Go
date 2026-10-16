@@ -23,6 +23,7 @@ func newRouteRegistry(clients ...bool) (*routepolicy.Registry, error) {
 	}
 	if len(clients) > 2 && clients[2] {
 		routes = append(routes, storeRoutes()...)
+		routes = append(routes, releaseRoutes()...)
 	}
 	return routepolicy.New(routes)
 }

@@ -14,7 +14,7 @@ import (
 )
 
 // Authenticate and authorize before the generated JSON decoder. / 在框架解析正文前校验身份和权限。
-func sellerFilter(next http.Handler, router *mux.Router, registry *routepolicy.Registry, s *service.SellerServices, source SourceIPPolicy) http.Handler {
+func sellerFilter(next http.Handler, router *mux.Router, registry *routepolicy.Registry, s *service.SellerServices, source SourceIPPolicy, releases ...*service.ReleaseServices) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !strings.HasPrefix(r.URL.Path, "/license/admin/") {
 			next.ServeHTTP(w, r)
@@ -81,7 +81,11 @@ func sellerFilter(next http.Handler, router *mux.Router, registry *routepolicy.R
 			}
 			ctx = auth.WithPrincipal(ctx, p)
 		}
-		r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
+		limit := int64(1 << 20)
+		if r.URL.Path == uploadPath && len(releases) == 1 {
+			limit = releaseUploadLimit(releases[0])
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, limit)
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }

@@ -37,7 +37,7 @@ type StoreSettingServiceHTTPServer interface {
 func RegisterStoreSettingServiceHTTPServer(s *http.Server, srv StoreSettingServiceHTTPServer) {
 	r := s.Route("/")
 	r.GET("/license/admin/v1/store-settings/mail-deliveries", _StoreSettingService_ListMail0_HTTP_Handler(srv))
-	r.GET("/license/admin/v1/store-settings", _StoreSettingService_Get4_HTTP_Handler(srv))
+	r.GET("/license/admin/v1/store-settings", _StoreSettingService_Get5_HTTP_Handler(srv))
 	r.PUT("/license/admin/v1/store-settings", _StoreSettingService_Save0_HTTP_Handler(srv))
 	r.POST("/license/admin/v1/store-settings/test-mail", _StoreSettingService_TestMail0_HTTP_Handler(srv))
 }
@@ -61,7 +61,7 @@ func _StoreSettingService_ListMail0_HTTP_Handler(srv StoreSettingServiceHTTPServ
 	}
 }
 
-func _StoreSettingService_Get4_HTTP_Handler(srv StoreSettingServiceHTTPServer) func(ctx http.Context) error {
+func _StoreSettingService_Get5_HTTP_Handler(srv StoreSettingServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in emptypb.Empty
 		if err := ctx.BindQuery(&in); err != nil {
@@ -201,11 +201,11 @@ type StoreAccountServiceHTTPServer interface {
 
 func RegisterStoreAccountServiceHTTPServer(s *http.Server, srv StoreAccountServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/license/admin/v1/store-accounts", _StoreAccountService_List9_HTTP_Handler(srv))
+	r.GET("/license/admin/v1/store-accounts", _StoreAccountService_List10_HTTP_Handler(srv))
 	r.POST("/license/admin/v1/store-accounts/{id}/customer", _StoreAccountService_LinkCustomer0_HTTP_Handler(srv))
 }
 
-func _StoreAccountService_List9_HTTP_Handler(srv StoreAccountServiceHTTPServer) func(ctx http.Context) error {
+func _StoreAccountService_List10_HTTP_Handler(srv StoreAccountServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {

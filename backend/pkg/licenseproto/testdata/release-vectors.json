@@ -1,0 +1,26 @@
+{
+  "provenance": "M1-07 Python stdlib + OpenSSL Ed25519; test-only labels",
+  "seed_label": "CDN-GO TEST ONLY M1-07 RELEASE SEED; NEVER USE IN PRODUCTION",
+  "public_key_hex": "a680de5c80099f2a2693389e808e0eab897de2ea3cae7c06fb5f8d6443e71623",
+  "manifest": {
+    "schema": "v1",
+    "version": "0.0.0-test-only",
+    "channel": "trial",
+    "published_at": "2026-10-16T00:00:00Z",
+    "minimum_upgrade_version": "0.0.0",
+    "files": [
+      {
+        "name": "install-master.sh",
+        "sha256": "92b67faee70c8a307b17cc07d32dcc6cdb7b53b874c78ebdf40f935b10421dee",
+        "size": 29
+      },
+      {
+        "name": "test-only-master.tar.gz",
+        "sha256": "5230c14773f4af85e4ff0910f6ad26386e5c50bf630e8502254003d60e92a648",
+        "size": 39
+      }
+    ]
+  },
+  "canonical": "{\"channel\":\"trial\",\"files\":[{\"name\":\"install-master.sh\",\"sha256\":\"92b67faee70c8a307b17cc07d32dcc6cdb7b53b874c78ebdf40f935b10421dee\",\"size\":29},{\"name\":\"test-only-master.tar.gz\",\"sha256\":\"5230c14773f4af85e4ff0910f6ad26386e5c50bf630e8502254003d60e92a648\",\"size\":39}],\"minimum_upgrade_version\":\"0.0.0\",\"published_at\":\"2026-10-16T00:00:00Z\",\"schema\":\"v1\",\"version\":\"0.0.0-test-only\"}",
+  "signature": "KXxB4PFhAH6iMLeX0Y86IUU5yEpHDy3YUr0SK_NZ3JivYWG5rbFGrPEAa_B1PTxvCPTUyZab-A7POn46iqa7CQ"
+}

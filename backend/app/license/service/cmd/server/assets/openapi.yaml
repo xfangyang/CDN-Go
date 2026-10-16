@@ -1184,6 +1184,119 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ListPermissionResponse'
+    /license/admin/v1/releases:
+        get:
+            tags:
+                - ReleaseService
+            operationId: ReleaseService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListReleaseResponse'
+    /license/admin/v1/releases/upload:
+        post:
+            tags:
+                - ReleaseUploadService
+            operationId: ReleaseUploadService_Upload
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UploadReleaseRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Release'
+    /license/admin/v1/releases/{id}:
+        get:
+            tags:
+                - ReleaseService
+            operationId: ReleaseService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Release'
     /license/admin/v1/roles:
         get:
             tags:
@@ -1813,6 +1926,81 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/GrantResponse'
+    /license/client/v1/download-token:
+        post:
+            tags:
+                - DownloadService
+            operationId: DownloadService_Token
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DownloadTokenRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/DownloadTokenResponse'
+    /license/client/v1/releases/{id}/manifest:
+        get:
+            tags:
+                - DownloadService
+            operationId: DownloadService_Manifest
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Release'
+    /license/download/v1/releases/{id}/files/{name}:
+        get:
+            tags:
+                - FileDownloadService
+            operationId: FileDownloadService_File
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: name
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        '*/*': {}
+        head:
+            tags:
+                - FileDownloadService
+            operationId: FileDownloadService_Head
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: name
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: Verified file headers; no body
     /license/store/v1/auth/email-code:
         post:
             tags:
@@ -2331,6 +2519,83 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Order'
+    /license/store/v1/releases:
+        get:
+            tags:
+                - DownloadService
+            operationId: DownloadService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListReleaseResponse'
 components:
     schemas:
         ActivateRequest:
@@ -2508,6 +2773,21 @@ components:
                 updatedAt:
                     type: string
                     format: date-time
+        DownloadTokenRequest:
+            type: object
+            properties:
+                releaseId:
+                    type: string
+                activationCode:
+                    type: string
+        DownloadTokenResponse:
+            type: object
+            properties:
+                token:
+                    type: string
+                expiresAt:
+                    type: string
+                    format: date-time
         GetOrderRequest:
             type: object
             properties:
@@ -2678,6 +2958,15 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/Permission'
+                total:
+                    type: string
+        ListReleaseResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Release'
                 total:
                     type: string
         ListRoleResponse:
@@ -2863,6 +3152,37 @@ components:
                 code:
                     type: string
                 name:
+                    type: string
+        Release:
+            type: object
+            properties:
+                id:
+                    type: string
+                version:
+                    type: string
+                channel:
+                    type: string
+                publishedAt:
+                    type: string
+                    format: date-time
+                minimumUpgradeVersion:
+                    type: string
+                files:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ReleaseFile'
+                signedManifest:
+                    type: string
+                signingKeyId:
+                    type: string
+        ReleaseFile:
+            type: object
+            properties:
+                name:
+                    type: string
+                sha256:
+                    type: string
+                size:
                     type: string
         ReviewOrderRequest:
             type: object
@@ -3243,11 +3563,20 @@ components:
                     format: field-mask
                 revision:
                     type: string
+        UploadReleaseRequest:
+            type: object
+            properties:
+                signedManifest:
+                    type: string
+            description: The HTTP upload is multipart, handled before the protobuf JSON decoder. / 上传由专用流式文件处理器处理。
 tags:
     - name: ChangeLogService
     - name: CheckEventService
     - name: ClientService
     - name: CustomerService
+    - name: DownloadService
+    - name: DownloadService
+    - name: FileDownloadService
     - name: HealthService
       description: HealthService 只报告授权中心进程健康，不代表业务授权可用。 / HealthService reports process health, not licensing readiness.
     - name: LicenseService
@@ -3256,6 +3585,8 @@ tags:
     - name: OverviewService
     - name: PaymentWalletService
     - name: PermissionService
+    - name: ReleaseService
+    - name: ReleaseUploadService
     - name: SelfService
     - name: SellerAuthService
     - name: StoreAccountService

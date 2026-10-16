@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"crypto/ed25519"
 	"os"
 	"strings"
 	"time"
@@ -50,6 +51,20 @@ func initLicenseAPI(ctx *bootstrap.Context, cfg *conf.Bootstrap, repositories *d
 			ctx.GetLogger().Error(ctx.Context(), "close license Redis", "error", err)
 		}
 	}
+	releases, closeReleases, err := releaseServices(repositories, key.Public().(ed25519.PublicKey), func(err error) {
+		ctx.GetLogger().Error(ctx.Context(), "license release operation failed", "error", err)
+	})
+	if err != nil {
+		cleanup()
+		return nil, nil, err
+	}
+	baseCleanup := cleanup
+	cleanup = func() {
+		if err := closeReleases(); err != nil {
+			ctx.GetLogger().Error(ctx.Context(), "close release storage", "error", err)
+		}
+		baseCleanup()
+	}
 	client := biz.NewClient(data.NewClientRepo(repositories), func(g licenseproto.Grant) (licenseproto.SignedGrant, error) { return licenseproto.SignGrant(g, key) }, data.NewNonceRepo(redisClient), time.Now)
 	clientService := service.NewClientService(client, func(err error) { ctx.GetLogger().Error(ctx.Context(), "license client operation failed", "error", err) })
 	adminRepo := data.NewAdminRepo(repositories)
@@ -69,6 +84,10 @@ func initLicenseAPI(ctx *bootstrap.Context, cfg *conf.Bootstrap, repositories *d
 	}
 	defer clear(sessionKey)
 	if err = adminRepo.InitializeStore(ctx.Context(), registry); err != nil {
+		cleanup()
+		return nil, nil, err
+	}
+	if err = adminRepo.InitializeReleases(ctx.Context(), registry); err != nil {
 		cleanup()
 		return nil, nil, err
 	}
@@ -156,7 +175,7 @@ func initLicenseAPI(ctx *bootstrap.Context, cfg *conf.Bootstrap, repositories *d
 		}
 		return err
 	}}
-	httpServer, err := server.NewRestServer(ctx, service.NewHealthService(), assets.Web, server.ClientOptions{Service: clientService, Source: source, Seller: sellers, Store: store})
+	httpServer, err := server.NewRestServer(ctx, service.NewHealthService(), assets.Web, server.ClientOptions{Service: clientService, Source: source, Seller: sellers, Store: store, Releases: releases})
 	if err != nil {
 		enforcer.Close()
 		cleanup()

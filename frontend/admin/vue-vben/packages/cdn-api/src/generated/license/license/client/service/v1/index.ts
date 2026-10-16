@@ -97,8 +97,191 @@ export type licenseservicev1_CheckRequest = {
   siteCount: string | undefined;
 };
 
+export interface DownloadService {
+  Token(
+    request: licenseservicev1_DownloadTokenRequest,
+  ): Promise<licenseservicev1_DownloadTokenResponse>;
+  Manifest(
+    request: licenseservicev1_GetReleaseRequest,
+  ): Promise<licenseservicev1_Release>;
+}
+
+export function createDownloadServiceClient(
+  transport: ClientTransport,
+): DownloadService {
+  return {
+    Token(request) {
+      const path = `/license/client/v1/download-token`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'DownloadService',
+        method: 'Token',
+      }) as Promise<licenseservicev1_DownloadTokenResponse>;
+    },
+    Manifest(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/license/client/v1/releases/${request.id}/manifest`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'DownloadService',
+        method: 'Manifest',
+      }) as Promise<licenseservicev1_Release>;
+    },
+  };
+}
+export type licenseservicev1_DownloadTokenRequest = {
+  activationCode: string | undefined;
+  releaseId: string | undefined;
+};
+
+export type licenseservicev1_DownloadTokenResponse = {
+  expiresAt: undefined | wellKnownTimestamp;
+  token: string | undefined;
+};
+
+// Encoded using RFC 3339, where generated output will always be Z-normalized
+// and uses 0, 3, 6 or 9 fractional digits.
+// Offsets other than "Z" are also accepted.
+type wellKnownTimestamp = string;
+
+export type licenseservicev1_GetReleaseRequest = {
+  id: string | undefined;
+};
+
+export type licenseservicev1_Release = {
+  channel: string | undefined;
+  files: licenseservicev1_ReleaseFile[] | undefined;
+  id: string | undefined;
+  minimumUpgradeVersion: string | undefined;
+  publishedAt: undefined | wellKnownTimestamp;
+  signedManifest: string | undefined;
+  signingKeyId: string | undefined;
+  version: string | undefined;
+};
+
+export type licenseservicev1_ReleaseFile = {
+  name: string | undefined;
+  sha256: string | undefined;
+  size: string | undefined;
+};
+
+export interface FileDownloadService {
+  File(
+    request: licenseservicev1_GetReleaseFileRequest,
+  ): Promise<googleapi_HttpBody>;
+  Head(
+    request: licenseservicev1_GetReleaseFileRequest,
+  ): Promise<googleapi_HttpBody>;
+}
+
+export function createFileDownloadServiceClient(
+  transport: ClientTransport,
+): FileDownloadService {
+  return {
+    File(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      if (request.name === undefined || request.name === null) {
+        throw new Error('missing required field request.name');
+      }
+      const path = `/license/download/v1/releases/${request.id}/files/${request.name}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'FileDownloadService',
+        method: 'File',
+      }) as Promise<googleapi_HttpBody>;
+    },
+    Head(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      if (request.name === undefined || request.name === null) {
+        throw new Error('missing required field request.name');
+      }
+      const path = `/license/download/v1/releases/${request.id}/files/${request.name}`;
+      const body = null;
+      return transport.unary(path, 'HEAD', body, {
+        service: 'FileDownloadService',
+        method: 'Head',
+      }) as Promise<googleapi_HttpBody>;
+    },
+  };
+}
+export type licenseservicev1_GetReleaseFileRequest = {
+  id: string | undefined;
+  name: string | undefined;
+};
+
+// Message that represents an arbitrary HTTP body. It should only be used for
+// payload formats that can't be represented as JSON, such as raw binary or
+// an HTML page.
+//
+//
+// This message can be used both in streaming and non-streaming API methods in
+// the request as well as the response.
+//
+// It can be used as a top-level request field, which is convenient if one
+// wants to extract parameters from either the URL or HTTP template into the
+// request fields and also want access to the raw HTTP body.
+//
+// Example:
+//
+// message GetResourceRequest {
+// // A unique request id.
+// string request_id = 1;
+//
+// // The raw HTTP body is bound to this field.
+// google.api.HttpBody http_body = 2;
+//
+// }
+//
+// service ResourceService {
+// rpc GetResource(GetResourceRequest)
+// returns (google.api.HttpBody);
+// rpc UpdateResource(google.api.HttpBody)
+// returns (google.protobuf.Empty);
+//
+// }
+//
+// Example with streaming methods:
+//
+// service CaldavService {
+// rpc GetCalendar(stream google.api.HttpBody)
+// returns (stream google.api.HttpBody);
+// rpc UpdateCalendar(stream google.api.HttpBody)
+// returns (stream google.api.HttpBody);
+//
+// }
+//
+// Use of this type only changes how the request and response bodies are
+// handled, all other features will continue to work unchanged.
+export type googleapi_HttpBody = {
+  // The HTTP Content-Type header value specifying the content type of the body.
+  contentType: string | undefined;
+  // The HTTP request/response body as raw binary.
+  data: string | undefined;
+  // Application specific response metadata. Must be set in the first response
+  // for streaming APIs.
+  extensions: undefined | wellKnownAny[];
+};
+
+// If the Any contains a value that has a special JSON mapping,
+// it will be converted as follows:
+// {"@type": xxx, "value": yyy}.
+// Otherwise, the value will be converted into a JSON object,
+// and the "@type" field will be inserted to indicate the actual data type.
+interface wellKnownAny {
+  '@type': string;
+  [key: string]: unknown;
+}
+
 export class ApiClient {
   private _clientService?: ClientService;
+  private _downloadService?: DownloadService;
+  private _fileDownloadService?: FileDownloadService;
   private readonly _transport: ClientTransport;
 
   constructor(transport: ClientTransport) {
@@ -107,6 +290,14 @@ export class ApiClient {
 
   get clientService(): ClientService {
     return this._clientService ??= createClientServiceClient(this._transport);
+  }
+
+  get downloadService(): DownloadService {
+    return this._downloadService ??= createDownloadServiceClient(this._transport);
+  }
+
+  get fileDownloadService(): FileDownloadService {
+    return this._fileDownloadService ??= createFileDownloadServiceClient(this._transport);
   }
 }
 

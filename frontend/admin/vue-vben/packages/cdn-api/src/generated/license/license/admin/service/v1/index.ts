@@ -1683,6 +1683,151 @@ export type licenseservicev1_UpdateSellerAccountRequest = {
   revision: string | undefined;
 };
 
+export interface ReleaseService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<licenseservicev1_ListReleaseResponse>;
+  Get(
+    request: licenseservicev1_GetReleaseRequest,
+  ): Promise<licenseservicev1_Release>;
+}
+
+export function createReleaseServiceClient(
+  transport: ClientTransport,
+): ReleaseService {
+  return {
+    List(request) {
+      const path = `/license/admin/v1/releases`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'ReleaseService',
+        method: 'List',
+      }) as Promise<licenseservicev1_ListReleaseResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/license/admin/v1/releases/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'ReleaseService',
+        method: 'Get',
+      }) as Promise<licenseservicev1_Release>;
+    },
+  };
+}
+export type licenseservicev1_ListReleaseResponse = {
+  items: licenseservicev1_Release[] | undefined;
+  total: string | undefined;
+};
+
+export type licenseservicev1_Release = {
+  channel: string | undefined;
+  files: licenseservicev1_ReleaseFile[] | undefined;
+  id: string | undefined;
+  minimumUpgradeVersion: string | undefined;
+  publishedAt: undefined | wellKnownTimestamp;
+  signedManifest: string | undefined;
+  signingKeyId: string | undefined;
+  version: string | undefined;
+};
+
+export type licenseservicev1_ReleaseFile = {
+  name: string | undefined;
+  sha256: string | undefined;
+  size: string | undefined;
+};
+
+export type licenseservicev1_GetReleaseRequest = {
+  id: string | undefined;
+};
+
+export interface ReleaseUploadService {
+  Upload(
+    request: licenseservicev1_UploadReleaseRequest,
+  ): Promise<licenseservicev1_Release>;
+}
+
+export function createReleaseUploadServiceClient(
+  transport: ClientTransport,
+): ReleaseUploadService {
+  return {
+    Upload(request) {
+      const path = `/license/admin/v1/releases/upload`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'ReleaseUploadService',
+        method: 'Upload',
+      }) as Promise<licenseservicev1_Release>;
+    },
+  };
+}
+// The HTTP upload is multipart, handled before the protobuf JSON decoder. / 上传由专用流式文件处理器处理。
+export type licenseservicev1_UploadReleaseRequest = {
+  signedManifest: string | undefined;
+};
+
 export interface StorePackageService {
   List(
     request: pagination_PagingRequest,
@@ -2247,6 +2392,8 @@ export class ApiClient {
   private _overviewService?: OverviewService;
   private _paymentWalletService?: PaymentWalletService;
   private _permissionService?: PermissionService;
+  private _releaseService?: ReleaseService;
+  private _releaseUploadService?: ReleaseUploadService;
   private _sellerAuthService?: SellerAuthService;
   private _storeAccountService?: StoreAccountService;
   private _storePackageService?: StorePackageService;
@@ -2296,6 +2443,14 @@ export class ApiClient {
 
   get permissionService(): PermissionService {
     return this._permissionService ??= createPermissionServiceClient(this._transport);
+  }
+
+  get releaseService(): ReleaseService {
+    return this._releaseService ??= createReleaseServiceClient(this._transport);
+  }
+
+  get releaseUploadService(): ReleaseUploadService {
+    return this._releaseUploadService ??= createReleaseUploadServiceClient(this._transport);
   }
 
   get sellerAuthService(): SellerAuthService {

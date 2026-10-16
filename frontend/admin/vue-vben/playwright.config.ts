@@ -22,6 +22,7 @@ export default defineConfig({
         '**/m1-license-auth.spec.ts',
         '**/m1-license-admin.spec.ts',
         '**/m1-license-store.spec.ts',
+        '**/m1-license-download.spec.ts',
       ],
       use: {
         ...devices['Desktop Chrome'],

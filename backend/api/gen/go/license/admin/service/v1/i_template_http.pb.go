@@ -35,13 +35,13 @@ type TemplateServiceHTTPServer interface {
 
 func RegisterTemplateServiceHTTPServer(s *http.Server, srv TemplateServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/license/admin/v1/templates", _TemplateService_List10_HTTP_Handler(srv))
-	r.GET("/license/admin/v1/templates/{id}", _TemplateService_Get5_HTTP_Handler(srv))
+	r.GET("/license/admin/v1/templates", _TemplateService_List11_HTTP_Handler(srv))
+	r.GET("/license/admin/v1/templates/{id}", _TemplateService_Get6_HTTP_Handler(srv))
 	r.POST("/license/admin/v1/templates", _TemplateService_Create4_HTTP_Handler(srv))
 	r.PUT("/license/admin/v1/templates/{id}", _TemplateService_Update3_HTTP_Handler(srv))
 }
 
-func _TemplateService_List10_HTTP_Handler(srv TemplateServiceHTTPServer) func(ctx http.Context) error {
+func _TemplateService_List11_HTTP_Handler(srv TemplateServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -60,7 +60,7 @@ func _TemplateService_List10_HTTP_Handler(srv TemplateServiceHTTPServer) func(ct
 	}
 }
 
-func _TemplateService_Get5_HTTP_Handler(srv TemplateServiceHTTPServer) func(ctx http.Context) error {
+func _TemplateService_Get6_HTTP_Handler(srv TemplateServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.GetTemplateRequest
 		if err := ctx.BindQuery(&in); err != nil {

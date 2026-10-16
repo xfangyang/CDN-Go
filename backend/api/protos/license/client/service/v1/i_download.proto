@@ -1,0 +1,32 @@
+syntax = "proto3";
+package license.client.service.v1;
+import "google/api/annotations.proto";
+import "license/service/v1/release.proto";
+import "google/api/httpbody.proto";
+import "gnostic/openapi/v3/annotations.proto";
+// The pinned OpenAPI generator omits custom HTTP verbs; keep HEAD in the proto source.
+option (gnostic.openapi.v3.document) = {
+  paths: {path: {name: "/license/download/v1/releases/{id}/files/{name}" value: {
+    head: {operation_id: "FileDownloadService_Head" tags: "FileDownloadService"
+      parameters: {parameter: {name: "id" in: "path" required: true schema: {schema: {type: "string"}}}}
+      parameters: {parameter: {name: "name" in: "path" required: true schema: {schema: {type: "string"}}}}
+      responses: {response_or_reference: {name: "200" value: {response: {description: "Verified file headers; no body"}}}}
+    }
+  }}}
+};
+service DownloadService {
+  rpc Token(license.service.v1.DownloadTokenRequest) returns (license.service.v1.DownloadTokenResponse) {
+    option (google.api.http) = {post: "/license/client/v1/download-token" body: "*"};
+  }
+  rpc Manifest(license.service.v1.GetReleaseRequest) returns (license.service.v1.Release) {
+    option (google.api.http) = {get: "/license/client/v1/releases/{id}/manifest"};
+  }
+}
+service FileDownloadService {
+  rpc File(license.service.v1.GetReleaseFileRequest) returns (google.api.HttpBody) {
+    option (google.api.http) = {get: "/license/download/v1/releases/{id}/files/{name}"};
+  }
+  rpc Head(license.service.v1.GetReleaseFileRequest) returns (google.api.HttpBody) {
+    option (google.api.http) = {custom: {kind: "HEAD" path: "/license/download/v1/releases/{id}/files/{name}"}};
+  }
+}

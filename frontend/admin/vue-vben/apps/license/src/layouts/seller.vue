@@ -19,6 +19,7 @@ const pages = [
   ['store-packages', 'store_package'],
   ['store-accounts', 'store_account'],
   ['orders', 'order'],
+  ['releases', 'release'],
 ];
 async function logout() {
   try {

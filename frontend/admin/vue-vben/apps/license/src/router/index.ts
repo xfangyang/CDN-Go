@@ -18,6 +18,7 @@ export const router = createRouter({
       meta: { store: true, title: 'store.brand' },
       children: [
         { path: '', redirect: '/account/orders' },
+        { path: 'downloads', component: () => import('#/views/releases.vue') },
         {
           path: 'purchase',
           component: () => import('#/views/account/purchase.vue'),
@@ -44,6 +45,11 @@ export const router = createRouter({
       meta: { seller: true, title: 'seller.brand' },
       children: [
         { path: '', redirect: '/seller/overview' },
+        {
+          path: 'releases',
+          component: () => import('#/views/releases.vue'),
+          props: { seller: true },
+        },
         {
           path: 'overview',
           component: () => import('#/views/seller/overview/index.vue'),

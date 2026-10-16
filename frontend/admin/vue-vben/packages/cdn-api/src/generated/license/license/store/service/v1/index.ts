@@ -573,6 +573,108 @@ export type licenseservicev1_PaymentWallet = {
   revision: string | undefined;
 };
 
+export interface DownloadService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<licenseservicev1_ListReleaseResponse>;
+}
+
+export function createDownloadServiceClient(
+  transport: ClientTransport,
+): DownloadService {
+  return {
+    List(request) {
+      const path = `/license/store/v1/releases`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'DownloadService',
+        method: 'List',
+      }) as Promise<licenseservicev1_ListReleaseResponse>;
+    },
+  };
+}
+export type licenseservicev1_ListReleaseResponse = {
+  items: licenseservicev1_Release[] | undefined;
+  total: string | undefined;
+};
+
+export type licenseservicev1_Release = {
+  channel: string | undefined;
+  files: licenseservicev1_ReleaseFile[] | undefined;
+  id: string | undefined;
+  minimumUpgradeVersion: string | undefined;
+  publishedAt: undefined | wellKnownTimestamp;
+  signedManifest: string | undefined;
+  signingKeyId: string | undefined;
+  version: string | undefined;
+};
+
+export type licenseservicev1_ReleaseFile = {
+  name: string | undefined;
+  sha256: string | undefined;
+  size: string | undefined;
+};
+
 export interface StoreOrderService {
   List(
     request: pagination_PagingRequest,
@@ -866,6 +968,7 @@ export type licenseservicev1_ChangeLicenseIPRequest = {
 };
 
 export class ApiClient {
+  private _downloadService?: DownloadService;
   private _selfService?: SelfService;
   private _storeAuthService?: StoreAuthService;
   private _storeCatalogService?: StoreCatalogService;
@@ -875,6 +978,10 @@ export class ApiClient {
 
   constructor(transport: ClientTransport) {
     this._transport = transport;
+  }
+
+  get downloadService(): DownloadService {
+    return this._downloadService ??= createDownloadServiceClient(this._transport);
   }
 
   get selfService(): SelfService {

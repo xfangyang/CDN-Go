@@ -1,0 +1,18 @@
+syntax = "proto3";
+package license.admin.service.v1;
+import "google/api/annotations.proto";
+import "license/service/v1/release.proto";
+import "pagination/v1/pagination.proto";
+service ReleaseService {
+  rpc List(pagination.PagingRequest) returns (license.service.v1.ListReleaseResponse) {
+    option (google.api.http) = {get: "/license/admin/v1/releases"};
+  }
+  rpc Get(license.service.v1.GetReleaseRequest) returns (license.service.v1.Release) {
+    option (google.api.http) = {get: "/license/admin/v1/releases/{id}"};
+  }
+}
+service ReleaseUploadService {
+  rpc Upload(license.service.v1.UploadReleaseRequest) returns (license.service.v1.Release) {
+    option (google.api.http) = {post: "/license/admin/v1/releases/upload" body: "*"};
+  }
+}

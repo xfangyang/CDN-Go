@@ -33,12 +33,12 @@ type StorePackageServiceHTTPServer interface {
 
 func RegisterStorePackageServiceHTTPServer(s *http.Server, srv StorePackageServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/license/admin/v1/store-packages", _StorePackageService_List8_HTTP_Handler(srv))
+	r.GET("/license/admin/v1/store-packages", _StorePackageService_List9_HTTP_Handler(srv))
 	r.POST("/license/admin/v1/store-packages", _StorePackageService_Create3_HTTP_Handler(srv))
 	r.PUT("/license/admin/v1/store-packages/{id}", _StorePackageService_Update2_HTTP_Handler(srv))
 }
 
-func _StorePackageService_List8_HTTP_Handler(srv StorePackageServiceHTTPServer) func(ctx http.Context) error {
+func _StorePackageService_List9_HTTP_Handler(srv StorePackageServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {

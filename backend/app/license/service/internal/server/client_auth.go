@@ -16,10 +16,11 @@ import (
 )
 
 type ClientOptions struct {
-	Seller  *service.SellerServices
-	Store   *service.StoreServices
-	Service *service.ClientService
-	Source  SourceIPPolicy
+	Seller   *service.SellerServices
+	Store    *service.StoreServices
+	Releases *service.ReleaseServices
+	Service  *service.ClientService
+	Source   SourceIPPolicy
 }
 
 const activatePath = "/license/client/v1/activate"

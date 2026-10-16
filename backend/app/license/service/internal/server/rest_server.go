@@ -71,6 +71,11 @@ func NewRestServer(ctx *bootstrap.Context, health *service.HealthService, source
 	}
 	if store {
 		s := clients[0].Store
+		releases := clients[0].Releases
+		licensev1.RegisterReleaseServiceHTTPServer(server, &service.ReleaseService{S: releases})
+		storev1.RegisterDownloadServiceHTTPServer(server, &service.StoreDownloadService{S: releases})
+		clientv1.RegisterDownloadServiceHTTPServer(server, &service.DownloadService{S: releases})
+		mountDownloads(server, releases)
 		storev1.RegisterStoreAuthServiceHTTPServer(server, &service.StoreAuthService{S: s})
 		storev1.RegisterStoreCatalogServiceHTTPServer(server, &service.StoreCatalogService{S: s})
 		storev1.RegisterStoreOrderServiceHTTPServer(server, &service.StoreOrderService{S: s})
@@ -90,13 +95,16 @@ func NewRestServer(ctx *bootstrap.Context, health *service.HealthService, source
 	}
 	router := server.Handler.(*portalHTTPHandler).router
 	if seller {
-		server.Handler = sellerFilter(server.Handler, router, registry, clients[0].Seller, clients[0].Source)
+		server.Handler = sellerFilter(server.Handler, router, registry, clients[0].Seller, clients[0].Source, clients[0].Releases)
 	}
 	if store {
 		server.Handler = storeFilter(server.Handler, router, registry, clients[0].Store, clients[0].Source)
 	}
 	if len(clients) == 1 {
 		server.Handler = clientFilter(server.Handler, clients[0])
+		if store {
+			server.Handler = downloadFilter(server.Handler, clients[0].Source)
+		}
 	}
 	return server, nil
 }

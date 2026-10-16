@@ -107,6 +107,13 @@ INSERT INTO public.cdn_schema_migrations VALUES (1, '0001_test_only_master.sql',
 	require.NoError(t, missingCtx.Err())
 	missingCancel()
 	env = append(env, "CDN_LICENSE_INITIAL_ADMIN_FILE="+filepath.Join(t.TempDir(), "test-only-initial-admin.txt"), "CDN_LICENSE_SIGNING_KEY_FILE="+signingFile, "CDN_LICENSE_ENV=development", "CDN_LICENSE_ALLOW_INSECURE_HTTP=true")
+	_, releaseKey, err := ed25519.GenerateKey(rand.Reader)
+	require.NoError(t, err)
+	releaseDER, err := x509.MarshalPKCS8PrivateKey(releaseKey)
+	require.NoError(t, err)
+	releaseFile := filepath.Join(t.TempDir(), "test-only-release.pem")
+	require.NoError(t, os.WriteFile(releaseFile, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: releaseDER}), 0600))
+	env = append(env, "CDN_LICENSE_RELEASE_KEY_FILE="+releaseFile, "CDN_LICENSE_RELEASE_DIR="+t.TempDir())
 	env = append(env, "CDN_LICENSE_TASK_REDIS_URI="+licenseProcessQueue(t, ctx))
 
 	process := startLicenseTestProcess(t, ctx, env, binary, "api", "--conf", configDir)
