@@ -13,6 +13,7 @@ import { $t } from '#/locales';
 const id = ref('');
 const auth = useSellerAuth();
 const error = ref(false);
+const empty = ref(false);
 const [Grid, grid] = useVbenVxeGrid({
   gridOptions: {
     height: 'auto',
@@ -37,12 +38,14 @@ const [Grid, grid] = useVbenVxeGrid({
         }) => {
           error.value = false;
           try {
-            return await sellerApi.storeAccountService.List(
+            const result = await sellerApi.storeAccountService.List(
               new PaginationQuery({
                 paging: { page: page.currentPage, pageSize: page.pageSize },
                 orderBy: ['-id'],
               }).toRawParams(),
             );
+            empty.value = !result.items?.length;
+            return result;
           } catch (error_) {
             console.error('[StoreAccounts]', error_);
             error.value = true;
@@ -100,7 +103,26 @@ async function link(account: string) {
       :title="$t('seller.store-accounts')"
       data-testid="seller-store-accounts"
     >
-      <a-alert v-if="error" type="error" :message="$t('seller.failed')" />
+      <a-button data-testid="seller-refresh" @click="grid.reload()">
+        {{ $t('seller.refresh') }}
+      </a-button>
+      <a-alert
+        v-if="error"
+        type="error"
+        :message="$t('seller.failed')"
+        data-testid="seller-error"
+      >
+        <template #action>
+          <a-button @click="grid.reload()">
+            {{ $t('seller.retry') }}
+          </a-button>
+        </template>
+      </a-alert>
+      <a-empty
+        v-if="empty && !error"
+        :description="$t('seller.empty')"
+        data-testid="seller-empty"
+      />
       <Grid>
         <template #actions="{ row }">
           <a-popconfirm

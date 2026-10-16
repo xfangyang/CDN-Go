@@ -1,26 +1,14 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 
+import { preferences } from '@vben/preferences';
+
 import { sellerApi, useSellerAuth } from '#/api';
 import { $t, toggleLocale } from '#/locales';
+import { sellerPages } from '#/router/navigation';
 
 const store = useSellerAuth();
 const router = useRouter();
-const pages = [
-  ['overview', 'overview'],
-  ['customers', 'customer'],
-  ['templates', 'template'],
-  ['licenses', 'license'],
-  ['check-events', 'check_event'],
-  ['change-logs', 'change_log'],
-  ['permissions', 'permission'],
-  ['store-settings', 'store_setting'],
-  ['payment-wallets', 'payment_wallet'],
-  ['store-packages', 'store_package'],
-  ['store-accounts', 'store_account'],
-  ['orders', 'order'],
-  ['releases', 'release'],
-];
 async function logout() {
   try {
     await sellerApi.sellerAuthService.Logout({});
@@ -39,20 +27,31 @@ async function logout() {
     >
       <strong>{{ $t('seller.brand') }}</strong>
       <a-space wrap>
-        <template v-for="[path, module] in pages" :key="path">
+        <RouterLink to="/" data-testid="seller-nav-public">
+          {{ $t('portal.home') }}
+        </RouterLink>
+        <RouterLink to="/account" data-testid="seller-nav-store">
+          {{ $t('store.brand') }}
+        </RouterLink>
+        <template v-for="{ path, module } in sellerPages" :key="path">
           <RouterLink
             v-if="store.can(`cdn:license_${module}:read`)"
             :to="`/seller/${path}`"
+            :data-testid="`seller-nav-${path}`"
           >
             {{ $t(`seller.${path}`) }}
           </RouterLink>
         </template>
-        <a-button @click="toggleLocale">{{ $t('portal.language') }}</a-button>
+        <a-button data-testid="toggle-locale" @click="toggleLocale">
+          {{ $t('portal.language') }}
+        </a-button>
         <a-button data-testid="seller-logout" @click="logout">
           {{ $t('seller.logout') }}
         </a-button>
       </a-space>
     </a-layout-header>
-    <a-layout-content><RouterView :key="$route.path" /></a-layout-content>
+    <a-layout-content>
+      <RouterView :key="`${$route.path}:${preferences.app.locale}`" />
+    </a-layout-content>
   </a-layout>
 </template>

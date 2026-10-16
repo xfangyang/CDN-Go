@@ -4,16 +4,21 @@ import { fileURLToPath } from 'node:url';
 
 import { expect, test } from '@playwright/test';
 
-const fixturePath = '**/__test__/portal-state';
+function fixturePath(project: string) {
+  // M1-08 replaces only the license demo adapter with its generated public API.
+  return project === 'license'
+    ? '**/license/store/v1/catalog/site'
+    : '**/__test__/portal-state';
+}
 
-test('M0-07 portal loading and empty states use the test adapter', async ({
+test('M0-07 portal loading and empty states use controlled responses', async ({
   page,
-}) => {
+}, testInfo) => {
   let releaseResponse: () => void = () => {};
   const waiting = new Promise<void>((resolve) => {
     releaseResponse = resolve;
   });
-  await page.route(fixturePath, async (route) => {
+  await page.route(fixturePath(testInfo.project.name), async (route) => {
     await waiting;
     await route.fulfill({ json: null });
   });
@@ -29,9 +34,9 @@ test('M0-07 portal loading and empty states use the test adapter', async ({
 
 test('M0-07 portal error retries successfully and navigation works', async ({
   page,
-}) => {
+}, testInfo) => {
   let attempts = 0;
-  await page.route(fixturePath, (route) => {
+  await page.route(fixturePath(testInfo.project.name), (route) => {
     attempts += 1;
     return route.fulfill(
       attempts === 1

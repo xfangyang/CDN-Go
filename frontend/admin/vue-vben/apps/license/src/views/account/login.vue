@@ -2,7 +2,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 
 import { ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
 
@@ -11,12 +11,14 @@ import { notification } from 'ant-design-vue';
 import { useVbenForm } from '#/adapter/form';
 import { storeApi, useStoreAuth } from '#/api';
 import { $t } from '#/locales';
+import { afterLoginPath } from '#/router/navigation';
 
 const mode = ref('login');
 const busy = ref(false);
 const error = ref(false);
 const ticket = ref('');
 const router = useRouter();
+const route = useRoute();
 const store = useStoreAuth();
 function schema(): VbenFormSchema[] {
   let fields = ['email', 'password'];
@@ -92,7 +94,7 @@ async function submit() {
       store.setToken(result.accessToken);
       await form.resetForm();
       ticket.value = '';
-      await router.replace('/account/orders');
+      await router.replace(afterLoginPath('store', route.query.redirect));
     } else {
       const request = {
         email: value.email,

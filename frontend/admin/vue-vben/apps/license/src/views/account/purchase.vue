@@ -13,6 +13,7 @@ import { $t } from '#/locales';
 const busy = ref(true);
 const error = ref(false);
 const empty = ref(false);
+const ready = ref(false);
 const key = ref(crypto.randomUUID());
 const route = useRoute();
 const router = useRouter();
@@ -20,6 +21,7 @@ const [Form, form] = useVbenForm({ showDefaultActions: false, schema: [] });
 async function load() {
   busy.value = true;
   error.value = false;
+  ready.value = false;
   try {
     const [p, w] = await Promise.all([
       storeApi.storeCatalogService.Packages({}),
@@ -68,6 +70,7 @@ async function load() {
         },
       ],
     });
+    ready.value = true;
   } catch (error_) {
     console.error('[StorePurchaseLoad]', error_);
     error.value = true;
@@ -79,6 +82,7 @@ async function submit() {
   const validation = await form.validate();
   if (!validation.valid) return;
   busy.value = true;
+  error.value = false;
   try {
     const v = await form.getValues();
     await createStoreOrder(
@@ -106,8 +110,13 @@ onMounted(load);
   <Page auto-content-height>
     <a-card :title="$t('store.purchase')" data-testid="store-purchase">
       <a-alert type="info" :message="$t('store.paymentRule')" class="mb-4" />
-      <a-spin v-if="busy" :spinning="true" />
-      <a-alert v-if="error" type="error" :message="$t('seller.failed')">
+      <a-spin v-if="busy" :spinning="true" data-testid="purchase-loading" />
+      <a-alert
+        v-if="error"
+        type="error"
+        :message="$t('seller.failed')"
+        data-testid="purchase-error"
+      >
         <template #action>
           <a-button @click="load">
             {{ $t('seller.retry') }}
@@ -119,7 +128,7 @@ onMounted(load);
         :description="$t('store.unavailable')"
         data-testid="store-unavailable"
       />
-      <Form />
+      <Form v-show="ready && !empty && !busy" />
       <a-popconfirm
         :ok-text="$t('seller.confirm')"
         :cancel-text="$t('seller.cancel')"
@@ -129,7 +138,7 @@ onMounted(load);
         <a-button
           type="primary"
           :loading="busy"
-          :disabled="empty"
+          :disabled="empty || !ready"
           data-testid="store-create-order"
         >
           {{ $t('store.createOrder') }}

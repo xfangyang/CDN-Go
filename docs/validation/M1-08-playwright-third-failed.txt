@@ -1,0 +1,160 @@
+[WebServer] (node:49959) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] $ cross-env NODE_OPTIONS=--max-old-space-size=8192 turbo build
+[WebServer] • turbo 2.10.12
+[WebServer] (node:50098) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] $ cross-env NODE_OPTIONS=--max-old-space-size=8192 turbo build
+[WebServer] • turbo 2.10.12
+[WebServer] [master api] [2026-10-16T16:36:27+08:00] CdnGo AdminService (pid:50235@ifangyangdeMac-mini.local)
+[WebServer] [master api]   Version: 1.0.0
+[WebServer] [master api]   AppId: admin-service
+[WebServer] [master api]   InstanceId: cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8u42tbbhus8eprnnpg
+[WebServer] [master api] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [master api] time=2026-10-16T16:36:28.235+08:00 level=INFO msg="[HTTP] server listening on: 127.0.0.1:7788" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8u42tbbhus8eprnnpg service.version=1.0.0 ts=2026-10-16T16:36:28+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [license api] [2026-10-16T16:36:30+08:00] CdnGo LicenseService (pid:50244@ifangyangdeMac-mini.local)
+[WebServer] [license api]   Version: 1.0.0
+[WebServer] [license api]   AppId: license-service
+[WebServer] [license api]   InstanceId: cdn-go-license-service-1.0.0@ifangyangdeMac-mini.local@db8u43lbbhus8h1rq3d0
+[WebServer] [license api] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [license api] time=2026-10-16T16:36:31.122+08:00 level=INFO msg="[HTTP] server listening on: 127.0.0.1:7790" service.id=license-service service.instance=cdn-go-license-service-1.0.0@ifangyangdeMac-mini.local@db8u43lbbhus8h1rq3d0 service.version=1.0.0 ts=2026-10-16T16:36:31+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [Vite user] (node:50256) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite user] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [Vite user] (node:50258) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite user] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [master task] [2026-10-16T16:36:31+08:00] CdnGo AdminService (pid:50251@ifangyangdeMac-mini.local)
+[WebServer] [master task]   Version: 1.0.0
+[WebServer] [master task]   AppId: admin-service
+[WebServer] [master task]   InstanceId: cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8u43tbbhus8ioja3fg
+[WebServer] [master task] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [license task] [2026-10-16T16:36:31+08:00] CdnGo LicenseService (pid:50252@ifangyangdeMac-mini.local)
+[WebServer] [license task]   Version: 1.0.0
+[WebServer] [license task]   AppId: license-service
+[WebServer] [license task]   InstanceId: cdn-go-license-service-1.0.0@ifangyangdeMac-mini.local@db8u43tbbhus8j4lc2qg
+[WebServer] [license task] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [license task] asynq: pid=50252 2026/10/16 08:36:31.989418 INFO: Starting processing
+[WebServer] [license task] asynq: pid=50252 2026/10/16 08:36:31.989519 INFO: Scheduler starting
+[WebServer] [license task] asynq: pid=50252 2026/10/16 08:36:31.989524 INFO: Scheduler timezone is set to UTC
+[WebServer] [master task] DEBUG msg=[asynq] [audit_log_archive]  registered an entry: id="c3c59cff-fa97-4ec3-b498-8a082beef3ce"
+[WebServer] [master task] DEBUG msg=[asynq] [notification_delivery_sweep]  registered an entry: id="5c34e851-592c-4d60-93a7-d59a684b6cc8"
+[WebServer] [master task] DEBUG msg=[asynq] [idempotency_cleanup]  registered an entry: id="eb9f5b8e-8cf6-4fcf-bde7-85bcd5c86383"
+[WebServer] [master task] asynq: pid=50251 2026/10/16 08:36:31.990590 INFO: Scheduler starting
+[WebServer] [master task] asynq: pid=50251 2026/10/16 08:36:31.990596 INFO: Scheduler timezone is set to Asia/Shanghai
+[WebServer] [master task] time=2026-10-16T16:36:31.990+08:00 level=INFO msg="[asynq] asynq server started" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8u43tbbhus8ioja3fg service.version=1.0.0 ts=2026-10-16T16:36:31+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-16T16:36:31.990+08:00 level=INFO msg="[asynq] Starting processing" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8u43tbbhus8ioja3fg service.version=1.0.0 ts=2026-10-16T16:36:31+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-16T16:36:31.990+08:00 level=INFO msg="[asynq] Send signal TSTP to stop processing new tasks" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8u43tbbhus8ioja3fg service.version=1.0.0 ts=2026-10-16T16:36:31+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-16T16:36:31.990+08:00 level=INFO msg="[asynq] Send signal TERM or INT to terminate the process" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8u43tbbhus8ioja3fg service.version=1.0.0 ts=2026-10-16T16:36:31+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [Vite user]
+[WebServer] [Vite user]   VITE v6.4.3   e2e   ready in 1725 ms
+[WebServer] [Vite user]
+[WebServer] [Vite user]   ➜  Local:   http://127.0.0.1:15667/
+[WebServer] [Vite license] (node:50265) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite license] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [Vite license] (node:50267) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite license] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [Vite license]
+[WebServer] [Vite license]   VITE v6.4.3   e2e   ready in 937 ms
+[WebServer] [Vite license]
+[WebServer] [Vite license]   ➜  Local:   http://127.0.0.1:15668/
+[WebServer] [Vite admin] (node:50274) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite admin] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [Vite admin] (node:50276) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite admin] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [Vite admin]
+[WebServer] [Vite admin]   VITE v6.4.3  ready in 939 ms
+[WebServer] [Vite admin]
+[WebServer] [Vite admin]   ➜  Local:   http://127.0.0.1:15666/admin/
+[WebServer] [Vite admin]   ➜  Vben Admin Docs: https://doc.vben.pro
+
+Running 3 tests using 1 worker
+
+(node:50284) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [license api] 2026/10/16 16:36:37 http: TLS handshake error from 127.0.0.1:58742: remote error: tls: unknown certificate
+[WebServer] [license api] 2026/10/16 16:36:37 http: TLS handshake error from 127.0.0.1:58744: remote error: tls: unknown certificate
+[WebServer] [Vite admin] 4:36:47 PM [vite] (client) page reload /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/apps/license/src/views/releases.vue
+[WebServer] [Vite user] 4:36:47 PM [vite] (client) page reload /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/apps/license/src/views/releases.vue
+[WebServer] [Vite license] 4:36:47 PM [vite] (client) hmr update /src/views/releases.vue, /@fs/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/packages/@core/base/design/src/css/global.css
+[WebServer] [license api] 2026/10/16 16:36:53 http: TLS handshake error from 127.0.0.1:58769: remote error: tls: unknown certificate
+[WebServer] [license api] 2026/10/16 16:36:53 http: TLS handshake error from 127.0.0.1:58771: remote error: tls: unknown certificate
+[WebServer] [license api] time=2026-10-16T16:37:05.485+08:00 level=ERROR msg="license release operation failed" service.id=license-service service.instance=cdn-go-license-service-1.0.0@ifangyangdeMac-mini.local@db8u43lbbhus8h1rq3d0 service.version=1.0.0 ts=2026-10-16T16:37:05+08:00 caller=logger@v0.1.3/adapter.go:130 error="context canceled"
+  ✘  1 [license-seller] › e2e/m1-license-download.spec.ts:163:1 › M1-08 full real customer journey, secret lifetime and signed controller recovery (37.4s)
+(node:50594) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [license api] 2026/10/16 16:37:15 http: TLS handshake error from 127.0.0.1:58855: remote error: tls: unknown certificate
+[WebServer] [license api] 2026/10/16 16:37:15 http: TLS handshake error from 127.0.0.1:58857: remote error: tls: unknown certificate
+  ✓  2 [license-seller] › e2e/m1-license-pages.spec.ts:8:1 › M1-08 authentication failures show loading, useful retry and real success (1.2s)
+[WebServer] [license api] 2026/10/16 16:37:16 http: TLS handshake error from 127.0.0.1:58860: remote error: tls: unknown certificate
+[WebServer] [license api] 2026/10/16 16:37:16 http: TLS handshake error from 127.0.0.1:58862: remote error: tls: unknown certificate
+  ✘  3 [license-seller] › e2e/m1-license-sessions.spec.ts:9:1 › M1-08 safe deep links, permission navigation, same-origin sessions and 401/503 recovery (561ms)
+[WebServer] [license task] asynq: pid=50252 2026/10/16 08:37:16.975902 INFO: Scheduler shutting down
+[WebServer] [license api] time=2026-10-16T16:37:16.975+08:00 level=INFO msg="[HTTP] server stopping" service.id=license-service service.instance=cdn-go-license-service-1.0.0@ifangyangdeMac-mini.local@db8u43lbbhus8h1rq3d0 service.version=1.0.0 ts=2026-10-16T16:37:16+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-16T16:37:16.974+08:00 level=INFO msg="[asynq] asynq server stopping..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8u43tbbhus8ioja3fg service.version=1.0.0 ts=2026-10-16T16:37:16+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] asynq: pid=50251 2026/10/16 08:37:16.974659 INFO: Scheduler shutting down
+[WebServer] [master task] time=2026-10-16T16:37:16.974+08:00 level=INFO msg="[asynq] Stopping processor" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8u43tbbhus8ioja3fg service.version=1.0.0 ts=2026-10-16T16:37:16+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master api] time=2026-10-16T16:37:16.974+08:00 level=INFO msg="[sse] server stopping..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8u42tbbhus8eprnnpg service.version=1.0.0 ts=2026-10-16T16:37:16+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master api] time=2026-10-16T16:37:16.974+08:00 level=INFO msg="[sse] server stopped." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8u42tbbhus8eprnnpg service.version=1.0.0 ts=2026-10-16T16:37:16+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master api] time=2026-10-16T16:37:16.974+08:00 level=INFO msg="[HTTP] server stopping" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8u42tbbhus8eprnnpg service.version=1.0.0 ts=2026-10-16T16:37:16+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] asynq: pid=50251 2026/10/16 08:37:16.983243 INFO: Scheduler stopped
+[WebServer] [master task] time=2026-10-16T16:37:16.983+08:00 level=INFO msg="[asynq] asynq scheduler stopped" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8u43tbbhus8ioja3fg service.version=1.0.0 ts=2026-10-16T16:37:16+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-16T16:37:16.983+08:00 level=INFO msg="[asynq] asynq server gracefully shutting down..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8u43tbbhus8ioja3fg service.version=1.0.0 ts=2026-10-16T16:37:16+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-16T16:37:16.983+08:00 level=INFO msg="[asynq] Starting graceful shutdown" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8u43tbbhus8ioja3fg service.version=1.0.0 ts=2026-10-16T16:37:16+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [license task] asynq: pid=50252 2026/10/16 08:37:16.986419 INFO: Scheduler stopped
+[WebServer] [license task] asynq: pid=50252 2026/10/16 08:37:16.986427 INFO: Starting graceful shutdown
+[WebServer] [master task] time=2026-10-16T16:37:17.674+08:00 level=INFO msg="[asynq] Processor stopped" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8u43tbbhus8ioja3fg service.version=1.0.0 ts=2026-10-16T16:37:17+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-16T16:37:17.674+08:00 level=INFO msg="[asynq] Waiting for all workers to finish..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8u43tbbhus8ioja3fg service.version=1.0.0 ts=2026-10-16T16:37:17+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-16T16:37:17.674+08:00 level=INFO msg="[asynq] All workers have finished" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8u43tbbhus8ioja3fg service.version=1.0.0 ts=2026-10-16T16:37:17+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-16T16:37:17.678+08:00 level=INFO msg="[asynq] Exiting" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8u43tbbhus8ioja3fg service.version=1.0.0 ts=2026-10-16T16:37:17+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-16T16:37:17.678+08:00 level=INFO msg="[asynq] asynq server gracefully stopped" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8u43tbbhus8ioja3fg service.version=1.0.0 ts=2026-10-16T16:37:17+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-16T16:37:17.678+08:00 level=INFO msg="[asynq] asynq server stopped successfully" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@db8u43tbbhus8ioja3fg service.version=1.0.0 ts=2026-10-16T16:37:17+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [license task] asynq: pid=50252 2026/10/16 08:37:17.939422 INFO: Waiting for all workers to finish...
+[WebServer] [license task] asynq: pid=50252 2026/10/16 08:37:17.939435 INFO: All workers have finished
+[WebServer] [license task] asynq: pid=50252 2026/10/16 08:37:17.943373 INFO: Exiting
+
+
+  1) [license-seller] › e2e/m1-license-download.spec.ts:163:1 › M1-08 full real customer journey, secret lifetime and signed controller recovery
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 401
+    Received: 403
+
+      487 |     { headers: { Authorization: `Bearer ${downloadMaterial.token}` } },
+      488 |   );
+    > 489 |   expect(consumedToken.status()).toBe(401);
+          |                                  ^
+      490 |   await page.getByTestId('store-nav-licenses').click();
+      491 |   await page.getByTestId(`store-binding-${licenseID}`).click();
+      492 |   await page.getByTestId('binding-target-ip').fill('192.0.2.81');
+        at /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/e2e/m1-license-download.spec.ts:489:34
+
+    Error Context: .cache/m0-02/results/m1-license-download-M1-08--15727--signed-controller-recovery-license-seller/error-context.md
+
+  2) [license-seller] › e2e/m1-license-sessions.spec.ts:9:1 › M1-08 safe deep links, permission navigation, same-origin sessions and 401/503 recovery
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "seller": true,
+    -   "store": true,
+    +   "store": false,
+      }
+
+      58 |       store: !!sessionStorage.getItem('cdn-license:store:session:v1'),
+      59 |     })),
+    > 60 |   ).toEqual({ seller: true, store: true });
+         |     ^
+      61 |   for (const [path, headers] of [
+      62 |     ['/license/admin/v1/orders?page=1&pageSize=10', storeHeader],
+      63 |     ['/license/store/v1/orders?page=1&pageSize=10', sellerHeader],
+        at /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/e2e/m1-license-sessions.spec.ts:60:5
+
+    Error Context: .cache/m0-02/results/m1-license-sessions-M1-08--88647-ssions-and-401-503-recovery-license-seller/error-context.md
+
+  2 failed
+    [license-seller] › e2e/m1-license-download.spec.ts:163:1 › M1-08 full real customer journey, secret lifetime and signed controller recovery
+    [license-seller] › e2e/m1-license-sessions.spec.ts:9:1 › M1-08 safe deep links, permission navigation, same-origin sessions and 401/503 recovery
+  1 passed (1.3m)

@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 import { readRuntime } from './helpers';
-import { loginSeller, testOnlyTOTP } from './license-helpers';
+import { freshTestOnlyTOTP, loginSeller } from './license-helpers';
 
 async function loginStore(
   page: Page,
@@ -510,15 +510,6 @@ test('M1-05 optional TOTP enrollment, login ticket, disable and email password r
   page,
 }) => {
   const used = new Set<number>();
-  const freshCode = (secret: string) => {
-    const current = Math.floor(Date.now() / 30_000);
-    for (const step of [current - 1, current, current + 1])
-      if (!used.has(step)) {
-        used.add(step);
-        return testOnlyTOTP(secret, step * 30_000 + 1000);
-      }
-    throw new Error('TEST ONLY code windows exhausted');
-  };
   const email = 'test-only-store-b@example.invalid';
   await loginStore(page, email);
   await page.goto('/account/security');
@@ -532,19 +523,25 @@ test('M1-05 optional TOTP enrollment, login ticket, disable and email password r
   const secret =
     new URL(enrollmentData.enrollmentUri).searchParams.get('secret') || '';
   await page.getByTestId('store-security-password').fill('TestOnly-Store1!');
-  await page.getByTestId('store-security-code').fill(freshCode(secret));
+  await page
+    .getByTestId('store-security-code')
+    .fill(await freshTestOnlyTOTP(secret, used));
   await page.getByTestId('store-totp-save').click();
   await confirm(page);
   await expect(page).toHaveURL(/\/account\/login/);
   await page.getByTestId('store-email').fill(email);
   await page.getByTestId('store-password').fill('TestOnly-Store1!');
   await page.getByTestId('store-submit').click();
-  await page.getByTestId('store-code').fill(freshCode(secret));
+  await page
+    .getByTestId('store-code')
+    .fill(await freshTestOnlyTOTP(secret, used));
   await page.getByTestId('store-submit').click();
   await expect(page).toHaveURL(/\/account\/orders/);
   await page.goto('/account/security');
   await page.getByTestId('store-security-password').fill('TestOnly-Store1!');
-  await page.getByTestId('store-security-code').fill(freshCode(secret));
+  await page
+    .getByTestId('store-security-code')
+    .fill(await freshTestOnlyTOTP(secret, used));
   await page.getByTestId('store-totp-save').click();
   await confirm(page);
   await expect(page).toHaveURL(/\/account\/login/);

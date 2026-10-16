@@ -13,6 +13,9 @@ test('M0-07 three portals preserve independent preference namespaces', async ({
   await page.route('**/__test__/portal-state', (route) =>
     route.fulfill({ json: null }),
   );
+  await page.route('**/license/store/v1/catalog/site', (route) =>
+    route.fulfill({ json: null }),
+  );
   await page.goto('./#/auth/login');
   await expect(page.locator('input[autocomplete="username"]')).toBeVisible();
   const admin = await readPreference(page, 'cdngo-admin-');

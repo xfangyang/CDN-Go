@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 
+import { preferences } from '@vben/preferences';
+
 import { storeApi, useStoreAuth } from '#/api';
 import { $t, toggleLocale } from '#/locales';
+import { storePages } from '#/router/navigation';
 
 const store = useStoreAuth();
 const router = useRouter();
@@ -24,28 +27,30 @@ async function logout() {
     >
       <strong> {{ $t('store.brand') }} </strong>
       <a-space wrap>
-        <RouterLink to="/"> {{ $t('portal.home') }} </RouterLink>
+        <RouterLink to="/" data-testid="store-nav-public">
+          {{ $t('portal.home') }}
+        </RouterLink>
+        <RouterLink to="/install-guide">
+          {{ $t('portal.installGuide') }}
+        </RouterLink>
         <RouterLink
-          v-for="path in [
-            'orders',
-            'licenses',
-            'purchase',
-            'downloads',
-            'security',
-          ]"
+          v-for="path in storePages"
           :key="path"
           :to="`/account/${path}`"
+          :data-testid="`store-nav-${path}`"
         >
           {{ $t(`store.${path}`) }}
         </RouterLink>
-        <a-button @click="toggleLocale"> {{ $t('portal.language') }} </a-button>
+        <a-button data-testid="toggle-locale" @click="toggleLocale">
+          {{ $t('portal.language') }}
+        </a-button>
         <a-button data-testid="store-logout" @click="logout">
           {{ $t('seller.logout') }}
         </a-button>
       </a-space>
     </a-layout-header>
     <a-layout-content>
-      <RouterView :key="$route.path" />
+      <RouterView :key="`${$route.fullPath}:${preferences.app.locale}`" />
     </a-layout-content>
   </a-layout>
 </template>

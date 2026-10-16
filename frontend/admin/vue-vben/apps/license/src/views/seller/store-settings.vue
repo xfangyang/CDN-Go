@@ -15,6 +15,8 @@ import { $t } from '#/locales';
 const auth = useSellerAuth();
 const busy = ref(true);
 const error = ref(false);
+const mailError = ref(false);
+const mailEmpty = ref(false);
 const revision = ref('0');
 const passwordSet = ref(false);
 const names = [
@@ -93,13 +95,23 @@ const [Grid, grid] = useVbenVxeGrid({
           page,
         }: {
           page: { currentPage: number; pageSize: number };
-        }) =>
-          sellerApi.storeSettingService.ListMail(
-            new PaginationQuery({
-              paging: { page: page.currentPage, pageSize: page.pageSize },
-              orderBy: ['-id'],
-            }).toRawParams(),
-          ),
+        }) => {
+          mailError.value = false;
+          try {
+            const result = await sellerApi.storeSettingService.ListMail(
+              new PaginationQuery({
+                paging: { page: page.currentPage, pageSize: page.pageSize },
+                orderBy: ['-id'],
+              }).toRawParams(),
+            );
+            mailEmpty.value = !result.items?.length;
+            return result;
+          } catch (error_) {
+            console.error('[StoreMailList]', error_);
+            mailError.value = true;
+            throw error_;
+          }
+        },
       },
     },
   },
@@ -162,8 +174,13 @@ onMounted(load);
       :title="$t('seller.store-settings')"
       data-testid="seller-store-settings"
     >
-      <a-spin v-if="busy" :spinning="true" />
-      <a-alert v-if="error" type="error" :message="$t('seller.failed')">
+      <a-spin v-if="busy" :spinning="true" data-testid="settings-loading" />
+      <a-alert
+        v-if="error"
+        type="error"
+        :message="$t('seller.failed')"
+        data-testid="settings-error"
+      >
         <template #action>
           <a-button @click="load">
             {{ $t('seller.retry') }}
@@ -176,10 +193,11 @@ onMounted(load);
         "
         type="info"
       />
-      <Form />
+      <Form v-show="!busy && !error" />
       <a-button
         v-if="auth.can('cdn:license_store_setting:update')"
         :loading="busy"
+        :disabled="error"
         type="primary"
         data-testid="save-store-settings"
         @click="save"
@@ -197,6 +215,26 @@ onMounted(load);
         {{ $t('store.testMail') }}
       </a-button>
       <a-divider> {{ $t('store.mailDeliveries') }} </a-divider>
+      <a-button data-testid="mail-refresh" @click="grid.reload()">
+        {{ $t('seller.refresh') }}
+      </a-button>
+      <a-alert
+        v-if="mailError"
+        type="error"
+        :message="$t('seller.failed')"
+        data-testid="mail-error"
+      >
+        <template #action>
+          <a-button @click="grid.reload()">
+            {{ $t('seller.retry') }}
+          </a-button>
+        </template>
+      </a-alert>
+      <a-empty
+        v-if="mailEmpty && !mailError"
+        :description="$t('seller.empty')"
+        data-testid="mail-empty"
+      />
       <Grid />
     </a-card>
   </Page>

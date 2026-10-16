@@ -2,7 +2,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 
 import { onMounted, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
 
@@ -11,11 +11,15 @@ import { notification } from 'ant-design-vue';
 import { useVbenForm } from '#/adapter/form';
 import { sellerApi, useSellerAuth } from '#/api';
 import { $t } from '#/locales';
+import { afterLoginPath } from '#/router/navigation';
 
 const router = useRouter();
+const route = useRoute();
 const store = useSellerAuth();
 const image = ref('');
 const captchaId = ref('');
+const captchaLoading = ref(false);
+const captchaFailed = ref(false);
 const ticket = ref('');
 const enrollment = ref('');
 const changePassword = ref(false);
@@ -76,9 +80,20 @@ const [VerifyForm, verifyForm] = useVbenForm({
   schema: verificationSchema(false),
 });
 async function captcha() {
-  const result = await sellerApi.sellerAuthService.Captcha({});
-  captchaId.value = result.id || '';
-  image.value = result.image || '';
+  captchaLoading.value = true;
+  captchaFailed.value = false;
+  try {
+    const result = await sellerApi.sellerAuthService.Captcha({});
+    captchaId.value = result.id || '';
+    image.value = result.image || '';
+  } catch (error_) {
+    console.error('[SellerCaptcha]', error_);
+    captchaId.value = '';
+    image.value = '';
+    captchaFailed.value = true;
+  } finally {
+    captchaLoading.value = false;
+  }
 }
 async function submit() {
   busy.value = true;
@@ -100,7 +115,7 @@ async function submit() {
       await verifyForm.resetForm();
       store.profile = await sellerApi.sellerAuthService.Me({});
       notification.success({ message: $t('seller.success') });
-      await router.replace('/seller/overview');
+      await router.replace(afterLoginPath('seller', route.query.redirect));
     } else {
       const valid = await loginForm.validate();
       if (!valid.valid) return;
@@ -126,14 +141,7 @@ async function submit() {
     busy.value = false;
   }
 }
-onMounted(async () => {
-  try {
-    await captcha();
-  } catch (error_) {
-    console.error('[SellerCaptcha]', error_);
-    error.value = $t('seller.failed');
-  }
-});
+onMounted(captcha);
 </script>
 <template>
   <Page auto-content-height>
@@ -148,6 +156,7 @@ onMounted(async () => {
         :message="error"
         show-icon
         class="mb-4"
+        data-testid="seller-auth-error"
       />
       <template v-if="ticket">
         <a-alert
@@ -166,8 +175,19 @@ onMounted(async () => {
         <VerifyForm />
       </template>
       <template v-else>
+        <a-alert
+          v-if="captchaFailed"
+          type="error"
+          :message="$t('seller.failed')"
+          data-testid="captcha-error"
+        />
         <LoginForm />
-        <a-button @click="captcha">
+        <a-button
+          :loading="captchaLoading"
+          data-testid="captcha-refresh"
+          @click="captcha"
+        >
+          {{ $t('seller.refreshCaptcha') }}
           <img
             v-if="image"
             :src="image"
@@ -179,6 +199,7 @@ onMounted(async () => {
       <a-button
         type="primary"
         :loading="busy"
+        :disabled="!ticket && (!captchaId || captchaLoading)"
         data-testid="seller-submit"
         @click="submit"
       >

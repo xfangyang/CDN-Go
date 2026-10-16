@@ -9,11 +9,14 @@ import { $t, toggleLocale } from '#/locales';
     >
       <strong>{{ $t('portal.brand') }}</strong>
       <a-space>
-        <RouterLink to="/account/login">{{ $t('store.brand') }}</RouterLink>
+        <RouterLink to="/account">{{ $t('store.brand') }}</RouterLink>
         <RouterLink v-slot="{ href, navigate }" to="/" custom>
           <a-button :href="href" data-testid="nav-home" @click="navigate">
             {{ $t('portal.home') }}
           </a-button>
+        </RouterLink>
+        <RouterLink to="/install-guide" data-testid="nav-install-guide">
+          {{ $t('portal.installGuide') }}
         </RouterLink>
         <RouterLink v-slot="{ href, navigate }" to="/about" custom>
           <a-button :href="href" data-testid="nav-about" @click="navigate">

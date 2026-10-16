@@ -6,6 +6,7 @@ import {
   Card,
   ConfigProvider,
   Descriptions,
+  Divider,
   Empty,
   Form,
   Input,
@@ -20,6 +21,7 @@ import {
   Statistic,
   Switch,
   Tag,
+  Tooltip,
   Upload,
 } from 'ant-design-vue';
 
@@ -34,6 +36,8 @@ export function registerGlobComp(app: App) {
     .use(Popconfirm)
     .use(QRCode)
     .use(Descriptions)
+    .use(Divider)
+    .use(Tooltip)
     .use(Statistic)
     .use(Modal)
     .use(Form)

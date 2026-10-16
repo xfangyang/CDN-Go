@@ -264,7 +264,13 @@ async function copy() {
         type="error"
         :message="$t('seller.failed')"
         data-testid="release-error"
-      />
+      >
+        <template #action>
+          <a-button @click="grid.reload()">
+            {{ $t('seller.retry') }}
+          </a-button>
+        </template>
+      </a-alert>
       <a-empty
         v-if="empty && !failed && !loading"
         :description="$t('seller.empty')"

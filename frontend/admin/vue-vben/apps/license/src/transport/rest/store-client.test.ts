@@ -13,6 +13,33 @@ describe('m1-05 independent store transport and exact decimal presentation', () 
     setActivePinia(createPinia());
   });
   afterEach(() => vi.unstubAllGlobals());
+  it.each(['', 'TEST ONLY previous store session'])(
+    'm1-08 a late 401 from %s cannot discard a newer session',
+    async (previous) => {
+      const store = useStoreAuth();
+      store.token = previous;
+      let finish: (response: Response) => void = () => {};
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(
+          () =>
+            new Promise<Response>((resolve) => {
+              finish = resolve;
+            }),
+        ),
+      );
+      const request = storeTransport().unary(
+        '/license/store/v1/orders',
+        'GET',
+        null,
+        { service: 'StoreOrderService', method: 'List' },
+      );
+      store.setToken('TEST ONLY new store session');
+      finish(new Response('{"reason":"UNAUTHENTICATED"}', { status: 401 }));
+      await expect(request).rejects.toThrow('UNAUTHENTICATED');
+      expect(store.token).toBe('TEST ONLY new store session');
+    },
+  );
   it('uses only store Authorization, with optional idempotency header and no cookies', async () => {
     useStoreAuth().setToken('TEST ONLY store token');
     useSellerAuth().setToken('TEST ONLY seller token');

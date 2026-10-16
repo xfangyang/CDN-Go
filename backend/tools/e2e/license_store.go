@@ -31,7 +31,7 @@ func seedLicenseBrowserStore(ctx context.Context, dsn, smtpAddr string) (err err
 	if err != nil {
 		return err
 	}
-	settings, err := json.Marshal(map[string]any{"title": "TEST ONLY License Store", "description": "TEST ONLY public catalog", "installationGuide": "TEST ONLY installation instructions. Release downloads arrive in M1-07.", "smtpHost": "127.0.0.1", "smtpPort": smtpPort, "smtpFrom": "test-only-sender@example.invalid", "smtpTlsMode": "NONE"})
+	settings, err := json.Marshal(map[string]any{"title": "TEST ONLY License Store", "description": "TEST ONLY public catalog", "installationGuide": "TEST ONLY installation instructions. Select a signed trial release in the downloads page; these inert browser fixtures do not install software.", "smtpHost": "127.0.0.1", "smtpPort": smtpPort, "smtpFrom": "test-only-sender@example.invalid", "smtpTlsMode": "NONE"})
 	if err != nil {
 		return err
 	}
@@ -43,7 +43,7 @@ func seedLicenseBrowserStore(ctx context.Context, dsn, smtpAddr string) (err err
 		return err
 	}
 	customers := make(map[string]uint64)
-	for _, email := range []string{"test-only-store-a@example.invalid", "test-only-store-b@example.invalid", "test-only-store-move@example.invalid", "test-only-store-unbound@example.invalid", "test-only-store-download@example.invalid"} {
+	for _, email := range []string{"test-only-store-a@example.invalid", "test-only-store-b@example.invalid", "test-only-store-move@example.invalid", "test-only-store-unbound@example.invalid", "test-only-store-download@example.invalid", "test-only-store-nav@example.invalid"} {
 		var customerID, accountID uint64
 		if err = db.QueryRow(ctx, `INSERT INTO lic_customers(name,email,notes,revision,created_at,updated_at) VALUES($1,$1,'TEST ONLY',1,now(),now()) RETURNING id`, email).Scan(&customerID); err != nil {
 			return err

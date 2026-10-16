@@ -5,8 +5,6 @@ import type {
   licenseservicev1_StorePackage,
 } from '@cdn/api/license/store';
 
-import { useQuery } from '@tanstack/vue-query';
-
 import { PaginationQuery } from '#/transport/rest/pagination';
 
 import { storeClient, storeWriteClient } from '../store-client';
@@ -16,20 +14,6 @@ export { storeClient as storeApi } from '../store-client';
 export type StoreProfile = licenseservicev1_StoreAccount;
 export type StoreOrder = licenseservicev1_Order;
 export type StorePackage = licenseservicev1_StorePackage;
-export function useStoreCatalog() {
-  return useQuery({
-    queryKey: ['store', 'catalog'],
-    queryFn: async () => {
-      try {
-        return await storeClient.storeCatalogService.Packages({});
-      } catch (error) {
-        console.error('[StoreCatalog]', error);
-        throw error;
-      }
-    },
-    retry: false,
-  });
-}
 export function fetchStoreResource(
   resource: 'licenses' | 'orders',
   query: PaginationQuery,

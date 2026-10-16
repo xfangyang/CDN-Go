@@ -1,4 +1,4 @@
-export { usePortalContent } from './composables/portal';
+export * from './composables/catalog';
 export * from './composables/releases';
 export * from './composables/resources';
 export * from './composables/self-service';

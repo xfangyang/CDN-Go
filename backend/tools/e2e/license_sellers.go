@@ -31,7 +31,7 @@ func seedLicenseBrowserSellers(ctx context.Context, dsn string, key []byte) (err
 	if err != nil {
 		return err
 	}
-	for _, entry := range []struct{ name, role string }{{"test-only-viewer", "cdn_viewer"}, {"test-only-operator", "cdn_operator"}, {"test-only-states", "super_admin"}, {"test-only-permissions", "super_admin"}, {"test-only-finance", "cdn_finance"}, {"test-only-commerce", "super_admin"}, {"test-only-release", "super_admin"}} {
+	for _, entry := range []struct{ name, role string }{{"test-only-viewer", "cdn_viewer"}, {"test-only-operator", "cdn_operator"}, {"test-only-states", "super_admin"}, {"test-only-permissions", "super_admin"}, {"test-only-finance", "cdn_finance"}, {"test-only-commerce", "super_admin"}, {"test-only-release", "super_admin"}, {"test-only-journey", "super_admin"}, {"test-only-integration-states", "super_admin"}, {"test-only-navigation", "cdn_finance"}, {"test-only-auth-states", "cdn_viewer"}} {
 		var id uint64
 		err = db.QueryRow(ctx, `INSERT INTO lic_accounts(kind,username,password_hash,enabled,must_change_password,revision,created_at,updated_at) VALUES ('SELLER',$1,$2,true,false,1,now(),now()) RETURNING id`, entry.name, string(hash)).Scan(&id)
 		if err != nil {

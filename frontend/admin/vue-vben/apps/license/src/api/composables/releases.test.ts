@@ -2,6 +2,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useSellerAuth } from '#/stores/seller-auth';
+import { useStoreAuth } from '#/stores/store-auth';
 
 import {
   exchangeDownloadToken,
@@ -12,10 +13,27 @@ import {
 
 describe('m1-07 release transport and install command', () => {
   beforeEach(() => {
+    sessionStorage.clear();
     setActivePinia(createPinia());
     vi.stubGlobal('fetch', vi.fn());
   });
   afterEach(() => vi.unstubAllGlobals());
+  it.each([401, 503])(
+    'm1-08 upload HTTP %s clears only a matching expired seller session',
+    async (status) => {
+      const seller = useSellerAuth();
+      seller.setToken('TEST ONLY upload session');
+      useStoreAuth().setToken('TEST ONLY independent store');
+      vi.mocked(fetch).mockResolvedValue(
+        new Response('{"reason":"TEST_ONLY_UPLOAD_FAILURE"}', { status }),
+      );
+      await expect(uploadRelease('TEST ONLY manifest', [])).rejects.toThrow(
+        'TEST_ONLY_UPLOAD_FAILURE',
+      );
+      expect(!!seller.token).toBe(status !== 401);
+      expect(!!useStoreAuth().token).toBe(true);
+    },
+  );
   it('uploads FormData with seller header and leaves content type to the browser', async () => {
     useSellerAuth().token = 'TEST-ONLY-SELLER-SESSION';
     vi.mocked(fetch).mockResolvedValue(

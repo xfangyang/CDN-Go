@@ -36,6 +36,7 @@ const [Form, form] = useVbenForm({
 });
 async function enroll() {
   busy.value = true;
+  error.value = false;
   try {
     const result = await storeApi.storeAuthService.EnrollTOTP({});
     uri.value = result.enrollmentUri || '';
@@ -50,6 +51,7 @@ async function save(enabled: boolean) {
   const validation = await form.validate();
   if (!validation.valid) return;
   busy.value = true;
+  error.value = false;
   try {
     const v = await form.getValues();
     await storeApi.storeAuthService.SetTOTP({
@@ -73,8 +75,14 @@ async function save(enabled: boolean) {
 <template>
   <Page auto-content-height>
     <a-card :title="$t('store.security')" data-testid="store-security">
-      <a-alert v-if="error" type="error" :message="$t('seller.failed')" />
+      <a-alert
+        v-if="error"
+        type="error"
+        :message="$t('seller.failed')"
+        data-testid="security-error"
+      />
       <a-alert type="info" :message="$t('store.totpInfo')" />
+      <a-spin v-if="busy" :spinning="true" data-testid="security-loading" />
       <a-button
         v-if="!auth.profile?.totpEnabled && !uri"
         :loading="busy"

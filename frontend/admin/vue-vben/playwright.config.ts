@@ -23,6 +23,8 @@ export default defineConfig({
         '**/m1-license-admin.spec.ts',
         '**/m1-license-store.spec.ts',
         '**/m1-license-download.spec.ts',
+        '**/m1-license-pages.spec.ts',
+        '**/m1-license-sessions.spec.ts',
       ],
       use: {
         ...devices['Desktop Chrome'],

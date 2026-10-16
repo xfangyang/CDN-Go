@@ -27,6 +27,30 @@ export function testOnlyTOTP(secret: string, timestamp = Date.now()) {
     .toString()
     .padStart(6, '0');
 }
+
+// R-AUTH-02: current/next windows only, never an almost-expired previous one.
+// Respect replay protection; wait for the real clock if both available counters
+// have already been used. No server clock, acceptance window or assertion changes.
+export async function freshTestOnlyTOTP(secret: string, used: Set<number>) {
+  let counter = 0;
+  await expect
+    .poll(
+      () => {
+        const now = Date.now();
+        const current = Math.floor(now / 30_000);
+        const safe = now % 30_000 >= 25_000 ? current + 1 : current;
+        const minimum = used.size > 0 ? Math.max(...used) + 1 : 0;
+        const candidate = Math.max(safe, minimum);
+        if (candidate > current + 1) return false;
+        counter = candidate;
+        return true;
+      },
+      { intervals: [100, 250, 500], timeout: 32_000 },
+    )
+    .toBe(true);
+  used.add(counter);
+  return testOnlyTOTP(secret, counter * 30_000 + 1000);
+}
 export async function loginSeller(
   page: Page,
   username: string,

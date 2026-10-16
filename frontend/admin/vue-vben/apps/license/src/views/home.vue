@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Page } from '@vben/common-ui';
 
-import { formatStoreAmount, usePortalContent, useStoreCatalog } from '#/api';
+import { formatStoreAmount, usePublicSite, useStoreCatalog } from '#/api';
 import { $t } from '#/locales';
 
-const { data, isPending, isError, refetch } = usePortalContent();
+const { data, isPending, isError, refetch } = usePublicSite();
 const catalog = useStoreCatalog();
 </script>
 
@@ -39,9 +39,10 @@ const catalog = useStoreCatalog();
           <p>
             {{ data.description }}
           </p>
-          <p class="whitespace-pre-wrap" data-testid="store-install-guide">
-            {{ data.installationGuide }}
-          </p>
+          <RouterLink to="/about">{{ $t('portal.product') }}</RouterLink>
+          <RouterLink to="/install-guide" class="ml-4">
+            {{ $t('portal.installGuide') }}
+          </RouterLink>
           <a-button data-testid="portal-refresh" @click="refetch()">
             {{ $t('portal.refresh') }}
           </a-button>
@@ -53,11 +54,16 @@ const catalog = useStoreCatalog();
         />
       </a-card>
       <a-card :title="$t('store.packages')" data-testid="store-catalog">
-        <a-spin v-if="catalog.isPending.value" :spinning="true" />
+        <a-spin
+          v-if="catalog.isPending.value"
+          :spinning="true"
+          data-testid="catalog-loading"
+        />
         <a-alert
           v-else-if="catalog.isError.value"
           type="error"
           :message="$t('seller.failed')"
+          data-testid="catalog-error"
         >
           <template #action>
             <a-button @click="catalog.refetch()">
@@ -68,33 +74,37 @@ const catalog = useStoreCatalog();
         <a-empty
           v-else-if="!catalog.data.value?.items?.length"
           :description="$t('store.unavailable')"
+          data-testid="catalog-empty"
         />
-        <a-card
-          v-for="item in catalog.data.value?.items || []"
-          :key="item.id"
-          :title="item.name"
-          class="mb-4"
-        >
-          <a-descriptions :column="1">
-            <a-descriptions-item :label="$t('store.price')">
-              <a-tooltip :title="`${item.price} USDT`">
-                {{ formatStoreAmount(item.price) }} USDT
-              </a-tooltip>
-            </a-descriptions-item>
-            <a-descriptions-item :label="$t('store.durationDays')">
-              {{ item.durationDays }}
-            </a-descriptions-item>
-            <a-descriptions-item :label="$t('store.nodeLimit')">
-              {{ item.nodeLimit }}
-            </a-descriptions-item>
-            <a-descriptions-item :label="$t('store.features')">
-              {{ item.features?.join(', ') }}
-            </a-descriptions-item>
-          </a-descriptions>
-          <RouterLink to="/account/purchase">
-            {{ $t('store.purchase') }}
-          </RouterLink>
-        </a-card>
+        <template v-else>
+          <a-card
+            v-for="item in catalog.data.value?.items || []"
+            :key="item.id"
+            :title="item.name"
+            class="mb-4"
+            data-testid="catalog-package"
+          >
+            <a-descriptions :column="1">
+              <a-descriptions-item :label="$t('store.price')">
+                <a-tooltip :title="`${item.price} USDT`">
+                  {{ formatStoreAmount(item.price) }} USDT
+                </a-tooltip>
+              </a-descriptions-item>
+              <a-descriptions-item :label="$t('store.durationDays')">
+                {{ item.durationDays }}
+              </a-descriptions-item>
+              <a-descriptions-item :label="$t('store.nodeLimit')">
+                {{ item.nodeLimit }}
+              </a-descriptions-item>
+              <a-descriptions-item :label="$t('store.features')">
+                {{ item.features?.join(', ') }}
+              </a-descriptions-item>
+            </a-descriptions>
+            <RouterLink to="/account/purchase">
+              {{ $t('store.purchase') }}
+            </RouterLink>
+          </a-card>
+        </template>
       </a-card>
     </a-space>
   </Page>

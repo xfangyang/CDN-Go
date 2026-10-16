@@ -11,6 +11,33 @@ describe('m1-04 independent seller transport', () => {
     setActivePinia(createPinia());
   });
   afterEach(() => vi.unstubAllGlobals());
+  it.each(['', 'TEST ONLY previous seller session'])(
+    'm1-08 a late 401 from %s cannot discard a newer session',
+    async (previous) => {
+      const store = useSellerAuth();
+      store.token = previous;
+      let finish: (response: Response) => void = () => {};
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(
+          () =>
+            new Promise<Response>((resolve) => {
+              finish = resolve;
+            }),
+        ),
+      );
+      const request = sellerTransport.unary(
+        '/license/admin/v1/customers',
+        'GET',
+        null,
+        { service: 'CustomerService', method: 'List' },
+      );
+      store.setToken('TEST ONLY new seller session');
+      finish(new Response('{"reason":"UNAUTHENTICATED"}', { status: 401 }));
+      await expect(request).rejects.toThrow('UNAUTHENTICATED');
+      expect(store.token).toBe('TEST ONLY new seller session');
+    },
+  );
   it('uses Authorization and never browser cookies for generated API calls', async () => {
     const store = useSellerAuth();
     store.setToken('TEST ONLY seller token');

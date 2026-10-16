@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { License, StoreOrder } from '#/api';
 
-import { ref } from 'vue';
+import { onBeforeUnmount, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
@@ -33,6 +33,17 @@ const code = ref('');
 const expires = ref('');
 const busy = ref(false);
 const key = ref(crypto.randomUUID());
+let generation = 0;
+let panelOpen = false;
+function clearDetails() {
+  generation++;
+  code.value = '';
+  expires.value = '';
+  selected.value = undefined;
+  license.value = undefined;
+  busy.value = false;
+}
+onBeforeUnmount(clearDetails);
 const fields =
   props.resource === 'orders'
     ? [
@@ -120,34 +131,39 @@ const [Drawer, drawer] = useVbenDrawer({
   title: $t('store.orderDetails'),
   footer: false,
   onOpenChange: (open) => {
-    if (open) return;
-    code.value = '';
-    expires.value = '';
-    selected.value = undefined;
-    license.value = undefined;
+    // Only an actual open-to-closed transition invalidates an in-flight request.
+    if (!open && panelOpen) clearDetails();
+    panelOpen = open;
   },
 });
 async function detail(id: string) {
+  clearDetails();
+  const request = generation;
   drawer.setState({ loading: true });
   drawer.open();
   code.value = '';
   expires.value = '';
   key.value = crypto.randomUUID();
   try {
-    selected.value = await storeApi.storeOrderService.Get({ id });
-    license.value = selected.value.licenseId
-      ? await storeApi.storeLicenseService.Get({ id: selected.value.licenseId })
-      : undefined;
+    const order = await storeApi.storeOrderService.Get({ id });
+    const associated =
+      order.licenseId && order.licenseId !== '0'
+        ? await storeApi.storeLicenseService.Get({ id: order.licenseId })
+        : undefined;
+    if (request !== generation) return;
+    selected.value = order;
+    license.value = associated;
     await proofForm.resetForm();
   } catch (error_) {
     console.error('[StoreOrderDetail]', error_);
     notification.error({ message: $t('seller.failed') });
   } finally {
-    drawer.setState({ loading: false });
+    if (request === generation) drawer.setState({ loading: false });
   }
 }
 async function action(kind: 'cancel' | 'claim' | 'proof' | 'reclaim') {
   if (!selected.value?.id) return;
+  const request = generation;
   busy.value = true;
   try {
     const id = selected.value.id;
@@ -155,11 +171,16 @@ async function action(kind: 'cancel' | 'claim' | 'proof' | 'reclaim') {
       const validation = await proofForm.validate();
       if (!validation.valid) return;
       const v = await proofForm.getValues();
-      selected.value = await proofStoreOrder(id, v.transactionHash, key.value);
+      const result = await proofStoreOrder(id, v.transactionHash, key.value);
+      if (request !== generation) return;
+      selected.value = result;
     } else if (kind === 'cancel') {
-      selected.value = await cancelStoreOrder(id, key.value);
+      const result = await cancelStoreOrder(id, key.value);
+      if (request !== generation) return;
+      selected.value = result;
     } else {
       const result = await claimStoreCode(id, kind === 'reclaim');
+      if (request !== generation) return;
       code.value =
         (result.activationCode || '').match(/.{1,6}/g)?.join('-') || '';
       expires.value = result.expiresAt || '';
@@ -171,7 +192,7 @@ async function action(kind: 'cancel' | 'claim' | 'proof' | 'reclaim') {
     console.error('[StoreOrderAction]', error_);
     notification.error({ message: $t('seller.failed') });
   } finally {
-    busy.value = false;
+    if (request === generation) busy.value = false;
   }
 }
 </script>
@@ -182,7 +203,7 @@ async function action(kind: 'cancel' | 'claim' | 'proof' | 'reclaim') {
         <RouterLink to="/account/purchase">
           {{ $t('store.purchase') }}
         </RouterLink>
-        <a-button @click="grid.reload()">
+        <a-button data-testid="store-refresh" @click="grid.reload()">
           {{ $t('seller.refresh') }}
         </a-button>
       </a-space>
@@ -191,7 +212,13 @@ async function action(kind: 'cancel' | 'claim' | 'proof' | 'reclaim') {
         type="error"
         :message="$t('seller.failed')"
         data-testid="store-list-error"
-      />
+      >
+        <template #action>
+          <a-button @click="grid.reload()">
+            {{ $t('seller.retry') }}
+          </a-button>
+        </template>
+      </a-alert>
       <a-empty
         v-if="empty && !error"
         :description="$t('seller.empty')"

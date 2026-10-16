@@ -53,16 +53,17 @@ export async function uploadRelease(
   const body = new FormData();
   body.append('manifest', manifest);
   for (const file of files) body.append('files', file, file.name);
-  const token = useSellerAuth().token;
-  return responseJSON(
-    await fetch('/license/admin/v1/releases/upload', {
-      method: 'POST',
-      body,
-      credentials: 'omit',
-      cache: 'no-store',
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    }),
-  );
+  const store = useSellerAuth();
+  const token = store.token;
+  const response = await fetch('/license/admin/v1/releases/upload', {
+    method: 'POST',
+    body,
+    credentials: 'omit',
+    cache: 'no-store',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (response.status === 401 && store.token === token) store.clear();
+  return responseJSON(response);
 }
 export function releaseFileURL(id: string, name: string) {
   if (!/^[1-9]\d*$/.test(id) || !/^\w[\w.+-]{0,127}$/.test(name))

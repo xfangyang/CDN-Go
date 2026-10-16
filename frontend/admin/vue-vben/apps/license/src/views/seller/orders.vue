@@ -162,8 +162,26 @@ async function review(row: StoreOrder) {
 <template>
   <Page auto-content-height>
     <a-card :title="$t('seller.orders')" data-testid="seller-orders">
-      <a-alert v-if="error" type="error" :message="$t('seller.failed')" />
-      <a-empty v-if="empty && !error" :description="$t('seller.empty')" />
+      <a-button data-testid="seller-refresh" @click="grid.reload()">
+        {{ $t('seller.refresh') }}
+      </a-button>
+      <a-alert
+        v-if="error"
+        type="error"
+        :message="$t('seller.failed')"
+        data-testid="seller-error"
+      >
+        <template #action>
+          <a-button @click="grid.reload()">
+            {{ $t('seller.retry') }}
+          </a-button>
+        </template>
+      </a-alert>
+      <a-empty
+        v-if="empty && !error"
+        :description="$t('seller.empty')"
+        data-testid="seller-empty"
+      />
       <Grid>
         <template #actions="{ row }">
           <a-popconfirm

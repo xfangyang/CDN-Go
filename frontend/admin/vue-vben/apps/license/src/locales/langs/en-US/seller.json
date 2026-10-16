@@ -5,6 +5,7 @@
   "username": "Username",
   "password": "Password",
   "captcha": "Captcha (click to refresh)",
+  "refreshCaptcha": "Refresh captcha",
   "totp": "Six digit code",
   "newPassword": "New password",
   "verify": "Verify and sign in",
