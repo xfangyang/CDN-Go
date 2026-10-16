@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 
+import { createHash, createHmac, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
 import { expect, test } from '@playwright/test';
@@ -18,11 +19,13 @@ async function loginStore(
   await expect(page).toHaveURL(/\/account\/orders/);
   await expect(page.getByTestId('store-orders')).toBeVisible();
 }
-async function confirm(page: Page) {
-  await page
+async function confirm(page: Page, title?: RegExp) {
+  const container = title ? page.getByRole('tooltip', { name: title }) : page;
+  await container
     .getByRole('button', { exact: true, name: /确\s*认/ })
     .last()
     .click();
+  if (title) await expect(container).toBeHidden();
 }
 async function order(page: Page) {
   await page.goto('/account/purchase');
@@ -52,6 +55,268 @@ async function header(page: Page) {
     Authorization: `Bearer ${sessionStorage.getItem('cdn-license:store:session:v1')}`,
   }));
 }
+
+// M1-06: independent HMAC construction for the disposable simulated controller.
+async function checkBrowserBinding(
+  page: Page,
+  ip: string,
+  machine: string,
+  authenticated = true,
+) {
+  const path = '/license/client/v1/check';
+  const body = JSON.stringify({
+    bindingGeneration: '1',
+    machineCode: createHash('sha256').update(machine).digest('hex'),
+    masterVersion: 'TEST ONLY M1-06',
+    nodeCount: '1',
+    siteCount: '1',
+  });
+  const timestamp = Math.floor(Date.now() / 1000).toString();
+  const nonce = randomUUID().replaceAll('-', '');
+  const deployment = '12345678-1234-4234-8234-000000000106';
+  const key = createHash('sha256')
+    .update('TEST ONLY M1-06 browser credential')
+    .digest();
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'X-Forwarded-For': ip,
+  };
+  if (authenticated) {
+    const input = [
+      'POST',
+      path,
+      timestamp,
+      nonce,
+      createHash('sha256').update(body).digest('hex'),
+    ].join('\n');
+    Object.assign(headers, {
+      'X-License-Deployment': deployment,
+      'X-Nonce': nonce,
+      'X-Signature': createHmac('sha256', key).update(input).digest('hex'),
+      'X-Timestamp': timestamp,
+    });
+  }
+  return page.request.post(path, { data: body, headers });
+}
+
+test('M1-06 real binding changes, signed recovery, response-loss replay and A/B isolation', async ({
+  browser,
+  page,
+}) => {
+  await loginStore(page, 'test-only-store-move@example.invalid');
+  const activated = await page.request.post('/license/client/v1/activate', {
+    data: {
+      activationCode: 'TESTONLYM106INITIAL00001', // TEST ONLY isolated fixture.
+      deploymentId: '12345678-1234-4234-8234-000000000106',
+      instanceCredential: createHash('sha256')
+        .update('TEST ONLY M1-06 browser credential')
+        .digest('base64url'),
+      machineCode: createHash('sha256')
+        .update('TEST ONLY M1-06 initial machine')
+        .digest('hex'),
+      masterVersion: 'TEST ONLY M1-06',
+    },
+    headers: { 'X-Forwarded-For': '192.0.2.10' },
+  });
+  expect(activated.status()).toBe(200);
+  const licenses = await page.request.get(
+    '/license/store/v1/licenses?page=1&pageSize=10',
+    { headers: await header(page) },
+  );
+  expect(licenses.status()).toBe(200);
+  const licenseList = await licenses.json();
+  const id = licenseList.items[0].id as string;
+  const path = `/license/store/v1/licenses/${id}/binding`;
+  await page.goto('/account/licenses');
+  await page.getByTestId(`store-binding-${id}`).click();
+  await expect(page.getByTestId('binding-ip-remaining')).toHaveText('3');
+  await expect(page.getByTestId('binding-machine-remaining')).toHaveText('3');
+  const keys: string[] = [];
+  page.on('request', (request) => {
+    if (
+      new URL(request.url()).pathname === `${path}/ip` &&
+      request.method() === 'POST'
+    ) {
+      keys.push(request.headers()['idempotency-key'] || '');
+    }
+  });
+  await page.getByTestId('binding-target-ip').fill('192.0.2.11');
+  const moved = page.waitForResponse(
+    (r) => new URL(r.url()).pathname === `${path}/ip`,
+  );
+  await page.getByTestId('binding-change-ip').click();
+  await confirm(page, /确认更换目标 IP/);
+  const movedResponse = await moved;
+  expect(movedResponse.status()).toBe(200);
+  await expect(page.getByTestId('binding-ip-remaining')).toHaveText('2');
+  await expect(page.getByTestId('binding-details')).toContainText('192.0.2.11');
+  const oldIP = await checkBrowserBinding(
+    page,
+    '192.0.2.10',
+    'TEST ONLY M1-06 initial machine',
+  );
+  expect(oldIP.status()).toBe(403);
+  const checked = await checkBrowserBinding(
+    page,
+    '192.0.2.11',
+    'TEST ONLY M1-06 initial machine',
+  );
+  expect(checked.status()).toBe(200);
+  const checkedBody = await checked.json();
+  expect(checkedBody.grant.binding_generation).toBe('2');
+  const cleared = page.waitForResponse(
+    (r) => new URL(r.url()).pathname === `${path}/clear-machine`,
+  );
+  await page.getByTestId('binding-clear-machine').click();
+  await confirm(page, /确认清空机器码/);
+  const clearedResponse = await cleared;
+  expect(clearedResponse.status()).toBe(200);
+  await expect(page.getByTestId('binding-machine-remaining')).toHaveText('2');
+  await expect(page.getByTestId('binding-await-machine')).toBeVisible();
+  const unsigned = await checkBrowserBinding(
+    page,
+    '192.0.2.11',
+    'TEST ONLY M1-06 new machine',
+    false,
+  );
+  expect(unsigned.status()).toBe(401);
+  const replaced = await checkBrowserBinding(
+    page,
+    '192.0.2.11',
+    'TEST ONLY M1-06 new machine',
+  );
+  expect(replaced.status()).toBe(200);
+  const replacedBody = await replaced.json();
+  expect(replacedBody.grant.binding_generation).toBe('3');
+  const oldMachine = await checkBrowserBinding(
+    page,
+    '192.0.2.11',
+    'TEST ONLY M1-06 initial machine',
+  );
+  expect(oldMachine.status()).toBe(403);
+
+  // Let the real server commit, then lose the response. The retry must use the same key and consume once.
+  await page.route(
+    `**${path}/ip`,
+    async (route) => {
+      const response = await route.fetch();
+      expect(response.status()).toBe(200);
+      await route.abort('failed');
+    },
+    { times: 1 },
+  );
+  await page.getByTestId('binding-target-ip').fill('192.0.2.12');
+  const lost = page.waitForEvent(
+    'requestfailed',
+    (r) => new URL(r.url()).pathname === `${path}/ip`,
+  );
+  await page.getByTestId('binding-change-ip').click();
+  await confirm(page, /确认更换目标 IP/);
+  await lost;
+  await expect(page.getByTestId('binding-change-ip')).toBeEnabled();
+  const replayed = page.waitForResponse(
+    (r) => new URL(r.url()).pathname === `${path}/ip`,
+  );
+  await page.getByTestId('binding-change-ip').click();
+  await confirm(page, /确认更换目标 IP/);
+  const replayedResponse = await replayed;
+  expect(replayedResponse.status()).toBe(200);
+  await expect(page.getByTestId('binding-ip-remaining')).toHaveText('1');
+  expect(keys).toHaveLength(3);
+  expect(!!keys[1] && keys[1] === keys[2]).toBe(true);
+
+  await page.getByTestId('binding-target-ip').fill('192.0.2.13');
+  const third = page.waitForResponse(
+    (r) => new URL(r.url()).pathname === `${path}/ip`,
+  );
+  await page.getByTestId('binding-change-ip').click();
+  await confirm(page, /确认更换目标 IP/);
+  const thirdResponse = await third;
+  expect(thirdResponse.status()).toBe(200);
+  await expect(page.getByTestId('binding-ip-remaining')).toHaveText('0');
+  await expect(page.getByTestId('binding-change-ip')).toBeDisabled();
+  await expect(page.getByTestId('binding-clear-machine')).toBeEnabled();
+
+  const other = await browser.newContext({
+    baseURL: 'https://127.0.0.1:7790/',
+    ignoreHTTPSErrors: true,
+  });
+  try {
+    const b = await other.newPage();
+    await loginStore(b, 'test-only-store-b@example.invalid');
+    const denied = await b.request.get(path, { headers: await header(b) });
+    expect(denied.status()).toBe(404);
+    const refused = await b.request.post(`${path}/ip`, {
+      data: { targetIp: '192.0.2.13' },
+      headers: await header(b),
+    });
+    expect(refused.status()).toBe(404);
+  } finally {
+    await other.close();
+  }
+});
+
+test('M1-06 binding drawer loading, empty, error, retry and deep link states', async ({
+  page,
+}) => {
+  await loginStore(page, 'test-only-store-unbound@example.invalid');
+  const licenses = await page.request.get(
+    '/license/store/v1/licenses?page=1&pageSize=10',
+    { headers: await header(page) },
+  );
+  expect(licenses.status()).toBe(200);
+  const licenseList = await licenses.json();
+  const id = licenseList.items[0].id as string;
+  const path = `/license/store/v1/licenses/${id}/binding`;
+  await page.goto('/account/licenses');
+  await page.reload();
+  let release: () => void = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(
+    `**${path}`,
+    async (route) => {
+      await gate;
+      await route.continue();
+    },
+    { times: 1 },
+  );
+  try {
+    await page.getByTestId(`store-binding-${id}`).click();
+    await expect(page.getByTestId('binding-loading')).toBeVisible();
+  } finally {
+    release();
+  }
+  await expect(page.getByTestId('binding-empty')).toBeVisible();
+  await expect(page.getByTestId('binding-change-ip')).toBeDisabled();
+  await expect(page.getByTestId('binding-clear-machine')).toBeDisabled();
+  await page.route(
+    `**${path}`,
+    (route) =>
+      route.fulfill({
+        body: JSON.stringify({
+          code: 503,
+          message: 'TEST ONLY injected failure',
+          reason: 'UNAVAILABLE',
+        }),
+        contentType: 'application/json',
+        status: 503,
+      }),
+    { times: 1 },
+  );
+  await page
+    .getByTestId('store-binding')
+    .getByRole('button', { name: /刷\s*新/ })
+    .click();
+  await expect(page.getByTestId('binding-error')).toBeVisible();
+  await page
+    .getByTestId('store-binding')
+    .getByRole('button', { name: /刷\s*新/ })
+    .click();
+  await expect(page.getByTestId('binding-error')).toHaveCount(0);
+  await expect(page.getByTestId('binding-empty')).toBeVisible();
+});
 
 test('M1-05 real mail registration, login and customer center', async ({
   page,

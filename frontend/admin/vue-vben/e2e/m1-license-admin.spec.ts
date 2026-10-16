@@ -11,7 +11,15 @@ test('M1-04 customer and template CRUD, license U-015 terminal actions and audit
   await page
     .getByRole('textbox', { exact: true, name: /名称$/ })
     .fill('TEST ONLY browser customer');
+  const customerCreated = page.waitForResponse(
+    (r) =>
+      r.request().method() === 'POST' &&
+      new URL(r.url()).pathname === '/license/admin/v1/customers',
+  );
   await page.getByRole('button', { exact: true, name: /确\s*认/ }).click();
+  const customerResponse = await customerCreated;
+  expect(customerResponse.status()).toBe(200);
+  const customer = await customerResponse.json();
   await expect(
     page.getByText('TEST ONLY browser customer', { exact: true }),
   ).toBeVisible();
@@ -20,17 +28,41 @@ test('M1-04 customer and template CRUD, license U-015 terminal actions and audit
   await page
     .getByRole('textbox', { exact: true, name: /名称$/ })
     .fill('TEST ONLY browser template');
+  const templateCreated = page.waitForResponse(
+    (r) =>
+      r.request().method() === 'POST' &&
+      new URL(r.url()).pathname === '/license/admin/v1/templates',
+  );
   await page.getByRole('button', { exact: true, name: /确\s*认/ }).click();
+  const templateResponse = await templateCreated;
+  expect(templateResponse.status()).toBe(200);
+  const template = await templateResponse.json();
   await expect(
     page.getByText('TEST ONLY browser template', { exact: true }),
   ).toBeVisible();
   await page.goto('/seller/licenses');
   await page.getByTestId('seller-create').click();
-  await page.getByRole('textbox', { exact: true, name: /客户编号$/ }).fill('1');
-  await page.getByRole('textbox', { exact: true, name: /模板编号$/ }).fill('1');
+  await page
+    .getByRole('textbox', { exact: true, name: /客户编号$/ })
+    .fill(customer.id);
+  await page
+    .getByRole('textbox', { exact: true, name: /模板编号$/ })
+    .fill(template.id);
+  const licenseCreated = page.waitForResponse(
+    (r) =>
+      r.request().method() === 'POST' &&
+      new URL(r.url()).pathname === '/license/admin/v1/licenses',
+  );
   await page.getByRole('button', { exact: true, name: /确\s*认/ }).click();
-  await expect(page.getByTestId('license-suspend')).toBeVisible();
-  await page.getByTestId('license-suspend').click();
+  const licenseResponse = await licenseCreated;
+  expect(licenseResponse.status()).toBe(200);
+  const license = await licenseResponse.json();
+  const action = (name: string) =>
+    page.locator(
+      `[data-license-id="${license.id}"][data-testid="license-${name}"]`,
+    );
+  await expect(action('suspend')).toBeVisible();
+  await action('suspend').click();
   await page.getByRole('button', { exact: true, name: /确\s*认/ }).click();
   await page
     .getByRole('textbox', { exact: true, name: /原因$/ })
@@ -39,8 +71,8 @@ test('M1-04 customer and template CRUD, license U-015 terminal actions and audit
     .getByRole('dialog')
     .getByRole('button', { exact: true, name: /确\s*认/ })
     .click();
-  await expect(page.getByTestId('license-resume')).toBeVisible();
-  await page.getByTestId('license-revoke').click();
+  await expect(action('resume')).toBeVisible();
+  await action('revoke').click();
   await page.getByRole('button', { exact: true, name: /确\s*认/ }).click();
   await page
     .getByRole('textbox', { exact: true, name: /原因$/ })
@@ -52,8 +84,8 @@ test('M1-04 customer and template CRUD, license U-015 terminal actions and audit
   await expect(
     page.getByText('LICENSE_STATUS_REVOKED', { exact: true }),
   ).toBeVisible();
-  await expect(page.getByTestId('license-resume')).toHaveCount(0);
-  await expect(page.getByTestId('license-extend')).toHaveCount(0);
+  await expect(action('resume')).toHaveCount(0);
+  await expect(action('extend')).toHaveCount(0);
   await page.goto('/seller/change-logs');
   await expect(
     page.getByText('TEST ONLY revoke', { exact: true }),

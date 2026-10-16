@@ -81,5 +81,23 @@
   "loginAgain": "设置已保存，请重新登录。",
   "totpInfo": "TOTP 为可选认证保护。关闭时必须提供当前密码和有效动态码。修改后旧会话失效。",
   "totpConfirm": "确认修改双重验证设置并退出当前会话？",
-  "price": "售价（USDT）"
+  "price": "售价（USDT）",
+  "binding": {
+    "title": "绑定管理",
+    "quotaRule": "每个授权滚动 30 天内，更换 IP 和清空机器码各最多 3 次；失败不计次。",
+    "targetIp": "目标公网 IP",
+    "boundIp": "已确认 IP",
+    "pendingIp": "待确认 IP",
+    "generation": "绑定代次",
+    "ipRemaining": "IP 更换剩余次数",
+    "machineRemaining": "机器码清空剩余次数",
+    "unbound": "尚无有效绑定",
+    "none": "无",
+    "unavailable": "当前授权状态不允许自助变更。仅已激活、未解绑且处于正常期或宽限期的 ACTIVE 授权可以操作。",
+    "awaitMachine": "机器码已清空，等待持有原实例凭据的主控从已授权 IP 完成校验。",
+    "confirmIP": "确认更换目标 IP？将消耗一次 IP 更换额度；原实例须从目标 IP 签名校验后生效。",
+    "confirmMachine": "确认清空机器码？将消耗一次机器码清空额度；原实例凭据继续保留。",
+    "changeIP": "更换 IP",
+    "clearMachine": "清空机器码"
+  }
 }

@@ -521,7 +521,10 @@ onMounted(() => form.setState({ schema: schema.value }));
             :cancel-text="$t('seller.cancel')"
             @confirm="openAction(name, row)"
           >
-            <a-button :data-testid="`license-${name}`">
+            <a-button
+              :data-testid="`license-${name}`"
+              :data-license-id="row.id"
+            >
               {{ $t(`seller.${name}`) }}
             </a-button>
           </a-popconfirm>

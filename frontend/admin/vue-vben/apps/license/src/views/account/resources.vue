@@ -20,8 +20,11 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 
+import BindingDrawer from './binding-drawer.vue';
+
 const props = defineProps<{ resource: 'licenses' | 'orders' }>();
 const router = useRouter();
+const bindingManagement = ref<InstanceType<typeof BindingDrawer>>();
 const error = ref(false);
 const empty = ref(false);
 const selected = ref<StoreOrder>();
@@ -197,6 +200,13 @@ async function action(kind: 'cancel' | 'claim' | 'proof' | 'reclaim') {
       <Grid>
         <template #actions="{ row }">
           <a-button
+            v-if="resource === 'licenses'"
+            :data-testid="`store-binding-${row.id}`"
+            @click="bindingManagement?.open(row.id)"
+          >
+            {{ $t('store.binding.title') }}
+          </a-button>
+          <a-button
             v-if="resource === 'orders'"
             :data-testid="`store-order-${row.id}`"
             @click="detail(row.id)"
@@ -309,5 +319,6 @@ async function action(kind: 'cancel' | 'claim' | 'proof' | 'reclaim') {
         </a-alert>
       </template>
     </Drawer>
+    <BindingDrawer ref="bindingManagement" @changed="grid.reload()" />
   </Page>
 </template>

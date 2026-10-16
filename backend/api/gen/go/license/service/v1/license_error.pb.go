@@ -118,6 +118,8 @@ const (
 	AdminErrorReason_ADMIN_ERROR_REASON_PASSWORD_UNCHANGED    AdminErrorReason = 11
 	AdminErrorReason_ADMIN_ERROR_REASON_TEMPLATE_DISABLED     AdminErrorReason = 12
 	AdminErrorReason_ADMIN_ERROR_REASON_RESOURCE_CONFLICT     AdminErrorReason = 13
+	AdminErrorReason_ADMIN_ERROR_REASON_BINDING_CHANGE_NOOP   AdminErrorReason = 14
+	AdminErrorReason_ADMIN_ERROR_REASON_BINDING_CHANGE_LIMIT  AdminErrorReason = 15
 )
 
 // Enum value maps for AdminErrorReason.
@@ -137,6 +139,8 @@ var (
 		11: "ADMIN_ERROR_REASON_PASSWORD_UNCHANGED",
 		12: "ADMIN_ERROR_REASON_TEMPLATE_DISABLED",
 		13: "ADMIN_ERROR_REASON_RESOURCE_CONFLICT",
+		14: "ADMIN_ERROR_REASON_BINDING_CHANGE_NOOP",
+		15: "ADMIN_ERROR_REASON_BINDING_CHANGE_LIMIT",
 	}
 	AdminErrorReason_value = map[string]int32{
 		"ADMIN_ERROR_REASON_UNSPECIFIED":           0,
@@ -153,6 +157,8 @@ var (
 		"ADMIN_ERROR_REASON_PASSWORD_UNCHANGED":    11,
 		"ADMIN_ERROR_REASON_TEMPLATE_DISABLED":     12,
 		"ADMIN_ERROR_REASON_RESOURCE_CONFLICT":     13,
+		"ADMIN_ERROR_REASON_BINDING_CHANGE_NOOP":   14,
+		"ADMIN_ERROR_REASON_BINDING_CHANGE_LIMIT":  15,
 	}
 )
 
@@ -202,7 +208,7 @@ const file_license_service_v1_license_error_proto_rawDesc = "" +
 	"\x1cLICENSE_ERROR_REASON_EXPIRED\x10\n" +
 	"\x1a\x04\xa8E\x93\x03\x12-\n" +
 	"#LICENSE_ERROR_REASON_HTTPS_REQUIRED\x10\v\x1a\x04\xa8E\x93\x03\x12*\n" +
-	" LICENSE_ERROR_REASON_UNAVAILABLE\x10\f\x1a\x04\xa8E\xf7\x03\x1a\x04\xa0E\xf4\x03*\x9b\x05\n" +
+	" LICENSE_ERROR_REASON_UNAVAILABLE\x10\f\x1a\x04\xa8E\xf7\x03\x1a\x04\xa0E\xf4\x03*\x80\x06\n" +
 	"\x10AdminErrorReason\x12(\n" +
 	"\x1eADMIN_ERROR_REASON_UNSPECIFIED\x10\x00\x1a\x04\xa8E\xf4\x03\x12,\n" +
 	"\"ADMIN_ERROR_REASON_INVALID_REQUEST\x10\x01\x1a\x04\xa8E\x90\x03\x122\n" +
@@ -218,7 +224,9 @@ const file_license_service_v1_license_error_proto_rawDesc = "" +
 	"\x1a\x04\xa8E\x90\x03\x12/\n" +
 	"%ADMIN_ERROR_REASON_PASSWORD_UNCHANGED\x10\v\x1a\x04\xa8E\x90\x03\x12.\n" +
 	"$ADMIN_ERROR_REASON_TEMPLATE_DISABLED\x10\f\x1a\x04\xa8E\x99\x03\x12.\n" +
-	"$ADMIN_ERROR_REASON_RESOURCE_CONFLICT\x10\r\x1a\x04\xa8E\x99\x03\x1a\x04\xa0E\x90\x03B\xc5\x01\n" +
+	"$ADMIN_ERROR_REASON_RESOURCE_CONFLICT\x10\r\x1a\x04\xa8E\x99\x03\x120\n" +
+	"&ADMIN_ERROR_REASON_BINDING_CHANGE_NOOP\x10\x0e\x1a\x04\xa8E\x99\x03\x121\n" +
+	"'ADMIN_ERROR_REASON_BINDING_CHANGE_LIMIT\x10\x0f\x1a\x04\xa8E\xad\x03\x1a\x04\xa0E\x90\x03B\xc5\x01\n" +
 	"\x16com.license.service.v1B\x11LicenseErrorProtoP\x01Z.cdn-go/api/gen/go/license/service/v1;servicev1\xa2\x02\x03LSX\xaa\x02\x12License.Service.V1\xca\x02\x12License\\Service\\V1\xe2\x02\x1eLicense\\Service\\V1\\GPBMetadata\xea\x02\x14License::Service::V1b\x06proto3"
 
 var (

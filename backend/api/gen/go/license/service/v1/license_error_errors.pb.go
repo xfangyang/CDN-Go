@@ -334,3 +334,27 @@ func IsAdminErrorReasonResourceConflict(err error) bool {
 func ErrorAdminErrorReasonResourceConflict(format string, args ...interface{}) *errors.Error {
 	return errors.New(409, AdminErrorReason_ADMIN_ERROR_REASON_RESOURCE_CONFLICT.String(), fmt.Sprintf(format, args...))
 }
+
+func IsAdminErrorReasonBindingChangeNoop(err error) bool {
+	if err == nil {
+		return false
+	}
+	e := errors.FromError(err)
+	return e.Reason == AdminErrorReason_ADMIN_ERROR_REASON_BINDING_CHANGE_NOOP.String() && e.Code == 409
+}
+
+func ErrorAdminErrorReasonBindingChangeNoop(format string, args ...interface{}) *errors.Error {
+	return errors.New(409, AdminErrorReason_ADMIN_ERROR_REASON_BINDING_CHANGE_NOOP.String(), fmt.Sprintf(format, args...))
+}
+
+func IsAdminErrorReasonBindingChangeLimit(err error) bool {
+	if err == nil {
+		return false
+	}
+	e := errors.FromError(err)
+	return e.Reason == AdminErrorReason_ADMIN_ERROR_REASON_BINDING_CHANGE_LIMIT.String() && e.Code == 429
+}
+
+func ErrorAdminErrorReasonBindingChangeLimit(format string, args ...interface{}) *errors.Error {
+	return errors.New(429, AdminErrorReason_ADMIN_ERROR_REASON_BINDING_CHANGE_LIMIT.String(), fmt.Sprintf(format, args...))
+}

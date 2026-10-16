@@ -31,7 +31,7 @@ func NewLicenseAdmin(r LicenseAdminRepository, now func() time.Time) *LicenseAdm
 func AdminError(reason string) error {
 	code := 400
 	switch reason {
-	case "LICENSE_STATE_INVALID", "CONFLICT_REVISION", "BINDING_CONFLICT", "TEMPLATE_DISABLED", "RESOURCE_CONFLICT":
+	case "LICENSE_STATE_INVALID", "CONFLICT_REVISION", "BINDING_CONFLICT", "TEMPLATE_DISABLED", "RESOURCE_CONFLICT", "BINDING_CHANGE_NOOP":
 		code = 409
 	case "NOT_FOUND":
 		code = 404
@@ -39,7 +39,7 @@ func AdminError(reason string) error {
 		code = 403
 	case "UNAUTHENTICATED":
 		code = 401
-	case "LOGIN_RATE_LIMITED":
+	case "LOGIN_RATE_LIMITED", "BINDING_CHANGE_LIMIT":
 		code = 429
 	case "UNAVAILABLE":
 		code = 503

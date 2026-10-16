@@ -1,0 +1,16 @@
+syntax = "proto3";
+package license.store.service.v1;
+import "google/api/annotations.proto";
+import "license/service/v1/self_service.proto";
+
+service SelfService {
+  rpc GetBinding(license.service.v1.GetSelfServiceRequest) returns (license.service.v1.SelfServiceBinding) {
+    option (google.api.http) = { get: "/license/store/v1/licenses/{id}/binding" };
+  }
+  rpc ChangeIP(license.service.v1.ChangeLicenseIPRequest) returns (license.service.v1.SelfServiceBinding) {
+    option (google.api.http) = { post: "/license/store/v1/licenses/{id}/binding/ip" body: "*" };
+  }
+  rpc ClearMachine(license.service.v1.GetSelfServiceRequest) returns (license.service.v1.SelfServiceBinding) {
+    option (google.api.http) = { post: "/license/store/v1/licenses/{id}/binding/clear-machine" body: "*" };
+  }
+}

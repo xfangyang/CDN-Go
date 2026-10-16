@@ -81,5 +81,23 @@
   "loginAgain": "Saved. Sign in again.",
   "totpInfo": "Optional TOTP. Disabling requires the current password and a valid code. Changes invalidate sessions.",
   "totpConfirm": "Change two-factor settings and sign out?",
-  "price": "Price (USDT)"
+  "price": "Price (USDT)",
+  "binding": {
+    "title": "Binding management",
+    "quotaRule": "Each license allows up to 3 IP changes and 3 machine resets independently in a rolling 30-day window. Failed changes do not count.",
+    "targetIp": "Target public IP",
+    "boundIp": "Confirmed IP",
+    "pendingIp": "Pending IP",
+    "generation": "Binding generation",
+    "ipRemaining": "IP changes remaining",
+    "machineRemaining": "Machine resets remaining",
+    "unbound": "No current binding",
+    "none": "None",
+    "unavailable": "Self-service changes require an activated, bound ACTIVE license within its term or grace period.",
+    "awaitMachine": "Machine code cleared. Waiting for the original instance credential and authorized source IP to complete a signed check.",
+    "confirmIP": "Change the target IP? This consumes one IP change. The original instance must complete a signed check from the target IP.",
+    "confirmMachine": "Clear the machine code? This consumes one machine reset and preserves the original instance credential.",
+    "changeIP": "Change IP",
+    "clearMachine": "Clear machine code"
+  }
 }

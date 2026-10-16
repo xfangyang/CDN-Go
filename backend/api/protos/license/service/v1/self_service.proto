@@ -1,0 +1,26 @@
+syntax = "proto3";
+package license.service.v1;
+
+service SelfService {
+  rpc GetBinding(GetSelfServiceRequest) returns (SelfServiceBinding);
+  rpc ChangeIP(ChangeLicenseIPRequest) returns (SelfServiceBinding);
+  rpc ClearMachine(GetSelfServiceRequest) returns (SelfServiceBinding);
+}
+
+message GetSelfServiceRequest { uint64 id = 1; }
+message ChangeLicenseIPRequest { uint64 id = 1; string target_ip = 2; }
+message SelfServiceBinding {
+  uint64 license_id = 1;
+  bool bound = 2;
+  string bound_ip = 3;
+  string pending_ip = 4;
+  bool machine_recorded = 5;
+  uint64 generation = 6;
+  uint32 ip_changes_remaining = 7;
+  uint32 machine_resets_remaining = 8;
+  uint32 limit = 9;
+  uint32 window_days = 10;
+  bool can_change_ip = 11;
+  bool can_clear_machine = 12;
+  string unavailable_reason = 13;
+}

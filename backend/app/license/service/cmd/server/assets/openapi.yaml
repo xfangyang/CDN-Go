@@ -2081,6 +2081,72 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/License'
+    /license/store/v1/licenses/{id}/binding:
+        get:
+            tags:
+                - SelfService
+            operationId: SelfService_GetBinding
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SelfServiceBinding'
+    /license/store/v1/licenses/{id}/binding/clear-machine:
+        post:
+            tags:
+                - SelfService
+            operationId: SelfService_ClearMachine
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/GetSelfServiceRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SelfServiceBinding'
+    /license/store/v1/licenses/{id}/binding/ip:
+        post:
+            tags:
+                - SelfService
+            operationId: SelfService_ChangeIP
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ChangeLicenseIPRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SelfServiceBinding'
     /license/store/v1/orders:
         get:
             tags:
@@ -2294,6 +2360,13 @@ components:
                     type: string
                 image:
                     type: string
+        ChangeLicenseIPRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                targetIp:
+                    type: string
         ChangeLog:
             type: object
             properties:
@@ -2436,6 +2509,11 @@ components:
                     type: string
                     format: date-time
         GetOrderRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        GetSelfServiceRequest:
             type: object
             properties:
                 id:
@@ -2814,6 +2892,39 @@ components:
                     type: array
                     items:
                         type: string
+        SelfServiceBinding:
+            type: object
+            properties:
+                licenseId:
+                    type: string
+                bound:
+                    type: boolean
+                boundIp:
+                    type: string
+                pendingIp:
+                    type: string
+                machineRecorded:
+                    type: boolean
+                generation:
+                    type: string
+                ipChangesRemaining:
+                    type: integer
+                    format: uint32
+                machineResetsRemaining:
+                    type: integer
+                    format: uint32
+                limit:
+                    type: integer
+                    format: uint32
+                windowDays:
+                    type: integer
+                    format: uint32
+                canChangeIp:
+                    type: boolean
+                canClearMachine:
+                    type: boolean
+                unavailableReason:
+                    type: string
         SellerAccount:
             type: object
             properties:
@@ -3145,6 +3256,7 @@ tags:
     - name: OverviewService
     - name: PaymentWalletService
     - name: PermissionService
+    - name: SelfService
     - name: SellerAuthService
     - name: StoreAccountService
     - name: StoreAuthService

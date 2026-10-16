@@ -785,7 +785,88 @@ export type licenseservicev1_ClaimActivationResponse = {
   purpose: string | undefined;
 };
 
+export interface SelfService {
+  GetBinding(
+    request: licenseservicev1_GetSelfServiceRequest,
+  ): Promise<licenseservicev1_SelfServiceBinding>;
+  ChangeIP(
+    request: licenseservicev1_ChangeLicenseIPRequest,
+  ): Promise<licenseservicev1_SelfServiceBinding>;
+  ClearMachine(
+    request: licenseservicev1_GetSelfServiceRequest,
+  ): Promise<licenseservicev1_SelfServiceBinding>;
+}
+
+export function createSelfServiceClient(
+  transport: ClientTransport,
+): SelfService {
+  return {
+    GetBinding(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/license/store/v1/licenses/${request.id}/binding`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'SelfService',
+        method: 'GetBinding',
+      }) as Promise<licenseservicev1_SelfServiceBinding>;
+    },
+    ChangeIP(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/license/store/v1/licenses/${request.id}/binding/ip`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'SelfService',
+        method: 'ChangeIP',
+      }) as Promise<licenseservicev1_SelfServiceBinding>;
+    },
+    ClearMachine(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/license/store/v1/licenses/${request.id}/binding/clear-machine`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'SelfService',
+        method: 'ClearMachine',
+      }) as Promise<licenseservicev1_SelfServiceBinding>;
+    },
+  };
+}
+export type licenseservicev1_GetSelfServiceRequest = {
+  id: string | undefined;
+};
+
+export type licenseservicev1_SelfServiceBinding = {
+  bound: boolean | undefined;
+  boundIp: string | undefined;
+  canChangeIp: boolean | undefined;
+  canClearMachine: boolean | undefined;
+  generation: string | undefined;
+  ipChangesRemaining: number | undefined;
+  licenseId: string | undefined;
+  limit: number | undefined;
+  machineRecorded: boolean | undefined;
+  machineResetsRemaining: number | undefined;
+  pendingIp: string | undefined;
+  unavailableReason: string | undefined;
+  windowDays: number | undefined;
+};
+
+export type licenseservicev1_ChangeLicenseIPRequest = {
+  id: string | undefined;
+  targetIp: string | undefined;
+};
+
 export class ApiClient {
+  private _selfService?: SelfService;
   private _storeAuthService?: StoreAuthService;
   private _storeCatalogService?: StoreCatalogService;
   private _storeLicenseService?: StoreLicenseService;
@@ -794,6 +875,10 @@ export class ApiClient {
 
   constructor(transport: ClientTransport) {
     this._transport = transport;
+  }
+
+  get selfService(): SelfService {
+    return this._selfService ??= createSelfServiceClient(this._transport);
   }
 
   get storeAuthService(): StoreAuthService {

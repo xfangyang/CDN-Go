@@ -75,6 +75,7 @@ func NewRestServer(ctx *bootstrap.Context, health *service.HealthService, source
 		storev1.RegisterStoreCatalogServiceHTTPServer(server, &service.StoreCatalogService{S: s})
 		storev1.RegisterStoreOrderServiceHTTPServer(server, &service.StoreOrderService{S: s})
 		storev1.RegisterStoreLicenseServiceHTTPServer(server, &service.StoreLicenseService{S: s})
+		storev1.RegisterSelfServiceHTTPServer(server, &service.SelfService{S: s})
 		licensev1.RegisterStoreSettingServiceHTTPServer(server, &service.StoreSettingService{S: s})
 		licensev1.RegisterStoreAccountServiceHTTPServer(server, &service.StoreAccountService{S: s})
 		licensev1.RegisterPaymentWalletServiceHTTPServer(server, &service.PaymentWalletService{S: s})

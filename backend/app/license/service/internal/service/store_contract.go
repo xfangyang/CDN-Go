@@ -30,14 +30,15 @@ type StoreRepository interface {
 	LinkStoreCustomer(context.Context, uint64, *pb.LinkStoreCustomerRequest) (*pb.StoreAccount, error)
 }
 type StoreServices struct {
-	Repo       StoreRepository
-	Auth       *biz.StoreAuth
-	Orders     *biz.Orders
-	Now        func() time.Time
-	CodeTTL    time.Duration
-	WakeMail   func(context.Context) error
-	Report     func(error)
-	Authorizer *authorizer.Authorizer
+	Repo        StoreRepository
+	Auth        *biz.StoreAuth
+	Orders      *biz.Orders
+	SelfService *biz.SelfService
+	Now         func() time.Time
+	CodeTTL     time.Duration
+	WakeMail    func(context.Context) error
+	Report      func(error)
+	Authorizer  *authorizer.Authorizer
 }
 
 func (s *StoreServices) Error(err error) error { return (&ClientService{report: s.Report}).Error(err) }

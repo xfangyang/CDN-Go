@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"github.com/jackc/pgx/v5"
@@ -41,7 +42,8 @@ func seedLicenseBrowserStore(ctx context.Context, dsn, smtpAddr string) (err err
 	if err != nil {
 		return err
 	}
-	for _, email := range []string{"test-only-store-a@example.invalid", "test-only-store-b@example.invalid"} {
+	customers := make(map[string]uint64)
+	for _, email := range []string{"test-only-store-a@example.invalid", "test-only-store-b@example.invalid", "test-only-store-move@example.invalid", "test-only-store-unbound@example.invalid"} {
 		var customerID, accountID uint64
 		if err = db.QueryRow(ctx, `INSERT INTO lic_customers(name,email,notes,revision,created_at,updated_at) VALUES($1,$1,'TEST ONLY',1,now(),now()) RETURNING id`, email).Scan(&customerID); err != nil {
 			return err
@@ -55,10 +57,23 @@ func seedLicenseBrowserStore(ctx context.Context, dsn, smtpAddr string) (err err
 		if _, err = db.Exec(ctx, `INSERT INTO lic_account_roles(account_id,role_id,created_at,updated_at) SELECT $1,id,now(),now() FROM lic_roles WHERE code='license_customer'`, accountID); err != nil {
 			return err
 		}
+		customers[email] = customerID
 	}
 	var template uint64
 	if err = db.QueryRow(ctx, `INSERT INTO lic_templates(name,duration_days,node_limit,grace_days,offline_lease_hours,features,enabled,revision,created_at,updated_at) VALUES('TEST ONLY store template',30,5,7,72,'["waf"]',true,1,now(),now()) RETURNING id`).Scan(&template); err != nil {
 		return err
+	}
+	for _, email := range []string{"test-only-store-move@example.invalid", "test-only-store-unbound@example.invalid"} {
+		var licenseID uint64
+		if err = db.QueryRow(ctx, `INSERT INTO lic_licenses(customer_id,template_id,status,duration_days,node_limit,grace_days,offline_lease_hours,features,binding_generation,revision,created_at,updated_at) VALUES($1,$2,'ACTIVE',30,5,7,72,'["waf"]',0,1,now(),now()) RETURNING id`, customers[email], template).Scan(&licenseID); err != nil {
+			return err
+		}
+		if email == "test-only-store-move@example.invalid" {
+			h := sha256.Sum256([]byte("TESTONLYM106INITIAL00001")) // TEST ONLY disposable activation, never used outside this fixture.
+			if _, err = db.Exec(ctx, `INSERT INTO lic_activation_codes(license_id,purpose,code_hash,generation,expires_at,created_at,updated_at) VALUES($1,'INITIAL',$2,1,now()+interval '1 hour',now(),now())`, licenseID, hex.EncodeToString(h[:])); err != nil {
+				return err
+			}
+		}
 	}
 	if _, err = db.Exec(ctx, `INSERT INTO lic_store_packages(name,price,currency,enabled,template_id,revision,created_at,updated_at) VALUES('TEST ONLY store package',10.123456,'USDT',true,$1,1,now(),now())`, template); err != nil {
 		return err

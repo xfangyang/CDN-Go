@@ -143,7 +143,13 @@ func initLicenseAPI(ctx *bootstrap.Context, cfg *conf.Bootstrap, repositories *d
 		cleanup()
 		return nil, nil, err
 	}
-	store := &service.StoreServices{Repo: storeRepo, Auth: biz.NewStoreAuth(storeRepo, cache, storeTokens, time.Now), Orders: orders, Now: time.Now, CodeTTL: settings.CodeTTL, Authorizer: enforcer, Report: func(err error) { ctx.GetLogger().Error(ctx.Context(), "license store operation failed", "error", err) }, WakeMail: func(c context.Context) error {
+	selfService, err := biz.NewSelfService(storeRepo, time.Now)
+	if err != nil {
+		enforcer.Close()
+		cleanup()
+		return nil, nil, err
+	}
+	store := &service.StoreServices{Repo: storeRepo, Auth: biz.NewStoreAuth(storeRepo, cache, storeTokens, time.Now), Orders: orders, SelfService: selfService, Now: time.Now, CodeTTL: settings.CodeTTL, Authorizer: enforcer, Report: func(err error) { ctx.GetLogger().Error(ctx.Context(), "license store operation failed", "error", err) }, WakeMail: func(c context.Context) error {
 		err := enqueue(c, asynq.NewTask(task.DispatchType, nil), task.PeriodicOptions()...)
 		if errors.Is(err, asynq.ErrDuplicateTask) {
 			return nil
