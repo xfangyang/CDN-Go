@@ -16,8 +16,11 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
+	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data"
 	"cdn-go/app/admin/service/internal/data/ent/privacy"
+	appjwt "cdn-go/pkg/jwt"
+	"google.golang.org/protobuf/proto"
 
 	ktransport "github.com/go-kratos/kratos/v2/transport"
 	khttp "github.com/go-kratos/kratos/v2/transport/http"
@@ -85,10 +88,11 @@ func setRefreshCookies(ctx context.Context, refreshToken string, refreshExpiresI
 	cookieSecure := resolveCookieSecure(htr)
 
 	// HttpOnly refresh token cookie：Path 收窄到刷新端点（纵深防御，仅刷新请求携带）
+	refreshName, expiresName, cookiePath := portalCookieNames(ctx)
 	rtCookie := &http.Cookie{
-		Name:     refreshTokenCookieName,
+		Name:     refreshName,
 		Value:    refreshToken,
-		Path:     refreshCookiePath,
+		Path:     cookiePath,
 		MaxAge:   int(refreshExpiresInSeconds),
 		Secure:   cookieSecure,
 		HttpOnly: true,
@@ -100,7 +104,7 @@ func setRefreshCookies(ctx context.Context, refreshToken string, refreshExpiresI
 	// Path 必须为 /：前端 JS（bootstrap 静默恢复/刷新定时器）在任意页面路径读取
 	// document.cookie 判断续期窗口——收窄到刷新端点会导致普通页面读不到、刷新即丢会话。
 	expCookie := &http.Cookie{
-		Name:     refreshExpCookieName,
+		Name:     expiresName,
 		Value:    fmt.Sprintf("%d", time.Now().Unix()+refreshExpiresInSeconds),
 		Path:     "/",
 		MaxAge:   int(refreshExpiresInSeconds),
@@ -127,9 +131,10 @@ func clearRefreshCookies(ctx context.Context) {
 
 	// 两个 cookie 的 Path 不同（refresh_token 收窄到刷新端点、refresh_exp 为 /），
 	// 清除时须各自匹配原 Path，否则浏览器因属性不匹配拒绝删除。
+	refreshName, expiresName, cookiePath := portalCookieNames(ctx)
 	for name, path := range map[string]string{
-		refreshTokenCookieName: refreshCookiePath,
-		refreshExpCookieName:   "/",
+		refreshName: cookiePath,
+		expiresName: "/",
 	} {
 		cookie := &http.Cookie{
 			Name:     name,
@@ -177,8 +182,9 @@ type AuthenticationService struct {
 	authenticator *data.Authenticator
 	clientType    authenticationV1.ClientType
 
-	captchaClient *captcha.Captcha
-	rateLimiter   *data.LoginRateLimiter
+	captchaClient     *captcha.Captcha
+	userCaptchaClient *captcha.Captcha
+	rateLimiter       *data.LoginRateLimiter
 
 	loginPolicyRepo *data.LoginPolicyRepo
 
@@ -190,6 +196,7 @@ type AuthenticationService struct {
 	// 此前这里持有 notificationChannelRepo 并直接调 mailer.SendMail——渠道选择策略
 	// 与 SMTP 细节因此散落到登录链路里，改一处漏一处。
 	notifier Notifier
+	security *biz.AccountSecurityUsecase
 }
 
 func NewAuthenticationService(
@@ -260,6 +267,12 @@ func (s *AuthenticationService) resetContextForLogin(ctx context.Context) contex
 
 // Login 登录
 func (s *AuthenticationService) Login(ctx context.Context, req *authenticationV1.LoginRequest) (*authenticationV1.LoginResponse, error) {
+	noStore(ctx)
+	if req == nil {
+		return nil, authenticationV1.ErrorBadRequest("login request is required")
+	}
+	req = proto.Clone(req).(*authenticationV1.LoginRequest)
+	req.ClientType = trans.Ptr(appjwt.PortalClientType(ctx))
 	switch req.GetGrantType() {
 	case authenticationV1.GrantType_password:
 		return s.doGrantTypePassword(ctx, req)
@@ -450,6 +463,26 @@ func (s *AuthenticationService) authorizeAndEnrichUserTokenPayload(ctx context.C
 
 // resolveUserAuthority 解析用户权限信息
 func (s *AuthenticationService) resolveUserAuthority(ctx context.Context, user *identityV1.User, tokenPayload *authenticationV1.UserTokenPayload) error {
+	tokenPayload.IsPlatformAdmin, tokenPayload.IsTenantAdmin = nil, nil
+	if err := biz.CheckMasterIdentity(user, appjwt.PortalAudience(ctx)); err != nil {
+		return err
+	}
+	tokenPayload.Audience, tokenPayload.UserType, tokenPayload.TokenPurpose = appjwt.PortalAudience(ctx), user.GetUserType(), appjwt.PurposeAccess
+	if user.GetUserType() == appjwt.UserTypeCustomer {
+		ids, err := s.userRepo.ListRoleIDsByUserID(ctx, user.GetId())
+		if err != nil {
+			return err
+		}
+		codes, err := s.roleRepo.ListRoleCodesByRoleIds(ctx, ids)
+		if err != nil {
+			return err
+		}
+		if err := biz.CheckCustomerRoles(codes); err != nil {
+			return err
+		}
+		tokenPayload.Roles, tokenPayload.IsPlatformAdmin, tokenPayload.IsTenantAdmin = codes, nil, nil
+		return nil
+	}
 	// R-AUTH-07: password login and refresh share the same account tenant gate.
 	if err := singletenant.Validate(uint64(user.GetTenantId())); err != nil {
 		return err
@@ -530,8 +563,9 @@ func (s *AuthenticationService) doGrantTypePassword(ctx context.Context, req *au
 	// ===== 凭证校验：在解析出的 tenant 范围内查单条凭证并校验密码 =====
 	// 注意用解析后的 username 局部变量（可能是 email/mobile 反查所得），而非 req 原始输入
 	var matchedUserID uint32
+	var passwordRevision uint64
 	var err error
-	matchedUserID, err = s.userCredentialRepo.FindUserCredential(ctx, tenantID, authenticationV1.UserCredential_USERNAME, username, req.GetPassword(), true)
+	matchedUserID, passwordRevision, err = s.userCredentialRepo.VerifyPasswordAtRevision(ctx, username, req.GetPassword())
 	if err != nil {
 		// 服务端日志保留真实原因（USER_NOT_FOUND / USER_FREEZE / INVALID_PASSWORD），便于运维排查
 		s.log.Errorf(ctx, "verify user credential failed for username [%s]: %s", username, err.Error())
@@ -590,6 +624,7 @@ func (s *AuthenticationService) doGrantTypePassword(ctx context.Context, req *au
 		return nil, err
 	}
 
+	tokenPayload.SecurityVersion = passwordRevision
 	// ===== MFA 闸门：若该用户绑定了 ENABLED 的 TOTP 因子，则不签发 token， =====
 	// ===== 改为签发 operation_id，要求前端走二次验证（MfaService.VerifyMFAChallenge）。
 	// 注意：此处不清零限流计数——认证尚未完成；真正清零在 VerifyMFAChallenge 通过后。
@@ -615,32 +650,7 @@ func (s *AuthenticationService) doGrantTypePassword(ctx context.Context, req *au
 		}
 	}
 
-	// 生成令牌
-	accessToken, refreshToken, err := s.authenticator.CreateUserToken(ctx, req.GetClientType(), tokenPayload)
-	if err != nil {
-		return nil, err
-	}
-
-	// 记录会话元数据（在线会话列表展示用）；失败不阻断登录
-	recordSessionMeta(ctx, s.log, s.authenticator, req.GetClientType(), tokenPayload)
-
-	// 记录最后登录时间与 IP（用户列表/个人中心展示用）；失败不阻断登录
-	recordUserLastLogin(ctx, s.log, s.userRepo, user.GetId(), clientIP)
-
-	// H5：登录成功后清零失败计数
-	if s.rateLimiter != nil {
-		s.rateLimiter.Reset(ctx, clientIP, username)
-	}
-
-	// refresh token 通过 HttpOnly Cookie 下发，不再放入响应体
-	refreshExpiresIn := int64(s.authenticator.GetRefreshTokenExpires(req.GetClientType()).Seconds())
-	setRefreshCookies(ctx, refreshToken, refreshExpiresIn)
-
-	return &authenticationV1.LoginResponse{
-		TokenType:   authenticationV1.TokenType_bearer,
-		AccessToken: accessToken,
-		ExpiresIn:   int64(s.authenticator.GetAccessTokenExpires(req.GetClientType()).Seconds()),
-	}, nil
+	return s.completeLogin(ctx, req.GetClientType(), tokenPayload)
 }
 
 // recordUserLastLogin 记录用户最后登录时间与 IP。
@@ -673,7 +683,7 @@ func recordUserLastLogin(ctx context.Context, log *bLogger.Helper, userRepo data
 // GetIsPlatformAdmin 判定（MFA 重置、用户管理越权校验等）形同虚设。
 func fillAdminFlags(tokenPayload *authenticationV1.UserTokenPayload, roleCodes []string) {
 	for _, rc := range roleCodes {
-		if rc == constants.PlatformAdminRoleCode {
+		if rc == constants.PlatformAdminRoleCode || rc == constants.SuperAdminRoleCode {
 			tokenPayload.IsPlatformAdmin = trans.Ptr(true)
 		}
 		if rc == constants.TenantAdminRoleCode {
@@ -691,9 +701,9 @@ func (s *AuthenticationService) verifyLoginCaptcha(ctx context.Context) bool {
 		// 验证码开关关闭，跳过校验
 		return true
 	}
-	if s.captchaClient == nil {
-		// captcha 未配置时 fail-open（仅记录告警），避免影响登录基本功能
-		return true
+	client := s.portalCaptcha(ctx)
+	if client == nil {
+		return false
 	}
 	header := netutil.HeaderFromContext(ctx)
 	if header == nil {
@@ -704,7 +714,7 @@ func (s *AuthenticationService) verifyLoginCaptcha(ctx context.Context) bool {
 	if captchaID == "" || captchaValue == "" {
 		return false
 	}
-	ok, err := s.captchaClient.Verify(ctx, captchaID, captchaValue)
+	ok, err := client.Verify(ctx, captchaID, captchaValue)
 	if err != nil {
 		s.log.Errorf(ctx, "verify captcha failed: %s", err.Error())
 		return false
@@ -716,7 +726,7 @@ func (s *AuthenticationService) verifyLoginCaptcha(ctx context.Context) bool {
 func (s *AuthenticationService) doGrantTypeRefreshToken(ctx context.Context, req *authenticationV1.LoginRequest, refreshToken string) (*authenticationV1.LoginResponse, error) {
 	// refresh token 为自描述 JWT，VerifyRefreshToken 验签并原子吊销旧令牌对，返回 uid/jti。
 	// 不再依赖 access token 提供的身份信息。旧 jti 用于继承会话元数据的登录时间。
-	userId, oldJti, err := s.authenticator.VerifyRefreshToken(ctx, req.GetClientType(), refreshToken)
+	userId, oldJti, proofVersion, err := s.authenticator.VerifyRefreshToken(ctx, req.GetClientType(), refreshToken)
 	if err != nil {
 		s.log.Errorf(ctx, "verify refresh token failed: [%s]", err)
 		return nil, authenticationV1.ErrorIncorrectRefreshToken("invalid refresh token")
@@ -754,6 +764,20 @@ func (s *AuthenticationService) doGrantTypeRefreshToken(ctx context.Context, req
 	}
 
 	// 生成令牌
+	if s.security == nil {
+		return nil, authenticationV1.ErrorServiceUnavailable("account security unavailable")
+	}
+	state, stateErr := s.security.Repository.Security(ctx, user.GetId())
+	if stateErr != nil {
+		return nil, stateErr
+	}
+	if state.MustChangePassword {
+		return nil, authenticationV1.ErrorForbidden("initial password must be changed")
+	}
+	if state.Version != proofVersion {
+		return nil, authenticationV1.ErrorIncorrectRefreshToken("account security state changed")
+	}
+	tokenPayload.SecurityVersion = state.Version
 	accessToken, newRefreshToken, err := s.authenticator.CreateUserToken(ctx, req.GetClientType(), tokenPayload)
 	if err != nil {
 		return nil, err
@@ -795,7 +819,7 @@ func (s *AuthenticationService) Logout(ctx context.Context, _ *emptypb.Empty) (*
 		return nil, err
 	}
 
-	if err = s.authenticator.RevokeUserToken(ctx, s.clientType, operator.GetUserId()); err != nil {
+	if err = s.authenticator.RevokeUserToken(ctx, appjwt.PortalClientType(ctx), operator.GetUserId()); err != nil {
 		return nil, err
 	}
 
@@ -809,19 +833,21 @@ func (s *AuthenticationService) Logout(ctx context.Context, _ *emptypb.Empty) (*
 // refresh token 现以 HttpOnly Cookie 传输，本接口已加入白名单（无需 access token）。
 // refresh token 为自描述 JWT，VerifyRefreshToken 从中解析 uid/jti 完成独立鉴权。
 func (s *AuthenticationService) RefreshToken(ctx context.Context, req *authenticationV1.LoginRequest) (*authenticationV1.LoginResponse, error) {
+	noStore(ctx)
 	// 校验授权类型
 	if req.GetGrantType() != authenticationV1.GrantType_refresh_token {
 		return nil, authenticationV1.ErrorInvalidGrantType("invalid grant type")
 	}
 
 	// refresh token 从 HttpOnly Cookie 读取，不再从请求体获取
-	refreshToken := netutil.CookieFromContext(ctx, refreshTokenCookieName)
+	name, _, _ := portalCookieNames(ctx)
+	refreshToken := netutil.CookieFromContext(ctx, name)
 	if refreshToken == "" {
 		return nil, authenticationV1.ErrorIncorrectRefreshToken("refresh token cookie is missing")
 	}
 
 	// admin 客户端类型固定
-	req.ClientType = trans.Ptr(authenticationV1.ClientType_admin)
+	req.ClientType = trans.Ptr(appjwt.PortalClientType(ctx))
 
 	return s.doGrantTypeRefreshToken(ctx, req, refreshToken)
 }
@@ -848,14 +874,19 @@ func (s *AuthenticationService) WhoAmI(ctx context.Context, _ *emptypb.Empty) (*
 }
 
 func (s *AuthenticationService) GenerateCaptcha(ctx context.Context, _ *emptypb.Empty) (*authenticationV1.GenerateCaptchaResponse, error) {
-	captchaId, captchaImage, answer, err := s.captchaClient.Generate()
+	noStore(ctx)
+	client := s.portalCaptcha(ctx)
+	if client == nil {
+		return nil, authenticationV1.ErrorServiceUnavailable("captcha unavailable")
+	}
+	captchaId, captchaImage, answer, err := client.Generate()
 	if err != nil {
 		s.log.Errorf(ctx, "generate captcha failed: %s", err.Error())
 		return nil, authenticationV1.ErrorInternalServerError("generate captcha failed")
 	}
 
 	// Generate() 只生成验证码但不落盘，必须手动 Save 到 Redis，否则 Verify 时查不到。
-	if err = s.captchaClient.Save(ctx, captchaId, answer); err != nil {
+	if err = client.Save(ctx, captchaId, answer); err != nil {
 		s.log.Errorf(ctx, "save captcha failed: %s", err.Error())
 		return nil, authenticationV1.ErrorInternalServerError("save captcha failed")
 	}

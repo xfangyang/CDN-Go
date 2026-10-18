@@ -99,7 +99,7 @@ func TestRoutePolicy_M0_03_PreservesGoWindPermissionCodes(t *testing.T) {
 	require.NoError(t, err)
 	codeConverter := converter.NewApiPermissionConverter()
 	for _, route := range registry.Routes() {
-		if route.Public {
+		if route.Public || !strings.HasPrefix(route.Operation, "/admin.service.v1.") {
 			continue
 		}
 		require.Equal(t, codeConverter.ConvertCodeByPath(route.Method, route.Path), route.Permission, "%s %s", route.Method, route.Path)
@@ -118,6 +118,12 @@ func TestRoutePolicy_R_AUTH_06_PublicRoutesAreExplicit(t *testing.T) {
 		}
 	}
 	require.ElementsMatch(t, []routepolicy.Endpoint{
+		{Method: http.MethodPost, Path: "/api/admin/v1/initial-password"},
+		{Method: http.MethodPost, Path: "/api/user/v1/login"},
+		{Method: http.MethodPost, Path: "/api/user/v1/refresh-token"},
+		{Method: http.MethodGet, Path: "/api/user/v1/captcha"},
+		{Method: http.MethodPost, Path: "/api/user/v1/mfa/verify"},
+		{Method: http.MethodPost, Path: "/api/user/v1/initial-password"},
 		{Method: http.MethodPost, Path: "/api/admin/v1/login"},
 		{Method: http.MethodPost, Path: "/api/admin/v1/forgot-password"},
 		{Method: http.MethodPost, Path: "/api/admin/v1/reset-password-by-code"},
@@ -169,7 +175,7 @@ func TestM004ActualAdminPrefixAndErrorBodies(t *testing.T) {
 	actual, err := inventory.Endpoints()
 	require.NoError(t, err)
 	for _, endpoint := range actual {
-		require.True(t, strings.HasPrefix(endpoint.Path, "/api/admin/v1/"), endpoint.Path)
+		require.True(t, strings.HasPrefix(endpoint.Path, "/api/admin/v1/") || strings.HasPrefix(endpoint.Path, "/api/user/v1/"), endpoint.Path)
 	}
 	for _, path := range []string{"/admin/v1/users", "/admin/v1/login", "/not-an-api"} {
 		response := httptest.NewRecorder()

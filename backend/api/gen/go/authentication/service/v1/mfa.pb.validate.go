@@ -1741,6 +1741,8 @@ func (m *DisableMFARequest) validate(all bool) error {
 
 	var errors []error
 
+	// no validation rules for CurrentPassword
+
 	switch v := m.Verifier.(type) {
 	case *DisableMFARequest_Password:
 		if v == nil {
@@ -3111,6 +3113,10 @@ func (m *RevokeMFADeviceRequest) validate(all bool) error {
 	var errors []error
 
 	// no validation rules for CredentialId
+
+	// no validation rules for CurrentPassword
+
+	// no validation rules for TotpCode
 
 	if len(errors) > 0 {
 		return RevokeMFADeviceRequestMultiError(errors)

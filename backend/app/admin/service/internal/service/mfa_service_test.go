@@ -34,7 +34,7 @@ func TestTotpGenerateAndValidate(t *testing.T) {
 
 	ok, verr := otpTotp.ValidateCustom(code, key.Secret(), time.Now(), otpTotp.ValidateOpts{
 		Period:    30,
-		Skew:      mfaTotpSkew,
+		Skew:      1,
 		Digits:    otp.DigitsSix,
 		Algorithm: otp.AlgorithmSHA1,
 	})
@@ -44,7 +44,7 @@ func TestTotpGenerateAndValidate(t *testing.T) {
 
 	ok, verr = otpTotp.ValidateCustom("000000", key.Secret(), time.Now(), otpTotp.ValidateOpts{
 		Period:    30,
-		Skew:      mfaTotpSkew,
+		Skew:      1,
 		Digits:    otp.DigitsSix,
 		Algorithm: otp.AlgorithmSHA1,
 	})
@@ -67,7 +67,7 @@ func TestTotpSkewWindow(t *testing.T) {
 
 	opts := otpTotp.ValidateOpts{
 		Period:    30,
-		Skew:      mfaTotpSkew,
+		Skew:      1,
 		Digits:    otp.DigitsSix,
 		Algorithm: otp.AlgorithmSHA1,
 	}

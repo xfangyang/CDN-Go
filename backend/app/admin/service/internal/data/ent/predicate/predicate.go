@@ -9,6 +9,9 @@ import (
 // AccessKey is the predicate function for accesskey builders.
 type AccessKey func(*sql.Selector)
 
+// AccountSecurity is the predicate function for accountsecurity builders.
+type AccountSecurity func(*sql.Selector)
+
 // Api is the predicate function for api builders.
 type Api func(*sql.Selector)
 

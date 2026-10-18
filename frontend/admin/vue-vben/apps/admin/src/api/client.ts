@@ -9,7 +9,7 @@ import { type ClientTransport, createApiClient } from '@cdn/api/admin';
 
 import { consumeCaptchaHeaders, requestApi } from '#/transport/rest';
 
-const transport: ClientTransport = {
+export const transport: ClientTransport = {
   unary(path, method, body, _meta) {
     // 消费登录前由 auth store 设置的验证码 Header（一次性，取后即清）
     const headers = consumeCaptchaHeaders() ?? undefined;

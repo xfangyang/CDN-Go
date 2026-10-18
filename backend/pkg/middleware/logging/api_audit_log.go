@@ -48,7 +48,12 @@ func (a *ApiAuditLogMiddleware) Handle(ctx context.Context, htr *http.Transport,
 	clientIp := getClientRealIP(htr.Request())
 	referer := redactURLCredentials(htr.RequestHeader().Get(HeaderKeyReferer))
 	requestUri := redactURLCredentials(htr.Request().RequestURI)
-	bodyBytes, _ := io.ReadAll(htr.Request().Body)
+	var bodyBytes []byte
+	if securityOperation(htr.Operation()) {
+		bodyBytes = []byte(hiddenSecurityRequest{}.Redact())
+	} else if strings.Contains(htr.Request().Header.Get("Content-Type"), "application/json") {
+		bodyBytes, _ = io.ReadAll(htr.Request().Body)
+	}
 
 	apiAuditLog.HttpMethod = trans.Ptr(htr.Request().Method)
 	apiAuditLog.ApiOperation = trans.Ptr(htr.Operation())
@@ -106,7 +111,7 @@ func redactURLCredentials(raw string) string {
 	changed := false
 	for key := range query {
 		switch strings.ToLower(key) {
-		case "sig", "signature", "token", "access_token", "refresh_token", "api_key", "secret":
+		case "sig", "signature", "token", "access_token", "refresh_token", "api_key", "secret", "password", "currentpassword", "newpassword", "ticket", "totpcode", "operationid", "initialpasswordticket":
 			query.Set(key, "[redacted]")
 			changed = true
 		}

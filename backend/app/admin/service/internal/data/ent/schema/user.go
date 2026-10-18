@@ -1,6 +1,7 @@
 package schema
 
 import (
+	"fmt"
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
@@ -19,6 +20,7 @@ func (User) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{
 			Table:     "sys_users",
+			Checks: map[string]string{"sys_users_user_type_check": "user_type IN ('ADMIN', 'CUSTOMER')"},
 			Charset:   "utf8mb4",
 			Collation: "utf8mb4_bin",
 		},
@@ -30,6 +32,12 @@ func (User) Annotations() []schema.Annotation {
 // Fields of the User.
 func (User) Fields() []ent.Field {
 	return []ent.Field{
+		field.String("user_type").Default("ADMIN").Validate(func(value string) error {
+			if value != "ADMIN" && value != "CUSTOMER" {
+				return fmt.Errorf("invalid user type")
+			}
+			return nil
+		}),
 		field.String("username").
 			Comment("用户名").
 			//Unique().

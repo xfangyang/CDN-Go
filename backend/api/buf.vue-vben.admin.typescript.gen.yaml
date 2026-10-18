@@ -18,6 +18,7 @@ inputs:
   - directory: protos
     paths:
       - protos/admin/service/v1
+      - protos/cdn/admin/service/v1
 
 plugins:
   - local: protoc-gen-typescript-http-json

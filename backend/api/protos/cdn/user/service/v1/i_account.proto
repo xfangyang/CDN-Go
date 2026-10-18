@@ -1,0 +1,16 @@
+syntax = "proto3";
+package cdn.user.service.v1;
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "authentication/service/v1/mfa.proto";
+import "identity/service/v1/user.proto";
+import "cdn/service/v1/account.proto";
+
+service UserAccountService {
+  rpc Me(google.protobuf.Empty) returns (cdn.service.v1.MasterAccount) { option (google.api.http) = {get: "/api/user/v1/me"}; }
+  rpc ChangePassword(identity.service.v1.ChangePasswordRequest) returns (google.protobuf.Empty) { option (google.api.http) = {post: "/api/user/v1/me/password" body: "*"}; }
+  rpc MfaStatus(authentication.service.v1.GetMFAStatusRequest) returns (authentication.service.v1.GetMFAStatusResponse) { option (google.api.http) = {get: "/api/user/v1/mfa/status"}; }
+  rpc StartEnroll(authentication.service.v1.StartEnrollMethodRequest) returns (authentication.service.v1.StartEnrollMethodResponse) { option (google.api.http) = {post: "/api/user/v1/mfa/enroll/start" body: "*"}; }
+  rpc ConfirmEnroll(authentication.service.v1.ConfirmEnrollMethodRequest) returns (authentication.service.v1.ConfirmEnrollMethodResponse) { option (google.api.http) = {post: "/api/user/v1/mfa/enroll/confirm" body: "*"}; }
+  rpc DisableMfa(authentication.service.v1.DisableMFARequest) returns (google.protobuf.Empty) { option (google.api.http) = {post: "/api/user/v1/mfa/disable" body: "*"}; }
+}

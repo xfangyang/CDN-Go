@@ -17,6 +17,15 @@ export default defineConfig({
   outputDir: '.cache/m0-02/results',
   projects: [
     {
+      name: 'master-auth',
+      testMatch: '**/m2-auth.spec.ts',
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: 'https://127.0.0.1:7794/',
+        ignoreHTTPSErrors: true,
+      },
+    },
+    {
       name: 'license-seller',
       testMatch: [
         '**/m1-license-auth.spec.ts',

@@ -34,6 +34,7 @@ import (
 	"github.com/tx7do/go-utils/mapper"
 	"github.com/tx7do/go-utils/password"
 
+	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data/ent"
 	"cdn-go/app/admin/service/internal/data/ent/loginpolicy"
 	"cdn-go/app/admin/service/internal/data/ent/permission"
@@ -69,8 +70,9 @@ func NewLoginPolicyRepoForTest(entClient *entCrud.EntClient[*ent.Client]) *Login
 }
 
 // NewUserMfaFactorRepoForTest 与生产 NewUserMfaFactorRepo 逐字段一致（log 换 NopLogger）。
-func NewUserMfaFactorRepoForTest(entClient *entCrud.EntClient[*ent.Client]) *UserMfaFactorRepo {
+func NewUserMfaFactorRepoForTest(entClient *entCrud.EntClient[*ent.Client], store biz.SecretStore) *UserMfaFactorRepo {
 	return &UserMfaFactorRepo{
+		secrets:   store,
 		entClient: entClient,
 		log:       bLogger.NewHelper(bLogger.NopLogger()),
 	}
@@ -178,10 +180,11 @@ func NewLoginRateLimiterForTest(rdb *redis.Client) *LoginRateLimiter {
 
 // NewMfaChallengeCacheForTest 与生产 NewMfaChallengeCache 逐字段一致
 // （log 换 NopLogger；rdb 由调用方注入——测试场景为 miniredis 假 client）。
-func NewMfaChallengeCacheForTest(rdb *redis.Client) *MfaChallengeCache {
+func NewMfaChallengeCacheForTest(rdb *redis.Client, store biz.SecretStore) *MfaChallengeCache {
 	return &MfaChallengeCache{
-		rdb: rdb,
-		log: bLogger.NewHelper(bLogger.NopLogger()),
+		secrets: store,
+		rdb:     rdb,
+		log:     bLogger.NewHelper(bLogger.NopLogger()),
 	}
 }
 

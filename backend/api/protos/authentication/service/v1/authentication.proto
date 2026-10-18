@@ -205,6 +205,9 @@ message LoginRequest {
 
 // 用户后台登录 - 回应
 message LoginResponse {
+  // R-AUTH-05: this restricted ticket is not an access or refresh token.
+  optional string initial_password_ticket = 9 [json_name = "initialPasswordTicket", (redact.value).string = ""];
+  bool must_change_password = 10 [json_name = "mustChangePassword"];
   TokenType token_type = 1 [
     json_name = "token_type",
     (gnostic.openapi.v3.property) = {

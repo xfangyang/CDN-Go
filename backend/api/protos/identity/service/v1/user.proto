@@ -40,6 +40,8 @@ service UserService {
 
 // 用户
 message User {
+  // R-AUTH-01: server-controlled identity classification; existing accounts are ADMIN.
+  optional string user_type = 60 [json_name = "userType"];
   // 用户性别
   enum Gender {
     SECRET = 0;  // 未知

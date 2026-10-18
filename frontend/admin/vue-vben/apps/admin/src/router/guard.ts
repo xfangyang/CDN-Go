@@ -51,6 +51,11 @@ function setupAccessGuard(router: Router) {
     const authStore = useAuthStore();
     const dictStore = useDictStore();
 
+    if (authStore.initialPasswordTicket && to.name !== 'ChangeInitialPassword')
+      return { name: 'ChangeInitialPassword', replace: true };
+    if (!authStore.initialPasswordTicket && to.name === 'ChangeInitialPassword')
+      return { path: LOGIN_PATH, replace: true };
+
     // MFA 待验证态收敛：mfaOperationId 非空表示密码已通过但需二次验证。
     // 此时用户无有效 token，唯一允许的目标是 MfaChallenge；其余一律强制跳过去。
     if (accessStore.mfaOperationId && to.name !== 'MfaChallenge') {

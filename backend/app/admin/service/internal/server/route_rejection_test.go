@@ -3,7 +3,9 @@ package server
 import (
 	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 	"cdn-go/pkg/authorizer"
+	appjwt "cdn-go/pkg/jwt"
 	"cdn-go/pkg/middleware/auth"
+	applogging "cdn-go/pkg/middleware/logging"
 	"cdn-go/pkg/routepolicy"
 	"context"
 	"github.com/stretchr/testify/require"
@@ -39,8 +41,8 @@ func TestM0R1EveryProtectedRouteRejectsAnonymousAndUnprivileged(t *testing.T) {
 	require.NoError(t, err)
 	t.Cleanup(engine.Close)
 	require.NoError(t, engine.ResetPolicies(context.Background()))
-	checker := auth.NewAccessTokenCheckerFromFuncs(func(_ context.Context, token string, _ bool) (bool, *authenticationV1.UserTokenPayload) {
-		return token == "test-only-unprivileged", &authenticationV1.UserTokenPayload{UserId: 42, Roles: []string{"test:no-permissions"}}
+	checker := auth.NewAccessTokenCheckerFromFuncs(func(ctx context.Context, token string, _ bool) (bool, *authenticationV1.UserTokenPayload) {
+		return token == "test-only-unprivileged", &authenticationV1.UserTokenPayload{UserId: 42, Roles: []string{"test:no-permissions"}, Audience: appjwt.PortalAudience(ctx), UserType: appjwt.PortalUserType(appjwt.PortalAudience(ctx)), TokenPurpose: appjwt.PurposeAccess}
 	}, nil)
 	srv, err := createPortalHTTPServer(routePolicyTestConfig(), routepolicy.NewHTTPRoutes(), routeDeclarationMiddleware(registry), routeAuthorizationMiddleware(registry, checker, nil, engine.Engine()))
 	require.NoError(t, err)
@@ -102,12 +104,12 @@ func TestM0R1UploadAuthorizationPrecedesBody(t *testing.T) {
 	registry, err := NewRouteRegistry("")
 	require.NoError(t, err)
 	checker := auth.NewAccessTokenCheckerFromFuncs(func(context.Context, string, bool) (bool, *authenticationV1.UserTokenPayload) {
-		return true, &authenticationV1.UserTokenPayload{UserId: 42, Roles: []string{"test:no-permissions"}}
+		return true, &authenticationV1.UserTokenPayload{UserId: 42, Roles: []string{"test:no-permissions"}, Audience: appjwt.AudienceAdmin, UserType: appjwt.UserTypeAdmin, TokenPurpose: appjwt.PurposeAccess}
 	}, nil)
 	engine := sseAuthorizerFunc{evaluate: func(context.Context, authzEngine.Subject, authzEngine.Action, authzEngine.Resource, authzEngine.Project) (bool, error) {
 		return false, nil
 	}}
-	srv, err := createPortalHTTPServer(routePolicyTestConfig(), routepolicy.NewHTTPRoutes(), routeDeclarationMiddleware(registry), routeAuthorizationMiddleware(registry, checker, nil, engine))
+	srv, err := createPortalHTTPServer(routePolicyTestConfig(), routepolicy.NewHTTPRoutes(), applogging.Server(), routeDeclarationMiddleware(registry), routeAuthorizationMiddleware(registry, checker, nil, engine))
 	require.NoError(t, err)
 	registerFileTransferServiceHandler(srv, new(fileTransferStub))
 	for _, method := range []string{"POST", "PUT"} {

@@ -435,14 +435,17 @@ func (*LoginRequest_Mobile) isLoginRequest_Identifier() {}
 
 // 用户后台登录 - 回应
 type LoginResponse struct {
-	state            protoimpl.MessageState `protogen:"open.v1"`
-	TokenType        TokenType              `protobuf:"varint,1,opt,name=token_type,proto3,enum=authentication.service.v1.TokenType" json:"token_type,omitempty"` // 令牌类型，该值大小写不敏感，必选项，可以是bearer类型或mac类型。
-	AccessToken      string                 `protobuf:"bytes,2,opt,name=access_token,proto3" json:"access_token,omitempty"`                                       // 访问令牌，必选项。
-	ExpiresIn        int64                  `protobuf:"varint,3,opt,name=expires_in,proto3" json:"expires_in,omitempty"`                                          // 访问令牌过期时间（秒）
-	RefreshToken     *string                `protobuf:"bytes,4,opt,name=refresh_token,proto3,oneof" json:"refresh_token,omitempty"`                               // 更新令牌，用来获取下一次的访问令牌，可选项。
-	Scope            *string                `protobuf:"bytes,5,opt,name=scope,proto3,oneof" json:"scope,omitempty"`                                               // 以空格分隔的用户授予范围列表。如果未提供，scope则授权任何范围，默认为空列表。
-	RefreshExpiresIn *int64                 `protobuf:"varint,6,opt,name=refresh_expires_in,proto3,oneof" json:"refresh_expires_in,omitempty"`                    // 刷新令牌过期时间（秒）
-	IdToken          *string                `protobuf:"bytes,7,opt,name=id_token,proto3,oneof" json:"id_token,omitempty"`                                         // ID 令牌，OpenID Connect 扩展中定义的 JWT 格式令牌
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// R-AUTH-05: this restricted ticket is not an access or refresh token.
+	InitialPasswordTicket *string   `protobuf:"bytes,9,opt,name=initial_password_ticket,json=initialPasswordTicket,proto3,oneof" json:"initial_password_ticket,omitempty"`
+	MustChangePassword    bool      `protobuf:"varint,10,opt,name=must_change_password,json=mustChangePassword,proto3" json:"must_change_password,omitempty"`
+	TokenType             TokenType `protobuf:"varint,1,opt,name=token_type,proto3,enum=authentication.service.v1.TokenType" json:"token_type,omitempty"` // 令牌类型，该值大小写不敏感，必选项，可以是bearer类型或mac类型。
+	AccessToken           string    `protobuf:"bytes,2,opt,name=access_token,proto3" json:"access_token,omitempty"`                                       // 访问令牌，必选项。
+	ExpiresIn             int64     `protobuf:"varint,3,opt,name=expires_in,proto3" json:"expires_in,omitempty"`                                          // 访问令牌过期时间（秒）
+	RefreshToken          *string   `protobuf:"bytes,4,opt,name=refresh_token,proto3,oneof" json:"refresh_token,omitempty"`                               // 更新令牌，用来获取下一次的访问令牌，可选项。
+	Scope                 *string   `protobuf:"bytes,5,opt,name=scope,proto3,oneof" json:"scope,omitempty"`                                               // 以空格分隔的用户授予范围列表。如果未提供，scope则授权任何范围，默认为空列表。
+	RefreshExpiresIn      *int64    `protobuf:"varint,6,opt,name=refresh_expires_in,proto3,oneof" json:"refresh_expires_in,omitempty"`                    // 刷新令牌过期时间（秒）
+	IdToken               *string   `protobuf:"bytes,7,opt,name=id_token,proto3,oneof" json:"id_token,omitempty"`                                         // ID 令牌，OpenID Connect 扩展中定义的 JWT 格式令牌
 	// MFA 挑战操作标识：当用户绑定了 MFA 因子且密码校验通过时，服务端不签发 access_token，
 	// 而是返回此 operation_id。前端据此跳转 MFA 挑战页，提交 TOTP 验证码到 MFAService.VerifyMFAChallenge。
 	// 该字段非空时 access_token 必为空字符串；验证通过后由 VerifyMFAChallenge 返回真 token。
@@ -479,6 +482,20 @@ func (x *LoginResponse) ProtoReflect() protoreflect.Message {
 // Deprecated: Use LoginResponse.ProtoReflect.Descriptor instead.
 func (*LoginResponse) Descriptor() ([]byte, []int) {
 	return file_authentication_service_v1_authentication_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *LoginResponse) GetInitialPasswordTicket() string {
+	if x != nil && x.InitialPasswordTicket != nil {
+		return *x.InitialPasswordTicket
+	}
+	return ""
+}
+
+func (x *LoginResponse) GetMustChangePassword() bool {
+	if x != nil {
+		return x.MustChangePassword
+	}
+	return false
 }
 
 func (x *LoginResponse) GetTokenType() TokenType {
@@ -1509,9 +1526,11 @@ const file_authentication_service_v1_authentication_proto_rawDesc = "" +
 	"\n" +
 	"_device_idB\x06\n" +
 	"\x04_jtiB\x0e\n" +
-	"\f_tenant_code\"\xb5\n" +
-	"\n" +
-	"\rLoginResponse\x12\xdb\x01\n" +
+	"\f_tenant_code\"\xc8\v\n" +
+	"\rLoginResponse\x12C\n" +
+	"\x17initial_password_ticket\x18\t \x01(\tB\x06ڶ\x1a\x02z\x00H\x00R\x15initialPasswordTicket\x88\x01\x01\x120\n" +
+	"\x14must_change_password\x18\n" +
+	" \x01(\bR\x12mustChangePassword\x12\xdb\x01\n" +
 	"\n" +
 	"token_type\x18\x01 \x01(\x0e2$.authentication.service.v1.TokenTypeB\x94\x01\xbaG\x90\x01\x8a\x02\b\x1a\x06Bearer\x92\x02\x81\x01令牌的类型，该值大小写不敏感，必选项，可以是bearer类型或mac类型，通常只是字符串“Bearer”。R\n" +
 	"token_type\x12u\n" +
@@ -1519,11 +1538,12 @@ const file_authentication_service_v1_authentication_proto_rawDesc = "" +
 	"\n" +
 	"expires_in\x18\x03 \x01(\x03B'\xbaG$\x92\x02!访问令牌过期时间（秒）R\n" +
 	"expires_in\x12\xc2\x02\n" +
-	"\rrefresh_token\x18\x04 \x01(\tB\x96\x02\xbaG\x92\x02\x92\x02\x8e\x02更新令牌，用来获取下一次的访问令牌，可选项。如果访问令牌将过期，则返回刷新令牌很有用，应用程序可以使用该刷新令牌来获取另一个访问令牌。但是，通过隐式授予颁发的令牌不能颁发刷新令牌。H\x00R\rrefresh_token\x88\x01\x01\x12\x92\x01\n" +
-	"\x05scope\x18\x05 \x01(\tBw\xbaGt\x92\x02q以空格分隔的用户授予范围列表。如果未提供，scope则授权任何范围，默认为空列表。H\x01R\x05scope\x88\x01\x01\x12\\\n" +
-	"\x12refresh_expires_in\x18\x06 \x01(\x03B'\xbaG$\x92\x02!刷新令牌过期时间（秒）H\x02R\x12refresh_expires_in\x88\x01\x01\x12e\n" +
-	"\bid_token\x18\a \x01(\tBD\xbaGA\x92\x02>ID 令牌，OpenID Connect 扩展中定义的 JWT 格式令牌H\x03R\bid_token\x88\x01\x01\x12\x91\x01\n" +
-	"\x10mfa_operation_id\x18\b \x01(\tB`\xbaG]\x92\x02ZMFA 挑战操作标识。非空表示登录需二次验证，此时 access_token 为空。H\x04R\x10mfa_operation_id\x88\x01\x01B\x10\n" +
+	"\rrefresh_token\x18\x04 \x01(\tB\x96\x02\xbaG\x92\x02\x92\x02\x8e\x02更新令牌，用来获取下一次的访问令牌，可选项。如果访问令牌将过期，则返回刷新令牌很有用，应用程序可以使用该刷新令牌来获取另一个访问令牌。但是，通过隐式授予颁发的令牌不能颁发刷新令牌。H\x01R\rrefresh_token\x88\x01\x01\x12\x92\x01\n" +
+	"\x05scope\x18\x05 \x01(\tBw\xbaGt\x92\x02q以空格分隔的用户授予范围列表。如果未提供，scope则授权任何范围，默认为空列表。H\x02R\x05scope\x88\x01\x01\x12\\\n" +
+	"\x12refresh_expires_in\x18\x06 \x01(\x03B'\xbaG$\x92\x02!刷新令牌过期时间（秒）H\x03R\x12refresh_expires_in\x88\x01\x01\x12e\n" +
+	"\bid_token\x18\a \x01(\tBD\xbaGA\x92\x02>ID 令牌，OpenID Connect 扩展中定义的 JWT 格式令牌H\x04R\bid_token\x88\x01\x01\x12\x91\x01\n" +
+	"\x10mfa_operation_id\x18\b \x01(\tB`\xbaG]\x92\x02ZMFA 挑战操作标识。非空表示登录需二次验证，此时 access_token 为空。H\x05R\x10mfa_operation_id\x88\x01\x01B\x1a\n" +
+	"\x18_initial_password_ticketB\x10\n" +
 	"\x0e_refresh_tokenB\b\n" +
 	"\x06_scopeB\x15\n" +
 	"\x13_refresh_expires_inB\v\n" +

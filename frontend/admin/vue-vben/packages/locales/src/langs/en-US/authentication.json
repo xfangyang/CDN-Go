@@ -90,5 +90,11 @@
   "mfaUnbindSuccess": "TOTP unbound successfully",
   "mfaUnbindFailed": "Failed to unbind TOTP",
   "mfaUnbindConfirmTitle": "Unbind TOTP?",
-  "mfaUnbindConfirmContent": "After unbinding, login will no longer require a verification code. This reduces account security."
+  "mfaUnbindConfirmContent": "After unbinding, login will no longer require a verification code. This reduces account security.",
+  "initialPassword": "Change initial password",
+  "initialPasswordHint": "Change your initial password to access your account. Sign in again after saving.",
+  "initialNewPassword": "New password",
+  "initialConfirmPassword": "Confirm new password",
+  "initialPasswordMismatch": "The new passwords do not match.",
+  "mfaCurrentPassword": "Current password"
 }

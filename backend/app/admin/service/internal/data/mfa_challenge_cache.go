@@ -1,6 +1,8 @@
 package data
 
 import (
+	"cdn-go/app/admin/service/internal/biz"
+	appjwt "cdn-go/pkg/jwt"
 	"context"
 	"encoding/json"
 	"errors"
@@ -45,20 +47,26 @@ type MfaEnrollChallengeContext struct {
 	Secret   string
 	TenantID uint32
 	UserID   uint32
+	Audience string
 }
 
 // MfaChallengeCache MFA 操作上下文缓存。
 // 所有操作均 verify-and-delete 单次有效（取即删），与 captchaClient 一致。
 type MfaChallengeCache struct {
-	log *bLogger.Helper
-	rdb *redis.Client
+	log     *bLogger.Helper
+	rdb     *redis.Client
+	secrets biz.SecretStore
 }
 
-func NewMfaChallengeCache(ctx *bootstrap.Context, rdb *redis.Client) *MfaChallengeCache {
-	return &MfaChallengeCache{
+func NewMfaChallengeCache(ctx *bootstrap.Context, rdb *redis.Client, secrets ...biz.SecretStore) *MfaChallengeCache {
+	cache := &MfaChallengeCache{
 		rdb: rdb,
 		log: ctx.NewLoggerHelper("mfa-challenge/cache"),
 	}
+	if len(secrets) == 1 {
+		cache.secrets = secrets[0]
+	}
+	return cache
 }
 
 // SetLoginChallenge 写入登录挑战上下文，返回 operation_id。
@@ -89,9 +97,9 @@ const mfaLoginFailKeyFmt = "mfa:loginfail:%s"
 
 // MaxLoginChallengeFailures 单个登录挑战允许的验证失败次数上限。
 // 达到上限即作废挑战（用户需重新走密码登录）。TOTP 有效码空间 10^6、
-// 每窗口 ±1 共 3 个有效码，3 次失败内随机命中的概率约 3×3/10^6，
+// 每窗口 ±1 共 3 个有效码，最多 5 次失败后必须重新验证密码，
 // 兼顾"输错可重试"的体验与封死逐码暴破的安全。
-const MaxLoginChallengeFailures = 3
+const MaxLoginChallengeFailures = 5
 
 // PeekLoginChallenge 只读登录挑战上下文（不删除，供失败重试）。
 func (c *MfaChallengeCache) PeekLoginChallenge(ctx context.Context, opId string) (*MfaLoginChallengeContext, error) {
@@ -146,6 +154,9 @@ func (c *MfaChallengeCache) ConsumeLoginChallenge(ctx context.Context, opId stri
 
 // takeAndDelScript 原子 GET+DEL：返回键值或 nil（不存在/已被并发消耗）。
 var takeAndDelScript = redis.NewScript(`
+	if tonumber(redis.call('GET', KEYS[2]) or '0') >= 5 then
+		return false
+	end
 	local stored = redis.call('GET', KEYS[1])
 	if not stored then
 		return false
@@ -160,7 +171,7 @@ var takeAndDelScript = redis.NewScript(`
 // 顺带清理失败计数 key。
 func (c *MfaChallengeCache) TakeLoginChallengeAtomic(ctx context.Context, opId string) bool {
 	key := fmt.Sprintf(mfaLoginChallengeKeyFmt, opId)
-	res, err := takeAndDelScript.Run(ctx, c.rdb, []string{key}).Result()
+	res, err := takeAndDelScript.Run(ctx, c.rdb, []string{key, fmt.Sprintf(mfaLoginFailKeyFmt, opId)}).Result()
 	if err != nil {
 		c.log.Errorf(ctx, "atomic take login challenge failed: %s", err.Error())
 		return false
@@ -192,7 +203,16 @@ func (c *MfaChallengeCache) SetEnrollChallenge(ctx context.Context, secret strin
 		Secret:   secret,
 		TenantID: tenantID,
 		UserID:   userID,
+		Audience: appjwt.PortalAudience(ctx),
 	}
+	if c.secrets == nil {
+		return "", fmt.Errorf("MFA keyring is required")
+	}
+	encrypted, err := c.secrets.Seal(fmt.Sprintf("master:mfa-enroll:%s:%d:%d:%s", envelope.Audience, tenantID, userID, opId), []byte(secret))
+	if err != nil {
+		return "", err
+	}
+	envelope.Secret = encrypted
 	raw, err := json.Marshal(envelope)
 	if err != nil {
 		return "", fmt.Errorf("marshal enroll challenge envelope failed: %w", err)
@@ -223,6 +243,15 @@ func (c *MfaChallengeCache) PeekEnrollChallenge(ctx context.Context, opId string
 	if err := json.Unmarshal([]byte(raw), &envelope); err != nil {
 		return nil, fmt.Errorf("unmarshal enroll challenge envelope failed: %w", err)
 	}
+	if c.secrets == nil || envelope.Audience != appjwt.PortalAudience(ctx) {
+		return nil, fmt.Errorf("MFA enrollment portal mismatch")
+	}
+	plain, err := c.secrets.Open(fmt.Sprintf("master:mfa-enroll:%s:%d:%d:%s", envelope.Audience, envelope.TenantID, envelope.UserID, opId), envelope.Secret)
+	if err != nil {
+		return nil, err
+	}
+	defer clear(plain)
+	envelope.Secret = string(plain)
 	return &envelope, nil
 }
 

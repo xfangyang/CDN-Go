@@ -170,6 +170,20 @@ func (_u *UserUpdate) ClearRemark() *UserUpdate {
 	return _u
 }
 
+// SetUserType sets the "user_type" field.
+func (_u *UserUpdate) SetUserType(v string) *UserUpdate {
+	_u.mutation.SetUserType(v)
+	return _u
+}
+
+// SetNillableUserType sets the "user_type" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableUserType(v *string) *UserUpdate {
+	if v != nil {
+		_u.SetUserType(*v)
+	}
+	return _u
+}
+
 // SetNickname sets the "nickname" field.
 func (_u *UserUpdate) SetNickname(v string) *UserUpdate {
 	_u.mutation.SetNickname(v)
@@ -484,6 +498,11 @@ func (_u *UserUpdate) ExecX(ctx context.Context) {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *UserUpdate) check() error {
+	if v, ok := _u.mutation.UserType(); ok {
+		if err := user.UserTypeValidator(v); err != nil {
+			return &ValidationError{Name: "user_type", err: fmt.Errorf(`ent: validator failed for field "User.user_type": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Email(); ok {
 		if err := user.EmailValidator(v); err != nil {
 			return &ValidationError{Name: "email", err: fmt.Errorf(`ent: validator failed for field "User.email": %w`, err)}
@@ -585,6 +604,9 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.TenantIDCleared() {
 		_spec.ClearField(user.FieldTenantID, field.TypeUint32)
+	}
+	if value, ok := _u.mutation.UserType(); ok {
+		_spec.SetField(user.FieldUserType, field.TypeString, value)
 	}
 	if _u.mutation.UsernameCleared() {
 		_spec.ClearField(user.FieldUsername, field.TypeString)
@@ -833,6 +855,20 @@ func (_u *UserUpdateOne) SetNillableRemark(v *string) *UserUpdateOne {
 // ClearRemark clears the value of the "remark" field.
 func (_u *UserUpdateOne) ClearRemark() *UserUpdateOne {
 	_u.mutation.ClearRemark()
+	return _u
+}
+
+// SetUserType sets the "user_type" field.
+func (_u *UserUpdateOne) SetUserType(v string) *UserUpdateOne {
+	_u.mutation.SetUserType(v)
+	return _u
+}
+
+// SetNillableUserType sets the "user_type" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableUserType(v *string) *UserUpdateOne {
+	if v != nil {
+		_u.SetUserType(*v)
+	}
 	return _u
 }
 
@@ -1163,6 +1199,11 @@ func (_u *UserUpdateOne) ExecX(ctx context.Context) {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *UserUpdateOne) check() error {
+	if v, ok := _u.mutation.UserType(); ok {
+		if err := user.UserTypeValidator(v); err != nil {
+			return &ValidationError{Name: "user_type", err: fmt.Errorf(`ent: validator failed for field "User.user_type": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Email(); ok {
 		if err := user.EmailValidator(v); err != nil {
 			return &ValidationError{Name: "email", err: fmt.Errorf(`ent: validator failed for field "User.email": %w`, err)}
@@ -1281,6 +1322,9 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 	}
 	if _u.mutation.TenantIDCleared() {
 		_spec.ClearField(user.FieldTenantID, field.TypeUint32)
+	}
+	if value, ok := _u.mutation.UserType(); ok {
+		_spec.SetField(user.FieldUserType, field.TypeString, value)
 	}
 	if _u.mutation.UsernameCleared() {
 		_spec.ClearField(user.FieldUsername, field.TypeString)

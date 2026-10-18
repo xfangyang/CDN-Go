@@ -20,6 +20,7 @@ import (
 
 	"cdn-go/app/admin/service/internal/service"
 	"cdn-go/pkg/apicontract"
+	appjwt "cdn-go/pkg/jwt"
 	"cdn-go/pkg/middleware/auth"
 	"cdn-go/pkg/routepolicy"
 	"github.com/go-kratos/kratos/v2/log"
@@ -134,7 +135,8 @@ func authorizeSSE(checker auth.AccessTokenChecker, engine authzEngine.Authorizer
 		if checker == nil || token == "" || token != headerSSEToken(r) {
 			return auth.ErrMissingBearerToken
 		}
-		valid, payload := checker.IsValidAccessToken(r.Context(), token, false)
+		ctx := appjwt.WithAudience(r.Context(), appjwt.AudienceAdmin)
+		valid, payload := checker.IsValidAccessToken(ctx, token, false)
 		if !valid || payload == nil {
 			return auth.ErrAccessTokenExpired
 		}

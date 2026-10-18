@@ -5,12 +5,14 @@ import { $t } from '@vben/locales';
 
 import { Button, Image, Input, Modal, notification } from 'ant-design-vue';
 
+import { useVbenForm } from '#/adapter/form';
 import {
   useConfirmEnrollMfa,
   useDisableMfa,
   useGetMfaStatus,
   useStartEnrollMfa,
 } from '#/api/composables';
+import { encryptPassword } from '#/utils';
 
 // 已绑定的 TOTP 因子列表（不含 secret）
 const { data: statusData, refetch } = useGetMfaStatus();
@@ -26,6 +28,33 @@ const qrUri = ref('');
 const secret = ref('');
 const opId = ref('');
 const confirmCode = ref('');
+const removalVisible = ref(false);
+const [RemovalForm, removalForm] = useVbenForm({
+  showDefaultActions: false,
+  schema: [
+    {
+      fieldName: 'password',
+      component: 'InputPassword',
+      label: $t('authentication.mfaCurrentPassword'),
+      rules: 'required',
+      componentProps: {
+        autocomplete: 'current-password',
+        'data-testid': 'admin-mfa-current-password',
+      },
+    },
+    {
+      fieldName: 'code',
+      component: 'Input',
+      label: $t('authentication.mfaEnterCode'),
+      rules: 'required',
+      componentProps: {
+        maxlength: 6,
+        autocomplete: 'one-time-code',
+        'data-testid': 'admin-mfa-removal-code',
+      },
+    },
+  ],
+});
 
 const closeEnroll = () => {
   enrollVisible.value = false;
@@ -73,6 +102,8 @@ const confirmEnroll = useConfirmEnrollMfa({
 
 const disableMfa = useDisableMfa({
   onSuccess: () => {
+    removalVisible.value = false;
+    removalForm.resetForm();
     notification.success({ message: $t('authentication.mfaUnbindSuccess') });
     refetch();
   },
@@ -98,21 +129,33 @@ const handleConfirmEnroll = () => {
 const handleUnbind = () => {
   const target = totpItems.value[0];
   if (!target) return;
-  Modal.confirm({
-    title: $t('authentication.mfaUnbindConfirmTitle'),
-    content: $t('authentication.mfaUnbindConfirmContent'),
-    okText: $t('authentication.mfaUnbind'),
-    okType: 'danger',
-    cancelText: $t('authentication.mfaCancel'),
-    onOk: () => {
-      disableMfa.mutate({ credentialId: target.id, method: 'TOTP' } as any);
-    },
-  });
+  removalVisible.value = true;
 };
+async function confirmRemoval() {
+  const validation = await removalForm.validate();
+  if (!validation.valid) return;
+  const values = await removalForm.getValues();
+  disableMfa.mutate({
+    credentialId: totpItems.value[0]?.id,
+    method: 'TOTP',
+    currentPassword: encryptPassword(values.password),
+    totpCode: values.code,
+  });
+}
 </script>
 
 <template>
   <div class="mfa-management">
+    <Modal
+      v-model:open="removalVisible"
+      :title="$t('authentication.mfaUnbindConfirmTitle')"
+      :confirm-loading="disableMfa.isPending.value"
+      destroy-on-close
+      @ok="confirmRemoval"
+      @cancel="removalForm.resetForm()"
+    >
+      <RemovalForm />
+    </Modal>
     <div class="mfa-row">
       <div class="mfa-info">
         <div class="mfa-title">{{ $t('authentication.mfaDeviceTitle') }}</div>

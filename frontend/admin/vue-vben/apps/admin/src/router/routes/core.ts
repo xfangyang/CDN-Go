@@ -40,6 +40,17 @@ const coreRoutes: RouteRecordRaw[] = [
     redirect: LOGIN_PATH,
     children: [
       {
+        name: 'ChangeInitialPassword',
+        path: 'initial-password',
+        component: () =>
+          import('#/views/_core/authentication/change-initial-password.vue'),
+        meta: {
+          title: $t('authentication.initialPassword'),
+          hideInMenu: true,
+          hideInTab: true,
+        },
+      },
+      {
         name: 'Login',
         path: 'login',
         component: Login,

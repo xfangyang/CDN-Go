@@ -90,5 +90,11 @@
   "mfaUnbindSuccess": "TOTP 解绑成功",
   "mfaUnbindFailed": "TOTP 解绑失败",
   "mfaUnbindConfirmTitle": "确定解绑 TOTP？",
-  "mfaUnbindConfirmContent": "解绑后，登录将不再要求验证码，会降低账号安全性。"
+  "mfaUnbindConfirmContent": "解绑后，登录将不再要求验证码，会降低账号安全性。",
+  "initialPassword": "首次登录修改密码",
+  "initialPasswordHint": "修改初始密码后才能访问账户。保存后请使用新密码重新登录。",
+  "initialNewPassword": "新密码",
+  "initialConfirmPassword": "确认新密码",
+  "initialPasswordMismatch": "两次输入的新密码不一致",
+  "mfaCurrentPassword": "当前密码"
 }

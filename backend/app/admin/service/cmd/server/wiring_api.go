@@ -2,6 +2,7 @@ package main
 
 import (
 	cdnConf "cdn-go/api/gen/go/cdn/conf/v1"
+	"cdn-go/pkg/appconfig"
 	"cdn-go/pkg/diagnostics"
 	"cdn-go/pkg/routepolicy"
 	"context"
@@ -11,6 +12,7 @@ import (
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 
 	"cdn-go/app/admin/service/cmd/server/assets"
+	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data"
 	"cdn-go/app/admin/service/internal/data/channel"
 	"cdn-go/app/admin/service/internal/server"
@@ -96,9 +98,8 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	captcha := data.NewCaptcha(redisClient)
 	userTokenCache := data.NewUserTokenCache(ctx, redisClient)
 	authenticator := data.NewAuthenticator(ctx, userTokenCache)
-	accessTokenChecker := data.NewTokenChecker(ctx, authenticator, clientType)
 	loginRateLimiter := data.NewLoginRateLimiter(ctx, redisClient)
-	mfaChallengeCache := data.NewMfaChallengeCache(ctx, redisClient)
+	mfaChallengeCache := data.NewMfaChallengeCache(ctx, redisClient, infra.secrets)
 	vcodeCache := data.NewVCodeCache(ctx, redisClient)
 
 	// ═══════════════════════ 二、仓储层(internal/data) ═══════════════════════
@@ -114,7 +115,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	userRepo := data.NewUserRepo(ctx, entClient, userRoleRepo, userOrgUnitRepo, userPositionRepo, membershipRepo)
 	configRepo := data.NewConfigRepo(ctx, entClient, redisClient)
 	userCredentialRepo := data.NewUserCredentialRepo(ctx, entClient, passwordCrypto, configRepo)
-	userMfaFactorRepo := data.NewUserMfaFactorRepo(ctx, entClient)
+	userMfaFactorRepo := data.NewUserMfaFactorRepo(ctx, entClient, infra.secrets)
 	loginPolicyRepo := data.NewLoginPolicyRepo(ctx, entClient)
 
 	// 组织架构与租户
@@ -132,6 +133,10 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	roleMetadataRepo := data.NewRoleMetadataRepo(ctx, entClient)
 	permissionRepo := data.NewPermissionRepo(ctx, entClient, permissionApiRepo, permissionMenuRepo)
 	roleRepo := data.NewRoleRepo(ctx, entClient, rolePermissionRepo, roleOrgUnitRepo, permissionRepo, roleMetadataRepo, roleFieldPermissionRepo)
+	accountSecurityRepo := data.NewAccountSecurityRepo(entClient, userRepo, roleRepo, userCredentialRepo)
+	authenticator.SetRefreshIdentity(accountSecurityRepo)
+	accountSecurity := &biz.AccountSecurityUsecase{Repository: accountSecurityRepo, Tickets: mfaChallengeCache}
+	accessTokenChecker := data.NewTokenChecker(ctx, authenticator, clientType, accountSecurityRepo)
 	permissionGroupRepo := data.NewPermissionGroupRepo(ctx, entClient)
 	apiRepo := data.NewApiRepo(ctx, entClient)
 	menuRepo := data.NewMenuRepo(ctx, entClient)
@@ -192,6 +197,12 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	// 认证与登录策略
 	authenticationService := service.NewAuthenticationService(ctx, userRepo, userCredentialRepo, roleRepo, tenantRepo, membershipRepo, orgUnitRepo, roleOrgUnitRepo, roleFieldPermissionRepo, permissionRepo, authenticator, clientType, captcha, loginRateLimiter, loginPolicyRepo, userMfaFactorRepo, mfaChallengeCache, vcodeCache, notificationService)
 	mfaService := service.NewMfaService(ctx, userMfaFactorRepo, mfaChallengeCache, authenticator, loginRateLimiter, userRepo)
+	authenticationService.SetAccountSecurity(accountSecurity)
+	authenticationService.SetUserCaptcha(data.NewUserCaptcha(redisClient))
+	mfaService.SetAuthenticationService(authenticationService)
+	initialPasswordService := service.NewInitialPasswordService(accountSecurity, authenticator)
+	userAuthService := service.NewUserAuthService(authenticationService, mfaService, initialPasswordService)
+	userAccountService := service.NewUserAccountService(userRepo, userCredentialRepo, authenticator, mfaService)
 	loginPolicyService := service.NewLoginPolicyService(ctx, loginPolicyRepo)
 
 	// 身份与组织
@@ -279,6 +290,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		notificationRuleService,
 		accessKeyService,
 		configService,
+		server.AccountServices{Initial: initialPasswordService, Authentication: userAuthService, Account: userAccountService},
 	)
 	if err != nil {
 		rollback()
@@ -321,6 +333,14 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	apiService.RegisterRoutePolicy(registry)
 	permissionService.RegisterRoutePolicy(registry)
 	if err := service.BootstrapPermissions(ctx.Context(), roleService, apiService, permissionService, menuService, userService); err != nil {
+		rollback()
+		return nil, nil, err
+	}
+	if err := accountSecurityRepo.InitializeSeedAdminRole(ctx.Context()); err != nil {
+		rollback()
+		return nil, nil, err
+	}
+	if err := userMfaFactorRepo.MigrateLegacyTOTP(ctx.Context(), appconfig.LegacyMasterTOTP); err != nil {
 		rollback()
 		return nil, nil, err
 	}

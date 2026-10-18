@@ -1,0 +1,129 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
+
+import { Page } from '@vben/common-ui';
+
+import { useVbenForm } from '#/adapter/form';
+import { userApi, useUserLogin } from '#/api';
+import { $t } from '#/locales';
+import { useUserAuth } from '#/stores/auth';
+import { setCaptchaHeaders } from '#/transport/rest/client';
+import { encryptPassword } from '#/utils/crypto';
+
+const router = useRouter();
+const auth = useUserAuth();
+const mutation = useUserLogin();
+const image = ref('');
+const captchaId = ref('');
+const loading = ref(false);
+const error = ref('');
+const [LoginForm, form] = useVbenForm({
+  showDefaultActions: false,
+  schema: [
+    {
+      fieldName: 'username',
+      component: 'Input',
+      label: $t('account.username'),
+      rules: 'required',
+      componentProps: {
+        autocomplete: 'username',
+        'data-testid': 'user-username',
+      },
+    },
+    {
+      fieldName: 'password',
+      component: 'InputPassword',
+      label: $t('account.password'),
+      rules: 'required',
+      componentProps: {
+        autocomplete: 'current-password',
+        'data-testid': 'user-password',
+      },
+    },
+    {
+      fieldName: 'captcha',
+      component: 'Input',
+      label: $t('account.captcha'),
+      rules: 'required',
+      componentProps: { 'data-testid': 'user-captcha-value' },
+    },
+  ],
+});
+async function captcha() {
+  loading.value = true;
+  captchaId.value = '';
+  try {
+    const value = await userApi.userAuthService.Captcha({});
+    captchaId.value = value.captchaId || '';
+    image.value = value.imageBase64 || '';
+    error.value = '';
+  } catch {
+    image.value = '';
+    error.value = $t('account.captchaFailed');
+  } finally {
+    loading.value = false;
+  }
+}
+async function submit() {
+  const validation = await form.validate();
+  if (!validation.valid) return;
+  error.value = '';
+  try {
+    const values = await form.getValues();
+    setCaptchaHeaders(captchaId.value, values.captcha);
+    const response = await mutation.mutateAsync({
+      username: values.username,
+      password: await encryptPassword(values.password),
+      grant_type: 'password',
+    });
+    await form.resetForm();
+    await router.replace(auth.accept(response));
+  } catch (error_) {
+    await captcha();
+    error.value =
+      error_ instanceof Error ? error_.message : $t('account.failed');
+  }
+}
+onMounted(captcha);
+</script>
+<template>
+  <Page auto-content-height>
+    <a-card
+      class="mx-auto mt-12 max-w-lg"
+      :title="$t('account.login')"
+      data-testid="user-login"
+    >
+      <a-alert
+        v-if="error"
+        class="mb-4"
+        type="error"
+        :message="error"
+        data-testid="user-auth-error"
+      />
+      <LoginForm />
+      <a-button
+        :loading="loading"
+        data-testid="user-captcha-refresh"
+        @click="captcha"
+      >
+        {{ $t('account.refreshCaptcha') }}
+        <img
+          v-if="image"
+          :src="image"
+          :alt="$t('account.captcha')"
+          data-testid="user-captcha"
+        />
+      </a-button>
+      <a-button
+        type="primary"
+        :loading="mutation.isPending.value"
+        :disabled="!captchaId || loading"
+        data-testid="user-login-submit"
+        @click="submit"
+      >
+        {{ $t('account.login') }}
+      </a-button>
+    </a-card>
+  </Page>
+</template>

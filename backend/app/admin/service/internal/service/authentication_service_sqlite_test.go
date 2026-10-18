@@ -50,13 +50,15 @@ import (
 	ktransport "github.com/go-kratos/kratos/v2/transport"
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 
+	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data"
 	"cdn-go/app/admin/service/internal/data/enttest"
+	"cdn-go/pkg/crypto"
 
-	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
 	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 	identityV1 "cdn-go/api/gen/go/identity/service/v1"
 	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
+	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
 
 	"cdn-go/pkg/constants"
 	"cdn-go/pkg/middleware/auth"
@@ -93,6 +95,10 @@ type authSvcUserRepoStub struct {
 
 func (s *authSvcUserRepoStub) Get(_ context.Context, req *identityV1.GetUserRequest) (*identityV1.User, error) {
 	if u, ok := s.usersByID[req.GetId()]; ok {
+		// Match the database default for legacy GoWind fixtures.
+		if u.UserType == nil {
+			u.UserType = trans.Ptr("ADMIN")
+		}
 		return u, nil
 	}
 	return nil, fmt.Errorf("user %d not found (authSvc stub)", req.GetId())
@@ -184,6 +190,8 @@ func newAuthenticationServiceForTest(t *testing.T) *authSvcEnv {
 		usersByID:     make(map[uint32]*identityV1.User),
 		roleIDsByUser: make(map[uint32][]uint32),
 	}
+	keyring, err := crypto.NewKeyring("test-only", map[string][]byte{"test-only": []byte("fake-test-key-000000000000000000")})
+	require.NoError(t, err)
 
 	svc := &AuthenticationService{
 		log:                     bLogger.NewHelper(bLogger.NopLogger()),
@@ -199,13 +207,15 @@ func newAuthenticationServiceForTest(t *testing.T) *authSvcEnv {
 		authenticator:           authenticator,
 		clientType:              authenticationV1.ClientType_admin,
 		captchaClient:           captchaClient,
+		userCaptchaClient:       data.NewUserCaptcha(rdb),
 		rateLimiter:             data.NewLoginRateLimiterForTest(rdb),
 		loginPolicyRepo:         data.NewLoginPolicyRepoForTest(entClient),
-		mfaFactorRepo:           data.NewUserMfaFactorRepoForTest(entClient),
-		mfaChallengeCache:       data.NewMfaChallengeCacheForTest(rdb),
+		mfaFactorRepo:           data.NewUserMfaFactorRepoForTest(entClient, keyring),
+		mfaChallengeCache:       data.NewMfaChallengeCacheForTest(rdb, keyring),
 		vcodeCache:              nil,
 		notifier:                nil,
 	}
+	svc.SetAccountSecurity(&biz.AccountSecurityUsecase{Repository: data.NewAccountSecurityRepo(entClient, stub, svc.roleRepo, userCredentialRepo), Tickets: svc.mfaChallengeCache})
 
 	return &authSvcEnv{
 		svc:           svc,
@@ -874,7 +884,7 @@ func TestAuthSvcSqlite_RefreshTokenFlow(t *testing.T) {
 	e.seedCredential(t, nil, authSvcTestUserID, authSvcTestUsername, authenticationV1.UserCredential_ENABLED)
 	e.seedStubUser(authSvcTestUserID, nil, authSvcTestUsername, identityV1.User_NORMAL, []uint32{roleID})
 
-	payload := &authenticationV1.UserTokenPayload{UserId: authSvcTestUserID, Username: trans.Ptr(authSvcTestUsername)}
+	payload := &authenticationV1.UserTokenPayload{UserId: authSvcTestUserID, Username: trans.Ptr(authSvcTestUsername), SecurityVersion: 1}
 	oldAccess, oldRefresh, err := e.svc.authenticator.CreateUserToken(base, authenticationV1.ClientType_admin, payload)
 	require.NoError(t, err)
 	require.NotEmpty(t, oldAccess)

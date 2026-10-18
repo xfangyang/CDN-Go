@@ -13,6 +13,8 @@ const (
 
 	// PlatformAdminRoleCode 平台管理员角色代码
 	PlatformAdminRoleCode = PlatformRoleCodePrefix + "admin"
+	SuperAdminRoleCode    = "super_admin"
+	CustomerRoleCode      = "cdn_customer"
 	// TenantAdminRoleCode 租户管理员角色代码
 	TenantAdminRoleCode = TenantRoleCodePrefix + "manager"
 	// TenantAdminTemplateRoleCode 租户管理员模板角色代码

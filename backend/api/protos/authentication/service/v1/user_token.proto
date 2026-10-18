@@ -8,6 +8,11 @@ import "identity/service/v1/types.proto";
 
 // 用户令牌载体
 message UserTokenPayload {
+  // R-AUTH-01: verified JWT security context, never accepted from a login request.
+  string audience = 101;
+  string token_purpose = 102;
+  string user_type = 103;
+  uint64 security_version = 104;
   uint32 user_id = 1 [
     json_name = "uid",
     (gnostic.openapi.v3.property) = {

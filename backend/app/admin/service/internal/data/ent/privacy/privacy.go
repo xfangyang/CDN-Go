@@ -135,6 +135,30 @@ func (f AccessKeyMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutat
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.AccessKeyMutation", m)
 }
 
+// The AccountSecurityQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type AccountSecurityQueryRuleFunc func(context.Context, *ent.AccountSecurityQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f AccountSecurityQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.AccountSecurityQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.AccountSecurityQuery", q)
+}
+
+// The AccountSecurityMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type AccountSecurityMutationRuleFunc func(context.Context, *ent.AccountSecurityMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f AccountSecurityMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.AccountSecurityMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.AccountSecurityMutation", m)
+}
+
 // The ApiQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type ApiQueryRuleFunc func(context.Context, *ent.APIQuery) error
@@ -1324,6 +1348,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 	switch q := q.(type) {
 	case *ent.AccessKeyQuery:
 		return q.Filter(), nil
+	case *ent.AccountSecurityQuery:
+		return q.Filter(), nil
 	case *ent.APIQuery:
 		return q.Filter(), nil
 	case *ent.ApiAuditLogQuery:
@@ -1428,6 +1454,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 func mutationFilter(m ent.Mutation) (Filter, error) {
 	switch m := m.(type) {
 	case *ent.AccessKeyMutation:
+		return m.Filter(), nil
+	case *ent.AccountSecurityMutation:
 		return m.Filter(), nil
 	case *ent.APIMutation:
 		return m.Filter(), nil

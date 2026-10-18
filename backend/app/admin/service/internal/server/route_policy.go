@@ -4,6 +4,8 @@ import (
 	"net/http"
 
 	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	cdnAdminV1 "cdn-go/api/gen/go/cdn/admin/service/v1"
+	cdnUserV1 "cdn-go/api/gen/go/cdn/user/service/v1"
 	"cdn-go/pkg/constants"
 	"cdn-go/pkg/routepolicy"
 )
@@ -16,6 +18,7 @@ const OperationSSEPreflight = "/admin.service.v1.InternalMessageService/Subscrib
 // NewRouteRegistry 返回显式审核的门户路由声明。空 SSE 路径表示该监听器未启用。 / Build reviewed portal policies, omitting SSE when disabled.
 func NewRouteRegistry(ssePath string) (*routepolicy.Registry, error) {
 	routes := append(adminRoutePolicies(), webRoutePolicies()...)
+	routes = append(routes, accountRoutePolicies()...)
 	if ssePath != "" {
 		routes = append(routes, routepolicy.Route{
 			Method: http.MethodGet, Path: ssePath, Operation: OperationSSESubscribe,
@@ -26,6 +29,24 @@ func NewRouteRegistry(ssePath string) (*routepolicy.Registry, error) {
 		})
 	}
 	return routepolicy.New(routes)
+}
+
+func accountRoutePolicies() []routepolicy.Route {
+	return []routepolicy.Route{
+		{Method: http.MethodPost, Path: "/api/admin/v1/initial-password", Operation: cdnAdminV1.OperationAccountSecurityServiceCompleteInitialPassword, Public: true, Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodPost, Path: "/api/user/v1/login", Operation: cdnUserV1.OperationUserAuthServiceLogin, Public: true, Portal: routepolicy.PortalUser},
+		{Method: http.MethodPost, Path: "/api/user/v1/refresh-token", Operation: cdnUserV1.OperationUserAuthServiceRefreshToken, Public: true, Portal: routepolicy.PortalUser},
+		{Method: http.MethodGet, Path: "/api/user/v1/captcha", Operation: cdnUserV1.OperationUserAuthServiceCaptcha, Public: true, Portal: routepolicy.PortalUser},
+		{Method: http.MethodPost, Path: "/api/user/v1/mfa/verify", Operation: cdnUserV1.OperationUserAuthServiceVerifyMfa, Public: true, Portal: routepolicy.PortalUser},
+		{Method: http.MethodPost, Path: "/api/user/v1/initial-password", Operation: cdnUserV1.OperationUserAuthServiceCompleteInitialPassword, Public: true, Portal: routepolicy.PortalUser},
+		{Method: http.MethodPost, Path: "/api/user/v1/logout", Operation: cdnUserV1.OperationUserAuthServiceLogout, Permission: "cdn:account:security", Portal: routepolicy.PortalUser},
+		{Method: http.MethodGet, Path: "/api/user/v1/me", Operation: cdnUserV1.OperationUserAccountServiceMe, Permission: "cdn:account:view", Portal: routepolicy.PortalUser},
+		{Method: http.MethodPost, Path: "/api/user/v1/me/password", Operation: cdnUserV1.OperationUserAccountServiceChangePassword, Permission: "cdn:account:security", Portal: routepolicy.PortalUser},
+		{Method: http.MethodGet, Path: "/api/user/v1/mfa/status", Operation: cdnUserV1.OperationUserAccountServiceMfaStatus, Permission: "cdn:account:security", Portal: routepolicy.PortalUser},
+		{Method: http.MethodPost, Path: "/api/user/v1/mfa/enroll/start", Operation: cdnUserV1.OperationUserAccountServiceStartEnroll, Permission: "cdn:account:security", Portal: routepolicy.PortalUser},
+		{Method: http.MethodPost, Path: "/api/user/v1/mfa/enroll/confirm", Operation: cdnUserV1.OperationUserAccountServiceConfirmEnroll, Permission: "cdn:account:security", Portal: routepolicy.PortalUser},
+		{Method: http.MethodPost, Path: "/api/user/v1/mfa/disable", Operation: cdnUserV1.OperationUserAccountServiceDisableMfa, Permission: "cdn:account:security", Portal: routepolicy.PortalUser},
+	}
 }
 
 // 静态入口不执行登录，但仍显式登记门户以接受完整性检查。 / Static entry points are public and explicitly assigned to their portals.

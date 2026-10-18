@@ -5,7 +5,6 @@ import (
 
 	"github.com/go-kratos/kratos/v2/errors"
 	"github.com/go-kratos/kratos/v2/middleware"
-	"github.com/go-kratos/kratos/v2/middleware/logging"
 	"github.com/go-kratos/kratos/v2/middleware/recovery"
 	"github.com/go-kratos/kratos/v2/middleware/selector"
 	"github.com/go-kratos/kratos/v2/transport"
@@ -22,8 +21,11 @@ import (
 
 	adminV1 "cdn-go/api/gen/go/admin/service/v1"
 	auditV1 "cdn-go/api/gen/go/audit/service/v1"
+	cdnAdminV1 "cdn-go/api/gen/go/cdn/admin/service/v1"
+	cdnUserV1 "cdn-go/api/gen/go/cdn/user/service/v1"
 
 	"cdn-go/pkg/authorizer"
+	appjwt "cdn-go/pkg/jwt"
 	"cdn-go/pkg/middleware/auth"
 	idempotencyMiddleware "cdn-go/pkg/middleware/idempotency"
 	applogging "cdn-go/pkg/middleware/logging"
@@ -49,7 +51,7 @@ func NewRestMiddleware(
 	// recovery 必须置于链首：任何中间件/handler 的 panic（如审计日志解析畸形 JWT）
 	// 兜底为 500，避免崩溃请求 goroutine、被用作未认证 DoS。
 	ms = append(ms, recovery.Recovery())
-	ms = append(ms, logging.Server(bLogger.AsKratosLogger(ctx.GetLogger())))
+	ms = append(ms, applogging.Transport(bLogger.AsKratosLogger(ctx.GetLogger())))
 
 	ms = append(ms, applogging.Server(
 		applogging.WithWriteApiLogFunc(func(ctx context.Context, data *auditV1.ApiAuditLog) error {
@@ -156,6 +158,7 @@ func NewRestServer(
 	notificationRuleService *service.NotificationRuleService,
 	accessKeyService *service.AccessKeyService,
 	configService *service.ConfigService,
+	accounts ...AccountServices,
 ) (*http.Server, error) {
 	cfg := ctx.GetConfig()
 
@@ -206,6 +209,7 @@ func NewRestServer(
 		notificationRuleService:         notificationRuleService,
 		accessKeyService:                accessKeyService,
 		configService:                   configService,
+		accounts:                        accountServices(accounts),
 	})
 	return srv, nil
 }
@@ -219,6 +223,7 @@ type userServiceServerAdapter struct {
 
 // RestServices 是生产与测试共用的注册清单 / Shared production and completeness-test handler inventory.
 type RestServices struct {
+	accounts AccountServices
 	// register:field ── 新模块服务字段在此行后注册(make register 工具锚点,勿删)
 	authenticationService           *service.AuthenticationService
 	mfaService                      *service.MfaService
@@ -314,7 +319,24 @@ func registerAdminRoutes(srv *http.Server, services RestServices) {
 	adminV1.RegisterNotificationRuleServiceHTTPServer(srv, services.notificationRuleService)
 	adminV1.RegisterAccessKeyServiceHTTPServer(srv, services.accessKeyService)
 	adminV1.RegisterConfigServiceHTTPServer(srv, services.configService)
+	cdnAdminV1.RegisterAccountSecurityServiceHTTPServer(srv, services.accounts.Initial)
+	cdnUserV1.RegisterUserAuthServiceHTTPServer(srv, services.accounts.Authentication)
+	cdnUserV1.RegisterUserAccountServiceHTTPServer(srv, services.accounts.Account)
 
+}
+
+// AccountServices keeps the user BFF separate while sharing the master process. / 双门户只共享内核。
+type AccountServices struct {
+	Initial        *service.InitialPasswordService
+	Authentication *service.UserAuthService
+	Account        *service.UserAccountService
+}
+
+func accountServices(values []AccountServices) AccountServices {
+	if len(values) == 1 {
+		return values[0]
+	}
+	return AccountServices{}
 }
 
 func declaredRoute(ctx context.Context, registry *routepolicy.Registry) (routepolicy.Route, bool) {
@@ -332,9 +354,18 @@ func declaredRoute(ctx context.Context, registry *routepolicy.Registry) (routepo
 func routeDeclarationMiddleware(registry *routepolicy.Registry) middleware.Middleware {
 	return func(next middleware.Handler) middleware.Handler {
 		return func(ctx context.Context, req any) (any, error) {
-			if _, ok := declaredRoute(ctx, registry); !ok {
+			route, ok := declaredRoute(ctx, registry)
+			if !ok {
 				return nil, errors.Forbidden("UNDECLARED_ROUTE", "route is not declared")
 			}
+			audience := appjwt.AudienceAdmin
+			if route.Portal == routepolicy.PortalUser {
+				audience = appjwt.AudienceUser
+			}
+			if route.Portal == routepolicy.PortalOpen {
+				audience = appjwt.AudienceOpen
+			}
+			ctx = appjwt.WithAudience(ctx, audience)
 			return next(ctx, req)
 		}
 	}

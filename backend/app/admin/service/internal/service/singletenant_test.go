@@ -12,6 +12,7 @@ import (
 
 	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
 	"cdn-go/pkg/constants"
 	"cdn-go/pkg/middleware/auth"
 )
@@ -53,8 +54,10 @@ func TestMfaService_CompleteChecksTenant_R_AUTH_07(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			e := newAuthenticationServiceForTest(t)
-			e.seedStubUser(7802, trans.Ptr(test.accountTenant), "fake-mfa-user", identityV1.User_NORMAL, nil)
-			payload := &authenticationV1.UserTokenPayload{UserId: 7802, TenantId: trans.Ptr(test.payloadTenant), Username: trans.Ptr("fake-mfa-user")}
+			backend := e.seedBackendAccessPermission(t)
+			role := e.seedRole(t, trans.Ptr(uint32(0)), permissionV1.Role_SYSTEM, "test-only-mfa-role", []uint32{backend}, nil, nil)
+			e.seedStubUser(7802, trans.Ptr(test.accountTenant), "fake-mfa-user", identityV1.User_NORMAL, []uint32{role})
+			payload := &authenticationV1.UserTokenPayload{UserId: 7802, TenantId: trans.Ptr(test.payloadTenant), Username: trans.Ptr("fake-mfa-user"), Audience: "cdn-admin", UserType: "ADMIN", TokenPurpose: "access", SecurityVersion: 1}
 			op, err := e.svc.mfaChallengeCache.SetLoginChallenge(context.Background(), payload, authenticationV1.ClientType_admin)
 			require.NoError(t, err)
 			const fakeTotpSecret = "JBSWY3DPEHPK3PXP"
@@ -64,7 +67,7 @@ func TestMfaService_CompleteChecksTenant_R_AUTH_07(t *testing.T) {
 			}
 			code, err := totp.GenerateCode(fakeTotpSecret, time.Now())
 			require.NoError(t, err)
-			svc := &MfaService{log: e.svc.log, userRepo: e.stub, mfaFactorRepo: e.svc.mfaFactorRepo, mfaChallengeCache: e.svc.mfaChallengeCache, authenticator: e.svc.authenticator}
+			svc := &MfaService{log: e.svc.log, userRepo: e.stub, mfaFactorRepo: e.svc.mfaFactorRepo, mfaChallengeCache: e.svc.mfaChallengeCache, authenticator: e.svc.authenticator, authentication: e.svc, rateLimiter: e.svc.rateLimiter}
 			response, err := svc.VerifyMFAChallenge(context.Background(), &authenticationV1.VerifyMFAChallengeRequest{OperationId: op, Response: &authenticationV1.VerifyMFAChallengeRequest_TotpCode{TotpCode: code}})
 			if test.allowed {
 				require.NoError(t, err)

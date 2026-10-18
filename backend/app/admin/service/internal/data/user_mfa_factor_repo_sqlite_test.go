@@ -11,13 +11,17 @@ import (
 	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 	entUserMfaFactor "cdn-go/app/admin/service/internal/data/ent/usermfafactor"
 	"cdn-go/app/admin/service/internal/data/enttest"
+	"cdn-go/pkg/crypto"
 )
 
 // newUserMfaFactorRepoSqlite 用 enttest helper 构造 UserMfaFactorRepo，
 // 逐字段复刻 NewUserMfaFactorRepo（log 换 NopLogger；该 repo 无 init()）。
 func newUserMfaFactorRepoSqlite(t *testing.T) *UserMfaFactorRepo {
 	t.Helper()
+	keyring, err := crypto.NewKeyring("test-only", map[string][]byte{"test-only": []byte("fake-test-key-000000000000000000")})
+	require.NoError(t, err)
 	return &UserMfaFactorRepo{
+		secrets:   keyring,
 		entClient: enttest.NewEntClientForTest(t),
 		log:       bLogger.NewHelper(bLogger.NopLogger()),
 	}
@@ -49,10 +53,10 @@ func TestUserMfaFactorRepoSqlite_CreateAndFindEnabledTotp(t *testing.T) {
 	require.Equal(t, entUserMfaFactor.StatusEnabled, *row.Status, "status 应为 ENABLED")
 	require.NotNil(t, row.DisplayName)
 	require.Equal(t, "认证器A", *row.DisplayName, "display_name 应按参数落库")
-	// 测试环境下全局加密器未初始化，EncryptIfNeeded 为直通；secret 应可经
-	// DecryptIfNeeded（同样直通）还原为明文。
+	// R-AUTH-02: explicit keyring is mandatory even in tests; storage is always ciphertext.
 	require.NotNil(t, row.SecretHash, "secret_hash 应落库")
-	require.Equal(t, "SECRET123", *row.SecretHash, "测试环境 secret 应直通落库（加密器未初始化）")
+	require.NotContains(t, *row.SecretHash, "SECRET123")
+	require.Contains(t, *row.SecretHash, "enc:v1:test-only:")
 
 	// HasEnabledTotp：命中与未命中（不同用户/不同租户）
 	ok, err := repo.HasEnabledTotp(ctx, 1, 10)

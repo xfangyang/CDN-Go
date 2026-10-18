@@ -291,11 +291,17 @@ func (m *LoginResponse) validate(all bool) error {
 
 	var errors []error
 
+	// no validation rules for MustChangePassword
+
 	// no validation rules for TokenType
 
 	// no validation rules for AccessToken
 
 	// no validation rules for ExpiresIn
+
+	if m.InitialPasswordTicket != nil {
+		// no validation rules for InitialPasswordTicket
+	}
 
 	if m.RefreshToken != nil {
 		// no validation rules for RefreshToken

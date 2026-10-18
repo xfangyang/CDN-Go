@@ -13,6 +13,7 @@ import (
 	"github.com/go-kratos/kratos/v2/transport/http"
 
 	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	cdnUserV1 "cdn-go/api/gen/go/cdn/user/service/v1"
 	"cdn-go/pkg/audit"
 )
 
@@ -27,6 +28,10 @@ var sessionOnlyOperations = map[string]bool{
 	adminV1.OperationAuthenticationServiceRefreshToken: true,
 	adminV1.OperationAuthenticationServiceLogout:       true,
 	adminV1.OperationMfaServiceVerifyMFAChallenge:      true,
+	cdnUserV1.OperationUserAuthServiceLogin:            true,
+	cdnUserV1.OperationUserAuthServiceRefreshToken:     true,
+	cdnUserV1.OperationUserAuthServiceLogout:           true,
+	cdnUserV1.OperationUserAuthServiceVerifyMfa:        true,
 }
 
 // maxBodySnapshot 快照上限：CRUD JSON 体远小于此；超长时剩余部分透传原流。
@@ -85,6 +90,8 @@ func Server(opts ...Option) middleware.Middleware {
 			// MFA 登录挑战验证也按登录事件审计：它是登录流程的二次验证阶段，
 			// 审计 schema 已预埋 mfa_status / Status.PARTIAL 等字段支持此语义。
 			adminV1.OperationMfaServiceVerifyMFAChallenge,
+			cdnUserV1.OperationUserAuthServiceLogin,
+			cdnUserV1.OperationUserAuthServiceVerifyMfa,
 		},
 		logoutOperation: adminV1.OperationAuthenticationServiceLogout,
 	}

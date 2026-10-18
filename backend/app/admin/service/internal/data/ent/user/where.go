@@ -94,6 +94,11 @@ func TenantID(v uint32) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldTenantID, v))
 }
 
+// UserType applies equality check predicate on the "user_type" field. It's identical to UserTypeEQ.
+func UserType(v string) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldUserType, v))
+}
+
 // Username applies equality check predicate on the "username" field. It's identical to UsernameEQ.
 func Username(v string) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldUsername, v))
@@ -582,6 +587,71 @@ func TenantIDIsNil() predicate.User {
 // TenantIDNotNil applies the NotNil predicate on the "tenant_id" field.
 func TenantIDNotNil() predicate.User {
 	return predicate.User(sql.FieldNotNull(FieldTenantID))
+}
+
+// UserTypeEQ applies the EQ predicate on the "user_type" field.
+func UserTypeEQ(v string) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldUserType, v))
+}
+
+// UserTypeNEQ applies the NEQ predicate on the "user_type" field.
+func UserTypeNEQ(v string) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldUserType, v))
+}
+
+// UserTypeIn applies the In predicate on the "user_type" field.
+func UserTypeIn(vs ...string) predicate.User {
+	return predicate.User(sql.FieldIn(FieldUserType, vs...))
+}
+
+// UserTypeNotIn applies the NotIn predicate on the "user_type" field.
+func UserTypeNotIn(vs ...string) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldUserType, vs...))
+}
+
+// UserTypeGT applies the GT predicate on the "user_type" field.
+func UserTypeGT(v string) predicate.User {
+	return predicate.User(sql.FieldGT(FieldUserType, v))
+}
+
+// UserTypeGTE applies the GTE predicate on the "user_type" field.
+func UserTypeGTE(v string) predicate.User {
+	return predicate.User(sql.FieldGTE(FieldUserType, v))
+}
+
+// UserTypeLT applies the LT predicate on the "user_type" field.
+func UserTypeLT(v string) predicate.User {
+	return predicate.User(sql.FieldLT(FieldUserType, v))
+}
+
+// UserTypeLTE applies the LTE predicate on the "user_type" field.
+func UserTypeLTE(v string) predicate.User {
+	return predicate.User(sql.FieldLTE(FieldUserType, v))
+}
+
+// UserTypeContains applies the Contains predicate on the "user_type" field.
+func UserTypeContains(v string) predicate.User {
+	return predicate.User(sql.FieldContains(FieldUserType, v))
+}
+
+// UserTypeHasPrefix applies the HasPrefix predicate on the "user_type" field.
+func UserTypeHasPrefix(v string) predicate.User {
+	return predicate.User(sql.FieldHasPrefix(FieldUserType, v))
+}
+
+// UserTypeHasSuffix applies the HasSuffix predicate on the "user_type" field.
+func UserTypeHasSuffix(v string) predicate.User {
+	return predicate.User(sql.FieldHasSuffix(FieldUserType, v))
+}
+
+// UserTypeEqualFold applies the EqualFold predicate on the "user_type" field.
+func UserTypeEqualFold(v string) predicate.User {
+	return predicate.User(sql.FieldEqualFold(FieldUserType, v))
+}
+
+// UserTypeContainsFold applies the ContainsFold predicate on the "user_type" field.
+func UserTypeContainsFold(v string) predicate.User {
+	return predicate.User(sql.FieldContainsFold(FieldUserType, v))
 }
 
 // UsernameEQ applies the EQ predicate on the "username" field.

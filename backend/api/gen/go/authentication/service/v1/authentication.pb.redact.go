@@ -239,6 +239,12 @@ func (x *LoginResponse) Redact() {
 		return
 	}
 
+	// Redacting field: InitialPasswordTicket
+	InitialPasswordTicketTmp := ``
+	x.InitialPasswordTicket = &InitialPasswordTicketTmp
+
+	// Safe field: MustChangePassword
+
 	// Safe field: TokenType
 
 	// Safe field: AccessToken

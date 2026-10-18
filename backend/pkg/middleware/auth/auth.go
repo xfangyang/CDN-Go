@@ -16,6 +16,7 @@ import (
 	authzEngine "github.com/tx7do/kratos-authz/engine"
 
 	appViewer "cdn-go/pkg/entgo/viewer"
+	appjwt "cdn-go/pkg/jwt"
 	"cdn-go/pkg/metadata"
 )
 
@@ -61,6 +62,17 @@ func Server(opts ...Option) middleware.Middleware {
 				return nil, ErrAccessTokenExpired
 			}
 
+			if tokenPayload == nil {
+				return nil, ErrAccessTokenExpired
+			}
+			if audience := appjwt.RequiredAudience(ctx); audience != "" {
+				if tokenPayload.GetAudience() != audience || tokenPayload.GetUserType() != appjwt.PortalUserType(audience) || tokenPayload.GetTokenPurpose() != appjwt.PurposeAccess || tokenPayload.GetTenantId() != 0 {
+					return nil, ErrInvalidRequest
+				}
+				if audience == appjwt.AudienceUser && (tokenPayload.GetIsPlatformAdmin() || tokenPayload.GetIsTenantAdmin()) {
+					return nil, ErrInvalidRequest
+				}
+			}
 			ctx = NewContext(ctx, tokenPayload)
 
 			if op.injectOperatorId {

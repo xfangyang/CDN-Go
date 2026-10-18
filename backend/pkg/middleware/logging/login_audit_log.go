@@ -53,7 +53,8 @@ func (l *LoginAuditLogMiddleware) Handle(ctx context.Context, htr *http.Transpor
 			break
 		}
 	}
-	if !isLoginOp && htr.Operation() != l.op.logoutOperation {
+	isLogout := htr.Operation() == l.op.logoutOperation || htr.Operation() == "/cdn.user.service.v1.UserAuthService/Logout"
+	if !isLoginOp && !isLogout {
 		return
 	}
 
@@ -65,13 +66,13 @@ func (l *LoginAuditLogMiddleware) Handle(ctx context.Context, htr *http.Transpor
 	switch {
 	case isLoginOp:
 		loginAuditLog.ActionType = trans.Ptr(auditV1.LoginAuditLog_LOGIN)
-	case htr.Operation() == l.op.logoutOperation:
+	case isLogout:
 		loginAuditLog.ActionType = trans.Ptr(auditV1.LoginAuditLog_LOGOUT)
 	}
 
 	// MFA 验证事件：填充 mfa_status（proto 预定义 VERIFIED/FAILED 语义，供
 	// 风险因子计算——此前全链路无人填充，MFA 相关风险因子从未生效）
-	if htr.Operation() == adminV1.OperationMfaServiceVerifyMFAChallenge {
+	if htr.Operation() == adminV1.OperationMfaServiceVerifyMFAChallenge || htr.Operation() == "/cdn.user.service.v1.UserAuthService/VerifyMfa" {
 		if success {
 			loginAuditLog.MfaStatus = trans.Ptr("VERIFIED")
 		} else {

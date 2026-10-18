@@ -15,6 +15,7 @@ interface Runtime {
   redisContainer: string;
   smtpFile: string;
   sseURL: string;
+  userCaptchaPrefix: string;
   username: string;
 }
 

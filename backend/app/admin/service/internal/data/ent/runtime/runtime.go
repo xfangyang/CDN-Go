@@ -5,6 +5,7 @@ package runtime
 import (
 	permissionpb "cdn-go/api/gen/go/permission/service/v1"
 	"cdn-go/app/admin/service/internal/data/ent/accesskey"
+	"cdn-go/app/admin/service/internal/data/ent/accountsecurity"
 	"cdn-go/app/admin/service/internal/data/ent/api"
 	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/dataaccessauditlog"
@@ -91,6 +92,45 @@ func init() {
 	accesskeyDescID := accesskeyMixinFields0[0].Descriptor()
 	// accesskey.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	accesskey.IDValidator = accesskeyDescID.Validators[0].(func(uint32) error)
+	accountsecurityMixin := schema.AccountSecurity{}.Mixin()
+	accountsecurityMixinFields0 := accountsecurityMixin[0].Fields()
+	_ = accountsecurityMixinFields0
+	accountsecurityMixinFields1 := accountsecurityMixin[1].Fields()
+	_ = accountsecurityMixinFields1
+	accountsecurityMixinFields2 := accountsecurityMixin[2].Fields()
+	_ = accountsecurityMixinFields2
+	accountsecurityFields := schema.AccountSecurity{}.Fields()
+	_ = accountsecurityFields
+	// accountsecurityDescCreatedAt is the schema descriptor for created_at field.
+	accountsecurityDescCreatedAt := accountsecurityMixinFields1[0].Descriptor()
+	// accountsecurity.DefaultCreatedAt holds the default value on creation for the created_at field.
+	accountsecurity.DefaultCreatedAt = accountsecurityDescCreatedAt.Default.(func() time.Time)
+	// accountsecurityDescUpdatedAt is the schema descriptor for updated_at field.
+	accountsecurityDescUpdatedAt := accountsecurityMixinFields1[1].Descriptor()
+	// accountsecurity.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	accountsecurity.DefaultUpdatedAt = accountsecurityDescUpdatedAt.Default.(func() time.Time)
+	// accountsecurity.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	accountsecurity.UpdateDefaultUpdatedAt = accountsecurityDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// accountsecurityDescUserID is the schema descriptor for user_id field.
+	accountsecurityDescUserID := accountsecurityMixinFields2[0].Descriptor()
+	// accountsecurity.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	accountsecurity.UserIDValidator = accountsecurityDescUserID.Validators[0].(func(uint64) error)
+	// accountsecurityDescMustChangePassword is the schema descriptor for must_change_password field.
+	accountsecurityDescMustChangePassword := accountsecurityFields[0].Descriptor()
+	// accountsecurity.DefaultMustChangePassword holds the default value on creation for the must_change_password field.
+	accountsecurity.DefaultMustChangePassword = accountsecurityDescMustChangePassword.Default.(bool)
+	// accountsecurityDescVersion is the schema descriptor for version field.
+	accountsecurityDescVersion := accountsecurityFields[1].Descriptor()
+	// accountsecurity.DefaultVersion holds the default value on creation for the version field.
+	accountsecurity.DefaultVersion = accountsecurityDescVersion.Default.(uint64)
+	// accountsecurityDescSeedRoleMigrated is the schema descriptor for seed_role_migrated field.
+	accountsecurityDescSeedRoleMigrated := accountsecurityFields[2].Descriptor()
+	// accountsecurity.DefaultSeedRoleMigrated holds the default value on creation for the seed_role_migrated field.
+	accountsecurity.DefaultSeedRoleMigrated = accountsecurityDescSeedRoleMigrated.Default.(bool)
+	// accountsecurityDescID is the schema descriptor for id field.
+	accountsecurityDescID := accountsecurityMixinFields0[0].Descriptor()
+	// accountsecurity.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	accountsecurity.IDValidator = accountsecurityDescID.Validators[0].(func(uint64) error)
 	apiMixin := schema.Api{}.Mixin()
 	apiMixinFields0 := apiMixin[0].Fields()
 	_ = apiMixinFields0
@@ -1228,36 +1268,42 @@ func init() {
 	userDescTenantID := userMixinFields4[0].Descriptor()
 	// user.DefaultTenantID holds the default value on creation for the tenant_id field.
 	user.DefaultTenantID = userDescTenantID.Default.(uint32)
+	// userDescUserType is the schema descriptor for user_type field.
+	userDescUserType := userFields[0].Descriptor()
+	// user.DefaultUserType holds the default value on creation for the user_type field.
+	user.DefaultUserType = userDescUserType.Default.(string)
+	// user.UserTypeValidator is a validator for the "user_type" field. It is called by the builders before save.
+	user.UserTypeValidator = userDescUserType.Validators[0].(func(string) error)
 	// userDescUsername is the schema descriptor for username field.
-	userDescUsername := userFields[0].Descriptor()
+	userDescUsername := userFields[1].Descriptor()
 	// user.UsernameValidator is a validator for the "username" field. It is called by the builders before save.
 	user.UsernameValidator = userDescUsername.Validators[0].(func(string) error)
 	// userDescEmail is the schema descriptor for email field.
-	userDescEmail := userFields[3].Descriptor()
+	userDescEmail := userFields[4].Descriptor()
 	// user.EmailValidator is a validator for the "email" field. It is called by the builders before save.
 	user.EmailValidator = userDescEmail.Validators[0].(func(string) error)
 	// userDescMobile is the schema descriptor for mobile field.
-	userDescMobile := userFields[4].Descriptor()
+	userDescMobile := userFields[5].Descriptor()
 	// user.DefaultMobile holds the default value on creation for the mobile field.
 	user.DefaultMobile = userDescMobile.Default.(string)
 	// user.MobileValidator is a validator for the "mobile" field. It is called by the builders before save.
 	user.MobileValidator = userDescMobile.Validators[0].(func(string) error)
 	// userDescTelephone is the schema descriptor for telephone field.
-	userDescTelephone := userFields[5].Descriptor()
+	userDescTelephone := userFields[6].Descriptor()
 	// user.DefaultTelephone holds the default value on creation for the telephone field.
 	user.DefaultTelephone = userDescTelephone.Default.(string)
 	// user.TelephoneValidator is a validator for the "telephone" field. It is called by the builders before save.
 	user.TelephoneValidator = userDescTelephone.Validators[0].(func(string) error)
 	// userDescAddress is the schema descriptor for address field.
-	userDescAddress := userFields[7].Descriptor()
+	userDescAddress := userFields[8].Descriptor()
 	// user.DefaultAddress holds the default value on creation for the address field.
 	user.DefaultAddress = userDescAddress.Default.(string)
 	// userDescRegion is the schema descriptor for region field.
-	userDescRegion := userFields[8].Descriptor()
+	userDescRegion := userFields[9].Descriptor()
 	// user.DefaultRegion holds the default value on creation for the region field.
 	user.DefaultRegion = userDescRegion.Default.(string)
 	// userDescDescription is the schema descriptor for description field.
-	userDescDescription := userFields[9].Descriptor()
+	userDescDescription := userFields[10].Descriptor()
 	// user.DescriptionValidator is a validator for the "description" field. It is called by the builders before save.
 	user.DescriptionValidator = userDescDescription.Validators[0].(func(string) error)
 	// userDescID is the schema descriptor for id field.

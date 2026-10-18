@@ -2,6 +2,7 @@ package service
 
 import (
 	"bytes"
+	appjwt "cdn-go/pkg/jwt"
 	"context"
 	"encoding/base64"
 	"fmt"
@@ -14,11 +15,12 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	ktransport "github.com/go-kratos/kratos/v2/transport"
-	khttp "github.com/go-kratos/kratos/v2/transport/http"
+	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data"
 	"cdn-go/app/admin/service/internal/data/ent/privacy"
 	"cdn-go/app/admin/service/internal/data/ent/usermfafactor"
+	ktransport "github.com/go-kratos/kratos/v2/transport"
+	khttp "github.com/go-kratos/kratos/v2/transport/http"
 
 	identityV1 "cdn-go/api/gen/go/identity/service/v1"
 	"cdn-go/pkg/middleware/auth"
@@ -36,8 +38,6 @@ import (
 const (
 	// mfaTotpIssuer TOTP otpauth URI 中的发行方标识（认证器 App 内展示归属）。
 	mfaTotpIssuer = "CDN-Go"
-	// mfaTotpSkew 允许的时间窗口偏移（±1 个 30s 周期），防客户端/服务端时钟小幅漂移。
-	mfaTotpSkew = 1
 )
 
 // MfaService 实现 adminV1.MfaServiceHTTPServer。
@@ -50,7 +50,8 @@ const (
 //
 // 非 TOTP 方法、StartMFAChallenge、备份码相关 RPC 本轮返回 UNIMPLEMENTED。
 type MfaService struct {
-	log *bLogger.Helper
+	authentication *AuthenticationService
+	log            *bLogger.Helper
 
 	mfaFactorRepo     *data.UserMfaFactorRepo
 	mfaChallengeCache *data.MfaChallengeCache
@@ -124,6 +125,7 @@ func (s *MfaService) ListEnrolledMethods(ctx context.Context, _ *authenticationV
 
 // StartEnrollMethod 开始注册 MFA 方法。仅 TOTP 本轮实现。
 func (s *MfaService) StartEnrollMethod(ctx context.Context, req *authenticationV1.StartEnrollMethodRequest) (*authenticationV1.StartEnrollMethodResponse, error) {
+	noStore(ctx)
 	if req.GetMethod() != authenticationV1.MFAMethod_TOTP {
 		return nil, authenticationV1.ErrorBadRequest("only TOTP is supported")
 	}
@@ -148,6 +150,7 @@ func (s *MfaService) StartEnrollMethod(ctx context.Context, req *authenticationV
 
 	// 生成 TOTP key：issuer 标识发行方，account 用 userId 防 App 内同名冲突。
 	key, err := otpTotp.Generate(otpTotp.GenerateOpts{
+		Period: 30, Digits: otp.DigitsSix, Algorithm: otp.AlgorithmSHA1,
 		Issuer:      mfaTotpIssuer,
 		AccountName: fmt.Sprintf("uid:%d", operator.GetUserId()),
 	})
@@ -204,7 +207,7 @@ func (s *MfaService) ConfirmEnrollMethod(ctx context.Context, req *authenticatio
 	}
 
 	// 校验首码：用默认 Validate（±1 窗口，等同 ValidateCustom 的默认参数语义）
-	if !otpTotp.Validate(req.GetTotpCode(), enrollCtx.Secret) {
+	if !biz.VerifyMasterTOTP(req.GetTotpCode(), enrollCtx.Secret, time.Now()) {
 		return &authenticationV1.ConfirmEnrollMethodResponse{Success: false}, nil
 	}
 
@@ -222,6 +225,7 @@ func (s *MfaService) ConfirmEnrollMethod(ctx context.Context, req *authenticatio
 // VerifyMFAChallenge 验证登录 MFA 挑战。通过则签发真 token 并返回 LoginResponse。
 // 免鉴权：operation_id 由登录流程在密码校验通过、待二次验证阶段签发。
 func (s *MfaService) VerifyMFAChallenge(ctx context.Context, req *authenticationV1.VerifyMFAChallengeRequest) (*authenticationV1.LoginResponse, error) {
+	noStore(ctx)
 	// 本接口在鉴权白名单内、无 auth 中间件注入 viewer，而 ent 隐私层
 	// （TenantPrivacy mixin）要求 ViewerContext 存在——与登录流程的
 	// resetContextForLogin 同款处理：Noop viewer + privacy.Allow。
@@ -239,6 +243,12 @@ func (s *MfaService) VerifyMFAChallenge(ctx context.Context, req *authentication
 	payload := challengeCtx.Payload
 	if payload == nil {
 		return nil, authenticationV1.ErrorInternalServerError("mfa challenge payload missing")
+	}
+	if payload.GetAudience() != appjwt.PortalAudience(ctx) || payload.GetTokenPurpose() != appjwt.PurposeAccess {
+		return nil, authenticationV1.ErrorForbidden("MFA ticket belongs to another portal")
+	}
+	if s.authentication == nil {
+		return nil, authenticationV1.ErrorServiceUnavailable("MFA login dependencies unavailable")
 	}
 
 	// 审计贯通：本接口请求体无 username（中间件解析不到），无论成功失败
@@ -268,6 +278,20 @@ func (s *MfaService) VerifyMFAChallenge(ctx context.Context, req *authentication
 	if user.GetStatus() != identityV1.User_NORMAL {
 		return nil, authenticationV1.ErrorForbidden("user is disabled")
 	}
+	if err := s.authentication.resolveUserAuthority(ctx, user, payload); err != nil {
+		return nil, err
+	}
+	if s.authentication.security == nil {
+		return nil, authenticationV1.ErrorServiceUnavailable("account security unavailable")
+	}
+	state, err := s.authentication.security.Repository.Security(ctx, uid)
+	if err != nil {
+		return nil, err
+	}
+	if state.Version != payload.GetSecurityVersion() {
+		s.mfaChallengeCache.ConsumeLoginChallenge(ctx, req.GetOperationId())
+		return nil, authenticationV1.ErrorForbidden("password proof is stale")
+	}
 
 	// 取该用户 ENABLED 的 TOTP 因子并解密 secret
 	factorId, plainSecret, err := s.mfaFactorRepo.FindEnabledTotpForUser(ctx, tid, uid)
@@ -280,13 +304,7 @@ func (s *MfaService) VerifyMFAChallenge(ctx context.Context, req *authentication
 
 	// 校验 TOTP 码：±1 窗口（防时钟漂移），默认周期 30s、6 位、SHA1。
 	// digits/algorithm 用常量：totp.Generate 产出的 key 恒为 6 位 SHA1，这里与之对齐。
-	ok, verr := otpTotp.ValidateCustom(req.GetTotpCode(), plainSecret, time.Now(), otpTotp.ValidateOpts{
-		Period:    30,
-		Skew:      mfaTotpSkew,
-		Digits:    otp.DigitsSix,
-		Algorithm: otp.AlgorithmSHA1,
-	})
-	if verr != nil || !ok {
+	if !biz.VerifyMasterTOTP(req.GetTotpCode(), plainSecret, time.Now()) {
 		// 错码：记失败计数，达上限作废挑战；同时计入登录限流（IP+用户名双维度）
 		exceeded := s.mfaChallengeCache.RecordLoginFailure(ctx, req.GetOperationId())
 		if s.rateLimiter != nil {
@@ -314,82 +332,22 @@ func (s *MfaService) VerifyMFAChallenge(ctx context.Context, req *authentication
 		s.rateLimiter.Reset(ctx, netutil.ClientIPFromContext(ctx), payload.GetUsername())
 	}
 
-	accessToken, refreshToken, err := s.authenticator.CreateUserToken(ctx, challengeCtx.ClientType, payload)
-	if err != nil {
-		return nil, err
-	}
-
-	// 记录会话元数据（在线会话列表展示用）；失败不阻断登录
-	recordSessionMeta(ctx, s.log, s.authenticator, challengeCtx.ClientType, payload)
-
-	// MFA 通过即登录成功，记录最后登录时间与 IP；失败不阻断登录
-	recordUserLastLogin(ctx, s.log, s.userRepo, payload.GetUserId(), netutil.ClientIPFromContext(ctx))
-
-	// refresh token 经 HttpOnly Cookie 下发，与 doGrantTypePassword 一致。
-	// 此前本路径把 refresh token 放在响应体里返回（前端只认 Cookie，
-	// MFA 用户会话的静默续期从未生效，且 token 暴露在 JS 可读面）。
-	refreshExpiresIn := int64(s.authenticator.GetRefreshTokenExpires(challengeCtx.ClientType).Seconds())
-	setRefreshCookies(ctx, refreshToken, refreshExpiresIn)
-
-	return &authenticationV1.LoginResponse{
-		TokenType:   authenticationV1.TokenType_bearer,
-		AccessToken: accessToken,
-		ExpiresIn:   int64(s.authenticator.GetAccessTokenExpires(challengeCtx.ClientType).Seconds()),
-	}, nil
+	return s.authentication.completeLogin(ctx, challengeCtx.ClientType, payload)
 }
 
 // DisableMFA 禁用/移除 MFA 凭证。
-//   - 不传 user_id：操作当前登录用户本人（解绑自己的因子）。
-//   - 传 user_id 指定他人：仅平台管理员允许，用于用户认证器丢失时的救援重置
-//     （按 method 清空该用户该方法全部因子），记告警日志留痕。
+// R-AUTH-02: only self, with current password AND a valid TOTP; no administrator shortcut.
 func (s *MfaService) DisableMFA(ctx context.Context, req *authenticationV1.DisableMFARequest) (*emptypb.Empty, error) {
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	// 管理端救援路径：目标用户由因子行定位（凭 credential_id），或按 user_id+method 清空
 	if target := req.GetUserId(); target != 0 && target != operator.GetUserId() {
-		if !operator.GetIsPlatformAdmin() {
-			return nil, authenticationV1.ErrorForbidden("only platform admin can reset mfa for others")
-		}
-
-		if req.GetCredentialId() != "" {
-			factorId, perr := parseFactorId(req.GetCredentialId())
-			if perr != nil {
-				return nil, authenticationV1.ErrorBadRequest("invalid credential id")
-			}
-			tid, uid, found, gerr := s.mfaFactorRepo.GetFactorById(ctx, factorId)
-			if gerr != nil {
-				return nil, authenticationV1.ErrorInternalServerError("disable mfa failed")
-			}
-			if !found || uid != target {
-				return nil, authenticationV1.ErrorNotFound("mfa credential not found")
-			}
-			ok, derr := s.mfaFactorRepo.DeleteForUser(ctx, tid, uid, factorId)
-			if derr != nil || !ok {
-				return nil, authenticationV1.ErrorInternalServerError("disable mfa failed")
-			}
-		} else {
-			method, merr := methodToEntity(req.GetMethod())
-			if merr != nil {
-				return nil, authenticationV1.ErrorBadRequest("method required when resetting by user")
-			}
-			// 目标用户可能在任意租户：以平台管理员视角全量查找其因子行定位 tenant
-			tid, uid, found, gerr := s.mfaFactorRepo.FindFirstByUser(ctx, target, method)
-			if gerr != nil {
-				return nil, authenticationV1.ErrorInternalServerError("disable mfa failed")
-			}
-			if !found {
-				return nil, authenticationV1.ErrorNotFound("mfa credential not found")
-			}
-			if _, derr := s.mfaFactorRepo.DeleteAllByUserMethod(ctx, tid, uid, method); derr != nil {
-				return nil, authenticationV1.ErrorInternalServerError("disable mfa failed")
-			}
-		}
-
-		s.log.Warnf(ctx, "admin [%d] reset mfa for user [%d], reason=%s", operator.GetUserId(), target, req.GetReason())
-		return &emptypb.Empty{}, nil
+		return nil, authenticationV1.ErrorForbidden("MFA removal is restricted to the authenticated account")
+	}
+	if err := s.verifyMfaRemoval(ctx, operator, req.GetCurrentPassword(), req.GetTotpCode()); err != nil {
+		return nil, err
 	}
 
 	// 本人路径：按 credential_id 精确解绑；未传 credential_id 时按 method 清空
@@ -426,6 +384,9 @@ func (s *MfaService) DisableMFA(ctx context.Context, req *authenticationV1.Disab
 func (s *MfaService) RevokeMFADevice(ctx context.Context, req *authenticationV1.RevokeMFADeviceRequest) (*emptypb.Empty, error) {
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
+		return nil, err
+	}
+	if err := s.verifyMfaRemoval(ctx, operator, req.GetCurrentPassword(), req.GetTotpCode()); err != nil {
 		return nil, err
 	}
 	factorId, err := parseFactorId(req.GetCredentialId())

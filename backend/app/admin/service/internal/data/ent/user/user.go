@@ -30,6 +30,8 @@ const (
 	FieldRemark = "remark"
 	// FieldTenantID holds the string denoting the tenant_id field in the database.
 	FieldTenantID = "tenant_id"
+	// FieldUserType holds the string denoting the user_type field in the database.
+	FieldUserType = "user_type"
 	// FieldUsername holds the string denoting the username field in the database.
 	FieldUsername = "username"
 	// FieldNickname holds the string denoting the nickname field in the database.
@@ -75,6 +77,7 @@ var Columns = []string{
 	FieldDeletedAt,
 	FieldRemark,
 	FieldTenantID,
+	FieldUserType,
 	FieldUsername,
 	FieldNickname,
 	FieldRealname,
@@ -112,6 +115,10 @@ var (
 	Policy ent.Policy
 	// DefaultTenantID holds the default value on creation for the "tenant_id" field.
 	DefaultTenantID uint32
+	// DefaultUserType holds the default value on creation for the "user_type" field.
+	DefaultUserType string
+	// UserTypeValidator is a validator for the "user_type" field. It is called by the builders before save.
+	UserTypeValidator func(string) error
 	// UsernameValidator is a validator for the "username" field. It is called by the builders before save.
 	UsernameValidator func(string) error
 	// EmailValidator is a validator for the "email" field. It is called by the builders before save.
@@ -237,6 +244,11 @@ func ByRemark(opts ...sql.OrderTermOption) OrderOption {
 // ByTenantID orders the results by the tenant_id field.
 func ByTenantID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTenantID, opts...).ToFunc()
+}
+
+// ByUserType orders the results by the user_type field.
+func ByUserType(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUserType, opts...).ToFunc()
 }
 
 // ByUsername orders the results by the username field.

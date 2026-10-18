@@ -1,0 +1,38 @@
+package logging
+
+import (
+	"context"
+	"github.com/go-kratos/kratos/v2/log"
+	"github.com/go-kratos/kratos/v2/middleware"
+	kratoslogging "github.com/go-kratos/kratos/v2/middleware/logging"
+	"github.com/go-kratos/kratos/v2/transport"
+	"strings"
+)
+
+type hiddenSecurityRequest struct{}
+
+func (hiddenSecurityRequest) Redact() string { return "[security request omitted]" }
+
+func securityOperation(operation string) bool {
+	operation = strings.ToLower(operation)
+	for _, marker := range []string{"authenticationservice/", "userauthservice/", "mfa", "enroll", "password", "userservice/create", "userservice/update"} {
+		if strings.Contains(operation, marker) {
+			return true
+		}
+	}
+	return false
+}
+
+// Transport omits security bodies, including values mutated by handlers. / 认证正文不进入传输日志。
+func Transport(logger log.Logger) middleware.Middleware {
+	return func(next middleware.Handler) middleware.Handler {
+		return func(ctx context.Context, req any) (any, error) {
+			if tr, ok := transport.FromServerContext(ctx); ok {
+				if securityOperation(tr.Operation()) {
+					return kratoslogging.Server(logger)(func(ctx context.Context, _ any) (any, error) { return next(ctx, req) })(ctx, hiddenSecurityRequest{})
+				}
+			}
+			return kratoslogging.Server(logger)(next)(ctx, req)
+		}
+	}
+}

@@ -1,0 +1,11 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+// MasterAccount exposes only the authenticated customer's safe account fields.
+message MasterAccount {
+  uint32 id = 1;
+  string username = 2;
+  string nickname = 3;
+  string user_type = 4;
+  repeated string roles = 5;
+}

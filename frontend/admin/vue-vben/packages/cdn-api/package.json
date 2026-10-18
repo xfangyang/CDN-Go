@@ -16,6 +16,14 @@
       "types": "./src/generated/admin/admin/service/v1/index.ts",
       "default": "./src/generated/admin/admin/service/v1/index.ts"
     },
+    "./cdn/admin": {
+      "types": "./src/generated/admin/cdn/admin/service/v1/index.ts",
+      "default": "./src/generated/admin/cdn/admin/service/v1/index.ts"
+    },
+    "./user": {
+      "types": "./src/generated/user/cdn/user/service/v1/index.ts",
+      "default": "./src/generated/user/cdn/user/service/v1/index.ts"
+    },
     "./license": {
       "types": "./src/generated/license/license/admin/service/v1/index.ts",
       "default": "./src/generated/license/license/admin/service/v1/index.ts"

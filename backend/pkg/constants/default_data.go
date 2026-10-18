@@ -174,6 +174,8 @@ var DefaultPermissions = []*permissionV1.Permission{
 		Code:        trans.Ptr(SystemAuditLogsPermissionCode),
 		Status:      trans.Ptr(permissionV1.Permission_ON),
 	},
+	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("本人账号"), Code: trans.Ptr("cdn:account:view"), Status: trans.Ptr(permissionV1.Permission_ON)},
+	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("本人安全设置"), Code: trans.Ptr("cdn:account:security"), Status: trans.Ptr(permissionV1.Permission_ON)},
 }
 
 // DefaultRoles 系统初始化默认角色数据
@@ -199,6 +201,18 @@ var DefaultRoles = []*permissionV1.Role{
 		Type:        trans.Ptr(permissionV1.Role_TEMPLATE),
 		SortOrder:   trans.Ptr(uint32(2)),
 		Permissions: []uint32{1, 3},
+	},
+	{
+		Name: trans.Ptr("超级管理员"), Code: trans.Ptr(SuperAdminRoleCode),
+		Status: trans.Ptr(permissionV1.Role_ON), IsProtected: trans.Ptr(true),
+		Type: trans.Ptr(permissionV1.Role_SYSTEM), SortOrder: trans.Ptr(uint32(3)),
+		Permissions: []uint32{1, 2, 4},
+	},
+	{
+		Name: trans.Ptr("终端用户"), Code: trans.Ptr(CustomerRoleCode),
+		Status: trans.Ptr(permissionV1.Role_ON), IsProtected: trans.Ptr(true),
+		Type: trans.Ptr(permissionV1.Role_SYSTEM), SortOrder: trans.Ptr(uint32(4)),
+		Permissions: []uint32{6, 7},
 	},
 }
 
@@ -255,7 +269,7 @@ var DefaultUserRoles = []*permissionV1.UserRole{
 	{
 		UserId:    trans.Ptr(uint32(1)),
 		TenantId:  trans.Ptr(uint32(0)),
-		RoleId:    trans.Ptr(uint32(1)),
+		RoleId:    trans.Ptr(uint32(3)),
 		IsPrimary: trans.Ptr(true),
 		Status:    permissionV1.UserRole_ACTIVE.Enum(),
 	},

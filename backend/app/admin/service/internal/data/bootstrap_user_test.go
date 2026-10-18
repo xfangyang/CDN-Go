@@ -40,7 +40,9 @@ func bootstrapTestRepos(t *testing.T) (*UserCredentialRepo, UserRepo, context.Co
 	ctx := bootstrap.NewContextWithParam(context.Background(), nil, nil, bLogger.NopLogger())
 	client := credentials.entClient
 	users := NewUserRepo(ctx, client, NewUserRoleRepo(ctx, client), NewUserOrgUnitRepo(ctx, client), NewUserPositionRepo(ctx, client), nil)
-	return credentials, users, enttest.NewSystemViewerCtx(context.Background())
+	system := enttest.NewSystemViewerCtx(context.Background())
+	require.NoError(t, client.Client().Role.Create().SetID(82).SetTenantID(0).SetCode("test-only-bootstrap-role").SetName("test-only-bootstrap-role").Exec(system))
+	return credentials, users, system
 }
 
 func bootstrapTestSeeds() (*identityV1.User, []*authenticationV1.UserCredential) {

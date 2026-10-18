@@ -61,6 +61,14 @@ func (m *UserTokenPayload) validate(all bool) error {
 
 	var errors []error
 
+	// no validation rules for Audience
+
+	// no validation rules for TokenPurpose
+
+	// no validation rules for UserType
+
+	// no validation rules for SecurityVersion
+
 	// no validation rules for UserId
 
 	if m.TenantId != nil {

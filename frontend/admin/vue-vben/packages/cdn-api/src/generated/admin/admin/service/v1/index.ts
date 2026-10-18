@@ -1293,10 +1293,13 @@ export type authenticationservicev1_LoginResponse = {
   access_token: string | undefined;
   expires_in: string | undefined;
   id_token?: string;
+  // R-AUTH-05: this restricted ticket is not an access or refresh token.
+  initialPasswordTicket?: string;
   // MFA 挑战操作标识：当用户绑定了 MFA 因子且密码校验通过时，服务端不签发 access_token，
   // 而是返回此 operation_id。前端据此跳转 MFA 挑战页，提交 TOTP 验证码到 MFAService.VerifyMFAChallenge。
   // 该字段非空时 access_token 必为空字符串；验证通过后由 VerifyMFAChallenge 返回真 token。
   mfa_operation_id?: string;
+  mustChangePassword: boolean | undefined;
   refresh_expires_in?: string;
   refresh_token?: string;
   scope?: string;
@@ -4274,7 +4277,22 @@ export function createMfaServiceClient(
       }
       const path = `/api/admin/v1/mfa/${request.credentialId}`;
       const body = null;
-      return transport.unary(path, 'DELETE', body, {
+      const queryParams: string[] = [];
+      if (request.currentPassword) {
+        queryParams.push(
+          `currentPassword=${encodeURIComponent(request.currentPassword.toString())}`,
+        );
+      }
+      if (request.totpCode) {
+        queryParams.push(
+          `totpCode=${encodeURIComponent(request.totpCode.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'DELETE', body, {
         service: 'MfaService',
         method: 'RevokeMFADevice',
       }) as Promise<wellKnownEmpty>;
@@ -4402,13 +4420,15 @@ export type authenticationservicev1_ConfirmEnrollMethodResponse = {
 export type authenticationservicev1_DisableMFARequest = {
   // 指定凭证 id 或仅按方法禁用全部
   credentialId?: string;
+  // R-AUTH-02: password AND the existing totp_code verifier are required.
+  currentPassword: string | undefined;
   method?: authenticationservicev1_MFAMethod;
   password?: string;
   reason?: string;
   sms?: authenticationservicev1_SMSVerification;
   totpCode?: string;
   // 管理端重置：指定目标用户（不传=操作当前登录用户）。
-  // 仅平台管理员可指定他人，用于用户认证器丢失时的救援解绑（按 method 清空该用户全部因子）。
+  // R-AUTH-02: optional self ID only; removing another account's factor is forbidden.
   userId?: number;
   webauthn?: authenticationservicev1_WebAuthnAssertion;
 };
@@ -4416,6 +4436,8 @@ export type authenticationservicev1_DisableMFARequest = {
 // 撤销设备/凭证
 export type authenticationservicev1_RevokeMFADeviceRequest = {
   credentialId: string | undefined;
+  currentPassword: string | undefined;
+  totpCode: string | undefined;
 };
 
 export type authenticationservicev1_VerifyMFAChallengeRequest = {
@@ -7881,6 +7903,8 @@ export type identityservicev1_User = {
   tenantName?: string;
   updatedAt?: wellKnownTimestamp;
   updatedBy?: number;
+  // R-AUTH-01: server-controlled identity classification; existing accounts are ADMIN.
+  userType?: string;
   username?: string;
 };
 

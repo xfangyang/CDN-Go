@@ -25,21 +25,26 @@ const (
 
 // 用户令牌载体
 type UserTokenPayload struct {
-	state            protoimpl.MessageState `protogen:"open.v1"`
-	UserId           uint32                 `protobuf:"varint,1,opt,name=user_id,json=uid,proto3" json:"user_id,omitempty"`                                                    // 用户ID
-	TenantId         *uint32                `protobuf:"varint,2,opt,name=tenant_id,json=tid,proto3,oneof" json:"tenant_id,omitempty"`                                          // 租户ID
-	ClientId         *string                `protobuf:"bytes,3,opt,name=client_id,json=cid,proto3,oneof" json:"client_id,omitempty"`                                           // 客户端ID
-	DeviceId         *string                `protobuf:"bytes,4,opt,name=device_id,json=did,proto3,oneof" json:"device_id,omitempty"`                                           // 设备ID
-	Username         *string                `protobuf:"bytes,5,opt,name=username,json=sub,proto3,oneof" json:"username,omitempty"`                                             // 用户名
-	Roles            []string               `protobuf:"bytes,10,rep,name=roles,json=roc,proto3" json:"roles,omitempty"`                                                        // 用户角色码列表
-	DataScope        *v1.DataScope          `protobuf:"varint,11,opt,name=data_scope,json=ds,proto3,enum=identity.service.v1.DataScope,oneof" json:"data_scope,omitempty"`     // 数据权限范围（旧单值字段，仅为令牌平滑过渡保留）
-	OrgUnitId        *uint32                `protobuf:"varint,12,opt,name=org_unit_id,json=ouid,proto3,oneof" json:"org_unit_id,omitempty"`                                    // 当前组织单元ID
-	DataScopes       []v1.DataScope         `protobuf:"varint,13,rep,packed,name=data_scopes,json=dss,proto3,enum=identity.service.v1.DataScope" json:"data_scopes,omitempty"` // 数据权限范围类型集合（登录期由多角色配置聚合，ALL 主导，UNIT_* 已并入集合并集）
-	DataScopeUnitIds []uint64               `protobuf:"varint,14,rep,packed,name=data_scope_unit_ids,json=dsu,proto3" json:"data_scope_unit_ids,omitempty"`                    // UNIT 类数据范围的组织单元目标集（多角色并集，登录期展开）
-	HiddenFields     []string               `protobuf:"bytes,15,rep,name=hidden_fields,json=hfs,proto3" json:"hidden_fields,omitempty"`                                        // 字段权限隐藏字段集（"资源.字段" 串，多角色并集，登录期聚合）
-	IsPlatformAdmin  *bool                  `protobuf:"varint,20,opt,name=is_platform_admin,json=ipa,proto3,oneof" json:"is_platform_admin,omitempty"`                         // 是否平台超级管理员
-	IsTenantAdmin    *bool                  `protobuf:"varint,21,opt,name=is_tenant_admin,json=ita,proto3,oneof" json:"is_tenant_admin,omitempty"`                             // 是否租户管理员
-	Jti              *string                `protobuf:"bytes,100,opt,name=jti,proto3,oneof" json:"jti,omitempty"`                                                              // 令牌唯一标识(JWT ID)
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// R-AUTH-01: verified JWT security context, never accepted from a login request.
+	Audience         string         `protobuf:"bytes,101,opt,name=audience,proto3" json:"audience,omitempty"`
+	TokenPurpose     string         `protobuf:"bytes,102,opt,name=token_purpose,json=tokenPurpose,proto3" json:"token_purpose,omitempty"`
+	UserType         string         `protobuf:"bytes,103,opt,name=user_type,json=userType,proto3" json:"user_type,omitempty"`
+	SecurityVersion  uint64         `protobuf:"varint,104,opt,name=security_version,json=securityVersion,proto3" json:"security_version,omitempty"`
+	UserId           uint32         `protobuf:"varint,1,opt,name=user_id,json=uid,proto3" json:"user_id,omitempty"`                                                    // 用户ID
+	TenantId         *uint32        `protobuf:"varint,2,opt,name=tenant_id,json=tid,proto3,oneof" json:"tenant_id,omitempty"`                                          // 租户ID
+	ClientId         *string        `protobuf:"bytes,3,opt,name=client_id,json=cid,proto3,oneof" json:"client_id,omitempty"`                                           // 客户端ID
+	DeviceId         *string        `protobuf:"bytes,4,opt,name=device_id,json=did,proto3,oneof" json:"device_id,omitempty"`                                           // 设备ID
+	Username         *string        `protobuf:"bytes,5,opt,name=username,json=sub,proto3,oneof" json:"username,omitempty"`                                             // 用户名
+	Roles            []string       `protobuf:"bytes,10,rep,name=roles,json=roc,proto3" json:"roles,omitempty"`                                                        // 用户角色码列表
+	DataScope        *v1.DataScope  `protobuf:"varint,11,opt,name=data_scope,json=ds,proto3,enum=identity.service.v1.DataScope,oneof" json:"data_scope,omitempty"`     // 数据权限范围（旧单值字段，仅为令牌平滑过渡保留）
+	OrgUnitId        *uint32        `protobuf:"varint,12,opt,name=org_unit_id,json=ouid,proto3,oneof" json:"org_unit_id,omitempty"`                                    // 当前组织单元ID
+	DataScopes       []v1.DataScope `protobuf:"varint,13,rep,packed,name=data_scopes,json=dss,proto3,enum=identity.service.v1.DataScope" json:"data_scopes,omitempty"` // 数据权限范围类型集合（登录期由多角色配置聚合，ALL 主导，UNIT_* 已并入集合并集）
+	DataScopeUnitIds []uint64       `protobuf:"varint,14,rep,packed,name=data_scope_unit_ids,json=dsu,proto3" json:"data_scope_unit_ids,omitempty"`                    // UNIT 类数据范围的组织单元目标集（多角色并集，登录期展开）
+	HiddenFields     []string       `protobuf:"bytes,15,rep,name=hidden_fields,json=hfs,proto3" json:"hidden_fields,omitempty"`                                        // 字段权限隐藏字段集（"资源.字段" 串，多角色并集，登录期聚合）
+	IsPlatformAdmin  *bool          `protobuf:"varint,20,opt,name=is_platform_admin,json=ipa,proto3,oneof" json:"is_platform_admin,omitempty"`                         // 是否平台超级管理员
+	IsTenantAdmin    *bool          `protobuf:"varint,21,opt,name=is_tenant_admin,json=ita,proto3,oneof" json:"is_tenant_admin,omitempty"`                             // 是否租户管理员
+	Jti              *string        `protobuf:"bytes,100,opt,name=jti,proto3,oneof" json:"jti,omitempty"`                                                              // 令牌唯一标识(JWT ID)
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -72,6 +77,34 @@ func (x *UserTokenPayload) ProtoReflect() protoreflect.Message {
 // Deprecated: Use UserTokenPayload.ProtoReflect.Descriptor instead.
 func (*UserTokenPayload) Descriptor() ([]byte, []int) {
 	return file_authentication_service_v1_user_token_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *UserTokenPayload) GetAudience() string {
+	if x != nil {
+		return x.Audience
+	}
+	return ""
+}
+
+func (x *UserTokenPayload) GetTokenPurpose() string {
+	if x != nil {
+		return x.TokenPurpose
+	}
+	return ""
+}
+
+func (x *UserTokenPayload) GetUserType() string {
+	if x != nil {
+		return x.UserType
+	}
+	return ""
+}
+
+func (x *UserTokenPayload) GetSecurityVersion() uint64 {
+	if x != nil {
+		return x.SecurityVersion
+	}
+	return 0
 }
 
 func (x *UserTokenPayload) GetUserId() uint32 {
@@ -176,9 +209,12 @@ var File_authentication_service_v1_user_token_proto protoreflect.FileDescriptor
 
 const file_authentication_service_v1_user_token_proto_rawDesc = "" +
 	"\n" +
-	"*authentication/service/v1/user_token.proto\x12\x19authentication.service.v1\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1fidentity/service/v1/types.proto\"\x86\n" +
-	"\n" +
-	"\x10UserTokenPayload\x12$\n" +
+	"*authentication/service/v1/user_token.proto\x12\x19authentication.service.v1\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1fidentity/service/v1/types.proto\"\x8f\v\n" +
+	"\x10UserTokenPayload\x12\x1a\n" +
+	"\baudience\x18e \x01(\tR\baudience\x12#\n" +
+	"\rtoken_purpose\x18f \x01(\tR\ftokenPurpose\x12\x1b\n" +
+	"\tuser_type\x18g \x01(\tR\buserType\x12)\n" +
+	"\x10security_version\x18h \x01(\x04R\x0fsecurityVersion\x12$\n" +
 	"\auser_id\x18\x01 \x01(\rB\x0e\xbaG\v\x92\x02\b用户IDR\x03uid\x12+\n" +
 	"\ttenant_id\x18\x02 \x01(\rB\x0e\xbaG\v\x92\x02\b租户IDH\x00R\x03tid\x88\x01\x01\x12.\n" +
 	"\tclient_id\x18\x03 \x01(\tB\x11\xbaG\x0e\x92\x02\v客户端IDH\x01R\x03cid\x88\x01\x01\x12+\n" +

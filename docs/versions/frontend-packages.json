@@ -9,7 +9,7 @@
   "lockfile_version": "9.0",
   "inputs": {
     "frontend/admin/vue-vben/package.json": "1837c042438fa444728a823851639e245481dba96b8059cdf10096763c98f007",
-    "frontend/admin/vue-vben/pnpm-lock.yaml": "5253246cf50c2066b7a2c9080890d83bd807b224631ad5ba7d8b00eb46088b99",
+    "frontend/admin/vue-vben/pnpm-lock.yaml": "57bd504206b7711248a53d10c6e8e49201082720a40804609cd8675c22c94fc0",
     "frontend/admin/vue-vben/pnpm-workspace.yaml": "ff7c9049315556c2e7dc4be2d98d09047f542916b4b16ab0a4ac0d8325da9a24"
   },
   "counts": {
@@ -1134,7 +1134,7 @@
       "state": "workspace",
       "private": true,
       "license": null,
-      "package_json_sha256": "4dbf74cb76551e1b0d4fe76114acdaf9cd12e6384d4f7428b0f39e689bd52016",
+      "package_json_sha256": "aaa027168c14b28b74abc2b5a48a03be3d802e3be1ca3b7d989b32027338be0e",
       "dependencies": {
         "@cdn/api": {
           "specifier": "workspace:*",
@@ -1152,9 +1152,17 @@
           "specifier": "workspace:*",
           "version": "link:../../packages/effects/hooks"
         },
+        "@vben/icons": {
+          "specifier": "workspace:*",
+          "version": "link:../../packages/icons"
+        },
         "@vben/locales": {
           "specifier": "workspace:*",
           "version": "link:../../packages/locales"
+        },
+        "@vben/plugins": {
+          "specifier": "workspace:*",
+          "version": "link:../../packages/effects/plugins"
         },
         "@vben/preferences": {
           "specifier": "workspace:*",
@@ -1179,6 +1187,10 @@
         "ant-design-vue": {
           "specifier": "catalog:",
           "version": "4.2.6(vue@3.5.13(typescript@5.6.3))"
+        },
+        "pinia": {
+          "specifier": "2.2.2",
+          "version": "2.2.2(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3))"
         },
         "vue": {
           "specifier": "3.5.13",
@@ -2137,7 +2149,7 @@
       "state": "workspace",
       "private": true,
       "license": null,
-      "package_json_sha256": "bb009797cd1817991f007283cf9d012b5e07958608989034e7235bda5f58c637",
+      "package_json_sha256": "36f3292ab8cf1900f1de3f419bdb540fe9eb4cffa676338fa9b1a75f0316e87e",
       "devDependencies": {
         "@vben/tsconfig": {
           "specifier": "workspace:*",

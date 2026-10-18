@@ -10,6 +10,7 @@ import (
 
 	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	"cdn-go/app/admin/service/internal/data/ent/accountsecurity"
 	"github.com/tx7do/go-utils/trans"
 )
 
@@ -57,9 +58,49 @@ func (r *UserCredentialRepo) CreateUserWithCredentials(ctx context.Context, user
 			return nil, err
 		}
 	}
+	// R-AUTH-05: only the newly seeded account is restricted; existing accounts are untouched.
+	if err = tx.AccountSecurity.Create().SetUserID(uint64(created.GetId())).SetMustChangePassword(true).SetSeedRoleMigrated(true).Exec(ctx); err != nil {
+		return nil, err
+	}
 	if err = tx.Commit(); err != nil {
 		return nil, fmt.Errorf("commit default account transaction: %w", err)
 	}
 	committed = true
 	return created, nil
+}
+
+// CreateInitialCredentials repairs an account with no credentials atomically with its first-login gate.
+func (r *UserCredentialRepo) CreateInitialCredentials(ctx context.Context, userID uint32, seeds []*authenticationV1.UserCredential) (err error) {
+	if userID == 0 || len(seeds) == 0 {
+		return authenticationV1.ErrorBadRequest("initial credential owner is missing")
+	}
+	prepared := make([]*authenticationV1.UserCredential, len(seeds))
+	for i, seed := range seeds {
+		prepared[i] = proto.Clone(seed).(*authenticationV1.UserCredential)
+		prepared[i].UserId = trans.Ptr(userID)
+		if err := r.prepareCredentialData(ctx, prepared[i]); err != nil {
+			return err
+		}
+	}
+	tx, err := r.entClient.Client().Tx(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if err != nil {
+			err = errors.Join(err, tx.Rollback())
+		}
+	}()
+	for _, credential := range prepared {
+		if err = r.insertPreparedCredentialWithTx(ctx, tx, credential); err != nil {
+			return err
+		}
+	}
+	if err = ensureAccountSecurity(ctx, tx.Client(), userID); err != nil {
+		return err
+	}
+	if _, err = tx.AccountSecurity.Update().Where(accountsecurity.UserIDEQ(uint64(userID))).SetMustChangePassword(true).AddVersion(1).Save(ctx); err != nil {
+		return err
+	}
+	return tx.Commit()
 }

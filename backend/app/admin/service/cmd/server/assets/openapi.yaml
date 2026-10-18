@@ -1666,6 +1666,21 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/InitialContextResponse'
+    /api/admin/v1/initial-password:
+        post:
+            tags:
+                - AccountSecurityService
+            operationId: AccountSecurityService_CompleteInitialPassword
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CompleteInitialPasswordRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
     /api/admin/v1/internal-message/categories:
         get:
             tags:
@@ -2829,6 +2844,14 @@ paths:
                 - name: credentialId
                   in: path
                   required: true
+                  schema:
+                    type: string
+                - name: currentPassword
+                  in: query
+                  schema:
+                    type: string
+                - name: totpCode
+                  in: query
                   schema:
                     type: string
             responses:
@@ -5538,6 +5561,196 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/UserExistsResponse'
+    /api/user/v1/captcha:
+        get:
+            tags:
+                - UserAuthService
+            operationId: UserAuthService_Captcha
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/GenerateCaptchaResponse'
+    /api/user/v1/initial-password:
+        post:
+            tags:
+                - UserAuthService
+            operationId: UserAuthService_CompleteInitialPassword
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CompleteInitialPasswordRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/user/v1/login:
+        post:
+            tags:
+                - UserAuthService
+            operationId: UserAuthService_Login
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/LoginRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/LoginResponse'
+    /api/user/v1/logout:
+        post:
+            tags:
+                - UserAuthService
+            operationId: UserAuthService_Logout
+            requestBody:
+                content:
+                    application/json: {}
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/user/v1/me:
+        get:
+            tags:
+                - UserAccountService
+            operationId: UserAccountService_Me
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MasterAccount'
+    /api/user/v1/me/password:
+        post:
+            tags:
+                - UserAccountService
+            operationId: UserAccountService_ChangePassword
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ChangePasswordRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/user/v1/mfa/disable:
+        post:
+            tags:
+                - UserAccountService
+            operationId: UserAccountService_DisableMfa
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DisableMFARequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/user/v1/mfa/enroll/confirm:
+        post:
+            tags:
+                - UserAccountService
+            operationId: UserAccountService_ConfirmEnroll
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ConfirmEnrollMethodRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ConfirmEnrollMethodResponse'
+    /api/user/v1/mfa/enroll/start:
+        post:
+            tags:
+                - UserAccountService
+            operationId: UserAccountService_StartEnroll
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/StartEnrollMethodRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/StartEnrollMethodResponse'
+    /api/user/v1/mfa/status:
+        get:
+            tags:
+                - UserAccountService
+            operationId: UserAccountService_MfaStatus
+            parameters:
+                - name: userId
+                  in: query
+                  description: 可选：若服务端通过上下文识别用户，可不传 user_id
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/GetMFAStatusResponse'
+    /api/user/v1/mfa/verify:
+        post:
+            tags:
+                - UserAuthService
+            operationId: UserAuthService_VerifyMfa
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/VerifyMFAChallengeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/LoginResponse'
+    /api/user/v1/refresh-token:
+        post:
+            tags:
+                - UserAuthService
+            operationId: UserAuthService_RefreshToken
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/LoginRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/LoginResponse'
 components:
     schemas:
         AccessKey:
@@ -5832,6 +6045,14 @@ components:
                     description: 租户ID
                     format: uint32
             description: 清理租户数据 - 请求
+        CompleteInitialPasswordRequest:
+            type: object
+            properties:
+                ticket:
+                    type: string
+                newPassword:
+                    type: string
+            description: CompleteInitialPasswordRequest consumes a password-verified, portal-bound ticket.
         Config:
             type: object
             properties:
@@ -6474,6 +6695,9 @@ components:
         DisableMFARequest:
             type: object
             properties:
+                currentPassword:
+                    type: string
+                    description: 'R-AUTH-02: password AND the existing totp_code verifier are required.'
                 credentialId:
                     type: string
                     description: 指定凭证 id 或仅按方法禁用全部
@@ -6503,7 +6727,7 @@ components:
                     type: integer
                     description: |-
                         管理端重置：指定目标用户（不传=操作当前登录用户）。
-                         仅平台管理员可指定他人，用于用户认证器丢失时的救援解绑（按 method 清空该用户全部因子）。
+                         R-AUTH-02: optional self ID only; removing another account's factor is forbidden.
                     format: uint32
             description: Disable / remove
         DistributionItem:
@@ -7734,6 +7958,11 @@ components:
         LoginResponse:
             type: object
             properties:
+                initialPasswordTicket:
+                    type: string
+                    description: 'R-AUTH-05: this restricted ticket is not an access or refresh token.'
+                mustChangePassword:
+                    type: boolean
                 token_type:
                     enum:
                         - bearer
@@ -7808,6 +8037,23 @@ components:
                     type: string
                     description: 新的消息状态
                     format: enum
+        MasterAccount:
+            type: object
+            properties:
+                id:
+                    type: integer
+                    format: uint32
+                username:
+                    type: string
+                nickname:
+                    type: string
+                userType:
+                    type: string
+                roles:
+                    type: array
+                    items:
+                        type: string
+            description: MasterAccount exposes only the authenticated customer's safe account fields.
         Menu:
             type: object
             properties:
@@ -10093,6 +10339,9 @@ components:
         User:
             type: object
             properties:
+                userType:
+                    type: string
+                    description: 'R-AUTH-01: server-controlled identity classification; existing accounts are ADMIN.'
                 id:
                     type: integer
                     description: 用户ID
@@ -10334,6 +10583,7 @@ security:
 tags:
     - name: AccessKeyService
       description: OpenAPI 访问凭证（AK/SK）管理 — BFF
+    - name: AccountSecurityService
     - name: AdminPortalService
       description: 后台前端初始化数据与配置服务
     - name: ApiAuditLogService
@@ -10418,6 +10668,8 @@ tags:
       description: 服务监控管理服务（只读）
     - name: TenantService
       description: 租户管理服务
+    - name: UserAccountService
+    - name: UserAuthService
     - name: UserProfileService
       description: 用户个人资料服务
     - name: UserService

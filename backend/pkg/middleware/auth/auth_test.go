@@ -380,11 +380,11 @@ func TestAuthClaimsContext_RoundTrip(t *testing.T) {
 }
 
 // TestComposedChecker_NilFuncDefaults 组合检查器在未提供函数时的默认值：
-// 令牌默认有效、默认不阻止。
+// R-AUTH-06: missing validation functions fail closed.
 func TestComposedChecker_NilFuncDefaults(t *testing.T) {
 	c := NewAccessTokenCheckerFromFuncs(nil, nil)
 	valid, payload := c.IsValidAccessToken(context.Background(), "x", false)
-	require.True(t, valid)
+	require.False(t, valid)
 	require.Nil(t, payload)
 	require.False(t, c.IsBlockedAccessToken(context.Background(), "x"))
 }

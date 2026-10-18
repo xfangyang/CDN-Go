@@ -1,0 +1,16 @@
+syntax = "proto3";
+package cdn.user.service.v1;
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "authentication/service/v1/authentication.proto";
+import "authentication/service/v1/mfa.proto";
+import "cdn/service/v1/auth.proto";
+
+service UserAuthService {
+  rpc Login(authentication.service.v1.LoginRequest) returns (authentication.service.v1.LoginResponse) { option (google.api.http) = {post: "/api/user/v1/login" body: "*"}; }
+  rpc RefreshToken(authentication.service.v1.LoginRequest) returns (authentication.service.v1.LoginResponse) { option (google.api.http) = {post: "/api/user/v1/refresh-token" body: "*"}; }
+  rpc Logout(google.protobuf.Empty) returns (google.protobuf.Empty) { option (google.api.http) = {post: "/api/user/v1/logout" body: "*"}; }
+  rpc Captcha(google.protobuf.Empty) returns (authentication.service.v1.GenerateCaptchaResponse) { option (google.api.http) = {get: "/api/user/v1/captcha"}; }
+  rpc VerifyMfa(authentication.service.v1.VerifyMFAChallengeRequest) returns (authentication.service.v1.LoginResponse) { option (google.api.http) = {post: "/api/user/v1/mfa/verify" body: "*"}; }
+  rpc CompleteInitialPassword(cdn.service.v1.CompleteInitialPasswordRequest) returns (google.protobuf.Empty) { option (google.api.http) = {post: "/api/user/v1/initial-password" body: "*"}; }
+}

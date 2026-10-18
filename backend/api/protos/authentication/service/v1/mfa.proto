@@ -146,6 +146,8 @@ message ConfirmEnrollMethodResponse {
 
 // Disable / remove
 message DisableMFARequest {
+  // R-AUTH-02: password AND the existing totp_code verifier are required.
+  string current_password = 22 [json_name = "currentPassword"];
   // 指定凭证 id 或仅按方法禁用全部
   optional string credential_id = 1;
   optional MFAMethod method = 2;
@@ -158,7 +160,7 @@ message DisableMFARequest {
   }
   optional string reason = 20;
   // 管理端重置：指定目标用户（不传=操作当前登录用户）。
-  // 仅平台管理员可指定他人，用于用户认证器丢失时的救援解绑（按 method 清空该用户全部因子）。
+  // R-AUTH-02: optional self ID only; removing another account's factor is forbidden.
   optional uint32 user_id = 21;
 }
 
@@ -213,6 +215,8 @@ message ListBackupCodesResponse {
 // 撤销设备/凭证
 message RevokeMFADeviceRequest {
   string credential_id = 1;
+  string current_password = 2 [json_name = "currentPassword"];
+  string totp_code = 3 [json_name = "totpCode"];
 }
 message SMSVerification {
   string verification_id = 1;

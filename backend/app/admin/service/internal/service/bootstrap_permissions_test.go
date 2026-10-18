@@ -64,10 +64,12 @@ func newBootstrapTestEnv(t *testing.T) *bootstrapTestEnv {
 	t.Cleanup(func() { _ = rdb.Close() })
 	credentials := data.NewUserCredentialRepoForTest(client, password.NewBCryptCrypto(), data.NewConfigRepoForTest(client, rdb))
 	userRepo := data.NewUserRepo(bctx, client, data.NewUserRoleRepo(bctx, client), data.NewUserOrgUnitRepo(bctx, client), data.NewUserPositionRepo(bctx, client), nil)
+	user := NewUserService(bctx, userRepo, roleRepo, credentials, nil, nil, nil, nil, nil)
+	user.initialPassword = func() ([]byte, error) { return []byte(constants.DefaultUserPassword), nil }
 	return &bootstrapTestEnv{
 		client: client.Client(), ctx: ctx, api: api, permission: permission,
 		role: NewRoleService(bctx, authz, roleRepo, nil), menu: NewMenuService(bctx, menuRepo),
-		user: NewUserService(bctx, userRepo, roleRepo, credentials, nil, nil, nil, nil, nil),
+		user: user,
 	}
 }
 
@@ -108,7 +110,7 @@ func TestBootstrapPermissionsInitializesAccountAndRegisteredRoutes(t *testing.T)
 	require.NoError(t, err)
 	var platformRoleID uint32
 	for _, role := range roles.Items {
-		if role.GetCode() == constants.PlatformAdminRoleCode {
+		if role.GetCode() == constants.SuperAdminRoleCode {
 			platformRoleID = role.GetId()
 		}
 	}

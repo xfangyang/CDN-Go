@@ -82,6 +82,15 @@ func NewUserTokenAuthClaims(
 		ClaimFieldTenantID:       tokenPayload.GetTenantId(),
 		authn.ClaimFieldIssuedAt: time.Now().Unix(),
 	}
+	audience, userType := tokenPayload.GetAudience(), tokenPayload.GetUserType()
+	if audience == "" {
+		audience = AudienceAdmin
+	}
+	if userType == "" {
+		userType = PortalUserType(audience)
+	}
+	authClaims["aud"], authClaims["purpose"], authClaims["user_type"] = audience, PurposeAccess, userType
+	authClaims["security_version"] = strconv.FormatUint(tokenPayload.GetSecurityVersion(), 10)
 
 	if expirationTime != nil {
 		authClaims[authn.ClaimFieldExpirationTime] = expirationTime.Unix()
@@ -140,6 +149,14 @@ func NewUserTokenAuthClaims(
 // NewUserTokenPayloadWithClaims 从认证声明创建用户令牌
 func NewUserTokenPayloadWithClaims(claims *authn.AuthClaims) (*authenticationV1.UserTokenPayload, error) {
 	payload := &authenticationV1.UserTokenPayload{}
+	// This decoder is also used for metadata; authentication validates required claims first.
+	if _, present := (*claims)["purpose"]; present {
+		audience, userType, version, securityErr := ValidateSecurityClaims(claims, PurposeAccess, "")
+		if securityErr != nil {
+			return nil, securityErr
+		}
+		payload.Audience, payload.TokenPurpose, payload.UserType, payload.SecurityVersion = audience, PurposeAccess, userType, version
+	}
 
 	sub, err := claims.GetSubject()
 	if err != nil {

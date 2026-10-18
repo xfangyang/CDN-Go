@@ -54,6 +54,8 @@ func TestM008RuntimeProcesses(t *testing.T) {
 	configDir := filepath.Join(f.temp, "api-configs")
 	require.NoError(t, f.writeMasterConfig(configDir, dsn, "127.0.0.1:0", apiAddress, obsoleteSSE))
 	env := append(cleanEnvironment(), "CDN_GO_CRYPTO_KEY="+fakeSigningKey, "AUDIT_ARCHIVE_DIR="+filepath.Join(f.temp, "audit"))
+	env, err = f.prepareMasterAuth(env)
+	require.NoError(t, err)
 	runtimeRejectPendingMigrations(t, ctx, binary, configDir, env, dsn)
 	runtimeMigrate(t, ctx, binary, configDir, env, dsn)
 	redisAddress := runtimeContainer(t, ctx, "redis:7.2.16-alpine@sha256:29e8589c3f9ba699b5f7aa4b3c7733c58852a3626439e619aa0ee78de08c6ca0", "6379", nil, []string{"redis-server", "--save", "", "--appendonly", "no"})
@@ -62,7 +64,7 @@ func TestM008RuntimeProcesses(t *testing.T) {
 	require.NoError(t, err)
 	endpoint := "http://" + apiAddress
 	require.NoError(t, waitFrontend(ctx, api, endpoint+"/api/admin/v1/captcha"))
-	require.NoError(t, replaceFixturePassword(ctx, dsn))
+	require.NoError(t, f.bootstrapMasterPassword(ctx, endpoint, redisAddress))
 	db, err := pgx.Connect(ctx, dsn)
 	require.NoError(t, err)
 	t.Cleanup(func() { require.NoError(t, db.Close(context.Background())) })

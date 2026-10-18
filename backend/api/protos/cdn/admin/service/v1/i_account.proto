@@ -1,0 +1,8 @@
+syntax = "proto3";
+package cdn.admin.service.v1;
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "cdn/service/v1/auth.proto";
+service AccountSecurityService {
+  rpc CompleteInitialPassword(cdn.service.v1.CompleteInitialPasswordRequest) returns (google.protobuf.Empty) { option (google.api.http) = {post: "/api/admin/v1/initial-password" body: "*"}; }
+}

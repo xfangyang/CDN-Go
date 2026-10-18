@@ -33,7 +33,6 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	utilcrypto "github.com/tx7do/go-utils/crypto"
-	"golang.org/x/crypto/bcrypt"
 )
 
 const (
@@ -53,6 +52,7 @@ type child struct {
 type fixture struct {
 	root, temp, runID, lock, runtime string
 	binaryDir                        string
+	masterInitialFile                string
 	containers                       []string
 	children                         []*child
 	smtp                             *testsmtp.Server
@@ -134,6 +134,10 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 	backendEnv = append(backendEnv,
 		"CDN_GO_CRYPTO_KEY="+fakeSigningKey,
 		"AUDIT_ARCHIVE_DIR="+filepath.Join(f.temp, "audit"))
+	backendEnv, err = f.prepareMasterAuth(backendEnv)
+	if err != nil {
+		return err
+	}
 	deps, err := f.prepareDependencies(ctx, apiBinary, backendEnv)
 	if err != nil {
 		return err
@@ -179,7 +183,10 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 	}); err != nil {
 		return fmt.Errorf("backend readiness: %w", err)
 	}
-	if err = replaceFixturePassword(ctx, deps.dsn); err != nil {
+	if err = f.bootstrapMasterPassword(ctx, apiURL, deps.redisAddr); err != nil {
+		return err
+	}
+	if err = seedMasterBrowserAccounts(ctx, deps.dsn); err != nil {
 		return err
 	}
 	if err = f.startProductionProcesses(ctx, deps, backendEnv); err != nil {
@@ -194,11 +201,13 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 	}
 	runtime, err := json.Marshal(map[string]string{
 		"redisContainer": deps.redis, "captchaPrefix": strings.TrimSuffix(key, captchaID),
-		"username": "admin", "password": fakePassword, "apiURL": apiURL,
+		"userCaptchaPrefix": strings.TrimSuffix(strings.TrimSuffix(key, captchaID), ":captcha:") + ":user:captcha:",
+		"username":          "admin", "password": fakePassword, "apiURL": apiURL,
 		"sseURL": apiURL + "/events", "licenseURL": "https://127.0.0.1:7790/",
 		"binaryDirectory":   f.binaryDir,
 		"sellerInitialFile": filepath.Join(f.temp, "license-test-only-initial.txt"),
 		"smtpFile":          filepath.Join(f.temp, "test-only-mails.json"),
+		"masterTLSURL":      "https://127.0.0.1:7794/",
 	})
 	if err != nil {
 		return err
@@ -217,7 +226,7 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 		"VITE_AES_KEY="+string(utilcrypto.DefaultAESKey))
 	// 两个桩门户先就绪，最后开放 Playwright 等待的管理端。 / Start stub portals before exposing the admin readiness URL to Playwright.
 	for _, app := range []struct{ name, port string }{{"user", "15667"}, {"license", "15668"}} {
-		vite, startErr := f.start("Vite "+app.name, filepath.Join(root, "frontend/admin/vue-vben/apps", app.name), cleanEnvironment(),
+		vite, startErr := f.start("Vite "+app.name, filepath.Join(root, "frontend/admin/vue-vben/apps", app.name), frontendEnv,
 			"pnpm", "exec", "vite", "--host", "127.0.0.1", "--port", app.port, "--strictPort", "--mode", "e2e")
 		if startErr != nil {
 			return startErr
@@ -372,6 +381,25 @@ func (f *fixture) startProductionProcesses(ctx context.Context, deps dependencie
 		return err
 	}
 	if err = seedLicenseBrowserStore(ctx, licenseDSN, f.smtp.Addr()); err != nil {
+		return err
+	}
+	masterTLSConfig := filepath.Join(f.temp, "master-tls-configs")
+	masterTLSDir := filepath.Join(f.temp, "master-tls")
+	masterRoots, err := writeLicenseTLS(masterTLSDir)
+	if err != nil {
+		return err
+	}
+	if err = f.writeMasterConfig(masterTLSConfig, deps.dsn, deps.redisAddr, "127.0.0.1:7794", "127.0.0.1:7795"); err != nil {
+		return err
+	}
+	if err = enableMasterFixtureTLS(masterTLSConfig, masterTLSDir); err != nil {
+		return err
+	}
+	masterHTTPS, err := f.start("master HTTPS api", f.binaryDir, env, filepath.Join(f.binaryDir, "cdn-master"), "api", "--conf", masterTLSConfig)
+	if err != nil {
+		return err
+	}
+	if err = waitFrontend(ctx, masterHTTPS, "https://127.0.0.1:7794/api/admin/v1/captcha", masterRoots); err != nil {
 		return err
 	}
 
@@ -564,31 +592,6 @@ func (f *fixture) migrate(ctx context.Context, apiBinary, configDir string, back
 	cmd.Stdout, cmd.Stderr = io.Discard, io.Discard
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("migrate temporary database: %w", errors.Join(err, ctx.Err()))
-	}
-	return nil
-}
-
-func replaceFixturePassword(ctx context.Context, dsn string) (err error) {
-	connection, err := pgx.Connect(ctx, dsn)
-	if err != nil {
-		return fmt.Errorf("connect temporary database: %w", err)
-	}
-	defer func() {
-		closeCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		defer cancel()
-		err = errors.Join(err, connection.Close(closeCtx))
-	}()
-	hash, err := bcrypt.GenerateFromPassword([]byte(fakePassword), bcrypt.DefaultCost)
-	if err != nil {
-		return err
-	}
-	result, err := connection.Exec(ctx, `UPDATE sys_user_credentials SET credential=$1
-		WHERE identifier=$2 AND tenant_id=0 AND identity_type='USERNAME' AND credential_type='PASSWORD_HASH'`, string(hash), "admin")
-	if err != nil {
-		return fmt.Errorf("set fixture administrator password: %w", err)
-	}
-	if result.RowsAffected() != 1 {
-		return fmt.Errorf("expected one seeded administrator credential; updated %d", result.RowsAffected())
 	}
 	return nil
 }

@@ -102,7 +102,10 @@ func TestM005NewEntClientMigrationCheck(t *testing.T) {
 	require.NotNil(t, cleanup)
 	t.Cleanup(cleanup)
 	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename <> 'cdn_schema_migrations'").Scan(&tables))
-	require.Equal(t, 49, tables)
+	require.Equal(t, 50, tables, "M2-01 includes the account security table")
+	securityCount, err := client.Client().AccountSecurity.Query().Count(ctx)
+	require.NoError(t, err)
+	require.Zero(t, securityCount, "M2-01: Ent construction must not create account security state")
 	viewerCtx := enttest.NewSystemViewerCtx(ctx)
 	userCount, err := client.Client().User.Query().Count(viewerCtx)
 	require.NoError(t, err)
@@ -127,5 +130,5 @@ func TestM005NewEntClientMigrationCheck(t *testing.T) {
 	require.Nil(t, rejected)
 	require.Nil(t, rejectedCleanup)
 	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename <> 'cdn_schema_migrations'").Scan(&tables))
-	require.Equal(t, 49, tables)
+	require.Equal(t, 50, tables)
 }

@@ -45,6 +45,29 @@ var (
 			},
 		},
 	}
+	// CdnAccountSecurityColumns holds the columns for the "cdn_account_security" table.
+	CdnAccountSecurityColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "must_change_password", Type: field.TypeBool, Default: false},
+		{Name: "version", Type: field.TypeUint64, Default: 1},
+		{Name: "seed_role_migrated", Type: field.TypeBool, Default: false},
+	}
+	// CdnAccountSecurityTable holds the schema information for the "cdn_account_security" table.
+	CdnAccountSecurityTable = &schema.Table{
+		Name:       "cdn_account_security",
+		Columns:    CdnAccountSecurityColumns,
+		PrimaryKey: []*schema.Column{CdnAccountSecurityColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "accountsecurity_user_id",
+				Unique:  true,
+				Columns: []*schema.Column{CdnAccountSecurityColumns[3]},
+			},
+		},
+	}
 	// SysApisColumns holds the columns for the "sys_apis" table.
 	SysApisColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
@@ -2758,6 +2781,7 @@ var (
 		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, Comment: "删除时间"},
 		{Name: "remark", Type: field.TypeString, Nullable: true, Comment: "备注"},
 		{Name: "tenant_id", Type: field.TypeUint32, Nullable: true, Comment: "租户ID", Default: 0},
+		{Name: "user_type", Type: field.TypeString, Default: "ADMIN"},
 		{Name: "username", Type: field.TypeString, Nullable: true, Comment: "用户名"},
 		{Name: "nickname", Type: field.TypeString, Nullable: true, Comment: "昵称"},
 		{Name: "realname", Type: field.TypeString, Nullable: true, Comment: "真实名字"},
@@ -2784,27 +2808,27 @@ var (
 			{
 				Name:    "idx_sys_user_tenant_username",
 				Unique:  true,
-				Columns: []*schema.Column{SysUsersColumns[8], SysUsersColumns[9]},
+				Columns: []*schema.Column{SysUsersColumns[8], SysUsersColumns[10]},
 			},
 			{
 				Name:    "idx_sys_user_tenant_email",
 				Unique:  true,
-				Columns: []*schema.Column{SysUsersColumns[8], SysUsersColumns[12]},
+				Columns: []*schema.Column{SysUsersColumns[8], SysUsersColumns[13]},
 			},
 			{
 				Name:    "idx_sys_user_tenant_mobile",
 				Unique:  false,
-				Columns: []*schema.Column{SysUsersColumns[8], SysUsersColumns[13]},
+				Columns: []*schema.Column{SysUsersColumns[8], SysUsersColumns[14]},
 			},
 			{
 				Name:    "idx_sys_user_tenant_last_login_at",
 				Unique:  false,
-				Columns: []*schema.Column{SysUsersColumns[8], SysUsersColumns[20]},
+				Columns: []*schema.Column{SysUsersColumns[8], SysUsersColumns[21]},
 			},
 			{
 				Name:    "idx_sys_user_tenant_last_login_ip",
 				Unique:  false,
-				Columns: []*schema.Column{SysUsersColumns[8], SysUsersColumns[21]},
+				Columns: []*schema.Column{SysUsersColumns[8], SysUsersColumns[22]},
 			},
 			{
 				Name:    "idx_sys_user_tenant_created_by",
@@ -3204,6 +3228,7 @@ var (
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		SysAccessKeysTable,
+		CdnAccountSecurityTable,
 		SysApisTable,
 		SysAPIAuditLogsTable,
 		SysDataAccessAuditLogsTable,
@@ -3260,6 +3285,12 @@ func init() {
 		Table:     "sys_access_keys",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
+	}
+	CdnAccountSecurityTable.Annotation = &entsql.Annotation{
+		Table: "cdn_account_security",
+	}
+	CdnAccountSecurityTable.Annotation.Checks = map[string]string{
+		"cdn_account_security_version_check": "version > 0",
 	}
 	SysApisTable.Annotation = &entsql.Annotation{
 		Table:     "sys_apis",
@@ -3481,6 +3512,9 @@ func init() {
 		Table:     "sys_users",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
+	}
+	SysUsersTable.Annotation.Checks = map[string]string{
+		"sys_users_user_type_check": "user_type IN ('ADMIN', 'CUSTOMER')",
 	}
 	SysUserCredentialsTable.Annotation = &entsql.Annotation{
 		Table:     "sys_user_credentials",

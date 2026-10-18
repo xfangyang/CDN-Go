@@ -2,6 +2,8 @@ import { createRouter, createWebHistory } from 'vue-router';
 
 import BasicLayout from '#/layouts/basic.vue';
 
+import { setupUserGuard } from './guard';
+
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -9,6 +11,27 @@ export const router = createRouter({
       path: '/',
       component: BasicLayout,
       children: [
+        {
+          path: 'auth/login',
+          name: 'UserLogin',
+          component: () => import('#/views/auth/login.vue'),
+        },
+        {
+          path: 'auth/mfa',
+          name: 'UserMfa',
+          component: () => import('#/views/auth/mfa.vue'),
+        },
+        {
+          path: 'auth/initial-password',
+          name: 'UserInitialPassword',
+          component: () => import('#/views/auth/change-initial-password.vue'),
+        },
+        {
+          path: 'account/security',
+          name: 'UserSecurity',
+          meta: { title: 'Account security', requiresAuth: true },
+          component: () => import('#/views/account/security.vue'),
+        },
         { path: '', name: 'Home', component: () => import('#/views/home.vue') },
         {
           path: 'about',
@@ -24,3 +47,4 @@ export const router = createRouter({
     },
   ],
 });
+setupUserGuard(router);

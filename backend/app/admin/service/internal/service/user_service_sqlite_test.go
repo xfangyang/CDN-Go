@@ -146,6 +146,7 @@ func newUserServiceForTest(t *testing.T) *userServiceEnv {
 	stub := &userServiceUserRepoStub{usersByID: make(map[uint32]*identityV1.User)}
 
 	svc := &UserService{
+		initialPassword:    func() ([]byte, error) { return []byte(constants.DefaultUserPassword), nil },
 		log:                bLogger.NewHelper(bLogger.NopLogger()),
 		userRepo:           stub,
 		userCredentialRepo: userCredentialRepo,
@@ -753,7 +754,7 @@ func TestUserServiceSqlite_InitSeedsEmptyDB(t *testing.T) {
 	e := newUserServiceForTest(t)
 	require.Equal(t, 0, e.credentialCount(t))
 	e.seedUserSvcRole(t, nil, permissionV1.Role_SYSTEM, "custom-existing-role")
-	actualRoleID := e.seedUserSvcRole(t, nil, permissionV1.Role_SYSTEM, constants.PlatformAdminRoleCode)
+	actualRoleID := e.seedUserSvcRole(t, nil, permissionV1.Role_SYSTEM, constants.SuperAdminRoleCode)
 	require.NoError(t, e.svc.init(e.ctx))
 	require.Equal(t, []uint32{actualRoleID}, e.stub.creates[0].Data.RoleIds, "M0-03: default role is passed to the atomic user creation")
 

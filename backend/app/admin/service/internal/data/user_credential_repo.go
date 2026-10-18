@@ -533,6 +533,18 @@ func (r *UserCredentialRepo) prepareCredential(ctx context.Context, credentialTy
 
 // ChangeCredential 修改认证信息
 func (r *UserCredentialRepo) ChangeCredential(ctx context.Context, req *authenticationV1.ChangeCredentialRequest) error {
+	return r.changeCredential(ctx, req, nil)
+}
+
+// ChangeCredentialForUser binds a self-service write to the verified owner, never a client field.
+func (r *UserCredentialRepo) ChangeCredentialForUser(ctx context.Context, userID uint32, req *authenticationV1.ChangeCredentialRequest) error {
+	if userID == 0 {
+		return authenticationV1.ErrorBadRequest("credential owner is required")
+	}
+	return r.changeCredential(ctx, req, &userID)
+}
+
+func (r *UserCredentialRepo) changeCredential(ctx context.Context, req *authenticationV1.ChangeCredentialRequest, owner *uint32) error {
 	if req.GetNeedDecrypt() {
 		// 解密旧密码
 		oldBytes, err := base64.StdEncoding.DecodeString(req.GetOldCredential())
@@ -570,10 +582,14 @@ func (r *UserCredentialRepo) ChangeCredential(ctx context.Context, req *authenti
 	if tid, hasTenant := maybeTenantFromViewer(ctx); hasTenant {
 		tenantWhere = append(tenantWhere, usercredential.TenantIDEQ(tid))
 	}
+	if owner != nil {
+		tenantWhere = append(tenantWhere, usercredential.UserIDEQ(*owner), usercredential.TenantIDEQ(0))
+	}
 
 	entity, err := r.entClient.Client().UserCredential.
 		Query().
 		Select(
+			usercredential.FieldUserID,
 			usercredential.FieldCredentialType,
 			usercredential.FieldCredential,
 			usercredential.FieldExtraInfo,
@@ -617,18 +633,7 @@ func (r *UserCredentialRepo) ChangeCredential(ctx context.Context, req *authenti
 	extraInfo := appendPasswordHistory(entity.ExtraInfo, *entity.Credential,
 		r.configRepo.GetConfigInt(ctx, passwordPolicy.ConfigKeyHistoryCount, passwordPolicy.DefaultHistoryCount))
 
-	builder := r.entClient.Client().UserCredential.Update()
-	builder.Where(tenantWhere...)
-	builder.
-		SetCredential(newCredential).
-		SetNillableExtraInfo(extraInfo).
-		SetUpdatedAt(time.Now())
-	if err = builder.Exec(ctx); err != nil {
-		r.log.Errorf(ctx, "update one data failed: %s", err.Error())
-		return authenticationV1.ErrorInternalServerError("update data failed")
-	}
-
-	return nil
+	return r.replaceCredential(ctx, entity, newCredential, extraInfo)
 }
 
 // ResetCredential 修改认证信息
@@ -660,6 +665,7 @@ func (r *UserCredentialRepo) ResetCredential(ctx context.Context, req *authentic
 	entity, err := r.entClient.Client().UserCredential.
 		Query().
 		Select(
+			usercredential.FieldUserID,
 			usercredential.FieldCredentialType,
 			usercredential.FieldCredential,
 			usercredential.FieldExtraInfo,
@@ -698,16 +704,5 @@ func (r *UserCredentialRepo) ResetCredential(ctx context.Context, req *authentic
 	extraInfo := appendPasswordHistory(entity.ExtraInfo, *entity.Credential,
 		r.configRepo.GetConfigInt(ctx, passwordPolicy.ConfigKeyHistoryCount, passwordPolicy.DefaultHistoryCount))
 
-	builder := r.entClient.Client().UserCredential.Update()
-	builder.Where(tenantWhere...)
-	builder.
-		SetCredential(newCredential).
-		SetNillableExtraInfo(extraInfo).
-		SetUpdatedAt(time.Now())
-	if err = builder.Exec(ctx); err != nil {
-		r.log.Errorf(ctx, "update one data failed: %s", err.Error())
-		return authenticationV1.ErrorInternalServerError("update data failed")
-	}
-
-	return nil
+	return r.replaceCredential(ctx, entity, newCredential, extraInfo)
 }

@@ -77,10 +77,18 @@ func NewPasswordCrypto() password.Crypto {
 }
 
 func NewCaptcha(rdb *redis.Client) *captcha.Captcha {
+	return newPortalCaptcha(rdb, serviceid.ProjectName+":captcha")
+}
+
+func NewUserCaptcha(rdb *redis.Client) *captcha.Captcha {
+	return newPortalCaptcha(rdb, serviceid.ProjectName+":user:captcha")
+}
+
+func newPortalCaptcha(rdb *redis.Client, prefix string) *captcha.Captcha {
 	captchaInstance := captcha.NewCaptcha(rdb,
 		captcha.WithDriverType(captcha.DriverString),
 		captcha.WithExpire(10*time.Minute),
-		captcha.WithKeyPrefix(serviceid.ProjectName+":captcha"),
+		captcha.WithKeyPrefix(prefix),
 		captcha.WithStringCount(6),
 		captcha.WithStringSource("ABCDEFGHJKLMNPQRSTUVWXYZ23456789"),
 	)

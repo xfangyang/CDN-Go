@@ -55,7 +55,7 @@ func NewAccessTokenCheckerFromFuncs(valid AccessTokenCheckerFunc, blocker Access
 func (c *composedChecker) IsValidAccessToken(ctx context.Context, accessToken string, skipRedis bool) (bool, *authenticationV1.UserTokenPayload) {
 	if c.valid == nil {
 		// 默认认为有效（或根据需要返回 false）
-		return true, nil
+		return false, nil
 	}
 	return c.valid(ctx, accessToken, skipRedis)
 }

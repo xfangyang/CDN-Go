@@ -59,6 +59,7 @@ export const useAuthStore = defineStore('auth', () => {
   const userStore = useUserStore();
 
   const loginLoading = ref(false);
+  const initialPasswordTicket = ref('');
 
   /**
    * 异步处理登录操作
@@ -132,6 +133,12 @@ export const useAuthStore = defineStore('auth', () => {
     resp: any,
     onSuccess?: () => Promise<void> | void,
   ): Promise<null | UserInfo> {
+    if (resp.initialPasswordTicket && resp.mustChangePassword) {
+      initialPasswordTicket.value = resp.initialPasswordTicket;
+      accessStore.setAccessToken(null);
+      await router.replace({ name: 'ChangeInitialPassword' });
+      return null;
+    }
     const accessToken = resp.access_token;
     let expiresAt = resp.expires_in;
 
@@ -205,8 +212,6 @@ export const useAuthStore = defineStore('auth', () => {
       accessStore.mfaOperationId = null;
       userInfo = await applySuccessfulLogin(resp as any, onSuccess);
     } catch (error) {
-      await _doLogout();
-
       const errorMsg =
         error instanceof Error
           ? error.message
@@ -244,6 +249,7 @@ export const useAuthStore = defineStore('auth', () => {
    * @param redirect 是否重定向到登录页
    */
   async function _doLogout(redirect: boolean = true) {
+    initialPasswordTicket.value = '';
     // 停止定时刷新
     _stopRefreshTimer();
 
@@ -532,6 +538,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   function $reset() {
+    initialPasswordTicket.value = '';
     loginLoading.value = false;
     _stopRefreshTimer();
   }
@@ -543,6 +550,7 @@ export const useAuthStore = defineStore('auth', () => {
     fetchUserInfo,
     fetchAccessCodes,
     loginLoading,
+    initialPasswordTicket,
     logout,
     // 强制登出：纯前端清理+跳转，不调后端 logout API。
     // 用于改密成功等 token 已被后端吊销的场景，避免登出请求再吃 401。

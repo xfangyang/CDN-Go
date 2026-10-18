@@ -1,0 +1,10 @@
+syntax = "proto3";
+package cdn.user.service.v1;
+import "errors/errors.proto";
+enum CdnUserErrorReason {
+  option (errors.default_code) = 500;
+  CDN_USER_ERROR_REASON_UNSPECIFIED = 0;
+  CDN_USER_ERROR_REASON_BAD_REQUEST = 1 [(errors.code) = 400];
+  CDN_USER_ERROR_REASON_UNAUTHORIZED = 2 [(errors.code) = 401];
+  CDN_USER_ERROR_REASON_FORBIDDEN = 3 [(errors.code) = 403];
+}

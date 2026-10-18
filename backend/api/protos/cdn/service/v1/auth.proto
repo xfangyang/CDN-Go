@@ -1,0 +1,9 @@
+syntax = "proto3";
+package cdn.service.v1;
+import "redact/v1/redact.proto";
+
+// CompleteInitialPasswordRequest consumes a password-verified, portal-bound ticket.
+message CompleteInitialPasswordRequest {
+  string ticket = 1 [(redact.value).string = ""];
+  string new_password = 2 [(redact.value).string = ""];
+}

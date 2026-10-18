@@ -1,6 +1,7 @@
 package data
 
 import (
+	appjwt "cdn-go/pkg/jwt"
 	"context"
 	"fmt"
 	"time"
@@ -76,7 +77,7 @@ func (l *LoginRateLimiter) CheckAndIncr(ctx context.Context, ip, username string
 		return false, 0, 0, nil
 	}
 
-	keys := l.failKeys(ip, username)
+	keys := l.failKeys(ctx, ip, username)
 	threshold := int64(loginFailThreshold)
 	ttl := int64(loginFailKeyTTL.Seconds())
 
@@ -112,7 +113,7 @@ func (l *LoginRateLimiter) IsLocked(ctx context.Context, ip, username string) (b
 		return false, nil
 	}
 	threshold := int64(loginFailThreshold)
-	for _, key := range l.failKeys(ip, username) {
+	for _, key := range l.failKeys(ctx, ip, username) {
 		cnt, rerr := l.rdb.Get(ctx, key).Int64()
 		if rerr != nil && rerr != redis.Nil {
 			l.log.Errorf(ctx, "get login fail counter failed (key=%s): %s", key, rerr.Error())
@@ -130,7 +131,7 @@ func (l *LoginRateLimiter) Reset(ctx context.Context, ip, username string) {
 	if l == nil || l.rdb == nil {
 		return
 	}
-	for _, key := range l.failKeys(ip, username) {
+	for _, key := range l.failKeys(ctx, ip, username) {
 		if err := l.rdb.Del(ctx, key).Err(); err != nil {
 			l.log.Errorf(ctx, "reset login fail counter failed (key=%s): %s", key, err.Error())
 		}
@@ -139,13 +140,18 @@ func (l *LoginRateLimiter) Reset(ctx context.Context, ip, username string) {
 
 // failKeys 根据 IP 与用户名生成两个维度的失败计数键。
 // 空值维度跳过（例如内网无 X-Forwarded-For 时仅有用户名维度）。
-func (l *LoginRateLimiter) failKeys(ip, username string) []string {
+func (l *LoginRateLimiter) failKeys(ctx context.Context, ip, username string) []string {
 	keys := make([]string, 0, 2)
+	audience := appjwt.PortalAudience(ctx)
+	prefix := ""
+	if audience != appjwt.AudienceAdmin {
+		prefix = audience + ":"
+	}
 	if ip != "" {
-		keys = append(keys, fmt.Sprintf(loginFailKeyByIPFmt, ip))
+		keys = append(keys, prefix+fmt.Sprintf(loginFailKeyByIPFmt, ip))
 	}
 	if username != "" {
-		keys = append(keys, fmt.Sprintf(loginFailKeyByUserFmt, username))
+		keys = append(keys, prefix+fmt.Sprintf(loginFailKeyByUserFmt, username))
 	}
 	return keys
 }

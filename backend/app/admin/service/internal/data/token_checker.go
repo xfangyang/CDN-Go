@@ -9,6 +9,7 @@ import (
 
 	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 
+	appjwt "cdn-go/pkg/jwt"
 	"cdn-go/pkg/middleware/auth"
 )
 
@@ -16,27 +17,36 @@ type TokenChecker struct {
 	log *bLogger.Helper
 
 	authenticator *Authenticator
-	clientType    authenticationV1.ClientType
+	identity      interface {
+		ValidateIdentity(context.Context, *authenticationV1.UserTokenPayload) error
+	}
 }
 
 func NewTokenChecker(
 	ctx *bootstrap.Context,
 	authenticator *Authenticator,
-	clientType authenticationV1.ClientType,
+	_ authenticationV1.ClientType,
+	identity interface {
+		ValidateIdentity(context.Context, *authenticationV1.UserTokenPayload) error
+	},
 ) auth.AccessTokenChecker {
-	return &TokenChecker{
+	checker := &TokenChecker{
 		log:           bLogger.NewHelper(ctx.GetLogger().With("module", "token-checker/auth/middleware")),
 		authenticator: authenticator,
-		clientType:    clientType,
+		identity:      identity,
 	}
+	return checker
 }
 
 // IsValidAccessToken checks if the access token is valid for the given user ID.
 func (tc *TokenChecker) IsValidAccessToken(ctx context.Context, accessToken string, skipRedis bool) (bool, *authenticationV1.UserTokenPayload) {
+	if tc.identity == nil {
+		return false, nil
+	}
 	resp, err := tc.authenticator.Authenticate(ctx, &authenticationV1.ValidateTokenRequest{
 		Token:         accessToken,
 		TokenCategory: authenticationV1.TokenCategory_ACCESS,
-		ClientType:    tc.clientType,
+		ClientType:    appjwt.PortalClientType(ctx),
 		SkipRedis:     trans.Ptr(skipRedis),
 	})
 	if err != nil {
@@ -45,6 +55,12 @@ func (tc *TokenChecker) IsValidAccessToken(ctx context.Context, accessToken stri
 
 	if !resp.IsValid {
 		return false, nil
+	}
+	if tc.identity != nil {
+		if err := tc.identity.ValidateIdentity(ctx, resp.Payload); err != nil {
+			tc.log.Errorf(ctx, "account security validation failed: %v", err)
+			return false, nil
+		}
 	}
 
 	return true, resp.Payload
@@ -55,7 +71,7 @@ func (tc *TokenChecker) IsBlockedAccessToken(ctx context.Context, accessToken st
 	resp, err := tc.authenticator.Authenticate(ctx, &authenticationV1.ValidateTokenRequest{
 		Token:         accessToken,
 		TokenCategory: authenticationV1.TokenCategory_ACCESS,
-		ClientType:    tc.clientType,
+		ClientType:    appjwt.PortalClientType(ctx),
 		SkipRedis:     trans.Ptr(true),
 	})
 	if err != nil {

@@ -13,7 +13,7 @@ import (
 
 	entCrud "github.com/tx7do/go-crud/entgo"
 
-	"cdn-go/pkg/crypto"
+	"cdn-go/app/admin/service/internal/biz"
 
 	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 )
@@ -54,18 +54,23 @@ func toEnrolledEnabled(s *usermfafactor.Status) bool {
 }
 
 // UserMfaFactorRepo 用户 MFA 因子仓储。
-// TOTP secret 以 AES-GCM 密文落库（经 crypto.EncryptIfNeeded），校验时用
-// crypto.DecryptIfNeeded 还原明文后交给 totp 库验证。
+// TOTP secret 以显式 SecretStore 的 AES-GCM 密文落库，校验时用
+// 同一 SecretStore 用途及归属还原明文后交给 totp 库验证。
 type UserMfaFactorRepo struct {
 	entClient *entCrud.EntClient[*ent.Client]
 	log       *bLogger.Helper
+	secrets   biz.SecretStore
 }
 
-func NewUserMfaFactorRepo(ctx *bootstrap.Context, entClient *entCrud.EntClient[*ent.Client]) *UserMfaFactorRepo {
-	return &UserMfaFactorRepo{
+func NewUserMfaFactorRepo(ctx *bootstrap.Context, entClient *entCrud.EntClient[*ent.Client], secrets ...biz.SecretStore) *UserMfaFactorRepo {
+	repo := &UserMfaFactorRepo{
 		entClient: entClient,
 		log:       ctx.NewLoggerHelper("user-mfa-factor/repo/admin-service"),
 	}
+	if len(secrets) == 1 {
+		repo.secrets = secrets[0]
+	}
+	return repo
 }
 
 // HasEnabledTotp 查询某用户在指定租户内是否绑定了 ENABLED 状态的 TOTP 因子。
@@ -107,12 +112,16 @@ func (r *UserMfaFactorRepo) FindEnabledTotpForUser(ctx context.Context, tenantID
 	if entity.SecretHash == nil {
 		return 0, "", fmt.Errorf("mfa secret missing")
 	}
-	plain, derr := crypto.DecryptIfNeeded(*entity.SecretHash)
+	if r.secrets == nil {
+		return 0, "", fmt.Errorf("MFA keyring is required")
+	}
+	plain, derr := r.secrets.Open(fmt.Sprintf("master:totp:%d:%d", tenantID, userID), *entity.SecretHash)
 	if derr != nil {
 		r.log.Errorf(ctx, "decrypt mfa secret failed: %s", derr.Error())
 		return 0, "", fmt.Errorf("decrypt mfa secret failed")
 	}
-	return entity.ID, plain, nil
+	defer clear(plain)
+	return entity.ID, string(plain), nil
 }
 
 // ListByUser 列出某用户的全部 MFA 因子（不含 secret），供管理面展示。
@@ -144,7 +153,10 @@ func (r *UserMfaFactorRepo) ListByUser(ctx context.Context, tenantID, userID uin
 // CreateTotpFactor 创建一条 ENABLED 的 TOTP 因子。secret 会被加密后落库。
 // 返回新因子 ID。
 func (r *UserMfaFactorRepo) CreateTotpFactor(ctx context.Context, tenantID, userID uint32, plainSecret, displayName string) (uint32, error) {
-	encSecret, err := crypto.EncryptIfNeeded(plainSecret)
+	if r.secrets == nil {
+		return 0, fmt.Errorf("MFA keyring is required")
+	}
+	encSecret, err := r.secrets.Seal(fmt.Sprintf("master:totp:%d:%d", tenantID, userID), []byte(plainSecret))
 	if err != nil {
 		r.log.Errorf(ctx, "encrypt mfa secret failed: %s", err.Error())
 		return 0, fmt.Errorf("encrypt mfa secret failed")

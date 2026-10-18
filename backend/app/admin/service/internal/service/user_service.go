@@ -20,6 +20,7 @@ import (
 	identityV1 "cdn-go/api/gen/go/identity/service/v1"
 	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
 
+	"cdn-go/pkg/appconfig"
 	"cdn-go/pkg/constants"
 	"cdn-go/pkg/middleware/auth"
 	"cdn-go/pkg/singletenant"
@@ -41,7 +42,8 @@ type UserService struct {
 
 	membershipRepo *data.MembershipRepo
 
-	authenticator *data.Authenticator
+	authenticator   *data.Authenticator
+	initialPassword func() ([]byte, error)
 }
 
 func NewUserService(
@@ -56,6 +58,7 @@ func NewUserService(
 	authenticator *data.Authenticator,
 ) *UserService {
 	svc := &UserService{
+		initialPassword:    appconfig.MasterInitialPassword,
 		log:                ctx.NewLoggerHelper("user/service/admin-service"),
 		userRepo:           userRepo,
 		roleRepo:           roleRepo,
@@ -742,7 +745,11 @@ func (s *UserService) createDefaultUser(ctx context.Context) error {
 		for _, relation := range constants.DefaultUserRoles {
 			user.RoleIds = append(user.RoleIds, roleIDs[relation.GetRoleId()])
 		}
-		if _, err = s.userCredentialRepo.CreateUserWithCredentials(ctx, s.userRepo, user, constants.DefaultUserCredentials); err != nil {
+		credentials, err := s.initialCredentials()
+		if err != nil {
+			return err
+		}
+		if _, err = s.userCredentialRepo.CreateUserWithCredentials(ctx, s.userRepo, user, credentials); err != nil {
 			s.log.Errorf(ctx, "create default account failed: %v", err)
 			return err
 		}
@@ -753,17 +760,26 @@ func (s *UserService) createDefaultUser(ctx context.Context) error {
 // createDefaultUserCredentials 播种默认凭证并绑定实际用户 ID。 / Seed credentials bound to the resolved user ID.
 // overrideUserID > 0 时覆盖种子 ID，供初始化和补种使用。 / A positive override replaces the seed ID during initialization or reseeding.
 func (s *UserService) createDefaultUserCredentials(ctx context.Context, overrideUserID uint32) error {
-	for _, userCredential := range constants.DefaultUserCredentials {
-		credential := proto.Clone(userCredential).(*authenticationV1.UserCredential)
-		if overrideUserID > 0 {
-			credential.UserId = trans.Ptr(overrideUserID)
-		}
-		if err := s.userCredentialRepo.Create(ctx, &authenticationV1.CreateUserCredentialRequest{
-			Data: credential,
-		}); err != nil {
-			s.log.Errorf(ctx, "create default user credential err: %v", err)
-			return err
-		}
+	credentials, err := s.initialCredentials()
+	if err != nil {
+		return err
 	}
-	return nil
+	return s.userCredentialRepo.CreateInitialCredentials(ctx, overrideUserID, credentials)
+}
+
+func (s *UserService) initialCredentials() ([]*authenticationV1.UserCredential, error) {
+	if s.initialPassword == nil {
+		return nil, adminV1.ErrorInternalServerError("initial password provider is missing")
+	}
+	pass, err := s.initialPassword()
+	if err != nil {
+		return nil, err
+	}
+	defer clear(pass)
+	credentials := make([]*authenticationV1.UserCredential, len(constants.DefaultUserCredentials))
+	for i, seed := range constants.DefaultUserCredentials {
+		credentials[i] = proto.Clone(seed).(*authenticationV1.UserCredential)
+		credentials[i].Credential = trans.Ptr(string(pass))
+	}
+	return credentials, nil
 }

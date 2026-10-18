@@ -6,6 +6,7 @@ import (
 	auditpb "cdn-go/api/gen/go/audit/service/v1"
 	permissionpb "cdn-go/api/gen/go/permission/service/v1"
 	"cdn-go/app/admin/service/internal/data/ent/accesskey"
+	"cdn-go/app/admin/service/internal/data/ent/accountsecurity"
 	"cdn-go/app/admin/service/internal/data/ent/api"
 	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/dataaccessauditlog"
@@ -75,6 +76,7 @@ const (
 
 	// Node types.
 	TypeAccessKey                = "AccessKey"
+	TypeAccountSecurity          = "AccountSecurity"
 	TypeAPI                      = "Api"
 	TypeApiAuditLog              = "ApiAuditLog"
 	TypeDataAccessAuditLog       = "DataAccessAuditLog"
@@ -1473,6 +1475,677 @@ func (m *AccessKeyMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *AccessKeyMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown AccessKey edge %s", name)
+}
+
+// AccountSecurityMutation represents an operation that mutates the AccountSecurity nodes in the graph.
+type AccountSecurityMutation struct {
+	config
+	op                   Op
+	typ                  string
+	id                   *uint64
+	created_at           *time.Time
+	updated_at           *time.Time
+	user_id              *uint64
+	adduser_id           *int64
+	must_change_password *bool
+	version              *uint64
+	addversion           *int64
+	seed_role_migrated   *bool
+	clearedFields        map[string]struct{}
+	done                 bool
+	oldValue             func(context.Context) (*AccountSecurity, error)
+	predicates           []predicate.AccountSecurity
+}
+
+var _ ent.Mutation = (*AccountSecurityMutation)(nil)
+
+// accountsecurityOption allows management of the mutation configuration using functional options.
+type accountsecurityOption func(*AccountSecurityMutation)
+
+// newAccountSecurityMutation creates new mutation for the AccountSecurity entity.
+func newAccountSecurityMutation(c config, op Op, opts ...accountsecurityOption) *AccountSecurityMutation {
+	m := &AccountSecurityMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAccountSecurity,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAccountSecurityID sets the ID field of the mutation.
+func withAccountSecurityID(id uint64) accountsecurityOption {
+	return func(m *AccountSecurityMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AccountSecurity
+		)
+		m.oldValue = func(ctx context.Context) (*AccountSecurity, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AccountSecurity.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAccountSecurity sets the old AccountSecurity of the mutation.
+func withAccountSecurity(node *AccountSecurity) accountsecurityOption {
+	return func(m *AccountSecurityMutation) {
+		m.oldValue = func(context.Context) (*AccountSecurity, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AccountSecurityMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AccountSecurityMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AccountSecurity entities.
+func (m *AccountSecurityMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AccountSecurityMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AccountSecurityMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AccountSecurity.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *AccountSecurityMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *AccountSecurityMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the AccountSecurity entity.
+// If the AccountSecurity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccountSecurityMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *AccountSecurityMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *AccountSecurityMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *AccountSecurityMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the AccountSecurity entity.
+// If the AccountSecurity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccountSecurityMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *AccountSecurityMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *AccountSecurityMutation) SetUserID(u uint64) {
+	m.user_id = &u
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *AccountSecurityMutation) UserID() (r uint64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the AccountSecurity entity.
+// If the AccountSecurity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccountSecurityMutation) OldUserID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds u to the "user_id" field.
+func (m *AccountSecurityMutation) AddUserID(u int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += u
+	} else {
+		m.adduser_id = &u
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *AccountSecurityMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *AccountSecurityMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+}
+
+// SetMustChangePassword sets the "must_change_password" field.
+func (m *AccountSecurityMutation) SetMustChangePassword(b bool) {
+	m.must_change_password = &b
+}
+
+// MustChangePassword returns the value of the "must_change_password" field in the mutation.
+func (m *AccountSecurityMutation) MustChangePassword() (r bool, exists bool) {
+	v := m.must_change_password
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMustChangePassword returns the old "must_change_password" field's value of the AccountSecurity entity.
+// If the AccountSecurity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccountSecurityMutation) OldMustChangePassword(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMustChangePassword is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMustChangePassword requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMustChangePassword: %w", err)
+	}
+	return oldValue.MustChangePassword, nil
+}
+
+// ResetMustChangePassword resets all changes to the "must_change_password" field.
+func (m *AccountSecurityMutation) ResetMustChangePassword() {
+	m.must_change_password = nil
+}
+
+// SetVersion sets the "version" field.
+func (m *AccountSecurityMutation) SetVersion(u uint64) {
+	m.version = &u
+	m.addversion = nil
+}
+
+// Version returns the value of the "version" field in the mutation.
+func (m *AccountSecurityMutation) Version() (r uint64, exists bool) {
+	v := m.version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldVersion returns the old "version" field's value of the AccountSecurity entity.
+// If the AccountSecurity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccountSecurityMutation) OldVersion(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVersion: %w", err)
+	}
+	return oldValue.Version, nil
+}
+
+// AddVersion adds u to the "version" field.
+func (m *AccountSecurityMutation) AddVersion(u int64) {
+	if m.addversion != nil {
+		*m.addversion += u
+	} else {
+		m.addversion = &u
+	}
+}
+
+// AddedVersion returns the value that was added to the "version" field in this mutation.
+func (m *AccountSecurityMutation) AddedVersion() (r int64, exists bool) {
+	v := m.addversion
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetVersion resets all changes to the "version" field.
+func (m *AccountSecurityMutation) ResetVersion() {
+	m.version = nil
+	m.addversion = nil
+}
+
+// SetSeedRoleMigrated sets the "seed_role_migrated" field.
+func (m *AccountSecurityMutation) SetSeedRoleMigrated(b bool) {
+	m.seed_role_migrated = &b
+}
+
+// SeedRoleMigrated returns the value of the "seed_role_migrated" field in the mutation.
+func (m *AccountSecurityMutation) SeedRoleMigrated() (r bool, exists bool) {
+	v := m.seed_role_migrated
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSeedRoleMigrated returns the old "seed_role_migrated" field's value of the AccountSecurity entity.
+// If the AccountSecurity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccountSecurityMutation) OldSeedRoleMigrated(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSeedRoleMigrated is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSeedRoleMigrated requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSeedRoleMigrated: %w", err)
+	}
+	return oldValue.SeedRoleMigrated, nil
+}
+
+// ResetSeedRoleMigrated resets all changes to the "seed_role_migrated" field.
+func (m *AccountSecurityMutation) ResetSeedRoleMigrated() {
+	m.seed_role_migrated = nil
+}
+
+// Where appends a list predicates to the AccountSecurityMutation builder.
+func (m *AccountSecurityMutation) Where(ps ...predicate.AccountSecurity) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AccountSecurityMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AccountSecurityMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AccountSecurity, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AccountSecurityMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AccountSecurityMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AccountSecurity).
+func (m *AccountSecurityMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AccountSecurityMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.created_at != nil {
+		fields = append(fields, accountsecurity.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, accountsecurity.FieldUpdatedAt)
+	}
+	if m.user_id != nil {
+		fields = append(fields, accountsecurity.FieldUserID)
+	}
+	if m.must_change_password != nil {
+		fields = append(fields, accountsecurity.FieldMustChangePassword)
+	}
+	if m.version != nil {
+		fields = append(fields, accountsecurity.FieldVersion)
+	}
+	if m.seed_role_migrated != nil {
+		fields = append(fields, accountsecurity.FieldSeedRoleMigrated)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AccountSecurityMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case accountsecurity.FieldCreatedAt:
+		return m.CreatedAt()
+	case accountsecurity.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case accountsecurity.FieldUserID:
+		return m.UserID()
+	case accountsecurity.FieldMustChangePassword:
+		return m.MustChangePassword()
+	case accountsecurity.FieldVersion:
+		return m.Version()
+	case accountsecurity.FieldSeedRoleMigrated:
+		return m.SeedRoleMigrated()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AccountSecurityMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case accountsecurity.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case accountsecurity.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case accountsecurity.FieldUserID:
+		return m.OldUserID(ctx)
+	case accountsecurity.FieldMustChangePassword:
+		return m.OldMustChangePassword(ctx)
+	case accountsecurity.FieldVersion:
+		return m.OldVersion(ctx)
+	case accountsecurity.FieldSeedRoleMigrated:
+		return m.OldSeedRoleMigrated(ctx)
+	}
+	return nil, fmt.Errorf("unknown AccountSecurity field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AccountSecurityMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case accountsecurity.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case accountsecurity.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case accountsecurity.FieldUserID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case accountsecurity.FieldMustChangePassword:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMustChangePassword(v)
+		return nil
+	case accountsecurity.FieldVersion:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetVersion(v)
+		return nil
+	case accountsecurity.FieldSeedRoleMigrated:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSeedRoleMigrated(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AccountSecurity field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AccountSecurityMutation) AddedFields() []string {
+	var fields []string
+	if m.adduser_id != nil {
+		fields = append(fields, accountsecurity.FieldUserID)
+	}
+	if m.addversion != nil {
+		fields = append(fields, accountsecurity.FieldVersion)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AccountSecurityMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case accountsecurity.FieldUserID:
+		return m.AddedUserID()
+	case accountsecurity.FieldVersion:
+		return m.AddedVersion()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AccountSecurityMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case accountsecurity.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	case accountsecurity.FieldVersion:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddVersion(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AccountSecurity numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AccountSecurityMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AccountSecurityMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AccountSecurityMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown AccountSecurity nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AccountSecurityMutation) ResetField(name string) error {
+	switch name {
+	case accountsecurity.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case accountsecurity.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case accountsecurity.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case accountsecurity.FieldMustChangePassword:
+		m.ResetMustChangePassword()
+		return nil
+	case accountsecurity.FieldVersion:
+		m.ResetVersion()
+		return nil
+	case accountsecurity.FieldSeedRoleMigrated:
+		m.ResetSeedRoleMigrated()
+		return nil
+	}
+	return fmt.Errorf("unknown AccountSecurity field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AccountSecurityMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AccountSecurityMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AccountSecurityMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AccountSecurityMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AccountSecurityMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AccountSecurityMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AccountSecurityMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown AccountSecurity unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AccountSecurityMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown AccountSecurity edge %s", name)
 }
 
 // APIMutation represents an operation that mutates the Api nodes in the graph.
@@ -65810,6 +66483,7 @@ type UserMutation struct {
 	remark        *string
 	tenant_id     *uint32
 	addtenant_id  *int32
+	user_type     *string
 	username      *string
 	nickname      *string
 	realname      *string
@@ -66409,6 +67083,42 @@ func (m *UserMutation) ResetTenantID() {
 	m.tenant_id = nil
 	m.addtenant_id = nil
 	delete(m.clearedFields, user.FieldTenantID)
+}
+
+// SetUserType sets the "user_type" field.
+func (m *UserMutation) SetUserType(s string) {
+	m.user_type = &s
+}
+
+// UserType returns the value of the "user_type" field in the mutation.
+func (m *UserMutation) UserType() (r string, exists bool) {
+	v := m.user_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserType returns the old "user_type" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldUserType(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserType: %w", err)
+	}
+	return oldValue.UserType, nil
+}
+
+// ResetUserType resets all changes to the "user_type" field.
+func (m *UserMutation) ResetUserType() {
+	m.user_type = nil
 }
 
 // SetUsername sets the "username" field.
@@ -67180,7 +67890,7 @@ func (m *UserMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *UserMutation) Fields() []string {
-	fields := make([]string, 0, 23)
+	fields := make([]string, 0, 24)
 	if m.created_by != nil {
 		fields = append(fields, user.FieldCreatedBy)
 	}
@@ -67204,6 +67914,9 @@ func (m *UserMutation) Fields() []string {
 	}
 	if m.tenant_id != nil {
 		fields = append(fields, user.FieldTenantID)
+	}
+	if m.user_type != nil {
+		fields = append(fields, user.FieldUserType)
 	}
 	if m.username != nil {
 		fields = append(fields, user.FieldUsername)
@@ -67274,6 +67987,8 @@ func (m *UserMutation) Field(name string) (ent.Value, bool) {
 		return m.Remark()
 	case user.FieldTenantID:
 		return m.TenantID()
+	case user.FieldUserType:
+		return m.UserType()
 	case user.FieldUsername:
 		return m.Username()
 	case user.FieldNickname:
@@ -67329,6 +68044,8 @@ func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldRemark(ctx)
 	case user.FieldTenantID:
 		return m.OldTenantID(ctx)
+	case user.FieldUserType:
+		return m.OldUserType(ctx)
 	case user.FieldUsername:
 		return m.OldUsername(ctx)
 	case user.FieldNickname:
@@ -67423,6 +68140,13 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTenantID(v)
+		return nil
+	case user.FieldUserType:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserType(v)
 		return nil
 	case user.FieldUsername:
 		v, ok := value.(string)
@@ -67793,6 +68517,9 @@ func (m *UserMutation) ResetField(name string) error {
 		return nil
 	case user.FieldTenantID:
 		m.ResetTenantID()
+		return nil
+	case user.FieldUserType:
+		m.ResetUserType()
 		return nil
 	case user.FieldUsername:
 		m.ResetUsername()

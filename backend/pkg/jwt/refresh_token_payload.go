@@ -32,6 +32,8 @@ func NewRefreshTokenAuthClaims(
 		authn.ClaimFieldJwtID:    jti,
 		authn.ClaimFieldIssuedAt: time.Now().Unix(),
 	}
+	authClaims["aud"], authClaims["purpose"], authClaims["user_type"] = AudienceAdmin, PurposeRefresh, UserTypeAdmin
+	authClaims["security_version"] = "0"
 
 	if expirationTime != nil {
 		authClaims[authn.ClaimFieldExpirationTime] = expirationTime.Unix()
@@ -44,6 +46,9 @@ func NewRefreshTokenAuthClaims(
 // 调用方须先用 authenticator.AuthenticateToken 验签取得 *authn.AuthClaims，
 // 再调用本函数提取定位信息。
 func ParseRefreshTokenClaims(claims *authn.AuthClaims) (userId uint32, jti string, err error) {
+	if _, _, _, err = ValidateSecurityClaims(claims, PurposeRefresh, ""); err != nil {
+		return 0, "", err
+	}
 	if claims == nil {
 		return 0, "", errors.New("refresh token claims: nil claims")
 	}

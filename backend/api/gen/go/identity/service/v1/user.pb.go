@@ -140,7 +140,9 @@ func (User_Status) EnumDescriptor() ([]byte, []int) {
 
 // 用户
 type User struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// R-AUTH-01: server-controlled identity classification; existing accounts are ADMIN.
+	UserType      *string                `protobuf:"bytes,60,opt,name=user_type,json=userType,proto3,oneof" json:"user_type,omitempty"`
 	Id            *uint32                `protobuf:"varint,1,opt,name=id,proto3,oneof" json:"id,omitempty"`                                               // 用户ID
 	TenantId      *uint32                `protobuf:"varint,2,opt,name=tenant_id,json=tenantId,proto3,oneof" json:"tenant_id,omitempty"`                   // 租户ID
 	TenantName    *string                `protobuf:"bytes,3,opt,name=tenant_name,json=tenantName,proto3,oneof" json:"tenant_name,omitempty"`              // 租户名称
@@ -210,6 +212,13 @@ func (x *User) ProtoReflect() protoreflect.Message {
 // Deprecated: Use User.ProtoReflect.Descriptor instead.
 func (*User) Descriptor() ([]byte, []int) {
 	return file_identity_service_v1_user_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *User) GetUserType() string {
+	if x != nil && x.UserType != nil {
+		return *x.UserType
+	}
+	return ""
 }
 
 func (x *User) GetId() uint32 {
@@ -1751,57 +1760,58 @@ var File_identity_service_v1_user_proto protoreflect.FileDescriptor
 
 const file_identity_service_v1_user_proto_rawDesc = "" +
 	"\n" +
-	"\x1eidentity/service/v1/user.proto\x12\x13identity.service.v1\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x16redact/v1/redact.proto\x1a\x1epagination/v1/pagination.proto\x1a\x17validate/validate.proto\"\xbf\x15\n" +
-	"\x04User\x12#\n" +
-	"\x02id\x18\x01 \x01(\rB\x0e\xbaG\v\x92\x02\b用户IDH\x00R\x02id\x88\x01\x01\x120\n" +
-	"\ttenant_id\x18\x02 \x01(\rB\x0e\xbaG\v\x92\x02\b租户IDH\x01R\btenantId\x88\x01\x01\x128\n" +
-	"\vtenant_name\x18\x03 \x01(\tB\x12\xbaG\x0f\x92\x02\f租户名称H\x02R\n" +
+	"\x1eidentity/service/v1/user.proto\x12\x13identity.service.v1\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x16redact/v1/redact.proto\x1a\x1epagination/v1/pagination.proto\x1a\x17validate/validate.proto\"\xef\x15\n" +
+	"\x04User\x12 \n" +
+	"\tuser_type\x18< \x01(\tH\x00R\buserType\x88\x01\x01\x12#\n" +
+	"\x02id\x18\x01 \x01(\rB\x0e\xbaG\v\x92\x02\b用户IDH\x01R\x02id\x88\x01\x01\x120\n" +
+	"\ttenant_id\x18\x02 \x01(\rB\x0e\xbaG\v\x92\x02\b租户IDH\x02R\btenantId\x88\x01\x01\x128\n" +
+	"\vtenant_name\x18\x03 \x01(\tB\x12\xbaG\x0f\x92\x02\f租户名称H\x03R\n" +
 	"tenantName\x88\x01\x01\x123\n" +
-	"\vorg_unit_id\x18\x04 \x01(\rB\x0e\xbaG\v\x92\x02\b组织IDH\x03R\torgUnitId\x88\x01\x01\x12<\n" +
+	"\vorg_unit_id\x18\x04 \x01(\rB\x0e\xbaG\v\x92\x02\b组织IDH\x04R\torgUnitId\x88\x01\x01\x12<\n" +
 	"\forg_unit_ids\x18\x05 \x03(\rB\x1a\xbaG\x17\x92\x02\x14归属组织ID列表R\n" +
 	"orgUnitIds\x12;\n" +
-	"\rorg_unit_name\x18\x06 \x01(\tB\x12\xbaG\x0f\x92\x02\f组织名称H\x04R\vorgUnitName\x88\x01\x01\x12>\n" +
+	"\rorg_unit_name\x18\x06 \x01(\tB\x12\xbaG\x0f\x92\x02\f组织名称H\x05R\vorgUnitName\x88\x01\x01\x12>\n" +
 	"\x0eorg_unit_names\x18\a \x03(\tB\x18\xbaG\x15\x92\x02\x12组织名称列表R\forgUnitNames\x124\n" +
-	"\vposition_id\x18\b \x01(\rB\x0e\xbaG\v\x92\x02\b职位IDH\x05R\n" +
+	"\vposition_id\x18\b \x01(\rB\x0e\xbaG\v\x92\x02\b职位IDH\x06R\n" +
 	"positionId\x88\x01\x01\x125\n" +
 	"\fposition_ids\x18\t \x03(\rB\x12\xbaG\x0f\x92\x02\f职位列表R\vpositionIds\x12<\n" +
 	"\rposition_name\x18\n" +
-	" \x01(\tB\x12\xbaG\x0f\x92\x02\f职位名称H\x06R\fpositionName\x88\x01\x01\x12?\n" +
+	" \x01(\tB\x12\xbaG\x0f\x92\x02\f职位名称H\aR\fpositionName\x88\x01\x01\x12?\n" +
 	"\x0eposition_names\x18\v \x03(\tB\x18\xbaG\x15\x92\x02\x12职位名称列表R\rpositionNames\x12,\n" +
-	"\arole_id\x18\f \x01(\rB\x0e\xbaG\v\x92\x02\b角色IDH\aR\x06roleId\x88\x01\x01\x12/\n" +
+	"\arole_id\x18\f \x01(\rB\x0e\xbaG\v\x92\x02\b角色IDH\bR\x06roleId\x88\x01\x01\x12/\n" +
 	"\brole_ids\x18\r \x03(\rB\x14\xbaG\x11\x92\x02\x0e角色ID列表R\aroleIds\x12+\n" +
 	"\x05roles\x18\x0e \x03(\tB\x15\xbaG\x12\x92\x02\x0f角色码列表R\x05roles\x127\n" +
 	"\n" +
 	"role_names\x18\x0f \x03(\tB\x18\xbaG\x15\x92\x02\x12角色名称列表R\troleNames\x120\n" +
-	"\busername\x18\x14 \x01(\tB\x0f\xbaG\f\x92\x02\t用户名H\bR\busername\x88\x01\x01\x12-\n" +
-	"\bnickname\x18\x15 \x01(\tB\f\xbaG\t\x92\x02\x06昵称H\tR\bnickname\x88\x01\x01\x123\n" +
-	"\brealname\x18\x16 \x01(\tB\x12\xbaG\x0f\x92\x02\f真实姓名H\n" +
-	"R\brealname\x88\x01\x01\x12)\n" +
-	"\x06avatar\x18\x17 \x01(\tB\f\xbaG\t\x92\x02\x06头像H\vR\x06avatar\x88\x01\x01\x120\n" +
-	"\x05email\x18\x18 \x01(\tB\x15\xbaG\t\x92\x02\x06邮箱ڶ\x1a\x05\xc2\x01\x02\b\x02H\fR\x05email\x88\x01\x01\x127\n" +
-	"\x06mobile\x18\x19 \x01(\tB\x1a\xbaG\f\x92\x02\t手机号ڶ\x1a\a\xb2\x01\x04\b\x03\x10\x04H\rR\x06mobile\x88\x01\x01\x122\n" +
-	"\ttelephone\x18\x1a \x01(\tB\x0f\xbaG\f\x92\x02\t座机号H\x0eR\ttelephone\x88\x01\x01\x12K\n" +
-	"\x06gender\x18\x1b \x01(\x0e2 .identity.service.v1.User.GenderB\f\xbaG\t\x92\x02\x06性别H\x0fR\x06gender\x88\x01\x01\x12+\n" +
-	"\aaddress\x18\x1c \x01(\tB\f\xbaG\t\x92\x02\x06住址H\x10R\aaddress\x88\x01\x01\x12/\n" +
-	"\x06region\x18\x1d \x01(\tB\x12\xbaG\x0f\x92\x02\f国家地区H\x11R\x06region\x88\x01\x01\x129\n" +
-	"\vdescription\x18\x1e \x01(\tB\x12\xbaG\x0f\x92\x02\f个人描述H\x12R\vdescription\x88\x01\x01\x12)\n" +
-	"\x06remark\x18\x1f \x01(\tB\f\xbaG\t\x92\x02\x06备注H\x13R\x06remark\x88\x01\x01\x12]\n" +
-	"\rlast_login_at\x182 \x01(\v2\x1a.google.protobuf.TimestampB\x18\xbaG\x15\x92\x02\x12最后登录时间H\x14R\vlastLoginAt\x88\x01\x01\x12=\n" +
-	"\rlast_login_ip\x183 \x01(\tB\x14\xbaG\x11\x92\x02\x0e最后登录IPH\x15R\vlastLoginIp\x88\x01\x01\x12K\n" +
-	"\x06status\x184 \x01(\x0e2 .identity.service.v1.User.StatusB\f\xbaG\t\x92\x02\x06状态H\x16R\x06status\x88\x01\x01\x12\\\n" +
-	"\flocked_until\x185 \x01(\v2\x1a.google.protobuf.TimestampB\x18\xbaG\x15\x92\x02\x12锁定截止时间H\x17R\vlockedUntil\x88\x01\x01\x125\n" +
+	"\busername\x18\x14 \x01(\tB\x0f\xbaG\f\x92\x02\t用户名H\tR\busername\x88\x01\x01\x12-\n" +
+	"\bnickname\x18\x15 \x01(\tB\f\xbaG\t\x92\x02\x06昵称H\n" +
+	"R\bnickname\x88\x01\x01\x123\n" +
+	"\brealname\x18\x16 \x01(\tB\x12\xbaG\x0f\x92\x02\f真实姓名H\vR\brealname\x88\x01\x01\x12)\n" +
+	"\x06avatar\x18\x17 \x01(\tB\f\xbaG\t\x92\x02\x06头像H\fR\x06avatar\x88\x01\x01\x120\n" +
+	"\x05email\x18\x18 \x01(\tB\x15\xbaG\t\x92\x02\x06邮箱ڶ\x1a\x05\xc2\x01\x02\b\x02H\rR\x05email\x88\x01\x01\x127\n" +
+	"\x06mobile\x18\x19 \x01(\tB\x1a\xbaG\f\x92\x02\t手机号ڶ\x1a\a\xb2\x01\x04\b\x03\x10\x04H\x0eR\x06mobile\x88\x01\x01\x122\n" +
+	"\ttelephone\x18\x1a \x01(\tB\x0f\xbaG\f\x92\x02\t座机号H\x0fR\ttelephone\x88\x01\x01\x12K\n" +
+	"\x06gender\x18\x1b \x01(\x0e2 .identity.service.v1.User.GenderB\f\xbaG\t\x92\x02\x06性别H\x10R\x06gender\x88\x01\x01\x12+\n" +
+	"\aaddress\x18\x1c \x01(\tB\f\xbaG\t\x92\x02\x06住址H\x11R\aaddress\x88\x01\x01\x12/\n" +
+	"\x06region\x18\x1d \x01(\tB\x12\xbaG\x0f\x92\x02\f国家地区H\x12R\x06region\x88\x01\x01\x129\n" +
+	"\vdescription\x18\x1e \x01(\tB\x12\xbaG\x0f\x92\x02\f个人描述H\x13R\vdescription\x88\x01\x01\x12)\n" +
+	"\x06remark\x18\x1f \x01(\tB\f\xbaG\t\x92\x02\x06备注H\x14R\x06remark\x88\x01\x01\x12]\n" +
+	"\rlast_login_at\x182 \x01(\v2\x1a.google.protobuf.TimestampB\x18\xbaG\x15\x92\x02\x12最后登录时间H\x15R\vlastLoginAt\x88\x01\x01\x12=\n" +
+	"\rlast_login_ip\x183 \x01(\tB\x14\xbaG\x11\x92\x02\x0e最后登录IPH\x16R\vlastLoginIp\x88\x01\x01\x12K\n" +
+	"\x06status\x184 \x01(\x0e2 .identity.service.v1.User.StatusB\f\xbaG\t\x92\x02\x06状态H\x17R\x06status\x88\x01\x01\x12\\\n" +
+	"\flocked_until\x185 \x01(\v2\x1a.google.protobuf.TimestampB\x18\xbaG\x15\x92\x02\x12锁定截止时间H\x18R\vlockedUntil\x88\x01\x01\x125\n" +
 	"\n" +
-	"created_by\x18d \x01(\rB\x11\xbaG\x0e\x92\x02\v创建者IDH\x18R\tcreatedBy\x88\x01\x01\x125\n" +
+	"created_by\x18d \x01(\rB\x11\xbaG\x0e\x92\x02\v创建者IDH\x19R\tcreatedBy\x88\x01\x01\x125\n" +
 	"\n" +
-	"updated_by\x18e \x01(\rB\x11\xbaG\x0e\x92\x02\v更新者IDH\x19R\tupdatedBy\x88\x01\x01\x12;\n" +
+	"updated_by\x18e \x01(\rB\x11\xbaG\x0e\x92\x02\v更新者IDH\x1aR\tupdatedBy\x88\x01\x01\x12;\n" +
 	"\n" +
-	"deleted_by\x18f \x01(\rB\x17\xbaG\x14\x92\x02\x11删除者用户IDH\x1aR\tdeletedBy\x88\x01\x01\x12S\n" +
+	"deleted_by\x18f \x01(\rB\x17\xbaG\x14\x92\x02\x11删除者用户IDH\x1bR\tdeletedBy\x88\x01\x01\x12S\n" +
 	"\n" +
-	"created_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x12\xbaG\x0f\x92\x02\f创建时间H\x1bR\tcreatedAt\x88\x01\x01\x12S\n" +
+	"created_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x12\xbaG\x0f\x92\x02\f创建时间H\x1cR\tcreatedAt\x88\x01\x01\x12S\n" +
 	"\n" +
-	"updated_at\x18\xc9\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x12\xbaG\x0f\x92\x02\f更新时间H\x1cR\tupdatedAt\x88\x01\x01\x12S\n" +
+	"updated_at\x18\xc9\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x12\xbaG\x0f\x92\x02\f更新时间H\x1dR\tupdatedAt\x88\x01\x01\x12S\n" +
 	"\n" +
-	"deleted_at\x18\xca\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x12\xbaG\x0f\x92\x02\f删除时间H\x1dR\tdeletedAt\x88\x01\x01\"*\n" +
+	"deleted_at\x18\xca\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x12\xbaG\x0f\x92\x02\f删除时间H\x1eR\tdeletedAt\x88\x01\x01\"*\n" +
 	"\x06Gender\x12\n" +
 	"\n" +
 	"\x06SECRET\x10\x00\x12\b\n" +
@@ -1817,7 +1827,9 @@ const file_identity_service_v1_user_proto_rawDesc = "" +
 	"\x06LOCKED\x10\x03\x12\v\n" +
 	"\aEXPIRED\x10\x04\x12\n" +
 	"\n" +
-	"\x06CLOSED\x10\tB\x05\n" +
+	"\x06CLOSED\x10\tB\f\n" +
+	"\n" +
+	"_user_typeB\x05\n" +
 	"\x03_idB\f\n" +
 	"\n" +
 	"_tenant_idB\x0e\n" +

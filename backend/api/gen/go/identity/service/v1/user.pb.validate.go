@@ -56,6 +56,10 @@ func (m *User) validate(all bool) error {
 
 	var errors []error
 
+	if m.UserType != nil {
+		// no validation rules for UserType
+	}
+
 	if m.Id != nil {
 		// no validation rules for Id
 	}

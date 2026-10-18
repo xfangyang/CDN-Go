@@ -28,6 +28,7 @@ import (
 	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
 
 	"cdn-go/pkg/constants"
+	appjwt "cdn-go/pkg/jwt"
 	"cdn-go/pkg/utils"
 )
 
@@ -420,8 +421,20 @@ func (r *userRepo) CreateWithTx(ctx context.Context, tx *ent.Tx, data *identityV
 	if data == nil {
 		return nil, identityV1.ErrorBadRequest("invalid parameter")
 	}
+	userType := data.GetUserType()
+	if userType == "" {
+		userType = appjwt.UserTypeAdmin
+	}
+	ids := slices.Clone(data.GetRoleIds())
+	if data.GetRoleId() != 0 {
+		ids = append(ids, data.GetRoleId())
+	}
+	if err := checkAccountRoles(ctx, tx, 0, userType, sliceutil.Unique(ids)); err != nil {
+		return nil, err
+	}
 
 	builder := tx.User.Create().
+		SetNillableUserType(data.UserType).
 		SetNillableTenantID(data.TenantId).
 		SetNillableUsername(data.Username).
 		SetNillableNickname(data.Nickname).
@@ -559,6 +572,18 @@ func (r *userRepo) Update(ctx context.Context, req *identityV1.UpdateUserRequest
 		}
 		roleIds = sliceutil.Unique(roleIds)
 	}
+	current, err := tx.User.Get(ctx, req.GetId())
+	if err != nil {
+		return err
+	}
+	if req.Data.UserType != nil && req.Data.GetUserType() != current.UserType {
+		return identityV1.ErrorForbidden("account type is immutable")
+	}
+	if maskPathInUpdate("role_ids", "role_id") {
+		if err := checkAccountRoles(ctx, tx, current.ID, current.UserType, roleIds); err != nil {
+			return err
+		}
+	}
 
 	var orgUnitIds []uint32
 	if maskPathInUpdate("org_unit_ids", "org_unit_id") {
@@ -583,6 +608,7 @@ func (r *userRepo) Update(ctx context.Context, req *identityV1.UpdateUserRequest
 	}
 
 	req.GetUpdateMask().Paths = utils.FilterBlacklist(req.GetUpdateMask().Paths, []string{
+		"user_type",
 		"role_ids",
 		"role_id",
 		"position_ids",

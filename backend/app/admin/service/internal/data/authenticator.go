@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
@@ -73,7 +74,16 @@ type Authenticator struct {
 	// jwtCfg 保留 JWT 配置，用于读取令牌过期时间。
 	jwtCfg *conf.Authentication_Jwt
 
-	userTokenCache *UserTokenCache
+	userTokenCache  *UserTokenCache
+	refreshIdentity interface {
+		ValidateRefreshIdentity(context.Context, uint32, string, uint64) error
+	}
+}
+
+func (a *Authenticator) SetRefreshIdentity(identity interface {
+	ValidateRefreshIdentity(context.Context, uint32, string, uint64) error
+}) {
+	a.refreshIdentity = identity
 }
 
 func NewAuthenticator(
@@ -262,6 +272,9 @@ func (a *Authenticator) Authenticate(ctx context.Context, req *authenticationV1.
 		if err != nil {
 			return nil, authenticationV1.ErrorUnauthorized("authenticate token failed: [%v]", err)
 		}
+		if _, _, _, err = jwt.ValidateSecurityClaims(claims, jwt.PurposeAccess, jwt.PortalAudience(ctx)); err != nil {
+			return nil, authenticationV1.ErrorUnauthorized("invalid access token security context")
+		}
 
 		// Check Token Expiration
 		if jwt.IsTokenExpired(claims) {
@@ -326,6 +339,9 @@ func (a *Authenticator) Authenticate(ctx context.Context, req *authenticationV1.
 			return &authenticationV1.ValidateTokenResponse{IsValid: false},
 				authenticationV1.ErrorUnauthorized("refresh token authentication failed")
 		}
+		if _, _, _, err = jwt.ValidateSecurityClaims(rtClaims, jwt.PurposeRefresh, jwt.PortalAudience(ctx)); err != nil {
+			return nil, authenticationV1.ErrorUnauthorized("invalid refresh token security context")
+		}
 		if jwt.IsTokenExpired(rtClaims) {
 			return &authenticationV1.ValidateTokenResponse{IsValid: false},
 				authenticationV1.ErrorUnauthorized("refresh token is expired")
@@ -363,6 +379,13 @@ func (a *Authenticator) CreateUserToken(
 	if tokenPayload == nil {
 		return "", "", authenticationV1.ErrorBadRequest("token payload is nil")
 	}
+	if tokenPayload.Audience == "" {
+		tokenPayload.Audience = jwt.PortalAudience(ctx)
+	}
+	if tokenPayload.UserType == "" {
+		tokenPayload.UserType = jwt.PortalUserType(tokenPayload.Audience)
+	}
+	tokenPayload.TokenPurpose = jwt.PurposeAccess
 
 	var jti string
 	if jti = a.newJwtId(); jti == "" {
@@ -408,6 +431,7 @@ func (a *Authenticator) CreateMachineToken(
 	if tokenPayload == nil {
 		return "", 0, authenticationV1.ErrorBadRequest("token payload is nil")
 	}
+	tokenPayload.Audience, tokenPayload.UserType, tokenPayload.TokenPurpose = jwt.AudienceOpen, jwt.UserTypeMachine, jwt.PurposeAccess
 
 	var jti string
 	if jti = a.newJwtId(); jti == "" {
@@ -474,47 +498,56 @@ func (a *Authenticator) VerifyRefreshToken(
 	ctx context.Context,
 	clientType authenticationV1.ClientType,
 	refreshToken string,
-) (userId uint32, jti string, err error) {
+) (userId uint32, jti string, securityVersion uint64, err error) {
 	if a.userTokenCache == nil {
 		a.log.Error(ctx, "userTokenCache is nil")
-		return 0, "", authenticationV1.ErrorServiceUnavailable("token cache unavailable")
+		return 0, "", 0, authenticationV1.ErrorServiceUnavailable("token cache unavailable")
 	}
 	if refreshToken == "" {
-		return 0, "", authenticationV1.ErrorBadRequest("refresh token is empty")
+		return 0, "", 0, authenticationV1.ErrorBadRequest("refresh token is empty")
 	}
 
 	authenticator, err := a.getAuthenticator(clientType)
 	if err != nil {
-		return 0, "", err
+		return 0, "", 0, err
 	}
 
 	// 验签 refresh token JWT，提取 uid/jti
 	claims, authErr := authenticator.AuthenticateToken(refreshToken)
 	if authErr != nil {
 		a.log.Errorf(ctx, "authenticate refresh token failed: [%s]", authErr)
-		return 0, "", authenticationV1.ErrorIncorrectRefreshToken("invalid refresh token")
+		return 0, "", 0, authenticationV1.ErrorIncorrectRefreshToken("invalid refresh token")
+	}
+	if _, _, securityVersion, err = jwt.ValidateSecurityClaims(claims, jwt.PurposeRefresh, jwt.PortalAudience(ctx)); err != nil {
+		return 0, "", 0, authenticationV1.ErrorIncorrectRefreshToken("refresh token belongs to another portal or purpose")
 	}
 	if jwt.IsTokenExpired(claims) {
-		return 0, "", authenticationV1.ErrorIncorrectRefreshToken("refresh token is expired")
+		return 0, "", 0, authenticationV1.ErrorIncorrectRefreshToken("refresh token is expired")
 	}
 	userId, jti, err = jwt.ParseRefreshTokenClaims(claims)
 	if err != nil {
 		a.log.Errorf(ctx, "parse refresh token claims failed: [%s]", err)
-		return 0, "", authenticationV1.ErrorIncorrectRefreshToken("invalid refresh token")
+		return 0, "", 0, authenticationV1.ErrorIncorrectRefreshToken("invalid refresh token")
+	}
+	if a.refreshIdentity != nil {
+		audience, _, version, _ := jwt.ValidateSecurityClaims(claims, jwt.PurposeRefresh, jwt.PortalAudience(ctx))
+		if err := a.refreshIdentity.ValidateRefreshIdentity(ctx, userId, audience, version); err != nil {
+			return 0, "", 0, authenticationV1.ErrorIncorrectRefreshToken("account security state changed")
+		}
 	}
 
 	// 原子验证并吊销旧令牌对（Lua 脚本保证原子性）
 	var valid bool
 	if valid, err = a.userTokenCache.VerifyAndRevokeTokenPair(ctx, clientType, userId, jti, refreshToken); err != nil {
 		a.log.Errorf(ctx, "verify refresh token failed for user [%d]: [%s]", userId, err)
-		return 0, "", authenticationV1.ErrorServiceUnavailable("verify refresh token failed")
+		return 0, "", 0, authenticationV1.ErrorServiceUnavailable("verify refresh token failed")
 	}
 	if !valid {
 		a.log.Errorf(ctx, "invalid refresh token for user [%d]", userId)
-		return 0, "", authenticationV1.ErrorIncorrectRefreshToken("invalid refresh token")
+		return 0, "", 0, authenticationV1.ErrorIncorrectRefreshToken("invalid refresh token")
 	}
 
-	return userId, jti, nil
+	return userId, jti, securityVersion, nil
 }
 
 // GetAccessTokens 获取用户的所有访问令牌
@@ -665,6 +698,7 @@ func (a *Authenticator) getAuthenticator(clientType authenticationV1.ClientType)
 	case authenticationV1.ClientType_admin:
 		authenticator = a.AdminAuthenticator
 	case authenticationV1.ClientType_app:
+		authenticator = a.AdminAuthenticator
 	default:
 		a.log.Error(context.Background(), "invalid client type: [%v]", clientType)
 		return nil, authenticationV1.ErrorBadRequest("invalid client type")
@@ -717,6 +751,8 @@ func (a *Authenticator) newRefreshToken(
 		a.log.Error(context.Background(), "create refresh token claims failed: [%v]", err)
 		return "", authenticationV1.ErrorServiceUnavailable("create refresh token failed")
 	}
+	(*authClaims)["aud"], (*authClaims)["user_type"] = tokenPayload.GetAudience(), tokenPayload.GetUserType()
+	(*authClaims)["security_version"] = strconv.FormatUint(tokenPayload.GetSecurityVersion(), 10)
 
 	authenticator, err := a.getAuthenticator(clientType)
 	if err != nil {

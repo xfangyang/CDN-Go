@@ -971,6 +971,8 @@ func (x *ConfirmEnrollMethodResponse) GetCredentialId() string {
 // Disable / remove
 type DisableMFARequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	// R-AUTH-02: password AND the existing totp_code verifier are required.
+	CurrentPassword string `protobuf:"bytes,22,opt,name=current_password,json=currentPassword,proto3" json:"current_password,omitempty"`
 	// 指定凭证 id 或仅按方法禁用全部
 	CredentialId *string    `protobuf:"bytes,1,opt,name=credential_id,json=credentialId,proto3,oneof" json:"credential_id,omitempty"`
 	Method       *MFAMethod `protobuf:"varint,2,opt,name=method,proto3,enum=authentication.service.v1.MFAMethod,oneof" json:"method,omitempty"`
@@ -985,7 +987,7 @@ type DisableMFARequest struct {
 	Verifier isDisableMFARequest_Verifier `protobuf_oneof:"verifier"`
 	Reason   *string                      `protobuf:"bytes,20,opt,name=reason,proto3,oneof" json:"reason,omitempty"`
 	// 管理端重置：指定目标用户（不传=操作当前登录用户）。
-	// 仅平台管理员可指定他人，用于用户认证器丢失时的救援解绑（按 method 清空该用户全部因子）。
+	// R-AUTH-02: optional self ID only; removing another account's factor is forbidden.
 	UserId        *uint32 `protobuf:"varint,21,opt,name=user_id,json=userId,proto3,oneof" json:"user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1019,6 +1021,13 @@ func (x *DisableMFARequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use DisableMFARequest.ProtoReflect.Descriptor instead.
 func (*DisableMFARequest) Descriptor() ([]byte, []int) {
 	return file_authentication_service_v1_mfa_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *DisableMFARequest) GetCurrentPassword() string {
+	if x != nil {
+		return x.CurrentPassword
+	}
+	return ""
 }
 
 func (x *DisableMFARequest) GetCredentialId() string {
@@ -1644,10 +1653,12 @@ func (x *ListBackupCodesResponse) GetGeneratedAt() *timestamppb.Timestamp {
 
 // 撤销设备/凭证
 type RevokeMFADeviceRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	CredentialId  string                 `protobuf:"bytes,1,opt,name=credential_id,json=credentialId,proto3" json:"credential_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	CredentialId    string                 `protobuf:"bytes,1,opt,name=credential_id,json=credentialId,proto3" json:"credential_id,omitempty"`
+	CurrentPassword string                 `protobuf:"bytes,2,opt,name=current_password,json=currentPassword,proto3" json:"current_password,omitempty"`
+	TotpCode        string                 `protobuf:"bytes,3,opt,name=totp_code,json=totpCode,proto3" json:"totp_code,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *RevokeMFADeviceRequest) Reset() {
@@ -1683,6 +1694,20 @@ func (*RevokeMFADeviceRequest) Descriptor() ([]byte, []int) {
 func (x *RevokeMFADeviceRequest) GetCredentialId() string {
 	if x != nil {
 		return x.CredentialId
+	}
+	return ""
+}
+
+func (x *RevokeMFADeviceRequest) GetCurrentPassword() string {
+	if x != nil {
+		return x.CurrentPassword
+	}
+	return ""
+}
+
+func (x *RevokeMFADeviceRequest) GetTotpCode() string {
+	if x != nil {
+		return x.TotpCode
 	}
 	return ""
 }
@@ -1891,8 +1916,9 @@ const file_authentication_service_v1_mfa_proto_rawDesc = "" +
 	"\b_display\"\\\n" +
 	"\x1bConfirmEnrollMethodResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12#\n" +
-	"\rcredential_id\x18\x02 \x01(\tR\fcredentialId\"\xc4\x03\n" +
-	"\x11DisableMFARequest\x12(\n" +
+	"\rcredential_id\x18\x02 \x01(\tR\fcredentialId\"\xef\x03\n" +
+	"\x11DisableMFARequest\x12)\n" +
+	"\x10current_password\x18\x16 \x01(\tR\x0fcurrentPassword\x12(\n" +
 	"\rcredential_id\x18\x01 \x01(\tH\x01R\fcredentialId\x88\x01\x01\x12A\n" +
 	"\x06method\x18\x02 \x01(\x0e2$.authentication.service.v1.MFAMethodH\x02R\x06method\x88\x01\x01\x12\x1c\n" +
 	"\bpassword\x18\n" +
@@ -1950,9 +1976,11 @@ const file_authentication_service_v1_mfa_proto_rawDesc = "" +
 	"\x17ListBackupCodesResponse\x12\x1c\n" +
 	"\tremaining\x18\x01 \x01(\x05R\tremaining\x12B\n" +
 	"\fgenerated_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\vgeneratedAt\x88\x01\x01B\x0f\n" +
-	"\r_generated_at\"=\n" +
+	"\r_generated_at\"\x85\x01\n" +
 	"\x16RevokeMFADeviceRequest\x12#\n" +
-	"\rcredential_id\x18\x01 \x01(\tR\fcredentialId\"N\n" +
+	"\rcredential_id\x18\x01 \x01(\tR\fcredentialId\x12)\n" +
+	"\x10current_password\x18\x02 \x01(\tR\x0fcurrentPassword\x12\x1b\n" +
+	"\ttotp_code\x18\x03 \x01(\tR\btotpCode\"N\n" +
 	"\x0fSMSVerification\x12'\n" +
 	"\x0fverification_id\x18\x01 \x01(\tR\x0everificationId\x12\x12\n" +
 	"\x04code\x18\x02 \x01(\tR\x04code\"\xd0\x01\n" +

@@ -134,6 +134,20 @@ func (_c *UserCreate) SetNillableTenantID(v *uint32) *UserCreate {
 	return _c
 }
 
+// SetUserType sets the "user_type" field.
+func (_c *UserCreate) SetUserType(v string) *UserCreate {
+	_c.mutation.SetUserType(v)
+	return _c
+}
+
+// SetNillableUserType sets the "user_type" field if the given value is not nil.
+func (_c *UserCreate) SetNillableUserType(v *string) *UserCreate {
+	if v != nil {
+		_c.SetUserType(*v)
+	}
+	return _c
+}
+
 // SetUsername sets the "username" field.
 func (_c *UserCreate) SetUsername(v string) *UserCreate {
 	_c.mutation.SetUsername(v)
@@ -391,6 +405,10 @@ func (_c *UserCreate) defaults() error {
 		v := user.DefaultTenantID
 		_c.mutation.SetTenantID(v)
 	}
+	if _, ok := _c.mutation.UserType(); !ok {
+		v := user.DefaultUserType
+		_c.mutation.SetUserType(v)
+	}
 	if _, ok := _c.mutation.Mobile(); !ok {
 		v := user.DefaultMobile
 		_c.mutation.SetMobile(v)
@@ -420,6 +438,14 @@ func (_c *UserCreate) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *UserCreate) check() error {
+	if _, ok := _c.mutation.UserType(); !ok {
+		return &ValidationError{Name: "user_type", err: errors.New(`ent: missing required field "User.user_type"`)}
+	}
+	if v, ok := _c.mutation.UserType(); ok {
+		if err := user.UserTypeValidator(v); err != nil {
+			return &ValidationError{Name: "user_type", err: fmt.Errorf(`ent: validator failed for field "User.user_type": %w`, err)}
+		}
+	}
 	if v, ok := _c.mutation.Username(); ok {
 		if err := user.UsernameValidator(v); err != nil {
 			return &ValidationError{Name: "username", err: fmt.Errorf(`ent: validator failed for field "User.username": %w`, err)}
@@ -524,6 +550,10 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.TenantID(); ok {
 		_spec.SetField(user.FieldTenantID, field.TypeUint32, value)
 		_node.TenantID = &value
+	}
+	if value, ok := _c.mutation.UserType(); ok {
+		_spec.SetField(user.FieldUserType, field.TypeString, value)
+		_node.UserType = value
 	}
 	if value, ok := _c.mutation.Username(); ok {
 		_spec.SetField(user.FieldUsername, field.TypeString, value)
@@ -760,6 +790,18 @@ func (u *UserUpsert) UpdateRemark() *UserUpsert {
 // ClearRemark clears the value of the "remark" field.
 func (u *UserUpsert) ClearRemark() *UserUpsert {
 	u.SetNull(user.FieldRemark)
+	return u
+}
+
+// SetUserType sets the "user_type" field.
+func (u *UserUpsert) SetUserType(v string) *UserUpsert {
+	u.Set(user.FieldUserType, v)
+	return u
+}
+
+// UpdateUserType sets the "user_type" field to the value that was provided on create.
+func (u *UserUpsert) UpdateUserType() *UserUpsert {
+	u.SetExcluded(user.FieldUserType)
 	return u
 }
 
@@ -1216,6 +1258,20 @@ func (u *UserUpsertOne) UpdateRemark() *UserUpsertOne {
 func (u *UserUpsertOne) ClearRemark() *UserUpsertOne {
 	return u.Update(func(s *UserUpsert) {
 		s.ClearRemark()
+	})
+}
+
+// SetUserType sets the "user_type" field.
+func (u *UserUpsertOne) SetUserType(v string) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.SetUserType(v)
+	})
+}
+
+// UpdateUserType sets the "user_type" field to the value that was provided on create.
+func (u *UserUpsertOne) UpdateUserType() *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateUserType()
 	})
 }
 
@@ -1880,6 +1936,20 @@ func (u *UserUpsertBulk) UpdateRemark() *UserUpsertBulk {
 func (u *UserUpsertBulk) ClearRemark() *UserUpsertBulk {
 	return u.Update(func(s *UserUpsert) {
 		s.ClearRemark()
+	})
+}
+
+// SetUserType sets the "user_type" field.
+func (u *UserUpsertBulk) SetUserType(v string) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.SetUserType(v)
+	})
+}
+
+// UpdateUserType sets the "user_type" field to the value that was provided on create.
+func (u *UserUpsertBulk) UpdateUserType() *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateUserType()
 	})
 }
 

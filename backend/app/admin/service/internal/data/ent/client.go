@@ -12,6 +12,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/migrate"
 
 	"cdn-go/app/admin/service/internal/data/ent/accesskey"
+	"cdn-go/app/admin/service/internal/data/ent/accountsecurity"
 	"cdn-go/app/admin/service/internal/data/ent/api"
 	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/dataaccessauditlog"
@@ -76,6 +77,8 @@ type Client struct {
 	Schema *migrate.Schema
 	// AccessKey is the client for interacting with the AccessKey builders.
 	AccessKey *AccessKeyClient
+	// AccountSecurity is the client for interacting with the AccountSecurity builders.
+	AccountSecurity *AccountSecurityClient
 	// Api is the client for interacting with the Api builders.
 	Api *APIClient
 	// ApiAuditLog is the client for interacting with the ApiAuditLog builders.
@@ -184,6 +187,7 @@ func NewClient(opts ...Option) *Client {
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.AccessKey = NewAccessKeyClient(c.config)
+	c.AccountSecurity = NewAccountSecurityClient(c.config)
 	c.Api = NewAPIClient(c.config)
 	c.ApiAuditLog = NewApiAuditLogClient(c.config)
 	c.DataAccessAuditLog = NewDataAccessAuditLogClient(c.config)
@@ -325,6 +329,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ctx:                      ctx,
 		config:                   cfg,
 		AccessKey:                NewAccessKeyClient(cfg),
+		AccountSecurity:          NewAccountSecurityClient(cfg),
 		Api:                      NewAPIClient(cfg),
 		ApiAuditLog:              NewApiAuditLogClient(cfg),
 		DataAccessAuditLog:       NewDataAccessAuditLogClient(cfg),
@@ -393,6 +398,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ctx:                      ctx,
 		config:                   cfg,
 		AccessKey:                NewAccessKeyClient(cfg),
+		AccountSecurity:          NewAccountSecurityClient(cfg),
 		Api:                      NewAPIClient(cfg),
 		ApiAuditLog:              NewApiAuditLogClient(cfg),
 		DataAccessAuditLog:       NewDataAccessAuditLogClient(cfg),
@@ -470,10 +476,10 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.AccessKey, c.Api, c.ApiAuditLog, c.DataAccessAuditLog, c.DictEntry,
-		c.DictEntryI18n, c.DictType, c.File, c.IdempotencyRecord, c.InternalMessage,
-		c.InternalMessageCategory, c.InternalMessageRecipient, c.Language,
-		c.LoginAuditLog, c.LoginPolicy, c.Membership, c.MembershipOrgUnit,
+		c.AccessKey, c.AccountSecurity, c.Api, c.ApiAuditLog, c.DataAccessAuditLog,
+		c.DictEntry, c.DictEntryI18n, c.DictType, c.File, c.IdempotencyRecord,
+		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
+		c.Language, c.LoginAuditLog, c.LoginPolicy, c.Membership, c.MembershipOrgUnit,
 		c.MembershipPosition, c.MembershipRole, c.Menu, c.NotificationChannel,
 		c.NotificationDelivery, c.NotificationRule, c.OperationAuditLog, c.OrgUnit,
 		c.Permission, c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup,
@@ -490,10 +496,10 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.AccessKey, c.Api, c.ApiAuditLog, c.DataAccessAuditLog, c.DictEntry,
-		c.DictEntryI18n, c.DictType, c.File, c.IdempotencyRecord, c.InternalMessage,
-		c.InternalMessageCategory, c.InternalMessageRecipient, c.Language,
-		c.LoginAuditLog, c.LoginPolicy, c.Membership, c.MembershipOrgUnit,
+		c.AccessKey, c.AccountSecurity, c.Api, c.ApiAuditLog, c.DataAccessAuditLog,
+		c.DictEntry, c.DictEntryI18n, c.DictType, c.File, c.IdempotencyRecord,
+		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
+		c.Language, c.LoginAuditLog, c.LoginPolicy, c.Membership, c.MembershipOrgUnit,
 		c.MembershipPosition, c.MembershipRole, c.Menu, c.NotificationChannel,
 		c.NotificationDelivery, c.NotificationRule, c.OperationAuditLog, c.OrgUnit,
 		c.Permission, c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup,
@@ -511,6 +517,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
 	case *AccessKeyMutation:
 		return c.AccessKey.mutate(ctx, m)
+	case *AccountSecurityMutation:
+		return c.AccountSecurity.mutate(ctx, m)
 	case *APIMutation:
 		return c.Api.mutate(ctx, m)
 	case *ApiAuditLogMutation:
@@ -743,6 +751,139 @@ func (c *AccessKeyClient) mutate(ctx context.Context, m *AccessKeyMutation) (Val
 		return (&AccessKeyDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown AccessKey mutation op: %q", m.Op())
+	}
+}
+
+// AccountSecurityClient is a client for the AccountSecurity schema.
+type AccountSecurityClient struct {
+	config
+}
+
+// NewAccountSecurityClient returns a client for the AccountSecurity from the given config.
+func NewAccountSecurityClient(c config) *AccountSecurityClient {
+	return &AccountSecurityClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `accountsecurity.Hooks(f(g(h())))`.
+func (c *AccountSecurityClient) Use(hooks ...Hook) {
+	c.hooks.AccountSecurity = append(c.hooks.AccountSecurity, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `accountsecurity.Intercept(f(g(h())))`.
+func (c *AccountSecurityClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AccountSecurity = append(c.inters.AccountSecurity, interceptors...)
+}
+
+// Create returns a builder for creating a AccountSecurity entity.
+func (c *AccountSecurityClient) Create() *AccountSecurityCreate {
+	mutation := newAccountSecurityMutation(c.config, OpCreate)
+	return &AccountSecurityCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AccountSecurity entities.
+func (c *AccountSecurityClient) CreateBulk(builders ...*AccountSecurityCreate) *AccountSecurityCreateBulk {
+	return &AccountSecurityCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AccountSecurityClient) MapCreateBulk(slice any, setFunc func(*AccountSecurityCreate, int)) *AccountSecurityCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AccountSecurityCreateBulk{err: fmt.Errorf("calling to AccountSecurityClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AccountSecurityCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AccountSecurityCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AccountSecurity.
+func (c *AccountSecurityClient) Update() *AccountSecurityUpdate {
+	mutation := newAccountSecurityMutation(c.config, OpUpdate)
+	return &AccountSecurityUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AccountSecurityClient) UpdateOne(_m *AccountSecurity) *AccountSecurityUpdateOne {
+	mutation := newAccountSecurityMutation(c.config, OpUpdateOne, withAccountSecurity(_m))
+	return &AccountSecurityUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AccountSecurityClient) UpdateOneID(id uint64) *AccountSecurityUpdateOne {
+	mutation := newAccountSecurityMutation(c.config, OpUpdateOne, withAccountSecurityID(id))
+	return &AccountSecurityUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AccountSecurity.
+func (c *AccountSecurityClient) Delete() *AccountSecurityDelete {
+	mutation := newAccountSecurityMutation(c.config, OpDelete)
+	return &AccountSecurityDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AccountSecurityClient) DeleteOne(_m *AccountSecurity) *AccountSecurityDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AccountSecurityClient) DeleteOneID(id uint64) *AccountSecurityDeleteOne {
+	builder := c.Delete().Where(accountsecurity.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AccountSecurityDeleteOne{builder}
+}
+
+// Query returns a query builder for AccountSecurity.
+func (c *AccountSecurityClient) Query() *AccountSecurityQuery {
+	return &AccountSecurityQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAccountSecurity},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AccountSecurity entity by its id.
+func (c *AccountSecurityClient) Get(ctx context.Context, id uint64) (*AccountSecurity, error) {
+	return c.Query().Where(accountsecurity.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AccountSecurityClient) GetX(ctx context.Context, id uint64) *AccountSecurity {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *AccountSecurityClient) Hooks() []Hook {
+	return c.hooks.AccountSecurity
+}
+
+// Interceptors returns the client interceptors.
+func (c *AccountSecurityClient) Interceptors() []Interceptor {
+	return c.inters.AccountSecurity
+}
+
+func (c *AccountSecurityClient) mutate(ctx context.Context, m *AccountSecurityMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AccountSecurityCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AccountSecurityUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AccountSecurityUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AccountSecurityDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AccountSecurity mutation op: %q", m.Op())
 	}
 }
 
@@ -7420,25 +7561,25 @@ func (c *UserRoleClient) mutate(ctx context.Context, m *UserRoleMutation) (Value
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		AccessKey, Api, ApiAuditLog, DataAccessAuditLog, DictEntry, DictEntryI18n,
-		DictType, File, IdempotencyRecord, InternalMessage, InternalMessageCategory,
-		InternalMessageRecipient, Language, LoginAuditLog, LoginPolicy, Membership,
-		MembershipOrgUnit, MembershipPosition, MembershipRole, Menu,
-		NotificationChannel, NotificationDelivery, NotificationRule, OperationAuditLog,
-		OrgUnit, Permission, PermissionApi, PermissionAuditLog, PermissionGroup,
-		PermissionMenu, PermissionPolicy, Plan, PlanModule, PlanQuota,
+		AccessKey, AccountSecurity, Api, ApiAuditLog, DataAccessAuditLog, DictEntry,
+		DictEntryI18n, DictType, File, IdempotencyRecord, InternalMessage,
+		InternalMessageCategory, InternalMessageRecipient, Language, LoginAuditLog,
+		LoginPolicy, Membership, MembershipOrgUnit, MembershipPosition, MembershipRole,
+		Menu, NotificationChannel, NotificationDelivery, NotificationRule,
+		OperationAuditLog, OrgUnit, Permission, PermissionApi, PermissionAuditLog,
+		PermissionGroup, PermissionMenu, PermissionPolicy, Plan, PlanModule, PlanQuota,
 		PolicyEvaluationLog, Position, Role, RoleFieldPermission, RoleMetadata,
 		RoleOrgUnit, RolePermission, SysConfig, Tenant, User, UserCredential,
 		UserMfaFactor, UserOrgUnit, UserPosition, UserRole []ent.Hook
 	}
 	inters struct {
-		AccessKey, Api, ApiAuditLog, DataAccessAuditLog, DictEntry, DictEntryI18n,
-		DictType, File, IdempotencyRecord, InternalMessage, InternalMessageCategory,
-		InternalMessageRecipient, Language, LoginAuditLog, LoginPolicy, Membership,
-		MembershipOrgUnit, MembershipPosition, MembershipRole, Menu,
-		NotificationChannel, NotificationDelivery, NotificationRule, OperationAuditLog,
-		OrgUnit, Permission, PermissionApi, PermissionAuditLog, PermissionGroup,
-		PermissionMenu, PermissionPolicy, Plan, PlanModule, PlanQuota,
+		AccessKey, AccountSecurity, Api, ApiAuditLog, DataAccessAuditLog, DictEntry,
+		DictEntryI18n, DictType, File, IdempotencyRecord, InternalMessage,
+		InternalMessageCategory, InternalMessageRecipient, Language, LoginAuditLog,
+		LoginPolicy, Membership, MembershipOrgUnit, MembershipPosition, MembershipRole,
+		Menu, NotificationChannel, NotificationDelivery, NotificationRule,
+		OperationAuditLog, OrgUnit, Permission, PermissionApi, PermissionAuditLog,
+		PermissionGroup, PermissionMenu, PermissionPolicy, Plan, PlanModule, PlanQuota,
 		PolicyEvaluationLog, Position, Role, RoleFieldPermission, RoleMetadata,
 		RoleOrgUnit, RolePermission, SysConfig, Tenant, User, UserCredential,
 		UserMfaFactor, UserOrgUnit, UserPosition, UserRole []ent.Interceptor

@@ -1,0 +1,83 @@
+<script setup lang="ts">
+import { ref } from 'vue';
+import { useRouter } from 'vue-router';
+
+import { Page } from '@vben/common-ui';
+
+import { useVbenForm } from '#/adapter/form';
+import { useUserMfa } from '#/api';
+import { $t } from '#/locales';
+import { useUserAuth } from '#/stores/auth';
+
+const auth = useUserAuth();
+const router = useRouter();
+const mutation = useUserMfa();
+const error = ref('');
+const [MfaForm, form] = useVbenForm({
+  showDefaultActions: false,
+  schema: [
+    {
+      fieldName: 'code',
+      component: 'Input',
+      label: $t('account.totp'),
+      rules: 'required',
+      componentProps: {
+        maxlength: 6,
+        autocomplete: 'one-time-code',
+        'data-testid': 'user-mfa-code',
+      },
+    },
+  ],
+});
+async function submit() {
+  const validation = await form.validate();
+  if (!validation.valid) return;
+  error.value = '';
+  try {
+    const values = await form.getValues();
+    const result = await mutation.mutateAsync({
+      operationId: auth.mfaOperation,
+      totpCode: values.code,
+    });
+    await form.resetForm();
+    await router.replace(auth.accept(result));
+  } catch (error_) {
+    error.value =
+      error_ instanceof Error ? error_.message : $t('account.failed');
+  }
+}
+async function cancel() {
+  auth.clear();
+  await router.replace('/auth/login');
+}
+</script>
+<template>
+  <Page auto-content-height>
+    <a-card
+      class="mx-auto mt-12 max-w-lg"
+      :title="$t('account.mfa')"
+      data-testid="user-mfa"
+    >
+      <a-alert
+        v-if="error"
+        type="error"
+        :message="error"
+        data-testid="user-auth-error"
+      />
+      <MfaForm />
+      <a-space>
+        <a-button
+          type="primary"
+          :loading="mutation.isPending.value"
+          data-testid="user-mfa-submit"
+          @click="submit"
+        >
+          {{ $t('account.verify') }}
+        </a-button>
+        <a-button @click="cancel">
+          {{ $t('account.back') }}
+        </a-button>
+      </a-space>
+    </a-card>
+  </Page>
+</template>

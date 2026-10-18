@@ -92,6 +92,7 @@ openapi:
 ts:
 	cd api && \
 	buf generate --template buf.vue-vben.admin.typescript.gen.yaml && \
+	buf generate --template buf.vue-vben.user.typescript.gen.yaml && \
 	buf generate --template buf.vue-vben.license.typescript.gen.yaml
 
 # Build delivery binaries with all three production portals.
