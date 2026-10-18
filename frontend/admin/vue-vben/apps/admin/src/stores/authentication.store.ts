@@ -20,9 +20,11 @@ import {
 import { $t } from '#/locales';
 import { queryClient } from '#/plugins/vue-query';
 import { router } from '#/router';
+import { adminPermissionHome } from '#/router/permission-home';
 import { setCaptchaHeaders } from '#/transport/rest';
 import { globalSSEClient } from '#/transport/sse';
 import { encryptPassword } from '#/utils';
+import { safeCdnRequestError } from '#/utils/request-error';
 
 type RefreshTokenFunc = () => Promise<string> | string;
 
@@ -169,6 +171,7 @@ export const useAuthStore = defineStore('auth', () => {
     if (!userInfo) {
       throw new Error($t('authentication.loginFailedDesc'));
     }
+    userInfo.homePath = adminPermissionHome(fetchAccessCodeResult.codes ?? []);
 
     userStore.setUserInfo(userInfo);
     accessStore.setAccessCodes(fetchAccessCodeResult.codes ?? []);
@@ -237,8 +240,11 @@ export const useAuthStore = defineStore('auth', () => {
       if (accessStore.accessToken !== null && accessStore.accessToken !== '') {
         await logoutMutation.execute(undefined);
       }
-    } catch {
-      // 忽略错误
+    } catch (error) {
+      console.warn(
+        'Logout request failed; clearing the local session',
+        safeCdnRequestError(error),
+      );
     }
 
     await _doLogout(redirect);
@@ -308,7 +314,7 @@ export const useAuthStore = defineStore('auth', () => {
 
       return newAccessToken ?? '';
     } catch (error) {
-      console.error('刷新 access token 失败', error);
+      console.error('刷新 access token 失败', safeCdnRequestError(error));
       await reauthenticate();
       return '';
     }
@@ -357,7 +363,7 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       return (await fetchUserProfile()) as unknown as UserInfo;
     } catch (error) {
-      console.error('fetchUserInfo failed:', error);
+      console.error('fetchUserInfo failed:', safeCdnRequestError(error));
       await _doLogout();
       return null;
     }
@@ -434,7 +440,7 @@ export const useAuthStore = defineStore('auth', () => {
         // 尝试刷新 access token
         await refreshCallback?.();
       } catch (error) {
-        console.error('refreshToken 定时刷新失败', error);
+        console.error('refreshToken 定时刷新失败', safeCdnRequestError(error));
       } finally {
         if (refreshCallback) {
           const next = computeNextInterval();
@@ -478,6 +484,9 @@ export const useAuthStore = defineStore('auth', () => {
         );
         return false;
       }
+      fetchUserInfoResult.homePath = adminPermissionHome(
+        fetchAccessCodeResult.codes ?? [],
+      );
       userStore.setUserInfo(fetchUserInfoResult);
 
       const roles = fetchUserInfoResult

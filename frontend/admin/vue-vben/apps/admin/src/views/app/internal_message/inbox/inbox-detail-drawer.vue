@@ -6,6 +6,7 @@ import type {
 
 import { computed, ref } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { useVbenDrawer } from '@vben/common-ui';
 import { useUserStore } from '@vben/stores';
 import { formatDateTime } from '@vben/utils';
@@ -22,6 +23,7 @@ import {
 import { $t } from '#/locales';
 
 const userStore = useUserStore();
+const { hasAccessByCodes } = useAccess();
 const { mutateAsync: markNotificationAsRead } = useMarkNotificationAsRead();
 
 const loading = ref(false);
@@ -80,6 +82,7 @@ async function loadDetail() {
     const recipientId = row.value?.id;
     if (
       userId &&
+      hasAccessByCodes(['internal-message:create']) &&
       recipientId !== null &&
       recipientId !== undefined &&
       row.value?.status !== 'READ'

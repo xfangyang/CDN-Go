@@ -289,7 +289,7 @@ watch(
   <a-space direction="vertical" v-bind="{ ...$attrs }">
     <a-space>
       <div>{{ props.title }}</div>
-      <a-dropdown>
+      <a-dropdown v-if="props.toolbar">
         <a-button type="link" :icon="h(LucideEllipsisVertical)" />
         <template #overlay>
           <a-menu @click="handleMenuClick">
@@ -304,7 +304,7 @@ watch(
       </a-dropdown>
     </a-space>
     <a-tree
-      checkable
+      :checkable="props.checkable"
       v-bind="bindProps"
       v-model:expanded-keys="expandedKeys"
       v-model:selected-keys="selectedKeys"

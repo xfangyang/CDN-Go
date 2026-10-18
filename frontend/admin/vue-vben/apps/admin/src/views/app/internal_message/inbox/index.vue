@@ -232,6 +232,7 @@ async function handleDelete(row: any) {
         <a-button type="link" :icon="h(LucideEye)" @click="handleView(row)" />
         <a-button
           v-if="row.status !== 'READ'"
+          v-access:code="['internal-message:create']"
           type="link"
           :icon="h(LucideCheck)"
           @click="handleMarkAsRead(row)"
@@ -246,7 +247,12 @@ async function handleDelete(row: any) {
           "
           @confirm="handleDelete(row)"
         >
-          <a-button danger type="link" :icon="h(LucideTrash2)" />
+          <a-button
+            danger
+            type="link"
+            :icon="h(LucideTrash2)"
+            v-access:code="['internal-message:create']"
+          />
         </a-popconfirm>
       </template>
     </Grid>

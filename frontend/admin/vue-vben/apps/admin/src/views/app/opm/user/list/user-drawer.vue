@@ -23,6 +23,7 @@ import {
   type identityservicev1_Position as Position,
 } from '#/api';
 import { parseResourceHiddenFields } from '#/utils';
+import { safeCdnRequestError } from '#/utils/request-error';
 
 const { mutateAsync: createUser } = useCreateUser();
 const { mutateAsync: updateUser } = useUpdateUser();
@@ -105,7 +106,13 @@ const [BaseForm, baseFormApi] = useVbenForm({
             }),
           );
 
-          return result.items;
+          return result.items?.filter(
+            (item) =>
+              item.type === 'SYSTEM' &&
+              item.code !== 'platform:admin' &&
+              item.code !== 'cdn_customer' &&
+              item.code !== 'sys:machine',
+          );
         },
       },
     },
@@ -303,7 +310,8 @@ const [Drawer, drawerApi] = useVbenDrawer({
           ? $t('ui.notification.create_success')
           : $t('ui.notification.update_success'),
       });
-    } catch {
+    } catch (error) {
+      console.error(safeCdnRequestError(error));
       notification.error({
         message: data.value?.create
           ? $t('ui.notification.create_failed')

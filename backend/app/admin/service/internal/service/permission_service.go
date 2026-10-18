@@ -512,6 +512,9 @@ func (s *PermissionService) syncPermissions(ctx context.Context, reset bool) err
 	if err = s.syncSystemRoutePermissions(ctx); err != nil {
 		return err
 	}
+	if err = s.roleRepo.ReconcileBuiltinRolePermissions(ctx, s.routePolicy); err != nil {
+		return err
+	}
 	if reset {
 		return s.authorizer.ResetPolicies(ctx)
 	}

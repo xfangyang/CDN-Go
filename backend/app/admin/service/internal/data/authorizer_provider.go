@@ -16,6 +16,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/permission"
 	"cdn-go/app/admin/service/internal/data/ent/rolepermission"
 
+	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/pkg/authorizer"
 	"cdn-go/pkg/constants"
 	appViewer "cdn-go/pkg/entgo/viewer"
@@ -169,6 +170,13 @@ func (r activeAuthorizerRoles) GetRolePermissionApiIDs(ctx context.Context, role
 	if r.registry == nil {
 		return nil, fmt.Errorf("authorization route registry is required")
 	}
+	current, err := r.entClient.Client().Role.Get(ctx, roleID)
+	if err != nil {
+		return nil, err
+	}
+	codes = slices.DeleteFunc(codes, func(code string) bool {
+		return current.Code == nil || !biz.PermissionAllowedForRole(*current.Code, code)
+	})
 	apis, err := r.entClient.Client().Api.Query().Where(api.StatusEQ(api.StatusOn)).All(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("list enabled APIs: %w", err)

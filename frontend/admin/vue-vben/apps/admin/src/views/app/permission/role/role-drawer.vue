@@ -12,20 +12,27 @@ import {
   buildPermissionTree,
   fetchListPermissionGroups,
   fetchListPermissions,
+  fetchRole,
   PaginationQuery,
   statusList,
   useCreateRole,
   useUpdateRole,
 } from '#/api';
 import { deepClone, filterNumbers } from '#/utils';
+import { safeCdnRequestError } from '#/utils/request-error';
 
-import { roleFormValues } from './role-form';
+import { changedRoleValues, isFixedRole, roleFormValues } from './role-form';
 
 const { mutateAsync: createRole } = useCreateRole();
 const { mutateAsync: updateRole } = useUpdateRole();
 
 const data = ref();
 const groups = ref<PermissionGroup[]>([]);
+const ready = ref(false);
+const error = ref('');
+const policyReadOnly = computed(
+  () => !data.value?.create && isFixedRole(data.value?.row?.code),
+);
 
 const getTitle = computed(() =>
   data.value?.create
@@ -137,6 +144,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
   },
 
   async onConfirm() {
+    if (!ready.value) return;
     // 校验输入的数据
     const validate = await baseFormApi.validate();
     if (!validate.valid) {
@@ -148,7 +156,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
     // 获取表单数据
     const values = await baseFormApi.getValues();
     // @ts-ignore JSON.stringify
-    const finalValues = roleFormValues(deepClone(values));
+    let finalValues = roleFormValues(deepClone(values), policyReadOnly.value);
 
     if (
       finalValues.permissions !== null &&
@@ -156,6 +164,13 @@ const [Drawer, drawerApi] = useVbenDrawer({
       finalValues.permissions.length > 0
     ) {
       finalValues.permissions = filterNumbers(values.permissions);
+    }
+
+    if (!data.value?.create) {
+      finalValues = changedRoleValues(
+        finalValues,
+        roleFormValues(data.value.row, policyReadOnly.value),
+      );
     }
 
     try {
@@ -168,28 +183,57 @@ const [Drawer, drawerApi] = useVbenDrawer({
           ? $t('ui.notification.create_success')
           : $t('ui.notification.update_success'),
       });
-    } catch {
+      drawerApi.close();
+    } catch (error_) {
+      console.error(safeCdnRequestError(error_));
+      error.value =
+        error_ instanceof Error ? error_.message : $t('rolePolicy.failed');
       notification.error({
         message: data.value?.create
           ? $t('ui.notification.create_failed')
           : $t('ui.notification.update_failed'),
       });
     } finally {
-      drawerApi.close();
       setLoading(false);
     }
   },
 
-  onOpenChange(isOpen) {
+  async onOpenChange(isOpen) {
     if (isOpen) {
       // 获取传入的数据
       data.value = drawerApi.getData<Record<string, any>>();
-
-      // R-AUTH-09: only editable permission-point role fields enter the form.
-      baseFormApi.setValues(roleFormValues(data.value?.row ?? {}));
-
-      // setLoading(true);
-      setLoading(false);
+      ready.value = false;
+      error.value = '';
+      setLoading(true);
+      try {
+        await baseFormApi.resetForm();
+        if (!data.value.create)
+          data.value.row = await fetchRole(data.value.row.id);
+        await baseFormApi.updateSchema([
+          {
+            fieldName: 'code',
+            componentProps: { disabled: policyReadOnly.value },
+          },
+          {
+            fieldName: 'status',
+            componentProps: { disabled: policyReadOnly.value },
+          },
+          {
+            fieldName: 'permissions',
+            componentProps: {
+              disabled: policyReadOnly.value,
+              toolbar: !policyReadOnly.value,
+            },
+          },
+        ]);
+        await baseFormApi.setValues(roleFormValues(data.value?.row ?? {}));
+        ready.value = true;
+      } catch (error_) {
+        console.error(safeCdnRequestError(error_));
+        error.value = $t('rolePolicy.failed');
+      } finally {
+        setLoading(false);
+      }
     }
   },
 });
@@ -201,6 +245,24 @@ function setLoading(loading: boolean) {
 
 <template>
   <Drawer :title="getTitle">
-    <BaseForm />
+    <a-alert
+      v-if="error"
+      type="error"
+      :message="error"
+      data-testid="role-form-error"
+    />
+    <a-alert
+      v-if="policyReadOnly"
+      type="info"
+      :message="$t('rolePolicy.readOnly')"
+      data-testid="role-policy-readonly"
+    />
+    <a-alert
+      v-if="!ready && !error"
+      type="info"
+      :message="$t('rolePolicy.loading')"
+      data-testid="role-form-loading"
+    />
+    <BaseForm v-show="ready" />
   </Drawer>
 </template>

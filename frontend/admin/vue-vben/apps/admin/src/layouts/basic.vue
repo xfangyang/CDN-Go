@@ -3,6 +3,7 @@ import type { NotificationItem } from '@vben/layouts';
 
 import { computed, onUnmounted, ref, watch } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { AuthenticationLoginExpiredModal } from '@vben/common-ui';
 import { useWatermark } from '@vben/hooks';
 import { LucideInbox, LucideUserRoundPen } from '@vben/icons';
@@ -28,11 +29,19 @@ import { $t } from '#/locales';
 import { router } from '#/router';
 import { useAuthStore } from '#/stores';
 import { globalSSEClient, SSE_EVENT } from '#/transport/sse';
+import { safeCdnRequestError } from '#/utils/request-error';
 import LoginForm from '#/views/_core/authentication/login.vue';
 
 const userStore = useUserStore();
 const authStore = useAuthStore();
 const accessStore = useAccessStore();
+const { hasAccessByCodes } = useAccess();
+const canReadMessages = computed(() =>
+  hasAccessByCodes(['internal-message:view']),
+);
+const canWriteMessages = computed(() =>
+  hasAccessByCodes(['internal-message:create']),
+);
 const { mutateAsync: markNotificationAsRead } = useMarkNotificationAsRead();
 
 const notifications = ref<NotificationItem[]>([]);
@@ -49,11 +58,15 @@ const menus = computed(() => [
     icon: LucideUserRoundPen,
     text: $t('menu.profile.settings'),
   },
-  {
-    handler: () => router.push('/internal-message/inbox'),
-    icon: LucideInbox,
-    text: $t('menu.profile.internalMessage'),
-  },
+  ...(canReadMessages.value
+    ? [
+        {
+          handler: () => router.push('/internal-message/inbox'),
+          icon: LucideInbox,
+          text: $t('menu.profile.internalMessage'),
+        },
+      ]
+    : []),
 ]);
 
 const avatar = computed(() => {
@@ -64,6 +77,8 @@ const avatar = computed(() => {
  * 重载用户收件箱列表
  */
 async function reloadMessages() {
+  // The header widget includes write actions; readers use the read-only inbox page. / 只读账号不触发写操作组件。
+  if (!canReadMessages.value || !canWriteMessages.value) return;
   const resp = await fetchListUserInbox(
     new PaginationQuery({
       paging: {
@@ -135,7 +150,7 @@ function handleNoticeClear() {
  * @param item
  */
 async function handleMarkAsRead(item: NotificationItem) {
-  if (item.isRead) {
+  if (item.isRead || !canWriteMessages.value) {
     return;
   }
 
@@ -165,6 +180,7 @@ async function handleMarkAsRead(item: NotificationItem) {
  * 全部通知标识为已读
  */
 async function handleMakeAll() {
+  if (!canWriteMessages.value) return;
   if (!notifications.value.some((item) => !item.isRead)) {
     return;
   }
@@ -222,7 +238,9 @@ function initSseClient() {
 }
 
 initSseClient();
-reloadMessages();
+void reloadMessages().catch((error) =>
+  console.warn('Could not load notifications', safeCdnRequestError(error)),
+);
 
 // 必须在卸载时注销 SSE 监听器，否则 globalSSEClient.handlers 会持续累加：
 // basicLayout 在登录态切换（登出再登入、登录过期 modal 流程）时会被反复挂载，
@@ -262,6 +280,7 @@ watch(
     </template>
     <template #notification>
       <Notification
+        v-if="canReadMessages && canWriteMessages"
         :dot="showDot"
         :notifications="notifications"
         @clear="handleNoticeClear"

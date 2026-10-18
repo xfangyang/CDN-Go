@@ -180,7 +180,12 @@ async function handleDelete(row: any) {
   <Page auto-content-height>
     <Grid :table-title="$t('menu.internalMessage.internalMessageCategory')">
       <template #toolbar-tools>
-        <a-button class="mr-2" type="primary" @click="handleCreate">
+        <a-button
+          class="mr-2"
+          type="primary"
+          v-access:code="['internal-message:create']"
+          @click="handleCreate"
+        >
           {{ $t('page.internalMessageCategory.button.create') }}
         </a-button>
         <TableExportButton
@@ -199,6 +204,7 @@ async function handleDelete(row: any) {
           type="link"
           :icon="h(LucideFilePenLine)"
           @click.stop="handleEdit(row)"
+          v-access:code="['internal-message:edit']"
         />
         <a-popconfirm
           :cancel-text="$t('ui.button.cancel')"
@@ -210,7 +216,12 @@ async function handleDelete(row: any) {
           "
           @confirm="handleDelete(row)"
         >
-          <a-button danger type="link" :icon="h(LucideTrash2)" />
+          <a-button
+            danger
+            type="link"
+            :icon="h(LucideTrash2)"
+            v-access:code="['internal-message:delete']"
+          />
         </a-popconfirm>
       </template>
     </Grid>

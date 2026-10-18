@@ -51,6 +51,10 @@ export function useGetRole(
   });
 }
 
+export async function fetchRole(id: number) {
+  return apiClient.roleService.Get({ id });
+}
+
 export function useCreateRole(
   options?: UseMutationOptions<object, Error, Record<string, any>>,
 ) {

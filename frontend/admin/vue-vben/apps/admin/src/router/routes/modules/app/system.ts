@@ -8,13 +8,13 @@ const system: RouteRecordRaw[] = [
     path: '/system',
     name: 'System',
     component: BasicLayout,
-    redirect: '/system/dict',
+    redirect: '/system/files',
     meta: {
       order: 2005,
       icon: 'lucide:settings',
       title: $t('menu.system.moduleName'),
       keepAlive: true,
-      authority: ['sys:platform_admin', 'sys:tenant_manager'],
+      authority: ['sys:platform_admin', 'file:view', 'server-monitor:view'],
     },
     children: [
       {
@@ -36,7 +36,7 @@ const system: RouteRecordRaw[] = [
           order: 4,
           icon: 'lucide:file-search',
           title: $t('menu.system.file'),
-          authority: ['sys:platform_admin', 'sys:tenant_manager'],
+          authority: ['file:view'],
         },
         component: () => import('#/views/app/system/file/index.vue'),
       },
@@ -84,7 +84,7 @@ const system: RouteRecordRaw[] = [
           order: 9,
           icon: 'lucide:activity',
           title: $t('menu.system.serverMonitor'),
-          authority: ['sys:platform_admin'],
+          authority: ['server-monitor:view'],
         },
         component: () => import('#/views/app/system/server_monitor/index.vue'),
       },

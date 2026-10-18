@@ -219,6 +219,24 @@ var DefaultRoles = []*permissionV1.Role{
 		Type: trans.Ptr(permissionV1.Role_SYSTEM), SortOrder: trans.Ptr(uint32(4)),
 		Permissions: []uint32{6, 7},
 	},
+	{
+		Name: trans.Ptr("运营管理员"), Code: trans.Ptr(OperatorRoleCode),
+		Status: trans.Ptr(permissionV1.Role_ON), IsProtected: trans.Ptr(true),
+		Type: trans.Ptr(permissionV1.Role_SYSTEM), SortOrder: trans.Ptr(uint32(5)),
+		Description: trans.Ptr("客户与业务运营；不含财务审核和系统设置"),
+	},
+	{
+		Name: trans.Ptr("财务管理员"), Code: trans.Ptr(FinanceRoleCode),
+		Status: trans.Ptr(permissionV1.Role_ON), IsProtected: trans.Ptr(true),
+		Type: trans.Ptr(permissionV1.Role_SYSTEM), SortOrder: trans.Ptr(uint32(6)),
+		Description: trans.Ptr("财务与订单，以及本人账号安全"),
+	},
+	{
+		Name: trans.Ptr("只读管理员"), Code: trans.Ptr(ViewerRoleCode),
+		Status: trans.Ptr(permissionV1.Role_ON), IsProtected: trans.Ptr(true),
+		Type: trans.Ptr(permissionV1.Role_SYSTEM), SortOrder: trans.Ptr(uint32(7)),
+		Description: trans.Ptr("业务查询，以及本人账号安全"),
+	},
 }
 
 // DefaultRoleMetadata 系统初始化默认角色元数据

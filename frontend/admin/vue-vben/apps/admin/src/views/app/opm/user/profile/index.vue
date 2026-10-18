@@ -2,6 +2,7 @@
 import type { Component } from 'vue';
 import { ref } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { Page } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
@@ -11,6 +12,7 @@ import EditPasswordPage from './edit-password-page.vue';
 import MySessionsPage from './my-sessions-page.vue';
 import SecureSettingPage from './secure-setting-page.vue';
 
+const { hasAccessByCodes } = useAccess();
 const settingList: { component: Component; key: string; name: string }[] = [
   {
     key: '1',
@@ -37,7 +39,9 @@ const settingList: { component: Component; key: string; name: string }[] = [
     name: $t('page.user.profile.tab.activeSessions'),
     component: MySessionsPage,
   },
-];
+].filter(
+  (item) => item.key !== '5' || hasAccessByCodes(['online-session:view']),
+);
 
 // 消息通知 tab 已移除：后端暂无用户通知偏好能力，原页为模板演示数据。
 

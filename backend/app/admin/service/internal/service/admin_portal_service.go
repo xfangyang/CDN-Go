@@ -112,13 +112,7 @@ func (s *AdminPortalService) GetMyPermissionCode(ctx context.Context, _ *emptypb
 		return nil, adminV1.ErrorInternalServerError("query user failed")
 	}
 
-	permissionIDs, err := s.roleRepo.ListPermissionIDsByRoleIDs(ctx, user.GetRoleIds())
-	if err != nil {
-		return nil, err
-	}
-
-	var permissionCodes []string
-	permissionCodes, err = s.permissionRepo.GetPermissionCodesByIDs(ctx, permissionIDs)
+	permissionCodes, err := s.roleRepo.EffectivePermissionCodes(ctx, user.GetRoleIds())
 	if err != nil {
 		return nil, err
 	}

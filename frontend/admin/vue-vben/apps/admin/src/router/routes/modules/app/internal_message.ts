@@ -14,7 +14,7 @@ const internal_message: RouteRecordRaw[] = [
       icon: 'lucide:mail',
       title: $t('menu.internalMessage.moduleName'),
       keepAlive: true,
-      authority: ['sys:platform_admin', 'sys:tenant_manager'],
+      authority: ['internal-message:view'],
     },
     children: [
       {
@@ -24,7 +24,7 @@ const internal_message: RouteRecordRaw[] = [
           order: 1,
           icon: 'lucide:message-circle-more',
           title: $t('menu.internalMessage.internalMessage'),
-          authority: ['sys:platform_admin', 'sys:tenant_manager'],
+          authority: ['internal-message:view'],
         },
         component: () =>
           import('#/views/app/internal_message/message/index.vue'),
@@ -37,7 +37,7 @@ const internal_message: RouteRecordRaw[] = [
           order: 2,
           icon: 'lucide:calendar-check',
           title: $t('menu.internalMessage.internalMessageCategory'),
-          authority: ['sys:platform_admin'],
+          authority: ['internal-message:view'],
         },
         component: () =>
           import('#/views/app/internal_message/category/index.vue'),
@@ -52,7 +52,7 @@ const internal_message: RouteRecordRaw[] = [
           icon: 'lucide:inbox',
           title: $t('menu.internalMessage.inbox'),
           hideInMenu: true,
-          authority: ['sys:platform_admin', 'sys:tenant_manager'],
+          authority: ['internal-message:view'],
         },
         component: () => import('#/views/app/internal_message/inbox/index.vue'),
       },

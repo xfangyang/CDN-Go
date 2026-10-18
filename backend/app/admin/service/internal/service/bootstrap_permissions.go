@@ -39,7 +39,10 @@ func BootstrapPermissions(ctx context.Context, role *RoleService, api *ApiServic
 			if err != nil {
 				return err
 			}
-			return role.init(ctx, mapping)
+			if err := role.init(ctx, mapping); err != nil {
+				return err
+			}
+			return role.roleRepo.ReconcileBuiltinRolePermissions(ctx, api.routePolicy)
 		}},
 		{"default account", user.init},
 		{"authorization policies", api.authorizer.ResetPolicies},

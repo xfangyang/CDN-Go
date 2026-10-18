@@ -70,7 +70,7 @@ func (r *AccountSecurityRepo) ValidateIdentity(ctx context.Context, payload *aut
 		return err
 	}
 	if state.MustChangePassword || state.Version != payload.GetSecurityVersion() {
-		return authenticationV1.ErrorForbidden("account security state changed")
+		return authenticationV1.ErrorUnauthorized("account security state changed")
 	}
 	ids, err := r.users.ListRoleIDsByUserID(ctx, user.GetId())
 	if err != nil {
@@ -84,7 +84,7 @@ func (r *AccountSecurityRepo) ValidateIdentity(ctx context.Context, payload *aut
 	sort.Strings(roles)
 	sort.Strings(claimed)
 	if !slices.Equal(roles, claimed) {
-		return authenticationV1.ErrorForbidden("account roles changed")
+		return authenticationV1.ErrorUnauthorized("account roles changed")
 	}
 	if user.GetUserType() == appjwt.UserTypeCustomer {
 		return biz.CheckCustomerRoles(roles)

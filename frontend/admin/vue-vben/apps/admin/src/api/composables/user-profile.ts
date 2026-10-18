@@ -21,6 +21,8 @@ import { makeUpdateMask } from '#/transport/rest';
 import { encryptPassword } from '#/utils';
 import { resolveFileUrl } from '#/utils/file-url';
 
+import { profileEditableValues } from './profile-fields';
+
 // 供非 Vue 上下文使用的纯函数
 export async function getMe(): Promise<identityservicev1_User | null> {
   const user = await apiClient.userProfileService.GetUser({});
@@ -98,12 +100,20 @@ export function useUpdateUserProfile(
   >,
 ) {
   return useMutation({
-    mutationFn: ({ id, values }: { id: number; values: Record<string, any> }) =>
-      updateMyUserInfo({
+    mutationFn: ({
+      id,
+      values,
+    }: {
+      id: number;
+      values: Record<string, any>;
+    }) => {
+      const editable = profileEditableValues(values);
+      return updateMyUserInfo({
         id,
-        data: { ...values } as any,
-        updateMask: makeUpdateMask(Object.keys(values ?? {})),
-      }),
+        data: editable as unknown as identityservicev1_User,
+        updateMask: makeUpdateMask(Object.keys(editable)),
+      });
+    },
     ...options,
   });
 }

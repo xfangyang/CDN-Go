@@ -38,7 +38,7 @@ type bootstrapTestEnv struct {
 	user       *UserService
 }
 
-func newBootstrapTestEnv(t *testing.T) *bootstrapTestEnv {
+func newBootstrapTestEnv(t *testing.T, override ...*routepolicy.Registry) *bootstrapTestEnv {
 	t.Helper()
 	client := enttest.NewEntClientForTest(t)
 	ctx := enttest.NewSystemViewerCtx(context.Background())
@@ -50,6 +50,9 @@ func newBootstrapTestEnv(t *testing.T) *bootstrapTestEnv {
 		{Method: "GET", Path: "/events", Operation: "test/events/Subscribe", Permission: constants.SystemAccessBackendPermissionCode, Portal: routepolicy.PortalAdmin},
 	})
 	require.NoError(t, err)
+	if len(override) > 0 {
+		registry = override[0]
+	}
 	apiRepo, roleRepo := data.NewApiRepoForTest(client), data.NewRoleRepoForTest(client)
 	authz, err := authorizer.NewAuthorizer(bctx, data.NewAuthorizerProvider(bctx, roleRepo, apiRepo, registry))
 	require.NoError(t, err)
@@ -116,10 +119,10 @@ func TestBootstrapPermissionsInitializesAccountAndRegisteredRoutes(t *testing.T)
 	}
 	require.Greater(t, platformRoleID, uint32(1))
 	require.Contains(t, users.Items[0].RoleIds, platformRoleID)
-	allowed, err := e.api.authorizer.Engine().IsAuthorized(e.ctx, constants.PlatformAdminRoleCode, "GET", "/api/admin/v1/users", "0")
+	allowed, err := e.api.authorizer.Engine().IsAuthorized(e.ctx, constants.SuperAdminRoleCode, "GET", "/api/admin/v1/users", "0")
 	require.NoError(t, err)
 	require.True(t, allowed)
-	allowed, err = e.api.authorizer.Engine().IsAuthorized(e.ctx, constants.PlatformAdminRoleCode, "GET", "/events", "0")
+	allowed, err = e.api.authorizer.Engine().IsAuthorized(e.ctx, constants.SuperAdminRoleCode, "GET", "/events", "0")
 	require.NoError(t, err)
 	require.True(t, allowed)
 	sse, err := e.client.Api.Query().Where(entAPI.PathEQ("/events")).Only(e.ctx)
@@ -234,9 +237,12 @@ func TestBootstrapPermissionsReturnsInitializationErrors(t *testing.T) {
 // M0-03: 同码新增路由并入原权限。 / New routes with the same code join the existing permission.
 // 权限 ID 和角色授权保持。 / Preserve permission IDs and role grants.
 func TestBootstrapPermissionsSyncMergesNewAPIsForExistingCode(t *testing.T) {
-	e := newBootstrapTestEnv(t)
+	// M2-03 / U-019: preserve the custom-grant regression using customer business, since administrator-account APIs are now super_admin-only.
+	initial, err := routepolicy.New([]routepolicy.Route{{Method: "GET", Path: "/api/admin/v1/customers", Operation: "test/customers/List", Permission: "cdn:customer:view", Portal: routepolicy.PortalAdmin}})
+	require.NoError(t, err)
+	e := newBootstrapTestEnv(t, initial)
 	require.NoError(t, e.run(context.Background()))
-	permission, err := e.client.Permission.Query().Where(entPermission.CodeEQ("user:view")).Only(e.ctx)
+	permission, err := e.client.Permission.Query().Where(entPermission.CodeEQ("cdn:customer:view")).Only(e.ctx)
 	require.NoError(t, err)
 	require.NoError(t, e.role.roleRepo.Create(e.ctx, &permissionV1.CreateRoleRequest{Data: &permissionV1.Role{
 		Code: trans.Ptr("custom:viewer"), Name: trans.Ptr("custom viewer"), Status: permissionV1.Role_ON.Enum(),
@@ -245,7 +251,7 @@ func TestBootstrapPermissionsSyncMergesNewAPIsForExistingCode(t *testing.T) {
 	before, err := e.permission.permissionRepo.Get(e.ctx, &permissionV1.GetPermissionRequest{QueryBy: &permissionV1.GetPermissionRequest_Id{Id: permission.ID}})
 	require.NoError(t, err)
 	routes := e.api.routePolicy.Routes()
-	routes = append(routes, routepolicy.Route{Method: "GET", Path: "/api/admin/v1/users/{id}", Operation: "test/users/Get", Permission: "user:view", Portal: routepolicy.PortalAdmin})
+	routes = append(routes, routepolicy.Route{Method: "GET", Path: "/api/admin/v1/customers/{id}", Operation: "test/customers/Get", Permission: "cdn:customer:view", Portal: routepolicy.PortalAdmin})
 	registry, err := routepolicy.New(routes)
 	require.NoError(t, err)
 	e.api.RegisterRoutePolicy(registry)
@@ -263,7 +269,7 @@ func TestBootstrapPermissionsSyncMergesNewAPIsForExistingCode(t *testing.T) {
 	require.Equal(t, before.GetName(), after.GetName())
 	require.Subset(t, after.ApiIds, before.ApiIds)
 	require.Len(t, after.ApiIds, len(before.ApiIds)+1)
-	allowed, err := authz.Engine().IsAuthorized(e.ctx, "custom:viewer", "GET", "/api/admin/v1/users/{id}", "0")
+	allowed, err := authz.Engine().IsAuthorized(e.ctx, "custom:viewer", "GET", "/api/admin/v1/customers/{id}", "0")
 	require.NoError(t, err)
 	require.True(t, allowed)
 	require.NoError(t, e.run(context.Background()))

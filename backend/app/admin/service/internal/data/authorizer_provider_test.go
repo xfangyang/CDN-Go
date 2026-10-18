@@ -209,6 +209,8 @@ func TestAuthorizerProvider_R_AUTH_06_ActivePermissionQuery(t *testing.T) {
 	})
 	require.NoError(t, err)
 	roles := activeAuthorizerRoles{RoleRepo: &RoleRepo{entClient: client}, registry: registry}
+	_, err = client.Client().Role.Create().SetID(1).SetCode("test-only-custom-role").SetName("test-only-custom-role").Save(ctx)
+	require.NoError(t, err)
 	_, err = client.Client().Api.Create().SetID(100).SetPath("/api/admin/v1/fixture").SetMethod("GET").Save(ctx)
 	require.NoError(t, err)
 	for i, tc := range []struct {

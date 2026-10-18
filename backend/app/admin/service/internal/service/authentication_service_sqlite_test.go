@@ -511,7 +511,7 @@ func TestAuthSvcSqlite_LoginPolicyGate(t *testing.T) {
 
 	// 用户定向 TIME 黑名单（任意时刻窗口全覆盖）。
 	permID := e.seedBackendAccessPermission(t)
-	roleID := e.seedRole(t, nil, permissionV1.Role_SYSTEM, constants.PlatformAdminRoleCode, []uint32{permID}, nil, nil)
+	roleID := e.seedRole(t, nil, permissionV1.Role_SYSTEM, constants.SuperAdminRoleCode, []uint32{permID}, nil, nil)
 	e.seedCredential(t, nil, authSvcTestUserID, authSvcTestUsername, authenticationV1.UserCredential_ENABLED)
 	e.seedStubUser(authSvcTestUserID, nil, authSvcTestUsername, identityV1.User_NORMAL, []uint32{roleID})
 	require.NoError(t, e.svc.loginPolicyRepo.Create(e.ctx, &authenticationV1.CreateLoginPolicyRequest{
@@ -546,7 +546,7 @@ func TestAuthSvcSqlite_LoginCredentialFailures(t *testing.T) {
 
 	// 凭证存在但密码错误。
 	permID := e.seedBackendAccessPermission(t)
-	roleID := e.seedRole(t, nil, permissionV1.Role_SYSTEM, constants.PlatformAdminRoleCode, []uint32{permID}, nil, nil)
+	roleID := e.seedRole(t, nil, permissionV1.Role_SYSTEM, constants.SuperAdminRoleCode, []uint32{permID}, nil, nil)
 	e.seedCredential(t, nil, authSvcTestUserID, authSvcTestUsername, authenticationV1.UserCredential_ENABLED)
 	e.seedStubUser(authSvcTestUserID, nil, authSvcTestUsername, identityV1.User_NORMAL, []uint32{roleID})
 	ctx2, req2 := e.loginHappyReq(t, base, authSvcTestUsername, "WrongP@ss9999")
@@ -590,7 +590,7 @@ func TestAuthSvcSqlite_LoginFullPlatformChain(t *testing.T) {
 	base := context.Background()
 
 	permID := e.seedBackendAccessPermission(t)
-	roleID := e.seedRole(t, nil, permissionV1.Role_SYSTEM, constants.PlatformAdminRoleCode, []uint32{permID}, nil, nil)
+	roleID := e.seedRole(t, nil, permissionV1.Role_SYSTEM, constants.SuperAdminRoleCode, []uint32{permID}, nil, nil)
 	e.seedCredential(t, nil, authSvcTestUserID, authSvcTestUsername, authenticationV1.UserCredential_ENABLED)
 	e.seedStubUser(authSvcTestUserID, nil, authSvcTestUsername, identityV1.User_NORMAL, []uint32{roleID})
 
@@ -635,7 +635,7 @@ func TestAuthSvcSqlite_LoginFullPlatformChain(t *testing.T) {
 	require.True(t, valResp.GetIsValid())
 	payload := valResp.GetPayload()
 	require.Equal(t, authSvcTestUserID, payload.GetUserId())
-	require.Equal(t, []string{constants.PlatformAdminRoleCode}, payload.GetRoles(),
+	require.Equal(t, []string{constants.SuperAdminRoleCode}, payload.GetRoles(),
 		"载荷应携带授权链回填的角色码")
 	require.True(t, payload.GetIsPlatformAdmin(), "平台管理员角色码应置位平台管理员标志")
 	require.Equal(t, []identityV1.DataScope{identityV1.DataScope_ALL}, payload.GetDataScopes(),
@@ -651,7 +651,7 @@ func TestAuthSvcSqlite_LoginRateLimiterLockout(t *testing.T) {
 	base := context.Background()
 
 	permID := e.seedBackendAccessPermission(t)
-	roleID := e.seedRole(t, nil, permissionV1.Role_SYSTEM, constants.PlatformAdminRoleCode, []uint32{permID}, nil, nil)
+	roleID := e.seedRole(t, nil, permissionV1.Role_SYSTEM, constants.SuperAdminRoleCode, []uint32{permID}, nil, nil)
 	e.seedCredential(t, nil, authSvcTestUserID, authSvcTestUsername, authenticationV1.UserCredential_ENABLED)
 	e.seedStubUser(authSvcTestUserID, nil, authSvcTestUsername, identityV1.User_NORMAL, []uint32{roleID})
 
@@ -683,7 +683,7 @@ func TestAuthSvcSqlite_LoginMfaGate(t *testing.T) {
 	base := context.Background()
 
 	permID := e.seedBackendAccessPermission(t)
-	roleID := e.seedRole(t, nil, permissionV1.Role_SYSTEM, constants.PlatformAdminRoleCode, []uint32{permID}, nil, nil)
+	roleID := e.seedRole(t, nil, permissionV1.Role_SYSTEM, constants.SuperAdminRoleCode, []uint32{permID}, nil, nil)
 	e.seedCredential(t, nil, 7301, "authsvc-mfa-user", authenticationV1.UserCredential_ENABLED)
 	e.seedStubUser(7301, nil, "authsvc-mfa-user", identityV1.User_NORMAL, []uint32{roleID})
 
@@ -751,7 +751,7 @@ func TestAuthSvcSqlite_AuthorizationDeniedBranches(t *testing.T) {
 	base := context.Background()
 
 	permID := e.seedBackendAccessPermission(t)
-	roleID := e.seedRole(t, nil, permissionV1.Role_SYSTEM, constants.PlatformAdminRoleCode, []uint32{permID}, nil, nil)
+	roleID := e.seedRole(t, nil, permissionV1.Role_SYSTEM, constants.SuperAdminRoleCode, []uint32{permID}, nil, nil)
 	noPermRoleID := e.seedRole(t, nil, permissionV1.Role_SYSTEM, "AUTHSVC_ROLE_NO_PERM", nil, nil, nil)
 	require.NotZero(t, noPermRoleID)
 	e.seedCredential(t, nil, authSvcTestUserID, authSvcTestUsername, authenticationV1.UserCredential_ENABLED)
@@ -814,7 +814,7 @@ func TestAuthSvcSqlite_LogoutAndRevocation(t *testing.T) {
 	base := context.Background()
 
 	permID := e.seedBackendAccessPermission(t)
-	roleID := e.seedRole(t, nil, permissionV1.Role_SYSTEM, constants.PlatformAdminRoleCode, []uint32{permID}, nil, nil)
+	roleID := e.seedRole(t, nil, permissionV1.Role_SYSTEM, constants.SuperAdminRoleCode, []uint32{permID}, nil, nil)
 	e.seedCredential(t, nil, authSvcTestUserID, authSvcTestUsername, authenticationV1.UserCredential_ENABLED)
 	e.seedStubUser(authSvcTestUserID, nil, authSvcTestUsername, identityV1.User_NORMAL, []uint32{roleID})
 
@@ -880,7 +880,7 @@ func TestAuthSvcSqlite_RefreshTokenFlow(t *testing.T) {
 
 	// 合法轮换：先经完整登录链签发旧令牌对，并记录旧会话元数据。
 	permID := e.seedBackendAccessPermission(t)
-	roleID := e.seedRole(t, nil, permissionV1.Role_SYSTEM, constants.PlatformAdminRoleCode, []uint32{permID}, nil, nil)
+	roleID := e.seedRole(t, nil, permissionV1.Role_SYSTEM, constants.SuperAdminRoleCode, []uint32{permID}, nil, nil)
 	e.seedCredential(t, nil, authSvcTestUserID, authSvcTestUsername, authenticationV1.UserCredential_ENABLED)
 	e.seedStubUser(authSvcTestUserID, nil, authSvcTestUsername, identityV1.User_NORMAL, []uint32{roleID})
 
@@ -908,7 +908,7 @@ func TestAuthSvcSqlite_RefreshTokenFlow(t *testing.T) {
 	})
 	require.NoError(t, err)
 	require.True(t, valResp.GetIsValid())
-	require.Equal(t, []string{constants.PlatformAdminRoleCode}, valResp.GetPayload().GetRoles())
+	require.Equal(t, []string{constants.SuperAdminRoleCode}, valResp.GetPayload().GetRoles())
 
 	// 旧令牌对已原子吊销：旧 access token 与旧 refresh token 均不可再用。
 	oldValResp, err := e.svc.ValidateToken(base, &authenticationV1.ValidateTokenRequest{
@@ -1056,7 +1056,7 @@ func TestAuthSvcSqlite_ContainsPermission(t *testing.T) {
 // TestAuthSvcSqlite_FillAdminFlags 验证按角色码填充平台/租户管理员标志。
 func TestAuthSvcSqlite_FillAdminFlags(t *testing.T) {
 	payload := &authenticationV1.UserTokenPayload{}
-	fillAdminFlags(payload, []string{constants.PlatformAdminRoleCode, constants.TenantAdminRoleCode})
+	fillAdminFlags(payload, []string{constants.SuperAdminRoleCode, constants.TenantAdminRoleCode})
 	require.True(t, payload.GetIsPlatformAdmin(), "平台管理员角色码应置位平台管理员标志")
 	require.True(t, payload.GetIsTenantAdmin(), "租户管理员角色码应置位租户管理员标志")
 
@@ -1064,6 +1064,9 @@ func TestAuthSvcSqlite_FillAdminFlags(t *testing.T) {
 	fillAdminFlags(plain, []string{"some_role", "another_role"})
 	require.False(t, plain.GetIsPlatformAdmin())
 	require.False(t, plain.GetIsTenantAdmin())
+	legacy := &authenticationV1.UserTokenPayload{}
+	fillAdminFlags(legacy, []string{constants.PlatformAdminRoleCode})
+	require.False(t, legacy.GetIsPlatformAdmin(), "M2-03 / U-019: compatibility marker must not grant administrator bypass")
 }
 
 // TestAuthSvcSqlite_CookieHelperGuards 验证 cookie 助手与记录函数的无传输守卫段：

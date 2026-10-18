@@ -14,6 +14,9 @@ const (
 	// PlatformAdminRoleCode 平台管理员角色代码
 	PlatformAdminRoleCode = PlatformRoleCodePrefix + "admin"
 	SuperAdminRoleCode    = "super_admin"
+	OperatorRoleCode      = "cdn_operator"
+	FinanceRoleCode       = "cdn_finance"
+	ViewerRoleCode        = "cdn_viewer"
 	CustomerRoleCode      = "cdn_customer"
 	// TenantAdminRoleCode 租户管理员角色代码
 	TenantAdminRoleCode = TenantRoleCodePrefix + "manager"
@@ -53,3 +56,13 @@ func ExtractRoleCodeFromTemplate(roleCode string) string {
 const MachineRoleCode = "sys:machine"
 
 func IsReservedRoleCode(code string) bool { return code == MachineRoleCode }
+
+// IsBuiltinRoleCode identifies the five fixed CDN role policies. / 五个固定权限矩阵角色。
+func IsBuiltinRoleCode(code string) bool {
+	switch code {
+	case SuperAdminRoleCode, OperatorRoleCode, FinanceRoleCode, ViewerRoleCode, CustomerRoleCode:
+		return true
+	default:
+		return false
+	}
+}

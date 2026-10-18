@@ -323,14 +323,7 @@ func (s *AuthenticationService) authorizeAndEnrichUserTokenPayloadUserTenantRela
 	}
 
 	// 获取权限 ID 列表
-	permissionIDs, err := s.roleRepo.ListPermissionIDsByRoleIDs(ctx, roleIDs)
-	if err != nil || len(permissionIDs) == 0 {
-		s.log.Errorf(ctx, "get permissions by role ids failed [%v]", err)
-		return authenticationV1.ErrorForbidden("insufficient authority")
-	}
-
-	// 获取权限代码列表
-	permissionCodes, err := s.permissionRepo.GetPermissionCodesByIDs(ctx, permissionIDs)
+	permissionCodes, err := s.roleRepo.EffectivePermissionCodes(ctx, roleIDs)
 	if err != nil || len(permissionCodes) == 0 {
 		s.log.Errorf(ctx, "get permission codes by ids failed [%v]", err)
 		return authenticationV1.ErrorForbidden("insufficient authority")
@@ -692,7 +685,7 @@ func recordUserLastLogin(ctx context.Context, log *bLogger.Helper, userRepo data
 // GetIsPlatformAdmin 判定（MFA 重置、用户管理越权校验等）形同虚设。
 func fillAdminFlags(tokenPayload *authenticationV1.UserTokenPayload, roleCodes []string) {
 	for _, rc := range roleCodes {
-		if rc == constants.PlatformAdminRoleCode || rc == constants.SuperAdminRoleCode {
+		if rc == constants.SuperAdminRoleCode {
 			tokenPayload.IsPlatformAdmin = trans.Ptr(true)
 		}
 		if rc == constants.TenantAdminRoleCode {

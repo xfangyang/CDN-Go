@@ -10,6 +10,7 @@ import (
 	"google.golang.org/genproto/protobuf/field_mask"
 	"google.golang.org/protobuf/types/known/emptypb"
 
+	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data"
 
 	adminV1 "cdn-go/api/gen/go/admin/service/v1"
@@ -95,13 +96,16 @@ func (s *UserProfileService) UpdateUser(ctx context.Context, req *identityV1.Upd
 	}
 
 	// R-AUTH-07: profile updates must not bypass the account tenant guard.
-	if req.Data == nil {
+	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
 	if err := singletenant.Validate(uint64(operator.GetTenantId())); err != nil {
 		return nil, err
 	}
 	if err := singletenant.Validate(uint64(req.Data.GetTenantId())); err != nil {
+		return nil, err
+	}
+	if err := biz.PrepareSelfProfileUpdate(req); err != nil {
 		return nil, err
 	}
 	user, err := s.userRepo.Get(ctx, &identityV1.GetUserRequest{QueryBy: &identityV1.GetUserRequest_Id{Id: operator.GetUserId()}})

@@ -1,0 +1,61 @@
+package constants
+
+// PermissionClass is explicit: a new route must be reviewed before any built-in grant. / 新能力必须显式分类。
+type PermissionClass string
+
+const (
+	PermissionSelf           PermissionClass = "self"
+	PermissionBusinessRead   PermissionClass = "business-read"
+	PermissionBusinessWrite  PermissionClass = "business-write"
+	PermissionSystem         PermissionClass = "system"
+	PermissionCustomer       PermissionClass = "customer"
+	PermissionFinanceRead    PermissionClass = "finance-read"
+	PermissionFinanceWrite   PermissionClass = "finance-write"
+	PermissionFinanceApprove PermissionClass = "finance-approve"
+)
+
+// MasterPermissionClasses retains GoWind codes, including their historical spelling. / 不批量重命名旧权限。
+// No prefix or HTTP-method inference may grant future capabilities. / 不以通配或 HTTP 方法推导授权。
+func MasterPermissionClasses() map[string]PermissionClass {
+	groups := map[PermissionClass][]string{
+		PermissionSelf: {
+			SystemAccessBackendPermissionCode, "logout:create", "me:view", "me:edit", "me:create", "me:delete",
+			"mfa:view", "mfa:create", "mfa:delete", "route:view", "perm-code:view", "initial-context:view", "dict:view",
+		},
+		PermissionBusinessRead: {
+			"cdn:customer:view", "cdn:user-group:view", "dashboard:view", "file:view",
+			"login-audit-log:view", "api-audit-log:view", "operation-audit-log:view", "datum-access-audit-log:view",
+			"internal-message:view", "notification-delivery:view", "redi-cache-monitor:view", "server-monitor:view",
+		},
+		PermissionBusinessWrite: {
+			"cdn:customer:manage", "cdn:user-group:manage", "file:create", "file:edit", "file:delete",
+			"internal-message:create", "internal-message:edit", "internal-message:delete",
+		},
+		PermissionSystem: {
+			SystemPlatformAdminPermissionCode, SystemTenantManagerPermissionCode, SystemManageTenantsPermissionCode, SystemAuditLogsPermissionCode,
+			"cdn:settings:manage", "role:view", "role:create", "role:edit", "role:delete",
+			"permission:view", "permission:create", "permission:edit", "permission:delete",
+			"permission-group:view", "permission-group:create", "permission-group:edit", "permission-group:delete",
+			"api:view", "api:create", "api:edit", "api:delete", "menu:view", "menu:create", "menu:edit", "menu:delete",
+			"user:view", "user:create", "user:edit", "user:delete",
+			"access-key:view", "access-key:create", "access-key:edit", "access-key:delete",
+			"config:view", "config:create", "config:edit", "config:delete",
+			"login-policy:view", "login-policy:create", "login-policy:edit", "login-policy:delete",
+			"org-unit:view", "org-unit:create", "org-unit:edit", "org-unit:delete",
+			"position:view", "position:create", "position:edit", "position:delete",
+			"dict:create", "dict:edit", "dict:delete", "policy-evaluation-log:view", "permission-audit-log:view",
+			"notification-channel:view", "notification-channel:create", "notification-channel:edit", "notification-channel:delete",
+			"notification-rule:view", "notification-rule:create", "notification-rule:edit", "notification-rule:delete",
+			// These old points also bind global sessions; do not grant them as self-service. / 不能借本人会话入口授予全局控制。
+			"online-session:view", "online-session:create",
+		},
+		PermissionCustomer: {"cdn:account:view", "cdn:account:security"},
+	}
+	result := make(map[string]PermissionClass)
+	for class, codes := range groups {
+		for _, code := range codes {
+			result[code] = class
+		}
+	}
+	return result
+}

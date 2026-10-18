@@ -26,6 +26,9 @@ func checkAccountRoles(ctx context.Context, tx *ent.Tx, userID uint32, userType 
 		if item.Code == nil {
 			return identityV1.ErrorBadRequest("role code is missing")
 		}
+		if constants.IsReservedRoleCode(*item.Code) || constants.IsTemplateRoleCode(*item.Code) {
+			return identityV1.ErrorForbidden("internal role cannot be assigned")
+		}
 		codes = append(codes, *item.Code)
 		if *item.Code == constants.PlatformAdminRoleCode {
 			// The compatibility role can only remain on its existing account.

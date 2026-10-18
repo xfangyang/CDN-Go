@@ -38,6 +38,9 @@ func seedMasterBrowserAccounts(ctx context.Context, dsn string) (err error) {
 		{"m201-disabled", "CUSTOMER", "cdn_customer", "DISABLED", false},
 		{"m202-recovery", "CUSTOMER", "cdn_customer", "NORMAL", false},
 		{"m202-profile", "CUSTOMER", "cdn_customer", "NORMAL", false},
+		{"m203-operator", "ADMIN", "cdn_operator", "NORMAL", false},
+		{"m203-finance", "ADMIN", "cdn_finance", "NORMAL", false},
+		{"m203-viewer", "ADMIN", "cdn_viewer", "NORMAL", false},
 	} {
 		var userID uint32
 		if err = tx.QueryRow(ctx, `INSERT INTO sys_users (username,nickname,user_type,tenant_id,status,created_at,updated_at) VALUES ($1,$1,$2,0,$3,now(),now()) RETURNING id`, fixture.username, fixture.kind, fixture.status).Scan(&userID); err != nil {

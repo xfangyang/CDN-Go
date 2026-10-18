@@ -7,6 +7,7 @@ import { startProgress, stopProgress } from '@vben/utils';
 
 import { accessRoutes, coreRouteNames } from '#/router/routes';
 import { useAuthStore, useDictStore } from '#/stores';
+import { safeCdnRequestError } from '#/utils/request-error';
 
 import { generateAccess } from './access';
 
@@ -117,7 +118,7 @@ function setupAccessGuard(router: Router) {
     } catch (error) {
       console.warn(
         '[Guard] 字典预加载失败，页面将以未翻译字典码降级渲染:',
-        error,
+        safeCdnRequestError(error),
       );
     }
 

@@ -14,7 +14,7 @@ const permission: RouteRecordRaw[] = [
       icon: 'lucide:shield-check',
       title: $t('menu.permission.moduleName'),
       keepAlive: true,
-      authority: ['sys:platform_admin', 'sys:tenant_manager'],
+      authority: ['sys:platform_admin'],
     },
     children: [
       {
@@ -60,7 +60,7 @@ const permission: RouteRecordRaw[] = [
           order: 2,
           icon: 'lucide:shield-user',
           title: $t('menu.permission.role'),
-          authority: ['sys:platform_admin', 'sys:tenant_manager'],
+          authority: ['sys:platform_admin'],
         },
         component: () => import('#/views/app/permission/role/index.vue'),
       },

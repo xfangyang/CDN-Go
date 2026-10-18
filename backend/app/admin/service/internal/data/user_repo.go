@@ -21,6 +21,7 @@ import (
 	"github.com/tx7do/go-utils/trans"
 
 	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/accountsecurity"
 	"cdn-go/app/admin/service/internal/data/ent/predicate"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 
@@ -581,6 +582,12 @@ func (r *userRepo) Update(ctx context.Context, req *identityV1.UpdateUserRequest
 	}
 	if maskPathInUpdate("role_ids", "role_id") {
 		if err := checkAccountRoles(ctx, tx, current.ID, current.UserType, roleIds); err != nil {
+			return err
+		}
+	}
+	statusChanged := maskPathInUpdate("status") && req.Data.Status != nil && (current.Status == nil || string(*current.Status) != req.Data.GetStatus().String())
+	if maskPathInUpdate("role_ids", "role_id") || statusChanged {
+		if _, err = tx.AccountSecurity.Update().Where(accountsecurity.UserIDEQ(uint64(current.ID))).AddVersion(1).Save(ctx); err != nil {
 			return err
 		}
 	}

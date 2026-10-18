@@ -11,6 +11,7 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/emptypb"
 
+	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data"
 
 	adminV1 "cdn-go/api/gen/go/admin/service/v1"
@@ -157,6 +158,10 @@ func (s *RoleService) Create(ctx context.Context, req *permissionV1.CreateRoleRe
 	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
+	if err := biz.CheckRoleCreation(req.Data.GetCode()); err != nil {
+		return nil, err
+	}
+	req.Data.Type = permissionV1.Role_SYSTEM.Enum()
 
 	// 获取操作人信息
 	operator, err := auth.FromContext(ctx)
@@ -217,6 +222,9 @@ func (s *RoleService) Update(ctx context.Context, req *permissionV1.UpdateRoleRe
 	// 非系统管理员禁止修改系统角色
 	if r.GetType() == permissionV1.Role_SYSTEM && operator.GetTenantId() > 0 {
 		return nil, adminV1.ErrorForbidden("no permission to update system role")
+	}
+	if err := biz.CheckRoleUpdate(r, req); err != nil {
+		return nil, err
 	}
 
 	// 保护角色字段不可修改

@@ -1,0 +1,7 @@
+{
+  "loading": "Loading role permissions…",
+  "readOnly": "Built-in permissions follow the system matrix. Only the name, description and order can be edited.",
+  "bindings": "The route policy registry owns API bindings. Roles are assigned permission points.",
+  "failed": "Could not load or save the role. Please retry.",
+  "retry": "Retry"
+}

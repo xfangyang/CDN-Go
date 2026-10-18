@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { h } from 'vue';
+import { h, ref } from 'vue';
 
 import { Page, useVbenDrawer, type VbenFormProps } from '@vben/common-ui';
 import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
@@ -20,10 +20,13 @@ import {
 import { type permissionservicev1_Role as Role } from '#/api';
 import TableExportButton from '#/components/TableExportButton.vue';
 import { $t } from '#/locales';
+import { safeCdnRequestError } from '#/utils/request-error';
 
 import RoleDrawer from './role-drawer.vue';
+import { isFixedRole, isInternalRole } from './role-form';
 
 const { mutateAsync: deleteRole } = useDeleteRole();
+const error = ref('');
 
 const formOptions: VbenFormProps = {
   // 默认展开
@@ -86,12 +89,19 @@ const gridOptions: VxeGridProps<Role> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        return await fetchListRoles(
-          new PaginationQuery({
-            paging: { page: page.currentPage, pageSize: page.pageSize },
-            formValues,
-          }),
-        );
+        error.value = '';
+        try {
+          return await fetchListRoles(
+            new PaginationQuery({
+              paging: { page: page.currentPage, pageSize: page.pageSize },
+              formValues,
+            }),
+          );
+        } catch (error_) {
+          console.error(safeCdnRequestError(error_));
+          error.value = $t('rolePolicy.failed');
+          throw error_;
+        }
       },
     },
   },
@@ -168,7 +178,8 @@ async function handleDelete(row: any) {
     });
 
     await gridApi.reload();
-  } catch {
+  } catch (error_) {
+    console.error(safeCdnRequestError(error_));
     notification.error({
       message: $t('ui.notification.delete_failed'),
     });
@@ -178,9 +189,27 @@ async function handleDelete(row: any) {
 
 <template>
   <Page auto-content-height>
-    <Grid :table-title="$t('menu.permission.role')">
+    <a-alert
+      v-if="error"
+      type="error"
+      :message="error"
+      data-testid="roles-error"
+    >
+      <template #action>
+        <a-button data-testid="roles-retry" @click="gridApi.reload()">
+          {{ $t('rolePolicy.retry') }}
+        </a-button>
+      </template>
+    </a-alert>
+    <Grid :table-title="$t('menu.permission.role')" data-testid="roles-grid">
       <template #toolbar-tools>
-        <a-button class="mr-2" type="primary" @click="handleCreate">
+        <a-button
+          class="mr-2"
+          type="primary"
+          v-access:code="['role:create']"
+          data-testid="role-create"
+          @click="handleCreate"
+        >
           {{ $t('page.role.button.create') }}
         </a-button>
         <TableExportButton
@@ -196,11 +225,19 @@ async function handleDelete(row: any) {
       </template>
       <template #action="{ row }">
         <a-button
+          v-if="!isInternalRole(row.code)"
+          v-access:code="['role:edit']"
+          data-testid="role-edit"
           type="link"
           :icon="h(LucideFilePenLine)"
           @click.stop="handleEdit(row)"
         />
         <a-popconfirm
+          v-if="
+            !row.isProtected &&
+            !isFixedRole(row.code) &&
+            !isInternalRole(row.code)
+          "
           :cancel-text="$t('ui.button.cancel')"
           :ok-text="$t('ui.button.ok')"
           :title="
@@ -210,7 +247,13 @@ async function handleDelete(row: any) {
           "
           @confirm="handleDelete(row)"
         >
-          <a-button danger type="link" :icon="h(LucideTrash2)" />
+          <a-button
+            danger
+            type="link"
+            v-access:code="['role:delete']"
+            data-testid="role-delete"
+            :icon="h(LucideTrash2)"
+          />
         </a-popconfirm>
       </template>
     </Grid>

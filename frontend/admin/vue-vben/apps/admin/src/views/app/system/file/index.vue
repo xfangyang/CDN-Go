@@ -203,7 +203,11 @@ async function handleDelete(row: any) {
   <Page auto-content-height>
     <Grid :table-title="$t('menu.system.file')">
       <template #toolbar-tools>
-        <Upload :multiple="false" :custom-request="handleUploadFile">
+        <Upload
+          :multiple="false"
+          :custom-request="handleUploadFile"
+          v-access:code="['file:create']"
+        >
           <a-button class="mr-2" type="primary">
             {{ $t('page.file.button.upload') }}
           </a-button>
@@ -235,7 +239,12 @@ async function handleDelete(row: any) {
           "
           @confirm="handleDelete(row)"
         >
-          <a-button danger type="link" :icon="h(LucideTrash2)" />
+          <a-button
+            danger
+            type="link"
+            :icon="h(LucideTrash2)"
+            v-access:code="['file:delete']"
+          />
         </a-popconfirm>
       </template>
     </Grid>

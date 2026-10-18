@@ -222,6 +222,11 @@ function setLoading(loading: boolean) {
 
 <template>
   <Drawer :title="getTitle">
+    <a-alert
+      type="info"
+      :message="$t('rolePolicy.bindings')"
+      data-testid="permission-route-bindings-readonly"
+    />
     <BaseForm />
   </Drawer>
 </template>

@@ -19,10 +19,12 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent"
 	"cdn-go/app/admin/service/internal/data/ent/predicate"
 	"cdn-go/app/admin/service/internal/data/ent/role"
+	"cdn-go/app/admin/service/internal/data/ent/userrole"
 
 	identityV1 "cdn-go/api/gen/go/identity/service/v1"
 	permissionV1 "cdn-go/api/gen/go/permission/service/v1"
 
+	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/pkg/constants"
 	"cdn-go/pkg/utils"
 )
@@ -428,6 +430,11 @@ func (r *RoleRepo) Create(ctx context.Context, req *permissionV1.CreateRoleReque
 	if constants.IsReservedRoleCode(req.Data.GetCode()) {
 		return permissionV1.ErrorBadRequest("reserved role code")
 	}
+	if !constants.IsBuiltinRoleCode(req.Data.GetCode()) && req.Data.GetCode() != constants.PlatformAdminRoleCode && !constants.IsTemplateRoleCode(req.Data.GetCode()) {
+		if err := r.checkCustomRolePermissions(ctx, req.Data.GetCode(), req.Data.GetPermissions()); err != nil {
+			return err
+		}
+	}
 
 	var tx *ent.Tx
 	tx, err = r.entClient.Client().Tx(ctx)
@@ -565,6 +572,24 @@ func (r *RoleRepo) Update(ctx context.Context, req *permissionV1.UpdateRoleReque
 	if req.GetId() == 0 {
 		return permissionV1.ErrorBadRequest("id is required")
 	}
+	current, err := r.Get(ctx, &permissionV1.GetRoleRequest{QueryBy: &permissionV1.GetRoleRequest_Id{Id: req.GetId()}})
+	if err != nil && !req.GetAllowMissing() {
+		return err
+	}
+	if current != nil {
+		if err := biz.CheckRoleUpdate(current, req); err != nil {
+			return err
+		}
+		code := current.GetCode()
+		if req.Data.Code != nil {
+			code = req.Data.GetCode()
+		}
+		if !constants.IsBuiltinRoleCode(code) {
+			if err := r.checkCustomRolePermissions(ctx, code, req.Data.GetPermissions()); err != nil {
+				return err
+			}
+		}
+	}
 
 	// 如果不存在则创建
 	if req.GetAllowMissing() {
@@ -683,6 +708,14 @@ func (r *RoleRepo) Update(ctx context.Context, req *permissionV1.UpdateRoleReque
 			r.log.Errorf(ctx, "assign permissions to role failed: %s", err.Error())
 			return permissionV1.ErrorInternalServerError("assign permissions to role failed")
 		}
+		if err = invalidateRoleSessions(ctx, tx, req.GetId()); err != nil {
+			return err
+		}
+	}
+	if !updatePermissions && ((req.Data.Code != nil && req.Data.GetCode() != current.GetCode()) || (req.Data.Status != nil && req.Data.GetStatus() != current.GetStatus())) {
+		if err = invalidateRoleSessions(ctx, tx, req.GetId()); err != nil {
+			return err
+		}
 	}
 
 	// 处理组织单元关联：只要用户提交了单元集（含清空场景），即整体替换。
@@ -741,8 +774,14 @@ func (r *RoleRepo) Delete(ctx context.Context, req *permissionV1.DeleteRoleReque
 	}
 
 	// 保护角色禁止删除
-	if ret.IsProtected != nil && *ret.IsProtected {
+	if (ret.IsProtected != nil && *ret.IsProtected) || (ret.Code != nil && (constants.IsBuiltinRoleCode(*ret.Code) || *ret.Code == constants.PlatformAdminRoleCode || constants.IsTemplateRoleCode(*ret.Code))) {
 		return permissionV1.ErrorForbidden("protected role cannot be deleted")
+	}
+	if err = invalidateRoleSessions(ctx, tx, req.GetId()); err != nil {
+		return err
+	}
+	if _, err = tx.UserRole.Delete().Where(userrole.RoleIDEQ(req.GetId())).Exec(ctx); err != nil {
+		return err
 	}
 
 	// 删除角色记录

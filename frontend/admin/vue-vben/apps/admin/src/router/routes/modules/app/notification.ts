@@ -12,14 +12,14 @@ const notification: RouteRecordRaw[] = [
   {
     path: '/notification',
     name: 'NotificationManagement',
-    redirect: '/notification/channels',
+    redirect: '/notification/deliveries',
     component: BasicLayout,
     meta: {
       order: 2006,
       icon: 'lucide:bell-ring',
       title: $t('menu.notification.moduleName'),
       keepAlive: true,
-      authority: ['sys:platform_admin'],
+      authority: ['sys:platform_admin', 'notification-delivery:view'],
     },
     children: [
       {
@@ -55,7 +55,7 @@ const notification: RouteRecordRaw[] = [
           order: 3,
           icon: 'lucide:send',
           title: $t('menu.notification.deliveries'),
-          authority: ['sys:platform_admin'],
+          authority: ['notification-delivery:view'],
         },
         component: () => import('#/views/app/notification/delivery/index.vue'),
       },
