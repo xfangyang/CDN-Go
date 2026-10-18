@@ -75,7 +75,7 @@ INSERT INTO public.cdn_schema_migrations VALUES (1, '0001_test_only_master.sql',
 
 	// M1-01：迁移不需要数据密钥，但 api/task 必须缺钥即失败。
 	// Migrations need no data key; API/task must fail closed without one.
-	for _, mode := range []string{"api", "task"} {
+	for _, mode := range []string{"api", "task", "initialize"} {
 		startCtx, stop := context.WithTimeout(ctx, 10*time.Second)
 		command := licenseTestCommand(startCtx, append(append([]string(nil), env...), "CDN_LICENSE_KEYS_FILE="+filepath.Join(t.TempDir(), "absent.json")), binary, mode, "--conf", configDir)
 		var output bytes.Buffer
@@ -179,7 +179,7 @@ count(*) FILTER (WHERE datname='master_process_test') FROM pg_stat_activity WHER
 	require.Equal(t, masterBefore, licenseMasterSnapshot(t, ctx, masterDB))
 
 	// M0-08：api/task 都拒绝与内嵌清单不一致的迁移历史，检查发生在监听前。 / Both modes reject incompatible migration history before opening listeners.
-	for _, mode := range []string{"api", "task", "migrate"} {
+	for _, mode := range []string{"api", "task", "migrate", "initialize"} {
 		badEnv := licenseProcessEnvironment(masterDSN, masterDSN)
 		startupCtx, stopStartup := context.WithTimeout(ctx, 10*time.Second)
 		command := licenseTestCommand(startupCtx, badEnv, binary, mode, "--conf", configDir)

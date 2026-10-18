@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "platform": "linux/amd64",
+  "postgres": "17.11",
+  "redis": "7.2.16",
+  "installer_python_minimum": "3.9",
+  "verification": "Offline native dependency archive in an Ed25519 signed release manifest; SHA-256 for the archive and every package; exact package identity before installation; actual server versions after installation. No repository, download, upgrade or fallback during install.",
+  "sources": {
+    "postgres": "https://www.postgresql.org/download/linux/",
+    "redis": "https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/"
+  },
+  "systems": {
+    "ubuntu:22.04": {"family": "deb", "postgres_bin": "/usr/lib/postgresql/17/bin"},
+    "ubuntu:24.04": {"family": "deb", "postgres_bin": "/usr/lib/postgresql/17/bin"},
+    "debian:12": {"family": "deb", "postgres_bin": "/usr/lib/postgresql/17/bin"},
+    "debian:13": {"family": "deb", "postgres_bin": "/usr/lib/postgresql/17/bin"},
+    "rocky:9": {"family": "rpm", "postgres_bin": "/usr/pgsql-17/bin"},
+    "almalinux:9": {"family": "rpm", "postgres_bin": "/usr/pgsql-17/bin"}
+  }
+}

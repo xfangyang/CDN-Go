@@ -10,6 +10,7 @@ import (
 func registerMigrationCommand(root *cobra.Command) {
 	root.Use = "cdn-license"
 	root.AddCommand(appconfig.MigrationCommand(runMigrations))
+	root.AddCommand(initializeCommand())
 }
 
 func runMigrations(ctx context.Context, path string) error {

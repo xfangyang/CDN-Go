@@ -1,0 +1,28 @@
+[Unit]
+Description=CDN-Go license queue consumer and system jobs
+Requires=cdn-license-postgres.service cdn-license-redis.service
+After=network.target cdn-license-postgres.service cdn-license-redis.service
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=cdn-license
+Group=cdn-license
+WorkingDirectory=@ROOT@
+EnvironmentFile=@ROOT@/conf/license.env
+ExecStart=@ROOT@/bin/cdn-license task --conf @ROOT@/conf/license
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=@ROOT@/logs
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

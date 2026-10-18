@@ -1,0 +1,29 @@
+[Unit]
+Description=CDN-Go license API and embedded license portal
+Requires=cdn-license-postgres.service cdn-license-redis.service
+After=network.target cdn-license-postgres.service cdn-license-redis.service
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=cdn-license
+Group=cdn-license
+WorkingDirectory=@ROOT@
+EnvironmentFile=@ROOT@/conf/license.env
+ExecStart=@ROOT@/bin/cdn-license api --conf @ROOT@/conf/license
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=@ROOT@/data/license-releases @ROOT@/logs
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,23 @@
+[Unit]
+Description=CDN-Go independent license Redis
+After=network.target
+
+[Service]
+Type=simple
+User=cdn-license-redis
+Group=cdn-license-redis
+ExecStart=/usr/bin/redis-server @ROOT@/conf/license-redis.conf
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=@ROOT@/data/license-redis @ROOT@/logs
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,25 @@
+[Unit]
+Description=CDN-Go independent license PostgreSQL
+After=network.target
+
+[Service]
+Type=simple
+User=cdn-license-db
+Group=cdn-license-db
+ExecStart=@POSTGRES_BIN@/postgres -D @ROOT@/data/license-postgres
+ExecReload=/bin/kill -HUP $MAINPID
+KillSignal=SIGINT
+TimeoutStopSec=60
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=@ROOT@/data/license-postgres @ROOT@/logs
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

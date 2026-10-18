@@ -14,6 +14,7 @@ run() {
 run ./scripts/check-versions.sh
 run python3 -m unittest discover -s scripts/tests -v
 run python3 scripts/check-test-images.py
+run ./scripts/check-license-install.sh --fixtures
 run make build
 run ./scripts/check-build.sh
 run go -C backend build ./...
@@ -31,6 +32,7 @@ run make migrate-check
   cd backend/api
   run buf lint
 )
+run ./scripts/check-api-breaking.sh
 run ./scripts/check-generated.sh
 run pnpm --dir frontend/admin/vue-vben run lint
 run pnpm --dir frontend/admin/vue-vben run check:type

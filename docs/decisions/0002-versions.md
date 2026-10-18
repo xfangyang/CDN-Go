@@ -218,6 +218,14 @@ ES/Filebeat 的 amd64 和 arm64 子清单均由 `deploy/dev/es-probe/images.lock
 
 M9 原生安装必须选择当时已核对的六发行版仓库包版本并记录包校验、许可、兼容范围，核验 systemd、ipset、iptables/nftables、CA、curl、tar/gzip、SHA-256 工具；安装器不得因这里的容器边界宣称真实系统安装验收通过。当前兼容结论仅覆盖固定镜像内运行包启动/FFI/TLS/JA3/reload。
 
+### M1-09 授权中心原生安装输入
+
+授权中心的独立原生安装入口为 `deploy/license/`。[packages.lock.json](../../deploy/license/packages.lock.json) 固定 PostgreSQL **17.11** 和 Redis **7.2.16**，与本地数据库测试使用的服务版本一致，没有升级组件。原生包由制品准备机从 PGDG/Redis 官方源收集并核验源签名/摘要，精确到包名、含 epoch 的版本、架构和 SHA-256 的完整递归依赖清单放入每个发行制品的 `packages.json`；依赖归档自身和静态服务二进制再由 Ed25519 清单签名。安装前逐包验 SHA、实际原生包元数据，安装后验证服务器版本；APT 禁止下载、DNF 关闭仓库，缺包或不一致直接失败。安装器不使用默认仓库的浮动版本或替换实现。
+
+安装工具最低 **Python 3.9**（标准库，无 pip 包）和系统 **OpenSSL 3.x**，以涵盖 RHEL 9 系的默认 Python；这不改变构建/开发门禁 Python 3.10 的最低要求，也不是已安装 Go 服务的运行依赖。Python 为 PSF 许可，OpenSSL 3 为 Apache-2.0；具体解释器/OpenSSL/systemd/包管理器的发行版补丁版本、原生包许可证与 SBOM 随 M9 实装清单记录，不以本机 OpenSSL 3.6.3 代替六系统证据。验签使用 [OpenSSL pkeyutl](https://docs.openssl.org/3.0/man1/openssl-pkeyutl/) 的 Ed25519 raw-input 操作，并严格检查公钥类型；Go 签名→独立 OpenSSL 安装器验签有自动化互操作测试。
+
+`package.py` 仅接受本地已核验输入，输出 trial 清单、归档、二进制和公钥；不输出私钥、不发布 stable。真实六系统 systemd 安装/升级/卸载 **未运行，M9 发行门禁**。脚本/模板/服务版本锁进入总库存，但本次不声称已经收集或安装六系统全部原生依赖包。完整契约和准备方式见 [安装说明](../../deploy/license/README.md)。
+
 ## 9. 性能脚手架版本
 
 `edge/bench/versions.lock` 固定 [wrk 4.1.0](https://github.com/wg/wrk/tree/7594a95186ebdfa7cb35477a8a811f84e2a31b62)，提交 `7594a95186ebdfa7cb35477a8a811f84e2a31b62`，源码 SHA-256 `6fa1020494de8c337913fd139d7aa1acb9a020de6f7eb9190753aa4b1e74271e`。LICENSE 实物是 **Modified Apache 2.0 License 2.0.1**（额外 4e 条款：重大修改需改名），不能简称 Apache-2.0。其内含 LuaJIT `2.1.0-beta3`（MIT）和 OpenSSL `1.1.0g`（OpenSSL/SSLeay 双许可）单独锁 SHA，与线上运行包的 LuaJIT/OpenSSL 分开。

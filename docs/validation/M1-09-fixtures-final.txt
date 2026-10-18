@@ -1,0 +1,22 @@
+test_M109_actual_native_package_branches_are_offline_and_exact (test_install.InstallTests.test_M109_actual_native_package_branches_are_offline_and_exact) ... ok
+test_M109_architecture_and_locked_dependencies (test_install.InstallTests.test_M109_architecture_and_locked_dependencies) ... ok
+test_M109_child_failures_preserve_cause_without_disclosing_output (test_install.InstallTests.test_M109_child_failures_preserve_cause_without_disclosing_output) ... ok
+test_M109_copy_size_is_bounded_while_reading (test_install.InstallTests.test_M109_copy_size_is_bounded_while_reading) ... ok
+test_M109_currently_valid_certificate_has_no_invented_minimum_lifetime (test_install.InstallTests.test_M109_currently_valid_certificate_has_no_invented_minimum_lifetime) ... ok
+test_M109_debian_metadata_order_and_vendor_version_suffix (test_install.InstallTests.test_M109_debian_metadata_order_and_vendor_version_suffix) ... ok
+test_M109_incorrect_native_identity_stops_before_package_install (test_install.InstallTests.test_M109_incorrect_native_identity_stops_before_package_install) ... ok
+test_M109_master_and_other_root_installations_refused (test_install.InstallTests.test_M109_master_and_other_root_installations_refused) ... ok
+test_M109_migration_failure_and_interruption_preserve_data_stop_services (test_install.InstallTests.test_M109_migration_failure_and_interruption_preserve_data_stop_services) ... ok
+test_M109_plaintext_url_and_tls_mismatch_denied (test_install.InstallTests.test_M109_plaintext_url_and_tls_mismatch_denied) ... ok
+test_M109_signature_and_checksum_fail_before_mutation (test_install.InstallTests.test_M109_signature_and_checksum_fail_before_mutation) ... ok
+test_M109_six_systems_layout_units_secrets_and_repeat_refusal (test_install.InstallTests.test_M109_six_systems_layout_units_secrets_and_repeat_refusal) ... ok
+test_M109_system_detection_and_root_safety (test_install.InstallTests.test_M109_system_detection_and_root_safety) ... ok
+test_M109_tar_traversal_and_symlink_denied (test_install.InstallTests.test_M109_tar_traversal_and_symlink_denied) ... ok
+test_M109_trial_packager_roundtrip_and_no_private_material (test_install.InstallTests.test_M109_trial_packager_roundtrip_and_no_private_material) ... ok
+test_M109_trust_anchor_pinning (test_install.InstallTests.test_M109_trust_anchor_pinning) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 2.406s
+
+OK
+M1-09 fixtures: passed. 六系统真实 systemd VM 安装：未运行，M9 发行门禁。

@@ -1,0 +1,50 @@
+=== RUN   TestM109InstalledLicenseInitializationHTTPSAndRestart
+2026/10/16 17:32:50 github.com/testcontainers/testcontainers-go - Connected to docker:
+  Server Version: 29.8.0
+  API Version: 1.55
+  Operating System: Docker Desktop
+  Total Memory: 7934 MB
+  Labels:
+    com.docker.desktop.address=unix:///Users/ifangyang/Library/Containers/com.docker.docker/Data/docker-cli.sock
+  Testcontainers for Go Version: v0.44.0
+  Resolved Docker Host: unix:///var/run/docker.sock
+  Resolved Docker Socket Path: /var/run/docker.sock
+  Test SessionID: 2cbd7abd84ec27f82cfcf2311cd1895c9583e627a5ca1df352d23ea9dd3df86b
+  Test ProcessID: 8c2573ba-8726-43b5-8851-fdd95e61720d
+2026/10/16 17:33:04 🐳 Creating container for image postgres:17.11-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
+2026/10/16 17:33:04 🐳 Creating container for image testcontainers/ryuk:0.14.0
+2026/10/16 17:33:04 ✅ Container created: 4f22493c0a5a
+2026/10/16 17:33:04 🐳 Starting container: 4f22493c0a5a
+2026/10/16 17:33:04 ✅ Container started: 4f22493c0a5a
+2026/10/16 17:33:04 ⏳ Waiting for container id 4f22493c0a5a image: testcontainers/ryuk:0.14.0. Waiting for: all of: [log message "Started", port 8080/tcp to be listening]
+2026/10/16 17:33:04 Shell not found in container
+2026/10/16 17:33:04 🔔 Container is ready: 4f22493c0a5a
+2026/10/16 17:33:04 ✅ Container created: 8ee967b7f07f
+2026/10/16 17:33:04 🐳 Starting container: 8ee967b7f07f
+2026/10/16 17:33:04 ✅ Container started: 8ee967b7f07f
+2026/10/16 17:33:04 ⏳ Waiting for container id 8ee967b7f07f image: postgres:17.11-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24. Waiting for: log message "database system is ready to accept connections" (occurrence: 2)
+2026/10/16 17:33:05 🔔 Container is ready: 8ee967b7f07f
+2026/10/16 17:33:05 🐳 Creating container for image redis:7.2.16-alpine@sha256:29e8589c3f9ba699b5f7aa4b3c7733c58852a3626439e619aa0ee78de08c6ca0
+2026/10/16 17:33:05 ✅ Container created: 5987c542a8e3
+2026/10/16 17:33:05 🐳 Starting container: 5987c542a8e3
+2026/10/16 17:33:05 ✅ Container started: 5987c542a8e3
+2026/10/16 17:33:05 ⏳ Waiting for container id 5987c542a8e3 image: redis:7.2.16-alpine@sha256:29e8589c3f9ba699b5f7aa4b3c7733c58852a3626439e619aa0ee78de08c6ca0. Waiting for: log message "Ready to accept connections"
+2026/10/16 17:33:05 🔔 Container is ready: 5987c542a8e3
+    install_integration_test.go:99:
+            Error Trace:    /Users/ifangyang/develop/CDN-Go/backend/app/license/service/cmd/server/install_integration_test.go:99
+            Error:          Not equal:
+                            expected: 4
+                            actual  : 5
+            Test:           TestM109InstalledLicenseInitializationHTTPSAndRestart
+2026/10/16 17:33:09 🐳 Stopping container: 5987c542a8e3
+2026/10/16 17:33:10 ✅ Container stopped: 5987c542a8e3
+2026/10/16 17:33:10 🐳 Terminating container: 5987c542a8e3
+2026/10/16 17:33:10 🚫 Container terminated: 5987c542a8e3
+2026/10/16 17:33:10 🐳 Stopping container: 8ee967b7f07f
+2026/10/16 17:33:10 ✅ Container stopped: 8ee967b7f07f
+2026/10/16 17:33:10 🐳 Terminating container: 8ee967b7f07f
+2026/10/16 17:33:10 🚫 Container terminated: 8ee967b7f07f
+--- FAIL: TestM109InstalledLicenseInitializationHTTPSAndRestart (26.91s)
+FAIL
+FAIL    cdn-go/app/license/service/cmd/server   28.393s
+FAIL

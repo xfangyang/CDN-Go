@@ -73,24 +73,12 @@ func initLicenseAPI(ctx *bootstrap.Context, cfg *conf.Bootstrap, repositories *d
 		cleanup()
 		return nil, nil, err
 	}
-	passwordFile := os.Getenv("CDN_LICENSE_INITIAL_ADMIN_FILE")
-	if passwordFile == "" {
-		passwordFile = "/opt/cdn-go/conf/initial-license-admin.txt"
-	}
-	sessionKey, err := adminRepo.Initialize(ctx.Context(), registry, passwordFile)
+	sessionKey, err := bootstrapLicense(ctx.Context(), adminRepo, registry)
 	if err != nil {
 		cleanup()
 		return nil, nil, err
 	}
 	defer clear(sessionKey)
-	if err = adminRepo.InitializeStore(ctx.Context(), registry); err != nil {
-		cleanup()
-		return nil, nil, err
-	}
-	if err = adminRepo.InitializeReleases(ctx.Context(), registry); err != nil {
-		cleanup()
-		return nil, nil, err
-	}
 	settings, err := task.LoadConfig()
 	if err != nil {
 		cleanup()
@@ -109,14 +97,6 @@ func initLicenseAPI(ctx *bootstrap.Context, cfg *conf.Bootstrap, repositories *d
 		previousCleanup()
 	}
 	syncAPIs := func(c context.Context) error { return adminRepo.SyncBindings(c, registry, assets.OpenAPI) }
-	if err = syncAPIs(ctx.Context()); err != nil {
-		cleanup()
-		return nil, nil, err
-	}
-	if err = adminRepo.SyncMenus(ctx.Context()); err != nil {
-		cleanup()
-		return nil, nil, err
-	}
 	if cfg.Authz == nil {
 		cfg.Authz = &conf.Authorization{Type: "casbin"}
 	} else if cfg.Authz.Type == "" {
