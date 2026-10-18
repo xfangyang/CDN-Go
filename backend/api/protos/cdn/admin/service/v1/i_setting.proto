@@ -1,0 +1,32 @@
+syntax = "proto3";
+package cdn.admin.service.v1;
+
+import "cdn/service/v1/setting.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+service SettingService {
+  rpc GetRegistration(google.protobuf.Empty) returns (cdn.service.v1.RegistrationSetting) {
+    option (google.api.http) = {get: "/api/admin/v1/settings/registration"};
+  }
+  rpc UpdateRegistration(cdn.service.v1.UpdateRegistrationSettingRequest) returns (cdn.service.v1.RegistrationSetting) {
+    option (google.api.http) = {
+      put: "/api/admin/v1/settings/registration"
+      body: "*"
+    };
+  }
+  rpc GetMail(google.protobuf.Empty) returns (cdn.service.v1.MailSetting) {
+    option (google.api.http) = {get: "/api/admin/v1/settings/mail"};
+  }
+  rpc UpdateMail(cdn.service.v1.UpdateMailSettingRequest) returns (cdn.service.v1.MailSetting) {
+    option (google.api.http) = {
+      put: "/api/admin/v1/settings/mail"
+      body: "*"
+    };
+  }
+  rpc TestMail(cdn.service.v1.EmailTestRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/settings/mail/test"
+      body: "*"
+    };
+  }
+}

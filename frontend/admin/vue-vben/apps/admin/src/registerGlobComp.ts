@@ -23,6 +23,7 @@ import {
   Tag,
   Tooltip,
   Tree,
+  Typography,
   Upload,
 } from 'ant-design-vue';
 
@@ -45,6 +46,7 @@ export function registerGlobComp(app: App) {
     .use(Popconfirm)
     .use(Dropdown)
     .use(Tag)
+    .use(Typography)
     .use(Tabs)
     .use(Divider)
     .use(Menu)

@@ -1,0 +1,26 @@
+syntax = "proto3";
+package cdn.admin.service.v1;
+
+import "cdn/service/v1/customer.proto";
+import "google/api/annotations.proto";
+import "pagination/v1/pagination.proto";
+service CustomerService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListCustomersResponse) {
+    option (google.api.http) = {get: "/api/admin/v1/customers"};
+  }
+  rpc Get(cdn.service.v1.GetCustomerRequest) returns (cdn.service.v1.Customer) {
+    option (google.api.http) = {get: "/api/admin/v1/customers/{id}"};
+  }
+  rpc Create(cdn.service.v1.CreateCustomerRequest) returns (cdn.service.v1.Customer) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/customers"
+      body: "*"
+    };
+  }
+  rpc Update(cdn.service.v1.UpdateCustomerRequest) returns (cdn.service.v1.Customer) {
+    option (google.api.http) = {
+      put: "/api/admin/v1/customers/{id}"
+      body: "*"
+    };
+  }
+}

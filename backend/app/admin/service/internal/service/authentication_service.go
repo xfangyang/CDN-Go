@@ -164,6 +164,7 @@ func normalizeLoginVerifyError(err error) error {
 }
 
 type AuthenticationService struct {
+	registration *data.CustomerRepo
 	adminV1.AuthenticationServiceHTTPServer
 
 	log *bLogger.Helper
@@ -554,7 +555,15 @@ func (s *AuthenticationService) doGrantTypePassword(ctx context.Context, req *au
 	// ===== identifier 智能解析：输入含 @ 视为 email、纯数字视为 mobile， =====
 	// ===== 经 user 表反查得到真实 username 后仍走 USERNAME 维度凭证校验。
 	// 未命中时原样返回，交由凭证校验走统一失败路径（防枚举）；mobile 多行歧义直接拒绝。
-	if resolved, _, rerr := s.userRepo.FindUsernameByIdentifier(ctx, tenantID, username); rerr != nil {
+	if appjwt.PortalAudience(ctx) == appjwt.AudienceUser {
+		if strings.Contains(username, "@") {
+			resolved, resolveErr := s.userCredentialRepo.ResolveVerifiedCustomerEmail(ctx, username)
+			if resolveErr != nil {
+				return nil, resolveErr
+			}
+			username = resolved
+		}
+	} else if resolved, _, rerr := s.userRepo.FindUsernameByIdentifier(ctx, tenantID, username); rerr != nil {
 		return nil, rerr
 	} else if resolved != username {
 		username = resolved

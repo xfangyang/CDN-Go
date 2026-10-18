@@ -207,6 +207,7 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 		"binaryDirectory":   f.binaryDir,
 		"sellerInitialFile": filepath.Join(f.temp, "license-test-only-initial.txt"),
 		"smtpFile":          filepath.Join(f.temp, "test-only-mails.json"),
+		"masterSMTPAddress": f.smtp.Addr(),
 		"masterTLSURL":      "https://127.0.0.1:7794/",
 	})
 	if err != nil {

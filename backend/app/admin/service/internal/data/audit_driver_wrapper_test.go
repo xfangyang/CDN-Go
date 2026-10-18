@@ -45,6 +45,33 @@ func newAuditWrappedClient(t *testing.T) (*ent.Client, context.Context, *[]audit
 	return client, accCtx, &events
 }
 
+// M2-02: raw transaction locks must pass through the production audit wrapper.
+func TestM202AuditDriverPreservesRawTransactionInterface(t *testing.T) {
+	client, ctx, events := newAuditWrappedClient(t)
+	rows, err := client.QueryContext(ctx, "SELECT 1")
+	require.NoError(t, err)
+	require.True(t, rows.Next())
+	var result int
+	require.NoError(t, rows.Scan(&result))
+	require.NoError(t, rows.Close())
+	require.Equal(t, 1, result)
+	tx, err := client.Tx(ctx)
+	require.NoError(t, err)
+	_, err = tx.ExecContext(ctx, "SAVEPOINT test_only_m202")
+	require.NoError(t, err)
+	rows, err = tx.QueryContext(ctx, "SELECT 2")
+	require.NoError(t, err)
+	require.True(t, rows.Next())
+	require.NoError(t, rows.Scan(&result))
+	require.Equal(t, 2, result)
+	require.NoError(t, rows.Close())
+	require.NoError(t, tx.Rollback())
+	require.Len(t, *events, 3)
+	for _, event := range *events {
+		require.True(t, event.DataMasked)
+	}
+}
+
 // sha256Hex 与 digest 实现一致性参照。
 func sha256Hex(s string) string {
 	h := sha256.Sum256([]byte(s))

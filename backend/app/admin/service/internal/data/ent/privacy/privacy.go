@@ -207,6 +207,54 @@ func (f ApiAuditLogMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mut
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.ApiAuditLogMutation", m)
 }
 
+// The CDNSettingQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type CDNSettingQueryRuleFunc func(context.Context, *ent.CDNSettingQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f CDNSettingQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.CDNSettingQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.CDNSettingQuery", q)
+}
+
+// The CDNSettingMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type CDNSettingMutationRuleFunc func(context.Context, *ent.CDNSettingMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f CDNSettingMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.CDNSettingMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.CDNSettingMutation", m)
+}
+
+// The CustomerProfileQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type CustomerProfileQueryRuleFunc func(context.Context, *ent.CustomerProfileQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f CustomerProfileQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.CustomerProfileQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.CustomerProfileQuery", q)
+}
+
+// The CustomerProfileMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type CustomerProfileMutationRuleFunc func(context.Context, *ent.CustomerProfileMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f CustomerProfileMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.CustomerProfileMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.CustomerProfileMutation", m)
+}
+
 // The DataAccessAuditLogQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type DataAccessAuditLogQueryRuleFunc func(context.Context, *ent.DataAccessAuditLogQuery) error
@@ -301,6 +349,30 @@ func (f DictTypeMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutati
 		return f(ctx, m)
 	}
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.DictTypeMutation", m)
+}
+
+// The EmailVerificationQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type EmailVerificationQueryRuleFunc func(context.Context, *ent.EmailVerificationQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f EmailVerificationQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.EmailVerificationQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.EmailVerificationQuery", q)
+}
+
+// The EmailVerificationMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type EmailVerificationMutationRuleFunc func(context.Context, *ent.EmailVerificationMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f EmailVerificationMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.EmailVerificationMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.EmailVerificationMutation", m)
 }
 
 // The FileQueryRuleFunc type is an adapter to allow the use of ordinary
@@ -733,6 +805,30 @@ func (f OrgUnitMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutatio
 		return f(ctx, m)
 	}
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.OrgUnitMutation", m)
+}
+
+// The OutboxQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type OutboxQueryRuleFunc func(context.Context, *ent.OutboxQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f OutboxQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.OutboxQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.OutboxQuery", q)
+}
+
+// The OutboxMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type OutboxMutationRuleFunc func(context.Context, *ent.OutboxMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f OutboxMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.OutboxMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.OutboxMutation", m)
 }
 
 // The PermissionQueryRuleFunc type is an adapter to allow the use of ordinary
@@ -1215,6 +1311,30 @@ func (f UserCredentialMutationRuleFunc) EvalMutation(ctx context.Context, m ent.
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.UserCredentialMutation", m)
 }
 
+// The UserGroupQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type UserGroupQueryRuleFunc func(context.Context, *ent.UserGroupQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f UserGroupQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.UserGroupQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.UserGroupQuery", q)
+}
+
+// The UserGroupMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type UserGroupMutationRuleFunc func(context.Context, *ent.UserGroupMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f UserGroupMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.UserGroupMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.UserGroupMutation", m)
+}
+
 // The UserMfaFactorQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type UserMfaFactorQueryRuleFunc func(context.Context, *ent.UserMfaFactorQuery) error
@@ -1354,6 +1474,10 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.ApiAuditLogQuery:
 		return q.Filter(), nil
+	case *ent.CDNSettingQuery:
+		return q.Filter(), nil
+	case *ent.CustomerProfileQuery:
+		return q.Filter(), nil
 	case *ent.DataAccessAuditLogQuery:
 		return q.Filter(), nil
 	case *ent.DictEntryQuery:
@@ -1361,6 +1485,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 	case *ent.DictEntryI18nQuery:
 		return q.Filter(), nil
 	case *ent.DictTypeQuery:
+		return q.Filter(), nil
+	case *ent.EmailVerificationQuery:
 		return q.Filter(), nil
 	case *ent.FileQuery:
 		return q.Filter(), nil
@@ -1397,6 +1523,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 	case *ent.OperationAuditLogQuery:
 		return q.Filter(), nil
 	case *ent.OrgUnitQuery:
+		return q.Filter(), nil
+	case *ent.OutboxQuery:
 		return q.Filter(), nil
 	case *ent.PermissionQuery:
 		return q.Filter(), nil
@@ -1438,6 +1566,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.UserCredentialQuery:
 		return q.Filter(), nil
+	case *ent.UserGroupQuery:
+		return q.Filter(), nil
 	case *ent.UserMfaFactorQuery:
 		return q.Filter(), nil
 	case *ent.UserOrgUnitQuery:
@@ -1461,6 +1591,10 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 		return m.Filter(), nil
 	case *ent.ApiAuditLogMutation:
 		return m.Filter(), nil
+	case *ent.CDNSettingMutation:
+		return m.Filter(), nil
+	case *ent.CustomerProfileMutation:
+		return m.Filter(), nil
 	case *ent.DataAccessAuditLogMutation:
 		return m.Filter(), nil
 	case *ent.DictEntryMutation:
@@ -1468,6 +1602,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.DictEntryI18nMutation:
 		return m.Filter(), nil
 	case *ent.DictTypeMutation:
+		return m.Filter(), nil
+	case *ent.EmailVerificationMutation:
 		return m.Filter(), nil
 	case *ent.FileMutation:
 		return m.Filter(), nil
@@ -1504,6 +1640,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.OperationAuditLogMutation:
 		return m.Filter(), nil
 	case *ent.OrgUnitMutation:
+		return m.Filter(), nil
+	case *ent.OutboxMutation:
 		return m.Filter(), nil
 	case *ent.PermissionMutation:
 		return m.Filter(), nil
@@ -1544,6 +1682,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.UserMutation:
 		return m.Filter(), nil
 	case *ent.UserCredentialMutation:
+		return m.Filter(), nil
+	case *ent.UserGroupMutation:
 		return m.Filter(), nil
 	case *ent.UserMfaFactorMutation:
 		return m.Filter(), nil

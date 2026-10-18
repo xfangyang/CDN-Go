@@ -322,6 +322,10 @@ func registerAdminRoutes(srv *http.Server, services RestServices) {
 	cdnAdminV1.RegisterAccountSecurityServiceHTTPServer(srv, services.accounts.Initial)
 	cdnUserV1.RegisterUserAuthServiceHTTPServer(srv, services.accounts.Authentication)
 	cdnUserV1.RegisterUserAccountServiceHTTPServer(srv, services.accounts.Account)
+	cdnUserV1.RegisterRegistrationServiceHTTPServer(srv, services.accounts.Registration)
+	cdnAdminV1.RegisterCustomerServiceHTTPServer(srv, services.accounts.Customers)
+	cdnAdminV1.RegisterUserGroupServiceHTTPServer(srv, services.accounts.Groups)
+	cdnAdminV1.RegisterSettingServiceHTTPServer(srv, services.accounts.Settings)
 
 }
 
@@ -330,6 +334,10 @@ type AccountServices struct {
 	Initial        *service.InitialPasswordService
 	Authentication *service.UserAuthService
 	Account        *service.UserAccountService
+	Registration   *service.UserRegistrationService
+	Customers      *service.CustomerService
+	Groups         *service.UserGroupService
+	Settings       *service.CDNSettingService
 }
 
 func accountServices(values []AccountServices) AccountServices {

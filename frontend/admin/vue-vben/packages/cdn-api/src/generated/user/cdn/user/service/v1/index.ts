@@ -407,13 +407,153 @@ export type cdnservicev1_CompleteInitialPasswordRequest = {
   ticket: string | undefined;
 };
 
+export interface RegistrationService {
+  Configuration(
+    request: wellKnownEmpty,
+  ): Promise<cdnservicev1_RegistrationConfiguration>;
+  SendRegistrationCode(
+    request: cdnservicev1_EmailCodeRequest,
+  ): Promise<wellKnownEmpty>;
+  Register(
+    request: cdnservicev1_RegisterCustomerRequest,
+  ): Promise<wellKnownEmpty>;
+  ForgotPassword(
+    request: cdnservicev1_EmailCodeRequest,
+  ): Promise<wellKnownEmpty>;
+  ResetPassword(
+    request: cdnservicev1_ResetCustomerPasswordRequest,
+  ): Promise<wellKnownEmpty>;
+  Profile(
+    request: wellKnownEmpty,
+  ): Promise<cdnservicev1_CustomerProfile>;
+  SendBindingCode(
+    request: cdnservicev1_EmailCodeRequest,
+  ): Promise<wellKnownEmpty>;
+  BindEmail(
+    request: cdnservicev1_BindCustomerEmailRequest,
+  ): Promise<wellKnownEmpty>;
+}
+
+export function createRegistrationServiceClient(
+  transport: ClientTransport,
+): RegistrationService {
+  return {
+    Configuration(_request) {
+      const path = `/api/user/v1/registration`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'RegistrationService',
+        method: 'Configuration',
+      }) as Promise<cdnservicev1_RegistrationConfiguration>;
+    },
+    SendRegistrationCode(request) {
+      const path = `/api/user/v1/registration/code`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'RegistrationService',
+        method: 'SendRegistrationCode',
+      }) as Promise<wellKnownEmpty>;
+    },
+    Register(request) {
+      const path = `/api/user/v1/register`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'RegistrationService',
+        method: 'Register',
+      }) as Promise<wellKnownEmpty>;
+    },
+    ForgotPassword(request) {
+      const path = `/api/user/v1/forgot-password`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'RegistrationService',
+        method: 'ForgotPassword',
+      }) as Promise<wellKnownEmpty>;
+    },
+    ResetPassword(request) {
+      const path = `/api/user/v1/reset-password`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'RegistrationService',
+        method: 'ResetPassword',
+      }) as Promise<wellKnownEmpty>;
+    },
+    Profile(_request) {
+      const path = `/api/user/v1/me/profile`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'RegistrationService',
+        method: 'Profile',
+      }) as Promise<cdnservicev1_CustomerProfile>;
+    },
+    SendBindingCode(request) {
+      const path = `/api/user/v1/me/email/code`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'RegistrationService',
+        method: 'SendBindingCode',
+      }) as Promise<wellKnownEmpty>;
+    },
+    BindEmail(request) {
+      const path = `/api/user/v1/me/email`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'RegistrationService',
+        method: 'BindEmail',
+      }) as Promise<wellKnownEmpty>;
+    },
+  };
+}
+export type cdnservicev1_RegistrationConfiguration = {
+  emailVerificationRequired: boolean | undefined;
+  enabled: boolean | undefined;
+};
+
+export type cdnservicev1_EmailCodeRequest = {
+  email: string | undefined;
+};
+
+export type cdnservicev1_RegisterCustomerRequest = {
+  code: string | undefined;
+  email: string | undefined;
+  nickname: string | undefined;
+  password: string | undefined;
+  username: string | undefined;
+};
+
+export type cdnservicev1_ResetCustomerPasswordRequest = {
+  code: string | undefined;
+  email: string | undefined;
+  newPassword: string | undefined;
+};
+
+export type cdnservicev1_CustomerProfile = {
+  email: string | undefined;
+  emailVerified: boolean | undefined;
+  nickname: string | undefined;
+  phoneAvailable: boolean | undefined;
+  userId: string | undefined;
+  username: string | undefined;
+};
+
+export type cdnservicev1_BindCustomerEmailRequest = {
+  code: string | undefined;
+  currentPassword: string | undefined;
+  email: string | undefined;
+};
+
 export class ApiClient {
+  private _registrationService?: RegistrationService;
   private readonly _transport: ClientTransport;
   private _userAccountService?: UserAccountService;
   private _userAuthService?: UserAuthService;
 
   constructor(transport: ClientTransport) {
     this._transport = transport;
+  }
+
+  get registrationService(): RegistrationService {
+    return this._registrationService ??= createRegistrationServiceClient(this._transport);
   }
 
   get userAccountService(): UserAccountService {

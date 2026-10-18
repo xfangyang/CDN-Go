@@ -87,6 +87,7 @@ async function submit() {
 }
 onMounted(captcha);
 </script>
+
 <template>
   <Page auto-content-height>
     <a-card
@@ -101,7 +102,28 @@ onMounted(captcha);
         :message="error"
         data-testid="user-auth-error"
       />
+
       <LoginForm />
+
+      <a-alert
+        v-if="
+          $route.query.registered || $route.query.reset || $route.query.bound
+        "
+        type="success"
+        :message="$t('registration.signInAgain')"
+        data-testid="user-auth-success"
+      />
+
+      <a-space class="my-4">
+        <router-link to="/auth/register" data-testid="user-register-link">
+          {{ $t('registration.register') }}
+        </router-link>
+
+        <router-link to="/auth/forgot-password" data-testid="user-forgot-link">
+          {{ $t('registration.forgot') }}
+        </router-link>
+      </a-space>
+
       <a-button
         :loading="loading"
         data-testid="user-captcha-refresh"
@@ -115,6 +137,7 @@ onMounted(captcha);
           data-testid="user-captcha"
         />
       </a-button>
+
       <a-button
         type="primary"
         :loading="mutation.isPending.value"

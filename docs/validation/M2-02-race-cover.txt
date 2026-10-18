@@ -1,0 +1,3 @@
+ok      cdn-go/app/admin/service/internal/biz   4.614s  coverage: 96.6% of statements
+ok      cdn-go/app/admin/service/internal/task  3.716s  coverage: 95.2% of statements
+ok      cdn-go/pkg/mailer   4.220s  coverage: 93.1% of statements

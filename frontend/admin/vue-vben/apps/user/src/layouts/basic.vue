@@ -25,6 +25,13 @@ async function logout() {
       <strong>{{ $t('portal.brand') }}</strong>
       <a-space>
         <RouterLink
+          v-if="auth.token"
+          to="/account/profile"
+          data-testid="nav-profile"
+        >
+          {{ $t('registration.profile') }}
+        </RouterLink>
+        <RouterLink
           :to="auth.token ? '/account/security' : '/auth/login'"
           data-testid="nav-security"
         >

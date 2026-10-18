@@ -8,7 +8,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-// Test-only identities in a disposable database; production registration is M2-02.
+// Test-only existing identities in a disposable database; new registration uses real APIs.
 func seedMasterBrowserAccounts(ctx context.Context, dsn string) (err error) {
 	connection, err := pgx.Connect(ctx, dsn)
 	if err != nil {
@@ -36,6 +36,8 @@ func seedMasterBrowserAccounts(ctx context.Context, dsn string) (err error) {
 		{"m201-password-user", "CUSTOMER", "cdn_customer", "NORMAL", false},
 		{"m201-initial-admin", "ADMIN", "super_admin", "NORMAL", true},
 		{"m201-disabled", "CUSTOMER", "cdn_customer", "DISABLED", false},
+		{"m202-recovery", "CUSTOMER", "cdn_customer", "NORMAL", false},
+		{"m202-profile", "CUSTOMER", "cdn_customer", "NORMAL", false},
 	} {
 		var userID uint32
 		if err = tx.QueryRow(ctx, `INSERT INTO sys_users (username,nickname,user_type,tenant_id,status,created_at,updated_at) VALUES ($1,$1,$2,0,$3,now(),now()) RETURNING id`, fixture.username, fixture.kind, fixture.status).Scan(&userID); err != nil {
@@ -53,6 +55,20 @@ func seedMasterBrowserAccounts(ctx context.Context, dsn string) (err error) {
 		}
 		if _, err = tx.Exec(ctx, `INSERT INTO cdn_account_security (user_id,must_change_password,version,created_at,updated_at) VALUES ($1,$2,1,now(),now())`, userID, fixture.initial); err != nil {
 			return err
+		}
+		if fixture.username == "m202-recovery" || fixture.username == "m202-profile" {
+			email := fixture.username + "@example.invalid"
+			if _, err = tx.Exec(ctx, `UPDATE sys_users SET email=$1 WHERE id=$2`, email, userID); err != nil {
+				return err
+			}
+			if _, err = tx.Exec(ctx, `INSERT INTO cdn_customer_profile(user_id,user_group_id,status,remark,revision,created_at,updated_at,email_verified_at) SELECT $1,id,'ACTIVE','',1,now(),now(),CASE WHEN $2 THEN now()-interval '1 day' ELSE NULL END FROM cdn_user_group WHERE is_default`, userID, fixture.username == "m202-recovery"); err != nil {
+				return err
+			}
+			if fixture.username == "m202-recovery" {
+				if _, err = tx.Exec(ctx, `INSERT INTO sys_user_credentials(tenant_id,user_id,identity_type,identifier,credential_type,credential,status,is_primary) VALUES(0,$1,'EMAIL',$2,'CUSTOM','verified-email-alias','ENABLED',false)`, userID, email); err != nil {
+					return err
+				}
+			}
 		}
 	}
 	return tx.Commit(ctx)

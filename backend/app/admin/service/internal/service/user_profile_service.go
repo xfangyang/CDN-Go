@@ -22,6 +22,7 @@ import (
 )
 
 type UserProfileService struct {
+	registration *data.CustomerRepo
 	adminV1.UserProfileServiceHTTPServer
 
 	userRepo           data.UserRepo

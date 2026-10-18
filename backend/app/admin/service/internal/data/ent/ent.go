@@ -7,10 +7,13 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/accountsecurity"
 	"cdn-go/app/admin/service/internal/data/ent/api"
 	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
+	"cdn-go/app/admin/service/internal/data/ent/customerprofile"
 	"cdn-go/app/admin/service/internal/data/ent/dataaccessauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/dictentry"
 	"cdn-go/app/admin/service/internal/data/ent/dictentryi18n"
 	"cdn-go/app/admin/service/internal/data/ent/dicttype"
+	"cdn-go/app/admin/service/internal/data/ent/emailverification"
 	"cdn-go/app/admin/service/internal/data/ent/file"
 	"cdn-go/app/admin/service/internal/data/ent/idempotencyrecord"
 	"cdn-go/app/admin/service/internal/data/ent/internalmessage"
@@ -29,6 +32,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/notificationrule"
 	"cdn-go/app/admin/service/internal/data/ent/operationauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/orgunit"
+	"cdn-go/app/admin/service/internal/data/ent/outbox"
 	"cdn-go/app/admin/service/internal/data/ent/permission"
 	"cdn-go/app/admin/service/internal/data/ent/permissionapi"
 	"cdn-go/app/admin/service/internal/data/ent/permissionauditlog"
@@ -49,6 +53,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/tenant"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 	"cdn-go/app/admin/service/internal/data/ent/usercredential"
+	"cdn-go/app/admin/service/internal/data/ent/usergroup"
 	"cdn-go/app/admin/service/internal/data/ent/usermfafactor"
 	"cdn-go/app/admin/service/internal/data/ent/userorgunit"
 	"cdn-go/app/admin/service/internal/data/ent/userposition"
@@ -126,10 +131,13 @@ func checkColumn(t, c string) error {
 			accountsecurity.Table:          accountsecurity.ValidColumn,
 			api.Table:                      api.ValidColumn,
 			apiauditlog.Table:              apiauditlog.ValidColumn,
+			cdnsetting.Table:               cdnsetting.ValidColumn,
+			customerprofile.Table:          customerprofile.ValidColumn,
 			dataaccessauditlog.Table:       dataaccessauditlog.ValidColumn,
 			dictentry.Table:                dictentry.ValidColumn,
 			dictentryi18n.Table:            dictentryi18n.ValidColumn,
 			dicttype.Table:                 dicttype.ValidColumn,
+			emailverification.Table:        emailverification.ValidColumn,
 			file.Table:                     file.ValidColumn,
 			idempotencyrecord.Table:        idempotencyrecord.ValidColumn,
 			internalmessage.Table:          internalmessage.ValidColumn,
@@ -148,6 +156,7 @@ func checkColumn(t, c string) error {
 			notificationrule.Table:         notificationrule.ValidColumn,
 			operationauditlog.Table:        operationauditlog.ValidColumn,
 			orgunit.Table:                  orgunit.ValidColumn,
+			outbox.Table:                   outbox.ValidColumn,
 			permission.Table:               permission.ValidColumn,
 			permissionapi.Table:            permissionapi.ValidColumn,
 			permissionauditlog.Table:       permissionauditlog.ValidColumn,
@@ -168,6 +177,7 @@ func checkColumn(t, c string) error {
 			tenant.Table:                   tenant.ValidColumn,
 			user.Table:                     user.ValidColumn,
 			usercredential.Table:           usercredential.ValidColumn,
+			usergroup.Table:                usergroup.ValidColumn,
 			usermfafactor.Table:            usermfafactor.ValidColumn,
 			userorgunit.Table:              userorgunit.ValidColumn,
 			userposition.Table:             userposition.ValidColumn,

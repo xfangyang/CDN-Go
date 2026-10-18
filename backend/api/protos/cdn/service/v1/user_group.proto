@@ -1,0 +1,44 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+service UserGroupService {
+  rpc List(pagination.PagingRequest) returns (ListUserGroupsResponse) {}
+  rpc Get(GetUserGroupRequest) returns (UserGroup) {}
+  rpc Create(CreateUserGroupRequest) returns (UserGroup) {}
+  rpc Update(UpdateUserGroupRequest) returns (UserGroup) {}
+  rpc Delete(GetUserGroupRequest) returns (google.protobuf.Empty) {}
+  rpc SetDefault(SetDefaultUserGroupRequest) returns (UserGroup) {}
+}
+message UserGroup {
+  uint64 id = 1;
+  optional string name = 2;
+  bool is_default = 3 [json_name = "isDefault"];
+  optional string remark = 4;
+  uint64 revision = 5;
+  google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
+  google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+message ListUserGroupsResponse {
+  repeated UserGroup items = 1;
+  uint64 total = 2;
+}
+message GetUserGroupRequest {
+  uint64 id = 1;
+}
+message CreateUserGroupRequest {
+  UserGroup data = 1;
+}
+message UpdateUserGroupRequest {
+  uint64 id = 1;
+  UserGroup data = 2;
+  google.protobuf.FieldMask update_mask = 3 [json_name = "updateMask"];
+  uint64 revision = 4;
+}
+message SetDefaultUserGroupRequest {
+  uint64 id = 1;
+  uint64 revision = 2;
+}

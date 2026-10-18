@@ -1,0 +1,43 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "redact/v1/redact.proto";
+service SettingService {
+  rpc GetRegistration(google.protobuf.Empty) returns (RegistrationSetting) {}
+  rpc UpdateRegistration(UpdateRegistrationSettingRequest) returns (RegistrationSetting) {}
+  rpc GetMail(google.protobuf.Empty) returns (MailSetting) {}
+  rpc UpdateMail(UpdateMailSettingRequest) returns (MailSetting) {}
+  rpc TestMail(EmailTestRequest) returns (google.protobuf.Empty) {}
+}
+message RegistrationSetting {
+  bool enabled = 1;
+  uint64 default_user_group_id = 2 [json_name = "defaultUserGroupId"];
+  uint64 revision = 3;
+}
+message UpdateRegistrationSettingRequest {
+  RegistrationSetting data = 1;
+  google.protobuf.FieldMask update_mask = 2 [json_name = "updateMask"];
+  uint64 revision = 3;
+}
+message MailSetting {
+  optional string host = 1;
+  optional uint32 port = 2;
+  optional string tls_mode = 3 [json_name = "tlsMode"];
+  optional string username = 4;
+  optional string from = 5;
+  bool has_password = 6 [json_name = "hasPassword"];
+  string password_last_four = 7 [json_name = "passwordLastFour"];
+  uint64 revision = 8;
+  bool configured = 9;
+}
+message UpdateMailSettingRequest {
+  MailSetting data = 1;
+  optional string password = 2 [(redact.value).string = ""];
+  google.protobuf.FieldMask update_mask = 3 [json_name = "updateMask"];
+  uint64 revision = 4;
+}
+message EmailTestRequest {
+  string email = 1;
+}

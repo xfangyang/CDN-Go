@@ -176,6 +176,11 @@ var DefaultPermissions = []*permissionV1.Permission{
 	},
 	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("本人账号"), Code: trans.Ptr("cdn:account:view"), Status: trans.Ptr(permissionV1.Permission_ON)},
 	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("本人安全设置"), Code: trans.Ptr("cdn:account:security"), Status: trans.Ptr(permissionV1.Permission_ON)},
+	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("查询客户"), Code: trans.Ptr("cdn:customer:view"), Status: trans.Ptr(permissionV1.Permission_ON)},
+	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("管理客户"), Code: trans.Ptr("cdn:customer:manage"), Status: trans.Ptr(permissionV1.Permission_ON)},
+	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("查询用户组"), Code: trans.Ptr("cdn:user-group:view"), Status: trans.Ptr(permissionV1.Permission_ON)},
+	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("管理用户组"), Code: trans.Ptr("cdn:user-group:manage"), Status: trans.Ptr(permissionV1.Permission_ON)},
+	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("系统设置"), Code: trans.Ptr("cdn:settings:manage"), Status: trans.Ptr(permissionV1.Permission_ON)},
 }
 
 // DefaultRoles 系统初始化默认角色数据

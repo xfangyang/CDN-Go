@@ -3,7 +3,9 @@ package data
 import (
 	"context"
 	"crypto/sha256"
+	stdsql "database/sql"
 	"encoding/hex"
+	"fmt"
 	"strings"
 	"time"
 
@@ -87,18 +89,26 @@ func (d *auditDriver) Query(ctx context.Context, query string, args, v any) erro
 
 func (d *auditDriver) ExecContext(ctx context.Context, query string, args ...any) (entsql.Result, error) {
 	start := time.Now()
-	res, err := d.Driver.(interface {
+	driver, ok := d.Driver.(interface {
 		ExecContext(context.Context, string, ...any) (entsql.Result, error)
-	}).ExecContext(ctx, query, args...)
+	})
+	if !ok {
+		return nil, fmt.Errorf("audit driver does not support ExecContext")
+	}
+	res, err := driver.ExecContext(ctx, query, args...)
 	collectMasked(ctx, query, time.Since(start).Milliseconds(), d.Dialect(), true, -1)
 	return res, err
 }
 
-func (d *auditDriver) QueryContext(ctx context.Context, query string, args ...any) (*entsql.Rows, error) {
+func (d *auditDriver) QueryContext(ctx context.Context, query string, args ...any) (*stdsql.Rows, error) {
 	start := time.Now()
-	rows, err := d.Driver.(interface {
-		QueryContext(context.Context, string, ...any) (*entsql.Rows, error)
-	}).QueryContext(ctx, query, args...)
+	driver, ok := d.Driver.(interface {
+		QueryContext(context.Context, string, ...any) (*stdsql.Rows, error)
+	})
+	if !ok {
+		return nil, fmt.Errorf("audit driver does not support QueryContext")
+	}
+	rows, err := driver.QueryContext(ctx, query, args...)
 	collectMasked(ctx, query, time.Since(start).Milliseconds(), d.Dialect(), isWriteStatement(query), -1)
 	return rows, err
 }
@@ -123,6 +133,33 @@ func (d *auditTx) Query(ctx context.Context, query string, args, v any) error {
 	err := d.Tx.Query(ctx, query, args, v)
 	collectMasked(ctx, query, time.Since(start).Milliseconds(), "tx", isWriteStatement(query), -1)
 	return err
+}
+
+// Preserve Ent's optional raw SQL interface through the audit wrapper.
+// M2-02 uses transaction-scoped PostgreSQL locks; these must stay on the same transaction.
+func (d *auditTx) ExecContext(ctx context.Context, query string, args ...any) (stdsql.Result, error) {
+	driver, ok := d.Tx.(interface {
+		ExecContext(context.Context, string, ...any) (stdsql.Result, error)
+	})
+	if !ok {
+		return nil, fmt.Errorf("audit transaction does not support ExecContext")
+	}
+	start := time.Now()
+	result, err := driver.ExecContext(ctx, query, args...)
+	collectMasked(ctx, query, time.Since(start).Milliseconds(), "tx", isWriteStatement(query), -1)
+	return result, err
+}
+func (d *auditTx) QueryContext(ctx context.Context, query string, args ...any) (*stdsql.Rows, error) {
+	driver, ok := d.Tx.(interface {
+		QueryContext(context.Context, string, ...any) (*stdsql.Rows, error)
+	})
+	if !ok {
+		return nil, fmt.Errorf("audit transaction does not support QueryContext")
+	}
+	start := time.Now()
+	rows, err := driver.QueryContext(ctx, query, args...)
+	collectMasked(ctx, query, time.Since(start).Milliseconds(), "tx", isWriteStatement(query), -1)
+	return rows, err
 }
 
 // digest 返回 SQL 文本的 SHA256 摘要（十六进制），用于 sql_digest 字段。

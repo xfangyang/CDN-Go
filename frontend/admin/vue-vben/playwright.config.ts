@@ -18,7 +18,7 @@ export default defineConfig({
   projects: [
     {
       name: 'master-auth',
-      testMatch: '**/m2-auth.spec.ts',
+      testMatch: ['**/m2-auth.spec.ts', '**/m2-customers.spec.ts'],
       use: {
         ...devices['Desktop Chrome'],
         baseURL: 'https://127.0.0.1:7794/',

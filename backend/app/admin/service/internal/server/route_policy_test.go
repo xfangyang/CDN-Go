@@ -118,6 +118,11 @@ func TestRoutePolicy_R_AUTH_06_PublicRoutesAreExplicit(t *testing.T) {
 		}
 	}
 	require.ElementsMatch(t, []routepolicy.Endpoint{
+		{Method: http.MethodGet, Path: "/api/user/v1/registration"},
+		{Method: http.MethodPost, Path: "/api/user/v1/registration/code"},
+		{Method: http.MethodPost, Path: "/api/user/v1/register"},
+		{Method: http.MethodPost, Path: "/api/user/v1/forgot-password"},
+		{Method: http.MethodPost, Path: "/api/user/v1/reset-password"},
 		{Method: http.MethodPost, Path: "/api/admin/v1/initial-password"},
 		{Method: http.MethodPost, Path: "/api/user/v1/login"},
 		{Method: http.MethodPost, Path: "/api/user/v1/refresh-token"},

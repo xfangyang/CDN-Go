@@ -29,7 +29,7 @@ import (
 )
 
 // 仅创建并清理本测试的 PostgreSQL 17 容器，不连接外部数据库。 / Create and clean up only this test's PostgreSQL 17 container, never an external database.
-func idempotencyPostgres(t *testing.T) *ent.Client {
+func idempotencyPostgres(t *testing.T, audited ...bool) *ent.Client {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
@@ -70,7 +70,11 @@ func idempotencyPostgres(t *testing.T) *ent.Client {
 	address := net.JoinHostPort("127.0.0.1", ports[postgresPort][0].HostPort)
 	db, err := sql.Open("pgx", "postgres://test_only_user:Test-only-idempotency-database-password@"+address+"/cdn_go_idempotency_test?sslmode=disable")
 	require.NoError(t, err)
-	client := ent.NewClient(ent.Driver(entSQL.OpenDB(dialect.Postgres, db)))
+	var driver dialect.Driver = entSQL.OpenDB(dialect.Postgres, db)
+	if len(audited) > 0 && audited[0] {
+		driver = &auditDriver{driver}
+	}
+	client := ent.NewClient(ent.Driver(driver))
 	t.Cleanup(func() { require.NoError(t, client.Close()) })
 	ticker := time.NewTicker(50 * time.Millisecond)
 	defer ticker.Stop()

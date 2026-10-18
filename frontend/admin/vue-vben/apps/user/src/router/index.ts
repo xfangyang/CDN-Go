@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 
 import BasicLayout from '#/layouts/basic.vue';
+import { $t } from '#/locales';
 
 import { setupUserGuard } from './guard';
 
@@ -11,6 +12,27 @@ export const router = createRouter({
       path: '/',
       component: BasicLayout,
       children: [
+        {
+          path: 'auth/register',
+          name: 'UserRegister',
+          component: () => import('#/views/auth/register.vue'),
+        },
+        {
+          path: 'auth/forgot-password',
+          name: 'UserForgotPassword',
+          component: () => import('#/views/auth/forgot-password.vue'),
+        },
+        {
+          path: 'auth/reset-password',
+          name: 'UserResetPassword',
+          component: () => import('#/views/auth/reset-password.vue'),
+        },
+        {
+          path: 'account/profile',
+          name: 'UserProfile',
+          meta: { title: $t('registration.profile'), requiresAuth: true },
+          component: () => import('#/views/account/profile.vue'),
+        },
         {
           path: 'auth/login',
           name: 'UserLogin',

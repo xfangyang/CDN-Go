@@ -359,8 +359,11 @@ func (s *UserService) Get(ctx context.Context, req *identityV1.GetUserRequest) (
 }
 
 func (s *UserService) Create(ctx context.Context, req *identityV1.CreateUserRequest) (*emptypb.Empty, error) {
-	if req.Data == nil {
+	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
+	}
+	if req.Data.GetUserType() == "CUSTOMER" {
+		return nil, adminV1.ErrorBadRequest("create customers through the customer service")
 	}
 
 	// 获取操作人信息
@@ -505,6 +508,9 @@ func (s *UserService) Update(ctx context.Context, req *identityV1.UpdateUserRequ
 	target, err := s.userRepo.Get(ctx, &identityV1.GetUserRequest{QueryBy: &identityV1.GetUserRequest_Id{Id: req.GetId()}})
 	if err != nil {
 		return nil, err
+	}
+	if target.GetUserType() == "CUSTOMER" {
+		return nil, adminV1.ErrorBadRequest("update customers through the customer service")
 	}
 	if err = singletenant.Validate(uint64(target.GetTenantId())); err != nil {
 		return nil, err
@@ -653,6 +659,9 @@ func (s *UserService) Delete(ctx context.Context, req *identityV1.DeleteUserRequ
 	}
 
 	// 禁止删除默认超级管理员：初始化时创建的平台级 admin（恒为 id=1，
+	if target.GetUserType() == "CUSTOMER" {
+		return nil, adminV1.ErrorBadRequest("customer deletion is not available")
+	}
 	// 即便后续改名也由 id 兜底保护）。误删会导致系统失去超级管理员且无法自动重建。
 	if target.GetId() == 1 ||
 		(target.GetUsername() == constants.DefaultAdminUserName && target.GetTenantId() == 0) {

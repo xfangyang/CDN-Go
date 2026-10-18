@@ -1,68 +1,8 @@
-import type { APIResponse, Page } from '@playwright/test';
-
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
-
 import { expect, test } from '@playwright/test';
 
 import { readRuntime } from './helpers';
 import { testOnlyTOTP } from './license-helpers';
-
-const execute = promisify(execFile);
-async function responseStatus(pending: Promise<APIResponse>) {
-  const response = await pending;
-  return response.status();
-}
-async function captchaAnswer(id: string, portal: 'admin' | 'user') {
-  const runtime = await readRuntime();
-  const { stdout } = await execute('docker', [
-    'exec',
-    runtime.redisContainer,
-    'redis-cli',
-    '--raw',
-    'GET',
-    `${portal === 'user' ? runtime.userCaptchaPrefix : runtime.captchaPrefix}${id}`,
-  ]);
-  if (!stdout.trim()) throw new Error('The isolated CAPTCHA has no answer');
-  return stdout.trim();
-}
-async function login(page: Page, portal: 'admin' | 'user', username: string) {
-  const runtime = await readRuntime();
-  const captchaResponse = page.waitForResponse(
-    (r) => new URL(r.url()).pathname === `/api/${portal}/v1/captcha`,
-  );
-  await page.goto(portal === 'user' ? '/auth/login' : '/admin/#/auth/login');
-  const loadedCaptcha = await captchaResponse;
-  const captcha = await loadedCaptcha.json();
-  const answer = await captchaAnswer(captcha.captchaId, portal);
-  if (portal === 'user') {
-    await page.getByTestId('user-username').fill(username);
-    await page.getByTestId('user-password').fill(runtime.password);
-    await page.getByTestId('user-captcha-value').fill(answer);
-  } else {
-    await page.locator('input[autocomplete="username"]').fill(username);
-    await page
-      .locator('input[autocomplete="current-password"]')
-      .fill(runtime.password);
-    await page.getByPlaceholder('请输入验证码', { exact: true }).fill(answer);
-  }
-  const response = page.waitForResponse(
-    (r) =>
-      new URL(r.url()).pathname === `/api/${portal}/v1/login` &&
-      r.request().method() === 'POST',
-  );
-  await (portal === 'user'
-    ? page.getByTestId('user-login-submit').click()
-    : page.getByRole('button', { exact: true, name: 'login' }).click());
-  const result = await response;
-  expect(result.status()).toBe(200);
-  expect(result.headers()['cache-control']).toBe('no-store');
-  return result.json() as Promise<{
-    access_token?: string;
-    initialPasswordTicket?: string;
-    mfa_operation_id?: string;
-  }>;
-}
+import { login, responseStatus } from './m2-helpers';
 
 test('M2-01 R-AUTH-01/08 real dual portals reject crossed access and refresh credentials; logout stays isolated', async ({
   context,

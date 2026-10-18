@@ -133,19 +133,29 @@ func TestM008RuntimeProcesses(t *testing.T) {
 		runtimeRequireAlive(t, worker)
 		entries, listErr := inspector.SchedulerEntries()
 		require.NoError(t, listErr)
-		return len(entries) == 3
+		return len(entries) == 4
 	}, 20*time.Second, 100*time.Millisecond)
 	// M0-R1：直接复用真实调度登记中的任务及选项，证明同周期重复入队被 Redis 拒绝。 / Reuse real scheduler options to verify duplicate periodic jobs are rejected by Redis.
 	schedules, err = inspector.SchedulerEntries()
 	require.NoError(t, err)
-	require.Len(t, schedules, 3)
+	require.Len(t, schedules, 4)
+	// M2-02 adds the durable mail scanner; retain all original system schedules.
+	expectedSchedules := map[string]bool{
+		task.AuditLogArchiveTaskType:           true,
+		task.NotificationDeliverySweepTaskType: true,
+		task.IdempotencyCleanupTaskType:        true,
+		"cdn:mail:dispatch":                    true,
+	}
 	for _, schedule := range schedules {
+		require.True(t, expectedSchedules[schedule.Task.Type()], schedule.Task.Type())
+		delete(expectedSchedules, schedule.Task.Type())
 		options := append(append([]asynq.Option{}, schedule.Opts...), asynq.Queue("test-only-periodic"))
 		_, enqueueErr := producer.EnqueueContext(ctx, schedule.Task, options...)
 		require.NoError(t, enqueueErr, schedule.Task.Type())
 		_, enqueueErr = producer.EnqueueContext(ctx, schedule.Task, options...)
 		require.ErrorIs(t, enqueueErr, asynq.ErrDuplicateTask, schedule.Task.Type())
 	}
+	require.Empty(t, expectedSchedules)
 	var users int
 	require.NoError(t, db.QueryRow(ctx, "SELECT count(*) FROM sys_users WHERE deleted_at IS NULL").Scan(&users))
 	require.Eventually(t, func() bool {

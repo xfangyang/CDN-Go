@@ -5,8 +5,8 @@ import type { HttpResponse } from './types';
  * @param keys - 字段键名数组
  * @returns 逗号分隔的字符串
  */
-export function makeUpdateMask(keys: string[]): string {
-  return [...keys, 'id'].join(',');
+export function makeUpdateMask(keys: string[], includeId = true): string {
+  return (includeId ? [...keys, 'id'] : keys).join(',');
 }
 
 /**

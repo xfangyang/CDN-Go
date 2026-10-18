@@ -1,0 +1,50 @@
+syntax = "proto3";
+package cdn.user.service.v1;
+
+import "cdn/service/v1/registration.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+service RegistrationService {
+  rpc Configuration(google.protobuf.Empty) returns (cdn.service.v1.RegistrationConfiguration) {
+    option (google.api.http) = {get: "/api/user/v1/registration"};
+  }
+  rpc SendRegistrationCode(cdn.service.v1.EmailCodeRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/api/user/v1/registration/code"
+      body: "*"
+    };
+  }
+  rpc Register(cdn.service.v1.RegisterCustomerRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/api/user/v1/register"
+      body: "*"
+    };
+  }
+  rpc ForgotPassword(cdn.service.v1.EmailCodeRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/api/user/v1/forgot-password"
+      body: "*"
+    };
+  }
+  rpc ResetPassword(cdn.service.v1.ResetCustomerPasswordRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/api/user/v1/reset-password"
+      body: "*"
+    };
+  }
+  rpc Profile(google.protobuf.Empty) returns (cdn.service.v1.CustomerProfile) {
+    option (google.api.http) = {get: "/api/user/v1/me/profile"};
+  }
+  rpc SendBindingCode(cdn.service.v1.EmailCodeRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/api/user/v1/me/email/code"
+      body: "*"
+    };
+  }
+  rpc BindEmail(cdn.service.v1.BindCustomerEmailRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/api/user/v1/me/email"
+      body: "*"
+    };
+  }
+}

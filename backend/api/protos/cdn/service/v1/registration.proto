@@ -1,0 +1,53 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+import "google/protobuf/empty.proto";
+import "redact/v1/redact.proto";
+service RegistrationService {
+  rpc Configuration(google.protobuf.Empty) returns (RegistrationConfiguration) {}
+  rpc SendRegistrationCode(EmailCodeRequest) returns (google.protobuf.Empty) {}
+  rpc Register(RegisterCustomerRequest) returns (google.protobuf.Empty) {}
+  rpc ForgotPassword(EmailCodeRequest) returns (google.protobuf.Empty) {}
+  rpc ResetPassword(ResetCustomerPasswordRequest) returns (google.protobuf.Empty) {}
+  rpc Profile(google.protobuf.Empty) returns (CustomerProfile) {}
+  rpc SendBindingCode(EmailCodeRequest) returns (google.protobuf.Empty) {}
+  rpc BindEmail(BindCustomerEmailRequest) returns (google.protobuf.Empty) {}
+}
+message RegistrationConfiguration {
+  bool enabled = 1;
+  bool email_verification_required = 2 [json_name = "emailVerificationRequired"];
+}
+message EmailCodeRequest {
+  string email = 1;
+}
+message RegisterCustomerRequest {
+  string username = 1;
+  string email = 2;
+  string code = 3 [(redact.value).string = ""];
+  string password = 4 [(redact.value).string = ""];
+  string nickname = 5;
+}
+message ResetCustomerPasswordRequest {
+  string email = 1;
+  string code = 2 [(redact.value).string = ""];
+  string new_password = 3 [
+    json_name = "newPassword",
+    (redact.value).string = ""
+  ];
+}
+message BindCustomerEmailRequest {
+  string email = 1;
+  string code = 2 [(redact.value).string = ""];
+  string current_password = 3 [
+    json_name = "currentPassword",
+    (redact.value).string = ""
+  ];
+}
+message CustomerProfile {
+  uint64 user_id = 1 [json_name = "userId"];
+  string username = 2;
+  string nickname = 3;
+  string email = 4;
+  bool email_verified = 5 [json_name = "emailVerified"];
+  bool phone_available = 6 [json_name = "phoneAvailable"];
+}

@@ -226,6 +226,65 @@ var (
 			},
 		},
 	}
+	// CdnSettingColumns holds the columns for the "cdn_setting" table.
+	CdnSettingColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "section", Type: field.TypeString},
+		{Name: "key", Type: field.TypeString},
+		{Name: "value_json", Type: field.TypeJSON},
+		{Name: "secret_ciphertext", Type: field.TypeString, Nullable: true},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+	}
+	// CdnSettingTable holds the schema information for the "cdn_setting" table.
+	CdnSettingTable = &schema.Table{
+		Name:       "cdn_setting",
+		Columns:    CdnSettingColumns,
+		PrimaryKey: []*schema.Column{CdnSettingColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "cdnsetting_section_key",
+				Unique:  true,
+				Columns: []*schema.Column{CdnSettingColumns[3], CdnSettingColumns[4]},
+			},
+		},
+	}
+	// CdnCustomerProfileColumns holds the columns for the "cdn_customer_profile" table.
+	CdnCustomerProfileColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "user_group_id", Type: field.TypeUint64},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"ACTIVE", "DISABLED"}, Default: "ACTIVE"},
+		{Name: "remark", Type: field.TypeString, Default: ""},
+		{Name: "email_verified_at", Type: field.TypeTime, Nullable: true},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+	}
+	// CdnCustomerProfileTable holds the schema information for the "cdn_customer_profile" table.
+	CdnCustomerProfileTable = &schema.Table{
+		Name:       "cdn_customer_profile",
+		Columns:    CdnCustomerProfileColumns,
+		PrimaryKey: []*schema.Column{CdnCustomerProfileColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "customerprofile_user_id",
+				Unique:  true,
+				Columns: []*schema.Column{CdnCustomerProfileColumns[3]},
+			},
+			{
+				Name:    "customerprofile_user_group_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnCustomerProfileColumns[4]},
+			},
+			{
+				Name:    "customerprofile_status",
+				Unique:  false,
+				Columns: []*schema.Column{CdnCustomerProfileColumns[5]},
+			},
+		},
+	}
 	// SysDataAccessAuditLogsColumns holds the columns for the "sys_data_access_audit_logs" table.
 	SysDataAccessAuditLogsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
@@ -482,6 +541,51 @@ var (
 				Name:    "idx_sys_dict_types_sort_order",
 				Unique:  false,
 				Columns: []*schema.Column{SysDictTypesColumns[8]},
+			},
+		},
+	}
+	// CdnEmailVerificationsColumns holds the columns for the "cdn_email_verifications" table.
+	CdnEmailVerificationsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "portal", Type: field.TypeString},
+		{Name: "email", Type: field.TypeString},
+		{Name: "purpose", Type: field.TypeEnum, Enums: []string{"REGISTER", "RESET_PASSWORD", "BIND_EMAIL"}},
+		{Name: "owner_id", Type: field.TypeUint64, Default: 0},
+		{Name: "security_version", Type: field.TypeUint64, Default: 0},
+		{Name: "code_hash", Type: field.TypeString},
+		{Name: "previous_codes", Type: field.TypeJSON, Nullable: true},
+		{Name: "attempts", Type: field.TypeInt32, Default: 0},
+		{Name: "sent_at", Type: field.TypeTime},
+		{Name: "expires_at", Type: field.TypeTime},
+		{Name: "consumed_at", Type: field.TypeTime, Nullable: true},
+	}
+	// CdnEmailVerificationsTable holds the schema information for the "cdn_email_verifications" table.
+	CdnEmailVerificationsTable = &schema.Table{
+		Name:       "cdn_email_verifications",
+		Columns:    CdnEmailVerificationsColumns,
+		PrimaryKey: []*schema.Column{CdnEmailVerificationsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "emailverification_portal_email_purpose_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{CdnEmailVerificationsColumns[3], CdnEmailVerificationsColumns[4], CdnEmailVerificationsColumns[5], CdnEmailVerificationsColumns[6]},
+			},
+			{
+				Name:    "emailverification_portal_email_sent_at",
+				Unique:  false,
+				Columns: []*schema.Column{CdnEmailVerificationsColumns[3], CdnEmailVerificationsColumns[4], CdnEmailVerificationsColumns[11]},
+			},
+			{
+				Name:    "emailverification_owner_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnEmailVerificationsColumns[6]},
+			},
+			{
+				Name:    "emailverification_expires_at",
+				Unique:  false,
+				Columns: []*schema.Column{CdnEmailVerificationsColumns[12]},
 			},
 		},
 	}
@@ -1793,6 +1897,37 @@ var (
 			},
 		},
 	}
+	// CdnOutboxColumns holds the columns for the "cdn_outbox" table.
+	CdnOutboxColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "type", Type: field.TypeString, Default: "MAIL"},
+		{Name: "event_key", Type: field.TypeString, Unique: true},
+		{Name: "payload_ciphertext", Type: field.TypeString},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"PENDING", "RUNNING", "RETRY", "SUCCEEDED", "FAILED", "CANCELLED"}, Default: "PENDING"},
+		{Name: "attempts", Type: field.TypeInt32, Default: 0},
+		{Name: "next_attempt_at", Type: field.TypeTime},
+		{Name: "first_failed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "lease_until", Type: field.TypeTime, Nullable: true},
+		{Name: "expires_at", Type: field.TypeTime, Nullable: true},
+		{Name: "completed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "last_error", Type: field.TypeString, Default: ""},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+	}
+	// CdnOutboxTable holds the schema information for the "cdn_outbox" table.
+	CdnOutboxTable = &schema.Table{
+		Name:       "cdn_outbox",
+		Columns:    CdnOutboxColumns,
+		PrimaryKey: []*schema.Column{CdnOutboxColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "outbox_status_next_attempt_at",
+				Unique:  false,
+				Columns: []*schema.Column{CdnOutboxColumns[6], CdnOutboxColumns[8]},
+			},
+		},
+	}
 	// SysPermissionsColumns holds the columns for the "sys_permissions" table.
 	SysPermissionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
@@ -2915,6 +3050,37 @@ var (
 			},
 		},
 	}
+	// CdnUserGroupColumns holds the columns for the "cdn_user_group" table.
+	CdnUserGroupColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "name", Type: field.TypeString, Size: 100},
+		{Name: "is_default", Type: field.TypeBool, Default: false},
+		{Name: "remark", Type: field.TypeString, Default: ""},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+	}
+	// CdnUserGroupTable holds the schema information for the "cdn_user_group" table.
+	CdnUserGroupTable = &schema.Table{
+		Name:       "cdn_user_group",
+		Columns:    CdnUserGroupColumns,
+		PrimaryKey: []*schema.Column{CdnUserGroupColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "usergroup_name",
+				Unique:  true,
+				Columns: []*schema.Column{CdnUserGroupColumns[3]},
+			},
+			{
+				Name:    "usergroup_is_default",
+				Unique:  true,
+				Columns: []*schema.Column{CdnUserGroupColumns[4]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "is_default",
+				},
+			},
+		},
+	}
 	// SysUserMfaFactorsColumns holds the columns for the "sys_user_mfa_factors" table.
 	SysUserMfaFactorsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
@@ -3231,10 +3397,13 @@ var (
 		CdnAccountSecurityTable,
 		SysApisTable,
 		SysAPIAuditLogsTable,
+		CdnSettingTable,
+		CdnCustomerProfileTable,
 		SysDataAccessAuditLogsTable,
 		SysDictEntriesTable,
 		SysDictEntryI18nTable,
 		SysDictTypesTable,
+		CdnEmailVerificationsTable,
 		FilesTable,
 		CdnIdempotencyRecordsTable,
 		InternalMessagesTable,
@@ -3253,6 +3422,7 @@ var (
 		SysNotificationRulesTable,
 		SysOperationAuditLogsTable,
 		SysOrgUnitsTable,
+		CdnOutboxTable,
 		SysPermissionsTable,
 		SysPermissionApisTable,
 		SysPermissionAuditLogsTable,
@@ -3273,6 +3443,7 @@ var (
 		SysTenantsTable,
 		SysUsersTable,
 		SysUserCredentialsTable,
+		CdnUserGroupTable,
 		SysUserMfaFactorsTable,
 		SysUserOrgUnitsTable,
 		SysUserPositionsTable,
@@ -3302,6 +3473,18 @@ func init() {
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
 	}
+	CdnSettingTable.Annotation = &entsql.Annotation{
+		Table: "cdn_setting",
+	}
+	CdnSettingTable.Annotation.Checks = map[string]string{
+		"cdn_setting_revision_positive": "revision > 0",
+	}
+	CdnCustomerProfileTable.Annotation = &entsql.Annotation{
+		Table: "cdn_customer_profile",
+	}
+	CdnCustomerProfileTable.Annotation.Checks = map[string]string{
+		"cdn_customer_profile_revision_positive": "revision > 0",
+	}
 	SysDataAccessAuditLogsTable.Annotation = &entsql.Annotation{
 		Table:     "sys_data_access_audit_logs",
 		Charset:   "utf8mb4",
@@ -3323,6 +3506,12 @@ func init() {
 		Table:     "sys_dict_types",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
+	}
+	CdnEmailVerificationsTable.Annotation = &entsql.Annotation{
+		Table: "cdn_email_verifications",
+	}
+	CdnEmailVerificationsTable.Annotation.Checks = map[string]string{
+		"cdn_email_verification_attempts": "attempts >= 0 AND attempts <= 5",
 	}
 	FilesTable.Annotation = &entsql.Annotation{
 		Table:     "files",
@@ -3413,6 +3602,12 @@ func init() {
 		Table:     "sys_org_units",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
+	}
+	CdnOutboxTable.Annotation = &entsql.Annotation{
+		Table: "cdn_outbox",
+	}
+	CdnOutboxTable.Annotation.Checks = map[string]string{
+		"cdn_outbox_attempts_nonnegative": "attempts >= 0",
 	}
 	SysPermissionsTable.Annotation = &entsql.Annotation{
 		Table:     "sys_permissions",
@@ -3520,6 +3715,12 @@ func init() {
 		Table:     "sys_user_credentials",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
+	}
+	CdnUserGroupTable.Annotation = &entsql.Annotation{
+		Table: "cdn_user_group",
+	}
+	CdnUserGroupTable.Annotation.Checks = map[string]string{
+		"cdn_user_group_revision_positive": "revision > 0",
 	}
 	SysUserMfaFactorsTable.Annotation = &entsql.Annotation{
 		Table:     "sys_user_mfa_factors",

@@ -1,0 +1,36 @@
+syntax = "proto3";
+package cdn.admin.service.v1;
+
+import "cdn/service/v1/user_group.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "pagination/v1/pagination.proto";
+service UserGroupService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListUserGroupsResponse) {
+    option (google.api.http) = {get: "/api/admin/v1/user-groups"};
+  }
+  rpc Get(cdn.service.v1.GetUserGroupRequest) returns (cdn.service.v1.UserGroup) {
+    option (google.api.http) = {get: "/api/admin/v1/user-groups/{id}"};
+  }
+  rpc Create(cdn.service.v1.CreateUserGroupRequest) returns (cdn.service.v1.UserGroup) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/user-groups"
+      body: "*"
+    };
+  }
+  rpc Update(cdn.service.v1.UpdateUserGroupRequest) returns (cdn.service.v1.UserGroup) {
+    option (google.api.http) = {
+      put: "/api/admin/v1/user-groups/{id}"
+      body: "*"
+    };
+  }
+  rpc Delete(cdn.service.v1.GetUserGroupRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {delete: "/api/admin/v1/user-groups/{id}"};
+  }
+  rpc SetDefault(cdn.service.v1.SetDefaultUserGroupRequest) returns (cdn.service.v1.UserGroup) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/user-groups/{id}/default"
+      body: "*"
+    };
+  }
+}

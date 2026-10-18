@@ -1,0 +1,49 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+import "redact/v1/redact.proto";
+service CustomerService {
+  rpc List(pagination.PagingRequest) returns (ListCustomersResponse) {}
+  rpc Get(GetCustomerRequest) returns (Customer) {}
+  rpc Create(CreateCustomerRequest) returns (Customer) {}
+  rpc Update(UpdateCustomerRequest) returns (Customer) {}
+}
+enum CustomerStatus {
+  CUSTOMER_STATUS_UNSPECIFIED = 0;
+  CUSTOMER_STATUS_ACTIVE = 1;
+  CUSTOMER_STATUS_DISABLED = 2;
+}
+message Customer {
+  uint64 id = 1;
+  uint64 user_id = 2 [json_name = "userId"];
+  optional string username = 3;
+  optional string nickname = 4;
+  optional string email = 5;
+  bool email_verified = 6 [json_name = "emailVerified"];
+  optional uint64 user_group_id = 7 [json_name = "userGroupId"];
+  optional CustomerStatus status = 8;
+  optional string remark = 9;
+  uint64 revision = 10;
+  google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
+  google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+message ListCustomersResponse {
+  repeated Customer items = 1;
+  uint64 total = 2;
+}
+message GetCustomerRequest {
+  uint64 id = 1;
+}
+message CreateCustomerRequest {
+  Customer data = 1;
+  string password = 2 [(redact.value).string = ""];
+}
+message UpdateCustomerRequest {
+  uint64 id = 1;
+  Customer data = 2;
+  google.protobuf.FieldMask update_mask = 3 [json_name = "updateMask"];
+  uint64 revision = 4;
+}

@@ -10,12 +10,15 @@ import (
 
 	"cdn-go/app/admin/service/internal/data"
 	"cdn-go/app/admin/service/internal/service"
+	masterTask "cdn-go/app/admin/service/internal/task"
+	"github.com/hibiken/asynq"
+	"time"
 
 	"cdn-go/pkg/task"
 )
 
 // NewAsynqServer creates a new asynq server.
-func NewAsynqServer(ctx *bootstrap.Context, taskService *service.SystemTaskService, internalMessageService *service.InternalMessageService, notificationService *service.NotificationService) (*asynqServer.Server, error) {
+func NewAsynqServer(ctx *bootstrap.Context, taskService *service.SystemTaskService, internalMessageService *service.InternalMessageService, notificationService *service.NotificationService, mailTasks ...*masterTask.MailTasks) (*asynqServer.Server, error) {
 	cfg := data.TaskQueueConfig(ctx)
 
 	if cfg == nil {
@@ -70,6 +73,14 @@ func NewAsynqServer(ctx *bootstrap.Context, taskService *service.SystemTaskServi
 	}
 
 	// 注册代码定义的系统定时任务
+	if len(mailTasks) == 1 && mailTasks[0] != nil {
+		if err = asynqServer.RegisterSubscriberWithCtx(srv, masterTask.MailDispatchType, mailTasks[0].Dispatch); err != nil {
+			return nil, err
+		}
+		if _, err = srv.NewPeriodicTask("@every 2s", masterTask.MailDispatchType, &struct{}{}, asynq.Unique(2*time.Second), asynq.Timeout(45*time.Second), asynq.MaxRetry(0)); err != nil {
+			return nil, err
+		}
+	}
 	if err = taskService.RegisterPeriodicTasks(srv); err != nil {
 		log.Error(err)
 		return nil, err

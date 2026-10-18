@@ -8,10 +8,13 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/accountsecurity"
 	"cdn-go/app/admin/service/internal/data/ent/api"
 	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
+	"cdn-go/app/admin/service/internal/data/ent/customerprofile"
 	"cdn-go/app/admin/service/internal/data/ent/dataaccessauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/dictentry"
 	"cdn-go/app/admin/service/internal/data/ent/dictentryi18n"
 	"cdn-go/app/admin/service/internal/data/ent/dicttype"
+	"cdn-go/app/admin/service/internal/data/ent/emailverification"
 	"cdn-go/app/admin/service/internal/data/ent/file"
 	"cdn-go/app/admin/service/internal/data/ent/idempotencyrecord"
 	"cdn-go/app/admin/service/internal/data/ent/internalmessage"
@@ -30,6 +33,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/notificationrule"
 	"cdn-go/app/admin/service/internal/data/ent/operationauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/orgunit"
+	"cdn-go/app/admin/service/internal/data/ent/outbox"
 	"cdn-go/app/admin/service/internal/data/ent/permission"
 	"cdn-go/app/admin/service/internal/data/ent/permissionapi"
 	"cdn-go/app/admin/service/internal/data/ent/permissionauditlog"
@@ -51,6 +55,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/tenant"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 	"cdn-go/app/admin/service/internal/data/ent/usercredential"
+	"cdn-go/app/admin/service/internal/data/ent/usergroup"
 	"cdn-go/app/admin/service/internal/data/ent/usermfafactor"
 	"cdn-go/app/admin/service/internal/data/ent/userorgunit"
 	"cdn-go/app/admin/service/internal/data/ent/userposition"
@@ -166,6 +171,70 @@ func init() {
 	apiauditlogDescID := apiauditlogMixinFields0[0].Descriptor()
 	// apiauditlog.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	apiauditlog.IDValidator = apiauditlogDescID.Validators[0].(func(uint32) error)
+	cdnsettingMixin := schema.CDNSetting{}.Mixin()
+	cdnsettingMixinFields0 := cdnsettingMixin[0].Fields()
+	_ = cdnsettingMixinFields0
+	cdnsettingMixinFields1 := cdnsettingMixin[1].Fields()
+	_ = cdnsettingMixinFields1
+	cdnsettingFields := schema.CDNSetting{}.Fields()
+	_ = cdnsettingFields
+	// cdnsettingDescCreatedAt is the schema descriptor for created_at field.
+	cdnsettingDescCreatedAt := cdnsettingMixinFields1[0].Descriptor()
+	// cdnsetting.DefaultCreatedAt holds the default value on creation for the created_at field.
+	cdnsetting.DefaultCreatedAt = cdnsettingDescCreatedAt.Default.(func() time.Time)
+	// cdnsettingDescUpdatedAt is the schema descriptor for updated_at field.
+	cdnsettingDescUpdatedAt := cdnsettingMixinFields1[1].Descriptor()
+	// cdnsetting.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	cdnsetting.DefaultUpdatedAt = cdnsettingDescUpdatedAt.Default.(func() time.Time)
+	// cdnsetting.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	cdnsetting.UpdateDefaultUpdatedAt = cdnsettingDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// cdnsettingDescRevision is the schema descriptor for revision field.
+	cdnsettingDescRevision := cdnsettingFields[4].Descriptor()
+	// cdnsetting.DefaultRevision holds the default value on creation for the revision field.
+	cdnsetting.DefaultRevision = cdnsettingDescRevision.Default.(uint64)
+	// cdnsettingDescID is the schema descriptor for id field.
+	cdnsettingDescID := cdnsettingMixinFields0[0].Descriptor()
+	// cdnsetting.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	cdnsetting.IDValidator = cdnsettingDescID.Validators[0].(func(uint64) error)
+	customerprofileMixin := schema.CustomerProfile{}.Mixin()
+	customerprofileMixinFields0 := customerprofileMixin[0].Fields()
+	_ = customerprofileMixinFields0
+	customerprofileMixinFields1 := customerprofileMixin[1].Fields()
+	_ = customerprofileMixinFields1
+	customerprofileMixinFields2 := customerprofileMixin[2].Fields()
+	_ = customerprofileMixinFields2
+	customerprofileFields := schema.CustomerProfile{}.Fields()
+	_ = customerprofileFields
+	// customerprofileDescCreatedAt is the schema descriptor for created_at field.
+	customerprofileDescCreatedAt := customerprofileMixinFields1[0].Descriptor()
+	// customerprofile.DefaultCreatedAt holds the default value on creation for the created_at field.
+	customerprofile.DefaultCreatedAt = customerprofileDescCreatedAt.Default.(func() time.Time)
+	// customerprofileDescUpdatedAt is the schema descriptor for updated_at field.
+	customerprofileDescUpdatedAt := customerprofileMixinFields1[1].Descriptor()
+	// customerprofile.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	customerprofile.DefaultUpdatedAt = customerprofileDescUpdatedAt.Default.(func() time.Time)
+	// customerprofile.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	customerprofile.UpdateDefaultUpdatedAt = customerprofileDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// customerprofileDescUserID is the schema descriptor for user_id field.
+	customerprofileDescUserID := customerprofileMixinFields2[0].Descriptor()
+	// customerprofile.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	customerprofile.UserIDValidator = customerprofileDescUserID.Validators[0].(func(uint64) error)
+	// customerprofileDescUserGroupID is the schema descriptor for user_group_id field.
+	customerprofileDescUserGroupID := customerprofileFields[0].Descriptor()
+	// customerprofile.UserGroupIDValidator is a validator for the "user_group_id" field. It is called by the builders before save.
+	customerprofile.UserGroupIDValidator = customerprofileDescUserGroupID.Validators[0].(func(uint64) error)
+	// customerprofileDescRemark is the schema descriptor for remark field.
+	customerprofileDescRemark := customerprofileFields[2].Descriptor()
+	// customerprofile.DefaultRemark holds the default value on creation for the remark field.
+	customerprofile.DefaultRemark = customerprofileDescRemark.Default.(string)
+	// customerprofileDescRevision is the schema descriptor for revision field.
+	customerprofileDescRevision := customerprofileFields[4].Descriptor()
+	// customerprofile.DefaultRevision holds the default value on creation for the revision field.
+	customerprofile.DefaultRevision = customerprofileDescRevision.Default.(uint64)
+	// customerprofileDescID is the schema descriptor for id field.
+	customerprofileDescID := customerprofileMixinFields0[0].Descriptor()
+	// customerprofile.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	customerprofile.IDValidator = customerprofileDescID.Validators[0].(func(uint64) error)
 	dataaccessauditlogMixin := schema.DataAccessAuditLog{}.Mixin()
 	dataaccessauditlog.Policy = privacy.NewPolicies(dataaccessauditlogMixin[2], schema.DataAccessAuditLog{})
 	dataaccessauditlog.Hooks[0] = func(next ent.Mutator) ent.Mutator {
@@ -312,6 +381,39 @@ func init() {
 	dicttypeDescID := dicttypeMixinFields0[0].Descriptor()
 	// dicttype.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	dicttype.IDValidator = dicttypeDescID.Validators[0].(func(uint32) error)
+	emailverificationMixin := schema.EmailVerification{}.Mixin()
+	emailverificationMixinFields0 := emailverificationMixin[0].Fields()
+	_ = emailverificationMixinFields0
+	emailverificationMixinFields1 := emailverificationMixin[1].Fields()
+	_ = emailverificationMixinFields1
+	emailverificationFields := schema.EmailVerification{}.Fields()
+	_ = emailverificationFields
+	// emailverificationDescCreatedAt is the schema descriptor for created_at field.
+	emailverificationDescCreatedAt := emailverificationMixinFields1[0].Descriptor()
+	// emailverification.DefaultCreatedAt holds the default value on creation for the created_at field.
+	emailverification.DefaultCreatedAt = emailverificationDescCreatedAt.Default.(func() time.Time)
+	// emailverificationDescUpdatedAt is the schema descriptor for updated_at field.
+	emailverificationDescUpdatedAt := emailverificationMixinFields1[1].Descriptor()
+	// emailverification.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	emailverification.DefaultUpdatedAt = emailverificationDescUpdatedAt.Default.(func() time.Time)
+	// emailverification.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	emailverification.UpdateDefaultUpdatedAt = emailverificationDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// emailverificationDescOwnerID is the schema descriptor for owner_id field.
+	emailverificationDescOwnerID := emailverificationFields[3].Descriptor()
+	// emailverification.DefaultOwnerID holds the default value on creation for the owner_id field.
+	emailverification.DefaultOwnerID = emailverificationDescOwnerID.Default.(uint64)
+	// emailverificationDescSecurityVersion is the schema descriptor for security_version field.
+	emailverificationDescSecurityVersion := emailverificationFields[4].Descriptor()
+	// emailverification.DefaultSecurityVersion holds the default value on creation for the security_version field.
+	emailverification.DefaultSecurityVersion = emailverificationDescSecurityVersion.Default.(uint64)
+	// emailverificationDescAttempts is the schema descriptor for attempts field.
+	emailverificationDescAttempts := emailverificationFields[7].Descriptor()
+	// emailverification.DefaultAttempts holds the default value on creation for the attempts field.
+	emailverification.DefaultAttempts = emailverificationDescAttempts.Default.(int32)
+	// emailverificationDescID is the schema descriptor for id field.
+	emailverificationDescID := emailverificationMixinFields0[0].Descriptor()
+	// emailverification.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	emailverification.IDValidator = emailverificationDescID.Validators[0].(func(uint64) error)
 	fileMixin := schema.File{}.Mixin()
 	file.Policy = privacy.NewPolicies(fileMixin[4], schema.File{})
 	file.Hooks[0] = func(next ent.Mutator) ent.Mutator {
@@ -838,6 +940,47 @@ func init() {
 	orgunitDescID := orgunitMixinFields0[0].Descriptor()
 	// orgunit.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	orgunit.IDValidator = orgunitDescID.Validators[0].(func(uint32) error)
+	outboxMixin := schema.Outbox{}.Mixin()
+	outboxMixinFields0 := outboxMixin[0].Fields()
+	_ = outboxMixinFields0
+	outboxMixinFields1 := outboxMixin[1].Fields()
+	_ = outboxMixinFields1
+	outboxFields := schema.Outbox{}.Fields()
+	_ = outboxFields
+	// outboxDescCreatedAt is the schema descriptor for created_at field.
+	outboxDescCreatedAt := outboxMixinFields1[0].Descriptor()
+	// outbox.DefaultCreatedAt holds the default value on creation for the created_at field.
+	outbox.DefaultCreatedAt = outboxDescCreatedAt.Default.(func() time.Time)
+	// outboxDescUpdatedAt is the schema descriptor for updated_at field.
+	outboxDescUpdatedAt := outboxMixinFields1[1].Descriptor()
+	// outbox.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	outbox.DefaultUpdatedAt = outboxDescUpdatedAt.Default.(func() time.Time)
+	// outbox.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	outbox.UpdateDefaultUpdatedAt = outboxDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// outboxDescType is the schema descriptor for type field.
+	outboxDescType := outboxFields[0].Descriptor()
+	// outbox.DefaultType holds the default value on creation for the type field.
+	outbox.DefaultType = outboxDescType.Default.(string)
+	// outboxDescEventKey is the schema descriptor for event_key field.
+	outboxDescEventKey := outboxFields[1].Descriptor()
+	// outbox.EventKeyValidator is a validator for the "event_key" field. It is called by the builders before save.
+	outbox.EventKeyValidator = outboxDescEventKey.Validators[0].(func(string) error)
+	// outboxDescAttempts is the schema descriptor for attempts field.
+	outboxDescAttempts := outboxFields[4].Descriptor()
+	// outbox.DefaultAttempts holds the default value on creation for the attempts field.
+	outbox.DefaultAttempts = outboxDescAttempts.Default.(int32)
+	// outboxDescLastError is the schema descriptor for last_error field.
+	outboxDescLastError := outboxFields[10].Descriptor()
+	// outbox.DefaultLastError holds the default value on creation for the last_error field.
+	outbox.DefaultLastError = outboxDescLastError.Default.(string)
+	// outboxDescRevision is the schema descriptor for revision field.
+	outboxDescRevision := outboxFields[11].Descriptor()
+	// outbox.DefaultRevision holds the default value on creation for the revision field.
+	outbox.DefaultRevision = outboxDescRevision.Default.(uint64)
+	// outboxDescID is the schema descriptor for id field.
+	outboxDescID := outboxMixinFields0[0].Descriptor()
+	// outbox.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	outbox.IDValidator = outboxDescID.Validators[0].(func(uint64) error)
 	permissionMixin := schema.Permission{}.Mixin()
 	permissionMixinFields0 := permissionMixin[0].Fields()
 	_ = permissionMixinFields0
@@ -1354,6 +1497,57 @@ func init() {
 	usercredentialDescID := usercredentialMixinFields1[0].Descriptor()
 	// usercredential.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	usercredential.IDValidator = usercredentialDescID.Validators[0].(func(uint32) error)
+	usergroupMixin := schema.UserGroup{}.Mixin()
+	usergroupMixinFields0 := usergroupMixin[0].Fields()
+	_ = usergroupMixinFields0
+	usergroupMixinFields1 := usergroupMixin[1].Fields()
+	_ = usergroupMixinFields1
+	usergroupFields := schema.UserGroup{}.Fields()
+	_ = usergroupFields
+	// usergroupDescCreatedAt is the schema descriptor for created_at field.
+	usergroupDescCreatedAt := usergroupMixinFields1[0].Descriptor()
+	// usergroup.DefaultCreatedAt holds the default value on creation for the created_at field.
+	usergroup.DefaultCreatedAt = usergroupDescCreatedAt.Default.(func() time.Time)
+	// usergroupDescUpdatedAt is the schema descriptor for updated_at field.
+	usergroupDescUpdatedAt := usergroupMixinFields1[1].Descriptor()
+	// usergroup.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	usergroup.DefaultUpdatedAt = usergroupDescUpdatedAt.Default.(func() time.Time)
+	// usergroup.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	usergroup.UpdateDefaultUpdatedAt = usergroupDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// usergroupDescName is the schema descriptor for name field.
+	usergroupDescName := usergroupFields[0].Descriptor()
+	// usergroup.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	usergroup.NameValidator = func() func(string) error {
+		validators := usergroupDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// usergroupDescIsDefault is the schema descriptor for is_default field.
+	usergroupDescIsDefault := usergroupFields[1].Descriptor()
+	// usergroup.DefaultIsDefault holds the default value on creation for the is_default field.
+	usergroup.DefaultIsDefault = usergroupDescIsDefault.Default.(bool)
+	// usergroupDescRemark is the schema descriptor for remark field.
+	usergroupDescRemark := usergroupFields[2].Descriptor()
+	// usergroup.DefaultRemark holds the default value on creation for the remark field.
+	usergroup.DefaultRemark = usergroupDescRemark.Default.(string)
+	// usergroupDescRevision is the schema descriptor for revision field.
+	usergroupDescRevision := usergroupFields[3].Descriptor()
+	// usergroup.DefaultRevision holds the default value on creation for the revision field.
+	usergroup.DefaultRevision = usergroupDescRevision.Default.(uint64)
+	// usergroupDescID is the schema descriptor for id field.
+	usergroupDescID := usergroupMixinFields0[0].Descriptor()
+	// usergroup.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	usergroup.IDValidator = usergroupDescID.Validators[0].(func(uint64) error)
 	usermfafactorMixin := schema.UserMfaFactor{}.Mixin()
 	usermfafactor.Policy = privacy.NewPolicies(usermfafactorMixin[2], schema.UserMfaFactor{})
 	usermfafactor.Hooks[0] = func(next ent.Mutator) ent.Mutator {

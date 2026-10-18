@@ -111,7 +111,7 @@ func redactURLCredentials(raw string) string {
 	changed := false
 	for key := range query {
 		switch strings.ToLower(key) {
-		case "sig", "signature", "token", "access_token", "refresh_token", "api_key", "secret", "password", "currentpassword", "newpassword", "ticket", "totpcode", "operationid", "initialpasswordticket":
+		case "sig", "signature", "token", "access_token", "refresh_token", "api_key", "secret", "password", "currentpassword", "newpassword", "ticket", "totpcode", "operationid", "initialpasswordticket", "code", "verificationcode":
 			query.Set(key, "[redacted]")
 			changed = true
 		}

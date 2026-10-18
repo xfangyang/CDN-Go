@@ -18,6 +18,12 @@ type Api func(*sql.Selector)
 // ApiAuditLog is the predicate function for apiauditlog builders.
 type ApiAuditLog func(*sql.Selector)
 
+// CDNSetting is the predicate function for cdnsetting builders.
+type CDNSetting func(*sql.Selector)
+
+// CustomerProfile is the predicate function for customerprofile builders.
+type CustomerProfile func(*sql.Selector)
+
 // DataAccessAuditLog is the predicate function for dataaccessauditlog builders.
 type DataAccessAuditLog func(*sql.Selector)
 
@@ -29,6 +35,9 @@ type DictEntryI18n func(*sql.Selector)
 
 // DictType is the predicate function for dicttype builders.
 type DictType func(*sql.Selector)
+
+// EmailVerification is the predicate function for emailverification builders.
+type EmailVerification func(*sql.Selector)
 
 // File is the predicate function for file builders.
 type File func(*sql.Selector)
@@ -83,6 +92,9 @@ type OperationAuditLog func(*sql.Selector)
 
 // OrgUnit is the predicate function for orgunit builders.
 type OrgUnit func(*sql.Selector)
+
+// Outbox is the predicate function for outbox builders.
+type Outbox func(*sql.Selector)
 
 // Permission is the predicate function for permission builders.
 type Permission func(*sql.Selector)
@@ -143,6 +155,9 @@ type User func(*sql.Selector)
 
 // UserCredential is the predicate function for usercredential builders.
 type UserCredential func(*sql.Selector)
+
+// UserGroup is the predicate function for usergroup builders.
+type UserGroup func(*sql.Selector)
 
 // UserMfaFactor is the predicate function for usermfafactor builders.
 type UserMfaFactor func(*sql.Selector)

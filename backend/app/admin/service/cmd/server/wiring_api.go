@@ -115,6 +115,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	userRepo := data.NewUserRepo(ctx, entClient, userRoleRepo, userOrgUnitRepo, userPositionRepo, membershipRepo)
 	configRepo := data.NewConfigRepo(ctx, entClient, redisClient)
 	userCredentialRepo := data.NewUserCredentialRepo(ctx, entClient, passwordCrypto, configRepo)
+	customerRepo := data.NewCustomerRepo(ctx, entClient, userCredentialRepo, infra.secrets)
 	userMfaFactorRepo := data.NewUserMfaFactorRepo(ctx, entClient, infra.secrets)
 	loginPolicyRepo := data.NewLoginPolicyRepo(ctx, entClient)
 
@@ -160,6 +161,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	redisCacheMonitorRepo := data.NewRedisCacheMonitorRepo(ctx, redisClient)
 	serverMonitorRepo := data.NewServerMonitorRepo(ctx, entClient)
 	notificationChannelRepo := data.NewNotificationChannelRepo(ctx, entClient)
+	notificationChannelRepo.SetSystemSMTP(customerRepo)
 	notificationDeliveryRepo := data.NewNotificationDeliveryRepo(ctx, entClient)
 	dashboardRepo := data.NewDashboardRepo(ctx, entClient)
 
@@ -198,16 +200,22 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	authenticationService := service.NewAuthenticationService(ctx, userRepo, userCredentialRepo, roleRepo, tenantRepo, membershipRepo, orgUnitRepo, roleOrgUnitRepo, roleFieldPermissionRepo, permissionRepo, authenticator, clientType, captcha, loginRateLimiter, loginPolicyRepo, userMfaFactorRepo, mfaChallengeCache, vcodeCache, notificationService)
 	mfaService := service.NewMfaService(ctx, userMfaFactorRepo, mfaChallengeCache, authenticator, loginRateLimiter, userRepo)
 	authenticationService.SetAccountSecurity(accountSecurity)
+	authenticationService.SetEmailRepository(customerRepo)
 	authenticationService.SetUserCaptcha(data.NewUserCaptcha(redisClient))
 	mfaService.SetAuthenticationService(authenticationService)
 	initialPasswordService := service.NewInitialPasswordService(accountSecurity, authenticator)
 	userAuthService := service.NewUserAuthService(authenticationService, mfaService, initialPasswordService)
 	userAccountService := service.NewUserAccountService(userRepo, userCredentialRepo, authenticator, mfaService)
+	customerService := service.NewCustomerService(customerRepo)
+	groupService := service.NewUserGroupService(customerRepo)
+	settingService := service.NewCDNSettingService(customerRepo)
+	registrationService := service.NewUserRegistrationService(customerRepo)
 	loginPolicyService := service.NewLoginPolicyService(ctx, loginPolicyRepo)
 
 	// 身份与组织
 	userService := service.NewUserService(ctx, userRepo, roleRepo, userCredentialRepo, positionRepo, orgUnitRepo, tenantRepo, membershipRepo, authenticator)
 	userProfileService := service.NewUserProfileService(ctx, userRepo, roleRepo, userCredentialRepo, authenticator, notificationService, vcodeCache, fileStore)
+	userProfileService.SetEmailRepository(customerRepo)
 	positionService := service.NewPositionService(ctx, positionRepo, orgUnitRepo)
 	orgUnitService := service.NewOrgUnitService(ctx, orgUnitRepo, userRepo)
 
@@ -290,7 +298,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		notificationRuleService,
 		accessKeyService,
 		configService,
-		server.AccountServices{Initial: initialPasswordService, Authentication: userAuthService, Account: userAccountService},
+		server.AccountServices{Initial: initialPasswordService, Authentication: userAuthService, Account: userAccountService, Customers: customerService, Groups: groupService, Settings: settingService, Registration: registrationService},
 	)
 	if err != nil {
 		rollback()
@@ -337,6 +345,10 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		return nil, nil, err
 	}
 	if err := accountSecurityRepo.InitializeSeedAdminRole(ctx.Context()); err != nil {
+		rollback()
+		return nil, nil, err
+	}
+	if err := customerRepo.Initialize(ctx.Context()); err != nil {
 		rollback()
 		return nil, nil, err
 	}

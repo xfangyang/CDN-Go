@@ -11,6 +11,7 @@ interface Runtime {
   binaryDirectory: string;
   captchaPrefix: string;
   licenseURL: string;
+  masterSMTPAddress: string;
   password: string;
   redisContainer: string;
   smtpFile: string;

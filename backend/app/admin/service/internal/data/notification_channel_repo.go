@@ -23,8 +23,9 @@ import (
 )
 
 type NotificationChannelRepo struct {
-	entClient *entCrud.EntClient[*ent.Client]
-	log       *bLogger.Helper
+	systemSMTP *CustomerRepo
+	entClient  *entCrud.EntClient[*ent.Client]
+	log        *bLogger.Helper
 
 	mapper        *mapper.CopierMapper[notificationChannelV1.NotificationChannel, ent.NotificationChannel]
 	typeConverter *mapper.EnumTypeConverter[notificationChannelV1.NotificationChannel_Type, notificationchannel.Type]
@@ -114,6 +115,9 @@ func (r *NotificationChannelRepo) List(ctx context.Context, req *paginationV1.Pa
 	r.queryTypeByIDs(ctx, ret.Items)
 	// Enabled 回填（实体侧为 status 枚举列，copier 字段名失配，见 Get 处注释）
 	r.queryEnabledByIDs(ctx, ret.Items)
+	if err := r.hydrateSystemSMTP(ctx, ret.Items); err != nil {
+		return nil, err
+	}
 
 	return &notificationChannelV1.ListNotificationChannelResponse{
 		Total: ret.Total,
@@ -243,6 +247,9 @@ func (r *NotificationChannelRepo) Get(ctx context.Context, id uint32) (*notifica
 		t := entity.Type
 		dto.Type = r.typeConverter.ToDTO(&t)
 	}
+	if err := r.hydrateSystemSMTP(ctx, []*notificationChannelV1.NotificationChannel{dto}); err != nil {
+		return nil, err
+	}
 	return dto, nil
 }
 
@@ -302,6 +309,9 @@ func (r *NotificationChannelRepo) Create(ctx context.Context, req *notificationC
 
 // Update 更新渠道；password 留空表示不修改已存密码。
 func (r *NotificationChannelRepo) Update(ctx context.Context, req *notificationChannelV1.UpdateNotificationChannelRequest, operatorID uint32) error {
+	if err := r.checkSystemSMTPWrite(ctx, req.GetId()); err != nil {
+		return err
+	}
 	if req == nil || req.Data == nil {
 		return adminV1.ErrorBadRequest("invalid request")
 	}
@@ -352,6 +362,9 @@ func (r *NotificationChannelRepo) Update(ctx context.Context, req *notificationC
 }
 
 func (r *NotificationChannelRepo) Delete(ctx context.Context, id uint32) error {
+	if err := r.checkSystemSMTPWrite(ctx, id); err != nil {
+		return err
+	}
 	if id == 0 {
 		return adminV1.ErrorBadRequest("id is required")
 	}
@@ -381,6 +394,13 @@ type SmtpAccount struct {
 
 // GetFirstEnabledEmailChannel 取第一个启用的 EMAIL 渠道（找回密码/验证码发送用）。
 func (r *NotificationChannelRepo) GetFirstEnabledEmailChannel(ctx context.Context) (*SmtpAccount, error) {
+	if r.systemSMTP != nil {
+		if id, err := r.systemSMTP.ManagedSMTPID(ctx); err != nil {
+			return nil, err
+		} else if id != 0 {
+			return r.systemSMTPAccount(ctx, id)
+		}
+	}
 	entities, err := r.entClient.Client().NotificationChannel.Query().
 		Where(
 			notificationchannel.TypeEQ(notificationchannel.TypeEmail),
@@ -424,6 +444,13 @@ func (r *NotificationChannelRepo) GetFirstEnabledEmailChannel(ctx context.Contex
 
 // GetDecryptedSmtpAccount 取渠道的解密 SMTP 配置。
 func (r *NotificationChannelRepo) GetDecryptedSmtpAccount(ctx context.Context, id uint32) (*SmtpAccount, error) {
+	if r.systemSMTP != nil {
+		if managed, err := r.systemSMTP.ManagedSMTPID(ctx); err != nil {
+			return nil, err
+		} else if managed != 0 && id == managed {
+			return r.systemSMTPAccount(ctx, id)
+		}
+	}
 	entity, err := r.entClient.Client().NotificationChannel.Query().
 		Where(notificationchannel.IDEQ(id)).
 		Only(ctx)

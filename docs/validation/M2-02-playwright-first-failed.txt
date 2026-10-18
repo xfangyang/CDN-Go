@@ -1,0 +1,32 @@
+[WebServer] (node:65907) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] $ cross-env NODE_OPTIONS=--max-old-space-size=8192 turbo build
+[WebServer] • turbo 2.10.12
+[WebServer] (node:66342) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] $ cross-env NODE_OPTIONS=--max-old-space-size=8192 turbo build
+[WebServer] • turbo 2.10.12
+[WebServer] [master api] [2026-10-18T17:50:45+08:00] CdnGo AdminService (pid:66823@OpenWrt)
+[WebServer] [master api]   Version: 1.0.0
+[WebServer] [master api]   AppId: admin-service
+[WebServer] [master api]   InstanceId: cdn-go-admin-service-1.0.0@OpenWrt@dba9ctdbbhuga1qa2ge0
+[WebServer] [master api] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [master api] INFO msg=[sse] server stopping...
+[WebServer] [master api] INFO msg=[sse] server stopped.
+[WebServer] [master api] Error: Tx.ExecContext is not supported
+[WebServer] [master api] Usage:
+[WebServer] [master api]   cdn-master api [flags]
+[WebServer] [master api]
+[WebServer] [master api] Flags:
+[WebServer] [master api]   -h, --help   help for api
+[WebServer] [master api]
+[WebServer] [master api] Global Flags:
+[WebServer] [master api]   -s, --chost string   config server host, eg: -chost 127.0.0.1:8500 (default "127.0.0.1:8500")
+[WebServer] [master api]   -c, --conf string    config path, eg: -conf ../../configs (default "../../configs")
+[WebServer] [master api]   -t, --ctype string   config server type, eg: -ctype consul (default "consul")
+[WebServer] [master api]   -d, --daemon         run app as a daemon with -d or --daemon
+[WebServer] [master api]   -e, --env string     runtime environment, eg: -env dev (default "dev")
+[WebServer] [master api]
+[WebServer] [master api] Tx.ExecContext is not supported
+[WebServer] E2E fixture: backend readiness: timed out: backend exited before readiness
+Error: Process from config.webServer was not able to start. Exit code: 1

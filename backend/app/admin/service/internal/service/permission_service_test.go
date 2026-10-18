@@ -291,7 +291,7 @@ func TestPermissionService_ListAndGetTenantScoping(t *testing.T) {
 		})
 
 	// 平台操作人：全量可见 + 组名富集（组行存在时每条带组引用的权限都回填组名）
-	listResp, err := svc.List(platformCtx, &paginationV1.PagingRequest{})
+	listResp, err := svc.List(platformCtx, &paginationV1.PagingRequest{PageSize: trans.Ptr(uint32(100))})
 	require.NoError(t, err)
 	require.Equal(t, uint64(len(constants.DefaultPermissions)), listResp.GetTotal(),
 		"平台操作人应看到全部播种的默认权限")

@@ -700,6 +700,141 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/admin/v1/customers:
+        get:
+            tags:
+                - CustomerService
+            operationId: CustomerService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListCustomersResponse'
+        post:
+            tags:
+                - CustomerService
+            operationId: CustomerService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateCustomerRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Customer'
+    /api/admin/v1/customers/{id}:
+        get:
+            tags:
+                - CustomerService
+            operationId: CustomerService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Customer'
+        put:
+            tags:
+                - CustomerService
+            operationId: CustomerService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateCustomerRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Customer'
     /api/admin/v1/dashboard/login-status-distribution:
         get:
             tags:
@@ -5057,6 +5192,79 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ServerMonitorInfo'
+    /api/admin/v1/settings/mail:
+        get:
+            tags:
+                - SettingService
+            operationId: SettingService_GetMail
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MailSetting'
+        put:
+            tags:
+                - SettingService
+            operationId: SettingService_UpdateMail
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateMailSettingRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MailSetting'
+    /api/admin/v1/settings/mail/test:
+        post:
+            tags:
+                - SettingService
+            operationId: SettingService_TestMail
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/EmailTestRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/admin/v1/settings/registration:
+        get:
+            tags:
+                - SettingService
+            operationId: SettingService_GetRegistration
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/RegistrationSetting'
+        put:
+            tags:
+                - SettingService
+            operationId: SettingService_UpdateRegistration
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateRegistrationSettingRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/RegistrationSetting'
     /api/admin/v1/tenants:
         get:
             tags:
@@ -5302,6 +5510,179 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/admin/v1/user-groups:
+        get:
+            tags:
+                - UserGroupService
+            operationId: UserGroupService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListUserGroupsResponse'
+        post:
+            tags:
+                - UserGroupService
+            operationId: UserGroupService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateUserGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UserGroup'
+    /api/admin/v1/user-groups/{id}:
+        get:
+            tags:
+                - UserGroupService
+            operationId: UserGroupService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UserGroup'
+        put:
+            tags:
+                - UserGroupService
+            operationId: UserGroupService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateUserGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UserGroup'
+        delete:
+            tags:
+                - UserGroupService
+            operationId: UserGroupService_Delete
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/admin/v1/user-groups/{id}/default:
+        post:
+            tags:
+                - UserGroupService
+            operationId: UserGroupService_SetDefault
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SetDefaultUserGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UserGroup'
     /api/admin/v1/users:
         get:
             tags:
@@ -5573,6 +5954,21 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/GenerateCaptchaResponse'
+    /api/user/v1/forgot-password:
+        post:
+            tags:
+                - RegistrationService
+            operationId: RegistrationService_ForgotPassword
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/EmailCodeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
     /api/user/v1/initial-password:
         post:
             tags:
@@ -5631,6 +6027,36 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/MasterAccount'
+    /api/user/v1/me/email:
+        post:
+            tags:
+                - RegistrationService
+            operationId: RegistrationService_BindEmail
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/BindCustomerEmailRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/user/v1/me/email/code:
+        post:
+            tags:
+                - RegistrationService
+            operationId: RegistrationService_SendBindingCode
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/EmailCodeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
     /api/user/v1/me/password:
         post:
             tags:
@@ -5646,6 +6072,18 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/user/v1/me/profile:
+        get:
+            tags:
+                - RegistrationService
+            operationId: RegistrationService_Profile
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CustomerProfile'
     /api/user/v1/mfa/disable:
         post:
             tags:
@@ -5751,6 +6189,63 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/LoginResponse'
+    /api/user/v1/register:
+        post:
+            tags:
+                - RegistrationService
+            operationId: RegistrationService_Register
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/RegisterCustomerRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/user/v1/registration:
+        get:
+            tags:
+                - RegistrationService
+            operationId: RegistrationService_Configuration
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/RegistrationConfiguration'
+    /api/user/v1/registration/code:
+        post:
+            tags:
+                - RegistrationService
+            operationId: RegistrationService_SendRegistrationCode
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/EmailCodeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/user/v1/reset-password:
+        post:
+            tags:
+                - RegistrationService
+            operationId: RegistrationService_ResetPassword
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ResetCustomerPasswordRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
 components:
     schemas:
         AccessKey:
@@ -6008,6 +6503,15 @@ components:
                     $ref: '#/components/schemas/BindPhoneRequest'
                 email:
                     $ref: '#/components/schemas/BindEmailRequest'
+        BindCustomerEmailRequest:
+            type: object
+            properties:
+                email:
+                    type: string
+                code:
+                    type: string
+                currentPassword:
+                    type: string
         BindEmailRequest:
             type: object
             properties:
@@ -6168,6 +6672,13 @@ components:
                 data:
                     $ref: '#/components/schemas/Config'
             description: 创建系统参数 - 请求
+        CreateCustomerRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/Customer'
+                password:
+                    type: string
         CreateDictEntryRequest:
             type: object
             properties:
@@ -6292,6 +6803,11 @@ components:
                 password:
                     type: string
             description: 创建租户及管理员用户 - 请求
+        CreateUserGroupRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/UserGroup'
         CreateUserRequest:
             type: object
             properties:
@@ -6302,6 +6818,55 @@ components:
                     type: string
                     description: 用户登录密码
             description: 创建用户 - 请求
+        Customer:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                username:
+                    type: string
+                nickname:
+                    type: string
+                email:
+                    type: string
+                emailVerified:
+                    type: boolean
+                userGroupId:
+                    type: string
+                status:
+                    enum:
+                        - CUSTOMER_STATUS_UNSPECIFIED
+                        - CUSTOMER_STATUS_ACTIVE
+                        - CUSTOMER_STATUS_DISABLED
+                    type: string
+                    format: enum
+                remark:
+                    type: string
+                revision:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        CustomerProfile:
+            type: object
+            properties:
+                userId:
+                    type: string
+                username:
+                    type: string
+                nickname:
+                    type: string
+                email:
+                    type: string
+                emailVerified:
+                    type: boolean
+                phoneAvailable:
+                    type: boolean
         DashboardOverviewResponse:
             type: object
             properties:
@@ -6780,6 +7345,16 @@ components:
                     type: string
                     description: 新密码
             description: 强制修改用户密码（不验证） - 请求
+        EmailCodeRequest:
+            type: object
+            properties:
+                email:
+                    type: string
+        EmailTestRequest:
+            type: object
+            properties:
+                email:
+                    type: string
         EmailVerification:
             required:
                 - code
@@ -7401,6 +7976,15 @@ components:
                 total:
                     type: string
             description: 查询系统参数列表 - 回应
+        ListCustomersResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Customer'
+                total:
+                    type: string
         ListDataAccessAuditLogResponse:
             type: object
             properties:
@@ -7695,6 +8279,15 @@ components:
                 total:
                     type: string
             description: 租户列表 - 答复
+        ListUserGroupsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/UserGroup'
+                total:
+                    type: string
         ListUserInboxResponse:
             type: object
             properties:
@@ -8001,6 +8594,28 @@ components:
                     items:
                         $ref: '#/components/schemas/TrendPoint'
             description: 登录趋势 - 回应
+        MailSetting:
+            type: object
+            properties:
+                host:
+                    type: string
+                port:
+                    type: integer
+                    format: uint32
+                tlsMode:
+                    type: string
+                username:
+                    type: string
+                from:
+                    type: string
+                hasPassword:
+                    type: boolean
+                passwordLastFour:
+                    type: string
+                revision:
+                    type: string
+                configured:
+                    type: boolean
         MarkNotificationAsReadRequest:
             type: object
             properties:
@@ -9356,6 +9971,35 @@ components:
                     items:
                         $ref: '#/components/schemas/SlowLogEntry'
             description: Redis缓存监控信息
+        RegisterCustomerRequest:
+            type: object
+            properties:
+                username:
+                    type: string
+                email:
+                    type: string
+                code:
+                    type: string
+                password:
+                    type: string
+                nickname:
+                    type: string
+        RegistrationConfiguration:
+            type: object
+            properties:
+                enabled:
+                    type: boolean
+                emailVerificationRequired:
+                    type: boolean
+        RegistrationSetting:
+            type: object
+            properties:
+                enabled:
+                    type: boolean
+                defaultUserGroupId:
+                    type: string
+                revision:
+                    type: string
         ResetAccessKeySecretRequest:
             type: object
             properties:
@@ -9363,6 +10007,15 @@ components:
                     type: integer
                     format: uint32
             description: 重置密钥 - 请求
+        ResetCustomerPasswordRequest:
+            type: object
+            properties:
+                email:
+                    type: string
+                code:
+                    type: string
+                newPassword:
+                    type: string
         ResetPasswordByCodeRequest:
             type: object
             properties:
@@ -9602,6 +10255,13 @@ components:
                     description: 采集时间
                     format: date-time
             description: 服务监控聚合信息
+        SetDefaultUserGroupRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: string
         SlowLogEntry:
             type: object
             properties:
@@ -9948,6 +10608,18 @@ components:
                     type: boolean
                     description: 如果设置为true的时候，资源不存在则会新增(插入)，并且在这种情况下`updateMask`字段将会被忽略。
             description: 更新系统参数 - 请求
+        UpdateCustomerRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/Customer'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
         UpdateDictEntryRequest:
             type: object
             properties:
@@ -10067,6 +10739,18 @@ components:
                     type: boolean
                     description: 如果设置为true的时候，资源不存在则会新增(插入)，并且在这种情况下`updateMask`字段将会被忽略。
             description: 更新登录策略 - 请求
+        UpdateMailSettingRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/MailSetting'
+                password:
+                    type: string
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
         UpdateMenuRequest:
             type: object
             properties:
@@ -10233,6 +10917,16 @@ components:
                     type: boolean
                     description: 如果设置为true的时候，资源不存在则会新增(插入)，并且在这种情况下`updateMask`字段将会被忽略。
             description: 更新职位 - 请求
+        UpdateRegistrationSettingRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/RegistrationSetting'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
         UpdateRoleRequest:
             type: object
             properties:
@@ -10267,6 +10961,18 @@ components:
                     type: boolean
                     description: 如果设置为true的时候，资源不存在则会新增(插入)，并且在这种情况下`updateMask`字段将会被忽略。
             description: 更新租户 -请求
+        UpdateUserGroupRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/UserGroup'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
         UpdateUserRequest:
             required:
                 - data
@@ -10503,6 +11209,25 @@ components:
                 exist:
                     type: boolean
             description: 用户是否存在 - 答复
+        UserGroup:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                isDefault:
+                    type: boolean
+                remark:
+                    type: string
+                revision:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
         VerifyCaptchaRequest:
             type: object
             properties:
@@ -10594,6 +11319,7 @@ tags:
       description: 用户后台登录认证服务
     - name: ConfigService
       description: 系统参数管理服务
+    - name: CustomerService
     - name: DashboardService
       description: 后台首页分析概览服务（只读聚合）
     - name: DataAccessAuditLogService
@@ -10662,14 +11388,17 @@ tags:
       description: 职位管理服务
     - name: RedisCacheMonitorService
       description: Redis缓存监控管理服务（只读）
+    - name: RegistrationService
     - name: RoleService
       description: 角色管理服务
     - name: ServerMonitorService
       description: 服务监控管理服务（只读）
+    - name: SettingService
     - name: TenantService
       description: 租户管理服务
     - name: UserAccountService
     - name: UserAuthService
+    - name: UserGroupService
     - name: UserProfileService
       description: 用户个人资料服务
     - name: UserService

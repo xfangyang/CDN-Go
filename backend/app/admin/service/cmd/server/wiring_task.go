@@ -8,6 +8,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/channel"
 	"cdn-go/app/admin/service/internal/server"
 	"cdn-go/app/admin/service/internal/service"
+	masterTask "cdn-go/app/admin/service/internal/task"
 )
 
 // initTaskApp 不构造 HTTP、SSE、鉴权或默认数据播种。 / Tasks never construct portals, authentication, or seed services.
@@ -27,13 +28,15 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	messages.RegisterInternalMessagePublisher(service.NewRedisMessagePublisher(ctx, infra.redis))
 	channels := channel.NewRegistry()
 	channelRepo := data.NewNotificationChannelRepo(ctx, entClient)
+	customerRepo := data.NewCustomerRepo(ctx, entClient, nil, infra.secrets)
+	channelRepo.SetSystemSMTP(customerRepo)
 	channels.Register(channel.NewEmailSender(channelRepo))
 	channels.Register(channel.NewWebhookSender(channelRepo))
 	channels.Register(service.NewInternalMessageSender(messages))
 	notifications := service.NewNotificationService(ctx, data.NewNotificationDeliveryRepo(ctx, entClient), data.NewNotificationRuleRepo(ctx, entClient), channels)
 	messages.RegisterNotifier(notifications)
 	systemTasks := service.NewSystemTaskService(ctx, data.NewAuditLogArchiveRepo(ctx, entClient), data.NewIdempotencyCleaner(entClient.Client()))
-	worker, err := server.NewAsynqServer(ctx, systemTasks, messages, notifications)
+	worker, err := server.NewAsynqServer(ctx, systemTasks, messages, notifications, masterTask.NewMailTasks(customerRepo))
 	if err != nil {
 		cleanup()
 		return nil, nil, err
