@@ -1,0 +1,12 @@
+syntax = "proto3";
+package cdn.user.service.v1;
+import "cdn/service/v1/message.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "pagination/v1/pagination.proto";
+service CustomerMessageService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListCustomerMessagesResponse) { option (google.api.http) = {get: "/api/user/v1/messages"}; }
+  rpc Get(cdn.service.v1.GetCustomerMessageRequest) returns (cdn.service.v1.CdnMessage) { option (google.api.http) = {get: "/api/user/v1/messages/{id}"}; }
+  rpc MarkRead(cdn.service.v1.GetCustomerMessageRequest) returns (cdn.service.v1.CdnMessage) { option (google.api.http) = {post: "/api/user/v1/messages/{id}/read" body: "*"}; }
+  rpc MarkAllRead(google.protobuf.Empty) returns (google.protobuf.Empty) { option (google.api.http) = {post: "/api/user/v1/messages/read-all" body: "*"}; }
+}

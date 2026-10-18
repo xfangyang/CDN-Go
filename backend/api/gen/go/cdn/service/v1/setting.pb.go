@@ -12,6 +12,7 @@ import (
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
 	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -364,11 +365,207 @@ func (x *EmailTestRequest) GetEmail() string {
 	return ""
 }
 
+type SystemSetting struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Section        string                 `protobuf:"bytes,1,opt,name=section,proto3" json:"section,omitempty"`
+	Values         *structpb.Struct       `protobuf:"bytes,2,opt,name=values,proto3" json:"values,omitempty"`
+	Revision       uint64                 `protobuf:"varint,3,opt,name=revision,proto3" json:"revision,omitempty"`
+	HasSecret      bool                   `protobuf:"varint,4,opt,name=has_secret,json=hasSecret,proto3" json:"has_secret,omitempty"`
+	SecretLastFour string                 `protobuf:"bytes,5,opt,name=secret_last_four,json=secretLastFour,proto3" json:"secret_last_four,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *SystemSetting) Reset() {
+	*x = SystemSetting{}
+	mi := &file_cdn_service_v1_setting_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SystemSetting) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SystemSetting) ProtoMessage() {}
+
+func (x *SystemSetting) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_setting_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SystemSetting.ProtoReflect.Descriptor instead.
+func (*SystemSetting) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_setting_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *SystemSetting) GetSection() string {
+	if x != nil {
+		return x.Section
+	}
+	return ""
+}
+
+func (x *SystemSetting) GetValues() *structpb.Struct {
+	if x != nil {
+		return x.Values
+	}
+	return nil
+}
+
+func (x *SystemSetting) GetRevision() uint64 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
+func (x *SystemSetting) GetHasSecret() bool {
+	if x != nil {
+		return x.HasSecret
+	}
+	return false
+}
+
+func (x *SystemSetting) GetSecretLastFour() string {
+	if x != nil {
+		return x.SecretLastFour
+	}
+	return ""
+}
+
+type GetSystemSettingRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Section       string                 `protobuf:"bytes,1,opt,name=section,proto3" json:"section,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSystemSettingRequest) Reset() {
+	*x = GetSystemSettingRequest{}
+	mi := &file_cdn_service_v1_setting_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSystemSettingRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSystemSettingRequest) ProtoMessage() {}
+
+func (x *GetSystemSettingRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_setting_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSystemSettingRequest.ProtoReflect.Descriptor instead.
+func (*GetSystemSettingRequest) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_setting_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *GetSystemSettingRequest) GetSection() string {
+	if x != nil {
+		return x.Section
+	}
+	return ""
+}
+
+type UpdateSystemSettingRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Section       string                 `protobuf:"bytes,1,opt,name=section,proto3" json:"section,omitempty"`
+	Data          *SystemSetting         `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
+	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,3,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	Revision      uint64                 `protobuf:"varint,4,opt,name=revision,proto3" json:"revision,omitempty"`
+	Secret        *string                `protobuf:"bytes,5,opt,name=secret,proto3,oneof" json:"secret,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateSystemSettingRequest) Reset() {
+	*x = UpdateSystemSettingRequest{}
+	mi := &file_cdn_service_v1_setting_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateSystemSettingRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateSystemSettingRequest) ProtoMessage() {}
+
+func (x *UpdateSystemSettingRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_setting_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateSystemSettingRequest.ProtoReflect.Descriptor instead.
+func (*UpdateSystemSettingRequest) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_setting_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *UpdateSystemSettingRequest) GetSection() string {
+	if x != nil {
+		return x.Section
+	}
+	return ""
+}
+
+func (x *UpdateSystemSettingRequest) GetData() *SystemSetting {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+func (x *UpdateSystemSettingRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
+func (x *UpdateSystemSettingRequest) GetRevision() uint64 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
+func (x *UpdateSystemSettingRequest) GetSecret() string {
+	if x != nil && x.Secret != nil {
+		return *x.Secret
+	}
+	return ""
+}
+
 var File_cdn_service_v1_setting_proto protoreflect.FileDescriptor
 
 const file_cdn_service_v1_setting_proto_rawDesc = "" +
 	"\n" +
-	"\x1ccdn/service/v1/setting.proto\x12\x0ecdn.service.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x16redact/v1/redact.proto\"~\n" +
+	"\x1ccdn/service/v1/setting.proto\x12\x0ecdn.service.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x16redact/v1/redact.proto\"~\n" +
 	"\x13RegistrationSetting\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x121\n" +
 	"\x15default_user_group_id\x18\x02 \x01(\x04R\x12defaultUserGroupId\x12\x1a\n" +
@@ -403,8 +600,28 @@ const file_cdn_service_v1_setting_proto_rawDesc = "" +
 	"\brevision\x18\x04 \x01(\x04R\brevisionB\v\n" +
 	"\t_password\"(\n" +
 	"\x10EmailTestRequest\x12\x14\n" +
-	"\x05email\x18\x01 \x01(\tR\x05email2\xb2\x03\n" +
-	"\x0eSettingService\x12P\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\"\xbf\x01\n" +
+	"\rSystemSetting\x12\x18\n" +
+	"\asection\x18\x01 \x01(\tR\asection\x12/\n" +
+	"\x06values\x18\x02 \x01(\v2\x17.google.protobuf.StructR\x06values\x12\x1a\n" +
+	"\brevision\x18\x03 \x01(\x04R\brevision\x12\x1d\n" +
+	"\n" +
+	"has_secret\x18\x04 \x01(\bR\thasSecret\x12(\n" +
+	"\x10secret_last_four\x18\x05 \x01(\tR\x0esecretLastFour\"3\n" +
+	"\x17GetSystemSettingRequest\x12\x18\n" +
+	"\asection\x18\x01 \x01(\tR\asection\"\xf2\x01\n" +
+	"\x1aUpdateSystemSettingRequest\x12\x18\n" +
+	"\asection\x18\x01 \x01(\tR\asection\x121\n" +
+	"\x04data\x18\x02 \x01(\v2\x1d.cdn.service.v1.SystemSettingR\x04data\x12;\n" +
+	"\vupdate_mask\x18\x03 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
+	"updateMask\x12\x1a\n" +
+	"\brevision\x18\x04 \x01(\x04R\brevision\x12#\n" +
+	"\x06secret\x18\x05 \x01(\tB\x06ڶ\x1a\x02z\x00H\x00R\x06secret\x88\x01\x01B\t\n" +
+	"\a_secret2\xe8\x04\n" +
+	"\x0eSettingService\x12V\n" +
+	"\n" +
+	"GetSection\x12'.cdn.service.v1.GetSystemSettingRequest\x1a\x1d.cdn.service.v1.SystemSetting\"\x00\x12\\\n" +
+	"\rUpdateSection\x12*.cdn.service.v1.UpdateSystemSettingRequest\x1a\x1d.cdn.service.v1.SystemSetting\"\x00\x12P\n" +
 	"\x0fGetRegistration\x12\x16.google.protobuf.Empty\x1a#.cdn.service.v1.RegistrationSetting\"\x00\x12m\n" +
 	"\x12UpdateRegistration\x120.cdn.service.v1.UpdateRegistrationSettingRequest\x1a#.cdn.service.v1.RegistrationSetting\"\x00\x12@\n" +
 	"\aGetMail\x12\x16.google.protobuf.Empty\x1a\x1b.cdn.service.v1.MailSetting\"\x00\x12U\n" +
@@ -425,36 +642,47 @@ func file_cdn_service_v1_setting_proto_rawDescGZIP() []byte {
 	return file_cdn_service_v1_setting_proto_rawDescData
 }
 
-var file_cdn_service_v1_setting_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_cdn_service_v1_setting_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_cdn_service_v1_setting_proto_goTypes = []any{
 	(*RegistrationSetting)(nil),              // 0: cdn.service.v1.RegistrationSetting
 	(*UpdateRegistrationSettingRequest)(nil), // 1: cdn.service.v1.UpdateRegistrationSettingRequest
 	(*MailSetting)(nil),                      // 2: cdn.service.v1.MailSetting
 	(*UpdateMailSettingRequest)(nil),         // 3: cdn.service.v1.UpdateMailSettingRequest
 	(*EmailTestRequest)(nil),                 // 4: cdn.service.v1.EmailTestRequest
-	(*fieldmaskpb.FieldMask)(nil),            // 5: google.protobuf.FieldMask
-	(*emptypb.Empty)(nil),                    // 6: google.protobuf.Empty
+	(*SystemSetting)(nil),                    // 5: cdn.service.v1.SystemSetting
+	(*GetSystemSettingRequest)(nil),          // 6: cdn.service.v1.GetSystemSettingRequest
+	(*UpdateSystemSettingRequest)(nil),       // 7: cdn.service.v1.UpdateSystemSettingRequest
+	(*fieldmaskpb.FieldMask)(nil),            // 8: google.protobuf.FieldMask
+	(*structpb.Struct)(nil),                  // 9: google.protobuf.Struct
+	(*emptypb.Empty)(nil),                    // 10: google.protobuf.Empty
 }
 var file_cdn_service_v1_setting_proto_depIdxs = []int32{
-	0, // 0: cdn.service.v1.UpdateRegistrationSettingRequest.data:type_name -> cdn.service.v1.RegistrationSetting
-	5, // 1: cdn.service.v1.UpdateRegistrationSettingRequest.update_mask:type_name -> google.protobuf.FieldMask
-	2, // 2: cdn.service.v1.UpdateMailSettingRequest.data:type_name -> cdn.service.v1.MailSetting
-	5, // 3: cdn.service.v1.UpdateMailSettingRequest.update_mask:type_name -> google.protobuf.FieldMask
-	6, // 4: cdn.service.v1.SettingService.GetRegistration:input_type -> google.protobuf.Empty
-	1, // 5: cdn.service.v1.SettingService.UpdateRegistration:input_type -> cdn.service.v1.UpdateRegistrationSettingRequest
-	6, // 6: cdn.service.v1.SettingService.GetMail:input_type -> google.protobuf.Empty
-	3, // 7: cdn.service.v1.SettingService.UpdateMail:input_type -> cdn.service.v1.UpdateMailSettingRequest
-	4, // 8: cdn.service.v1.SettingService.TestMail:input_type -> cdn.service.v1.EmailTestRequest
-	0, // 9: cdn.service.v1.SettingService.GetRegistration:output_type -> cdn.service.v1.RegistrationSetting
-	0, // 10: cdn.service.v1.SettingService.UpdateRegistration:output_type -> cdn.service.v1.RegistrationSetting
-	2, // 11: cdn.service.v1.SettingService.GetMail:output_type -> cdn.service.v1.MailSetting
-	2, // 12: cdn.service.v1.SettingService.UpdateMail:output_type -> cdn.service.v1.MailSetting
-	6, // 13: cdn.service.v1.SettingService.TestMail:output_type -> google.protobuf.Empty
-	9, // [9:14] is the sub-list for method output_type
-	4, // [4:9] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	0,  // 0: cdn.service.v1.UpdateRegistrationSettingRequest.data:type_name -> cdn.service.v1.RegistrationSetting
+	8,  // 1: cdn.service.v1.UpdateRegistrationSettingRequest.update_mask:type_name -> google.protobuf.FieldMask
+	2,  // 2: cdn.service.v1.UpdateMailSettingRequest.data:type_name -> cdn.service.v1.MailSetting
+	8,  // 3: cdn.service.v1.UpdateMailSettingRequest.update_mask:type_name -> google.protobuf.FieldMask
+	9,  // 4: cdn.service.v1.SystemSetting.values:type_name -> google.protobuf.Struct
+	5,  // 5: cdn.service.v1.UpdateSystemSettingRequest.data:type_name -> cdn.service.v1.SystemSetting
+	8,  // 6: cdn.service.v1.UpdateSystemSettingRequest.update_mask:type_name -> google.protobuf.FieldMask
+	6,  // 7: cdn.service.v1.SettingService.GetSection:input_type -> cdn.service.v1.GetSystemSettingRequest
+	7,  // 8: cdn.service.v1.SettingService.UpdateSection:input_type -> cdn.service.v1.UpdateSystemSettingRequest
+	10, // 9: cdn.service.v1.SettingService.GetRegistration:input_type -> google.protobuf.Empty
+	1,  // 10: cdn.service.v1.SettingService.UpdateRegistration:input_type -> cdn.service.v1.UpdateRegistrationSettingRequest
+	10, // 11: cdn.service.v1.SettingService.GetMail:input_type -> google.protobuf.Empty
+	3,  // 12: cdn.service.v1.SettingService.UpdateMail:input_type -> cdn.service.v1.UpdateMailSettingRequest
+	4,  // 13: cdn.service.v1.SettingService.TestMail:input_type -> cdn.service.v1.EmailTestRequest
+	5,  // 14: cdn.service.v1.SettingService.GetSection:output_type -> cdn.service.v1.SystemSetting
+	5,  // 15: cdn.service.v1.SettingService.UpdateSection:output_type -> cdn.service.v1.SystemSetting
+	0,  // 16: cdn.service.v1.SettingService.GetRegistration:output_type -> cdn.service.v1.RegistrationSetting
+	0,  // 17: cdn.service.v1.SettingService.UpdateRegistration:output_type -> cdn.service.v1.RegistrationSetting
+	2,  // 18: cdn.service.v1.SettingService.GetMail:output_type -> cdn.service.v1.MailSetting
+	2,  // 19: cdn.service.v1.SettingService.UpdateMail:output_type -> cdn.service.v1.MailSetting
+	10, // 20: cdn.service.v1.SettingService.TestMail:output_type -> google.protobuf.Empty
+	14, // [14:21] is the sub-list for method output_type
+	7,  // [7:14] is the sub-list for method input_type
+	7,  // [7:7] is the sub-list for extension type_name
+	7,  // [7:7] is the sub-list for extension extendee
+	0,  // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_cdn_service_v1_setting_proto_init() }
@@ -464,13 +692,14 @@ func file_cdn_service_v1_setting_proto_init() {
 	}
 	file_cdn_service_v1_setting_proto_msgTypes[2].OneofWrappers = []any{}
 	file_cdn_service_v1_setting_proto_msgTypes[3].OneofWrappers = []any{}
+	file_cdn_service_v1_setting_proto_msgTypes[7].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_cdn_service_v1_setting_proto_rawDesc), len(file_cdn_service_v1_setting_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

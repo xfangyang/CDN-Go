@@ -159,6 +159,30 @@ func (f AccountSecurityMutationRuleFunc) EvalMutation(ctx context.Context, m ent
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.AccountSecurityMutation", m)
 }
 
+// The AnnouncementQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type AnnouncementQueryRuleFunc func(context.Context, *ent.AnnouncementQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f AnnouncementQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.AnnouncementQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.AnnouncementQuery", q)
+}
+
+// The AnnouncementMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type AnnouncementMutationRuleFunc func(context.Context, *ent.AnnouncementMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f AnnouncementMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.AnnouncementMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.AnnouncementMutation", m)
+}
+
 // The ApiQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type ApiQueryRuleFunc func(context.Context, *ent.APIQuery) error
@@ -205,6 +229,30 @@ func (f ApiAuditLogMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mut
 		return f(ctx, m)
 	}
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.ApiAuditLogMutation", m)
+}
+
+// The CDNMessageQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type CDNMessageQueryRuleFunc func(context.Context, *ent.CDNMessageQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f CDNMessageQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.CDNMessageQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.CDNMessageQuery", q)
+}
+
+// The CDNMessageMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type CDNMessageMutationRuleFunc func(context.Context, *ent.CDNMessageMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f CDNMessageMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.CDNMessageMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.CDNMessageMutation", m)
 }
 
 // The CDNSettingQueryRuleFunc type is an adapter to allow the use of ordinary
@@ -757,6 +805,54 @@ func (f NotificationRuleMutationRuleFunc) EvalMutation(ctx context.Context, m en
 		return f(ctx, m)
 	}
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.NotificationRuleMutation", m)
+}
+
+// The NotificationSubscriptionQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type NotificationSubscriptionQueryRuleFunc func(context.Context, *ent.NotificationSubscriptionQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f NotificationSubscriptionQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.NotificationSubscriptionQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.NotificationSubscriptionQuery", q)
+}
+
+// The NotificationSubscriptionMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type NotificationSubscriptionMutationRuleFunc func(context.Context, *ent.NotificationSubscriptionMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f NotificationSubscriptionMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.NotificationSubscriptionMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.NotificationSubscriptionMutation", m)
+}
+
+// The NotificationTaskQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type NotificationTaskQueryRuleFunc func(context.Context, *ent.NotificationTaskQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f NotificationTaskQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.NotificationTaskQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.NotificationTaskQuery", q)
+}
+
+// The NotificationTaskMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type NotificationTaskMutationRuleFunc func(context.Context, *ent.NotificationTaskMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f NotificationTaskMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.NotificationTaskMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.NotificationTaskMutation", m)
 }
 
 // The OperationAuditLogQueryRuleFunc type is an adapter to allow the use of ordinary
@@ -1470,9 +1566,13 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.AccountSecurityQuery:
 		return q.Filter(), nil
+	case *ent.AnnouncementQuery:
+		return q.Filter(), nil
 	case *ent.APIQuery:
 		return q.Filter(), nil
 	case *ent.ApiAuditLogQuery:
+		return q.Filter(), nil
+	case *ent.CDNMessageQuery:
 		return q.Filter(), nil
 	case *ent.CDNSettingQuery:
 		return q.Filter(), nil
@@ -1519,6 +1619,10 @@ func queryFilter(q ent.Query) (Filter, error) {
 	case *ent.NotificationDeliveryQuery:
 		return q.Filter(), nil
 	case *ent.NotificationRuleQuery:
+		return q.Filter(), nil
+	case *ent.NotificationSubscriptionQuery:
+		return q.Filter(), nil
+	case *ent.NotificationTaskQuery:
 		return q.Filter(), nil
 	case *ent.OperationAuditLogQuery:
 		return q.Filter(), nil
@@ -1587,9 +1691,13 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 		return m.Filter(), nil
 	case *ent.AccountSecurityMutation:
 		return m.Filter(), nil
+	case *ent.AnnouncementMutation:
+		return m.Filter(), nil
 	case *ent.APIMutation:
 		return m.Filter(), nil
 	case *ent.ApiAuditLogMutation:
+		return m.Filter(), nil
+	case *ent.CDNMessageMutation:
 		return m.Filter(), nil
 	case *ent.CDNSettingMutation:
 		return m.Filter(), nil
@@ -1636,6 +1744,10 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.NotificationDeliveryMutation:
 		return m.Filter(), nil
 	case *ent.NotificationRuleMutation:
+		return m.Filter(), nil
+	case *ent.NotificationSubscriptionMutation:
+		return m.Filter(), nil
+	case *ent.NotificationTaskMutation:
 		return m.Filter(), nil
 	case *ent.OperationAuditLogMutation:
 		return m.Filter(), nil

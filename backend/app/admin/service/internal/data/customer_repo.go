@@ -98,6 +98,9 @@ func (r *CustomerRepo) Initialize(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
+		if err = initializeSystemSettings(ctx, tx); err != nil {
+			return err
+		}
 		return r.initializeCustomerProfiles(ctx, tx, cfg.DefaultUserGroupId)
 	})
 }

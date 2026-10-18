@@ -1,0 +1,9 @@
+syntax = "proto3";
+package cdn.user.service.v1;
+import "cdn/service/v1/notification.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+service NotificationSubscriptionService {
+  rpc List(google.protobuf.Empty) returns (cdn.service.v1.ListNotificationSubscriptionsResponse) { option (google.api.http) = {get: "/api/user/v1/me/subscriptions"}; }
+  rpc Update(cdn.service.v1.UpdateNotificationSubscriptionRequest) returns (cdn.service.v1.CdnNotificationSubscription) { option (google.api.http) = {put: "/api/user/v1/me/subscriptions" body: "*"}; }
+}

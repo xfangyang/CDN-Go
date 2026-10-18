@@ -74,6 +74,14 @@ func NewAsynqServer(ctx *bootstrap.Context, taskService *service.SystemTaskServi
 
 	// 注册代码定义的系统定时任务
 	if len(mailTasks) == 1 && mailTasks[0] != nil {
+		if mailTasks[0].SystemDispatch != nil {
+			if err = asynqServer.RegisterSubscriberWithCtx(srv, masterTask.SystemDispatchType, mailTasks[0].SystemDispatch); err != nil {
+				return nil, err
+			}
+			if _, err = srv.NewPeriodicTask("@every 2s", masterTask.SystemDispatchType, &struct{}{}, asynq.Unique(2*time.Second), asynq.Timeout(45*time.Second), asynq.MaxRetry(0)); err != nil {
+				return nil, err
+			}
+		}
 		if err = asynqServer.RegisterSubscriberWithCtx(srv, masterTask.MailDispatchType, mailTasks[0].Dispatch); err != nil {
 			return nil, err
 		}

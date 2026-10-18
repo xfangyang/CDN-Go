@@ -27,8 +27,11 @@ var File_cdn_admin_service_v1_i_setting_proto protoreflect.FileDescriptor
 
 const file_cdn_admin_service_v1_i_setting_proto_rawDesc = "" +
 	"\n" +
-	"$cdn/admin/service/v1/i_setting.proto\x12\x14cdn.admin.service.v1\x1a\x1ccdn/service/v1/setting.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto2\x80\x05\n" +
-	"\x0eSettingService\x12{\n" +
+	"$cdn/admin/service/v1/i_setting.proto\x12\x14cdn.admin.service.v1\x1a\x1ccdn/service/v1/setting.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto2\x9d\a\n" +
+	"\x0eSettingService\x12\x87\x01\n" +
+	"\n" +
+	"GetSection\x12'.cdn.service.v1.GetSystemSettingRequest\x1a\x1d.cdn.service.v1.SystemSetting\"1\x82\xd3\xe4\x93\x02+\x12)/api/admin/v1/settings/sections/{section}\x12\x90\x01\n" +
+	"\rUpdateSection\x12*.cdn.service.v1.UpdateSystemSettingRequest\x1a\x1d.cdn.service.v1.SystemSetting\"4\x82\xd3\xe4\x93\x02.:\x01*\x1a)/api/admin/v1/settings/sections/{section}\x12{\n" +
 	"\x0fGetRegistration\x12\x16.google.protobuf.Empty\x1a#.cdn.service.v1.RegistrationSetting\"+\x82\xd3\xe4\x93\x02%\x12#/api/admin/v1/settings/registration\x12\x9b\x01\n" +
 	"\x12UpdateRegistration\x120.cdn.service.v1.UpdateRegistrationSettingRequest\x1a#.cdn.service.v1.RegistrationSetting\".\x82\xd3\xe4\x93\x02(:\x01*\x1a#/api/admin/v1/settings/registration\x12c\n" +
 	"\aGetMail\x12\x16.google.protobuf.Empty\x1a\x1b.cdn.service.v1.MailSetting\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/admin/v1/settings/mail\x12{\n" +
@@ -38,26 +41,33 @@ const file_cdn_admin_service_v1_i_setting_proto_rawDesc = "" +
 	"\x18com.cdn.admin.service.v1B\rISettingProtoP\x01Z0cdn-go/api/gen/go/cdn/admin/service/v1;servicev1\xa2\x02\x03CAS\xaa\x02\x14Cdn.Admin.Service.V1\xca\x02\x14Cdn\\Admin\\Service\\V1\xe2\x02 Cdn\\Admin\\Service\\V1\\GPBMetadata\xea\x02\x17Cdn::Admin::Service::V1b\x06proto3"
 
 var file_cdn_admin_service_v1_i_setting_proto_goTypes = []any{
-	(*emptypb.Empty)(nil),                       // 0: google.protobuf.Empty
-	(*v1.UpdateRegistrationSettingRequest)(nil), // 1: cdn.service.v1.UpdateRegistrationSettingRequest
-	(*v1.UpdateMailSettingRequest)(nil),         // 2: cdn.service.v1.UpdateMailSettingRequest
-	(*v1.EmailTestRequest)(nil),                 // 3: cdn.service.v1.EmailTestRequest
-	(*v1.RegistrationSetting)(nil),              // 4: cdn.service.v1.RegistrationSetting
-	(*v1.MailSetting)(nil),                      // 5: cdn.service.v1.MailSetting
+	(*v1.GetSystemSettingRequest)(nil),          // 0: cdn.service.v1.GetSystemSettingRequest
+	(*v1.UpdateSystemSettingRequest)(nil),       // 1: cdn.service.v1.UpdateSystemSettingRequest
+	(*emptypb.Empty)(nil),                       // 2: google.protobuf.Empty
+	(*v1.UpdateRegistrationSettingRequest)(nil), // 3: cdn.service.v1.UpdateRegistrationSettingRequest
+	(*v1.UpdateMailSettingRequest)(nil),         // 4: cdn.service.v1.UpdateMailSettingRequest
+	(*v1.EmailTestRequest)(nil),                 // 5: cdn.service.v1.EmailTestRequest
+	(*v1.SystemSetting)(nil),                    // 6: cdn.service.v1.SystemSetting
+	(*v1.RegistrationSetting)(nil),              // 7: cdn.service.v1.RegistrationSetting
+	(*v1.MailSetting)(nil),                      // 8: cdn.service.v1.MailSetting
 }
 var file_cdn_admin_service_v1_i_setting_proto_depIdxs = []int32{
-	0, // 0: cdn.admin.service.v1.SettingService.GetRegistration:input_type -> google.protobuf.Empty
-	1, // 1: cdn.admin.service.v1.SettingService.UpdateRegistration:input_type -> cdn.service.v1.UpdateRegistrationSettingRequest
-	0, // 2: cdn.admin.service.v1.SettingService.GetMail:input_type -> google.protobuf.Empty
-	2, // 3: cdn.admin.service.v1.SettingService.UpdateMail:input_type -> cdn.service.v1.UpdateMailSettingRequest
-	3, // 4: cdn.admin.service.v1.SettingService.TestMail:input_type -> cdn.service.v1.EmailTestRequest
-	4, // 5: cdn.admin.service.v1.SettingService.GetRegistration:output_type -> cdn.service.v1.RegistrationSetting
-	4, // 6: cdn.admin.service.v1.SettingService.UpdateRegistration:output_type -> cdn.service.v1.RegistrationSetting
-	5, // 7: cdn.admin.service.v1.SettingService.GetMail:output_type -> cdn.service.v1.MailSetting
-	5, // 8: cdn.admin.service.v1.SettingService.UpdateMail:output_type -> cdn.service.v1.MailSetting
-	0, // 9: cdn.admin.service.v1.SettingService.TestMail:output_type -> google.protobuf.Empty
-	5, // [5:10] is the sub-list for method output_type
-	0, // [0:5] is the sub-list for method input_type
+	0, // 0: cdn.admin.service.v1.SettingService.GetSection:input_type -> cdn.service.v1.GetSystemSettingRequest
+	1, // 1: cdn.admin.service.v1.SettingService.UpdateSection:input_type -> cdn.service.v1.UpdateSystemSettingRequest
+	2, // 2: cdn.admin.service.v1.SettingService.GetRegistration:input_type -> google.protobuf.Empty
+	3, // 3: cdn.admin.service.v1.SettingService.UpdateRegistration:input_type -> cdn.service.v1.UpdateRegistrationSettingRequest
+	2, // 4: cdn.admin.service.v1.SettingService.GetMail:input_type -> google.protobuf.Empty
+	4, // 5: cdn.admin.service.v1.SettingService.UpdateMail:input_type -> cdn.service.v1.UpdateMailSettingRequest
+	5, // 6: cdn.admin.service.v1.SettingService.TestMail:input_type -> cdn.service.v1.EmailTestRequest
+	6, // 7: cdn.admin.service.v1.SettingService.GetSection:output_type -> cdn.service.v1.SystemSetting
+	6, // 8: cdn.admin.service.v1.SettingService.UpdateSection:output_type -> cdn.service.v1.SystemSetting
+	7, // 9: cdn.admin.service.v1.SettingService.GetRegistration:output_type -> cdn.service.v1.RegistrationSetting
+	7, // 10: cdn.admin.service.v1.SettingService.UpdateRegistration:output_type -> cdn.service.v1.RegistrationSetting
+	8, // 11: cdn.admin.service.v1.SettingService.GetMail:output_type -> cdn.service.v1.MailSetting
+	8, // 12: cdn.admin.service.v1.SettingService.UpdateMail:output_type -> cdn.service.v1.MailSetting
+	2, // 13: cdn.admin.service.v1.SettingService.TestMail:output_type -> google.protobuf.Empty
+	7, // [7:14] is the sub-list for method output_type
+	0, // [0:7] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name

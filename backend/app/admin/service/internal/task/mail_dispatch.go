@@ -10,9 +10,10 @@ import (
 const MailDispatchType = "cdn:mail:dispatch"
 
 type MailTasks struct {
-	Repo biz.MasterMailRepository
-	Now  func() time.Time
-	Send func(context.Context, mailer.SmtpConfig, []string, string, string) error
+	Repo           biz.MasterMailRepository
+	Now            func() time.Time
+	Send           func(context.Context, mailer.SmtpConfig, []string, string, string) error
+	SystemDispatch func(context.Context, string, *struct{}) error
 }
 
 func NewMailTasks(repo biz.MasterMailRepository) *MailTasks {

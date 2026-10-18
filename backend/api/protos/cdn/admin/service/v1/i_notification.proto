@@ -1,0 +1,9 @@
+syntax = "proto3";
+package cdn.admin.service.v1;
+import "cdn/service/v1/notification.proto";
+import "google/api/annotations.proto";
+import "pagination/v1/pagination.proto";
+service NotificationTaskService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListNotificationTasksResponse) { option (google.api.http) = {get: "/api/admin/v1/notification-tasks"}; }
+  rpc Get(cdn.service.v1.GetNotificationTaskRequest) returns (cdn.service.v1.CdnNotificationTask) { option (google.api.http) = {get: "/api/admin/v1/notification-tasks/{id}"}; }
+}

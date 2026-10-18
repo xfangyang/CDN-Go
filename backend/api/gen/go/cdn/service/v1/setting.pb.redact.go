@@ -11,6 +11,7 @@ import (
 	status "google.golang.org/grpc/status"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
 	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 )
 
 // Reference imports to suppress errors if they are not otherwise used.
@@ -22,6 +23,7 @@ var (
 	_ status.Status
 	_ emptypb.Empty
 	_ fieldmaskpb.FieldMask
+	_ structpb.Struct
 	_ redact.FieldRules
 )
 
@@ -41,6 +43,28 @@ type redactedSettingServiceServer struct {
 	UnsafeSettingServiceServer
 	srv    SettingServiceServer
 	bypass redact.Bypass
+}
+
+// GetSection is the redacted wrapper for the actual SettingServiceServer.GetSection method
+// Unary RPC
+func (s *redactedSettingServiceServer) GetSection(ctx context.Context, in *GetSystemSettingRequest) (*SystemSetting, error) {
+	res, err := s.srv.GetSection(ctx, in)
+	if !s.bypass.CheckInternal(ctx) {
+		// Apply redaction to the response
+		redact.Apply(res)
+	}
+	return res, err
+}
+
+// UpdateSection is the redacted wrapper for the actual SettingServiceServer.UpdateSection method
+// Unary RPC
+func (s *redactedSettingServiceServer) UpdateSection(ctx context.Context, in *UpdateSystemSettingRequest) (*SystemSetting, error) {
+	res, err := s.srv.UpdateSection(ctx, in)
+	if !s.bypass.CheckInternal(ctx) {
+		// Apply redaction to the response
+		redact.Apply(res)
+	}
+	return res, err
 }
 
 // GetRegistration is the redacted wrapper for the actual SettingServiceServer.GetRegistration method
@@ -188,4 +212,58 @@ func (x *EmailTestRequest) Redact() {
 	}
 
 	// Safe field: Email
+}
+
+// Ensure SystemSetting implements the Redactor interface at compile time.
+var _ redact.Redactor = (*SystemSetting)(nil)
+
+// Redact method implementation for SystemSetting
+func (x *SystemSetting) Redact() {
+	if x == nil {
+		return
+	}
+
+	// Safe field: Section
+
+	// Safe field: Values
+
+	// Safe field: Revision
+
+	// Safe field: HasSecret
+
+	// Safe field: SecretLastFour
+}
+
+// Ensure GetSystemSettingRequest implements the Redactor interface at compile time.
+var _ redact.Redactor = (*GetSystemSettingRequest)(nil)
+
+// Redact method implementation for GetSystemSettingRequest
+func (x *GetSystemSettingRequest) Redact() {
+	if x == nil {
+		return
+	}
+
+	// Safe field: Section
+}
+
+// Ensure UpdateSystemSettingRequest implements the Redactor interface at compile time.
+var _ redact.Redactor = (*UpdateSystemSettingRequest)(nil)
+
+// Redact method implementation for UpdateSystemSettingRequest
+func (x *UpdateSystemSettingRequest) Redact() {
+	if x == nil {
+		return
+	}
+
+	// Safe field: Section
+
+	// Safe field: Data
+
+	// Safe field: UpdateMask
+
+	// Safe field: Revision
+
+	// Redacting field: Secret
+	SecretTmp := ``
+	x.Secret = &SecretTmp
 }

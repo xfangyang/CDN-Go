@@ -18,10 +18,14 @@ type Tx struct {
 	AccessKey *AccessKeyClient
 	// AccountSecurity is the client for interacting with the AccountSecurity builders.
 	AccountSecurity *AccountSecurityClient
+	// Announcement is the client for interacting with the Announcement builders.
+	Announcement *AnnouncementClient
 	// Api is the client for interacting with the Api builders.
 	Api *APIClient
 	// ApiAuditLog is the client for interacting with the ApiAuditLog builders.
 	ApiAuditLog *ApiAuditLogClient
+	// CDNMessage is the client for interacting with the CDNMessage builders.
+	CDNMessage *CDNMessageClient
 	// CDNSetting is the client for interacting with the CDNSetting builders.
 	CDNSetting *CDNSettingClient
 	// CustomerProfile is the client for interacting with the CustomerProfile builders.
@@ -68,6 +72,10 @@ type Tx struct {
 	NotificationDelivery *NotificationDeliveryClient
 	// NotificationRule is the client for interacting with the NotificationRule builders.
 	NotificationRule *NotificationRuleClient
+	// NotificationSubscription is the client for interacting with the NotificationSubscription builders.
+	NotificationSubscription *NotificationSubscriptionClient
+	// NotificationTask is the client for interacting with the NotificationTask builders.
+	NotificationTask *NotificationTaskClient
 	// OperationAuditLog is the client for interacting with the OperationAuditLog builders.
 	OperationAuditLog *OperationAuditLogClient
 	// OrgUnit is the client for interacting with the OrgUnit builders.
@@ -257,8 +265,10 @@ func (tx *Tx) Client() *Client {
 func (tx *Tx) init() {
 	tx.AccessKey = NewAccessKeyClient(tx.config)
 	tx.AccountSecurity = NewAccountSecurityClient(tx.config)
+	tx.Announcement = NewAnnouncementClient(tx.config)
 	tx.Api = NewAPIClient(tx.config)
 	tx.ApiAuditLog = NewApiAuditLogClient(tx.config)
+	tx.CDNMessage = NewCDNMessageClient(tx.config)
 	tx.CDNSetting = NewCDNSettingClient(tx.config)
 	tx.CustomerProfile = NewCustomerProfileClient(tx.config)
 	tx.DataAccessAuditLog = NewDataAccessAuditLogClient(tx.config)
@@ -282,6 +292,8 @@ func (tx *Tx) init() {
 	tx.NotificationChannel = NewNotificationChannelClient(tx.config)
 	tx.NotificationDelivery = NewNotificationDeliveryClient(tx.config)
 	tx.NotificationRule = NewNotificationRuleClient(tx.config)
+	tx.NotificationSubscription = NewNotificationSubscriptionClient(tx.config)
+	tx.NotificationTask = NewNotificationTaskClient(tx.config)
 	tx.OperationAuditLog = NewOperationAuditLogClient(tx.config)
 	tx.OrgUnit = NewOrgUnitClient(tx.config)
 	tx.Outbox = NewOutboxClient(tx.config)

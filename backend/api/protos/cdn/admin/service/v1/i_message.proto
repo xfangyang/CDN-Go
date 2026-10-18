@@ -1,0 +1,9 @@
+syntax = "proto3";
+package cdn.admin.service.v1;
+import "cdn/service/v1/message.proto";
+import "google/api/annotations.proto";
+import "pagination/v1/pagination.proto";
+service CustomerMessageService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListCustomerMessagesResponse) { option (google.api.http) = {get: "/api/admin/v1/customer-messages"}; }
+  rpc Get(cdn.service.v1.GetCustomerMessageRequest) returns (cdn.service.v1.CdnMessage) { option (google.api.http) = {get: "/api/admin/v1/customer-messages/{id}"}; }
+}

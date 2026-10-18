@@ -14,6 +14,7 @@ import {
 import { $t } from '#/locales';
 import { safeCdnRequestError } from '#/utils/request-error';
 
+const props = defineProps<{ section?: 'mail' | 'user' }>();
 const registration = useCdnRegistrationSetting();
 const mail = useCdnMailSetting();
 const saveRegistration = useUpdateCdnRegistration();
@@ -191,7 +192,6 @@ async function sendTest() {
         v-if="registration.isPending.value || mail.isPending.value"
         data-testid="settings-loading"
       />
-
       <a-alert
         v-else-if="registration.isError.value || mail.isError.value"
         type="error"
@@ -210,7 +210,6 @@ async function sendTest() {
           </a-button>
         </template>
       </a-alert>
-
       <template v-else>
         <a-alert
           v-if="error"
@@ -218,24 +217,23 @@ async function sendTest() {
           :message="error"
           data-testid="settings-error"
         />
-
         <a-alert
           v-if="success"
           type="success"
           :message="success"
           data-testid="settings-success"
         />
-
-        <a-card :title="$t('cdn.registration')" class="mb-4">
+        <a-card
+          v-if="!props.section || props.section === 'user'"
+          :title="$t('cdn.registration')"
+          class="mb-4"
+        >
           <a-alert type="info" :message="$t('cdn.registrationHint')" />
-
           <RegistrationForm />
-
           <a-typography-text>
             {{ $t('cdn.group') }}:
             {{ registration.data.value?.defaultUserGroupId }}
           </a-typography-text>
-
           <a-button
             type="primary"
             :loading="saveRegistration.isPending.value"
@@ -244,35 +242,31 @@ async function sendTest() {
           >
             {{ $t('cdn.save') }}
           </a-button>
-
           <router-link to="/cdn/user-groups">
             {{ $t('cdn.groups') }}
           </router-link>
         </a-card>
-
-        <a-card :title="$t('cdn.mail')">
+        <a-card
+          v-if="!props.section || props.section === 'mail'"
+          :title="$t('cdn.mail')"
+        >
           <a-alert
             v-if="!mail.data.value?.configured"
             type="info"
             :message="$t('cdn.mailNotConfigured')"
             data-testid="smtp-unconfigured"
           />
-
           <a-typography-text v-else data-testid="smtp-configured">
             {{ $t('cdn.configured') }}
           </a-typography-text>
-
           <a-typography-text
             v-if="mail.data.value?.hasPassword"
             data-testid="smtp-password-set"
           >
             {{ $t('cdn.passwordSet') }}: {{ mail.data.value.passwordLastFour }}
           </a-typography-text>
-
           <a-alert type="info" :message="$t('cdn.passwordHint')" />
-
           <MailForm />
-
           <a-button
             type="primary"
             :loading="saveMail.isPending.value"
@@ -281,11 +275,8 @@ async function sendTest() {
           >
             {{ $t('cdn.save') }}
           </a-button>
-
           <a-divider />
-
           <TestForm />
-
           <a-button
             :loading="testMail.isPending.value"
             data-testid="smtp-test"

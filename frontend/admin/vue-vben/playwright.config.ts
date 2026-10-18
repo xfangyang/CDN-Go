@@ -22,6 +22,7 @@ export default defineConfig({
         '**/m2-auth.spec.ts',
         '**/m2-customers.spec.ts',
         '**/m2-permissions.spec.ts',
+        '**/m2-system.spec.ts',
       ],
       use: {
         ...devices['Desktop Chrome'],

@@ -326,11 +326,18 @@ func registerAdminRoutes(srv *http.Server, services RestServices) {
 	cdnAdminV1.RegisterCustomerServiceHTTPServer(srv, services.accounts.Customers)
 	cdnAdminV1.RegisterUserGroupServiceHTTPServer(srv, services.accounts.Groups)
 	cdnAdminV1.RegisterSettingServiceHTTPServer(srv, services.accounts.Settings)
+	cdnAdminV1.RegisterAnnouncementServiceHTTPServer(srv, services.accounts.System.Announcements)
+	cdnAdminV1.RegisterCustomerMessageServiceHTTPServer(srv, services.accounts.System.Messages)
+	cdnAdminV1.RegisterNotificationTaskServiceHTTPServer(srv, services.accounts.System.Notifications)
+	cdnUserV1.RegisterAnnouncementServiceHTTPServer(srv, services.accounts.System.UserAnnouncements)
+	cdnUserV1.RegisterCustomerMessageServiceHTTPServer(srv, services.accounts.System.UserMessages)
+	cdnUserV1.RegisterNotificationSubscriptionServiceHTTPServer(srv, services.accounts.System.Subscriptions)
 
 }
 
 // AccountServices keeps the user BFF separate while sharing the master process. / 双门户只共享内核。
 type AccountServices struct {
+	System         SystemServices
 	Initial        *service.InitialPasswordService
 	Authentication *service.UserAuthService
 	Account        *service.UserAccountService
@@ -338,6 +345,14 @@ type AccountServices struct {
 	Customers      *service.CustomerService
 	Groups         *service.UserGroupService
 	Settings       *service.CDNSettingService
+}
+type SystemServices struct {
+	Announcements     *service.CdnAnnouncementService
+	Messages          *service.CdnMessageService
+	Notifications     *service.CdnNotificationService
+	UserAnnouncements *service.UserAnnouncementService
+	UserMessages      *service.UserMessageService
+	Subscriptions     *service.UserSubscriptionService
 }
 
 func accountServices(values []AccountServices) AccountServices {

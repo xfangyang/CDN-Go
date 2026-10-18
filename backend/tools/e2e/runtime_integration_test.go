@@ -8,6 +8,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"io"
 	"net"
 	"net/http"
@@ -102,20 +103,31 @@ func TestM008RuntimeProcesses(t *testing.T) {
 	require.NoError(t, err)
 	require.Empty(t, schedules, "API must not register scheduled jobs")
 	pending, err := inspector.ListPendingTasks("default")
-	require.NoError(t, err)
-	require.Len(t, pending, 2, "both real HTTP operations must enqueue without delivering")
-	payloads := map[string][]byte{}
-	for _, queued := range pending {
-		payloads[queued.Type] = queued.Payload
+	if !errors.Is(err, asynq.ErrQueueNotFound) {
+		require.NoError(t, err)
 	}
-	require.Len(t, payloads, 2)
-	require.Contains(t, payloads, task.BroadcastMessageTaskType)
-	require.Contains(t, payloads, task.NotificationDispatchTaskType)
+	require.Empty(t, pending, "M2-04 API commits durable intents rather than relying on Redis enqueue")
+	var outboxIDs []uint64
+	rows, err := db.Query(ctx, "SELECT id FROM cdn_outbox WHERE type='INTERNAL_FANOUT' ORDER BY id")
+	require.NoError(t, err)
+	for rows.Next() {
+		var id uint64
+		require.NoError(t, rows.Scan(&id))
+		outboxIDs = append(outboxIDs, id)
+	}
+	require.NoError(t, rows.Err())
+	rows.Close()
+	require.Len(t, outboxIDs, 2, "both real HTTP operations must persist exactly one intent without delivering")
+	for _, id := range outboxIDs {
+		state := runtimeOutbox(t, ctx, db, id)
+		require.Equal(t, "PENDING", state.status)
+		require.Zero(t, state.attempts)
+	}
 	require.Zero(t, runtimeRecipientCount(t, ctx, db, broadcastID))
 	require.Zero(t, runtimeRecipientCount(t, ctx, db, directID))
-	before := runtimeDelivery(t, ctx, db, directID)
-	require.Equal(t, "SENDING", before.status)
-	require.Zero(t, before.attempts)
+	var ledgerCount int
+	require.NoError(t, db.QueryRow(ctx, "SELECT count(*) FROM sys_notification_deliveries WHERE related_id=$1", directID).Scan(&ledgerCount))
+	require.Zero(t, ledgerCount, "only task may create the delivery attempt")
 	// API 就绪和真实投递后仍不得出现消费者、调度器或收件行。 / Observe the ready API after submission without permitting background work.
 	require.Never(t, func() bool {
 		active, queryErr := inspector.Servers()
@@ -133,18 +145,19 @@ func TestM008RuntimeProcesses(t *testing.T) {
 		runtimeRequireAlive(t, worker)
 		entries, listErr := inspector.SchedulerEntries()
 		require.NoError(t, listErr)
-		return len(entries) == 4
+		return len(entries) == 5
 	}, 20*time.Second, 100*time.Millisecond)
 	// M0-R1：直接复用真实调度登记中的任务及选项，证明同周期重复入队被 Redis 拒绝。 / Reuse real scheduler options to verify duplicate periodic jobs are rejected by Redis.
 	schedules, err = inspector.SchedulerEntries()
 	require.NoError(t, err)
-	require.Len(t, schedules, 4)
-	// M2-02 adds the durable mail scanner; retain all original system schedules.
+	require.Len(t, schedules, 5)
+	// M2-02/04 add durable mail and system scanners; retain all original schedules.
 	expectedSchedules := map[string]bool{
 		task.AuditLogArchiveTaskType:           true,
 		task.NotificationDeliverySweepTaskType: true,
 		task.IdempotencyCleanupTaskType:        true,
 		"cdn:mail:dispatch":                    true,
+		"cdn:system:dispatch":                  true,
 	}
 	for _, schedule := range schedules {
 		require.True(t, expectedSchedules[schedule.Task.Type()], schedule.Task.Type())
@@ -163,12 +176,21 @@ func TestM008RuntimeProcesses(t *testing.T) {
 		return runtimeRecipientCount(t, ctx, db, broadcastID) == users && runtimeRecipientCount(t, ctx, db, directID) == 1 && runtimeDelivery(t, ctx, db, directID).status == "SENT"
 	}, 20*time.Second, 100*time.Millisecond)
 	runtimeAwaitEvents(t, streamIDs, streamDone, broadcastID, directID)
+	for _, id := range outboxIDs {
+		require.Eventually(t, func() bool { return runtimeOutbox(t, ctx, db, id).status == "SUCCEEDED" }, 5*time.Second, 100*time.Millisecond)
+	}
 	after := runtimeDelivery(t, ctx, db, directID)
 	require.Equal(t, 1, after.attempts)
 	initialRecipients := runtimeRecipientSnapshot(t, ctx, db, broadcastID, directID)
 	runtimeStopProcess(t, f, worker)
 
 	// 进程停止后重复入队，重启必须消费但不能重复创建收件行或再次发送已完成通知。 / Replay while stopped; restart consumes tasks without repeating completed delivery.
+	// Retain legacy handler replay coverage alongside the new durable outbox assertions.
+	broadcastPayload, err := json.Marshal(&task.BroadcastMessageTaskData{MessageId: broadcastID})
+	require.NoError(t, err)
+	directPayload, err := json.Marshal(&task.NotificationDispatchTaskData{DeliveryId: uint32(after.id), Target: strconv.FormatUint(uint64(userID), 10), Title: "M0-08 test-only message", Content: "M0-08 test-only content"})
+	require.NoError(t, err)
+	payloads := map[string][]byte{task.BroadcastMessageTaskType: broadcastPayload, task.NotificationDispatchTaskType: directPayload}
 	var replayIDs []string
 	for _, kind := range []string{task.BroadcastMessageTaskType, task.NotificationDispatchTaskType} {
 		queued, enqueueErr := producer.EnqueueContext(ctx, asynq.NewTask(kind, payloads[kind]), asynq.Retention(time.Minute), asynq.MaxRetry(0))
@@ -191,7 +213,7 @@ func TestM008RuntimeProcesses(t *testing.T) {
 	require.Equal(t, initialRecipients, runtimeRecipientSnapshot(t, ctx, db, broadcastID, directID))
 	require.Equal(t, after, runtimeDelivery(t, ctx, db, directID))
 	runtimeStopProcess(t, f, worker)
-	runtimeAutomaticRetry(t, ctx, f, db, inspector, client, endpoint, token, binary, taskConfig, env, users)
+	runtimeAutomaticRetry(t, ctx, f, db, client, endpoint, token, binary, taskConfig, env, users)
 	// 保持真实 SSE 连接直到 API 停止，以验证流清理先于 HTTP 关停等待。 / Keep SSE open during API shutdown to verify stream cleanup does not deadlock HTTP shutdown.
 	runtimeStopProcess(t, f, api)
 	select {
@@ -202,8 +224,8 @@ func TestM008RuntimeProcesses(t *testing.T) {
 	}
 }
 
-// 只在临时数据库注入首次写入失败，观察真实队列自行退避重试，不调用手动重投 API。 / Inject one temporary database failure and observe Asynq's automatic retry without manual replay.
-func runtimeAutomaticRetry(t *testing.T, ctx context.Context, f *fixture, db *pgx.Conn, inspector *asynq.Inspector, client *http.Client, endpoint, token, binary, configDir string, env []string, recipients int) {
+// 只在临时数据库注入首次失败，观察持久 outbox 的一分钟退避重试，不手动重投或推进时间。 / Observe durable automatic retry with real time and processes.
+func runtimeAutomaticRetry(t *testing.T, ctx context.Context, f *fixture, db *pgx.Conn, client *http.Client, endpoint, token, binary, configDir string, env []string, recipients int) {
 	t.Helper()
 	messageID := runtimeSendMessage(t, ctx, client, endpoint, token, map[string]any{"targetAll": true})
 	_, err := db.Exec(ctx, `CREATE SEQUENCE e2e_broadcast_attempt;
@@ -218,36 +240,26 @@ $body$;
 CREATE TRIGGER e2e_fail_first_broadcast BEFORE INSERT ON internal_message_recipients
 FOR EACH ROW EXECUTE FUNCTION e2e_fail_first_broadcast();`)
 	require.NoError(t, err)
-	pending, err := inspector.ListPendingTasks("default")
-	require.NoError(t, err)
-	var target *asynq.TaskInfo
-	for _, queued := range pending {
-		if queued.Type != task.BroadcastMessageTaskType {
-			continue
-		}
-		var payload struct {
-			MessageID uint32 `json:"message_id"`
-		}
-		require.NoError(t, json.Unmarshal(queued.Payload, &payload))
-		if payload.MessageID == messageID {
-			require.Nil(t, target, "the new broadcast must enqueue exactly once")
-			target = queued
-		}
-	}
-	require.NotNil(t, target, "the new broadcast task must be pending before worker startup")
+	var outboxID uint64
+	require.NoError(t, db.QueryRow(ctx, "SELECT max(id) FROM cdn_outbox WHERE type='INTERNAL_FANOUT'").Scan(&outboxID))
+	require.NotZero(t, outboxID)
+	require.Equal(t, "PENDING", runtimeOutbox(t, ctx, db, outboxID).status, "the committed intent must be pending before worker startup")
 	worker, err := f.start("integration automatic-retry task", f.binaryDir, env, binary, "task", "--conf", configDir)
 	require.NoError(t, err)
 	require.Eventually(t, func() bool {
 		runtimeRequireAlive(t, worker)
-		info, taskErr := inspector.GetTaskInfo("default", target.ID)
-		require.NoError(t, taskErr)
-		return info.State == asynq.TaskStateRetry && info.Retried == 1 && strings.Contains(info.LastErr, "M0-08 test-only transient insert failure")
+		state := runtimeOutbox(t, ctx, db, outboxID)
+		return state.status == "RETRY" && state.attempts == 1 && state.lastError == "NOTIFICATION_DELIVERY_FAILED"
 	}, 15*time.Second, 100*time.Millisecond)
 	require.Zero(t, runtimeRecipientCount(t, ctx, db, messageID), "the failed broadcast must not create recipients")
 	require.Eventually(t, func() bool {
 		runtimeRequireAlive(t, worker)
 		return runtimeRecipientCount(t, ctx, db, messageID) == recipients
 	}, 75*time.Second, 100*time.Millisecond)
+	require.Eventually(t, func() bool {
+		state := runtimeOutbox(t, ctx, db, outboxID)
+		return state.status == "SUCCEEDED" && state.attempts == 2
+	}, 5*time.Second, 100*time.Millisecond)
 	var attempts int
 	require.NoError(t, db.QueryRow(ctx, "SELECT last_value FROM e2e_broadcast_attempt").Scan(&attempts))
 	require.Equal(t, recipients+1, attempts, "one failed write followed by one successful write per recipient")
@@ -260,6 +272,18 @@ DROP FUNCTION e2e_fail_first_broadcast(); DROP SEQUENCE e2e_broadcast_attempt;`)
 type runtimeDeliveryState struct {
 	id, attempts int
 	status       string
+}
+
+type runtimeOutboxState struct {
+	status, lastError string
+	attempts          int
+}
+
+func runtimeOutbox(t *testing.T, ctx context.Context, db *pgx.Conn, id uint64) runtimeOutboxState {
+	t.Helper()
+	var state runtimeOutboxState
+	require.NoError(t, db.QueryRow(ctx, "SELECT status,attempts,last_error FROM cdn_outbox WHERE id=$1", id).Scan(&state.status, &state.attempts, &state.lastError))
+	return state
 }
 
 // 两个显式进程必须在 Redis 尚不可用时先拒绝未执行迁移，且不能自行创建业务表。 / Both roles reject pending migrations before Redis startup without creating business tables.

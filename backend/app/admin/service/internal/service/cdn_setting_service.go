@@ -16,6 +16,19 @@ type CDNSettingService struct {
 	repo *data.CustomerRepo
 }
 
+func (s *CDNSettingService) GetSection(ctx context.Context, req *pb.GetSystemSettingRequest) (*pb.SystemSetting, error) {
+	if err := requireMasterSuperAdmin(ctx); err != nil {
+		return nil, err
+	}
+	return data.NewSystemRepo(s.repo).GetSection(ctx, req.GetSection())
+}
+func (s *CDNSettingService) UpdateSection(ctx context.Context, req *pb.UpdateSystemSettingRequest) (*pb.SystemSetting, error) {
+	if err := requireMasterSuperAdmin(ctx); err != nil {
+		return nil, err
+	}
+	return data.NewSystemRepo(s.repo).UpdateSection(ctx, req)
+}
+
 func NewCDNSettingService(repo *data.CustomerRepo) *CDNSettingService {
 	return &CDNSettingService{repo: repo}
 }

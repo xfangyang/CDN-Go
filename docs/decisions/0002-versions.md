@@ -271,4 +271,8 @@ M0-12 消除旧入口的浮动安装：上游 `backend/scripts/env/install_unix_
 
 日常门禁不编译模拟 OpenResty、不跑六系统/ES；缺少缓存明确“未运行（需 make check-full）”。M0-12 验收必须真实通过完整 `make check-full`（含六系统、FFI/JA3、ES/Filebeat），保存完整日志。任何未完成的测试均不得由本版本记录推断为通过。
 
+### M2-04 用户端富文本净化复用
+
+用户应用显式声明 `dompurify: 3.2.7`，与管理端使用同一个已锁定版本及 integrity。沿用清单中 `(MPL-2.0 OR Apache-2.0)` 的既有许可记录，发行继续保留其许可文件；未引入新的组件版本。锁文件只增加用户应用的 importer 引用，包及 peer snapshot 集合不变；同步用户 package.json、前端清单与版本锁的对应摘要。Go 模块、生成工具及其版本清单均不变。
+
 Go/Node 的四平台官方发行件 URL 与官方 SHA256 元数据另列于 [host-toolchains.json](../versions/host-toolchains.json)。这些是官方 HTTPS 校验清单的读值，本轮未重下全部发行件，也未额外完成 Node PGP 签名验证，不把元数据查询写成签名验证成功。宿主 Git/make/curl/tar/gzip/unzip/shasum 的实测输出与 Node 内含 V8/OpenSSL/libuv 等版本见 [host-utilities.json](../versions/host-utilities.json)；它们是本轮环境证据，不要求其他宿主匹配相同的系统包补丁号。Node 内含 OpenSSL 3.5.4 属于开发工具，与节点运行包的 OpenSSL 3.5.9 分列。

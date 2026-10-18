@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"github.com/jackc/pgx/v5"
 	"golang.org/x/crypto/bcrypt"
+	"strings"
 )
 
 // Test-only existing identities in a disposable database; new registration uses real APIs.
@@ -41,6 +42,10 @@ func seedMasterBrowserAccounts(ctx context.Context, dsn string) (err error) {
 		{"m203-operator", "ADMIN", "cdn_operator", "NORMAL", false},
 		{"m203-finance", "ADMIN", "cdn_finance", "NORMAL", false},
 		{"m203-viewer", "ADMIN", "cdn_viewer", "NORMAL", false},
+		{"m204-subscriptions", "CUSTOMER", "cdn_customer", "NORMAL", false},
+		{"m204-messages-a", "CUSTOMER", "cdn_customer", "NORMAL", false},
+		{"m204-messages-b", "CUSTOMER", "cdn_customer", "NORMAL", false},
+		{"m204-verified", "CUSTOMER", "cdn_customer", "NORMAL", false},
 	} {
 		var userID uint32
 		if err = tx.QueryRow(ctx, `INSERT INTO sys_users (username,nickname,user_type,tenant_id,status,created_at,updated_at) VALUES ($1,$1,$2,0,$3,now(),now()) RETURNING id`, fixture.username, fixture.kind, fixture.status).Scan(&userID); err != nil {
@@ -59,15 +64,16 @@ func seedMasterBrowserAccounts(ctx context.Context, dsn string) (err error) {
 		if _, err = tx.Exec(ctx, `INSERT INTO cdn_account_security (user_id,must_change_password,version,created_at,updated_at) VALUES ($1,$2,1,now(),now())`, userID, fixture.initial); err != nil {
 			return err
 		}
-		if fixture.username == "m202-recovery" || fixture.username == "m202-profile" {
+		if fixture.username == "m202-recovery" || fixture.username == "m202-profile" || strings.HasPrefix(fixture.username, "m204-") {
+			verified := fixture.username == "m202-recovery" || fixture.username == "m204-verified"
 			email := fixture.username + "@example.invalid"
 			if _, err = tx.Exec(ctx, `UPDATE sys_users SET email=$1 WHERE id=$2`, email, userID); err != nil {
 				return err
 			}
-			if _, err = tx.Exec(ctx, `INSERT INTO cdn_customer_profile(user_id,user_group_id,status,remark,revision,created_at,updated_at,email_verified_at) SELECT $1,id,'ACTIVE','',1,now(),now(),CASE WHEN $2 THEN now()-interval '1 day' ELSE NULL END FROM cdn_user_group WHERE is_default`, userID, fixture.username == "m202-recovery"); err != nil {
+			if _, err = tx.Exec(ctx, `INSERT INTO cdn_customer_profile(user_id,user_group_id,status,remark,revision,created_at,updated_at,email_verified_at) SELECT $1,id,'ACTIVE','',1,now(),now(),CASE WHEN $2 THEN now()-interval '1 day' ELSE NULL END FROM cdn_user_group WHERE is_default`, userID, verified); err != nil {
 				return err
 			}
-			if fixture.username == "m202-recovery" {
+			if verified {
 				if _, err = tx.Exec(ctx, `INSERT INTO sys_user_credentials(tenant_id,user_id,identity_type,identifier,credential_type,credential,status,is_primary) VALUES(0,$1,'EMAIL',$2,'CUSTOM','verified-email-alias','ENABLED',false)`, userID, email); err != nil {
 					return err
 				}

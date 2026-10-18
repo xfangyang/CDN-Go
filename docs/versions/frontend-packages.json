@@ -9,7 +9,7 @@
   "lockfile_version": "9.0",
   "inputs": {
     "frontend/admin/vue-vben/package.json": "1837c042438fa444728a823851639e245481dba96b8059cdf10096763c98f007",
-    "frontend/admin/vue-vben/pnpm-lock.yaml": "57bd504206b7711248a53d10c6e8e49201082720a40804609cd8675c22c94fc0",
+    "frontend/admin/vue-vben/pnpm-lock.yaml": "1e39d0ebd48fe60f88a41cf51c2377b2ec0cbb59c9671d3e16736f5b0e472272",
     "frontend/admin/vue-vben/pnpm-workspace.yaml": "ff7c9049315556c2e7dc4be2d98d09047f542916b4b16ab0a4ac0d8325da9a24"
   },
   "counts": {
@@ -1134,7 +1134,7 @@
       "state": "workspace",
       "private": true,
       "license": null,
-      "package_json_sha256": "aaa027168c14b28b74abc2b5a48a03be3d802e3be1ca3b7d989b32027338be0e",
+      "package_json_sha256": "024b7090ecf977f7a1ff360d7e965bdef0849a1e82261335628eb5129959d94f",
       "dependencies": {
         "@cdn/api": {
           "specifier": "workspace:*",
@@ -1187,6 +1187,10 @@
         "ant-design-vue": {
           "specifier": "catalog:",
           "version": "4.2.6(vue@3.5.13(typescript@5.6.3))"
+        },
+        "dompurify": {
+          "specifier": "3.2.7",
+          "version": "3.2.7"
         },
         "pinia": {
           "specifier": "2.2.2",

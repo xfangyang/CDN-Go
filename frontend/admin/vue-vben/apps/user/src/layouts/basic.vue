@@ -22,8 +22,25 @@ async function logout() {
     <a-layout-header
       class="!bg-background flex !h-auto flex-wrap items-center justify-between gap-3 !px-6 !py-3"
     >
-      <strong>{{ $t('portal.brand') }}</strong>
+      <strong>{{ $t('portal.brand') }} </strong>
       <a-space>
+        <RouterLink
+          v-if="auth.token"
+          to="/announcements"
+          data-testid="nav-announcements"
+        >
+          {{ $t('system.announcements') }}
+        </RouterLink>
+        <RouterLink v-if="auth.token" to="/messages" data-testid="nav-messages">
+          {{ $t('system.messages') }}
+        </RouterLink>
+        <RouterLink
+          v-if="auth.token"
+          to="/account/subscriptions"
+          data-testid="nav-subscriptions"
+        >
+          {{ $t('system.subscriptions') }}
+        </RouterLink>
         <RouterLink
           v-if="auth.token"
           to="/account/profile"
@@ -55,6 +72,8 @@ async function logout() {
         </a-button>
       </a-space>
     </a-layout-header>
-    <a-layout-content><RouterView /></a-layout-content>
+    <a-layout-content>
+      <RouterView />
+    </a-layout-content>
   </a-layout>
 </template>

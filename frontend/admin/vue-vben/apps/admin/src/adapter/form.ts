@@ -16,6 +16,7 @@ setupVbenForm<ComponentType>({
     // 一些组件是 v-model:checked 或者 v-model:fileList
     modelPropNameMap: {
       Checkbox: 'checked',
+      Editor: 'modelValue',
       Radio: 'checked',
       Switch: 'checked',
       Upload: 'fileList',

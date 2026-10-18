@@ -1,0 +1,11 @@
+syntax = "proto3";
+package cdn.admin.service.v1;
+import "cdn/service/v1/announcement.proto";
+import "google/api/annotations.proto";
+import "pagination/v1/pagination.proto";
+service AnnouncementService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListAnnouncementsResponse) { option (google.api.http) = {get: "/api/admin/v1/announcements"}; }
+  rpc Get(cdn.service.v1.GetAnnouncementRequest) returns (cdn.service.v1.CdnAnnouncement) { option (google.api.http) = {get: "/api/admin/v1/announcements/{id}"}; }
+  rpc Create(cdn.service.v1.CreateAnnouncementRequest) returns (cdn.service.v1.CdnAnnouncement) { option (google.api.http) = {post: "/api/admin/v1/announcements" body: "*"}; }
+  rpc Update(cdn.service.v1.UpdateAnnouncementRequest) returns (cdn.service.v1.CdnAnnouncement) { option (google.api.http) = {put: "/api/admin/v1/announcements/{id}" body: "*"}; }
+}

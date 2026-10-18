@@ -6,8 +6,10 @@ import (
 	permissionpb "cdn-go/api/gen/go/permission/service/v1"
 	"cdn-go/app/admin/service/internal/data/ent/accesskey"
 	"cdn-go/app/admin/service/internal/data/ent/accountsecurity"
+	"cdn-go/app/admin/service/internal/data/ent/announcement"
 	"cdn-go/app/admin/service/internal/data/ent/api"
 	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/cdnmessage"
 	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
 	"cdn-go/app/admin/service/internal/data/ent/customerprofile"
 	"cdn-go/app/admin/service/internal/data/ent/dataaccessauditlog"
@@ -31,6 +33,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/notificationchannel"
 	"cdn-go/app/admin/service/internal/data/ent/notificationdelivery"
 	"cdn-go/app/admin/service/internal/data/ent/notificationrule"
+	"cdn-go/app/admin/service/internal/data/ent/notificationsubscription"
+	"cdn-go/app/admin/service/internal/data/ent/notificationtask"
 	"cdn-go/app/admin/service/internal/data/ent/operationauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/orgunit"
 	"cdn-go/app/admin/service/internal/data/ent/outbox"
@@ -136,6 +140,69 @@ func init() {
 	accountsecurityDescID := accountsecurityMixinFields0[0].Descriptor()
 	// accountsecurity.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	accountsecurity.IDValidator = accountsecurityDescID.Validators[0].(func(uint64) error)
+	announcementMixin := schema.Announcement{}.Mixin()
+	announcementMixinFields0 := announcementMixin[0].Fields()
+	_ = announcementMixinFields0
+	announcementMixinFields1 := announcementMixin[1].Fields()
+	_ = announcementMixinFields1
+	announcementFields := schema.Announcement{}.Fields()
+	_ = announcementFields
+	// announcementDescCreatedAt is the schema descriptor for created_at field.
+	announcementDescCreatedAt := announcementMixinFields1[0].Descriptor()
+	// announcement.DefaultCreatedAt holds the default value on creation for the created_at field.
+	announcement.DefaultCreatedAt = announcementDescCreatedAt.Default.(func() time.Time)
+	// announcementDescUpdatedAt is the schema descriptor for updated_at field.
+	announcementDescUpdatedAt := announcementMixinFields1[1].Descriptor()
+	// announcement.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	announcement.DefaultUpdatedAt = announcementDescUpdatedAt.Default.(func() time.Time)
+	// announcement.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	announcement.UpdateDefaultUpdatedAt = announcementDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// announcementDescTitle is the schema descriptor for title field.
+	announcementDescTitle := announcementFields[0].Descriptor()
+	// announcement.TitleValidator is a validator for the "title" field. It is called by the builders before save.
+	announcement.TitleValidator = func() func(string) error {
+		validators := announcementDescTitle.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(title string) error {
+			for _, fn := range fns {
+				if err := fn(title); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// announcementDescContent is the schema descriptor for content field.
+	announcementDescContent := announcementFields[1].Descriptor()
+	// announcement.ContentValidator is a validator for the "content" field. It is called by the builders before save.
+	announcement.ContentValidator = announcementDescContent.Validators[0].(func(string) error)
+	// announcementDescLink is the schema descriptor for link field.
+	announcementDescLink := announcementFields[2].Descriptor()
+	// announcement.DefaultLink holds the default value on creation for the link field.
+	announcement.DefaultLink = announcementDescLink.Default.(string)
+	// announcementDescPopup is the schema descriptor for popup field.
+	announcementDescPopup := announcementFields[3].Descriptor()
+	// announcement.DefaultPopup holds the default value on creation for the popup field.
+	announcement.DefaultPopup = announcementDescPopup.Default.(bool)
+	// announcementDescVisible is the schema descriptor for visible field.
+	announcementDescVisible := announcementFields[5].Descriptor()
+	// announcement.DefaultVisible holds the default value on creation for the visible field.
+	announcement.DefaultVisible = announcementDescVisible.Default.(bool)
+	// announcementDescSort is the schema descriptor for sort field.
+	announcementDescSort := announcementFields[6].Descriptor()
+	// announcement.DefaultSort holds the default value on creation for the sort field.
+	announcement.DefaultSort = announcementDescSort.Default.(int32)
+	// announcementDescRevision is the schema descriptor for revision field.
+	announcementDescRevision := announcementFields[7].Descriptor()
+	// announcement.DefaultRevision holds the default value on creation for the revision field.
+	announcement.DefaultRevision = announcementDescRevision.Default.(uint64)
+	// announcementDescID is the schema descriptor for id field.
+	announcementDescID := announcementMixinFields0[0].Descriptor()
+	// announcement.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	announcement.IDValidator = announcementDescID.Validators[0].(func(uint64) error)
 	apiMixin := schema.Api{}.Mixin()
 	apiMixinFields0 := apiMixin[0].Fields()
 	_ = apiMixinFields0
@@ -171,6 +238,43 @@ func init() {
 	apiauditlogDescID := apiauditlogMixinFields0[0].Descriptor()
 	// apiauditlog.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	apiauditlog.IDValidator = apiauditlogDescID.Validators[0].(func(uint32) error)
+	cdnmessageMixin := schema.CDNMessage{}.Mixin()
+	cdnmessageMixinFields0 := cdnmessageMixin[0].Fields()
+	_ = cdnmessageMixinFields0
+	cdnmessageMixinFields1 := cdnmessageMixin[1].Fields()
+	_ = cdnmessageMixinFields1
+	cdnmessageFields := schema.CDNMessage{}.Fields()
+	_ = cdnmessageFields
+	// cdnmessageDescCreatedAt is the schema descriptor for created_at field.
+	cdnmessageDescCreatedAt := cdnmessageMixinFields1[0].Descriptor()
+	// cdnmessage.DefaultCreatedAt holds the default value on creation for the created_at field.
+	cdnmessage.DefaultCreatedAt = cdnmessageDescCreatedAt.Default.(func() time.Time)
+	// cdnmessageDescUpdatedAt is the schema descriptor for updated_at field.
+	cdnmessageDescUpdatedAt := cdnmessageMixinFields1[1].Descriptor()
+	// cdnmessage.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	cdnmessage.DefaultUpdatedAt = cdnmessageDescUpdatedAt.Default.(func() time.Time)
+	// cdnmessage.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	cdnmessage.UpdateDefaultUpdatedAt = cdnmessageDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// cdnmessageDescUserID is the schema descriptor for user_id field.
+	cdnmessageDescUserID := cdnmessageFields[0].Descriptor()
+	// cdnmessage.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	cdnmessage.UserIDValidator = cdnmessageDescUserID.Validators[0].(func(uint64) error)
+	// cdnmessageDescEventKey is the schema descriptor for event_key field.
+	cdnmessageDescEventKey := cdnmessageFields[1].Descriptor()
+	// cdnmessage.EventKeyValidator is a validator for the "event_key" field. It is called by the builders before save.
+	cdnmessage.EventKeyValidator = cdnmessageDescEventKey.Validators[0].(func(string) error)
+	// cdnmessageDescType is the schema descriptor for type field.
+	cdnmessageDescType := cdnmessageFields[2].Descriptor()
+	// cdnmessage.TypeValidator is a validator for the "type" field. It is called by the builders before save.
+	cdnmessage.TypeValidator = cdnmessageDescType.Validators[0].(func(string) error)
+	// cdnmessageDescTitle is the schema descriptor for title field.
+	cdnmessageDescTitle := cdnmessageFields[3].Descriptor()
+	// cdnmessage.TitleValidator is a validator for the "title" field. It is called by the builders before save.
+	cdnmessage.TitleValidator = cdnmessageDescTitle.Validators[0].(func(string) error)
+	// cdnmessageDescID is the schema descriptor for id field.
+	cdnmessageDescID := cdnmessageMixinFields0[0].Descriptor()
+	// cdnmessage.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	cdnmessage.IDValidator = cdnmessageDescID.Validators[0].(func(uint64) error)
 	cdnsettingMixin := schema.CDNSetting{}.Mixin()
 	cdnsettingMixinFields0 := cdnsettingMixin[0].Fields()
 	_ = cdnsettingMixinFields0
@@ -870,6 +974,92 @@ func init() {
 	notificationruleDescID := notificationruleMixinFields0[0].Descriptor()
 	// notificationrule.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	notificationrule.IDValidator = notificationruleDescID.Validators[0].(func(uint32) error)
+	notificationsubscriptionMixin := schema.NotificationSubscription{}.Mixin()
+	notificationsubscriptionMixinFields0 := notificationsubscriptionMixin[0].Fields()
+	_ = notificationsubscriptionMixinFields0
+	notificationsubscriptionMixinFields1 := notificationsubscriptionMixin[1].Fields()
+	_ = notificationsubscriptionMixinFields1
+	notificationsubscriptionFields := schema.NotificationSubscription{}.Fields()
+	_ = notificationsubscriptionFields
+	// notificationsubscriptionDescCreatedAt is the schema descriptor for created_at field.
+	notificationsubscriptionDescCreatedAt := notificationsubscriptionMixinFields1[0].Descriptor()
+	// notificationsubscription.DefaultCreatedAt holds the default value on creation for the created_at field.
+	notificationsubscription.DefaultCreatedAt = notificationsubscriptionDescCreatedAt.Default.(func() time.Time)
+	// notificationsubscriptionDescUpdatedAt is the schema descriptor for updated_at field.
+	notificationsubscriptionDescUpdatedAt := notificationsubscriptionMixinFields1[1].Descriptor()
+	// notificationsubscription.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	notificationsubscription.DefaultUpdatedAt = notificationsubscriptionDescUpdatedAt.Default.(func() time.Time)
+	// notificationsubscription.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	notificationsubscription.UpdateDefaultUpdatedAt = notificationsubscriptionDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// notificationsubscriptionDescUserID is the schema descriptor for user_id field.
+	notificationsubscriptionDescUserID := notificationsubscriptionFields[0].Descriptor()
+	// notificationsubscription.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	notificationsubscription.UserIDValidator = notificationsubscriptionDescUserID.Validators[0].(func(uint64) error)
+	// notificationsubscriptionDescEmailEnabled is the schema descriptor for email_enabled field.
+	notificationsubscriptionDescEmailEnabled := notificationsubscriptionFields[2].Descriptor()
+	// notificationsubscription.DefaultEmailEnabled holds the default value on creation for the email_enabled field.
+	notificationsubscription.DefaultEmailEnabled = notificationsubscriptionDescEmailEnabled.Default.(bool)
+	// notificationsubscriptionDescSmsEnabled is the schema descriptor for sms_enabled field.
+	notificationsubscriptionDescSmsEnabled := notificationsubscriptionFields[3].Descriptor()
+	// notificationsubscription.DefaultSmsEnabled holds the default value on creation for the sms_enabled field.
+	notificationsubscription.DefaultSmsEnabled = notificationsubscriptionDescSmsEnabled.Default.(bool)
+	// notificationsubscriptionDescRevision is the schema descriptor for revision field.
+	notificationsubscriptionDescRevision := notificationsubscriptionFields[4].Descriptor()
+	// notificationsubscription.DefaultRevision holds the default value on creation for the revision field.
+	notificationsubscription.DefaultRevision = notificationsubscriptionDescRevision.Default.(uint64)
+	// notificationsubscriptionDescEmailGeneration is the schema descriptor for email_generation field.
+	notificationsubscriptionDescEmailGeneration := notificationsubscriptionFields[5].Descriptor()
+	// notificationsubscription.DefaultEmailGeneration holds the default value on creation for the email_generation field.
+	notificationsubscription.DefaultEmailGeneration = notificationsubscriptionDescEmailGeneration.Default.(uint64)
+	// notificationsubscriptionDescSmsGeneration is the schema descriptor for sms_generation field.
+	notificationsubscriptionDescSmsGeneration := notificationsubscriptionFields[6].Descriptor()
+	// notificationsubscription.DefaultSmsGeneration holds the default value on creation for the sms_generation field.
+	notificationsubscription.DefaultSmsGeneration = notificationsubscriptionDescSmsGeneration.Default.(uint64)
+	// notificationsubscriptionDescID is the schema descriptor for id field.
+	notificationsubscriptionDescID := notificationsubscriptionMixinFields0[0].Descriptor()
+	// notificationsubscription.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	notificationsubscription.IDValidator = notificationsubscriptionDescID.Validators[0].(func(uint64) error)
+	notificationtaskMixin := schema.NotificationTask{}.Mixin()
+	notificationtaskMixinFields0 := notificationtaskMixin[0].Fields()
+	_ = notificationtaskMixinFields0
+	notificationtaskMixinFields1 := notificationtaskMixin[1].Fields()
+	_ = notificationtaskMixinFields1
+	notificationtaskFields := schema.NotificationTask{}.Fields()
+	_ = notificationtaskFields
+	// notificationtaskDescCreatedAt is the schema descriptor for created_at field.
+	notificationtaskDescCreatedAt := notificationtaskMixinFields1[0].Descriptor()
+	// notificationtask.DefaultCreatedAt holds the default value on creation for the created_at field.
+	notificationtask.DefaultCreatedAt = notificationtaskDescCreatedAt.Default.(func() time.Time)
+	// notificationtaskDescUpdatedAt is the schema descriptor for updated_at field.
+	notificationtaskDescUpdatedAt := notificationtaskMixinFields1[1].Descriptor()
+	// notificationtask.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	notificationtask.DefaultUpdatedAt = notificationtaskDescUpdatedAt.Default.(func() time.Time)
+	// notificationtask.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	notificationtask.UpdateDefaultUpdatedAt = notificationtaskDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// notificationtaskDescEventKey is the schema descriptor for event_key field.
+	notificationtaskDescEventKey := notificationtaskFields[0].Descriptor()
+	// notificationtask.EventKeyValidator is a validator for the "event_key" field. It is called by the builders before save.
+	notificationtask.EventKeyValidator = notificationtaskDescEventKey.Validators[0].(func(string) error)
+	// notificationtaskDescMessageType is the schema descriptor for message_type field.
+	notificationtaskDescMessageType := notificationtaskFields[2].Descriptor()
+	// notificationtask.MessageTypeValidator is a validator for the "message_type" field. It is called by the builders before save.
+	notificationtask.MessageTypeValidator = notificationtaskDescMessageType.Validators[0].(func(string) error)
+	// notificationtaskDescChannel is the schema descriptor for channel field.
+	notificationtaskDescChannel := notificationtaskFields[3].Descriptor()
+	// notificationtask.ChannelValidator is a validator for the "channel" field. It is called by the builders before save.
+	notificationtask.ChannelValidator = notificationtaskDescChannel.Validators[0].(func(string) error)
+	// notificationtaskDescTargetMasked is the schema descriptor for target_masked field.
+	notificationtaskDescTargetMasked := notificationtaskFields[4].Descriptor()
+	// notificationtask.DefaultTargetMasked holds the default value on creation for the target_masked field.
+	notificationtask.DefaultTargetMasked = notificationtaskDescTargetMasked.Default.(string)
+	// notificationtaskDescTitle is the schema descriptor for title field.
+	notificationtaskDescTitle := notificationtaskFields[5].Descriptor()
+	// notificationtask.DefaultTitle holds the default value on creation for the title field.
+	notificationtask.DefaultTitle = notificationtaskDescTitle.Default.(string)
+	// notificationtaskDescID is the schema descriptor for id field.
+	notificationtaskDescID := notificationtaskMixinFields0[0].Descriptor()
+	// notificationtask.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	notificationtask.IDValidator = notificationtaskDescID.Validators[0].(func(uint64) error)
 	operationauditlogMixin := schema.OperationAuditLog{}.Mixin()
 	operationauditlog.Policy = privacy.NewPolicies(operationauditlogMixin[2], schema.OperationAuditLog{})
 	operationauditlog.Hooks[0] = func(next ent.Mutator) ent.Mutator {

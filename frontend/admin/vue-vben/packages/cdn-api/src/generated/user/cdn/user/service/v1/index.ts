@@ -258,6 +258,286 @@ export type authenticationservicev1_DisableMFARequest = {
   webauthn?: authenticationservicev1_WebAuthnAssertion;
 };
 
+export interface AnnouncementService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListAnnouncementsResponse>;
+  Get(
+    request: cdnservicev1_GetAnnouncementRequest,
+  ): Promise<cdnservicev1_CdnAnnouncement>;
+}
+
+export function createAnnouncementServiceClient(
+  transport: ClientTransport,
+): AnnouncementService {
+  return {
+    List(request) {
+      const path = `/api/user/v1/announcements`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'AnnouncementService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListAnnouncementsResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/announcements/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'AnnouncementService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_CdnAnnouncement>;
+    },
+  };
+}
+// ------------------------------
+// 分页通用请求
+// ------------------------------
+export type pagination_PagingRequest = {
+  // 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+  fieldMask?: wellKnownFieldMask;
+  // Google AIP规范字符串过滤条件
+  filter?: string;
+  // 复杂过滤表达式（优先使用）
+  filterExpr?: pagination_FilterExpr;
+  // 最多返回的记录数（默认10，建议设置上限如100）
+  limit?: number;
+  // 是否不分页，如果为true，则page和pageSize参数无效。
+  noPaging?: boolean;
+  // 跳过的记录数（从0开始，默认0）
+  offset?: string;
+  // 排序条件
+  orderBy?: string;
+  // 当前页码（从1开始，默认1）
+  page?: number;
+  // 每页条数（默认10，建议设置上限如100）
+  pageSize?: number;
+  // JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+  query?: string;
+  // 排序规则
+  sorting: pagination_Sorting[] | undefined;
+  // 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+  token?: string;
+};
+
+// 过滤表达式
+export type pagination_FilterExpr = {
+  // 条件列表
+  conditions: pagination_FilterCondition[] | undefined;
+  // 子表达式列表
+  groups: pagination_FilterExpr[] | undefined;
+  // 过滤表达式类型
+  type: pagination_ExprType | undefined;
+};
+
+// 过滤表达式类型
+export type pagination_ExprType =
+  | 'AND'
+  | 'EXPR_TYPE_UNSPECIFIED'
+  | 'OR';
+// 过滤条件
+export type pagination_FilterCondition = {
+  // 日期时间部分（可选，仅在字段为日期时间类型时使用）
+  datePart?: pagination_DatePart;
+  // 过滤字段名
+  field: string | undefined;
+  // 当字段为 JSON/JSONB 类型时，可指定要抽取的子路径（例如: "meta.user.name" 或 JSONPath）
+  // 服务端应把此路径用于 JSON_EXTRACT / -> 操作，再对抽取结果应用 op。
+  jsonPath?: string;
+  // 当需要使用非字符串类型的比较值（对象/数组/数字/布尔）时使用此字段，
+  // 使用 google.protobuf.Value 能表达任意 JSON 值。
+  jsonValue?: wellKnownValue;
+  // 过滤操作符
+  op: pagination_Operator | undefined;
+  // 过滤值（单值）
+  value?: string;
+  // 过滤值（多值，如IN操作符）
+  values: string[] | undefined;
+};
+
+// 操作符枚举
+export type pagination_Operator =
+  | 'ARRAY_CONTAINS'
+  // 范围与正则
+  | 'BETWEEN'
+  // 语义化的字符串操作
+  | 'CONTAINS'
+  | 'ENDS_WITH'
+  // 基本比较
+  | 'EQ'
+  | 'EXACT'
+  | 'EXISTS'
+  | 'GT'
+  | 'GTE'
+  | 'ICONTAINS'
+  | 'IENDS_WITH'
+  | 'IEXACT'
+  | 'ILIKE'
+  // 集合操作
+  | 'IN'
+  | 'IREGEXP'
+  | 'IS_NOT_NULL'
+  // 空值判断
+  | 'IS_NULL'
+  | 'ISTARTS_WITH'
+  // JSON / 数组 / 集合相关（按需在服务端映射为具体 DB 运算）
+  | 'JSON_CONTAINS'
+  // 模糊 / 大小写不敏感模糊 / 非模糊
+  | 'LIKE'
+  | 'LT'
+  | 'LTE'
+  | 'NEQ'
+  | 'NIN'
+  | 'NOT_LIKE'
+  // 未指定
+  | 'OPERATOR_UNSPECIFIED'
+  | 'REGEXP'
+  | 'SEARCH'
+  | 'STARTS_WITH';
+type wellKnownValue = unknown;
+
+// 日期时间部分枚举
+export type pagination_DatePart =
+  | 'DATE'
+  | 'DATE_PART_UNSPECIFIED'
+  | 'DAY'
+  | 'HOUR'
+  | 'ISO_WEEK_DAY'
+  | 'ISO_YEAR'
+  | 'MICROSECOND'
+  | 'MINUTE'
+  | 'MONTH'
+  | 'QUARTER'
+  | 'SECOND'
+  | 'TIME'
+  | 'WEEK'
+  | 'WEEK_DAY'
+  | 'YEAR';
+// 排序规则（分页场景通常需配合排序保证结果稳定）
+export type pagination_Sorting = {
+  // 排序方向
+  direction: pagination_Sorting_Direction | undefined;
+  // 排序字段（如"id"、"create_time"）
+  field: string | undefined;
+};
+
+// 排序方向（ASC/DESC，默认ASC）
+export type pagination_Sorting_Direction =
+  | 'ASC'
+  | 'DESC';
+// In JSON, a field mask is encoded as a single string where paths are
+// separated by a comma. Fields name in each path are converted
+// to/from lower-camel naming conventions.
+// As an example, consider the following message declarations:
+//
+//     message Profile {
+//       User user = 1;
+//       Photo photo = 2;
+//     }
+//     message User {
+//       string display_name = 1;
+//       string address = 2;
+//     }
+//
+// In proto a field mask for `Profile` may look as such:
+//
+//     mask {
+//       paths: "user.display_name"
+//       paths: "photo"
+//     }
+//
+// In JSON, the same mask is represented as below:
+//
+//     {
+//       mask: "user.displayName,photo"
+//     }
+type wellKnownFieldMask = string;
+
+export type cdnservicev1_ListAnnouncementsResponse = {
+  items: cdnservicev1_CdnAnnouncement[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_CdnAnnouncement = {
+  content?: string;
+  createdAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  link?: string;
+  popup?: boolean;
+  revision: string | undefined;
+  sort?: number;
+  style?: string;
+  title?: string;
+  updatedAt: undefined | wellKnownTimestamp;
+  visible?: boolean;
+};
+
+export type cdnservicev1_GetAnnouncementRequest = {
+  id: string | undefined;
+};
+
 export interface UserAuthService {
   Login(
     request: authenticationservicev1_LoginRequest,
@@ -407,6 +687,210 @@ export type cdnservicev1_CompleteInitialPasswordRequest = {
   ticket: string | undefined;
 };
 
+export interface CustomerMessageService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListCustomerMessagesResponse>;
+  Get(
+    request: cdnservicev1_GetCustomerMessageRequest,
+  ): Promise<cdnservicev1_CdnMessage>;
+  MarkRead(
+    request: cdnservicev1_GetCustomerMessageRequest,
+  ): Promise<cdnservicev1_CdnMessage>;
+  MarkAllRead(
+    request: wellKnownEmpty,
+  ): Promise<wellKnownEmpty>;
+}
+
+export function createCustomerMessageServiceClient(
+  transport: ClientTransport,
+): CustomerMessageService {
+  return {
+    List(request) {
+      const path = `/api/user/v1/messages`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'CustomerMessageService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListCustomerMessagesResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/messages/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'CustomerMessageService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_CdnMessage>;
+    },
+    MarkRead(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/messages/${request.id}/read`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'CustomerMessageService',
+        method: 'MarkRead',
+      }) as Promise<cdnservicev1_CdnMessage>;
+    },
+    MarkAllRead(request) {
+      const path = `/api/user/v1/messages/read-all`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'CustomerMessageService',
+        method: 'MarkAllRead',
+      }) as Promise<wellKnownEmpty>;
+    },
+  };
+}
+export type cdnservicev1_ListCustomerMessagesResponse = {
+  items: cdnservicev1_CdnMessage[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_CdnMessage = {
+  content: string | undefined;
+  createdAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  readAt: undefined | wellKnownTimestamp;
+  siteId?: string;
+  title: string | undefined;
+  type: string | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+  userId: string | undefined;
+  userPackageId?: string;
+};
+
+export type cdnservicev1_GetCustomerMessageRequest = {
+  id: string | undefined;
+};
+
+export interface NotificationSubscriptionService {
+  List(
+    request: wellKnownEmpty,
+  ): Promise<cdnservicev1_ListNotificationSubscriptionsResponse>;
+  Update(
+    request: cdnservicev1_UpdateNotificationSubscriptionRequest,
+  ): Promise<cdnservicev1_CdnNotificationSubscription>;
+}
+
+export function createNotificationSubscriptionServiceClient(
+  transport: ClientTransport,
+): NotificationSubscriptionService {
+  return {
+    List(_request) {
+      const path = `/api/user/v1/me/subscriptions`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'NotificationSubscriptionService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListNotificationSubscriptionsResponse>;
+    },
+    Update(request) {
+      const path = `/api/user/v1/me/subscriptions`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'PUT', body, {
+        service: 'NotificationSubscriptionService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_CdnNotificationSubscription>;
+    },
+  };
+}
+export type cdnservicev1_ListNotificationSubscriptionsResponse = {
+  items: cdnservicev1_CdnNotificationSubscription[] | undefined;
+};
+
+export type cdnservicev1_CdnNotificationSubscription = {
+  emailDeliverable: boolean | undefined;
+  emailEnabled: boolean | undefined;
+  emailReason: string | undefined;
+  messageType: cdnservicev1_MessageType | undefined;
+  revision: string | undefined;
+  smsDeliverable: boolean | undefined;
+  smsEnabled: boolean | undefined;
+  smsReason: string | undefined;
+};
+
+export type cdnservicev1_MessageType =
+  | 'MESSAGE_TYPE_BANDWIDTH_EXCEEDED'
+  | 'MESSAGE_TYPE_CERT_EXPIRY'
+  | 'MESSAGE_TYPE_CONNECTION_EXCEEDED'
+  | 'MESSAGE_TYPE_PACKAGE_EXPIRY'
+  | 'MESSAGE_TYPE_PROTECTION_SWITCH'
+  | 'MESSAGE_TYPE_TRAFFIC_EXHAUSTED'
+  | 'MESSAGE_TYPE_UNSPECIFIED';
+export type cdnservicev1_UpdateNotificationSubscriptionRequest = {
+  data: cdnservicev1_CdnNotificationSubscription | undefined;
+  messageType: cdnservicev1_MessageType | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
 export interface RegistrationService {
   Configuration(
     request: wellKnownEmpty,
@@ -543,6 +1027,9 @@ export type cdnservicev1_BindCustomerEmailRequest = {
 };
 
 export class ApiClient {
+  private _announcementService?: AnnouncementService;
+  private _customerMessageService?: CustomerMessageService;
+  private _notificationSubscriptionService?: NotificationSubscriptionService;
   private _registrationService?: RegistrationService;
   private readonly _transport: ClientTransport;
   private _userAccountService?: UserAccountService;
@@ -550,6 +1037,18 @@ export class ApiClient {
 
   constructor(transport: ClientTransport) {
     this._transport = transport;
+  }
+
+  get announcementService(): AnnouncementService {
+    return this._announcementService ??= createAnnouncementServiceClient(this._transport);
+  }
+
+  get customerMessageService(): CustomerMessageService {
+    return this._customerMessageService ??= createCustomerMessageServiceClient(this._transport);
+  }
+
+  get notificationSubscriptionService(): NotificationSubscriptionService {
+    return this._notificationSubscriptionService ??= createNotificationSubscriptionServiceClient(this._transport);
   }
 
   get registrationService(): RegistrationService {

@@ -37,3 +37,6 @@ func TestM202SecurityOperationsHideRequestBodies_U026(t *testing.T) {
 	}
 	require.False(t, securityOperation("/cdn.admin.service.v1.CustomerService/List"))
 }
+func TestM204SystemSettingsSecretsOmitBodies(t *testing.T) {
+	require.True(t, securityOperation("/cdn.admin.service.v1.SettingService/UpdateSection"))
+}

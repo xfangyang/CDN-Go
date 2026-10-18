@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest';
+
+import { changedSystemValues, systemFormValues } from './setting-form';
+
+describe('m2-04 setting fields', () => {
+  it('only submits dirty approved fields and excludes returned secret metadata', () => {
+    expect(
+      changedSystemValues(
+        'site',
+        {
+          name: 'new',
+          logo: '/logo.svg',
+          hasSecret: true,
+          secret: 'test-only',
+        },
+        { name: 'old', logo: '/logo.svg' },
+      ),
+    ).toEqual({ name: 'new' });
+    expect(
+      changedSystemValues('retention', { accessLogDays: null }, {}),
+    ).toEqual({});
+    expect(
+      systemFormValues('sms', { provider: 'test-only', hasSecret: true }),
+    ).toMatchObject({ provider: 'test-only', secret: '' });
+  });
+  it('round-trips all six notification template groups', () => {
+    const original = {
+      templates: {
+        PACKAGE_EXPIRY: {
+          subject: 'test-only',
+          content: 'test-only-body',
+          smsTemplateId: 'test-only-template',
+        },
+      },
+    };
+    const values = systemFormValues('notification', original);
+    expect(values.PACKAGE_EXPIRY_subject).toBe('test-only');
+    const changed = changedSystemValues('notification', values, {}) as {
+      templates: Record<string, unknown>;
+    };
+    expect(Object.keys(changed.templates)).toHaveLength(6);
+    expect(changed.templates.PACKAGE_EXPIRY).toEqual(
+      original.templates.PACKAGE_EXPIRY,
+    );
+  });
+});

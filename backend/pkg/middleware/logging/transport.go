@@ -15,7 +15,7 @@ func (hiddenSecurityRequest) Redact() string { return "[security request omitted
 
 func securityOperation(operation string) bool {
 	operation = strings.ToLower(operation)
-	for _, marker := range []string{"authenticationservice/", "userauthservice/", "registrationservice/", "settingservice/updatemail", "bindcontact", "verifycontact", "mfa", "enroll", "password", "userservice/create", "userservice/update", "customerservice/create", "customerservice/update"} {
+	for _, marker := range []string{"authenticationservice/", "userauthservice/", "registrationservice/", "settingservice/updatemail", "settingservice/updatesection", "bindcontact", "verifycontact", "mfa", "enroll", "password", "userservice/create", "userservice/update", "customerservice/create", "customerservice/update"} {
 		if strings.Contains(operation, marker) {
 			return true
 		}

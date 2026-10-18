@@ -1,0 +1,8 @@
+export const systemMessageTypes = [
+  'PACKAGE_EXPIRY',
+  'TRAFFIC_EXHAUSTED',
+  'PROTECTION_SWITCH',
+  'BANDWIDTH_EXCEEDED',
+  'CONNECTION_EXCEEDED',
+  'CERT_EXPIRY',
+] as const;

@@ -1,0 +1,191 @@
+package data
+
+import (
+	pb "cdn-go/api/gen/go/cdn/service/v1"
+	"cdn-go/app/admin/service/internal/biz"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
+	"context"
+	"encoding/json"
+	"fmt"
+	"github.com/tx7do/go-utils/stringcase"
+	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/types/known/structpb"
+	"slices"
+)
+
+// SystemRepo shares the established transaction, keyring and SMTP source. / 不创建平行凭据来源。
+type SystemRepo struct{ *CustomerRepo }
+
+func NewSystemRepo(customers *CustomerRepo) *SystemRepo { return &SystemRepo{CustomerRepo: customers} }
+func initializeSystemSettings(ctx context.Context, tx *ent.Tx) error {
+	defaults := map[string]map[string]any{
+		"site":      {"name": "CDN-Go", "timeZone": "Asia/Shanghai", "logo": "", "adminDomain": "", "userDomain": ""},
+		"retention": {}, "sms": {"provider": "", "sender": ""}, "notification": {"templates": map[string]any{}}, "misc": {"arrearsStopEnabled": false},
+	}
+	for section, values := range defaults {
+		if err := tx.CDNSetting.CreateBulk(tx.CDNSetting.Create().SetSection(section).SetKey("default").SetValueJSON(values)).OnConflictColumns(cdnsetting.FieldSection, cdnsetting.FieldKey).DoNothing().Exec(ctx); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+func (r *SystemRepo) GetSection(ctx context.Context, section string) (*pb.SystemSetting, error) {
+	result := &pb.SystemSetting{Section: section}
+	var values map[string]any
+	switch section {
+	case "user":
+		cfg, err := r.GetRegistration(ctx)
+		if err != nil {
+			return nil, err
+		}
+		result.Revision = cfg.Revision
+		values = map[string]any{"enabled": cfg.Enabled, "defaultUserGroupId": fmt.Sprint(cfg.DefaultUserGroupId), "emailVerificationRequired": true}
+	case "mail":
+		cfg, err := r.GetMail(ctx)
+		if err != nil {
+			return nil, err
+		}
+		result.Revision = cfg.Revision
+		result.HasSecret = cfg.HasPassword
+		result.SecretLastFour = cfg.PasswordLastFour
+		values = map[string]any{"host": cfg.GetHost(), "port": float64(cfg.GetPort()), "tlsMode": cfg.GetTlsMode(), "username": cfg.GetUsername(), "from": cfg.GetFrom(), "configured": cfg.Configured}
+	default:
+		if !slices.Contains(biz.SystemSections, section) {
+			return nil, biz.CustomerError("INVALID_SETTING_SECTION")
+		}
+		row, err := r.client.CDNSetting.Query().Where(cdnsetting.SectionEQ(section), cdnsetting.KeyEQ("default")).Only(ctx)
+		if err != nil {
+			return nil, err
+		}
+		result.Revision = row.Revision
+		values = row.ValueJSON
+		result.HasSecret = row.SecretCiphertext != nil
+		if row.SecretCiphertext != nil {
+			raw, err := r.secrets.Open("master:settings:"+section+":secret", *row.SecretCiphertext)
+			if err != nil {
+				return nil, err
+			}
+			if len(raw) >= 4 {
+				result.SecretLastFour = string(raw[len(raw)-4:])
+			}
+			clear(raw)
+		}
+	}
+	converted, err := structpb.NewStruct(values)
+	if err != nil {
+		return nil, err
+	}
+	result.Values = converted
+	return result, nil
+}
+func (r *SystemRepo) UpdateSection(ctx context.Context, req *pb.UpdateSystemSettingRequest) (*pb.SystemSetting, error) {
+	if req == nil || req.Data == nil || req.Data.Values == nil || req.Revision == 0 || (req.Data.Section != "" && req.Data.Section != req.Section) {
+		return nil, biz.CustomerError("INVALID_REQUEST")
+	}
+	values := req.Data.Values.AsMap()
+	if !slices.Contains(biz.SystemSections, req.Section) || (req.Secret != nil && req.Section != "mail" && req.Section != "sms") || (req.Secret != nil && len(*req.Secret) > 32768) {
+		return nil, biz.CustomerError("INVALID_SETTING_SECTION")
+	}
+	if req.Section == "user" {
+		if len(values) != 1 {
+			return nil, biz.CustomerError("INVALID_SETTING_FIELD")
+		}
+		enabled, ok := values["enabled"].(bool)
+		if !ok {
+			return nil, biz.CustomerError("INVALID_SETTING_FIELD")
+		}
+		if _, err := biz.CustomerUpdateFields(req.GetUpdateMask().GetPaths(), "enabled"); err != nil {
+			return nil, err
+		}
+		if _, err := r.UpdateRegistration(ctx, &pb.UpdateRegistrationSettingRequest{Data: &pb.RegistrationSetting{Enabled: enabled}, UpdateMask: req.UpdateMask, Revision: req.Revision}); err != nil {
+			return nil, err
+		}
+		return r.GetSection(ctx, req.Section)
+	}
+	if req.Section == "mail" {
+		raw, err := json.Marshal(values)
+		if err != nil {
+			return nil, err
+		}
+		dto := &pb.MailSetting{}
+		if err = protojson.Unmarshal(raw, dto); err != nil {
+			return nil, biz.CustomerError("INVALID_SETTING_FIELD")
+		}
+		if _, err = r.UpdateMail(ctx, &pb.UpdateMailSettingRequest{Data: dto, Password: req.Secret, UpdateMask: req.UpdateMask, Revision: req.Revision}); err != nil {
+			return nil, err
+		}
+		return r.GetSection(ctx, req.Section)
+	}
+	keys := append(biz.SystemSettingKeys(req.Section), "secret")
+	allowed := make([]string, len(keys))
+	for i, key := range keys {
+		allowed[i] = stringcase.ToSnakeCase(key)
+	}
+	mask, err := biz.CustomerUpdateFields(req.GetUpdateMask().GetPaths(), allowed...)
+	if err != nil {
+		return nil, err
+	}
+	// FieldMask uses proto snake_case; Struct values retain their approved JSON keys.
+	fields := make(map[string]bool, len(mask))
+	for _, key := range keys {
+		if mask[stringcase.ToSnakeCase(key)] {
+			fields[key] = true
+		}
+	}
+	if req.Secret != nil && (req.Section != "sms" || !fields["secret"]) {
+		return nil, biz.CustomerError("INVALID_SETTING_FIELD")
+	}
+	if fields["secret"] && (req.Section != "sms" || req.Secret == nil) {
+		return nil, biz.CustomerError("INVALID_SETTING_FIELD")
+	}
+	for key := range values {
+		if !fields[key] {
+			return nil, biz.CustomerError("INVALID_SETTING_FIELD")
+		}
+	}
+	err = r.transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
+		q := tx.CDNSetting.Query().Where(cdnsetting.SectionEQ(req.Section), cdnsetting.KeyEQ("default"))
+		if r.driver == "postgres" {
+			q.ForUpdate()
+		}
+		row, e := q.Only(ctx)
+		if e != nil {
+			return e
+		}
+		if row.Revision != req.Revision {
+			return biz.CustomerError("CONFLICT_REVISION")
+		}
+		next := row.ValueJSON
+		for key := range fields {
+			if key == "secret" {
+				continue
+			}
+			value, ok := values[key]
+			if !ok {
+				return biz.CustomerError("INVALID_SETTING_FIELD")
+			}
+			next[key] = value
+		}
+		if e = biz.ValidateSystemSetting(req.Section, next); e != nil {
+			return e
+		}
+		update := tx.CDNSetting.UpdateOneID(row.ID).SetValueJSON(next).AddRevision(1)
+		if fields["secret"] {
+			if *req.Secret == "" {
+				update.ClearSecretCiphertext()
+			} else {
+				sealed, e := r.secrets.Seal("master:settings:sms:secret", []byte(*req.Secret))
+				if e != nil {
+					return e
+				}
+				update.SetSecretCiphertext(sealed)
+			}
+		}
+		return update.Exec(ctx)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return r.GetSection(ctx, req.Section)
+}

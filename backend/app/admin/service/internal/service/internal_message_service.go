@@ -81,7 +81,10 @@ type InternalMessageService struct {
 	internalMessagePublisher InternalMessagePublisher
 	taskEnqueuer             TaskEnqueuer
 	notifier                 Notifier
+	systemOutbox             *data.SystemRepo
 }
+
+func (s *InternalMessageService) RegisterSystemOutbox(repo *data.SystemRepo) { s.systemOutbox = repo }
 
 // unwiredNotifier 是 Notifier 的未装配占位实现。
 //
@@ -298,6 +301,13 @@ func (s *InternalMessageService) SendMessage(ctx context.Context, req *internalM
 	if err != nil {
 		return nil, err
 	}
+	if s.systemOutbox != nil {
+		id, err := s.systemOutbox.QueueInternalMessage(ctx, req, operator.GetUserId())
+		if err != nil {
+			return nil, err
+		}
+		return &internalMessageV1.SendMessageResponse{MessageId: id}, nil
+	}
 
 	now := time.Now()
 
@@ -451,6 +461,11 @@ func (s *InternalMessageService) sendNotification(ctx context.Context, messageId
 	}
 	// 回读状态避免重试把已读事件伪装成新收件；正文不在收件表存储。 / Preserve persisted read state; the recipient table does not store message text.
 	entity.Title, entity.Content = recipient.Title, recipient.Content
+	if s.systemOutbox != nil {
+		if err := s.systemOutbox.PersistInternalCustomerCopy(ctx, recipientUserId, messageId, title, content); err != nil {
+			return err
+		}
+	}
 	s.publishNotification(ctx, entity)
 
 	return nil
@@ -547,6 +562,11 @@ func (s *InternalMessageService) executeBroadcast(ctx context.Context, messageId
 			return err
 		}
 		for _, recipient := range recipients {
+			if s.systemOutbox != nil {
+				if err := s.systemOutbox.PersistInternalCustomerCopy(ctx, recipient.GetRecipientUserId(), messageId, title, content); err != nil {
+					return err
+				}
+			}
 			recipient.Id = trans.Ptr(recipientIds[recipient.GetRecipientUserId()])
 			s.publishNotification(ctx, recipient)
 		}

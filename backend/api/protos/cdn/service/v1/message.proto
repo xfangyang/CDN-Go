@@ -1,0 +1,22 @@
+syntax = "proto3";
+package cdn.service.v1;
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+service CustomerMessageService {
+  rpc List(pagination.PagingRequest) returns (ListCustomerMessagesResponse) {}
+  rpc Get(GetCustomerMessageRequest) returns (CdnMessage) {}
+  rpc MarkRead(GetCustomerMessageRequest) returns (CdnMessage) {}
+  rpc MarkAllRead(google.protobuf.Empty) returns (google.protobuf.Empty) {}
+}
+message CdnMessage {
+  uint64 id = 1; uint64 user_id = 2 [json_name = "userId"];
+  string type = 3; string title = 4; string content = 5;
+  optional uint64 user_package_id = 6 [json_name = "userPackageId"];
+  optional uint64 site_id = 7 [json_name = "siteId"];
+  google.protobuf.Timestamp read_at = 8 [json_name = "readAt"];
+  google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
+  google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+message ListCustomerMessagesResponse { repeated CdnMessage items = 1; uint64 total = 2; }
+message GetCustomerMessageRequest { uint64 id = 1; }

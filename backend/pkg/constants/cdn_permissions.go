@@ -23,11 +23,13 @@ func MasterPermissionClasses() map[string]PermissionClass {
 			"mfa:view", "mfa:create", "mfa:delete", "route:view", "perm-code:view", "initial-context:view", "dict:view",
 		},
 		PermissionBusinessRead: {
+			"cdn:announcement:view", "cdn:message:view", "cdn:notification:view",
 			"cdn:customer:view", "cdn:user-group:view", "dashboard:view", "file:view",
 			"login-audit-log:view", "api-audit-log:view", "operation-audit-log:view", "datum-access-audit-log:view",
 			"internal-message:view", "notification-delivery:view", "redi-cache-monitor:view", "server-monitor:view",
 		},
 		PermissionBusinessWrite: {
+			"cdn:announcement:manage",
 			"cdn:customer:manage", "cdn:user-group:manage", "file:create", "file:edit", "file:delete",
 			"internal-message:create", "internal-message:edit", "internal-message:delete",
 		},
@@ -49,7 +51,7 @@ func MasterPermissionClasses() map[string]PermissionClass {
 			// These old points also bind global sessions; do not grant them as self-service. / 不能借本人会话入口授予全局控制。
 			"online-session:view", "online-session:create",
 		},
-		PermissionCustomer: {"cdn:account:view", "cdn:account:security"},
+		PermissionCustomer: {"cdn:account:view", "cdn:account:security", "cdn:my-announcement:view", "cdn:my-message:view", "cdn:my-message:read", "cdn:my-subscription:view", "cdn:my-subscription:manage"},
 	}
 	result := make(map[string]PermissionClass)
 	for class, codes := range groups {

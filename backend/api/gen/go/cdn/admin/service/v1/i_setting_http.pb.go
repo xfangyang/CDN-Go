@@ -23,25 +23,78 @@ const _ = http.SupportPackageIsVersion1
 
 const OperationSettingServiceGetMail = "/cdn.admin.service.v1.SettingService/GetMail"
 const OperationSettingServiceGetRegistration = "/cdn.admin.service.v1.SettingService/GetRegistration"
+const OperationSettingServiceGetSection = "/cdn.admin.service.v1.SettingService/GetSection"
 const OperationSettingServiceTestMail = "/cdn.admin.service.v1.SettingService/TestMail"
 const OperationSettingServiceUpdateMail = "/cdn.admin.service.v1.SettingService/UpdateMail"
 const OperationSettingServiceUpdateRegistration = "/cdn.admin.service.v1.SettingService/UpdateRegistration"
+const OperationSettingServiceUpdateSection = "/cdn.admin.service.v1.SettingService/UpdateSection"
 
 type SettingServiceHTTPServer interface {
 	GetMail(context.Context, *emptypb.Empty) (*v1.MailSetting, error)
 	GetRegistration(context.Context, *emptypb.Empty) (*v1.RegistrationSetting, error)
+	GetSection(context.Context, *v1.GetSystemSettingRequest) (*v1.SystemSetting, error)
 	TestMail(context.Context, *v1.EmailTestRequest) (*emptypb.Empty, error)
 	UpdateMail(context.Context, *v1.UpdateMailSettingRequest) (*v1.MailSetting, error)
 	UpdateRegistration(context.Context, *v1.UpdateRegistrationSettingRequest) (*v1.RegistrationSetting, error)
+	UpdateSection(context.Context, *v1.UpdateSystemSettingRequest) (*v1.SystemSetting, error)
 }
 
 func RegisterSettingServiceHTTPServer(s *http.Server, srv SettingServiceHTTPServer) {
 	r := s.Route("/")
+	r.GET("/api/admin/v1/settings/sections/{section}", _SettingService_GetSection0_HTTP_Handler(srv))
+	r.PUT("/api/admin/v1/settings/sections/{section}", _SettingService_UpdateSection0_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/settings/registration", _SettingService_GetRegistration0_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/settings/registration", _SettingService_UpdateRegistration0_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/settings/mail", _SettingService_GetMail0_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/settings/mail", _SettingService_UpdateMail0_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/settings/mail/test", _SettingService_TestMail0_HTTP_Handler(srv))
+}
+
+func _SettingService_GetSection0_HTTP_Handler(srv SettingServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.GetSystemSettingRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationSettingServiceGetSection)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetSection(ctx, req.(*v1.GetSystemSettingRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.SystemSetting)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _SettingService_UpdateSection0_HTTP_Handler(srv SettingServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.UpdateSystemSettingRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationSettingServiceUpdateSection)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.UpdateSection(ctx, req.(*v1.UpdateSystemSettingRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.SystemSetting)
+		return ctx.Result(200, reply)
+	}
 }
 
 func _SettingService_GetRegistration0_HTTP_Handler(srv SettingServiceHTTPServer) func(ctx http.Context) error {
@@ -151,9 +204,11 @@ func _SettingService_TestMail0_HTTP_Handler(srv SettingServiceHTTPServer) func(c
 type SettingServiceHTTPClient interface {
 	GetMail(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *v1.MailSetting, err error)
 	GetRegistration(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *v1.RegistrationSetting, err error)
+	GetSection(ctx context.Context, req *v1.GetSystemSettingRequest, opts ...http.CallOption) (rsp *v1.SystemSetting, err error)
 	TestMail(ctx context.Context, req *v1.EmailTestRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	UpdateMail(ctx context.Context, req *v1.UpdateMailSettingRequest, opts ...http.CallOption) (rsp *v1.MailSetting, err error)
 	UpdateRegistration(ctx context.Context, req *v1.UpdateRegistrationSettingRequest, opts ...http.CallOption) (rsp *v1.RegistrationSetting, err error)
+	UpdateSection(ctx context.Context, req *v1.UpdateSystemSettingRequest, opts ...http.CallOption) (rsp *v1.SystemSetting, err error)
 }
 
 type SettingServiceHTTPClientImpl struct {
@@ -182,6 +237,19 @@ func (c *SettingServiceHTTPClientImpl) GetRegistration(ctx context.Context, in *
 	pattern := "/api/admin/v1/settings/registration"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationSettingServiceGetRegistration))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *SettingServiceHTTPClientImpl) GetSection(ctx context.Context, in *v1.GetSystemSettingRequest, opts ...http.CallOption) (*v1.SystemSetting, error) {
+	var out v1.SystemSetting
+	pattern := "/api/admin/v1/settings/sections/{section}"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationSettingServiceGetSection))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
@@ -221,6 +289,19 @@ func (c *SettingServiceHTTPClientImpl) UpdateRegistration(ctx context.Context, i
 	pattern := "/api/admin/v1/settings/registration"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationSettingServiceUpdateRegistration))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *SettingServiceHTTPClientImpl) UpdateSection(ctx context.Context, in *v1.UpdateSystemSettingRequest, opts ...http.CallOption) (*v1.SystemSetting, error) {
+	var out v1.SystemSetting
+	pattern := "/api/admin/v1/settings/sections/{section}"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationSettingServiceUpdateSection))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
 	if err != nil {

@@ -21,6 +21,8 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	SettingService_GetSection_FullMethodName         = "/cdn.admin.service.v1.SettingService/GetSection"
+	SettingService_UpdateSection_FullMethodName      = "/cdn.admin.service.v1.SettingService/UpdateSection"
 	SettingService_GetRegistration_FullMethodName    = "/cdn.admin.service.v1.SettingService/GetRegistration"
 	SettingService_UpdateRegistration_FullMethodName = "/cdn.admin.service.v1.SettingService/UpdateRegistration"
 	SettingService_GetMail_FullMethodName            = "/cdn.admin.service.v1.SettingService/GetMail"
@@ -32,6 +34,8 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type SettingServiceClient interface {
+	GetSection(ctx context.Context, in *v1.GetSystemSettingRequest, opts ...grpc.CallOption) (*v1.SystemSetting, error)
+	UpdateSection(ctx context.Context, in *v1.UpdateSystemSettingRequest, opts ...grpc.CallOption) (*v1.SystemSetting, error)
 	GetRegistration(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*v1.RegistrationSetting, error)
 	UpdateRegistration(ctx context.Context, in *v1.UpdateRegistrationSettingRequest, opts ...grpc.CallOption) (*v1.RegistrationSetting, error)
 	GetMail(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*v1.MailSetting, error)
@@ -45,6 +49,26 @@ type settingServiceClient struct {
 
 func NewSettingServiceClient(cc grpc.ClientConnInterface) SettingServiceClient {
 	return &settingServiceClient{cc}
+}
+
+func (c *settingServiceClient) GetSection(ctx context.Context, in *v1.GetSystemSettingRequest, opts ...grpc.CallOption) (*v1.SystemSetting, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.SystemSetting)
+	err := c.cc.Invoke(ctx, SettingService_GetSection_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *settingServiceClient) UpdateSection(ctx context.Context, in *v1.UpdateSystemSettingRequest, opts ...grpc.CallOption) (*v1.SystemSetting, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.SystemSetting)
+	err := c.cc.Invoke(ctx, SettingService_UpdateSection_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *settingServiceClient) GetRegistration(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*v1.RegistrationSetting, error) {
@@ -101,6 +125,8 @@ func (c *settingServiceClient) TestMail(ctx context.Context, in *v1.EmailTestReq
 // All implementations must embed UnimplementedSettingServiceServer
 // for forward compatibility.
 type SettingServiceServer interface {
+	GetSection(context.Context, *v1.GetSystemSettingRequest) (*v1.SystemSetting, error)
+	UpdateSection(context.Context, *v1.UpdateSystemSettingRequest) (*v1.SystemSetting, error)
 	GetRegistration(context.Context, *emptypb.Empty) (*v1.RegistrationSetting, error)
 	UpdateRegistration(context.Context, *v1.UpdateRegistrationSettingRequest) (*v1.RegistrationSetting, error)
 	GetMail(context.Context, *emptypb.Empty) (*v1.MailSetting, error)
@@ -116,6 +142,12 @@ type SettingServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedSettingServiceServer struct{}
 
+func (UnimplementedSettingServiceServer) GetSection(context.Context, *v1.GetSystemSettingRequest) (*v1.SystemSetting, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetSection not implemented")
+}
+func (UnimplementedSettingServiceServer) UpdateSection(context.Context, *v1.UpdateSystemSettingRequest) (*v1.SystemSetting, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateSection not implemented")
+}
 func (UnimplementedSettingServiceServer) GetRegistration(context.Context, *emptypb.Empty) (*v1.RegistrationSetting, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetRegistration not implemented")
 }
@@ -150,6 +182,42 @@ func RegisterSettingServiceServer(s grpc.ServiceRegistrar, srv SettingServiceSer
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&SettingService_ServiceDesc, srv)
+}
+
+func _SettingService_GetSection_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.GetSystemSettingRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SettingServiceServer).GetSection(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SettingService_GetSection_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SettingServiceServer).GetSection(ctx, req.(*v1.GetSystemSettingRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SettingService_UpdateSection_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.UpdateSystemSettingRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SettingServiceServer).UpdateSection(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SettingService_UpdateSection_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SettingServiceServer).UpdateSection(ctx, req.(*v1.UpdateSystemSettingRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _SettingService_GetRegistration_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -249,6 +317,14 @@ var SettingService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "cdn.admin.service.v1.SettingService",
 	HandlerType: (*SettingServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "GetSection",
+			Handler:    _SettingService_GetSection_Handler,
+		},
+		{
+			MethodName: "UpdateSection",
+			Handler:    _SettingService_UpdateSection_Handler,
+		},
 		{
 			MethodName: "GetRegistration",
 			Handler:    _SettingService_GetRegistration_Handler,

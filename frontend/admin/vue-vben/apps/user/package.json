@@ -26,6 +26,7 @@
     "@vben/types": "workspace:*",
     "@vben/utils": "workspace:*",
     "ant-design-vue": "catalog:",
+    "dompurify": "3.2.7",
     "pinia": "catalog:",
     "vue": "catalog:",
     "vue-router": "catalog:"

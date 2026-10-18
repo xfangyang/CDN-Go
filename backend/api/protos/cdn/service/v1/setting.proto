@@ -3,8 +3,11 @@ package cdn.service.v1;
 
 import "google/protobuf/empty.proto";
 import "google/protobuf/field_mask.proto";
+import "google/protobuf/struct.proto";
 import "redact/v1/redact.proto";
 service SettingService {
+  rpc GetSection(GetSystemSettingRequest) returns (SystemSetting) {}
+  rpc UpdateSection(UpdateSystemSettingRequest) returns (SystemSetting) {}
   rpc GetRegistration(google.protobuf.Empty) returns (RegistrationSetting) {}
   rpc UpdateRegistration(UpdateRegistrationSettingRequest) returns (RegistrationSetting) {}
   rpc GetMail(google.protobuf.Empty) returns (MailSetting) {}
@@ -40,4 +43,19 @@ message UpdateMailSettingRequest {
 }
 message EmailTestRequest {
   string email = 1;
+}
+message SystemSetting {
+  string section = 1;
+  google.protobuf.Struct values = 2;
+  uint64 revision = 3;
+  bool has_secret = 4 [json_name = "hasSecret"];
+  string secret_last_four = 5 [json_name = "secretLastFour"];
+}
+message GetSystemSettingRequest { string section = 1; }
+message UpdateSystemSettingRequest {
+  string section = 1;
+  SystemSetting data = 2;
+  google.protobuf.FieldMask update_mask = 3 [json_name = "updateMask"];
+  uint64 revision = 4;
+  optional string secret = 5 [(redact.value).string = ""];
 }

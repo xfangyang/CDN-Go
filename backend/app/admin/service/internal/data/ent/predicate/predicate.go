@@ -12,11 +12,17 @@ type AccessKey func(*sql.Selector)
 // AccountSecurity is the predicate function for accountsecurity builders.
 type AccountSecurity func(*sql.Selector)
 
+// Announcement is the predicate function for announcement builders.
+type Announcement func(*sql.Selector)
+
 // Api is the predicate function for api builders.
 type Api func(*sql.Selector)
 
 // ApiAuditLog is the predicate function for apiauditlog builders.
 type ApiAuditLog func(*sql.Selector)
+
+// CDNMessage is the predicate function for cdnmessage builders.
+type CDNMessage func(*sql.Selector)
 
 // CDNSetting is the predicate function for cdnsetting builders.
 type CDNSetting func(*sql.Selector)
@@ -86,6 +92,12 @@ type NotificationDelivery func(*sql.Selector)
 
 // NotificationRule is the predicate function for notificationrule builders.
 type NotificationRule func(*sql.Selector)
+
+// NotificationSubscription is the predicate function for notificationsubscription builders.
+type NotificationSubscription func(*sql.Selector)
+
+// NotificationTask is the predicate function for notificationtask builders.
+type NotificationTask func(*sql.Selector)
 
 // OperationAuditLog is the predicate function for operationauditlog builders.
 type OperationAuditLog func(*sql.Selector)

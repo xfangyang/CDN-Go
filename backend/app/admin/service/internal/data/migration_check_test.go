@@ -102,7 +102,10 @@ func TestM005NewEntClientMigrationCheck(t *testing.T) {
 	require.NotNil(t, cleanup)
 	t.Cleanup(cleanup)
 	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename <> 'cdn_schema_migrations'").Scan(&tables))
-	require.Equal(t, 55, tables, "M2-02 includes profiles, groups, settings, verification and outbox tables")
+	require.Equal(t, 59, tables, "M2-04 adds announcements, owned messages, subscriptions and notification tasks")
+	var systemTables int
+	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename IN ('cdn_announcement','cdn_message','cdn_notification_subscription','cdn_notification_task')").Scan(&systemTables))
+	require.Equal(t, 4, systemTables, "all four M2-04 schemas must be installed by committed migrations")
 	securityCount, err := client.Client().AccountSecurity.Query().Count(ctx)
 	require.NoError(t, err)
 	require.Zero(t, securityCount, "M2-01: Ent construction must not create account security state")
@@ -130,5 +133,5 @@ func TestM005NewEntClientMigrationCheck(t *testing.T) {
 	require.Nil(t, rejected)
 	require.Nil(t, rejectedCleanup)
 	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename <> 'cdn_schema_migrations'").Scan(&tables))
-	require.Equal(t, 55, tables)
+	require.Equal(t, 59, tables)
 }

@@ -222,6 +222,141 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/CreateAccessKeyResponse'
+    /api/admin/v1/announcements:
+        get:
+            tags:
+                - AnnouncementService
+            operationId: AnnouncementService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListAnnouncementsResponse'
+        post:
+            tags:
+                - AnnouncementService
+            operationId: AnnouncementService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateAnnouncementRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CdnAnnouncement'
+    /api/admin/v1/announcements/{id}:
+        get:
+            tags:
+                - AnnouncementService
+            operationId: AnnouncementService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CdnAnnouncement'
+        put:
+            tags:
+                - AnnouncementService
+            operationId: AnnouncementService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateAnnouncementRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CdnAnnouncement'
     /api/admin/v1/api-audit-logs:
         get:
             tags:
@@ -700,6 +835,101 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/admin/v1/customer-messages:
+        get:
+            tags:
+                - CustomerMessageService
+            operationId: CustomerMessageService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListCustomerMessagesResponse'
+    /api/admin/v1/customer-messages/{id}:
+        get:
+            tags:
+                - CustomerMessageService
+            operationId: CustomerMessageService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CdnMessage'
     /api/admin/v1/customers:
         get:
             tags:
@@ -3448,6 +3678,101 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/TestDispatchNotificationResponse'
+    /api/admin/v1/notification-tasks:
+        get:
+            tags:
+                - NotificationTaskService
+            operationId: NotificationTaskService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListNotificationTasksResponse'
+    /api/admin/v1/notification-tasks/{id}:
+        get:
+            tags:
+                - NotificationTaskService
+            operationId: NotificationTaskService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CdnNotificationTask'
     /api/admin/v1/online-session/force-logout:
         post:
             tags:
@@ -5265,6 +5590,47 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/RegistrationSetting'
+    /api/admin/v1/settings/sections/{section}:
+        get:
+            tags:
+                - SettingService
+            operationId: SettingService_GetSection
+            parameters:
+                - name: section
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SystemSetting'
+        put:
+            tags:
+                - SettingService
+            operationId: SettingService_UpdateSection
+            parameters:
+                - name: section
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateSystemSettingRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SystemSetting'
     /api/admin/v1/tenants:
         get:
             tags:
@@ -5942,6 +6308,101 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/UserExistsResponse'
+    /api/user/v1/announcements:
+        get:
+            tags:
+                - AnnouncementService
+            operationId: AnnouncementService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListAnnouncementsResponse'
+    /api/user/v1/announcements/{id}:
+        get:
+            tags:
+                - AnnouncementService
+            operationId: AnnouncementService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CdnAnnouncement'
     /api/user/v1/captcha:
         get:
             tags:
@@ -6084,6 +6545,167 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/CustomerProfile'
+    /api/user/v1/me/subscriptions:
+        get:
+            tags:
+                - NotificationSubscriptionService
+            operationId: NotificationSubscriptionService_List
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListNotificationSubscriptionsResponse'
+        put:
+            tags:
+                - NotificationSubscriptionService
+            operationId: NotificationSubscriptionService_Update
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateNotificationSubscriptionRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CdnNotificationSubscription'
+    /api/user/v1/messages:
+        get:
+            tags:
+                - CustomerMessageService
+            operationId: CustomerMessageService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListCustomerMessagesResponse'
+    /api/user/v1/messages/read-all:
+        post:
+            tags:
+                - CustomerMessageService
+            operationId: CustomerMessageService_MarkAllRead
+            requestBody:
+                content:
+                    application/json: {}
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/user/v1/messages/{id}:
+        get:
+            tags:
+                - CustomerMessageService
+            operationId: CustomerMessageService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CdnMessage'
+    /api/user/v1/messages/{id}/read:
+        post:
+            tags:
+                - CustomerMessageService
+            operationId: CustomerMessageService_MarkRead
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/GetCustomerMessageRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CdnMessage'
     /api/user/v1/mfa/disable:
         post:
             tags:
@@ -6530,6 +7152,124 @@ components:
                 code:
                     type: string
                     description: 验证码
+        CdnAnnouncement:
+            type: object
+            properties:
+                id:
+                    type: string
+                title:
+                    type: string
+                content:
+                    type: string
+                link:
+                    type: string
+                popup:
+                    type: boolean
+                style:
+                    type: string
+                visible:
+                    type: boolean
+                sort:
+                    type: integer
+                    format: int32
+                revision:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        CdnMessage:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                type:
+                    type: string
+                title:
+                    type: string
+                content:
+                    type: string
+                userPackageId:
+                    type: string
+                siteId:
+                    type: string
+                readAt:
+                    type: string
+                    format: date-time
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        CdnNotificationSubscription:
+            type: object
+            properties:
+                messageType:
+                    enum:
+                        - MESSAGE_TYPE_UNSPECIFIED
+                        - MESSAGE_TYPE_PACKAGE_EXPIRY
+                        - MESSAGE_TYPE_TRAFFIC_EXHAUSTED
+                        - MESSAGE_TYPE_PROTECTION_SWITCH
+                        - MESSAGE_TYPE_BANDWIDTH_EXCEEDED
+                        - MESSAGE_TYPE_CONNECTION_EXCEEDED
+                        - MESSAGE_TYPE_CERT_EXPIRY
+                    type: string
+                    format: enum
+                emailEnabled:
+                    type: boolean
+                smsEnabled:
+                    type: boolean
+                revision:
+                    type: string
+                emailDeliverable:
+                    type: boolean
+                smsDeliverable:
+                    type: boolean
+                emailReason:
+                    type: string
+                smsReason:
+                    type: string
+        CdnNotificationTask:
+            type: object
+            properties:
+                id:
+                    type: string
+                eventKey:
+                    type: string
+                userId:
+                    type: string
+                messageType:
+                    type: string
+                channel:
+                    type: string
+                targetMasked:
+                    type: string
+                title:
+                    type: string
+                status:
+                    type: string
+                attempts:
+                    type: integer
+                    format: int32
+                nextAttemptAt:
+                    type: string
+                    format: date-time
+                lastError:
+                    type: string
+                completedAt:
+                    type: string
+                    format: date-time
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
         ChangePasswordRequest:
             type: object
             properties:
@@ -6660,6 +7400,11 @@ components:
                 secret:
                     type: string
             description: 创建访问凭证 - 回应（secret 仅本次明文返回，服务端只存 SHA-256 摘要）
+        CreateAnnouncementRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/CdnAnnouncement'
         CreateApiRequest:
             type: object
             properties:
@@ -7546,6 +8291,11 @@ components:
                     type: string
                     description: 经度（微度）
             description: 地理位置
+        GetCustomerMessageRequest:
+            type: object
+            properties:
+                id:
+                    type: string
         GetMFAStatusResponse:
             type: object
             properties:
@@ -7946,6 +8696,15 @@ components:
                 total:
                     type: string
             description: 查询访问凭证列表 - 回应
+        ListAnnouncementsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/CdnAnnouncement'
+                total:
+                    type: string
         ListApiAuditLogResponse:
             type: object
             properties:
@@ -7976,6 +8735,15 @@ components:
                 total:
                     type: string
             description: 查询系统参数列表 - 回应
+        ListCustomerMessagesResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/CdnMessage'
+                total:
+                    type: string
         ListCustomersResponse:
             type: object
             properties:
@@ -8129,6 +8897,22 @@ components:
                 total:
                     type: string
             description: 查询路由规则列表 - 回应
+        ListNotificationSubscriptionsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/CdnNotificationSubscription'
+        ListNotificationTasksResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/CdnNotificationTask'
+                total:
+                    type: string
         ListOnlineSessionResponse:
             type: object
             properties:
@@ -10354,6 +11138,19 @@ components:
                     type: string
                     description: 同步模式，缺省为 REPLACE（兼容旧客户端）
                     format: enum
+        SystemSetting:
+            type: object
+            properties:
+                section:
+                    type: string
+                values:
+                    type: object
+                revision:
+                    type: string
+                hasSecret:
+                    type: boolean
+                secretLastFour:
+                    type: string
         TOTPResult:
             type: object
             properties:
@@ -10574,6 +11371,18 @@ components:
                     type: boolean
                     description: 如果设置为true的时候，资源不存在则会新增(插入)，并且在这种情况下`updateMask`字段将会被忽略。
             description: 更新访问凭证 - 请求
+        UpdateAnnouncementRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/CdnAnnouncement'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
         UpdateApiRequest:
             type: object
             properties:
@@ -10798,6 +11607,27 @@ components:
                     type: string
                     format: field-mask
             description: 更新路由规则 - 请求
+        UpdateNotificationSubscriptionRequest:
+            type: object
+            properties:
+                messageType:
+                    enum:
+                        - MESSAGE_TYPE_UNSPECIFIED
+                        - MESSAGE_TYPE_PACKAGE_EXPIRY
+                        - MESSAGE_TYPE_TRAFFIC_EXHAUSTED
+                        - MESSAGE_TYPE_PROTECTION_SWITCH
+                        - MESSAGE_TYPE_BANDWIDTH_EXCEEDED
+                        - MESSAGE_TYPE_CONNECTION_EXCEEDED
+                        - MESSAGE_TYPE_CERT_EXPIRY
+                    type: string
+                    format: enum
+                data:
+                    $ref: '#/components/schemas/CdnNotificationSubscription'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
         UpdateOrgUnitRequest:
             type: object
             properties:
@@ -10944,6 +11774,20 @@ components:
                     type: boolean
                     description: 如果设置为true的时候，资源不存在则会新增(插入)，并且在这种情况下`updateMask`字段将会被忽略。
             description: 更新角色 - 请求
+        UpdateSystemSettingRequest:
+            type: object
+            properties:
+                section:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/SystemSetting'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
+                secret:
+                    type: string
         UpdateTenantRequest:
             type: object
             properties:
@@ -11311,6 +12155,8 @@ tags:
     - name: AccountSecurityService
     - name: AdminPortalService
       description: 后台前端初始化数据与配置服务
+    - name: AnnouncementService
+    - name: AnnouncementService
     - name: ApiAuditLogService
       description: API审计日志管理服务
     - name: ApiService
@@ -11319,6 +12165,8 @@ tags:
       description: 用户后台登录认证服务
     - name: ConfigService
       description: 系统参数管理服务
+    - name: CustomerMessageService
+    - name: CustomerMessageService
     - name: CustomerService
     - name: DashboardService
       description: 后台首页分析概览服务（只读聚合）
@@ -11364,6 +12212,8 @@ tags:
          把它开放成端点等于给任意已登录操作员一个"向任意邮箱发信"的能力。
          两个刻意保留的手动触发口都是平台管理员专属、且只能发"测试文案"：
          渠道配置页的 send-test-email，与路由规则页的 notification-rules/{id}/test-dispatch。
+    - name: NotificationSubscriptionService
+    - name: NotificationTaskService
     - name: OnlineSessionService
       description: 在线会话管理服务（在线用户列表 + 强制下线）
     - name: OperationAuditLogService

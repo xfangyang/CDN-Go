@@ -326,7 +326,10 @@ test('M2-03 account role changes revoke old access and refresh proofs and take e
   const roleBody = await response.json();
   const roles = roleBody.items as { code: string; id: number }[];
   const roleID = (code: string) => requiredRole(roles, code).id;
-  const users = await page.request.get('/api/admin/v1/users', { headers });
+  const users = await page.request.get('/api/admin/v1/users', {
+    headers,
+    params: { query: JSON.stringify({ username: 'm203-viewer' }) },
+  });
   expect(users.status()).toBe(200);
   const userBody = await users.json();
   const target = userBody.items.find(

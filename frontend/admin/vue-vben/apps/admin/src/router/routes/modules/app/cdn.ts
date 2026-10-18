@@ -17,9 +17,53 @@ const routes: RouteRecordRaw[] = [
         'sys:platform_admin',
         'cdn:customer:view',
         'cdn:user-group:view',
+        'cdn:settings:manage',
+        'cdn:announcement:view',
+        'cdn:message:view',
+        'cdn:notification:view',
       ],
     },
     children: [
+      {
+        path: 'settings',
+        name: 'CdnSettings',
+        component: () => import('#/views/app/cdn/setting/index.vue'),
+        meta: {
+          title: $t('system.settings'),
+          icon: 'lucide:settings',
+          authority: ['cdn:settings:manage'],
+        },
+      },
+      {
+        path: 'announcements',
+        name: 'CdnAnnouncements',
+        component: () => import('#/views/app/cdn/announcement/index.vue'),
+        meta: {
+          title: $t('system.announcements'),
+          icon: 'lucide:megaphone',
+          authority: ['cdn:announcement:view'],
+        },
+      },
+      {
+        path: 'messages',
+        name: 'CdnMessages',
+        component: () => import('#/views/app/cdn/message/index.vue'),
+        meta: {
+          title: $t('system.messages'),
+          icon: 'lucide:mail',
+          authority: ['cdn:message:view'],
+        },
+      },
+      {
+        path: 'notifications',
+        name: 'CdnNotifications',
+        component: () => import('#/views/app/cdn/notification/index.vue'),
+        meta: {
+          title: $t('system.notifications'),
+          icon: 'lucide:send',
+          authority: ['cdn:notification:view'],
+        },
+      },
       {
         path: 'customers',
         name: 'CdnCustomers',

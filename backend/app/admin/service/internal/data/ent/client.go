@@ -13,8 +13,10 @@ import (
 
 	"cdn-go/app/admin/service/internal/data/ent/accesskey"
 	"cdn-go/app/admin/service/internal/data/ent/accountsecurity"
+	"cdn-go/app/admin/service/internal/data/ent/announcement"
 	"cdn-go/app/admin/service/internal/data/ent/api"
 	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/cdnmessage"
 	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
 	"cdn-go/app/admin/service/internal/data/ent/customerprofile"
 	"cdn-go/app/admin/service/internal/data/ent/dataaccessauditlog"
@@ -38,6 +40,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/notificationchannel"
 	"cdn-go/app/admin/service/internal/data/ent/notificationdelivery"
 	"cdn-go/app/admin/service/internal/data/ent/notificationrule"
+	"cdn-go/app/admin/service/internal/data/ent/notificationsubscription"
+	"cdn-go/app/admin/service/internal/data/ent/notificationtask"
 	"cdn-go/app/admin/service/internal/data/ent/operationauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/orgunit"
 	"cdn-go/app/admin/service/internal/data/ent/outbox"
@@ -84,10 +88,14 @@ type Client struct {
 	AccessKey *AccessKeyClient
 	// AccountSecurity is the client for interacting with the AccountSecurity builders.
 	AccountSecurity *AccountSecurityClient
+	// Announcement is the client for interacting with the Announcement builders.
+	Announcement *AnnouncementClient
 	// Api is the client for interacting with the Api builders.
 	Api *APIClient
 	// ApiAuditLog is the client for interacting with the ApiAuditLog builders.
 	ApiAuditLog *ApiAuditLogClient
+	// CDNMessage is the client for interacting with the CDNMessage builders.
+	CDNMessage *CDNMessageClient
 	// CDNSetting is the client for interacting with the CDNSetting builders.
 	CDNSetting *CDNSettingClient
 	// CustomerProfile is the client for interacting with the CustomerProfile builders.
@@ -134,6 +142,10 @@ type Client struct {
 	NotificationDelivery *NotificationDeliveryClient
 	// NotificationRule is the client for interacting with the NotificationRule builders.
 	NotificationRule *NotificationRuleClient
+	// NotificationSubscription is the client for interacting with the NotificationSubscription builders.
+	NotificationSubscription *NotificationSubscriptionClient
+	// NotificationTask is the client for interacting with the NotificationTask builders.
+	NotificationTask *NotificationTaskClient
 	// OperationAuditLog is the client for interacting with the OperationAuditLog builders.
 	OperationAuditLog *OperationAuditLogClient
 	// OrgUnit is the client for interacting with the OrgUnit builders.
@@ -203,8 +215,10 @@ func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.AccessKey = NewAccessKeyClient(c.config)
 	c.AccountSecurity = NewAccountSecurityClient(c.config)
+	c.Announcement = NewAnnouncementClient(c.config)
 	c.Api = NewAPIClient(c.config)
 	c.ApiAuditLog = NewApiAuditLogClient(c.config)
+	c.CDNMessage = NewCDNMessageClient(c.config)
 	c.CDNSetting = NewCDNSettingClient(c.config)
 	c.CustomerProfile = NewCustomerProfileClient(c.config)
 	c.DataAccessAuditLog = NewDataAccessAuditLogClient(c.config)
@@ -228,6 +242,8 @@ func (c *Client) init() {
 	c.NotificationChannel = NewNotificationChannelClient(c.config)
 	c.NotificationDelivery = NewNotificationDeliveryClient(c.config)
 	c.NotificationRule = NewNotificationRuleClient(c.config)
+	c.NotificationSubscription = NewNotificationSubscriptionClient(c.config)
+	c.NotificationTask = NewNotificationTaskClient(c.config)
 	c.OperationAuditLog = NewOperationAuditLogClient(c.config)
 	c.OrgUnit = NewOrgUnitClient(c.config)
 	c.Outbox = NewOutboxClient(c.config)
@@ -350,8 +366,10 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		config:                   cfg,
 		AccessKey:                NewAccessKeyClient(cfg),
 		AccountSecurity:          NewAccountSecurityClient(cfg),
+		Announcement:             NewAnnouncementClient(cfg),
 		Api:                      NewAPIClient(cfg),
 		ApiAuditLog:              NewApiAuditLogClient(cfg),
+		CDNMessage:               NewCDNMessageClient(cfg),
 		CDNSetting:               NewCDNSettingClient(cfg),
 		CustomerProfile:          NewCustomerProfileClient(cfg),
 		DataAccessAuditLog:       NewDataAccessAuditLogClient(cfg),
@@ -375,6 +393,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		NotificationChannel:      NewNotificationChannelClient(cfg),
 		NotificationDelivery:     NewNotificationDeliveryClient(cfg),
 		NotificationRule:         NewNotificationRuleClient(cfg),
+		NotificationSubscription: NewNotificationSubscriptionClient(cfg),
+		NotificationTask:         NewNotificationTaskClient(cfg),
 		OperationAuditLog:        NewOperationAuditLogClient(cfg),
 		OrgUnit:                  NewOrgUnitClient(cfg),
 		Outbox:                   NewOutboxClient(cfg),
@@ -424,8 +444,10 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		config:                   cfg,
 		AccessKey:                NewAccessKeyClient(cfg),
 		AccountSecurity:          NewAccountSecurityClient(cfg),
+		Announcement:             NewAnnouncementClient(cfg),
 		Api:                      NewAPIClient(cfg),
 		ApiAuditLog:              NewApiAuditLogClient(cfg),
+		CDNMessage:               NewCDNMessageClient(cfg),
 		CDNSetting:               NewCDNSettingClient(cfg),
 		CustomerProfile:          NewCustomerProfileClient(cfg),
 		DataAccessAuditLog:       NewDataAccessAuditLogClient(cfg),
@@ -449,6 +471,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		NotificationChannel:      NewNotificationChannelClient(cfg),
 		NotificationDelivery:     NewNotificationDeliveryClient(cfg),
 		NotificationRule:         NewNotificationRuleClient(cfg),
+		NotificationSubscription: NewNotificationSubscriptionClient(cfg),
+		NotificationTask:         NewNotificationTaskClient(cfg),
 		OperationAuditLog:        NewOperationAuditLogClient(cfg),
 		OrgUnit:                  NewOrgUnitClient(cfg),
 		Outbox:                   NewOutboxClient(cfg),
@@ -506,13 +530,14 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.AccessKey, c.AccountSecurity, c.Api, c.ApiAuditLog, c.CDNSetting,
-		c.CustomerProfile, c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n,
-		c.DictType, c.EmailVerification, c.File, c.IdempotencyRecord,
-		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
-		c.Language, c.LoginAuditLog, c.LoginPolicy, c.Membership, c.MembershipOrgUnit,
-		c.MembershipPosition, c.MembershipRole, c.Menu, c.NotificationChannel,
-		c.NotificationDelivery, c.NotificationRule, c.OperationAuditLog, c.OrgUnit,
+		c.AccessKey, c.AccountSecurity, c.Announcement, c.Api, c.ApiAuditLog,
+		c.CDNMessage, c.CDNSetting, c.CustomerProfile, c.DataAccessAuditLog,
+		c.DictEntry, c.DictEntryI18n, c.DictType, c.EmailVerification, c.File,
+		c.IdempotencyRecord, c.InternalMessage, c.InternalMessageCategory,
+		c.InternalMessageRecipient, c.Language, c.LoginAuditLog, c.LoginPolicy,
+		c.Membership, c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole,
+		c.Menu, c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
+		c.NotificationSubscription, c.NotificationTask, c.OperationAuditLog, c.OrgUnit,
 		c.Outbox, c.Permission, c.PermissionApi, c.PermissionAuditLog,
 		c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule,
 		c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.Role, c.RoleFieldPermission,
@@ -528,13 +553,14 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.AccessKey, c.AccountSecurity, c.Api, c.ApiAuditLog, c.CDNSetting,
-		c.CustomerProfile, c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n,
-		c.DictType, c.EmailVerification, c.File, c.IdempotencyRecord,
-		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
-		c.Language, c.LoginAuditLog, c.LoginPolicy, c.Membership, c.MembershipOrgUnit,
-		c.MembershipPosition, c.MembershipRole, c.Menu, c.NotificationChannel,
-		c.NotificationDelivery, c.NotificationRule, c.OperationAuditLog, c.OrgUnit,
+		c.AccessKey, c.AccountSecurity, c.Announcement, c.Api, c.ApiAuditLog,
+		c.CDNMessage, c.CDNSetting, c.CustomerProfile, c.DataAccessAuditLog,
+		c.DictEntry, c.DictEntryI18n, c.DictType, c.EmailVerification, c.File,
+		c.IdempotencyRecord, c.InternalMessage, c.InternalMessageCategory,
+		c.InternalMessageRecipient, c.Language, c.LoginAuditLog, c.LoginPolicy,
+		c.Membership, c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole,
+		c.Menu, c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
+		c.NotificationSubscription, c.NotificationTask, c.OperationAuditLog, c.OrgUnit,
 		c.Outbox, c.Permission, c.PermissionApi, c.PermissionAuditLog,
 		c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule,
 		c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.Role, c.RoleFieldPermission,
@@ -553,10 +579,14 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.AccessKey.mutate(ctx, m)
 	case *AccountSecurityMutation:
 		return c.AccountSecurity.mutate(ctx, m)
+	case *AnnouncementMutation:
+		return c.Announcement.mutate(ctx, m)
 	case *APIMutation:
 		return c.Api.mutate(ctx, m)
 	case *ApiAuditLogMutation:
 		return c.ApiAuditLog.mutate(ctx, m)
+	case *CDNMessageMutation:
+		return c.CDNMessage.mutate(ctx, m)
 	case *CDNSettingMutation:
 		return c.CDNSetting.mutate(ctx, m)
 	case *CustomerProfileMutation:
@@ -603,6 +633,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.NotificationDelivery.mutate(ctx, m)
 	case *NotificationRuleMutation:
 		return c.NotificationRule.mutate(ctx, m)
+	case *NotificationSubscriptionMutation:
+		return c.NotificationSubscription.mutate(ctx, m)
+	case *NotificationTaskMutation:
+		return c.NotificationTask.mutate(ctx, m)
 	case *OperationAuditLogMutation:
 		return c.OperationAuditLog.mutate(ctx, m)
 	case *OrgUnitMutation:
@@ -931,6 +965,139 @@ func (c *AccountSecurityClient) mutate(ctx context.Context, m *AccountSecurityMu
 	}
 }
 
+// AnnouncementClient is a client for the Announcement schema.
+type AnnouncementClient struct {
+	config
+}
+
+// NewAnnouncementClient returns a client for the Announcement from the given config.
+func NewAnnouncementClient(c config) *AnnouncementClient {
+	return &AnnouncementClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `announcement.Hooks(f(g(h())))`.
+func (c *AnnouncementClient) Use(hooks ...Hook) {
+	c.hooks.Announcement = append(c.hooks.Announcement, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `announcement.Intercept(f(g(h())))`.
+func (c *AnnouncementClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Announcement = append(c.inters.Announcement, interceptors...)
+}
+
+// Create returns a builder for creating a Announcement entity.
+func (c *AnnouncementClient) Create() *AnnouncementCreate {
+	mutation := newAnnouncementMutation(c.config, OpCreate)
+	return &AnnouncementCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Announcement entities.
+func (c *AnnouncementClient) CreateBulk(builders ...*AnnouncementCreate) *AnnouncementCreateBulk {
+	return &AnnouncementCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AnnouncementClient) MapCreateBulk(slice any, setFunc func(*AnnouncementCreate, int)) *AnnouncementCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AnnouncementCreateBulk{err: fmt.Errorf("calling to AnnouncementClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AnnouncementCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AnnouncementCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Announcement.
+func (c *AnnouncementClient) Update() *AnnouncementUpdate {
+	mutation := newAnnouncementMutation(c.config, OpUpdate)
+	return &AnnouncementUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AnnouncementClient) UpdateOne(_m *Announcement) *AnnouncementUpdateOne {
+	mutation := newAnnouncementMutation(c.config, OpUpdateOne, withAnnouncement(_m))
+	return &AnnouncementUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AnnouncementClient) UpdateOneID(id uint64) *AnnouncementUpdateOne {
+	mutation := newAnnouncementMutation(c.config, OpUpdateOne, withAnnouncementID(id))
+	return &AnnouncementUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Announcement.
+func (c *AnnouncementClient) Delete() *AnnouncementDelete {
+	mutation := newAnnouncementMutation(c.config, OpDelete)
+	return &AnnouncementDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AnnouncementClient) DeleteOne(_m *Announcement) *AnnouncementDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AnnouncementClient) DeleteOneID(id uint64) *AnnouncementDeleteOne {
+	builder := c.Delete().Where(announcement.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AnnouncementDeleteOne{builder}
+}
+
+// Query returns a query builder for Announcement.
+func (c *AnnouncementClient) Query() *AnnouncementQuery {
+	return &AnnouncementQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAnnouncement},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Announcement entity by its id.
+func (c *AnnouncementClient) Get(ctx context.Context, id uint64) (*Announcement, error) {
+	return c.Query().Where(announcement.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AnnouncementClient) GetX(ctx context.Context, id uint64) *Announcement {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *AnnouncementClient) Hooks() []Hook {
+	return c.hooks.Announcement
+}
+
+// Interceptors returns the client interceptors.
+func (c *AnnouncementClient) Interceptors() []Interceptor {
+	return c.inters.Announcement
+}
+
+func (c *AnnouncementClient) mutate(ctx context.Context, m *AnnouncementMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AnnouncementCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AnnouncementUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AnnouncementUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AnnouncementDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Announcement mutation op: %q", m.Op())
+	}
+}
+
 // APIClient is a client for the Api schema.
 type APIClient struct {
 	config
@@ -1195,6 +1362,139 @@ func (c *ApiAuditLogClient) mutate(ctx context.Context, m *ApiAuditLogMutation) 
 		return (&ApiAuditLogDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown ApiAuditLog mutation op: %q", m.Op())
+	}
+}
+
+// CDNMessageClient is a client for the CDNMessage schema.
+type CDNMessageClient struct {
+	config
+}
+
+// NewCDNMessageClient returns a client for the CDNMessage from the given config.
+func NewCDNMessageClient(c config) *CDNMessageClient {
+	return &CDNMessageClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `cdnmessage.Hooks(f(g(h())))`.
+func (c *CDNMessageClient) Use(hooks ...Hook) {
+	c.hooks.CDNMessage = append(c.hooks.CDNMessage, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `cdnmessage.Intercept(f(g(h())))`.
+func (c *CDNMessageClient) Intercept(interceptors ...Interceptor) {
+	c.inters.CDNMessage = append(c.inters.CDNMessage, interceptors...)
+}
+
+// Create returns a builder for creating a CDNMessage entity.
+func (c *CDNMessageClient) Create() *CDNMessageCreate {
+	mutation := newCDNMessageMutation(c.config, OpCreate)
+	return &CDNMessageCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of CDNMessage entities.
+func (c *CDNMessageClient) CreateBulk(builders ...*CDNMessageCreate) *CDNMessageCreateBulk {
+	return &CDNMessageCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *CDNMessageClient) MapCreateBulk(slice any, setFunc func(*CDNMessageCreate, int)) *CDNMessageCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &CDNMessageCreateBulk{err: fmt.Errorf("calling to CDNMessageClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*CDNMessageCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &CDNMessageCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for CDNMessage.
+func (c *CDNMessageClient) Update() *CDNMessageUpdate {
+	mutation := newCDNMessageMutation(c.config, OpUpdate)
+	return &CDNMessageUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *CDNMessageClient) UpdateOne(_m *CDNMessage) *CDNMessageUpdateOne {
+	mutation := newCDNMessageMutation(c.config, OpUpdateOne, withCDNMessage(_m))
+	return &CDNMessageUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *CDNMessageClient) UpdateOneID(id uint64) *CDNMessageUpdateOne {
+	mutation := newCDNMessageMutation(c.config, OpUpdateOne, withCDNMessageID(id))
+	return &CDNMessageUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for CDNMessage.
+func (c *CDNMessageClient) Delete() *CDNMessageDelete {
+	mutation := newCDNMessageMutation(c.config, OpDelete)
+	return &CDNMessageDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *CDNMessageClient) DeleteOne(_m *CDNMessage) *CDNMessageDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *CDNMessageClient) DeleteOneID(id uint64) *CDNMessageDeleteOne {
+	builder := c.Delete().Where(cdnmessage.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &CDNMessageDeleteOne{builder}
+}
+
+// Query returns a query builder for CDNMessage.
+func (c *CDNMessageClient) Query() *CDNMessageQuery {
+	return &CDNMessageQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeCDNMessage},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a CDNMessage entity by its id.
+func (c *CDNMessageClient) Get(ctx context.Context, id uint64) (*CDNMessage, error) {
+	return c.Query().Where(cdnmessage.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *CDNMessageClient) GetX(ctx context.Context, id uint64) *CDNMessage {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *CDNMessageClient) Hooks() []Hook {
+	return c.hooks.CDNMessage
+}
+
+// Interceptors returns the client interceptors.
+func (c *CDNMessageClient) Interceptors() []Interceptor {
+	return c.inters.CDNMessage
+}
+
+func (c *CDNMessageClient) mutate(ctx context.Context, m *CDNMessageMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&CDNMessageCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&CDNMessageUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&CDNMessageUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&CDNMessageDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown CDNMessage mutation op: %q", m.Op())
 	}
 }
 
@@ -4364,6 +4664,272 @@ func (c *NotificationRuleClient) mutate(ctx context.Context, m *NotificationRule
 		return (&NotificationRuleDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown NotificationRule mutation op: %q", m.Op())
+	}
+}
+
+// NotificationSubscriptionClient is a client for the NotificationSubscription schema.
+type NotificationSubscriptionClient struct {
+	config
+}
+
+// NewNotificationSubscriptionClient returns a client for the NotificationSubscription from the given config.
+func NewNotificationSubscriptionClient(c config) *NotificationSubscriptionClient {
+	return &NotificationSubscriptionClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `notificationsubscription.Hooks(f(g(h())))`.
+func (c *NotificationSubscriptionClient) Use(hooks ...Hook) {
+	c.hooks.NotificationSubscription = append(c.hooks.NotificationSubscription, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `notificationsubscription.Intercept(f(g(h())))`.
+func (c *NotificationSubscriptionClient) Intercept(interceptors ...Interceptor) {
+	c.inters.NotificationSubscription = append(c.inters.NotificationSubscription, interceptors...)
+}
+
+// Create returns a builder for creating a NotificationSubscription entity.
+func (c *NotificationSubscriptionClient) Create() *NotificationSubscriptionCreate {
+	mutation := newNotificationSubscriptionMutation(c.config, OpCreate)
+	return &NotificationSubscriptionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of NotificationSubscription entities.
+func (c *NotificationSubscriptionClient) CreateBulk(builders ...*NotificationSubscriptionCreate) *NotificationSubscriptionCreateBulk {
+	return &NotificationSubscriptionCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *NotificationSubscriptionClient) MapCreateBulk(slice any, setFunc func(*NotificationSubscriptionCreate, int)) *NotificationSubscriptionCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &NotificationSubscriptionCreateBulk{err: fmt.Errorf("calling to NotificationSubscriptionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*NotificationSubscriptionCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &NotificationSubscriptionCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for NotificationSubscription.
+func (c *NotificationSubscriptionClient) Update() *NotificationSubscriptionUpdate {
+	mutation := newNotificationSubscriptionMutation(c.config, OpUpdate)
+	return &NotificationSubscriptionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *NotificationSubscriptionClient) UpdateOne(_m *NotificationSubscription) *NotificationSubscriptionUpdateOne {
+	mutation := newNotificationSubscriptionMutation(c.config, OpUpdateOne, withNotificationSubscription(_m))
+	return &NotificationSubscriptionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *NotificationSubscriptionClient) UpdateOneID(id uint64) *NotificationSubscriptionUpdateOne {
+	mutation := newNotificationSubscriptionMutation(c.config, OpUpdateOne, withNotificationSubscriptionID(id))
+	return &NotificationSubscriptionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for NotificationSubscription.
+func (c *NotificationSubscriptionClient) Delete() *NotificationSubscriptionDelete {
+	mutation := newNotificationSubscriptionMutation(c.config, OpDelete)
+	return &NotificationSubscriptionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *NotificationSubscriptionClient) DeleteOne(_m *NotificationSubscription) *NotificationSubscriptionDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *NotificationSubscriptionClient) DeleteOneID(id uint64) *NotificationSubscriptionDeleteOne {
+	builder := c.Delete().Where(notificationsubscription.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &NotificationSubscriptionDeleteOne{builder}
+}
+
+// Query returns a query builder for NotificationSubscription.
+func (c *NotificationSubscriptionClient) Query() *NotificationSubscriptionQuery {
+	return &NotificationSubscriptionQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeNotificationSubscription},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a NotificationSubscription entity by its id.
+func (c *NotificationSubscriptionClient) Get(ctx context.Context, id uint64) (*NotificationSubscription, error) {
+	return c.Query().Where(notificationsubscription.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *NotificationSubscriptionClient) GetX(ctx context.Context, id uint64) *NotificationSubscription {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *NotificationSubscriptionClient) Hooks() []Hook {
+	return c.hooks.NotificationSubscription
+}
+
+// Interceptors returns the client interceptors.
+func (c *NotificationSubscriptionClient) Interceptors() []Interceptor {
+	return c.inters.NotificationSubscription
+}
+
+func (c *NotificationSubscriptionClient) mutate(ctx context.Context, m *NotificationSubscriptionMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&NotificationSubscriptionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&NotificationSubscriptionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&NotificationSubscriptionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&NotificationSubscriptionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown NotificationSubscription mutation op: %q", m.Op())
+	}
+}
+
+// NotificationTaskClient is a client for the NotificationTask schema.
+type NotificationTaskClient struct {
+	config
+}
+
+// NewNotificationTaskClient returns a client for the NotificationTask from the given config.
+func NewNotificationTaskClient(c config) *NotificationTaskClient {
+	return &NotificationTaskClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `notificationtask.Hooks(f(g(h())))`.
+func (c *NotificationTaskClient) Use(hooks ...Hook) {
+	c.hooks.NotificationTask = append(c.hooks.NotificationTask, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `notificationtask.Intercept(f(g(h())))`.
+func (c *NotificationTaskClient) Intercept(interceptors ...Interceptor) {
+	c.inters.NotificationTask = append(c.inters.NotificationTask, interceptors...)
+}
+
+// Create returns a builder for creating a NotificationTask entity.
+func (c *NotificationTaskClient) Create() *NotificationTaskCreate {
+	mutation := newNotificationTaskMutation(c.config, OpCreate)
+	return &NotificationTaskCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of NotificationTask entities.
+func (c *NotificationTaskClient) CreateBulk(builders ...*NotificationTaskCreate) *NotificationTaskCreateBulk {
+	return &NotificationTaskCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *NotificationTaskClient) MapCreateBulk(slice any, setFunc func(*NotificationTaskCreate, int)) *NotificationTaskCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &NotificationTaskCreateBulk{err: fmt.Errorf("calling to NotificationTaskClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*NotificationTaskCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &NotificationTaskCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for NotificationTask.
+func (c *NotificationTaskClient) Update() *NotificationTaskUpdate {
+	mutation := newNotificationTaskMutation(c.config, OpUpdate)
+	return &NotificationTaskUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *NotificationTaskClient) UpdateOne(_m *NotificationTask) *NotificationTaskUpdateOne {
+	mutation := newNotificationTaskMutation(c.config, OpUpdateOne, withNotificationTask(_m))
+	return &NotificationTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *NotificationTaskClient) UpdateOneID(id uint64) *NotificationTaskUpdateOne {
+	mutation := newNotificationTaskMutation(c.config, OpUpdateOne, withNotificationTaskID(id))
+	return &NotificationTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for NotificationTask.
+func (c *NotificationTaskClient) Delete() *NotificationTaskDelete {
+	mutation := newNotificationTaskMutation(c.config, OpDelete)
+	return &NotificationTaskDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *NotificationTaskClient) DeleteOne(_m *NotificationTask) *NotificationTaskDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *NotificationTaskClient) DeleteOneID(id uint64) *NotificationTaskDeleteOne {
+	builder := c.Delete().Where(notificationtask.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &NotificationTaskDeleteOne{builder}
+}
+
+// Query returns a query builder for NotificationTask.
+func (c *NotificationTaskClient) Query() *NotificationTaskQuery {
+	return &NotificationTaskQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeNotificationTask},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a NotificationTask entity by its id.
+func (c *NotificationTaskClient) Get(ctx context.Context, id uint64) (*NotificationTask, error) {
+	return c.Query().Where(notificationtask.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *NotificationTaskClient) GetX(ctx context.Context, id uint64) *NotificationTask {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *NotificationTaskClient) Hooks() []Hook {
+	return c.hooks.NotificationTask
+}
+
+// Interceptors returns the client interceptors.
+func (c *NotificationTaskClient) Interceptors() []Interceptor {
+	return c.inters.NotificationTask
+}
+
+func (c *NotificationTaskClient) mutate(ctx context.Context, m *NotificationTaskMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&NotificationTaskCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&NotificationTaskUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&NotificationTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&NotificationTaskDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown NotificationTask mutation op: %q", m.Op())
 	}
 }
 
@@ -8270,30 +8836,32 @@ func (c *UserRoleClient) mutate(ctx context.Context, m *UserRoleMutation) (Value
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		AccessKey, AccountSecurity, Api, ApiAuditLog, CDNSetting, CustomerProfile,
-		DataAccessAuditLog, DictEntry, DictEntryI18n, DictType, EmailVerification,
-		File, IdempotencyRecord, InternalMessage, InternalMessageCategory,
-		InternalMessageRecipient, Language, LoginAuditLog, LoginPolicy, Membership,
-		MembershipOrgUnit, MembershipPosition, MembershipRole, Menu,
-		NotificationChannel, NotificationDelivery, NotificationRule, OperationAuditLog,
-		OrgUnit, Outbox, Permission, PermissionApi, PermissionAuditLog,
-		PermissionGroup, PermissionMenu, PermissionPolicy, Plan, PlanModule, PlanQuota,
-		PolicyEvaluationLog, Position, Role, RoleFieldPermission, RoleMetadata,
-		RoleOrgUnit, RolePermission, SysConfig, Tenant, User, UserCredential,
-		UserGroup, UserMfaFactor, UserOrgUnit, UserPosition, UserRole []ent.Hook
+		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, CDNMessage,
+		CDNSetting, CustomerProfile, DataAccessAuditLog, DictEntry, DictEntryI18n,
+		DictType, EmailVerification, File, IdempotencyRecord, InternalMessage,
+		InternalMessageCategory, InternalMessageRecipient, Language, LoginAuditLog,
+		LoginPolicy, Membership, MembershipOrgUnit, MembershipPosition, MembershipRole,
+		Menu, NotificationChannel, NotificationDelivery, NotificationRule,
+		NotificationSubscription, NotificationTask, OperationAuditLog, OrgUnit, Outbox,
+		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
+		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
+		Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission,
+		SysConfig, Tenant, User, UserCredential, UserGroup, UserMfaFactor, UserOrgUnit,
+		UserPosition, UserRole []ent.Hook
 	}
 	inters struct {
-		AccessKey, AccountSecurity, Api, ApiAuditLog, CDNSetting, CustomerProfile,
-		DataAccessAuditLog, DictEntry, DictEntryI18n, DictType, EmailVerification,
-		File, IdempotencyRecord, InternalMessage, InternalMessageCategory,
-		InternalMessageRecipient, Language, LoginAuditLog, LoginPolicy, Membership,
-		MembershipOrgUnit, MembershipPosition, MembershipRole, Menu,
-		NotificationChannel, NotificationDelivery, NotificationRule, OperationAuditLog,
-		OrgUnit, Outbox, Permission, PermissionApi, PermissionAuditLog,
-		PermissionGroup, PermissionMenu, PermissionPolicy, Plan, PlanModule, PlanQuota,
-		PolicyEvaluationLog, Position, Role, RoleFieldPermission, RoleMetadata,
-		RoleOrgUnit, RolePermission, SysConfig, Tenant, User, UserCredential,
-		UserGroup, UserMfaFactor, UserOrgUnit, UserPosition, UserRole []ent.Interceptor
+		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, CDNMessage,
+		CDNSetting, CustomerProfile, DataAccessAuditLog, DictEntry, DictEntryI18n,
+		DictType, EmailVerification, File, IdempotencyRecord, InternalMessage,
+		InternalMessageCategory, InternalMessageRecipient, Language, LoginAuditLog,
+		LoginPolicy, Membership, MembershipOrgUnit, MembershipPosition, MembershipRole,
+		Menu, NotificationChannel, NotificationDelivery, NotificationRule,
+		NotificationSubscription, NotificationTask, OperationAuditLog, OrgUnit, Outbox,
+		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
+		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
+		Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission,
+		SysConfig, Tenant, User, UserCredential, UserGroup, UserMfaFactor, UserOrgUnit,
+		UserPosition, UserRole []ent.Interceptor
 	}
 )
 

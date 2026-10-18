@@ -68,6 +68,33 @@ var (
 			},
 		},
 	}
+	// CdnAnnouncementColumns holds the columns for the "cdn_announcement" table.
+	CdnAnnouncementColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "title", Type: field.TypeString, Size: 200},
+		{Name: "content", Type: field.TypeString},
+		{Name: "link", Type: field.TypeString, Default: ""},
+		{Name: "popup", Type: field.TypeBool, Default: false},
+		{Name: "style", Type: field.TypeEnum, Enums: []string{"INFO", "SUCCESS", "WARNING", "ERROR"}, Default: "INFO"},
+		{Name: "visible", Type: field.TypeBool, Default: false},
+		{Name: "sort", Type: field.TypeInt32, Default: 0},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+	}
+	// CdnAnnouncementTable holds the schema information for the "cdn_announcement" table.
+	CdnAnnouncementTable = &schema.Table{
+		Name:       "cdn_announcement",
+		Columns:    CdnAnnouncementColumns,
+		PrimaryKey: []*schema.Column{CdnAnnouncementColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "announcement_visible_sort",
+				Unique:  false,
+				Columns: []*schema.Column{CdnAnnouncementColumns[8], CdnAnnouncementColumns[9]},
+			},
+		},
+	}
 	// SysApisColumns holds the columns for the "sys_apis" table.
 	SysApisColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
@@ -223,6 +250,38 @@ var (
 				Name:    "idx_sys_api_audit_logs_tenant_status_created_at",
 				Unique:  false,
 				Columns: []*schema.Column{SysAPIAuditLogsColumns[2], SysAPIAuditLogsColumns[21], SysAPIAuditLogsColumns[20], SysAPIAuditLogsColumns[1]},
+			},
+		},
+	}
+	// CdnMessageColumns holds the columns for the "cdn_message" table.
+	CdnMessageColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_id", Type: field.TypeUint64},
+		{Name: "event_key", Type: field.TypeString},
+		{Name: "type", Type: field.TypeString},
+		{Name: "title", Type: field.TypeString},
+		{Name: "content", Type: field.TypeString},
+		{Name: "user_package_id", Type: field.TypeUint64, Nullable: true},
+		{Name: "site_id", Type: field.TypeUint64, Nullable: true},
+		{Name: "read_at", Type: field.TypeTime, Nullable: true},
+	}
+	// CdnMessageTable holds the schema information for the "cdn_message" table.
+	CdnMessageTable = &schema.Table{
+		Name:       "cdn_message",
+		Columns:    CdnMessageColumns,
+		PrimaryKey: []*schema.Column{CdnMessageColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "cdnmessage_user_id_event_key",
+				Unique:  true,
+				Columns: []*schema.Column{CdnMessageColumns[3], CdnMessageColumns[4]},
+			},
+			{
+				Name:    "cdnmessage_user_id_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{CdnMessageColumns[3], CdnMessageColumns[1]},
 			},
 		},
 	}
@@ -1647,6 +1706,63 @@ var (
 				Name:    "uidx_sys_notification_rule_event_type",
 				Unique:  true,
 				Columns: []*schema.Column{SysNotificationRulesColumns[9]},
+			},
+		},
+	}
+	// CdnNotificationSubscriptionColumns holds the columns for the "cdn_notification_subscription" table.
+	CdnNotificationSubscriptionColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_id", Type: field.TypeUint64},
+		{Name: "message_type", Type: field.TypeEnum, Enums: []string{"PACKAGE_EXPIRY", "TRAFFIC_EXHAUSTED", "PROTECTION_SWITCH", "BANDWIDTH_EXCEEDED", "CONNECTION_EXCEEDED", "CERT_EXPIRY"}},
+		{Name: "email_enabled", Type: field.TypeBool, Default: false},
+		{Name: "sms_enabled", Type: field.TypeBool, Default: false},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+		{Name: "email_generation", Type: field.TypeUint64, Default: 1},
+		{Name: "sms_generation", Type: field.TypeUint64, Default: 1},
+	}
+	// CdnNotificationSubscriptionTable holds the schema information for the "cdn_notification_subscription" table.
+	CdnNotificationSubscriptionTable = &schema.Table{
+		Name:       "cdn_notification_subscription",
+		Columns:    CdnNotificationSubscriptionColumns,
+		PrimaryKey: []*schema.Column{CdnNotificationSubscriptionColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "notificationsubscription_user_id_message_type",
+				Unique:  true,
+				Columns: []*schema.Column{CdnNotificationSubscriptionColumns[3], CdnNotificationSubscriptionColumns[4]},
+			},
+		},
+	}
+	// CdnNotificationTaskColumns holds the columns for the "cdn_notification_task" table.
+	CdnNotificationTaskColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "event_key", Type: field.TypeString},
+		{Name: "user_id", Type: field.TypeUint64, Nullable: true},
+		{Name: "message_type", Type: field.TypeString},
+		{Name: "channel", Type: field.TypeString},
+		{Name: "target_masked", Type: field.TypeString, Default: ""},
+		{Name: "title", Type: field.TypeString, Default: ""},
+		{Name: "outbox_id", Type: field.TypeUint64, Unique: true},
+	}
+	// CdnNotificationTaskTable holds the schema information for the "cdn_notification_task" table.
+	CdnNotificationTaskTable = &schema.Table{
+		Name:       "cdn_notification_task",
+		Columns:    CdnNotificationTaskColumns,
+		PrimaryKey: []*schema.Column{CdnNotificationTaskColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "notificationtask_event_key_channel_user_id",
+				Unique:  true,
+				Columns: []*schema.Column{CdnNotificationTaskColumns[3], CdnNotificationTaskColumns[6], CdnNotificationTaskColumns[4]},
+			},
+			{
+				Name:    "notificationtask_user_id_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{CdnNotificationTaskColumns[4], CdnNotificationTaskColumns[1]},
 			},
 		},
 	}
@@ -3395,8 +3511,10 @@ var (
 	Tables = []*schema.Table{
 		SysAccessKeysTable,
 		CdnAccountSecurityTable,
+		CdnAnnouncementTable,
 		SysApisTable,
 		SysAPIAuditLogsTable,
+		CdnMessageTable,
 		CdnSettingTable,
 		CdnCustomerProfileTable,
 		SysDataAccessAuditLogsTable,
@@ -3420,6 +3538,8 @@ var (
 		SysNotificationChannelsTable,
 		SysNotificationDeliveriesTable,
 		SysNotificationRulesTable,
+		CdnNotificationSubscriptionTable,
+		CdnNotificationTaskTable,
 		SysOperationAuditLogsTable,
 		SysOrgUnitsTable,
 		CdnOutboxTable,
@@ -3463,6 +3583,9 @@ func init() {
 	CdnAccountSecurityTable.Annotation.Checks = map[string]string{
 		"cdn_account_security_version_check": "version > 0",
 	}
+	CdnAnnouncementTable.Annotation = &entsql.Annotation{
+		Table: "cdn_announcement",
+	}
 	SysApisTable.Annotation = &entsql.Annotation{
 		Table:     "sys_apis",
 		Charset:   "utf8mb4",
@@ -3472,6 +3595,9 @@ func init() {
 		Table:     "sys_api_audit_logs",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
+	}
+	CdnMessageTable.Annotation = &entsql.Annotation{
+		Table: "cdn_message",
 	}
 	CdnSettingTable.Annotation = &entsql.Annotation{
 		Table: "cdn_setting",
@@ -3591,6 +3717,12 @@ func init() {
 		Table:     "sys_notification_rules",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
+	}
+	CdnNotificationSubscriptionTable.Annotation = &entsql.Annotation{
+		Table: "cdn_notification_subscription",
+	}
+	CdnNotificationTaskTable.Annotation = &entsql.Annotation{
+		Table: "cdn_notification_task",
 	}
 	SysOperationAuditLogsTable.Annotation = &entsql.Annotation{
 		Table:     "sys_operation_audit_logs",

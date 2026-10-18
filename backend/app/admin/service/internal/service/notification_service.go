@@ -43,7 +43,10 @@ type NotificationService struct {
 	// 配置后由 wiring 注入独立队列客户端，无需构造 worker。
 	taskEnqueuer TaskEnqueuer
 	producerOnly bool
+	systemOutbox *data.SystemRepo
 }
+
+func (s *NotificationService) RegisterSystemOutbox(repo *data.SystemRepo) { s.systemOutbox = repo }
 
 func NewNotificationService(
 	ctx *bootstrap.Context,
@@ -149,6 +152,13 @@ func (s *NotificationService) SendDirect(ctx context.Context, req *notificationV
 		return nil, err
 	}
 	ch := route.channel
+	if s.systemOutbox != nil {
+		id, err := s.systemOutbox.QueueLegacyNotification(ctx, req, ch)
+		if err != nil {
+			return nil, err
+		}
+		return &notificationV1.SendNotificationResponse{DeliveryId: id, Status: notificationV1.DeliveryStatus_SENDING}, nil
+	}
 
 	now := time.Now()
 	delivery, err := s.deliveryRepo.Create(ctx, &notificationV1.NotificationDelivery{

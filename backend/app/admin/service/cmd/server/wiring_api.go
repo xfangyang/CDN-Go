@@ -209,6 +209,12 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	customerService := service.NewCustomerService(customerRepo)
 	groupService := service.NewUserGroupService(customerRepo)
 	settingService := service.NewCDNSettingService(customerRepo)
+	systemRepo := data.NewSystemRepo(customerRepo)
+	systemServices := server.SystemServices{
+		Announcements: service.NewCdnAnnouncementService(systemRepo), Messages: service.NewCdnMessageService(systemRepo), Notifications: service.NewCdnNotificationService(systemRepo),
+		UserAnnouncements: service.NewUserAnnouncementService(systemRepo), UserMessages: service.NewUserMessageService(systemRepo), Subscriptions: service.NewUserSubscriptionService(systemRepo),
+	}
+	notificationService.RegisterSystemOutbox(systemRepo)
 	registrationService := service.NewUserRegistrationService(customerRepo)
 	loginPolicyService := service.NewLoginPolicyService(ctx, loginPolicyRepo)
 
@@ -252,6 +258,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 
 	// 站内信
 	internalMessageService := service.NewInternalMessageService(ctx, internalMessageRepo, internalMessageCategoryRepo, internalMessageRecipientRepo, userRepo)
+	internalMessageService.RegisterSystemOutbox(systemRepo)
 	internalMessageCategoryService := service.NewInternalMessageCategoryService(ctx, internalMessageCategoryRepo)
 	internalMessageRecipientService := service.NewInternalMessageRecipientService(ctx, internalMessageRepo, internalMessageRecipientRepo)
 
@@ -298,7 +305,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		notificationRuleService,
 		accessKeyService,
 		configService,
-		server.AccountServices{Initial: initialPasswordService, Authentication: userAuthService, Account: userAccountService, Customers: customerService, Groups: groupService, Settings: settingService, Registration: registrationService},
+		server.AccountServices{Initial: initialPasswordService, Authentication: userAuthService, Account: userAccountService, Customers: customerService, Groups: groupService, Settings: settingService, Registration: registrationService, System: systemServices},
 	)
 	if err != nil {
 		rollback()

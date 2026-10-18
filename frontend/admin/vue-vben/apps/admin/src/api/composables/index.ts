@@ -32,6 +32,7 @@ export * from './language';
 // 日志审计
 export * from './login-audit-log';
 export * from './login-policy';
+export * from './master-system';
 // 系统管理
 export * from './menu';
 // MFA 相关
@@ -42,27 +43,27 @@ export * from './notification-channel';
 export * from './notification-delivery';
 // 通知路由规则（事件 → 渠道 + 派发方式）
 export * from './notification-rule';
+
 // 在线会话
 export * from './online-session';
-
 export * from './operation-audit-log';
 // 组织人员管理 (OPM)
 export * from './org-unit';
+
 // 权限管理
 export * from './permission';
 
 export * from './permission-audit-log';
 
 export * from './permission-group';
-
 export * from './policy-evaluation-log';
 export * from './position';
 export * from './redis-cache-monitor';
 export * from './role';
 // 服务监控
 export * from './server-monitor';
-export * from './setting';
 
+export * from './setting';
 // 通用枚举与工具函数
 export * from './shared';
 // 用户相关

@@ -6,30 +6,21 @@ import { useVbenForm } from './form';
 
 setupVbenVxeTable({
   useVbenForm,
-  configVxeTable: (ui) => {
-    ui.formats.add('formatDateTime', {
-      cellFormatMethod: ({ cellValue }) =>
-        cellValue
-          ? new Intl.DateTimeFormat(undefined, {
-              timeZone: import.meta.env.VITE_GLOB_TIMEZONE || 'Asia/Shanghai',
-              dateStyle: 'medium',
-              timeStyle: 'short',
-            }).format(new Date(cellValue))
-          : '—',
-    });
+  configVxeTable(ui) {
     ui.setConfig({
       grid: {
-        minHeight: 260,
+        minHeight: 180,
+        height: 'auto',
+        border: false,
+        showOverflow: true,
         formConfig: { enabled: false },
         proxyConfig: {
           autoLoad: true,
           response: {
             result: 'items',
-            total: ({ data }) => {
-              return toPaginationTotal(data?.total);
-            },
+            list: 'items',
+            total: ({ data }) => toPaginationTotal(data?.total),
           },
-          showActiveMsg: false,
           showResponseMsg: false,
         },
       },

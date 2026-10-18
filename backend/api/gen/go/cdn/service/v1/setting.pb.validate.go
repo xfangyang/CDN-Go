@@ -702,3 +702,412 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = EmailTestRequestValidationError{}
+
+// Validate checks the field values on SystemSetting with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *SystemSetting) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on SystemSetting with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in SystemSettingMultiError, or
+// nil if none found.
+func (m *SystemSetting) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *SystemSetting) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Section
+
+	if all {
+		switch v := interface{}(m.GetValues()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, SystemSettingValidationError{
+					field:  "Values",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, SystemSettingValidationError{
+					field:  "Values",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetValues()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return SystemSettingValidationError{
+				field:  "Values",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	// no validation rules for Revision
+
+	// no validation rules for HasSecret
+
+	// no validation rules for SecretLastFour
+
+	if len(errors) > 0 {
+		return SystemSettingMultiError(errors)
+	}
+
+	return nil
+}
+
+// SystemSettingMultiError is an error wrapping multiple validation errors
+// returned by SystemSetting.ValidateAll() if the designated constraints
+// aren't met.
+type SystemSettingMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m SystemSettingMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m SystemSettingMultiError) AllErrors() []error { return m }
+
+// SystemSettingValidationError is the validation error returned by
+// SystemSetting.Validate if the designated constraints aren't met.
+type SystemSettingValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e SystemSettingValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e SystemSettingValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e SystemSettingValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e SystemSettingValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e SystemSettingValidationError) ErrorName() string { return "SystemSettingValidationError" }
+
+// Error satisfies the builtin error interface
+func (e SystemSettingValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sSystemSetting.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = SystemSettingValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = SystemSettingValidationError{}
+
+// Validate checks the field values on GetSystemSettingRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *GetSystemSettingRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on GetSystemSettingRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// GetSystemSettingRequestMultiError, or nil if none found.
+func (m *GetSystemSettingRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *GetSystemSettingRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Section
+
+	if len(errors) > 0 {
+		return GetSystemSettingRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// GetSystemSettingRequestMultiError is an error wrapping multiple validation
+// errors returned by GetSystemSettingRequest.ValidateAll() if the designated
+// constraints aren't met.
+type GetSystemSettingRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m GetSystemSettingRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m GetSystemSettingRequestMultiError) AllErrors() []error { return m }
+
+// GetSystemSettingRequestValidationError is the validation error returned by
+// GetSystemSettingRequest.Validate if the designated constraints aren't met.
+type GetSystemSettingRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e GetSystemSettingRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e GetSystemSettingRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e GetSystemSettingRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e GetSystemSettingRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e GetSystemSettingRequestValidationError) ErrorName() string {
+	return "GetSystemSettingRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e GetSystemSettingRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sGetSystemSettingRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = GetSystemSettingRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = GetSystemSettingRequestValidationError{}
+
+// Validate checks the field values on UpdateSystemSettingRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *UpdateSystemSettingRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on UpdateSystemSettingRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// UpdateSystemSettingRequestMultiError, or nil if none found.
+func (m *UpdateSystemSettingRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *UpdateSystemSettingRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Section
+
+	if all {
+		switch v := interface{}(m.GetData()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, UpdateSystemSettingRequestValidationError{
+					field:  "Data",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, UpdateSystemSettingRequestValidationError{
+					field:  "Data",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetData()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return UpdateSystemSettingRequestValidationError{
+				field:  "Data",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if all {
+		switch v := interface{}(m.GetUpdateMask()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, UpdateSystemSettingRequestValidationError{
+					field:  "UpdateMask",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, UpdateSystemSettingRequestValidationError{
+					field:  "UpdateMask",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetUpdateMask()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return UpdateSystemSettingRequestValidationError{
+				field:  "UpdateMask",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	// no validation rules for Revision
+
+	if m.Secret != nil {
+		// no validation rules for Secret
+	}
+
+	if len(errors) > 0 {
+		return UpdateSystemSettingRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// UpdateSystemSettingRequestMultiError is an error wrapping multiple
+// validation errors returned by UpdateSystemSettingRequest.ValidateAll() if
+// the designated constraints aren't met.
+type UpdateSystemSettingRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m UpdateSystemSettingRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m UpdateSystemSettingRequestMultiError) AllErrors() []error { return m }
+
+// UpdateSystemSettingRequestValidationError is the validation error returned
+// by UpdateSystemSettingRequest.Validate if the designated constraints aren't met.
+type UpdateSystemSettingRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e UpdateSystemSettingRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e UpdateSystemSettingRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e UpdateSystemSettingRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e UpdateSystemSettingRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e UpdateSystemSettingRequestValidationError) ErrorName() string {
+	return "UpdateSystemSettingRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e UpdateSystemSettingRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sUpdateSystemSettingRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = UpdateSystemSettingRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = UpdateSystemSettingRequestValidationError{}

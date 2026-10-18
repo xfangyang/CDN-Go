@@ -65,7 +65,7 @@ func m202Code(t *testing.T, r *CustomerRepo, email, purpose string) string {
 	ctx := context.Background()
 	v, err := r.client.EmailVerification.Query().Where(emailverification.EmailEQ(email), emailverification.PurposeEQ(emailverification.Purpose(purpose))).Order(ent.Desc(emailverification.FieldSentAt)).First(ctx)
 	require.NoError(t, err)
-	jobs, err := r.client.Outbox.Query().Order(ent.Desc(outbox.FieldID)).All(ctx)
+	jobs, err := r.client.Outbox.Query().Where(outbox.TypeEQ("MAIL")).Order(ent.Desc(outbox.FieldID)).All(ctx)
 	require.NoError(t, err)
 	for _, job := range jobs {
 		raw, err := r.secrets.Open("master:mail-outbox:"+job.EventKey, job.PayloadCiphertext)

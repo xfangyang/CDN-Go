@@ -65,27 +65,27 @@ export type cdnservicev1_CompleteInitialPasswordRequest = {
 // An empty JSON object
 type wellKnownEmpty = Record<never, never>;
 
-export interface CustomerService {
+export interface AnnouncementService {
   List(
     request: pagination_PagingRequest,
-  ): Promise<cdnservicev1_ListCustomersResponse>;
+  ): Promise<cdnservicev1_ListAnnouncementsResponse>;
   Get(
-    request: cdnservicev1_GetCustomerRequest,
-  ): Promise<cdnservicev1_Customer>;
+    request: cdnservicev1_GetAnnouncementRequest,
+  ): Promise<cdnservicev1_CdnAnnouncement>;
   Create(
-    request: cdnservicev1_CreateCustomerRequest,
-  ): Promise<cdnservicev1_Customer>;
+    request: cdnservicev1_CreateAnnouncementRequest,
+  ): Promise<cdnservicev1_CdnAnnouncement>;
   Update(
-    request: cdnservicev1_UpdateCustomerRequest,
-  ): Promise<cdnservicev1_Customer>;
+    request: cdnservicev1_UpdateAnnouncementRequest,
+  ): Promise<cdnservicev1_CdnAnnouncement>;
 }
 
-export function createCustomerServiceClient(
+export function createAnnouncementServiceClient(
   transport: ClientTransport,
-): CustomerService {
+): AnnouncementService {
   return {
     List(request) {
-      const path = `/api/admin/v1/customers`;
+      const path = `/api/admin/v1/announcements`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -148,41 +148,41 @@ export function createCustomerServiceClient(
         uri += `?${queryParams.join('&')}`;
       }
       return transport.unary(uri, 'GET', body, {
-        service: 'CustomerService',
+        service: 'AnnouncementService',
         method: 'List',
-      }) as Promise<cdnservicev1_ListCustomersResponse>;
+      }) as Promise<cdnservicev1_ListAnnouncementsResponse>;
     },
     Get(request) {
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/api/admin/v1/customers/${request.id}`;
+      const path = `/api/admin/v1/announcements/${request.id}`;
       const body = null;
       return transport.unary(path, 'GET', body, {
-        service: 'CustomerService',
+        service: 'AnnouncementService',
         method: 'Get',
-      }) as Promise<cdnservicev1_Customer>;
+      }) as Promise<cdnservicev1_CdnAnnouncement>;
     },
     Create(request) {
-      const path = `/api/admin/v1/customers`;
+      const path = `/api/admin/v1/announcements`;
       const body = JSON.stringify(request);
       return transport.unary(path, 'POST', body, {
-        service: 'CustomerService',
+        service: 'AnnouncementService',
         method: 'Create',
-      }) as Promise<cdnservicev1_Customer>;
+      }) as Promise<cdnservicev1_CdnAnnouncement>;
     },
     Update(request) {
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/api/admin/v1/customers/${request.id}`;
+      const path = `/api/admin/v1/announcements/${request.id}`;
       const bodyMap = { ...request } as Record<string, unknown>;
       delete bodyMap["id"];
       const body = JSON.stringify(bodyMap);
       return transport.unary(path, 'PUT', body, {
-        service: 'CustomerService',
+        service: 'AnnouncementService',
         method: 'Update',
-      }) as Promise<cdnservicev1_Customer>;
+      }) as Promise<cdnservicev1_CdnAnnouncement>;
     },
   };
 }
@@ -349,6 +349,166 @@ export type pagination_Sorting_Direction =
 //     }
 type wellKnownFieldMask = string;
 
+export type cdnservicev1_ListAnnouncementsResponse = {
+  items: cdnservicev1_CdnAnnouncement[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_CdnAnnouncement = {
+  content?: string;
+  createdAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  link?: string;
+  popup?: boolean;
+  revision: string | undefined;
+  sort?: number;
+  style?: string;
+  title?: string;
+  updatedAt: undefined | wellKnownTimestamp;
+  visible?: boolean;
+};
+
+// Encoded using RFC 3339, where generated output will always be Z-normalized
+// and uses 0, 3, 6 or 9 fractional digits.
+// Offsets other than "Z" are also accepted.
+type wellKnownTimestamp = string;
+
+export type cdnservicev1_GetAnnouncementRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_CreateAnnouncementRequest = {
+  data: cdnservicev1_CdnAnnouncement | undefined;
+};
+
+export type cdnservicev1_UpdateAnnouncementRequest = {
+  data: cdnservicev1_CdnAnnouncement | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+export interface CustomerService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListCustomersResponse>;
+  Get(
+    request: cdnservicev1_GetCustomerRequest,
+  ): Promise<cdnservicev1_Customer>;
+  Create(
+    request: cdnservicev1_CreateCustomerRequest,
+  ): Promise<cdnservicev1_Customer>;
+  Update(
+    request: cdnservicev1_UpdateCustomerRequest,
+  ): Promise<cdnservicev1_Customer>;
+}
+
+export function createCustomerServiceClient(
+  transport: ClientTransport,
+): CustomerService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/customers`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'CustomerService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListCustomersResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/customers/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'CustomerService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_Customer>;
+    },
+    Create(request) {
+      const path = `/api/admin/v1/customers`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'CustomerService',
+        method: 'Create',
+      }) as Promise<cdnservicev1_Customer>;
+    },
+    Update(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/customers/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'CustomerService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_Customer>;
+    },
+  };
+}
 export type cdnservicev1_ListCustomersResponse = {
   items: cdnservicev1_Customer[] | undefined;
   total: string | undefined;
@@ -373,11 +533,6 @@ export type cdnservicev1_CustomerStatus =
   | 'CUSTOMER_STATUS_ACTIVE'
   | 'CUSTOMER_STATUS_DISABLED'
   | 'CUSTOMER_STATUS_UNSPECIFIED';
-// Encoded using RFC 3339, where generated output will always be Z-normalized
-// and uses 0, 3, 6 or 9 fractional digits.
-// Offsets other than "Z" are also accepted.
-type wellKnownTimestamp = string;
-
 export type cdnservicev1_GetCustomerRequest = {
   id: string | undefined;
 };
@@ -394,7 +549,249 @@ export type cdnservicev1_UpdateCustomerRequest = {
   updateMask: undefined | wellKnownFieldMask;
 };
 
+export interface CustomerMessageService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListCustomerMessagesResponse>;
+  Get(
+    request: cdnservicev1_GetCustomerMessageRequest,
+  ): Promise<cdnservicev1_CdnMessage>;
+}
+
+export function createCustomerMessageServiceClient(
+  transport: ClientTransport,
+): CustomerMessageService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/customer-messages`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'CustomerMessageService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListCustomerMessagesResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/customer-messages/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'CustomerMessageService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_CdnMessage>;
+    },
+  };
+}
+export type cdnservicev1_ListCustomerMessagesResponse = {
+  items: cdnservicev1_CdnMessage[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_CdnMessage = {
+  content: string | undefined;
+  createdAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  readAt: undefined | wellKnownTimestamp;
+  siteId?: string;
+  title: string | undefined;
+  type: string | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+  userId: string | undefined;
+  userPackageId?: string;
+};
+
+export type cdnservicev1_GetCustomerMessageRequest = {
+  id: string | undefined;
+};
+
+export interface NotificationTaskService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListNotificationTasksResponse>;
+  Get(
+    request: cdnservicev1_GetNotificationTaskRequest,
+  ): Promise<cdnservicev1_CdnNotificationTask>;
+}
+
+export function createNotificationTaskServiceClient(
+  transport: ClientTransport,
+): NotificationTaskService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/notification-tasks`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'NotificationTaskService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListNotificationTasksResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/notification-tasks/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'NotificationTaskService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_CdnNotificationTask>;
+    },
+  };
+}
+export type cdnservicev1_ListNotificationTasksResponse = {
+  items: cdnservicev1_CdnNotificationTask[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_CdnNotificationTask = {
+  attempts: number | undefined;
+  channel: string | undefined;
+  completedAt: undefined | wellKnownTimestamp;
+  createdAt: undefined | wellKnownTimestamp;
+  eventKey: string | undefined;
+  id: string | undefined;
+  lastError: string | undefined;
+  messageType: string | undefined;
+  nextAttemptAt: undefined | wellKnownTimestamp;
+  status: string | undefined;
+  targetMasked: string | undefined;
+  title: string | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+  userId: string | undefined;
+};
+
+export type cdnservicev1_GetNotificationTaskRequest = {
+  id: string | undefined;
+};
+
 export interface SettingService {
+  GetSection(
+    request: cdnservicev1_GetSystemSettingRequest,
+  ): Promise<cdnservicev1_SystemSetting>;
+  UpdateSection(
+    request: cdnservicev1_UpdateSystemSettingRequest,
+  ): Promise<cdnservicev1_SystemSetting>;
   GetRegistration(
     request: wellKnownEmpty,
   ): Promise<cdnservicev1_RegistrationSetting>;
@@ -416,6 +813,30 @@ export function createSettingServiceClient(
   transport: ClientTransport,
 ): SettingService {
   return {
+    GetSection(request) {
+      if (request.section === undefined || request.section === null) {
+        throw new Error('missing required field request.section');
+      }
+      const path = `/api/admin/v1/settings/sections/${request.section}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'SettingService',
+        method: 'GetSection',
+      }) as Promise<cdnservicev1_SystemSetting>;
+    },
+    UpdateSection(request) {
+      if (request.section === undefined || request.section === null) {
+        throw new Error('missing required field request.section');
+      }
+      const path = `/api/admin/v1/settings/sections/${request.section}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["section"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'SettingService',
+        method: 'UpdateSection',
+      }) as Promise<cdnservicev1_SystemSetting>;
+    },
     GetRegistration(_request) {
       const path = `/api/admin/v1/settings/registration`;
       const body = null;
@@ -458,6 +879,29 @@ export function createSettingServiceClient(
     },
   };
 }
+export type cdnservicev1_GetSystemSettingRequest = {
+  section: string | undefined;
+};
+
+export type cdnservicev1_SystemSetting = {
+  hasSecret: boolean | undefined;
+  revision: string | undefined;
+  secretLastFour: string | undefined;
+  section: string | undefined;
+  values: undefined | wellKnownStruct;
+};
+
+// Any JSON value.
+type wellKnownStruct = Record<string, unknown>;
+
+export type cdnservicev1_UpdateSystemSettingRequest = {
+  data: cdnservicev1_SystemSetting | undefined;
+  revision: string | undefined;
+  secret?: string;
+  section: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
 export type cdnservicev1_RegistrationSetting = {
   defaultUserGroupId: string | undefined;
   enabled: boolean | undefined;
@@ -681,7 +1125,10 @@ export type cdnservicev1_SetDefaultUserGroupRequest = {
 
 export class ApiClient {
   private _accountSecurityService?: AccountSecurityService;
+  private _announcementService?: AnnouncementService;
+  private _customerMessageService?: CustomerMessageService;
   private _customerService?: CustomerService;
+  private _notificationTaskService?: NotificationTaskService;
   private _settingService?: SettingService;
   private readonly _transport: ClientTransport;
   private _userGroupService?: UserGroupService;
@@ -694,8 +1141,20 @@ export class ApiClient {
     return this._accountSecurityService ??= createAccountSecurityServiceClient(this._transport);
   }
 
+  get announcementService(): AnnouncementService {
+    return this._announcementService ??= createAnnouncementServiceClient(this._transport);
+  }
+
+  get customerMessageService(): CustomerMessageService {
+    return this._customerMessageService ??= createCustomerMessageServiceClient(this._transport);
+  }
+
   get customerService(): CustomerService {
     return this._customerService ??= createCustomerServiceClient(this._transport);
+  }
+
+  get notificationTaskService(): NotificationTaskService {
+    return this._notificationTaskService ??= createNotificationTaskServiceClient(this._transport);
   }
 
   get settingService(): SettingService {

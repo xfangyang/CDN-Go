@@ -1,0 +1,54 @@
+syntax = "proto3";
+package cdn.service.v1;
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+enum MessageType {
+  MESSAGE_TYPE_UNSPECIFIED = 0;
+  MESSAGE_TYPE_PACKAGE_EXPIRY = 1;
+  MESSAGE_TYPE_TRAFFIC_EXHAUSTED = 2;
+  MESSAGE_TYPE_PROTECTION_SWITCH = 3;
+  MESSAGE_TYPE_BANDWIDTH_EXCEEDED = 4;
+  MESSAGE_TYPE_CONNECTION_EXCEEDED = 5;
+  MESSAGE_TYPE_CERT_EXPIRY = 6;
+}
+service NotificationSubscriptionService {
+  rpc List(google.protobuf.Empty) returns (ListNotificationSubscriptionsResponse) {}
+  rpc Update(UpdateNotificationSubscriptionRequest) returns (CdnNotificationSubscription) {}
+}
+service NotificationTaskService {
+  rpc List(pagination.PagingRequest) returns (ListNotificationTasksResponse) {}
+  rpc Get(GetNotificationTaskRequest) returns (CdnNotificationTask) {}
+}
+message CdnNotificationSubscription {
+  MessageType message_type = 1 [json_name = "messageType"];
+  bool email_enabled = 2 [json_name = "emailEnabled"];
+  bool sms_enabled = 3 [json_name = "smsEnabled"];
+  uint64 revision = 4;
+  bool email_deliverable = 5 [json_name = "emailDeliverable"];
+  bool sms_deliverable = 6 [json_name = "smsDeliverable"];
+  string email_reason = 7 [json_name = "emailReason"];
+  string sms_reason = 8 [json_name = "smsReason"];
+}
+message ListNotificationSubscriptionsResponse { repeated CdnNotificationSubscription items = 1; }
+message UpdateNotificationSubscriptionRequest {
+  MessageType message_type = 1 [json_name = "messageType"];
+  CdnNotificationSubscription data = 2;
+  google.protobuf.FieldMask update_mask = 3 [json_name = "updateMask"];
+  uint64 revision = 4;
+}
+message CdnNotificationTask {
+  uint64 id = 1; string event_key = 2 [json_name = "eventKey"];
+  uint64 user_id = 3 [json_name = "userId"];
+  string message_type = 4 [json_name = "messageType"];
+  string channel = 5; string target_masked = 6 [json_name = "targetMasked"];
+  string title = 7; string status = 8; int32 attempts = 9;
+  google.protobuf.Timestamp next_attempt_at = 10 [json_name = "nextAttemptAt"];
+  string last_error = 11 [json_name = "lastError"];
+  google.protobuf.Timestamp completed_at = 12 [json_name = "completedAt"];
+  google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
+  google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+message ListNotificationTasksResponse { repeated CdnNotificationTask items = 1; uint64 total = 2; }
+message GetNotificationTaskRequest { uint64 id = 1; }

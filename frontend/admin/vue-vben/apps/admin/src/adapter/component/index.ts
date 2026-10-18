@@ -37,6 +37,7 @@ import {
 } from 'ant-design-vue';
 
 import { ApiTree } from './ApiTree';
+import CdnCustomerSelect from './CdnCustomerSelect.vue';
 import { Editor } from './Editor';
 
 const withDefaultPlaceholder = <T extends Component>(
@@ -55,6 +56,7 @@ export type ComponentType =
   | 'ApiTree'
   | 'ApiTreeSelect'
   | 'AutoComplete'
+  | 'CdnCustomerSelect'
   | 'Checkbox'
   | 'CheckboxGroup'
   | 'DatePicker'
@@ -154,6 +156,7 @@ async function initComponentAdapter() {
     TreeSelect: withDefaultPlaceholder(TreeSelect, 'select'),
     Upload,
     Editor,
+    CdnCustomerSelect,
     ApiTree,
   };
 

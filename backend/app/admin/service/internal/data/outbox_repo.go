@@ -26,7 +26,15 @@ func (r *CustomerRepo) enqueueMasterMail(ctx context.Context, tx *ent.Tx, payloa
 	if err != nil {
 		return err
 	}
-	return tx.Outbox.Create().SetEventKey(key).SetPayloadCiphertext(sealed).SetNextAttemptAt(r.Now()).SetNillableExpiresAt(expires).Exec(ctx)
+	row, err := tx.Outbox.Create().SetEventKey(key).SetPayloadCiphertext(sealed).SetNextAttemptAt(r.Now()).SetNillableExpiresAt(expires).Save(ctx)
+	if err != nil {
+		return err
+	}
+	kind := "SMTP_TEST"
+	if payload.VerificationID != 0 {
+		kind = "EMAIL_VERIFICATION"
+	}
+	return tx.NotificationTask.Create().SetEventKey("mail:" + key).SetMessageType(kind).SetChannel("EMAIL").SetTargetMasked(biz.MaskNotificationTarget(payload.To)).SetTitle(payload.Subject).SetOutboxID(row.ID).Exec(ctx)
 }
 
 // ClaimMail locks one row, and rejects old code deliveries before connecting to SMTP. / 投递前重验验证码。
@@ -34,7 +42,7 @@ func (r *CustomerRepo) ClaimMail(ctx context.Context, now time.Time) (job *biz.M
 	for range 100 {
 		found := false
 		err = r.transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
-			q := tx.Outbox.Query().Where(outbox.Or(outbox.And(outbox.StatusIn(outbox.StatusPENDING, outbox.StatusRETRY), outbox.NextAttemptAtLTE(now)), outbox.And(outbox.StatusEQ(outbox.StatusRUNNING), outbox.LeaseUntilLTE(now)))).Order(ent.Asc(outbox.FieldID)).Limit(1)
+			q := tx.Outbox.Query().Where(outbox.TypeEQ("MAIL"), outbox.Or(outbox.And(outbox.StatusIn(outbox.StatusPENDING, outbox.StatusRETRY), outbox.NextAttemptAtLTE(now)), outbox.And(outbox.StatusEQ(outbox.StatusRUNNING), outbox.LeaseUntilLTE(now)))).Order(ent.Asc(outbox.FieldID)).Limit(1)
 			if r.driver == "postgres" {
 				q.ForUpdate(sql.WithLockAction(sql.SkipLocked))
 			}

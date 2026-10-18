@@ -34,6 +34,9 @@ export async function login(
   status = 200,
 ) {
   const runtime = await readRuntime();
+  // Finish unloading a previous login attempt before observing the new CAPTCHA.
+  // Otherwise its in-flight refresh response can belong to the old document.
+  await page.goto('about:blank');
   const captchaResponse = page.waitForResponse(
     (r) => new URL(r.url()).pathname === `/api/${portal}/v1/captcha`,
   );

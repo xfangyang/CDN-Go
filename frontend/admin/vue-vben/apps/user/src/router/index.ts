@@ -13,6 +13,30 @@ export const router = createRouter({
       component: BasicLayout,
       children: [
         {
+          path: 'announcements',
+          name: 'UserAnnouncements',
+          meta: { requiresAuth: true, title: $t('system.announcements') },
+          component: () => import('#/views/announcements/index.vue'),
+        },
+        {
+          path: 'messages',
+          name: 'UserMessages',
+          meta: { requiresAuth: true, title: $t('system.messages') },
+          component: () => import('#/views/messages/index.vue'),
+        },
+        {
+          path: 'messages/:id',
+          name: 'UserMessageDetail',
+          meta: { requiresAuth: true, title: $t('system.detail') },
+          component: () => import('#/views/messages/detail.vue'),
+        },
+        {
+          path: 'account/subscriptions',
+          name: 'UserSubscriptions',
+          meta: { requiresAuth: true, title: $t('system.subscriptions') },
+          component: () => import('#/views/account/subscriptions.vue'),
+        },
+        {
           path: 'auth/register',
           name: 'UserRegister',
           component: () => import('#/views/auth/register.vue'),
