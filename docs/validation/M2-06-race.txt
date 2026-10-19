@@ -1,0 +1,4 @@
+ok      cdn-go/pkg/licenseclient        (cached)        coverage: 87.6% of statements
+ok      cdn-go/pkg/licenseproto (cached)        coverage: 89.3% of statements
+ok      cdn-go/app/admin/service/internal/biz   (cached)        coverage: 87.9% of statements
+ok      cdn-go/app/admin/service/internal/task  (cached)        coverage: 92.1% of statements

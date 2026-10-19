@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	keycrypto "cdn-go/pkg/crypto"
 	"context"
 	"crypto/rand"
 	"encoding/base64"
@@ -14,6 +15,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"time"
 )
@@ -41,6 +43,11 @@ func (f *fixture) prepareMasterAuth(env []string) ([]string, error) {
 		return nil, err
 	}
 	defer clear(key)
+	keys, keyErr := keycrypto.NewKeyring("test-only", map[string][]byte{"test-only": key})
+	if keyErr != nil {
+		return nil, keyErr
+	}
+	f.masterSecrets = keys
 	raw, err := json.Marshal(map[string]any{"active": "test-only", "keys": map[string][]byte{"test-only": key}})
 	if err != nil {
 		return nil, err
@@ -50,6 +57,21 @@ func (f *fixture) prepareMasterAuth(env []string) ([]string, error) {
 		return nil, err
 	}
 	f.masterInitialFile = filepath.Join(f.temp, "master-test-only-initial.txt")
+	if runtime.GOOS != "linux" {
+		dir := filepath.Join(f.temp, "test-only-machine", "etc")
+		if err = os.MkdirAll(dir, 0700); err != nil {
+			return nil, err
+		}
+		if err = os.WriteFile(filepath.Join(dir, "machine-id"), []byte("TEST ONLY M2-06 native machine\n"), 0600); err != nil {
+			return nil, err
+		}
+		env = append(env, "CDN_MASTER_TEST_MACHINE_DIR="+filepath.Join(f.temp, "test-only-machine"))
+	}
+	f.licenseRoots, err = writeLicenseTLS(filepath.Join(f.temp, "license-tls"))
+	if err != nil {
+		return nil, err
+	}
+	env = append(env, "CDN_MASTER_LICENSE_CA_FILE="+filepath.Join(f.temp, "license-tls", "test-only-cert.pem"))
 	return append(append([]string{}, env...), "CDN_MASTER_KEYS_FILE="+path, "CDN_MASTER_INITIAL_ADMIN_FILE="+f.masterInitialFile), nil
 }
 

@@ -1,6 +1,7 @@
 package service
 
 import (
+	"cdn-go/app/admin/service/internal/biz"
 	"context"
 	"errors"
 	"fmt"
@@ -32,6 +33,7 @@ import (
 // 本服务是"某事件经某渠道投递出去的结果"的投递域。站内信自己也是一种渠道
 // （InternalMessageSender 注册为 Channel_INTERNAL），生产点经 Notifier 缝走这里。
 type NotificationService struct {
+	LicenseWriteGate
 	adminV1.NotificationServiceHTTPServer
 
 	log          *bLogger.Helper
@@ -141,6 +143,9 @@ const (
 // 不读 auth.FromContext：找回密码等场景没有操作人（免鉴权），系统任务同理。
 // 操作人由调用方显式传入 OperatorUserId，只用于台账归类。
 func (s *NotificationService) SendDirect(ctx context.Context, req *notificationV1.SendDirectNotificationRequest) (*notificationV1.SendNotificationResponse, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req == nil || req.GetTarget() == "" {
 		return nil, errors.New("notification target is required")
 	}
@@ -252,6 +257,9 @@ func (s *NotificationService) sendOnce(
 	req *notificationV1.SendDirectNotificationRequest,
 	sender channel.Sender,
 ) (*data.DeliveryOutcome, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	receipt, sendErr := sender.Send(ctx, &channel.SendRequest{
 		Target:          req.GetTarget(),
 		Title:           req.GetTitle(),

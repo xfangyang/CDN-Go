@@ -1,6 +1,7 @@
 package service
 
 import (
+	"cdn-go/app/admin/service/internal/biz"
 	"context"
 
 	"entgo.io/ent/dialect/sql"
@@ -21,6 +22,7 @@ import (
 )
 
 type PermissionGroupService struct {
+	LicenseWriteGate
 	adminV1.PermissionGroupServiceHTTPServer
 
 	log *bLogger.Helper
@@ -65,6 +67,9 @@ func (s *PermissionGroupService) Get(ctx context.Context, req *permissionV1.GetP
 }
 
 func (s *PermissionGroupService) Create(ctx context.Context, req *permissionV1.CreatePermissionGroupRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -85,6 +90,9 @@ func (s *PermissionGroupService) Create(ctx context.Context, req *permissionV1.C
 }
 
 func (s *PermissionGroupService) Update(ctx context.Context, req *permissionV1.UpdatePermissionGroupRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -110,6 +118,9 @@ func (s *PermissionGroupService) Update(ctx context.Context, req *permissionV1.U
 }
 
 func (s *PermissionGroupService) Delete(ctx context.Context, req *permissionV1.DeletePermissionGroupRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	var err error
 
 	// 先清理组内权限点，再删分组本身（两 repo 无共享事务，顺序保证失败可重试：

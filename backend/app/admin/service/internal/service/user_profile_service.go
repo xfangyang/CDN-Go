@@ -1,6 +1,7 @@
 package service
 
 import (
+	"cdn-go/pkg/routepolicy"
 	"context"
 	"encoding/base64"
 
@@ -23,6 +24,7 @@ import (
 )
 
 type UserProfileService struct {
+	LicenseWriteGate
 	registration *data.CustomerRepo
 	adminV1.UserProfileServiceHTTPServer
 
@@ -89,6 +91,9 @@ func (s *UserProfileService) GetUser(ctx context.Context, _ *emptypb.Empty) (*id
 }
 
 func (s *UserProfileService) UpdateUser(ctx context.Context, req *identityV1.UpdateUserRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	// 获取操作人信息
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
@@ -127,6 +132,7 @@ func (s *UserProfileService) UpdateUser(ctx context.Context, req *identityV1.Upd
 }
 
 func (s *UserProfileService) ChangePassword(ctx context.Context, req *identityV1.ChangePasswordRequest) (*emptypb.Empty, error) {
+	ctx = biz.WithLicenseAction(ctx, routepolicy.LicenseSecurity)
 	// 获取操作人信息
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
@@ -157,6 +163,9 @@ func (s *UserProfileService) ChangePassword(ctx context.Context, req *identityV1
 
 // DeleteAvatar 删除头像
 func (s *UserProfileService) DeleteAvatar(ctx context.Context, _ *emptypb.Empty) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	// 获取操作人信息
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
@@ -182,6 +191,9 @@ func (s *UserProfileService) DeleteAvatar(ctx context.Context, _ *emptypb.Empty)
 
 // UploadAvatar 上传头像
 func (s *UserProfileService) UploadAvatar(ctx context.Context, req *identityV1.UploadAvatarRequest) (*identityV1.UploadAvatarResponse, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	// 获取操作人信息
 	operator, err := auth.FromContext(ctx)
 	if err != nil {

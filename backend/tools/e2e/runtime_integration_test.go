@@ -67,6 +67,7 @@ func TestM008RuntimeProcesses(t *testing.T) {
 	endpoint := "http://" + apiAddress
 	require.NoError(t, waitFrontend(ctx, api, endpoint+"/api/admin/v1/captcha"))
 	require.NoError(t, f.bootstrapMasterPassword(ctx, endpoint, redisAddress))
+	require.NoError(t, f.seedMasterLicense(ctx, dsn))
 	db, err := pgx.Connect(ctx, dsn)
 	require.NoError(t, err)
 	t.Cleanup(func() { require.NoError(t, db.Close(context.Background())) })
@@ -146,17 +147,18 @@ func TestM008RuntimeProcesses(t *testing.T) {
 		runtimeRequireAlive(t, worker)
 		entries, listErr := inspector.SchedulerEntries()
 		require.NoError(t, listErr)
-		return len(entries) == 5
+		return len(entries) == 6
 	}, 20*time.Second, 100*time.Millisecond)
 	// M0-R1：直接复用真实调度登记中的任务及选项，证明同周期重复入队被 Redis 拒绝。 / Reuse real scheduler options to verify duplicate periodic jobs are rejected by Redis.
 	schedules, err = inspector.SchedulerEntries()
 	require.NoError(t, err)
-	require.Len(t, schedules, 5)
+	require.Len(t, schedules, 6)
 	// M2-02/04 add durable mail and system scanners; retain all original schedules.
 	expectedSchedules := map[string]bool{
 		task.AuditLogArchiveTaskType:           true,
 		task.NotificationDeliverySweepTaskType: true,
 		task.IdempotencyCleanupTaskType:        true,
+		"cdn:license:check":                    true,
 		"cdn:mail:dispatch":                    true,
 		"cdn:system:dispatch":                  true,
 	}

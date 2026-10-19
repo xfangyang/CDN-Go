@@ -11,8 +11,10 @@ interface Runtime {
   binaryDirectory: string;
   captchaPrefix: string;
   licenseURL: string;
+  masterActivationCode: string;
   masterSMTPAddress: string;
   password: string;
+  postgresContainer: string;
   redisContainer: string;
   smtpFile: string;
   sseURL: string;

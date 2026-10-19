@@ -35,7 +35,20 @@ type Route struct {
 	Permission string
 	Public     bool
 	Portal     Portal
+	License    LicenseAction
 }
+
+// LicenseAction is explicit business intent, independent of method and authentication. / R-LIC-05：显式动作类别。
+type LicenseAction string
+
+const (
+	LicenseRead        LicenseAction = "read"
+	LicenseBusiness    LicenseAction = "business_write"
+	LicenseSecurity    LicenseAction = "security_recovery"
+	LicenseRecovery    LicenseAction = "license_recovery"
+	LicenseIngest      LicenseAction = "ingest"
+	LicenseMaintenance LicenseAction = "maintenance"
+)
 
 // Registry 是构造后只读的权限登记表。 / Keep validated route policies immutable.
 type Registry struct {
@@ -48,6 +61,11 @@ func New(routes []Route) (*Registry, error) {
 	registry := &Registry{routes: slices.Clone(routes), byKey: make(map[Endpoint]Route, len(routes))}
 	var problems []error
 	for _, route := range routes {
+		switch route.License {
+		case LicenseRead, LicenseBusiness, LicenseSecurity, LicenseRecovery, LicenseIngest, LicenseMaintenance:
+		default:
+			problems = append(problems, fmt.Errorf("route %s %s requires an explicit license action", route.Method, route.Path))
+		}
 		key := Endpoint{Method: route.Method, Path: route.Path}
 		if err := validateEndpoint(key); err != nil {
 			problems = append(problems, err)

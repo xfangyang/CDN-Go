@@ -35,6 +35,11 @@ func NewTaskRunner(repo *data.SystemRepo, sender *notification.Registry, message
 		if err != nil {
 			return err
 		}
+		if stop, err := repo.CheckpointTask(ctx, job, repo.Now()); err != nil {
+			return err
+		} else if stop {
+			return &biz.TaskCancellation{Reason: "TASK_CANCELLED"}
+		}
 		return mailer.SendMail(ctx, cfg, []string{mail.To}, mail.Subject, mail.Body)
 	}); err != nil {
 		return nil, err
@@ -51,6 +56,11 @@ func NewTaskRunner(repo *data.SystemRepo, sender *notification.Registry, message
 			}
 			if reason != "" {
 				return &biz.TaskCancellation{Reason: reason}
+			}
+			if stop, err := repo.CheckpointTask(ctx, job, repo.Now()); err != nil {
+				return err
+			} else if stop {
+				return &biz.TaskCancellation{Reason: "TASK_CANCELLED"}
 			}
 			switch job.Kind {
 			case "CDN_NOTIFICATION":

@@ -236,6 +236,30 @@ func (f LanguageFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, er
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.LanguageMutation", m)
 }
 
+// The LicenseEventFunc type is an adapter to allow the use of ordinary
+// function as LicenseEvent mutator.
+type LicenseEventFunc func(context.Context, *ent.LicenseEventMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f LicenseEventFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.LicenseEventMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.LicenseEventMutation", m)
+}
+
+// The LicenseRuntimeFunc type is an adapter to allow the use of ordinary
+// function as LicenseRuntime mutator.
+type LicenseRuntimeFunc func(context.Context, *ent.LicenseRuntimeMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f LicenseRuntimeFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.LicenseRuntimeMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.LicenseRuntimeMutation", m)
+}
+
 // The LoginAuditLogFunc type is an adapter to allow the use of ordinary
 // function as LoginAuditLog mutator.
 type LoginAuditLogFunc func(context.Context, *ent.LoginAuditLogMutation) (ent.Value, error)

@@ -1,6 +1,7 @@
 package service
 
 import (
+	"cdn-go/app/admin/service/internal/biz"
 	"context"
 	"strings"
 
@@ -26,6 +27,7 @@ import (
 // 这张表是投递时"事件 → 渠道 + 派发方式"的唯一运行时真相（见 NotificationService.resolveRoute），
 // 本服务只管它的增删改查与一次测试投递，不参与投递决策：两条路径读同一张表，不各存一份副本。
 type NotificationRuleService struct {
+	LicenseWriteGate
 	adminV1.NotificationRuleServiceHTTPServer
 
 	log      *bLogger.Helper
@@ -105,6 +107,9 @@ func (s *NotificationRuleService) GetNotificationRule(ctx context.Context, req *
 }
 
 func (s *NotificationRuleService) CreateNotificationRule(ctx context.Context, req *notificationV1.CreateNotificationRuleRequest) (*notificationV1.NotificationRule, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -127,6 +132,9 @@ func (s *NotificationRuleService) CreateNotificationRule(ctx context.Context, re
 }
 
 func (s *NotificationRuleService) UpdateNotificationRule(ctx context.Context, req *notificationV1.UpdateNotificationRuleRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -148,6 +156,9 @@ func (s *NotificationRuleService) UpdateNotificationRule(ctx context.Context, re
 }
 
 func (s *NotificationRuleService) DeleteNotificationRule(ctx context.Context, req *notificationV1.DeleteNotificationRuleRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req == nil || req.GetId() == 0 {
 		return nil, adminV1.ErrorBadRequest("id is required")
 	}
@@ -172,6 +183,9 @@ func (s *NotificationRuleService) DeleteNotificationRule(ctx context.Context, re
 // 失败时以 4xx 把原始错误回出去、不返回响应体（与 SendTestEmail 一致）：这个按钮唯一有用的
 // 输出就是"为什么没发出去"，把它塞进日志换一句"操作失败"等于没做这个功能。
 func (s *NotificationRuleService) TestDispatchNotification(ctx context.Context, req *notificationV1.TestDispatchNotificationRequest) (*notificationV1.TestDispatchNotificationResponse, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req == nil || req.GetId() == 0 {
 		return nil, adminV1.ErrorBadRequest("id is required")
 	}

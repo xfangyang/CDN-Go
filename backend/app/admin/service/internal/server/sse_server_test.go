@@ -160,8 +160,8 @@ func TestSSE_R_AUTH_06_RealSubscriptionAndStableInventory(t *testing.T) {
 // R-AUTH-06：公开路由也按真实方法和模板登记。 / Runtime declarations use actual methods and templates, including public routes.
 func TestRouteDeclarationMiddleware_R_AUTH_06_RealHTTP(t *testing.T) {
 	registry, err := routepolicy.New([]routepolicy.Route{
-		{Method: http.MethodGet, Path: "/public", Public: true, Portal: routepolicy.PortalPublic},
-		{Method: http.MethodGet, Path: "/private/{id}", Permission: "test:view", Operation: "Get", Portal: routepolicy.PortalAdmin},
+		{Method: http.MethodGet, Path: "/public", Public: true, Portal: routepolicy.PortalPublic, License: routepolicy.LicenseRead},
+		{Method: http.MethodGet, Path: "/private/{id}", Permission: "test:view", Operation: "Get", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
 	})
 	require.NoError(t, err)
 	srv := kratosHTTP.NewServer(kratosHTTP.Middleware(routeDeclarationMiddleware(registry)))

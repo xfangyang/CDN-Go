@@ -1,6 +1,8 @@
 package service
 
 import (
+	"cdn-go/app/admin/service/internal/biz"
+	"cdn-go/pkg/routepolicy"
 	"context"
 	"errors"
 	"fmt"
@@ -75,7 +77,7 @@ func (s *SystemTaskService) AsyncAuditLogArchive(taskType string, taskData *task
 	}
 	before := time.Now().AddDate(0, 0, -retentionDays)
 
-	ctx := appViewer.NewSystemViewerContext(context.Background())
+	ctx := biz.WithLicenseAction(appViewer.NewSystemViewerContext(context.Background()), routepolicy.LicenseMaintenance)
 	results, err := s.auditLogArchiveRepo.ArchiveExpired(ctx, before, outDir)
 	if err != nil {
 		s.log.Errorf(ctx, "audit log archive failed: %s", err.Error())
@@ -94,6 +96,7 @@ type IdempotencyCleaner interface {
 
 // AsyncIdempotencyCleanup 每批提交并遵守任务取消，不持有无限事务。 / Commit each batch and respect worker cancellation.
 func (s *SystemTaskService) AsyncIdempotencyCleanup(ctx context.Context, _ string, _ *task.IdempotencyCleanupTaskData) error {
+	ctx = biz.WithLicenseAction(ctx, routepolicy.LicenseMaintenance)
 	if s.idempotencyCleaner == nil {
 		return fmt.Errorf("idempotency cleaner is not configured")
 	}

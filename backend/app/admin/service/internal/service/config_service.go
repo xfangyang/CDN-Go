@@ -1,6 +1,7 @@
 package service
 
 import (
+	"cdn-go/app/admin/service/internal/biz"
 	"context"
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
@@ -20,6 +21,7 @@ import (
 )
 
 type ConfigService struct {
+	LicenseWriteGate
 	adminV1.ConfigServiceHTTPServer
 
 	log *bLogger.Helper
@@ -65,6 +67,9 @@ func (s *ConfigService) Get(ctx context.Context, req *configV1.GetConfigRequest)
 }
 
 func (s *ConfigService) Create(ctx context.Context, req *configV1.CreateConfigRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -85,6 +90,9 @@ func (s *ConfigService) Create(ctx context.Context, req *configV1.CreateConfigRe
 }
 
 func (s *ConfigService) Update(ctx context.Context, req *configV1.UpdateConfigRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -110,6 +118,9 @@ func (s *ConfigService) Update(ctx context.Context, req *configV1.UpdateConfigRe
 }
 
 func (s *ConfigService) Delete(ctx context.Context, req *configV1.DeleteConfigRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if err := s.configRepo.Delete(ctx, req); err != nil {
 		return nil, err
 	}

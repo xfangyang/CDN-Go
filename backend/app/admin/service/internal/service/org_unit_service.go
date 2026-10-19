@@ -1,6 +1,7 @@
 package service
 
 import (
+	"cdn-go/app/admin/service/internal/biz"
 	"context"
 	"fmt"
 
@@ -20,6 +21,7 @@ import (
 )
 
 type OrgUnitService struct {
+	LicenseWriteGate
 	adminV1.OrgUnitServiceHTTPServer
 
 	log *bLogger.Helper
@@ -170,6 +172,9 @@ func (s *OrgUnitService) Get(ctx context.Context, req *identityV1.GetOrgUnitRequ
 }
 
 func (s *OrgUnitService) Create(ctx context.Context, req *identityV1.CreateOrgUnitRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -190,6 +195,9 @@ func (s *OrgUnitService) Create(ctx context.Context, req *identityV1.CreateOrgUn
 }
 
 func (s *OrgUnitService) Update(ctx context.Context, req *identityV1.UpdateOrgUnitRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -215,6 +223,9 @@ func (s *OrgUnitService) Update(ctx context.Context, req *identityV1.UpdateOrgUn
 }
 
 func (s *OrgUnitService) Delete(ctx context.Context, req *identityV1.DeleteOrgUnitRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if err := s.orgUnitRepo.Delete(ctx, req); err != nil {
 		return nil, err
 	}

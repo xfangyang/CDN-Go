@@ -13,6 +13,7 @@ import (
 	appViewer "cdn-go/pkg/entgo/viewer"
 	appjwt "cdn-go/pkg/jwt"
 	passwordPolicy "cdn-go/pkg/password"
+	"cdn-go/pkg/routepolicy"
 	"context"
 	"fmt"
 	"github.com/tx7do/go-utils/trans"
@@ -50,6 +51,9 @@ func (r *CustomerRepo) emailOwner(ctx context.Context, client *ent.Client, email
 
 // IssueEmail creates/replaces verification material and encrypted delivery atomically. / 冷却跨用途，投递与校验材料同事务。
 func (r *CustomerRepo) IssueEmail(ctx context.Context, portal, purpose, email string, uid uint32) error {
+	if purpose == "RESET_PASSWORD" {
+		ctx = biz.WithLicenseAction(ctx, routepolicy.LicenseSecurity)
+	}
 	address, err := biz.NormalizeMasterEmail(email)
 	if err != nil {
 		return err
@@ -323,6 +327,7 @@ func (r *CustomerRepo) BindEmail(ctx context.Context, portal string, uid uint32,
 	return nil
 }
 func (r *CustomerRepo) ResetEmailPassword(ctx context.Context, portal, email, code, encrypted string) error {
+	ctx = biz.WithLicenseAction(ctx, routepolicy.LicenseSecurity)
 	if portal != appjwt.AudienceUser && portal != appjwt.AudienceAdmin {
 		return biz.CustomerError("FORBIDDEN")
 	}

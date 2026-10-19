@@ -1,6 +1,7 @@
 package service
 
 import (
+	"cdn-go/app/admin/service/internal/biz"
 	"context"
 	"errors"
 	"strconv"
@@ -69,6 +70,7 @@ func (noopInternalMessagePublisher) TryPublish(_ context.Context, _ sse.StreamID
 }
 
 type InternalMessageService struct {
+	LicenseWriteGate
 	adminV1.InternalMessageServiceHTTPServer
 
 	log *bLogger.Helper
@@ -231,6 +233,9 @@ func (s *InternalMessageService) GetMessage(ctx context.Context, req *internalMe
 }
 
 func (s *InternalMessageService) CreateMessage(ctx context.Context, req *internalMessageV1.CreateInternalMessageRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -251,6 +256,9 @@ func (s *InternalMessageService) CreateMessage(ctx context.Context, req *interna
 }
 
 func (s *InternalMessageService) UpdateMessage(ctx context.Context, req *internalMessageV1.UpdateInternalMessageRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -276,6 +284,9 @@ func (s *InternalMessageService) UpdateMessage(ctx context.Context, req *interna
 }
 
 func (s *InternalMessageService) DeleteMessage(ctx context.Context, req *internalMessageV1.DeleteInternalMessageRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	// 消息本体与收件记录同事务级联删除，避免留下孤儿收件行（收件箱出现无标题幽灵记录）。
 	if err := s.internalMessageRecipientRepo.DeleteMessageWithRecipients(ctx, req.GetId()); err != nil {
 		return nil, err
@@ -285,6 +296,9 @@ func (s *InternalMessageService) DeleteMessage(ctx context.Context, req *interna
 
 // RevokeMessage 撤销某条消息
 func (s *InternalMessageService) RevokeMessage(ctx context.Context, req *internalMessageV1.RevokeMessageRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	// 消息本体删除与收件人撤销收在同一个事务里执行，避免半成功留下幽灵收件记录。
 	if err := s.internalMessageRecipientRepo.RevokeMessageWithMessage(ctx, req); err != nil {
 		s.log.Errorf(ctx, "revoke internal message failed: [%d][%d] %s", req.GetMessageId(), req.GetUserId(), err)
@@ -296,6 +310,9 @@ func (s *InternalMessageService) RevokeMessage(ctx context.Context, req *interna
 
 // SendMessage 发送消息
 func (s *InternalMessageService) SendMessage(ctx context.Context, req *internalMessageV1.SendMessageRequest) (*internalMessageV1.SendMessageResponse, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	// 获取操作人信息
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
@@ -451,6 +468,9 @@ func (s *InternalMessageService) deliverViaNotifier(ctx context.Context, message
 // sendNotification 单个收件人：落库 + 实时推送。这是 INTERNAL 渠道的投递内核，
 // 由 InternalMessageSender 经缝调用（全员广播的批量形态见 executeBroadcast）。
 func (s *InternalMessageService) sendNotification(ctx context.Context, messageId, recipientUserId, senderUserId uint32, now *time.Time, title, content string) error {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return err
+	}
 	recipient := newMessageRecipient(messageId, recipientUserId, senderUserId, s.recipientTenantID(ctx, recipientUserId), now, title, content)
 
 	var err error
@@ -508,6 +528,9 @@ func viewerTenantID(ctx context.Context) uint32 {
 // 读侧的回填同因，见 internal_message_recipient_service.go 的 ListUserInbox）。
 // 租户管理员的广播不受影响：受众已被隐私层筛成本租户，逐行取值与 viewer 同值。
 func (s *InternalMessageService) executeBroadcast(ctx context.Context, messageId, senderUserId uint32, title, content string) error {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return err
+	}
 	now := time.Now()
 
 	broadcastTenantId := viewerTenantID(ctx)

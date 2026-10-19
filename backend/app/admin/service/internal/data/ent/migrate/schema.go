@@ -976,6 +976,44 @@ var (
 			},
 		},
 	}
+	// CdnLicenseEventColumns holds the columns for the "cdn_license_event" table.
+	CdnLicenseEventColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "action", Type: field.TypeString},
+		{Name: "reason", Type: field.TypeString},
+		{Name: "runtime_revision", Type: field.TypeUint64},
+		{Name: "accepted", Type: field.TypeBool, Default: false},
+	}
+	// CdnLicenseEventTable holds the schema information for the "cdn_license_event" table.
+	CdnLicenseEventTable = &schema.Table{
+		Name:       "cdn_license_event",
+		Columns:    CdnLicenseEventColumns,
+		PrimaryKey: []*schema.Column{CdnLicenseEventColumns[0]},
+	}
+	// CdnLicenseRuntimeColumns holds the columns for the "cdn_license_runtime" table.
+	CdnLicenseRuntimeColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "deployment_id", Type: field.TypeString, Unique: true},
+		{Name: "credential_ciphertext", Type: field.TypeString},
+		{Name: "signed_grant", Type: field.TypeBytes, Nullable: true},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+		{Name: "binding_generation", Type: field.TypeUint64, Default: 0},
+		{Name: "license_id", Type: field.TypeUint64, Default: 0},
+		{Name: "last_trusted_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "last_checked_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "blocked_reason", Type: field.TypeString, Default: ""},
+		{Name: "last_error", Type: field.TypeString, Default: ""},
+	}
+	// CdnLicenseRuntimeTable holds the schema information for the "cdn_license_runtime" table.
+	CdnLicenseRuntimeTable = &schema.Table{
+		Name:       "cdn_license_runtime",
+		Columns:    CdnLicenseRuntimeColumns,
+		PrimaryKey: []*schema.Column{CdnLicenseRuntimeColumns[0]},
+	}
 	// SysLoginAuditLogsColumns holds the columns for the "sys_login_audit_logs" table.
 	SysLoginAuditLogsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
@@ -2945,6 +2983,8 @@ var (
 		{Name: "cancel_requested_at", Type: field.TypeTime, Nullable: true},
 		{Name: "failure_alert", Type: field.TypeBool, Default: false},
 		{Name: "failures", Type: field.TypeInt32, Default: 0},
+		{Name: "license_wait_started_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "license_wait_nanoseconds", Type: field.TypeInt64, Default: 0},
 		{Name: "outbox_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
 	}
 	// CdnSystemTaskTable holds the schema information for the "cdn_system_task" table.
@@ -2955,7 +2995,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "cdn_system_task_cdn_outbox_outbox",
-				Columns:    []*schema.Column{CdnSystemTaskColumns[14]},
+				Columns:    []*schema.Column{CdnSystemTaskColumns[16]},
 				RefColumns: []*schema.Column{CdnOutboxColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -3572,6 +3612,8 @@ var (
 		InternalMessageCategoriesTable,
 		InternalMessageRecipientsTable,
 		SysLanguagesTable,
+		CdnLicenseEventTable,
+		CdnLicenseRuntimeTable,
 		SysLoginAuditLogsTable,
 		SysLoginPoliciesTable,
 		SysMembershipsTable,
@@ -3711,6 +3753,16 @@ func init() {
 		Table:     "sys_languages",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
+	}
+	CdnLicenseEventTable.Annotation = &entsql.Annotation{
+		Table: "cdn_license_event",
+	}
+	CdnLicenseRuntimeTable.Annotation = &entsql.Annotation{
+		Table: "cdn_license_runtime",
+	}
+	CdnLicenseRuntimeTable.Annotation.Checks = map[string]string{
+		"cdn_license_runtime_revision_positive": "revision > 0",
+		"cdn_license_runtime_singleton":         "id = 1",
 	}
 	SysLoginAuditLogsTable.Annotation = &entsql.Annotation{
 		Table:     "sys_login_audit_logs",

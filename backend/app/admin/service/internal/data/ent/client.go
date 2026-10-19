@@ -30,6 +30,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/internalmessagecategory"
 	"cdn-go/app/admin/service/internal/data/ent/internalmessagerecipient"
 	"cdn-go/app/admin/service/internal/data/ent/language"
+	"cdn-go/app/admin/service/internal/data/ent/licenseevent"
+	"cdn-go/app/admin/service/internal/data/ent/licenseruntime"
 	"cdn-go/app/admin/service/internal/data/ent/loginauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/loginpolicy"
 	"cdn-go/app/admin/service/internal/data/ent/membership"
@@ -123,6 +125,10 @@ type Client struct {
 	InternalMessageRecipient *InternalMessageRecipientClient
 	// Language is the client for interacting with the Language builders.
 	Language *LanguageClient
+	// LicenseEvent is the client for interacting with the LicenseEvent builders.
+	LicenseEvent *LicenseEventClient
+	// LicenseRuntime is the client for interacting with the LicenseRuntime builders.
+	LicenseRuntime *LicenseRuntimeClient
 	// LoginAuditLog is the client for interacting with the LoginAuditLog builders.
 	LoginAuditLog *LoginAuditLogClient
 	// LoginPolicy is the client for interacting with the LoginPolicy builders.
@@ -235,6 +241,8 @@ func (c *Client) init() {
 	c.InternalMessageCategory = NewInternalMessageCategoryClient(c.config)
 	c.InternalMessageRecipient = NewInternalMessageRecipientClient(c.config)
 	c.Language = NewLanguageClient(c.config)
+	c.LicenseEvent = NewLicenseEventClient(c.config)
+	c.LicenseRuntime = NewLicenseRuntimeClient(c.config)
 	c.LoginAuditLog = NewLoginAuditLogClient(c.config)
 	c.LoginPolicy = NewLoginPolicyClient(c.config)
 	c.Membership = NewMembershipClient(c.config)
@@ -387,6 +395,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		InternalMessageCategory:  NewInternalMessageCategoryClient(cfg),
 		InternalMessageRecipient: NewInternalMessageRecipientClient(cfg),
 		Language:                 NewLanguageClient(cfg),
+		LicenseEvent:             NewLicenseEventClient(cfg),
+		LicenseRuntime:           NewLicenseRuntimeClient(cfg),
 		LoginAuditLog:            NewLoginAuditLogClient(cfg),
 		LoginPolicy:              NewLoginPolicyClient(cfg),
 		Membership:               NewMembershipClient(cfg),
@@ -466,6 +476,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		InternalMessageCategory:  NewInternalMessageCategoryClient(cfg),
 		InternalMessageRecipient: NewInternalMessageRecipientClient(cfg),
 		Language:                 NewLanguageClient(cfg),
+		LicenseEvent:             NewLicenseEventClient(cfg),
+		LicenseRuntime:           NewLicenseRuntimeClient(cfg),
 		LoginAuditLog:            NewLoginAuditLogClient(cfg),
 		LoginPolicy:              NewLoginPolicyClient(cfg),
 		Membership:               NewMembershipClient(cfg),
@@ -540,16 +552,17 @@ func (c *Client) Use(hooks ...Hook) {
 		c.CDNMessage, c.CDNSetting, c.CustomerProfile, c.DataAccessAuditLog,
 		c.DictEntry, c.DictEntryI18n, c.DictType, c.EmailVerification, c.File,
 		c.IdempotencyRecord, c.InternalMessage, c.InternalMessageCategory,
-		c.InternalMessageRecipient, c.Language, c.LoginAuditLog, c.LoginPolicy,
-		c.Membership, c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole,
-		c.Menu, c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
-		c.NotificationSubscription, c.NotificationTask, c.OperationAuditLog, c.OrgUnit,
-		c.Outbox, c.Permission, c.PermissionApi, c.PermissionAuditLog,
-		c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule,
-		c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.Role, c.RoleFieldPermission,
-		c.RoleMetadata, c.RoleOrgUnit, c.RolePermission, c.SysConfig, c.SystemTask,
-		c.Tenant, c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor,
-		c.UserOrgUnit, c.UserPosition, c.UserRole,
+		c.InternalMessageRecipient, c.Language, c.LicenseEvent, c.LicenseRuntime,
+		c.LoginAuditLog, c.LoginPolicy, c.Membership, c.MembershipOrgUnit,
+		c.MembershipPosition, c.MembershipRole, c.Menu, c.NotificationChannel,
+		c.NotificationDelivery, c.NotificationRule, c.NotificationSubscription,
+		c.NotificationTask, c.OperationAuditLog, c.OrgUnit, c.Outbox, c.Permission,
+		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
+		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
+		c.Position, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
+		c.RolePermission, c.SysConfig, c.SystemTask, c.Tenant, c.User,
+		c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition,
+		c.UserRole,
 	} {
 		n.Use(hooks...)
 	}
@@ -563,16 +576,17 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.CDNMessage, c.CDNSetting, c.CustomerProfile, c.DataAccessAuditLog,
 		c.DictEntry, c.DictEntryI18n, c.DictType, c.EmailVerification, c.File,
 		c.IdempotencyRecord, c.InternalMessage, c.InternalMessageCategory,
-		c.InternalMessageRecipient, c.Language, c.LoginAuditLog, c.LoginPolicy,
-		c.Membership, c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole,
-		c.Menu, c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
-		c.NotificationSubscription, c.NotificationTask, c.OperationAuditLog, c.OrgUnit,
-		c.Outbox, c.Permission, c.PermissionApi, c.PermissionAuditLog,
-		c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule,
-		c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.Role, c.RoleFieldPermission,
-		c.RoleMetadata, c.RoleOrgUnit, c.RolePermission, c.SysConfig, c.SystemTask,
-		c.Tenant, c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor,
-		c.UserOrgUnit, c.UserPosition, c.UserRole,
+		c.InternalMessageRecipient, c.Language, c.LicenseEvent, c.LicenseRuntime,
+		c.LoginAuditLog, c.LoginPolicy, c.Membership, c.MembershipOrgUnit,
+		c.MembershipPosition, c.MembershipRole, c.Menu, c.NotificationChannel,
+		c.NotificationDelivery, c.NotificationRule, c.NotificationSubscription,
+		c.NotificationTask, c.OperationAuditLog, c.OrgUnit, c.Outbox, c.Permission,
+		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
+		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
+		c.Position, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
+		c.RolePermission, c.SysConfig, c.SystemTask, c.Tenant, c.User,
+		c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition,
+		c.UserRole,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -619,6 +633,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.InternalMessageRecipient.mutate(ctx, m)
 	case *LanguageMutation:
 		return c.Language.mutate(ctx, m)
+	case *LicenseEventMutation:
+		return c.LicenseEvent.mutate(ctx, m)
+	case *LicenseRuntimeMutation:
+		return c.LicenseRuntime.mutate(ctx, m)
 	case *LoginAuditLogMutation:
 		return c.LoginAuditLog.mutate(ctx, m)
 	case *LoginPolicyMutation:
@@ -3304,6 +3322,272 @@ func (c *LanguageClient) mutate(ctx context.Context, m *LanguageMutation) (Value
 		return (&LanguageDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Language mutation op: %q", m.Op())
+	}
+}
+
+// LicenseEventClient is a client for the LicenseEvent schema.
+type LicenseEventClient struct {
+	config
+}
+
+// NewLicenseEventClient returns a client for the LicenseEvent from the given config.
+func NewLicenseEventClient(c config) *LicenseEventClient {
+	return &LicenseEventClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `licenseevent.Hooks(f(g(h())))`.
+func (c *LicenseEventClient) Use(hooks ...Hook) {
+	c.hooks.LicenseEvent = append(c.hooks.LicenseEvent, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `licenseevent.Intercept(f(g(h())))`.
+func (c *LicenseEventClient) Intercept(interceptors ...Interceptor) {
+	c.inters.LicenseEvent = append(c.inters.LicenseEvent, interceptors...)
+}
+
+// Create returns a builder for creating a LicenseEvent entity.
+func (c *LicenseEventClient) Create() *LicenseEventCreate {
+	mutation := newLicenseEventMutation(c.config, OpCreate)
+	return &LicenseEventCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of LicenseEvent entities.
+func (c *LicenseEventClient) CreateBulk(builders ...*LicenseEventCreate) *LicenseEventCreateBulk {
+	return &LicenseEventCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *LicenseEventClient) MapCreateBulk(slice any, setFunc func(*LicenseEventCreate, int)) *LicenseEventCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &LicenseEventCreateBulk{err: fmt.Errorf("calling to LicenseEventClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*LicenseEventCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &LicenseEventCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for LicenseEvent.
+func (c *LicenseEventClient) Update() *LicenseEventUpdate {
+	mutation := newLicenseEventMutation(c.config, OpUpdate)
+	return &LicenseEventUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *LicenseEventClient) UpdateOne(_m *LicenseEvent) *LicenseEventUpdateOne {
+	mutation := newLicenseEventMutation(c.config, OpUpdateOne, withLicenseEvent(_m))
+	return &LicenseEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *LicenseEventClient) UpdateOneID(id uint64) *LicenseEventUpdateOne {
+	mutation := newLicenseEventMutation(c.config, OpUpdateOne, withLicenseEventID(id))
+	return &LicenseEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for LicenseEvent.
+func (c *LicenseEventClient) Delete() *LicenseEventDelete {
+	mutation := newLicenseEventMutation(c.config, OpDelete)
+	return &LicenseEventDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *LicenseEventClient) DeleteOne(_m *LicenseEvent) *LicenseEventDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *LicenseEventClient) DeleteOneID(id uint64) *LicenseEventDeleteOne {
+	builder := c.Delete().Where(licenseevent.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &LicenseEventDeleteOne{builder}
+}
+
+// Query returns a query builder for LicenseEvent.
+func (c *LicenseEventClient) Query() *LicenseEventQuery {
+	return &LicenseEventQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeLicenseEvent},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a LicenseEvent entity by its id.
+func (c *LicenseEventClient) Get(ctx context.Context, id uint64) (*LicenseEvent, error) {
+	return c.Query().Where(licenseevent.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *LicenseEventClient) GetX(ctx context.Context, id uint64) *LicenseEvent {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *LicenseEventClient) Hooks() []Hook {
+	return c.hooks.LicenseEvent
+}
+
+// Interceptors returns the client interceptors.
+func (c *LicenseEventClient) Interceptors() []Interceptor {
+	return c.inters.LicenseEvent
+}
+
+func (c *LicenseEventClient) mutate(ctx context.Context, m *LicenseEventMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&LicenseEventCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&LicenseEventUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&LicenseEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&LicenseEventDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown LicenseEvent mutation op: %q", m.Op())
+	}
+}
+
+// LicenseRuntimeClient is a client for the LicenseRuntime schema.
+type LicenseRuntimeClient struct {
+	config
+}
+
+// NewLicenseRuntimeClient returns a client for the LicenseRuntime from the given config.
+func NewLicenseRuntimeClient(c config) *LicenseRuntimeClient {
+	return &LicenseRuntimeClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `licenseruntime.Hooks(f(g(h())))`.
+func (c *LicenseRuntimeClient) Use(hooks ...Hook) {
+	c.hooks.LicenseRuntime = append(c.hooks.LicenseRuntime, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `licenseruntime.Intercept(f(g(h())))`.
+func (c *LicenseRuntimeClient) Intercept(interceptors ...Interceptor) {
+	c.inters.LicenseRuntime = append(c.inters.LicenseRuntime, interceptors...)
+}
+
+// Create returns a builder for creating a LicenseRuntime entity.
+func (c *LicenseRuntimeClient) Create() *LicenseRuntimeCreate {
+	mutation := newLicenseRuntimeMutation(c.config, OpCreate)
+	return &LicenseRuntimeCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of LicenseRuntime entities.
+func (c *LicenseRuntimeClient) CreateBulk(builders ...*LicenseRuntimeCreate) *LicenseRuntimeCreateBulk {
+	return &LicenseRuntimeCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *LicenseRuntimeClient) MapCreateBulk(slice any, setFunc func(*LicenseRuntimeCreate, int)) *LicenseRuntimeCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &LicenseRuntimeCreateBulk{err: fmt.Errorf("calling to LicenseRuntimeClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*LicenseRuntimeCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &LicenseRuntimeCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for LicenseRuntime.
+func (c *LicenseRuntimeClient) Update() *LicenseRuntimeUpdate {
+	mutation := newLicenseRuntimeMutation(c.config, OpUpdate)
+	return &LicenseRuntimeUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *LicenseRuntimeClient) UpdateOne(_m *LicenseRuntime) *LicenseRuntimeUpdateOne {
+	mutation := newLicenseRuntimeMutation(c.config, OpUpdateOne, withLicenseRuntime(_m))
+	return &LicenseRuntimeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *LicenseRuntimeClient) UpdateOneID(id uint64) *LicenseRuntimeUpdateOne {
+	mutation := newLicenseRuntimeMutation(c.config, OpUpdateOne, withLicenseRuntimeID(id))
+	return &LicenseRuntimeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for LicenseRuntime.
+func (c *LicenseRuntimeClient) Delete() *LicenseRuntimeDelete {
+	mutation := newLicenseRuntimeMutation(c.config, OpDelete)
+	return &LicenseRuntimeDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *LicenseRuntimeClient) DeleteOne(_m *LicenseRuntime) *LicenseRuntimeDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *LicenseRuntimeClient) DeleteOneID(id uint64) *LicenseRuntimeDeleteOne {
+	builder := c.Delete().Where(licenseruntime.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &LicenseRuntimeDeleteOne{builder}
+}
+
+// Query returns a query builder for LicenseRuntime.
+func (c *LicenseRuntimeClient) Query() *LicenseRuntimeQuery {
+	return &LicenseRuntimeQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeLicenseRuntime},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a LicenseRuntime entity by its id.
+func (c *LicenseRuntimeClient) Get(ctx context.Context, id uint64) (*LicenseRuntime, error) {
+	return c.Query().Where(licenseruntime.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *LicenseRuntimeClient) GetX(ctx context.Context, id uint64) *LicenseRuntime {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *LicenseRuntimeClient) Hooks() []Hook {
+	return c.hooks.LicenseRuntime
+}
+
+// Interceptors returns the client interceptors.
+func (c *LicenseRuntimeClient) Interceptors() []Interceptor {
+	return c.inters.LicenseRuntime
+}
+
+func (c *LicenseRuntimeClient) mutate(ctx context.Context, m *LicenseRuntimeMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&LicenseRuntimeCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&LicenseRuntimeUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&LicenseRuntimeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&LicenseRuntimeDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown LicenseRuntime mutation op: %q", m.Op())
 	}
 }
 
@@ -8996,11 +9280,12 @@ type (
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, CDNMessage,
 		CDNSetting, CustomerProfile, DataAccessAuditLog, DictEntry, DictEntryI18n,
 		DictType, EmailVerification, File, IdempotencyRecord, InternalMessage,
-		InternalMessageCategory, InternalMessageRecipient, Language, LoginAuditLog,
-		LoginPolicy, Membership, MembershipOrgUnit, MembershipPosition, MembershipRole,
-		Menu, NotificationChannel, NotificationDelivery, NotificationRule,
-		NotificationSubscription, NotificationTask, OperationAuditLog, OrgUnit, Outbox,
-		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
+		InternalMessageCategory, InternalMessageRecipient, Language, LicenseEvent,
+		LicenseRuntime, LoginAuditLog, LoginPolicy, Membership, MembershipOrgUnit,
+		MembershipPosition, MembershipRole, Menu, NotificationChannel,
+		NotificationDelivery, NotificationRule, NotificationSubscription,
+		NotificationTask, OperationAuditLog, OrgUnit, Outbox, Permission,
+		PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
 		Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission,
 		SysConfig, SystemTask, Tenant, User, UserCredential, UserGroup, UserMfaFactor,
@@ -9010,11 +9295,12 @@ type (
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, CDNMessage,
 		CDNSetting, CustomerProfile, DataAccessAuditLog, DictEntry, DictEntryI18n,
 		DictType, EmailVerification, File, IdempotencyRecord, InternalMessage,
-		InternalMessageCategory, InternalMessageRecipient, Language, LoginAuditLog,
-		LoginPolicy, Membership, MembershipOrgUnit, MembershipPosition, MembershipRole,
-		Menu, NotificationChannel, NotificationDelivery, NotificationRule,
-		NotificationSubscription, NotificationTask, OperationAuditLog, OrgUnit, Outbox,
-		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
+		InternalMessageCategory, InternalMessageRecipient, Language, LicenseEvent,
+		LicenseRuntime, LoginAuditLog, LoginPolicy, Membership, MembershipOrgUnit,
+		MembershipPosition, MembershipRole, Menu, NotificationChannel,
+		NotificationDelivery, NotificationRule, NotificationSubscription,
+		NotificationTask, OperationAuditLog, OrgUnit, Outbox, Permission,
+		PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
 		Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission,
 		SysConfig, SystemTask, Tenant, User, UserCredential, UserGroup, UserMfaFactor,

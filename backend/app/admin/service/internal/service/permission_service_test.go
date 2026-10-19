@@ -220,7 +220,7 @@ func TestPermissionService_SyncPermissions_MenuAndApiDerived(t *testing.T) {
 		},
 	}))
 
-	registry, err := routepolicy.New([]routepolicy.Route{{Method: "GET", Path: "/api/v1/bizgrp/entries", Operation: "test/bizgrp/List", Permission: converter.NewApiPermissionConverter().ConvertCodeByPath("GET", "/api/v1/bizgrp/entries"), Portal: routepolicy.PortalAdmin}})
+	registry, err := routepolicy.New([]routepolicy.Route{{Method: "GET", Path: "/api/v1/bizgrp/entries", Operation: "test/bizgrp/List", Permission: converter.NewApiPermissionConverter().ConvertCodeByPath("GET", "/api/v1/bizgrp/entries"), Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead}})
 	require.NoError(t, err)
 	svc.RegisterRoutePolicy(registry)
 	// 完整登记绑定要求系统权限已播种，和生产启动顺序一致。 / Seed the system permission required by the registry, as startup does.

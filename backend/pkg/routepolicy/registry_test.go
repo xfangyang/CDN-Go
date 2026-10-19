@@ -8,7 +8,7 @@ import (
 )
 
 func protectedRoute() Route {
-	return Route{Method: http.MethodGet, Path: "/api/admin/v1/users/{id}", Operation: "/admin.service.v1.UserService/Get", Permission: "user:view", Portal: PortalAdmin}
+	return Route{Method: http.MethodGet, Path: "/api/admin/v1/users/{id}", Operation: "/admin.service.v1.UserService/Get", Permission: "user:view", Portal: PortalAdmin, License: LicenseRead}
 }
 
 // R-AUTH-06：登记本身必须完整，不能通过空值、重复或拼写错误隐式放行。 / Reject incomplete, duplicate or invalid declarations.
@@ -57,7 +57,7 @@ func TestRegistry_R_AUTH_06_ExplicitPortalAndPublic(t *testing.T) {
 		require.True(t, ok)
 		require.Equal(t, route, got)
 	}
-	public := Route{Method: http.MethodPost, Path: "/api/admin/v1/login", Public: true, Portal: PortalAdmin}
+	public := Route{Method: http.MethodPost, Path: "/api/admin/v1/login", Public: true, Portal: PortalAdmin, License: LicenseRead}
 	registry, err := New([]Route{public})
 	require.NoError(t, err)
 	got, ok := registry.Lookup(public.Method, public.Path)

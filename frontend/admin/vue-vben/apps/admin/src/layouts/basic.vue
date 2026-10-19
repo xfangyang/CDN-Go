@@ -25,6 +25,7 @@ import {
   useMarkNotificationAsRead,
 } from '#/api';
 import { type internal_messageservicev1_InternalMessageRecipient as InternalMessageRecipient } from '#/api';
+import LicenseBanner from '#/components/license-banner.vue';
 import { $t } from '#/locales';
 import { router } from '#/router';
 import { useAuthStore } from '#/stores';
@@ -269,6 +270,7 @@ watch(
 
 <template>
   <BasicLayout @clear-preferences-and-logout="handleLogout">
+    <template #header-left-200><LicenseBanner /></template>
     <template #user-dropdown>
       <UserDropdown
         :avatar

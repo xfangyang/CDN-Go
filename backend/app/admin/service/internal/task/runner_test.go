@@ -118,3 +118,17 @@ func TestM205ExecutorPanicPersistsRetry(t *testing.T) {
 	require.True(t, repo.finished)
 	require.NotNil(t, repo.result)
 }
+
+// R-LIC-05: a mode change cooperatively stops effects, persists waiting and does not become a failure/cancellation.
+func TestM206RunningTaskPausesForReadOnly(t *testing.T) {
+	repo := &runnerRepo{checkErr: biz.LicenseDenied()}
+	registry := NewRegistry()
+	require.NoError(t, registry.Register("MAIL", func(ctx context.Context, _ *biz.TaskJob) error { <-ctx.Done(); return ctx.Err() }))
+	runner := NewRunner(repo, registry)
+	runner.PollInterval = time.Millisecond
+	require.NoError(t, runner.Run(t.Context(), &biz.TaskJob{Kind: "MAIL"}))
+	require.True(t, repo.finished)
+	var paused *biz.TaskPaused
+	require.ErrorAs(t, repo.result, &paused)
+	require.Empty(t, repo.reason)
+}

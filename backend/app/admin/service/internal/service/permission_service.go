@@ -1,6 +1,7 @@
 package service
 
 import (
+	"cdn-go/app/admin/service/internal/biz"
 	"context"
 	"slices"
 	"sort"
@@ -28,6 +29,7 @@ import (
 )
 
 type PermissionService struct {
+	LicenseWriteGate
 	adminV1.PermissionServiceHTTPServer
 
 	log *bLogger.Helper
@@ -219,6 +221,9 @@ func (s *PermissionService) Get(ctx context.Context, req *permissionV1.GetPermis
 }
 
 func (s *PermissionService) Create(ctx context.Context, req *permissionV1.CreatePermissionRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -248,6 +253,9 @@ func (s *PermissionService) Create(ctx context.Context, req *permissionV1.Create
 }
 
 func (s *PermissionService) Update(ctx context.Context, req *permissionV1.UpdatePermissionRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -282,6 +290,9 @@ func (s *PermissionService) Update(ctx context.Context, req *permissionV1.Update
 }
 
 func (s *PermissionService) Delete(ctx context.Context, req *permissionV1.DeletePermissionRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if err := s.permissionRepo.Delete(ctx, req); err != nil {
 		return nil, err
 	}
@@ -417,6 +428,9 @@ func menuPathToModuleName(menuPath string) string {
 
 // SyncPermissions 同步权限点
 func (s *PermissionService) SyncPermissions(ctx context.Context, _ *emptypb.Empty) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if err := s.syncPermissions(ctx, true); err != nil {
 		return nil, err
 	}

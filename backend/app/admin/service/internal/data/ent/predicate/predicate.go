@@ -63,6 +63,12 @@ type InternalMessageRecipient func(*sql.Selector)
 // Language is the predicate function for language builders.
 type Language func(*sql.Selector)
 
+// LicenseEvent is the predicate function for licenseevent builders.
+type LicenseEvent func(*sql.Selector)
+
+// LicenseRuntime is the predicate function for licenseruntime builders.
+type LicenseRuntime func(*sql.Selector)
+
 // LoginAuditLog is the predicate function for loginauditlog builders.
 type LoginAuditLog func(*sql.Selector)
 

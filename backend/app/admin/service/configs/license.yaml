@@ -1,0 +1,4 @@
+license:
+  center_url: https://license.invalid
+  timeout_seconds: 10
+  insecure_development_http: false

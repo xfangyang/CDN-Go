@@ -39,6 +39,7 @@ func seedMasterBrowserAccounts(ctx context.Context, dsn string) (err error) {
 		{"m201-disabled", "CUSTOMER", "cdn_customer", "DISABLED", false},
 		{"m202-recovery", "CUSTOMER", "cdn_customer", "NORMAL", false},
 		{"m202-profile", "CUSTOMER", "cdn_customer", "NORMAL", false},
+		{"m206-customer", "CUSTOMER", "cdn_customer", "NORMAL", false},
 		{"m203-operator", "ADMIN", "cdn_operator", "NORMAL", false},
 		{"m203-finance", "ADMIN", "cdn_finance", "NORMAL", false},
 		{"m203-viewer", "ADMIN", "cdn_viewer", "NORMAL", false},
@@ -66,7 +67,7 @@ func seedMasterBrowserAccounts(ctx context.Context, dsn string) (err error) {
 		if _, err = tx.Exec(ctx, `INSERT INTO cdn_account_security (user_id,must_change_password,version,created_at,updated_at) VALUES ($1,$2,1,now(),now())`, userID, fixture.initial); err != nil {
 			return err
 		}
-		if fixture.username == "m202-recovery" || fixture.username == "m202-profile" || strings.HasPrefix(fixture.username, "m204-") || strings.HasPrefix(fixture.username, "m205-") {
+		if fixture.username == "m202-recovery" || fixture.username == "m202-profile" || strings.HasPrefix(fixture.username, "m204-") || strings.HasPrefix(fixture.username, "m205-") || strings.HasPrefix(fixture.username, "m206-") {
 			verified := fixture.username == "m202-recovery" || fixture.username == "m204-verified"
 			email := fixture.username + "@example.invalid"
 			if _, err = tx.Exec(ctx, `UPDATE sys_users SET email=$1 WHERE id=$2`, email, userID); err != nil {

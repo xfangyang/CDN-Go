@@ -23,6 +23,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/internalmessagecategory"
 	"cdn-go/app/admin/service/internal/data/ent/internalmessagerecipient"
 	"cdn-go/app/admin/service/internal/data/ent/language"
+	"cdn-go/app/admin/service/internal/data/ent/licenseevent"
+	"cdn-go/app/admin/service/internal/data/ent/licenseruntime"
 	"cdn-go/app/admin/service/internal/data/ent/loginauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/loginpolicy"
 	"cdn-go/app/admin/service/internal/data/ent/membership"
@@ -745,6 +747,72 @@ func init() {
 	languageDescID := languageMixinFields0[0].Descriptor()
 	// language.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	language.IDValidator = languageDescID.Validators[0].(func(uint32) error)
+	licenseeventMixin := schema.LicenseEvent{}.Mixin()
+	licenseeventMixinFields0 := licenseeventMixin[0].Fields()
+	_ = licenseeventMixinFields0
+	licenseeventMixinFields1 := licenseeventMixin[1].Fields()
+	_ = licenseeventMixinFields1
+	licenseeventFields := schema.LicenseEvent{}.Fields()
+	_ = licenseeventFields
+	// licenseeventDescCreatedAt is the schema descriptor for created_at field.
+	licenseeventDescCreatedAt := licenseeventMixinFields1[0].Descriptor()
+	// licenseevent.DefaultCreatedAt holds the default value on creation for the created_at field.
+	licenseevent.DefaultCreatedAt = licenseeventDescCreatedAt.Default.(func() time.Time)
+	// licenseeventDescUpdatedAt is the schema descriptor for updated_at field.
+	licenseeventDescUpdatedAt := licenseeventMixinFields1[1].Descriptor()
+	// licenseevent.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	licenseevent.DefaultUpdatedAt = licenseeventDescUpdatedAt.Default.(func() time.Time)
+	// licenseevent.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	licenseevent.UpdateDefaultUpdatedAt = licenseeventDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// licenseeventDescAccepted is the schema descriptor for accepted field.
+	licenseeventDescAccepted := licenseeventFields[3].Descriptor()
+	// licenseevent.DefaultAccepted holds the default value on creation for the accepted field.
+	licenseevent.DefaultAccepted = licenseeventDescAccepted.Default.(bool)
+	// licenseeventDescID is the schema descriptor for id field.
+	licenseeventDescID := licenseeventMixinFields0[0].Descriptor()
+	// licenseevent.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	licenseevent.IDValidator = licenseeventDescID.Validators[0].(func(uint64) error)
+	licenseruntimeMixin := schema.LicenseRuntime{}.Mixin()
+	licenseruntimeMixinFields0 := licenseruntimeMixin[0].Fields()
+	_ = licenseruntimeMixinFields0
+	licenseruntimeMixinFields1 := licenseruntimeMixin[1].Fields()
+	_ = licenseruntimeMixinFields1
+	licenseruntimeFields := schema.LicenseRuntime{}.Fields()
+	_ = licenseruntimeFields
+	// licenseruntimeDescCreatedAt is the schema descriptor for created_at field.
+	licenseruntimeDescCreatedAt := licenseruntimeMixinFields1[0].Descriptor()
+	// licenseruntime.DefaultCreatedAt holds the default value on creation for the created_at field.
+	licenseruntime.DefaultCreatedAt = licenseruntimeDescCreatedAt.Default.(func() time.Time)
+	// licenseruntimeDescUpdatedAt is the schema descriptor for updated_at field.
+	licenseruntimeDescUpdatedAt := licenseruntimeMixinFields1[1].Descriptor()
+	// licenseruntime.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	licenseruntime.DefaultUpdatedAt = licenseruntimeDescUpdatedAt.Default.(func() time.Time)
+	// licenseruntime.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	licenseruntime.UpdateDefaultUpdatedAt = licenseruntimeDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// licenseruntimeDescRevision is the schema descriptor for revision field.
+	licenseruntimeDescRevision := licenseruntimeFields[3].Descriptor()
+	// licenseruntime.DefaultRevision holds the default value on creation for the revision field.
+	licenseruntime.DefaultRevision = licenseruntimeDescRevision.Default.(uint64)
+	// licenseruntimeDescBindingGeneration is the schema descriptor for binding_generation field.
+	licenseruntimeDescBindingGeneration := licenseruntimeFields[4].Descriptor()
+	// licenseruntime.DefaultBindingGeneration holds the default value on creation for the binding_generation field.
+	licenseruntime.DefaultBindingGeneration = licenseruntimeDescBindingGeneration.Default.(uint64)
+	// licenseruntimeDescLicenseID is the schema descriptor for license_id field.
+	licenseruntimeDescLicenseID := licenseruntimeFields[5].Descriptor()
+	// licenseruntime.DefaultLicenseID holds the default value on creation for the license_id field.
+	licenseruntime.DefaultLicenseID = licenseruntimeDescLicenseID.Default.(uint64)
+	// licenseruntimeDescBlockedReason is the schema descriptor for blocked_reason field.
+	licenseruntimeDescBlockedReason := licenseruntimeFields[8].Descriptor()
+	// licenseruntime.DefaultBlockedReason holds the default value on creation for the blocked_reason field.
+	licenseruntime.DefaultBlockedReason = licenseruntimeDescBlockedReason.Default.(string)
+	// licenseruntimeDescLastError is the schema descriptor for last_error field.
+	licenseruntimeDescLastError := licenseruntimeFields[9].Descriptor()
+	// licenseruntime.DefaultLastError holds the default value on creation for the last_error field.
+	licenseruntime.DefaultLastError = licenseruntimeDescLastError.Default.(string)
+	// licenseruntimeDescID is the schema descriptor for id field.
+	licenseruntimeDescID := licenseruntimeMixinFields0[0].Descriptor()
+	// licenseruntime.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	licenseruntime.IDValidator = licenseruntimeDescID.Validators[0].(func(uint64) error)
 	loginauditlogMixin := schema.LoginAuditLog{}.Mixin()
 	loginauditlog.Policy = privacy.NewPolicies(loginauditlogMixin[2], schema.LoginAuditLog{})
 	loginauditlog.Hooks[0] = func(next ent.Mutator) ent.Mutator {
@@ -1618,6 +1686,12 @@ func init() {
 	systemtaskDescFailures := systemtaskFields[11].Descriptor()
 	// systemtask.DefaultFailures holds the default value on creation for the failures field.
 	systemtask.DefaultFailures = systemtaskDescFailures.Default.(int32)
+	// systemtaskDescLicenseWaitNanoseconds is the schema descriptor for license_wait_nanoseconds field.
+	systemtaskDescLicenseWaitNanoseconds := systemtaskFields[13].Descriptor()
+	// systemtask.DefaultLicenseWaitNanoseconds holds the default value on creation for the license_wait_nanoseconds field.
+	systemtask.DefaultLicenseWaitNanoseconds = systemtaskDescLicenseWaitNanoseconds.Default.(int64)
+	// systemtask.LicenseWaitNanosecondsValidator is a validator for the "license_wait_nanoseconds" field. It is called by the builders before save.
+	systemtask.LicenseWaitNanosecondsValidator = systemtaskDescLicenseWaitNanoseconds.Validators[0].(func(int64) error)
 	// systemtaskDescID is the schema descriptor for id field.
 	systemtaskDescID := systemtaskMixinFields0[0].Descriptor()
 	// systemtask.IDValidator is a validator for the "id" field. It is called by the builders before save.

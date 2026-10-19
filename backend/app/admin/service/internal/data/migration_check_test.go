@@ -102,7 +102,10 @@ func TestM005NewEntClientMigrationCheck(t *testing.T) {
 	require.NotNil(t, cleanup)
 	t.Cleanup(cleanup)
 	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename <> 'cdn_schema_migrations'").Scan(&tables))
-	require.Equal(t, 60, tables, "M2-05 adds system task metadata with an outbox foreign key")
+	require.Equal(t, 62, tables, "M2-06 adds the license runtime singleton and license event tables")
+	var licenseTables int
+	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename IN ('cdn_license_runtime','cdn_license_event')").Scan(&licenseTables))
+	require.Equal(t, 2, licenseTables, "both M2-06 schemas must be installed by committed migrations")
 	var systemTables int
 	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename IN ('cdn_announcement','cdn_message','cdn_notification_subscription','cdn_notification_task')").Scan(&systemTables))
 	require.Equal(t, 4, systemTables, "all four M2-04 schemas must be installed by committed migrations")
@@ -124,6 +127,7 @@ func TestM005NewEntClientMigrationCheck(t *testing.T) {
 	require.NoError(t, runner.Apply(ctx, db))
 	require.NoError(t, db.QueryRowContext(ctx, "SELECT json_agg(row_to_json(h) ORDER BY position)::text FROM public.cdn_schema_migrations h").Scan(&historyAfter))
 	require.Equal(t, historyBefore, historyAfter, "repeat migration must not rewrite history")
+	installedTables := tables
 	_, err = db.ExecContext(ctx, "UPDATE public.cdn_schema_migrations SET checksum='test-only-tampered-history'")
 	require.NoError(t, err)
 	rejected, rejectedCleanup, err := NewEntClient(bootstrapCtx)
@@ -133,5 +137,5 @@ func TestM005NewEntClientMigrationCheck(t *testing.T) {
 	require.Nil(t, rejected)
 	require.Nil(t, rejectedCleanup)
 	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename <> 'cdn_schema_migrations'").Scan(&tables))
-	require.Equal(t, 60, tables)
+	require.Equal(t, installedTables, tables, "rejecting a tampered manifest must not change installed tables")
 }

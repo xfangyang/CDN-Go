@@ -12,6 +12,7 @@ import (
 )
 
 type UserRegistrationService struct {
+	LicenseWriteGate
 	user.UnimplementedRegistrationServiceServer
 	repo *data.CustomerRepo
 }
@@ -27,12 +28,18 @@ func (s *UserRegistrationService) Configuration(ctx context.Context, _ *emptypb.
 	return &pb.RegistrationConfiguration{Enabled: cfg.Enabled, EmailVerificationRequired: true}, nil
 }
 func (s *UserRegistrationService) SendRegistrationCode(ctx context.Context, req *pb.EmailCodeRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if err := s.repo.IssueEmail(ctx, appjwt.AudienceUser, "REGISTER", req.GetEmail(), 0); err != nil {
 		return nil, err
 	}
 	return &emptypb.Empty{}, nil
 }
 func (s *UserRegistrationService) Register(ctx context.Context, req *pb.RegisterCustomerRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if err := s.repo.RegisterCustomer(ctx, req); err != nil {
 		return nil, err
 	}
@@ -69,6 +76,9 @@ func (s *UserRegistrationService) Profile(ctx context.Context, _ *emptypb.Empty)
 	return s.repo.Profile(ctx, uid)
 }
 func (s *UserRegistrationService) SendBindingCode(ctx context.Context, req *pb.EmailCodeRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	uid, err := customerOperator(ctx)
 	if err != nil {
 		return nil, err
@@ -79,6 +89,9 @@ func (s *UserRegistrationService) SendBindingCode(ctx context.Context, req *pb.E
 	return &emptypb.Empty{}, nil
 }
 func (s *UserRegistrationService) BindEmail(ctx context.Context, req *pb.BindCustomerEmailRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	uid, err := customerOperator(ctx)
 	if err != nil {
 		return nil, err

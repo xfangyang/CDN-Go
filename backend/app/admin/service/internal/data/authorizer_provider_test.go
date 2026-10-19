@@ -164,9 +164,9 @@ func TestAuthorizerProvider_R_AUTH_06_RejectsMissingRoleResponse(t *testing.T) {
 func authorizerTestRegistry(t *testing.T) *routepolicy.Registry {
 	t.Helper()
 	registry, err := routepolicy.New([]routepolicy.Route{
-		{Method: "GET", Path: "/api/admin/v1/users", Permission: "user:view", Operation: "list", Portal: routepolicy.PortalAdmin},
-		{Method: "GET", Path: "/api/admin/v1/users/{id}", Permission: "user:view", Operation: "get", Portal: routepolicy.PortalAdmin},
-		{Method: "GET", Path: "/public", Public: true, Portal: routepolicy.PortalPublic},
+		{Method: "GET", Path: "/api/admin/v1/users", Permission: "user:view", Operation: "list", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
+		{Method: "GET", Path: "/api/admin/v1/users/{id}", Permission: "user:view", Operation: "get", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
+		{Method: "GET", Path: "/public", Public: true, Portal: routepolicy.PortalPublic, License: routepolicy.LicenseRead},
 	})
 	require.NoError(t, err)
 	return registry
@@ -205,7 +205,7 @@ func TestAuthorizerProvider_R_AUTH_06_ActivePermissionQuery(t *testing.T) {
 	client := enttest.NewEntClientForTest(t)
 	ctx := enttest.NewSystemViewerCtx(context.Background())
 	registry, err := routepolicy.New([]routepolicy.Route{
-		{Method: "GET", Path: "/api/admin/v1/fixture", Operation: "test", Permission: "test:permission:0", Portal: routepolicy.PortalAdmin},
+		{Method: "GET", Path: "/api/admin/v1/fixture", Operation: "test", Permission: "test:permission:0", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
 	})
 	require.NoError(t, err)
 	roles := activeAuthorizerRoles{RoleRepo: &RoleRepo{entClient: client}, registry: registry}

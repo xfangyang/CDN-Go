@@ -46,11 +46,11 @@ func TestM203PostgresRolePolicyTransactions(t *testing.T) {
 	users := NewUserRepo(bctx, wrapped, NewUserRoleRepo(bctx, wrapped), NewUserOrgUnitRepo(bctx, wrapped), NewUserPositionRepo(bctx, wrapped), nil)
 	security := NewAccountSecurityRepo(wrapped, users, roles, nil)
 	registry, err := routepolicy.New([]routepolicy.Route{
-		{Method: "GET", Path: "/api/admin/v1/customers", Operation: "test/List", Permission: "cdn:customer:view", Portal: routepolicy.PortalAdmin},
-		{Method: "POST", Path: "/api/admin/v1/customers", Operation: "test/Create", Permission: "cdn:customer:manage", Portal: routepolicy.PortalAdmin},
-		{Method: "GET", Path: "/api/admin/v1/roles", Operation: "test/Roles", Permission: "role:view", Portal: routepolicy.PortalAdmin},
-		{Method: "GET", Path: "/api/admin/v1/me", Operation: "test/Me", Permission: "me:view", Portal: routepolicy.PortalAdmin},
-		{Method: "GET", Path: "/api/user/v1/me", Operation: "test/UserMe", Permission: "cdn:account:view", Portal: routepolicy.PortalUser},
+		{Method: "GET", Path: "/api/admin/v1/customers", Operation: "test/List", Permission: "cdn:customer:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
+		{Method: "POST", Path: "/api/admin/v1/customers", Operation: "test/Create", Permission: "cdn:customer:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
+		{Method: "GET", Path: "/api/admin/v1/roles", Operation: "test/Roles", Permission: "role:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
+		{Method: "GET", Path: "/api/admin/v1/me", Operation: "test/Me", Permission: "me:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
+		{Method: "GET", Path: "/api/user/v1/me", Operation: "test/UserMe", Permission: "cdn:account:view", Portal: routepolicy.PortalUser, License: routepolicy.LicenseRead},
 	})
 	require.NoError(t, err)
 	matrix, err := biz.BuiltinRolePermissions(registry)

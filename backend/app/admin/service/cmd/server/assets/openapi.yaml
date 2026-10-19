@@ -2504,6 +2504,52 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/admin/v1/license-runtime:
+        get:
+            tags:
+                - MasterLicenseService
+            operationId: MasterLicenseService_Get
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MasterLicenseStatus'
+    /api/admin/v1/license-runtime/activate:
+        post:
+            tags:
+                - MasterLicenseService
+            operationId: MasterLicenseService_Activate
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ActivateMasterLicenseRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MasterLicenseStatus'
+    /api/admin/v1/license-runtime/check:
+        post:
+            tags:
+                - MasterLicenseService
+            operationId: MasterLicenseService_Check
+            requestBody:
+                content:
+                    application/json: {}
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MasterLicenseStatus'
     /api/admin/v1/login:
         post:
             tags:
@@ -6564,6 +6610,18 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/user/v1/license-mode:
+        get:
+            tags:
+                - LicenseModeService
+            operationId: LicenseModeService_Mode
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MasterLicenseMode'
     /api/user/v1/login:
         post:
             tags:
@@ -7270,6 +7328,11 @@ components:
                     items:
                         $ref: '#/components/schemas/DistributionItem'
             description: 操作类型分布 - 回应
+        ActivateMasterLicenseRequest:
+            type: object
+            properties:
+                activationCode:
+                    type: string
         Api:
             type: object
             properties:
@@ -9871,6 +9934,70 @@ components:
                     items:
                         type: string
             description: MasterAccount exposes only the authenticated customer's safe account fields.
+        MasterLicenseMode:
+            type: object
+            properties:
+                mode:
+                    enum:
+                        - LICENSE_RUN_MODE_UNSPECIFIED
+                        - LICENSE_RUN_MODE_UNACTIVATED
+                        - LICENSE_RUN_MODE_FULL
+                        - LICENSE_RUN_MODE_FULL_WARNING
+                        - LICENSE_RUN_MODE_READ_ONLY
+                    type: string
+                    format: enum
+                reason:
+                    type: string
+                writable:
+                    type: boolean
+        MasterLicenseStatus:
+            type: object
+            properties:
+                runtime:
+                    $ref: '#/components/schemas/MasterLicenseMode'
+                deploymentId:
+                    type: string
+                licenseId:
+                    type: string
+                bindingGeneration:
+                    type: string
+                customerName:
+                    type: string
+                boundIp:
+                    type: string
+                nodeLimit:
+                    type: integer
+                    format: int32
+                features:
+                    type: array
+                    items:
+                        type: string
+                validFrom:
+                    type: string
+                    format: date-time
+                expiresAt:
+                    type: string
+                    format: date-time
+                graceDays:
+                    type: integer
+                    format: int32
+                offlineLeaseUntil:
+                    type: string
+                    format: date-time
+                issuedAt:
+                    type: string
+                    format: date-time
+                lastCheckedAt:
+                    type: string
+                    format: date-time
+                lastError:
+                    type: string
+                centerUrl:
+                    type: string
+                verificationKeyConfigured:
+                    type: boolean
+                timeZone:
+                    type: string
         Menu:
             type: object
             properties:
@@ -12608,10 +12735,12 @@ tags:
       description: 站内信消息管理服务
     - name: LanguageService
       description: 语言管理服务
+    - name: LicenseModeService
     - name: LoginAuditLogService
       description: 登录审计日志管理服务
     - name: LoginPolicyService
       description: 登录策略管理服务
+    - name: MasterLicenseService
     - name: MenuService
       description: 后台菜单管理服务
     - name: MfaService

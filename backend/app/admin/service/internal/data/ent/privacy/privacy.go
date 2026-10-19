@@ -567,6 +567,54 @@ func (f LanguageMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutati
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.LanguageMutation", m)
 }
 
+// The LicenseEventQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type LicenseEventQueryRuleFunc func(context.Context, *ent.LicenseEventQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f LicenseEventQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.LicenseEventQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.LicenseEventQuery", q)
+}
+
+// The LicenseEventMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type LicenseEventMutationRuleFunc func(context.Context, *ent.LicenseEventMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f LicenseEventMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.LicenseEventMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.LicenseEventMutation", m)
+}
+
+// The LicenseRuntimeQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type LicenseRuntimeQueryRuleFunc func(context.Context, *ent.LicenseRuntimeQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f LicenseRuntimeQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.LicenseRuntimeQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.LicenseRuntimeQuery", q)
+}
+
+// The LicenseRuntimeMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type LicenseRuntimeMutationRuleFunc func(context.Context, *ent.LicenseRuntimeMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f LicenseRuntimeMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.LicenseRuntimeMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.LicenseRuntimeMutation", m)
+}
+
 // The LoginAuditLogQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type LoginAuditLogQueryRuleFunc func(context.Context, *ent.LoginAuditLogQuery) error
@@ -1624,6 +1672,10 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.LanguageQuery:
 		return q.Filter(), nil
+	case *ent.LicenseEventQuery:
+		return q.Filter(), nil
+	case *ent.LicenseRuntimeQuery:
+		return q.Filter(), nil
 	case *ent.LoginAuditLogQuery:
 		return q.Filter(), nil
 	case *ent.LoginPolicyQuery:
@@ -1750,6 +1802,10 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.InternalMessageRecipientMutation:
 		return m.Filter(), nil
 	case *ent.LanguageMutation:
+		return m.Filter(), nil
+	case *ent.LicenseEventMutation:
+		return m.Filter(), nil
+	case *ent.LicenseRuntimeMutation:
 		return m.Filter(), nil
 	case *ent.LoginAuditLogMutation:
 		return m.Filter(), nil

@@ -15,3 +15,7 @@ for service in cdn-master cdn-license; do
     --entrypoint "/delivery/$service" postgres:17.11-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24 --help >/dev/null
   printf '%s: isolated Linux startup passed.\n' "$service"
 done
+# R-LIC-10: test both the actual production flags and the explicit local development exception.
+go -C backend test -tags=production ./pkg/licenseclient -run TestM206Production -count=1
+go -C backend test -tags=development,production ./pkg/licenseclient -run TestM206Production -count=1
+go -C backend test -tags=development ./pkg/licenseclient -run TestM206Development -count=1

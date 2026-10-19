@@ -1,6 +1,7 @@
 package service
 
 import (
+	"cdn-go/app/admin/service/internal/biz"
 	"context"
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
@@ -17,6 +18,7 @@ import (
 )
 
 type InternalMessageRecipientService struct {
+	LicenseWriteGate
 	adminV1.InternalMessageRecipientServiceHTTPServer
 
 	log *bLogger.Helper
@@ -83,18 +85,27 @@ func (s *InternalMessageRecipientService) ListUserInbox(ctx context.Context, req
 }
 
 func (s *InternalMessageRecipientService) DeleteNotificationFromInbox(ctx context.Context, req *internalMessageV1.DeleteNotificationFromInboxRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	err := s.internalMessageRecipientRepo.DeleteNotificationFromInbox(ctx, req)
 	return &emptypb.Empty{}, err
 }
 
 // MarkNotificationAsRead 将通知标记为已读
 func (s *InternalMessageRecipientService) MarkNotificationAsRead(ctx context.Context, req *internalMessageV1.MarkNotificationAsReadRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	err := s.internalMessageRecipientRepo.MarkNotificationAsRead(ctx, req)
 	return &emptypb.Empty{}, err
 }
 
 // MarkNotificationsStatus 标记特定用户的某些或所有通知的状态
 func (s *InternalMessageRecipientService) MarkNotificationsStatus(ctx context.Context, req *internalMessageV1.MarkNotificationsStatusRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	err := s.internalMessageRecipientRepo.MarkNotificationsStatus(ctx, req)
 	return &emptypb.Empty{}, err
 }

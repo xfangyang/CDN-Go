@@ -19,7 +19,7 @@ const (
 func MasterPermissionClasses() map[string]PermissionClass {
 	groups := map[PermissionClass][]string{
 		PermissionSelf: {
-			SystemAccessBackendPermissionCode, "logout:create", "me:view", "me:edit", "me:create", "me:delete",
+			SystemAccessBackendPermissionCode, "cdn:license:view", "logout:create", "me:view", "me:edit", "me:create", "me:delete",
 			"mfa:view", "mfa:create", "mfa:delete", "route:view", "perm-code:view", "initial-context:view", "dict:view",
 		},
 		PermissionBusinessRead: {
@@ -37,7 +37,7 @@ func MasterPermissionClasses() map[string]PermissionClass {
 		},
 		PermissionSystem: {
 			SystemPlatformAdminPermissionCode, SystemTenantManagerPermissionCode, SystemManageTenantsPermissionCode, SystemAuditLogsPermissionCode,
-			"cdn:settings:manage", "role:view", "role:create", "role:edit", "role:delete",
+			"cdn:license:manage", "cdn:settings:manage", "role:view", "role:create", "role:edit", "role:delete",
 			"permission:view", "permission:create", "permission:edit", "permission:delete",
 			"permission-group:view", "permission-group:create", "permission-group:edit", "permission-group:delete",
 			"api:view", "api:create", "api:edit", "api:delete", "menu:view", "menu:create", "menu:edit", "menu:delete",

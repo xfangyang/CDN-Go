@@ -2,6 +2,7 @@ package task
 
 import (
 	"cdn-go/app/admin/service/internal/biz"
+	"cdn-go/pkg/routepolicy"
 	"context"
 	"errors"
 	"fmt"
@@ -22,6 +23,10 @@ func NewRunner(repo biz.TaskRepository, registry *Registry) *Runner {
 
 // Run renews the fence and observes cancellation while an executor cooperatively stops.
 func (r *Runner) Run(ctx context.Context, job *biz.TaskJob) error {
+	ctx = biz.WithTaskLifecycle(ctx)
+	if job.Recovery {
+		ctx = biz.WithLicenseAction(ctx, routepolicy.LicenseSecurity)
+	}
 	attemptCtx, cancel := context.WithTimeout(ctx, r.AttemptTimeout)
 	defer cancel()
 	done := make(chan error, 1)
@@ -29,6 +34,7 @@ func (r *Runner) Run(ctx context.Context, job *biz.TaskJob) error {
 	ticker := time.NewTicker(r.PollInterval)
 	defer ticker.Stop()
 	stopped := false
+	paused := false
 	var checkpointErr error
 	var runErr error
 	for {
@@ -36,13 +42,16 @@ func (r *Runner) Run(ctx context.Context, job *biz.TaskJob) error {
 		case runErr = <-done:
 			goto finished
 		case <-ticker.C:
-			if checkpointErr != nil {
+			if checkpointErr != nil || paused {
 				continue
 			}
 			checkCtx, release := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 			stop, err := r.Repo.CheckpointTask(checkCtx, job, r.Now())
 			release()
-			if err != nil {
+			if biz.IsLicenseReadOnly(err) {
+				paused = true
+				cancel()
+			} else if err != nil {
 				checkpointErr = err
 				cancel()
 			} else if stop {
@@ -55,6 +64,9 @@ finished:
 	if checkpointErr != nil {
 		return checkpointErr
 	} // A lost fence cannot publish any result.
+	if paused && runErr != nil {
+		runErr = &biz.TaskPaused{}
+	}
 	reason := ""
 	var cancellation *biz.TaskCancellation
 	if errors.As(runErr, &cancellation) {
@@ -67,7 +79,8 @@ finished:
 	if err := r.Repo.FinishTask(finishCtx, job, r.Now(), runErr, reason); err != nil {
 		return err
 	}
-	if runErr != nil && reason == "" {
+	var pause *biz.TaskPaused
+	if runErr != nil && reason == "" && !errors.As(runErr, &pause) && !biz.IsLicenseReadOnly(runErr) {
 		return &biz.TaskExecutionError{Cause: runErr}
 	}
 	return nil

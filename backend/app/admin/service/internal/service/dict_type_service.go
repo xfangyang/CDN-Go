@@ -1,6 +1,7 @@
 package service
 
 import (
+	"cdn-go/app/admin/service/internal/biz"
 	"context"
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
@@ -18,6 +19,7 @@ import (
 )
 
 type DictTypeService struct {
+	LicenseWriteGate
 	adminV1.DictTypeServiceHTTPServer
 
 	log *bLogger.Helper
@@ -50,6 +52,9 @@ func (s *DictTypeService) Get(ctx context.Context, req *dictV1.GetDictTypeReques
 }
 
 func (s *DictTypeService) Create(ctx context.Context, req *dictV1.CreateDictTypeRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req == nil || req.Data == nil {
 		return nil, dictV1.ErrorBadRequest("invalid parameter")
 	}
@@ -70,6 +75,9 @@ func (s *DictTypeService) Create(ctx context.Context, req *dictV1.CreateDictType
 }
 
 func (s *DictTypeService) Update(ctx context.Context, req *dictV1.UpdateDictTypeRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req == nil || req.Data == nil {
 		return nil, dictV1.ErrorBadRequest("invalid parameter")
 	}
@@ -95,6 +103,9 @@ func (s *DictTypeService) Update(ctx context.Context, req *dictV1.UpdateDictType
 }
 
 func (s *DictTypeService) Delete(ctx context.Context, req *dictV1.DeleteDictTypeRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if err := s.dictTypeRepo.BatchDelete(ctx, req.GetIds()); err != nil {
 		return nil, err
 	}

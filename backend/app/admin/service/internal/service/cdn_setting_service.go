@@ -12,6 +12,7 @@ import (
 )
 
 type CDNSettingService struct {
+	LicenseWriteGate
 	admin.UnimplementedSettingServiceServer
 	repo *data.CustomerRepo
 }
@@ -23,6 +24,9 @@ func (s *CDNSettingService) GetSection(ctx context.Context, req *pb.GetSystemSet
 	return data.NewSystemRepo(s.repo).GetSection(ctx, req.GetSection())
 }
 func (s *CDNSettingService) UpdateSection(ctx context.Context, req *pb.UpdateSystemSettingRequest) (*pb.SystemSetting, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if err := requireMasterSuperAdmin(ctx); err != nil {
 		return nil, err
 	}
@@ -49,6 +53,9 @@ func (s *CDNSettingService) GetRegistration(ctx context.Context, _ *emptypb.Empt
 	return s.repo.GetRegistration(ctx)
 }
 func (s *CDNSettingService) UpdateRegistration(ctx context.Context, req *pb.UpdateRegistrationSettingRequest) (*pb.RegistrationSetting, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if err := requireMasterSuperAdmin(ctx); err != nil {
 		return nil, err
 	}
@@ -61,12 +68,18 @@ func (s *CDNSettingService) GetMail(ctx context.Context, _ *emptypb.Empty) (*pb.
 	return s.repo.GetMail(ctx)
 }
 func (s *CDNSettingService) UpdateMail(ctx context.Context, req *pb.UpdateMailSettingRequest) (*pb.MailSetting, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if err := requireMasterSuperAdmin(ctx); err != nil {
 		return nil, err
 	}
 	return s.repo.UpdateMail(ctx, req)
 }
 func (s *CDNSettingService) TestMail(ctx context.Context, req *pb.EmailTestRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if err := requireMasterSuperAdmin(ctx); err != nil {
 		return nil, err
 	}

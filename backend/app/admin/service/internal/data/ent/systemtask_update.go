@@ -229,6 +229,47 @@ func (_u *SystemTaskUpdate) AddFailures(v int32) *SystemTaskUpdate {
 	return _u
 }
 
+// SetLicenseWaitStartedAt sets the "license_wait_started_at" field.
+func (_u *SystemTaskUpdate) SetLicenseWaitStartedAt(v time.Time) *SystemTaskUpdate {
+	_u.mutation.SetLicenseWaitStartedAt(v)
+	return _u
+}
+
+// SetNillableLicenseWaitStartedAt sets the "license_wait_started_at" field if the given value is not nil.
+func (_u *SystemTaskUpdate) SetNillableLicenseWaitStartedAt(v *time.Time) *SystemTaskUpdate {
+	if v != nil {
+		_u.SetLicenseWaitStartedAt(*v)
+	}
+	return _u
+}
+
+// ClearLicenseWaitStartedAt clears the value of the "license_wait_started_at" field.
+func (_u *SystemTaskUpdate) ClearLicenseWaitStartedAt() *SystemTaskUpdate {
+	_u.mutation.ClearLicenseWaitStartedAt()
+	return _u
+}
+
+// SetLicenseWaitNanoseconds sets the "license_wait_nanoseconds" field.
+func (_u *SystemTaskUpdate) SetLicenseWaitNanoseconds(v int64) *SystemTaskUpdate {
+	_u.mutation.ResetLicenseWaitNanoseconds()
+	_u.mutation.SetLicenseWaitNanoseconds(v)
+	return _u
+}
+
+// SetNillableLicenseWaitNanoseconds sets the "license_wait_nanoseconds" field if the given value is not nil.
+func (_u *SystemTaskUpdate) SetNillableLicenseWaitNanoseconds(v *int64) *SystemTaskUpdate {
+	if v != nil {
+		_u.SetLicenseWaitNanoseconds(*v)
+	}
+	return _u
+}
+
+// AddLicenseWaitNanoseconds adds value to the "license_wait_nanoseconds" field.
+func (_u *SystemTaskUpdate) AddLicenseWaitNanoseconds(v int64) *SystemTaskUpdate {
+	_u.mutation.AddLicenseWaitNanoseconds(v)
+	return _u
+}
+
 // SetOutbox sets the "outbox" edge to the Outbox entity.
 func (_u *SystemTaskUpdate) SetOutbox(v *Outbox) *SystemTaskUpdate {
 	return _u.SetOutboxID(v.ID)
@@ -296,6 +337,11 @@ func (_u *SystemTaskUpdate) check() error {
 	if v, ok := _u.mutation.GetType(); ok {
 		if err := systemtask.TypeValidator(v); err != nil {
 			return &ValidationError{Name: "type", err: fmt.Errorf(`ent: validator failed for field "SystemTask.type": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.LicenseWaitNanoseconds(); ok {
+		if err := systemtask.LicenseWaitNanosecondsValidator(v); err != nil {
+			return &ValidationError{Name: "license_wait_nanoseconds", err: fmt.Errorf(`ent: validator failed for field "SystemTask.license_wait_nanoseconds": %w`, err)}
 		}
 	}
 	if _u.mutation.OutboxCleared() && len(_u.mutation.OutboxIDs()) > 0 {
@@ -374,6 +420,18 @@ func (_u *SystemTaskUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	}
 	if value, ok := _u.mutation.AddedFailures(); ok {
 		_spec.AddField(systemtask.FieldFailures, field.TypeInt32, value)
+	}
+	if value, ok := _u.mutation.LicenseWaitStartedAt(); ok {
+		_spec.SetField(systemtask.FieldLicenseWaitStartedAt, field.TypeTime, value)
+	}
+	if _u.mutation.LicenseWaitStartedAtCleared() {
+		_spec.ClearField(systemtask.FieldLicenseWaitStartedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.LicenseWaitNanoseconds(); ok {
+		_spec.SetField(systemtask.FieldLicenseWaitNanoseconds, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedLicenseWaitNanoseconds(); ok {
+		_spec.AddField(systemtask.FieldLicenseWaitNanoseconds, field.TypeInt64, value)
 	}
 	if _u.mutation.OutboxCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -624,6 +682,47 @@ func (_u *SystemTaskUpdateOne) AddFailures(v int32) *SystemTaskUpdateOne {
 	return _u
 }
 
+// SetLicenseWaitStartedAt sets the "license_wait_started_at" field.
+func (_u *SystemTaskUpdateOne) SetLicenseWaitStartedAt(v time.Time) *SystemTaskUpdateOne {
+	_u.mutation.SetLicenseWaitStartedAt(v)
+	return _u
+}
+
+// SetNillableLicenseWaitStartedAt sets the "license_wait_started_at" field if the given value is not nil.
+func (_u *SystemTaskUpdateOne) SetNillableLicenseWaitStartedAt(v *time.Time) *SystemTaskUpdateOne {
+	if v != nil {
+		_u.SetLicenseWaitStartedAt(*v)
+	}
+	return _u
+}
+
+// ClearLicenseWaitStartedAt clears the value of the "license_wait_started_at" field.
+func (_u *SystemTaskUpdateOne) ClearLicenseWaitStartedAt() *SystemTaskUpdateOne {
+	_u.mutation.ClearLicenseWaitStartedAt()
+	return _u
+}
+
+// SetLicenseWaitNanoseconds sets the "license_wait_nanoseconds" field.
+func (_u *SystemTaskUpdateOne) SetLicenseWaitNanoseconds(v int64) *SystemTaskUpdateOne {
+	_u.mutation.ResetLicenseWaitNanoseconds()
+	_u.mutation.SetLicenseWaitNanoseconds(v)
+	return _u
+}
+
+// SetNillableLicenseWaitNanoseconds sets the "license_wait_nanoseconds" field if the given value is not nil.
+func (_u *SystemTaskUpdateOne) SetNillableLicenseWaitNanoseconds(v *int64) *SystemTaskUpdateOne {
+	if v != nil {
+		_u.SetLicenseWaitNanoseconds(*v)
+	}
+	return _u
+}
+
+// AddLicenseWaitNanoseconds adds value to the "license_wait_nanoseconds" field.
+func (_u *SystemTaskUpdateOne) AddLicenseWaitNanoseconds(v int64) *SystemTaskUpdateOne {
+	_u.mutation.AddLicenseWaitNanoseconds(v)
+	return _u
+}
+
 // SetOutbox sets the "outbox" edge to the Outbox entity.
 func (_u *SystemTaskUpdateOne) SetOutbox(v *Outbox) *SystemTaskUpdateOne {
 	return _u.SetOutboxID(v.ID)
@@ -704,6 +803,11 @@ func (_u *SystemTaskUpdateOne) check() error {
 	if v, ok := _u.mutation.GetType(); ok {
 		if err := systemtask.TypeValidator(v); err != nil {
 			return &ValidationError{Name: "type", err: fmt.Errorf(`ent: validator failed for field "SystemTask.type": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.LicenseWaitNanoseconds(); ok {
+		if err := systemtask.LicenseWaitNanosecondsValidator(v); err != nil {
+			return &ValidationError{Name: "license_wait_nanoseconds", err: fmt.Errorf(`ent: validator failed for field "SystemTask.license_wait_nanoseconds": %w`, err)}
 		}
 	}
 	if _u.mutation.OutboxCleared() && len(_u.mutation.OutboxIDs()) > 0 {
@@ -799,6 +903,18 @@ func (_u *SystemTaskUpdateOne) sqlSave(ctx context.Context) (_node *SystemTask, 
 	}
 	if value, ok := _u.mutation.AddedFailures(); ok {
 		_spec.AddField(systemtask.FieldFailures, field.TypeInt32, value)
+	}
+	if value, ok := _u.mutation.LicenseWaitStartedAt(); ok {
+		_spec.SetField(systemtask.FieldLicenseWaitStartedAt, field.TypeTime, value)
+	}
+	if _u.mutation.LicenseWaitStartedAtCleared() {
+		_spec.ClearField(systemtask.FieldLicenseWaitStartedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.LicenseWaitNanoseconds(); ok {
+		_spec.SetField(systemtask.FieldLicenseWaitNanoseconds, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedLicenseWaitNanoseconds(); ok {
+		_spec.AddField(systemtask.FieldLicenseWaitNanoseconds, field.TypeInt64, value)
 	}
 	if _u.mutation.OutboxCleared() {
 		edge := &sqlgraph.EdgeSpec{

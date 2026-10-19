@@ -24,6 +24,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/internalmessagecategory"
 	"cdn-go/app/admin/service/internal/data/ent/internalmessagerecipient"
 	"cdn-go/app/admin/service/internal/data/ent/language"
+	"cdn-go/app/admin/service/internal/data/ent/licenseevent"
+	"cdn-go/app/admin/service/internal/data/ent/licenseruntime"
 	"cdn-go/app/admin/service/internal/data/ent/loginauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/loginpolicy"
 	"cdn-go/app/admin/service/internal/data/ent/membership"
@@ -104,6 +106,8 @@ const (
 	TypeInternalMessageCategory  = "InternalMessageCategory"
 	TypeInternalMessageRecipient = "InternalMessageRecipient"
 	TypeLanguage                 = "Language"
+	TypeLicenseEvent             = "LicenseEvent"
+	TypeLicenseRuntime           = "LicenseRuntime"
 	TypeLoginAuditLog            = "LoginAuditLog"
 	TypeLoginPolicy              = "LoginPolicy"
 	TypeMembership               = "Membership"
@@ -24846,6 +24850,1732 @@ func (m *LanguageMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *LanguageMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Language edge %s", name)
+}
+
+// LicenseEventMutation represents an operation that mutates the LicenseEvent nodes in the graph.
+type LicenseEventMutation struct {
+	config
+	op                  Op
+	typ                 string
+	id                  *uint64
+	created_at          *time.Time
+	updated_at          *time.Time
+	action              *string
+	reason              *string
+	runtime_revision    *uint64
+	addruntime_revision *int64
+	accepted            *bool
+	clearedFields       map[string]struct{}
+	done                bool
+	oldValue            func(context.Context) (*LicenseEvent, error)
+	predicates          []predicate.LicenseEvent
+}
+
+var _ ent.Mutation = (*LicenseEventMutation)(nil)
+
+// licenseeventOption allows management of the mutation configuration using functional options.
+type licenseeventOption func(*LicenseEventMutation)
+
+// newLicenseEventMutation creates new mutation for the LicenseEvent entity.
+func newLicenseEventMutation(c config, op Op, opts ...licenseeventOption) *LicenseEventMutation {
+	m := &LicenseEventMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeLicenseEvent,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withLicenseEventID sets the ID field of the mutation.
+func withLicenseEventID(id uint64) licenseeventOption {
+	return func(m *LicenseEventMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *LicenseEvent
+		)
+		m.oldValue = func(ctx context.Context) (*LicenseEvent, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().LicenseEvent.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withLicenseEvent sets the old LicenseEvent of the mutation.
+func withLicenseEvent(node *LicenseEvent) licenseeventOption {
+	return func(m *LicenseEventMutation) {
+		m.oldValue = func(context.Context) (*LicenseEvent, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m LicenseEventMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m LicenseEventMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of LicenseEvent entities.
+func (m *LicenseEventMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *LicenseEventMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *LicenseEventMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().LicenseEvent.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *LicenseEventMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *LicenseEventMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the LicenseEvent entity.
+// If the LicenseEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LicenseEventMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *LicenseEventMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *LicenseEventMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *LicenseEventMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the LicenseEvent entity.
+// If the LicenseEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LicenseEventMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *LicenseEventMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetAction sets the "action" field.
+func (m *LicenseEventMutation) SetAction(s string) {
+	m.action = &s
+}
+
+// Action returns the value of the "action" field in the mutation.
+func (m *LicenseEventMutation) Action() (r string, exists bool) {
+	v := m.action
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAction returns the old "action" field's value of the LicenseEvent entity.
+// If the LicenseEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LicenseEventMutation) OldAction(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAction is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAction requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAction: %w", err)
+	}
+	return oldValue.Action, nil
+}
+
+// ResetAction resets all changes to the "action" field.
+func (m *LicenseEventMutation) ResetAction() {
+	m.action = nil
+}
+
+// SetReason sets the "reason" field.
+func (m *LicenseEventMutation) SetReason(s string) {
+	m.reason = &s
+}
+
+// Reason returns the value of the "reason" field in the mutation.
+func (m *LicenseEventMutation) Reason() (r string, exists bool) {
+	v := m.reason
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReason returns the old "reason" field's value of the LicenseEvent entity.
+// If the LicenseEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LicenseEventMutation) OldReason(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReason is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReason requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReason: %w", err)
+	}
+	return oldValue.Reason, nil
+}
+
+// ResetReason resets all changes to the "reason" field.
+func (m *LicenseEventMutation) ResetReason() {
+	m.reason = nil
+}
+
+// SetRuntimeRevision sets the "runtime_revision" field.
+func (m *LicenseEventMutation) SetRuntimeRevision(u uint64) {
+	m.runtime_revision = &u
+	m.addruntime_revision = nil
+}
+
+// RuntimeRevision returns the value of the "runtime_revision" field in the mutation.
+func (m *LicenseEventMutation) RuntimeRevision() (r uint64, exists bool) {
+	v := m.runtime_revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRuntimeRevision returns the old "runtime_revision" field's value of the LicenseEvent entity.
+// If the LicenseEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LicenseEventMutation) OldRuntimeRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRuntimeRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRuntimeRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRuntimeRevision: %w", err)
+	}
+	return oldValue.RuntimeRevision, nil
+}
+
+// AddRuntimeRevision adds u to the "runtime_revision" field.
+func (m *LicenseEventMutation) AddRuntimeRevision(u int64) {
+	if m.addruntime_revision != nil {
+		*m.addruntime_revision += u
+	} else {
+		m.addruntime_revision = &u
+	}
+}
+
+// AddedRuntimeRevision returns the value that was added to the "runtime_revision" field in this mutation.
+func (m *LicenseEventMutation) AddedRuntimeRevision() (r int64, exists bool) {
+	v := m.addruntime_revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRuntimeRevision resets all changes to the "runtime_revision" field.
+func (m *LicenseEventMutation) ResetRuntimeRevision() {
+	m.runtime_revision = nil
+	m.addruntime_revision = nil
+}
+
+// SetAccepted sets the "accepted" field.
+func (m *LicenseEventMutation) SetAccepted(b bool) {
+	m.accepted = &b
+}
+
+// Accepted returns the value of the "accepted" field in the mutation.
+func (m *LicenseEventMutation) Accepted() (r bool, exists bool) {
+	v := m.accepted
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccepted returns the old "accepted" field's value of the LicenseEvent entity.
+// If the LicenseEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LicenseEventMutation) OldAccepted(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccepted is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccepted requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccepted: %w", err)
+	}
+	return oldValue.Accepted, nil
+}
+
+// ResetAccepted resets all changes to the "accepted" field.
+func (m *LicenseEventMutation) ResetAccepted() {
+	m.accepted = nil
+}
+
+// Where appends a list predicates to the LicenseEventMutation builder.
+func (m *LicenseEventMutation) Where(ps ...predicate.LicenseEvent) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the LicenseEventMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *LicenseEventMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.LicenseEvent, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *LicenseEventMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *LicenseEventMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (LicenseEvent).
+func (m *LicenseEventMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *LicenseEventMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.created_at != nil {
+		fields = append(fields, licenseevent.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, licenseevent.FieldUpdatedAt)
+	}
+	if m.action != nil {
+		fields = append(fields, licenseevent.FieldAction)
+	}
+	if m.reason != nil {
+		fields = append(fields, licenseevent.FieldReason)
+	}
+	if m.runtime_revision != nil {
+		fields = append(fields, licenseevent.FieldRuntimeRevision)
+	}
+	if m.accepted != nil {
+		fields = append(fields, licenseevent.FieldAccepted)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *LicenseEventMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case licenseevent.FieldCreatedAt:
+		return m.CreatedAt()
+	case licenseevent.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case licenseevent.FieldAction:
+		return m.Action()
+	case licenseevent.FieldReason:
+		return m.Reason()
+	case licenseevent.FieldRuntimeRevision:
+		return m.RuntimeRevision()
+	case licenseevent.FieldAccepted:
+		return m.Accepted()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *LicenseEventMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case licenseevent.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case licenseevent.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case licenseevent.FieldAction:
+		return m.OldAction(ctx)
+	case licenseevent.FieldReason:
+		return m.OldReason(ctx)
+	case licenseevent.FieldRuntimeRevision:
+		return m.OldRuntimeRevision(ctx)
+	case licenseevent.FieldAccepted:
+		return m.OldAccepted(ctx)
+	}
+	return nil, fmt.Errorf("unknown LicenseEvent field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *LicenseEventMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case licenseevent.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case licenseevent.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case licenseevent.FieldAction:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAction(v)
+		return nil
+	case licenseevent.FieldReason:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReason(v)
+		return nil
+	case licenseevent.FieldRuntimeRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRuntimeRevision(v)
+		return nil
+	case licenseevent.FieldAccepted:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccepted(v)
+		return nil
+	}
+	return fmt.Errorf("unknown LicenseEvent field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *LicenseEventMutation) AddedFields() []string {
+	var fields []string
+	if m.addruntime_revision != nil {
+		fields = append(fields, licenseevent.FieldRuntimeRevision)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *LicenseEventMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case licenseevent.FieldRuntimeRevision:
+		return m.AddedRuntimeRevision()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *LicenseEventMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case licenseevent.FieldRuntimeRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRuntimeRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown LicenseEvent numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *LicenseEventMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *LicenseEventMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *LicenseEventMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown LicenseEvent nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *LicenseEventMutation) ResetField(name string) error {
+	switch name {
+	case licenseevent.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case licenseevent.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case licenseevent.FieldAction:
+		m.ResetAction()
+		return nil
+	case licenseevent.FieldReason:
+		m.ResetReason()
+		return nil
+	case licenseevent.FieldRuntimeRevision:
+		m.ResetRuntimeRevision()
+		return nil
+	case licenseevent.FieldAccepted:
+		m.ResetAccepted()
+		return nil
+	}
+	return fmt.Errorf("unknown LicenseEvent field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *LicenseEventMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *LicenseEventMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *LicenseEventMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *LicenseEventMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *LicenseEventMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *LicenseEventMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *LicenseEventMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown LicenseEvent unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *LicenseEventMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown LicenseEvent edge %s", name)
+}
+
+// LicenseRuntimeMutation represents an operation that mutates the LicenseRuntime nodes in the graph.
+type LicenseRuntimeMutation struct {
+	config
+	op                    Op
+	typ                   string
+	id                    *uint64
+	created_at            *time.Time
+	updated_at            *time.Time
+	deployment_id         *string
+	credential_ciphertext *string
+	signed_grant          *[]byte
+	revision              *uint64
+	addrevision           *int64
+	binding_generation    *uint64
+	addbinding_generation *int64
+	license_id            *uint64
+	addlicense_id         *int64
+	last_trusted_at       *time.Time
+	last_checked_at       *time.Time
+	blocked_reason        *string
+	last_error            *string
+	clearedFields         map[string]struct{}
+	done                  bool
+	oldValue              func(context.Context) (*LicenseRuntime, error)
+	predicates            []predicate.LicenseRuntime
+}
+
+var _ ent.Mutation = (*LicenseRuntimeMutation)(nil)
+
+// licenseruntimeOption allows management of the mutation configuration using functional options.
+type licenseruntimeOption func(*LicenseRuntimeMutation)
+
+// newLicenseRuntimeMutation creates new mutation for the LicenseRuntime entity.
+func newLicenseRuntimeMutation(c config, op Op, opts ...licenseruntimeOption) *LicenseRuntimeMutation {
+	m := &LicenseRuntimeMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeLicenseRuntime,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withLicenseRuntimeID sets the ID field of the mutation.
+func withLicenseRuntimeID(id uint64) licenseruntimeOption {
+	return func(m *LicenseRuntimeMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *LicenseRuntime
+		)
+		m.oldValue = func(ctx context.Context) (*LicenseRuntime, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().LicenseRuntime.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withLicenseRuntime sets the old LicenseRuntime of the mutation.
+func withLicenseRuntime(node *LicenseRuntime) licenseruntimeOption {
+	return func(m *LicenseRuntimeMutation) {
+		m.oldValue = func(context.Context) (*LicenseRuntime, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m LicenseRuntimeMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m LicenseRuntimeMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of LicenseRuntime entities.
+func (m *LicenseRuntimeMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *LicenseRuntimeMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *LicenseRuntimeMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().LicenseRuntime.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *LicenseRuntimeMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *LicenseRuntimeMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the LicenseRuntime entity.
+// If the LicenseRuntime object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LicenseRuntimeMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *LicenseRuntimeMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *LicenseRuntimeMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *LicenseRuntimeMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the LicenseRuntime entity.
+// If the LicenseRuntime object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LicenseRuntimeMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *LicenseRuntimeMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetDeploymentID sets the "deployment_id" field.
+func (m *LicenseRuntimeMutation) SetDeploymentID(s string) {
+	m.deployment_id = &s
+}
+
+// DeploymentID returns the value of the "deployment_id" field in the mutation.
+func (m *LicenseRuntimeMutation) DeploymentID() (r string, exists bool) {
+	v := m.deployment_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeploymentID returns the old "deployment_id" field's value of the LicenseRuntime entity.
+// If the LicenseRuntime object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LicenseRuntimeMutation) OldDeploymentID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeploymentID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeploymentID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeploymentID: %w", err)
+	}
+	return oldValue.DeploymentID, nil
+}
+
+// ResetDeploymentID resets all changes to the "deployment_id" field.
+func (m *LicenseRuntimeMutation) ResetDeploymentID() {
+	m.deployment_id = nil
+}
+
+// SetCredentialCiphertext sets the "credential_ciphertext" field.
+func (m *LicenseRuntimeMutation) SetCredentialCiphertext(s string) {
+	m.credential_ciphertext = &s
+}
+
+// CredentialCiphertext returns the value of the "credential_ciphertext" field in the mutation.
+func (m *LicenseRuntimeMutation) CredentialCiphertext() (r string, exists bool) {
+	v := m.credential_ciphertext
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCredentialCiphertext returns the old "credential_ciphertext" field's value of the LicenseRuntime entity.
+// If the LicenseRuntime object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LicenseRuntimeMutation) OldCredentialCiphertext(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCredentialCiphertext is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCredentialCiphertext requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCredentialCiphertext: %w", err)
+	}
+	return oldValue.CredentialCiphertext, nil
+}
+
+// ResetCredentialCiphertext resets all changes to the "credential_ciphertext" field.
+func (m *LicenseRuntimeMutation) ResetCredentialCiphertext() {
+	m.credential_ciphertext = nil
+}
+
+// SetSignedGrant sets the "signed_grant" field.
+func (m *LicenseRuntimeMutation) SetSignedGrant(b []byte) {
+	m.signed_grant = &b
+}
+
+// SignedGrant returns the value of the "signed_grant" field in the mutation.
+func (m *LicenseRuntimeMutation) SignedGrant() (r []byte, exists bool) {
+	v := m.signed_grant
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSignedGrant returns the old "signed_grant" field's value of the LicenseRuntime entity.
+// If the LicenseRuntime object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LicenseRuntimeMutation) OldSignedGrant(ctx context.Context) (v []byte, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSignedGrant is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSignedGrant requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSignedGrant: %w", err)
+	}
+	return oldValue.SignedGrant, nil
+}
+
+// ClearSignedGrant clears the value of the "signed_grant" field.
+func (m *LicenseRuntimeMutation) ClearSignedGrant() {
+	m.signed_grant = nil
+	m.clearedFields[licenseruntime.FieldSignedGrant] = struct{}{}
+}
+
+// SignedGrantCleared returns if the "signed_grant" field was cleared in this mutation.
+func (m *LicenseRuntimeMutation) SignedGrantCleared() bool {
+	_, ok := m.clearedFields[licenseruntime.FieldSignedGrant]
+	return ok
+}
+
+// ResetSignedGrant resets all changes to the "signed_grant" field.
+func (m *LicenseRuntimeMutation) ResetSignedGrant() {
+	m.signed_grant = nil
+	delete(m.clearedFields, licenseruntime.FieldSignedGrant)
+}
+
+// SetRevision sets the "revision" field.
+func (m *LicenseRuntimeMutation) SetRevision(u uint64) {
+	m.revision = &u
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *LicenseRuntimeMutation) Revision() (r uint64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the LicenseRuntime entity.
+// If the LicenseRuntime object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LicenseRuntimeMutation) OldRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds u to the "revision" field.
+func (m *LicenseRuntimeMutation) AddRevision(u int64) {
+	if m.addrevision != nil {
+		*m.addrevision += u
+	} else {
+		m.addrevision = &u
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *LicenseRuntimeMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *LicenseRuntimeMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// SetBindingGeneration sets the "binding_generation" field.
+func (m *LicenseRuntimeMutation) SetBindingGeneration(u uint64) {
+	m.binding_generation = &u
+	m.addbinding_generation = nil
+}
+
+// BindingGeneration returns the value of the "binding_generation" field in the mutation.
+func (m *LicenseRuntimeMutation) BindingGeneration() (r uint64, exists bool) {
+	v := m.binding_generation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBindingGeneration returns the old "binding_generation" field's value of the LicenseRuntime entity.
+// If the LicenseRuntime object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LicenseRuntimeMutation) OldBindingGeneration(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBindingGeneration is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBindingGeneration requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBindingGeneration: %w", err)
+	}
+	return oldValue.BindingGeneration, nil
+}
+
+// AddBindingGeneration adds u to the "binding_generation" field.
+func (m *LicenseRuntimeMutation) AddBindingGeneration(u int64) {
+	if m.addbinding_generation != nil {
+		*m.addbinding_generation += u
+	} else {
+		m.addbinding_generation = &u
+	}
+}
+
+// AddedBindingGeneration returns the value that was added to the "binding_generation" field in this mutation.
+func (m *LicenseRuntimeMutation) AddedBindingGeneration() (r int64, exists bool) {
+	v := m.addbinding_generation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetBindingGeneration resets all changes to the "binding_generation" field.
+func (m *LicenseRuntimeMutation) ResetBindingGeneration() {
+	m.binding_generation = nil
+	m.addbinding_generation = nil
+}
+
+// SetLicenseID sets the "license_id" field.
+func (m *LicenseRuntimeMutation) SetLicenseID(u uint64) {
+	m.license_id = &u
+	m.addlicense_id = nil
+}
+
+// LicenseID returns the value of the "license_id" field in the mutation.
+func (m *LicenseRuntimeMutation) LicenseID() (r uint64, exists bool) {
+	v := m.license_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLicenseID returns the old "license_id" field's value of the LicenseRuntime entity.
+// If the LicenseRuntime object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LicenseRuntimeMutation) OldLicenseID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLicenseID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLicenseID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLicenseID: %w", err)
+	}
+	return oldValue.LicenseID, nil
+}
+
+// AddLicenseID adds u to the "license_id" field.
+func (m *LicenseRuntimeMutation) AddLicenseID(u int64) {
+	if m.addlicense_id != nil {
+		*m.addlicense_id += u
+	} else {
+		m.addlicense_id = &u
+	}
+}
+
+// AddedLicenseID returns the value that was added to the "license_id" field in this mutation.
+func (m *LicenseRuntimeMutation) AddedLicenseID() (r int64, exists bool) {
+	v := m.addlicense_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLicenseID resets all changes to the "license_id" field.
+func (m *LicenseRuntimeMutation) ResetLicenseID() {
+	m.license_id = nil
+	m.addlicense_id = nil
+}
+
+// SetLastTrustedAt sets the "last_trusted_at" field.
+func (m *LicenseRuntimeMutation) SetLastTrustedAt(t time.Time) {
+	m.last_trusted_at = &t
+}
+
+// LastTrustedAt returns the value of the "last_trusted_at" field in the mutation.
+func (m *LicenseRuntimeMutation) LastTrustedAt() (r time.Time, exists bool) {
+	v := m.last_trusted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastTrustedAt returns the old "last_trusted_at" field's value of the LicenseRuntime entity.
+// If the LicenseRuntime object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LicenseRuntimeMutation) OldLastTrustedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastTrustedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastTrustedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastTrustedAt: %w", err)
+	}
+	return oldValue.LastTrustedAt, nil
+}
+
+// ClearLastTrustedAt clears the value of the "last_trusted_at" field.
+func (m *LicenseRuntimeMutation) ClearLastTrustedAt() {
+	m.last_trusted_at = nil
+	m.clearedFields[licenseruntime.FieldLastTrustedAt] = struct{}{}
+}
+
+// LastTrustedAtCleared returns if the "last_trusted_at" field was cleared in this mutation.
+func (m *LicenseRuntimeMutation) LastTrustedAtCleared() bool {
+	_, ok := m.clearedFields[licenseruntime.FieldLastTrustedAt]
+	return ok
+}
+
+// ResetLastTrustedAt resets all changes to the "last_trusted_at" field.
+func (m *LicenseRuntimeMutation) ResetLastTrustedAt() {
+	m.last_trusted_at = nil
+	delete(m.clearedFields, licenseruntime.FieldLastTrustedAt)
+}
+
+// SetLastCheckedAt sets the "last_checked_at" field.
+func (m *LicenseRuntimeMutation) SetLastCheckedAt(t time.Time) {
+	m.last_checked_at = &t
+}
+
+// LastCheckedAt returns the value of the "last_checked_at" field in the mutation.
+func (m *LicenseRuntimeMutation) LastCheckedAt() (r time.Time, exists bool) {
+	v := m.last_checked_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastCheckedAt returns the old "last_checked_at" field's value of the LicenseRuntime entity.
+// If the LicenseRuntime object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LicenseRuntimeMutation) OldLastCheckedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastCheckedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastCheckedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastCheckedAt: %w", err)
+	}
+	return oldValue.LastCheckedAt, nil
+}
+
+// ClearLastCheckedAt clears the value of the "last_checked_at" field.
+func (m *LicenseRuntimeMutation) ClearLastCheckedAt() {
+	m.last_checked_at = nil
+	m.clearedFields[licenseruntime.FieldLastCheckedAt] = struct{}{}
+}
+
+// LastCheckedAtCleared returns if the "last_checked_at" field was cleared in this mutation.
+func (m *LicenseRuntimeMutation) LastCheckedAtCleared() bool {
+	_, ok := m.clearedFields[licenseruntime.FieldLastCheckedAt]
+	return ok
+}
+
+// ResetLastCheckedAt resets all changes to the "last_checked_at" field.
+func (m *LicenseRuntimeMutation) ResetLastCheckedAt() {
+	m.last_checked_at = nil
+	delete(m.clearedFields, licenseruntime.FieldLastCheckedAt)
+}
+
+// SetBlockedReason sets the "blocked_reason" field.
+func (m *LicenseRuntimeMutation) SetBlockedReason(s string) {
+	m.blocked_reason = &s
+}
+
+// BlockedReason returns the value of the "blocked_reason" field in the mutation.
+func (m *LicenseRuntimeMutation) BlockedReason() (r string, exists bool) {
+	v := m.blocked_reason
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBlockedReason returns the old "blocked_reason" field's value of the LicenseRuntime entity.
+// If the LicenseRuntime object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LicenseRuntimeMutation) OldBlockedReason(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBlockedReason is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBlockedReason requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBlockedReason: %w", err)
+	}
+	return oldValue.BlockedReason, nil
+}
+
+// ResetBlockedReason resets all changes to the "blocked_reason" field.
+func (m *LicenseRuntimeMutation) ResetBlockedReason() {
+	m.blocked_reason = nil
+}
+
+// SetLastError sets the "last_error" field.
+func (m *LicenseRuntimeMutation) SetLastError(s string) {
+	m.last_error = &s
+}
+
+// LastError returns the value of the "last_error" field in the mutation.
+func (m *LicenseRuntimeMutation) LastError() (r string, exists bool) {
+	v := m.last_error
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastError returns the old "last_error" field's value of the LicenseRuntime entity.
+// If the LicenseRuntime object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LicenseRuntimeMutation) OldLastError(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastError is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastError requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastError: %w", err)
+	}
+	return oldValue.LastError, nil
+}
+
+// ResetLastError resets all changes to the "last_error" field.
+func (m *LicenseRuntimeMutation) ResetLastError() {
+	m.last_error = nil
+}
+
+// Where appends a list predicates to the LicenseRuntimeMutation builder.
+func (m *LicenseRuntimeMutation) Where(ps ...predicate.LicenseRuntime) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the LicenseRuntimeMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *LicenseRuntimeMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.LicenseRuntime, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *LicenseRuntimeMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *LicenseRuntimeMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (LicenseRuntime).
+func (m *LicenseRuntimeMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *LicenseRuntimeMutation) Fields() []string {
+	fields := make([]string, 0, 12)
+	if m.created_at != nil {
+		fields = append(fields, licenseruntime.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, licenseruntime.FieldUpdatedAt)
+	}
+	if m.deployment_id != nil {
+		fields = append(fields, licenseruntime.FieldDeploymentID)
+	}
+	if m.credential_ciphertext != nil {
+		fields = append(fields, licenseruntime.FieldCredentialCiphertext)
+	}
+	if m.signed_grant != nil {
+		fields = append(fields, licenseruntime.FieldSignedGrant)
+	}
+	if m.revision != nil {
+		fields = append(fields, licenseruntime.FieldRevision)
+	}
+	if m.binding_generation != nil {
+		fields = append(fields, licenseruntime.FieldBindingGeneration)
+	}
+	if m.license_id != nil {
+		fields = append(fields, licenseruntime.FieldLicenseID)
+	}
+	if m.last_trusted_at != nil {
+		fields = append(fields, licenseruntime.FieldLastTrustedAt)
+	}
+	if m.last_checked_at != nil {
+		fields = append(fields, licenseruntime.FieldLastCheckedAt)
+	}
+	if m.blocked_reason != nil {
+		fields = append(fields, licenseruntime.FieldBlockedReason)
+	}
+	if m.last_error != nil {
+		fields = append(fields, licenseruntime.FieldLastError)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *LicenseRuntimeMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case licenseruntime.FieldCreatedAt:
+		return m.CreatedAt()
+	case licenseruntime.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case licenseruntime.FieldDeploymentID:
+		return m.DeploymentID()
+	case licenseruntime.FieldCredentialCiphertext:
+		return m.CredentialCiphertext()
+	case licenseruntime.FieldSignedGrant:
+		return m.SignedGrant()
+	case licenseruntime.FieldRevision:
+		return m.Revision()
+	case licenseruntime.FieldBindingGeneration:
+		return m.BindingGeneration()
+	case licenseruntime.FieldLicenseID:
+		return m.LicenseID()
+	case licenseruntime.FieldLastTrustedAt:
+		return m.LastTrustedAt()
+	case licenseruntime.FieldLastCheckedAt:
+		return m.LastCheckedAt()
+	case licenseruntime.FieldBlockedReason:
+		return m.BlockedReason()
+	case licenseruntime.FieldLastError:
+		return m.LastError()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *LicenseRuntimeMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case licenseruntime.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case licenseruntime.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case licenseruntime.FieldDeploymentID:
+		return m.OldDeploymentID(ctx)
+	case licenseruntime.FieldCredentialCiphertext:
+		return m.OldCredentialCiphertext(ctx)
+	case licenseruntime.FieldSignedGrant:
+		return m.OldSignedGrant(ctx)
+	case licenseruntime.FieldRevision:
+		return m.OldRevision(ctx)
+	case licenseruntime.FieldBindingGeneration:
+		return m.OldBindingGeneration(ctx)
+	case licenseruntime.FieldLicenseID:
+		return m.OldLicenseID(ctx)
+	case licenseruntime.FieldLastTrustedAt:
+		return m.OldLastTrustedAt(ctx)
+	case licenseruntime.FieldLastCheckedAt:
+		return m.OldLastCheckedAt(ctx)
+	case licenseruntime.FieldBlockedReason:
+		return m.OldBlockedReason(ctx)
+	case licenseruntime.FieldLastError:
+		return m.OldLastError(ctx)
+	}
+	return nil, fmt.Errorf("unknown LicenseRuntime field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *LicenseRuntimeMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case licenseruntime.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case licenseruntime.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case licenseruntime.FieldDeploymentID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeploymentID(v)
+		return nil
+	case licenseruntime.FieldCredentialCiphertext:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCredentialCiphertext(v)
+		return nil
+	case licenseruntime.FieldSignedGrant:
+		v, ok := value.([]byte)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSignedGrant(v)
+		return nil
+	case licenseruntime.FieldRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	case licenseruntime.FieldBindingGeneration:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBindingGeneration(v)
+		return nil
+	case licenseruntime.FieldLicenseID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLicenseID(v)
+		return nil
+	case licenseruntime.FieldLastTrustedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastTrustedAt(v)
+		return nil
+	case licenseruntime.FieldLastCheckedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastCheckedAt(v)
+		return nil
+	case licenseruntime.FieldBlockedReason:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBlockedReason(v)
+		return nil
+	case licenseruntime.FieldLastError:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastError(v)
+		return nil
+	}
+	return fmt.Errorf("unknown LicenseRuntime field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *LicenseRuntimeMutation) AddedFields() []string {
+	var fields []string
+	if m.addrevision != nil {
+		fields = append(fields, licenseruntime.FieldRevision)
+	}
+	if m.addbinding_generation != nil {
+		fields = append(fields, licenseruntime.FieldBindingGeneration)
+	}
+	if m.addlicense_id != nil {
+		fields = append(fields, licenseruntime.FieldLicenseID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *LicenseRuntimeMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case licenseruntime.FieldRevision:
+		return m.AddedRevision()
+	case licenseruntime.FieldBindingGeneration:
+		return m.AddedBindingGeneration()
+	case licenseruntime.FieldLicenseID:
+		return m.AddedLicenseID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *LicenseRuntimeMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case licenseruntime.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	case licenseruntime.FieldBindingGeneration:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddBindingGeneration(v)
+		return nil
+	case licenseruntime.FieldLicenseID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLicenseID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown LicenseRuntime numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *LicenseRuntimeMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(licenseruntime.FieldSignedGrant) {
+		fields = append(fields, licenseruntime.FieldSignedGrant)
+	}
+	if m.FieldCleared(licenseruntime.FieldLastTrustedAt) {
+		fields = append(fields, licenseruntime.FieldLastTrustedAt)
+	}
+	if m.FieldCleared(licenseruntime.FieldLastCheckedAt) {
+		fields = append(fields, licenseruntime.FieldLastCheckedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *LicenseRuntimeMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *LicenseRuntimeMutation) ClearField(name string) error {
+	switch name {
+	case licenseruntime.FieldSignedGrant:
+		m.ClearSignedGrant()
+		return nil
+	case licenseruntime.FieldLastTrustedAt:
+		m.ClearLastTrustedAt()
+		return nil
+	case licenseruntime.FieldLastCheckedAt:
+		m.ClearLastCheckedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown LicenseRuntime nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *LicenseRuntimeMutation) ResetField(name string) error {
+	switch name {
+	case licenseruntime.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case licenseruntime.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case licenseruntime.FieldDeploymentID:
+		m.ResetDeploymentID()
+		return nil
+	case licenseruntime.FieldCredentialCiphertext:
+		m.ResetCredentialCiphertext()
+		return nil
+	case licenseruntime.FieldSignedGrant:
+		m.ResetSignedGrant()
+		return nil
+	case licenseruntime.FieldRevision:
+		m.ResetRevision()
+		return nil
+	case licenseruntime.FieldBindingGeneration:
+		m.ResetBindingGeneration()
+		return nil
+	case licenseruntime.FieldLicenseID:
+		m.ResetLicenseID()
+		return nil
+	case licenseruntime.FieldLastTrustedAt:
+		m.ResetLastTrustedAt()
+		return nil
+	case licenseruntime.FieldLastCheckedAt:
+		m.ResetLastCheckedAt()
+		return nil
+	case licenseruntime.FieldBlockedReason:
+		m.ResetBlockedReason()
+		return nil
+	case licenseruntime.FieldLastError:
+		m.ResetLastError()
+		return nil
+	}
+	return fmt.Errorf("unknown LicenseRuntime field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *LicenseRuntimeMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *LicenseRuntimeMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *LicenseRuntimeMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *LicenseRuntimeMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *LicenseRuntimeMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *LicenseRuntimeMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *LicenseRuntimeMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown LicenseRuntime unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *LicenseRuntimeMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown LicenseRuntime edge %s", name)
 }
 
 // LoginAuditLogMutation represents an operation that mutates the LoginAuditLog nodes in the graph.
@@ -72035,31 +73765,34 @@ func (m *SysConfigMutation) ResetEdge(name string) error {
 // SystemTaskMutation represents an operation that mutates the SystemTask nodes in the graph.
 type SystemTaskMutation struct {
 	config
-	op                  Op
-	typ                 string
-	id                  *uint64
-	created_at          *time.Time
-	updated_at          *time.Time
-	idempotency_key     *string
-	name                *string
-	_type               *string
-	resource_type       *string
-	resource_id         *string
-	depends_on          *[]uint64
-	appenddepends_on    []uint64
-	priority            *int32
-	addpriority         *int32
-	started_at          *time.Time
-	cancel_requested_at *time.Time
-	failure_alert       *bool
-	failures            *int32
-	addfailures         *int32
-	clearedFields       map[string]struct{}
-	outbox              *uint64
-	clearedoutbox       bool
-	done                bool
-	oldValue            func(context.Context) (*SystemTask, error)
-	predicates          []predicate.SystemTask
+	op                          Op
+	typ                         string
+	id                          *uint64
+	created_at                  *time.Time
+	updated_at                  *time.Time
+	idempotency_key             *string
+	name                        *string
+	_type                       *string
+	resource_type               *string
+	resource_id                 *string
+	depends_on                  *[]uint64
+	appenddepends_on            []uint64
+	priority                    *int32
+	addpriority                 *int32
+	started_at                  *time.Time
+	cancel_requested_at         *time.Time
+	failure_alert               *bool
+	failures                    *int32
+	addfailures                 *int32
+	license_wait_started_at     *time.Time
+	license_wait_nanoseconds    *int64
+	addlicense_wait_nanoseconds *int64
+	clearedFields               map[string]struct{}
+	outbox                      *uint64
+	clearedoutbox               bool
+	done                        bool
+	oldValue                    func(context.Context) (*SystemTask, error)
+	predicates                  []predicate.SystemTask
 }
 
 var _ ent.Mutation = (*SystemTaskMutation)(nil)
@@ -72751,6 +74484,111 @@ func (m *SystemTaskMutation) ResetFailures() {
 	m.addfailures = nil
 }
 
+// SetLicenseWaitStartedAt sets the "license_wait_started_at" field.
+func (m *SystemTaskMutation) SetLicenseWaitStartedAt(t time.Time) {
+	m.license_wait_started_at = &t
+}
+
+// LicenseWaitStartedAt returns the value of the "license_wait_started_at" field in the mutation.
+func (m *SystemTaskMutation) LicenseWaitStartedAt() (r time.Time, exists bool) {
+	v := m.license_wait_started_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLicenseWaitStartedAt returns the old "license_wait_started_at" field's value of the SystemTask entity.
+// If the SystemTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SystemTaskMutation) OldLicenseWaitStartedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLicenseWaitStartedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLicenseWaitStartedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLicenseWaitStartedAt: %w", err)
+	}
+	return oldValue.LicenseWaitStartedAt, nil
+}
+
+// ClearLicenseWaitStartedAt clears the value of the "license_wait_started_at" field.
+func (m *SystemTaskMutation) ClearLicenseWaitStartedAt() {
+	m.license_wait_started_at = nil
+	m.clearedFields[systemtask.FieldLicenseWaitStartedAt] = struct{}{}
+}
+
+// LicenseWaitStartedAtCleared returns if the "license_wait_started_at" field was cleared in this mutation.
+func (m *SystemTaskMutation) LicenseWaitStartedAtCleared() bool {
+	_, ok := m.clearedFields[systemtask.FieldLicenseWaitStartedAt]
+	return ok
+}
+
+// ResetLicenseWaitStartedAt resets all changes to the "license_wait_started_at" field.
+func (m *SystemTaskMutation) ResetLicenseWaitStartedAt() {
+	m.license_wait_started_at = nil
+	delete(m.clearedFields, systemtask.FieldLicenseWaitStartedAt)
+}
+
+// SetLicenseWaitNanoseconds sets the "license_wait_nanoseconds" field.
+func (m *SystemTaskMutation) SetLicenseWaitNanoseconds(i int64) {
+	m.license_wait_nanoseconds = &i
+	m.addlicense_wait_nanoseconds = nil
+}
+
+// LicenseWaitNanoseconds returns the value of the "license_wait_nanoseconds" field in the mutation.
+func (m *SystemTaskMutation) LicenseWaitNanoseconds() (r int64, exists bool) {
+	v := m.license_wait_nanoseconds
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLicenseWaitNanoseconds returns the old "license_wait_nanoseconds" field's value of the SystemTask entity.
+// If the SystemTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SystemTaskMutation) OldLicenseWaitNanoseconds(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLicenseWaitNanoseconds is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLicenseWaitNanoseconds requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLicenseWaitNanoseconds: %w", err)
+	}
+	return oldValue.LicenseWaitNanoseconds, nil
+}
+
+// AddLicenseWaitNanoseconds adds i to the "license_wait_nanoseconds" field.
+func (m *SystemTaskMutation) AddLicenseWaitNanoseconds(i int64) {
+	if m.addlicense_wait_nanoseconds != nil {
+		*m.addlicense_wait_nanoseconds += i
+	} else {
+		m.addlicense_wait_nanoseconds = &i
+	}
+}
+
+// AddedLicenseWaitNanoseconds returns the value that was added to the "license_wait_nanoseconds" field in this mutation.
+func (m *SystemTaskMutation) AddedLicenseWaitNanoseconds() (r int64, exists bool) {
+	v := m.addlicense_wait_nanoseconds
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLicenseWaitNanoseconds resets all changes to the "license_wait_nanoseconds" field.
+func (m *SystemTaskMutation) ResetLicenseWaitNanoseconds() {
+	m.license_wait_nanoseconds = nil
+	m.addlicense_wait_nanoseconds = nil
+}
+
 // ClearOutbox clears the "outbox" edge to the Outbox entity.
 func (m *SystemTaskMutation) ClearOutbox() {
 	m.clearedoutbox = true
@@ -72812,7 +74650,7 @@ func (m *SystemTaskMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SystemTaskMutation) Fields() []string {
-	fields := make([]string, 0, 14)
+	fields := make([]string, 0, 16)
 	if m.created_at != nil {
 		fields = append(fields, systemtask.FieldCreatedAt)
 	}
@@ -72855,6 +74693,12 @@ func (m *SystemTaskMutation) Fields() []string {
 	if m.failures != nil {
 		fields = append(fields, systemtask.FieldFailures)
 	}
+	if m.license_wait_started_at != nil {
+		fields = append(fields, systemtask.FieldLicenseWaitStartedAt)
+	}
+	if m.license_wait_nanoseconds != nil {
+		fields = append(fields, systemtask.FieldLicenseWaitNanoseconds)
+	}
 	return fields
 }
 
@@ -72891,6 +74735,10 @@ func (m *SystemTaskMutation) Field(name string) (ent.Value, bool) {
 		return m.FailureAlert()
 	case systemtask.FieldFailures:
 		return m.Failures()
+	case systemtask.FieldLicenseWaitStartedAt:
+		return m.LicenseWaitStartedAt()
+	case systemtask.FieldLicenseWaitNanoseconds:
+		return m.LicenseWaitNanoseconds()
 	}
 	return nil, false
 }
@@ -72928,6 +74776,10 @@ func (m *SystemTaskMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldFailureAlert(ctx)
 	case systemtask.FieldFailures:
 		return m.OldFailures(ctx)
+	case systemtask.FieldLicenseWaitStartedAt:
+		return m.OldLicenseWaitStartedAt(ctx)
+	case systemtask.FieldLicenseWaitNanoseconds:
+		return m.OldLicenseWaitNanoseconds(ctx)
 	}
 	return nil, fmt.Errorf("unknown SystemTask field %s", name)
 }
@@ -73035,6 +74887,20 @@ func (m *SystemTaskMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetFailures(v)
 		return nil
+	case systemtask.FieldLicenseWaitStartedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLicenseWaitStartedAt(v)
+		return nil
+	case systemtask.FieldLicenseWaitNanoseconds:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLicenseWaitNanoseconds(v)
+		return nil
 	}
 	return fmt.Errorf("unknown SystemTask field %s", name)
 }
@@ -73049,6 +74915,9 @@ func (m *SystemTaskMutation) AddedFields() []string {
 	if m.addfailures != nil {
 		fields = append(fields, systemtask.FieldFailures)
 	}
+	if m.addlicense_wait_nanoseconds != nil {
+		fields = append(fields, systemtask.FieldLicenseWaitNanoseconds)
+	}
 	return fields
 }
 
@@ -73061,6 +74930,8 @@ func (m *SystemTaskMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedPriority()
 	case systemtask.FieldFailures:
 		return m.AddedFailures()
+	case systemtask.FieldLicenseWaitNanoseconds:
+		return m.AddedLicenseWaitNanoseconds()
 	}
 	return nil, false
 }
@@ -73084,6 +74955,13 @@ func (m *SystemTaskMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddFailures(v)
 		return nil
+	case systemtask.FieldLicenseWaitNanoseconds:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLicenseWaitNanoseconds(v)
+		return nil
 	}
 	return fmt.Errorf("unknown SystemTask numeric field %s", name)
 }
@@ -73097,6 +74975,9 @@ func (m *SystemTaskMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(systemtask.FieldCancelRequestedAt) {
 		fields = append(fields, systemtask.FieldCancelRequestedAt)
+	}
+	if m.FieldCleared(systemtask.FieldLicenseWaitStartedAt) {
+		fields = append(fields, systemtask.FieldLicenseWaitStartedAt)
 	}
 	return fields
 }
@@ -73117,6 +74998,9 @@ func (m *SystemTaskMutation) ClearField(name string) error {
 		return nil
 	case systemtask.FieldCancelRequestedAt:
 		m.ClearCancelRequestedAt()
+		return nil
+	case systemtask.FieldLicenseWaitStartedAt:
+		m.ClearLicenseWaitStartedAt()
 		return nil
 	}
 	return fmt.Errorf("unknown SystemTask nullable field %s", name)
@@ -73167,6 +75051,12 @@ func (m *SystemTaskMutation) ResetField(name string) error {
 		return nil
 	case systemtask.FieldFailures:
 		m.ResetFailures()
+		return nil
+	case systemtask.FieldLicenseWaitStartedAt:
+		m.ResetLicenseWaitStartedAt()
+		return nil
+	case systemtask.FieldLicenseWaitNanoseconds:
+		m.ResetLicenseWaitNanoseconds()
 		return nil
 	}
 	return fmt.Errorf("unknown SystemTask field %s", name)

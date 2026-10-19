@@ -24,6 +24,7 @@ export default defineConfig({
         '**/m2-permissions.spec.ts',
         '**/m2-system.spec.ts',
         '**/m2-tasks.spec.ts',
+        '**/m2-license.spec.ts',
       ],
       use: {
         ...devices['Desktop Chrome'],
@@ -44,6 +45,9 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         baseURL: 'https://127.0.0.1:7790/',
+        // Keep browser download authorization separate from the real master's loopback binding.
+        // Only this isolated fixture trusts loopback proxy headers; individual source-IP cases override it.
+        extraHTTPHeaders: { 'X-Forwarded-For': '192.0.2.201' },
         ignoreHTTPSErrors: true,
       },
     },

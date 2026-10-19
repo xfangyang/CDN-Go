@@ -28,7 +28,7 @@ func TestM205MigrationPreservesExistingOutbox(t *testing.T) {
 	entries, err := fs.ReadDir(migrations.Files, ".")
 	require.NoError(t, err)
 	for _, entry := range entries {
-		if !strings.HasSuffix(entry.Name(), ".sql") || strings.HasPrefix(entry.Name(), "0005_") {
+		if !strings.HasSuffix(entry.Name(), ".sql") || entry.Name() >= "0005_" {
 			continue
 		}
 		raw, e := fs.ReadFile(migrations.Files, entry.Name())

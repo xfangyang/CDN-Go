@@ -179,6 +179,34 @@ func (_c *SystemTaskCreate) SetNillableFailures(v *int32) *SystemTaskCreate {
 	return _c
 }
 
+// SetLicenseWaitStartedAt sets the "license_wait_started_at" field.
+func (_c *SystemTaskCreate) SetLicenseWaitStartedAt(v time.Time) *SystemTaskCreate {
+	_c.mutation.SetLicenseWaitStartedAt(v)
+	return _c
+}
+
+// SetNillableLicenseWaitStartedAt sets the "license_wait_started_at" field if the given value is not nil.
+func (_c *SystemTaskCreate) SetNillableLicenseWaitStartedAt(v *time.Time) *SystemTaskCreate {
+	if v != nil {
+		_c.SetLicenseWaitStartedAt(*v)
+	}
+	return _c
+}
+
+// SetLicenseWaitNanoseconds sets the "license_wait_nanoseconds" field.
+func (_c *SystemTaskCreate) SetLicenseWaitNanoseconds(v int64) *SystemTaskCreate {
+	_c.mutation.SetLicenseWaitNanoseconds(v)
+	return _c
+}
+
+// SetNillableLicenseWaitNanoseconds sets the "license_wait_nanoseconds" field if the given value is not nil.
+func (_c *SystemTaskCreate) SetNillableLicenseWaitNanoseconds(v *int64) *SystemTaskCreate {
+	if v != nil {
+		_c.SetLicenseWaitNanoseconds(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *SystemTaskCreate) SetID(v uint64) *SystemTaskCreate {
 	_c.mutation.SetID(v)
@@ -257,6 +285,10 @@ func (_c *SystemTaskCreate) defaults() {
 		v := systemtask.DefaultFailures
 		_c.mutation.SetFailures(v)
 	}
+	if _, ok := _c.mutation.LicenseWaitNanoseconds(); !ok {
+		v := systemtask.DefaultLicenseWaitNanoseconds
+		_c.mutation.SetLicenseWaitNanoseconds(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -311,6 +343,14 @@ func (_c *SystemTaskCreate) check() error {
 	}
 	if _, ok := _c.mutation.Failures(); !ok {
 		return &ValidationError{Name: "failures", err: errors.New(`ent: missing required field "SystemTask.failures"`)}
+	}
+	if _, ok := _c.mutation.LicenseWaitNanoseconds(); !ok {
+		return &ValidationError{Name: "license_wait_nanoseconds", err: errors.New(`ent: missing required field "SystemTask.license_wait_nanoseconds"`)}
+	}
+	if v, ok := _c.mutation.LicenseWaitNanoseconds(); ok {
+		if err := systemtask.LicenseWaitNanosecondsValidator(v); err != nil {
+			return &ValidationError{Name: "license_wait_nanoseconds", err: fmt.Errorf(`ent: validator failed for field "SystemTask.license_wait_nanoseconds": %w`, err)}
+		}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := systemtask.IDValidator(v); err != nil {
@@ -404,6 +444,14 @@ func (_c *SystemTaskCreate) createSpec() (*SystemTask, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Failures(); ok {
 		_spec.SetField(systemtask.FieldFailures, field.TypeInt32, value)
 		_node.Failures = value
+	}
+	if value, ok := _c.mutation.LicenseWaitStartedAt(); ok {
+		_spec.SetField(systemtask.FieldLicenseWaitStartedAt, field.TypeTime, value)
+		_node.LicenseWaitStartedAt = &value
+	}
+	if value, ok := _c.mutation.LicenseWaitNanoseconds(); ok {
+		_spec.SetField(systemtask.FieldLicenseWaitNanoseconds, field.TypeInt64, value)
+		_node.LicenseWaitNanoseconds = value
 	}
 	if nodes := _c.mutation.OutboxIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -651,6 +699,42 @@ func (u *SystemTaskUpsert) UpdateFailures() *SystemTaskUpsert {
 // AddFailures adds v to the "failures" field.
 func (u *SystemTaskUpsert) AddFailures(v int32) *SystemTaskUpsert {
 	u.Add(systemtask.FieldFailures, v)
+	return u
+}
+
+// SetLicenseWaitStartedAt sets the "license_wait_started_at" field.
+func (u *SystemTaskUpsert) SetLicenseWaitStartedAt(v time.Time) *SystemTaskUpsert {
+	u.Set(systemtask.FieldLicenseWaitStartedAt, v)
+	return u
+}
+
+// UpdateLicenseWaitStartedAt sets the "license_wait_started_at" field to the value that was provided on create.
+func (u *SystemTaskUpsert) UpdateLicenseWaitStartedAt() *SystemTaskUpsert {
+	u.SetExcluded(systemtask.FieldLicenseWaitStartedAt)
+	return u
+}
+
+// ClearLicenseWaitStartedAt clears the value of the "license_wait_started_at" field.
+func (u *SystemTaskUpsert) ClearLicenseWaitStartedAt() *SystemTaskUpsert {
+	u.SetNull(systemtask.FieldLicenseWaitStartedAt)
+	return u
+}
+
+// SetLicenseWaitNanoseconds sets the "license_wait_nanoseconds" field.
+func (u *SystemTaskUpsert) SetLicenseWaitNanoseconds(v int64) *SystemTaskUpsert {
+	u.Set(systemtask.FieldLicenseWaitNanoseconds, v)
+	return u
+}
+
+// UpdateLicenseWaitNanoseconds sets the "license_wait_nanoseconds" field to the value that was provided on create.
+func (u *SystemTaskUpsert) UpdateLicenseWaitNanoseconds() *SystemTaskUpsert {
+	u.SetExcluded(systemtask.FieldLicenseWaitNanoseconds)
+	return u
+}
+
+// AddLicenseWaitNanoseconds adds v to the "license_wait_nanoseconds" field.
+func (u *SystemTaskUpsert) AddLicenseWaitNanoseconds(v int64) *SystemTaskUpsert {
+	u.Add(systemtask.FieldLicenseWaitNanoseconds, v)
 	return u
 }
 
@@ -912,6 +996,48 @@ func (u *SystemTaskUpsertOne) AddFailures(v int32) *SystemTaskUpsertOne {
 func (u *SystemTaskUpsertOne) UpdateFailures() *SystemTaskUpsertOne {
 	return u.Update(func(s *SystemTaskUpsert) {
 		s.UpdateFailures()
+	})
+}
+
+// SetLicenseWaitStartedAt sets the "license_wait_started_at" field.
+func (u *SystemTaskUpsertOne) SetLicenseWaitStartedAt(v time.Time) *SystemTaskUpsertOne {
+	return u.Update(func(s *SystemTaskUpsert) {
+		s.SetLicenseWaitStartedAt(v)
+	})
+}
+
+// UpdateLicenseWaitStartedAt sets the "license_wait_started_at" field to the value that was provided on create.
+func (u *SystemTaskUpsertOne) UpdateLicenseWaitStartedAt() *SystemTaskUpsertOne {
+	return u.Update(func(s *SystemTaskUpsert) {
+		s.UpdateLicenseWaitStartedAt()
+	})
+}
+
+// ClearLicenseWaitStartedAt clears the value of the "license_wait_started_at" field.
+func (u *SystemTaskUpsertOne) ClearLicenseWaitStartedAt() *SystemTaskUpsertOne {
+	return u.Update(func(s *SystemTaskUpsert) {
+		s.ClearLicenseWaitStartedAt()
+	})
+}
+
+// SetLicenseWaitNanoseconds sets the "license_wait_nanoseconds" field.
+func (u *SystemTaskUpsertOne) SetLicenseWaitNanoseconds(v int64) *SystemTaskUpsertOne {
+	return u.Update(func(s *SystemTaskUpsert) {
+		s.SetLicenseWaitNanoseconds(v)
+	})
+}
+
+// AddLicenseWaitNanoseconds adds v to the "license_wait_nanoseconds" field.
+func (u *SystemTaskUpsertOne) AddLicenseWaitNanoseconds(v int64) *SystemTaskUpsertOne {
+	return u.Update(func(s *SystemTaskUpsert) {
+		s.AddLicenseWaitNanoseconds(v)
+	})
+}
+
+// UpdateLicenseWaitNanoseconds sets the "license_wait_nanoseconds" field to the value that was provided on create.
+func (u *SystemTaskUpsertOne) UpdateLicenseWaitNanoseconds() *SystemTaskUpsertOne {
+	return u.Update(func(s *SystemTaskUpsert) {
+		s.UpdateLicenseWaitNanoseconds()
 	})
 }
 
@@ -1339,6 +1465,48 @@ func (u *SystemTaskUpsertBulk) AddFailures(v int32) *SystemTaskUpsertBulk {
 func (u *SystemTaskUpsertBulk) UpdateFailures() *SystemTaskUpsertBulk {
 	return u.Update(func(s *SystemTaskUpsert) {
 		s.UpdateFailures()
+	})
+}
+
+// SetLicenseWaitStartedAt sets the "license_wait_started_at" field.
+func (u *SystemTaskUpsertBulk) SetLicenseWaitStartedAt(v time.Time) *SystemTaskUpsertBulk {
+	return u.Update(func(s *SystemTaskUpsert) {
+		s.SetLicenseWaitStartedAt(v)
+	})
+}
+
+// UpdateLicenseWaitStartedAt sets the "license_wait_started_at" field to the value that was provided on create.
+func (u *SystemTaskUpsertBulk) UpdateLicenseWaitStartedAt() *SystemTaskUpsertBulk {
+	return u.Update(func(s *SystemTaskUpsert) {
+		s.UpdateLicenseWaitStartedAt()
+	})
+}
+
+// ClearLicenseWaitStartedAt clears the value of the "license_wait_started_at" field.
+func (u *SystemTaskUpsertBulk) ClearLicenseWaitStartedAt() *SystemTaskUpsertBulk {
+	return u.Update(func(s *SystemTaskUpsert) {
+		s.ClearLicenseWaitStartedAt()
+	})
+}
+
+// SetLicenseWaitNanoseconds sets the "license_wait_nanoseconds" field.
+func (u *SystemTaskUpsertBulk) SetLicenseWaitNanoseconds(v int64) *SystemTaskUpsertBulk {
+	return u.Update(func(s *SystemTaskUpsert) {
+		s.SetLicenseWaitNanoseconds(v)
+	})
+}
+
+// AddLicenseWaitNanoseconds adds v to the "license_wait_nanoseconds" field.
+func (u *SystemTaskUpsertBulk) AddLicenseWaitNanoseconds(v int64) *SystemTaskUpsertBulk {
+	return u.Update(func(s *SystemTaskUpsert) {
+		s.AddLicenseWaitNanoseconds(v)
+	})
+}
+
+// UpdateLicenseWaitNanoseconds sets the "license_wait_nanoseconds" field to the value that was provided on create.
+func (u *SystemTaskUpsertBulk) UpdateLicenseWaitNanoseconds() *SystemTaskUpsertBulk {
+	return u.Update(func(s *SystemTaskUpsert) {
+		s.UpdateLicenseWaitNanoseconds()
 	})
 }
 

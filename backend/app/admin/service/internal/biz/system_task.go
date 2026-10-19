@@ -16,6 +16,7 @@ type TaskOptions struct {
 	FailureAlert                   bool
 }
 type TaskJob struct {
+	Recovery     bool
 	ID, Revision uint64
 	Kind         string
 	Attempts     int32

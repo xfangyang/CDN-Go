@@ -16,6 +16,7 @@ import (
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
+	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data"
 	"cdn-go/app/admin/service/internal/service"
 
@@ -46,6 +47,7 @@ func NewRestMiddleware(
 	permissionAuditLogRepo *data.PermissionAuditLogRepo,
 	dataAccessAuditLogRepo *data.DataAccessAuditLogRepo,
 	policyEvaluationLogRepo *data.PolicyEvaluationLogRepo,
+	licenseCheckers ...biz.LicenseChecker,
 ) []middleware.Middleware {
 	var ms []middleware.Middleware
 	// recovery 必须置于链首：任何中间件/handler 的 panic（如审计日志解析畸形 JWT）
@@ -74,10 +76,7 @@ func NewRestMiddleware(
 		}),
 	))
 
-	// 输入校验：对所有 RPC（含公开的 login/refresh/MFA）调用生成代码的
-	// Validate()。放 selector 外，公开路由也必须校验入参。
-	// 当前业务 proto 尚未补 (validate.rules)，多数 Validate() 返回 nil；补规则后再生效。
-	ms = append(ms, validate.Validator(), idempotencyMiddleware.Server())
+	ms = append(ms, idempotencyMiddleware.Server())
 
 	// R-AUTH-06：公开例外来自显式登记 / Authentication exemptions come only from the explicit route
 	// declaration. A missing declaration fails closed even before bootstrap checks.
@@ -85,6 +84,11 @@ func NewRestMiddleware(
 
 	ms = append(ms, routeAuthorizationMiddleware(registry, accessTokenChecker, tenantAccessChecker, newEvalLoggingEngine(authorizer.Engine(), policyEvaluationLogRepo)))
 
+	if len(licenseCheckers) == 1 {
+		ms = append(ms, LicenseMiddleware(registry, licenseCheckers[0]))
+	}
+	// Validate every RPC, including public recovery routes, after authentication/authorization and the license gate.
+	ms = append(ms, validate.Validator())
 	return ms
 }
 
@@ -320,6 +324,8 @@ func registerAdminRoutes(srv *http.Server, services RestServices) {
 	adminV1.RegisterNotificationRuleServiceHTTPServer(srv, services.notificationRuleService)
 	adminV1.RegisterAccessKeyServiceHTTPServer(srv, services.accessKeyService)
 	adminV1.RegisterConfigServiceHTTPServer(srv, services.configService)
+	cdnAdminV1.RegisterMasterLicenseServiceHTTPServer(srv, services.accounts.License)
+	cdnUserV1.RegisterLicenseModeServiceHTTPServer(srv, services.accounts.UserLicense)
 	cdnAdminV1.RegisterAccountSecurityServiceHTTPServer(srv, services.accounts.Initial)
 	cdnUserV1.RegisterUserAuthServiceHTTPServer(srv, services.accounts.Authentication)
 	cdnUserV1.RegisterUserAccountServiceHTTPServer(srv, services.accounts.Account)
@@ -340,6 +346,8 @@ func registerAdminRoutes(srv *http.Server, services RestServices) {
 
 // AccountServices keeps the user BFF separate while sharing the master process. / 双门户只共享内核。
 type AccountServices struct {
+	License        *service.MasterLicenseService
+	UserLicense    *service.UserLicenseModeService
 	System         SystemServices
 	Initial        *service.InitialPasswordService
 	Authentication *service.UserAuthService

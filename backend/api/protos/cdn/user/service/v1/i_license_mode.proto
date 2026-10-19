@@ -1,0 +1,8 @@
+syntax = "proto3";
+package cdn.user.service.v1;
+import "cdn/service/v1/license_runtime.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+service LicenseModeService {
+  rpc Mode(google.protobuf.Empty) returns (cdn.service.v1.MasterLicenseMode) { option (google.api.http) = {get: "/api/user/v1/license-mode"}; }
+}

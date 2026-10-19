@@ -6,12 +6,14 @@ import (
 	"bufio"
 	"bytes"
 	"cdn-go/internal/testsmtp"
+	keycrypto "cdn-go/pkg/crypto"
 	"context"
 	"crypto/ed25519"
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/tls"
 	"crypto/x509"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"encoding/pem"
@@ -50,6 +52,11 @@ type child struct {
 }
 
 type fixture struct {
+	licenseDSN                       string
+	masterLicenseKey                 ed25519.PrivateKey
+	masterSecrets                    *keycrypto.Keyring
+	licenseRoots                     *x509.CertPool
+	masterActivationCode             string
 	root, temp, runID, lock, runtime string
 	binaryDir                        string
 	masterInitialFile                string
@@ -186,6 +193,9 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 	if err = f.bootstrapMasterPassword(ctx, apiURL, deps.redisAddr); err != nil {
 		return err
 	}
+	if err = f.seedMasterLicense(ctx, deps.dsn); err != nil {
+		return err
+	}
 	if err = seedMasterBrowserAccounts(ctx, deps.dsn); err != nil {
 		return err
 	}
@@ -204,11 +214,13 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 		"userCaptchaPrefix": strings.TrimSuffix(strings.TrimSuffix(key, captchaID), ":captcha:") + ":user:captcha:",
 		"username":          "admin", "password": fakePassword, "apiURL": apiURL,
 		"sseURL": apiURL + "/events", "licenseURL": "https://127.0.0.1:7790/",
-		"binaryDirectory":   f.binaryDir,
-		"sellerInitialFile": filepath.Join(f.temp, "license-test-only-initial.txt"),
-		"smtpFile":          filepath.Join(f.temp, "test-only-mails.json"),
-		"masterSMTPAddress": f.smtp.Addr(),
-		"masterTLSURL":      "https://127.0.0.1:7794/",
+		"masterActivationCode": f.masterActivationCode,
+		"postgresContainer":    f.containers[0],
+		"binaryDirectory":      f.binaryDir,
+		"sellerInitialFile":    filepath.Join(f.temp, "license-test-only-initial.txt"),
+		"smtpFile":             filepath.Join(f.temp, "test-only-mails.json"),
+		"masterSMTPAddress":    f.smtp.Addr(),
+		"masterTLSURL":         "https://127.0.0.1:7794/",
 	})
 	if err != nil {
 		return err
@@ -247,6 +259,11 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 
 // M0-08：只将内嵌资源的程序复制到空运行目录，不复制任何前端文件。 / Copy only programs with embedded assets into an empty working directory, without frontend files.
 func (f *fixture) prepareBinaries(ctx context.Context) error {
+	_, key, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		return err
+	}
+	f.masterLicenseKey = key
 	fmt.Println("E2E: building Linux amd64 delivery binaries with embedded production portals")
 	if err := f.buildCommand(ctx, "make", "build"); err != nil {
 		return err
@@ -273,7 +290,7 @@ func (f *fixture) prepareBinaries(ctx context.Context) error {
 
 func (f *fixture) buildCommand(ctx context.Context, command string, args ...string) error {
 	build := exec.CommandContext(ctx, command, args...)
-	build.Dir, build.Env = f.root, cleanEnvironment()
+	build.Dir, build.Env = f.root, append(cleanEnvironment(), "CDN_LICENSE_VERIFY_KEY="+base64.RawURLEncoding.EncodeToString(f.masterLicenseKey.Public().(ed25519.PublicKey)))
 	build.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	build.Cancel = func() error { return syscall.Kill(-build.Process.Pid, syscall.SIGKILL) }
 	build.WaitDelay = 8 * time.Second
@@ -301,12 +318,13 @@ func copyBinary(source, destination string) (err error) {
 // M0-08：授权中心独立数据库；两种任务进程均没有门户监听。 / License uses a separate database; neither task process serves a portal.
 func (f *fixture) startProductionProcesses(ctx context.Context, deps dependencies, env []string) error {
 	licenseDSN, err := createLicenseDatabase(ctx, deps.dsn)
+	f.licenseDSN = licenseDSN
 	if err != nil {
 		return err
 	}
 	licenseConfig := filepath.Join(f.temp, "license-configs")
 	licenseTLSDir := filepath.Join(f.temp, "license-tls")
-	roots, err := writeLicenseTLS(licenseTLSDir)
+	roots := f.licenseRoots
 	if err != nil {
 		return err
 	}
@@ -325,10 +343,7 @@ func (f *fixture) startProductionProcesses(ctx context.Context, deps dependencie
 	if err = os.WriteFile(keyFile, keyJSON, 0600); err != nil {
 		return err
 	}
-	_, signingKey, err := ed25519.GenerateKey(rand.Reader)
-	if err != nil {
-		return err
-	}
+	signingKey := f.masterLicenseKey
 	der, err := x509.MarshalPKCS8PrivateKey(signingKey)
 	if err != nil {
 		return err
@@ -382,6 +397,9 @@ func (f *fixture) startProductionProcesses(ctx context.Context, deps dependencie
 		return err
 	}
 	if err = seedLicenseBrowserStore(ctx, licenseDSN, f.smtp.Addr()); err != nil {
+		return err
+	}
+	if err = f.activateMasterFixture(ctx, deps.dsn, licenseDSN); err != nil {
 		return err
 	}
 	masterTLSConfig := filepath.Join(f.temp, "master-tls-configs")
@@ -609,7 +627,10 @@ func (f *fixture) writeMasterConfig(dir, dsn, redisAddress, restAddress, sseAddr
 	if err := os.MkdirAll(storage, 0700); err != nil {
 		return err
 	}
-	config := fmt.Sprintf(`server:
+	config := fmt.Sprintf(`license:
+  center_url: https://127.0.0.1:7790
+  timeout_seconds: 5
+server:
   rest:
     addr: %q
     timeout: 10s

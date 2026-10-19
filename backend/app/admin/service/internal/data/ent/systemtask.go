@@ -47,6 +47,10 @@ type SystemTask struct {
 	FailureAlert bool `json:"failure_alert,omitempty"`
 	// Failures holds the value of the "failures" field.
 	Failures int32 `json:"failures,omitempty"`
+	// LicenseWaitStartedAt holds the value of the "license_wait_started_at" field.
+	LicenseWaitStartedAt *time.Time `json:"license_wait_started_at,omitempty"`
+	// LicenseWaitNanoseconds holds the value of the "license_wait_nanoseconds" field.
+	LicenseWaitNanoseconds int64 `json:"license_wait_nanoseconds,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the SystemTaskQuery when eager-loading is set.
 	Edges        SystemTaskEdges `json:"edges"`
@@ -82,11 +86,11 @@ func (*SystemTask) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case systemtask.FieldFailureAlert:
 			values[i] = new(sql.NullBool)
-		case systemtask.FieldID, systemtask.FieldOutboxID, systemtask.FieldPriority, systemtask.FieldFailures:
+		case systemtask.FieldID, systemtask.FieldOutboxID, systemtask.FieldPriority, systemtask.FieldFailures, systemtask.FieldLicenseWaitNanoseconds:
 			values[i] = new(sql.NullInt64)
 		case systemtask.FieldIdempotencyKey, systemtask.FieldName, systemtask.FieldType, systemtask.FieldResourceType, systemtask.FieldResourceID:
 			values[i] = new(sql.NullString)
-		case systemtask.FieldCreatedAt, systemtask.FieldUpdatedAt, systemtask.FieldStartedAt, systemtask.FieldCancelRequestedAt:
+		case systemtask.FieldCreatedAt, systemtask.FieldUpdatedAt, systemtask.FieldStartedAt, systemtask.FieldCancelRequestedAt, systemtask.FieldLicenseWaitStartedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -197,6 +201,19 @@ func (_m *SystemTask) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Failures = int32(value.Int64)
 			}
+		case systemtask.FieldLicenseWaitStartedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field license_wait_started_at", values[i])
+			} else if value.Valid {
+				_m.LicenseWaitStartedAt = new(time.Time)
+				*_m.LicenseWaitStartedAt = value.Time
+			}
+		case systemtask.FieldLicenseWaitNanoseconds:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field license_wait_nanoseconds", values[i])
+			} else if value.Valid {
+				_m.LicenseWaitNanoseconds = value.Int64
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -283,6 +300,14 @@ func (_m *SystemTask) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("failures=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Failures))
+	builder.WriteString(", ")
+	if v := _m.LicenseWaitStartedAt; v != nil {
+		builder.WriteString("license_wait_started_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	builder.WriteString("license_wait_nanoseconds=")
+	builder.WriteString(fmt.Sprintf("%v", _m.LicenseWaitNanoseconds))
 	builder.WriteByte(')')
 	return builder.String()
 }

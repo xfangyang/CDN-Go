@@ -62,12 +62,12 @@ func TestM203RolePolicyRequiresReviewedRoutes_R_AUTH_06(t *testing.T) {
 		{"cdn:account:view", routepolicy.PortalAdmin},
 		{"user:view", routepolicy.PortalUser},
 	} {
-		registry, err := routepolicy.New([]routepolicy.Route{{Method: "GET", Path: "/test-only", Operation: "test/Read", Permission: row.code, Portal: row.portal}})
+		registry, err := routepolicy.New([]routepolicy.Route{{Method: "GET", Path: "/test-only", Operation: "test/Read", Permission: row.code, Portal: row.portal, License: routepolicy.LicenseRead}})
 		require.NoError(t, err)
 		_, err = BuiltinRolePermissions(registry)
 		require.Error(t, err)
 	}
-	registry, err := routepolicy.New([]routepolicy.Route{{Method: "GET", Path: "/test-only", Operation: "test/Read", Permission: "cdn:customer:view", Portal: routepolicy.PortalAdmin}})
+	registry, err := routepolicy.New([]routepolicy.Route{{Method: "GET", Path: "/test-only", Operation: "test/Read", Permission: "cdn:customer:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead}})
 	require.NoError(t, err)
 	matrix, err := BuiltinRolePermissions(registry)
 	require.NoError(t, err)

@@ -4,6 +4,7 @@ import (
 	admin "cdn-go/api/gen/go/cdn/admin/service/v1"
 	pb "cdn-go/api/gen/go/cdn/service/v1"
 	user "cdn-go/api/gen/go/cdn/user/service/v1"
+	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data"
 	"context"
 	paging "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
@@ -26,6 +27,7 @@ func (s *CdnMessageService) Get(ctx context.Context, req *pb.GetCustomerMessageR
 }
 
 type UserMessageService struct {
+	LicenseWriteGate
 	user.UnimplementedCustomerMessageServiceServer
 	repo *data.SystemRepo
 }
@@ -48,6 +50,9 @@ func (s *UserMessageService) Get(ctx context.Context, req *pb.GetCustomerMessage
 	return s.repo.GetCustomerMessage(ctx, req.GetId(), uint64(uid))
 }
 func (s *UserMessageService) MarkRead(ctx context.Context, req *pb.GetCustomerMessageRequest) (*pb.CdnMessage, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	uid, err := customerOperator(ctx)
 	if err != nil {
 		return nil, err
@@ -55,6 +60,9 @@ func (s *UserMessageService) MarkRead(ctx context.Context, req *pb.GetCustomerMe
 	return s.repo.MarkCustomerMessageRead(ctx, req.GetId(), uint64(uid))
 }
 func (s *UserMessageService) MarkAllRead(ctx context.Context, _ *emptypb.Empty) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	uid, err := customerOperator(ctx)
 	if err != nil {
 		return nil, err

@@ -178,7 +178,7 @@
     "frontend/admin/vue-vben/scripts/turbo-run/package.json": "0ede123edae457f5ade52f8c92423a32e8466ca346246c3e0f3fb9700697d674",
     "frontend/admin/vue-vben/scripts/vsh/package.json": "c53f6d74f3afcadce732a2af8b0df3cc3634056ccc9fcb97bae04d09a206eadb",
     "scripts/check-api-breaking.sh": "601f9ecdd22513a2d197de6283e2acec3ce75e981156b64dc110f339cbdfa51e",
-    "scripts/check-build.sh": "9978c645e5fd15c046eb628c3babd9bace49262bee3cc157a34ae7b932cdcfa6",
+    "scripts/check-build.sh": "94c5bcbb44bda0390bf26528c87df8ffaf5d8d6e63a7f8d31ff16d2170085c90",
     "scripts/check-full.sh": "1f2de608bdc6a9cd60bf5d473e433bb1493b66ecb0181eb64d7fc3fe61448af0",
     "scripts/check-license-install.sh": "7f6087338999b6db5f25d6586c94e0cf681955ebe49adac4a5d3cc534077a785",
     "scripts/check-test-images.py": "205c85e211ce3ce2dc79728419495e8896a42f941ea80e8d3f47914a8e717859",

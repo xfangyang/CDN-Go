@@ -23,12 +23,12 @@ import (
 func m203Registry(t *testing.T) *routepolicy.Registry {
 	t.Helper()
 	r, err := routepolicy.New([]routepolicy.Route{
-		{Method: "GET", Path: "/api/admin/v1/me", Operation: "test/Me", Permission: "me:view", Portal: routepolicy.PortalAdmin},
-		{Method: "POST", Path: "/api/admin/v1/me/password", Operation: "test/Password", Permission: "me:create", Portal: routepolicy.PortalAdmin},
-		{Method: "GET", Path: "/api/admin/v1/customers", Operation: "test/Customers", Permission: "cdn:customer:view", Portal: routepolicy.PortalAdmin},
-		{Method: "POST", Path: "/api/admin/v1/customers", Operation: "test/CreateCustomer", Permission: "cdn:customer:manage", Portal: routepolicy.PortalAdmin},
-		{Method: "GET", Path: "/api/admin/v1/roles", Operation: "test/Roles", Permission: "role:view", Portal: routepolicy.PortalAdmin},
-		{Method: "GET", Path: "/api/user/v1/me", Operation: "test/CustomerMe", Permission: "cdn:account:view", Portal: routepolicy.PortalUser},
+		{Method: "GET", Path: "/api/admin/v1/me", Operation: "test/Me", Permission: "me:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
+		{Method: "POST", Path: "/api/admin/v1/me/password", Operation: "test/Password", Permission: "me:create", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
+		{Method: "GET", Path: "/api/admin/v1/customers", Operation: "test/Customers", Permission: "cdn:customer:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
+		{Method: "POST", Path: "/api/admin/v1/customers", Operation: "test/CreateCustomer", Permission: "cdn:customer:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
+		{Method: "GET", Path: "/api/admin/v1/roles", Operation: "test/Roles", Permission: "role:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
+		{Method: "GET", Path: "/api/user/v1/me", Operation: "test/CustomerMe", Permission: "cdn:account:view", Portal: routepolicy.PortalUser, License: routepolicy.LicenseRead},
 	})
 	require.NoError(t, err)
 	return r

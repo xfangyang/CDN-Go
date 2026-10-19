@@ -35,6 +35,7 @@ export type CdnAdminErrorReason =
   | 'CDN_ADMIN_ERROR_REASON_IDEMPOTENCY_CONFLICT'
   | 'CDN_ADMIN_ERROR_REASON_IDEMPOTENCY_IN_PROGRESS'
   | 'CDN_ADMIN_ERROR_REASON_INTERNAL_SERVER_ERROR'
+  | 'CDN_ADMIN_ERROR_REASON_LICENSE_READ_ONLY'
   | 'CDN_ADMIN_ERROR_REASON_UNSPECIFIED';
 export interface AccountSecurityService {
   CompleteInitialPassword(
@@ -547,6 +548,85 @@ export type cdnservicev1_UpdateCustomerRequest = {
   id: string | undefined;
   revision: string | undefined;
   updateMask: undefined | wellKnownFieldMask;
+};
+
+export interface MasterLicenseService {
+  Get(
+    request: wellKnownEmpty,
+  ): Promise<cdnservicev1_MasterLicenseStatus>;
+  Activate(
+    request: cdnservicev1_ActivateMasterLicenseRequest,
+  ): Promise<cdnservicev1_MasterLicenseStatus>;
+  Check(
+    request: wellKnownEmpty,
+  ): Promise<cdnservicev1_MasterLicenseStatus>;
+}
+
+export function createMasterLicenseServiceClient(
+  transport: ClientTransport,
+): MasterLicenseService {
+  return {
+    Get(_request) {
+      const path = `/api/admin/v1/license-runtime`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'MasterLicenseService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_MasterLicenseStatus>;
+    },
+    Activate(request) {
+      const path = `/api/admin/v1/license-runtime/activate`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'MasterLicenseService',
+        method: 'Activate',
+      }) as Promise<cdnservicev1_MasterLicenseStatus>;
+    },
+    Check(request) {
+      const path = `/api/admin/v1/license-runtime/check`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'MasterLicenseService',
+        method: 'Check',
+      }) as Promise<cdnservicev1_MasterLicenseStatus>;
+    },
+  };
+}
+export type cdnservicev1_MasterLicenseStatus = {
+  bindingGeneration: string | undefined;
+  boundIp: string | undefined;
+  centerUrl: string | undefined;
+  customerName: string | undefined;
+  deploymentId: string | undefined;
+  expiresAt: undefined | wellKnownTimestamp;
+  features: string[] | undefined;
+  graceDays: number | undefined;
+  issuedAt: undefined | wellKnownTimestamp;
+  lastCheckedAt: undefined | wellKnownTimestamp;
+  lastError: string | undefined;
+  licenseId: string | undefined;
+  nodeLimit: number | undefined;
+  offlineLeaseUntil: undefined | wellKnownTimestamp;
+  runtime: cdnservicev1_MasterLicenseMode | undefined;
+  timeZone: string | undefined;
+  validFrom: undefined | wellKnownTimestamp;
+  verificationKeyConfigured: boolean | undefined;
+};
+
+export type cdnservicev1_MasterLicenseMode = {
+  mode: cdnservicev1_LicenseRunMode | undefined;
+  reason: string | undefined;
+  writable: boolean | undefined;
+};
+
+export type cdnservicev1_LicenseRunMode =
+  | 'LICENSE_RUN_MODE_FULL'
+  | 'LICENSE_RUN_MODE_FULL_WARNING'
+  | 'LICENSE_RUN_MODE_READ_ONLY'
+  | 'LICENSE_RUN_MODE_UNACTIVATED'
+  | 'LICENSE_RUN_MODE_UNSPECIFIED';
+export type cdnservicev1_ActivateMasterLicenseRequest = {
+  activationCode: string | undefined;
 };
 
 export interface CustomerMessageService {
@@ -1278,6 +1358,7 @@ export class ApiClient {
   private _cdnSystemTaskService?: CdnSystemTaskService;
   private _customerMessageService?: CustomerMessageService;
   private _customerService?: CustomerService;
+  private _masterLicenseService?: MasterLicenseService;
   private _notificationTaskService?: NotificationTaskService;
   private _settingService?: SettingService;
   private readonly _transport: ClientTransport;
@@ -1305,6 +1386,10 @@ export class ApiClient {
 
   get customerService(): CustomerService {
     return this._customerService ??= createCustomerServiceClient(this._transport);
+  }
+
+  get masterLicenseService(): MasterLicenseService {
+    return this._masterLicenseService ??= createMasterLicenseServiceClient(this._transport);
   }
 
   get notificationTaskService(): NotificationTaskService {

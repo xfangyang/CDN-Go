@@ -45,9 +45,9 @@ func newBootstrapTestEnv(t *testing.T, override ...*routepolicy.Registry) *boots
 	bctx := bootstrap.NewContextWithParam(context.Background(), nil,
 		&conf.Bootstrap{Authz: &conf.Authorization{Type: "casbin"}}, bLogger.NopLogger())
 	registry, err := routepolicy.New([]routepolicy.Route{
-		{Method: "POST", Path: "/api/admin/v1/login", Public: true, Portal: routepolicy.PortalPublic},
-		{Method: "GET", Path: "/api/admin/v1/users", Operation: "test/users/List", Permission: "user:view", Portal: routepolicy.PortalAdmin},
-		{Method: "GET", Path: "/events", Operation: "test/events/Subscribe", Permission: constants.SystemAccessBackendPermissionCode, Portal: routepolicy.PortalAdmin},
+		{Method: "POST", Path: "/api/admin/v1/login", Public: true, Portal: routepolicy.PortalPublic, License: routepolicy.LicenseRead},
+		{Method: "GET", Path: "/api/admin/v1/users", Operation: "test/users/List", Permission: "user:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
+		{Method: "GET", Path: "/events", Operation: "test/events/Subscribe", Permission: constants.SystemAccessBackendPermissionCode, Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
 	})
 	require.NoError(t, err)
 	if len(override) > 0 {
@@ -238,7 +238,7 @@ func TestBootstrapPermissionsReturnsInitializationErrors(t *testing.T) {
 // 权限 ID 和角色授权保持。 / Preserve permission IDs and role grants.
 func TestBootstrapPermissionsSyncMergesNewAPIsForExistingCode(t *testing.T) {
 	// M2-03 / U-019: preserve the custom-grant regression using customer business, since administrator-account APIs are now super_admin-only.
-	initial, err := routepolicy.New([]routepolicy.Route{{Method: "GET", Path: "/api/admin/v1/customers", Operation: "test/customers/List", Permission: "cdn:customer:view", Portal: routepolicy.PortalAdmin}})
+	initial, err := routepolicy.New([]routepolicy.Route{{Method: "GET", Path: "/api/admin/v1/customers", Operation: "test/customers/List", Permission: "cdn:customer:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead}})
 	require.NoError(t, err)
 	e := newBootstrapTestEnv(t, initial)
 	require.NoError(t, e.run(context.Background()))
@@ -251,7 +251,7 @@ func TestBootstrapPermissionsSyncMergesNewAPIsForExistingCode(t *testing.T) {
 	before, err := e.permission.permissionRepo.Get(e.ctx, &permissionV1.GetPermissionRequest{QueryBy: &permissionV1.GetPermissionRequest_Id{Id: permission.ID}})
 	require.NoError(t, err)
 	routes := e.api.routePolicy.Routes()
-	routes = append(routes, routepolicy.Route{Method: "GET", Path: "/api/admin/v1/customers/{id}", Operation: "test/customers/Get", Permission: "cdn:customer:view", Portal: routepolicy.PortalAdmin})
+	routes = append(routes, routepolicy.Route{Method: "GET", Path: "/api/admin/v1/customers/{id}", Operation: "test/customers/Get", Permission: "cdn:customer:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead})
 	registry, err := routepolicy.New(routes)
 	require.NoError(t, err)
 	e.api.RegisterRoutePolicy(registry)

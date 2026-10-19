@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 
-import { userApi } from '#/api';
+import { useLicenseMode, userApi } from '#/api';
 import { $t, toggleLocale } from '#/locales';
 import { useUserAuth } from '#/stores/auth';
 
 const auth = useUserAuth();
+const license = useLicenseMode();
 const router = useRouter();
 async function logout() {
   try {
@@ -76,6 +77,28 @@ async function logout() {
       </a-space>
     </a-layout-header>
     <a-layout-content>
+      <a-alert
+        v-if="auth.token && license.isError.value"
+        type="warning"
+        :message="$t('license.statusUnavailable')"
+      />
+      <a-alert
+        v-else-if="
+          auth.token && license.data.value && !license.data.value.writable
+        "
+        type="error"
+        :message="$t('license.readOnly')"
+        data-testid="user-license-banner"
+      />
+      <a-alert
+        v-else-if="
+          auth.token &&
+          license.data.value?.mode === 'LICENSE_RUN_MODE_FULL_WARNING'
+        "
+        type="warning"
+        :message="$t('license.warning')"
+        data-testid="user-license-banner"
+      />
       <RouterView />
     </a-layout-content>
   </a-layout>

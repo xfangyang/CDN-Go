@@ -1,6 +1,7 @@
 package service
 
 import (
+	"cdn-go/app/admin/service/internal/biz"
 	"context"
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
@@ -19,6 +20,7 @@ import (
 )
 
 type FileService struct {
+	LicenseWriteGate
 	adminV1.FileServiceHTTPServer
 
 	log *bLogger.Helper
@@ -54,6 +56,9 @@ func (s *FileService) Get(ctx context.Context, req *storageV1.GetFileRequest) (*
 }
 
 func (s *FileService) Create(ctx context.Context, req *storageV1.CreateFileRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -74,6 +79,9 @@ func (s *FileService) Create(ctx context.Context, req *storageV1.CreateFileReque
 }
 
 func (s *FileService) Update(ctx context.Context, req *storageV1.UpdateFileRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -99,6 +107,9 @@ func (s *FileService) Update(ctx context.Context, req *storageV1.UpdateFileReque
 }
 
 func (s *FileService) Delete(ctx context.Context, req *storageV1.DeleteFileRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	f, err := s.fileRepo.Get(ctx, &storageV1.GetFileRequest{
 		QueryBy: &storageV1.GetFileRequest_Id{Id: req.GetId()},
 	})

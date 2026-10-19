@@ -888,6 +888,38 @@ export type cdnservicev1_CompleteInitialPasswordRequest = {
   ticket: string | undefined;
 };
 
+export interface LicenseModeService {
+  Mode(
+    request: wellKnownEmpty,
+  ): Promise<cdnservicev1_MasterLicenseMode>;
+}
+
+export function createLicenseModeServiceClient(
+  transport: ClientTransport,
+): LicenseModeService {
+  return {
+    Mode(_request) {
+      const path = `/api/user/v1/license-mode`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'LicenseModeService',
+        method: 'Mode',
+      }) as Promise<cdnservicev1_MasterLicenseMode>;
+    },
+  };
+}
+export type cdnservicev1_MasterLicenseMode = {
+  mode: cdnservicev1_LicenseRunMode | undefined;
+  reason: string | undefined;
+  writable: boolean | undefined;
+};
+
+export type cdnservicev1_LicenseRunMode =
+  | 'LICENSE_RUN_MODE_FULL'
+  | 'LICENSE_RUN_MODE_FULL_WARNING'
+  | 'LICENSE_RUN_MODE_READ_ONLY'
+  | 'LICENSE_RUN_MODE_UNACTIVATED'
+  | 'LICENSE_RUN_MODE_UNSPECIFIED';
 export interface CustomerMessageService {
   List(
     request: pagination_PagingRequest,
@@ -1231,6 +1263,7 @@ export class ApiClient {
   private _accountLogService?: AccountLogService;
   private _announcementService?: AnnouncementService;
   private _customerMessageService?: CustomerMessageService;
+  private _licenseModeService?: LicenseModeService;
   private _notificationSubscriptionService?: NotificationSubscriptionService;
   private _registrationService?: RegistrationService;
   private readonly _transport: ClientTransport;
@@ -1251,6 +1284,10 @@ export class ApiClient {
 
   get customerMessageService(): CustomerMessageService {
     return this._customerMessageService ??= createCustomerMessageServiceClient(this._transport);
+  }
+
+  get licenseModeService(): LicenseModeService {
+    return this._licenseModeService ??= createLicenseModeServiceClient(this._transport);
   }
 
   get notificationSubscriptionService(): NotificationSubscriptionService {

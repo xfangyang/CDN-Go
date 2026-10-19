@@ -20,6 +20,13 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		return nil, nil, err
 	}
 	entClient := infra.ent
+	licenseRepo, licenseUsecase, closeLicense, err := newMasterLicense(ctx, infra)
+	if err != nil {
+		cleanup()
+		return nil, nil, err
+	}
+	closeInfra := cleanup
+	cleanup = func() { closeLicense(); closeInfra() }
 	userRole := data.NewUserRoleRepo(ctx, entClient)
 	userOrg := data.NewUserOrgUnitRepo(ctx, entClient)
 	userPosition := data.NewUserPositionRepo(ctx, entClient)
@@ -30,6 +37,7 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	channels := channel.NewRegistry()
 	channelRepo := data.NewNotificationChannelRepo(ctx, entClient)
 	customerRepo := data.NewCustomerRepo(ctx, entClient, nil, infra.secrets)
+	customerRepo.License = licenseRepo
 	systemRepo := data.NewSystemRepo(customerRepo)
 	messages.RegisterSystemOutbox(systemRepo)
 	channelRepo.SetSystemSMTP(customerRepo)
@@ -37,6 +45,7 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	channels.Register(channel.NewWebhookSender(channelRepo))
 	channels.Register(service.NewInternalMessageSender(messages))
 	notifications := service.NewNotificationService(ctx, data.NewNotificationDeliveryRepo(ctx, entClient), data.NewNotificationRuleRepo(ctx, entClient), channels)
+	notifications.License = licenseRepo
 	messages.RegisterNotifier(notifications)
 	systemTasks := service.NewSystemTaskService(ctx, data.NewAuditLogArchiveRepo(ctx, entClient), data.NewIdempotencyCleaner(entClient.Client()))
 	deliveryRegistry := notification.NewRegistry()
@@ -47,6 +56,7 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		return nil, nil, err
 	}
 	mailTasks := masterTask.NewMailTasks(customerRepo)
+	mailTasks.License = &masterTask.LicenseTasks{Usecase: licenseUsecase, Report: func(err error) { ctx.NewLoggerHelper("task/license").Errorf(ctx.Context(), "license check: %v", err) }}
 	mailTasks.SystemDispatch = runner.Dispatch
 	mailTasks.UnifiedDispatch = runner.Dispatch
 	worker, err := server.NewAsynqServer(ctx, systemTasks, messages, notifications, mailTasks)
@@ -54,5 +64,7 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		cleanup()
 		return nil, nil, err
 	}
+	service.ApplyLicenseGuard(licenseRepo, messages, notifications)
+	licenseRepo.InstallWriteGuard()
 	return bootstrap.NewApp(ctx, worker), cleanup, nil
 }

@@ -42,6 +42,10 @@ const (
 	FieldFailureAlert = "failure_alert"
 	// FieldFailures holds the string denoting the failures field in the database.
 	FieldFailures = "failures"
+	// FieldLicenseWaitStartedAt holds the string denoting the license_wait_started_at field in the database.
+	FieldLicenseWaitStartedAt = "license_wait_started_at"
+	// FieldLicenseWaitNanoseconds holds the string denoting the license_wait_nanoseconds field in the database.
+	FieldLicenseWaitNanoseconds = "license_wait_nanoseconds"
 	// EdgeOutbox holds the string denoting the outbox edge name in mutations.
 	EdgeOutbox = "outbox"
 	// Table holds the table name of the systemtask in the database.
@@ -72,6 +76,8 @@ var Columns = []string{
 	FieldCancelRequestedAt,
 	FieldFailureAlert,
 	FieldFailures,
+	FieldLicenseWaitStartedAt,
+	FieldLicenseWaitNanoseconds,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -109,6 +115,10 @@ var (
 	DefaultFailureAlert bool
 	// DefaultFailures holds the default value on creation for the "failures" field.
 	DefaultFailures int32
+	// DefaultLicenseWaitNanoseconds holds the default value on creation for the "license_wait_nanoseconds" field.
+	DefaultLicenseWaitNanoseconds int64
+	// LicenseWaitNanosecondsValidator is a validator for the "license_wait_nanoseconds" field. It is called by the builders before save.
+	LicenseWaitNanosecondsValidator func(int64) error
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(uint64) error
 )
@@ -184,6 +194,16 @@ func ByFailureAlert(opts ...sql.OrderTermOption) OrderOption {
 // ByFailures orders the results by the failures field.
 func ByFailures(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldFailures, opts...).ToFunc()
+}
+
+// ByLicenseWaitStartedAt orders the results by the license_wait_started_at field.
+func ByLicenseWaitStartedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLicenseWaitStartedAt, opts...).ToFunc()
+}
+
+// ByLicenseWaitNanoseconds orders the results by the license_wait_nanoseconds field.
+func ByLicenseWaitNanoseconds(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLicenseWaitNanoseconds, opts...).ToFunc()
 }
 
 // ByOutboxField orders the results by outbox field.

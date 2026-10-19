@@ -22,9 +22,20 @@ const routes: RouteRecordRaw[] = [
         'cdn:message:view',
         'cdn:notification:view',
         'cdn:task:view',
+        'cdn:license:view',
       ],
     },
     children: [
+      {
+        path: 'license',
+        name: 'CdnLicense',
+        component: () => import('#/views/app/cdn/license/index.vue'),
+        meta: {
+          title: $t('license.title'),
+          icon: 'lucide:key-round',
+          authority: ['cdn:license:view'],
+        },
+      },
       {
         path: 'tasks',
         name: 'CdnSystemTasks',

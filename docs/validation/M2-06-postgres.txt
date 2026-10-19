@@ -1,0 +1,63 @@
+=== RUN   TestM206PostgresTransactionFenceAndRollback_R_LIC_05
+2026/10/20 01:41:57 github.com/testcontainers/testcontainers-go - Connected to docker:
+  Server Version: 29.8.0
+  API Version: 1.55
+  Operating System: Docker Desktop
+  Total Memory: 7934 MB
+  Labels:
+    com.docker.desktop.address=unix:///Users/ifangyang/Library/Containers/com.docker.docker/Data/docker-cli.sock
+  Testcontainers for Go Version: v0.44.0
+  Resolved Docker Host: unix:///var/run/docker.sock
+  Resolved Docker Socket Path: /var/run/docker.sock
+  Test SessionID: 7adbcc8b-9b7b-48a6-8c7d-159fde6f40b6
+  Test ProcessID: 55bfe9d0-1319-4781-898f-c6dbdd019a9f
+2026/10/20 01:41:57 🐳 Creating container for image postgres:17.11-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
+2026/10/20 01:41:57 🐳 Creating container for image testcontainers/ryuk:0.14.0
+2026/10/20 01:41:57 ✅ Container created: 9b2dd876167a
+2026/10/20 01:41:57 🐳 Starting container: 9b2dd876167a
+2026/10/20 01:41:57 ✅ Container started: 9b2dd876167a
+2026/10/20 01:41:57 ⏳ Waiting for container id 9b2dd876167a image: testcontainers/ryuk:0.14.0. Waiting for: all of: [log message "Started", port 8080/tcp to be listening]
+2026/10/20 01:41:57 Shell not found in container
+2026/10/20 01:41:57 🔔 Container is ready: 9b2dd876167a
+2026/10/20 01:41:57 ✅ Container created: 2025e244a610
+2026/10/20 01:41:57 🐳 Starting container: 2025e244a610
+2026/10/20 01:41:57 ✅ Container started: 2025e244a610
+2026/10/20 01:41:57 ⏳ Waiting for container id 2025e244a610 image: postgres:17.11-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24. Waiting for: log message "database system is ready to accept connections" (occurrence: 2)
+2026/10/20 01:41:58 🔔 Container is ready: 2025e244a610
+2026/10/20 01:41:59 🐳 Stopping container: 2025e244a610
+2026/10/20 01:41:59 ✅ Container stopped: 2025e244a610
+2026/10/20 01:41:59 🐳 Terminating container: 2025e244a610
+2026/10/20 01:41:59 🚫 Container terminated: 2025e244a610
+--- PASS: TestM206PostgresTransactionFenceAndRollback_R_LIC_05 (1.90s)
+=== RUN   TestM206ReadOnlyWaitingDoesNotConsumeRetryWindow_U022
+--- PASS: TestM206ReadOnlyWaitingDoesNotConsumeRetryWindow_U022 (0.60s)
+=== RUN   TestM206WaitBeforeFirstFailureDoesNotExtendWindow_U022
+--- PASS: TestM206WaitBeforeFirstFailureDoesNotExtendWindow_U022 (0.57s)
+=== RUN   TestM206RecoveryMailExemption_R_LIC_05
+--- PASS: TestM206RecoveryMailExemption_R_LIC_05 (0.65s)
+=== RUN   TestM206CancelledCallerPersistsWithoutLocking_R_LIC_03
+--- PASS: TestM206CancelledCallerPersistsWithoutLocking_R_LIC_03 (0.55s)
+=== RUN   TestM206PersistenceDenialAndRecovery_R_LIC_01_04
+--- PASS: TestM206PersistenceDenialAndRecovery_R_LIC_01_04 (0.78s)
+=== RUN   TestM206ClockRollbackAcrossRestart_U023
+--- PASS: TestM206ClockRollbackAcrossRestart_U023 (0.57s)
+=== RUN   TestM206TaskOnlyTimeAndRollbackLatch_U023
+--- PASS: TestM206TaskOnlyTimeAndRollbackLatch_U023 (0.56s)
+=== RUN   TestM206RejectBadSubjectsSignaturesAndGenerations
+=== RUN   TestM206RejectBadSubjectsSignaturesAndGenerations/signature
+=== RUN   TestM206RejectBadSubjectsSignaturesAndGenerations/deployment
+=== RUN   TestM206RejectBadSubjectsSignaturesAndGenerations/machine
+=== RUN   TestM206RejectBadSubjectsSignaturesAndGenerations/generation
+=== RUN   TestM206RejectBadSubjectsSignaturesAndGenerations/license
+=== RUN   TestM206RejectBadSubjectsSignaturesAndGenerations/stale
+--- PASS: TestM206RejectBadSubjectsSignaturesAndGenerations (3.29s)
+    --- PASS: TestM206RejectBadSubjectsSignaturesAndGenerations/signature (0.55s)
+    --- PASS: TestM206RejectBadSubjectsSignaturesAndGenerations/deployment (0.54s)
+    --- PASS: TestM206RejectBadSubjectsSignaturesAndGenerations/machine (0.55s)
+    --- PASS: TestM206RejectBadSubjectsSignaturesAndGenerations/generation (0.54s)
+    --- PASS: TestM206RejectBadSubjectsSignaturesAndGenerations/license (0.55s)
+    --- PASS: TestM206RejectBadSubjectsSignaturesAndGenerations/stale (0.55s)
+=== RUN   TestM206AllWritesAndTaskWait_R_LIC_05
+--- PASS: TestM206AllWritesAndTaskWait_R_LIC_05 (0.61s)
+PASS
+ok      cdn-go/app/admin/service/internal/data  12.394s

@@ -27,6 +27,8 @@ func (SystemTask) Fields() []ent.Field {
 		field.JSON("depends_on", []uint64{}).Default([]uint64{}), field.Int32("priority").Default(0),
 		field.Time("started_at").Optional().Nillable(), field.Time("cancel_requested_at").Optional().Nillable(),
 		field.Bool("failure_alert").Default(false), field.Int32("failures").Default(0),
+		field.Time("license_wait_started_at").Optional().Nillable().SchemaType(map[string]string{"postgres":"timestamptz"}),
+		field.Int64("license_wait_nanoseconds").NonNegative().Default(0),
 	}
 }
 func (SystemTask) Indexes() []ent.Index {

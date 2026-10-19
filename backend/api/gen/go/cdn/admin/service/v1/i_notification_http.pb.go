@@ -32,7 +32,7 @@ type NotificationTaskServiceHTTPServer interface {
 func RegisterNotificationTaskServiceHTTPServer(s *http.Server, srv NotificationTaskServiceHTTPServer) {
 	r := s.Route("/")
 	r.GET("/api/admin/v1/notification-tasks", _NotificationTaskService_List3_HTTP_Handler(srv))
-	r.GET("/api/admin/v1/notification-tasks/{id}", _NotificationTaskService_Get3_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/notification-tasks/{id}", _NotificationTaskService_Get4_HTTP_Handler(srv))
 }
 
 func _NotificationTaskService_List3_HTTP_Handler(srv NotificationTaskServiceHTTPServer) func(ctx http.Context) error {
@@ -54,7 +54,7 @@ func _NotificationTaskService_List3_HTTP_Handler(srv NotificationTaskServiceHTTP
 	}
 }
 
-func _NotificationTaskService_Get3_HTTP_Handler(srv NotificationTaskServiceHTTPServer) func(ctx http.Context) error {
+func _NotificationTaskService_Get4_HTTP_Handler(srv NotificationTaskServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.GetNotificationTaskRequest
 		if err := ctx.BindQuery(&in); err != nil {

@@ -1,6 +1,7 @@
 package service
 
 import (
+	"cdn-go/pkg/routepolicy"
 	"context"
 	"fmt"
 	"net/http"
@@ -268,6 +269,7 @@ func (s *AuthenticationService) resetContextForLogin(ctx context.Context) contex
 
 // Login 登录
 func (s *AuthenticationService) Login(ctx context.Context, req *authenticationV1.LoginRequest) (*authenticationV1.LoginResponse, error) {
+	ctx = biz.WithLicenseAction(ctx, routepolicy.LicenseSecurity)
 	noStore(ctx)
 	if req == nil {
 		return nil, authenticationV1.ErrorBadRequest("login request is required")
@@ -837,6 +839,7 @@ func (s *AuthenticationService) Logout(ctx context.Context, _ *emptypb.Empty) (*
 // refresh token 现以 HttpOnly Cookie 传输，本接口已加入白名单（无需 access token）。
 // refresh token 为自描述 JWT，VerifyRefreshToken 从中解析 uid/jti 完成独立鉴权。
 func (s *AuthenticationService) RefreshToken(ctx context.Context, req *authenticationV1.LoginRequest) (*authenticationV1.LoginResponse, error) {
+	ctx = biz.WithLicenseAction(ctx, routepolicy.LicenseSecurity)
 	noStore(ctx)
 	// 校验授权类型
 	if req.GetGrantType() != authenticationV1.GrantType_refresh_token {

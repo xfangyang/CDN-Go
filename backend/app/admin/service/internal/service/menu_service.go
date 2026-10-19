@@ -1,6 +1,7 @@
 package service
 
 import (
+	"cdn-go/app/admin/service/internal/biz"
 	"context"
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
@@ -20,6 +21,7 @@ import (
 )
 
 type MenuService struct {
+	LicenseWriteGate
 	adminV1.MenuServiceHTTPServer
 
 	log *bLogger.Helper
@@ -76,6 +78,9 @@ func (s *MenuService) Get(ctx context.Context, req *permissionV1.GetMenuRequest)
 }
 
 func (s *MenuService) Create(ctx context.Context, req *permissionV1.CreateMenuRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -97,6 +102,9 @@ func (s *MenuService) Create(ctx context.Context, req *permissionV1.CreateMenuRe
 }
 
 func (s *MenuService) Update(ctx context.Context, req *permissionV1.UpdateMenuRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -122,6 +130,9 @@ func (s *MenuService) Update(ctx context.Context, req *permissionV1.UpdateMenuRe
 }
 
 func (s *MenuService) Delete(ctx context.Context, req *permissionV1.DeleteMenuRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	// 获取操作人信息
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
@@ -141,6 +152,9 @@ func (s *MenuService) Delete(ctx context.Context, req *permissionV1.DeleteMenuRe
 // REPLACE（缺省）= 清空重建（菜单 ID 全变，角色授权失效）；MERGE = 按全路径增量合并（保留 ID 与角色授权）。
 // 两模式均在单个事务内执行（见 MenuRepo.SyncMenus）。
 func (s *MenuService) SyncMenus(ctx context.Context, req *permissionV1.SyncMenusRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}

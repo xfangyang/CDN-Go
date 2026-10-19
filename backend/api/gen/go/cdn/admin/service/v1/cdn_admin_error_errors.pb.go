@@ -82,3 +82,15 @@ func IsCdnAdminErrorReasonInternalServerError(err error) bool {
 func ErrorCdnAdminErrorReasonInternalServerError(format string, args ...interface{}) *errors.Error {
 	return errors.New(500, CdnAdminErrorReason_CDN_ADMIN_ERROR_REASON_INTERNAL_SERVER_ERROR.String(), fmt.Sprintf(format, args...))
 }
+
+func IsCdnAdminErrorReasonLicenseReadOnly(err error) bool {
+	if err == nil {
+		return false
+	}
+	e := errors.FromError(err)
+	return e.Reason == CdnAdminErrorReason_CDN_ADMIN_ERROR_REASON_LICENSE_READ_ONLY.String() && e.Code == 403
+}
+
+func ErrorCdnAdminErrorReasonLicenseReadOnly(format string, args ...interface{}) *errors.Error {
+	return errors.New(403, CdnAdminErrorReason_CDN_ADMIN_ERROR_REASON_LICENSE_READ_ONLY.String(), fmt.Sprintf(format, args...))
+}

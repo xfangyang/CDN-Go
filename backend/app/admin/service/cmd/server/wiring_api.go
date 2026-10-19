@@ -78,6 +78,12 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	}
 	cleanups = append(cleanups, cleanupInfra)
 	entClient, redisClient := infra.ent, infra.redis
+	licenseRepo, licenseUsecase, closeLicense, err := newMasterLicense(ctx, infra)
+	if err != nil {
+		rollback()
+		return nil, nil, err
+	}
+	cleanups = append(cleanups, closeLicense)
 
 	fileStore, cleanupFileStore, err := data.NewFileStore(ctx)
 	if err != nil {
@@ -116,6 +122,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	configRepo := data.NewConfigRepo(ctx, entClient, redisClient)
 	userCredentialRepo := data.NewUserCredentialRepo(ctx, entClient, passwordCrypto, configRepo)
 	customerRepo := data.NewCustomerRepo(ctx, entClient, userCredentialRepo, infra.secrets)
+	customerRepo.License = licenseRepo
 	userMfaFactorRepo := data.NewUserMfaFactorRepo(ctx, entClient, infra.secrets)
 	loginPolicyRepo := data.NewLoginPolicyRepo(ctx, entClient)
 
@@ -195,6 +202,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	channelRegistry.Register(channel.NewEmailSender(notificationChannelRepo))
 	channelRegistry.Register(channel.NewWebhookSender(notificationChannelRepo))
 	notificationService := service.NewNotificationService(ctx, notificationDeliveryRepo, notificationRuleRepo, channelRegistry)
+	notificationService.License = licenseRepo
 
 	// 认证与登录策略
 	authenticationService := service.NewAuthenticationService(ctx, userRepo, userCredentialRepo, roleRepo, tenantRepo, membershipRepo, orgUnitRepo, roleOrgUnitRepo, roleFieldPermissionRepo, permissionRepo, authenticator, clientType, captcha, loginRateLimiter, loginPolicyRepo, userMfaFactorRepo, mfaChallengeCache, vcodeCache, notificationService)
@@ -223,6 +231,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	userService := service.NewUserService(ctx, userRepo, roleRepo, userCredentialRepo, positionRepo, orgUnitRepo, tenantRepo, membershipRepo, authenticator)
 	userProfileService := service.NewUserProfileService(ctx, userRepo, roleRepo, userCredentialRepo, authenticator, notificationService, vcodeCache, fileStore)
 	userProfileService.SetEmailRepository(customerRepo)
+	userProfileService.License = licenseRepo
 	positionService := service.NewPositionService(ctx, positionRepo, orgUnitRepo)
 	orgUnitService := service.NewOrgUnitService(ctx, orgUnitRepo, userRepo)
 
@@ -241,6 +250,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	// 文件与任务
 	fileService := service.NewFileService(ctx, fileRepo, fileStore)
 	fileTransferService := service.NewFileTransferService(ctx, fileStore, fileRepo)
+	fileTransferService.License = licenseRepo
 
 	// 审计日志
 	loginAuditLogService := service.NewLoginAuditLogService(ctx, loginAuditLogRepo)
@@ -288,7 +298,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 
 	restInventory := routepolicy.NewHTTPRoutes()
 	restMiddlewares := server.NewRestMiddleware(ctx, registry, accessTokenChecker, tenantAccessChecker, authz,
-		apiAuditLogRepo, loginAuditLogRepo, operationAuditLogRepo, permissionAuditLogRepo, dataAccessAuditLogRepo, policyEvaluationLogRepo)
+		apiAuditLogRepo, loginAuditLogRepo, operationAuditLogRepo, permissionAuditLogRepo, dataAccessAuditLogRepo, policyEvaluationLogRepo, licenseRepo)
 
 	restServer, err := server.NewRestServer(ctx, restMiddlewares, restInventory,
 		authenticationService, mfaService, loginPolicyService,
@@ -306,7 +316,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		notificationRuleService,
 		accessKeyService,
 		configService,
-		server.AccountServices{Initial: initialPasswordService, Authentication: userAuthService, Account: userAccountService, Customers: customerService, Groups: groupService, Settings: settingService, Registration: registrationService, System: systemServices},
+		server.AccountServices{License: service.NewMasterLicenseService(licenseUsecase), UserLicense: service.NewUserLicenseModeService(licenseRepo), Initial: initialPasswordService, Authentication: userAuthService, Account: userAccountService, Customers: customerService, Groups: groupService, Settings: settingService, Registration: registrationService, System: systemServices},
 	)
 	if err != nil {
 		rollback()
@@ -364,6 +374,39 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		rollback()
 		return nil, nil, err
 	}
+	service.ApplyLicenseGuard(licenseRepo,
+		notificationService,
+		customerService,
+		groupService,
+		settingService,
+		registrationService,
+		loginPolicyService,
+		userService,
+		userProfileService,
+		positionService,
+		orgUnitService,
+		roleService,
+		menuService,
+		apiService,
+		permissionService,
+		permissionGroupService,
+		dictTypeService,
+		dictEntryService,
+		languageService,
+		fileService,
+		notificationChannelService,
+		internalMessageService,
+		internalMessageCategoryService,
+		internalMessageRecipientService,
+		notificationRuleService,
+		accessKeyService,
+		configService,
+		systemServices.Tasks,
+		systemServices.Announcements,
+		systemServices.UserMessages,
+		systemServices.Subscriptions,
+	)
+	licenseRepo.InstallWriteGuard()
 	servers := []transport.Server{restServer}
 	if sseServer != nil {
 		servers = append(servers, &sseLifecycle{streams: sseServer})

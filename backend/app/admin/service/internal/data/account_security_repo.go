@@ -1,6 +1,7 @@
 package data
 
 import (
+	"cdn-go/pkg/routepolicy"
 	"context"
 	"encoding/base64"
 	"errors"
@@ -45,6 +46,7 @@ func (r *AccountSecurityRepo) Security(ctx context.Context, userID uint32) (biz.
 }
 
 func ensureAccountSecurity(ctx context.Context, client *ent.Client, userID uint32) error {
+	ctx = biz.WithLicenseAction(ctx, routepolicy.LicenseSecurity)
 	// Bulk insert does not demand RETURNING id when ON CONFLICT inserts no row.
 	return client.AccountSecurity.CreateBulk(client.AccountSecurity.Create().SetUserID(uint64(userID))).OnConflictColumns(accountsecurity.FieldUserID).DoNothing().Exec(ctx)
 }
@@ -94,6 +96,7 @@ func (r *AccountSecurityRepo) ValidateIdentity(ctx context.Context, payload *aut
 
 // CompleteInitialPassword changes hash and security state in one locked transaction. / 原子改密与解除限制。
 func (r *AccountSecurityRepo) CompleteInitialPassword(ctx context.Context, ticket biz.InitialPasswordTicket, encrypted string) (err error) {
+	ctx = biz.WithLicenseAction(ctx, routepolicy.LicenseSecurity)
 	ctx = appViewer.NewSystemViewerContext(ctx)
 	user, err := r.users.Get(ctx, &identityV1.GetUserRequest{QueryBy: &identityV1.GetUserRequest_Id{Id: ticket.UserID}})
 	if err != nil {

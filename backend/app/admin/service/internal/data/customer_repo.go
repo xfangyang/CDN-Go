@@ -29,6 +29,7 @@ import (
 )
 
 type CustomerRepo struct {
+	License     *LicenseRuntimeRepo
 	client      *ent.Client
 	credentials *UserCredentialRepo
 	secrets     biz.SecretStore
@@ -41,6 +42,12 @@ func NewCustomerRepo(ctx *bootstrap.Context, client *entCrud.EntClient[*ent.Clie
 }
 func (r *CustomerRepo) transaction(ctx context.Context, run func(context.Context, *ent.Tx) error) (err error) {
 	ctx = appViewer.NewSystemViewerContext(ctx)
+	// Persist observed time/denials independently of a later business rollback. / 独立保存可信时间与拒绝状态。
+	if r.License != nil {
+		if _, _, _, e := r.License.state(ctx); e != nil {
+			return e
+		}
+	}
 	tx, err := r.client.Tx(ctx)
 	if err != nil {
 		return err
@@ -54,6 +61,11 @@ func (r *CustomerRepo) transaction(ctx context.Context, run func(context.Context
 			}
 		}
 	}()
+	if r.License != nil {
+		if _, err = r.License.row(ctx, tx.Client(), true); err != nil {
+			return err
+		}
+	}
 	if err = run(ctx, tx); err != nil {
 		return err
 	}

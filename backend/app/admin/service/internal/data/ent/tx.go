@@ -52,6 +52,10 @@ type Tx struct {
 	InternalMessageRecipient *InternalMessageRecipientClient
 	// Language is the client for interacting with the Language builders.
 	Language *LanguageClient
+	// LicenseEvent is the client for interacting with the LicenseEvent builders.
+	LicenseEvent *LicenseEventClient
+	// LicenseRuntime is the client for interacting with the LicenseRuntime builders.
+	LicenseRuntime *LicenseRuntimeClient
 	// LoginAuditLog is the client for interacting with the LoginAuditLog builders.
 	LoginAuditLog *LoginAuditLogClient
 	// LoginPolicy is the client for interacting with the LoginPolicy builders.
@@ -284,6 +288,8 @@ func (tx *Tx) init() {
 	tx.InternalMessageCategory = NewInternalMessageCategoryClient(tx.config)
 	tx.InternalMessageRecipient = NewInternalMessageRecipientClient(tx.config)
 	tx.Language = NewLanguageClient(tx.config)
+	tx.LicenseEvent = NewLicenseEventClient(tx.config)
+	tx.LicenseRuntime = NewLicenseRuntimeClient(tx.config)
 	tx.LoginAuditLog = NewLoginAuditLogClient(tx.config)
 	tx.LoginPolicy = NewLoginPolicyClient(tx.config)
 	tx.Membership = NewMembershipClient(tx.config)

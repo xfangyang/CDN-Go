@@ -10,6 +10,7 @@ import (
 const MailDispatchType = "cdn:mail:dispatch"
 
 type MailTasks struct {
+	License         *LicenseTasks
 	Repo            biz.MasterMailRepository
 	Now             func() time.Time
 	Send            func(context.Context, mailer.SmtpConfig, []string, string, string) error

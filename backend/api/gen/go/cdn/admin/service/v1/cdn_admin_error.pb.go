@@ -32,6 +32,7 @@ const (
 	CdnAdminErrorReason_CDN_ADMIN_ERROR_REASON_IDEMPOTENCY_IN_PROGRESS CdnAdminErrorReason = 3
 	CdnAdminErrorReason_CDN_ADMIN_ERROR_REASON_CONFLICT_REVISION       CdnAdminErrorReason = 4
 	CdnAdminErrorReason_CDN_ADMIN_ERROR_REASON_INTERNAL_SERVER_ERROR   CdnAdminErrorReason = 5
+	CdnAdminErrorReason_CDN_ADMIN_ERROR_REASON_LICENSE_READ_ONLY       CdnAdminErrorReason = 6
 )
 
 // Enum value maps for CdnAdminErrorReason.
@@ -43,6 +44,7 @@ var (
 		3: "CDN_ADMIN_ERROR_REASON_IDEMPOTENCY_IN_PROGRESS",
 		4: "CDN_ADMIN_ERROR_REASON_CONFLICT_REVISION",
 		5: "CDN_ADMIN_ERROR_REASON_INTERNAL_SERVER_ERROR",
+		6: "CDN_ADMIN_ERROR_REASON_LICENSE_READ_ONLY",
 	}
 	CdnAdminErrorReason_value = map[string]int32{
 		"CDN_ADMIN_ERROR_REASON_UNSPECIFIED":             0,
@@ -51,6 +53,7 @@ var (
 		"CDN_ADMIN_ERROR_REASON_IDEMPOTENCY_IN_PROGRESS": 3,
 		"CDN_ADMIN_ERROR_REASON_CONFLICT_REVISION":       4,
 		"CDN_ADMIN_ERROR_REASON_INTERNAL_SERVER_ERROR":   5,
+		"CDN_ADMIN_ERROR_REASON_LICENSE_READ_ONLY":       6,
 	}
 )
 
@@ -85,14 +88,15 @@ var File_cdn_admin_service_v1_cdn_admin_error_proto protoreflect.FileDescriptor
 
 const file_cdn_admin_service_v1_cdn_admin_error_proto_rawDesc = "" +
 	"\n" +
-	"*cdn/admin/service/v1/cdn_admin_error.proto\x12\x14cdn.admin.service.v1\x1a\x13errors/errors.proto*\xce\x02\n" +
+	"*cdn/admin/service/v1/cdn_admin_error.proto\x12\x14cdn.admin.service.v1\x1a\x13errors/errors.proto*\x82\x03\n" +
 	"\x13CdnAdminErrorReason\x12&\n" +
 	"\"CDN_ADMIN_ERROR_REASON_UNSPECIFIED\x10\x00\x12,\n" +
 	"\"CDN_ADMIN_ERROR_REASON_BAD_REQUEST\x10\x01\x1a\x04\xa8E\x90\x03\x125\n" +
 	"+CDN_ADMIN_ERROR_REASON_IDEMPOTENCY_CONFLICT\x10\x02\x1a\x04\xa8E\x99\x03\x128\n" +
 	".CDN_ADMIN_ERROR_REASON_IDEMPOTENCY_IN_PROGRESS\x10\x03\x1a\x04\xa8E\x99\x03\x122\n" +
 	"(CDN_ADMIN_ERROR_REASON_CONFLICT_REVISION\x10\x04\x1a\x04\xa8E\x99\x03\x126\n" +
-	",CDN_ADMIN_ERROR_REASON_INTERNAL_SERVER_ERROR\x10\x05\x1a\x04\xa8E\xf4\x03\x1a\x04\xa0E\xf4\x03B\xd3\x01\n" +
+	",CDN_ADMIN_ERROR_REASON_INTERNAL_SERVER_ERROR\x10\x05\x1a\x04\xa8E\xf4\x03\x122\n" +
+	"(CDN_ADMIN_ERROR_REASON_LICENSE_READ_ONLY\x10\x06\x1a\x04\xa8E\x93\x03\x1a\x04\xa0E\xf4\x03B\xd3\x01\n" +
 	"\x18com.cdn.admin.service.v1B\x12CdnAdminErrorProtoP\x01Z0cdn-go/api/gen/go/cdn/admin/service/v1;servicev1\xa2\x02\x03CAS\xaa\x02\x14Cdn.Admin.Service.V1\xca\x02\x14Cdn\\Admin\\Service\\V1\xe2\x02 Cdn\\Admin\\Service\\V1\\GPBMetadata\xea\x02\x17Cdn::Admin::Service::V1b\x06proto3"
 
 var (

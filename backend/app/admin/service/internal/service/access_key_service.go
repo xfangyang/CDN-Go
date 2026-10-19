@@ -1,6 +1,7 @@
 package service
 
 import (
+	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/pkg/constants"
 	"context"
 	"crypto/rand"
@@ -35,6 +36,7 @@ const (
 )
 
 type AccessKeyService struct {
+	LicenseWriteGate
 	adminV1.AccessKeyServiceHTTPServer
 	log           *bLogger.Helper
 	repo          *data.AccessKeyRepo
@@ -72,6 +74,9 @@ func (s *AccessKeyService) Get(ctx context.Context, req *accesskeyV1.GetAccessKe
 
 // Create 生成 AK/SK 并落库（SK 只存 SHA-256 摘要），明文 secret 仅本次响应返回。
 func (s *AccessKeyService) Create(ctx context.Context, req *accesskeyV1.CreateAccessKeyRequest) (*accesskeyV1.CreateAccessKeyResponse, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -119,6 +124,9 @@ func (s *AccessKeyService) Create(ctx context.Context, req *accesskeyV1.CreateAc
 // Update 仅允许改名称/状态/过期时间。AK 与 secret 摘要不可变：
 // 黑列出 mask 中的非法路径，防止 FieldMask 管线把它们误写。
 func (s *AccessKeyService) Update(ctx context.Context, req *accesskeyV1.UpdateAccessKeyRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -155,6 +163,9 @@ func (s *AccessKeyService) Update(ctx context.Context, req *accesskeyV1.UpdateAc
 }
 
 func (s *AccessKeyService) Delete(ctx context.Context, req *accesskeyV1.DeleteAccessKeyRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if err := s.repo.Delete(ctx, req); err != nil {
 		return nil, err
 	}
@@ -229,6 +240,9 @@ func (s *AccessKeyService) IssueToken(ctx context.Context, req *accesskeyV1.Issu
 // ResetSecret 重置密钥（轮换）：生成新 SK 并更新摘要，新 SK 明文仅本次返回。
 // 注意：旧 SK 的交换被立即阻断（摘要已变），但此前已签发的机器令牌在过期前仍有效。
 func (s *AccessKeyService) ResetSecret(ctx context.Context, req *accesskeyV1.ResetAccessKeySecretRequest) (*accesskeyV1.CreateAccessKeyResponse, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req == nil || req.GetId() == 0 {
 		return nil, adminV1.ErrorBadRequest("id is required")
 	}

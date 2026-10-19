@@ -1,6 +1,7 @@
 package service
 
 import (
+	"cdn-go/app/admin/service/internal/biz"
 	"context"
 
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
@@ -25,6 +26,7 @@ import (
 )
 
 type ApiService struct {
+	LicenseWriteGate
 	adminV1.ApiServiceHTTPServer
 
 	log *bLogger.Helper
@@ -76,6 +78,9 @@ func (s *ApiService) Get(ctx context.Context, req *permissionV1.GetApiRequest) (
 }
 
 func (s *ApiService) Create(ctx context.Context, req *permissionV1.CreateApiRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -101,6 +106,9 @@ func (s *ApiService) Create(ctx context.Context, req *permissionV1.CreateApiRequ
 }
 
 func (s *ApiService) Update(ctx context.Context, req *permissionV1.UpdateApiRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -131,6 +139,9 @@ func (s *ApiService) Update(ctx context.Context, req *permissionV1.UpdateApiRequ
 }
 
 func (s *ApiService) Delete(ctx context.Context, req *permissionV1.DeleteApiRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if err := s.repo.Delete(ctx, req); err != nil {
 		return nil, err
 	}
@@ -144,6 +155,9 @@ func (s *ApiService) Delete(ctx context.Context, req *permissionV1.DeleteApiRequ
 }
 
 func (s *ApiService) SyncApis(ctx context.Context, _ *emptypb.Empty) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if _, err := auth.FromContext(ctx); err != nil {
 		return nil, err
 	}

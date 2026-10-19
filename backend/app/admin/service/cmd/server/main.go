@@ -68,6 +68,7 @@ func runApp() error {
 	)
 	ctx.RegisterCustomConfig("storage", &cdnConf.StorageConfig{})
 	ctx.RegisterCustomConfig("diagnostics", &cdnConf.DiagnosticsConfig{})
+	ctx.RegisterCustomConfig("license", &cdnConf.MasterLicenseConfig{})
 	return bootstrap.RunApp(ctx, initApp, registerMigrationCommand, func(root *cobra.Command) { appconfig.RegisterRuntimeCommands(root, ctx) })
 }
 

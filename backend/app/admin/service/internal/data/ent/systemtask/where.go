@@ -120,6 +120,16 @@ func Failures(v int32) predicate.SystemTask {
 	return predicate.SystemTask(sql.FieldEQ(FieldFailures, v))
 }
 
+// LicenseWaitStartedAt applies equality check predicate on the "license_wait_started_at" field. It's identical to LicenseWaitStartedAtEQ.
+func LicenseWaitStartedAt(v time.Time) predicate.SystemTask {
+	return predicate.SystemTask(sql.FieldEQ(FieldLicenseWaitStartedAt, v))
+}
+
+// LicenseWaitNanoseconds applies equality check predicate on the "license_wait_nanoseconds" field. It's identical to LicenseWaitNanosecondsEQ.
+func LicenseWaitNanoseconds(v int64) predicate.SystemTask {
+	return predicate.SystemTask(sql.FieldEQ(FieldLicenseWaitNanoseconds, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.SystemTask {
 	return predicate.SystemTask(sql.FieldEQ(FieldCreatedAt, v))
@@ -733,6 +743,96 @@ func FailuresLT(v int32) predicate.SystemTask {
 // FailuresLTE applies the LTE predicate on the "failures" field.
 func FailuresLTE(v int32) predicate.SystemTask {
 	return predicate.SystemTask(sql.FieldLTE(FieldFailures, v))
+}
+
+// LicenseWaitStartedAtEQ applies the EQ predicate on the "license_wait_started_at" field.
+func LicenseWaitStartedAtEQ(v time.Time) predicate.SystemTask {
+	return predicate.SystemTask(sql.FieldEQ(FieldLicenseWaitStartedAt, v))
+}
+
+// LicenseWaitStartedAtNEQ applies the NEQ predicate on the "license_wait_started_at" field.
+func LicenseWaitStartedAtNEQ(v time.Time) predicate.SystemTask {
+	return predicate.SystemTask(sql.FieldNEQ(FieldLicenseWaitStartedAt, v))
+}
+
+// LicenseWaitStartedAtIn applies the In predicate on the "license_wait_started_at" field.
+func LicenseWaitStartedAtIn(vs ...time.Time) predicate.SystemTask {
+	return predicate.SystemTask(sql.FieldIn(FieldLicenseWaitStartedAt, vs...))
+}
+
+// LicenseWaitStartedAtNotIn applies the NotIn predicate on the "license_wait_started_at" field.
+func LicenseWaitStartedAtNotIn(vs ...time.Time) predicate.SystemTask {
+	return predicate.SystemTask(sql.FieldNotIn(FieldLicenseWaitStartedAt, vs...))
+}
+
+// LicenseWaitStartedAtGT applies the GT predicate on the "license_wait_started_at" field.
+func LicenseWaitStartedAtGT(v time.Time) predicate.SystemTask {
+	return predicate.SystemTask(sql.FieldGT(FieldLicenseWaitStartedAt, v))
+}
+
+// LicenseWaitStartedAtGTE applies the GTE predicate on the "license_wait_started_at" field.
+func LicenseWaitStartedAtGTE(v time.Time) predicate.SystemTask {
+	return predicate.SystemTask(sql.FieldGTE(FieldLicenseWaitStartedAt, v))
+}
+
+// LicenseWaitStartedAtLT applies the LT predicate on the "license_wait_started_at" field.
+func LicenseWaitStartedAtLT(v time.Time) predicate.SystemTask {
+	return predicate.SystemTask(sql.FieldLT(FieldLicenseWaitStartedAt, v))
+}
+
+// LicenseWaitStartedAtLTE applies the LTE predicate on the "license_wait_started_at" field.
+func LicenseWaitStartedAtLTE(v time.Time) predicate.SystemTask {
+	return predicate.SystemTask(sql.FieldLTE(FieldLicenseWaitStartedAt, v))
+}
+
+// LicenseWaitStartedAtIsNil applies the IsNil predicate on the "license_wait_started_at" field.
+func LicenseWaitStartedAtIsNil() predicate.SystemTask {
+	return predicate.SystemTask(sql.FieldIsNull(FieldLicenseWaitStartedAt))
+}
+
+// LicenseWaitStartedAtNotNil applies the NotNil predicate on the "license_wait_started_at" field.
+func LicenseWaitStartedAtNotNil() predicate.SystemTask {
+	return predicate.SystemTask(sql.FieldNotNull(FieldLicenseWaitStartedAt))
+}
+
+// LicenseWaitNanosecondsEQ applies the EQ predicate on the "license_wait_nanoseconds" field.
+func LicenseWaitNanosecondsEQ(v int64) predicate.SystemTask {
+	return predicate.SystemTask(sql.FieldEQ(FieldLicenseWaitNanoseconds, v))
+}
+
+// LicenseWaitNanosecondsNEQ applies the NEQ predicate on the "license_wait_nanoseconds" field.
+func LicenseWaitNanosecondsNEQ(v int64) predicate.SystemTask {
+	return predicate.SystemTask(sql.FieldNEQ(FieldLicenseWaitNanoseconds, v))
+}
+
+// LicenseWaitNanosecondsIn applies the In predicate on the "license_wait_nanoseconds" field.
+func LicenseWaitNanosecondsIn(vs ...int64) predicate.SystemTask {
+	return predicate.SystemTask(sql.FieldIn(FieldLicenseWaitNanoseconds, vs...))
+}
+
+// LicenseWaitNanosecondsNotIn applies the NotIn predicate on the "license_wait_nanoseconds" field.
+func LicenseWaitNanosecondsNotIn(vs ...int64) predicate.SystemTask {
+	return predicate.SystemTask(sql.FieldNotIn(FieldLicenseWaitNanoseconds, vs...))
+}
+
+// LicenseWaitNanosecondsGT applies the GT predicate on the "license_wait_nanoseconds" field.
+func LicenseWaitNanosecondsGT(v int64) predicate.SystemTask {
+	return predicate.SystemTask(sql.FieldGT(FieldLicenseWaitNanoseconds, v))
+}
+
+// LicenseWaitNanosecondsGTE applies the GTE predicate on the "license_wait_nanoseconds" field.
+func LicenseWaitNanosecondsGTE(v int64) predicate.SystemTask {
+	return predicate.SystemTask(sql.FieldGTE(FieldLicenseWaitNanoseconds, v))
+}
+
+// LicenseWaitNanosecondsLT applies the LT predicate on the "license_wait_nanoseconds" field.
+func LicenseWaitNanosecondsLT(v int64) predicate.SystemTask {
+	return predicate.SystemTask(sql.FieldLT(FieldLicenseWaitNanoseconds, v))
+}
+
+// LicenseWaitNanosecondsLTE applies the LTE predicate on the "license_wait_nanoseconds" field.
+func LicenseWaitNanosecondsLTE(v int64) predicate.SystemTask {
+	return predicate.SystemTask(sql.FieldLTE(FieldLicenseWaitNanoseconds, v))
 }
 
 // HasOutbox applies the HasEdge predicate on the "outbox" edge.

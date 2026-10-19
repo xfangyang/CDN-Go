@@ -1,6 +1,7 @@
 package service
 
 import (
+	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data"
 	"context"
 	"crypto/sha256"
@@ -33,6 +34,7 @@ import (
 )
 
 type FileTransferService struct {
+	License biz.LicenseChecker
 	adminV1.FileTransferServiceHTTPServer
 
 	log *bLogger.Helper
@@ -315,6 +317,9 @@ func (s *FileTransferService) presignedUploadFile(ctx context.Context, req *stor
 
 // UploadFile 上传文件
 func (s *FileTransferService) UploadFile(ctx context.Context, req *storageV1.UploadFileRequest) (*storageV1.UploadFileResponse, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	switch req.Source.(type) {
 	case *storageV1.UploadFileRequest_File:
 		return s.directUploadFile(ctx, req)

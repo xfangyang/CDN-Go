@@ -1,6 +1,7 @@
 package service
 
 import (
+	"cdn-go/app/admin/service/internal/biz"
 	"context"
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
@@ -18,6 +19,7 @@ import (
 )
 
 type InternalMessageCategoryService struct {
+	LicenseWriteGate
 	adminV1.InternalMessageCategoryServiceHTTPServer
 
 	log *bLogger.Helper
@@ -47,6 +49,9 @@ func (s *InternalMessageCategoryService) Get(ctx context.Context, req *internalM
 }
 
 func (s *InternalMessageCategoryService) Create(ctx context.Context, req *internalMessageV1.CreateInternalMessageCategoryRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -67,6 +72,9 @@ func (s *InternalMessageCategoryService) Create(ctx context.Context, req *intern
 }
 
 func (s *InternalMessageCategoryService) Update(ctx context.Context, req *internalMessageV1.UpdateInternalMessageCategoryRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -92,6 +100,9 @@ func (s *InternalMessageCategoryService) Update(ctx context.Context, req *intern
 }
 
 func (s *InternalMessageCategoryService) Delete(ctx context.Context, req *internalMessageV1.DeleteInternalMessageCategoryRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if err := s.repo.Delete(ctx, req); err != nil {
 		return nil, err
 	}

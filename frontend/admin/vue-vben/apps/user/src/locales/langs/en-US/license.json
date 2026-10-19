@@ -1,0 +1,5 @@
+{
+  "warning": "The license is in commercial grace or its offline lease expires soon.",
+  "readOnly": "The license is read-only. Queries and security recovery remain available.",
+  "statusUnavailable": "License status is temporarily unavailable"
+}

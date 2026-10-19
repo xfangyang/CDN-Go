@@ -3,6 +3,7 @@ package service
 import (
 	"bytes"
 	appjwt "cdn-go/pkg/jwt"
+	"cdn-go/pkg/routepolicy"
 	"context"
 	"encoding/base64"
 	"fmt"
@@ -125,6 +126,7 @@ func (s *MfaService) ListEnrolledMethods(ctx context.Context, _ *authenticationV
 
 // StartEnrollMethod 开始注册 MFA 方法。仅 TOTP 本轮实现。
 func (s *MfaService) StartEnrollMethod(ctx context.Context, req *authenticationV1.StartEnrollMethodRequest) (*authenticationV1.StartEnrollMethodResponse, error) {
+	ctx = biz.WithLicenseAction(ctx, routepolicy.LicenseSecurity)
 	noStore(ctx)
 	if req.GetMethod() != authenticationV1.MFAMethod_TOTP {
 		return nil, authenticationV1.ErrorBadRequest("only TOTP is supported")
@@ -186,6 +188,7 @@ func (s *MfaService) StartEnrollMethod(ctx context.Context, req *authenticationV
 
 // ConfirmEnrollMethod 确认注册：校验首码通过则落库因子。
 func (s *MfaService) ConfirmEnrollMethod(ctx context.Context, req *authenticationV1.ConfirmEnrollMethodRequest) (*authenticationV1.ConfirmEnrollMethodResponse, error) {
+	ctx = biz.WithLicenseAction(ctx, routepolicy.LicenseSecurity)
 	if req.GetMethod() != authenticationV1.MFAMethod_TOTP {
 		return nil, authenticationV1.ErrorBadRequest("only TOTP is supported")
 	}
@@ -225,6 +228,7 @@ func (s *MfaService) ConfirmEnrollMethod(ctx context.Context, req *authenticatio
 // VerifyMFAChallenge 验证登录 MFA 挑战。通过则签发真 token 并返回 LoginResponse。
 // 免鉴权：operation_id 由登录流程在密码校验通过、待二次验证阶段签发。
 func (s *MfaService) VerifyMFAChallenge(ctx context.Context, req *authenticationV1.VerifyMFAChallengeRequest) (*authenticationV1.LoginResponse, error) {
+	ctx = biz.WithLicenseAction(ctx, routepolicy.LicenseSecurity)
 	noStore(ctx)
 	// 本接口在鉴权白名单内、无 auth 中间件注入 viewer，而 ent 隐私层
 	// （TenantPrivacy mixin）要求 ViewerContext 存在——与登录流程的
@@ -339,6 +343,7 @@ func (s *MfaService) VerifyMFAChallenge(ctx context.Context, req *authentication
 // DisableMFA 禁用/移除 MFA 凭证。
 // R-AUTH-02: only self, with current password AND a valid TOTP; no administrator shortcut.
 func (s *MfaService) DisableMFA(ctx context.Context, req *authenticationV1.DisableMFARequest) (*emptypb.Empty, error) {
+	ctx = biz.WithLicenseAction(ctx, routepolicy.LicenseSecurity)
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
 		return nil, err
@@ -383,6 +388,7 @@ func (s *MfaService) DisableMFA(ctx context.Context, req *authenticationV1.Disab
 
 // RevokeMFADevice 撤销指定 MFA 凭证（按 id），强制归属校验。
 func (s *MfaService) RevokeMFADevice(ctx context.Context, req *authenticationV1.RevokeMFADeviceRequest) (*emptypb.Empty, error) {
+	ctx = biz.WithLicenseAction(ctx, routepolicy.LicenseSecurity)
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
 		return nil, err

@@ -50,7 +50,7 @@ func newApiServiceForTest(t *testing.T, entClient *entCrud.EntClient[*ent.Client
 		stubAuthzProvider{},
 	)
 	require.NoError(t, err)
-	registry, err := routepolicy.New([]routepolicy.Route{{Method: "GET", Path: "/api/admin/v1/users", Operation: "test/users/List", Permission: "user:view", Portal: routepolicy.PortalAdmin}})
+	registry, err := routepolicy.New([]routepolicy.Route{{Method: "GET", Path: "/api/admin/v1/users", Operation: "test/users/List", Permission: "user:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead}})
 	require.NoError(t, err)
 	return &ApiService{
 		log:         bLogger.NewHelper(bLogger.NopLogger()),
@@ -94,8 +94,8 @@ func TestApiServiceSqlite_GetWalkRouteData(t *testing.T) {
 	_, err := svc.GetWalkRouteData(ctx, &emptypb.Empty{})
 	require.Error(t, err)
 	registry, err := routepolicy.New([]routepolicy.Route{
-		{Path: "/api/admin/v1/users", Method: "GET", Operation: "test/users/List", Permission: "user:view", Portal: routepolicy.PortalAdmin},
-		{Path: "/events", Method: "GET", Operation: "test/events/Subscribe", Permission: "sys:access_backend", Portal: routepolicy.PortalAdmin},
+		{Path: "/api/admin/v1/users", Method: "GET", Operation: "test/users/List", Permission: "user:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
+		{Path: "/events", Method: "GET", Operation: "test/events/Subscribe", Permission: "sys:access_backend", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
 	})
 	require.NoError(t, err)
 	svc.RegisterRoutePolicy(registry)

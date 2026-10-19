@@ -3,6 +3,7 @@ package service
 import (
 	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 	identityV1 "cdn-go/api/gen/go/identity/service/v1"
+	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data"
 	appjwt "cdn-go/pkg/jwt"
 	"cdn-go/pkg/middleware/auth"
@@ -12,6 +13,9 @@ import (
 
 func (s *UserProfileService) SetEmailRepository(repo *data.CustomerRepo) { s.registration = repo }
 func (s *UserProfileService) BindContact(ctx context.Context, req *identityV1.BindContactRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	op, err := auth.FromContext(ctx)
 	if err != nil {
 		return nil, err
@@ -28,6 +32,9 @@ func (s *UserProfileService) BindContact(ctx context.Context, req *identityV1.Bi
 	return &emptypb.Empty{}, nil
 }
 func (s *UserProfileService) VerifyContact(ctx context.Context, req *identityV1.VerifyContactRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	noStore(ctx)
 	op, err := auth.FromContext(ctx)
 	if err != nil {

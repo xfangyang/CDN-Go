@@ -9,6 +9,7 @@ import (
 	"cdn-go/app/admin/service/internal/data"
 	appjwt "cdn-go/pkg/jwt"
 	"cdn-go/pkg/middleware/auth"
+	"cdn-go/pkg/routepolicy"
 	"context"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
@@ -39,6 +40,7 @@ func (s *UserAccountService) Me(ctx context.Context, _ *emptypb.Empty) (*cdnV1.M
 	return &cdnV1.MasterAccount{Id: user.GetId(), Username: user.GetUsername(), Nickname: user.GetNickname(), UserType: user.GetUserType(), Roles: actor.GetRoles()}, nil
 }
 func (s *UserAccountService) ChangePassword(ctx context.Context, req *identityV1.ChangePasswordRequest) (*emptypb.Empty, error) {
+	ctx = biz.WithLicenseAction(ctx, routepolicy.LicenseSecurity)
 	actor, err := auth.FromContext(ctx)
 	if err != nil {
 		return nil, err

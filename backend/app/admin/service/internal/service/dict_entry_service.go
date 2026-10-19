@@ -1,6 +1,7 @@
 package service
 
 import (
+	"cdn-go/app/admin/service/internal/biz"
 	"context"
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
@@ -18,6 +19,7 @@ import (
 )
 
 type DictEntryService struct {
+	LicenseWriteGate
 	adminV1.DictEntryServiceHTTPServer
 
 	log *bLogger.Helper
@@ -46,6 +48,9 @@ func (s *DictEntryService) List(ctx context.Context, req *paginationV1.PagingReq
 }
 
 func (s *DictEntryService) Create(ctx context.Context, req *dictV1.CreateDictEntryRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req.Data == nil {
 		return nil, dictV1.ErrorBadRequest("invalid parameter")
 	}
@@ -66,6 +71,9 @@ func (s *DictEntryService) Create(ctx context.Context, req *dictV1.CreateDictEnt
 }
 
 func (s *DictEntryService) Update(ctx context.Context, req *dictV1.UpdateDictEntryRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req.Data == nil {
 		return nil, dictV1.ErrorBadRequest("invalid parameter")
 	}
@@ -91,6 +99,9 @@ func (s *DictEntryService) Update(ctx context.Context, req *dictV1.UpdateDictEnt
 }
 
 func (s *DictEntryService) Delete(ctx context.Context, req *dictV1.DeleteDictEntryRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if err := s.dictEntryRepo.BatchDelete(ctx, req.GetIds()); err != nil {
 		return nil, err
 	}

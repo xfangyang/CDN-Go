@@ -25,6 +25,7 @@ import (
 )
 
 type RoleService struct {
+	LicenseWriteGate
 	adminV1.RoleServiceHTTPServer
 
 	log *bLogger.Helper
@@ -155,6 +156,9 @@ func (s *RoleService) Get(ctx context.Context, req *permissionV1.GetRoleRequest)
 }
 
 func (s *RoleService) Create(ctx context.Context, req *permissionV1.CreateRoleRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -188,6 +192,9 @@ func (s *RoleService) Create(ctx context.Context, req *permissionV1.CreateRoleRe
 }
 
 func (s *RoleService) Update(ctx context.Context, req *permissionV1.UpdateRoleRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -258,6 +265,9 @@ func (s *RoleService) Update(ctx context.Context, req *permissionV1.UpdateRoleRe
 }
 
 func (s *RoleService) Delete(ctx context.Context, req *permissionV1.DeleteRoleRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	var err error
 
 	if err = s.roleRepo.Delete(ctx, req); err != nil {

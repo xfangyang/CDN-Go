@@ -1,0 +1,47 @@
+syntax = "proto3";
+package cdn.service.v1;
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+import "redact/v1/redact.proto";
+
+service MasterLicenseService {
+  rpc Get(google.protobuf.Empty) returns (MasterLicenseStatus);
+  rpc Activate(ActivateMasterLicenseRequest) returns (MasterLicenseStatus);
+  rpc Check(google.protobuf.Empty) returns (MasterLicenseStatus);
+  rpc Mode(google.protobuf.Empty) returns (MasterLicenseMode);
+}
+enum LicenseRunMode {
+  LICENSE_RUN_MODE_UNSPECIFIED = 0;
+  LICENSE_RUN_MODE_UNACTIVATED = 1;
+  LICENSE_RUN_MODE_FULL = 2;
+  LICENSE_RUN_MODE_FULL_WARNING = 3;
+  LICENSE_RUN_MODE_READ_ONLY = 4;
+}
+message MasterLicenseMode {
+  LicenseRunMode mode = 1;
+  string reason = 2;
+  bool writable = 3;
+}
+message MasterLicenseStatus {
+  MasterLicenseMode runtime = 1;
+  string deployment_id = 2;
+  uint64 license_id = 3;
+  uint64 binding_generation = 4;
+  string customer_name = 5;
+  string bound_ip = 6;
+  int32 node_limit = 7;
+  repeated string features = 8;
+  google.protobuf.Timestamp valid_from = 9;
+  google.protobuf.Timestamp expires_at = 10;
+  int32 grace_days = 11;
+  google.protobuf.Timestamp offline_lease_until = 12;
+  google.protobuf.Timestamp issued_at = 13;
+  google.protobuf.Timestamp last_checked_at = 14;
+  string last_error = 15;
+  string center_url = 16;
+  bool verification_key_configured = 17;
+  string time_zone = 18;
+}
+message ActivateMasterLicenseRequest {
+  string activation_code = 1 [(redact.value).string = ""];
+}

@@ -54,6 +54,7 @@ func taskRowLock(r *CustomerRepo, ctx context.Context, tx *ent.Tx, id uint64) (*
 
 // ClaimTask is shared by all code-registered executors. Redis only wakes this database scan.
 func (r *SystemRepo) ClaimTask(ctx context.Context, now time.Time, kinds []string) (job *biz.TaskJob, err error) {
+	ctx = biz.WithTaskLifecycle(ctx)
 	err = r.transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
 		q := tx.Outbox.Query().Where(outbox.Or(outbox.And(outbox.StatusIn(outbox.StatusPENDING, outbox.StatusRETRY), outbox.NextAttemptAtLTE(now)), outbox.And(outbox.StatusEQ(outbox.StatusRUNNING), outbox.LeaseUntilLTE(now))))
 		if len(kinds) > 0 {
@@ -85,6 +86,26 @@ func (r *SystemRepo) ClaimTask(ctx context.Context, now time.Time, kinds []strin
 			if e != nil {
 				return e
 			}
+			writable, recovery, e := r.taskWritable(ctx, tx.Client(), row)
+			if e != nil {
+				return e
+			}
+			if !writable {
+				if e = r.waitForLicense(ctx, tx, meta, now); e != nil {
+					return e
+				}
+				if row.Status == outbox.StatusRUNNING { // Expired paused lease: return it to a waiting state without charging a new attempt.
+					if e = tx.Outbox.UpdateOneID(row.ID).SetStatus(outbox.StatusRETRY).ClearLeaseUntil().SetLastError("LICENSE_READ_ONLY").AddRevision(1).Exec(ctx); e != nil {
+						return e
+					}
+				} else if e = tx.Outbox.UpdateOneID(row.ID).SetLastError("LICENSE_READ_ONLY").Exec(ctx); e != nil {
+					return e
+				}
+				continue
+			}
+			if e = r.resumeAfterLicense(ctx, tx, meta, now); e != nil {
+				return e
+			}
 			if meta.CancelRequestedAt != nil {
 				if e = finishTaskState(ctx, tx, row, now, "CANCELLED", "TASK_CANCELLED"); e != nil {
 					return e
@@ -109,7 +130,7 @@ func (r *SystemRepo) ClaimTask(ctx context.Context, now time.Time, kinds []strin
 			if !ready {
 				continue
 			}
-			if biz.TaskDeadlineReached(now, row.FirstFailedAt) {
+			if taskRetryExpired(now, row.FirstFailedAt, meta) {
 				if e = r.failTaskTx(ctx, tx, row, meta, now); e != nil {
 					return e
 				}
@@ -126,7 +147,7 @@ func (r *SystemRepo) ClaimTask(ctx context.Context, now time.Time, kinds []strin
 					return e
 				}
 			}
-			job = &biz.TaskJob{ID: row.ID, Revision: row.Revision + 1, Kind: row.Type, Attempts: row.Attempts + 1}
+			job = &biz.TaskJob{Recovery: recovery, ID: row.ID, Revision: row.Revision + 1, Kind: row.Type, Attempts: row.Attempts + 1}
 			return nil
 		}
 		return nil
@@ -139,6 +160,7 @@ func finishTaskState(ctx context.Context, tx *ent.Tx, row *ent.Outbox, now time.
 
 // Checkpoint renews only a still-owned lease. A stale worker cannot resume after reclamation.
 func (r *SystemRepo) CheckpointTask(ctx context.Context, job *biz.TaskJob, now time.Time) (stop bool, err error) {
+	ctx = biz.WithTaskLifecycle(ctx)
 	if job == nil || job.ID == 0 {
 		return false, biz.CustomerError("INVALID_REQUEST")
 	}
@@ -154,12 +176,20 @@ func (r *SystemRepo) CheckpointTask(ctx context.Context, job *biz.TaskJob, now t
 		if e != nil {
 			return e
 		}
+		writable, _, e := r.taskWritable(ctx, tx.Client(), row)
+		if e != nil {
+			return e
+		}
+		if !writable {
+			return biz.LicenseDenied()
+		}
 		stop = meta.CancelRequestedAt != nil
 		return tx.Outbox.UpdateOneID(row.ID).SetLeaseUntil(now.Add(biz.TaskLease)).Exec(ctx)
 	})
 	return stop, err
 }
 func (r *SystemRepo) FinishTask(ctx context.Context, job *biz.TaskJob, now time.Time, runErr error, cancelReason string) error {
+	ctx = biz.WithTaskLifecycle(ctx)
 	if job == nil || job.ID == 0 {
 		return biz.CustomerError("INVALID_REQUEST")
 	}
@@ -174,6 +204,13 @@ func (r *SystemRepo) FinishTask(ctx context.Context, job *biz.TaskJob, now time.
 		meta, err := tx.SystemTask.Get(ctx, row.ID)
 		if err != nil {
 			return err
+		}
+		var paused *biz.TaskPaused
+		if errors.As(runErr, &paused) || biz.IsLicenseReadOnly(runErr) {
+			if err = r.waitForLicense(ctx, tx, meta, now); err != nil {
+				return err
+			}
+			return tx.Outbox.UpdateOneID(row.ID).SetStatus(outbox.StatusRETRY).ClearLeaseUntil().SetLastError("LICENSE_READ_ONLY").SetNextAttemptAt(now).AddRevision(1).Exec(ctx)
 		}
 		if cancelReason == "" && meta.CancelRequestedAt != nil && errors.Is(runErr, context.Canceled) {
 			cancelReason = "TASK_CANCELLED"
@@ -197,7 +234,7 @@ func (r *SystemRepo) FinishTask(ctx context.Context, job *biz.TaskJob, now time.
 		if err = tx.SystemTask.UpdateOneID(row.ID).AddFailures(1).Exec(ctx); err != nil {
 			return err
 		}
-		if biz.TaskDeadlineReached(now, row.FirstFailedAt) {
+		if taskRetryExpired(now, row.FirstFailedAt, meta) {
 			return r.failTaskTx(ctx, tx, row, meta, now)
 		}
 		reason := "NOTIFICATION_DELIVERY_FAILED"
@@ -206,6 +243,9 @@ func (r *SystemRepo) FinishTask(ctx context.Context, job *biz.TaskJob, now time.
 		}
 		u := tx.Outbox.UpdateOneID(row.ID).SetStatus(outbox.StatusRETRY).ClearLeaseUntil().SetLastError(reason).SetNextAttemptAt(now.Add(biz.MailRetryDelay(row.Attempts))).AddRevision(1)
 		if row.FirstFailedAt == nil {
+			if err = tx.SystemTask.UpdateOneID(meta.ID).SetLicenseWaitNanoseconds(0).ClearLicenseWaitStartedAt().Exec(ctx); err != nil {
+				return err
+			}
 			u.SetFirstFailedAt(now)
 		}
 		return u.Exec(ctx)

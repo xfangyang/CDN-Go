@@ -1,6 +1,7 @@
 package service
 
 import (
+	"cdn-go/app/admin/service/internal/biz"
 	"context"
 	"strconv"
 
@@ -24,6 +25,7 @@ import (
 // 一期实现 EMAIL（SMTP）渠道：CRUD 留在本服务，"发"这件事已经交还给 NotificationService
 // （渠道选择策略与 SMTP 调用收在 data/channel/email_sender.go 一处）。
 type NotificationChannelService struct {
+	LicenseWriteGate
 	adminV1.NotificationChannelServiceHTTPServer
 
 	log  *bLogger.Helper
@@ -71,6 +73,9 @@ func (s *NotificationChannelService) GetNotificationChannel(ctx context.Context,
 }
 
 func (s *NotificationChannelService) CreateNotificationChannel(ctx context.Context, req *notificationChannelV1.CreateNotificationChannelRequest) (*notificationChannelV1.NotificationChannel, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -94,6 +99,9 @@ func (s *NotificationChannelService) CreateNotificationChannel(ctx context.Conte
 }
 
 func (s *NotificationChannelService) UpdateNotificationChannel(ctx context.Context, req *notificationChannelV1.UpdateNotificationChannelRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -116,6 +124,9 @@ func (s *NotificationChannelService) UpdateNotificationChannel(ctx context.Conte
 }
 
 func (s *NotificationChannelService) DeleteNotificationChannel(ctx context.Context, req *notificationChannelV1.DeleteNotificationChannelRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if err := requirePlatformAdmin(ctx, s.log, "notification channels"); err != nil {
 		return nil, err
 	}
@@ -132,6 +143,9 @@ func (s *NotificationChannelService) DeleteNotificationChannel(ctx context.Conte
 // EmailSender 会做同样的校验并把原因包进 error（渠道没配/没启用/类型不对），
 // 因此这里能直接把原始错误回给配置页——正是这个功能唯一有用的输出。
 func (s *NotificationChannelService) SendTestEmail(ctx context.Context, req *notificationChannelV1.SendTestEmailRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
 	if req == nil || req.GetId() == 0 {
 		return nil, adminV1.ErrorBadRequest("id is required")
 	}
