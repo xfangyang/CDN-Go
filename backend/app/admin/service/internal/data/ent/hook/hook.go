@@ -620,6 +620,18 @@ func (f SysConfigFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, e
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SysConfigMutation", m)
 }
 
+// The SystemTaskFunc type is an adapter to allow the use of ordinary
+// function as SystemTask mutator.
+type SystemTaskFunc func(context.Context, *ent.SystemTaskMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SystemTaskFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SystemTaskMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SystemTaskMutation", m)
+}
+
 // The TenantFunc type is an adapter to allow the use of ordinary
 // function as Tenant mutator.
 type TenantFunc func(context.Context, *ent.TenantMutation) (ent.Value, error)

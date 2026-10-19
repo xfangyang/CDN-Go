@@ -24,6 +24,9 @@ async function logout() {
     >
       <strong>{{ $t('portal.brand') }} </strong>
       <a-space>
+        <RouterLink v-if="auth.token" to="/account/logs" data-testid="nav-logs">
+          {{ $t('logs.title') }}
+        </RouterLink>
         <RouterLink
           v-if="auth.token"
           to="/announcements"

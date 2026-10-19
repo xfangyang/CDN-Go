@@ -64,7 +64,7 @@ func (a *ApiAuditLogMiddleware) Handle(ctx context.Context, htr *http.Transport,
 	apiAuditLog.RequestUri = trans.Ptr(requestUri)
 	apiAuditLog.RequestBody = trans.Ptr(string(bodyBytes))
 
-	ut := extractAuthToken(htr)
+	ut := extractAuthToken(ctx, htr)
 	if ut != nil {
 		apiAuditLog.UserId = trans.Ptr(ut.UserId)
 		apiAuditLog.TenantId = ut.TenantId

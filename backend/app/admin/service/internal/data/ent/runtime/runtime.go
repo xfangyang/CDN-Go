@@ -56,6 +56,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/rolepermission"
 	"cdn-go/app/admin/service/internal/data/ent/schema"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
+	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/app/admin/service/internal/data/ent/tenant"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 	"cdn-go/app/admin/service/internal/data/ent/usercredential"
@@ -1564,6 +1565,63 @@ func init() {
 	sysconfigDescID := sysconfigMixinFields0[0].Descriptor()
 	// sysconfig.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	sysconfig.IDValidator = sysconfigDescID.Validators[0].(func(uint32) error)
+	systemtaskMixin := schema.SystemTask{}.Mixin()
+	systemtaskMixinFields0 := systemtaskMixin[0].Fields()
+	_ = systemtaskMixinFields0
+	systemtaskMixinFields1 := systemtaskMixin[1].Fields()
+	_ = systemtaskMixinFields1
+	systemtaskFields := schema.SystemTask{}.Fields()
+	_ = systemtaskFields
+	// systemtaskDescCreatedAt is the schema descriptor for created_at field.
+	systemtaskDescCreatedAt := systemtaskMixinFields1[0].Descriptor()
+	// systemtask.DefaultCreatedAt holds the default value on creation for the created_at field.
+	systemtask.DefaultCreatedAt = systemtaskDescCreatedAt.Default.(func() time.Time)
+	// systemtaskDescUpdatedAt is the schema descriptor for updated_at field.
+	systemtaskDescUpdatedAt := systemtaskMixinFields1[1].Descriptor()
+	// systemtask.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	systemtask.DefaultUpdatedAt = systemtaskDescUpdatedAt.Default.(func() time.Time)
+	// systemtask.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	systemtask.UpdateDefaultUpdatedAt = systemtaskDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// systemtaskDescIdempotencyKey is the schema descriptor for idempotency_key field.
+	systemtaskDescIdempotencyKey := systemtaskFields[1].Descriptor()
+	// systemtask.IdempotencyKeyValidator is a validator for the "idempotency_key" field. It is called by the builders before save.
+	systemtask.IdempotencyKeyValidator = systemtaskDescIdempotencyKey.Validators[0].(func(string) error)
+	// systemtaskDescName is the schema descriptor for name field.
+	systemtaskDescName := systemtaskFields[2].Descriptor()
+	// systemtask.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	systemtask.NameValidator = systemtaskDescName.Validators[0].(func(string) error)
+	// systemtaskDescType is the schema descriptor for type field.
+	systemtaskDescType := systemtaskFields[3].Descriptor()
+	// systemtask.TypeValidator is a validator for the "type" field. It is called by the builders before save.
+	systemtask.TypeValidator = systemtaskDescType.Validators[0].(func(string) error)
+	// systemtaskDescResourceType is the schema descriptor for resource_type field.
+	systemtaskDescResourceType := systemtaskFields[4].Descriptor()
+	// systemtask.DefaultResourceType holds the default value on creation for the resource_type field.
+	systemtask.DefaultResourceType = systemtaskDescResourceType.Default.(string)
+	// systemtaskDescResourceID is the schema descriptor for resource_id field.
+	systemtaskDescResourceID := systemtaskFields[5].Descriptor()
+	// systemtask.DefaultResourceID holds the default value on creation for the resource_id field.
+	systemtask.DefaultResourceID = systemtaskDescResourceID.Default.(string)
+	// systemtaskDescDependsOn is the schema descriptor for depends_on field.
+	systemtaskDescDependsOn := systemtaskFields[6].Descriptor()
+	// systemtask.DefaultDependsOn holds the default value on creation for the depends_on field.
+	systemtask.DefaultDependsOn = systemtaskDescDependsOn.Default.([]uint64)
+	// systemtaskDescPriority is the schema descriptor for priority field.
+	systemtaskDescPriority := systemtaskFields[7].Descriptor()
+	// systemtask.DefaultPriority holds the default value on creation for the priority field.
+	systemtask.DefaultPriority = systemtaskDescPriority.Default.(int32)
+	// systemtaskDescFailureAlert is the schema descriptor for failure_alert field.
+	systemtaskDescFailureAlert := systemtaskFields[10].Descriptor()
+	// systemtask.DefaultFailureAlert holds the default value on creation for the failure_alert field.
+	systemtask.DefaultFailureAlert = systemtaskDescFailureAlert.Default.(bool)
+	// systemtaskDescFailures is the schema descriptor for failures field.
+	systemtaskDescFailures := systemtaskFields[11].Descriptor()
+	// systemtask.DefaultFailures holds the default value on creation for the failures field.
+	systemtask.DefaultFailures = systemtaskDescFailures.Default.(int32)
+	// systemtaskDescID is the schema descriptor for id field.
+	systemtaskDescID := systemtaskMixinFields0[0].Descriptor()
+	// systemtask.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	systemtask.IDValidator = systemtaskDescID.Validators[0].(func(uint64) error)
 	tenantMixin := schema.Tenant{}.Mixin()
 	tenantMixinFields0 := tenantMixin[0].Fields()
 	_ = tenantMixinFields0

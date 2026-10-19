@@ -4,6 +4,7 @@ import (
 	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 	"cdn-go/app/admin/service/internal/biz"
 	appjwt "cdn-go/pkg/jwt"
+	"cdn-go/pkg/middleware/auth"
 	"cdn-go/pkg/netutil"
 	"context"
 	ktransport "github.com/go-kratos/kratos/v2/transport"
@@ -25,6 +26,13 @@ func noStore(ctx context.Context) {
 		}
 	}
 }
+func auditLoginStage(ctx context.Context, stage string) {
+	if tr, ok := ktransport.FromServerContext(ctx); ok {
+		if htr, ok := tr.(*khttp.Transport); ok {
+			htr.ReplyHeader().Set("X-Audit-Login-Stage", stage)
+		}
+	}
+}
 func (s *AuthenticationService) SetAccountSecurity(security *biz.AccountSecurityUsecase) {
 	s.security = security
 }
@@ -39,6 +47,7 @@ func (s *AuthenticationService) portalCaptcha(ctx context.Context) *captcha.Capt
 
 // completeLogin is the only interactive token-issuance path after password/MFA. / 统一登录出口。
 func (s *AuthenticationService) completeLogin(ctx context.Context, clientType authenticationV1.ClientType, payload *authenticationV1.UserTokenPayload) (*authenticationV1.LoginResponse, error) {
+	auth.RecordAuditIdentity(ctx, payload)
 	noStore(ctx)
 	if s.security == nil {
 		return nil, authenticationV1.ErrorServiceUnavailable("account security unavailable")
@@ -51,6 +60,7 @@ func (s *AuthenticationService) completeLogin(ctx context.Context, clientType au
 		return nil, authenticationV1.ErrorForbidden("password proof is stale")
 	}
 	if ticket != "" {
+		auditLoginStage(ctx, "INITIAL_PASSWORD_REQUIRED")
 		clearRefreshCookies(ctx)
 		return &authenticationV1.LoginResponse{InitialPasswordTicket: trans.Ptr(ticket), MustChangePassword: true}, nil
 	}

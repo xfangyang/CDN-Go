@@ -627,6 +627,7 @@ func (s *AuthenticationService) doGrantTypePassword(ctx context.Context, req *au
 	}
 
 	tokenPayload.SecurityVersion = passwordRevision
+	auth.RecordAuditIdentity(ctx, tokenPayload)
 	// ===== MFA 闸门：若该用户绑定了 ENABLED 的 TOTP 因子，则不签发 token， =====
 	// ===== 改为签发 operation_id，要求前端走二次验证（MfaService.VerifyMFAChallenge）。
 	// 注意：此处不清零限流计数——认证尚未完成；真正清零在 VerifyMFAChallenge 通过后。
@@ -639,6 +640,7 @@ func (s *AuthenticationService) doGrantTypePassword(ctx context.Context, req *au
 			return nil, authenticationV1.ErrorInternalServerError("mfa check failed")
 		}
 		if needMfa && s.mfaChallengeCache != nil {
+			auditLoginStage(ctx, "MFA_REQUIRED")
 			opId, cerr := s.mfaChallengeCache.SetLoginChallenge(ctx, tokenPayload, req.GetClientType())
 			if cerr != nil {
 				s.log.Errorf(ctx, "set mfa login challenge failed for user [%d]: %s", user.GetId(), cerr.Error())

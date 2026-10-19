@@ -1,0 +1,16 @@
+{
+  "title": "我的日志",
+  "logins": "登录日志",
+  "operations": "操作日志",
+  "fields": {
+    "id": "ID",
+    "action": "动作",
+    "resourceType": "资源类型",
+    "resourceId": "资源 ID",
+    "ipAddress": "来源 IP",
+    "success": "成功",
+    "reason": "原因",
+    "mfaStatus": "MFA 状态",
+    "createdAt": "时间"
+  }
+}

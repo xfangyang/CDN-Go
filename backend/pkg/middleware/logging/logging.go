@@ -13,8 +13,10 @@ import (
 	"github.com/go-kratos/kratos/v2/transport/http"
 
 	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	cdnAdminV1 "cdn-go/api/gen/go/cdn/admin/service/v1"
 	cdnUserV1 "cdn-go/api/gen/go/cdn/user/service/v1"
 	"cdn-go/pkg/audit"
+	"cdn-go/pkg/middleware/auth"
 )
 
 // reqBodyKey 携带 pre-handler 快照的 JSON 写请求体，供 post-handler 审计解析。
@@ -92,6 +94,8 @@ func Server(opts ...Option) middleware.Middleware {
 			adminV1.OperationMfaServiceVerifyMFAChallenge,
 			cdnUserV1.OperationUserAuthServiceLogin,
 			cdnUserV1.OperationUserAuthServiceVerifyMfa,
+			cdnUserV1.OperationUserAuthServiceCompleteInitialPassword,
+			cdnAdminV1.OperationAccountSecurityServiceCompleteInitialPassword,
 		},
 		logoutOperation: adminV1.OperationAuthenticationServiceLogout,
 	}
@@ -111,6 +115,7 @@ func Server(opts ...Option) middleware.Middleware {
 
 	return func(handler middleware.Handler) middleware.Handler {
 		return func(ctx context.Context, req interface{}) (reply interface{}, err error) {
+			ctx = auth.CaptureAuditIdentity(ctx)
 			startTime := time.Now()
 
 			// DataAccessAuditLog: pre-handler 植入 accumulator，driver wrapper
@@ -134,6 +139,9 @@ func Server(opts ...Option) middleware.Middleware {
 			if tr, ok := transport.FromServerContext(ctx); ok {
 				var htr *http.Transport
 				if htr, ok = tr.(*http.Transport); ok {
+					finishCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+					defer cancel()
+					ctx = finishCtx
 					// 审计落库阶段标记：本阶段各审计表自身的 INSERT 不再被 driver
 					// wrapper 采集，防递归、防审计表写入噪音进入 data_access 审计。
 					ctx = context.WithValue(ctx, audit.SinkKey(), true)

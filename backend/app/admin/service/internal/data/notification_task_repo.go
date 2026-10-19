@@ -9,14 +9,12 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/notificationdelivery"
 	"cdn-go/app/admin/service/internal/data/ent/notificationsubscription"
 	"cdn-go/app/admin/service/internal/data/ent/notificationtask"
-	"cdn-go/app/admin/service/internal/data/ent/outbox"
 	"cdn-go/app/admin/service/internal/data/ent/predicate"
 	appViewer "cdn-go/pkg/entgo/viewer"
 	"cdn-go/pkg/listquery"
 	"context"
 	"crypto/rand"
 	"encoding/json"
-	"entgo.io/ent/dialect/sql"
 	"fmt"
 	paging "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	crud "github.com/tx7do/go-crud/entgo"
@@ -52,6 +50,9 @@ func (r *SystemRepo) queueSystemPayload(ctx context.Context, tx *ent.Tx, key, ki
 	}
 	row, err := tx.Outbox.Create().SetType(kind).SetEventKey(key).SetPayloadCiphertext(sealed).SetNextAttemptAt(r.Now()).Save(ctx)
 	if err != nil {
+		return 0, err
+	}
+	if err = RecordSystemTaskTx(ctx, tx, row, biz.TaskOptions{}); err != nil {
 		return 0, err
 	}
 	return row.ID, nil
@@ -122,52 +123,34 @@ func (r *SystemRepo) mailConfigured(ctx context.Context, client *ent.Client) (bo
 	cfg, err := mailDTO(row)
 	return cfg != nil && cfg.Configured, err
 }
-func (r *SystemRepo) ClaimSystemNotification(ctx context.Context, now time.Time) (job *biz.SystemNotificationJob, err error) {
+func (r *SystemRepo) ClaimSystemNotification(ctx context.Context, now time.Time) (*biz.SystemNotificationJob, error) {
 	for range 100 {
-		found := false
-		err = r.transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
-			q := tx.Outbox.Query().Where(outbox.TypeNEQ("MAIL"), outbox.Or(outbox.And(outbox.StatusIn(outbox.StatusPENDING, outbox.StatusRETRY), outbox.NextAttemptAtLTE(now)), outbox.And(outbox.StatusEQ(outbox.StatusRUNNING), outbox.LeaseUntilLTE(now)))).Order(ent.Asc(outbox.FieldID)).Limit(1)
-			if r.driver == "postgres" {
-				q.ForUpdate(sql.WithLockAction(sql.SkipLocked))
-			}
-			row, e := q.First(ctx)
-			if ent.IsNotFound(e) {
-				return nil
-			}
-			if e != nil {
-				return e
-			}
-			found = true
-			if row.FirstFailedAt != nil && !now.Before(row.FirstFailedAt.Add(24*time.Hour)) {
-				return tx.Outbox.UpdateOneID(row.ID).SetStatus(outbox.StatusFAILED).SetCompletedAt(now).ClearLeaseUntil().SetLastError("NOTIFICATION_RETRY_DEADLINE").Exec(ctx)
-			}
-			raw, e := r.secrets.Open(biz.NotificationAAD(row.EventKey), row.PayloadCiphertext)
-			if e != nil {
-				return e
-			}
-			defer clear(raw)
-			payload := biz.SystemPayload{}
-			if e = json.Unmarshal(raw, &payload); e != nil {
-				return e
-			}
-			if row.Type == systemNotificationKind {
-				reason, e := r.recheckNotification(ctx, tx.Client(), payload.Notification)
-				if e != nil {
-					return e
-				}
-				if reason != "" {
-					return tx.Outbox.UpdateOneID(row.ID).SetStatus(outbox.StatusCANCELLED).SetCompletedAt(now).ClearLeaseUntil().SetLastError(reason).AddRevision(1).Exec(ctx)
-				}
-			}
-			if e = tx.Outbox.UpdateOneID(row.ID).SetStatus(outbox.StatusRUNNING).SetLeaseUntil(now.Add(time.Minute)).AddAttempts(1).AddRevision(1).Exec(ctx); e != nil {
-				return e
-			}
-			job = &biz.SystemNotificationJob{ID: row.ID, Revision: row.Revision + 1, Kind: row.Type, Attempts: row.Attempts + 1, Payload: payload}
-			return nil
-		})
-		if err != nil || job != nil || !found {
-			return job, err
+		job, err := r.ClaimTask(ctx, now, []string{systemNotificationKind, internalFanoutKind, legacyNotificationKind})
+		if err != nil || job == nil {
+			return nil, err
 		}
+		raw, err := r.openTaskPayload(ctx, job)
+		if err != nil {
+			return nil, err
+		}
+		var payload biz.SystemPayload
+		err = json.Unmarshal(raw, &payload)
+		clear(raw)
+		if err != nil {
+			return nil, err
+		}
+		intent := &biz.SystemNotificationJob{ID: job.ID, Revision: job.Revision, Kind: job.Kind, Attempts: job.Attempts, Payload: payload}
+		reason, err := r.RecheckSystemNotification(ctx, intent)
+		if err != nil {
+			return nil, err
+		}
+		if reason != "" {
+			if err = r.FinishTask(ctx, job, now, nil, reason); err != nil {
+				return nil, err
+			}
+			continue
+		}
+		return intent, nil
 	}
 	return nil, nil
 }
@@ -202,33 +185,7 @@ func (r *SystemRepo) FinishSystemNotification(ctx context.Context, job *biz.Syst
 	if job == nil {
 		return biz.CustomerError("INVALID_REQUEST")
 	}
-	return r.transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
-		q := tx.Outbox.Query().Where(outbox.IDEQ(job.ID))
-		if r.driver == "postgres" {
-			q.ForUpdate()
-		}
-		row, err := q.Only(ctx)
-		if err != nil {
-			return err
-		}
-		if row.Status != outbox.StatusRUNNING || row.Revision != job.Revision {
-			return biz.CustomerError("CONFLICT_REVISION")
-		}
-		update := tx.Outbox.UpdateOneID(row.ID).ClearLeaseUntil().AddRevision(1)
-		if cancelReason != "" {
-			return update.SetStatus(outbox.StatusCANCELLED).SetCompletedAt(now).SetLastError(cancelReason).Exec(ctx)
-		}
-		if sendErr == nil {
-			return update.SetStatus(outbox.StatusSUCCEEDED).SetCompletedAt(now).SetLastError("").Exec(ctx)
-		}
-		update.SetStatus(outbox.StatusRETRY).SetLastError("NOTIFICATION_DELIVERY_FAILED").SetNextAttemptAt(now.Add(biz.MailRetryDelay(row.Attempts)))
-		if row.FirstFailedAt == nil {
-			update.SetFirstFailedAt(now)
-		} else if !now.Before(row.FirstFailedAt.Add(24 * time.Hour)) {
-			update.SetStatus(outbox.StatusFAILED).SetCompletedAt(now)
-		}
-		return update.Exec(ctx)
-	})
+	return r.FinishTask(ctx, &biz.TaskJob{ID: job.ID, Revision: job.Revision, Kind: job.Kind}, now, sendErr, cancelReason)
 }
 func notificationTaskDTO(row *ent.NotificationTask, state *ent.Outbox) *pb.CdnNotificationTask {
 	d := &pb.CdnNotificationTask{Id: row.ID, EventKey: row.EventKey, MessageType: row.MessageType, Channel: row.Channel, TargetMasked: row.TargetMasked, Title: row.Title, Status: string(state.Status), Attempts: state.Attempts, NextAttemptAt: timestamppb.New(state.NextAttemptAt), LastError: state.LastError, CreatedAt: timestamppb.New(row.CreatedAt), UpdatedAt: timestamppb.New(state.UpdatedAt)}
@@ -319,6 +276,9 @@ func (r *SystemRepo) QueueLegacyNotification(ctx context.Context, req *legacy.Se
 		req.Channel = &ch
 		outboxID, e := r.queueSystemPayload(ctx, tx, "legacy:"+key, legacyNotificationKind, biz.SystemPayload{Legacy: req, DeliveryID: id})
 		if e != nil {
+			return e
+		}
+		if e = tx.SystemTask.UpdateOneID(outboxID).SetResourceType("notification_delivery").SetResourceID(fmt.Sprint(id)).Exec(ctx); e != nil {
 			return e
 		}
 		create := tx.NotificationTask.Create().SetEventKey("legacy:" + key).SetMessageType(req.GetEventType().String()).SetChannel(ch.String()).SetTargetMasked(target).SetTitle(req.GetTitle()).SetOutboxID(outboxID)

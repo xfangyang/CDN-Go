@@ -4,14 +4,12 @@ import (
 	"github.com/go-kratos/kratos/v2"
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 
-	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data"
 	"cdn-go/app/admin/service/internal/data/channel"
 	"cdn-go/app/admin/service/internal/notification"
 	"cdn-go/app/admin/service/internal/server"
 	"cdn-go/app/admin/service/internal/service"
 	masterTask "cdn-go/app/admin/service/internal/task"
-	"context"
 )
 
 // initTaskApp 不构造 HTTP、SSE、鉴权或默认数据播种。 / Tasks never construct portals, authentication, or seed services.
@@ -43,14 +41,14 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	systemTasks := service.NewSystemTaskService(ctx, data.NewAuditLogArchiveRepo(ctx, entClient), data.NewIdempotencyCleaner(entClient.Client()))
 	deliveryRegistry := notification.NewRegistry()
 	deliveryRegistry.Register("EMAIL", notification.NewEmail(customerRepo))
-	systemDelivery := masterTask.NewSystemTasks(systemRepo, deliveryRegistry, func(ctx context.Context, job *biz.SystemNotificationJob) error {
-		if job.Kind == "LEGACY_NOTIFICATION" {
-			return notifications.DeliverSystemOutbox(ctx, job)
-		}
-		return messages.DeliverSystemOutbox(ctx, job)
-	})
+	runner, err := service.NewTaskRunner(systemRepo, deliveryRegistry, messages, notifications)
+	if err != nil {
+		cleanup()
+		return nil, nil, err
+	}
 	mailTasks := masterTask.NewMailTasks(customerRepo)
-	mailTasks.SystemDispatch = systemDelivery.Dispatch
+	mailTasks.SystemDispatch = runner.Dispatch
+	mailTasks.UnifiedDispatch = runner.Dispatch
 	worker, err := server.NewAsynqServer(ctx, systemTasks, messages, notifications, mailTasks)
 	if err != nil {
 		cleanup()

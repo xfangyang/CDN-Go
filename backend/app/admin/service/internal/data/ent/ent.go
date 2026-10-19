@@ -54,6 +54,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/roleorgunit"
 	"cdn-go/app/admin/service/internal/data/ent/rolepermission"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
+	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/app/admin/service/internal/data/ent/tenant"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 	"cdn-go/app/admin/service/internal/data/ent/usercredential"
@@ -182,6 +183,7 @@ func checkColumn(t, c string) error {
 			roleorgunit.Table:              roleorgunit.ValidColumn,
 			rolepermission.Table:           rolepermission.ValidColumn,
 			sysconfig.Table:                sysconfig.ValidColumn,
+			systemtask.Table:               systemtask.ValidColumn,
 			tenant.Table:                   tenant.ValidColumn,
 			user.Table:                     user.ValidColumn,
 			usercredential.Table:           usercredential.ValidColumn,

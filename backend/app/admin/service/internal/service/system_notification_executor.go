@@ -2,11 +2,17 @@ package service
 
 import (
 	internalMessageV1 "cdn-go/api/gen/go/internal_message/service/v1"
+	notificationV1 "cdn-go/api/gen/go/notification/service/v1"
 	"cdn-go/app/admin/service/internal/biz"
+	"cdn-go/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/data/channel"
 	appViewer "cdn-go/pkg/entgo/viewer"
 	"cdn-go/pkg/task"
 	"context"
+	"errors"
 	"fmt"
+	"github.com/tx7do/go-utils/trans"
+	"time"
 )
 
 // DeliverSystemOutbox is only wired into the task process. / API 不能执行投递。
@@ -39,6 +45,16 @@ func (s *NotificationService) DeliverSystemOutbox(ctx context.Context, job *biz.
 	if !ok {
 		return fmt.Errorf("NOTIFICATION_CHANNEL_UNAVAILABLE")
 	}
-	_, err := s.deliver(ctx, job.Payload.DeliveryID, req, sender)
-	return err
+	receipt, sendErr := sender.Send(ctx, &channel.SendRequest{Target: req.GetTarget(), Title: req.GetTitle(), Content: req.GetContent(), EventType: req.GetEventType(), ChannelID: req.GetChannelId(), RecipientUserID: req.GetRecipientUserId(), OperatorUserID: req.GetOperatorUserId(), RelatedID: req.GetRelatedId()})
+	outcome := &data.DeliveryOutcome{Status: notificationV1.DeliveryStatus_SENT, Attempts: trans.Ptr(uint32(job.Attempts)), ChannelID: pickedChannelId(receipt)}
+	if sendErr != nil {
+		outcome.Status = notificationV1.DeliveryStatus_FAILED
+		outcome.LastError = "NOTIFICATION_DELIVERY_FAILED"
+	} else {
+		now := time.Now().UTC()
+		outcome.SentAt = &now
+	}
+	finishCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+	defer cancel()
+	return errors.Join(sendErr, s.markResult(finishCtx, job.Payload.DeliveryID, outcome))
 }

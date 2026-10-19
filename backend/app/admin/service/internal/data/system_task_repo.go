@@ -1,0 +1,338 @@
+package data
+
+import (
+	pb "cdn-go/api/gen/go/cdn/service/v1"
+	"cdn-go/app/admin/service/internal/biz"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/outbox"
+	"cdn-go/app/admin/service/internal/data/ent/predicate"
+	"cdn-go/app/admin/service/internal/data/ent/systemtask"
+	"cdn-go/pkg/listquery"
+	"context"
+	"entgo.io/ent/dialect/sql"
+	"errors"
+	"fmt"
+	paging "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
+	crud "github.com/tx7do/go-crud/entgo"
+	entFilter "github.com/tx7do/go-crud/entgo/filter"
+	"google.golang.org/protobuf/types/known/timestamppb"
+	"slices"
+	"time"
+)
+
+// RecordSystemTaskTx must share the business/outbox transaction. The outbox owns all state.
+func RecordSystemTaskTx(ctx context.Context, tx *ent.Tx, row *ent.Outbox, opts biz.TaskOptions) error {
+	if !slices.Contains(biz.TaskTypes, row.Type) {
+		return biz.CustomerError("TASK_TYPE_UNREGISTERED")
+	}
+	if opts.Name == "" {
+		opts.Name = row.Type
+	}
+	graph := map[uint64][]uint64{}
+	if len(opts.DependsOn) > 0 {
+		all, err := tx.SystemTask.Query().All(ctx)
+		if err != nil {
+			return err
+		}
+		for _, m := range all {
+			graph[m.ID] = m.DependsOn
+		}
+	}
+	if err := biz.ValidateTaskGraph(row.ID, opts.DependsOn, graph); err != nil {
+		return err
+	}
+	return tx.SystemTask.Create().SetID(row.ID).SetOutboxID(row.ID).SetIdempotencyKey(row.EventKey).SetName(opts.Name).SetType(row.Type).SetResourceType(opts.ResourceType).SetResourceID(opts.ResourceID).SetDependsOn(opts.DependsOn).SetPriority(opts.Priority).SetFailureAlert(opts.FailureAlert).Exec(ctx)
+}
+
+func taskRowLock(r *CustomerRepo, ctx context.Context, tx *ent.Tx, id uint64) (*ent.Outbox, error) {
+	q := tx.Outbox.Query().Where(outbox.IDEQ(id))
+	if r.driver == "postgres" {
+		q.ForUpdate()
+	}
+	return q.Only(ctx)
+}
+
+// ClaimTask is shared by all code-registered executors. Redis only wakes this database scan.
+func (r *SystemRepo) ClaimTask(ctx context.Context, now time.Time, kinds []string) (job *biz.TaskJob, err error) {
+	err = r.transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
+		q := tx.Outbox.Query().Where(outbox.Or(outbox.And(outbox.StatusIn(outbox.StatusPENDING, outbox.StatusRETRY), outbox.NextAttemptAtLTE(now)), outbox.And(outbox.StatusEQ(outbox.StatusRUNNING), outbox.LeaseUntilLTE(now))))
+		if len(kinds) > 0 {
+			q.Where(outbox.TypeIn(kinds...))
+		}
+		q.Modify(func(s *sql.Selector) {
+			t := sql.Table(systemtask.Table)
+			s.Join(t).On(s.C(outbox.FieldID), t.C(systemtask.FieldOutboxID))
+			s.OrderBy(sql.Desc(t.C(systemtask.FieldPriority)), sql.Asc(s.C(outbox.FieldID)))
+		})
+		// Order candidates without locking the whole queue. Each worker locks and rechecks one row.
+		ids, e := q.IDs(ctx)
+		if e != nil {
+			return e
+		}
+		for _, id := range ids {
+			candidate := tx.Outbox.Query().Where(outbox.IDEQ(id), outbox.Or(outbox.And(outbox.StatusIn(outbox.StatusPENDING, outbox.StatusRETRY), outbox.NextAttemptAtLTE(now)), outbox.And(outbox.StatusEQ(outbox.StatusRUNNING), outbox.LeaseUntilLTE(now))))
+			if r.driver == "postgres" {
+				candidate.ForUpdate(sql.WithLockAction(sql.SkipLocked))
+			}
+			row, e := candidate.Only(ctx)
+			if ent.IsNotFound(e) {
+				continue
+			}
+			if e != nil {
+				return e
+			}
+			meta, e := tx.SystemTask.Get(ctx, row.ID)
+			if e != nil {
+				return e
+			}
+			if meta.CancelRequestedAt != nil {
+				if e = finishTaskState(ctx, tx, row, now, "CANCELLED", "TASK_CANCELLED"); e != nil {
+					return e
+				}
+				continue
+			}
+			states := make([]string, 0, len(meta.DependsOn))
+			for _, id := range meta.DependsOn {
+				dependency, e := tx.Outbox.Get(ctx, id)
+				if e != nil {
+					return e
+				}
+				states = append(states, string(dependency.Status))
+			}
+			ready, reason := biz.TaskDependencies(states)
+			if reason != "" {
+				if e = finishTaskState(ctx, tx, row, now, "CANCELLED", reason); e != nil {
+					return e
+				}
+				continue
+			}
+			if !ready {
+				continue
+			}
+			if biz.TaskDeadlineReached(now, row.FirstFailedAt) {
+				if e = r.failTaskTx(ctx, tx, row, meta, now); e != nil {
+					return e
+				}
+				continue
+			}
+			if !slices.Contains(biz.TaskTypes, row.Type) {
+				return biz.CustomerError("TASK_TYPE_UNREGISTERED")
+			}
+			if e = tx.Outbox.UpdateOneID(row.ID).SetStatus(outbox.StatusRUNNING).SetLeaseUntil(now.Add(biz.TaskLease)).AddAttempts(1).AddRevision(1).Exec(ctx); e != nil {
+				return e
+			}
+			if meta.StartedAt == nil {
+				if e = tx.SystemTask.UpdateOneID(row.ID).SetStartedAt(now).Exec(ctx); e != nil {
+					return e
+				}
+			}
+			job = &biz.TaskJob{ID: row.ID, Revision: row.Revision + 1, Kind: row.Type, Attempts: row.Attempts + 1}
+			return nil
+		}
+		return nil
+	})
+	return job, err
+}
+func finishTaskState(ctx context.Context, tx *ent.Tx, row *ent.Outbox, now time.Time, state, reason string) error {
+	return tx.Outbox.UpdateOneID(row.ID).SetStatus(outbox.Status(state)).SetCompletedAt(now).ClearLeaseUntil().SetLastError(reason).AddRevision(1).Exec(ctx)
+}
+
+// Checkpoint renews only a still-owned lease. A stale worker cannot resume after reclamation.
+func (r *SystemRepo) CheckpointTask(ctx context.Context, job *biz.TaskJob, now time.Time) (stop bool, err error) {
+	if job == nil || job.ID == 0 {
+		return false, biz.CustomerError("INVALID_REQUEST")
+	}
+	err = r.transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
+		row, e := taskRowLock(r.CustomerRepo, ctx, tx, job.ID)
+		if e != nil {
+			return e
+		}
+		if row.Status != outbox.StatusRUNNING || row.Revision != job.Revision || row.LeaseUntil == nil || !now.Before(*row.LeaseUntil) {
+			return biz.CustomerError("TASK_LEASE_LOST")
+		}
+		meta, e := tx.SystemTask.Get(ctx, job.ID)
+		if e != nil {
+			return e
+		}
+		stop = meta.CancelRequestedAt != nil
+		return tx.Outbox.UpdateOneID(row.ID).SetLeaseUntil(now.Add(biz.TaskLease)).Exec(ctx)
+	})
+	return stop, err
+}
+func (r *SystemRepo) FinishTask(ctx context.Context, job *biz.TaskJob, now time.Time, runErr error, cancelReason string) error {
+	if job == nil || job.ID == 0 {
+		return biz.CustomerError("INVALID_REQUEST")
+	}
+	return r.transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
+		row, err := taskRowLock(r.CustomerRepo, ctx, tx, job.ID)
+		if err != nil {
+			return err
+		}
+		if row.Status != outbox.StatusRUNNING || row.Revision != job.Revision || row.LeaseUntil == nil || !now.Before(*row.LeaseUntil) {
+			return biz.CustomerError("CONFLICT_REVISION")
+		}
+		meta, err := tx.SystemTask.Get(ctx, row.ID)
+		if err != nil {
+			return err
+		}
+		if cancelReason == "" && meta.CancelRequestedAt != nil && errors.Is(runErr, context.Canceled) {
+			cancelReason = "TASK_CANCELLED"
+		}
+		if cancelReason != "" {
+			return finishTaskState(ctx, tx, row, now, "CANCELLED", cancelReason)
+		}
+		// A returned success means effects completed; a racing cancel request cannot undo it.
+		if runErr == nil {
+			if row.Type == "MAIL" {
+				sealed, e := r.secrets.Seal("master:mail-outbox:"+row.EventKey, []byte("{}"))
+				if e != nil {
+					return e
+				}
+				if e = tx.Outbox.UpdateOneID(row.ID).SetPayloadCiphertext(sealed).Exec(ctx); e != nil {
+					return e
+				}
+			}
+			return finishTaskState(ctx, tx, row, now, "SUCCEEDED", "")
+		}
+		if err = tx.SystemTask.UpdateOneID(row.ID).AddFailures(1).Exec(ctx); err != nil {
+			return err
+		}
+		if biz.TaskDeadlineReached(now, row.FirstFailedAt) {
+			return r.failTaskTx(ctx, tx, row, meta, now)
+		}
+		reason := "NOTIFICATION_DELIVERY_FAILED"
+		if row.Type == "MAIL" {
+			reason = "SMTP_DELIVERY_FAILED"
+		}
+		u := tx.Outbox.UpdateOneID(row.ID).SetStatus(outbox.StatusRETRY).ClearLeaseUntil().SetLastError(reason).SetNextAttemptAt(now.Add(biz.MailRetryDelay(row.Attempts))).AddRevision(1)
+		if row.FirstFailedAt == nil {
+			u.SetFirstFailedAt(now)
+		}
+		return u.Exec(ctx)
+	})
+}
+func (r *SystemRepo) failTaskTx(ctx context.Context, tx *ent.Tx, row *ent.Outbox, meta *ent.SystemTask, now time.Time) error {
+	reason := "NOTIFICATION_RETRY_DEADLINE"
+	if row.Type == "MAIL" {
+		reason = "MAIL_RETRY_DEADLINE"
+	}
+	if err := finishTaskState(ctx, tx, row, now, "FAILED", reason); err != nil {
+		return err
+	}
+	if meta.FailureAlert {
+		return nil
+	} // No recursive alert when alert delivery itself fails.
+	return r.queueTaskFailureAlert(ctx, tx, row.ID, now)
+}
+
+func (r *SystemRepo) CancelTask(ctx context.Context, req *pb.CancelSystemTaskRequest) (*pb.CdnSystemTask, error) {
+	if req == nil || req.Id == 0 || req.Revision == 0 {
+		return nil, biz.CustomerError("INVALID_REQUEST")
+	}
+	err := r.transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
+		row, e := taskRowLock(r.CustomerRepo, ctx, tx, req.Id)
+		if ent.IsNotFound(e) {
+			return biz.CustomerError("NOT_FOUND")
+		}
+		if e != nil {
+			return e
+		}
+		if biz.TaskTerminal(string(row.Status)) {
+			return nil
+		}
+		if row.Revision != req.Revision {
+			return biz.CustomerError("CONFLICT_REVISION")
+		}
+		now := r.Now()
+		if e = tx.SystemTask.UpdateOneID(row.ID).SetCancelRequestedAt(now).Exec(ctx); e != nil {
+			return e
+		}
+		if row.Status == outbox.StatusRUNNING {
+			return nil
+		} // Do not invalidate the active worker's fence.
+		return finishTaskState(ctx, tx, row, now, "CANCELLED", "TASK_CANCELLED")
+	})
+	if err != nil {
+		return nil, err
+	}
+	return r.GetSystemTask(ctx, req.Id)
+}
+func systemTaskDTO(meta *ent.SystemTask, row *ent.Outbox, now time.Time) *pb.CdnSystemTask {
+	dto := &pb.CdnSystemTask{Id: meta.ID, IdempotencyKey: meta.IdempotencyKey, Name: meta.Name, Type: meta.Type, ResourceType: meta.ResourceType, ResourceId: meta.ResourceID, DependsOn: meta.DependsOn, Priority: meta.Priority, Status: string(row.Status), Attempts: row.Attempts, Failures: meta.Failures, NextAttemptAt: timestamppb.New(row.NextAttemptAt), LastError: row.LastError, Revision: row.Revision, CreatedAt: timestamppb.New(meta.CreatedAt), UpdatedAt: timestamppb.New(row.UpdatedAt)}
+	if meta.StartedAt != nil {
+		dto.StartedAt = timestamppb.New(*meta.StartedAt)
+		end := now
+		if row.CompletedAt != nil {
+			end = *row.CompletedAt
+		}
+		dto.DurationMs = max(0, end.Sub(*meta.StartedAt).Milliseconds())
+	}
+	if meta.CancelRequestedAt != nil {
+		dto.CancelRequestedAt = timestamppb.New(*meta.CancelRequestedAt)
+	}
+	if row.FirstFailedAt != nil {
+		dto.FirstFailedAt = timestamppb.New(*row.FirstFailedAt)
+	}
+	if row.CompletedAt != nil {
+		dto.CompletedAt = timestamppb.New(*row.CompletedAt)
+	}
+	return dto
+}
+func (r *SystemRepo) GetSystemTask(ctx context.Context, id uint64) (*pb.CdnSystemTask, error) {
+	meta, err := r.client.SystemTask.Get(ctx, id)
+	if ent.IsNotFound(err) {
+		return nil, biz.CustomerError("NOT_FOUND")
+	}
+	if err != nil {
+		return nil, err
+	}
+	row, err := r.client.Outbox.Get(ctx, meta.OutboxID)
+	if err != nil {
+		return nil, err
+	}
+	return systemTaskDTO(meta, row, r.Now()), nil
+}
+func (r *SystemRepo) ListSystemTasks(ctx context.Context, req *paging.PagingRequest) (*pb.ListSystemTasksResponse, error) {
+	fields := []string{"id", "name", "type", "resource_type", "resource_id", "priority", "status", "created_at"}
+	checked, err := listquery.Prepare(req, listquery.Policy{FilterFields: fields, SortFields: []string{"id", "priority", "created_at"}, UnsignedFields: map[string]int{"id": 64}}, listquery.Scope{Portal: "admin"})
+	if err != nil {
+		return nil, err
+	}
+	err = rewriteListConditions(checked.GetFilterExpr(), func(c *paging.FilterCondition) error {
+		if c.Field != "status" {
+			return nil
+		}
+		selectors, e := entFilter.NewStructuredFilter().BuildSelectors(&paging.FilterExpr{Type: paging.ExprType_AND, Conditions: []*paging.FilterCondition{c}})
+		if e != nil {
+			return e
+		}
+		ids, e := r.client.Outbox.Query().Modify(selectors...).IDs(ctx)
+		if e != nil {
+			return e
+		}
+		values := []string{"0"}
+		for _, id := range ids {
+			values = append(values, fmt.Sprint(id))
+		}
+		*c = paging.FilterCondition{Field: "outbox_id", Op: paging.Operator_IN, Values: values}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	repo := crud.NewRepository[ent.SystemTaskQuery, ent.SystemTaskSelect, ent.SystemTaskCreate, ent.SystemTaskCreateBulk, ent.SystemTaskUpdate, ent.SystemTaskUpdateOne, ent.SystemTaskDelete, predicate.SystemTask, pb.CdnSystemTask, ent.SystemTask](systemMapper[pb.CdnSystemTask, ent.SystemTask]())
+	q := r.client.SystemTask.Query().Order(ent.Desc(systemtask.FieldPriority), ent.Asc(systemtask.FieldID))
+	ret, err := repo.ListWithPaging(ctx, q, q.Clone(), checked)
+	if err != nil {
+		return nil, err
+	}
+	items := make([]*pb.CdnSystemTask, 0, len(ret.Items))
+	for _, d := range ret.Items {
+		item, e := r.GetSystemTask(ctx, d.Id)
+		if e != nil {
+			return nil, e
+		}
+		items = append(items, item)
+	}
+	return &pb.ListSystemTasksResponse{Items: items, Total: ret.Total}, nil
+}

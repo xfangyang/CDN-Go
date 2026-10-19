@@ -170,11 +170,11 @@ const gridOptions: VxeGridProps<LoginAuditLog> = {
         let startTime: any;
         let endTime: any;
         if (
-          formValues.loginTime !== undefined &&
-          formValues.loginTime.length === 2
+          formValues.createdAt !== undefined &&
+          formValues.createdAt.length === 2
         ) {
-          startTime = dateInputToUTC(formValues.loginTime[0]);
-          endTime = dateInputToUTC(formValues.loginTime[1]);
+          startTime = dateInputToUTC(formValues.createdAt[0]);
+          endTime = dateInputToUTC(formValues.createdAt[1]);
         }
 
         return await fetchListLoginAuditLogs(
@@ -185,7 +185,7 @@ const gridOptions: VxeGridProps<LoginAuditLog> = {
               ipAddress: formValues.ipAddress,
               status: formValues.status,
               actionType: formValues.actionType,
-              riskType: formValues.riskType,
+              riskLevel: formValues.riskLevel,
               created_at__gte: startTime,
               created_at__lte: endTime,
             },

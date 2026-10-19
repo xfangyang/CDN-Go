@@ -1,0 +1,11 @@
+syntax = "proto3";
+package cdn.user.service.v1;
+import "cdn/service/v1/account_log.proto";
+import "google/api/annotations.proto";
+import "pagination/v1/pagination.proto";
+service AccountLogService {
+  rpc ListLogins(pagination.PagingRequest) returns (cdn.service.v1.ListAccountLogsResponse) { option (google.api.http) = {get: "/api/user/v1/logs/login"}; }
+  rpc ListOperations(pagination.PagingRequest) returns (cdn.service.v1.ListAccountLogsResponse) { option (google.api.http) = {get: "/api/user/v1/logs/operations"}; }
+  rpc GetLogin(cdn.service.v1.GetAccountLogRequest) returns (cdn.service.v1.AccountLog) { option (google.api.http) = {get: "/api/user/v1/logs/login/{id}"}; }
+  rpc GetOperation(cdn.service.v1.GetAccountLogRequest) returns (cdn.service.v1.AccountLog) { option (google.api.http) = {get: "/api/user/v1/logs/operations/{id}"}; }
+}

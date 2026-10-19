@@ -3,6 +3,7 @@ package biz
 import (
 	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 	appjwt "cdn-go/pkg/jwt"
+	"cdn-go/pkg/middleware/auth"
 	"context"
 	"fmt"
 )
@@ -61,6 +62,7 @@ func (u *AccountSecurityUsecase) Complete(ctx context.Context, ticket, password 
 	if state.Audience != appjwt.PortalAudience(ctx) {
 		return authenticationV1.ErrorForbidden("ticket belongs to another portal")
 	}
+	auth.RecordAuditIdentity(ctx, &authenticationV1.UserTokenPayload{UserId: state.UserID})
 	if err := u.Repository.CompleteInitialPassword(ctx, state, password); err != nil {
 		return err
 	}

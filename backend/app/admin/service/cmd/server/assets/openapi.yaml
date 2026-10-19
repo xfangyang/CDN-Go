@@ -5631,6 +5631,125 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/SystemSetting'
+    /api/admin/v1/system-tasks:
+        get:
+            tags:
+                - CdnSystemTaskService
+            operationId: CdnSystemTaskService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListSystemTasksResponse'
+    /api/admin/v1/system-tasks/{id}:
+        get:
+            tags:
+                - CdnSystemTaskService
+            operationId: CdnSystemTaskService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CdnSystemTask'
+    /api/admin/v1/system-tasks/{id}/cancel:
+        post:
+            tags:
+                - CdnSystemTaskService
+            operationId: CdnSystemTaskService_Cancel
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CancelSystemTaskRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CdnSystemTask'
     /api/admin/v1/tenants:
         get:
             tags:
@@ -6476,6 +6595,198 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/user/v1/logs/login:
+        get:
+            tags:
+                - AccountLogService
+            operationId: AccountLogService_ListLogins
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListAccountLogsResponse'
+    /api/user/v1/logs/login/{id}:
+        get:
+            tags:
+                - AccountLogService
+            operationId: AccountLogService_GetLogin
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: integer
+                    format: uint32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AccountLog'
+    /api/user/v1/logs/operations:
+        get:
+            tags:
+                - AccountLogService
+            operationId: AccountLogService_ListOperations
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListAccountLogsResponse'
+    /api/user/v1/logs/operations/{id}:
+        get:
+            tags:
+                - AccountLogService
+            operationId: AccountLogService_GetOperation
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: integer
+                    format: uint32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AccountLog'
     /api/user/v1/me:
         get:
             tags:
@@ -6927,6 +7238,30 @@ components:
                     description: 删除时间
                     format: date-time
             description: OpenAPI 访问凭证（AK/SK）
+        AccountLog:
+            type: object
+            properties:
+                id:
+                    type: integer
+                    format: uint32
+                action:
+                    type: string
+                resourceType:
+                    type: string
+                resourceId:
+                    type: string
+                ipAddress:
+                    type: string
+                success:
+                    type: boolean
+                reason:
+                    type: string
+                mfaStatus:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+            description: Deliberately excludes request bodies, credentials, signatures and internal diagnostics.
         ActionDistributionResponse:
             type: object
             properties:
@@ -7152,6 +7487,13 @@ components:
                 code:
                     type: string
                     description: 验证码
+        CancelSystemTaskRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: string
         CdnAnnouncement:
             type: object
             properties:
@@ -7270,6 +7612,64 @@ components:
                 updatedAt:
                     type: string
                     format: date-time
+        CdnSystemTask:
+            type: object
+            properties:
+                id:
+                    type: string
+                idempotencyKey:
+                    type: string
+                name:
+                    type: string
+                type:
+                    type: string
+                resourceType:
+                    type: string
+                resourceId:
+                    type: string
+                dependsOn:
+                    type: array
+                    items:
+                        type: string
+                priority:
+                    type: integer
+                    format: int32
+                status:
+                    type: string
+                attempts:
+                    type: integer
+                    format: int32
+                nextAttemptAt:
+                    type: string
+                    format: date-time
+                lastError:
+                    type: string
+                startedAt:
+                    type: string
+                    format: date-time
+                completedAt:
+                    type: string
+                    format: date-time
+                firstFailedAt:
+                    type: string
+                    format: date-time
+                cancelRequestedAt:
+                    type: string
+                    format: date-time
+                revision:
+                    type: string
+                durationMs:
+                    type: string
+                failures:
+                    type: integer
+                    format: int32
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: State and retry fields are read from the transactional outbox, never a second state machine.
         ChangePasswordRequest:
             type: object
             properties:
@@ -8696,6 +9096,15 @@ components:
                 total:
                     type: string
             description: 查询访问凭证列表 - 回应
+        ListAccountLogsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/AccountLog'
+                total:
+                    type: string
         ListAnnouncementsResponse:
             type: object
             properties:
@@ -9053,6 +9462,15 @@ components:
                     items:
                         $ref: '#/components/schemas/MenuRouteItem'
             description: 查询路由列表 - 回应
+        ListSystemTasksResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/CdnSystemTask'
+                total:
+                    type: string
         ListTenantResponse:
             type: object
             properties:
@@ -12152,6 +12570,7 @@ security:
 tags:
     - name: AccessKeyService
       description: OpenAPI 访问凭证（AK/SK）管理 — BFF
+    - name: AccountLogService
     - name: AccountSecurityService
     - name: AdminPortalService
       description: 后台前端初始化数据与配置服务
@@ -12163,6 +12582,7 @@ tags:
       description: API资源管理服务
     - name: AuthenticationService
       description: 用户后台登录认证服务
+    - name: CdnSystemTaskService
     - name: ConfigService
       description: 系统参数管理服务
     - name: CustomerMessageService

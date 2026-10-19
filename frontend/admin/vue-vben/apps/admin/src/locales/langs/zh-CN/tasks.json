@@ -1,0 +1,32 @@
+{
+  "title": "后台任务",
+  "detail": "任务详情",
+  "failed": "操作失败，请重试",
+  "cancel": "取消任务",
+  "cancelAccepted": "取消请求已接受",
+  "confirmCancel": "确认取消任务？运行中的任务将请求协作停止，已经完成的外部效果不会撤回。",
+  "stopping": "正在请求执行器停止；确认停止后才会标为已取消。",
+  "fields": {
+    "id": "ID",
+    "idempotencyKey": "幂等键",
+    "name": "名称",
+    "type": "类型",
+    "resourceType": "资源类型",
+    "resourceId": "资源 ID",
+    "dependsOn": "依赖任务",
+    "priority": "优先级",
+    "status": "状态",
+    "attempts": "尝试次数",
+    "failures": "失败次数",
+    "nextAttemptAt": "下次执行",
+    "lastError": "最后错误",
+    "startedAt": "开始时间",
+    "completedAt": "完成时间",
+    "firstFailedAt": "首次失败",
+    "cancelRequestedAt": "取消请求时间",
+    "durationMs": "耗时（毫秒）",
+    "revision": "版本",
+    "createdAt": "创建时间",
+    "updatedAt": "更新时间"
+  }
+}

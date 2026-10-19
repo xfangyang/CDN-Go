@@ -54,6 +54,7 @@ func NewRestMiddleware(
 	ms = append(ms, applogging.Transport(bLogger.AsKratosLogger(ctx.GetLogger())))
 
 	ms = append(ms, applogging.Server(
+		applogging.WithResolveLoginIdentity(loginLogRepo.ResolveAttemptOwner),
 		applogging.WithWriteApiLogFunc(func(ctx context.Context, data *auditV1.ApiAuditLog) error {
 			// TODO 如果系统的负载比较小，可以同步写入数据库，否则，建议使用异步方式，即投递进队列。
 			return apiAuditLogRepo.Create(ctx, &auditV1.CreateApiAuditLogRequest{Data: data})
@@ -329,6 +330,8 @@ func registerAdminRoutes(srv *http.Server, services RestServices) {
 	cdnAdminV1.RegisterAnnouncementServiceHTTPServer(srv, services.accounts.System.Announcements)
 	cdnAdminV1.RegisterCustomerMessageServiceHTTPServer(srv, services.accounts.System.Messages)
 	cdnAdminV1.RegisterNotificationTaskServiceHTTPServer(srv, services.accounts.System.Notifications)
+	cdnAdminV1.RegisterCdnSystemTaskServiceHTTPServer(srv, services.accounts.System.Tasks)
+	cdnUserV1.RegisterAccountLogServiceHTTPServer(srv, services.accounts.System.Logs)
 	cdnUserV1.RegisterAnnouncementServiceHTTPServer(srv, services.accounts.System.UserAnnouncements)
 	cdnUserV1.RegisterCustomerMessageServiceHTTPServer(srv, services.accounts.System.UserMessages)
 	cdnUserV1.RegisterNotificationSubscriptionServiceHTTPServer(srv, services.accounts.System.Subscriptions)
@@ -347,6 +350,8 @@ type AccountServices struct {
 	Settings       *service.CDNSettingService
 }
 type SystemServices struct {
+	Tasks             *service.CdnSystemTaskService
+	Logs              *service.UserLogService
 	Announcements     *service.CdnAnnouncementService
 	Messages          *service.CdnMessageService
 	Notifications     *service.CdnNotificationService

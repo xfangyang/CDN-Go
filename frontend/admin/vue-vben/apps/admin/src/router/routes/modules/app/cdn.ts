@@ -21,9 +21,20 @@ const routes: RouteRecordRaw[] = [
         'cdn:announcement:view',
         'cdn:message:view',
         'cdn:notification:view',
+        'cdn:task:view',
       ],
     },
     children: [
+      {
+        path: 'tasks',
+        name: 'CdnSystemTasks',
+        component: () => import('#/views/app/cdn/task/index.vue'),
+        meta: {
+          title: $t('tasks.title'),
+          icon: 'lucide:list-checks',
+          authority: ['cdn:task:view'],
+        },
+      },
       {
         path: 'settings',
         name: 'CdnSettings',

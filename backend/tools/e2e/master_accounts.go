@@ -46,6 +46,8 @@ func seedMasterBrowserAccounts(ctx context.Context, dsn string) (err error) {
 		{"m204-messages-a", "CUSTOMER", "cdn_customer", "NORMAL", false},
 		{"m204-messages-b", "CUSTOMER", "cdn_customer", "NORMAL", false},
 		{"m204-verified", "CUSTOMER", "cdn_customer", "NORMAL", false},
+		{"m205-logs-a", "CUSTOMER", "cdn_customer", "NORMAL", false},
+		{"m205-logs-b", "CUSTOMER", "cdn_customer", "NORMAL", false},
 	} {
 		var userID uint32
 		if err = tx.QueryRow(ctx, `INSERT INTO sys_users (username,nickname,user_type,tenant_id,status,created_at,updated_at) VALUES ($1,$1,$2,0,$3,now(),now()) RETURNING id`, fixture.username, fixture.kind, fixture.status).Scan(&userID); err != nil {
@@ -64,7 +66,7 @@ func seedMasterBrowserAccounts(ctx context.Context, dsn string) (err error) {
 		if _, err = tx.Exec(ctx, `INSERT INTO cdn_account_security (user_id,must_change_password,version,created_at,updated_at) VALUES ($1,$2,1,now(),now())`, userID, fixture.initial); err != nil {
 			return err
 		}
-		if fixture.username == "m202-recovery" || fixture.username == "m202-profile" || strings.HasPrefix(fixture.username, "m204-") {
+		if fixture.username == "m202-recovery" || fixture.username == "m202-profile" || strings.HasPrefix(fixture.username, "m204-") || strings.HasPrefix(fixture.username, "m205-") {
 			verified := fixture.username == "m202-recovery" || fixture.username == "m204-verified"
 			email := fixture.username + "@example.invalid"
 			if _, err = tx.Exec(ctx, `UPDATE sys_users SET email=$1 WHERE id=$2`, email, userID); err != nil {
@@ -78,6 +80,16 @@ func seedMasterBrowserAccounts(ctx context.Context, dsn string) (err error) {
 					return err
 				}
 			}
+		}
+	}
+	for _, state := range []string{"PENDING", "RETRY", "SUCCEEDED"} {
+		key := "test-only-m205-" + strings.ToLower(state)
+		var id uint64
+		if err = tx.QueryRow(ctx, `INSERT INTO cdn_outbox(type,event_key,payload_ciphertext,status,attempts,next_attempt_at,last_error,revision,created_at,updated_at) VALUES ('MAIL',$1,'test-only-future-not-for-execution',$2,0,now()+interval '30 days','',1,now(),now()) RETURNING id`, key, state).Scan(&id); err != nil {
+			return err
+		}
+		if _, err = tx.Exec(ctx, `INSERT INTO cdn_system_task(id,outbox_id,idempotency_key,name,type,resource_type,resource_id,depends_on,priority,created_at,updated_at) VALUES ($1,$1,$2,$3,'MAIL','test-only',$4,'[]',5,now(),now())`, id, key, "M2-05 Test-only "+state, fmt.Sprint(id)); err != nil {
+			return err
 		}
 	}
 	return tx.Commit(ctx)

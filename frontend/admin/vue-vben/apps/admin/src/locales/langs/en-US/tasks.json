@@ -1,0 +1,32 @@
+{
+  "title": "Background tasks",
+  "detail": "Task details",
+  "failed": "Operation failed. Retry.",
+  "cancel": "Cancel task",
+  "cancelAccepted": "Cancellation request accepted",
+  "confirmCancel": "Cancel this task? Running work will stop cooperatively. Completed external effects cannot be undone.",
+  "stopping": "Waiting for the executor to confirm it has stopped.",
+  "fields": {
+    "id": "ID",
+    "idempotencyKey": "Idempotency key",
+    "name": "Name",
+    "type": "Type",
+    "resourceType": "Resource type",
+    "resourceId": "Resource ID",
+    "dependsOn": "Dependencies",
+    "priority": "Priority",
+    "status": "Status",
+    "attempts": "Attempts",
+    "failures": "Failures",
+    "nextAttemptAt": "Next attempt",
+    "lastError": "Last error",
+    "startedAt": "Started",
+    "completedAt": "Completed",
+    "firstFailedAt": "First failure",
+    "cancelRequestedAt": "Cancellation requested",
+    "durationMs": "Duration (ms)",
+    "revision": "Revision",
+    "createdAt": "Created",
+    "updatedAt": "Updated"
+  }
+}

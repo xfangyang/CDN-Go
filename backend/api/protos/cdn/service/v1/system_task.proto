@@ -1,0 +1,37 @@
+syntax = "proto3";
+package cdn.service.v1;
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+
+service CdnSystemTaskService {
+  rpc List(pagination.PagingRequest) returns (ListSystemTasksResponse) {}
+  rpc Get(GetSystemTaskRequest) returns (CdnSystemTask) {}
+  rpc Cancel(CancelSystemTaskRequest) returns (CdnSystemTask) {}
+}
+// State and retry fields are read from the transactional outbox, never a second state machine.
+message CdnSystemTask {
+  uint64 id = 1;
+  string idempotency_key = 2;
+  string name = 3;
+  string type = 4;
+  string resource_type = 5;
+  string resource_id = 6;
+  repeated uint64 depends_on = 7;
+  int32 priority = 8;
+  string status = 9;
+  int32 attempts = 10;
+  google.protobuf.Timestamp next_attempt_at = 11;
+  string last_error = 12;
+  google.protobuf.Timestamp started_at = 13;
+  google.protobuf.Timestamp completed_at = 14;
+  google.protobuf.Timestamp first_failed_at = 15;
+  google.protobuf.Timestamp cancel_requested_at = 16;
+  uint64 revision = 17;
+  int64 duration_ms = 18;
+  int32 failures = 19;
+  google.protobuf.Timestamp created_at = 200;
+  google.protobuf.Timestamp updated_at = 201;
+}
+message ListSystemTasksResponse { repeated CdnSystemTask items = 1; uint64 total = 2; }
+message GetSystemTaskRequest { uint64 id = 1; }
+message CancelSystemTaskRequest { uint64 id = 1; uint64 revision = 2; }

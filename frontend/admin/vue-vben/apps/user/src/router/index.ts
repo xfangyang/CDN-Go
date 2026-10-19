@@ -13,6 +13,12 @@ export const router = createRouter({
       component: BasicLayout,
       children: [
         {
+          path: 'account/logs',
+          name: 'UserLogs',
+          meta: { requiresAuth: true, title: $t('logs.title') },
+          component: () => import('#/views/account/logs.vue'),
+        },
+        {
           path: 'announcements',
           name: 'UserAnnouncements',
           meta: { requiresAuth: true, title: $t('system.announcements') },

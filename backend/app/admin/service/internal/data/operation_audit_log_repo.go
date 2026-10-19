@@ -151,6 +151,10 @@ func (r *OperationAuditLogRepo) Create(ctx context.Context, req *auditV1.CreateO
 	if req == nil || req.Data == nil {
 		return adminV1.ErrorBadRequest("invalid parameter")
 	}
+	createdAt := time.Now().UTC()
+	if req.Data.CreatedAt != nil && req.Data.CreatedAt.IsValid() {
+		createdAt = req.Data.CreatedAt.AsTime()
+	}
 
 	builder := r.entClient.Client().OperationAuditLog.
 		Create().
@@ -171,7 +175,7 @@ func (r *OperationAuditLogRepo) Create(ctx context.Context, req *auditV1.CreateO
 		SetGeoLocation(req.Data.GeoLocation).
 		SetNillableLogHash(req.Data.LogHash).
 		SetSignature(req.Data.Signature).
-		SetCreatedAt(time.Now())
+		SetCreatedAt(createdAt)
 
 	if err := builder.Exec(ctx); err != nil {
 		r.log.Errorf(ctx, "insert operation audit log failed: %s", err.Error())

@@ -258,21 +258,27 @@ export type authenticationservicev1_DisableMFARequest = {
   webauthn?: authenticationservicev1_WebAuthnAssertion;
 };
 
-export interface AnnouncementService {
-  List(
+export interface AccountLogService {
+  ListLogins(
     request: pagination_PagingRequest,
-  ): Promise<cdnservicev1_ListAnnouncementsResponse>;
-  Get(
-    request: cdnservicev1_GetAnnouncementRequest,
-  ): Promise<cdnservicev1_CdnAnnouncement>;
+  ): Promise<cdnservicev1_ListAccountLogsResponse>;
+  ListOperations(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListAccountLogsResponse>;
+  GetLogin(
+    request: cdnservicev1_GetAccountLogRequest,
+  ): Promise<cdnservicev1_AccountLog>;
+  GetOperation(
+    request: cdnservicev1_GetAccountLogRequest,
+  ): Promise<cdnservicev1_AccountLog>;
 }
 
-export function createAnnouncementServiceClient(
+export function createAccountLogServiceClient(
   transport: ClientTransport,
-): AnnouncementService {
+): AccountLogService {
   return {
-    List(request) {
-      const path = `/api/user/v1/announcements`;
+    ListLogins(request) {
+      const path = `/api/user/v1/logs/login`;
       const body = null;
       const queryParams: string[] = [];
       if (request.page) {
@@ -335,20 +341,99 @@ export function createAnnouncementServiceClient(
         uri += `?${queryParams.join('&')}`;
       }
       return transport.unary(uri, 'GET', body, {
-        service: 'AnnouncementService',
-        method: 'List',
-      }) as Promise<cdnservicev1_ListAnnouncementsResponse>;
+        service: 'AccountLogService',
+        method: 'ListLogins',
+      }) as Promise<cdnservicev1_ListAccountLogsResponse>;
     },
-    Get(request) {
+    ListOperations(request) {
+      const path = `/api/user/v1/logs/operations`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'AccountLogService',
+        method: 'ListOperations',
+      }) as Promise<cdnservicev1_ListAccountLogsResponse>;
+    },
+    GetLogin(request) {
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
       }
-      const path = `/api/user/v1/announcements/${request.id}`;
+      const path = `/api/user/v1/logs/login/${request.id}`;
       const body = null;
       return transport.unary(path, 'GET', body, {
-        service: 'AnnouncementService',
-        method: 'Get',
-      }) as Promise<cdnservicev1_CdnAnnouncement>;
+        service: 'AccountLogService',
+        method: 'GetLogin',
+      }) as Promise<cdnservicev1_AccountLog>;
+    },
+    GetOperation(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/logs/operations/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'AccountLogService',
+        method: 'GetOperation',
+      }) as Promise<cdnservicev1_AccountLog>;
     },
   };
 }
@@ -515,6 +600,122 @@ export type pagination_Sorting_Direction =
 //     }
 type wellKnownFieldMask = string;
 
+export type cdnservicev1_ListAccountLogsResponse = {
+  items: cdnservicev1_AccountLog[] | undefined;
+  total: string | undefined;
+};
+
+// Deliberately excludes request bodies, credentials, signatures and internal diagnostics.
+export type cdnservicev1_AccountLog = {
+  action: string | undefined;
+  createdAt: undefined | wellKnownTimestamp;
+  id: number | undefined;
+  ipAddress: string | undefined;
+  mfaStatus: string | undefined;
+  reason: string | undefined;
+  resourceId: string | undefined;
+  resourceType: string | undefined;
+  success: boolean | undefined;
+};
+
+export type cdnservicev1_GetAccountLogRequest = {
+  id: number | undefined;
+};
+
+export interface AnnouncementService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListAnnouncementsResponse>;
+  Get(
+    request: cdnservicev1_GetAnnouncementRequest,
+  ): Promise<cdnservicev1_CdnAnnouncement>;
+}
+
+export function createAnnouncementServiceClient(
+  transport: ClientTransport,
+): AnnouncementService {
+  return {
+    List(request) {
+      const path = `/api/user/v1/announcements`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'AnnouncementService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListAnnouncementsResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/announcements/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'AnnouncementService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_CdnAnnouncement>;
+    },
+  };
+}
 export type cdnservicev1_ListAnnouncementsResponse = {
   items: cdnservicev1_CdnAnnouncement[] | undefined;
   total: string | undefined;
@@ -1027,6 +1228,7 @@ export type cdnservicev1_BindCustomerEmailRequest = {
 };
 
 export class ApiClient {
+  private _accountLogService?: AccountLogService;
   private _announcementService?: AnnouncementService;
   private _customerMessageService?: CustomerMessageService;
   private _notificationSubscriptionService?: NotificationSubscriptionService;
@@ -1037,6 +1239,10 @@ export class ApiClient {
 
   constructor(transport: ClientTransport) {
     this._transport = transport;
+  }
+
+  get accountLogService(): AccountLogService {
+    return this._accountLogService ??= createAccountLogServiceClient(this._transport);
   }
 
   get announcementService(): AnnouncementService {

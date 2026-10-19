@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+	"entgo.io/ent/dialect/sql"
 	"time"
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
@@ -259,6 +260,13 @@ func (r *NotificationDeliveryRepo) SweepStaleSending(ctx context.Context, before
 			notificationdelivery.StatusEQ(notificationdelivery.StatusSending),
 			notificationdelivery.CreatedAtLT(before),
 		).
+		Modify(func(s *sql.Selector) {
+			t := sql.Table("cdn_system_task")
+			owned := sql.Select(t.C("id")).From(t).Where(sql.And(sql.EQ(t.C("resource_type"), "notification_delivery"), sql.P(func(b *sql.Builder) {
+				b.Ident(t.C("resource_id")).WriteString(" = CAST(").Ident(s.C("id")).WriteString(" AS TEXT)")
+			})))
+			s.Where(sql.Not(sql.Exists(owned)))
+		}).
 		Limit(limit).
 		IDs(ctx)
 	if err != nil {

@@ -260,6 +260,7 @@ func (s *MfaService) VerifyMFAChallenge(ctx context.Context, req *authentication
 		}
 	}
 	uid := payload.GetUserId()
+	auth.RecordAuditIdentity(ctx, payload)
 	tid := payload.GetTenantId()
 
 	// R-AUTH-07: reject legacy challenges and accounts changed after the password step.

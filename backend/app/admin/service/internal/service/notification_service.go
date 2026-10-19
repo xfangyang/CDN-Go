@@ -41,9 +41,10 @@ type NotificationService struct {
 
 	// taskEnqueuer 异步派发能力。默认 nil（asynq 未配置）＝全部事件走同步投递；
 	// 配置后由 wiring 注入独立队列客户端，无需构造 worker。
-	taskEnqueuer TaskEnqueuer
-	producerOnly bool
-	systemOutbox *data.SystemRepo
+	taskEnqueuer    TaskEnqueuer
+	producerOnly    bool
+	systemOutbox    *data.SystemRepo
+	persistentTasks *data.SystemRepo
 }
 
 func (s *NotificationService) RegisterSystemOutbox(repo *data.SystemRepo) { s.systemOutbox = repo }
@@ -377,6 +378,15 @@ func (s *NotificationService) AsyncNotificationDispatch(ctx context.Context, _ s
 		return errors.New("notification dispatch payload is empty")
 	}
 	deliveryId := payload.DeliveryId
+	if s.persistentTasks != nil {
+		owned, err := s.persistentTasks.OwnsNotificationDelivery(ctx, deliveryId)
+		if err != nil {
+			return err
+		}
+		if owned {
+			return nil
+		}
+	}
 
 	row, err := s.deliveryRepo.Get(ctx, deliveryId)
 	if err != nil {

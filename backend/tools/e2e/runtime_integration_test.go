@@ -9,6 +9,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -266,6 +267,25 @@ FOR EACH ROW EXECUTE FUNCTION e2e_fail_first_broadcast();`)
 	_, err = db.Exec(ctx, `DROP TRIGGER e2e_fail_first_broadcast ON internal_message_recipients;
 DROP FUNCTION e2e_fail_first_broadcast(); DROP SEQUENCE e2e_broadcast_attempt;`)
 	require.NoError(t, err)
+	// M2-05 / R-TASK-01: a real worker finalizes the deadline and reliably fans out one alert.
+	var expiredID uint64
+	require.NoError(t, db.QueryRow(ctx, `INSERT INTO cdn_outbox(type,event_key,payload_ciphertext,status,attempts,next_attempt_at,first_failed_at,last_error,revision,created_at,updated_at) VALUES('MAIL','test-only-m205-deadline','test-only-never-decrypt','RETRY',5,now(),now()-interval '24 hours','SMTP_DELIVERY_FAILED',1,now(),now()) RETURNING id`).Scan(&expiredID))
+	_, err = db.Exec(ctx, `INSERT INTO cdn_system_task(id,outbox_id,idempotency_key,name,type,depends_on,created_at,updated_at) VALUES($1,$1,'test-only-m205-deadline','test-only-M205-deadline','MAIL','[]',now(),now())`, expiredID)
+	require.NoError(t, err)
+	require.Eventually(t, func() bool {
+		runtimeRequireAlive(t, worker)
+		return runtimeOutbox(t, ctx, db, expiredID).status == "FAILED"
+	}, 15*time.Second, 100*time.Millisecond)
+	alertKey := fmt.Sprintf("task-failed:%d", expiredID)
+	require.Eventually(t, func() bool {
+		var sent int
+		err := db.QueryRow(ctx, `SELECT count(*) FROM cdn_outbox WHERE event_key=$1 AND status='SUCCEEDED'`, alertKey).Scan(&sent)
+		require.NoError(t, err)
+		return sent == 1
+	}, 15*time.Second, 100*time.Millisecond)
+	var alertRecipients int
+	require.NoError(t, db.QueryRow(ctx, `SELECT count(*) FROM internal_message_recipients r JOIN internal_messages m ON m.id=r.message_id WHERE m.title='后台任务执行失败' AND m.content=$1`, fmt.Sprintf("任务 %d 已达到 24 小时重试期限，请在后台任务页查看。", expiredID)).Scan(&alertRecipients))
+	require.Positive(t, alertRecipients)
 	runtimeStopProcess(t, f, worker)
 }
 

@@ -66,7 +66,7 @@ func (d *DataAccessAuditLogMiddleware) Handle(ctx context.Context, htr *http.Tra
 
 	clientIp := getClientRealIP(htr.Request())
 	reqId := getRequestId(htr.Request())
-	ut := extractAuthToken(htr)
+	ut := extractAuthToken(ctx, htr)
 
 	// 落库前植入 sink 标记，短路 wrapper 对审计行自身 INSERT 的采集。
 	sinkCtx := context.WithValue(ctx, audit.SinkKey(), true)

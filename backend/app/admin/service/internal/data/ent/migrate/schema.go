@@ -2929,6 +2929,50 @@ var (
 			},
 		},
 	}
+	// CdnSystemTaskColumns holds the columns for the "cdn_system_task" table.
+	CdnSystemTaskColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "idempotency_key", Type: field.TypeString, Unique: true},
+		{Name: "name", Type: field.TypeString},
+		{Name: "type", Type: field.TypeString},
+		{Name: "resource_type", Type: field.TypeString, Default: ""},
+		{Name: "resource_id", Type: field.TypeString, Default: ""},
+		{Name: "depends_on", Type: field.TypeJSON},
+		{Name: "priority", Type: field.TypeInt32, Default: 0},
+		{Name: "started_at", Type: field.TypeTime, Nullable: true},
+		{Name: "cancel_requested_at", Type: field.TypeTime, Nullable: true},
+		{Name: "failure_alert", Type: field.TypeBool, Default: false},
+		{Name: "failures", Type: field.TypeInt32, Default: 0},
+		{Name: "outbox_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+	}
+	// CdnSystemTaskTable holds the schema information for the "cdn_system_task" table.
+	CdnSystemTaskTable = &schema.Table{
+		Name:       "cdn_system_task",
+		Columns:    CdnSystemTaskColumns,
+		PrimaryKey: []*schema.Column{CdnSystemTaskColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cdn_system_task_cdn_outbox_outbox",
+				Columns:    []*schema.Column{CdnSystemTaskColumns[14]},
+				RefColumns: []*schema.Column{CdnOutboxColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "systemtask_priority_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnSystemTaskColumns[9], CdnSystemTaskColumns[0]},
+			},
+			{
+				Name:    "systemtask_type_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{CdnSystemTaskColumns[5], CdnSystemTaskColumns[1]},
+			},
+		},
+	}
 	// SysTenantsColumns holds the columns for the "sys_tenants" table.
 	SysTenantsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
@@ -3560,6 +3604,7 @@ var (
 		SysRoleOrgUnitsTable,
 		SysRolePermissionsTable,
 		SysConfigsTable,
+		CdnSystemTaskTable,
 		SysTenantsTable,
 		SysUsersTable,
 		SysUserCredentialsTable,
@@ -3828,6 +3873,14 @@ func init() {
 		Table:     "sys_configs",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
+	}
+	CdnSystemTaskTable.ForeignKeys[0].RefTable = CdnOutboxTable
+	CdnSystemTaskTable.Annotation = &entsql.Annotation{
+		Table: "cdn_system_task",
+	}
+	CdnSystemTaskTable.Annotation.Checks = map[string]string{
+		"cdn_system_task_failures_nonnegative": "failures >= 0",
+		"cdn_system_task_identity":             "id = outbox_id",
 	}
 	SysTenantsTable.ForeignKeys[0].RefTable = SysPlansTable
 	SysTenantsTable.Annotation = &entsql.Annotation{

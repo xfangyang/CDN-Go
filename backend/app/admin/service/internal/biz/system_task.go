@@ -1,0 +1,38 @@
+package biz
+
+import (
+	"context"
+	"time"
+)
+
+const TaskLease = time.Minute
+
+var TaskTypes = []string{"MAIL", "CDN_NOTIFICATION", "INTERNAL_FANOUT", "LEGACY_NOTIFICATION"}
+
+type TaskOptions struct {
+	Name, ResourceType, ResourceID string
+	DependsOn                      []uint64
+	Priority                       int32
+	FailureAlert                   bool
+}
+type TaskJob struct {
+	ID, Revision uint64
+	Kind         string
+	Attempts     int32
+}
+type TaskRepository interface {
+	ClaimTask(context.Context, time.Time, []string) (*TaskJob, error)
+	CheckpointTask(context.Context, *TaskJob, time.Time) (bool, error)
+	FinishTask(context.Context, *TaskJob, time.Time, error, string) error
+}
+
+// TaskCancellation is an explicit eligibility/stop decision, not an execution failure.
+type TaskCancellation struct{ Reason string }
+
+func (e *TaskCancellation) Error() string { return e.Reason }
+
+// TaskExecutionError retains the underlying cause without logging remote replies or secrets.
+type TaskExecutionError struct{ Cause error }
+
+func (*TaskExecutionError) Error() string   { return "TASK_EXECUTION_FAILED: persistent retry scheduled" }
+func (e *TaskExecutionError) Unwrap() error { return e.Cause }

@@ -116,6 +116,8 @@ type Tx struct {
 	RolePermission *RolePermissionClient
 	// SysConfig is the client for interacting with the SysConfig builders.
 	SysConfig *SysConfigClient
+	// SystemTask is the client for interacting with the SystemTask builders.
+	SystemTask *SystemTaskClient
 	// Tenant is the client for interacting with the Tenant builders.
 	Tenant *TenantClient
 	// User is the client for interacting with the User builders.
@@ -314,6 +316,7 @@ func (tx *Tx) init() {
 	tx.RoleOrgUnit = NewRoleOrgUnitClient(tx.config)
 	tx.RolePermission = NewRolePermissionClient(tx.config)
 	tx.SysConfig = NewSysConfigClient(tx.config)
+	tx.SystemTask = NewSystemTaskClient(tx.config)
 	tx.Tenant = NewTenantClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 	tx.UserCredential = NewUserCredentialClient(tx.config)

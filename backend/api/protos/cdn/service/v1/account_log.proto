@@ -1,0 +1,24 @@
+syntax = "proto3";
+package cdn.service.v1;
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+service AccountLogService {
+  rpc ListLogins(pagination.PagingRequest) returns (ListAccountLogsResponse) {}
+  rpc ListOperations(pagination.PagingRequest) returns (ListAccountLogsResponse) {}
+  rpc GetLogin(GetAccountLogRequest) returns (AccountLog) {}
+  rpc GetOperation(GetAccountLogRequest) returns (AccountLog) {}
+}
+// Deliberately excludes request bodies, credentials, signatures and internal diagnostics.
+message AccountLog {
+  uint32 id = 1;
+  string action = 2;
+  string resource_type = 3;
+  string resource_id = 4;
+  string ip_address = 5;
+  bool success = 6;
+  string reason = 7;
+  string mfa_status = 8;
+  google.protobuf.Timestamp created_at = 200;
+}
+message ListAccountLogsResponse { repeated AccountLog items = 1; uint64 total = 2; }
+message GetAccountLogRequest { uint32 id = 1; }

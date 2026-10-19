@@ -116,7 +116,7 @@ func (p *PermissionAuditLogMiddleware) Handle(ctx context.Context, htr *http.Tra
 	permissionAuditLog.IpAddress = trans.Ptr(clientIp)
 	permissionAuditLog.RequestId = trans.Ptr(getRequestId(htr.Request()))
 
-	ut := extractAuthToken(htr)
+	ut := extractAuthToken(ctx, htr)
 	if ut != nil {
 		permissionAuditLog.OperatorId = trans.Ptr(ut.UserId)
 		permissionAuditLog.OperatorName = ut.Username

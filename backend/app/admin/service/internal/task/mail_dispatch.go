@@ -10,10 +10,11 @@ import (
 const MailDispatchType = "cdn:mail:dispatch"
 
 type MailTasks struct {
-	Repo           biz.MasterMailRepository
-	Now            func() time.Time
-	Send           func(context.Context, mailer.SmtpConfig, []string, string, string) error
-	SystemDispatch func(context.Context, string, *struct{}) error
+	Repo            biz.MasterMailRepository
+	Now             func() time.Time
+	Send            func(context.Context, mailer.SmtpConfig, []string, string, string) error
+	SystemDispatch  func(context.Context, string, *struct{}) error
+	UnifiedDispatch func(context.Context, string, *struct{}) error
 }
 
 func NewMailTasks(repo biz.MasterMailRepository) *MailTasks {
@@ -21,7 +22,10 @@ func NewMailTasks(repo biz.MasterMailRepository) *MailTasks {
 }
 
 // Dispatch runs only in task, with persistent row leases and conditional completion. / 进程崩溃后可接续。
-func (t *MailTasks) Dispatch(ctx context.Context, _ string, _ *struct{}) error {
+func (t *MailTasks) Dispatch(ctx context.Context, kind string, payload *struct{}) error {
+	if t.UnifiedDispatch != nil {
+		return t.UnifiedDispatch(ctx, kind, payload)
+	}
 	for range 20 {
 		if err := ctx.Err(); err != nil {
 			return err

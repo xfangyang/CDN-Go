@@ -1,0 +1,16 @@
+{
+  "title": "My logs",
+  "logins": "Login logs",
+  "operations": "Operation logs",
+  "fields": {
+    "id": "ID",
+    "action": "Action",
+    "resourceType": "Resource type",
+    "resourceId": "Resource ID",
+    "ipAddress": "Source IP",
+    "success": "Success",
+    "reason": "Reason",
+    "mfaStatus": "MFA status",
+    "createdAt": "Time"
+  }
+}

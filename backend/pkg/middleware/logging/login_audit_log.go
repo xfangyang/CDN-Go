@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/go-kratos/kratos/v2/log"
 	"github.com/go-kratos/kratos/v2/transport/http"
 	"github.com/tx7do/go-utils/timeutil"
 	"github.com/tx7do/go-utils/trans"
@@ -66,6 +67,9 @@ func (l *LoginAuditLogMiddleware) Handle(ctx context.Context, htr *http.Transpor
 	switch {
 	case isLoginOp:
 		loginAuditLog.ActionType = trans.Ptr(auditV1.LoginAuditLog_LOGIN)
+		if strings.HasSuffix(htr.Operation(), "/CompleteInitialPassword") {
+			loginAuditLog.ActionType = trans.Ptr(auditV1.LoginAuditLog_PASSWORD_RESET)
+		}
 	case isLogout:
 		loginAuditLog.ActionType = trans.Ptr(auditV1.LoginAuditLog_LOGOUT)
 	}
@@ -95,7 +99,7 @@ func (l *LoginAuditLogMiddleware) Handle(ctx context.Context, htr *http.Transpor
 		loginAuditLog.Username = trans.Ptr(username)
 	}
 
-	ut := extractAuthToken(htr)
+	ut := extractAuthToken(ctx, htr)
 	if ut != nil {
 		loginAuditLog.UserId = trans.Ptr(ut.UserId)
 		loginAuditLog.TenantId = ut.TenantId
@@ -120,11 +124,23 @@ func (l *LoginAuditLogMiddleware) Handle(ctx context.Context, htr *http.Transpor
 
 	if success {
 		loginAuditLog.Status = trans.Ptr(auditV1.LoginAuditLog_SUCCESS)
+		if htr.ReplyHeader().Get("X-Audit-Login-Stage") == "MFA_REQUIRED" {
+			loginAuditLog.Status = trans.Ptr(auditV1.LoginAuditLog_PARTIAL)
+			loginAuditLog.MfaStatus = trans.Ptr("REQUIRED")
+		}
+		if htr.ReplyHeader().Get("X-Audit-Login-Stage") == "INITIAL_PASSWORD_REQUIRED" {
+			loginAuditLog.Status = trans.Ptr(auditV1.LoginAuditLog_PARTIAL)
+		}
 	} else {
 		loginAuditLog.Status = trans.Ptr(auditV1.LoginAuditLog_FAILED)
 	}
 
 	// 计算风险分数和风险等级
+	if l.op.resolveLoginIdentity != nil {
+		if err := l.op.resolveLoginIdentity(appViewer.NewSystemViewerContext(ctx), loginAuditLog); err != nil {
+			log.Errorf("resolve login audit identity failed: %v", err)
+		}
+	}
 	riskScore := l.computeRiskScore(loginAuditLog)
 	loginAuditLog.RiskScore = trans.Ptr(riskScore)
 	loginAuditLog.RiskLevel = trans.Ptr(l.levelFromScore(riskScore))
@@ -139,7 +155,9 @@ func (l *LoginAuditLogMiddleware) Handle(ctx context.Context, htr *http.Transpor
 	// 写入日志
 	if l.op.writeLoginLogFunc != nil {
 		ctx = appViewer.NewSystemViewerContext(ctx)
-		_ = l.op.writeLoginLogFunc(ctx, loginAuditLog)
+		if err := l.op.writeLoginLogFunc(ctx, loginAuditLog); err != nil {
+			log.Errorf("write login audit failed: %v", err)
+		}
 	}
 }
 

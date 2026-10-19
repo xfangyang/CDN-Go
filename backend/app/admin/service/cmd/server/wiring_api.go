@@ -211,6 +211,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	settingService := service.NewCDNSettingService(customerRepo)
 	systemRepo := data.NewSystemRepo(customerRepo)
 	systemServices := server.SystemServices{
+		Tasks: service.NewCdnSystemTaskService(systemRepo), Logs: service.NewUserLogService(systemRepo),
 		Announcements: service.NewCdnAnnouncementService(systemRepo), Messages: service.NewCdnMessageService(systemRepo), Notifications: service.NewCdnNotificationService(systemRepo),
 		UserAnnouncements: service.NewUserAnnouncementService(systemRepo), UserMessages: service.NewUserMessageService(systemRepo), Subscriptions: service.NewUserSubscriptionService(systemRepo),
 	}

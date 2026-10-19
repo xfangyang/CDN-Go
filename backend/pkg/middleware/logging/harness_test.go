@@ -40,6 +40,7 @@ import (
 	auditV1 "cdn-go/api/gen/go/audit/service/v1"
 	"cdn-go/pkg/audit"
 	pkgjwt "cdn-go/pkg/jwt"
+	"cdn-go/pkg/middleware/auth"
 )
 
 // ---------------------------------------------------------------------------
@@ -158,6 +159,9 @@ func (e *auditServerEnv) chainHandler() func(ctx khttp.Context) error {
 		if v := req.Header.Get("X-Test-Reply-Username"); v != "" {
 			ctx.Response().Header().Set("X-Audit-Username", v)
 		}
+		if v := req.Header.Get("X-Test-Reply-Login-Stage"); v != "" {
+			ctx.Response().Header().Set("X-Audit-Login-Stage", v)
+		}
 		var innerErr error
 		switch req.Header.Get("X-Test-Error") {
 		case "kratos":
@@ -167,6 +171,16 @@ func (e *auditServerEnv) chainHandler() func(ctx khttp.Context) error {
 		}
 		da := req.Header.Get("X-Test-Data-Access")
 		h := ctx.Middleware(func(c context.Context, reqIn interface{}) (interface{}, error) {
+			if raw := req.Header.Get("Authorization"); strings.HasPrefix(raw, "Bearer ") {
+				token, err := jwt.Parse(strings.TrimPrefix(raw, "Bearer "), func(_ *jwt.Token) (any, error) { return []byte("test-signing-secret"), nil }, jwt.WithValidMethods([]string{"HS256"}))
+				if err == nil && token.Valid {
+					if claims, ok := token.Claims.(jwt.MapClaims); ok {
+						if payload, err := pkgjwt.NewUserTokenPayloadWithJwtMapClaims(claims); err == nil {
+							auth.RecordAuditIdentity(c, payload)
+						}
+					}
+				}
+			}
 			if da == "all" || da == "empty" {
 				if acc, ok := audit.FromContext(c); ok {
 					e.acc = acc

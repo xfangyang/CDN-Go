@@ -1,0 +1,68 @@
+package service
+
+import (
+	"cdn-go/app/admin/service/internal/biz"
+	"cdn-go/app/admin/service/internal/data"
+	"cdn-go/app/admin/service/internal/notification"
+	masterTask "cdn-go/app/admin/service/internal/task"
+	"cdn-go/pkg/mailer"
+	"context"
+	"encoding/json"
+)
+
+// NewTaskRunner is wired only in cdn-master task, never in the API process.
+func NewTaskRunner(repo *data.SystemRepo, sender *notification.Registry, messages *InternalMessageService, notifications *NotificationService) (*masterTask.Runner, error) {
+	notifications.persistentTasks = repo
+	registry := masterTask.NewRegistry()
+	if err := registry.Register("MAIL", func(ctx context.Context, job *biz.TaskJob) error {
+		raw, err := repo.LoadTaskPayload(ctx, job)
+		if err != nil {
+			return err
+		}
+		defer clear(raw)
+		var mail biz.MasterMail
+		if err = json.Unmarshal(raw, &mail); err != nil {
+			return err
+		}
+		reason, err := repo.RecheckTaskMail(ctx, job, mail, repo.Now())
+		if err != nil {
+			return err
+		}
+		if reason != "" {
+			return &biz.TaskCancellation{Reason: reason}
+		}
+		cfg, err := repo.SMTP(ctx)
+		if err != nil {
+			return err
+		}
+		return mailer.SendMail(ctx, cfg, []string{mail.To}, mail.Subject, mail.Body)
+	}); err != nil {
+		return nil, err
+	}
+	for _, kind := range []string{"CDN_NOTIFICATION", "INTERNAL_FANOUT", "LEGACY_NOTIFICATION"} {
+		if err := registry.Register(kind, func(ctx context.Context, job *biz.TaskJob) error {
+			intent, err := repo.DecodeSystemTask(ctx, job)
+			if err != nil {
+				return err
+			}
+			reason, err := repo.RecheckSystemNotification(ctx, intent)
+			if err != nil {
+				return err
+			}
+			if reason != "" {
+				return &biz.TaskCancellation{Reason: reason}
+			}
+			switch job.Kind {
+			case "CDN_NOTIFICATION":
+				return sender.Send(ctx, intent.Payload.Notification)
+			case "INTERNAL_FANOUT":
+				return messages.DeliverSystemOutbox(ctx, intent)
+			default:
+				return notifications.DeliverSystemOutbox(ctx, intent)
+			}
+		}); err != nil {
+			return nil, err
+		}
+	}
+	return masterTask.NewRunner(repo, registry), nil
+}

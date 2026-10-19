@@ -16,8 +16,14 @@ func TestM201SecurityBodiesOmittedFromAuditAndTransport(t *testing.T) {
 	for _, operation := range []string{"/cdn.user.service.v1.UserAccountService/ChangePassword", "/cdn.user.service.v1.UserAccountService/DisableMfa", "/admin.service.v1.MfaService/StartEnrollMethod", "/cdn.admin.service.v1.AccountSecurityService/CompleteInitialPassword"} {
 		env := newAuditServer(t)
 		env.fire("POST", "/case/42", map[string]string{"Content-Type": "application/json", "X-Test-Operation": operation}, `{"password":"test-only-secret","ticket":"test-only-ticket","totpCode":"123456"}`, "")
-		require.Len(t, env.capture.api, 1)
-		require.Equal(t, hiddenSecurityRequest{}.Redact(), env.capture.api[0].GetRequestBody())
+		if strings.HasSuffix(operation, "/CompleteInitialPassword") {
+			require.Len(t, env.capture.login, 1)
+			require.NotContains(t, env.capture.login[0].String(), "test-only-secret")
+			require.NotContains(t, env.capture.login[0].String(), "test-only-ticket")
+		} else {
+			require.Len(t, env.capture.api, 1)
+			require.Equal(t, hiddenSecurityRequest{}.Redact(), env.capture.api[0].GetRequestBody())
+		}
 	}
 	var output bytes.Buffer
 	server := khttp.NewServer(khttp.Middleware(Transport(log.NewStdLogger(&output))))

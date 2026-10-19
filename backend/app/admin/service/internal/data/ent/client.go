@@ -62,6 +62,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/roleorgunit"
 	"cdn-go/app/admin/service/internal/data/ent/rolepermission"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
+	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/app/admin/service/internal/data/ent/tenant"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 	"cdn-go/app/admin/service/internal/data/ent/usercredential"
@@ -186,6 +187,8 @@ type Client struct {
 	RolePermission *RolePermissionClient
 	// SysConfig is the client for interacting with the SysConfig builders.
 	SysConfig *SysConfigClient
+	// SystemTask is the client for interacting with the SystemTask builders.
+	SystemTask *SystemTaskClient
 	// Tenant is the client for interacting with the Tenant builders.
 	Tenant *TenantClient
 	// User is the client for interacting with the User builders.
@@ -264,6 +267,7 @@ func (c *Client) init() {
 	c.RoleOrgUnit = NewRoleOrgUnitClient(c.config)
 	c.RolePermission = NewRolePermissionClient(c.config)
 	c.SysConfig = NewSysConfigClient(c.config)
+	c.SystemTask = NewSystemTaskClient(c.config)
 	c.Tenant = NewTenantClient(c.config)
 	c.User = NewUserClient(c.config)
 	c.UserCredential = NewUserCredentialClient(c.config)
@@ -415,6 +419,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		RoleOrgUnit:              NewRoleOrgUnitClient(cfg),
 		RolePermission:           NewRolePermissionClient(cfg),
 		SysConfig:                NewSysConfigClient(cfg),
+		SystemTask:               NewSystemTaskClient(cfg),
 		Tenant:                   NewTenantClient(cfg),
 		User:                     NewUserClient(cfg),
 		UserCredential:           NewUserCredentialClient(cfg),
@@ -493,6 +498,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		RoleOrgUnit:              NewRoleOrgUnitClient(cfg),
 		RolePermission:           NewRolePermissionClient(cfg),
 		SysConfig:                NewSysConfigClient(cfg),
+		SystemTask:               NewSystemTaskClient(cfg),
 		Tenant:                   NewTenantClient(cfg),
 		User:                     NewUserClient(cfg),
 		UserCredential:           NewUserCredentialClient(cfg),
@@ -541,9 +547,9 @@ func (c *Client) Use(hooks ...Hook) {
 		c.Outbox, c.Permission, c.PermissionApi, c.PermissionAuditLog,
 		c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule,
 		c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.Role, c.RoleFieldPermission,
-		c.RoleMetadata, c.RoleOrgUnit, c.RolePermission, c.SysConfig, c.Tenant, c.User,
-		c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition,
-		c.UserRole,
+		c.RoleMetadata, c.RoleOrgUnit, c.RolePermission, c.SysConfig, c.SystemTask,
+		c.Tenant, c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor,
+		c.UserOrgUnit, c.UserPosition, c.UserRole,
 	} {
 		n.Use(hooks...)
 	}
@@ -564,9 +570,9 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.Outbox, c.Permission, c.PermissionApi, c.PermissionAuditLog,
 		c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule,
 		c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.Role, c.RoleFieldPermission,
-		c.RoleMetadata, c.RoleOrgUnit, c.RolePermission, c.SysConfig, c.Tenant, c.User,
-		c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition,
-		c.UserRole,
+		c.RoleMetadata, c.RoleOrgUnit, c.RolePermission, c.SysConfig, c.SystemTask,
+		c.Tenant, c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor,
+		c.UserOrgUnit, c.UserPosition, c.UserRole,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -677,6 +683,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.RolePermission.mutate(ctx, m)
 	case *SysConfigMutation:
 		return c.SysConfig.mutate(ctx, m)
+	case *SystemTaskMutation:
+		return c.SystemTask.mutate(ctx, m)
 	case *TenantMutation:
 		return c.Tenant.mutate(ctx, m)
 	case *UserMutation:
@@ -7747,6 +7755,155 @@ func (c *SysConfigClient) mutate(ctx context.Context, m *SysConfigMutation) (Val
 	}
 }
 
+// SystemTaskClient is a client for the SystemTask schema.
+type SystemTaskClient struct {
+	config
+}
+
+// NewSystemTaskClient returns a client for the SystemTask from the given config.
+func NewSystemTaskClient(c config) *SystemTaskClient {
+	return &SystemTaskClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `systemtask.Hooks(f(g(h())))`.
+func (c *SystemTaskClient) Use(hooks ...Hook) {
+	c.hooks.SystemTask = append(c.hooks.SystemTask, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `systemtask.Intercept(f(g(h())))`.
+func (c *SystemTaskClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SystemTask = append(c.inters.SystemTask, interceptors...)
+}
+
+// Create returns a builder for creating a SystemTask entity.
+func (c *SystemTaskClient) Create() *SystemTaskCreate {
+	mutation := newSystemTaskMutation(c.config, OpCreate)
+	return &SystemTaskCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SystemTask entities.
+func (c *SystemTaskClient) CreateBulk(builders ...*SystemTaskCreate) *SystemTaskCreateBulk {
+	return &SystemTaskCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SystemTaskClient) MapCreateBulk(slice any, setFunc func(*SystemTaskCreate, int)) *SystemTaskCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SystemTaskCreateBulk{err: fmt.Errorf("calling to SystemTaskClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SystemTaskCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SystemTaskCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SystemTask.
+func (c *SystemTaskClient) Update() *SystemTaskUpdate {
+	mutation := newSystemTaskMutation(c.config, OpUpdate)
+	return &SystemTaskUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SystemTaskClient) UpdateOne(_m *SystemTask) *SystemTaskUpdateOne {
+	mutation := newSystemTaskMutation(c.config, OpUpdateOne, withSystemTask(_m))
+	return &SystemTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SystemTaskClient) UpdateOneID(id uint64) *SystemTaskUpdateOne {
+	mutation := newSystemTaskMutation(c.config, OpUpdateOne, withSystemTaskID(id))
+	return &SystemTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SystemTask.
+func (c *SystemTaskClient) Delete() *SystemTaskDelete {
+	mutation := newSystemTaskMutation(c.config, OpDelete)
+	return &SystemTaskDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SystemTaskClient) DeleteOne(_m *SystemTask) *SystemTaskDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SystemTaskClient) DeleteOneID(id uint64) *SystemTaskDeleteOne {
+	builder := c.Delete().Where(systemtask.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &SystemTaskDeleteOne{builder}
+}
+
+// Query returns a query builder for SystemTask.
+func (c *SystemTaskClient) Query() *SystemTaskQuery {
+	return &SystemTaskQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSystemTask},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SystemTask entity by its id.
+func (c *SystemTaskClient) Get(ctx context.Context, id uint64) (*SystemTask, error) {
+	return c.Query().Where(systemtask.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SystemTaskClient) GetX(ctx context.Context, id uint64) *SystemTask {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryOutbox queries the outbox edge of a SystemTask.
+func (c *SystemTaskClient) QueryOutbox(_m *SystemTask) *OutboxQuery {
+	query := (&OutboxClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(systemtask.Table, systemtask.FieldID, id),
+			sqlgraph.To(outbox.Table, outbox.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, systemtask.OutboxTable, systemtask.OutboxColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *SystemTaskClient) Hooks() []Hook {
+	return c.hooks.SystemTask
+}
+
+// Interceptors returns the client interceptors.
+func (c *SystemTaskClient) Interceptors() []Interceptor {
+	return c.inters.SystemTask
+}
+
+func (c *SystemTaskClient) mutate(ctx context.Context, m *SystemTaskMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SystemTaskCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SystemTaskUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SystemTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SystemTaskDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown SystemTask mutation op: %q", m.Op())
+	}
+}
+
 // TenantClient is a client for the Tenant schema.
 type TenantClient struct {
 	config
@@ -8846,8 +9003,8 @@ type (
 		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
 		Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission,
-		SysConfig, Tenant, User, UserCredential, UserGroup, UserMfaFactor, UserOrgUnit,
-		UserPosition, UserRole []ent.Hook
+		SysConfig, SystemTask, Tenant, User, UserCredential, UserGroup, UserMfaFactor,
+		UserOrgUnit, UserPosition, UserRole []ent.Hook
 	}
 	inters struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, CDNMessage,
@@ -8860,8 +9017,8 @@ type (
 		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
 		Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission,
-		SysConfig, Tenant, User, UserCredential, UserGroup, UserMfaFactor, UserOrgUnit,
-		UserPosition, UserRole []ent.Interceptor
+		SysConfig, SystemTask, Tenant, User, UserCredential, UserGroup, UserMfaFactor,
+		UserOrgUnit, UserPosition, UserRole []ent.Interceptor
 	}
 )
 

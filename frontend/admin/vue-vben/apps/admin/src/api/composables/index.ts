@@ -66,6 +66,7 @@ export * from './server-monitor';
 export * from './setting';
 // 通用枚举与工具函数
 export * from './shared';
+export * from './system-task';
 // 用户相关
 export * from './user';
 // 用户个人资料

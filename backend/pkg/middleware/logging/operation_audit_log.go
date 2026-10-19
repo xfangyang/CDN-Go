@@ -8,8 +8,10 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"google.golang.org/protobuf/types/known/timestamppb"
 	"strings"
 
+	"github.com/go-kratos/kratos/v2/log"
 	"github.com/go-kratos/kratos/v2/transport/http"
 	"github.com/tx7do/go-utils/trans"
 	"google.golang.org/protobuf/proto"
@@ -97,6 +99,7 @@ func (o *OperationAuditLogMiddleware) Handle(ctx context.Context, htr *http.Tran
 	}
 
 	operationAuditLog := &auditV1.OperationAuditLog{}
+	operationAuditLog.CreatedAt = timestamppb.Now()
 
 	operationAuditLog.ResourceType = trans.Ptr(resourceType)
 	operationAuditLog.Action = trans.Ptr(action)
@@ -114,7 +117,7 @@ func (o *OperationAuditLogMiddleware) Handle(ctx context.Context, htr *http.Tran
 	operationAuditLog.IpAddress = trans.Ptr(clientIp)
 	operationAuditLog.RequestId = trans.Ptr(getRequestId(htr.Request()))
 
-	ut := extractAuthToken(htr)
+	ut := extractAuthToken(ctx, htr)
 	if ut != nil {
 		operationAuditLog.UserId = trans.Ptr(ut.UserId)
 		operationAuditLog.TenantId = ut.TenantId
@@ -135,7 +138,9 @@ func (o *OperationAuditLogMiddleware) Handle(ctx context.Context, htr *http.Tran
 
 	if o.op.writeOperationAuditLogFunc != nil {
 		ctx = appViewer.NewSystemViewerContext(ctx)
-		_ = o.op.writeOperationAuditLogFunc(ctx, operationAuditLog)
+		if err := o.op.writeOperationAuditLogFunc(ctx, operationAuditLog); err != nil {
+			log.Errorf("write operation audit failed: %v", err)
+		}
 	}
 }
 

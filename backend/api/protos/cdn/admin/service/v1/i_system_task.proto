@@ -1,0 +1,10 @@
+syntax = "proto3";
+package cdn.admin.service.v1;
+import "cdn/service/v1/system_task.proto";
+import "google/api/annotations.proto";
+import "pagination/v1/pagination.proto";
+service CdnSystemTaskService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListSystemTasksResponse) { option (google.api.http) = {get: "/api/admin/v1/system-tasks"}; }
+  rpc Get(cdn.service.v1.GetSystemTaskRequest) returns (cdn.service.v1.CdnSystemTask) { option (google.api.http) = {get: "/api/admin/v1/system-tasks/{id}"}; }
+  rpc Cancel(cdn.service.v1.CancelSystemTaskRequest) returns (cdn.service.v1.CdnSystemTask) { option (google.api.http) = {post: "/api/admin/v1/system-tasks/{id}/cancel" body: "*"}; }
+}

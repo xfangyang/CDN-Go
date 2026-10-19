@@ -34,6 +34,13 @@ func NewRouteRegistry(ssePath string) (*routepolicy.Registry, error) {
 
 func accountRoutePolicies() []routepolicy.Route {
 	return []routepolicy.Route{
+		{Method: "GET", Path: "/api/admin/v1/system-tasks", Operation: cdnAdminV1.OperationCdnSystemTaskServiceList, Permission: "cdn:task:view", Portal: routepolicy.PortalAdmin},
+		{Method: "GET", Path: "/api/admin/v1/system-tasks/{id}", Operation: cdnAdminV1.OperationCdnSystemTaskServiceGet, Permission: "cdn:task:view", Portal: routepolicy.PortalAdmin},
+		{Method: "POST", Path: "/api/admin/v1/system-tasks/{id}/cancel", Operation: cdnAdminV1.OperationCdnSystemTaskServiceCancel, Permission: "cdn:task:cancel", Portal: routepolicy.PortalAdmin},
+		{Method: "GET", Path: "/api/user/v1/logs/login", Operation: cdnUserV1.OperationAccountLogServiceListLogins, Permission: "cdn:my-log:view", Portal: routepolicy.PortalUser},
+		{Method: "GET", Path: "/api/user/v1/logs/operations", Operation: cdnUserV1.OperationAccountLogServiceListOperations, Permission: "cdn:my-log:view", Portal: routepolicy.PortalUser},
+		{Method: "GET", Path: "/api/user/v1/logs/login/{id}", Operation: cdnUserV1.OperationAccountLogServiceGetLogin, Permission: "cdn:my-log:view", Portal: routepolicy.PortalUser},
+		{Method: "GET", Path: "/api/user/v1/logs/operations/{id}", Operation: cdnUserV1.OperationAccountLogServiceGetOperation, Permission: "cdn:my-log:view", Portal: routepolicy.PortalUser},
 		{Method: http.MethodPost, Path: "/api/admin/v1/initial-password", Operation: cdnAdminV1.OperationAccountSecurityServiceCompleteInitialPassword, Public: true, Portal: routepolicy.PortalAdmin},
 		{Method: "GET", Path: "/api/admin/v1/customers", Operation: cdnAdminV1.OperationCustomerServiceList, Permission: "cdn:customer:view", Portal: routepolicy.PortalAdmin},
 		{Method: "GET", Path: "/api/admin/v1/customers/{id}", Operation: cdnAdminV1.OperationCustomerServiceGet, Permission: "cdn:customer:view", Portal: routepolicy.PortalAdmin},

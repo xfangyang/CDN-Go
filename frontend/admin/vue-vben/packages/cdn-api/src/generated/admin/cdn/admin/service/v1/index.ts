@@ -937,6 +937,155 @@ export type cdnservicev1_EmailTestRequest = {
   email: string | undefined;
 };
 
+export interface CdnSystemTaskService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListSystemTasksResponse>;
+  Get(
+    request: cdnservicev1_GetSystemTaskRequest,
+  ): Promise<cdnservicev1_CdnSystemTask>;
+  Cancel(
+    request: cdnservicev1_CancelSystemTaskRequest,
+  ): Promise<cdnservicev1_CdnSystemTask>;
+}
+
+export function createCdnSystemTaskServiceClient(
+  transport: ClientTransport,
+): CdnSystemTaskService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/system-tasks`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'CdnSystemTaskService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListSystemTasksResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/system-tasks/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'CdnSystemTaskService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_CdnSystemTask>;
+    },
+    Cancel(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/system-tasks/${request.id}/cancel`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'CdnSystemTaskService',
+        method: 'Cancel',
+      }) as Promise<cdnservicev1_CdnSystemTask>;
+    },
+  };
+}
+export type cdnservicev1_ListSystemTasksResponse = {
+  items: cdnservicev1_CdnSystemTask[] | undefined;
+  total: string | undefined;
+};
+
+// State and retry fields are read from the transactional outbox, never a second state machine.
+export type cdnservicev1_CdnSystemTask = {
+  attempts: number | undefined;
+  cancelRequestedAt: undefined | wellKnownTimestamp;
+  completedAt: undefined | wellKnownTimestamp;
+  createdAt: undefined | wellKnownTimestamp;
+  dependsOn: string[] | undefined;
+  durationMs: string | undefined;
+  failures: number | undefined;
+  firstFailedAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  idempotencyKey: string | undefined;
+  lastError: string | undefined;
+  name: string | undefined;
+  nextAttemptAt: undefined | wellKnownTimestamp;
+  priority: number | undefined;
+  resourceId: string | undefined;
+  resourceType: string | undefined;
+  revision: string | undefined;
+  startedAt: undefined | wellKnownTimestamp;
+  status: string | undefined;
+  type: string | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_GetSystemTaskRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_CancelSystemTaskRequest = {
+  id: string | undefined;
+  revision: string | undefined;
+};
+
 export interface UserGroupService {
   List(
     request: pagination_PagingRequest,
@@ -1126,6 +1275,7 @@ export type cdnservicev1_SetDefaultUserGroupRequest = {
 export class ApiClient {
   private _accountSecurityService?: AccountSecurityService;
   private _announcementService?: AnnouncementService;
+  private _cdnSystemTaskService?: CdnSystemTaskService;
   private _customerMessageService?: CustomerMessageService;
   private _customerService?: CustomerService;
   private _notificationTaskService?: NotificationTaskService;
@@ -1143,6 +1293,10 @@ export class ApiClient {
 
   get announcementService(): AnnouncementService {
     return this._announcementService ??= createAnnouncementServiceClient(this._transport);
+  }
+
+  get cdnSystemTaskService(): CdnSystemTaskService {
+    return this._cdnSystemTaskService ??= createCdnSystemTaskServiceClient(this._transport);
   }
 
   get customerMessageService(): CustomerMessageService {

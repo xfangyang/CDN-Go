@@ -20,42 +20,21 @@ import (
 	"github.com/tx7do/go-utils/geoip"
 	"github.com/tx7do/go-utils/id"
 	"github.com/tx7do/go-utils/trans"
-	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
 	"github.com/mileusna/useragent"
 	"github.com/tx7do/go-utils/geoip/geolite"
-	"github.com/tx7do/go-utils/jwtutil"
 
 	auditV1 "cdn-go/api/gen/go/audit/service/v1"
 	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 
-	"cdn-go/pkg/jwt"
+	"cdn-go/pkg/middleware/auth"
 )
 
 var ipClient, _ = geolite.NewClient()
 
-// extractAuthToken 从JWT Token中提取用户信息
-func extractAuthToken(htr *http.Transport) *authenticationV1.UserTokenPayload {
-	authToken := htr.RequestHeader().Get(HeaderKeyAuthorization)
-	if len(authToken) == 0 {
-		return nil
-	}
-
-	jwtToken := strings.TrimPrefix(authToken, "Bearer ")
-
-	claims, err := jwtutil.ParseJWTPayload(jwtToken)
-	if err != nil {
-		bLogger.GetLogger().Error(context.Background(), fmt.Sprintf("extractAuthToken ParseJWTPayload failed: %v", err))
-		return nil
-	}
-
-	ut, err := jwt.NewUserTokenPayloadWithJwtMapClaims(claims)
-	if err != nil {
-		bLogger.GetLogger().Error(context.Background(), fmt.Sprintf("extractAuthToken NewUserTokenPayloadWithJwtMapClaims failed: %v", err))
-		return nil
-	}
-
-	return ut
+// extractAuthToken accepts only a verified identity captured from auth or credential handlers.
+func extractAuthToken(ctx context.Context, _ *http.Transport) *authenticationV1.UserTokenPayload {
+	return auth.AuditIdentity(ctx)
 }
 
 // getClientRealIP 获取客户端真实IP

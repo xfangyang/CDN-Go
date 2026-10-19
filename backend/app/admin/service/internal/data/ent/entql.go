@@ -55,6 +55,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/roleorgunit"
 	"cdn-go/app/admin/service/internal/data/ent/rolepermission"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
+	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/app/admin/service/internal/data/ent/tenant"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 	"cdn-go/app/admin/service/internal/data/ent/usercredential"
@@ -72,7 +73,7 @@ import (
 
 // schemaGraph holds a representation of ent/schema at runtime.
 var schemaGraph = func() *sqlgraph.Schema {
-	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 59)}
+	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 60)}
 	graph.Nodes[0] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   accesskey.Table,
@@ -1440,6 +1441,33 @@ var schemaGraph = func() *sqlgraph.Schema {
 	}
 	graph.Nodes[51] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
+			Table:   systemtask.Table,
+			Columns: systemtask.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: systemtask.FieldID,
+			},
+		},
+		Type: "SystemTask",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			systemtask.FieldCreatedAt:         {Type: field.TypeTime, Column: systemtask.FieldCreatedAt},
+			systemtask.FieldUpdatedAt:         {Type: field.TypeTime, Column: systemtask.FieldUpdatedAt},
+			systemtask.FieldOutboxID:          {Type: field.TypeUint64, Column: systemtask.FieldOutboxID},
+			systemtask.FieldIdempotencyKey:    {Type: field.TypeString, Column: systemtask.FieldIdempotencyKey},
+			systemtask.FieldName:              {Type: field.TypeString, Column: systemtask.FieldName},
+			systemtask.FieldType:              {Type: field.TypeString, Column: systemtask.FieldType},
+			systemtask.FieldResourceType:      {Type: field.TypeString, Column: systemtask.FieldResourceType},
+			systemtask.FieldResourceID:        {Type: field.TypeString, Column: systemtask.FieldResourceID},
+			systemtask.FieldDependsOn:         {Type: field.TypeJSON, Column: systemtask.FieldDependsOn},
+			systemtask.FieldPriority:          {Type: field.TypeInt32, Column: systemtask.FieldPriority},
+			systemtask.FieldStartedAt:         {Type: field.TypeTime, Column: systemtask.FieldStartedAt},
+			systemtask.FieldCancelRequestedAt: {Type: field.TypeTime, Column: systemtask.FieldCancelRequestedAt},
+			systemtask.FieldFailureAlert:      {Type: field.TypeBool, Column: systemtask.FieldFailureAlert},
+			systemtask.FieldFailures:          {Type: field.TypeInt32, Column: systemtask.FieldFailures},
+		},
+	}
+	graph.Nodes[52] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
 			Table:   tenant.Table,
 			Columns: tenant.Columns,
 			ID: &sqlgraph.FieldSpec{
@@ -1471,7 +1499,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			tenant.FieldExpiredAt:        {Type: field.TypeTime, Column: tenant.FieldExpiredAt},
 		},
 	}
-	graph.Nodes[52] = &sqlgraph.Node{
+	graph.Nodes[53] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   user.Table,
 			Columns: user.Columns,
@@ -1508,7 +1536,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			user.FieldStatus:      {Type: field.TypeEnum, Column: user.FieldStatus},
 		},
 	}
-	graph.Nodes[53] = &sqlgraph.Node{
+	graph.Nodes[54] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usercredential.Table,
 			Columns: usercredential.Columns,
@@ -1541,7 +1569,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usercredential.FieldResetTokenUsedAt:       {Type: field.TypeTime, Column: usercredential.FieldResetTokenUsedAt},
 		},
 	}
-	graph.Nodes[54] = &sqlgraph.Node{
+	graph.Nodes[55] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usergroup.Table,
 			Columns: usergroup.Columns,
@@ -1560,7 +1588,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usergroup.FieldRevision:  {Type: field.TypeUint64, Column: usergroup.FieldRevision},
 		},
 	}
-	graph.Nodes[55] = &sqlgraph.Node{
+	graph.Nodes[56] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usermfafactor.Table,
 			Columns: usermfafactor.Columns,
@@ -1583,7 +1611,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usermfafactor.FieldLastUsedAt:  {Type: field.TypeTime, Column: usermfafactor.FieldLastUsedAt},
 		},
 	}
-	graph.Nodes[56] = &sqlgraph.Node{
+	graph.Nodes[57] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userorgunit.Table,
 			Columns: userorgunit.Columns,
@@ -1613,7 +1641,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userorgunit.FieldStatus:     {Type: field.TypeEnum, Column: userorgunit.FieldStatus},
 		},
 	}
-	graph.Nodes[57] = &sqlgraph.Node{
+	graph.Nodes[58] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userposition.Table,
 			Columns: userposition.Columns,
@@ -1642,7 +1670,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userposition.FieldStatus:     {Type: field.TypeEnum, Column: userposition.FieldStatus},
 		},
 	}
-	graph.Nodes[58] = &sqlgraph.Node{
+	graph.Nodes[59] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userrole.Table,
 			Columns: userrole.Columns,
@@ -1849,6 +1877,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"PlanQuota",
 		"Plan",
+	)
+	graph.MustAddE(
+		"outbox",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   systemtask.OutboxTable,
+			Columns: []string{systemtask.OutboxColumn},
+			Bidi:    false,
+		},
+		"SystemTask",
+		"Outbox",
 	)
 	graph.MustAddE(
 		"plan",
@@ -7632,6 +7672,130 @@ func (f *SysConfigFilter) WhereIsBuiltIn(p entql.BoolP) {
 }
 
 // addPredicate implements the predicateAdder interface.
+func (_q *SystemTaskQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the SystemTaskQuery builder.
+func (_q *SystemTaskQuery) Filter() *SystemTaskFilter {
+	return &SystemTaskFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *SystemTaskMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the SystemTaskMutation builder.
+func (m *SystemTaskMutation) Filter() *SystemTaskFilter {
+	return &SystemTaskFilter{config: m.config, predicateAdder: m}
+}
+
+// SystemTaskFilter provides a generic filtering capability at runtime for SystemTaskQuery.
+type SystemTaskFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *SystemTaskFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[51].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *SystemTaskFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(systemtask.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *SystemTaskFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(systemtask.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *SystemTaskFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(systemtask.FieldUpdatedAt))
+}
+
+// WhereOutboxID applies the entql uint64 predicate on the outbox_id field.
+func (f *SystemTaskFilter) WhereOutboxID(p entql.Uint64P) {
+	f.Where(p.Field(systemtask.FieldOutboxID))
+}
+
+// WhereIdempotencyKey applies the entql string predicate on the idempotency_key field.
+func (f *SystemTaskFilter) WhereIdempotencyKey(p entql.StringP) {
+	f.Where(p.Field(systemtask.FieldIdempotencyKey))
+}
+
+// WhereName applies the entql string predicate on the name field.
+func (f *SystemTaskFilter) WhereName(p entql.StringP) {
+	f.Where(p.Field(systemtask.FieldName))
+}
+
+// WhereType applies the entql string predicate on the type field.
+func (f *SystemTaskFilter) WhereType(p entql.StringP) {
+	f.Where(p.Field(systemtask.FieldType))
+}
+
+// WhereResourceType applies the entql string predicate on the resource_type field.
+func (f *SystemTaskFilter) WhereResourceType(p entql.StringP) {
+	f.Where(p.Field(systemtask.FieldResourceType))
+}
+
+// WhereResourceID applies the entql string predicate on the resource_id field.
+func (f *SystemTaskFilter) WhereResourceID(p entql.StringP) {
+	f.Where(p.Field(systemtask.FieldResourceID))
+}
+
+// WhereDependsOn applies the entql json.RawMessage predicate on the depends_on field.
+func (f *SystemTaskFilter) WhereDependsOn(p entql.BytesP) {
+	f.Where(p.Field(systemtask.FieldDependsOn))
+}
+
+// WherePriority applies the entql int32 predicate on the priority field.
+func (f *SystemTaskFilter) WherePriority(p entql.Int32P) {
+	f.Where(p.Field(systemtask.FieldPriority))
+}
+
+// WhereStartedAt applies the entql time.Time predicate on the started_at field.
+func (f *SystemTaskFilter) WhereStartedAt(p entql.TimeP) {
+	f.Where(p.Field(systemtask.FieldStartedAt))
+}
+
+// WhereCancelRequestedAt applies the entql time.Time predicate on the cancel_requested_at field.
+func (f *SystemTaskFilter) WhereCancelRequestedAt(p entql.TimeP) {
+	f.Where(p.Field(systemtask.FieldCancelRequestedAt))
+}
+
+// WhereFailureAlert applies the entql bool predicate on the failure_alert field.
+func (f *SystemTaskFilter) WhereFailureAlert(p entql.BoolP) {
+	f.Where(p.Field(systemtask.FieldFailureAlert))
+}
+
+// WhereFailures applies the entql int32 predicate on the failures field.
+func (f *SystemTaskFilter) WhereFailures(p entql.Int32P) {
+	f.Where(p.Field(systemtask.FieldFailures))
+}
+
+// WhereHasOutbox applies a predicate to check if query has an edge outbox.
+func (f *SystemTaskFilter) WhereHasOutbox() {
+	f.Where(entql.HasEdge("outbox"))
+}
+
+// WhereHasOutboxWith applies a predicate to check if query has an edge outbox with a given conditions (other predicates).
+func (f *SystemTaskFilter) WhereHasOutboxWith(preds ...predicate.Outbox) {
+	f.Where(entql.HasEdgeWith("outbox", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// addPredicate implements the predicateAdder interface.
 func (_q *TenantQuery) addPredicate(pred func(s *sql.Selector)) {
 	_q.predicates = append(_q.predicates, pred)
 }
@@ -7660,7 +7824,7 @@ type TenantFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TenantFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[51].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[52].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -7814,7 +7978,7 @@ type UserFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[52].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[53].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -7974,7 +8138,7 @@ type UserCredentialFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserCredentialFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[53].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[54].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -8114,7 +8278,7 @@ type UserGroupFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserGroupFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[54].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[55].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -8184,7 +8348,7 @@ type UserMfaFactorFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserMfaFactorFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[55].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[56].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -8274,7 +8438,7 @@ type UserOrgUnitFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserOrgUnitFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[56].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[57].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -8399,7 +8563,7 @@ type UserPositionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserPositionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[57].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[58].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -8519,7 +8683,7 @@ type UserRoleFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserRoleFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[58].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[59].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})

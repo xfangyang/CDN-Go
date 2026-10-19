@@ -57,6 +57,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/roleorgunit"
 	"cdn-go/app/admin/service/internal/data/ent/rolepermission"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
+	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/app/admin/service/internal/data/ent/tenant"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 	"cdn-go/app/admin/service/internal/data/ent/usercredential"
@@ -135,6 +136,7 @@ const (
 	TypeRoleOrgUnit              = "RoleOrgUnit"
 	TypeRolePermission           = "RolePermission"
 	TypeSysConfig                = "SysConfig"
+	TypeSystemTask               = "SystemTask"
 	TypeTenant                   = "Tenant"
 	TypeUser                     = "User"
 	TypeUserCredential           = "UserCredential"
@@ -72028,6 +72030,1220 @@ func (m *SysConfigMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *SysConfigMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown SysConfig edge %s", name)
+}
+
+// SystemTaskMutation represents an operation that mutates the SystemTask nodes in the graph.
+type SystemTaskMutation struct {
+	config
+	op                  Op
+	typ                 string
+	id                  *uint64
+	created_at          *time.Time
+	updated_at          *time.Time
+	idempotency_key     *string
+	name                *string
+	_type               *string
+	resource_type       *string
+	resource_id         *string
+	depends_on          *[]uint64
+	appenddepends_on    []uint64
+	priority            *int32
+	addpriority         *int32
+	started_at          *time.Time
+	cancel_requested_at *time.Time
+	failure_alert       *bool
+	failures            *int32
+	addfailures         *int32
+	clearedFields       map[string]struct{}
+	outbox              *uint64
+	clearedoutbox       bool
+	done                bool
+	oldValue            func(context.Context) (*SystemTask, error)
+	predicates          []predicate.SystemTask
+}
+
+var _ ent.Mutation = (*SystemTaskMutation)(nil)
+
+// systemtaskOption allows management of the mutation configuration using functional options.
+type systemtaskOption func(*SystemTaskMutation)
+
+// newSystemTaskMutation creates new mutation for the SystemTask entity.
+func newSystemTaskMutation(c config, op Op, opts ...systemtaskOption) *SystemTaskMutation {
+	m := &SystemTaskMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeSystemTask,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withSystemTaskID sets the ID field of the mutation.
+func withSystemTaskID(id uint64) systemtaskOption {
+	return func(m *SystemTaskMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *SystemTask
+		)
+		m.oldValue = func(ctx context.Context) (*SystemTask, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().SystemTask.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withSystemTask sets the old SystemTask of the mutation.
+func withSystemTask(node *SystemTask) systemtaskOption {
+	return func(m *SystemTaskMutation) {
+		m.oldValue = func(context.Context) (*SystemTask, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m SystemTaskMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m SystemTaskMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of SystemTask entities.
+func (m *SystemTaskMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *SystemTaskMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *SystemTaskMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().SystemTask.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *SystemTaskMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *SystemTaskMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the SystemTask entity.
+// If the SystemTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SystemTaskMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *SystemTaskMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *SystemTaskMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *SystemTaskMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the SystemTask entity.
+// If the SystemTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SystemTaskMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *SystemTaskMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetOutboxID sets the "outbox_id" field.
+func (m *SystemTaskMutation) SetOutboxID(u uint64) {
+	m.outbox = &u
+}
+
+// OutboxID returns the value of the "outbox_id" field in the mutation.
+func (m *SystemTaskMutation) OutboxID() (r uint64, exists bool) {
+	v := m.outbox
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOutboxID returns the old "outbox_id" field's value of the SystemTask entity.
+// If the SystemTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SystemTaskMutation) OldOutboxID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOutboxID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOutboxID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOutboxID: %w", err)
+	}
+	return oldValue.OutboxID, nil
+}
+
+// ResetOutboxID resets all changes to the "outbox_id" field.
+func (m *SystemTaskMutation) ResetOutboxID() {
+	m.outbox = nil
+}
+
+// SetIdempotencyKey sets the "idempotency_key" field.
+func (m *SystemTaskMutation) SetIdempotencyKey(s string) {
+	m.idempotency_key = &s
+}
+
+// IdempotencyKey returns the value of the "idempotency_key" field in the mutation.
+func (m *SystemTaskMutation) IdempotencyKey() (r string, exists bool) {
+	v := m.idempotency_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIdempotencyKey returns the old "idempotency_key" field's value of the SystemTask entity.
+// If the SystemTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SystemTaskMutation) OldIdempotencyKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIdempotencyKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIdempotencyKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIdempotencyKey: %w", err)
+	}
+	return oldValue.IdempotencyKey, nil
+}
+
+// ResetIdempotencyKey resets all changes to the "idempotency_key" field.
+func (m *SystemTaskMutation) ResetIdempotencyKey() {
+	m.idempotency_key = nil
+}
+
+// SetName sets the "name" field.
+func (m *SystemTaskMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *SystemTaskMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the SystemTask entity.
+// If the SystemTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SystemTaskMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *SystemTaskMutation) ResetName() {
+	m.name = nil
+}
+
+// SetType sets the "type" field.
+func (m *SystemTaskMutation) SetType(s string) {
+	m._type = &s
+}
+
+// GetType returns the value of the "type" field in the mutation.
+func (m *SystemTaskMutation) GetType() (r string, exists bool) {
+	v := m._type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldType returns the old "type" field's value of the SystemTask entity.
+// If the SystemTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SystemTaskMutation) OldType(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldType: %w", err)
+	}
+	return oldValue.Type, nil
+}
+
+// ResetType resets all changes to the "type" field.
+func (m *SystemTaskMutation) ResetType() {
+	m._type = nil
+}
+
+// SetResourceType sets the "resource_type" field.
+func (m *SystemTaskMutation) SetResourceType(s string) {
+	m.resource_type = &s
+}
+
+// ResourceType returns the value of the "resource_type" field in the mutation.
+func (m *SystemTaskMutation) ResourceType() (r string, exists bool) {
+	v := m.resource_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldResourceType returns the old "resource_type" field's value of the SystemTask entity.
+// If the SystemTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SystemTaskMutation) OldResourceType(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldResourceType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldResourceType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldResourceType: %w", err)
+	}
+	return oldValue.ResourceType, nil
+}
+
+// ResetResourceType resets all changes to the "resource_type" field.
+func (m *SystemTaskMutation) ResetResourceType() {
+	m.resource_type = nil
+}
+
+// SetResourceID sets the "resource_id" field.
+func (m *SystemTaskMutation) SetResourceID(s string) {
+	m.resource_id = &s
+}
+
+// ResourceID returns the value of the "resource_id" field in the mutation.
+func (m *SystemTaskMutation) ResourceID() (r string, exists bool) {
+	v := m.resource_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldResourceID returns the old "resource_id" field's value of the SystemTask entity.
+// If the SystemTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SystemTaskMutation) OldResourceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldResourceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldResourceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldResourceID: %w", err)
+	}
+	return oldValue.ResourceID, nil
+}
+
+// ResetResourceID resets all changes to the "resource_id" field.
+func (m *SystemTaskMutation) ResetResourceID() {
+	m.resource_id = nil
+}
+
+// SetDependsOn sets the "depends_on" field.
+func (m *SystemTaskMutation) SetDependsOn(u []uint64) {
+	m.depends_on = &u
+	m.appenddepends_on = nil
+}
+
+// DependsOn returns the value of the "depends_on" field in the mutation.
+func (m *SystemTaskMutation) DependsOn() (r []uint64, exists bool) {
+	v := m.depends_on
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDependsOn returns the old "depends_on" field's value of the SystemTask entity.
+// If the SystemTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SystemTaskMutation) OldDependsOn(ctx context.Context) (v []uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDependsOn is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDependsOn requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDependsOn: %w", err)
+	}
+	return oldValue.DependsOn, nil
+}
+
+// AppendDependsOn adds u to the "depends_on" field.
+func (m *SystemTaskMutation) AppendDependsOn(u []uint64) {
+	m.appenddepends_on = append(m.appenddepends_on, u...)
+}
+
+// AppendedDependsOn returns the list of values that were appended to the "depends_on" field in this mutation.
+func (m *SystemTaskMutation) AppendedDependsOn() ([]uint64, bool) {
+	if len(m.appenddepends_on) == 0 {
+		return nil, false
+	}
+	return m.appenddepends_on, true
+}
+
+// ResetDependsOn resets all changes to the "depends_on" field.
+func (m *SystemTaskMutation) ResetDependsOn() {
+	m.depends_on = nil
+	m.appenddepends_on = nil
+}
+
+// SetPriority sets the "priority" field.
+func (m *SystemTaskMutation) SetPriority(i int32) {
+	m.priority = &i
+	m.addpriority = nil
+}
+
+// Priority returns the value of the "priority" field in the mutation.
+func (m *SystemTaskMutation) Priority() (r int32, exists bool) {
+	v := m.priority
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPriority returns the old "priority" field's value of the SystemTask entity.
+// If the SystemTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SystemTaskMutation) OldPriority(ctx context.Context) (v int32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPriority is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPriority requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPriority: %w", err)
+	}
+	return oldValue.Priority, nil
+}
+
+// AddPriority adds i to the "priority" field.
+func (m *SystemTaskMutation) AddPriority(i int32) {
+	if m.addpriority != nil {
+		*m.addpriority += i
+	} else {
+		m.addpriority = &i
+	}
+}
+
+// AddedPriority returns the value that was added to the "priority" field in this mutation.
+func (m *SystemTaskMutation) AddedPriority() (r int32, exists bool) {
+	v := m.addpriority
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPriority resets all changes to the "priority" field.
+func (m *SystemTaskMutation) ResetPriority() {
+	m.priority = nil
+	m.addpriority = nil
+}
+
+// SetStartedAt sets the "started_at" field.
+func (m *SystemTaskMutation) SetStartedAt(t time.Time) {
+	m.started_at = &t
+}
+
+// StartedAt returns the value of the "started_at" field in the mutation.
+func (m *SystemTaskMutation) StartedAt() (r time.Time, exists bool) {
+	v := m.started_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStartedAt returns the old "started_at" field's value of the SystemTask entity.
+// If the SystemTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SystemTaskMutation) OldStartedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStartedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStartedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartedAt: %w", err)
+	}
+	return oldValue.StartedAt, nil
+}
+
+// ClearStartedAt clears the value of the "started_at" field.
+func (m *SystemTaskMutation) ClearStartedAt() {
+	m.started_at = nil
+	m.clearedFields[systemtask.FieldStartedAt] = struct{}{}
+}
+
+// StartedAtCleared returns if the "started_at" field was cleared in this mutation.
+func (m *SystemTaskMutation) StartedAtCleared() bool {
+	_, ok := m.clearedFields[systemtask.FieldStartedAt]
+	return ok
+}
+
+// ResetStartedAt resets all changes to the "started_at" field.
+func (m *SystemTaskMutation) ResetStartedAt() {
+	m.started_at = nil
+	delete(m.clearedFields, systemtask.FieldStartedAt)
+}
+
+// SetCancelRequestedAt sets the "cancel_requested_at" field.
+func (m *SystemTaskMutation) SetCancelRequestedAt(t time.Time) {
+	m.cancel_requested_at = &t
+}
+
+// CancelRequestedAt returns the value of the "cancel_requested_at" field in the mutation.
+func (m *SystemTaskMutation) CancelRequestedAt() (r time.Time, exists bool) {
+	v := m.cancel_requested_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCancelRequestedAt returns the old "cancel_requested_at" field's value of the SystemTask entity.
+// If the SystemTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SystemTaskMutation) OldCancelRequestedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCancelRequestedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCancelRequestedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCancelRequestedAt: %w", err)
+	}
+	return oldValue.CancelRequestedAt, nil
+}
+
+// ClearCancelRequestedAt clears the value of the "cancel_requested_at" field.
+func (m *SystemTaskMutation) ClearCancelRequestedAt() {
+	m.cancel_requested_at = nil
+	m.clearedFields[systemtask.FieldCancelRequestedAt] = struct{}{}
+}
+
+// CancelRequestedAtCleared returns if the "cancel_requested_at" field was cleared in this mutation.
+func (m *SystemTaskMutation) CancelRequestedAtCleared() bool {
+	_, ok := m.clearedFields[systemtask.FieldCancelRequestedAt]
+	return ok
+}
+
+// ResetCancelRequestedAt resets all changes to the "cancel_requested_at" field.
+func (m *SystemTaskMutation) ResetCancelRequestedAt() {
+	m.cancel_requested_at = nil
+	delete(m.clearedFields, systemtask.FieldCancelRequestedAt)
+}
+
+// SetFailureAlert sets the "failure_alert" field.
+func (m *SystemTaskMutation) SetFailureAlert(b bool) {
+	m.failure_alert = &b
+}
+
+// FailureAlert returns the value of the "failure_alert" field in the mutation.
+func (m *SystemTaskMutation) FailureAlert() (r bool, exists bool) {
+	v := m.failure_alert
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFailureAlert returns the old "failure_alert" field's value of the SystemTask entity.
+// If the SystemTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SystemTaskMutation) OldFailureAlert(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFailureAlert is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFailureAlert requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFailureAlert: %w", err)
+	}
+	return oldValue.FailureAlert, nil
+}
+
+// ResetFailureAlert resets all changes to the "failure_alert" field.
+func (m *SystemTaskMutation) ResetFailureAlert() {
+	m.failure_alert = nil
+}
+
+// SetFailures sets the "failures" field.
+func (m *SystemTaskMutation) SetFailures(i int32) {
+	m.failures = &i
+	m.addfailures = nil
+}
+
+// Failures returns the value of the "failures" field in the mutation.
+func (m *SystemTaskMutation) Failures() (r int32, exists bool) {
+	v := m.failures
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFailures returns the old "failures" field's value of the SystemTask entity.
+// If the SystemTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SystemTaskMutation) OldFailures(ctx context.Context) (v int32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFailures is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFailures requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFailures: %w", err)
+	}
+	return oldValue.Failures, nil
+}
+
+// AddFailures adds i to the "failures" field.
+func (m *SystemTaskMutation) AddFailures(i int32) {
+	if m.addfailures != nil {
+		*m.addfailures += i
+	} else {
+		m.addfailures = &i
+	}
+}
+
+// AddedFailures returns the value that was added to the "failures" field in this mutation.
+func (m *SystemTaskMutation) AddedFailures() (r int32, exists bool) {
+	v := m.addfailures
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetFailures resets all changes to the "failures" field.
+func (m *SystemTaskMutation) ResetFailures() {
+	m.failures = nil
+	m.addfailures = nil
+}
+
+// ClearOutbox clears the "outbox" edge to the Outbox entity.
+func (m *SystemTaskMutation) ClearOutbox() {
+	m.clearedoutbox = true
+	m.clearedFields[systemtask.FieldOutboxID] = struct{}{}
+}
+
+// OutboxCleared reports if the "outbox" edge to the Outbox entity was cleared.
+func (m *SystemTaskMutation) OutboxCleared() bool {
+	return m.clearedoutbox
+}
+
+// OutboxIDs returns the "outbox" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// OutboxID instead. It exists only for internal usage by the builders.
+func (m *SystemTaskMutation) OutboxIDs() (ids []uint64) {
+	if id := m.outbox; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetOutbox resets all changes to the "outbox" edge.
+func (m *SystemTaskMutation) ResetOutbox() {
+	m.outbox = nil
+	m.clearedoutbox = false
+}
+
+// Where appends a list predicates to the SystemTaskMutation builder.
+func (m *SystemTaskMutation) Where(ps ...predicate.SystemTask) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the SystemTaskMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *SystemTaskMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.SystemTask, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *SystemTaskMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *SystemTaskMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (SystemTask).
+func (m *SystemTaskMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *SystemTaskMutation) Fields() []string {
+	fields := make([]string, 0, 14)
+	if m.created_at != nil {
+		fields = append(fields, systemtask.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, systemtask.FieldUpdatedAt)
+	}
+	if m.outbox != nil {
+		fields = append(fields, systemtask.FieldOutboxID)
+	}
+	if m.idempotency_key != nil {
+		fields = append(fields, systemtask.FieldIdempotencyKey)
+	}
+	if m.name != nil {
+		fields = append(fields, systemtask.FieldName)
+	}
+	if m._type != nil {
+		fields = append(fields, systemtask.FieldType)
+	}
+	if m.resource_type != nil {
+		fields = append(fields, systemtask.FieldResourceType)
+	}
+	if m.resource_id != nil {
+		fields = append(fields, systemtask.FieldResourceID)
+	}
+	if m.depends_on != nil {
+		fields = append(fields, systemtask.FieldDependsOn)
+	}
+	if m.priority != nil {
+		fields = append(fields, systemtask.FieldPriority)
+	}
+	if m.started_at != nil {
+		fields = append(fields, systemtask.FieldStartedAt)
+	}
+	if m.cancel_requested_at != nil {
+		fields = append(fields, systemtask.FieldCancelRequestedAt)
+	}
+	if m.failure_alert != nil {
+		fields = append(fields, systemtask.FieldFailureAlert)
+	}
+	if m.failures != nil {
+		fields = append(fields, systemtask.FieldFailures)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *SystemTaskMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case systemtask.FieldCreatedAt:
+		return m.CreatedAt()
+	case systemtask.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case systemtask.FieldOutboxID:
+		return m.OutboxID()
+	case systemtask.FieldIdempotencyKey:
+		return m.IdempotencyKey()
+	case systemtask.FieldName:
+		return m.Name()
+	case systemtask.FieldType:
+		return m.GetType()
+	case systemtask.FieldResourceType:
+		return m.ResourceType()
+	case systemtask.FieldResourceID:
+		return m.ResourceID()
+	case systemtask.FieldDependsOn:
+		return m.DependsOn()
+	case systemtask.FieldPriority:
+		return m.Priority()
+	case systemtask.FieldStartedAt:
+		return m.StartedAt()
+	case systemtask.FieldCancelRequestedAt:
+		return m.CancelRequestedAt()
+	case systemtask.FieldFailureAlert:
+		return m.FailureAlert()
+	case systemtask.FieldFailures:
+		return m.Failures()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *SystemTaskMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case systemtask.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case systemtask.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case systemtask.FieldOutboxID:
+		return m.OldOutboxID(ctx)
+	case systemtask.FieldIdempotencyKey:
+		return m.OldIdempotencyKey(ctx)
+	case systemtask.FieldName:
+		return m.OldName(ctx)
+	case systemtask.FieldType:
+		return m.OldType(ctx)
+	case systemtask.FieldResourceType:
+		return m.OldResourceType(ctx)
+	case systemtask.FieldResourceID:
+		return m.OldResourceID(ctx)
+	case systemtask.FieldDependsOn:
+		return m.OldDependsOn(ctx)
+	case systemtask.FieldPriority:
+		return m.OldPriority(ctx)
+	case systemtask.FieldStartedAt:
+		return m.OldStartedAt(ctx)
+	case systemtask.FieldCancelRequestedAt:
+		return m.OldCancelRequestedAt(ctx)
+	case systemtask.FieldFailureAlert:
+		return m.OldFailureAlert(ctx)
+	case systemtask.FieldFailures:
+		return m.OldFailures(ctx)
+	}
+	return nil, fmt.Errorf("unknown SystemTask field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SystemTaskMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case systemtask.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case systemtask.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case systemtask.FieldOutboxID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOutboxID(v)
+		return nil
+	case systemtask.FieldIdempotencyKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIdempotencyKey(v)
+		return nil
+	case systemtask.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case systemtask.FieldType:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetType(v)
+		return nil
+	case systemtask.FieldResourceType:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetResourceType(v)
+		return nil
+	case systemtask.FieldResourceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetResourceID(v)
+		return nil
+	case systemtask.FieldDependsOn:
+		v, ok := value.([]uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDependsOn(v)
+		return nil
+	case systemtask.FieldPriority:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPriority(v)
+		return nil
+	case systemtask.FieldStartedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStartedAt(v)
+		return nil
+	case systemtask.FieldCancelRequestedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCancelRequestedAt(v)
+		return nil
+	case systemtask.FieldFailureAlert:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFailureAlert(v)
+		return nil
+	case systemtask.FieldFailures:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFailures(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SystemTask field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *SystemTaskMutation) AddedFields() []string {
+	var fields []string
+	if m.addpriority != nil {
+		fields = append(fields, systemtask.FieldPriority)
+	}
+	if m.addfailures != nil {
+		fields = append(fields, systemtask.FieldFailures)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *SystemTaskMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case systemtask.FieldPriority:
+		return m.AddedPriority()
+	case systemtask.FieldFailures:
+		return m.AddedFailures()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SystemTaskMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case systemtask.FieldPriority:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPriority(v)
+		return nil
+	case systemtask.FieldFailures:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddFailures(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SystemTask numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *SystemTaskMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(systemtask.FieldStartedAt) {
+		fields = append(fields, systemtask.FieldStartedAt)
+	}
+	if m.FieldCleared(systemtask.FieldCancelRequestedAt) {
+		fields = append(fields, systemtask.FieldCancelRequestedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *SystemTaskMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *SystemTaskMutation) ClearField(name string) error {
+	switch name {
+	case systemtask.FieldStartedAt:
+		m.ClearStartedAt()
+		return nil
+	case systemtask.FieldCancelRequestedAt:
+		m.ClearCancelRequestedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown SystemTask nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *SystemTaskMutation) ResetField(name string) error {
+	switch name {
+	case systemtask.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case systemtask.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case systemtask.FieldOutboxID:
+		m.ResetOutboxID()
+		return nil
+	case systemtask.FieldIdempotencyKey:
+		m.ResetIdempotencyKey()
+		return nil
+	case systemtask.FieldName:
+		m.ResetName()
+		return nil
+	case systemtask.FieldType:
+		m.ResetType()
+		return nil
+	case systemtask.FieldResourceType:
+		m.ResetResourceType()
+		return nil
+	case systemtask.FieldResourceID:
+		m.ResetResourceID()
+		return nil
+	case systemtask.FieldDependsOn:
+		m.ResetDependsOn()
+		return nil
+	case systemtask.FieldPriority:
+		m.ResetPriority()
+		return nil
+	case systemtask.FieldStartedAt:
+		m.ResetStartedAt()
+		return nil
+	case systemtask.FieldCancelRequestedAt:
+		m.ResetCancelRequestedAt()
+		return nil
+	case systemtask.FieldFailureAlert:
+		m.ResetFailureAlert()
+		return nil
+	case systemtask.FieldFailures:
+		m.ResetFailures()
+		return nil
+	}
+	return fmt.Errorf("unknown SystemTask field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *SystemTaskMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.outbox != nil {
+		edges = append(edges, systemtask.EdgeOutbox)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *SystemTaskMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case systemtask.EdgeOutbox:
+		if id := m.outbox; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *SystemTaskMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *SystemTaskMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *SystemTaskMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedoutbox {
+		edges = append(edges, systemtask.EdgeOutbox)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *SystemTaskMutation) EdgeCleared(name string) bool {
+	switch name {
+	case systemtask.EdgeOutbox:
+		return m.clearedoutbox
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *SystemTaskMutation) ClearEdge(name string) error {
+	switch name {
+	case systemtask.EdgeOutbox:
+		m.ClearOutbox()
+		return nil
+	}
+	return fmt.Errorf("unknown SystemTask unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *SystemTaskMutation) ResetEdge(name string) error {
+	switch name {
+	case systemtask.EdgeOutbox:
+		m.ResetOutbox()
+		return nil
+	}
+	return fmt.Errorf("unknown SystemTask edge %s", name)
 }
 
 // TenantMutation represents an operation that mutates the Tenant nodes in the graph.
