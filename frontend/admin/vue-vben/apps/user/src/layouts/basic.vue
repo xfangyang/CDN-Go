@@ -1,13 +1,34 @@
 <script setup lang="ts">
-import { useRouter } from 'vue-router';
+import { computed, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 
-import { useLicenseMode, userApi } from '#/api';
+import { fetchUserNavigation, useLicenseMode, userApi } from '#/api';
 import { $t, toggleLocale } from '#/locales';
+import { userPageCatalog } from '#/router/catalog';
 import { useUserAuth } from '#/stores/auth';
 
 const auth = useUserAuth();
 const license = useLicenseMode();
 const router = useRouter();
+const route = useRoute();
+const menus = computed(() =>
+  userPageCatalog.filter((item) => auth.menuKeys.includes(item.key)),
+);
+async function retryNavigation() {
+  try {
+    await fetchUserNavigation();
+    await router.replace(route.fullPath);
+  } catch (error) {
+    console.warn('[UserNavigation]', error);
+    auth.navigationError = true;
+  }
+}
+watch(
+  () => auth.token,
+  (token) => {
+    if (!token && route.meta.requiresAuth) void router.replace('/auth/login');
+  },
+);
 async function logout() {
   try {
     await userApi.userAuthService.Logout({});
@@ -24,48 +45,32 @@ async function logout() {
       class="!bg-background flex !h-auto flex-wrap items-center justify-between gap-3 !px-6 !py-3"
     >
       <strong>{{ $t('portal.brand') }} </strong>
-      <a-space>
-        <RouterLink v-if="auth.token" to="/account/logs" data-testid="nav-logs">
-          {{ $t('logs.title') }}
-        </RouterLink>
-        <RouterLink
-          v-if="auth.token"
-          to="/announcements"
-          data-testid="nav-announcements"
+      <a-space wrap>
+        <a-space
+          v-if="auth.token && auth.navigationReady"
+          wrap
+          data-testid="user-navigation"
         >
-          {{ $t('system.announcements') }}
-        </RouterLink>
-        <RouterLink v-if="auth.token" to="/messages" data-testid="nav-messages">
-          {{ $t('system.messages') }}
-        </RouterLink>
+          <RouterLink
+            v-for="item in menus"
+            :key="item.key"
+            :to="item.path"
+            :data-testid="`nav-${item.key === 'overview' ? 'home' : item.key}`"
+            :aria-current="route.path === item.path ? 'page' : undefined"
+          >
+            {{ $t(item.title) }}
+          </RouterLink>
+        </a-space>
         <RouterLink
-          v-if="auth.token"
-          to="/account/subscriptions"
-          data-testid="nav-subscriptions"
-        >
-          {{ $t('system.subscriptions') }}
-        </RouterLink>
-        <RouterLink
-          v-if="auth.token"
-          to="/account/profile"
-          data-testid="nav-profile"
-        >
-          {{ $t('registration.profile') }}
-        </RouterLink>
-        <RouterLink
-          :to="auth.token ? '/account/security' : '/auth/login'"
+          v-if="!auth.token"
+          to="/auth/login"
           data-testid="nav-security"
         >
-          {{ $t(auth.token ? 'account.security' : 'account.login') }}
+          {{ $t('account.login') }}
         </RouterLink>
         <a-button v-if="auth.token" data-testid="user-logout" @click="logout">
           {{ $t('account.logout') }}
         </a-button>
-        <RouterLink v-slot="{ href, navigate }" to="/" custom>
-          <a-button :href="href" data-testid="nav-home" @click="navigate">
-            {{ $t('portal.home') }}
-          </a-button>
-        </RouterLink>
         <RouterLink v-slot="{ href, navigate }" to="/about" custom>
           <a-button :href="href" data-testid="nav-about" @click="navigate">
             {{ $t('portal.about') }}
@@ -99,7 +104,16 @@ async function logout() {
         :message="$t('license.warning')"
         data-testid="user-license-banner"
       />
-      <RouterView />
+      <a-card
+        v-if="route.meta.requiresAuth && auth.navigationError"
+        data-testid="user-navigation-error"
+      >
+        <a-alert type="error" :message="$t('overview.navigationError')" />
+        <a-button data-testid="user-navigation-retry" @click="retryNavigation">
+          {{ $t('portal.retry') }}
+        </a-button>
+      </a-card>
+      <RouterView v-else />
     </a-layout-content>
   </a-layout>
 </template>

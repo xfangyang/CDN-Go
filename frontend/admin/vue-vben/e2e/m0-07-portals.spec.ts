@@ -4,16 +4,19 @@ import { fileURLToPath } from 'node:url';
 
 import { expect, test } from '@playwright/test';
 
+import { controlledUserPortal } from './portal-fixture';
+
 function fixturePath(project: string) {
-  // M1-08 replaces only the license demo adapter with its generated public API.
+  // M1-08 / M2-07: both portals use generated API contracts.
   return project === 'license'
     ? '**/license/store/v1/catalog/site'
-    : '**/__test__/portal-state';
+    : '**/api/user/v1/overview';
 }
 
 test('M0-07 portal loading and empty states use controlled responses', async ({
   page,
 }, testInfo) => {
+  if (testInfo.project.name === 'user') await controlledUserPortal(page);
   let releaseResponse: () => void = () => {};
   const waiting = new Promise<void>((resolve) => {
     releaseResponse = resolve;
@@ -35,6 +38,8 @@ test('M0-07 portal loading and empty states use controlled responses', async ({
 test('M0-07 portal error retries successfully and navigation works', async ({
   page,
 }, testInfo) => {
+  const user =
+    testInfo.project.name === 'user' ? await controlledUserPortal(page) : null;
   let attempts = 0;
   await page.route(fixturePath(testInfo.project.name), (route) => {
     attempts += 1;
@@ -45,10 +50,19 @@ test('M0-07 portal error retries successfully and navigation works', async ({
             status: 500,
           }
         : {
-            json: {
-              description: 'M0-07 test-only portal description',
-              title: 'M0-07 test-only portal result',
-            },
+            json: user
+              ? {
+                  ...user,
+                  account: {
+                    ...user.account,
+                    nickname: 'M0-07 test-only portal description',
+                    username: 'M0-07 test-only portal result',
+                  },
+                }
+              : {
+                  description: 'M0-07 test-only portal description',
+                  title: 'M0-07 test-only portal result',
+                },
           },
     );
   });

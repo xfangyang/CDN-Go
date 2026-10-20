@@ -48,6 +48,9 @@ func (s *MenuService) init(ctx context.Context) error {
 			return err
 		}
 	}
+	if err := s.menuRepo.AlignPortalOverview(ctx); err != nil {
+		return err
+	}
 	return s.menuRepo.AlignIdentitySequence(ctx)
 }
 

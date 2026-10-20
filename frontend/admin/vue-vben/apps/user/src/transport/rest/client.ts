@@ -65,6 +65,7 @@ export const userTransport: ClientTransport = {
       response = await request();
     }
     const data = await response.json();
+    if (store.sessionVersion !== version) throw new Error('SESSION_CHANGED');
     if (!response.ok) {
       if (
         response.status === 401 &&

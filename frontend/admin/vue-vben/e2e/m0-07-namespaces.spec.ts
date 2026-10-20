@@ -2,6 +2,8 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
+import { controlledUserPortal } from './portal-fixture';
+
 interface PreferenceRecord {
   key: string;
   value: string;
@@ -10,7 +12,8 @@ interface PreferenceRecord {
 test('M0-07 three portals preserve independent preference namespaces', async ({
   page,
 }) => {
-  await page.route('**/__test__/portal-state', (route) =>
+  await controlledUserPortal(page);
+  await page.route('**/api/user/v1/overview', (route) =>
     route.fulfill({ json: null }),
   );
   await page.route('**/license/store/v1/catalog/site', (route) =>

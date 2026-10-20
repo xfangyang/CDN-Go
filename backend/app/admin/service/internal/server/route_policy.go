@@ -34,6 +34,9 @@ func NewRouteRegistry(ssePath string) (*routepolicy.Registry, error) {
 
 func accountRoutePolicies() []routepolicy.Route {
 	return []routepolicy.Route{
+		{Method: "GET", Path: "/api/admin/v1/overview", Operation: cdnAdminV1.OperationCdnAdminPortalServiceGetOverview, Permission: "cdn:overview:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
+		{Method: "GET", Path: "/api/user/v1/overview", Operation: cdnUserV1.OperationUserPortalServiceGetOverview, Permission: "cdn:portal:view", Portal: routepolicy.PortalUser, License: routepolicy.LicenseRead},
+		{Method: "GET", Path: "/api/user/v1/portal/navigation", Operation: cdnUserV1.OperationUserPortalServiceGetNavigation, Permission: "cdn:portal:view", Portal: routepolicy.PortalUser, License: routepolicy.LicenseRead},
 		{Method: "GET", Path: "/api/admin/v1/license-runtime", Operation: cdnAdminV1.OperationMasterLicenseServiceGet, Permission: "cdn:license:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
 		{Method: "POST", Path: "/api/admin/v1/license-runtime/activate", Operation: cdnAdminV1.OperationMasterLicenseServiceActivate, Permission: "cdn:license:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRecovery},
 		{Method: "POST", Path: "/api/admin/v1/license-runtime/check", Operation: cdnAdminV1.OperationMasterLicenseServiceCheck, Permission: "cdn:license:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRecovery},

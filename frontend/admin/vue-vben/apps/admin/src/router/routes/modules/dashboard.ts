@@ -11,20 +11,20 @@ const routes: RouteRecordRaw[] = [
     meta: {
       icon: 'lucide:layout-dashboard',
       order: -1,
-      title: $t('page.dashboard.title'),
-      authority: ['dashboard:view'],
+      title: $t('overview.title'),
+      authority: ['cdn:overview:view'],
     },
 
     children: [
       {
         name: 'Analytics',
         path: '/analytics',
-        component: () => import('#/views/dashboard/analytics/index.vue'),
+        component: () => import('#/views/dashboard/cdn/index.vue'),
         meta: {
           affixTab: true,
           icon: 'lucide:area-chart',
-          title: $t('page.dashboard.analytics'),
-          authority: ['dashboard:view'],
+          title: $t('overview.title'),
+          authority: ['cdn:overview:view'],
         },
       },
     ],

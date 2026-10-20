@@ -1,0 +1,10 @@
+syntax = "proto3";
+package cdn.admin.service.v1;
+import "cdn/service/v1/portal.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+service CdnAdminPortalService {
+  rpc GetOverview(google.protobuf.Empty) returns (cdn.service.v1.AdminPortalOverview) {
+    option (google.api.http) = {get: "/api/admin/v1/overview"};
+  }
+}

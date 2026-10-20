@@ -482,6 +482,10 @@ func (s *PermissionService) syncPermissions(ctx context.Context, reset bool) err
 		title := menu.GetName()
 
 		permissionCode := s.menuPermissionConverter.ConvertCode(menu.GetPath(), title, menu.GetType())
+		// M2-07: this new CDN page binds its own point; retained GoWind APIs keep dashboard:view.
+		if code := biz.PortalMenuPermission(menu); code != "" {
+			permissionCode = code
+		}
 		if permissionCode == "" {
 			continue
 		}

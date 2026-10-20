@@ -19,6 +19,7 @@ const (
 func MasterPermissionClasses() map[string]PermissionClass {
 	groups := map[PermissionClass][]string{
 		PermissionSelf: {
+			"cdn:overview:view",
 			SystemAccessBackendPermissionCode, "cdn:license:view", "logout:create", "me:view", "me:edit", "me:create", "me:delete",
 			"mfa:view", "mfa:create", "mfa:delete", "route:view", "perm-code:view", "initial-context:view", "dict:view",
 		},
@@ -53,7 +54,7 @@ func MasterPermissionClasses() map[string]PermissionClass {
 			// These old points also bind global sessions; do not grant them as self-service. / 不能借本人会话入口授予全局控制。
 			"online-session:view", "online-session:create",
 		},
-		PermissionCustomer: {"cdn:my-log:view", "cdn:account:view", "cdn:account:security", "cdn:my-announcement:view", "cdn:my-message:view", "cdn:my-message:read", "cdn:my-subscription:view", "cdn:my-subscription:manage"},
+		PermissionCustomer: {"cdn:portal:view", "cdn:my-log:view", "cdn:account:view", "cdn:account:security", "cdn:my-announcement:view", "cdn:my-message:view", "cdn:my-message:read", "cdn:my-subscription:view", "cdn:my-subscription:manage"},
 	}
 	result := make(map[string]PermissionClass)
 	for class, codes := range groups {

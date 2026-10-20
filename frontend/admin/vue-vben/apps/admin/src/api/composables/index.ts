@@ -52,22 +52,24 @@ export * from './operation-audit-log';
 // 组织人员管理 (OPM)
 export * from './org-unit';
 
+export * from './overview';
+
 // 权限管理
 export * from './permission';
-
 export * from './permission-audit-log';
 export * from './permission-group';
 export * from './policy-evaluation-log';
 export * from './position';
 export * from './redis-cache-monitor';
-export * from './role';
 
+export * from './role';
 // 服务监控
 export * from './server-monitor';
 export * from './setting';
 // 通用枚举与工具函数
 export * from './shared';
 export * from './system-task';
+
 // 用户相关
 export * from './user';
 

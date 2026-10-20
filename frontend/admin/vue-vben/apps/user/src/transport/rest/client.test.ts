@@ -83,4 +83,29 @@ describe('m2-01 R-AUTH-01 isolated user transport', () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(useUserAuth().token).toBe('');
   });
+  it('m2-07 discards an overview response that arrives after switching accounts', async () => {
+    let finish: (value: Response) => void = () => {};
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockReturnValue(
+        new Promise<Response>((resolve) => {
+          finish = resolve;
+        }),
+      ),
+    );
+    const auth = useUserAuth();
+    auth.token = 'test-only-old-user';
+    const pending = userTransport.unary(
+      '/api/user/v1/overview',
+      'GET',
+      null,
+      meta,
+    );
+    auth.clear();
+    auth.token = 'test-only-new-user';
+    const result = expect(pending).rejects.toThrow('SESSION_CHANGED');
+    finish(new Response('{"account":{"username":"test-only-old-user"}}'));
+    await result;
+    expect(auth.token).toBe('test-only-new-user');
+  });
 });

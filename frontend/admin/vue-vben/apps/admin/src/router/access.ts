@@ -12,6 +12,9 @@ import { message } from 'ant-design-vue';
 import { fetchNavigation } from '#/api';
 import { BasicLayout, IFrameView } from '#/layouts';
 import { $t } from '#/locales';
+import { safeCdnRequestError } from '#/utils/request-error';
+
+import { adminPortalRoutes, backendMenuNames } from './portal-catalog';
 
 /**
  * 从后端获取路由列表
@@ -50,13 +53,26 @@ async function generateAccess(options: GenerateMenuAndRoutesOptions) {
       if (cachedBackendRoutes.length === 0) {
         effectiveMode = 'frontend';
       }
-    } catch {
+    } catch (error) {
+      console.warn('[AdminNavigation]', safeCdnRequestError(error));
       effectiveMode = 'frontend';
     }
   }
 
-  const result = await generateAccessible(effectiveMode, {
+  // Use the existing frontend generator for both sources: only the local reviewed
+  // component catalog can execute. Backend mode still chooses visible menu names.
+  const selected =
+    effectiveMode === 'backend' && cachedBackendRoutes?.length
+      ? backendMenuNames(cachedBackendRoutes)
+      : undefined;
+  const routes = adminPortalRoutes(
+    options.routes,
+    options.roles || [],
+    selected,
+  );
+  const result = await generateAccessible('frontend', {
     ...options,
+    routes,
     fetchMenuListAsync: async () => {
       // 使用缓存的预检结果，避免重复调用 API
       if (cachedBackendRoutes !== null) {
@@ -64,7 +80,8 @@ async function generateAccess(options: GenerateMenuAndRoutesOptions) {
       }
       try {
         return await getAllMenusApi();
-      } catch {
+      } catch (error) {
+        console.warn('[AdminNavigation]', safeCdnRequestError(error));
         return [];
       }
     },

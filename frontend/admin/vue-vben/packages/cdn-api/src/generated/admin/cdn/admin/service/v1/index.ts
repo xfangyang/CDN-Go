@@ -865,6 +865,58 @@ export type cdnservicev1_GetNotificationTaskRequest = {
   id: string | undefined;
 };
 
+export interface CdnAdminPortalService {
+  GetOverview(
+    request: wellKnownEmpty,
+  ): Promise<cdnservicev1_AdminPortalOverview>;
+}
+
+export function createCdnAdminPortalServiceClient(
+  transport: ClientTransport,
+): CdnAdminPortalService {
+  return {
+    GetOverview(_request) {
+      const path = `/api/admin/v1/overview`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'CdnAdminPortalService',
+        method: 'GetOverview',
+      }) as Promise<cdnservicev1_AdminPortalOverview>;
+    },
+  };
+}
+export type cdnservicev1_AdminPortalOverview = {
+  account: cdnservicev1_MasterAccount | undefined;
+  accounts: cdnservicev1_PortalAccountCounts | undefined;
+  // Successful queries prove database reachability; not a claim about ES or future components.
+  databaseStatus: string | undefined;
+  generatedAt: undefined | wellKnownTimestamp;
+  license: cdnservicev1_MasterLicenseStatus | undefined;
+  tasks: cdnservicev1_PortalTaskCounts | undefined;
+  version: string | undefined;
+};
+
+// MasterAccount exposes only the authenticated customer's safe account fields.
+export type cdnservicev1_MasterAccount = {
+  id: number | undefined;
+  nickname: string | undefined;
+  roles: string[] | undefined;
+  userType: string | undefined;
+  username: string | undefined;
+};
+
+export type cdnservicev1_PortalAccountCounts = {
+  administrators?: string;
+  customers: string | undefined;
+};
+
+export type cdnservicev1_PortalTaskCounts = {
+  failed: string | undefined;
+  pending: string | undefined;
+  retry: string | undefined;
+  running: string | undefined;
+};
+
 export interface SettingService {
   GetSection(
     request: cdnservicev1_GetSystemSettingRequest,
@@ -1355,6 +1407,7 @@ export type cdnservicev1_SetDefaultUserGroupRequest = {
 export class ApiClient {
   private _accountSecurityService?: AccountSecurityService;
   private _announcementService?: AnnouncementService;
+  private _cdnAdminPortalService?: CdnAdminPortalService;
   private _cdnSystemTaskService?: CdnSystemTaskService;
   private _customerMessageService?: CustomerMessageService;
   private _customerService?: CustomerService;
@@ -1374,6 +1427,10 @@ export class ApiClient {
 
   get announcementService(): AnnouncementService {
     return this._announcementService ??= createAnnouncementServiceClient(this._transport);
+  }
+
+  get cdnAdminPortalService(): CdnAdminPortalService {
+    return this._cdnAdminPortalService ??= createCdnAdminPortalServiceClient(this._transport);
   }
 
   get cdnSystemTaskService(): CdnSystemTaskService {

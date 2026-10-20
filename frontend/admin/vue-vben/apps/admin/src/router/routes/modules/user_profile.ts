@@ -12,6 +12,7 @@ const userProfileRoutes: RouteRecordRaw[] = [
     meta: {
       title: $t('menu.profile.settings'),
       hideInMenu: true,
+      authority: ['me:view'],
     },
 
     children: [
@@ -23,6 +24,7 @@ const userProfileRoutes: RouteRecordRaw[] = [
           title: $t('menu.profile.settings'),
           icon: 'lucide:user-pen',
           hideInMenu: true,
+          authority: ['me:view'],
         },
       },
     ],

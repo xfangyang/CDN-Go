@@ -1,0 +1,56 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+import "cdn/service/v1/account.proto";
+import "cdn/service/v1/license_runtime.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+// M2-07: summaries contain implemented data only; absent metrics are unavailable, never zero fixtures.
+service PortalService {
+  rpc AdminOverview(google.protobuf.Empty) returns (AdminPortalOverview) {}
+  rpc UserOverview(google.protobuf.Empty) returns (UserPortalOverview) {}
+  rpc UserNavigation(google.protobuf.Empty) returns (UserPortalNavigation) {}
+}
+message PortalMenuItem {
+  string key = 1;
+  string path = 2;
+  string permission = 3;
+}
+message PortalAccountCounts {
+  uint64 customers = 1;
+  optional uint64 administrators = 2;
+}
+message PortalTaskCounts {
+  uint64 pending = 1;
+  uint64 running = 2;
+  uint64 retry = 3;
+  uint64 failed = 4;
+}
+message AdminPortalOverview {
+  MasterAccount account = 1;
+  PortalAccountCounts accounts = 2;
+  PortalTaskCounts tasks = 3;
+  MasterLicenseStatus license = 4;
+  // Successful queries prove database reachability; not a claim about ES or future components.
+  string database_status = 5;
+  string version = 6;
+  google.protobuf.Timestamp generated_at = 200;
+}
+message UserPortalOverview {
+  MasterAccount account = 1;
+  optional uint64 announcements = 2;
+  optional uint64 unread_messages = 3;
+  optional uint64 messages = 4;
+  repeated PortalAnnouncementPreview recent_announcements = 5;
+  google.protobuf.Timestamp generated_at = 200;
+}
+message PortalAnnouncementPreview {
+  uint64 id = 1;
+  string title = 2;
+}
+message UserPortalNavigation {
+  MasterAccount account = 1;
+  string portal = 2;
+  repeated PortalMenuItem items = 3;
+}

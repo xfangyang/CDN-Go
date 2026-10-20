@@ -25,6 +25,7 @@ export default defineConfig({
         '**/m2-system.spec.ts',
         '**/m2-tasks.spec.ts',
         '**/m2-license.spec.ts',
+        '**/m2-portals.spec.ts',
       ],
       use: {
         ...devices['Desktop Chrome'],

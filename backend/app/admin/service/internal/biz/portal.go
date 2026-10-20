@@ -1,0 +1,73 @@
+package biz
+
+import (
+	"context"
+	"slices"
+
+	pb "cdn-go/api/gen/go/cdn/service/v1"
+	permission "cdn-go/api/gen/go/permission/service/v1"
+)
+
+// PortalMenuPermission runs after GoWind composes parent paths; component/name identify the reviewed page. / 不以拼接后的路径误认保留接口。
+func PortalMenuPermission(m *permission.Menu) string {
+	if m.GetName() == "Analytics" && m.GetComponent() == "dashboard/cdn/index.vue" {
+		return "cdn:overview:view"
+	}
+	return ""
+}
+
+// PortalAccess carries effective permission points, never role-name shortcuts. / M2-07 各分区单独校验权限。
+type PortalAccess struct {
+	Account *pb.MasterAccount
+	Codes   []string
+}
+
+func (a PortalAccess) Allows(code string) bool { return slices.Contains(a.Codes, code) }
+
+type PortalRepository interface {
+	AdminOverview(context.Context, PortalAccess) (*pb.AdminPortalOverview, error)
+	UserOverview(context.Context, PortalAccess) (*pb.UserPortalOverview, error)
+}
+type PortalUsecase struct{ Repository PortalRepository }
+
+func (u PortalUsecase) Admin(ctx context.Context, a PortalAccess) (*pb.AdminPortalOverview, error) {
+	if err := checkPortalAccess(a, "ADMIN", "cdn:overview:view"); err != nil {
+		return nil, err
+	}
+	return u.Repository.AdminOverview(ctx, a)
+}
+func (u PortalUsecase) User(ctx context.Context, a PortalAccess) (*pb.UserPortalOverview, error) {
+	if err := checkPortalAccess(a, "CUSTOMER", "cdn:portal:view"); err != nil {
+		return nil, err
+	}
+	return u.Repository.UserOverview(ctx, a)
+}
+func checkPortalAccess(a PortalAccess, kind, code string) error {
+	if a.Account.GetId() == 0 || a.Account.GetUserType() != kind || !a.Allows(code) {
+		return CustomerError("FORBIDDEN")
+	}
+	return nil
+}
+
+// UserNavigation is an explicit portal catalog, not arbitrary database routes. / R-AUTH-01/08 禁止下发管理路由或未实现页面。
+func UserNavigation(a PortalAccess) (*pb.UserPortalNavigation, error) {
+	if err := checkPortalAccess(a, "CUSTOMER", "cdn:portal:view"); err != nil {
+		return nil, err
+	}
+	catalog := []*pb.PortalMenuItem{
+		{Key: "overview", Path: "/", Permission: "cdn:portal:view"},
+		{Key: "announcements", Path: "/announcements", Permission: "cdn:my-announcement:view"},
+		{Key: "messages", Path: "/messages", Permission: "cdn:my-message:view"},
+		{Key: "profile", Path: "/account/profile", Permission: "cdn:account:view"},
+		{Key: "security", Path: "/account/security", Permission: "cdn:account:security"},
+		{Key: "subscriptions", Path: "/account/subscriptions", Permission: "cdn:my-subscription:view"},
+		{Key: "logs", Path: "/account/logs", Permission: "cdn:my-log:view"},
+	}
+	result := &pb.UserPortalNavigation{Account: a.Account, Portal: "user", Items: []*pb.PortalMenuItem{}}
+	for _, item := range catalog {
+		if a.Allows(item.Permission) {
+			result.Items = append(result.Items, item)
+		}
+	}
+	return result, nil
+}

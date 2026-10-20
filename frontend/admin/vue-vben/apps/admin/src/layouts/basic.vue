@@ -54,6 +54,15 @@ const showDot = computed(() =>
 const { destroyWatermark, updateWatermark } = useWatermark();
 
 const menus = computed(() => [
+  ...(hasAccessByCodes(['cdn:overview:view'])
+    ? [
+        {
+          handler: () => router.push('/analytics'),
+          icon: LucideUserRoundPen,
+          text: $t('overview.title'),
+        },
+      ]
+    : []),
   {
     handler: () => router.push('/profile'),
     icon: LucideUserRoundPen,
@@ -275,7 +284,11 @@ watch(
       <UserDropdown
         :avatar
         :menus
-        :text="userStore.userInfo?.realname"
+        :text="
+          userStore.userInfo?.realname ||
+          userStore.userInfo?.nickname ||
+          userStore.userInfo?.username
+        "
         :description="userStore.userInfo?.email"
         @logout="handleLogout"
       />

@@ -4,6 +4,7 @@ import { createConnection } from 'node:net';
 import { expect, test } from '@playwright/test';
 
 import { readRuntime } from './helpers';
+import { login } from './m2-helpers';
 
 test('M0-08 copied embedded binaries serve without external frontend files and task ports stay closed', async () => {
   const runtime = await readRuntime();
@@ -83,7 +84,9 @@ test('M0-08 production user and license deep links render without invoking test 
       await expect(page.getByTestId('portal-about')).toBeVisible();
       await page.reload();
       await expect(page.getByTestId('portal-about')).toBeVisible();
-      await page.getByTestId('nav-home').click();
+      await (endpoint === runtime.licenseURL
+        ? page.getByTestId('nav-home').click()
+        : page.goto(new URL('/', endpoint).href));
       if (endpoint === runtime.licenseURL) {
         await expect(page.getByTestId('portal-success')).toContainText(
           'TEST ONLY License Store',
@@ -92,8 +95,15 @@ test('M0-08 production user and license deep links render without invoking test 
           'TEST ONLY store package',
         );
       } else {
-        await expect(page.getByTestId('portal-empty')).toBeVisible();
-        await expect(page.getByTestId('portal-success')).toHaveCount(0);
+        // M2-07 root is a real authenticated overview. Preserve the anonymous boundary,
+        // then verify the embedded bundle against the actual isolated user API.
+        await expect(page.getByTestId('user-login')).toBeVisible();
+        await login(page, 'user', 'm207-overview-a');
+        await page.getByTestId('nav-home').click();
+        await expect(page.getByTestId('portal-success')).toContainText(
+          'm207-overview-a',
+        );
+        await expect(page.getByTestId('portal-empty')).toHaveCount(0);
       }
       await expect(page.getByTestId('portal-loading')).toHaveCount(0);
       expect(unexpected).toEqual([]);

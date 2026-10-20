@@ -1,4 +1,4 @@
-/** M2-03: finance has self-service until the M5 finance APIs exist. */
+/** M2-07: only the safe overview or permitted self-service is a landing page. */
 export function adminPermissionHome(codes: string[]): string {
-  return codes.includes('dashboard:view') ? '/analytics' : '/profile';
+  return codes.includes('cdn:overview:view') ? '/analytics' : '/profile';
 }

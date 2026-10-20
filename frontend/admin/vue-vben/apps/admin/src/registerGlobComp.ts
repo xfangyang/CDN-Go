@@ -4,9 +4,11 @@ import {
   Alert,
   Button,
   Card,
+  Col,
   Descriptions,
   Divider,
   Dropdown,
+  Empty,
   Form,
   Input,
   InputNumber,
@@ -15,8 +17,12 @@ import {
   Modal,
   Popconfirm,
   Radio,
+  Result,
+  Row,
   Select,
   Space,
+  Spin,
+  Statistic,
   Switch,
   Table,
   Tabs,
@@ -42,9 +48,15 @@ export function registerGlobComp(app: App) {
     .use(Layout)
     .use(Space)
     .use(Card)
+    .use(Col)
+    .use(Row)
+    .use(Result)
+    .use(Statistic)
     .use(Switch)
     .use(Popconfirm)
     .use(Dropdown)
+    .use(Empty)
+    .use(Spin)
     .use(Tag)
     .use(Typography)
     .use(Tabs)

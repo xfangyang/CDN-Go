@@ -4160,6 +4160,18 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/admin/v1/overview:
+        get:
+            tags:
+                - CdnAdminPortalService
+            operationId: CdnAdminPortalService_GetOverview
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AdminPortalOverview'
     /api/admin/v1/perm-codes:
         get:
             tags:
@@ -7162,6 +7174,30 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/LoginResponse'
+    /api/user/v1/overview:
+        get:
+            tags:
+                - UserPortalService
+            operationId: UserPortalService_GetOverview
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UserPortalOverview'
+    /api/user/v1/portal/navigation:
+        get:
+            tags:
+                - UserPortalService
+            operationId: UserPortalService_GetNavigation
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UserPortalNavigation'
     /api/user/v1/refresh-token:
         post:
             tags:
@@ -7333,6 +7369,25 @@ components:
             properties:
                 activationCode:
                     type: string
+        AdminPortalOverview:
+            type: object
+            properties:
+                account:
+                    $ref: '#/components/schemas/MasterAccount'
+                accounts:
+                    $ref: '#/components/schemas/PortalAccountCounts'
+                tasks:
+                    $ref: '#/components/schemas/PortalTaskCounts'
+                license:
+                    $ref: '#/components/schemas/MasterLicenseStatus'
+                databaseStatus:
+                    type: string
+                    description: Successful queries prove database reachability; not a claim about ES or future components.
+                version:
+                    type: string
+                generatedAt:
+                    type: string
+                    format: date-time
         Api:
             type: object
             properties:
@@ -11144,6 +11199,40 @@ components:
                     description: 日志创建时间
                     format: date-time
             description: 策略评估日志
+        PortalAccountCounts:
+            type: object
+            properties:
+                customers:
+                    type: string
+                administrators:
+                    type: string
+        PortalAnnouncementPreview:
+            type: object
+            properties:
+                id:
+                    type: string
+                title:
+                    type: string
+        PortalMenuItem:
+            type: object
+            properties:
+                key:
+                    type: string
+                path:
+                    type: string
+                permission:
+                    type: string
+        PortalTaskCounts:
+            type: object
+            properties:
+                pending:
+                    type: string
+                running:
+                    type: string
+                retry:
+                    type: string
+                failed:
+                    type: string
         Position:
             type: object
             properties:
@@ -12617,6 +12706,35 @@ components:
                 updatedAt:
                     type: string
                     format: date-time
+        UserPortalNavigation:
+            type: object
+            properties:
+                account:
+                    $ref: '#/components/schemas/MasterAccount'
+                portal:
+                    type: string
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/PortalMenuItem'
+        UserPortalOverview:
+            type: object
+            properties:
+                account:
+                    $ref: '#/components/schemas/MasterAccount'
+                announcements:
+                    type: string
+                unreadMessages:
+                    type: string
+                messages:
+                    type: string
+                recentAnnouncements:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/PortalAnnouncementPreview'
+                generatedAt:
+                    type: string
+                    format: date-time
         VerifyCaptchaRequest:
             type: object
             properties:
@@ -12709,6 +12827,7 @@ tags:
       description: API资源管理服务
     - name: AuthenticationService
       description: 用户后台登录认证服务
+    - name: CdnAdminPortalService
     - name: CdnSystemTaskService
     - name: ConfigService
       description: 系统参数管理服务
@@ -12798,6 +12917,7 @@ tags:
     - name: UserAccountService
     - name: UserAuthService
     - name: UserGroupService
+    - name: UserPortalService
     - name: UserProfileService
       description: 用户个人资料服务
     - name: UserService

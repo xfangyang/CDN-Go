@@ -1,0 +1,33 @@
+=== RUN   TestM207PostgresPortalSummaries
+2026/10/20 09:53:31 github.com/testcontainers/testcontainers-go - Connected to docker:
+  Server Version: 29.8.0
+  API Version: 1.55
+  Operating System: Docker Desktop
+  Total Memory: 7934 MB
+  Labels:
+    com.docker.desktop.address=unix:///Users/ifangyang/Library/Containers/com.docker.docker/Data/docker-cli.sock
+  Testcontainers for Go Version: v0.44.0
+  Resolved Docker Host: unix:///var/run/docker.sock
+  Resolved Docker Socket Path: /var/run/docker.sock
+  Test SessionID: 03ba61b2a4d0ba9951e71b4e782d307aeb47a87b21540903868412faf513a2fb
+  Test ProcessID: c37c4e80-a0f6-4236-b018-67005c511d73
+2026/10/20 09:53:31 🐳 Creating container for image postgres:17.11-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
+2026/10/20 09:53:31 🐳 Creating container for image testcontainers/ryuk:0.14.0
+2026/10/20 09:53:31 ✅ Container created: dd4e03fdb406
+2026/10/20 09:53:31 🐳 Starting container: dd4e03fdb406
+2026/10/20 09:53:31 ✅ Container started: dd4e03fdb406
+2026/10/20 09:53:31 ⏳ Waiting for container id dd4e03fdb406 image: testcontainers/ryuk:0.14.0. Waiting for: all of: [log message "Started", port 8080/tcp to be listening]
+2026/10/20 09:53:31 Shell not found in container
+2026/10/20 09:53:31 🔔 Container is ready: dd4e03fdb406
+2026/10/20 09:53:31 ✅ Container created: 5317db4ffa47
+2026/10/20 09:53:31 🐳 Starting container: 5317db4ffa47
+2026/10/20 09:53:32 ✅ Container started: 5317db4ffa47
+2026/10/20 09:53:32 ⏳ Waiting for container id 5317db4ffa47 image: postgres:17.11-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24. Waiting for: log message "database system is ready to accept connections" (occurrence: 2)
+2026/10/20 09:53:32 🔔 Container is ready: 5317db4ffa47
+2026/10/20 09:53:33 🐳 Stopping container: 5317db4ffa47
+2026/10/20 09:53:33 ✅ Container stopped: 5317db4ffa47
+2026/10/20 09:53:33 🐳 Terminating container: 5317db4ffa47
+2026/10/20 09:53:33 🚫 Container terminated: 5317db4ffa47
+--- PASS: TestM207PostgresPortalSummaries (1.93s)
+PASS
+ok      cdn-go/app/admin/service/internal/data  4.754s

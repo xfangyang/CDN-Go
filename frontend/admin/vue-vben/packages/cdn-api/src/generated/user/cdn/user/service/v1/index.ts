@@ -1124,6 +1124,63 @@ export type cdnservicev1_UpdateNotificationSubscriptionRequest = {
   updateMask: undefined | wellKnownFieldMask;
 };
 
+export interface UserPortalService {
+  GetOverview(
+    request: wellKnownEmpty,
+  ): Promise<cdnservicev1_UserPortalOverview>;
+  GetNavigation(
+    request: wellKnownEmpty,
+  ): Promise<cdnservicev1_UserPortalNavigation>;
+}
+
+export function createUserPortalServiceClient(
+  transport: ClientTransport,
+): UserPortalService {
+  return {
+    GetOverview(_request) {
+      const path = `/api/user/v1/overview`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'UserPortalService',
+        method: 'GetOverview',
+      }) as Promise<cdnservicev1_UserPortalOverview>;
+    },
+    GetNavigation(_request) {
+      const path = `/api/user/v1/portal/navigation`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'UserPortalService',
+        method: 'GetNavigation',
+      }) as Promise<cdnservicev1_UserPortalNavigation>;
+    },
+  };
+}
+export type cdnservicev1_UserPortalOverview = {
+  account: cdnservicev1_MasterAccount | undefined;
+  announcements?: string;
+  generatedAt: undefined | wellKnownTimestamp;
+  messages?: string;
+  recentAnnouncements: cdnservicev1_PortalAnnouncementPreview[] | undefined;
+  unreadMessages?: string;
+};
+
+export type cdnservicev1_PortalAnnouncementPreview = {
+  id: string | undefined;
+  title: string | undefined;
+};
+
+export type cdnservicev1_UserPortalNavigation = {
+  account: cdnservicev1_MasterAccount | undefined;
+  items: cdnservicev1_PortalMenuItem[] | undefined;
+  portal: string | undefined;
+};
+
+export type cdnservicev1_PortalMenuItem = {
+  key: string | undefined;
+  path: string | undefined;
+  permission: string | undefined;
+};
+
 export interface RegistrationService {
   Configuration(
     request: wellKnownEmpty,
@@ -1269,6 +1326,7 @@ export class ApiClient {
   private readonly _transport: ClientTransport;
   private _userAccountService?: UserAccountService;
   private _userAuthService?: UserAuthService;
+  private _userPortalService?: UserPortalService;
 
   constructor(transport: ClientTransport) {
     this._transport = transport;
@@ -1304,6 +1362,10 @@ export class ApiClient {
 
   get userAuthService(): UserAuthService {
     return this._userAuthService ??= createUserAuthServiceClient(this._transport);
+  }
+
+  get userPortalService(): UserPortalService {
+    return this._userPortalService ??= createUserPortalServiceClient(this._transport);
   }
 }
 

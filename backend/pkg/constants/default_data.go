@@ -181,6 +181,8 @@ var DefaultPermissions = []*permissionV1.Permission{
 	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("查询用户组"), Code: trans.Ptr("cdn:user-group:view"), Status: trans.Ptr(permissionV1.Permission_ON)},
 	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("管理用户组"), Code: trans.Ptr("cdn:user-group:manage"), Status: trans.Ptr(permissionV1.Permission_ON)},
 	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("系统设置"), Code: trans.Ptr("cdn:settings:manage"), Status: trans.Ptr(permissionV1.Permission_ON)},
+	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("主控服务概览"), Code: trans.Ptr("cdn:overview:view"), MenuIds: []uint32{1, 2}, Status: permissionV1.Permission_ON.Enum()},
+	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("本人服务概览"), Code: trans.Ptr("cdn:portal:view"), Status: permissionV1.Permission_ON.Enum()},
 }
 
 // DefaultRoles 系统初始化默认角色数据
@@ -363,9 +365,9 @@ var DefaultMenus = []*permissionV1.Menu{
 		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
 		Meta: &permissionV1.MenuMeta{
 			Order:     trans.Ptr(int32(-1)),
-			Title:     trans.Ptr("page.dashboard.title"),
+			Title:     trans.Ptr("overview.title"),
 			Icon:      trans.Ptr("lucide:layout-dashboard"),
-			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
+			Authority: []string{"cdn:overview:view"},
 		},
 	},
 	{
@@ -374,13 +376,13 @@ var DefaultMenus = []*permissionV1.Menu{
 		Type:      permissionV1.Menu_MENU.Enum(),
 		Name:      trans.Ptr("Analytics"),
 		Path:      trans.Ptr("/analytics"),
-		Component: trans.Ptr("dashboard/analytics/index.vue"),
+		Component: trans.Ptr("dashboard/cdn/index.vue"),
 		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
 		Meta: &permissionV1.MenuMeta{
 			Order:     trans.Ptr(int32(-1)),
-			Title:     trans.Ptr("page.dashboard.analytics"),
+			Title:     trans.Ptr("overview.title"),
 			Icon:      trans.Ptr("lucide:area-chart"),
-			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
+			Authority: []string{"cdn:overview:view"},
 			AffixTab:  trans.Ptr(true),
 		},
 	},

@@ -1,0 +1,1 @@
+ok      cdn-go/app/admin/service/internal/biz   1.602s  coverage: 88.5% of statements

@@ -5,14 +5,18 @@ import {
   Button,
   Card,
   Checkbox,
+  Col,
   ConfigProvider,
   Descriptions,
   Empty,
   Layout,
   Popconfirm,
+  Result,
+  Row,
   Select,
   Space,
   Spin,
+  Statistic,
   Table,
   Tag,
   Typography,
@@ -23,6 +27,10 @@ export function registerGlobComp(app: App) {
     .use(Alert)
     .use(Button)
     .use(Card)
+    .use(Col)
+    .use(Row)
+    .use(Result)
+    .use(Statistic)
     .use(Checkbox)
     .use(Table)
     .use(Select)

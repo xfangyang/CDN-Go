@@ -4,6 +4,9 @@ import BasicLayout from '#/layouts/basic.vue';
 import { $t } from '#/locales';
 
 import { setupUserGuard } from './guard';
+import accountRoutes from './routes/modules/account';
+import messageRoutes from './routes/modules/messages';
+import overviewRoutes from './routes/modules/overview';
 
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -12,35 +15,14 @@ export const router = createRouter({
       path: '/',
       component: BasicLayout,
       children: [
+        ...overviewRoutes,
+        ...accountRoutes,
+        ...messageRoutes,
         {
-          path: 'account/logs',
-          name: 'UserLogs',
-          meta: { requiresAuth: true, title: $t('logs.title') },
-          component: () => import('#/views/account/logs.vue'),
-        },
-        {
-          path: 'announcements',
-          name: 'UserAnnouncements',
-          meta: { requiresAuth: true, title: $t('system.announcements') },
-          component: () => import('#/views/announcements/index.vue'),
-        },
-        {
-          path: 'messages',
-          name: 'UserMessages',
-          meta: { requiresAuth: true, title: $t('system.messages') },
-          component: () => import('#/views/messages/index.vue'),
-        },
-        {
-          path: 'messages/:id',
-          name: 'UserMessageDetail',
-          meta: { requiresAuth: true, title: $t('system.detail') },
-          component: () => import('#/views/messages/detail.vue'),
-        },
-        {
-          path: 'account/subscriptions',
-          name: 'UserSubscriptions',
-          meta: { requiresAuth: true, title: $t('system.subscriptions') },
-          component: () => import('#/views/account/subscriptions.vue'),
+          path: 'forbidden',
+          name: 'UserForbidden',
+          meta: { requiresAuth: true, title: $t('overview.forbidden') },
+          component: () => import('#/views/forbidden.vue'),
         },
         {
           path: 'auth/register',
@@ -58,12 +40,6 @@ export const router = createRouter({
           component: () => import('#/views/auth/reset-password.vue'),
         },
         {
-          path: 'account/profile',
-          name: 'UserProfile',
-          meta: { title: $t('registration.profile'), requiresAuth: true },
-          component: () => import('#/views/account/profile.vue'),
-        },
-        {
           path: 'auth/login',
           name: 'UserLogin',
           component: () => import('#/views/auth/login.vue'),
@@ -78,13 +54,6 @@ export const router = createRouter({
           name: 'UserInitialPassword',
           component: () => import('#/views/auth/change-initial-password.vue'),
         },
-        {
-          path: 'account/security',
-          name: 'UserSecurity',
-          meta: { title: 'Account security', requiresAuth: true },
-          component: () => import('#/views/account/security.vue'),
-        },
-        { path: '', name: 'Home', component: () => import('#/views/home.vue') },
         {
           path: 'about',
           name: 'About',

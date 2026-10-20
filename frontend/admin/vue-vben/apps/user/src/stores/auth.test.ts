@@ -59,10 +59,31 @@ describe('m2-01 R-AUTH-01/05 user session and tickets', () => {
     expect(auth.token).toBe('');
     expect(auth.mfaOperation).toBe('');
     expect(auth.initialTicket).toBe('');
+    expect(auth.menuKeys).toEqual([]);
+    expect(auth.navigationReady).toBe(false);
     expect(userQueryClient.getQueryCache().getAll()).toHaveLength(0);
     expect(sessionStorage.getItem('test-only-license-session')).toBe(
       'test-only-other-portal',
     );
+  });
+  it('m2-07 accepting another account drops the previous profile, navigation and cache', () => {
+    const auth = useUserAuth();
+    auth.menuKeys = ['logs'];
+    auth.navigationReady = true;
+    auth.profile = {
+      id: 1,
+      username: 'test-only-old',
+      nickname: '',
+      userType: 'CUSTOMER',
+      roles: [],
+    };
+    userQueryClient.setQueryData(['userOverview'], {
+      account: { username: 'test-only-old' },
+    });
+    auth.accept(response({ access_token: 'test-only-new' }));
+    expect(auth.menuKeys).toEqual([]);
+    expect(auth.profile).toBeNull();
+    expect(userQueryClient.getQueryCache().getAll()).toHaveLength(0);
   });
   it('rejects a response with no usable session or operation ticket', () => {
     expect(() => useUserAuth().accept(response({}))).toThrow(

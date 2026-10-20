@@ -290,7 +290,11 @@ test('M2-03 finance opens its own security page and has no customer or system ad
   page,
 }) => {
   await login(page, 'admin', 'm203-finance');
-  await expect(page).toHaveURL(/#\/profile/);
+  // M2-07 adds a safe overview; finance still has no business/customer aggregates.
+  await expect(page).toHaveURL(/#\/analytics/);
+  await expect(page.getByTestId('admin-overview-success')).toBeVisible();
+  await expect(page.getByTestId('overview-accounts')).toHaveCount(0);
+  await expect(page.getByTestId('overview-tasks')).toHaveCount(0);
   const { headers } = await enter(page, 'profile', '/api/admin/v1/me');
   for (const path of [
     'customers',
@@ -417,7 +421,15 @@ test('M2-03 reserved role codes and customer administrator-role injection are re
         }),
       ),
     ).toBe(403);
-  const users = await page.request.get('/api/admin/v1/users', { headers });
+  // M2-07 adds fixture accounts; identify the intended customer independently of pagination.
+  const users = await page.request.get('/api/admin/v1/users', {
+    headers,
+    params: {
+      page: 1,
+      pageSize: 20,
+      query: JSON.stringify({ username__contains: 'm201-customer' }),
+    },
+  });
   expect(users.status()).toBe(200);
   const userBody = await users.json();
   const customer = userBody.items.find(

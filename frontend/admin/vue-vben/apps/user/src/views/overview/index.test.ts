@@ -2,28 +2,41 @@ import type { VueWrapper } from '@vue/test-utils';
 
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
 import { flushPromises, mount } from '@vue/test-utils';
+import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import Home from './home.vue';
+import { useUserAuth } from '#/stores/auth';
+
+import Overview from './index.vue';
 
 const { read } = vi.hoisted(() => ({ read: vi.fn() }));
-vi.mock('#/api/client', () => ({ apiClient: { portal: { read } } }));
+vi.mock('#/api/client', () => ({
+  userApi: { userPortalService: { GetOverview: read } },
+}));
 vi.mock('@vben/common-ui', () => ({
   Page: { template: '<main><slot /></main>' },
 }));
-vi.mock('#/locales', () => ({ $t: (key: string) => key }));
+vi.mock('#/locales', () => ({
+  $t: (key: string, values?: { name?: string }) => values?.name || key,
+}));
 
 let wrapper: undefined | VueWrapper;
 let queryClient: QueryClient;
 
-function mountHome() {
+function mountOverview() {
   queryClient = new QueryClient({
     defaultOptions: { queries: { gcTime: Infinity } },
   });
-  wrapper = mount(Home, {
+  wrapper = mount(Overview, {
     global: {
       plugins: [[VueQueryPlugin, { queryClient }]],
       stubs: {
+        ARow: { template: '<section><slot /></section>' },
+        ACol: { template: '<section><slot /></section>' },
+        ADescriptions: { template: '<section><slot /></section>' },
+        ADescriptionsItem: { template: '<section><slot /></section>' },
+        ATypographyTitle: { template: '<section><slot /></section>' },
+        RouterLink: { template: '<a><slot /></a>' },
         ASpace: { template: '<section><slot /></section>' },
         ACard: { template: '<section><slot /></section>' },
         AAlert: {
@@ -44,6 +57,8 @@ function mountHome() {
 
 beforeEach(() => {
   read.mockReset();
+  setActivePinia(createPinia());
+  useUserAuth().token = 'test-only-portal-session';
 });
 afterEach(() => {
   wrapper?.unmount();
@@ -52,8 +67,8 @@ afterEach(() => {
 });
 
 // M0-07：验证展示状态和测试适配器边界。 / Verify presentation states and test adapter boundaries.
-describe('m0-07 portal presentation', () => {
-  it('shows loading until the adapter resolves and then an honest empty state', async () => {
+describe('m2-07 R-STAT-01 real portal states and safe text', () => {
+  it('shows loading until the API resolves and then an honest empty state', async () => {
     let resolve: ((value: null) => void) | undefined;
     read.mockImplementation(
       () =>
@@ -61,26 +76,25 @@ describe('m0-07 portal presentation', () => {
           resolve = done;
         }),
     );
-    const page = mountHome();
+    const page = mountOverview();
     expect(page.find('[data-testid="portal-loading"]').exists()).toBe(true);
-    expect(page.text()).toContain('portal.notImplemented');
     resolve?.(null);
     await flushPromises();
     expect(page.find('[data-testid="portal-loading"]').exists()).toBe(false);
     expect(page.find('[data-testid="portal-empty"]').exists()).toBe(true);
   });
 
-  it('logs the original failure and retries to a successful presentation', async () => {
+  it('keeps a request failure visible and retries to a successful presentation', async () => {
     const failure = new Error('Test-only portal failure');
-    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     read.mockRejectedValueOnce(failure).mockResolvedValueOnce({
-      title: 'Test-only response',
-      description: 'Test-only content',
+      account: { username: 'Test-only response' },
+      announcements: '0',
+      unreadMessages: '0',
+      messages: '0',
     });
-    const page = mountHome();
+    const page = mountOverview();
     await flushPromises();
     expect(page.find('[data-testid="portal-error"]').exists()).toBe(true);
-    expect(log).toHaveBeenCalledWith('[PortalContent]', failure);
     await page.get('[data-testid="portal-retry"]').trigger('click');
     await flushPromises();
     expect(read).toHaveBeenCalledTimes(2);
@@ -90,12 +104,14 @@ describe('m0-07 portal presentation', () => {
     );
   });
 
-  it('renders content as text and refreshes through the same adapter', async () => {
+  it('renders content as text and refreshes through the generated user API', async () => {
     read.mockResolvedValue({
-      title: '<script>test-only</script>',
-      description: 'Test-only content',
+      account: { username: '<script>test-only</script>' },
+      announcements: '0',
+      unreadMessages: '0',
+      messages: '0',
     });
-    const page = mountHome();
+    const page = mountOverview();
     await flushPromises();
     expect(page.get('[data-testid="portal-success"]').text()).toContain(
       '<script>test-only</script>',
@@ -104,5 +120,23 @@ describe('m0-07 portal presentation', () => {
     await page.get('[data-testid="portal-refresh"]').trigger('click');
     await flushPromises();
     expect(read).toHaveBeenCalledTimes(2);
+  });
+  it('m2-07 shows the real announcement preview as escaped text and keeps the full-list link', async () => {
+    read.mockResolvedValue({
+      account: { username: 'test-only-reader' },
+      announcements: '1',
+      messages: '0',
+      unreadMessages: '0',
+      recentAnnouncements: [
+        { id: '17', title: '<script>test-only-announcement</script>' },
+      ],
+    });
+    const page = mountOverview();
+    await flushPromises();
+    expect(
+      page.get('[data-testid="overview-announcement-preview"]').text(),
+    ).toContain('<script>test-only-announcement</script>');
+    expect(page.find('script').exists()).toBe(false);
+    expect(page.text()).toContain('overview.notConnected');
   });
 });

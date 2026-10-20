@@ -78,7 +78,17 @@ async function submit() {
       grant_type: 'password',
     });
     await form.resetForm();
-    await router.replace(auth.accept(response));
+    const target = auth.accept(response);
+    const redirect = router.currentRoute.value.query.redirect;
+    const safeRedirect =
+      typeof redirect === 'string' &&
+      redirect.startsWith('/') &&
+      !redirect.startsWith('//') &&
+      !redirect.includes('\\') &&
+      router.resolve(redirect).meta.portal === 'user';
+    await router.replace(
+      target === '/account/security' && safeRedirect ? redirect : target,
+    );
   } catch (error_) {
     await captcha();
     error.value =

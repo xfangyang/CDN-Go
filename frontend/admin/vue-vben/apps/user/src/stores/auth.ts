@@ -12,13 +12,16 @@ export const useUserAuth = defineStore('cdn-user-auth', {
   state: () => ({
     token: '',
     sessionVersion: 0,
+    menuKeys: [] as string[],
+    navigationReady: false,
+    navigationError: false,
     mfaOperation: '',
     initialTicket: '',
     profile: null as cdnservicev1_MasterAccount | null,
   }),
   actions: {
     accept(response: authenticationservicev1_LoginResponse) {
-      this.sessionVersion++;
+      this.clear();
       this.token = response.access_token || '';
       this.mfaOperation = response.mfa_operation_id || '';
       this.initialTicket = response.initialPasswordTicket || '';
@@ -31,6 +34,9 @@ export const useUserAuth = defineStore('cdn-user-auth', {
       this.sessionVersion++;
       this.token = '';
       this.profile = null;
+      this.menuKeys = [];
+      this.navigationReady = false;
+      this.navigationError = false;
       this.mfaOperation = '';
       this.initialTicket = '';
       userQueryClient.clear();

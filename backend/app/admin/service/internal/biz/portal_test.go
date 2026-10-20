@@ -1,0 +1,62 @@
+package biz
+
+import (
+	pb "cdn-go/api/gen/go/cdn/service/v1"
+	permission "cdn-go/api/gen/go/permission/service/v1"
+	"context"
+	"errors"
+	"github.com/stretchr/testify/require"
+	"github.com/tx7do/go-utils/trans"
+	"testing"
+)
+
+func TestM207MenuPermissionKeepsGoWindAPIEncoding(t *testing.T) {
+	page := &permission.Menu{Name: trans.Ptr("Analytics"), Component: trans.Ptr("dashboard/cdn/index.vue"), Path: trans.Ptr("/dashboard//analytics")}
+	require.Equal(t, "cdn:overview:view", PortalMenuPermission(page))
+	page.Component = trans.Ptr("dashboard/analytics/index.vue")
+	require.Empty(t, PortalMenuPermission(page))
+	page.Component = trans.Ptr("dashboard/cdn/index.vue")
+	page.Name = trans.Ptr("test-only-custom")
+	require.Empty(t, PortalMenuPermission(page))
+}
+
+type portalTestRepo struct{ err error }
+
+func (r portalTestRepo) AdminOverview(_ context.Context, a PortalAccess) (*pb.AdminPortalOverview, error) {
+	return &pb.AdminPortalOverview{Account: a.Account}, r.err
+}
+func (r portalTestRepo) UserOverview(_ context.Context, a PortalAccess) (*pb.UserPortalOverview, error) {
+	return &pb.UserPortalOverview{Account: a.Account}, r.err
+}
+func TestM207PortalIdentityPermissionsAndNavigation_R_AUTH_01_08(t *testing.T) {
+	ctx := context.Background()
+	u := PortalUsecase{Repository: portalTestRepo{}}
+	admin := PortalAccess{Account: &pb.MasterAccount{Id: 1, UserType: "ADMIN"}, Codes: []string{"cdn:overview:view"}}
+	customer := PortalAccess{Account: &pb.MasterAccount{Id: 2, UserType: "CUSTOMER"}, Codes: []string{"cdn:portal:view", "cdn:my-message:view", "sys:platform_admin", "cdn:account:view:*"}}
+	_, err := u.Admin(ctx, admin)
+	require.NoError(t, err)
+	_, err = u.User(ctx, customer)
+	require.NoError(t, err)
+	_, err = u.Admin(ctx, customer)
+	require.Error(t, err)
+	_, err = u.User(ctx, admin)
+	require.Error(t, err)
+	for _, a := range []PortalAccess{{}, {Account: &pb.MasterAccount{UserType: "CUSTOMER"}, Codes: customer.Codes}, {Account: customer.Account, Codes: []string{"cdn:portal:*"}}} {
+		_, err := UserNavigation(a)
+		require.Error(t, err)
+	}
+	nav, err := UserNavigation(customer)
+	require.NoError(t, err)
+	require.Equal(t, "user", nav.Portal)
+	require.Equal(t, []*pb.PortalMenuItem{{Key: "overview", Path: "/", Permission: "cdn:portal:view"}, {Key: "messages", Path: "/messages", Permission: "cdn:my-message:view"}}, nav.Items)
+	customer.Codes = append(customer.Codes, "cdn:account:view", "cdn:account:security", "cdn:my-announcement:view", "cdn:my-subscription:view", "cdn:my-log:view")
+	nav, err = UserNavigation(customer)
+	require.NoError(t, err)
+	require.Len(t, nav.Items, 7)
+	failure := errors.New("test-only-database-unavailable")
+	u.Repository = portalTestRepo{err: failure}
+	_, err = u.Admin(ctx, admin)
+	require.ErrorIs(t, err, failure)
+	_, err = u.User(ctx, customer)
+	require.ErrorIs(t, err, failure)
+}
