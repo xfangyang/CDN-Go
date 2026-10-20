@@ -13,16 +13,17 @@ import (
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
+	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data/ent"
 	"cdn-go/app/admin/service/internal/data/ent/notificationchannel"
 	"cdn-go/app/admin/service/internal/data/ent/predicate"
-	"cdn-go/pkg/crypto"
 
 	adminV1 "cdn-go/api/gen/go/admin/service/v1"
 	notificationChannelV1 "cdn-go/api/gen/go/notification_channel/service/v1"
 )
 
 type NotificationChannelRepo struct {
+	secrets    biz.SecretStore
 	systemSMTP *CustomerRepo
 	entClient  *entCrud.EntClient[*ent.Client]
 	log        *bLogger.Helper
@@ -45,8 +46,8 @@ type NotificationChannelRepo struct {
 	]
 }
 
-func NewNotificationChannelRepo(ctx *bootstrap.Context, entClient *entCrud.EntClient[*ent.Client]) *NotificationChannelRepo {
-	return newNotificationChannelRepo(ctx.NewLoggerHelper("notification-channel/repo/admin-service"), entClient)
+func NewNotificationChannelRepo(ctx *bootstrap.Context, entClient *entCrud.EntClient[*ent.Client], secrets ...biz.SecretStore) *NotificationChannelRepo {
+	return newNotificationChannelRepo(ctx.NewLoggerHelper("notification-channel/repo/admin-service"), entClient, secrets...)
 }
 
 // newNotificationChannelRepo 装配一条渠道 repo：converter 清单只此一份。
@@ -54,7 +55,7 @@ func NewNotificationChannelRepo(ctx *bootstrap.Context, entClient *entCrud.EntCl
 // 为什么单独拆出来：测试侧要换 NopLogger 与 SQLite client，此前各自逐字段复刻了一份，
 // 于是"加一个 converter"要在三处同步——漏一处的表现不是编译失败，而是第一次读路径
 // 在 copier 的 nil 接收者上 panic。
-func newNotificationChannelRepo(log *bLogger.Helper, entClient *entCrud.EntClient[*ent.Client]) *NotificationChannelRepo {
+func newNotificationChannelRepo(log *bLogger.Helper, entClient *entCrud.EntClient[*ent.Client], secrets ...biz.SecretStore) *NotificationChannelRepo {
 	repo := &NotificationChannelRepo{
 		log:       log,
 		entClient: entClient,
@@ -68,6 +69,9 @@ func newNotificationChannelRepo(log *bLogger.Helper, entClient *entCrud.EntClien
 		styleConverter: mapper.NewEnumTypeConverter[notificationChannelV1.SignStyle, notificationchannel.WebhookSignStyle](
 			notificationChannelV1.SignStyle_name, notificationChannelV1.SignStyle_value,
 		),
+	}
+	if len(secrets) == 1 {
+		repo.secrets = secrets[0]
 	}
 
 	repo.init()
@@ -110,7 +114,9 @@ func (r *NotificationChannelRepo) List(ctx context.Context, req *paginationV1.Pa
 	}
 
 	// 填充 HasPassword / HasWebhookSecret 标识：一次批量查询取两列的有无
-	r.querySecretFlagsByIDs(ctx, ret.Items)
+	if err := r.querySecretFlagsByIDs(ctx, ret.Items); err != nil {
+		return nil, err
+	}
 	// Type 回填（同 Get：mapper 无法赋入指针字段，见 Get 处注释）
 	r.queryTypeByIDs(ctx, ret.Items)
 	// Enabled 回填（实体侧为 status 枚举列，copier 字段名失配，见 Get 处注释）
@@ -129,27 +135,35 @@ func (r *NotificationChannelRepo) List(ctx context.Context, req *paginationV1.Pa
 //
 // 为什么单独查一遍而不是顺手从 mapper 拿：smtp_password / webhook_secret 都是
 // Sensitive 列且 DTO 根本没有对应字段（只有 has* 布尔），读路径不该把密文带出去。
-func (r *NotificationChannelRepo) querySecretFlagsByIDs(ctx context.Context, items []*notificationChannelV1.NotificationChannel) {
+func (r *NotificationChannelRepo) querySecretFlagsByIDs(ctx context.Context, items []*notificationChannelV1.NotificationChannel) error {
 	if len(items) == 0 {
-		return
+		return nil
+	}
+	ids := make([]uint32, len(items))
+	for i, item := range items {
+		ids[i] = item.GetId()
 	}
 	entities, err := r.entClient.Client().NotificationChannel.Query().
-		Select(notificationchannel.FieldID, notificationchannel.FieldSMTPPassword, notificationchannel.FieldWebhookSecret).
+		Where(notificationchannel.IDIn(ids...)).
+		Select(notificationchannel.FieldID, notificationchannel.FieldSMTPPassword, notificationchannel.FieldWebhookSecret, notificationchannel.FieldWebhookURL).
 		All(ctx)
 	if err != nil {
 		r.log.Errorf(ctx, "query credential flags failed: %s", err.Error())
-		return
+		return err
 	}
-	hasSmtpPwd := make(map[uint32]bool, len(entities))
-	hasWebhookSecret := make(map[uint32]bool, len(entities))
+	byID := make(map[uint32]*ent.NotificationChannel, len(entities))
 	for _, e := range entities {
-		hasSmtpPwd[e.ID] = e.SMTPPassword != nil
-		hasWebhookSecret[e.ID] = e.WebhookSecret != nil
+		byID[e.ID] = e
 	}
 	for _, it := range items {
-		it.HasPassword = trans.Ptr(hasSmtpPwd[it.GetId()])
-		it.HasWebhookSecret = trans.Ptr(hasWebhookSecret[it.GetId()])
+		it.WebhookUrl = nil
+		if e := byID[it.GetId()]; e != nil {
+			if err := r.fillSecretMetadata(it, e); err != nil {
+				return err
+			}
+		}
 	}
+	return nil
 }
 
 // queryTypeByIDs 为 DTO 列表回填渠道类型（WEBHOOK/EMAIL）。
@@ -232,8 +246,10 @@ func (r *NotificationChannelRepo) Get(ctx context.Context, id uint32) (*notifica
 		return nil, adminV1.ErrorNotFound("notification channel not found")
 	}
 	dto := r.mapper.ToDTO(entity)
-	dto.HasPassword = trans.Ptr(entity.SMTPPassword != nil)
-	dto.HasWebhookSecret = trans.Ptr(entity.WebhookSecret != nil)
+	dto.WebhookUrl = nil
+	if err := r.fillSecretMetadata(dto, entity); err != nil {
+		return nil, err
+	}
 	// Enabled 回填：写路径把 enabled 布尔落为 status 枚举列（statusFromEnabled），
 	// copier 按字段名映射 Status≠Enabled，读视图不回填则恒呈停用态。
 	dto.Enabled = trans.Ptr(entity.Status != nil && *entity.Status == notificationchannel.StatusOn)
@@ -253,7 +269,7 @@ func (r *NotificationChannelRepo) Get(ctx context.Context, id uint32) (*notifica
 	return dto, nil
 }
 
-// Create 创建渠道；password 明文经 EncryptIfNeeded 加密后落库。
+// Create 创建渠道；凭据以显式 keyring 和行级 AAD 加密后落库。
 func (r *NotificationChannelRepo) Create(ctx context.Context, req *notificationChannelV1.CreateNotificationChannelRequest, operatorID uint32) (uint32, error) {
 	if req == nil || req.Data == nil {
 		return 0, adminV1.ErrorBadRequest("invalid request")
@@ -262,20 +278,19 @@ func (r *NotificationChannelRepo) Create(ctx context.Context, req *notificationC
 		return 0, adminV1.ErrorBadRequest("channel name is required")
 	}
 
-	encrypted, err := crypto.EncryptIfNeeded(req.GetPassword())
+	tx, err := r.entClient.Client().Tx(ctx)
 	if err != nil {
-		r.log.Errorf(ctx, "encrypt smtp password failed: %s", err.Error())
-		return 0, adminV1.ErrorInternalServerError("encrypt password failed")
+		return 0, err
 	}
-
-	// 签名密钥与 SMTP 密码同一条加密路径（EncryptIfNeeded：已是密文则原样存，明文则加密）。
-	secret, err := crypto.EncryptIfNeeded(req.GetWebhookSecret())
-	if err != nil {
-		r.log.Errorf(ctx, "encrypt webhook secret failed: %s", err.Error())
-		return 0, adminV1.ErrorInternalServerError("encrypt webhook secret failed")
-	}
-
-	builder := r.entClient.Client().NotificationChannel.Create().
+	committed := false
+	defer func() {
+		if !committed {
+			if closeErr := tx.Rollback(); closeErr != nil {
+				r.log.Errorf(ctx, "rollback channel creation: %v", closeErr)
+			}
+		}
+	}()
+	builder := tx.NotificationChannel.Create().
 		SetName(req.Data.GetName()).
 		SetNillableType(r.typeConverter.ToEntity(req.Data.Type)).
 		SetNillableSMTPHost(req.Data.SmtpHost).
@@ -283,7 +298,6 @@ func (r *NotificationChannelRepo) Create(ctx context.Context, req *notificationC
 		SetNillableSMTPUsername(req.Data.SmtpUsername).
 		SetNillableSMTPFrom(req.Data.SmtpFrom).
 		SetNillableSMTPTLS(r.tlsConverter.ToEntity(req.Data.SmtpTls)).
-		SetNillableWebhookURL(req.Data.WebhookUrl).
 		SetNillableWebhookSignStyle(r.styleConverter.ToEntity(req.Data.WebhookSignStyle)).
 		SetNillableWebhookPayloadTemplate(req.Data.WebhookPayloadTemplate).
 		SetStatus(statusFromEnabled(req.Data.GetEnabled())).
@@ -291,18 +305,38 @@ func (r *NotificationChannelRepo) Create(ctx context.Context, req *notificationC
 		SetCreatedBy(operatorID).
 		SetCreatedAt(time.Now())
 
-	if req.GetPassword() != "" {
-		builder.SetSMTPPassword(encrypted)
-	}
-	if req.GetWebhookSecret() != "" {
-		builder.SetWebhookSecret(secret)
-	}
-
 	created, err := builder.Save(ctx)
 	if err != nil {
 		r.log.Errorf(ctx, "insert notification channel failed: %s", err.Error())
 		return 0, adminV1.ErrorInternalServerError("insert notification channel failed")
 	}
+	update := tx.NotificationChannel.UpdateOneID(created.ID)
+	for _, field := range []struct{ name, value string }{{"smtp", req.GetPassword()}, {"webhook", req.GetWebhookSecret()}, {"url", req.GetData().GetWebhookUrl()}} {
+		if field.value == "" {
+			continue
+		}
+		sealed, sealErr := r.sealSecret(created.ID, field.name, field.value)
+		if sealErr != nil {
+			return 0, sealErr
+		}
+		switch field.name {
+		case "smtp":
+			update.SetSMTPPassword(sealed)
+		case "webhook":
+			update.SetWebhookSecret(sealed)
+		default:
+			update.SetWebhookURL(sealed)
+		}
+	}
+	if req.GetPassword() != "" || req.GetWebhookSecret() != "" || req.GetData().GetWebhookUrl() != "" {
+		if err = update.Exec(ctx); err != nil {
+			return 0, err
+		}
+	}
+	if err = tx.Commit(); err != nil {
+		return 0, err
+	}
+	committed = true
 
 	return created.ID, nil
 }
@@ -318,7 +352,27 @@ func (r *NotificationChannelRepo) Update(ctx context.Context, req *notificationC
 	if req.GetId() == 0 {
 		return adminV1.ErrorBadRequest("id is required")
 	}
+	var encrypted, secret, webhookURL string
+	var sealErr error
+	if req.GetPassword() != "" {
+		encrypted, sealErr = r.sealSecret(req.GetId(), "smtp", req.GetPassword())
+		if sealErr != nil {
+			return sealErr
+		}
+	}
+	if req.GetWebhookSecret() != "" {
+		secret, sealErr = r.sealSecret(req.GetId(), "webhook", req.GetWebhookSecret())
+		if sealErr != nil {
+			return sealErr
+		}
+	}
 
+	if req.GetData().WebhookUrl != nil {
+		webhookURL, sealErr = r.sealSecret(req.GetId(), "url", req.GetData().GetWebhookUrl())
+		if sealErr != nil {
+			return sealErr
+		}
+	}
 	builder := r.entClient.Client().NotificationChannel.Update()
 	err := r.repository.UpdateX(ctx, builder, req.Data, req.GetUpdateMask(),
 		func(dto *notificationChannelV1.NotificationChannel) {
@@ -329,7 +383,6 @@ func (r *NotificationChannelRepo) Update(ctx context.Context, req *notificationC
 				SetNillableSMTPUsername(req.Data.SmtpUsername).
 				SetNillableSMTPFrom(req.Data.SmtpFrom).
 				SetNillableSMTPTLS(r.tlsConverter.ToEntity(req.Data.SmtpTls)).
-				SetNillableWebhookURL(req.Data.WebhookUrl).
 				SetNillableWebhookSignStyle(r.styleConverter.ToEntity(req.Data.WebhookSignStyle)).
 				SetNillableWebhookPayloadTemplate(req.Data.WebhookPayloadTemplate).
 				SetNillableStatus(r.statusFromProto(req.Data.Enabled)).
@@ -337,19 +390,12 @@ func (r *NotificationChannelRepo) Update(ctx context.Context, req *notificationC
 				SetNillableUpdatedBy(trans.Ptr(operatorID)).
 				SetUpdatedAt(time.Now())
 			if req.GetPassword() != "" {
-				encrypted, encErr := crypto.EncryptIfNeeded(req.GetPassword())
-				if encErr != nil {
-					r.log.Errorf(ctx, "encrypt smtp password failed: %s", encErr.Error())
-					return
-				}
 				builder.SetSMTPPassword(encrypted)
 			}
+			if req.Data.WebhookUrl != nil {
+				builder.SetWebhookURL(webhookURL)
+			}
 			if req.GetWebhookSecret() != "" {
-				secret, encErr := crypto.EncryptIfNeeded(req.GetWebhookSecret())
-				if encErr != nil {
-					r.log.Errorf(ctx, "encrypt webhook secret failed: %s", encErr.Error())
-					return
-				}
 				builder.SetWebhookSecret(secret)
 			}
 		},
@@ -420,7 +466,7 @@ func (r *NotificationChannelRepo) GetFirstEnabledEmailChannel(ctx context.Contex
 
 	password := ""
 	if e.SMTPPassword != nil {
-		decrypted, decErr := crypto.DecryptIfNeeded(*e.SMTPPassword)
+		decrypted, decErr := r.openSecret(e.ID, "smtp", *e.SMTPPassword)
 		if decErr != nil {
 			r.log.Errorf(ctx, "decrypt smtp password failed for channel [%d]: %s", e.ID, decErr.Error())
 			return nil, adminV1.ErrorInternalServerError("decrypt password failed")
@@ -461,7 +507,7 @@ func (r *NotificationChannelRepo) GetDecryptedSmtpAccount(ctx context.Context, i
 
 	password := ""
 	if entity.SMTPPassword != nil {
-		decrypted, decErr := crypto.DecryptIfNeeded(*entity.SMTPPassword)
+		decrypted, decErr := r.openSecret(entity.ID, "smtp", *entity.SMTPPassword)
 		if decErr != nil {
 			r.log.Errorf(ctx, "decrypt smtp password failed for channel [%d]: %s", id, decErr.Error())
 			return nil, adminV1.ErrorInternalServerError("decrypt password failed")
@@ -536,14 +582,22 @@ func (r *NotificationChannelRepo) GetDecryptedWebhookAccount(ctx context.Context
 	return r.webhookAccountOf(ctx, entity)
 }
 
-// webhookAccountOf 实体 → WebhookAccount，密钥按 DecryptIfNeeded 解出明文。
+// webhookAccountOf 实体 → WebhookAccount，密钥按显式 keyring 与行级 AAD 解出明文。
 //
 // 解密失败上抛而不是降级成"不签名发出去"：对端配置了密钥却要收不到签名，
 // 是让它把"验签失败"当成对端的故障，比这条投递直接失败更难排。
 func (r *NotificationChannelRepo) webhookAccountOf(ctx context.Context, entity *ent.NotificationChannel) (*WebhookAccount, error) {
+	address := ""
+	if entity.WebhookURL != nil {
+		var err error
+		address, err = r.openSecret(entity.ID, "url", *entity.WebhookURL)
+		if err != nil {
+			return nil, err
+		}
+	}
 	secret := ""
 	if entity.WebhookSecret != nil {
-		decrypted, decErr := crypto.DecryptIfNeeded(*entity.WebhookSecret)
+		decrypted, decErr := r.openSecret(entity.ID, "webhook", *entity.WebhookSecret)
 		if decErr != nil {
 			r.log.Errorf(ctx, "decrypt webhook secret failed for channel [%d]: %s", entity.ID, decErr.Error())
 			return nil, adminV1.ErrorInternalServerError("decrypt webhook secret failed")
@@ -553,7 +607,7 @@ func (r *NotificationChannelRepo) webhookAccountOf(ctx context.Context, entity *
 
 	return &WebhookAccount{
 		ID:     entity.ID,
-		URL:    derefStr(entity.WebhookURL),
+		URL:    address,
 		Secret: secret,
 
 		// 两列都是 Optional().Nillable()：ent 迁移只补 DEFAULT 给新建行，存量行是 NULL，

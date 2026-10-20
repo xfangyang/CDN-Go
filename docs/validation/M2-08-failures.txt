@@ -1,0 +1,36 @@
+M2-08 定向检查失败与修复（2026-10-20）
+
+1. TestM208ChannelCredentialsAreWriteOnlyAndCannotDowngrade:
+   channel [1] is not a WEBHOOK channel
+   修复测试夹具的渠道枚举，保留真实解密、响应脱敏和事务回滚断言。
+2. TestNewFileStore_CustomConfiguration:
+   private material requires a bounded regular 0600 file
+   修复假签名根长度，显式使用 32 字节测试根。
+3. TestM004SignedImageFailureReachesMiddleware / SignedImagePostResponseFailure:
+   expected 403, actual 500 / expected close failure, got verifier unavailable
+   为旧测试传入真实签名器，并让文件关闭失败包装器转发校验能力；原状态、审计链和流错误断言保留。
+4. TestNotificationChannelServiceSqlite_SendTestEmailBranches:
+   原用例期待 SMTP 错误原文；新脱敏边界只输出渠道 ID 和稳定错误码。
+   改为断言 SMTP_CONFIGURATION_INVALID / SMTP_DELIVERY_FAILED，保留 SKIPPED/FAILED 及渠道 ID 归类。
+5. 静态/格式检查：QF1001、QF1003、import 和对象排序、测试标题大小写、await 成员访问。
+   按原规则修复，未降低检查强度、添加忽略或删除用例。
+6. 浏览器首轮：临时 Ed25519 证书导致 Chromium 握手失败：
+   tls: peer doesn't support any of the certificate's signature algorithms
+   改为临时 P-256 证书及对应 SPKI 固定，未跳过主控 TLS 校验。
+7. 浏览器后续：系统设置域名为空、通知固定列操作按钮定位失败。
+   修正设置服务为共享的 SystemRepo 注入；修正固定列真实行定位，保留写入和读取断言。
+8. .test 域名：ERR_CONNECTION_CLOSED；临时匿名网络诊断证实系统代理接管连接。
+   采用测试上下文的显式本地绕过；API 客户端不支持单独 '*' 绕过，进一步列出 localhost/127.0.0.1/[::1]/.cdn.test。
+   临时网络日志配置已删除。证书、域名、Host/SNI、只读域名和端口拒绝检查不放宽。
+9. 首轮完整 make check 在真实迁移检查失败：业务表精确计数 expected 62 / actual 63。
+   M2-08 追加迁移 0008 新建进度表，更新精确预期为 63，并新增进度表确实存在且启动未播种进度的断言；既有迁移拒绝、许可证及系统表检查保留。
+10. 第二轮完整 make check 浏览器 84/87；两项旧内嵌门户用例访问授权中心时 ERR_CERT_AUTHORITY_INVALID。
+    授权中心夹具改用独立临时 CA 和同一测试叶 SPKI 约定；Node 显式信任两个本地根组成的 CA 包。
+    同时移除 license-seller 项目原有 ignoreHTTPSErrors，所有项目保持证书校验；不改原资源、深链或登录断言。
+11. 同轮另一项旧 SPA 用例预期 404 JSON，门户守卫返回 text/plain。
+    让守卫与原 mux 复用 apicontract.ErrorEncoder 的 NOT_FOUND 契约，并增加守卫的 JSON 404 断言；原浏览器断言保留。
+12. 双根 CA 包定向复测时 Node 报 certificate signature failure：两个临时 CA 使用同一测试主题，叶证书未带 AuthorityKeyId。
+    解析生成后的 CA，再签发叶证书，传递实际 SubjectKeyId/AuthorityKeyId 以正确选择根；继续保持两个独立 CA 和证书校验。
+13. 完整门禁 87/87 通过后的保留库重启验证：Docker 为动态映射分配新端口，原配置连接 PostgreSQL 失败。
+    复用助手读取实际回环映射，保留用户/密码/库名/参数及其他监听器，生成独立 0600 配置并更新服务连接环境项；原配置和数据不变。
+    新增端口刷新及外部地址拒绝测试，实际恢复 HTTPS API 返回 200，再验证 PostgreSQL 全表行数和 Redis AOF 重启保留。

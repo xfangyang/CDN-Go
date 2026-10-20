@@ -11,11 +11,18 @@ import (
 	"github.com/tx7do/go-utils/stringcase"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/types/known/structpb"
+	"maps"
 	"slices"
 )
 
 // SystemRepo shares the established transaction, keyring and SMTP source. / 不创建平行凭据来源。
-type SystemRepo struct{ *CustomerRepo }
+type SystemRepo struct {
+	*CustomerRepo
+	portalAdmin, portalUser string
+}
+
+// SetPortalDomains receives the validated, immutable listener configuration. / U-029：不从数据库域名值建立实际入口。
+func (r *SystemRepo) SetPortalDomains(admin, user string) { r.portalAdmin, r.portalUser = admin, user }
 
 func NewSystemRepo(customers *CustomerRepo) *SystemRepo { return &SystemRepo{CustomerRepo: customers} }
 func initializeSystemSettings(ctx context.Context, tx *ent.Tx) error {
@@ -60,6 +67,10 @@ func (r *SystemRepo) GetSection(ctx context.Context, section string) (*pb.System
 		}
 		result.Revision = row.Revision
 		values = row.ValueJSON
+		if section == "site" {
+			values = maps.Clone(values)
+			values["adminDomain"], values["userDomain"] = r.portalAdmin, r.portalUser
+		}
 		result.HasSecret = row.SecretCiphertext != nil
 		if row.SecretCiphertext != nil {
 			raw, err := r.secrets.Open("master:settings:"+section+":secret", *row.SecretCiphertext)
@@ -84,6 +95,18 @@ func (r *SystemRepo) UpdateSection(ctx context.Context, req *pb.UpdateSystemSett
 		return nil, biz.CustomerError("INVALID_REQUEST")
 	}
 	values := req.Data.Values.AsMap()
+	if req.Section == "site" {
+		for _, field := range []string{"adminDomain", "userDomain"} {
+			if _, exists := values[field]; exists {
+				return nil, biz.CustomerError("INVALID_SETTING_FIELD")
+			}
+		}
+		for _, field := range req.GetUpdateMask().GetPaths() {
+			if field == "admin_domain" || field == "user_domain" || field == "adminDomain" || field == "userDomain" {
+				return nil, biz.CustomerError("INVALID_SETTING_FIELD")
+			}
+		}
+	}
 	if !slices.Contains(biz.SystemSections, req.Section) || (req.Secret != nil && req.Section != "mail" && req.Section != "sms") || (req.Secret != nil && len(*req.Secret) > 32768) {
 		return nil, biz.CustomerError("INVALID_SETTING_SECTION")
 	}
@@ -167,7 +190,13 @@ func (r *SystemRepo) UpdateSection(ctx context.Context, req *pb.UpdateSystemSett
 			}
 			next[key] = value
 		}
-		if e = biz.ValidateSystemSetting(req.Section, next); e != nil {
+		validationValues := next
+		if req.Section == "site" {
+			validationValues = maps.Clone(next)
+			delete(validationValues, "adminDomain")
+			delete(validationValues, "userDomain")
+		}
+		if e = biz.ValidateSystemSetting(req.Section, validationValues); e != nil {
 			return e
 		}
 		update := tx.CDNSetting.UpdateOneID(row.ID).SetValueJSON(next).AddRevision(1)

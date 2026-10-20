@@ -1,6 +1,7 @@
 package data
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"os"
@@ -20,6 +21,9 @@ import (
 // M0-02: 自定义配置扫描完整 YAML，storage.root_dir 必须真正控制文件目录。
 func TestNewFileStore_CustomConfiguration(t *testing.T) {
 	dir := t.TempDir()
+	signing := filepath.Join(dir, "test-only-signing-root.key")
+	require.NoError(t, os.WriteFile(signing, bytes.Repeat([]byte{42}, 32), 0600)) // TEST ONLY signing root.
+	t.Setenv("CDN_MASTER_FILE_SIGNING_KEY_FILE", signing)
 	root := filepath.Join(dir, "configured-files")
 	configPath := filepath.Join(dir, "storage.yaml")
 	require.NoError(t, os.WriteFile(configPath, []byte(fmt.Sprintf("storage:\n  root_dir: %s\n", root)), 0o600))

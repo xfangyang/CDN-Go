@@ -10325,6 +10325,14 @@ components:
                 createdBy:
                     type: integer
                     format: uint32
+                passwordLastFour:
+                    type: string
+                webhookSecretLastFour:
+                    type: string
+                hasWebhookUrl:
+                    type: boolean
+                webhookUrlLastFour:
+                    type: string
                 updatedBy:
                     type: integer
                     format: uint32

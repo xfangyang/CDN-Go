@@ -1,0 +1,13 @@
+portal:
+  # Configure DNS names, including local hosts names when public DNS is unavailable.
+  admin_domain: "admin.example.invalid"
+  user_domain: "user.example.invalid"
+  http_address: ":80"
+  tls_cert_file: "/opt/cdn-go/conf/portal/tls.crt"
+  tls_key_file: "/opt/cdn-go/conf/portal/tls.key"
+  communication:
+    address: ":18443"
+    ca_file: "/opt/cdn-go/conf/keys/communication-ca.crt"
+    cert_file: "/opt/cdn-go/conf/keys/communication.crt"
+    key_file: "/opt/cdn-go/conf/keys/communication.key"
+    insecure_development_http: false

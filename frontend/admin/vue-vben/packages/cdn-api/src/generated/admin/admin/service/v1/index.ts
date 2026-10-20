@@ -4786,8 +4786,10 @@ export type notification_channelservicev1_NotificationChannel = {
   hasPassword?: boolean;
   // 密钥不回传：与 password 同一条约定，仅写入时接收
   hasWebhookSecret?: boolean;
+  hasWebhookUrl?: boolean;
   id?: number;
   name?: string;
+  passwordLastFour?: string;
   remark?: string;
   smtpFrom?: string;
   smtpHost?: string;
@@ -4801,8 +4803,10 @@ export type notification_channelservicev1_NotificationChannel = {
   // {{recipient_user_id}} {{related_id}} {{delivered_at}}；替换按 JSON 字符串转义进行，
   // 渲染结果必须是合法 JSON。CUSTOM 风格下 {{sign}} 不可用（它要盖住正文本身）。
   webhookPayloadTemplate?: string;
+  webhookSecretLastFour?: string;
   webhookSignStyle?: notification_channelservicev1_SignStyle;
   webhookUrl?: string;
+  webhookUrlLastFour?: string;
 };
 
 // 渠道类型

@@ -234,7 +234,7 @@ func (s *NotificationRuleService) TestDispatchNotification(ctx context.Context, 
 	})
 	if err != nil {
 		s.log.Errorf(ctx, "test dispatch of rule [%d] (%s → %s) to [%s] failed: %v",
-			rule.GetId(), eventType.String(), rule.GetChannel().String(), target, err)
+			rule.GetId(), eventType.String(), rule.GetChannel().String(), maskTarget(rule.GetChannel(), target), err)
 
 		return nil, adminV1.ErrorBadRequest("%s", err.Error())
 	}

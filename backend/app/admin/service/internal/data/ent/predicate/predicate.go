@@ -162,6 +162,9 @@ type RoleOrgUnit func(*sql.Selector)
 // RolePermission is the predicate function for rolepermission builders.
 type RolePermission func(*sql.Selector)
 
+// SecretRotation is the predicate function for secretrotation builders.
+type SecretRotation func(*sql.Selector)
+
 // SysConfig is the predicate function for sysconfig builders.
 type SysConfig func(*sql.Selector)
 

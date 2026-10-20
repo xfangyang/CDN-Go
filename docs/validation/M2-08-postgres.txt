@@ -1,0 +1,2 @@
+ok  	cdn-go/app/admin/service/internal/data	7.801s
+ok  	cdn-go/app/admin/service/cmd/server	18.840s

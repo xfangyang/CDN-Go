@@ -1,4 +1,4 @@
-h1:GfEI5A50X7vBvIJH6IeBp9QqZ4sej/+AgvICVurCqcA=
+h1:jPYm+IHPOsj515E2EOwREZTYxEKDJLzmWz0gCKZJDx8=
 0001_initial.sql h1:9A4TtrgVC4ZSkyVrQbc9i6MQdH4e9BQx66wZSuOIcYw=
 0002_m2_01_identity.sql h1:q/s4aa6yedJv5wtw0Q+5LJ3cQXdeO+mUkrQOiXJ9OoE=
 0003_m2_02_customers.sql h1:GnkexTPPU+1QRDwcWE12HetZLdNtaMqPp2BWrjwT5kg=
@@ -6,3 +6,4 @@ h1:GfEI5A50X7vBvIJH6IeBp9QqZ4sej/+AgvICVurCqcA=
 0005_m2_05_tasks.sql h1:mYsnTktFaBYYmWBI/zhDT7f2lhxcGyCu6syIWDh5Dmc=
 0006_m2_06_license.sql h1:zTtpKBVVNUX9Mv5h+g7FwLZHb9wIHRPAPwiyRMtZ9A4=
 0007_m2_06_task_wait.sql h1:B4LeW5E/oIhcRK+J9LemQtNztUCcoLRDwhg8NMmOOfs=
+0008_m2_08_secret_rotation.sql h1:n/HC/CaZLCM2nE360gltT9VJ8R63varuQgwiXh/LeeE=

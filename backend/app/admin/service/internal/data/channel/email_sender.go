@@ -36,7 +36,12 @@ func (s *EmailSender) Channel() notificationV1.Channel {
 
 // Send 投递一封邮件。返回的 error 一律是"投递失败"，包括渠道不可用——
 // 由服务层用 ErrChannelNotConfigured 判别是否记 SKIPPED。
-func (s *EmailSender) Send(ctx context.Context, req *SendRequest) (*SendReceipt, error) {
+func (s *EmailSender) Send(ctx context.Context, req *SendRequest) (receipt *SendReceipt, err error) {
+	var channelID uint32
+	if req != nil {
+		channelID = req.ChannelID
+	}
+	defer func() { err = safeEmailError(channelID, err) }()
 	if req == nil || req.Target == "" {
 		return nil, errors.New("email target is empty")
 	}
@@ -45,6 +50,7 @@ func (s *EmailSender) Send(ctx context.Context, req *SendRequest) (*SendReceipt,
 	if err != nil {
 		return nil, err
 	}
+	channelID = account.ID
 
 	if err = mailer.SendMail(ctx, mailer.SmtpConfig{
 		Host:     account.Host,
@@ -64,7 +70,30 @@ func (s *EmailSender) Send(ctx context.Context, req *SendRequest) (*SendReceipt,
 // Precheck 只解析 SMTP 配置并自检可用性，不拨号。见 channel.Prechecker。
 func (s *EmailSender) Precheck(ctx context.Context, channelID uint32) error {
 	_, err := s.pickAccount(ctx, channelID)
-	return err
+	return safeEmailError(channelID, err)
+}
+
+type emailDeliveryError struct {
+	channelID uint32
+	code      string
+	cause     error
+}
+
+func (e *emailDeliveryError) Error() string {
+	return fmt.Sprintf("email channel [%d] %s", e.channelID, e.code)
+}
+func (e *emailDeliveryError) Unwrap() error { return e.cause }
+
+// R-SEC-01: an SMTP peer can echo credentials in any reply; never persist its text.
+func safeEmailError(channelID uint32, err error) error {
+	if err == nil {
+		return nil
+	}
+	code := "SMTP_DELIVERY_FAILED"
+	if errors.Is(err, ErrChannelNotConfigured) {
+		code = "SMTP_CONFIGURATION_INVALID"
+	}
+	return &emailDeliveryError{channelID: channelID, code: code, cause: err}
 }
 
 // pickAccount 解析实际使用的 SMTP 账号：显式 ID 优先，并校验类型与启用状态。

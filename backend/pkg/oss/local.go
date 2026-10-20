@@ -21,14 +21,39 @@ import (
 )
 
 // LocalStore 用 Root 的受限目录操作防止并发路径替换逃逸到存储根目录外。
-type LocalStore struct{ root *os.Root }
+type DataSigner interface {
+	SignData(string) (string, error)
+	VerifyData(string, string) bool
+}
+
+type LocalStore struct {
+	root   *os.Root
+	signer DataSigner
+}
+
+type legacyFileSigner struct{}
+
+func (legacyFileSigner) SignData(data string) (string, error) { return appCrypto.SignData(data) }
+func (legacyFileSigner) VerifyData(data, signature string) bool {
+	return appCrypto.VerifyData(data, signature)
+}
 
 const (
 	maxObjectPathBytes = 4096
 	maxPathDecodeDepth = 8
 )
 
-func NewLocalStore(rootDir string) (*LocalStore, error) {
+func NewLocalStore(rootDir string, signers ...DataSigner) (*LocalStore, error) {
+	var signer DataSigner = legacyFileSigner{}
+	if len(signers) > 1 {
+		return nil, errors.New("one file URL signer is required")
+	}
+	if len(signers) == 1 {
+		if signers[0] == nil {
+			return nil, errors.New("file URL signer is unavailable")
+		}
+		signer = signers[0]
+	}
 	if rootDir == "" {
 		rootDir = DefaultRootDir
 	}
@@ -46,7 +71,7 @@ func NewLocalStore(rootDir string) (*LocalStore, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &LocalStore{root: root}, nil
+	return &LocalStore{root: root, signer: signer}, nil
 }
 
 func (s *LocalStore) Close() error { return s.root.Close() }
@@ -256,7 +281,7 @@ func (s *LocalStore) SignedURL(ctx context.Context, bucket, key string, expiry t
 	}
 	storagePath := "/" + name
 	expires := strconv.FormatInt(time.Now().Add(expiry).Unix(), 10)
-	sig, err := appCrypto.SignData(storagePath + "|" + expires)
+	sig, err := s.signer.SignData(storagePath + "|" + expires)
 	if err != nil {
 		return "", fmt.Errorf("sign file URL: %w", err)
 	}
@@ -266,11 +291,19 @@ func (s *LocalStore) SignedURL(ctx context.Context, bucket, key string, expiry t
 
 // VerifySignedPath 验证凭证后解析规范对象路径，禁止过期、篡改及越界路径。
 func VerifySignedPath(storagePath, expires, sig string) (bucket, key string, err error) {
+	return verifySignedPath(legacyFileSigner{}, storagePath, expires, sig)
+}
+
+func (s *LocalStore) VerifySignedPath(storagePath, expires, sig string) (bucket, key string, err error) {
+	return verifySignedPath(s.signer, storagePath, expires, sig)
+}
+
+func verifySignedPath(signer DataSigner, storagePath, expires, sig string) (bucket, key string, err error) {
 	expiry, parseErr := strconv.ParseInt(expires, 10, 64)
 	if parseErr != nil || expiry <= time.Now().Unix() {
 		return "", "", errors.New("file URL expired")
 	}
-	if !appCrypto.VerifyData(storagePath+"|"+expires, sig) {
+	if !signer.VerifyData(storagePath+"|"+expires, sig) {
 		return "", "", errors.New("invalid file signature")
 	}
 	parts := strings.SplitN(strings.TrimPrefix(storagePath, "/"), "/", 2)

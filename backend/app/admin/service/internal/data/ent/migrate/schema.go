@@ -2933,6 +2933,26 @@ var (
 			},
 		},
 	}
+	// CdnSecretRotationColumns holds the columns for the "cdn_secret_rotation" table.
+	CdnSecretRotationColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "target_key_id", Type: field.TypeString},
+		{Name: "scope", Type: field.TypeUint32, Default: 0},
+		{Name: "cursor", Type: field.TypeUint64, Default: 0},
+		{Name: "scanned", Type: field.TypeUint64, Default: 0},
+		{Name: "rewritten", Type: field.TypeUint64, Default: 0},
+		{Name: "verifying", Type: field.TypeBool, Default: false},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"RUNNING", "COMPLETE"}, Default: "RUNNING"},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+	}
+	// CdnSecretRotationTable holds the schema information for the "cdn_secret_rotation" table.
+	CdnSecretRotationTable = &schema.Table{
+		Name:       "cdn_secret_rotation",
+		Columns:    CdnSecretRotationColumns,
+		PrimaryKey: []*schema.Column{CdnSecretRotationColumns[0]},
+	}
 	// SysConfigsColumns holds the columns for the "sys_configs" table.
 	SysConfigsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
@@ -3645,6 +3665,7 @@ var (
 		SysRoleMetadataTable,
 		SysRoleOrgUnitsTable,
 		SysRolePermissionsTable,
+		CdnSecretRotationTable,
 		SysConfigsTable,
 		CdnSystemTaskTable,
 		SysTenantsTable,
@@ -3920,6 +3941,13 @@ func init() {
 		Table:     "sys_role_permissions",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
+	}
+	CdnSecretRotationTable.Annotation = &entsql.Annotation{
+		Table: "cdn_secret_rotation",
+	}
+	CdnSecretRotationTable.Annotation.Checks = map[string]string{
+		"cdn_secret_rotation_revision_positive": "revision > 0",
+		"cdn_secret_rotation_singleton":         "id = 1",
 	}
 	SysConfigsTable.Annotation = &entsql.Annotation{
 		Table:     "sys_configs",

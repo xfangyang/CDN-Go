@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package cdn.conf.v1;
+
+message MasterPortalConfig {
+  MasterPortal portal = 1;
+}
+
+// HTTPS uses server.rest.addr; HTTP has a separate redirect-only listener.
+message MasterPortal {
+  string admin_domain = 1;
+  string user_domain = 2;
+  string http_address = 3;
+  string tls_cert_file = 4;
+  string tls_key_file = 5;
+  MasterCommunication communication = 6;
+}
+
+message MasterCommunication {
+  // Empty selects :18443. / 节点与监控通讯专用，不承载门户。
+  string address = 1;
+  string ca_file = 2;
+  string cert_file = 3;
+  string key_file = 4;
+  // Honored only in development builds. / 生产构建忽略不安全开关。
+  bool insecure_development_http = 5;
+}

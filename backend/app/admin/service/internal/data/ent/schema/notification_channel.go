@@ -78,6 +78,7 @@ func (NotificationChannel) Fields() []ent.Field {
 		// 不上 settings JSON——SMTP 会因此变成两种真相源）。
 		field.String("webhook_url").
 			Comment("Webhook 回调地址（仅 WEBHOOK 渠道）").
+			Sensitive().
 			Optional().
 			Nillable(),
 		field.String("webhook_secret").

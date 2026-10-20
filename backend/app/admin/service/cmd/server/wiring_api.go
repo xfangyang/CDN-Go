@@ -2,7 +2,6 @@ package main
 
 import (
 	cdnConf "cdn-go/api/gen/go/cdn/conf/v1"
-	"cdn-go/pkg/appconfig"
 	"cdn-go/pkg/diagnostics"
 	"cdn-go/pkg/routepolicy"
 	"context"
@@ -39,7 +38,6 @@ import (
 //   - 本文件只做构造与传参,不写业务逻辑。
 //     Construction and parameter passing only; no business logic in this file.
 func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
-	initGlobalEncryptorFromEnv()
 	// cleanup 注册表:rollback 时逆序执行。
 	// Cleanup registry; rollback runs entries in reverse order.
 	var cleanups []func()
@@ -167,7 +165,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	fileRepo := data.NewFileRepo(ctx, entClient)
 	redisCacheMonitorRepo := data.NewRedisCacheMonitorRepo(ctx, redisClient)
 	serverMonitorRepo := data.NewServerMonitorRepo(ctx, entClient)
-	notificationChannelRepo := data.NewNotificationChannelRepo(ctx, entClient)
+	notificationChannelRepo := data.NewNotificationChannelRepo(ctx, entClient, infra.secrets)
 	notificationChannelRepo.SetSystemSMTP(customerRepo)
 	notificationDeliveryRepo := data.NewNotificationDeliveryRepo(ctx, entClient)
 	dashboardRepo := data.NewDashboardRepo(ctx, entClient)
@@ -216,8 +214,8 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	userAccountService := service.NewUserAccountService(userRepo, userCredentialRepo, authenticator, mfaService)
 	customerService := service.NewCustomerService(customerRepo)
 	groupService := service.NewUserGroupService(customerRepo)
-	settingService := service.NewCDNSettingService(customerRepo)
 	systemRepo := data.NewSystemRepo(customerRepo)
+	settingService := service.NewCDNSettingService(systemRepo)
 	portalRepo := &data.PortalRepo{System: systemRepo, License: licenseRepo, Version: version}
 	systemServices := server.SystemServices{
 		Tasks: service.NewCdnSystemTaskService(systemRepo), Logs: service.NewUserLogService(systemRepo),
@@ -357,6 +355,12 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		rollback()
 		return nil, nil, err
 	}
+	masterHTTP, err := server.NewMasterHTTPServers(ctx, restServer.Handler, endpoints)
+	if err != nil {
+		rollback()
+		return nil, nil, err
+	}
+	systemRepo.SetPortalDomains(masterHTTP.PortalDomains())
 	apiService.RegisterRoutePolicy(registry)
 	permissionService.RegisterRoutePolicy(registry)
 	if err := service.BootstrapPermissions(ctx.Context(), roleService, apiService, permissionService, menuService, userService); err != nil {
@@ -368,10 +372,6 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		return nil, nil, err
 	}
 	if err := customerRepo.Initialize(ctx.Context()); err != nil {
-		rollback()
-		return nil, nil, err
-	}
-	if err := userMfaFactorRepo.MigrateLegacyTOTP(ctx.Context(), appconfig.LegacyMasterTOTP); err != nil {
 		rollback()
 		return nil, nil, err
 	}
@@ -408,7 +408,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		systemServices.Subscriptions,
 	)
 	licenseRepo.InstallWriteGuard()
-	servers := []transport.Server{restServer}
+	servers := []transport.Server{masterHTTP}
 	if sseServer != nil {
 		servers = append(servers, &sseLifecycle{streams: sseServer})
 	}

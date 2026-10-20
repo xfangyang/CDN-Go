@@ -199,7 +199,7 @@ type NotificationChannel struct {
 	HasPassword *bool                        `protobuf:"varint,13,opt,name=has_password,json=hasPassword,proto3,oneof" json:"has_password,omitempty"`                                                      // 是否已配置密码
 	SmtpFrom    *string                      `protobuf:"bytes,14,opt,name=smtp_from,json=smtpFrom,proto3,oneof" json:"smtp_from,omitempty"`                                                                // 发件人地址
 	SmtpTls     *NotificationChannel_TlsMode `protobuf:"varint,15,opt,name=smtp_tls,json=smtpTls,proto3,enum=notification_channel.service.v1.NotificationChannel_TlsMode,oneof" json:"smtp_tls,omitempty"` // 加密方式
-	WebhookUrl  *string                      `protobuf:"bytes,16,opt,name=webhook_url,json=webhookUrl,proto3,oneof" json:"webhook_url,omitempty"`                                                          // Webhook 回调地址
+	WebhookUrl  *string                      `protobuf:"bytes,16,opt,name=webhook_url,json=webhookUrl,proto3,oneof" json:"webhook_url,omitempty"`                                                          // 只写：URL 可能含令牌，查询仅返回 hasWebhookUrl 与末四位。
 	// 密钥不回传：与 password 同一条约定，仅写入时接收
 	HasWebhookSecret *bool      `protobuf:"varint,17,opt,name=has_webhook_secret,json=hasWebhookSecret,proto3,oneof" json:"has_webhook_secret,omitempty"`                                                // 是否已配置 Webhook 签名密钥
 	WebhookSignStyle *SignStyle `protobuf:"varint,18,opt,name=webhook_sign_style,json=webhookSignStyle,proto3,enum=notification_channel.service.v1.SignStyle,oneof" json:"webhook_sign_style,omitempty"` // Webhook 出站风格
@@ -210,6 +210,10 @@ type NotificationChannel struct {
 	Enabled                *bool                  `protobuf:"varint,20,opt,name=enabled,proto3,oneof" json:"enabled,omitempty"`                                                              // 是否启用
 	Remark                 *string                `protobuf:"bytes,21,opt,name=remark,proto3,oneof" json:"remark,omitempty"`                                                                 // 备注
 	CreatedBy              *uint32                `protobuf:"varint,100,opt,name=created_by,json=createdBy,proto3,oneof" json:"created_by,omitempty"`
+	PasswordLastFour       *string                `protobuf:"bytes,22,opt,name=password_last_four,json=passwordLastFour,proto3,oneof" json:"password_last_four,omitempty"`
+	WebhookSecretLastFour  *string                `protobuf:"bytes,23,opt,name=webhook_secret_last_four,json=webhookSecretLastFour,proto3,oneof" json:"webhook_secret_last_four,omitempty"`
+	HasWebhookUrl          *bool                  `protobuf:"varint,24,opt,name=has_webhook_url,json=hasWebhookUrl,proto3,oneof" json:"has_webhook_url,omitempty"`
+	WebhookUrlLastFour     *string                `protobuf:"bytes,25,opt,name=webhook_url_last_four,json=webhookUrlLastFour,proto3,oneof" json:"webhook_url_last_four,omitempty"`
 	UpdatedBy              *uint32                `protobuf:"varint,101,opt,name=updated_by,json=updatedBy,proto3,oneof" json:"updated_by,omitempty"`
 	CreatedAt              *timestamppb.Timestamp `protobuf:"bytes,200,opt,name=created_at,json=createdAt,proto3,oneof" json:"created_at,omitempty"`
 	UpdatedAt              *timestamppb.Timestamp `protobuf:"bytes,201,opt,name=updated_at,json=updatedAt,proto3,oneof" json:"updated_at,omitempty"`
@@ -357,6 +361,34 @@ func (x *NotificationChannel) GetCreatedBy() uint32 {
 		return *x.CreatedBy
 	}
 	return 0
+}
+
+func (x *NotificationChannel) GetPasswordLastFour() string {
+	if x != nil && x.PasswordLastFour != nil {
+		return *x.PasswordLastFour
+	}
+	return ""
+}
+
+func (x *NotificationChannel) GetWebhookSecretLastFour() string {
+	if x != nil && x.WebhookSecretLastFour != nil {
+		return *x.WebhookSecretLastFour
+	}
+	return ""
+}
+
+func (x *NotificationChannel) GetHasWebhookUrl() bool {
+	if x != nil && x.HasWebhookUrl != nil {
+		return *x.HasWebhookUrl
+	}
+	return false
+}
+
+func (x *NotificationChannel) GetWebhookUrlLastFour() string {
+	if x != nil && x.WebhookUrlLastFour != nil {
+		return *x.WebhookUrlLastFour
+	}
+	return ""
 }
 
 func (x *NotificationChannel) GetUpdatedBy() uint32 {
@@ -723,7 +755,7 @@ var File_notification_channel_service_v1_notification_channel_proto protoreflect
 
 const file_notification_channel_service_v1_notification_channel_proto_rawDesc = "" +
 	"\n" +
-	":notification_channel/service/v1/notification_channel.proto\x12\x1fnotification_channel.service.v1\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a google/protobuf/field_mask.proto\x1a\x1epagination/v1/pagination.proto\"\xda\r\n" +
+	":notification_channel/service/v1/notification_channel.proto\x12\x1fnotification_channel.service.v1\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a google/protobuf/field_mask.proto\x1a\x1epagination/v1/pagination.proto\"\x92\x10\n" +
 	"\x13NotificationChannel\x12#\n" +
 	"\x02id\x18\x01 \x01(\rB\x0e\xbaG\v\x92\x02\b渠道IDH\x00R\x02id\x88\x01\x01\x12+\n" +
 	"\x04name\x18\x02 \x01(\tB\x12\xbaG\x0f\x92\x02\f渠道名称H\x01R\x04name\x88\x01\x01\x12f\n" +
@@ -744,13 +776,17 @@ const file_notification_channel_service_v1_notification_channel_proto_rawDesc = 
 	"\aenabled\x18\x14 \x01(\bB\x12\xbaG\x0f\x92\x02\f是否启用H\rR\aenabled\x88\x01\x01\x12)\n" +
 	"\x06remark\x18\x15 \x01(\tB\f\xbaG\t\x92\x02\x06备注H\x0eR\x06remark\x88\x01\x01\x12\"\n" +
 	"\n" +
-	"created_by\x18d \x01(\rH\x0fR\tcreatedBy\x88\x01\x01\x12\"\n" +
+	"created_by\x18d \x01(\rH\x0fR\tcreatedBy\x88\x01\x01\x121\n" +
+	"\x12password_last_four\x18\x16 \x01(\tH\x10R\x10passwordLastFour\x88\x01\x01\x12<\n" +
+	"\x18webhook_secret_last_four\x18\x17 \x01(\tH\x11R\x15webhookSecretLastFour\x88\x01\x01\x12+\n" +
+	"\x0fhas_webhook_url\x18\x18 \x01(\bH\x12R\rhasWebhookUrl\x88\x01\x01\x126\n" +
+	"\x15webhook_url_last_four\x18\x19 \x01(\tH\x13R\x12webhookUrlLastFour\x88\x01\x01\x12\"\n" +
 	"\n" +
-	"updated_by\x18e \x01(\rH\x10R\tupdatedBy\x88\x01\x01\x12?\n" +
+	"updated_by\x18e \x01(\rH\x14R\tupdatedBy\x88\x01\x01\x12?\n" +
 	"\n" +
-	"created_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x11R\tcreatedAt\x88\x01\x01\x12?\n" +
+	"created_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x15R\tcreatedAt\x88\x01\x01\x12?\n" +
 	"\n" +
-	"updated_at\x18\xc9\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x12R\tupdatedAt\x88\x01\x01\"\x1e\n" +
+	"updated_at\x18\xc9\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x16R\tupdatedAt\x88\x01\x01\"\x1e\n" +
 	"\x04Type\x12\t\n" +
 	"\x05EMAIL\x10\x00\x12\v\n" +
 	"\aWEBHOOK\x10\x01\"+\n" +
@@ -777,7 +813,11 @@ const file_notification_channel_service_v1_notification_channel_proto_rawDesc = 
 	"\n" +
 	"\b_enabledB\t\n" +
 	"\a_remarkB\r\n" +
-	"\v_created_byB\r\n" +
+	"\v_created_byB\x15\n" +
+	"\x13_password_last_fourB\x1b\n" +
+	"\x19_webhook_secret_last_fourB\x12\n" +
+	"\x10_has_webhook_urlB\x18\n" +
+	"\x16_webhook_url_last_fourB\r\n" +
 	"\v_updated_byB\r\n" +
 	"\v_created_atB\r\n" +
 	"\v_updated_at\"\x83\x01\n" +

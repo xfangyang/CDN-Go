@@ -6,6 +6,7 @@ import (
 	"bufio"
 	"bytes"
 	"cdn-go/internal/testsmtp"
+	"cdn-go/internal/testtls"
 	keycrypto "cdn-go/pkg/crypto"
 	"context"
 	"crypto/ed25519"
@@ -38,7 +39,7 @@ import (
 )
 
 const (
-	apiURL               = "http://127.0.0.1:7788"
+	apiURL               = "https://localhost:7788"
 	fakePassword         = "M0-02-E2E-only-FakePassword!"
 	fakeDatabasePassword = "M0-02-E2E-only-FakeDatabasePassword"
 	fakeSigningKey       = "M0-02-E2E-only-FakeSigningKey"
@@ -52,17 +53,22 @@ type child struct {
 }
 
 type fixture struct {
-	licenseDSN                       string
-	masterLicenseKey                 ed25519.PrivateKey
-	masterSecrets                    *keycrypto.Keyring
-	licenseRoots                     *x509.CertPool
-	masterActivationCode             string
-	root, temp, runID, lock, runtime string
-	binaryDir                        string
-	masterInitialFile                string
-	containers                       []string
-	children                         []*child
-	smtp                             *testsmtp.Server
+	masterTLS                                 testtls.Material
+	masterRedirectURL, masterCommunicationURL string
+	masterDomainAdminURL, masterDomainUserURL string
+	licenseDSN                                string
+	masterLicenseKey                          ed25519.PrivateKey
+	masterSecrets                             *keycrypto.Keyring
+	licenseRoots                              *x509.CertPool
+	masterActivationCode                      string
+	root, temp, runID, lock, runtime          string
+	binaryDir                                 string
+	masterInitialFile                         string
+	containers                                []string
+	preserveDatabases                         bool
+	reviewServices                            map[string]reviewService
+	children                                  []*child
+	smtp                                      *testsmtp.Server
 }
 
 type dependencies struct {
@@ -124,7 +130,17 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 			return err
 		}
 	}
-	f.temp, err = os.MkdirTemp("", "cdn-go-e2e-")
+	stateParent := os.Getenv("CDN_E2E_PRESERVE_DATABASES_DIR")
+	if stateParent != "" {
+		if !filepath.IsAbs(stateParent) {
+			return fmt.Errorf("CDN_E2E_PRESERVE_DATABASES_DIR must be absolute")
+		}
+		if err = os.MkdirAll(stateParent, 0700); err != nil {
+			return err
+		}
+		f.preserveDatabases = true
+	}
+	f.temp, err = os.MkdirTemp(stateParent, "cdn-go-e2e-")
 	if err != nil {
 		return err
 	}
@@ -164,7 +180,7 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 		if e != nil {
 			return e
 		}
-		response, e := (&http.Client{Timeout: 2 * time.Second}).Do(request)
+		response, e := f.masterHTTPClient(2 * time.Second).Do(request)
 		if e != nil {
 			return e
 		}
@@ -196,7 +212,7 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 	if err = f.seedMasterLicense(ctx, deps.dsn); err != nil {
 		return err
 	}
-	if err = seedMasterBrowserAccounts(ctx, deps.dsn); err != nil {
+	if err = seedMasterBrowserAccounts(ctx, deps.dsn, f.masterSecrets); err != nil {
 		return err
 	}
 	if err = f.startProductionProcesses(ctx, deps, backendEnv); err != nil {
@@ -214,13 +230,18 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 		"userCaptchaPrefix": strings.TrimSuffix(strings.TrimSuffix(key, captchaID), ":captcha:") + ":user:captcha:",
 		"username":          "admin", "password": fakePassword, "apiURL": apiURL,
 		"sseURL": apiURL + "/events", "licenseURL": "https://127.0.0.1:7790/",
-		"masterActivationCode": f.masterActivationCode,
-		"postgresContainer":    f.containers[0],
-		"binaryDirectory":      f.binaryDir,
-		"sellerInitialFile":    filepath.Join(f.temp, "license-test-only-initial.txt"),
-		"smtpFile":             filepath.Join(f.temp, "test-only-mails.json"),
-		"masterSMTPAddress":    f.smtp.Addr(),
-		"masterTLSURL":         "https://127.0.0.1:7794/",
+		"masterActivationCode":   f.masterActivationCode,
+		"postgresContainer":      f.containers[0],
+		"binaryDirectory":        f.binaryDir,
+		"sellerInitialFile":      filepath.Join(f.temp, "license-test-only-initial.txt"),
+		"smtpFile":               filepath.Join(f.temp, "test-only-mails.json"),
+		"masterSMTPAddress":      f.smtp.Addr(),
+		"masterTLSURL":           "https://localhost:7794/",
+		"masterCAFile":           filepath.Join(f.temp, "test-only-browser-ca.pem"),
+		"masterHTTPURL":          f.masterRedirectURL,
+		"masterCommunicationURL": f.masterCommunicationURL,
+		"masterDomainAdminURL":   f.masterDomainAdminURL,
+		"masterDomainUserURL":    f.masterDomainUserURL,
 	})
 	if err != nil {
 		return err
@@ -235,7 +256,7 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 		return err
 	}
 	frontendEnv := append(cleanEnvironment(),
-		"VITE_GLOB_API_URL="+apiURL, "VITE_GLOB_SSE_URL="+apiURL+"/events",
+		"VITE_GLOB_API_URL=/", "VITE_GLOB_SSE_URL=/events", "CDN_E2E_MASTER_API="+apiURL, "NODE_EXTRA_CA_CERTS="+f.masterTLS.CAFile,
 		"VITE_AES_KEY="+string(utilcrypto.DefaultAESKey))
 	// 两个桩门户先就绪，最后开放 Playwright 等待的管理端。 / Start stub portals before exposing the admin readiness URL to Playwright.
 	for _, app := range []struct{ name, port string }{{"user", "15667"}, {"license", "15668"}} {
@@ -403,22 +424,59 @@ func (f *fixture) startProductionProcesses(ctx context.Context, deps dependencie
 		return err
 	}
 	masterTLSConfig := filepath.Join(f.temp, "master-tls-configs")
-	masterTLSDir := filepath.Join(f.temp, "master-tls")
-	masterRoots, err := writeLicenseTLS(masterTLSDir)
-	if err != nil {
-		return err
-	}
+	masterRoots := f.masterTLS.Roots
 	if err = f.writeMasterConfig(masterTLSConfig, deps.dsn, deps.redisAddr, "127.0.0.1:7794", "127.0.0.1:7795"); err != nil {
-		return err
-	}
-	if err = enableMasterFixtureTLS(masterTLSConfig, masterTLSDir); err != nil {
 		return err
 	}
 	masterHTTPS, err := f.start("master HTTPS api", f.binaryDir, env, filepath.Join(f.binaryDir, "cdn-master"), "api", "--conf", masterTLSConfig)
 	if err != nil {
 		return err
 	}
-	if err = waitFrontend(ctx, masterHTTPS, "https://127.0.0.1:7794/api/admin/v1/captcha", masterRoots); err != nil {
+	if err = waitFrontend(ctx, masterHTTPS, "https://localhost:7794/api/admin/v1/captcha", masterRoots); err != nil {
+		return err
+	}
+	// Exercise real distinct .test portal hosts in Chromium, with loopback-only DNS mapping.
+	domainAddress, err := unusedFixtureAddress()
+	if err != nil {
+		return err
+	}
+	domainConfig := filepath.Join(f.temp, "master-domain-configs")
+	if err = f.writeMasterConfig(domainConfig, deps.dsn, deps.redisAddr, domainAddress, "127.0.0.1:0", "admin.cdn.test", "user.cdn.test"); err != nil {
+		return err
+	}
+	_, domainPort, err := net.SplitHostPort(domainAddress)
+	if err != nil {
+		return err
+	}
+	f.masterDomainAdminURL, f.masterDomainUserURL = "https://admin.cdn.test:"+domainPort, "https://user.cdn.test:"+domainPort
+	domains, err := f.start("master domain API", f.binaryDir, env, filepath.Join(f.binaryDir, "cdn-master"), "api", "--conf", domainConfig)
+	if err != nil {
+		return err
+	}
+	domainClient := f.masterHTTPClient(2 * time.Second)
+	defer domainClient.CloseIdleConnections()
+	domainClient.Transport.(*http.Transport).TLSClientConfig.ServerName = "admin.cdn.test"
+	if err = waitFor(ctx, 30*time.Second, func() error {
+		select {
+		case <-domains.exited:
+			return fmt.Errorf("domain API exited before readiness")
+		default:
+		}
+		request, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://localhost:"+domainPort+"/api/admin/v1/captcha", nil)
+		if err != nil {
+			return err
+		}
+		request.Host = "admin.cdn.test:" + domainPort
+		response, err := domainClient.Do(request)
+		if err != nil {
+			return err
+		}
+		defer func() { _ = response.Body.Close() }()
+		if response.StatusCode != http.StatusOK {
+			return fmt.Errorf("domain portal is not ready")
+		}
+		return nil
+	}); err != nil {
 		return err
 	}
 
@@ -544,8 +602,12 @@ func waitFrontend(ctx context.Context, process *child, url string, roots ...*x50
 // M0-05：先完成显式迁移，再启动 Redis 和应用。 / Migrate before starting Redis or the application.
 func (f *fixture) prepareDependencies(ctx context.Context, apiBinary string, backendEnv []string) (dependencies, error) {
 	fmt.Println("E2E: starting isolated PostgreSQL 17")
+	pgStorage := []string{"--tmpfs", "/var/lib/postgresql/data:rw,size=512m"}
+	if f.preserveDatabases {
+		pgStorage = []string{"--mount", "type=volume,source=cdn-go-e2e-" + f.runID + "-postgres-data,target=/var/lib/postgresql/data"}
+	}
 	postgres, err := f.container(ctx, "postgres", "5432", "postgres:17.11-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24",
-		[]string{"--tmpfs", "/var/lib/postgresql/data:rw,size=512m", "-e", "POSTGRES_DB=cdn_go_e2e", "-e", "POSTGRES_USER=e2e", "-e", "POSTGRES_PASSWORD=" + fakeDatabasePassword}, nil)
+		append(pgStorage, "-e", "POSTGRES_DB=cdn_go_e2e", "-e", "POSTGRES_USER=e2e", "-e", "POSTGRES_PASSWORD="+fakeDatabasePassword), nil)
 	if err != nil {
 		return dependencies{}, err
 	}
@@ -572,7 +634,13 @@ func (f *fixture) prepareDependencies(ctx context.Context, apiBinary string, bac
 		return dependencies{}, err
 	}
 	fmt.Println("E2E: migrations complete; starting isolated Redis 7.2")
-	deps.redis, err = f.container(ctx, "redis", "6379", "redis:7.2.16-alpine@sha256:29e8589c3f9ba699b5f7aa4b3c7733c58852a3626439e619aa0ee78de08c6ca0", nil, []string{"redis-server", "--save", "", "--appendonly", "no"})
+	var redisStorage []string
+	redisCommand := []string{"redis-server", "--save", "", "--appendonly", "no"}
+	if f.preserveDatabases {
+		redisStorage = []string{"--mount", "type=volume,source=cdn-go-e2e-" + f.runID + "-redis-data,target=/data"}
+		redisCommand = []string{"redis-server", "--appendonly", "yes"}
+	}
+	deps.redis, err = f.container(ctx, "redis", "6379", "redis:7.2.16-alpine@sha256:29e8589c3f9ba699b5f7aa4b3c7733c58852a3626439e619aa0ee78de08c6ca0", redisStorage, redisCommand)
 	if err != nil {
 		return dependencies{}, err
 	}
@@ -619,9 +687,23 @@ func (f *fixture) writeConfig(dir, dsn, redisAddress string) error {
 	return f.writeMasterConfig(dir, dsn, redisAddress, "127.0.0.1:7788", "127.0.0.1:7789")
 }
 
-func (f *fixture) writeMasterConfig(dir, dsn, redisAddress, restAddress, sseAddress string) error {
+func (f *fixture) writeMasterConfig(dir, dsn, redisAddress, restAddress, sseAddress string, domains ...string) error {
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return err
+	}
+	if err := f.prepareMasterTLS(); err != nil {
+		return err
+	}
+	redirect, err := unusedFixtureAddress()
+	if err != nil {
+		return err
+	}
+	communication, err := unusedFixtureAddress()
+	if err != nil {
+		return err
+	}
+	if restAddress == "127.0.0.1:7794" {
+		f.masterRedirectURL, f.masterCommunicationURL = "http://localhost:"+strings.Split(redirect, ":")[1], "https://127.0.0.1:"+strings.Split(communication, ":")[1]
 	}
 	storage := filepath.Join(f.temp, "files")
 	if err := os.MkdirAll(storage, 0700); err != nil {
@@ -687,7 +769,32 @@ logger:
 storage:
   root_dir: %q
 `, restAddress, sseAddress, redisAddress, dsn, redisAddress, fakeSigningKey, storage)
+	adminDomain, userDomain := "localhost", "localhost"
+	if len(domains) == 2 {
+		adminDomain, userDomain = domains[0], domains[1]
+	}
+	config += fmt.Sprintf(`portal:
+  admin_domain: %q
+  user_domain: %q
+  http_address: %q
+  tls_cert_file: %q
+  tls_key_file: %q
+  communication:
+    address: %q
+    ca_file: %q
+    cert_file: %q
+    key_file: %q
+`, adminDomain, userDomain, redirect, f.masterTLS.CertFile, f.masterTLS.KeyFile, communication, f.masterTLS.CAFile, f.masterTLS.CertFile, f.masterTLS.KeyFile)
 	return os.WriteFile(filepath.Join(dir, "fixture.yaml"), []byte(config), 0600)
+}
+
+func unusedFixtureAddress() (string, error) {
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		return "", err
+	}
+	address := listener.Addr().String()
+	return address, listener.Close()
 }
 
 func cleanEnvironment() []string {
@@ -761,6 +868,7 @@ func waitFor(ctx context.Context, timeout time.Duration, probe func() error) err
 }
 
 func (f *fixture) start(name, dir string, env []string, command string, args ...string) (*child, error) {
+	f.recordReviewService(name, dir, env, command, args)
 	cmd := exec.Command(command, args...)
 	cmd.Dir, cmd.Env = dir, env
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
@@ -835,7 +943,16 @@ func (f *fixture) cleanup() error {
 			errs = append(errs, err)
 		}
 	}
+	if f.preserveDatabases && f.temp != "" {
+		if err := f.saveReviewState(); err != nil {
+			errs = append(errs, err)
+		}
+		fmt.Fprintf(os.Stderr, "E2E: retained PostgreSQL/Redis and private reuse state: %s\n", f.temp)
+	}
 	for _, name := range f.containers {
+		if f.preserveDatabases {
+			continue
+		}
 		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 		label, err := output(ctx, "docker", "inspect", "--format", `{{index .Config.Labels "cdn-go.e2e.run"}}`, name)
 		if err == nil && label == f.runID {
@@ -848,6 +965,9 @@ func (f *fixture) cleanup() error {
 		cancel()
 	}
 	for _, path := range []string{f.runtime, f.temp, f.lock} {
+		if path == f.temp && f.preserveDatabases {
+			continue
+		}
 		if path != "" {
 			if err := os.RemoveAll(path); err != nil {
 				errs = append(errs, err)

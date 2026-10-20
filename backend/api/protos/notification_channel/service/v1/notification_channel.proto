@@ -111,7 +111,7 @@ message NotificationChannel {
   optional string webhook_url = 16 [
     json_name = "webhookUrl",
     (gnostic.openapi.v3.property) = { description: "Webhook 回调地址（仅 WEBHOOK 渠道）" }
-  ]; // Webhook 回调地址
+  ]; // 只写：URL 可能含令牌，查询仅返回 hasWebhookUrl 与末四位。
 
   // 密钥不回传：与 password 同一条约定，仅写入时接收
   optional bool has_webhook_secret = 17 [
@@ -143,6 +143,10 @@ message NotificationChannel {
   ]; // 备注
 
   optional uint32 created_by = 100 [json_name = "createdBy"];
+  optional string password_last_four = 22 [json_name = "passwordLastFour"];
+  optional string webhook_secret_last_four = 23 [json_name = "webhookSecretLastFour"];
+  optional bool has_webhook_url = 24 [json_name = "hasWebhookUrl"];
+  optional string webhook_url_last_four = 25 [json_name = "webhookUrlLastFour"];
   optional uint32 updated_by = 101 [json_name = "updatedBy"];
 
   optional google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];

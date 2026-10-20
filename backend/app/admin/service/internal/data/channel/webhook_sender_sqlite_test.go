@@ -188,8 +188,9 @@ func TestWebhookSenderSqlite_PrivateTargetIsBlockedBeforeDial(t *testing.T) {
 	require.Empty(t, e.records, "对端压根没收到请求才算拦住了")
 	require.True(t, errors.Is(err, ErrChannelNotConfigured),
 		"拨号前就拒绝 = 一次都没联系对端，台账该记 SKIPPED 而不是 FAILED")
-	require.Contains(t, err.Error(), "127.0.0.1")
-	require.Contains(t, err.Error(), EnvAllowPrivateWebhook, "报错要说出放行开关，否则本机联调无从下手")
+	require.ErrorIs(t, err, errBlockedTarget)
+	require.Contains(t, err.Error(), "WEBHOOK_TARGET_BLOCKED")
+	require.NotContains(t, err.Error(), srv.URL, "R-SEC-01: the URL may contain credentials")
 }
 
 // TestIsBlockedWebhookTarget 拦网表逐点验证。
@@ -226,7 +227,7 @@ func TestIsBlockedWebhookTarget(t *testing.T) {
 	}
 }
 
-// TestWebhookSenderSqlite_PeerErrorIsFailed 对端 5xx：拨过号了 → FAILED，且带响应片段。
+// TestWebhookSenderSqlite_PeerErrorIsFailed 对端 5xx：拨过号了 → FAILED，仅返回状态元数据。
 func TestWebhookSenderSqlite_PeerErrorIsFailed(t *testing.T) {
 	e := newWebhookSenderEnv(t, true)
 	srv := e.receiver(t, http.StatusInternalServerError, "downstream queue is full")
@@ -238,7 +239,8 @@ func TestWebhookSenderSqlite_PeerErrorIsFailed(t *testing.T) {
 	require.Equal(t, id, receipt.ChannelID, "FAILED 也要答得出走的哪条渠道配置")
 	require.False(t, errors.Is(err, ErrChannelNotConfigured), "发出去了但被拒：属投递失败")
 	require.Contains(t, err.Error(), "500")
-	require.Contains(t, err.Error(), "downstream queue is full")
+	require.NotContains(t, err.Error(), "downstream queue is full", "R-SEC-01: peer answers may reflect credentials")
+	require.Contains(t, err.Error(), "WEBHOOK_DELIVERY_FAILED")
 	require.Contains(t, err.Error(), "channel ["+itoa(id)+"]")
 }
 
@@ -452,7 +454,8 @@ func TestWebhookSenderSqlite_PeerRejectsWithin200IsFailed(t *testing.T) {
 		}
 
 		require.Error(t, err, c.name)
-		require.Contains(t, err.Error(), c.wantCause, c.name)
+		require.NotContains(t, err.Error(), c.wantCause, c.name)
+		require.Contains(t, err.Error(), "WEBHOOK_DELIVERY_FAILED", c.name)
 		require.Contains(t, err.Error(), "peer answered 200", c.name)
 		require.False(t, errors.Is(err, ErrChannelNotConfigured),
 			"%s：拨过号且被对端拒 = FAILED；记成 SKIPPED 的话重投策略与台账颜色都会错", c.name)

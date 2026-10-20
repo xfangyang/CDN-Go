@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cdn-go/pkg/crypto"
 	"context"
 	"errors"
 	"fmt"
@@ -10,7 +11,7 @@ import (
 )
 
 // Test-only existing identities in a disposable database; new registration uses real APIs.
-func seedMasterBrowserAccounts(ctx context.Context, dsn string) (err error) {
+func seedMasterBrowserAccounts(ctx context.Context, dsn string, keys *crypto.Keyring) (err error) {
 	connection, err := pgx.Connect(ctx, dsn)
 	if err != nil {
 		return err
@@ -87,8 +88,12 @@ func seedMasterBrowserAccounts(ctx context.Context, dsn string) (err error) {
 	}
 	for _, state := range []string{"PENDING", "RETRY", "SUCCEEDED"} {
 		key := "test-only-m205-" + strings.ToLower(state)
+		sealed, sealErr := keys.Seal("master:mail-outbox:"+key, []byte("TEST ONLY future payload, never executed"))
+		if sealErr != nil {
+			return sealErr
+		}
 		var id uint64
-		if err = tx.QueryRow(ctx, `INSERT INTO cdn_outbox(type,event_key,payload_ciphertext,status,attempts,next_attempt_at,last_error,revision,created_at,updated_at) VALUES ('MAIL',$1,'test-only-future-not-for-execution',$2,0,now()+interval '30 days','',1,now(),now()) RETURNING id`, key, state).Scan(&id); err != nil {
+		if err = tx.QueryRow(ctx, `INSERT INTO cdn_outbox(type,event_key,payload_ciphertext,status,attempts,next_attempt_at,last_error,revision,created_at,updated_at) VALUES ('MAIL',$1,$3,$2,0,now()+interval '30 days','',1,now(),now()) RETURNING id`, key, state, sealed).Scan(&id); err != nil {
 			return err
 		}
 		if _, err = tx.Exec(ctx, `INSERT INTO cdn_system_task(id,outbox_id,idempotency_key,name,type,resource_type,resource_id,depends_on,priority,created_at,updated_at) VALUES ($1,$1,$2,$3,'MAIL','test-only',$4,'[]',5,now(),now())`, id, key, "M2-05 Test-only "+state, fmt.Sprint(id)); err != nil {

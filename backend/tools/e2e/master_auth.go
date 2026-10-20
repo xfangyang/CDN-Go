@@ -2,9 +2,11 @@ package main
 
 import (
 	"bytes"
+	"cdn-go/internal/testtls"
 	keycrypto "cdn-go/pkg/crypto"
 	"context"
 	"crypto/rand"
+	"crypto/tls"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -27,17 +29,10 @@ type masterLoginResult struct {
 	MFA        string `json:"mfa_operation_id"`
 }
 
-func enableMasterFixtureTLS(configDir, tlsDir string) error {
-	path := filepath.Join(configDir, "fixture.yaml")
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		return err
-	}
-	tls := fmt.Sprintf("    timeout: 10s\n    tls:\n      file:\n        cert_path: %q\n        key_path: %q", filepath.Join(tlsDir, "test-only-cert.pem"), filepath.Join(tlsDir, "test-only-key.pem"))
-	return os.WriteFile(path, []byte(strings.Replace(string(raw), "    timeout: 10s", tls, 1)), 0600)
-}
-
 func (f *fixture) prepareMasterAuth(env []string) ([]string, error) {
+	if err := f.prepareMasterTLS(); err != nil {
+		return nil, err
+	}
 	key := make([]byte, 32)
 	if _, err := rand.Read(key); err != nil {
 		return nil, err
@@ -48,6 +43,16 @@ func (f *fixture) prepareMasterAuth(env []string) ([]string, error) {
 		return nil, keyErr
 	}
 	f.masterSecrets = keys
+	signingFile := filepath.Join(f.temp, "master-test-only-file-url.key")
+	signingRoot := make([]byte, 32)
+	if _, err := rand.Read(signingRoot); err != nil {
+		return nil, err
+	}
+	defer clear(signingRoot)
+	if err := os.WriteFile(signingFile, signingRoot, 0600); err != nil {
+		return nil, err
+	}
+	env = append(env, "CDN_MASTER_FILE_SIGNING_KEY_FILE="+signingFile)
 	raw, err := json.Marshal(map[string]any{"active": "test-only", "keys": map[string][]byte{"test-only": key}})
 	if err != nil {
 		return nil, err
@@ -71,7 +76,20 @@ func (f *fixture) prepareMasterAuth(env []string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	env = append(env, "CDN_MASTER_LICENSE_CA_FILE="+filepath.Join(f.temp, "license-tls", "test-only-cert.pem"))
+	licenseCA := filepath.Join(f.temp, "license-tls", "test-only-ca.pem")
+	masterPEM, err := os.ReadFile(f.masterTLS.CAFile)
+	if err != nil {
+		return nil, err
+	}
+	licensePEM, err := os.ReadFile(licenseCA)
+	if err != nil {
+		return nil, err
+	}
+	// Node API contexts need both independent local roots; Chromium pins the test-only leaf SPKI.
+	if err = os.WriteFile(filepath.Join(f.temp, "test-only-browser-ca.pem"), append(masterPEM, licensePEM...), 0600); err != nil {
+		return nil, err
+	}
+	env = append(env, "CDN_MASTER_LICENSE_CA_FILE="+licenseCA)
 	return append(append([]string{}, env...), "CDN_MASTER_KEYS_FILE="+path, "CDN_MASTER_INITIAL_ADMIN_FILE="+f.masterInitialFile), nil
 }
 
@@ -145,7 +163,7 @@ func (f *fixture) bootstrapMasterPassword(ctx context.Context, endpoint, redisAd
 	defer clear(pass)
 	cache := redis.NewClient(&redis.Options{Addr: redisAddress})
 	defer func() { err = errors.Join(err, cache.Close()) }()
-	client := &http.Client{Timeout: 5 * time.Second}
+	client := f.masterHTTPClient(5 * time.Second)
 	defer client.CloseIdleConnections()
 	result, status, err := masterLogin(ctx, client, cache, endpoint, "admin", "admin", strings.TrimSpace(string(pass)))
 	if err != nil {
@@ -166,4 +184,20 @@ func (f *fixture) bootstrapMasterPassword(ctx context.Context, endpoint, redisAd
 		return fmt.Errorf("master initial-password completion HTTP %d", status)
 	}
 	return nil
+}
+
+func (f *fixture) prepareMasterTLS() error {
+	if f.masterTLS.Roots != nil {
+		return nil
+	}
+	material, err := testtls.Write(filepath.Join(f.temp, "master-tls"), "localhost", "admin.cdn.test", "user.cdn.test", "foreign.cdn.test")
+	if err != nil {
+		return err
+	}
+	f.masterTLS = material
+	return nil
+}
+
+func (f *fixture) masterHTTPClient(timeout time.Duration) *http.Client {
+	return &http.Client{Timeout: timeout, Transport: &http.Transport{TLSClientConfig: &tls.Config{RootCAs: f.masterTLS.Roots, MinVersion: tls.VersionTLS12}}}
 }

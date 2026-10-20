@@ -1,5 +1,6 @@
 {
   "settings": "System settings",
+  "portalDomainsHint": "Portal domains are managed in local configuration. Prepare a matching certificate, update the configuration, and restart the API service to change them.",
   "announcements": "Announcements",
   "messages": "Customer messages",
   "notifications": "Notification tasks",

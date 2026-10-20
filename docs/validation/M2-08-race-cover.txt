@@ -1,0 +1,5 @@
+ok  	cdn-go/pkg/crypto	(cached)	coverage: 90.5% of statements
+ok  	cdn-go/pkg/appconfig	(cached)	coverage: 55.6% of statements
+ok  	cdn-go/pkg/oss	(cached)	coverage: 88.7% of statements
+ok  	cdn-go/app/admin/service/internal/biz	(cached)	coverage: 88.5% of statements
+ok  	cdn-go/app/admin/service/internal/server	4.074s	coverage: 75.4% of statements

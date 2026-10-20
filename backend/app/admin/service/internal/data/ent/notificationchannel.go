@@ -51,7 +51,7 @@ type NotificationChannel struct {
 	// 加密方式
 	SMTPTLS *notificationchannel.SMTPTLS `json:"smtp_tls,omitempty"`
 	// Webhook 回调地址（仅 WEBHOOK 渠道）
-	WebhookURL *string `json:"webhook_url,omitempty"`
+	WebhookURL *string `json:"-"`
 	// Webhook 签名密钥（EncryptIfNeeded 加密存储，仅 WEBHOOK 渠道）
 	WebhookSecret *string `json:"-"`
 	// Webhook 出站风格（签名位置/算法与应答判据，仅 WEBHOOK 渠道）
@@ -340,10 +340,7 @@ func (_m *NotificationChannel) String() string {
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
-	if v := _m.WebhookURL; v != nil {
-		builder.WriteString("webhook_url=")
-		builder.WriteString(*v)
-	}
+	builder.WriteString("webhook_url=<sensitive>")
 	builder.WriteString(", ")
 	builder.WriteString("webhook_secret=<sensitive>")
 	builder.WriteString(", ")

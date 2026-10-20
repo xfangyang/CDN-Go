@@ -374,17 +374,17 @@ func TestNotificationChannelServiceSqlite_SendTestEmailBranches(t *testing.T) {
 	// 三条真正走到发送的分支：每次各留一条台账（入参守卫的三次不会）。
 	_, err = svc.SendTestEmail(opCtx, &notificationChannelV1.SendTestEmailRequest{Id: disabled.GetId(), Recipient: "a@b.test"})
 	require.Error(t, err, "停用渠道应被拒绝")
-	require.Contains(t, err.Error(), "is disabled",
-		"渠道校验已内移到 EmailSender，报错原文必须仍然透到配置页——管理员看得懂才知道去启用")
+	require.Contains(t, err.Error(), "SMTP_CONFIGURATION_INVALID",
+		"R-SEC-01: 配置失败保留稳定分类，不回显可能带凭据的底层错误")
 
 	// 启用但没配 SMTP 主机/端口：SendMail 拨号前快速失败，不触网。
 	_, err = svc.SendTestEmail(opCtx, &notificationChannelV1.SendTestEmailRequest{Id: noHost.GetId(), Recipient: "a@b.test"})
 	require.Error(t, err, "未配置 SMTP 主机/端口的发送应快速失败（不触网）")
-	require.Contains(t, err.Error(), "smtp host/port is not configured")
+	require.Contains(t, err.Error(), "SMTP_DELIVERY_FAILED")
 
 	_, err = svc.SendTestEmail(opCtx, &notificationChannelV1.SendTestEmailRequest{Id: webhook.GetId(), Recipient: "a@b.test"})
 	require.Error(t, err, "WEBHOOK 渠道应被类型守卫拒绝（Type 回填修复后仅 EMAIL 守卫生效）")
-	require.Contains(t, err.Error(), "is not an EMAIL channel")
+	require.Contains(t, err.Error(), "SMTP_CONFIGURATION_INVALID")
 
 	// 台账归类：渠道本身用不了（停用/类型不对）＝一条都没尝试发 → SKIPPED；
 	// 拿得到账号、SMTP 报的错 → FAILED。两者混成一个状态，配置页就再也分不出
@@ -404,9 +404,9 @@ func TestNotificationChannelServiceSqlite_SendTestEmailBranches(t *testing.T) {
 	}
 
 	require.Equal(t, notificationdelivery.StatusSkipped,
-		statusByError["no enabled notification channel configured: channel ["+itoa(disabled.GetId())+"] is disabled"])
+		statusByError["email channel ["+itoa(disabled.GetId())+"] SMTP_CONFIGURATION_INVALID"])
 	require.Equal(t, notificationdelivery.StatusSkipped,
-		statusByError["no enabled notification channel configured: channel ["+itoa(webhook.GetId())+"] is not an EMAIL channel"])
+		statusByError["email channel ["+itoa(webhook.GetId())+"] SMTP_CONFIGURATION_INVALID"])
 	require.Equal(t, notificationdelivery.StatusFailed,
-		statusByError["send mail via channel ["+itoa(noHost.GetId())+"] failed: smtp host/port is not configured"])
+		statusByError["email channel ["+itoa(noHost.GetId())+"] SMTP_DELIVERY_FAILED"])
 }

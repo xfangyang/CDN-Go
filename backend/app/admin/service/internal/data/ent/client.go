@@ -63,6 +63,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/rolemetadata"
 	"cdn-go/app/admin/service/internal/data/ent/roleorgunit"
 	"cdn-go/app/admin/service/internal/data/ent/rolepermission"
+	"cdn-go/app/admin/service/internal/data/ent/secretrotation"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/app/admin/service/internal/data/ent/tenant"
@@ -191,6 +192,8 @@ type Client struct {
 	RoleOrgUnit *RoleOrgUnitClient
 	// RolePermission is the client for interacting with the RolePermission builders.
 	RolePermission *RolePermissionClient
+	// SecretRotation is the client for interacting with the SecretRotation builders.
+	SecretRotation *SecretRotationClient
 	// SysConfig is the client for interacting with the SysConfig builders.
 	SysConfig *SysConfigClient
 	// SystemTask is the client for interacting with the SystemTask builders.
@@ -274,6 +277,7 @@ func (c *Client) init() {
 	c.RoleMetadata = NewRoleMetadataClient(c.config)
 	c.RoleOrgUnit = NewRoleOrgUnitClient(c.config)
 	c.RolePermission = NewRolePermissionClient(c.config)
+	c.SecretRotation = NewSecretRotationClient(c.config)
 	c.SysConfig = NewSysConfigClient(c.config)
 	c.SystemTask = NewSystemTaskClient(c.config)
 	c.Tenant = NewTenantClient(c.config)
@@ -428,6 +432,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		RoleMetadata:             NewRoleMetadataClient(cfg),
 		RoleOrgUnit:              NewRoleOrgUnitClient(cfg),
 		RolePermission:           NewRolePermissionClient(cfg),
+		SecretRotation:           NewSecretRotationClient(cfg),
 		SysConfig:                NewSysConfigClient(cfg),
 		SystemTask:               NewSystemTaskClient(cfg),
 		Tenant:                   NewTenantClient(cfg),
@@ -509,6 +514,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		RoleMetadata:             NewRoleMetadataClient(cfg),
 		RoleOrgUnit:              NewRoleOrgUnitClient(cfg),
 		RolePermission:           NewRolePermissionClient(cfg),
+		SecretRotation:           NewSecretRotationClient(cfg),
 		SysConfig:                NewSysConfigClient(cfg),
 		SystemTask:               NewSystemTaskClient(cfg),
 		Tenant:                   NewTenantClient(cfg),
@@ -560,9 +566,9 @@ func (c *Client) Use(hooks ...Hook) {
 		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
 		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
 		c.Position, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
-		c.RolePermission, c.SysConfig, c.SystemTask, c.Tenant, c.User,
-		c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition,
-		c.UserRole,
+		c.RolePermission, c.SecretRotation, c.SysConfig, c.SystemTask, c.Tenant,
+		c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit,
+		c.UserPosition, c.UserRole,
 	} {
 		n.Use(hooks...)
 	}
@@ -584,9 +590,9 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
 		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
 		c.Position, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
-		c.RolePermission, c.SysConfig, c.SystemTask, c.Tenant, c.User,
-		c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition,
-		c.UserRole,
+		c.RolePermission, c.SecretRotation, c.SysConfig, c.SystemTask, c.Tenant,
+		c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit,
+		c.UserPosition, c.UserRole,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -699,6 +705,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.RoleOrgUnit.mutate(ctx, m)
 	case *RolePermissionMutation:
 		return c.RolePermission.mutate(ctx, m)
+	case *SecretRotationMutation:
+		return c.SecretRotation.mutate(ctx, m)
 	case *SysConfigMutation:
 		return c.SysConfig.mutate(ctx, m)
 	case *SystemTaskMutation:
@@ -7906,6 +7914,139 @@ func (c *RolePermissionClient) mutate(ctx context.Context, m *RolePermissionMuta
 	}
 }
 
+// SecretRotationClient is a client for the SecretRotation schema.
+type SecretRotationClient struct {
+	config
+}
+
+// NewSecretRotationClient returns a client for the SecretRotation from the given config.
+func NewSecretRotationClient(c config) *SecretRotationClient {
+	return &SecretRotationClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `secretrotation.Hooks(f(g(h())))`.
+func (c *SecretRotationClient) Use(hooks ...Hook) {
+	c.hooks.SecretRotation = append(c.hooks.SecretRotation, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `secretrotation.Intercept(f(g(h())))`.
+func (c *SecretRotationClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SecretRotation = append(c.inters.SecretRotation, interceptors...)
+}
+
+// Create returns a builder for creating a SecretRotation entity.
+func (c *SecretRotationClient) Create() *SecretRotationCreate {
+	mutation := newSecretRotationMutation(c.config, OpCreate)
+	return &SecretRotationCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SecretRotation entities.
+func (c *SecretRotationClient) CreateBulk(builders ...*SecretRotationCreate) *SecretRotationCreateBulk {
+	return &SecretRotationCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SecretRotationClient) MapCreateBulk(slice any, setFunc func(*SecretRotationCreate, int)) *SecretRotationCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SecretRotationCreateBulk{err: fmt.Errorf("calling to SecretRotationClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SecretRotationCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SecretRotationCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SecretRotation.
+func (c *SecretRotationClient) Update() *SecretRotationUpdate {
+	mutation := newSecretRotationMutation(c.config, OpUpdate)
+	return &SecretRotationUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SecretRotationClient) UpdateOne(_m *SecretRotation) *SecretRotationUpdateOne {
+	mutation := newSecretRotationMutation(c.config, OpUpdateOne, withSecretRotation(_m))
+	return &SecretRotationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SecretRotationClient) UpdateOneID(id uint64) *SecretRotationUpdateOne {
+	mutation := newSecretRotationMutation(c.config, OpUpdateOne, withSecretRotationID(id))
+	return &SecretRotationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SecretRotation.
+func (c *SecretRotationClient) Delete() *SecretRotationDelete {
+	mutation := newSecretRotationMutation(c.config, OpDelete)
+	return &SecretRotationDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SecretRotationClient) DeleteOne(_m *SecretRotation) *SecretRotationDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SecretRotationClient) DeleteOneID(id uint64) *SecretRotationDeleteOne {
+	builder := c.Delete().Where(secretrotation.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &SecretRotationDeleteOne{builder}
+}
+
+// Query returns a query builder for SecretRotation.
+func (c *SecretRotationClient) Query() *SecretRotationQuery {
+	return &SecretRotationQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSecretRotation},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SecretRotation entity by its id.
+func (c *SecretRotationClient) Get(ctx context.Context, id uint64) (*SecretRotation, error) {
+	return c.Query().Where(secretrotation.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SecretRotationClient) GetX(ctx context.Context, id uint64) *SecretRotation {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *SecretRotationClient) Hooks() []Hook {
+	return c.hooks.SecretRotation
+}
+
+// Interceptors returns the client interceptors.
+func (c *SecretRotationClient) Interceptors() []Interceptor {
+	return c.inters.SecretRotation
+}
+
+func (c *SecretRotationClient) mutate(ctx context.Context, m *SecretRotationMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SecretRotationCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SecretRotationUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SecretRotationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SecretRotationDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown SecretRotation mutation op: %q", m.Op())
+	}
+}
+
 // SysConfigClient is a client for the SysConfig schema.
 type SysConfigClient struct {
 	config
@@ -9288,8 +9429,8 @@ type (
 		PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
 		Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission,
-		SysConfig, SystemTask, Tenant, User, UserCredential, UserGroup, UserMfaFactor,
-		UserOrgUnit, UserPosition, UserRole []ent.Hook
+		SecretRotation, SysConfig, SystemTask, Tenant, User, UserCredential, UserGroup,
+		UserMfaFactor, UserOrgUnit, UserPosition, UserRole []ent.Hook
 	}
 	inters struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, CDNMessage,
@@ -9303,8 +9444,8 @@ type (
 		PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
 		Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission,
-		SysConfig, SystemTask, Tenant, User, UserCredential, UserGroup, UserMfaFactor,
-		UserOrgUnit, UserPosition, UserRole []ent.Interceptor
+		SecretRotation, SysConfig, SystemTask, Tenant, User, UserCredential, UserGroup,
+		UserMfaFactor, UserOrgUnit, UserPosition, UserRole []ent.Interceptor
 	}
 )
 

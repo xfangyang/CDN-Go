@@ -40,3 +40,18 @@ func TestM202SecurityOperationsHideRequestBodies_U026(t *testing.T) {
 func TestM204SystemSettingsSecretsOmitBodies(t *testing.T) {
 	require.True(t, securityOperation("/cdn.admin.service.v1.SettingService/UpdateSection"))
 }
+
+func TestM208_R_SEC_01_NotificationCredentialBodiesAreOmitted(t *testing.T) {
+	for _, operation := range []string{
+		"/admin.service.v1.NotificationChannelService/CreateNotificationChannel",
+		"/admin.service.v1.NotificationChannelService/UpdateNotificationChannel",
+		"/admin.service.v1.NotificationChannelService/SendTestEmail",
+		"/admin.service.v1.NotificationRuleService/TestDispatchNotification",
+		"/admin.service.v1.NotificationService/SendNotification",
+	} {
+		env := newAuditServer(t)
+		env.fire("POST", "/case/42", map[string]string{"Content-Type": "application/json", "X-Test-Operation": operation}, `{"webhookUrl":"https://hooks.example.invalid?key=TEST-ONLY-credential","webhookSecret":"TEST-ONLY-credential","password":"TEST-ONLY-credential"}`, "")
+		require.Len(t, env.capture.api, 1)
+		require.Equal(t, hiddenSecurityRequest{}.Redact(), env.capture.api[0].GetRequestBody())
+	}
+}

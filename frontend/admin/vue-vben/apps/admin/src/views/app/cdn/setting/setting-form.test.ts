@@ -3,6 +3,25 @@ import { describe, expect, it } from 'vitest';
 import { changedSystemValues, systemFormValues } from './setting-form';
 
 describe('m2-04 setting fields', () => {
+  it('m2-08 U-029 only submits editable site fields even when readonly domains are tampered', () => {
+    expect(
+      changedSystemValues(
+        'site',
+        {
+          adminDomain: 'tampered.cdn.test',
+          userDomain: 'tampered-user.cdn.test',
+          name: 'TEST ONLY new site name',
+          timeZone: 'Asia/Shanghai',
+        },
+        {
+          adminDomain: 'admin.cdn.test',
+          userDomain: 'user.cdn.test',
+          name: 'TEST ONLY old site name',
+          timeZone: 'UTC',
+        },
+      ),
+    ).toEqual({ name: 'TEST ONLY new site name', timeZone: 'Asia/Shanghai' });
+  });
   it('only submits dirty approved fields and excludes returned secret metadata', () => {
     expect(
       changedSystemValues(

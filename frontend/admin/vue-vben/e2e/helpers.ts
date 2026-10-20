@@ -12,6 +12,11 @@ interface Runtime {
   captchaPrefix: string;
   licenseURL: string;
   masterActivationCode: string;
+  masterCAFile: string;
+  masterCommunicationURL: string;
+  masterDomainAdminURL: string;
+  masterDomainUserURL: string;
+  masterHTTPURL: string;
   masterSMTPAddress: string;
   password: string;
   postgresContainer: string;

@@ -78,9 +78,9 @@ func TestEmailSenderSqlite_AutoPickNamesRealChannel(t *testing.T) {
 	// 缺了它，"这条失败的邮件走的哪条 SMTP"就只能去 last_error 的文本里找。
 	require.NotNil(t, receipt)
 	require.Equal(t, id, receipt.ChannelID)
-	require.Contains(t, err.Error(), "send mail via channel ["+itoa(id)+"] failed",
+	require.Contains(t, err.Error(), "email channel ["+itoa(id)+"] SMTP_DELIVERY_FAILED",
 		"错误文本要指回真正用的那条渠道配置")
-	require.Contains(t, err.Error(), "smtp host/port is not configured")
+	require.NotContains(t, err.Error(), "smtp host/port is not configured", "R-SEC-01: raw SMTP replies never cross the sender boundary")
 	require.False(t, errors.Is(err, ErrChannelNotConfigured),
 		"已拿到账号只是 host 没填：属投递失败，不该被归成 SKIPPED")
 }

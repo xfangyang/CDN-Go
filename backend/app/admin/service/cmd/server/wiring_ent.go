@@ -31,5 +31,10 @@ func newInfrastructure(ctx *bootstrap.Context) (*infrastructure, func(), error) 
 		closeEnt()
 		return nil, nil, err
 	}
+	if err = data.NewSecretRotationRepo(entClient.Client(), redisClient, "postgres").ValidateStoredSecrets(ctx.Context(), secrets); err != nil {
+		closeRedis()
+		closeEnt()
+		return nil, nil, err
+	}
 	return &infrastructure{ent: entClient, redis: redisClient, secrets: secrets}, func() { closeRedis(); closeEnt() }, nil
 }

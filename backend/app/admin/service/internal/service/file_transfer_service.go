@@ -239,7 +239,13 @@ func (s *FileTransferService) ServeImageHandler(w http.ResponseWriter, r *http.R
 	if q.Get("path") == "" || q.Get("expires") == "" || q.Get("sig") == "" {
 		return apicontract.InvalidArgument("缺少文件签名参数")
 	}
-	bucket, key, verifyErr := oss.VerifySignedPath(q.Get("path"), q.Get("expires"), q.Get("sig"))
+	verifier, ok := s.mc.(interface {
+		VerifySignedPath(string, string, string) (string, string, error)
+	})
+	if !ok {
+		return kerrors.InternalServer("INTERNAL_SERVER_ERROR", "文件签名验证不可用")
+	}
+	bucket, key, verifyErr := verifier.VerifySignedPath(q.Get("path"), q.Get("expires"), q.Get("sig"))
 	if verifyErr != nil {
 		return kerrors.Forbidden("FORBIDDEN", "文件链接无效或已过期").WithCause(verifyErr)
 	}

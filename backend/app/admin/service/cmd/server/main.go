@@ -9,7 +9,6 @@ import (
 
 	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
-	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 	//_ "github.com/tx7do/kratos-bootstrap/config/consul"
 	//_ "github.com/tx7do/kratos-bootstrap/config/etcd"
 	//_ "github.com/tx7do/kratos-bootstrap/config/kubernetes"
@@ -36,7 +35,6 @@ import (
 
 	cdnConf "cdn-go/api/gen/go/cdn/conf/v1"
 	"cdn-go/pkg/appconfig"
-	appCrypto "cdn-go/pkg/crypto"
 	"cdn-go/pkg/serviceid"
 	"github.com/spf13/cobra"
 )
@@ -69,19 +67,8 @@ func runApp() error {
 	ctx.RegisterCustomConfig("storage", &cdnConf.StorageConfig{})
 	ctx.RegisterCustomConfig("diagnostics", &cdnConf.DiagnosticsConfig{})
 	ctx.RegisterCustomConfig("license", &cdnConf.MasterLicenseConfig{})
-	return bootstrap.RunApp(ctx, initApp, registerMigrationCommand, func(root *cobra.Command) { appconfig.RegisterRuntimeCommands(root, ctx) })
-}
-
-// initGlobalEncryptorFromEnv 从环境变量读取加密密钥并初始化全局加密器。
-func initGlobalEncryptorFromEnv() {
-	key := os.Getenv("CDN_GO_CRYPTO_KEY")
-	if key == "" {
-		bLogger.GetLogger().Warn(context.Background(), "CDN_GO_CRYPTO_KEY not set, global encryption disabled (payloads stored in plaintext)")
-		return
-	}
-	if err := appCrypto.InitGlobalEncryptor(key, true); err != nil {
-		bLogger.GetLogger().Error(context.Background(), fmt.Sprintf("init global encryptor failed, encryption disabled: %v", err))
-	}
+	ctx.RegisterCustomConfig("portal", &cdnConf.MasterPortalConfig{})
+	return bootstrap.RunApp(ctx, initApp, registerMigrationCommand, registerKeyCommands, func(root *cobra.Command) { appconfig.RegisterRuntimeCommands(root, ctx) })
 }
 
 func main() {

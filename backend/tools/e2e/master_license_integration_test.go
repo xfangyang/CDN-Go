@@ -40,7 +40,7 @@ func TestM206RuntimeLicenseCrossProcess_R_LIC_03_05(t *testing.T) {
 	require.NoError(t, err)
 	api, err := f.start("M2-06 master api", f.binaryDir, env, binary, "api", "--conf", deps.configDir)
 	require.NoError(t, err)
-	require.NoError(t, waitFrontend(ctx, api, apiURL+"/api/admin/v1/captcha"))
+	require.NoError(t, waitFrontend(ctx, api, apiURL+"/api/admin/v1/captcha", f.masterTLS.Roots))
 	require.NoError(t, f.bootstrapMasterPassword(ctx, apiURL, deps.redisAddr))
 	require.NoError(t, f.seedMasterLicense(ctx, deps.dsn))
 	require.NoError(t, f.startProductionProcesses(ctx, deps, env))
@@ -52,7 +52,7 @@ func TestM206RuntimeLicenseCrossProcess_R_LIC_03_05(t *testing.T) {
 	defer func() { require.NoError(t, center.Close(context.Background())) }()
 	cache := redis.NewClient(&redis.Options{Addr: deps.redisAddr})
 	defer func() { require.NoError(t, cache.Close()) }()
-	client := &http.Client{Timeout: 5 * time.Second}
+	client := f.masterHTTPClient(5 * time.Second)
 	defer client.CloseIdleConnections()
 	token, _ := runtimeLogin(t, ctx, client, cache, apiURL)
 	headers := http.Header{"Authorization": {"Bearer " + token}}

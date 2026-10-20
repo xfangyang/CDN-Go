@@ -166,8 +166,7 @@ test('M2-06 real suspension blocks existing modules and uploads; queries, securi
     });
     expect(security.status()).toBe(200);
     const userContext = await browser.newContext({
-      baseURL: 'https://127.0.0.1:7794/',
-      ignoreHTTPSErrors: true,
+      baseURL: 'https://localhost:7794/',
     });
     try {
       const userPage = await userContext.newPage();

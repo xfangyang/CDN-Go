@@ -11,7 +11,7 @@ export default defineConfig(async () => ({
       proxy: {
         '/api': {
           changeOrigin: true,
-          target: process.env.CDN_E2E_MASTER_API || 'http://127.0.0.1:7788',
+          target: process.env.CDN_E2E_MASTER_API || 'https://localhost:443',
         },
       },
       strictPort: true,

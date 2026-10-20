@@ -57,7 +57,11 @@ func NewFileStore(ctx *bootstrap.Context) (oss.Store, func(), error) {
 			rootDir = cfg.GetStorage().GetRootDir()
 		}
 	}
-	store, err := oss.NewLocalStore(rootDir)
+	signer, err := appconfig.MasterFileURLSigner()
+	if err != nil {
+		return nil, nil, err
+	}
+	store, err := oss.NewLocalStore(rootDir, signer)
 	if err != nil {
 		return nil, nil, err
 	}

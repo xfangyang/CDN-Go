@@ -14,6 +14,7 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   forbidOnly: true,
   fullyParallel: false,
+  globalSetup: './e2e/trusted-master.ts',
   outputDir: '.cache/m0-02/results',
   projects: [
     {
@@ -26,11 +27,11 @@ export default defineConfig({
         '**/m2-tasks.spec.ts',
         '**/m2-license.spec.ts',
         '**/m2-portals.spec.ts',
+        '**/m2-security.spec.ts',
       ],
       use: {
         ...devices['Desktop Chrome'],
-        baseURL: 'https://127.0.0.1:7794/',
-        ignoreHTTPSErrors: true,
+        baseURL: 'https://localhost:7794/',
       },
     },
     {
@@ -49,7 +50,6 @@ export default defineConfig({
         // Keep browser download authorization separate from the real master's loopback binding.
         // Only this isolated fixture trusts loopback proxy headers; individual source-IP cases override it.
         extraHTTPHeaders: { 'X-Forwarded-For': '192.0.2.201' },
-        ignoreHTTPSErrors: true,
       },
     },
     {
@@ -72,7 +72,7 @@ export default defineConfig({
       testMatch: [...adminTests, '**/m0-08-notification-rule.spec.ts'],
       use: {
         ...devices['Desktop Chrome'],
-        baseURL: 'http://127.0.0.1:7788/admin/',
+        baseURL: 'https://localhost:7788/admin/',
       },
     },
     {
@@ -80,8 +80,7 @@ export default defineConfig({
       testMatch: '**/m0-08-embedded.spec.ts',
       use: {
         ...devices['Desktop Chrome'],
-        baseURL: 'http://127.0.0.1:7788/',
-        ignoreHTTPSErrors: true,
+        baseURL: 'https://localhost:7788/',
       },
     },
   ],
@@ -90,6 +89,18 @@ export default defineConfig({
   testDir: './e2e',
   timeout: 60_000,
   use: {
+    // Pin only the disposable M2-08 fixture leaf; general TLS verification stays enabled.
+    launchOptions: {
+      args: [
+        '--ignore-certificate-errors-spki-list=h2xDEZQ0EiVulmTfHANSLfxvt4UO0MjZKBH0aGclo8Y=',
+        '--host-resolver-rules=MAP *.cdn.test 127.0.0.1',
+      ],
+    },
+    // Override system PAC/proxies for this entirely local fixture, including .test DNS mapping.
+    proxy: {
+      bypass: 'localhost,127.0.0.1,[::1],.cdn.test',
+      server: 'http://127.0.0.1:9',
+    },
     screenshot: 'off',
     trace: 'off',
     video: 'off',

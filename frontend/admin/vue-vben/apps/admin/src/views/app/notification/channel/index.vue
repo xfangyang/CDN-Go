@@ -18,6 +18,7 @@ import {
   useUpdateNotificationChannel,
 } from '#/api';
 import TableExportButton from '#/components/TableExportButton.vue';
+import { safeCdnRequestError } from '#/utils/request-error';
 
 const { mutateAsync: createChannel } = useCreateNotificationChannel();
 const { mutateAsync: updateChannel } = useUpdateNotificationChannel();
@@ -97,7 +98,7 @@ const gridOptions: VxeGridProps<NotificationChannel> = {
       title: $t('page.notificationChannel.webhookUrl'),
       field: 'webhookUrl',
       minWidth: 200,
-      showOverflow: 'tooltip',
+      slots: { default: 'webhookUrl' },
     },
     {
       title: $t('page.notificationChannel.webhookSignStyle'),
@@ -260,7 +261,7 @@ function openEdit(row: NotificationChannel) {
     password: '',
     smtpFrom: row.smtpFrom || '',
     smtpTls: row.smtpTls || 'START_TLS',
-    webhookUrl: row.webhookUrl || '',
+    webhookUrl: '',
     webhookSignStyle: row.webhookSignStyle || 'CUSTOM',
     webhookPayloadTemplate: row.webhookPayloadTemplate || '',
     webhookSecret: '',
@@ -282,7 +283,8 @@ function buildChannelData(): Record<string, any> {
     remark: form.remark,
   };
   if (form.type === 'WEBHOOK') {
-    data.webhookUrl = form.webhookUrl;
+    if (editMode.value === 'create' || form.webhookUrl)
+      data.webhookUrl = form.webhookUrl;
     data.webhookSignStyle = form.webhookSignStyle;
     data.webhookPayloadTemplate = form.webhookPayloadTemplate;
   } else {
@@ -326,16 +328,14 @@ async function handleSave() {
         data,
         password,
         webhookSecret,
-        updateMask:
-          'name,type,smtpHost,smtpPort,smtpUsername,smtpFrom,smtpTls,webhookUrl,webhookSignStyle,webhookPayloadTemplate,enabled,remark',
+        updateMask: Object.keys(data).join(','),
       });
       message.success($t('page.notificationChannel.updateSuccess'));
     }
     editOpen.value = false;
     await gridApi.reload();
   } catch (error: any) {
-    // 不吞错：原始错误对象进控制台，翻译文案只给人看
-    console.error('[notification-channel] save failed', error);
+    console.error(safeCdnRequestError(error));
     message.error(error?.message || $t('page.notificationChannel.saveFailed'));
   } finally {
     editSaving.value = false;
@@ -349,7 +349,7 @@ async function handleDelete(row: NotificationChannel) {
     notification.success({ message: $t('ui.notification.delete_success') });
     await gridApi.reload();
   } catch (error: any) {
-    console.error('[notification-channel] delete failed', error);
+    console.error(safeCdnRequestError(error));
     notification.error({
       message: error?.message || $t('ui.notification.delete_failed'),
     });
@@ -367,7 +367,7 @@ async function handleToggleEnabled(row: NotificationChannel) {
     notification.success({ message: $t('ui.notification.update_success') });
     await gridApi.reload();
   } catch (error: any) {
-    console.error('[notification-channel] toggle enabled failed', error);
+    console.error(safeCdnRequestError(error));
     notification.error({
       message: error?.message || $t('ui.notification.update_failed'),
     });
@@ -399,7 +399,7 @@ async function handleTestSend() {
     });
     testOpen.value = false;
   } catch (error: any) {
-    console.error('[notification-channel] test send failed', error);
+    console.error(safeCdnRequestError(error));
     notification.error({
       message: error?.message || $t('page.notificationChannel.testSendFailed'),
     });
@@ -411,7 +411,10 @@ async function handleTestSend() {
 
 <template>
   <Page auto-content-height>
-    <Grid :table-title="$t('page.notificationChannel.moduleName')">
+    <Grid
+      :table-title="$t('page.notificationChannel.moduleName')"
+      data-testid="notification-channel-grid"
+    >
       <template #toolbar-tools>
         <a-button type="primary" class="mr-2" @click="openCreate">
           {{ $t('page.notificationChannel.create') }}
@@ -429,6 +432,14 @@ async function handleTestSend() {
         <template v-else>-</template>
       </template>
       <template #tls="{ row }">{{ tlsLabel(row.smtpTls) }}</template>
+      <template #webhookUrl="{ row }">
+        <template v-if="row.hasWebhookUrl">
+          {{ $t('page.notificationChannel.passwordSet') }} ····{{
+            row.webhookUrlLastFour
+          }}
+        </template>
+        <template v-else>-</template>
+      </template>
       <template #signStyle="{ row }">
         <a-tag v-if="row.type === 'WEBHOOK'">{{ signStyleLabel(row) }}</a-tag>
         <template v-else>-</template>
@@ -436,6 +447,7 @@ async function handleTestSend() {
       <template #hasPassword="{ row }">
         <a-tag v-if="row.hasPassword" color="success">
           {{ $t('page.notificationChannel.passwordSet') }}
+          ····{{ row.passwordLastFour }}
         </a-tag>
         <a-tag v-else>
           {{ $t('page.notificationChannel.passwordNotSet') }}
@@ -444,6 +456,7 @@ async function handleTestSend() {
       <template #hasWebhookSecret="{ row }">
         <a-tag v-if="row.hasWebhookSecret" color="success">
           {{ $t('page.notificationChannel.passwordSet') }}
+          ····{{ row.webhookSecretLastFour }}
         </a-tag>
         <a-tag v-else>
           {{ $t('page.notificationChannel.passwordNotSet') }}
@@ -457,7 +470,12 @@ async function handleTestSend() {
         />
       </template>
       <template #action="{ row }">
-        <a-button type="link" size="small" @click.stop="openEdit(row)">
+        <a-button
+          type="link"
+          size="small"
+          data-testid="channel-edit"
+          @click.stop="openEdit(row)"
+        >
           {{ $t('common.edit') }}
         </a-button>
         <!-- 测试邮件仅适用于 EMAIL 渠道：接口预检并提交任务，后台完成 SMTP 投递后写入投递记录。
@@ -521,6 +539,7 @@ async function handleTestSend() {
           >
             <a-input
               v-model:value="form.webhookUrl"
+              data-testid="channel-webhook-url"
               placeholder="https://example.com/hooks/notification"
             />
           </a-form-item>
@@ -569,6 +588,7 @@ async function handleTestSend() {
           >
             <a-input-password
               v-model:value="form.webhookSecret"
+              data-testid="channel-webhook-secret"
               :placeholder="
                 editMode === 'edit'
                   ? $t('page.notificationChannel.webhookSecretKeepHint')
@@ -632,7 +652,11 @@ async function handleTestSend() {
           <a-switch v-model:checked="form.enabled" />
         </a-form-item>
         <a-form-item :label="$t('page.notificationChannel.remark')">
-          <a-textarea v-model:value="form.remark" :rows="2" />
+          <a-textarea
+            v-model:value="form.remark"
+            :rows="2"
+            data-testid="channel-remark"
+          />
         </a-form-item>
       </a-form>
     </a-modal>

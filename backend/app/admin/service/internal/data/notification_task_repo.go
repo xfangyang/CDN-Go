@@ -265,6 +265,12 @@ func (r *SystemRepo) QueueLegacyNotification(ctx context.Context, req *legacy.Se
 	err := r.transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
 		key := rand.Text()
 		target := biz.MaskNotificationTarget(req.GetTarget())
+		if ch == legacy.Channel_WEBHOOK {
+			target = "****"
+			if len(req.GetTarget()) > 4 {
+				target += req.GetTarget()[len(req.GetTarget())-4:]
+			}
+		}
 		if ch == legacy.Channel_INTERNAL {
 			target = req.GetTarget()
 		}

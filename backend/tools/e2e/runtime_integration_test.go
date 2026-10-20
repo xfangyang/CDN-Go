@@ -64,8 +64,10 @@ func TestM008RuntimeProcesses(t *testing.T) {
 	require.NoError(t, f.writeMasterConfig(configDir, dsn, redisAddress, apiAddress, obsoleteSSE))
 	api, err := f.start("integration master api", f.binaryDir, env, binary, "api", "--conf", configDir)
 	require.NoError(t, err)
-	endpoint := "http://" + apiAddress
-	require.NoError(t, waitFrontend(ctx, api, endpoint+"/api/admin/v1/captcha"))
+	_, apiPort, err := net.SplitHostPort(apiAddress)
+	require.NoError(t, err)
+	endpoint := "https://localhost:" + apiPort
+	require.NoError(t, waitFrontend(ctx, api, endpoint+"/api/admin/v1/captcha", f.masterTLS.Roots))
 	require.NoError(t, f.bootstrapMasterPassword(ctx, endpoint, redisAddress))
 	require.NoError(t, f.seedMasterLicense(ctx, dsn))
 	db, err := pgx.Connect(ctx, dsn)
@@ -78,7 +80,7 @@ func TestM008RuntimeProcesses(t *testing.T) {
 	t.Cleanup(func() { require.NoError(t, inspector.Close()) })
 	producer := asynq.NewClient(queueOptions)
 	t.Cleanup(func() { require.NoError(t, producer.Close()) })
-	client := &http.Client{Timeout: 5 * time.Second}
+	client := f.masterHTTPClient(5 * time.Second)
 	t.Cleanup(client.CloseIdleConnections)
 	token, userID := runtimeLogin(t, ctx, client, cache, endpoint)
 
@@ -87,7 +89,7 @@ func TestM008RuntimeProcesses(t *testing.T) {
 	streamRequest, err := http.NewRequestWithContext(streamContext, http.MethodGet, endpoint+"/events?stream="+strconv.FormatUint(uint64(userID), 10), nil)
 	require.NoError(t, err)
 	streamRequest.Header.Set("Authorization", "Bearer "+token)
-	streamClient := &http.Client{}
+	streamClient := f.masterHTTPClient(0)
 	t.Cleanup(streamClient.CloseIdleConnections)
 	stream, err := streamClient.Do(streamRequest)
 	require.NoError(t, err)

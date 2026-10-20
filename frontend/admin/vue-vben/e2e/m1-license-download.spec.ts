@@ -288,7 +288,6 @@ test('M1-08 full real customer journey, secret lifetime and signed controller re
 
   const sellerContext = await browser.newContext({
     baseURL: 'https://127.0.0.1:7790/',
-    ignoreHTTPSErrors: true,
   });
   let releaseID = '';
   try {

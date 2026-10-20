@@ -25,6 +25,18 @@ type Keyring struct {
 	random io.Reader
 }
 
+// ActiveKeyID returns public key metadata, never key material. / M2-08 轮换进度只记录 key_id。
+func (r *Keyring) ActiveKeyID() string {
+	if r == nil {
+		return ""
+	}
+	return r.active
+}
+
+func (r *Keyring) UsesActiveKey(encoded string) bool {
+	return r != nil && strings.HasPrefix(encoded, keyringPrefix+r.active+":")
+}
+
 // NewKeyring 保留旧钥解密，只用当前钥加密。 / Encrypt only with the active key; retain the previous key for decryption.
 func NewKeyring(active string, keys map[string][]byte) (*Keyring, error) {
 	if !keyIDPattern.MatchString(active) || len(keys) < 1 || len(keys) > 2 {

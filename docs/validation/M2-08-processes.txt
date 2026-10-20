@@ -1,0 +1,4 @@
+ok  	cdn-go/tools/e2e	139.560s
+
+最终完整 make check 的同命令进程回归：
+ok  	cdn-go/tools/e2e	137.953s

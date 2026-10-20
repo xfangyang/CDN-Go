@@ -52,6 +52,7 @@ func (r *NotificationChannelRepo) hydrateSystemSMTP(ctx context.Context, items [
 		item.SmtpUsername = cfg.Username
 		item.SmtpFrom = cfg.From
 		item.HasPassword = trans.Ptr(cfg.HasPassword)
+		item.PasswordLastFour = trans.Ptr(cfg.PasswordLastFour)
 		mode := pb.NotificationChannel_TlsMode(pb.NotificationChannel_TlsMode_value[cfg.GetTlsMode()])
 		item.SmtpTls = &mode
 		item.Enabled = trans.Ptr(cfg.Configured)

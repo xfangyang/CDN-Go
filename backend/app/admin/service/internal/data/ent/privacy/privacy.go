@@ -1359,6 +1359,30 @@ func (f RolePermissionMutationRuleFunc) EvalMutation(ctx context.Context, m ent.
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.RolePermissionMutation", m)
 }
 
+// The SecretRotationQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type SecretRotationQueryRuleFunc func(context.Context, *ent.SecretRotationQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f SecretRotationQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.SecretRotationQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.SecretRotationQuery", q)
+}
+
+// The SecretRotationMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type SecretRotationMutationRuleFunc func(context.Context, *ent.SecretRotationMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f SecretRotationMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.SecretRotationMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.SecretRotationMutation", m)
+}
+
 // The SysConfigQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type SysConfigQueryRuleFunc func(context.Context, *ent.SysConfigQuery) error
@@ -1738,6 +1762,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.RolePermissionQuery:
 		return q.Filter(), nil
+	case *ent.SecretRotationQuery:
+		return q.Filter(), nil
 	case *ent.SysConfigQuery:
 		return q.Filter(), nil
 	case *ent.SystemTaskQuery:
@@ -1868,6 +1894,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.RoleOrgUnitMutation:
 		return m.Filter(), nil
 	case *ent.RolePermissionMutation:
+		return m.Filter(), nil
+	case *ent.SecretRotationMutation:
 		return m.Filter(), nil
 	case *ent.SysConfigMutation:
 		return m.Filter(), nil

@@ -56,6 +56,9 @@ export function changedSystemValues(
     (systemSectionKeys[section] || [])
       .filter(
         (key) =>
+          !(
+            section === 'site' && ['adminDomain', 'userDomain'].includes(key)
+          ) &&
           current[key] !== undefined &&
           current[key] !== null &&
           JSON.stringify(current[key]) !== JSON.stringify(previous[key]),

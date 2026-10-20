@@ -124,8 +124,7 @@ test('M2-05 cancel is confirmed and persisted; terminal states and customer/view
   const againBody = await again.json();
   expect(againBody.status).toBe('SUCCEEDED');
   const viewerContext = await browser.newContext({
-    baseURL: 'https://127.0.0.1:7794/',
-    ignoreHTTPSErrors: true,
+    baseURL: 'https://localhost:7794/',
   });
   try {
     const viewerPage = await viewerContext.newPage();
@@ -225,8 +224,7 @@ test('M2-05 user sees own real login failures/success and operations; all list/d
   const operations = operationBody.items;
   expect(operations.length).toBeGreaterThan(0);
   const otherContext = await browser.newContext({
-    baseURL: 'https://127.0.0.1:7794/',
-    ignoreHTTPSErrors: true,
+    baseURL: 'https://localhost:7794/',
   });
   try {
     const otherPage = await otherContext.newPage();

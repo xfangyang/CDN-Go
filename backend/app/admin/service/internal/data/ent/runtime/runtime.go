@@ -57,6 +57,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/roleorgunit"
 	"cdn-go/app/admin/service/internal/data/ent/rolepermission"
 	"cdn-go/app/admin/service/internal/data/ent/schema"
+	"cdn-go/app/admin/service/internal/data/ent/secretrotation"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/app/admin/service/internal/data/ent/tenant"
@@ -1620,6 +1621,55 @@ func init() {
 	rolepermissionDescID := rolepermissionMixinFields0[0].Descriptor()
 	// rolepermission.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	rolepermission.IDValidator = rolepermissionDescID.Validators[0].(func(uint32) error)
+	secretrotationMixin := schema.SecretRotation{}.Mixin()
+	secretrotationMixinFields0 := secretrotationMixin[0].Fields()
+	_ = secretrotationMixinFields0
+	secretrotationMixinFields1 := secretrotationMixin[1].Fields()
+	_ = secretrotationMixinFields1
+	secretrotationFields := schema.SecretRotation{}.Fields()
+	_ = secretrotationFields
+	// secretrotationDescCreatedAt is the schema descriptor for created_at field.
+	secretrotationDescCreatedAt := secretrotationMixinFields1[0].Descriptor()
+	// secretrotation.DefaultCreatedAt holds the default value on creation for the created_at field.
+	secretrotation.DefaultCreatedAt = secretrotationDescCreatedAt.Default.(func() time.Time)
+	// secretrotationDescUpdatedAt is the schema descriptor for updated_at field.
+	secretrotationDescUpdatedAt := secretrotationMixinFields1[1].Descriptor()
+	// secretrotation.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	secretrotation.DefaultUpdatedAt = secretrotationDescUpdatedAt.Default.(func() time.Time)
+	// secretrotation.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	secretrotation.UpdateDefaultUpdatedAt = secretrotationDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// secretrotationDescTargetKeyID is the schema descriptor for target_key_id field.
+	secretrotationDescTargetKeyID := secretrotationFields[0].Descriptor()
+	// secretrotation.TargetKeyIDValidator is a validator for the "target_key_id" field. It is called by the builders before save.
+	secretrotation.TargetKeyIDValidator = secretrotationDescTargetKeyID.Validators[0].(func(string) error)
+	// secretrotationDescScope is the schema descriptor for scope field.
+	secretrotationDescScope := secretrotationFields[1].Descriptor()
+	// secretrotation.DefaultScope holds the default value on creation for the scope field.
+	secretrotation.DefaultScope = secretrotationDescScope.Default.(uint32)
+	// secretrotationDescCursor is the schema descriptor for cursor field.
+	secretrotationDescCursor := secretrotationFields[2].Descriptor()
+	// secretrotation.DefaultCursor holds the default value on creation for the cursor field.
+	secretrotation.DefaultCursor = secretrotationDescCursor.Default.(uint64)
+	// secretrotationDescScanned is the schema descriptor for scanned field.
+	secretrotationDescScanned := secretrotationFields[3].Descriptor()
+	// secretrotation.DefaultScanned holds the default value on creation for the scanned field.
+	secretrotation.DefaultScanned = secretrotationDescScanned.Default.(uint64)
+	// secretrotationDescRewritten is the schema descriptor for rewritten field.
+	secretrotationDescRewritten := secretrotationFields[4].Descriptor()
+	// secretrotation.DefaultRewritten holds the default value on creation for the rewritten field.
+	secretrotation.DefaultRewritten = secretrotationDescRewritten.Default.(uint64)
+	// secretrotationDescVerifying is the schema descriptor for verifying field.
+	secretrotationDescVerifying := secretrotationFields[5].Descriptor()
+	// secretrotation.DefaultVerifying holds the default value on creation for the verifying field.
+	secretrotation.DefaultVerifying = secretrotationDescVerifying.Default.(bool)
+	// secretrotationDescRevision is the schema descriptor for revision field.
+	secretrotationDescRevision := secretrotationFields[7].Descriptor()
+	// secretrotation.DefaultRevision holds the default value on creation for the revision field.
+	secretrotation.DefaultRevision = secretrotationDescRevision.Default.(uint64)
+	// secretrotationDescID is the schema descriptor for id field.
+	secretrotationDescID := secretrotationMixinFields0[0].Descriptor()
+	// secretrotation.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	secretrotation.IDValidator = secretrotationDescID.Validators[0].(func(uint64) error)
 	sysconfigMixin := schema.SysConfig{}.Mixin()
 	sysconfigMixinFields0 := sysconfigMixin[0].Fields()
 	_ = sysconfigMixinFields0

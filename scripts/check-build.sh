@@ -19,3 +19,7 @@ done
 go -C backend test -tags=production ./pkg/licenseclient -run TestM206Production -count=1
 go -C backend test -tags=development,production ./pkg/licenseclient -run TestM206Production -count=1
 go -C backend test -tags=development ./pkg/licenseclient -run TestM206Development -count=1
+# R-SEC-01: the communication HTTP exception never applies to a production build.
+go -C backend test -tags=production ./app/admin/service/internal/server -run TestM208Production -count=1
+go -C backend test -tags=development,production ./app/admin/service/internal/server -run TestM208Production -count=1
+go -C backend test -tags=development ./app/admin/service/internal/server -run TestM208Development -count=1

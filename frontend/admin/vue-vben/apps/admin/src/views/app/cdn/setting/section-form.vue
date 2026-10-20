@@ -44,6 +44,10 @@ const schema: VbenFormSchema[] =
         label: $t(`system.fields.${key}`),
         componentProps: {
           'data-testid': `setting-${key}`,
+          ...(props.section === 'site' &&
+          ['adminDomain', 'userDomain'].includes(key)
+            ? { readonly: true }
+            : {}),
           ...(props.section === 'retention' || key === 'attackQpsThreshold'
             ? { min: 1, max: 2_147_483_647, precision: 0 }
             : {}),
@@ -143,6 +147,11 @@ async function clearSecret() {
         </a-button>
       </template>
     </a-alert>
+    <a-alert
+      v-if="section === 'site'"
+      type="info"
+      :message="$t('system.portalDomainsHint')"
+    />
     <a-alert
       v-if="section === 'retention'"
       type="info"

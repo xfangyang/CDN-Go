@@ -1,6 +1,6 @@
 server:
   rest:
-    addr: ":7788"
+    addr: ":443"
     timeout: 10s
     cors:
       # 前端 refresh token 走 HttpOnly Cookie（withCredentials=true），

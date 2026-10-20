@@ -225,18 +225,56 @@ func (s *WebhookSender) Channel() notificationV1.Channel {
 //
 // 自检包含"这条渠道的模板渲染得出合法 JSON"：一次性验证码躺在队列里等四次重试
 // 才失败，和压根没配渠道一样是没发出去，但台账会记成 FAILED 且验证码已经过期。
-func (s *WebhookSender) Precheck(ctx context.Context, channelID uint32) error {
+func (s *WebhookSender) Precheck(ctx context.Context, channelID uint32) (err error) {
+	defer func() { err = safeWebhookError(channelID, 0, err) }()
 	account, err := s.pickAccount(ctx, channelID)
 	if err != nil {
 		return err
 	}
 
+	channelID = account.ID
 	return precheckWebhookAccount(account)
+}
+
+// R-SEC-01: URLs, provider answers and rendered templates can contain credentials.
+// Only stable metadata crosses the sender boundary into logs and delivery.last_error.
+type webhookDeliveryError struct {
+	channelID uint32
+	status    int
+	code      string
+	cause     error
+}
+
+func (e *webhookDeliveryError) Error() string {
+	if e.status != 0 {
+		return fmt.Sprintf("webhook channel [%d] %s: peer answered %d", e.channelID, e.code, e.status)
+	}
+	return fmt.Sprintf("webhook channel [%d] %s", e.channelID, e.code)
+}
+func (e *webhookDeliveryError) Unwrap() error { return e.cause }
+
+func safeWebhookError(channelID uint32, status int, err error) error {
+	if err == nil {
+		return nil
+	}
+	code := "WEBHOOK_DELIVERY_FAILED"
+	if errors.Is(err, errBlockedTarget) {
+		code = "WEBHOOK_TARGET_BLOCKED"
+	} else if errors.Is(err, ErrChannelNotConfigured) {
+		code = "WEBHOOK_CONFIGURATION_INVALID"
+	}
+	return &webhookDeliveryError{channelID: channelID, status: status, code: code, cause: err}
 }
 
 // Send 投递一次回调。返回 error 一律是"投递失败"（含渠道不可用），
 // 由服务层用 ErrChannelNotConfigured 判别 SKIPPED / FAILED。
-func (s *WebhookSender) Send(ctx context.Context, req *SendRequest) (*SendReceipt, error) {
+func (s *WebhookSender) Send(ctx context.Context, req *SendRequest) (receipt *SendReceipt, err error) {
+	var channelID uint32
+	status := 0
+	if req != nil {
+		channelID = req.ChannelID
+	}
+	defer func() { err = safeWebhookError(channelID, status, err) }()
 	if req == nil || req.Target == "" {
 		return nil, errors.New("webhook target url is empty")
 	}
@@ -245,6 +283,7 @@ func (s *WebhookSender) Send(ctx context.Context, req *SendRequest) (*SendReceip
 	if err != nil {
 		return nil, err
 	}
+	channelID = account.ID
 
 	endpoint, err := normalizeWebhookURL(req.Target)
 	if err != nil {
@@ -293,7 +332,7 @@ func (s *WebhookSender) Send(ctx context.Context, req *SendRequest) (*SendReceip
 	if err != nil {
 		if errors.Is(err, errBlockedTarget) {
 			// 一次都没联系对端 = 地址不合法，属"这条投递没法发"（SKIPPED），不是"发了但被拒"。
-			return &SendReceipt{ChannelID: account.ID}, fmt.Errorf("%w: %v", ErrChannelNotConfigured, err)
+			return &SendReceipt{ChannelID: account.ID}, fmt.Errorf("%w: %w", ErrChannelNotConfigured, err)
 		}
 
 		return &SendReceipt{ChannelID: account.ID}, fmt.Errorf("send webhook via channel [%d] failed: %w", account.ID, err)
@@ -301,14 +340,14 @@ func (s *WebhookSender) Send(ctx context.Context, req *SendRequest) (*SendReceip
 	defer func() {
 		_ = resp.Body.Close()
 	}()
+	status = resp.StatusCode
 
 	// 读满一个足够装下"对端那句结论"的量：三家的应答都是几百字节的小 JSON。
 	// 只读不排空就 Close，keep-alive 连接会作废——但回调是低频出站，不值得为它多读一整页 HTML。
 	snippet, readErr := io.ReadAll(io.LimitReader(resp.Body, webhookAnswerBytes))
 
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
-		return &SendReceipt{ChannelID: account.ID}, fmt.Errorf("send webhook via channel [%d] failed: peer answered %s: %s",
-			account.ID, resp.Status, truncateForError(snippet))
+		return &SendReceipt{ChannelID: account.ID}, errors.New("webhook peer rejected delivery")
 	}
 
 	// 2xx 之后才轮到 body 说话：钉钉/飞书/企微在拦下消息时给的仍然是 200。

@@ -341,8 +341,7 @@ test('M2-03 account role changes revoke old access and refresh proofs and take e
   );
   expect(Boolean(target)).toBe(true);
   const context = await browser.newContext({
-    baseURL: 'https://127.0.0.1:7794/',
-    ignoreHTTPSErrors: true,
+    baseURL: 'https://localhost:7794/',
   });
   const viewer = await context.newPage();
   try {

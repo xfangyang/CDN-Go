@@ -6,7 +6,6 @@ import (
 
 	"github.com/stretchr/testify/require"
 	"github.com/tx7do/go-utils/trans"
-	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
@@ -23,7 +22,7 @@ import (
 // 仅将 log 换为 NopLogger、entClient 换为 SQLite 内存库测试 client。
 func newNotificationChannelRepoSqlite(t *testing.T, entClient *entCrud.EntClient[*ent.Client]) *NotificationChannelRepo {
 	t.Helper()
-	return newNotificationChannelRepo(bLogger.NewHelper(bLogger.NopLogger()), entClient)
+	return NewNotificationChannelRepoForTest(entClient)
 }
 
 // TestNotificationChannelRepoSqlite_Create 验证 Create 的字段级落库：
@@ -76,7 +75,7 @@ func TestNotificationChannelRepoSqlite_Create(t *testing.T) {
 	require.Equal(t, uint32(1001), *row.CreatedBy, "operatorID 应落 created_by")
 	// 未初始化全局加密器时 EncryptIfNeeded 为透传
 	require.NotNil(t, row.SMTPPassword)
-	require.Equal(t, "alpha-secret", *row.SMTPPassword, "请求级 password 应经 EncryptIfNeeded（透传）落 smtp_password")
+	assertM208ChannelSecret(t, repo, row.ID, "smtp", *row.SMTPPassword, "alpha-secret")
 	require.NotNil(t, row.CreatedAt)
 
 	// 未启用、无密码：status=OFF、密码列空
@@ -313,7 +312,7 @@ func TestNotificationChannelRepoSqlite_Update(t *testing.T) {
 	require.Equal(t, "h2.example", *row.SMTPHost, "掩码内的 smtp_host 应更新")
 	require.Equal(t, notificationchannel.SMTPTLSSsl, *row.SMTPTLS, "掩码内的 smtp_tls 应更新为 SSL")
 	require.Equal(t, notificationchannel.StatusOn, *row.Status, "掩码内的 enabled=true 应派生 status=ON")
-	require.Equal(t, "orig-secret", *row.SMTPPassword, "password 为空时 smtp_password 应保持原值")
+	assertM208ChannelSecret(t, repo, row.ID, "smtp", *row.SMTPPassword, "orig-secret")
 	require.NotNil(t, row.UpdatedBy)
 	require.Equal(t, uint32(2001), *row.UpdatedBy, "operatorID 应落 updated_by")
 	require.NotNil(t, row.UpdatedAt, "更新应写入 updated_at")
@@ -342,7 +341,7 @@ func TestNotificationChannelRepoSqlite_Update(t *testing.T) {
 	require.Equal(t, "new-remark", *row.Remark, "掩码内的 remark 应更新")
 	require.Equal(t, "h2.example", *row.SMTPHost, "掩码外的 smtp_host 应保持上次值")
 	require.Equal(t, notificationchannel.StatusOn, *row.Status, "掩码外的 enabled 应保持上次值")
-	require.Equal(t, "rotated-secret", *row.SMTPPassword, "请求级 password 非空时应更新 smtp_password（透传）")
+	assertM208ChannelSecret(t, repo, row.ID, "smtp", *row.SMTPPassword, "rotated-secret")
 
 	// 不存在 ID：无效果、不报错
 	err = repo.Update(ctx, &notificationChannelV1.UpdateNotificationChannelRequest{
@@ -556,9 +555,8 @@ func TestNotificationChannelRepoSqlite_GetDecryptedSmtpAccount(t *testing.T) {
 }
 
 // TestNotificationChannelRepoSqlite_WebhookColumns 验证 WEBHOOK 两列的读写：
-// webhook_url 按载荷落库并经 copier 回读（实体 WebhookURL ↔ DTO WebhookUrl 只有大小写差，
-// 与 SMTPHost ↔ SmtpHost 同一形态）；webhook_secret 只出现在写请求里，读视图一律以
-// HasWebhookSecret 布尔代替——把整份读结果序列化成 JSON 断言密钥原文不在其中，
+// R-SEC-01: webhook_url / webhook_secret 分列加密，读视图只返回配置标识与末四位。
+// 把整份读结果序列化成 JSON 断言密钥原文不在其中，
 // 挡的是以后有人顺手给 DTO 加一列回显密钥。
 func TestNotificationChannelRepoSqlite_WebhookColumns(t *testing.T) {
 	entClient := enttest.NewEntClientForTest(t)
@@ -584,15 +582,13 @@ func TestNotificationChannelRepoSqlite_WebhookColumns(t *testing.T) {
 	}, 1)
 	require.NoError(t, err)
 
-	// 落库侧：url/secret 各自落在自己的列，且没有串到 smtp_password（两列密钥共用
-	// 同一条 EncryptIfNeeded 出口，写错列时 HasPassword 会跟着亮，读路径看不出差别）。
+	// 落库侧：url/secret 使用各自 AAD，且没有串到 smtp_password。
 	row, err := entClient.Client().NotificationChannel.Get(ctx, idWithSecret)
 	require.NoError(t, err)
 	require.NotNil(t, row.WebhookURL)
-	require.Equal(t, "https://hooks.example.test/im", *row.WebhookURL, "webhook_url 应按载荷落库")
-	// 全局加密器未初始化时 EncryptIfNeeded 为透传
+	assertM208ChannelSecret(t, repo, row.ID, "url", *row.WebhookURL, "https://hooks.example.test/im")
 	require.NotNil(t, row.WebhookSecret)
-	require.Equal(t, "wh-secret-1", *row.WebhookSecret, "webhook_secret 应经 EncryptIfNeeded（透传）落库")
+	assertM208ChannelSecret(t, repo, row.ID, "webhook", *row.WebhookSecret, "wh-secret-1")
 	require.Nil(t, row.SMTPPassword, "webhook 密钥不该写到 smtp_password 列")
 	require.Equal(t, notificationchannel.TypeWebhook, row.Type)
 
@@ -601,10 +597,15 @@ func TestNotificationChannelRepoSqlite_WebhookColumns(t *testing.T) {
 	require.Nil(t, row2.WebhookURL, "未传 webhook_url 时该列应为空")
 	require.Nil(t, row2.WebhookSecret, "未传密钥时该列应为空")
 
-	// 读视图：URL 回读（copier 大小写差命中），密钥只以布尔标识出现
+	// 读视图：URL 与签名密钥均不可回读。
 	dto, err := repo.Get(ctx, idWithSecret)
 	require.NoError(t, err)
-	require.Equal(t, "https://hooks.example.test/im", dto.GetWebhookUrl(), "Get 应经 copier 回读 webhook_url")
+	require.Nil(t, dto.WebhookUrl)
+	require.True(t, dto.GetHasWebhookUrl())
+	require.Equal(t, "t/im", dto.GetWebhookUrlLastFour())
+	account, err := repo.GetDecryptedWebhookAccount(ctx, idWithSecret)
+	require.NoError(t, err)
+	require.Equal(t, "https://hooks.example.test/im", account.URL)
 	require.True(t, dto.GetHasWebhookSecret(), "库里存在密钥列时 HasWebhookSecret 应为 true")
 	require.False(t, dto.GetHasPassword(), "只有 webhook 密钥的行不该亮 HasPassword")
 
@@ -628,6 +629,7 @@ func TestNotificationChannelRepoSqlite_WebhookColumns(t *testing.T) {
 	asJSON, err := protojson.Marshal(all)
 	require.NoError(t, err)
 	require.NotContains(t, string(asJSON), "wh-secret-1", "读路径不得带出签名密钥原文")
+	require.NotContains(t, string(asJSON), "https://hooks.example.test/im")
 	single, err := repo.Get(ctx, idWithSecret)
 	require.NoError(t, err)
 	asJSON, err = protojson.Marshal(single)
@@ -643,8 +645,8 @@ func TestNotificationChannelRepoSqlite_WebhookColumns(t *testing.T) {
 	}, 2))
 	row2, err = entClient.Client().NotificationChannel.Get(ctx, idNoSecret)
 	require.NoError(t, err)
-	require.Equal(t, "https://hooks.example.test/rotated", *row2.WebhookURL, "掩码内的 webhook_url 应更新")
-	require.Equal(t, "wh-secret-2", *row2.WebhookSecret, "请求级密钥非空时应更新（透传）")
+	assertM208ChannelSecret(t, repo, row2.ID, "url", *row2.WebhookURL, "https://hooks.example.test/rotated")
+	assertM208ChannelSecret(t, repo, row2.ID, "webhook", *row2.WebhookSecret, "wh-secret-2")
 
 	// 只动备注：地址与密钥都保持原值（掩码外的 Data 字段会被 FilterByFieldMask 清零，
 	// 所以 SetNillableWebhookURL 拿到的是 nil；密钥是请求级字段，留空即不改）
@@ -655,8 +657,8 @@ func TestNotificationChannelRepoSqlite_WebhookColumns(t *testing.T) {
 	}, 3))
 	row2, err = entClient.Client().NotificationChannel.Get(ctx, idNoSecret)
 	require.NoError(t, err)
-	require.Equal(t, "https://hooks.example.test/rotated", *row2.WebhookURL, "掩码外的 webhook_url 应保持原值")
-	require.Equal(t, "wh-secret-2", *row2.WebhookSecret, "未携带密钥时不该清空已存密钥")
+	assertM208ChannelSecret(t, repo, row2.ID, "url", *row2.WebhookURL, "https://hooks.example.test/rotated")
+	assertM208ChannelSecret(t, repo, row2.ID, "webhook", *row2.WebhookSecret, "wh-secret-2")
 	require.Equal(t, "只改备注", *row2.Remark)
 }
 
@@ -914,4 +916,12 @@ func TestNotificationChannelRepoSqlite_GetDecryptedWebhookAccount(t *testing.T) 
 
 	_, err = repo.GetDecryptedWebhookAccount(ctx, 9999999)
 	require.Error(t, err, "不存在的 ID 应返回 NotFound")
+}
+
+func assertM208ChannelSecret(t *testing.T, repo *NotificationChannelRepo, id uint32, kind, encoded, expected string) {
+	t.Helper()
+	require.NotEqual(t, expected, encoded)
+	plain, err := repo.openSecret(id, kind, encoded)
+	require.NoError(t, err)
+	require.Equal(t, expected, plain)
 }

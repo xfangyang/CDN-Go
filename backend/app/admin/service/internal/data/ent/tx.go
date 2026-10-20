@@ -118,6 +118,8 @@ type Tx struct {
 	RoleOrgUnit *RoleOrgUnitClient
 	// RolePermission is the client for interacting with the RolePermission builders.
 	RolePermission *RolePermissionClient
+	// SecretRotation is the client for interacting with the SecretRotation builders.
+	SecretRotation *SecretRotationClient
 	// SysConfig is the client for interacting with the SysConfig builders.
 	SysConfig *SysConfigClient
 	// SystemTask is the client for interacting with the SystemTask builders.
@@ -321,6 +323,7 @@ func (tx *Tx) init() {
 	tx.RoleMetadata = NewRoleMetadataClient(tx.config)
 	tx.RoleOrgUnit = NewRoleOrgUnitClient(tx.config)
 	tx.RolePermission = NewRolePermissionClient(tx.config)
+	tx.SecretRotation = NewSecretRotationClient(tx.config)
 	tx.SysConfig = NewSysConfigClient(tx.config)
 	tx.SystemTask = NewSystemTaskClient(tx.config)
 	tx.Tenant = NewTenantClient(tx.config)

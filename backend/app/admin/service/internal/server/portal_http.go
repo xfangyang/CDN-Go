@@ -59,10 +59,12 @@ type portalHTTPHandler struct {
 }
 
 func closePortalFallback(router *mux.Router) {
-	router.NotFoundHandler = stdhttp.HandlerFunc(func(w stdhttp.ResponseWriter, r *stdhttp.Request) {
-		apicontract.ErrorEncoder(w, r, errors.NotFound("NOT_FOUND", "资源不存在"))
-	})
+	router.NotFoundHandler = stdhttp.HandlerFunc(portalNotFound)
 	router.MethodNotAllowedHandler = stdhttp.HandlerFunc(func(w stdhttp.ResponseWriter, r *stdhttp.Request) {
 		apicontract.ErrorEncoder(w, r, errors.New(stdhttp.StatusMethodNotAllowed, "METHOD_NOT_ALLOWED", "请求方法不受支持"))
 	})
+}
+
+func portalNotFound(w stdhttp.ResponseWriter, r *stdhttp.Request) {
+	apicontract.ErrorEncoder(w, r, errors.NotFound("NOT_FOUND", "资源不存在"))
 }

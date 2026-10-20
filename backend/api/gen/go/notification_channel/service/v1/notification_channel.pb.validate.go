@@ -121,6 +121,22 @@ func (m *NotificationChannel) validate(all bool) error {
 		// no validation rules for CreatedBy
 	}
 
+	if m.PasswordLastFour != nil {
+		// no validation rules for PasswordLastFour
+	}
+
+	if m.WebhookSecretLastFour != nil {
+		// no validation rules for WebhookSecretLastFour
+	}
+
+	if m.HasWebhookUrl != nil {
+		// no validation rules for HasWebhookUrl
+	}
+
+	if m.WebhookUrlLastFour != nil {
+		// no validation rules for WebhookUrlLastFour
+	}
+
 	if m.UpdatedBy != nil {
 		// no validation rules for UpdatedBy
 	}

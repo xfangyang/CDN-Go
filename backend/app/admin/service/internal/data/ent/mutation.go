@@ -58,6 +58,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/rolemetadata"
 	"cdn-go/app/admin/service/internal/data/ent/roleorgunit"
 	"cdn-go/app/admin/service/internal/data/ent/rolepermission"
+	"cdn-go/app/admin/service/internal/data/ent/secretrotation"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/app/admin/service/internal/data/ent/tenant"
@@ -139,6 +140,7 @@ const (
 	TypeRoleMetadata             = "RoleMetadata"
 	TypeRoleOrgUnit              = "RoleOrgUnit"
 	TypeRolePermission           = "RolePermission"
+	TypeSecretRotation           = "SecretRotation"
 	TypeSysConfig                = "SysConfig"
 	TypeSystemTask               = "SystemTask"
 	TypeTenant                   = "Tenant"
@@ -72571,6 +72573,992 @@ func (m *RolePermissionMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *RolePermissionMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown RolePermission edge %s", name)
+}
+
+// SecretRotationMutation represents an operation that mutates the SecretRotation nodes in the graph.
+type SecretRotationMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *uint64
+	created_at    *time.Time
+	updated_at    *time.Time
+	target_key_id *string
+	scope         *uint32
+	addscope      *int32
+	cursor        *uint64
+	addcursor     *int64
+	scanned       *uint64
+	addscanned    *int64
+	rewritten     *uint64
+	addrewritten  *int64
+	verifying     *bool
+	status        *secretrotation.Status
+	revision      *uint64
+	addrevision   *int64
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*SecretRotation, error)
+	predicates    []predicate.SecretRotation
+}
+
+var _ ent.Mutation = (*SecretRotationMutation)(nil)
+
+// secretrotationOption allows management of the mutation configuration using functional options.
+type secretrotationOption func(*SecretRotationMutation)
+
+// newSecretRotationMutation creates new mutation for the SecretRotation entity.
+func newSecretRotationMutation(c config, op Op, opts ...secretrotationOption) *SecretRotationMutation {
+	m := &SecretRotationMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeSecretRotation,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withSecretRotationID sets the ID field of the mutation.
+func withSecretRotationID(id uint64) secretrotationOption {
+	return func(m *SecretRotationMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *SecretRotation
+		)
+		m.oldValue = func(ctx context.Context) (*SecretRotation, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().SecretRotation.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withSecretRotation sets the old SecretRotation of the mutation.
+func withSecretRotation(node *SecretRotation) secretrotationOption {
+	return func(m *SecretRotationMutation) {
+		m.oldValue = func(context.Context) (*SecretRotation, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m SecretRotationMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m SecretRotationMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of SecretRotation entities.
+func (m *SecretRotationMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *SecretRotationMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *SecretRotationMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().SecretRotation.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *SecretRotationMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *SecretRotationMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the SecretRotation entity.
+// If the SecretRotation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SecretRotationMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *SecretRotationMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *SecretRotationMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *SecretRotationMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the SecretRotation entity.
+// If the SecretRotation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SecretRotationMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *SecretRotationMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetTargetKeyID sets the "target_key_id" field.
+func (m *SecretRotationMutation) SetTargetKeyID(s string) {
+	m.target_key_id = &s
+}
+
+// TargetKeyID returns the value of the "target_key_id" field in the mutation.
+func (m *SecretRotationMutation) TargetKeyID() (r string, exists bool) {
+	v := m.target_key_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTargetKeyID returns the old "target_key_id" field's value of the SecretRotation entity.
+// If the SecretRotation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SecretRotationMutation) OldTargetKeyID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTargetKeyID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTargetKeyID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTargetKeyID: %w", err)
+	}
+	return oldValue.TargetKeyID, nil
+}
+
+// ResetTargetKeyID resets all changes to the "target_key_id" field.
+func (m *SecretRotationMutation) ResetTargetKeyID() {
+	m.target_key_id = nil
+}
+
+// SetScope sets the "scope" field.
+func (m *SecretRotationMutation) SetScope(u uint32) {
+	m.scope = &u
+	m.addscope = nil
+}
+
+// Scope returns the value of the "scope" field in the mutation.
+func (m *SecretRotationMutation) Scope() (r uint32, exists bool) {
+	v := m.scope
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldScope returns the old "scope" field's value of the SecretRotation entity.
+// If the SecretRotation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SecretRotationMutation) OldScope(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldScope is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldScope requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldScope: %w", err)
+	}
+	return oldValue.Scope, nil
+}
+
+// AddScope adds u to the "scope" field.
+func (m *SecretRotationMutation) AddScope(u int32) {
+	if m.addscope != nil {
+		*m.addscope += u
+	} else {
+		m.addscope = &u
+	}
+}
+
+// AddedScope returns the value that was added to the "scope" field in this mutation.
+func (m *SecretRotationMutation) AddedScope() (r int32, exists bool) {
+	v := m.addscope
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetScope resets all changes to the "scope" field.
+func (m *SecretRotationMutation) ResetScope() {
+	m.scope = nil
+	m.addscope = nil
+}
+
+// SetCursor sets the "cursor" field.
+func (m *SecretRotationMutation) SetCursor(u uint64) {
+	m.cursor = &u
+	m.addcursor = nil
+}
+
+// Cursor returns the value of the "cursor" field in the mutation.
+func (m *SecretRotationMutation) Cursor() (r uint64, exists bool) {
+	v := m.cursor
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCursor returns the old "cursor" field's value of the SecretRotation entity.
+// If the SecretRotation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SecretRotationMutation) OldCursor(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCursor is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCursor requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCursor: %w", err)
+	}
+	return oldValue.Cursor, nil
+}
+
+// AddCursor adds u to the "cursor" field.
+func (m *SecretRotationMutation) AddCursor(u int64) {
+	if m.addcursor != nil {
+		*m.addcursor += u
+	} else {
+		m.addcursor = &u
+	}
+}
+
+// AddedCursor returns the value that was added to the "cursor" field in this mutation.
+func (m *SecretRotationMutation) AddedCursor() (r int64, exists bool) {
+	v := m.addcursor
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCursor resets all changes to the "cursor" field.
+func (m *SecretRotationMutation) ResetCursor() {
+	m.cursor = nil
+	m.addcursor = nil
+}
+
+// SetScanned sets the "scanned" field.
+func (m *SecretRotationMutation) SetScanned(u uint64) {
+	m.scanned = &u
+	m.addscanned = nil
+}
+
+// Scanned returns the value of the "scanned" field in the mutation.
+func (m *SecretRotationMutation) Scanned() (r uint64, exists bool) {
+	v := m.scanned
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldScanned returns the old "scanned" field's value of the SecretRotation entity.
+// If the SecretRotation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SecretRotationMutation) OldScanned(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldScanned is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldScanned requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldScanned: %w", err)
+	}
+	return oldValue.Scanned, nil
+}
+
+// AddScanned adds u to the "scanned" field.
+func (m *SecretRotationMutation) AddScanned(u int64) {
+	if m.addscanned != nil {
+		*m.addscanned += u
+	} else {
+		m.addscanned = &u
+	}
+}
+
+// AddedScanned returns the value that was added to the "scanned" field in this mutation.
+func (m *SecretRotationMutation) AddedScanned() (r int64, exists bool) {
+	v := m.addscanned
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetScanned resets all changes to the "scanned" field.
+func (m *SecretRotationMutation) ResetScanned() {
+	m.scanned = nil
+	m.addscanned = nil
+}
+
+// SetRewritten sets the "rewritten" field.
+func (m *SecretRotationMutation) SetRewritten(u uint64) {
+	m.rewritten = &u
+	m.addrewritten = nil
+}
+
+// Rewritten returns the value of the "rewritten" field in the mutation.
+func (m *SecretRotationMutation) Rewritten() (r uint64, exists bool) {
+	v := m.rewritten
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRewritten returns the old "rewritten" field's value of the SecretRotation entity.
+// If the SecretRotation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SecretRotationMutation) OldRewritten(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRewritten is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRewritten requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRewritten: %w", err)
+	}
+	return oldValue.Rewritten, nil
+}
+
+// AddRewritten adds u to the "rewritten" field.
+func (m *SecretRotationMutation) AddRewritten(u int64) {
+	if m.addrewritten != nil {
+		*m.addrewritten += u
+	} else {
+		m.addrewritten = &u
+	}
+}
+
+// AddedRewritten returns the value that was added to the "rewritten" field in this mutation.
+func (m *SecretRotationMutation) AddedRewritten() (r int64, exists bool) {
+	v := m.addrewritten
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRewritten resets all changes to the "rewritten" field.
+func (m *SecretRotationMutation) ResetRewritten() {
+	m.rewritten = nil
+	m.addrewritten = nil
+}
+
+// SetVerifying sets the "verifying" field.
+func (m *SecretRotationMutation) SetVerifying(b bool) {
+	m.verifying = &b
+}
+
+// Verifying returns the value of the "verifying" field in the mutation.
+func (m *SecretRotationMutation) Verifying() (r bool, exists bool) {
+	v := m.verifying
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldVerifying returns the old "verifying" field's value of the SecretRotation entity.
+// If the SecretRotation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SecretRotationMutation) OldVerifying(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldVerifying is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldVerifying requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVerifying: %w", err)
+	}
+	return oldValue.Verifying, nil
+}
+
+// ResetVerifying resets all changes to the "verifying" field.
+func (m *SecretRotationMutation) ResetVerifying() {
+	m.verifying = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *SecretRotationMutation) SetStatus(s secretrotation.Status) {
+	m.status = &s
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *SecretRotationMutation) Status() (r secretrotation.Status, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the SecretRotation entity.
+// If the SecretRotation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SecretRotationMutation) OldStatus(ctx context.Context) (v secretrotation.Status, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *SecretRotationMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetRevision sets the "revision" field.
+func (m *SecretRotationMutation) SetRevision(u uint64) {
+	m.revision = &u
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *SecretRotationMutation) Revision() (r uint64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the SecretRotation entity.
+// If the SecretRotation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SecretRotationMutation) OldRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds u to the "revision" field.
+func (m *SecretRotationMutation) AddRevision(u int64) {
+	if m.addrevision != nil {
+		*m.addrevision += u
+	} else {
+		m.addrevision = &u
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *SecretRotationMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *SecretRotationMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// Where appends a list predicates to the SecretRotationMutation builder.
+func (m *SecretRotationMutation) Where(ps ...predicate.SecretRotation) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the SecretRotationMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *SecretRotationMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.SecretRotation, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *SecretRotationMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *SecretRotationMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (SecretRotation).
+func (m *SecretRotationMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *SecretRotationMutation) Fields() []string {
+	fields := make([]string, 0, 10)
+	if m.created_at != nil {
+		fields = append(fields, secretrotation.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, secretrotation.FieldUpdatedAt)
+	}
+	if m.target_key_id != nil {
+		fields = append(fields, secretrotation.FieldTargetKeyID)
+	}
+	if m.scope != nil {
+		fields = append(fields, secretrotation.FieldScope)
+	}
+	if m.cursor != nil {
+		fields = append(fields, secretrotation.FieldCursor)
+	}
+	if m.scanned != nil {
+		fields = append(fields, secretrotation.FieldScanned)
+	}
+	if m.rewritten != nil {
+		fields = append(fields, secretrotation.FieldRewritten)
+	}
+	if m.verifying != nil {
+		fields = append(fields, secretrotation.FieldVerifying)
+	}
+	if m.status != nil {
+		fields = append(fields, secretrotation.FieldStatus)
+	}
+	if m.revision != nil {
+		fields = append(fields, secretrotation.FieldRevision)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *SecretRotationMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case secretrotation.FieldCreatedAt:
+		return m.CreatedAt()
+	case secretrotation.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case secretrotation.FieldTargetKeyID:
+		return m.TargetKeyID()
+	case secretrotation.FieldScope:
+		return m.Scope()
+	case secretrotation.FieldCursor:
+		return m.Cursor()
+	case secretrotation.FieldScanned:
+		return m.Scanned()
+	case secretrotation.FieldRewritten:
+		return m.Rewritten()
+	case secretrotation.FieldVerifying:
+		return m.Verifying()
+	case secretrotation.FieldStatus:
+		return m.Status()
+	case secretrotation.FieldRevision:
+		return m.Revision()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *SecretRotationMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case secretrotation.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case secretrotation.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case secretrotation.FieldTargetKeyID:
+		return m.OldTargetKeyID(ctx)
+	case secretrotation.FieldScope:
+		return m.OldScope(ctx)
+	case secretrotation.FieldCursor:
+		return m.OldCursor(ctx)
+	case secretrotation.FieldScanned:
+		return m.OldScanned(ctx)
+	case secretrotation.FieldRewritten:
+		return m.OldRewritten(ctx)
+	case secretrotation.FieldVerifying:
+		return m.OldVerifying(ctx)
+	case secretrotation.FieldStatus:
+		return m.OldStatus(ctx)
+	case secretrotation.FieldRevision:
+		return m.OldRevision(ctx)
+	}
+	return nil, fmt.Errorf("unknown SecretRotation field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SecretRotationMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case secretrotation.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case secretrotation.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case secretrotation.FieldTargetKeyID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTargetKeyID(v)
+		return nil
+	case secretrotation.FieldScope:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetScope(v)
+		return nil
+	case secretrotation.FieldCursor:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCursor(v)
+		return nil
+	case secretrotation.FieldScanned:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetScanned(v)
+		return nil
+	case secretrotation.FieldRewritten:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRewritten(v)
+		return nil
+	case secretrotation.FieldVerifying:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetVerifying(v)
+		return nil
+	case secretrotation.FieldStatus:
+		v, ok := value.(secretrotation.Status)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case secretrotation.FieldRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SecretRotation field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *SecretRotationMutation) AddedFields() []string {
+	var fields []string
+	if m.addscope != nil {
+		fields = append(fields, secretrotation.FieldScope)
+	}
+	if m.addcursor != nil {
+		fields = append(fields, secretrotation.FieldCursor)
+	}
+	if m.addscanned != nil {
+		fields = append(fields, secretrotation.FieldScanned)
+	}
+	if m.addrewritten != nil {
+		fields = append(fields, secretrotation.FieldRewritten)
+	}
+	if m.addrevision != nil {
+		fields = append(fields, secretrotation.FieldRevision)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *SecretRotationMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case secretrotation.FieldScope:
+		return m.AddedScope()
+	case secretrotation.FieldCursor:
+		return m.AddedCursor()
+	case secretrotation.FieldScanned:
+		return m.AddedScanned()
+	case secretrotation.FieldRewritten:
+		return m.AddedRewritten()
+	case secretrotation.FieldRevision:
+		return m.AddedRevision()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SecretRotationMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case secretrotation.FieldScope:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddScope(v)
+		return nil
+	case secretrotation.FieldCursor:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCursor(v)
+		return nil
+	case secretrotation.FieldScanned:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddScanned(v)
+		return nil
+	case secretrotation.FieldRewritten:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRewritten(v)
+		return nil
+	case secretrotation.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SecretRotation numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *SecretRotationMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *SecretRotationMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *SecretRotationMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown SecretRotation nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *SecretRotationMutation) ResetField(name string) error {
+	switch name {
+	case secretrotation.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case secretrotation.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case secretrotation.FieldTargetKeyID:
+		m.ResetTargetKeyID()
+		return nil
+	case secretrotation.FieldScope:
+		m.ResetScope()
+		return nil
+	case secretrotation.FieldCursor:
+		m.ResetCursor()
+		return nil
+	case secretrotation.FieldScanned:
+		m.ResetScanned()
+		return nil
+	case secretrotation.FieldRewritten:
+		m.ResetRewritten()
+		return nil
+	case secretrotation.FieldVerifying:
+		m.ResetVerifying()
+		return nil
+	case secretrotation.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case secretrotation.FieldRevision:
+		m.ResetRevision()
+		return nil
+	}
+	return fmt.Errorf("unknown SecretRotation field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *SecretRotationMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *SecretRotationMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *SecretRotationMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *SecretRotationMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *SecretRotationMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *SecretRotationMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *SecretRotationMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown SecretRotation unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *SecretRotationMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown SecretRotation edge %s", name)
 }
 
 // SysConfigMutation represents an operation that mutates the SysConfig nodes in the graph.

@@ -651,7 +651,7 @@ func maskTarget(ch notificationV1.Channel, target string) string {
 	}
 
 	at := strings.LastIndex(target, "@")
-	if at > 0 && at < len(target)-1 {
+	if ch == notificationV1.Channel_EMAIL && at > 0 && at < len(target)-1 {
 		local := target[:at]
 		return local[:1] + "***" + target[at:]
 	}

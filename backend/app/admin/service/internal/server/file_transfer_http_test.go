@@ -166,7 +166,12 @@ func TestM004SignedImageFailureReachesMiddleware(t *testing.T) {
 	}
 	srv := kratoshttp.NewServer(kratoshttp.Middleware(audit), kratoshttp.ErrorEncoder(apicontract.ErrorEncoder))
 	ctx := bootstrap.NewContextWithParam(context.Background(), nil, nil, bLogger.NopLogger())
-	registerFileTransferServiceHandler(srv, service.NewFileTransferService(ctx, nil, nil))
+	signer, err := appCrypto.NewFileURLSigner(bytes.Repeat([]byte{42}, 32)) // TEST ONLY root.
+	require.NoError(t, err)
+	store, err := oss.NewLocalStore(t.TempDir(), signer)
+	require.NoError(t, err)
+	t.Cleanup(func() { require.NoError(t, store.Close()) })
+	registerFileTransferServiceHandler(srv, service.NewFileTransferService(ctx, store, nil))
 	request := httptest.NewRequest(http.MethodGet, "/api/admin/v1/file/image?path=%2Fdocs%2Ffake.txt&expires=1&sig=test-only-invalid", nil)
 	response := httptest.NewRecorder()
 	srv.ServeHTTP(response, request)
@@ -301,6 +306,12 @@ func (w *fileFailureWriter) Write(value []byte) (int, error) {
 type fileCloseFailureStore struct {
 	oss.Store
 	failure error
+}
+
+func (s fileCloseFailureStore) VerifySignedPath(raw, expires, signature string) (string, string, error) {
+	return s.Store.(interface {
+		VerifySignedPath(string, string, string) (string, string, error)
+	}).VerifySignedPath(raw, expires, signature)
 }
 
 func (s fileCloseFailureStore) Open(ctx context.Context, bucket, key string) (io.ReadSeekCloser, oss.ObjectInfo, error) {

@@ -102,7 +102,10 @@ func TestM005NewEntClientMigrationCheck(t *testing.T) {
 	require.NotNil(t, cleanup)
 	t.Cleanup(cleanup)
 	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename <> 'cdn_schema_migrations'").Scan(&tables))
-	require.Equal(t, 62, tables, "M2-06 adds the license runtime singleton and license event tables")
+	require.Equal(t, 63, tables, "M2-08 adds exactly one secret rotation progress table")
+	rotationCount, err := client.Client().SecretRotation.Query().Count(ctx)
+	require.NoError(t, err, "M2-08 progress schema must be installed by committed migrations")
+	require.Zero(t, rotationCount, "startup must not create or advance maintenance progress")
 	var licenseTables int
 	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename IN ('cdn_license_runtime','cdn_license_event')").Scan(&licenseTables))
 	require.Equal(t, 2, licenseTables, "both M2-06 schemas must be installed by committed migrations")

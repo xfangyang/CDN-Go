@@ -239,7 +239,6 @@ test('M1-06 real binding changes, signed recovery, response-loss replay and A/B 
 
   const other = await browser.newContext({
     baseURL: 'https://127.0.0.1:7790/',
-    ignoreHTTPSErrors: true,
   });
   try {
     const b = await other.newPage();
@@ -381,7 +380,6 @@ test('M1-05 purchase, proof, real seller approval, one-time claim and A/B isolat
   expect(proofResult.status()).toBe(200);
   const context = await browser.newContext({
     baseURL: 'https://127.0.0.1:7790/',
-    ignoreHTTPSErrors: true,
   });
   const seller = await context.newPage();
   try {
@@ -424,7 +422,6 @@ test('M1-05 purchase, proof, real seller approval, one-time claim and A/B isolat
   await expect(page.getByTestId('store-licenses')).toContainText('5');
   const other = await browser.newContext({
     baseURL: 'https://127.0.0.1:7790/',
-    ignoreHTTPSErrors: true,
   });
   try {
     const b = await other.newPage();

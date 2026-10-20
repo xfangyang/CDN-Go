@@ -14,14 +14,14 @@ import (
 type CDNSettingService struct {
 	LicenseWriteGate
 	admin.UnimplementedSettingServiceServer
-	repo *data.CustomerRepo
+	repo *data.SystemRepo
 }
 
 func (s *CDNSettingService) GetSection(ctx context.Context, req *pb.GetSystemSettingRequest) (*pb.SystemSetting, error) {
 	if err := requireMasterSuperAdmin(ctx); err != nil {
 		return nil, err
 	}
-	return data.NewSystemRepo(s.repo).GetSection(ctx, req.GetSection())
+	return s.repo.GetSection(ctx, req.GetSection())
 }
 func (s *CDNSettingService) UpdateSection(ctx context.Context, req *pb.UpdateSystemSettingRequest) (*pb.SystemSetting, error) {
 	if err := biz.GuardBusiness(ctx, s.License); err != nil {
@@ -30,10 +30,10 @@ func (s *CDNSettingService) UpdateSection(ctx context.Context, req *pb.UpdateSys
 	if err := requireMasterSuperAdmin(ctx); err != nil {
 		return nil, err
 	}
-	return data.NewSystemRepo(s.repo).UpdateSection(ctx, req)
+	return s.repo.UpdateSection(ctx, req)
 }
 
-func NewCDNSettingService(repo *data.CustomerRepo) *CDNSettingService {
+func NewCDNSettingService(repo *data.SystemRepo) *CDNSettingService {
 	return &CDNSettingService{repo: repo}
 }
 func requireMasterSuperAdmin(ctx context.Context) error {

@@ -378,6 +378,8 @@ func TestMaskTarget(t *testing.T) {
 		{notificationV1.Channel_EMAIL, "bob@example.com", "b***@example.com"},
 		{notificationV1.Channel_EMAIL, "a.b+tag@example.com", "a***@example.com"},
 		{notificationV1.Channel_WEBHOOK, "https://hooks.example.com/abc123", "****c123"},
+		// R-SEC-01: URL userinfo must not make a Webhook target look like an email.
+		{notificationV1.Channel_WEBHOOK, "https://test-only@hooks.example.invalid/?key=TEST-ONLY-credential-2088", "****2088"},
 		{notificationV1.Channel_SMS, "13800000000", "****0000"},
 		{notificationV1.Channel_SMS, "", "****"},
 		// INTERNAL 的"地址"就是本平台用户主键：掩成 ****1024 会把台账里唯一可读的字段变成噪音。

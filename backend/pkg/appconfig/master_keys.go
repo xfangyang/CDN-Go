@@ -13,3 +13,17 @@ func MasterKeyring() (*crypto.Keyring, error) {
 	}
 	return crypto.LoadKeyringFile(path)
 }
+
+// MasterFileURLSigner is deliberately independent of CDN_MASTER_KEYS_FILE. / M2-08 数据重加密不撤销未到期文件链接。
+func MasterFileURLSigner() (*crypto.FileURLSigner, error) {
+	path := os.Getenv("CDN_MASTER_FILE_SIGNING_KEY_FILE")
+	if path == "" {
+		path = "/opt/cdn-go/conf/keys/file-url.key"
+	}
+	root, err := crypto.ReadPrivateFile(path, 32)
+	if err != nil {
+		return nil, err
+	}
+	defer clear(root)
+	return crypto.NewFileURLSigner(root)
+}

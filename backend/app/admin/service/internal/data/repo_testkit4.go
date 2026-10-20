@@ -16,6 +16,8 @@
 package data
 
 import (
+	"cdn-go/pkg/crypto"
+	"crypto/sha256"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
 	entCrud "github.com/tx7do/go-crud/entgo"
@@ -48,5 +50,10 @@ func NewAccessKeyRepoForTest(entClient *entCrud.EntClient[*ent.Client]) *AccessK
 // NewNotificationChannelRepoForTest 与生产 NewNotificationChannelRepo 走同一条装配路径
 // （log 换 NopLogger），converter 清单因此不会与生产漂移。
 func NewNotificationChannelRepoForTest(entClient *entCrud.EntClient[*ent.Client]) *NotificationChannelRepo {
-	return newNotificationChannelRepo(bLogger.NewHelper(bLogger.NopLogger()), entClient)
+	key := sha256.Sum256([]byte("TEST ONLY M2-08 notification channel fixture"))
+	keys, err := crypto.NewKeyring("test-only-channel", map[string][]byte{"test-only-channel": key[:]})
+	if err != nil {
+		panic(err)
+	}
+	return newNotificationChannelRepo(bLogger.NewHelper(bLogger.NopLogger()), entClient, keys)
 }

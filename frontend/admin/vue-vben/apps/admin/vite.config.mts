@@ -1,3 +1,5 @@
+import process from 'node:process';
+
 import { defineConfig } from '@vben/vite-config';
 
 export default defineConfig(async () => {
@@ -25,8 +27,12 @@ export default defineConfig(async () => {
         proxy: {
           '/api': {
             changeOrigin: true,
-            target: 'http://127.0.0.1:7788',
+            target: process.env.CDN_E2E_MASTER_API || 'https://localhost:443',
             ws: true,
+          },
+          '/events': {
+            changeOrigin: true,
+            target: process.env.CDN_E2E_MASTER_API || 'https://localhost:443',
           },
         },
       },

@@ -14,7 +14,6 @@ import (
 
 // initTaskApp 不构造 HTTP、SSE、鉴权或默认数据播种。 / Tasks never construct portals, authentication, or seed services.
 func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
-	initGlobalEncryptorFromEnv()
 	infra, cleanup, err := newInfrastructure(ctx)
 	if err != nil {
 		return nil, nil, err
@@ -35,7 +34,7 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	messages := service.NewInternalMessageService(ctx, data.NewInternalMessageRepo(ctx, entClient), data.NewInternalMessageCategoryRepo(ctx, entClient), data.NewInternalMessageRecipientRepo(ctx, entClient), users)
 	messages.RegisterInternalMessagePublisher(service.NewRedisMessagePublisher(ctx, infra.redis))
 	channels := channel.NewRegistry()
-	channelRepo := data.NewNotificationChannelRepo(ctx, entClient)
+	channelRepo := data.NewNotificationChannelRepo(ctx, entClient, infra.secrets)
 	customerRepo := data.NewCustomerRepo(ctx, entClient, nil, infra.secrets)
 	customerRepo.License = licenseRepo
 	systemRepo := data.NewSystemRepo(customerRepo)
