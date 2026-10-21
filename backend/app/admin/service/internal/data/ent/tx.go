@@ -80,6 +80,8 @@ type Tx struct {
 	NodeAgent *NodeAgentClient
 	// NodeIP is the client for interacting with the NodeIP builders.
 	NodeIP *NodeIPClient
+	// NodeTask is the client for interacting with the NodeTask builders.
+	NodeTask *NodeTaskClient
 	// NotificationChannel is the client for interacting with the NotificationChannel builders.
 	NotificationChannel *NotificationChannelClient
 	// NotificationDelivery is the client for interacting with the NotificationDelivery builders.
@@ -314,6 +316,7 @@ func (tx *Tx) init() {
 	tx.Node = NewNodeClient(tx.config)
 	tx.NodeAgent = NewNodeAgentClient(tx.config)
 	tx.NodeIP = NewNodeIPClient(tx.config)
+	tx.NodeTask = NewNodeTaskClient(tx.config)
 	tx.NotificationChannel = NewNotificationChannelClient(tx.config)
 	tx.NotificationDelivery = NewNotificationDeliveryClient(tx.config)
 	tx.NotificationRule = NewNotificationRuleClient(tx.config)

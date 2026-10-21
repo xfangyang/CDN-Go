@@ -76,6 +76,8 @@ def verify_references(root, manifest):
     toolchain = manifest['toolchain']
     go_mod = (root / 'backend/go.mod').read_text()
     require(re.search(r'^go ' + re.escape(toolchain['go']) + r'$', go_mod, re.M), 'go.mod Go drift')
+    agent = json.loads(output('go', '-C', str(root / 'agent'), 'mod', 'edit', '-json'))
+    verify_agent_module(agent, toolchain['go'])
     package = json.loads((root / 'frontend/admin/vue-vben/package.json').read_text())
     require(package['packageManager'] == 'pnpm@' + toolchain['pnpm'], 'pnpm packageManager drift')
     workflow = (root / '.github/workflows/check.yml').read_text()
@@ -90,12 +92,27 @@ def verify_references(root, manifest):
     for image in ['postgres', 'redis']:
         require(images['library/' + image]['reference'] in compose, f'{image} Compose drift')
     # All actual database fixtures must retain a digest; version ranges are not locks.
-    files = list((root / 'backend').rglob('*.go')) + list((root / 'scripts').glob('*.sh'))
+    files = list((root / 'backend').rglob('*.go')) + list((root / 'agent').rglob('*.go')) + list((root / 'scripts').glob('*.sh'))
     for path in files:
         verify_fixture_images(path.read_text(), images, path.relative_to(root))
     decision = (root / 'docs/decisions/0002-versions.md').read_text()
     require('docs/versions.lock.json' in decision and 'openssl-clienthello-raw.patch' in decision,
             'version decision missing lock or patch upgrade reference')
+
+
+def verify_agent_module(module, go_version):
+    """M3-02: the sole source replacement is the reviewed sibling backend module."""
+    require(module['Module']['Path'] == 'cdn-go/agent' and module['Go'] == go_version,
+            'Agent module or Go version drift')
+    replacements = module.get('Replace') or []
+    require(len(replacements) == 1 and replacements[0]['Old'] == {'Path': 'cdn-go'}
+            and replacements[0]['New'] == {'Path': '../backend'},
+            'Agent must only replace cdn-go with ../backend')
+    selected = {item['Path']: item['Version'] for item in module.get('Require', [])}
+    require(selected.get('cdn-go') == 'v0.0.0', 'Agent workspace module identity drift')
+    for name, version in selected.items():
+        require(re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.+-]+)?', version),
+                f'unpinned Agent module: {name}')
 
 
 def main():

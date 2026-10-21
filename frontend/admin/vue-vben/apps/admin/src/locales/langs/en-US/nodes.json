@@ -22,7 +22,7 @@
   "statusENABLED": "Enabled",
   "statusDISABLED": "Disabled",
   "statusDELETING": "Deleting",
-  "lifecycleUnavailable": "Registration, initialization, enable, disable, deletion and replacement are not available yet. Node details and additional IPs can be managed here.",
+  "lifecycleUnavailable": "Initialization, enable, disable, deletion and replacement are not available yet. Node details and additional IPs can be managed here.",
   "ipSearch": "Primary or additional IP",
   "additionalIPs": "Additional IPs",
   "history": "Installation intents",

@@ -14,22 +14,44 @@ import (
 	"time"
 
 	cdnConf "cdn-go/api/gen/go/cdn/conf/v1"
+	"cdn-go/app/admin/service/internal/service"
 	"cdn-go/pkg/crypto"
 	"cdn-go/pkg/routepolicy"
 	"github.com/gorilla/mux"
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 )
 
-// CommunicationRoutes stays empty until real M3 handlers exist. / M2-08 不公开占位注册或心跳接口。
+// CommunicationRoutes builds the isolated listener without configured machine services.
+// M2-08 基础监听器测试使用；生产装配通过 communicationRoutes 显式接入真实 Agent 服务。
 func CommunicationRoutes() (http.Handler, []routepolicy.Endpoint, error) {
+	return communicationRoutes(nil, false)
+}
+func communicationRoutes(agent *service.AgentService, insecure bool) (http.Handler, []routepolicy.Endpoint, error) {
 	router := mux.NewRouter()
 	router.SkipClean(true)
 	router.NotFoundHandler = http.NotFoundHandler()
 	router.MethodNotAllowedHandler = http.NotFoundHandler()
+	if agent != nil {
+		mountAgentRoutes(router, agent, insecure)
+	}
 	inventory := routepolicy.NewHTTPRoutes()
 	handler := inventory.Capture(router)
 	endpoints, err := inventory.Endpoints()
-	return handler, endpoints, err
+	if err != nil {
+		return nil, nil, err
+	}
+	declarations := []routepolicy.Route{}
+	if agent != nil {
+		declarations = AgentRoutes()
+	}
+	registry, err := routepolicy.New(declarations)
+	if err != nil {
+		return nil, nil, err
+	}
+	if err = registry.ValidateRoutes(endpoints); err != nil {
+		return nil, nil, err
+	}
+	return handler, endpoints, nil
 }
 
 type masterListener struct {
@@ -48,7 +70,7 @@ type MasterHTTPServers struct {
 
 func (s *MasterHTTPServers) PortalDomains() (string, string) { return s.admin, s.user }
 
-func NewMasterHTTPServers(ctx *bootstrap.Context, portal http.Handler, actual []routepolicy.Endpoint) (*MasterHTTPServers, error) {
+func NewMasterHTTPServers(ctx *bootstrap.Context, portal http.Handler, actual []routepolicy.Endpoint, agents ...*service.AgentService) (*MasterHTTPServers, error) {
 	value, ok := ctx.GetCustomConfig("portal")
 	settings, valid := value.(*cdnConf.MasterPortalConfig)
 	if !ok || !valid || settings.GetPortal() == nil {
@@ -113,12 +135,19 @@ func NewMasterHTTPServers(ctx *bootstrap.Context, portal http.Handler, actual []
 	protocols.SetHTTP1(true)
 	httpsServer := &http.Server{Handler: origins.guard(portal, false), TLSConfig: tlsConfig, Protocols: protocols, ReadHeaderTimeout: 10 * time.Second, IdleTimeout: time.Minute}
 	redirect := &http.Server{Handler: origins.guard(nil, true), ReadHeaderTimeout: 10 * time.Second, IdleTimeout: time.Minute}
-	commHandler, commRoutes, err := CommunicationRoutes()
-	if err != nil || len(commRoutes) != 0 {
-		return nil, fmt.Errorf("communication handler inventory is not empty before M3")
+	if len(agents) > 1 {
+		return nil, fmt.Errorf("only one Agent service is allowed")
+	}
+	var agent *service.AgentService
+	if len(agents) == 1 {
+		agent = agents[0]
+	}
+	commTLS := !allowDevelopmentCommunicationHTTP || !comm.InsecureDevelopmentHttp
+	commHandler, _, err := communicationRoutes(agent, !commTLS)
+	if err != nil {
+		return nil, err
 	}
 	communication := &http.Server{Handler: commHandler, ReadHeaderTimeout: 10 * time.Second, IdleTimeout: time.Minute}
-	commTLS := !allowDevelopmentCommunicationHTTP || !comm.InsecureDevelopmentHttp
 	if commTLS {
 		commCertificate, commLeaf, e := loadPrivateTLS(comm.CertFile, comm.KeyFile)
 		if e != nil {

@@ -1,0 +1,254 @@
+# Generated with protoc-gen-openapi
+# https://github.com/google/gnostic/tree/master/cmd/protoc-gen-openapi
+
+openapi: 3.0.3
+info:
+    title: AgentService API
+    version: 0.0.1
+paths:
+    /agent/v1/artifacts/{name}:
+        get:
+            tags:
+                - AgentService
+            description: The handler streams raw octets with Range support, never a JSON/base64 envelope.
+            operationId: AgentService_Artifact
+            parameters:
+                - name: name
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        '*/*': {}
+    /agent/v1/heartbeat:
+        post:
+            tags:
+                - AgentService
+            operationId: AgentService_Heartbeat
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/HeartbeatRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/HeartbeatResponse'
+    /agent/v1/register:
+        post:
+            tags:
+                - AgentService
+            operationId: AgentService_Register
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/RegisterRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/RegisterResponse'
+    /agent/v1/tasks:
+        get:
+            tags:
+                - AgentService
+            operationId: AgentService_PollTasks
+            parameters:
+                - name: wait
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: known_version
+                  in: query
+                  description: Last observed desired version; only controls waiting, never data access. / 不参与授权。
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PollTasksResponse'
+    /agent/v1/tasks/{id}/result:
+        post:
+            tags:
+                - AgentService
+            operationId: AgentService_TaskResult
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/TaskResultRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+components:
+    schemas:
+        HeartbeatRequest:
+            type: object
+            properties:
+                appliedVersion:
+                    type: string
+                capabilities:
+                    type: array
+                    items:
+                        type: string
+                supportedSchemaVersions:
+                    type: array
+                    items:
+                        type: integer
+                        format: uint32
+                metrics:
+                    $ref: '#/components/schemas/Metrics'
+                agentVersion:
+                    type: string
+                openrestyVersion:
+                    type: string
+        HeartbeatResponse:
+            type: object
+            properties:
+                desiredVersion:
+                    type: string
+                hasTasks:
+                    type: boolean
+                serverTime:
+                    type: string
+                    format: date-time
+        Metrics:
+            type: object
+            properties:
+                cpuPercent:
+                    type: number
+                    format: double
+                loadOne:
+                    type: number
+                    format: double
+                memoryTotalBytes:
+                    type: string
+                memoryUsedBytes:
+                    type: string
+                diskTotalBytes:
+                    type: string
+                diskUsedBytes:
+                    type: string
+                connections:
+                    type: string
+                networkReceivedBytes:
+                    type: string
+                networkSentBytes:
+                    type: string
+        NodeTask:
+            type: object
+            properties:
+                id:
+                    type: string
+                type:
+                    type: string
+                payload:
+                    type: string
+                    format: bytes
+                leaseRevision:
+                    type: string
+                leaseUntil:
+                    type: string
+                    format: date-time
+        PollTasksResponse:
+            type: object
+            properties:
+                tasks:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/NodeTask'
+                desiredVersion:
+                    type: string
+                serverTime:
+                    type: string
+                    format: date-time
+        RegisterRequest:
+            type: object
+            properties:
+                installToken:
+                    type: string
+                installationId:
+                    type: string
+                registrationRequestId:
+                    type: string
+                credential:
+                    type: string
+                    format: bytes
+                hostname:
+                    type: string
+                mainIp:
+                    type: string
+                ips:
+                    type: array
+                    items:
+                        type: string
+                os:
+                    type: string
+                arch:
+                    type: string
+                agentVersion:
+                    type: string
+                openrestyVersion:
+                    type: string
+                capabilities:
+                    type: array
+                    items:
+                        type: string
+                supportedSchemaVersions:
+                    type: array
+                    items:
+                        type: integer
+                        format: uint32
+        RegisterResponse:
+            type: object
+            properties:
+                nodeId:
+                    type: string
+                heartbeatIntervalSeconds:
+                    type: integer
+                    format: uint32
+                configSigningPublicKey:
+                    type: string
+                    format: bytes
+                serverTime:
+                    type: string
+                    format: date-time
+        TaskResultRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                leaseRevision:
+                    type: string
+                success:
+                    type: boolean
+                errorCode:
+                    type: string
+                result:
+                    type: string
+                    format: bytes
+tags:
+    - name: AgentService

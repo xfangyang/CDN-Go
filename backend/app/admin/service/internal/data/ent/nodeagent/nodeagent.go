@@ -27,12 +27,22 @@ const (
 	FieldCredentialHash = "credential_hash"
 	// FieldCredentialCiphertext holds the string denoting the credential_ciphertext field in the database.
 	FieldCredentialCiphertext = "credential_ciphertext"
+	// FieldCredentialRevokedAt holds the string denoting the credential_revoked_at field in the database.
+	FieldCredentialRevokedAt = "credential_revoked_at"
 	// FieldAgentVersion holds the string denoting the agent_version field in the database.
 	FieldAgentVersion = "agent_version"
 	// FieldOpenrestyVersion holds the string denoting the openresty_version field in the database.
 	FieldOpenrestyVersion = "openresty_version"
 	// FieldCapabilities holds the string denoting the capabilities field in the database.
 	FieldCapabilities = "capabilities"
+	// FieldSupportedSchemaVersions holds the string denoting the supported_schema_versions field in the database.
+	FieldSupportedSchemaVersions = "supported_schema_versions"
+	// FieldReportedIps holds the string denoting the reported_ips field in the database.
+	FieldReportedIps = "reported_ips"
+	// FieldReportedAppliedVersion holds the string denoting the reported_applied_version field in the database.
+	FieldReportedAppliedVersion = "reported_applied_version"
+	// FieldMetrics holds the string denoting the metrics field in the database.
+	FieldMetrics = "metrics"
 	// FieldOs holds the string denoting the os field in the database.
 	FieldOs = "os"
 	// FieldArch holds the string denoting the arch field in the database.
@@ -57,9 +67,14 @@ var Columns = []string{
 	FieldRegistrationRequestID,
 	FieldCredentialHash,
 	FieldCredentialCiphertext,
+	FieldCredentialRevokedAt,
 	FieldAgentVersion,
 	FieldOpenrestyVersion,
 	FieldCapabilities,
+	FieldSupportedSchemaVersions,
+	FieldReportedIps,
+	FieldReportedAppliedVersion,
+	FieldMetrics,
 	FieldOs,
 	FieldArch,
 	FieldLastHeartbeatAt,
@@ -98,6 +113,8 @@ var (
 	DefaultAgentVersion string
 	// DefaultOpenrestyVersion holds the default value on creation for the "openresty_version" field.
 	DefaultOpenrestyVersion string
+	// DefaultReportedAppliedVersion holds the default value on creation for the "reported_applied_version" field.
+	DefaultReportedAppliedVersion uint64
 	// DefaultOs holds the default value on creation for the "os" field.
 	DefaultOs string
 	// DefaultArch holds the default value on creation for the "arch" field.
@@ -151,6 +168,11 @@ func ByCredentialCiphertext(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCredentialCiphertext, opts...).ToFunc()
 }
 
+// ByCredentialRevokedAt orders the results by the credential_revoked_at field.
+func ByCredentialRevokedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCredentialRevokedAt, opts...).ToFunc()
+}
+
 // ByAgentVersion orders the results by the agent_version field.
 func ByAgentVersion(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAgentVersion, opts...).ToFunc()
@@ -159,6 +181,11 @@ func ByAgentVersion(opts ...sql.OrderTermOption) OrderOption {
 // ByOpenrestyVersion orders the results by the openresty_version field.
 func ByOpenrestyVersion(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOpenrestyVersion, opts...).ToFunc()
+}
+
+// ByReportedAppliedVersion orders the results by the reported_applied_version field.
+func ByReportedAppliedVersion(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReportedAppliedVersion, opts...).ToFunc()
 }
 
 // ByOs orders the results by the os field.

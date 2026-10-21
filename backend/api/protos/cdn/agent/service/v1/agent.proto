@@ -1,0 +1,87 @@
+syntax = "proto3";
+package cdn.agent.service.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+import "google/api/httpbody.proto";
+import "redact/v1/redact.proto";
+
+// The machine domain is separate from portal identities. / 节点不使用门户身份。
+service AgentControlService {
+  rpc Register(RegisterRequest) returns (RegisterResponse) {}
+  rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse) {}
+  rpc PollTasks(PollTasksRequest) returns (PollTasksResponse) {}
+  rpc TaskResult(TaskResultRequest) returns (google.protobuf.Empty) {}
+  rpc Artifact(ArtifactRequest) returns (google.api.HttpBody) {}
+}
+
+message RegisterRequest {
+  string install_token = 1 [(redact.value).string = ""];
+  string installation_id = 2;
+  string registration_request_id = 3;
+  bytes credential = 4 [(redact.value).bytes = ""];
+  string hostname = 5;
+  string main_ip = 6;
+  repeated string ips = 7;
+  string os = 8;
+  string arch = 9;
+  string agent_version = 10;
+  string openresty_version = 11;
+  repeated string capabilities = 12;
+  repeated uint32 supported_schema_versions = 13;
+}
+message RegisterResponse {
+  uint64 node_id = 1;
+  uint32 heartbeat_interval_seconds = 2;
+  bytes config_signing_public_key = 3;
+  google.protobuf.Timestamp server_time = 4;
+}
+message Metrics {
+  double cpu_percent = 1;
+  double load_one = 2;
+  uint64 memory_total_bytes = 3;
+  uint64 memory_used_bytes = 4;
+  uint64 disk_total_bytes = 5;
+  uint64 disk_used_bytes = 6;
+  uint64 connections = 7;
+  uint64 network_received_bytes = 8;
+  uint64 network_sent_bytes = 9;
+}
+message HeartbeatRequest {
+  uint64 applied_version = 1;
+  repeated string capabilities = 2;
+  repeated uint32 supported_schema_versions = 3;
+  Metrics metrics = 4;
+  string agent_version = 5;
+  string openresty_version = 6;
+}
+message HeartbeatResponse {
+  uint64 desired_version = 1;
+  bool has_tasks = 2;
+  google.protobuf.Timestamp server_time = 3;
+}
+message PollTasksRequest {
+  uint32 wait = 1;
+  // Last observed desired version; only controls waiting, never data access. / 不参与授权。
+  uint64 known_version = 2 [json_name = "known_version"];
+}
+message NodeTask {
+  uint64 id = 1;
+  string type = 2;
+  bytes payload = 3 [(redact.value).bytes = ""];
+  uint64 lease_revision = 4;
+  google.protobuf.Timestamp lease_until = 5;
+}
+message PollTasksResponse {
+  repeated NodeTask tasks = 1;
+  uint64 desired_version = 2;
+  google.protobuf.Timestamp server_time = 3;
+}
+message TaskResultRequest {
+  uint64 id = 1;
+  uint64 lease_revision = 2;
+  bool success = 3;
+  string error_code = 4;
+  bytes result = 5 [(redact.value).bytes = ""];
+}
+message ArtifactRequest { string name = 1; }

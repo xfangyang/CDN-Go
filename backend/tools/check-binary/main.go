@@ -15,7 +15,7 @@ func verify(path string) (resultErr error) {
 	if err != nil {
 		return err
 	}
-	expected := map[string]string{"cdn-master": "cdn-go/app/admin/service/cmd/server", "cdn-license": "cdn-go/app/license/service/cmd/server"}[filepath.Base(path)]
+	expected := map[string]string{"cdn-master": "cdn-go/app/admin/service/cmd/server", "cdn-license": "cdn-go/app/license/service/cmd/server", "cdn-agent": "cdn-go/agent/cmd/cdn-agent"}[filepath.Base(path)]
 	if expected == "" || info.Path != expected {
 		return fmt.Errorf("delivery contains a non-service executable: %s", info.Path)
 	}
@@ -52,8 +52,8 @@ func verify(path string) (resultErr error) {
 }
 
 func main() {
-	if len(os.Args) != 3 {
-		fmt.Fprintln(os.Stderr, "usage: check-binary <cdn-master> <cdn-license>")
+	if len(os.Args) != 4 {
+		fmt.Fprintln(os.Stderr, "usage: check-binary <cdn-master> <cdn-license> <cdn-agent>")
 		os.Exit(2)
 	}
 	for _, path := range os.Args[1:] {

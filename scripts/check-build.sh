@@ -5,8 +5,8 @@ repo_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$repo_dir"
 verify_host_os=$(go env GOHOSTOS)
 verify_host_arch=$(go env GOHOSTARCH)
-GOOS="$verify_host_os" GOARCH="$verify_host_arch" go -C backend run ./tools/check-binary "$repo_dir/dist/cdn-master" "$repo_dir/dist/cdn-license"
-for service in cdn-master cdn-license; do
+GOOS="$verify_host_os" GOARCH="$verify_host_arch" go -C backend run ./tools/check-binary "$repo_dir/dist/cdn-master" "$repo_dir/dist/cdn-license" "$repo_dir/dist/cdn-agent"
+for service in cdn-master cdn-license cdn-agent; do
   # Reuse the existing PostgreSQL test image only as an isolated Linux runtime;
   # no database, network, writable host directory or application service starts.
   docker run --rm --platform linux/amd64 --network none --read-only \
@@ -23,3 +23,6 @@ go -C backend test -tags=development ./pkg/licenseclient -run TestM206Developmen
 go -C backend test -tags=production ./app/admin/service/internal/server -run TestM208Production -count=1
 go -C backend test -tags=development,production ./app/admin/service/internal/server -run TestM208Production -count=1
 go -C backend test -tags=development ./app/admin/service/internal/server -run TestM208Development -count=1
+go -C agent test -tags=production ./internal/client -run TestM302Production -count=1
+go -C agent test -tags=development,production ./internal/client -run TestM302Production -count=1
+go -C agent test -tags=development ./internal/client -run TestM302Development -count=1

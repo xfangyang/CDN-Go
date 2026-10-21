@@ -65,6 +65,7 @@ export PATH="$temp_dir/bin:$PATH"
     for output in \
       "$tree"/backend/app/*/service/internal/data/ent \
       "$tree"/backend/app/*/service/cmd/server/assets/openapi.* \
+      "$tree"/backend/app/admin/service/internal/server/agentassets \
       "$tree"/frontend/admin/vue-vben/apps/*/src/api/generated \
       "$tree"/frontend/admin/vue-vben/packages/cdn-api/src/generated; do
       if [ -e "$output" ]; then

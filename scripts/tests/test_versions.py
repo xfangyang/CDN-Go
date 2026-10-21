@@ -5,6 +5,7 @@ import tempfile
 import unittest
 import os
 import subprocess
+import copy
 from pathlib import Path
 
 
@@ -20,6 +21,19 @@ images = module('check-test-images')
 
 
 class VersionLocks(unittest.TestCase):
+    def test_m302_agent_only_uses_the_reviewed_sibling_module(self):
+        valid = {'Module': {'Path': 'cdn-go/agent'}, 'Go': '1.26.4',
+                 'Require': [{'Path': 'cdn-go', 'Version': 'v0.0.0'}],
+                 'Replace': [{'Old': {'Path': 'cdn-go'}, 'New': {'Path': '../backend'}}]}
+        versions.verify_agent_module(valid, '1.26.4')
+        for field, value in [('Go', '1.26.3'), ('Replace', []),
+                             ('Replace', [{'Old': {'Path': 'cdn-go'}, 'New': {'Path': '/unreviewed'}}]),
+                             ('Require', [{'Path': 'cdn-go', 'Version': 'latest'}])]:
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                changed = copy.deepcopy(valid)
+                changed[field] = value
+                versions.verify_agent_module(changed, '1.26.4')
+
     def test_m012_changed_or_missing_input_fails(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

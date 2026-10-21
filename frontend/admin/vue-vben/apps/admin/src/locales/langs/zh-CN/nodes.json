@@ -22,7 +22,7 @@
   "statusENABLED": "已启用",
   "statusDISABLED": "已禁用",
   "statusDELETING": "删除中",
-  "lifecycleUnavailable": "注册、初始化、启用、禁用、删除和替换流程尚未开放。当前支持节点资料和附加 IP 管理。",
+  "lifecycleUnavailable": "初始化、启用、禁用、删除和替换流程尚未开放。当前支持节点资料和附加 IP 管理。",
   "ipSearch": "主 IP 或附加 IP",
   "additionalIPs": "附加 IP",
   "history": "安装意图记录",

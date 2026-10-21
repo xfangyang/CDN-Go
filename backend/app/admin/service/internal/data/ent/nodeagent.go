@@ -3,6 +3,7 @@
 package ent
 
 import (
+	agentpb "cdn-go/api/gen/go/cdn/agent/service/v1"
 	"cdn-go/app/admin/service/internal/data/ent/nodeagent"
 	"encoding/json"
 	"fmt"
@@ -32,12 +33,22 @@ type NodeAgent struct {
 	CredentialHash string `json:"-"`
 	// CredentialCiphertext holds the value of the "credential_ciphertext" field.
 	CredentialCiphertext string `json:"-"`
+	// CredentialRevokedAt holds the value of the "credential_revoked_at" field.
+	CredentialRevokedAt *time.Time `json:"credential_revoked_at,omitempty"`
 	// AgentVersion holds the value of the "agent_version" field.
 	AgentVersion string `json:"agent_version,omitempty"`
 	// OpenrestyVersion holds the value of the "openresty_version" field.
 	OpenrestyVersion string `json:"openresty_version,omitempty"`
 	// Capabilities holds the value of the "capabilities" field.
 	Capabilities []string `json:"capabilities,omitempty"`
+	// SupportedSchemaVersions holds the value of the "supported_schema_versions" field.
+	SupportedSchemaVersions []uint32 `json:"supported_schema_versions,omitempty"`
+	// ReportedIps holds the value of the "reported_ips" field.
+	ReportedIps []string `json:"reported_ips,omitempty"`
+	// ReportedAppliedVersion holds the value of the "reported_applied_version" field.
+	ReportedAppliedVersion uint64 `json:"reported_applied_version,omitempty"`
+	// Metrics holds the value of the "metrics" field.
+	Metrics *agentpb.Metrics `json:"metrics,omitempty"`
 	// Os holds the value of the "os" field.
 	Os string `json:"os,omitempty"`
 	// Arch holds the value of the "arch" field.
@@ -56,15 +67,15 @@ func (*NodeAgent) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case nodeagent.FieldCapabilities:
+		case nodeagent.FieldCapabilities, nodeagent.FieldSupportedSchemaVersions, nodeagent.FieldReportedIps, nodeagent.FieldMetrics:
 			values[i] = new([]byte)
 		case nodeagent.FieldOnline:
 			values[i] = new(sql.NullBool)
-		case nodeagent.FieldID, nodeagent.FieldNodeID:
+		case nodeagent.FieldID, nodeagent.FieldNodeID, nodeagent.FieldReportedAppliedVersion:
 			values[i] = new(sql.NullInt64)
 		case nodeagent.FieldInstallationID, nodeagent.FieldRegistrationRequestID, nodeagent.FieldCredentialHash, nodeagent.FieldCredentialCiphertext, nodeagent.FieldAgentVersion, nodeagent.FieldOpenrestyVersion, nodeagent.FieldOs, nodeagent.FieldArch, nodeagent.FieldEsAPIKeyID:
 			values[i] = new(sql.NullString)
-		case nodeagent.FieldCreatedAt, nodeagent.FieldUpdatedAt, nodeagent.FieldLastHeartbeatAt:
+		case nodeagent.FieldCreatedAt, nodeagent.FieldUpdatedAt, nodeagent.FieldCredentialRevokedAt, nodeagent.FieldLastHeartbeatAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -129,6 +140,13 @@ func (_m *NodeAgent) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.CredentialCiphertext = value.String
 			}
+		case nodeagent.FieldCredentialRevokedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field credential_revoked_at", values[i])
+			} else if value.Valid {
+				_m.CredentialRevokedAt = new(time.Time)
+				*_m.CredentialRevokedAt = value.Time
+			}
 		case nodeagent.FieldAgentVersion:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field agent_version", values[i])
@@ -147,6 +165,36 @@ func (_m *NodeAgent) assignValues(columns []string, values []any) error {
 			} else if value != nil && len(*value) > 0 {
 				if err := json.Unmarshal(*value, &_m.Capabilities); err != nil {
 					return fmt.Errorf("unmarshal field capabilities: %w", err)
+				}
+			}
+		case nodeagent.FieldSupportedSchemaVersions:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field supported_schema_versions", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.SupportedSchemaVersions); err != nil {
+					return fmt.Errorf("unmarshal field supported_schema_versions: %w", err)
+				}
+			}
+		case nodeagent.FieldReportedIps:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field reported_ips", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.ReportedIps); err != nil {
+					return fmt.Errorf("unmarshal field reported_ips: %w", err)
+				}
+			}
+		case nodeagent.FieldReportedAppliedVersion:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field reported_applied_version", values[i])
+			} else if value.Valid {
+				_m.ReportedAppliedVersion = uint64(value.Int64)
+			}
+		case nodeagent.FieldMetrics:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field metrics", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.Metrics); err != nil {
+					return fmt.Errorf("unmarshal field metrics: %w", err)
 				}
 			}
 		case nodeagent.FieldOs:
@@ -236,6 +284,11 @@ func (_m *NodeAgent) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("credential_ciphertext=<sensitive>")
 	builder.WriteString(", ")
+	if v := _m.CredentialRevokedAt; v != nil {
+		builder.WriteString("credential_revoked_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
 	builder.WriteString("agent_version=")
 	builder.WriteString(_m.AgentVersion)
 	builder.WriteString(", ")
@@ -244,6 +297,18 @@ func (_m *NodeAgent) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("capabilities=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Capabilities))
+	builder.WriteString(", ")
+	builder.WriteString("supported_schema_versions=")
+	builder.WriteString(fmt.Sprintf("%v", _m.SupportedSchemaVersions))
+	builder.WriteString(", ")
+	builder.WriteString("reported_ips=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ReportedIps))
+	builder.WriteString(", ")
+	builder.WriteString("reported_applied_version=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ReportedAppliedVersion))
+	builder.WriteString(", ")
+	builder.WriteString("metrics=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Metrics))
 	builder.WriteString(", ")
 	builder.WriteString("os=")
 	builder.WriteString(_m.Os)

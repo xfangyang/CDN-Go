@@ -165,7 +165,7 @@ function editIPs(row: CdnNode) {
         </a-tag>
       </template>
       <template #online="{ row }">
-        <a-tag>
+        <a-tag :data-testid="`node-online-${row.id}`">
           {{ row.online ? $t('nodes.yes') : $t('nodes.no') }}
         </a-tag>
       </template>

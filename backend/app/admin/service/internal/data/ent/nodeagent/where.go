@@ -89,6 +89,11 @@ func CredentialCiphertext(v string) predicate.NodeAgent {
 	return predicate.NodeAgent(sql.FieldEQ(FieldCredentialCiphertext, v))
 }
 
+// CredentialRevokedAt applies equality check predicate on the "credential_revoked_at" field. It's identical to CredentialRevokedAtEQ.
+func CredentialRevokedAt(v time.Time) predicate.NodeAgent {
+	return predicate.NodeAgent(sql.FieldEQ(FieldCredentialRevokedAt, v))
+}
+
 // AgentVersion applies equality check predicate on the "agent_version" field. It's identical to AgentVersionEQ.
 func AgentVersion(v string) predicate.NodeAgent {
 	return predicate.NodeAgent(sql.FieldEQ(FieldAgentVersion, v))
@@ -97,6 +102,11 @@ func AgentVersion(v string) predicate.NodeAgent {
 // OpenrestyVersion applies equality check predicate on the "openresty_version" field. It's identical to OpenrestyVersionEQ.
 func OpenrestyVersion(v string) predicate.NodeAgent {
 	return predicate.NodeAgent(sql.FieldEQ(FieldOpenrestyVersion, v))
+}
+
+// ReportedAppliedVersion applies equality check predicate on the "reported_applied_version" field. It's identical to ReportedAppliedVersionEQ.
+func ReportedAppliedVersion(v uint64) predicate.NodeAgent {
+	return predicate.NodeAgent(sql.FieldEQ(FieldReportedAppliedVersion, v))
 }
 
 // Os applies equality check predicate on the "os" field. It's identical to OsEQ.
@@ -504,6 +514,56 @@ func CredentialCiphertextContainsFold(v string) predicate.NodeAgent {
 	return predicate.NodeAgent(sql.FieldContainsFold(FieldCredentialCiphertext, v))
 }
 
+// CredentialRevokedAtEQ applies the EQ predicate on the "credential_revoked_at" field.
+func CredentialRevokedAtEQ(v time.Time) predicate.NodeAgent {
+	return predicate.NodeAgent(sql.FieldEQ(FieldCredentialRevokedAt, v))
+}
+
+// CredentialRevokedAtNEQ applies the NEQ predicate on the "credential_revoked_at" field.
+func CredentialRevokedAtNEQ(v time.Time) predicate.NodeAgent {
+	return predicate.NodeAgent(sql.FieldNEQ(FieldCredentialRevokedAt, v))
+}
+
+// CredentialRevokedAtIn applies the In predicate on the "credential_revoked_at" field.
+func CredentialRevokedAtIn(vs ...time.Time) predicate.NodeAgent {
+	return predicate.NodeAgent(sql.FieldIn(FieldCredentialRevokedAt, vs...))
+}
+
+// CredentialRevokedAtNotIn applies the NotIn predicate on the "credential_revoked_at" field.
+func CredentialRevokedAtNotIn(vs ...time.Time) predicate.NodeAgent {
+	return predicate.NodeAgent(sql.FieldNotIn(FieldCredentialRevokedAt, vs...))
+}
+
+// CredentialRevokedAtGT applies the GT predicate on the "credential_revoked_at" field.
+func CredentialRevokedAtGT(v time.Time) predicate.NodeAgent {
+	return predicate.NodeAgent(sql.FieldGT(FieldCredentialRevokedAt, v))
+}
+
+// CredentialRevokedAtGTE applies the GTE predicate on the "credential_revoked_at" field.
+func CredentialRevokedAtGTE(v time.Time) predicate.NodeAgent {
+	return predicate.NodeAgent(sql.FieldGTE(FieldCredentialRevokedAt, v))
+}
+
+// CredentialRevokedAtLT applies the LT predicate on the "credential_revoked_at" field.
+func CredentialRevokedAtLT(v time.Time) predicate.NodeAgent {
+	return predicate.NodeAgent(sql.FieldLT(FieldCredentialRevokedAt, v))
+}
+
+// CredentialRevokedAtLTE applies the LTE predicate on the "credential_revoked_at" field.
+func CredentialRevokedAtLTE(v time.Time) predicate.NodeAgent {
+	return predicate.NodeAgent(sql.FieldLTE(FieldCredentialRevokedAt, v))
+}
+
+// CredentialRevokedAtIsNil applies the IsNil predicate on the "credential_revoked_at" field.
+func CredentialRevokedAtIsNil() predicate.NodeAgent {
+	return predicate.NodeAgent(sql.FieldIsNull(FieldCredentialRevokedAt))
+}
+
+// CredentialRevokedAtNotNil applies the NotNil predicate on the "credential_revoked_at" field.
+func CredentialRevokedAtNotNil() predicate.NodeAgent {
+	return predicate.NodeAgent(sql.FieldNotNull(FieldCredentialRevokedAt))
+}
+
 // AgentVersionEQ applies the EQ predicate on the "agent_version" field.
 func AgentVersionEQ(v string) predicate.NodeAgent {
 	return predicate.NodeAgent(sql.FieldEQ(FieldAgentVersion, v))
@@ -642,6 +702,76 @@ func CapabilitiesIsNil() predicate.NodeAgent {
 // CapabilitiesNotNil applies the NotNil predicate on the "capabilities" field.
 func CapabilitiesNotNil() predicate.NodeAgent {
 	return predicate.NodeAgent(sql.FieldNotNull(FieldCapabilities))
+}
+
+// SupportedSchemaVersionsIsNil applies the IsNil predicate on the "supported_schema_versions" field.
+func SupportedSchemaVersionsIsNil() predicate.NodeAgent {
+	return predicate.NodeAgent(sql.FieldIsNull(FieldSupportedSchemaVersions))
+}
+
+// SupportedSchemaVersionsNotNil applies the NotNil predicate on the "supported_schema_versions" field.
+func SupportedSchemaVersionsNotNil() predicate.NodeAgent {
+	return predicate.NodeAgent(sql.FieldNotNull(FieldSupportedSchemaVersions))
+}
+
+// ReportedIpsIsNil applies the IsNil predicate on the "reported_ips" field.
+func ReportedIpsIsNil() predicate.NodeAgent {
+	return predicate.NodeAgent(sql.FieldIsNull(FieldReportedIps))
+}
+
+// ReportedIpsNotNil applies the NotNil predicate on the "reported_ips" field.
+func ReportedIpsNotNil() predicate.NodeAgent {
+	return predicate.NodeAgent(sql.FieldNotNull(FieldReportedIps))
+}
+
+// ReportedAppliedVersionEQ applies the EQ predicate on the "reported_applied_version" field.
+func ReportedAppliedVersionEQ(v uint64) predicate.NodeAgent {
+	return predicate.NodeAgent(sql.FieldEQ(FieldReportedAppliedVersion, v))
+}
+
+// ReportedAppliedVersionNEQ applies the NEQ predicate on the "reported_applied_version" field.
+func ReportedAppliedVersionNEQ(v uint64) predicate.NodeAgent {
+	return predicate.NodeAgent(sql.FieldNEQ(FieldReportedAppliedVersion, v))
+}
+
+// ReportedAppliedVersionIn applies the In predicate on the "reported_applied_version" field.
+func ReportedAppliedVersionIn(vs ...uint64) predicate.NodeAgent {
+	return predicate.NodeAgent(sql.FieldIn(FieldReportedAppliedVersion, vs...))
+}
+
+// ReportedAppliedVersionNotIn applies the NotIn predicate on the "reported_applied_version" field.
+func ReportedAppliedVersionNotIn(vs ...uint64) predicate.NodeAgent {
+	return predicate.NodeAgent(sql.FieldNotIn(FieldReportedAppliedVersion, vs...))
+}
+
+// ReportedAppliedVersionGT applies the GT predicate on the "reported_applied_version" field.
+func ReportedAppliedVersionGT(v uint64) predicate.NodeAgent {
+	return predicate.NodeAgent(sql.FieldGT(FieldReportedAppliedVersion, v))
+}
+
+// ReportedAppliedVersionGTE applies the GTE predicate on the "reported_applied_version" field.
+func ReportedAppliedVersionGTE(v uint64) predicate.NodeAgent {
+	return predicate.NodeAgent(sql.FieldGTE(FieldReportedAppliedVersion, v))
+}
+
+// ReportedAppliedVersionLT applies the LT predicate on the "reported_applied_version" field.
+func ReportedAppliedVersionLT(v uint64) predicate.NodeAgent {
+	return predicate.NodeAgent(sql.FieldLT(FieldReportedAppliedVersion, v))
+}
+
+// ReportedAppliedVersionLTE applies the LTE predicate on the "reported_applied_version" field.
+func ReportedAppliedVersionLTE(v uint64) predicate.NodeAgent {
+	return predicate.NodeAgent(sql.FieldLTE(FieldReportedAppliedVersion, v))
+}
+
+// MetricsIsNil applies the IsNil predicate on the "metrics" field.
+func MetricsIsNil() predicate.NodeAgent {
+	return predicate.NodeAgent(sql.FieldIsNull(FieldMetrics))
+}
+
+// MetricsNotNil applies the NotNil predicate on the "metrics" field.
+func MetricsNotNil() predicate.NodeAgent {
+	return predicate.NodeAgent(sql.FieldNotNull(FieldMetrics))
 }
 
 // OsEQ applies the EQ predicate on the "os" field.

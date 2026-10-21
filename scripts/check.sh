@@ -19,11 +19,20 @@ run make build
 run ./scripts/check-build.sh
 run go -C backend build ./...
 run go -C backend vet ./...
+run go -C agent build ./...
+run go -C agent vet ./...
 (
   cd backend
+  run golangci-lint run --config .golangci.yml --max-issues-per-linter=0 --max-same-issues=0 --build-tags=integration,agent_integration
+)
+(
+  cd agent
   run golangci-lint run --config .golangci.yml --max-issues-per-linter=0 --max-same-issues=0 --build-tags=integration
 )
 run go -C backend test ./...
+run go -C agent test -race -cover ./...
+# M3-02's process acceptance uses the actual locked OpenResty package, including on clean CI.
+run python3 edge/build/runtime.py
 # Isolate package sessions as well as execution; retain all tests and assertions.
 run ./scripts/check-integration.sh
 run docker compose --env-file deploy/dev/.env.example -f deploy/dev/compose.yaml config --quiet

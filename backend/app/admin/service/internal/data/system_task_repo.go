@@ -4,6 +4,9 @@ import (
 	pb "cdn-go/api/gen/go/cdn/service/v1"
 	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/node"
+	"cdn-go/app/admin/service/internal/data/ent/nodeagent"
+	"cdn-go/app/admin/service/internal/data/ent/nodetask"
 	"cdn-go/app/admin/service/internal/data/ent/outbox"
 	"cdn-go/app/admin/service/internal/data/ent/predicate"
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
@@ -22,7 +25,7 @@ import (
 
 // RecordSystemTaskTx must share the business/outbox transaction. The outbox owns all state.
 func RecordSystemTaskTx(ctx context.Context, tx *ent.Tx, row *ent.Outbox, opts biz.TaskOptions) error {
-	if !slices.Contains(biz.TaskTypes, row.Type) {
+	if !slices.Contains(biz.TaskTypes, row.Type) && row.Type != biz.NodeTaskOutboxType {
 		return biz.CustomerError("TASK_TYPE_UNREGISTERED")
 	}
 	if opts.Name == "" {
@@ -53,12 +56,41 @@ func taskRowLock(r *CustomerRepo, ctx context.Context, tx *ent.Tx, id uint64) (*
 }
 
 // ClaimTask is shared by all code-registered executors. Redis only wakes this database scan.
-func (r *SystemRepo) ClaimTask(ctx context.Context, now time.Time, kinds []string) (job *biz.TaskJob, err error) {
+func (r *SystemRepo) ClaimTask(ctx context.Context, now time.Time, kinds []string) (*biz.TaskJob, error) {
+	return r.claimTask(ctx, now, kinds, 0)
+}
+
+func (r *SystemRepo) claimTask(ctx context.Context, now time.Time, kinds []string, nodeID uint64) (job *biz.TaskJob, err error) {
 	ctx = biz.WithTaskLifecycle(ctx)
 	err = r.transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
 		q := tx.Outbox.Query().Where(outbox.Or(outbox.And(outbox.StatusIn(outbox.StatusPENDING, outbox.StatusRETRY), outbox.NextAttemptAtLTE(now)), outbox.And(outbox.StatusEQ(outbox.StatusRUNNING), outbox.LeaseUntilLTE(now))))
 		if len(kinds) > 0 {
 			q.Where(outbox.TypeIn(kinds...))
+		}
+		if nodeID == 0 {
+			q.Where(outbox.TypeNEQ(biz.NodeTaskOutboxType))
+		} else {
+			agent := tx.NodeAgent.Query().Where(nodeagent.NodeIDEQ(nodeID), nodeagent.CredentialRevokedAtIsNil())
+			if r.driver == "postgres" {
+				agent.ForUpdate()
+			}
+			if _, e := agent.Only(ctx); e != nil {
+				if ent.IsNotFound(e) {
+					return biz.AgentError("AUTHENTICATION_FAILED")
+				}
+				return e
+			}
+			enabled, e := tx.Node.Query().Where(node.IDEQ(nodeID), node.DeletedAtIsNil(), node.StatusEQ(node.StatusENABLED)).Exist(ctx)
+			if e != nil {
+				return e
+			}
+			if !enabled {
+				return nil
+			}
+			q.Where(outbox.TypeEQ(biz.NodeTaskOutboxType)).Modify(func(s *sql.Selector) {
+				t := sql.Table(nodetask.Table)
+				s.Join(t).On(s.C(outbox.FieldID), t.C(nodetask.FieldOutboxID)).Where(sql.EQ(t.C(nodetask.FieldNodeID), nodeID))
+			})
 		}
 		q.Modify(func(s *sql.Selector) {
 			t := sql.Table(systemtask.Table)
@@ -136,7 +168,7 @@ func (r *SystemRepo) ClaimTask(ctx context.Context, now time.Time, kinds []strin
 				}
 				continue
 			}
-			if !slices.Contains(biz.TaskTypes, row.Type) {
+			if !slices.Contains(biz.TaskTypes, row.Type) && row.Type != biz.NodeTaskOutboxType {
 				return biz.CustomerError("TASK_TYPE_UNREGISTERED")
 			}
 			if e = tx.Outbox.UpdateOneID(row.ID).SetStatus(outbox.StatusRUNNING).SetLeaseUntil(now.Add(biz.TaskLease)).AddAttempts(1).AddRevision(1).Exec(ctx); e != nil {
@@ -194,65 +226,74 @@ func (r *SystemRepo) FinishTask(ctx context.Context, job *biz.TaskJob, now time.
 		return biz.CustomerError("INVALID_REQUEST")
 	}
 	return r.transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
-		row, err := taskRowLock(r.CustomerRepo, ctx, tx, job.ID)
-		if err != nil {
-			return err
-		}
-		if row.Status != outbox.StatusRUNNING || row.Revision != job.Revision || row.LeaseUntil == nil || !now.Before(*row.LeaseUntil) {
-			return biz.CustomerError("CONFLICT_REVISION")
-		}
-		meta, err := tx.SystemTask.Get(ctx, row.ID)
-		if err != nil {
-			return err
-		}
-		var paused *biz.TaskPaused
-		if errors.As(runErr, &paused) || biz.IsLicenseReadOnly(runErr) {
-			if err = r.waitForLicense(ctx, tx, meta, now); err != nil {
-				return err
-			}
-			return tx.Outbox.UpdateOneID(row.ID).SetStatus(outbox.StatusRETRY).ClearLeaseUntil().SetLastError("LICENSE_READ_ONLY").SetNextAttemptAt(now).AddRevision(1).Exec(ctx)
-		}
-		if cancelReason == "" && meta.CancelRequestedAt != nil && errors.Is(runErr, context.Canceled) {
-			cancelReason = "TASK_CANCELLED"
-		}
-		if cancelReason != "" {
-			return finishTaskState(ctx, tx, row, now, "CANCELLED", cancelReason)
-		}
-		// A returned success means effects completed; a racing cancel request cannot undo it.
-		if runErr == nil {
-			if row.Type == "MAIL" {
-				sealed, e := r.secrets.Seal("master:mail-outbox:"+row.EventKey, []byte("{}"))
-				if e != nil {
-					return e
-				}
-				if e = tx.Outbox.UpdateOneID(row.ID).SetPayloadCiphertext(sealed).Exec(ctx); e != nil {
-					return e
-				}
-			}
-			return finishTaskState(ctx, tx, row, now, "SUCCEEDED", "")
-		}
-		if err = tx.SystemTask.UpdateOneID(row.ID).AddFailures(1).Exec(ctx); err != nil {
-			return err
-		}
-		if taskRetryExpired(now, row.FirstFailedAt, meta) {
-			return r.failTaskTx(ctx, tx, row, meta, now)
-		}
-		reason := "NOTIFICATION_DELIVERY_FAILED"
-		if row.Type == "MAIL" {
-			reason = "SMTP_DELIVERY_FAILED"
-		}
-		u := tx.Outbox.UpdateOneID(row.ID).SetStatus(outbox.StatusRETRY).ClearLeaseUntil().SetLastError(reason).SetNextAttemptAt(now.Add(biz.MailRetryDelay(row.Attempts))).AddRevision(1)
-		if row.FirstFailedAt == nil {
-			if err = tx.SystemTask.UpdateOneID(meta.ID).SetLicenseWaitNanoseconds(0).ClearLicenseWaitStartedAt().Exec(ctx); err != nil {
-				return err
-			}
-			u.SetFirstFailedAt(now)
-		}
-		return u.Exec(ctx)
+		return r.finishTaskTx(ctx, tx, job, now, runErr, cancelReason)
 	})
+}
+func (r *SystemRepo) finishTaskTx(ctx context.Context, tx *ent.Tx, job *biz.TaskJob, now time.Time, runErr error, cancelReason string) error {
+	row, err := taskRowLock(r.CustomerRepo, ctx, tx, job.ID)
+	if err != nil {
+		return err
+	}
+	if row.Status != outbox.StatusRUNNING || row.Revision != job.Revision || row.LeaseUntil == nil || !now.Before(*row.LeaseUntil) {
+		return biz.CustomerError("CONFLICT_REVISION")
+	}
+	meta, err := tx.SystemTask.Get(ctx, row.ID)
+	if err != nil {
+		return err
+	}
+	var paused *biz.TaskPaused
+	if errors.As(runErr, &paused) || biz.IsLicenseReadOnly(runErr) {
+		if err = r.waitForLicense(ctx, tx, meta, now); err != nil {
+			return err
+		}
+		return tx.Outbox.UpdateOneID(row.ID).SetStatus(outbox.StatusRETRY).ClearLeaseUntil().SetLastError("LICENSE_READ_ONLY").SetNextAttemptAt(now).AddRevision(1).Exec(ctx)
+	}
+	if cancelReason == "" && meta.CancelRequestedAt != nil && errors.Is(runErr, context.Canceled) {
+		cancelReason = "TASK_CANCELLED"
+	}
+	if cancelReason != "" {
+		return finishTaskState(ctx, tx, row, now, "CANCELLED", cancelReason)
+	}
+	// A returned success means effects completed; a racing cancel request cannot undo it.
+	if runErr == nil {
+		if row.Type == "MAIL" {
+			sealed, e := r.secrets.Seal("master:mail-outbox:"+row.EventKey, []byte("{}"))
+			if e != nil {
+				return e
+			}
+			if e = tx.Outbox.UpdateOneID(row.ID).SetPayloadCiphertext(sealed).Exec(ctx); e != nil {
+				return e
+			}
+		}
+		return finishTaskState(ctx, tx, row, now, "SUCCEEDED", "")
+	}
+	if err = tx.SystemTask.UpdateOneID(row.ID).AddFailures(1).Exec(ctx); err != nil {
+		return err
+	}
+	if taskRetryExpired(now, row.FirstFailedAt, meta) {
+		return r.failTaskTx(ctx, tx, row, meta, now)
+	}
+	reason := "NOTIFICATION_DELIVERY_FAILED"
+	if row.Type == biz.NodeTaskOutboxType {
+		reason = "NODE_TASK_FAILED"
+	}
+	if row.Type == "MAIL" {
+		reason = "SMTP_DELIVERY_FAILED"
+	}
+	u := tx.Outbox.UpdateOneID(row.ID).SetStatus(outbox.StatusRETRY).ClearLeaseUntil().SetLastError(reason).SetNextAttemptAt(now.Add(biz.MailRetryDelay(row.Attempts))).AddRevision(1)
+	if row.FirstFailedAt == nil {
+		if err = tx.SystemTask.UpdateOneID(meta.ID).SetLicenseWaitNanoseconds(0).ClearLicenseWaitStartedAt().Exec(ctx); err != nil {
+			return err
+		}
+		u.SetFirstFailedAt(now)
+	}
+	return u.Exec(ctx)
 }
 func (r *SystemRepo) failTaskTx(ctx context.Context, tx *ent.Tx, row *ent.Outbox, meta *ent.SystemTask, now time.Time) error {
 	reason := "NOTIFICATION_RETRY_DEADLINE"
+	if row.Type == biz.NodeTaskOutboxType {
+		reason = "NODE_TASK_RETRY_DEADLINE"
+	}
 	if row.Type == "MAIL" {
 		reason = "MAIL_RETRY_DEADLINE"
 	}

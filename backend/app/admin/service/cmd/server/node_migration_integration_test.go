@@ -17,7 +17,7 @@ import (
 	"time"
 )
 
-// M3-01: replay the exact previous commit's eight migrations, retain real data, then upgrade to nine.
+// M3-01: replay the exact previous commit's eight migrations, retain real data, then upgrade to the current schema.
 func TestM301PostgresUpgradeFromM208PreservesData(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), time.Minute)
 	defer cancel()
@@ -31,7 +31,7 @@ func TestM301PostgresUpgradeFromM208PreservesData(t *testing.T) {
 	entries, err := fs.ReadDir(migrations.Files, ".")
 	require.NoError(t, err)
 	for _, entry := range entries {
-		if !strings.HasSuffix(entry.Name(), ".sql") || strings.HasPrefix(entry.Name(), "0009_") {
+		if !strings.HasSuffix(entry.Name(), ".sql") || entry.Name() >= "0009_" {
 			continue
 		}
 		raw, e := migrations.Files.ReadFile(entry.Name())
@@ -59,7 +59,7 @@ func TestM301PostgresUpgradeFromM208PreservesData(t *testing.T) {
 	require.Equal(t, int64(9), revision)
 	var count int
 	require.NoError(t, db.QueryRowContext(ctx, `SELECT count(*) FROM cdn_schema_migrations`).Scan(&count))
-	require.Equal(t, 9, count)
+	require.Equal(t, 10, count)
 	_, err = db.ExecContext(ctx, `INSERT INTO cdn_area(name,enabled,l2_probe_port,sort,revision,created_at,updated_at) VALUES('TEST ONLY invalid port',true,65536,0,1,now(),now())`)
 	require.Error(t, err)
 	var columnType string

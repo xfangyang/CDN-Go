@@ -24,6 +24,15 @@ func (r *LicenseRuntimeRepo) InstallWriteGuard() {
 	})
 }
 func licenseMutationExempt(ctx context.Context, m ent.Mutation) bool {
+	if biz.AgentIngest(ctx) && m.Type() == "NodeAgent" && m.Op().Is(ent.OpUpdate|ent.OpUpdateOne) {
+		allowed := []string{"last_heartbeat_at", "online", "agent_version", "openresty_version", "capabilities", "supported_schema_versions", "reported_applied_version", "metrics", "updated_at"}
+		for _, f := range append(append(m.Fields(), m.ClearedFields()...), m.AddedFields()...) {
+			if !slices.Contains(allowed, f) {
+				return false
+			}
+		}
+		return len(m.AddedEdges()) == 0 && len(m.RemovedEdges()) == 0 && len(m.ClearedEdges()) == 0
+	}
 	// These private persistence types have no generic HTTP CRUD registration.
 	if m.Type() == "LicenseRuntime" || m.Type() == "LicenseEvent" {
 		return true
@@ -40,6 +49,8 @@ func licenseMutationExempt(ctx context.Context, m ent.Mutation) bool {
 			allowed = []string{"status", "attempts", "next_attempt_at", "last_error", "lease_until", "revision", "completed_at", "first_failed_at", "payload_ciphertext", "updated_at"}
 		case "SystemTask":
 			allowed = []string{"started_at", "cancel_requested_at", "failures", "alert_sent", "updated_at", "license_wait_started_at", "license_wait_nanoseconds"}
+		case "NodeTask":
+			allowed = []string{"result_ciphertext", "result_hash", "result_revision", "updated_at"}
 		case "NotificationTask":
 			allowed = []string{"updated_at"}
 		}

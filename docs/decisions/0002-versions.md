@@ -105,6 +105,10 @@ Atlas 仅使用源码 Go 库；实际链接包和许可已在 [决策 0004](0004
 
 本次模块图有 413 项（主模块 1、外部模块 412），其中直接 63、间接 349；go.mod 显式 require 为 214 项（直接 63、间接 151），`replace` 为 0。完整图比 go.mod 显式 indirect 多是 Go 模块图解析结果，不能省略。完整机器导出记录 Path/Version/Sum/GoModSum/Replace；校验所有下载模块的命令为 `go -C backend mod verify`。`go.sum` 和机器清单共同覆盖传递模块及校验值，不声称所有图中模块都已实际链接或全部按直接模块审过许可。发行阶段需按实际二进制 `go version -m` 与许可证文件再次核对；本次 63 项许可文件名和 SHA-256 保留在 `docs/versions/go-direct-audit.json`。
 
+M3-02 新增独立 `cdn-go/agent` 模块，Go 仍为 `1.26.4`，唯一仓库替换为 `cdn-go v0.0.0 => ../backend`，只引用公开协议及 crypto 包，不跨 `internal`。直接外部依赖复用既有精确版本：UUID `v1.6.0`、gopsutil/v4 `v4.26.6`、go.yaml.in/yaml/v3 `v3.0.5`、protobuf `v1.36.12`；没有新增大型依赖。Agent 自有 go.mod/go.sum 与 [Agent 完整模块图](../versions/agent-go-modules.json) 一并锁定；当前图 248 项（含两个仓库模块），逐项列版本、已观察校验值及许可文件散列。图中未下载归档的条目保持 graph-only，不宣称全部已链接。
+
+Agent 库存用 `python3 scripts/export-version-inventory.py --agent-only --output /absolute/new-directory` 离线导出候选，人工核对后复制。固定 Go 1.26.4 的 `go mod verify` 会把非域名本地替换 `cdn-go` 当作缓存归档而报缺少 ziphash；导出器仅在缓存核验时使用包含 Agent、backend 的临时工作区，将两个仓库模块识别为源码根，外部归档继续真实核验。模块图、正常构建和测试保持 `GOWORK=off` 的独立模块语义；不为本地源码编造校验和，不提交根 go.work。Agent 的 CGO=0 Linux/amd64 构建、vet/lint/race/真实进程验收已接入根门禁和 CI。
+
 ## 4. 代码生成与门禁工具
 
 安装入口为 `make tools`，版本正确且缓存验证通过时跳过；`scripts/install-generation-tools.sh` 中 Go 工具以固定模块版本安装并由 Go module checksum 验证，protoc 使用四平台官方 SHA-256，golangci-lint 使用独立安装脚本的四平台 SHA-256。`docs/versions/generators.json` 保存二进制 buildinfo（含工具自身传递依赖），不把后端 go.mod 当成所有工具的依赖锁。

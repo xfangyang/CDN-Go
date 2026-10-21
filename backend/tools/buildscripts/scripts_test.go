@@ -32,7 +32,7 @@ func runShell(t *testing.T, script string, env []string) string {
 	return string(output)
 }
 
-// M0-R1：真实构建脚本只调用两个服务入口，不遍历 cmd 目录。 / The actual build script compiles only the two service entrypoints.
+// M0-R1 / M3-02：精确构建两个服务和独立 Agent，不遍历 cmd 目录。 / No development tools ship.
 func TestM0R1ReleaseOnlyBuildsServices(t *testing.T) {
 	root := t.TempDir()
 	require.NoError(t, os.MkdirAll(filepath.Join(root, "scripts"), 0755))
@@ -62,6 +62,7 @@ printf 'test-only service binary' > "$output"
 	require.NoError(t, err)
 	require.Contains(t, string(calls), "./app/admin/service/cmd/server")
 	require.Contains(t, string(calls), "./app/license/service/cmd/server")
+	require.Contains(t, string(calls), "./cmd/cdn-agent")
 	require.NotContains(t, string(calls), "cmd/...")
 	require.NotContains(t, string(calls), "migrategen")
 	entries, err := os.ReadDir(filepath.Join(root, "dist"))
@@ -70,7 +71,7 @@ printf 'test-only service binary' > "$output"
 	for _, entry := range entries {
 		names = append(names, entry.Name())
 	}
-	require.Equal(t, []string{"cdn-license", "cdn-master"}, names)
+	require.Equal(t, []string{"cdn-agent", "cdn-license", "cdn-master"}, names)
 }
 
 // M0-R1：版本、替换和二进制摘要变化都使缓存失效。 / Cache checks detect wrong versions, module replacements and binary changes.

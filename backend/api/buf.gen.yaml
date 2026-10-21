@@ -24,6 +24,10 @@ managed:
       path: license/admin/service/v1
       value: cdn-go/api/gen/go/license/admin/service/v1;licenseadminpb
 
+    - file_option: go_package
+      path: cdn/agent/service/v1
+      value: cdn-go/api/gen/go/cdn/agent/service/v1;agentpb
+
     # per-directory go_package options
     # value第一部分是生成代码的包路径，第二部分是go包名。
     - file_option: go_package

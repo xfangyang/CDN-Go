@@ -1730,9 +1730,14 @@ var (
 		{Name: "registration_request_id", Type: field.TypeString, Unique: true},
 		{Name: "credential_hash", Type: field.TypeString},
 		{Name: "credential_ciphertext", Type: field.TypeString},
+		{Name: "credential_revoked_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
 		{Name: "agent_version", Type: field.TypeString, Default: ""},
 		{Name: "openresty_version", Type: field.TypeString, Default: ""},
 		{Name: "capabilities", Type: field.TypeJSON, Nullable: true},
+		{Name: "supported_schema_versions", Type: field.TypeJSON, Nullable: true},
+		{Name: "reported_ips", Type: field.TypeJSON, Nullable: true},
+		{Name: "reported_applied_version", Type: field.TypeUint64, Default: 0},
+		{Name: "metrics", Type: field.TypeJSON, Nullable: true},
 		{Name: "os", Type: field.TypeString, Default: ""},
 		{Name: "arch", Type: field.TypeString, Default: ""},
 		{Name: "last_heartbeat_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
@@ -1767,6 +1772,31 @@ var (
 				Name:    "nodeip_node_id_ip",
 				Unique:  true,
 				Columns: []*schema.Column{CdnNodeIPColumns[3], CdnNodeIPColumns[4]},
+			},
+		},
+	}
+	// CdnNodeTaskColumns holds the columns for the "cdn_node_task" table.
+	CdnNodeTaskColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "node_id", Type: field.TypeUint64},
+		{Name: "outbox_id", Type: field.TypeUint64, Unique: true},
+		{Name: "type", Type: field.TypeString},
+		{Name: "result_ciphertext", Type: field.TypeString, Nullable: true},
+		{Name: "result_hash", Type: field.TypeString, Nullable: true},
+		{Name: "result_revision", Type: field.TypeUint64, Default: 0},
+	}
+	// CdnNodeTaskTable holds the schema information for the "cdn_node_task" table.
+	CdnNodeTaskTable = &schema.Table{
+		Name:       "cdn_node_task",
+		Columns:    CdnNodeTaskColumns,
+		PrimaryKey: []*schema.Column{CdnNodeTaskColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "nodetask_node_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnNodeTaskColumns[3], CdnNodeTaskColumns[0]},
 			},
 		},
 	}
@@ -3796,6 +3826,7 @@ var (
 		CdnNodeTable,
 		CdnNodeAgentTable,
 		CdnNodeIPTable,
+		CdnNodeTaskTable,
 		SysNotificationChannelsTable,
 		SysNotificationDeliveriesTable,
 		SysNotificationRulesTable,
@@ -4007,6 +4038,13 @@ func init() {
 	}
 	CdnNodeIPTable.Annotation.Checks = map[string]string{
 		"cdn_node_ip_revision_positive": "revision > 0",
+	}
+	CdnNodeTaskTable.Annotation = &entsql.Annotation{
+		Table: "cdn_node_task",
+	}
+	CdnNodeTaskTable.Annotation.Checks = map[string]string{
+		"cdn_node_task_identity":        "id = outbox_id",
+		"cdn_node_task_result_revision": "result_revision >= 0",
 	}
 	SysNotificationChannelsTable.Annotation = &entsql.Annotation{
 		Table:     "sys_notification_channels",

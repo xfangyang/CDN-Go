@@ -903,6 +903,30 @@ func (f NodeIPMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.NodeIPMutation", m)
 }
 
+// The NodeTaskQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type NodeTaskQueryRuleFunc func(context.Context, *ent.NodeTaskQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f NodeTaskQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.NodeTaskQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.NodeTaskQuery", q)
+}
+
+// The NodeTaskMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type NodeTaskMutationRuleFunc func(context.Context, *ent.NodeTaskMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f NodeTaskMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.NodeTaskMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.NodeTaskMutation", m)
+}
+
 // The NotificationChannelQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type NotificationChannelQueryRuleFunc func(context.Context, *ent.NotificationChannelQuery) error
@@ -1844,6 +1868,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.NodeIPQuery:
 		return q.Filter(), nil
+	case *ent.NodeTaskQuery:
+		return q.Filter(), nil
 	case *ent.NotificationChannelQuery:
 		return q.Filter(), nil
 	case *ent.NotificationDeliveryQuery:
@@ -1986,6 +2012,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.NodeAgentMutation:
 		return m.Filter(), nil
 	case *ent.NodeIPMutation:
+		return m.Filter(), nil
+	case *ent.NodeTaskMutation:
 		return m.Filter(), nil
 	case *ent.NotificationChannelMutation:
 		return m.Filter(), nil

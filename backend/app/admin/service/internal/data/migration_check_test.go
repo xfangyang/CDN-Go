@@ -102,10 +102,16 @@ func TestM005NewEntClientMigrationCheck(t *testing.T) {
 	require.NotNil(t, cleanup)
 	t.Cleanup(cleanup)
 	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename <> 'cdn_schema_migrations'").Scan(&tables))
-	require.Equal(t, 68, tables, "M3-01 adds exactly five node inventory tables after M2-08")
+	require.Equal(t, 69, tables, "M3-02 adds one node task table after M3-01")
 	var nodeTables int
 	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename IN ('cdn_area','cdn_node','cdn_node_ip','cdn_node_agent','cdn_install_token')").Scan(&nodeTables))
 	require.Equal(t, 5, nodeTables, "M3-01 inventory schemas must be installed by committed migrations")
+	var nodeTaskTables int
+	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename='cdn_node_task'").Scan(&nodeTaskTables))
+	require.Equal(t, 1, nodeTaskTables)
+	nodeTaskCount, nodeTaskErr := client.Client().NodeTask.Query().Count(ctx)
+	require.NoError(t, nodeTaskErr)
+	require.Zero(t, nodeTaskCount, "M3-02 startup must not create node tasks")
 	nodeCount, nodeErr := client.Client().Node.Query().Count(ctx)
 	require.NoError(t, nodeErr)
 	require.Zero(t, nodeCount, "M3-01 startup must not create counted nodes")

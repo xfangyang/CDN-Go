@@ -44,6 +44,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/node"
 	"cdn-go/app/admin/service/internal/data/ent/nodeagent"
 	"cdn-go/app/admin/service/internal/data/ent/nodeip"
+	"cdn-go/app/admin/service/internal/data/ent/nodetask"
 	"cdn-go/app/admin/service/internal/data/ent/notificationchannel"
 	"cdn-go/app/admin/service/internal/data/ent/notificationdelivery"
 	"cdn-go/app/admin/service/internal/data/ent/notificationrule"
@@ -159,6 +160,8 @@ type Client struct {
 	NodeAgent *NodeAgentClient
 	// NodeIP is the client for interacting with the NodeIP builders.
 	NodeIP *NodeIPClient
+	// NodeTask is the client for interacting with the NodeTask builders.
+	NodeTask *NodeTaskClient
 	// NotificationChannel is the client for interacting with the NotificationChannel builders.
 	NotificationChannel *NotificationChannelClient
 	// NotificationDelivery is the client for interacting with the NotificationDelivery builders.
@@ -273,6 +276,7 @@ func (c *Client) init() {
 	c.Node = NewNodeClient(c.config)
 	c.NodeAgent = NewNodeAgentClient(c.config)
 	c.NodeIP = NewNodeIPClient(c.config)
+	c.NodeTask = NewNodeTaskClient(c.config)
 	c.NotificationChannel = NewNotificationChannelClient(c.config)
 	c.NotificationDelivery = NewNotificationDeliveryClient(c.config)
 	c.NotificationRule = NewNotificationRuleClient(c.config)
@@ -433,6 +437,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Node:                     NewNodeClient(cfg),
 		NodeAgent:                NewNodeAgentClient(cfg),
 		NodeIP:                   NewNodeIPClient(cfg),
+		NodeTask:                 NewNodeTaskClient(cfg),
 		NotificationChannel:      NewNotificationChannelClient(cfg),
 		NotificationDelivery:     NewNotificationDeliveryClient(cfg),
 		NotificationRule:         NewNotificationRuleClient(cfg),
@@ -520,6 +525,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Node:                     NewNodeClient(cfg),
 		NodeAgent:                NewNodeAgentClient(cfg),
 		NodeIP:                   NewNodeIPClient(cfg),
+		NodeTask:                 NewNodeTaskClient(cfg),
 		NotificationChannel:      NewNotificationChannelClient(cfg),
 		NotificationDelivery:     NewNotificationDeliveryClient(cfg),
 		NotificationRule:         NewNotificationRuleClient(cfg),
@@ -591,15 +597,15 @@ func (c *Client) Use(hooks ...Hook) {
 		c.InternalMessageCategory, c.InternalMessageRecipient, c.Language,
 		c.LicenseEvent, c.LicenseRuntime, c.LoginAuditLog, c.LoginPolicy, c.Membership,
 		c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole, c.Menu, c.Node,
-		c.NodeAgent, c.NodeIP, c.NotificationChannel, c.NotificationDelivery,
-		c.NotificationRule, c.NotificationSubscription, c.NotificationTask,
-		c.OperationAuditLog, c.OrgUnit, c.Outbox, c.Permission, c.PermissionApi,
-		c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy,
-		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.Role,
-		c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit, c.RolePermission,
-		c.SecretRotation, c.SysConfig, c.SystemTask, c.Tenant, c.User,
-		c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition,
-		c.UserRole,
+		c.NodeAgent, c.NodeIP, c.NodeTask, c.NotificationChannel,
+		c.NotificationDelivery, c.NotificationRule, c.NotificationSubscription,
+		c.NotificationTask, c.OperationAuditLog, c.OrgUnit, c.Outbox, c.Permission,
+		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
+		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
+		c.Position, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
+		c.RolePermission, c.SecretRotation, c.SysConfig, c.SystemTask, c.Tenant,
+		c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit,
+		c.UserPosition, c.UserRole,
 	} {
 		n.Use(hooks...)
 	}
@@ -616,15 +622,15 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.InternalMessageCategory, c.InternalMessageRecipient, c.Language,
 		c.LicenseEvent, c.LicenseRuntime, c.LoginAuditLog, c.LoginPolicy, c.Membership,
 		c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole, c.Menu, c.Node,
-		c.NodeAgent, c.NodeIP, c.NotificationChannel, c.NotificationDelivery,
-		c.NotificationRule, c.NotificationSubscription, c.NotificationTask,
-		c.OperationAuditLog, c.OrgUnit, c.Outbox, c.Permission, c.PermissionApi,
-		c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy,
-		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.Role,
-		c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit, c.RolePermission,
-		c.SecretRotation, c.SysConfig, c.SystemTask, c.Tenant, c.User,
-		c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition,
-		c.UserRole,
+		c.NodeAgent, c.NodeIP, c.NodeTask, c.NotificationChannel,
+		c.NotificationDelivery, c.NotificationRule, c.NotificationSubscription,
+		c.NotificationTask, c.OperationAuditLog, c.OrgUnit, c.Outbox, c.Permission,
+		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
+		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
+		c.Position, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
+		c.RolePermission, c.SecretRotation, c.SysConfig, c.SystemTask, c.Tenant,
+		c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit,
+		c.UserPosition, c.UserRole,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -699,6 +705,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.NodeAgent.mutate(ctx, m)
 	case *NodeIPMutation:
 		return c.NodeIP.mutate(ctx, m)
+	case *NodeTaskMutation:
+		return c.NodeTask.mutate(ctx, m)
 	case *NotificationChannelMutation:
 		return c.NotificationChannel.mutate(ctx, m)
 	case *NotificationDeliveryMutation:
@@ -5272,6 +5280,139 @@ func (c *NodeIPClient) mutate(ctx context.Context, m *NodeIPMutation) (Value, er
 		return (&NodeIPDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown NodeIP mutation op: %q", m.Op())
+	}
+}
+
+// NodeTaskClient is a client for the NodeTask schema.
+type NodeTaskClient struct {
+	config
+}
+
+// NewNodeTaskClient returns a client for the NodeTask from the given config.
+func NewNodeTaskClient(c config) *NodeTaskClient {
+	return &NodeTaskClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `nodetask.Hooks(f(g(h())))`.
+func (c *NodeTaskClient) Use(hooks ...Hook) {
+	c.hooks.NodeTask = append(c.hooks.NodeTask, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `nodetask.Intercept(f(g(h())))`.
+func (c *NodeTaskClient) Intercept(interceptors ...Interceptor) {
+	c.inters.NodeTask = append(c.inters.NodeTask, interceptors...)
+}
+
+// Create returns a builder for creating a NodeTask entity.
+func (c *NodeTaskClient) Create() *NodeTaskCreate {
+	mutation := newNodeTaskMutation(c.config, OpCreate)
+	return &NodeTaskCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of NodeTask entities.
+func (c *NodeTaskClient) CreateBulk(builders ...*NodeTaskCreate) *NodeTaskCreateBulk {
+	return &NodeTaskCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *NodeTaskClient) MapCreateBulk(slice any, setFunc func(*NodeTaskCreate, int)) *NodeTaskCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &NodeTaskCreateBulk{err: fmt.Errorf("calling to NodeTaskClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*NodeTaskCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &NodeTaskCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for NodeTask.
+func (c *NodeTaskClient) Update() *NodeTaskUpdate {
+	mutation := newNodeTaskMutation(c.config, OpUpdate)
+	return &NodeTaskUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *NodeTaskClient) UpdateOne(_m *NodeTask) *NodeTaskUpdateOne {
+	mutation := newNodeTaskMutation(c.config, OpUpdateOne, withNodeTask(_m))
+	return &NodeTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *NodeTaskClient) UpdateOneID(id uint64) *NodeTaskUpdateOne {
+	mutation := newNodeTaskMutation(c.config, OpUpdateOne, withNodeTaskID(id))
+	return &NodeTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for NodeTask.
+func (c *NodeTaskClient) Delete() *NodeTaskDelete {
+	mutation := newNodeTaskMutation(c.config, OpDelete)
+	return &NodeTaskDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *NodeTaskClient) DeleteOne(_m *NodeTask) *NodeTaskDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *NodeTaskClient) DeleteOneID(id uint64) *NodeTaskDeleteOne {
+	builder := c.Delete().Where(nodetask.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &NodeTaskDeleteOne{builder}
+}
+
+// Query returns a query builder for NodeTask.
+func (c *NodeTaskClient) Query() *NodeTaskQuery {
+	return &NodeTaskQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeNodeTask},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a NodeTask entity by its id.
+func (c *NodeTaskClient) Get(ctx context.Context, id uint64) (*NodeTask, error) {
+	return c.Query().Where(nodetask.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *NodeTaskClient) GetX(ctx context.Context, id uint64) *NodeTask {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *NodeTaskClient) Hooks() []Hook {
+	return c.hooks.NodeTask
+}
+
+// Interceptors returns the client interceptors.
+func (c *NodeTaskClient) Interceptors() []Interceptor {
+	return c.inters.NodeTask
+}
+
+func (c *NodeTaskClient) mutate(ctx context.Context, m *NodeTaskMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&NodeTaskCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&NodeTaskUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&NodeTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&NodeTaskDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown NodeTask mutation op: %q", m.Op())
 	}
 }
 
@@ -10131,7 +10272,7 @@ type (
 		InternalMessage, InternalMessageCategory, InternalMessageRecipient, Language,
 		LicenseEvent, LicenseRuntime, LoginAuditLog, LoginPolicy, Membership,
 		MembershipOrgUnit, MembershipPosition, MembershipRole, Menu, Node, NodeAgent,
-		NodeIP, NotificationChannel, NotificationDelivery, NotificationRule,
+		NodeIP, NodeTask, NotificationChannel, NotificationDelivery, NotificationRule,
 		NotificationSubscription, NotificationTask, OperationAuditLog, OrgUnit, Outbox,
 		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
@@ -10146,7 +10287,7 @@ type (
 		InternalMessage, InternalMessageCategory, InternalMessageRecipient, Language,
 		LicenseEvent, LicenseRuntime, LoginAuditLog, LoginPolicy, Membership,
 		MembershipOrgUnit, MembershipPosition, MembershipRole, Menu, Node, NodeAgent,
-		NodeIP, NotificationChannel, NotificationDelivery, NotificationRule,
+		NodeIP, NodeTask, NotificationChannel, NotificationDelivery, NotificationRule,
 		NotificationSubscription, NotificationTask, OperationAuditLog, OrgUnit, Outbox,
 		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,

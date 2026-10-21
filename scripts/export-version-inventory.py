@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""M0-12: export three candidate inventories offline; never overwrite reviewed locks.
+"""M0-12/M3-02: export candidate inventories offline; never overwrite reviewed locks.
 
 Run from any directory with the pinned tools on PATH:
     python3 scripts/export-version-inventory.py --output /absolute/new-directory
@@ -25,9 +25,9 @@ GENERATOR_NAMES = (
 )
 
 
-def run(*command):
+def run(*command, workspace="off"):
     """Read local metadata only; unavailable module data must fail offline."""
-    env = dict(os.environ, GOPROXY="off", GOSUMDB="off", GOTOOLCHAIN="local", GOFLAGS="-mod=readonly", GOWORK="off")
+    env = dict(os.environ, GOPROXY="off", GOSUMDB="off", GOTOOLCHAIN="local", GOFLAGS="-mod=readonly", GOWORK=workspace)
     result = subprocess.run(command, cwd=ROOT, env=env, text=True, capture_output=True, check=False)
     if result.returncode:
         raise ValueError(f"Command failed ({result.returncode}): {' '.join(command)}\n{result.stderr.strip()}")
@@ -72,7 +72,7 @@ def export(out, temporary):
     global OUT, RAW, PARSED, INSTALLED, GENERATORS, MODCACHE, GO_VERSION, NODE_VERSION, PNPM_VERSION, HOST
     OUT = out
     inputs = [ROOT / path for path in (
-        "backend/go.mod", "backend/go.sum", "scripts/install-generation-tools.sh",
+        "backend/go.mod", "backend/go.sum", "agent/go.mod", "agent/go.sum", "scripts/install-generation-tools.sh",
         "frontend/admin/vue-vben/package.json", "frontend/admin/vue-vben/pnpm-lock.yaml",
         "frontend/admin/vue-vben/pnpm-workspace.yaml",
     )]
@@ -101,12 +101,79 @@ process.stdout.write(JSON.stringify(require(parser).parse(fs.readFileSync('front
     GENERATORS = temporary / "generators.txt"
     GENERATORS.write_text(run("go", "version", "-m", *("bin/" + name for name in GENERATOR_NAMES)))
     generate()
+    generate_agent()
     if {path: sha(path) for path in inputs} != before:
         raise ValueError("Inventory input changed during export; no candidate is published")
 
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def generate_agent():
+    raw = run('go', '-C', 'agent', 'list', '-m', '-json', 'all')
+    decoder = json.JSONDecoder()
+    records = []
+    while raw.strip():
+        value, end = decoder.raw_decode(raw.lstrip())
+        raw = raw.lstrip()[end:]
+        record = {'path': value['Path'], 'version': value.get('Version'),
+                  'direct': not value.get('Indirect', False)}
+        if value.get('Main'):
+            record.update({'state': 'workspace', 'directory': 'agent', 'source': 'repository'})
+        elif value.get('Replace'):
+            replacement = value['Replace']
+            if value['Path'] != 'cdn-go' or replacement['Path'] != '../backend' or replacement.get('Version'):
+                raise ValueError('Unreviewed Agent module replacement')
+            record.update({'state': 'workspace-replace', 'directory': 'backend',
+                           'source': 'repository', 'replace': '../backend'})
+        else:
+            record.update({'state': 'module-zip-verified' if value.get('Sum') else 'selected-module-graph-only',
+                           'sum': value.get('Sum'), 'go_mod_sum': value.get('GoModSum'),
+                           'source': 'https://pkg.go.dev/' + value['Path'] + '@' + value['Version']})
+            if value.get('Dir'):
+                evidence = []
+                for path in sorted(pathlib.Path(value['Dir']).iterdir()):
+                    if path.is_file() and re.fullmatch(r'(LICENSE|LICENCE|COPYING|NOTICE)([.-].*)?', path.name, re.I):
+                        evidence.append({'file': path.name, 'sha256': sha(path)})
+                if evidence:
+                    record['license_files'] = evidence
+        if value.get('GoVersion'):
+            record['go_version'] = value['GoVersion']
+        records.append(record)
+    # Go 1.26.4's mod verify treats the local, non-domain cdn-go replacement as
+    # an archive and rejects its missing ziphash. Mark both repository modules
+    # as source roots only for verification; graph export/builds retain GOWORK=off.
+    with tempfile.TemporaryDirectory(prefix='cdn-go-agent-verify-') as directory:
+        work = pathlib.Path(directory) / 'go.work'
+        work.write_text('go ' + GO_VERSION.removeprefix('go') + '\n\nuse (\n' +
+                        ''.join('  ' + json.dumps(str(ROOT / name)) + '\n' for name in ['agent', 'backend']) + ')\n')
+        verified = run('go', '-C', 'agent', 'mod', 'verify', workspace=str(work)).strip()
+    if verified != 'all modules verified':
+        raise ValueError('Agent module verification failed')
+    write('agent-go-modules.json', {
+        'schema': 1, 'task': 'M3-02', 'toolchain': GO_VERSION,
+        'command': 'go -C agent list -m -json all',
+        'verification_command': 'GOWORK=<temporary workspace using agent and backend> go -C agent mod verify', 'verification_result': verified,
+        'inputs': {name: sha(ROOT / name) for name in ['agent/go.mod', 'agent/go.sum', 'backend/go.mod', 'backend/go.sum']},
+        'notes': ['The sole local replacement cdn-go => ../backend is repository source, not a floating network module.',
+                  'Existing pinned GoWind/Protobuf runtime and gopsutil/YAML/UUID versions are reused; no new large runtime dependency.',
+                  'Only cache verification uses a temporary workspace; local repository source is controlled by Git, never assigned a fabricated archive checksum.',
+                  'License files are observed hashes; graph-only dependencies do not imply linked or verified archives.'],
+        'module_count_including_workspace': len(records),
+    }, 'modules', records)
+
+
+def export_agent(out):
+    """Export the new module without requiring unchanged frontend/generator cache archives."""
+    global OUT, GO_VERSION
+    OUT = out
+    GO_VERSION = run('go', 'env', 'GOVERSION').strip()
+    paths = [ROOT / name for name in ['agent/go.mod', 'agent/go.sum', 'backend/go.mod', 'backend/go.sum']]
+    before = {path: sha(path) for path in paths}
+    generate_agent()
+    if {path: sha(path) for path in paths} != before:
+        raise ValueError('Agent inventory input changed during export')
 
 
 def relative(path):
@@ -323,22 +390,26 @@ def generate():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--agent-only", action="store_true", help="export only the Agent module inventory")
     parser.add_argument("--output", required=True, type=target_directory,
-                        help="new or empty directory for three candidate JSON inventories; review before copying into docs/versions")
+                        help="new or empty directory for candidate JSON inventories; review before copying into docs/versions")
     args = parser.parse_args()
     try:
         with tempfile.TemporaryDirectory(prefix="cdn-go-version-inventory-") as work:
             temporary = pathlib.Path(work)
             candidate = temporary / "candidate"
             candidate.mkdir()
-            export(candidate, temporary)
+            if args.agent_only:
+                export_agent(candidate)
+            else:
+                export(candidate, temporary)
             # Recheck after collection to refuse a concurrently populated target.
             target_directory(str(args.output))
             args.output.mkdir(parents=True, exist_ok=True)
             for path in sorted(candidate.iterdir()):
                 with (args.output / path.name).open("x") as output:
                     output.write(path.read_text())
-        print(f"Wrote three candidate inventories to {args.output}; no repository lock was modified.")
+        print(f"Wrote candidate inventories to {args.output}; no repository lock was modified.")
     except (OSError, ValueError, KeyError, TypeError, argparse.ArgumentTypeError) as error:
         print(f"Version inventory export failed: {error}", file=sys.stderr)
         return 1

@@ -3,6 +3,7 @@
 package ent
 
 import (
+	agentpb "cdn-go/api/gen/go/cdn/agent/service/v1"
 	"cdn-go/app/admin/service/internal/data/ent/nodeagent"
 	"context"
 	"errors"
@@ -80,6 +81,20 @@ func (_c *NodeAgentCreate) SetCredentialCiphertext(v string) *NodeAgentCreate {
 	return _c
 }
 
+// SetCredentialRevokedAt sets the "credential_revoked_at" field.
+func (_c *NodeAgentCreate) SetCredentialRevokedAt(v time.Time) *NodeAgentCreate {
+	_c.mutation.SetCredentialRevokedAt(v)
+	return _c
+}
+
+// SetNillableCredentialRevokedAt sets the "credential_revoked_at" field if the given value is not nil.
+func (_c *NodeAgentCreate) SetNillableCredentialRevokedAt(v *time.Time) *NodeAgentCreate {
+	if v != nil {
+		_c.SetCredentialRevokedAt(*v)
+	}
+	return _c
+}
+
 // SetAgentVersion sets the "agent_version" field.
 func (_c *NodeAgentCreate) SetAgentVersion(v string) *NodeAgentCreate {
 	_c.mutation.SetAgentVersion(v)
@@ -111,6 +126,38 @@ func (_c *NodeAgentCreate) SetNillableOpenrestyVersion(v *string) *NodeAgentCrea
 // SetCapabilities sets the "capabilities" field.
 func (_c *NodeAgentCreate) SetCapabilities(v []string) *NodeAgentCreate {
 	_c.mutation.SetCapabilities(v)
+	return _c
+}
+
+// SetSupportedSchemaVersions sets the "supported_schema_versions" field.
+func (_c *NodeAgentCreate) SetSupportedSchemaVersions(v []uint32) *NodeAgentCreate {
+	_c.mutation.SetSupportedSchemaVersions(v)
+	return _c
+}
+
+// SetReportedIps sets the "reported_ips" field.
+func (_c *NodeAgentCreate) SetReportedIps(v []string) *NodeAgentCreate {
+	_c.mutation.SetReportedIps(v)
+	return _c
+}
+
+// SetReportedAppliedVersion sets the "reported_applied_version" field.
+func (_c *NodeAgentCreate) SetReportedAppliedVersion(v uint64) *NodeAgentCreate {
+	_c.mutation.SetReportedAppliedVersion(v)
+	return _c
+}
+
+// SetNillableReportedAppliedVersion sets the "reported_applied_version" field if the given value is not nil.
+func (_c *NodeAgentCreate) SetNillableReportedAppliedVersion(v *uint64) *NodeAgentCreate {
+	if v != nil {
+		_c.SetReportedAppliedVersion(*v)
+	}
+	return _c
+}
+
+// SetMetrics sets the "metrics" field.
+func (_c *NodeAgentCreate) SetMetrics(v *agentpb.Metrics) *NodeAgentCreate {
+	_c.mutation.SetMetrics(v)
 	return _c
 }
 
@@ -241,6 +288,10 @@ func (_c *NodeAgentCreate) defaults() {
 		v := nodeagent.DefaultOpenrestyVersion
 		_c.mutation.SetOpenrestyVersion(v)
 	}
+	if _, ok := _c.mutation.ReportedAppliedVersion(); !ok {
+		v := nodeagent.DefaultReportedAppliedVersion
+		_c.mutation.SetReportedAppliedVersion(v)
+	}
 	if _, ok := _c.mutation.Os(); !ok {
 		v := nodeagent.DefaultOs
 		_c.mutation.SetOs(v)
@@ -308,6 +359,14 @@ func (_c *NodeAgentCreate) check() error {
 	}
 	if _, ok := _c.mutation.OpenrestyVersion(); !ok {
 		return &ValidationError{Name: "openresty_version", err: errors.New(`ent: missing required field "NodeAgent.openresty_version"`)}
+	}
+	if _, ok := _c.mutation.ReportedAppliedVersion(); !ok {
+		return &ValidationError{Name: "reported_applied_version", err: errors.New(`ent: missing required field "NodeAgent.reported_applied_version"`)}
+	}
+	if v, ok := _c.mutation.Metrics(); ok {
+		if err := v.Validate(); err != nil {
+			return &ValidationError{Name: "metrics", err: fmt.Errorf(`ent: validator failed for field "NodeAgent.metrics": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.Os(); !ok {
 		return &ValidationError{Name: "os", err: errors.New(`ent: missing required field "NodeAgent.os"`)}
@@ -384,6 +443,10 @@ func (_c *NodeAgentCreate) createSpec() (*NodeAgent, *sqlgraph.CreateSpec) {
 		_spec.SetField(nodeagent.FieldCredentialCiphertext, field.TypeString, value)
 		_node.CredentialCiphertext = value
 	}
+	if value, ok := _c.mutation.CredentialRevokedAt(); ok {
+		_spec.SetField(nodeagent.FieldCredentialRevokedAt, field.TypeTime, value)
+		_node.CredentialRevokedAt = &value
+	}
 	if value, ok := _c.mutation.AgentVersion(); ok {
 		_spec.SetField(nodeagent.FieldAgentVersion, field.TypeString, value)
 		_node.AgentVersion = value
@@ -395,6 +458,22 @@ func (_c *NodeAgentCreate) createSpec() (*NodeAgent, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Capabilities(); ok {
 		_spec.SetField(nodeagent.FieldCapabilities, field.TypeJSON, value)
 		_node.Capabilities = value
+	}
+	if value, ok := _c.mutation.SupportedSchemaVersions(); ok {
+		_spec.SetField(nodeagent.FieldSupportedSchemaVersions, field.TypeJSON, value)
+		_node.SupportedSchemaVersions = value
+	}
+	if value, ok := _c.mutation.ReportedIps(); ok {
+		_spec.SetField(nodeagent.FieldReportedIps, field.TypeJSON, value)
+		_node.ReportedIps = value
+	}
+	if value, ok := _c.mutation.ReportedAppliedVersion(); ok {
+		_spec.SetField(nodeagent.FieldReportedAppliedVersion, field.TypeUint64, value)
+		_node.ReportedAppliedVersion = value
+	}
+	if value, ok := _c.mutation.Metrics(); ok {
+		_spec.SetField(nodeagent.FieldMetrics, field.TypeJSON, value)
+		_node.Metrics = value
 	}
 	if value, ok := _c.mutation.Os(); ok {
 		_spec.SetField(nodeagent.FieldOs, field.TypeString, value)
@@ -546,6 +625,24 @@ func (u *NodeAgentUpsert) UpdateCredentialCiphertext() *NodeAgentUpsert {
 	return u
 }
 
+// SetCredentialRevokedAt sets the "credential_revoked_at" field.
+func (u *NodeAgentUpsert) SetCredentialRevokedAt(v time.Time) *NodeAgentUpsert {
+	u.Set(nodeagent.FieldCredentialRevokedAt, v)
+	return u
+}
+
+// UpdateCredentialRevokedAt sets the "credential_revoked_at" field to the value that was provided on create.
+func (u *NodeAgentUpsert) UpdateCredentialRevokedAt() *NodeAgentUpsert {
+	u.SetExcluded(nodeagent.FieldCredentialRevokedAt)
+	return u
+}
+
+// ClearCredentialRevokedAt clears the value of the "credential_revoked_at" field.
+func (u *NodeAgentUpsert) ClearCredentialRevokedAt() *NodeAgentUpsert {
+	u.SetNull(nodeagent.FieldCredentialRevokedAt)
+	return u
+}
+
 // SetAgentVersion sets the "agent_version" field.
 func (u *NodeAgentUpsert) SetAgentVersion(v string) *NodeAgentUpsert {
 	u.Set(nodeagent.FieldAgentVersion, v)
@@ -585,6 +682,78 @@ func (u *NodeAgentUpsert) UpdateCapabilities() *NodeAgentUpsert {
 // ClearCapabilities clears the value of the "capabilities" field.
 func (u *NodeAgentUpsert) ClearCapabilities() *NodeAgentUpsert {
 	u.SetNull(nodeagent.FieldCapabilities)
+	return u
+}
+
+// SetSupportedSchemaVersions sets the "supported_schema_versions" field.
+func (u *NodeAgentUpsert) SetSupportedSchemaVersions(v []uint32) *NodeAgentUpsert {
+	u.Set(nodeagent.FieldSupportedSchemaVersions, v)
+	return u
+}
+
+// UpdateSupportedSchemaVersions sets the "supported_schema_versions" field to the value that was provided on create.
+func (u *NodeAgentUpsert) UpdateSupportedSchemaVersions() *NodeAgentUpsert {
+	u.SetExcluded(nodeagent.FieldSupportedSchemaVersions)
+	return u
+}
+
+// ClearSupportedSchemaVersions clears the value of the "supported_schema_versions" field.
+func (u *NodeAgentUpsert) ClearSupportedSchemaVersions() *NodeAgentUpsert {
+	u.SetNull(nodeagent.FieldSupportedSchemaVersions)
+	return u
+}
+
+// SetReportedIps sets the "reported_ips" field.
+func (u *NodeAgentUpsert) SetReportedIps(v []string) *NodeAgentUpsert {
+	u.Set(nodeagent.FieldReportedIps, v)
+	return u
+}
+
+// UpdateReportedIps sets the "reported_ips" field to the value that was provided on create.
+func (u *NodeAgentUpsert) UpdateReportedIps() *NodeAgentUpsert {
+	u.SetExcluded(nodeagent.FieldReportedIps)
+	return u
+}
+
+// ClearReportedIps clears the value of the "reported_ips" field.
+func (u *NodeAgentUpsert) ClearReportedIps() *NodeAgentUpsert {
+	u.SetNull(nodeagent.FieldReportedIps)
+	return u
+}
+
+// SetReportedAppliedVersion sets the "reported_applied_version" field.
+func (u *NodeAgentUpsert) SetReportedAppliedVersion(v uint64) *NodeAgentUpsert {
+	u.Set(nodeagent.FieldReportedAppliedVersion, v)
+	return u
+}
+
+// UpdateReportedAppliedVersion sets the "reported_applied_version" field to the value that was provided on create.
+func (u *NodeAgentUpsert) UpdateReportedAppliedVersion() *NodeAgentUpsert {
+	u.SetExcluded(nodeagent.FieldReportedAppliedVersion)
+	return u
+}
+
+// AddReportedAppliedVersion adds v to the "reported_applied_version" field.
+func (u *NodeAgentUpsert) AddReportedAppliedVersion(v uint64) *NodeAgentUpsert {
+	u.Add(nodeagent.FieldReportedAppliedVersion, v)
+	return u
+}
+
+// SetMetrics sets the "metrics" field.
+func (u *NodeAgentUpsert) SetMetrics(v *agentpb.Metrics) *NodeAgentUpsert {
+	u.Set(nodeagent.FieldMetrics, v)
+	return u
+}
+
+// UpdateMetrics sets the "metrics" field to the value that was provided on create.
+func (u *NodeAgentUpsert) UpdateMetrics() *NodeAgentUpsert {
+	u.SetExcluded(nodeagent.FieldMetrics)
+	return u
+}
+
+// ClearMetrics clears the value of the "metrics" field.
+func (u *NodeAgentUpsert) ClearMetrics() *NodeAgentUpsert {
+	u.SetNull(nodeagent.FieldMetrics)
 	return u
 }
 
@@ -802,6 +971,27 @@ func (u *NodeAgentUpsertOne) UpdateCredentialCiphertext() *NodeAgentUpsertOne {
 	})
 }
 
+// SetCredentialRevokedAt sets the "credential_revoked_at" field.
+func (u *NodeAgentUpsertOne) SetCredentialRevokedAt(v time.Time) *NodeAgentUpsertOne {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.SetCredentialRevokedAt(v)
+	})
+}
+
+// UpdateCredentialRevokedAt sets the "credential_revoked_at" field to the value that was provided on create.
+func (u *NodeAgentUpsertOne) UpdateCredentialRevokedAt() *NodeAgentUpsertOne {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.UpdateCredentialRevokedAt()
+	})
+}
+
+// ClearCredentialRevokedAt clears the value of the "credential_revoked_at" field.
+func (u *NodeAgentUpsertOne) ClearCredentialRevokedAt() *NodeAgentUpsertOne {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.ClearCredentialRevokedAt()
+	})
+}
+
 // SetAgentVersion sets the "agent_version" field.
 func (u *NodeAgentUpsertOne) SetAgentVersion(v string) *NodeAgentUpsertOne {
 	return u.Update(func(s *NodeAgentUpsert) {
@@ -848,6 +1038,90 @@ func (u *NodeAgentUpsertOne) UpdateCapabilities() *NodeAgentUpsertOne {
 func (u *NodeAgentUpsertOne) ClearCapabilities() *NodeAgentUpsertOne {
 	return u.Update(func(s *NodeAgentUpsert) {
 		s.ClearCapabilities()
+	})
+}
+
+// SetSupportedSchemaVersions sets the "supported_schema_versions" field.
+func (u *NodeAgentUpsertOne) SetSupportedSchemaVersions(v []uint32) *NodeAgentUpsertOne {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.SetSupportedSchemaVersions(v)
+	})
+}
+
+// UpdateSupportedSchemaVersions sets the "supported_schema_versions" field to the value that was provided on create.
+func (u *NodeAgentUpsertOne) UpdateSupportedSchemaVersions() *NodeAgentUpsertOne {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.UpdateSupportedSchemaVersions()
+	})
+}
+
+// ClearSupportedSchemaVersions clears the value of the "supported_schema_versions" field.
+func (u *NodeAgentUpsertOne) ClearSupportedSchemaVersions() *NodeAgentUpsertOne {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.ClearSupportedSchemaVersions()
+	})
+}
+
+// SetReportedIps sets the "reported_ips" field.
+func (u *NodeAgentUpsertOne) SetReportedIps(v []string) *NodeAgentUpsertOne {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.SetReportedIps(v)
+	})
+}
+
+// UpdateReportedIps sets the "reported_ips" field to the value that was provided on create.
+func (u *NodeAgentUpsertOne) UpdateReportedIps() *NodeAgentUpsertOne {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.UpdateReportedIps()
+	})
+}
+
+// ClearReportedIps clears the value of the "reported_ips" field.
+func (u *NodeAgentUpsertOne) ClearReportedIps() *NodeAgentUpsertOne {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.ClearReportedIps()
+	})
+}
+
+// SetReportedAppliedVersion sets the "reported_applied_version" field.
+func (u *NodeAgentUpsertOne) SetReportedAppliedVersion(v uint64) *NodeAgentUpsertOne {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.SetReportedAppliedVersion(v)
+	})
+}
+
+// AddReportedAppliedVersion adds v to the "reported_applied_version" field.
+func (u *NodeAgentUpsertOne) AddReportedAppliedVersion(v uint64) *NodeAgentUpsertOne {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.AddReportedAppliedVersion(v)
+	})
+}
+
+// UpdateReportedAppliedVersion sets the "reported_applied_version" field to the value that was provided on create.
+func (u *NodeAgentUpsertOne) UpdateReportedAppliedVersion() *NodeAgentUpsertOne {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.UpdateReportedAppliedVersion()
+	})
+}
+
+// SetMetrics sets the "metrics" field.
+func (u *NodeAgentUpsertOne) SetMetrics(v *agentpb.Metrics) *NodeAgentUpsertOne {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.SetMetrics(v)
+	})
+}
+
+// UpdateMetrics sets the "metrics" field to the value that was provided on create.
+func (u *NodeAgentUpsertOne) UpdateMetrics() *NodeAgentUpsertOne {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.UpdateMetrics()
+	})
+}
+
+// ClearMetrics clears the value of the "metrics" field.
+func (u *NodeAgentUpsertOne) ClearMetrics() *NodeAgentUpsertOne {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.ClearMetrics()
 	})
 }
 
@@ -1243,6 +1517,27 @@ func (u *NodeAgentUpsertBulk) UpdateCredentialCiphertext() *NodeAgentUpsertBulk 
 	})
 }
 
+// SetCredentialRevokedAt sets the "credential_revoked_at" field.
+func (u *NodeAgentUpsertBulk) SetCredentialRevokedAt(v time.Time) *NodeAgentUpsertBulk {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.SetCredentialRevokedAt(v)
+	})
+}
+
+// UpdateCredentialRevokedAt sets the "credential_revoked_at" field to the value that was provided on create.
+func (u *NodeAgentUpsertBulk) UpdateCredentialRevokedAt() *NodeAgentUpsertBulk {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.UpdateCredentialRevokedAt()
+	})
+}
+
+// ClearCredentialRevokedAt clears the value of the "credential_revoked_at" field.
+func (u *NodeAgentUpsertBulk) ClearCredentialRevokedAt() *NodeAgentUpsertBulk {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.ClearCredentialRevokedAt()
+	})
+}
+
 // SetAgentVersion sets the "agent_version" field.
 func (u *NodeAgentUpsertBulk) SetAgentVersion(v string) *NodeAgentUpsertBulk {
 	return u.Update(func(s *NodeAgentUpsert) {
@@ -1289,6 +1584,90 @@ func (u *NodeAgentUpsertBulk) UpdateCapabilities() *NodeAgentUpsertBulk {
 func (u *NodeAgentUpsertBulk) ClearCapabilities() *NodeAgentUpsertBulk {
 	return u.Update(func(s *NodeAgentUpsert) {
 		s.ClearCapabilities()
+	})
+}
+
+// SetSupportedSchemaVersions sets the "supported_schema_versions" field.
+func (u *NodeAgentUpsertBulk) SetSupportedSchemaVersions(v []uint32) *NodeAgentUpsertBulk {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.SetSupportedSchemaVersions(v)
+	})
+}
+
+// UpdateSupportedSchemaVersions sets the "supported_schema_versions" field to the value that was provided on create.
+func (u *NodeAgentUpsertBulk) UpdateSupportedSchemaVersions() *NodeAgentUpsertBulk {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.UpdateSupportedSchemaVersions()
+	})
+}
+
+// ClearSupportedSchemaVersions clears the value of the "supported_schema_versions" field.
+func (u *NodeAgentUpsertBulk) ClearSupportedSchemaVersions() *NodeAgentUpsertBulk {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.ClearSupportedSchemaVersions()
+	})
+}
+
+// SetReportedIps sets the "reported_ips" field.
+func (u *NodeAgentUpsertBulk) SetReportedIps(v []string) *NodeAgentUpsertBulk {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.SetReportedIps(v)
+	})
+}
+
+// UpdateReportedIps sets the "reported_ips" field to the value that was provided on create.
+func (u *NodeAgentUpsertBulk) UpdateReportedIps() *NodeAgentUpsertBulk {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.UpdateReportedIps()
+	})
+}
+
+// ClearReportedIps clears the value of the "reported_ips" field.
+func (u *NodeAgentUpsertBulk) ClearReportedIps() *NodeAgentUpsertBulk {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.ClearReportedIps()
+	})
+}
+
+// SetReportedAppliedVersion sets the "reported_applied_version" field.
+func (u *NodeAgentUpsertBulk) SetReportedAppliedVersion(v uint64) *NodeAgentUpsertBulk {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.SetReportedAppliedVersion(v)
+	})
+}
+
+// AddReportedAppliedVersion adds v to the "reported_applied_version" field.
+func (u *NodeAgentUpsertBulk) AddReportedAppliedVersion(v uint64) *NodeAgentUpsertBulk {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.AddReportedAppliedVersion(v)
+	})
+}
+
+// UpdateReportedAppliedVersion sets the "reported_applied_version" field to the value that was provided on create.
+func (u *NodeAgentUpsertBulk) UpdateReportedAppliedVersion() *NodeAgentUpsertBulk {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.UpdateReportedAppliedVersion()
+	})
+}
+
+// SetMetrics sets the "metrics" field.
+func (u *NodeAgentUpsertBulk) SetMetrics(v *agentpb.Metrics) *NodeAgentUpsertBulk {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.SetMetrics(v)
+	})
+}
+
+// UpdateMetrics sets the "metrics" field to the value that was provided on create.
+func (u *NodeAgentUpsertBulk) UpdateMetrics() *NodeAgentUpsertBulk {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.UpdateMetrics()
+	})
+}
+
+// ClearMetrics clears the value of the "metrics" field.
+func (u *NodeAgentUpsertBulk) ClearMetrics() *NodeAgentUpsertBulk {
+	return u.Update(func(s *NodeAgentUpsert) {
+		s.ClearMetrics()
 	})
 }
 

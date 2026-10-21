@@ -39,7 +39,15 @@ func (r *SystemRepo) queueTaskFailureAlert(ctx context.Context, tx *ent.Tx, id u
 		return err
 	}
 	title := "后台任务执行失败"
-	message, err := tx.InternalMessage.Create().SetTenantID(0).SetSenderID(0).SetTitle(title).SetContent(fmt.Sprintf("任务 %d 已达到 24 小时重试期限，请在后台任务页查看。", id)).SetType(internalmessage.TypeNotification).SetStatus(internalmessage.StatusPublished).Save(ctx)
+	description := fmt.Sprintf("任务 %d 已达到 24 小时重试期限，请在后台任务页查看。", id)
+	job, err := tx.Outbox.Get(ctx, id)
+	if err != nil {
+		return err
+	}
+	if job.LastError == "UNSUPPORTED_TASK" {
+		description = fmt.Sprintf("节点不支持任务 %d，执行已失败，请在后台任务页查看。", id)
+	}
+	message, err := tx.InternalMessage.Create().SetTenantID(0).SetSenderID(0).SetTitle(title).SetContent(description).SetType(internalmessage.TypeNotification).SetStatus(internalmessage.StatusPublished).Save(ctx)
 	if err != nil {
 		return err
 	}

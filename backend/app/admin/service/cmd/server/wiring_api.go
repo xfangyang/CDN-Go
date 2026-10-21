@@ -226,6 +226,11 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	installService := service.NewInstallTokenService(installRepo, &biz.InstallTokenUsecase{Repository: installRepo, Catalog: nodeCatalog, License: licenseRepo, TTL: installTTL, Now: nodeRepo.Now})
 
 	systemRepo := data.NewSystemRepo(customerRepo)
+	agentService, err := configuredAgentService(ctx, infra, nodeRepo, systemRepo, nodeCatalog)
+	if err != nil {
+		rollback()
+		return nil, nil, err
+	}
 	settingService := service.NewCDNSettingService(systemRepo)
 	portalRepo := &data.PortalRepo{System: systemRepo, License: licenseRepo, Version: version}
 	systemServices := server.SystemServices{
@@ -366,7 +371,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		rollback()
 		return nil, nil, err
 	}
-	masterHTTP, err := server.NewMasterHTTPServers(ctx, restServer.Handler, endpoints)
+	masterHTTP, err := server.NewMasterHTTPServers(ctx, restServer.Handler, endpoints, agentService)
 	if err != nil {
 		rollback()
 		return nil, nil, err

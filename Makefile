@@ -25,7 +25,7 @@ bench-check:
 es-check:
 	./scripts/check-es-probe.sh
 
-# Build both delivery binaries with their complete production portals.
+# Build the three delivery binaries, including the independent Linux Agent.
 build:
 	./scripts/build.sh
 

@@ -6,10 +6,13 @@ import (
 	"cdn-go/internal/testtls"
 	keycrypto "cdn-go/pkg/crypto"
 	"context"
+	"crypto/ed25519"
 	"crypto/rand"
 	"crypto/tls"
+	"crypto/x509"
 	"encoding/base64"
 	"encoding/json"
+	"encoding/pem"
 	"errors"
 	"fmt"
 	"github.com/redis/go-redis/v9"
@@ -54,6 +57,22 @@ func (f *fixture) prepareMasterAuth(env []string) ([]string, error) {
 		return nil, err
 	}
 	env = append(env, "CDN_MASTER_FILE_SIGNING_KEY_FILE="+signingFile)
+	// M3-02: a distinct ephemeral configuration root enables the real machine register route.
+	_, configKey, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		return nil, err
+	}
+	defer clear(configKey)
+	configDER, err := x509.MarshalPKCS8PrivateKey(configKey)
+	if err != nil {
+		return nil, err
+	}
+	defer clear(configDER)
+	configFile := filepath.Join(f.temp, "master-test-only-config-signing.pem")
+	if err = os.WriteFile(configFile, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: configDER}), 0600); err != nil {
+		return nil, err
+	}
+	env = append(env, "CDN_MASTER_CONFIG_SIGNING_KEY_FILE="+configFile)
 	raw, err := json.Marshal(map[string]any{"active": "test-only", "keys": map[string][]byte{"test-only": key}})
 	if err != nil {
 		return nil, err

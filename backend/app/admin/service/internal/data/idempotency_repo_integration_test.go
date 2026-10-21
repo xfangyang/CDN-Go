@@ -48,7 +48,12 @@ func idempotencyPostgres(t *testing.T, audited ...bool) *ent.Client {
 			HostConfigModifier: func(host *container.HostConfig) {
 				host.PortBindings = network.PortMap{postgresPort: {{HostIP: netip.MustParseAddr("127.0.0.1"), HostPort: "0"}}}
 			},
-			WaitingFor: wait.ForLog("database system is ready to accept connections").WithOccurrence(2),
+			// Logs alone do not guarantee Docker has published its loopback port yet.
+			// Still fail closed on a stopped container, missing binding or unreachable SQL listener.
+			WaitingFor: wait.ForAll(
+				wait.ForLog("database system is ready to accept connections").WithOccurrence(2),
+				wait.ForListeningPort("5432/tcp"),
+			),
 		},
 		Started: true,
 	})

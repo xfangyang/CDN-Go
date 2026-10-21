@@ -1,6 +1,7 @@
 package schema
 
 import (
+	agentpb "cdn-go/api/gen/go/cdn/agent/service/v1"
 	business "cdn-go/pkg/entgo/mixin"
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
@@ -24,9 +25,14 @@ func (NodeAgent) Fields() []ent.Field {
 		field.String("registration_request_id").NotEmpty().Unique(),
 		field.String("credential_hash").NotEmpty().Sensitive(),
 		field.String("credential_ciphertext").NotEmpty().Sensitive(),
+		field.Time("credential_revoked_at").Optional().Nillable().SchemaType(map[string]string{"postgres": "timestamptz"}),
 		field.String("agent_version").Default(""),
 		field.String("openresty_version").Default(""),
 		field.Strings("capabilities").Optional(),
+		field.JSON("supported_schema_versions", []uint32{}).Optional(),
+		field.Strings("reported_ips").Optional(),
+		field.Uint64("reported_applied_version").Default(0),
+		field.JSON("metrics", &agentpb.Metrics{}).Optional(),
 		field.String("os").Default(""),
 		field.String("arch").Default(""),
 		field.Time("last_heartbeat_at").Optional().Nillable().SchemaType(map[string]string{"postgres": "timestamptz"}),

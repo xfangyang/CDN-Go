@@ -3,6 +3,7 @@
 package ent
 
 import (
+	agentpb "cdn-go/api/gen/go/cdn/agent/service/v1"
 	"cdn-go/app/admin/service/internal/data/ent/nodeagent"
 	"cdn-go/app/admin/service/internal/data/ent/predicate"
 	"context"
@@ -113,6 +114,26 @@ func (_u *NodeAgentUpdate) SetNillableCredentialCiphertext(v *string) *NodeAgent
 	return _u
 }
 
+// SetCredentialRevokedAt sets the "credential_revoked_at" field.
+func (_u *NodeAgentUpdate) SetCredentialRevokedAt(v time.Time) *NodeAgentUpdate {
+	_u.mutation.SetCredentialRevokedAt(v)
+	return _u
+}
+
+// SetNillableCredentialRevokedAt sets the "credential_revoked_at" field if the given value is not nil.
+func (_u *NodeAgentUpdate) SetNillableCredentialRevokedAt(v *time.Time) *NodeAgentUpdate {
+	if v != nil {
+		_u.SetCredentialRevokedAt(*v)
+	}
+	return _u
+}
+
+// ClearCredentialRevokedAt clears the value of the "credential_revoked_at" field.
+func (_u *NodeAgentUpdate) ClearCredentialRevokedAt() *NodeAgentUpdate {
+	_u.mutation.ClearCredentialRevokedAt()
+	return _u
+}
+
 // SetAgentVersion sets the "agent_version" field.
 func (_u *NodeAgentUpdate) SetAgentVersion(v string) *NodeAgentUpdate {
 	_u.mutation.SetAgentVersion(v)
@@ -156,6 +177,75 @@ func (_u *NodeAgentUpdate) AppendCapabilities(v []string) *NodeAgentUpdate {
 // ClearCapabilities clears the value of the "capabilities" field.
 func (_u *NodeAgentUpdate) ClearCapabilities() *NodeAgentUpdate {
 	_u.mutation.ClearCapabilities()
+	return _u
+}
+
+// SetSupportedSchemaVersions sets the "supported_schema_versions" field.
+func (_u *NodeAgentUpdate) SetSupportedSchemaVersions(v []uint32) *NodeAgentUpdate {
+	_u.mutation.SetSupportedSchemaVersions(v)
+	return _u
+}
+
+// AppendSupportedSchemaVersions appends value to the "supported_schema_versions" field.
+func (_u *NodeAgentUpdate) AppendSupportedSchemaVersions(v []uint32) *NodeAgentUpdate {
+	_u.mutation.AppendSupportedSchemaVersions(v)
+	return _u
+}
+
+// ClearSupportedSchemaVersions clears the value of the "supported_schema_versions" field.
+func (_u *NodeAgentUpdate) ClearSupportedSchemaVersions() *NodeAgentUpdate {
+	_u.mutation.ClearSupportedSchemaVersions()
+	return _u
+}
+
+// SetReportedIps sets the "reported_ips" field.
+func (_u *NodeAgentUpdate) SetReportedIps(v []string) *NodeAgentUpdate {
+	_u.mutation.SetReportedIps(v)
+	return _u
+}
+
+// AppendReportedIps appends value to the "reported_ips" field.
+func (_u *NodeAgentUpdate) AppendReportedIps(v []string) *NodeAgentUpdate {
+	_u.mutation.AppendReportedIps(v)
+	return _u
+}
+
+// ClearReportedIps clears the value of the "reported_ips" field.
+func (_u *NodeAgentUpdate) ClearReportedIps() *NodeAgentUpdate {
+	_u.mutation.ClearReportedIps()
+	return _u
+}
+
+// SetReportedAppliedVersion sets the "reported_applied_version" field.
+func (_u *NodeAgentUpdate) SetReportedAppliedVersion(v uint64) *NodeAgentUpdate {
+	_u.mutation.ResetReportedAppliedVersion()
+	_u.mutation.SetReportedAppliedVersion(v)
+	return _u
+}
+
+// SetNillableReportedAppliedVersion sets the "reported_applied_version" field if the given value is not nil.
+func (_u *NodeAgentUpdate) SetNillableReportedAppliedVersion(v *uint64) *NodeAgentUpdate {
+	if v != nil {
+		_u.SetReportedAppliedVersion(*v)
+	}
+	return _u
+}
+
+// AddReportedAppliedVersion adds value to the "reported_applied_version" field.
+func (_u *NodeAgentUpdate) AddReportedAppliedVersion(v int64) *NodeAgentUpdate {
+	_u.mutation.AddReportedAppliedVersion(v)
+	return _u
+}
+
+// SetMetrics sets the "metrics" field.
+func (_u *NodeAgentUpdate) SetMetrics(v *agentpb.Metrics) *NodeAgentUpdate {
+	_u.mutation.SetMetrics(v)
+	return _u
+}
+
+// ClearMetrics clears the value of the "metrics" field.
+func (_u *NodeAgentUpdate) ClearMetrics() *NodeAgentUpdate {
+	_u.mutation.ClearMetrics()
 	return _u
 }
 
@@ -309,6 +399,11 @@ func (_u *NodeAgentUpdate) check() error {
 			return &ValidationError{Name: "credential_ciphertext", err: fmt.Errorf(`ent: validator failed for field "NodeAgent.credential_ciphertext": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Metrics(); ok {
+		if err := v.Validate(); err != nil {
+			return &ValidationError{Name: "metrics", err: fmt.Errorf(`ent: validator failed for field "NodeAgent.metrics": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -351,6 +446,12 @@ func (_u *NodeAgentUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.CredentialCiphertext(); ok {
 		_spec.SetField(nodeagent.FieldCredentialCiphertext, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.CredentialRevokedAt(); ok {
+		_spec.SetField(nodeagent.FieldCredentialRevokedAt, field.TypeTime, value)
+	}
+	if _u.mutation.CredentialRevokedAtCleared() {
+		_spec.ClearField(nodeagent.FieldCredentialRevokedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.AgentVersion(); ok {
 		_spec.SetField(nodeagent.FieldAgentVersion, field.TypeString, value)
 	}
@@ -367,6 +468,40 @@ func (_u *NodeAgentUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.CapabilitiesCleared() {
 		_spec.ClearField(nodeagent.FieldCapabilities, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.SupportedSchemaVersions(); ok {
+		_spec.SetField(nodeagent.FieldSupportedSchemaVersions, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedSupportedSchemaVersions(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, nodeagent.FieldSupportedSchemaVersions, value)
+		})
+	}
+	if _u.mutation.SupportedSchemaVersionsCleared() {
+		_spec.ClearField(nodeagent.FieldSupportedSchemaVersions, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.ReportedIps(); ok {
+		_spec.SetField(nodeagent.FieldReportedIps, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedReportedIps(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, nodeagent.FieldReportedIps, value)
+		})
+	}
+	if _u.mutation.ReportedIpsCleared() {
+		_spec.ClearField(nodeagent.FieldReportedIps, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.ReportedAppliedVersion(); ok {
+		_spec.SetField(nodeagent.FieldReportedAppliedVersion, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.AddedReportedAppliedVersion(); ok {
+		_spec.AddField(nodeagent.FieldReportedAppliedVersion, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.Metrics(); ok {
+		_spec.SetField(nodeagent.FieldMetrics, field.TypeJSON, value)
+	}
+	if _u.mutation.MetricsCleared() {
+		_spec.ClearField(nodeagent.FieldMetrics, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.Os(); ok {
 		_spec.SetField(nodeagent.FieldOs, field.TypeString, value)
@@ -494,6 +629,26 @@ func (_u *NodeAgentUpdateOne) SetNillableCredentialCiphertext(v *string) *NodeAg
 	return _u
 }
 
+// SetCredentialRevokedAt sets the "credential_revoked_at" field.
+func (_u *NodeAgentUpdateOne) SetCredentialRevokedAt(v time.Time) *NodeAgentUpdateOne {
+	_u.mutation.SetCredentialRevokedAt(v)
+	return _u
+}
+
+// SetNillableCredentialRevokedAt sets the "credential_revoked_at" field if the given value is not nil.
+func (_u *NodeAgentUpdateOne) SetNillableCredentialRevokedAt(v *time.Time) *NodeAgentUpdateOne {
+	if v != nil {
+		_u.SetCredentialRevokedAt(*v)
+	}
+	return _u
+}
+
+// ClearCredentialRevokedAt clears the value of the "credential_revoked_at" field.
+func (_u *NodeAgentUpdateOne) ClearCredentialRevokedAt() *NodeAgentUpdateOne {
+	_u.mutation.ClearCredentialRevokedAt()
+	return _u
+}
+
 // SetAgentVersion sets the "agent_version" field.
 func (_u *NodeAgentUpdateOne) SetAgentVersion(v string) *NodeAgentUpdateOne {
 	_u.mutation.SetAgentVersion(v)
@@ -537,6 +692,75 @@ func (_u *NodeAgentUpdateOne) AppendCapabilities(v []string) *NodeAgentUpdateOne
 // ClearCapabilities clears the value of the "capabilities" field.
 func (_u *NodeAgentUpdateOne) ClearCapabilities() *NodeAgentUpdateOne {
 	_u.mutation.ClearCapabilities()
+	return _u
+}
+
+// SetSupportedSchemaVersions sets the "supported_schema_versions" field.
+func (_u *NodeAgentUpdateOne) SetSupportedSchemaVersions(v []uint32) *NodeAgentUpdateOne {
+	_u.mutation.SetSupportedSchemaVersions(v)
+	return _u
+}
+
+// AppendSupportedSchemaVersions appends value to the "supported_schema_versions" field.
+func (_u *NodeAgentUpdateOne) AppendSupportedSchemaVersions(v []uint32) *NodeAgentUpdateOne {
+	_u.mutation.AppendSupportedSchemaVersions(v)
+	return _u
+}
+
+// ClearSupportedSchemaVersions clears the value of the "supported_schema_versions" field.
+func (_u *NodeAgentUpdateOne) ClearSupportedSchemaVersions() *NodeAgentUpdateOne {
+	_u.mutation.ClearSupportedSchemaVersions()
+	return _u
+}
+
+// SetReportedIps sets the "reported_ips" field.
+func (_u *NodeAgentUpdateOne) SetReportedIps(v []string) *NodeAgentUpdateOne {
+	_u.mutation.SetReportedIps(v)
+	return _u
+}
+
+// AppendReportedIps appends value to the "reported_ips" field.
+func (_u *NodeAgentUpdateOne) AppendReportedIps(v []string) *NodeAgentUpdateOne {
+	_u.mutation.AppendReportedIps(v)
+	return _u
+}
+
+// ClearReportedIps clears the value of the "reported_ips" field.
+func (_u *NodeAgentUpdateOne) ClearReportedIps() *NodeAgentUpdateOne {
+	_u.mutation.ClearReportedIps()
+	return _u
+}
+
+// SetReportedAppliedVersion sets the "reported_applied_version" field.
+func (_u *NodeAgentUpdateOne) SetReportedAppliedVersion(v uint64) *NodeAgentUpdateOne {
+	_u.mutation.ResetReportedAppliedVersion()
+	_u.mutation.SetReportedAppliedVersion(v)
+	return _u
+}
+
+// SetNillableReportedAppliedVersion sets the "reported_applied_version" field if the given value is not nil.
+func (_u *NodeAgentUpdateOne) SetNillableReportedAppliedVersion(v *uint64) *NodeAgentUpdateOne {
+	if v != nil {
+		_u.SetReportedAppliedVersion(*v)
+	}
+	return _u
+}
+
+// AddReportedAppliedVersion adds value to the "reported_applied_version" field.
+func (_u *NodeAgentUpdateOne) AddReportedAppliedVersion(v int64) *NodeAgentUpdateOne {
+	_u.mutation.AddReportedAppliedVersion(v)
+	return _u
+}
+
+// SetMetrics sets the "metrics" field.
+func (_u *NodeAgentUpdateOne) SetMetrics(v *agentpb.Metrics) *NodeAgentUpdateOne {
+	_u.mutation.SetMetrics(v)
+	return _u
+}
+
+// ClearMetrics clears the value of the "metrics" field.
+func (_u *NodeAgentUpdateOne) ClearMetrics() *NodeAgentUpdateOne {
+	_u.mutation.ClearMetrics()
 	return _u
 }
 
@@ -703,6 +927,11 @@ func (_u *NodeAgentUpdateOne) check() error {
 			return &ValidationError{Name: "credential_ciphertext", err: fmt.Errorf(`ent: validator failed for field "NodeAgent.credential_ciphertext": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Metrics(); ok {
+		if err := v.Validate(); err != nil {
+			return &ValidationError{Name: "metrics", err: fmt.Errorf(`ent: validator failed for field "NodeAgent.metrics": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -762,6 +991,12 @@ func (_u *NodeAgentUpdateOne) sqlSave(ctx context.Context) (_node *NodeAgent, er
 	if value, ok := _u.mutation.CredentialCiphertext(); ok {
 		_spec.SetField(nodeagent.FieldCredentialCiphertext, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.CredentialRevokedAt(); ok {
+		_spec.SetField(nodeagent.FieldCredentialRevokedAt, field.TypeTime, value)
+	}
+	if _u.mutation.CredentialRevokedAtCleared() {
+		_spec.ClearField(nodeagent.FieldCredentialRevokedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.AgentVersion(); ok {
 		_spec.SetField(nodeagent.FieldAgentVersion, field.TypeString, value)
 	}
@@ -778,6 +1013,40 @@ func (_u *NodeAgentUpdateOne) sqlSave(ctx context.Context) (_node *NodeAgent, er
 	}
 	if _u.mutation.CapabilitiesCleared() {
 		_spec.ClearField(nodeagent.FieldCapabilities, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.SupportedSchemaVersions(); ok {
+		_spec.SetField(nodeagent.FieldSupportedSchemaVersions, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedSupportedSchemaVersions(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, nodeagent.FieldSupportedSchemaVersions, value)
+		})
+	}
+	if _u.mutation.SupportedSchemaVersionsCleared() {
+		_spec.ClearField(nodeagent.FieldSupportedSchemaVersions, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.ReportedIps(); ok {
+		_spec.SetField(nodeagent.FieldReportedIps, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedReportedIps(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, nodeagent.FieldReportedIps, value)
+		})
+	}
+	if _u.mutation.ReportedIpsCleared() {
+		_spec.ClearField(nodeagent.FieldReportedIps, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.ReportedAppliedVersion(); ok {
+		_spec.SetField(nodeagent.FieldReportedAppliedVersion, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.AddedReportedAppliedVersion(); ok {
+		_spec.AddField(nodeagent.FieldReportedAppliedVersion, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.Metrics(); ok {
+		_spec.SetField(nodeagent.FieldMetrics, field.TypeJSON, value)
+	}
+	if _u.mutation.MetricsCleared() {
+		_spec.ClearField(nodeagent.FieldMetrics, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.Os(); ok {
 		_spec.SetField(nodeagent.FieldOs, field.TypeString, value)

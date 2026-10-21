@@ -1,0 +1,208 @@
+package app
+
+import (
+	"cdn-go/agent/internal/client"
+	"cdn-go/agent/internal/config"
+	"cdn-go/agent/internal/heartbeat"
+	"cdn-go/agent/internal/registration"
+	"cdn-go/agent/internal/state"
+	"cdn-go/agent/internal/tasks"
+	pb "cdn-go/api/gen/go/cdn/agent/service/v1"
+	"cdn-go/pkg/agentproto"
+	"context"
+	"errors"
+	"fmt"
+	"net"
+	"os"
+	"os/exec"
+	"regexp"
+	"runtime"
+	"sort"
+	"time"
+)
+
+var openRestyVersion = regexp.MustCompile(`openresty/([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)`)
+
+type App struct {
+	Config           config.Config
+	Version          string
+	Repair           bool
+	Token            string
+	Report           func(error)
+	Sample           func(context.Context, string) (*pb.Metrics, error)
+	OnDesiredVersion func(uint64)
+}
+
+func (a *App) report(err error) {
+	if a.Report != nil {
+		a.Report(err)
+	}
+}
+func localIPs() ([]string, error) {
+	addresses, err := net.InterfaceAddrs()
+	if err != nil {
+		return nil, err
+	}
+	values := map[string]bool{}
+	for _, address := range addresses {
+		ip, _, err := net.ParseCIDR(address.String())
+		if err != nil {
+			return nil, err
+		}
+		values[ip.String()] = true
+	}
+	result := make([]string, 0, len(values))
+	for ip := range values {
+		result = append(result, ip)
+	}
+	sort.Strings(result)
+	return result, nil
+}
+func version(ctx context.Context, binary string) (string, error) {
+	command := exec.CommandContext(ctx, binary, "-V")
+	raw, err := command.CombinedOutput()
+	if err != nil {
+		return "", fmt.Errorf("AGENT_OPENRESTY_VERSION_UNAVAILABLE")
+	}
+	match := openRestyVersion.FindSubmatch(raw)
+	if len(match) != 2 {
+		return "", fmt.Errorf("AGENT_OPENRESTY_VERSION_INVALID")
+	}
+	return string(match[1]), nil
+}
+func (a *App) Run(ctx context.Context) (err error) {
+	if err = a.Config.Validate(); err != nil {
+		return err
+	}
+	if runtime.GOOS != "linux" || runtime.GOARCH != "amd64" {
+		return fmt.Errorf("AGENT_SUPPORTED_PLATFORM_REQUIRED")
+	}
+	store, err := state.Open(a.Config.Root)
+	if err != nil {
+		return err
+	}
+	defer func() { err = errors.Join(err, store.Close()) }()
+	current, err := store.Load()
+	if err != nil {
+		return err
+	}
+	if current == nil {
+		if _, e := os.Lstat("/etc/systemd/system/cdn-agent.service"); e == nil {
+			return fmt.Errorf("AGENT_EXISTING_SYSTEMD_UNIT")
+		} else if !errors.Is(e, os.ErrNotExist) {
+			return e
+		}
+	}
+	hostname, err := os.Hostname()
+	if err != nil {
+		return err
+	}
+	ips, err := localIPs()
+	if err != nil {
+		return err
+	}
+	probeCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	edgeVersion, err := version(probeCtx, a.Config.OpenRestyBinary)
+	cancel()
+	if err != nil {
+		return err
+	}
+	template := &pb.RegisterRequest{InstallToken: a.Token, Hostname: hostname, MainIp: a.Config.MainIP, Ips: ips, Os: runtime.GOOS, Arch: runtime.GOARCH, AgentVersion: a.Version, OpenrestyVersion: edgeVersion, Capabilities: []string{}, SupportedSchemaVersions: []uint32{1}}
+	identity, pending, err := store.Prepare(template, a.Repair)
+	if err != nil {
+		return err
+	}
+	a.Token = ""
+	httpClient, err := client.NewHTTP(a.Config)
+	if err != nil {
+		return err
+	}
+	defer httpClient.CloseIdleConnections()
+	c := &client.Client{HTTP: httpClient, BaseURL: a.Config.MasterURL, Now: time.Now}
+	if pending != nil {
+		defer clear(pending.Credential)
+		if err = registration.Register(ctx, store, identity, pending, c, a.report); err != nil {
+			return err
+		}
+		pending.InstallToken = ""
+	}
+	credential, err := store.Credential()
+	if err != nil {
+		return err
+	}
+	defer clear(credential)
+	c.NodeID = identity.NodeID
+	c.Credential = credential
+	groupCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	done := make(chan error, 2)
+	go func() { done <- a.heartbeats(groupCtx, c, identity, edgeVersion) }()
+	go func() { done <- a.poll(groupCtx, c, store) }()
+	err = <-done
+	cancel()
+	other := <-done
+	if ctx.Err() != nil {
+		return nil
+	}
+	return errors.Join(err, other)
+}
+func (a *App) heartbeats(ctx context.Context, c *client.Client, identity *state.Identity, edgeVersion string) error {
+	sample := a.Sample
+	if sample == nil {
+		sample = heartbeat.Collect
+	}
+	ticker := time.NewTicker(agentproto.HeartbeatInterval)
+	defer ticker.Stop()
+	for {
+		sampleCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
+		metrics, err := sample(sampleCtx, a.Config.Root)
+		if err == nil {
+			_, err = c.Heartbeat(sampleCtx, &pb.HeartbeatRequest{AppliedVersion: identity.AppliedVersion, Capabilities: []string{}, SupportedSchemaVersions: []uint32{1}, Metrics: metrics, AgentVersion: a.Version, OpenrestyVersion: edgeVersion})
+		}
+		cancel()
+		if err != nil && ctx.Err() == nil {
+			a.report(err)
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-ticker.C:
+		}
+	}
+}
+func (a *App) poll(ctx context.Context, c *client.Client, store *state.Store) error {
+	var known uint64
+	for {
+		err := tasks.Flush(ctx, store, c)
+		if err == nil {
+			var response *pb.PollTasksResponse
+			response, err = c.Poll(ctx, known)
+			if err == nil {
+				if response.DesiredVersion != known {
+					known = response.DesiredVersion
+					if a.OnDesiredVersion != nil {
+						a.OnDesiredVersion(known)
+					}
+				}
+				for _, task := range response.Tasks {
+					if err = tasks.Handle(ctx, store, c, task); err != nil {
+						break
+					}
+				}
+			}
+		}
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		if err != nil {
+			a.report(err)
+			timer := time.NewTimer(time.Second)
+			select {
+			case <-ctx.Done():
+				timer.Stop()
+				return ctx.Err()
+			case <-timer.C:
+			}
+		}
+	}
+}

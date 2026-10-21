@@ -404,6 +404,18 @@ func (f NodeIPFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, erro
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.NodeIPMutation", m)
 }
 
+// The NodeTaskFunc type is an adapter to allow the use of ordinary
+// function as NodeTask mutator.
+type NodeTaskFunc func(context.Context, *ent.NodeTaskMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f NodeTaskFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.NodeTaskMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.NodeTaskMutation", m)
+}
+
 // The NotificationChannelFunc type is an adapter to allow the use of ordinary
 // function as NotificationChannel mutator.
 type NotificationChannelFunc func(context.Context, *ent.NotificationChannelMutation) (ent.Value, error)

@@ -36,6 +36,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/node"
 	"cdn-go/app/admin/service/internal/data/ent/nodeagent"
 	"cdn-go/app/admin/service/internal/data/ent/nodeip"
+	"cdn-go/app/admin/service/internal/data/ent/nodetask"
 	"cdn-go/app/admin/service/internal/data/ent/notificationchannel"
 	"cdn-go/app/admin/service/internal/data/ent/notificationdelivery"
 	"cdn-go/app/admin/service/internal/data/ent/notificationrule"
@@ -173,6 +174,7 @@ func checkColumn(t, c string) error {
 			node.Table:                     node.ValidColumn,
 			nodeagent.Table:                nodeagent.ValidColumn,
 			nodeip.Table:                   nodeip.ValidColumn,
+			nodetask.Table:                 nodetask.ValidColumn,
 			notificationchannel.Table:      notificationchannel.ValidColumn,
 			notificationdelivery.Table:     notificationdelivery.ValidColumn,
 			notificationrule.Table:         notificationrule.ValidColumn,

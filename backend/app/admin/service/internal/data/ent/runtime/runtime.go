@@ -37,6 +37,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/node"
 	"cdn-go/app/admin/service/internal/data/ent/nodeagent"
 	"cdn-go/app/admin/service/internal/data/ent/nodeip"
+	"cdn-go/app/admin/service/internal/data/ent/nodetask"
 	"cdn-go/app/admin/service/internal/data/ent/notificationchannel"
 	"cdn-go/app/admin/service/internal/data/ent/notificationdelivery"
 	"cdn-go/app/admin/service/internal/data/ent/notificationrule"
@@ -1197,23 +1198,27 @@ func init() {
 	// nodeagent.CredentialCiphertextValidator is a validator for the "credential_ciphertext" field. It is called by the builders before save.
 	nodeagent.CredentialCiphertextValidator = nodeagentDescCredentialCiphertext.Validators[0].(func(string) error)
 	// nodeagentDescAgentVersion is the schema descriptor for agent_version field.
-	nodeagentDescAgentVersion := nodeagentFields[5].Descriptor()
+	nodeagentDescAgentVersion := nodeagentFields[6].Descriptor()
 	// nodeagent.DefaultAgentVersion holds the default value on creation for the agent_version field.
 	nodeagent.DefaultAgentVersion = nodeagentDescAgentVersion.Default.(string)
 	// nodeagentDescOpenrestyVersion is the schema descriptor for openresty_version field.
-	nodeagentDescOpenrestyVersion := nodeagentFields[6].Descriptor()
+	nodeagentDescOpenrestyVersion := nodeagentFields[7].Descriptor()
 	// nodeagent.DefaultOpenrestyVersion holds the default value on creation for the openresty_version field.
 	nodeagent.DefaultOpenrestyVersion = nodeagentDescOpenrestyVersion.Default.(string)
+	// nodeagentDescReportedAppliedVersion is the schema descriptor for reported_applied_version field.
+	nodeagentDescReportedAppliedVersion := nodeagentFields[11].Descriptor()
+	// nodeagent.DefaultReportedAppliedVersion holds the default value on creation for the reported_applied_version field.
+	nodeagent.DefaultReportedAppliedVersion = nodeagentDescReportedAppliedVersion.Default.(uint64)
 	// nodeagentDescOs is the schema descriptor for os field.
-	nodeagentDescOs := nodeagentFields[8].Descriptor()
+	nodeagentDescOs := nodeagentFields[13].Descriptor()
 	// nodeagent.DefaultOs holds the default value on creation for the os field.
 	nodeagent.DefaultOs = nodeagentDescOs.Default.(string)
 	// nodeagentDescArch is the schema descriptor for arch field.
-	nodeagentDescArch := nodeagentFields[9].Descriptor()
+	nodeagentDescArch := nodeagentFields[14].Descriptor()
 	// nodeagent.DefaultArch holds the default value on creation for the arch field.
 	nodeagent.DefaultArch = nodeagentDescArch.Default.(string)
 	// nodeagentDescOnline is the schema descriptor for online field.
-	nodeagentDescOnline := nodeagentFields[11].Descriptor()
+	nodeagentDescOnline := nodeagentFields[16].Descriptor()
 	// nodeagent.DefaultOnline holds the default value on creation for the online field.
 	nodeagent.DefaultOnline = nodeagentDescOnline.Default.(bool)
 	// nodeagentDescID is the schema descriptor for id field.
@@ -1279,6 +1284,43 @@ func init() {
 	nodeipDescID := nodeipMixinFields0[0].Descriptor()
 	// nodeip.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	nodeip.IDValidator = nodeipDescID.Validators[0].(func(uint64) error)
+	nodetaskMixin := schema.NodeTask{}.Mixin()
+	nodetaskMixinFields0 := nodetaskMixin[0].Fields()
+	_ = nodetaskMixinFields0
+	nodetaskMixinFields1 := nodetaskMixin[1].Fields()
+	_ = nodetaskMixinFields1
+	nodetaskFields := schema.NodeTask{}.Fields()
+	_ = nodetaskFields
+	// nodetaskDescCreatedAt is the schema descriptor for created_at field.
+	nodetaskDescCreatedAt := nodetaskMixinFields1[0].Descriptor()
+	// nodetask.DefaultCreatedAt holds the default value on creation for the created_at field.
+	nodetask.DefaultCreatedAt = nodetaskDescCreatedAt.Default.(func() time.Time)
+	// nodetaskDescUpdatedAt is the schema descriptor for updated_at field.
+	nodetaskDescUpdatedAt := nodetaskMixinFields1[1].Descriptor()
+	// nodetask.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	nodetask.DefaultUpdatedAt = nodetaskDescUpdatedAt.Default.(func() time.Time)
+	// nodetask.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	nodetask.UpdateDefaultUpdatedAt = nodetaskDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// nodetaskDescNodeID is the schema descriptor for node_id field.
+	nodetaskDescNodeID := nodetaskFields[0].Descriptor()
+	// nodetask.NodeIDValidator is a validator for the "node_id" field. It is called by the builders before save.
+	nodetask.NodeIDValidator = nodetaskDescNodeID.Validators[0].(func(uint64) error)
+	// nodetaskDescOutboxID is the schema descriptor for outbox_id field.
+	nodetaskDescOutboxID := nodetaskFields[1].Descriptor()
+	// nodetask.OutboxIDValidator is a validator for the "outbox_id" field. It is called by the builders before save.
+	nodetask.OutboxIDValidator = nodetaskDescOutboxID.Validators[0].(func(uint64) error)
+	// nodetaskDescType is the schema descriptor for type field.
+	nodetaskDescType := nodetaskFields[2].Descriptor()
+	// nodetask.TypeValidator is a validator for the "type" field. It is called by the builders before save.
+	nodetask.TypeValidator = nodetaskDescType.Validators[0].(func(string) error)
+	// nodetaskDescResultRevision is the schema descriptor for result_revision field.
+	nodetaskDescResultRevision := nodetaskFields[5].Descriptor()
+	// nodetask.DefaultResultRevision holds the default value on creation for the result_revision field.
+	nodetask.DefaultResultRevision = nodetaskDescResultRevision.Default.(uint64)
+	// nodetaskDescID is the schema descriptor for id field.
+	nodetaskDescID := nodetaskMixinFields0[0].Descriptor()
+	// nodetask.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	nodetask.IDValidator = nodetaskDescID.Validators[0].(func(uint64) error)
 	notificationchannelMixin := schema.NotificationChannel{}.Mixin()
 	notificationchannelMixinFields0 := notificationchannelMixin[0].Fields()
 	_ = notificationchannelMixinFields0

@@ -478,9 +478,9 @@ M2 计划 Q6（U-024，2026-10-18 项目所有者确认）：M2 不新增公告�
 ### 8.2 区域、节点与线路
 
 - `cdn_area`：`name`、`enabled`、`l2_probe_port`（默认 80）、`sort`。
-- `cdn_node`：`name`、`area_id`、`main_ip`、`type`（`L1`、`L2`）、`status`（`PENDING_INIT`、`ENABLED`、`DISABLED`、`DELETING`）、`bandwidth_limit_bps`（0 表示不限）、`monthly_traffic_limit_bytes`、`cache_dir`、`cache_max_size`、`log_dir`、`sort`、`remark`、`deleted_at`。删除完成后设置 `deleted_at`，不物理删除；删除进行中仍占授权名额，版本/任务/用量/审计历史保留（U-033）。
+- `cdn_node`：`name`、`area_id`、`main_ip`、`type`（`L1`、`L2`）、`status`（`PENDING_INIT`、`ENABLED`、`DISABLED`、`DELETING`）、`bandwidth_limit_bps`（0 表示不限）、`monthly_traffic_limit_bytes`、`cache_dir`、`cache_max_size`、`log_dir`、`sort`、`remark`、`deleted_at`。主 IP 由 Agent 配置显式提供，注册时校验并保存，不由接口顺序、连接来源或转发头推断；采集的其他 IP 不自动成为附加 IP（U-040，见 §10.3）。删除完成后设置 `deleted_at`，不物理删除；删除进行中仍占授权名额，版本/任务/用量/审计历史保留（U-033）。
 - `cdn_node_ip`：附加 IP。`node_id`、`ip`、`enabled`、`sort`、`remark`。同一节点内唯一，且不能等于主 IP。
-- `cdn_node_agent`：`node_id`、`installation_id`（唯一）、`registration_request_id`（唯一）、`credential_hash`、加密的节点 HMAC 验签密钥、`agent_version`、`openresty_version`、`capabilities`（字符串数组）、`os`、`arch`、`last_heartbeat_at`、`online`、`es_api_key_id`。验签密钥按 §6.3 加密并绑定节点/用途 AAD，纳入启动校验、两钥解密和轮换，不保存明文（U-030）。
+- `cdn_node_agent`：`node_id`、`installation_id`（唯一）、`registration_request_id`（唯一）、`credential_hash`、加密的节点 HMAC 验签密钥及吊销时间、`agent_version`、`openresty_version`、`capabilities`（字符串数组）、`supported_schema_versions`、采集 IP、最近已应用版本报告及指标、`os`、`arch`、`last_heartbeat_at`、`online`、`es_api_key_id`。验签密钥按 §6.3 加密并绑定节点/用途 AAD，纳入启动校验、两钥解密和轮换，不保存明文（U-030）；未知旧 schema 支持保持未报告，不凭空回填。在线状态按最后心跳的 60 秒边界计算，已应用报告不能替代配置发布状态。
 - `cdn_install_token`：`token_hash`、`area_id`、`expires_at`、`consumed_at`、`consumed_node_id`，并记录签发时绑定的发行版本、节点制品签名清单摘要及所需文件白名单。白名单由主控按 §14.5 的可信本地目录和组件映射生成，不接受签发请求自带清单、公钥或任意文件名（U-039）。主控仅保存令牌哈希；安装意图/令牌不预建计数节点、不占节点名额，注册事务才创建待初始化节点。原令牌仅在签发时的安装参数中展示，查询不回显；待注册 Agent 本地加密保存的例外见 §10.3（U-031/U-033/U-038）。
 - `cdn_line_group`：`name`、`area_id`、`resolve_label`（12 位小写字母数字，全局唯一，创建后不可改）、`l2_config_id`、`sort`、`remark`。
 - `cdn_line_member`：`line_group_id`、`node_id`、`node_ip_id`（为空表示主 IP）、`ip_snapshot`、`dns_line`（内部线路代码，第 12.3 节）、`role`（`PRIMARY`、`BACKUP`）、`backup_default`（布尔）、`weight`（1 到 100）、`enabled`。唯一键：`(line_group_id, dns_line, node_id, node_ip_id)`。
@@ -491,7 +491,7 @@ M2 计划 Q6（U-024，2026-10-18 项目所有者确认）：M2 不新增公告�
 - `cdn_node_config_version`：`node_id`、`version`（每节点递增）、`blob_sha256`、`schema_version`、`created_at`。每个节点保留最近 20 个版本。
 - `cdn_config_blob`：`sha256`（主键）、`size`、`content`（gzip 后的 JSON）。相同内容只存一份。
 - `cdn_change_outbox`：配置变更事件（资源类型、资源 ID、原因、时间），由构建任务消费。
-- `cdn_node_task`：下发给单个节点的任务（第 10.4 节类型），带租约、结果、错误。
+- `cdn_node_task`：下发给单个节点的任务（第 10.4 节类型），带租约、结果、错误。复用既有 outbox/SystemTask 的生命周期、租约和 revision；本表关联同一 outbox ID，保存所属节点、具体类型、绑定节点/任务 AAD 的加密结果及结果幂等元数据，不维护第二套任务状态。
 - `cdn_node_upgrade_batch`、`cdn_node_upgrade_target`：节点升级批次和目标，记录阶段与结果。
 
 ### 8.3 监控
@@ -1052,7 +1052,7 @@ U-028（2026-10-18 项目所有者确认，完整方案 1）：
 ```text
 /opt/cdn-go/agent/
   bin/cdn-agent
-  conf/agent.yaml            主控地址、通讯端口、CA 指纹、节点 ID
+  conf/agent.yaml            主控地址、通讯端口、CA 指纹、显式主 IPv4、节点 ID
   conf/credential            节点凭据（0600）
   state/                     安装 ID、注册请求 ID、待注册信息、当前配置版本
   bundles/<version>/         已下载的配置包（保留最近 5 个）
@@ -1090,6 +1090,8 @@ systemd 单元：`cdn-agent.service`、`cdn-edge.service`（OpenResty）、`cdn-
 6. 注册成功后节点进入“待初始化”。管理员初始化后，主控生成该节点的第一个配置版本。
 7. 本机已存在正式状态或 systemd 单元时，全新安装拒绝执行；修复安装使用 `--repair`，复用原身份，不接受新令牌（R-AGENT-03）。
 
+注册地址（U-040，2026-10-21 项目所有者确认方案 1）：Agent 配置必须显式提供 `main_ip`，注册请求单独携带该主 IPv4；主控校验其为可用单播 IPv4 后用于首次创建节点，缺失或无效时拒绝注册，不按网卡顺序、连接来源或转发头补值。支持显式 NAT/EIP，不要求主 IP 出现在本机接口列表中；允许可达的受控内网 IPv4，不额外限制为公网地址。“全部 IP”只作为采集信息保存，不自动创建 `cdn_node_ip`；附加 IP 由管理端显式添加。消费后精确重试及后续心跳不改写首次保存的主 IP，也不隐式增删附加 IP。
+
 ### 10.4 节点协议 `/agent/v1`
 
 - 认证：请求头 `X-Node-Id`、`X-Timestamp`、`X-Nonce`、`X-Signature`。签名为 `hex(HMAC-SHA256(节点凭据, METHOD\nPATH\nTIMESTAMP\nNONCE\nhex(SHA256(BODY))))`。时间差 300 秒以内，nonce 10 分钟内不得重复。注册接口用安装令牌认证。
@@ -1099,11 +1101,11 @@ systemd 单元：`cdn-agent.service`、`cdn-edge.service`（OpenResty）、`cdn-
 
 | 接口 | 用途 |
 | --- | --- |
-| `POST /agent/v1/register` | 注册；请求含令牌、安装 ID、请求 ID、凭据、主机名、全部 IP、系统、架构、Agent 与 OpenResty 版本、能力列表；返回节点 ID、心跳间隔、主控配置签名公钥 |
+| `POST /agent/v1/register` | 注册；请求含令牌、安装 ID、请求 ID、凭据、主机名、显式 `main_ip`（主 IPv4）、全部 IP（仅采集信息）、系统、架构、Agent 与 OpenResty 版本、能力列表；返回节点 ID、心跳间隔、主控配置签名公钥 |
 | `POST /agent/v1/heartbeat` | 心跳；上报已应用版本、能力、CPU、负载、内存、磁盘、连接数、网卡流量；返回期望版本、是否有任务、服务器时间 |
 | `GET /agent/v1/configs/{version}` | 下载配置包（gzip JSON），响应头带 SHA-256 和主控 Ed25519 签名 |
 | `POST /agent/v1/configs/{version}/result` | 回报 `APPLIED` 或 `FAILED`（附 `openresty -t` 输出摘要），失败时说明已回退到哪个版本 |
-| `GET /agent/v1/tasks?wait=25` | 长轮询任务，返回任务、租约及期望配置版本；配置就绪立即唤醒，无任务也能通知新版本 |
+| `GET /agent/v1/tasks?wait=25&known_version=0` | 长轮询任务，返回任务、租约及期望配置版本；`known_version` 为上次已观察期望版本，仅控制等待、不参与数据授权；配置就绪立即唤醒，无任务也能通知新版本 |
 | `POST /agent/v1/tasks/{id}/result` | 回报任务结果 |
 | `POST /agent/v1/usage` | 分钟计量批量上报 |
 | `POST /agent/v1/events` | 封禁、仅记录、自动切换等事件批量上报 |
@@ -1578,7 +1580,7 @@ M0-11 分两步：M0-11A 只写脚本和准备文档；M0-11B 在项目所有者
 
 ### M3 节点、Agent 与配置发布
 
-执行计划：[docs/plans/M3.md](plans/M3.md)，已于 2026-10-21 获项目所有者确认，Q1～Q9 均采用建议方案 1（U-030～U-038），结论已同步本文对应章节。M0-11B 已完成并获项目所有者审查通过；M3-01 已按序完成，停止等待审查。新增的 U-039 亦已确认方案 1，节点制品目录契约见 §14.5。每次仅实施一个任务，完成并单独提交后停止等待审查；M3 的真实节点验收另按获批环境及范围执行。
+执行计划：[docs/plans/M3.md](plans/M3.md)，已于 2026-10-21 获项目所有者确认，Q1～Q9 均采用建议方案 1（U-030～U-038），结论已同步本文对应章节。M0-11B、M3-01 已完成并获项目所有者审查通过，M3-02 本轮已完成，单独提交后停止等待审查；未实施 M3-03。新增的 U-039、U-040 亦已确认方案 1，节点制品目录契约见 §14.5，注册主 IP 规则见 §10.3。每次仅实施一个任务，完成并单独提交后停止等待审查；M3 的真实节点验收另按获批环境及范围执行。
 
 按序交付及验收边界（M3 Q8 / U-037，2026-10-21 项目所有者确认）：
 
@@ -1589,7 +1591,7 @@ M0-11 分两步：M0-11A 只写脚本和准备文档；M0-11B 在项目所有者
 - Q5 / U-034 的覆盖层级和字段表确认流程已批准，尚未列出的类型范围/默认值仍须在相应字段实施前另行确认；M3-04 所需最低配置子表和 M3-09 完整 schema 表均保留此停点。
 
 - [x] M3-01 区域、节点、附加 IP、安装令牌数据与页面（第 9.2 节）。（2026-10-21 已完成，停止等待审查）
-- [ ] M3-02 `agent/`：注册、心跳、长轮询任务、制品下载（第 10.3、10.4 节，R-AGENT-01 到 R-AGENT-03）。
+- [x] M3-02 `agent/`：注册、心跳、长轮询任务、制品下载（第 10.3、10.4 节，R-AGENT-01 到 R-AGENT-03）。（2026-10-21 已完成，停止等待审查）
 - [ ] M3-03 配置包构建与 outbox 合并、版本管理、发布状态（第 10.5 节，R-CFG-02 到 R-CFG-05）。
 - [ ] M3-04 Agent 渲染、测试、重载、自检、回退（R-AGENT-04）；默认拒绝 server（R-SITE-05）。
 - [ ] M3-05 OpenResty 基础 Lua：策略加载、路由、错误页、计量、结构化日志。
@@ -1813,4 +1815,4 @@ M3 执行计划于 2026-10-21 获项目所有者确认，Q1～Q9 均采用建议
 | M3 Q8 / U-037 | 按序交付最小前置及通用算法/真实已有领域；后续里程碑补真实业务验收，DNS 缺适配器有引用则阻塞，M3-10 才开放完整安装命令 | §9.2、§10.3、§16 M3 |
 | M3 Q9 / U-038 | 安装令牌绑定发行/文件且仅在有效未消费时下载，注册后节点 HMAC；主控按既有授权中转，可信预置 CA/发行公钥后再下载脚本 | §8.2、§10.3/10.4、§14.5 |
 
-上述确认不等于具体 schema 缺省数值已获批准，也不构成启动 M3 或执行 M0-11B 的授权；M0-11B 尚未完成，当前只同步文档并单独提交后停止。实现过程中出现的新问题记入 `CDN-Go/docs/UNKNOWN.md`；会影响计费、授权、DNS 或数据删除的问题，需要先请项目所有者确认再实现。
+上述确认本身不等于具体 schema 缺省数值已获批准，也不替代逐项实施授权。初次同步时 M0-11B 尚未完成；现其及 M3-01 均已获审查通过，本轮另获授权完成 M3-02，之后停止等待审查。实现过程中出现的新问题记入 `CDN-Go/docs/UNKNOWN.md`；会影响计费、授权、DNS 或数据删除的问题，需要先请项目所有者确认再实现。

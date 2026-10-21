@@ -1,0 +1,26 @@
+syntax = "proto3";
+package cdn.agent.service.v1;
+
+import "google/api/annotations.proto";
+import "google/api/httpbody.proto";
+import "google/protobuf/empty.proto";
+import "cdn/agent/service/v1/agent.proto";
+
+service AgentService {
+  rpc Register(RegisterRequest) returns (RegisterResponse) {
+    option (google.api.http) = {post: "/agent/v1/register" body: "*"};
+  }
+  rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse) {
+    option (google.api.http) = {post: "/agent/v1/heartbeat" body: "*"};
+  }
+  rpc PollTasks(PollTasksRequest) returns (PollTasksResponse) {
+    option (google.api.http) = {get: "/agent/v1/tasks"};
+  }
+  rpc TaskResult(TaskResultRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {post: "/agent/v1/tasks/{id}/result" body: "*"};
+  }
+  // The handler streams raw octets with Range support, never a JSON/base64 envelope.
+  rpc Artifact(ArtifactRequest) returns (google.api.HttpBody) {
+    option (google.api.http) = {get: "/agent/v1/artifacts/{name}"};
+  }
+}

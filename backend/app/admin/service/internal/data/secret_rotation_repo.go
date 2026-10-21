@@ -26,6 +26,7 @@ var masterSecretScopes = []secretScope{
 	{"license_instance", "cdn_license_runtime", "credential_ciphertext", "'master:license-instance:' || deployment_id"},
 	{"outbox", "cdn_outbox", "payload_ciphertext", "CASE WHEN type = 'MAIL' THEN 'master:mail-outbox:' ELSE 'master:system-outbox:' END || event_key"},
 	{"node_agent", "cdn_node_agent", "credential_ciphertext", "'master:node-agent:' || CAST(node_id AS text)"},
+	{"node_task_result", "cdn_node_task", "result_ciphertext", "'master:node-task-result:' || CAST(node_id AS text) || ':' || CAST(id AS text)"},
 }
 
 type SecretRotationRepo struct {
