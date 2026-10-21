@@ -1,0 +1,9 @@
+Running 15s test @ http://<edge-private-ip>/
+  8 threads and 5000 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency     4.34ms    1.63ms  24.58ms   77.93%
+    Req/Sec    73.32k    22.11k  103.28k    51.95%
+  8738116 requests in 15.10s, 3.61GB read
+Requests/sec: 578620.60
+Transfer/sec:    244.45MB
+BENCH_LATENCY {"requests":8738116,"p50_us":3408.000,"p95_us":7528.000,"p99_us":8396.000}

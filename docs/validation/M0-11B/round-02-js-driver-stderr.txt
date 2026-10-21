@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/opt/cdn-go-bench/M0-11B-20261021/M0-11B/edge/bench/bench.py", line 422, in <module>
+    main()
+  File "/opt/cdn-go-bench/M0-11B-20261021/M0-11B/edge/bench/bench.py", line 418, in main
+    run_benchmark(args, parser)
+  File "/opt/cdn-go-bench/M0-11B-20261021/M0-11B/edge/bench/bench.py", line 366, in run_benchmark
+    output = record_command(command, args.output, phase, timeout=MEASURE_SECONDS + 60)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cdn-go-bench/M0-11B-20261021/M0-11B/edge/bench/bench.py", line 132, in record_command
+    raise RuntimeError(f"Command failed ({result.returncode}); inspect {output / (label + '.txt')}")
+RuntimeError: Command failed (1); inspect /opt/cdn-go-bench/M0-11B-20261021/round-02-js-benchmark/warmup.txt

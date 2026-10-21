@@ -231,6 +231,9 @@ def prepare(args, parser):
     # These configurations contain no credentials and workers need directory traversal.
     # The owner must also make pre-existing parent directories traversable by that worker.
     new_output(args.output, mode=0o755)
+    if args.role != "load":
+        # NGINX opens its prefix error log before reading the explicit error_log directive.
+        (args.output / "logs").mkdir(mode=0o755)
     if args.role == "load":
         verify_wrk(args)
         manifest = {"role": args.role, "wrk": str(args.wrk), "wrk_sha256": args.wrk_sha256}
@@ -331,6 +334,9 @@ def wrk_commands(args):
                    f"{WAF_TIMEOUT_SECONDS if waf else CC_TIMEOUT_SECONDS}s"]
         if waf:
             command += ["--latency", "-s", str(HERE / WAF_SCENARIOS[args.scenario])]
+        elif getattr(args, "aux_latency", False):
+            # Separate diagnostic run; never alter the formal acceptance command.
+            command += ["-s", str(HERE / "latency.lua")]
         command.append(args.target)
         if waf:
             command += ["--", run_id + ("01" if phase == "warmup" else "02")]
@@ -360,6 +366,7 @@ def run_benchmark(args, parser):
     verify_wrk(args)
     results = {"scenario": args.scenario, "run_id": run_id, "target": args.target,
                "wrk_sha256": args.wrk_sha256, "phases": [],
+               "auxiliary_latency": getattr(args, "aux_latency", False),
                "declared_edge_cc_parameters": {"workers": args.cc_workers, "cpus": args.cc_cpus},
                "acceptance": "Raw measurements only; compare hardware, node counters and §17.3 in the signed-off report"}
     for phase, command in commands:
@@ -372,6 +379,11 @@ def run_benchmark(args, parser):
         phase_result = {"phase": phase, "requests_per_second": float(rps[1]),
                         "socket_errors": list(map(int, socket_errors.groups())) if socket_errors else [0, 0, 0, 0],
                         "non_success_statuses": int(wrong_status[1]) if wrong_status else 0}
+        if getattr(args, "aux_latency", False):
+            latency = re.search(r"^BENCH_LATENCY (\{[^\n]+\})$", output, re.M)
+            if not latency:
+                raise RuntimeError("Auxiliary latency callback has no result; do not infer percentiles")
+            phase_result["latency"] = json.loads(latency[1])
         results["phases"].append(phase_result)
         (args.output / "result.json").write_text(json.dumps(results, indent=2) + "\n")
         if any(phase_result["socket_errors"]) or phase_result["non_success_statuses"]:
@@ -409,6 +421,8 @@ def main():
             if action == "run-baseline":
                 command.add_argument("--cc-workers", type=cc_workers, required=True)
                 command.add_argument("--cc-cpus", type=cc_cpus, required=True)
+                command.add_argument("--aux-latency", action="store_true",
+                                     help="separate diagnostic run with done-only percentile reporting; not formal acceptance")
     args = parser.parse_args()
     if args.action == "prepare":
         prepare(args, parser)
