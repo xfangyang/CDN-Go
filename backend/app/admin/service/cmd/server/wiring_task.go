@@ -4,12 +4,14 @@ import (
 	"github.com/go-kratos/kratos/v2"
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 
+	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data"
 	"cdn-go/app/admin/service/internal/data/channel"
 	"cdn-go/app/admin/service/internal/notification"
 	"cdn-go/app/admin/service/internal/server"
 	"cdn-go/app/admin/service/internal/service"
 	masterTask "cdn-go/app/admin/service/internal/task"
+	"context"
 )
 
 // initTaskApp 不构造 HTTP、SSE、鉴权或默认数据播种。 / Tasks never construct portals, authentication, or seed services.
@@ -49,15 +51,28 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	systemTasks := service.NewSystemTaskService(ctx, data.NewAuditLogArchiveRepo(ctx, entClient), data.NewIdempotencyCleaner(entClient.Client()))
 	deliveryRegistry := notification.NewRegistry()
 	deliveryRegistry.Register("EMAIL", notification.NewEmail(customerRepo))
-	runner, err := service.NewTaskRunner(systemRepo, deliveryRegistry, messages, notifications)
+	nodes := data.NewNodeRepo(entClient.Client(), ctx.GetConfig().GetData().GetDatabase().GetDriver(), licenseRepo)
+	configs, err := configuredNodeConfigRepo(nodes, systemRepo)
+	if err != nil {
+		cleanup()
+		return nil, nil, err
+	}
+	configBuild := &biz.ConfigBuild{Repository: configs, Wakeup: &data.AgentWakeup{Client: infra.redis}}
+	runner, err := service.NewTaskRunner(systemRepo, deliveryRegistry, messages, notifications, configBuild)
 	if err != nil {
 		cleanup()
 		return nil, nil, err
 	}
 	mailTasks := masterTask.NewMailTasks(customerRepo)
 	mailTasks.License = &masterTask.LicenseTasks{Usecase: licenseUsecase, Report: func(err error) { ctx.NewLoggerHelper("task/license").Errorf(ctx.Context(), "license check: %v", err) }}
-	mailTasks.SystemDispatch = runner.Dispatch
-	mailTasks.UnifiedDispatch = runner.Dispatch
+	dispatch := func(runCtx context.Context, kind string, payload *struct{}) error {
+		if e := configs.Merge(runCtx); e != nil && !biz.IsLicenseReadOnly(e) {
+			return e
+		}
+		return runner.Dispatch(runCtx, kind, payload)
+	}
+	mailTasks.SystemDispatch = dispatch
+	mailTasks.UnifiedDispatch = dispatch
 	worker, err := server.NewAsynqServer(ctx, systemTasks, messages, notifications, mailTasks)
 	if err != nil {
 		cleanup()

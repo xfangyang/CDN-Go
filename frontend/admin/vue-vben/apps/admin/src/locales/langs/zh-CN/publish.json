@@ -1,0 +1,20 @@
+{
+  "title": "配置发布",
+  "statusSAVED": "已保存",
+  "statusPENDING": "发布中",
+  "statusAPPLYING": "发布中",
+  "statusFAILED": "部分失败",
+  "statusSYNCED": "已生效",
+  "retry": "重新发布",
+  "queued": "已保存发布请求",
+  "failed": "配置发布请求失败，请重试",
+  "waitingInitialization": "节点待初始化，尚未构建配置版本。",
+  "offline": "节点离线待同步，期望版本已保留。",
+  "nodeFailed": "节点 {nodeId} 发布失败：{reason}",
+  "desired": "期望版本",
+  "applied": "已应用版本",
+  "digest": "配置包 SHA-256",
+  "noVersion": "暂无已构建的配置版本",
+  "refresh": "刷新",
+  "loading": "正在加载发布状态"
+}

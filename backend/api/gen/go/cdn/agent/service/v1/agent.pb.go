@@ -794,6 +794,127 @@ func (x *ArtifactRequest) GetName() string {
 	return ""
 }
 
+// M3-03 config results never include configuration bytes in public metadata.
+type ConfigRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Version       uint64                 `protobuf:"varint,1,opt,name=version,proto3" json:"version,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfigRequest) Reset() {
+	*x = ConfigRequest{}
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfigRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfigRequest) ProtoMessage() {}
+
+func (x *ConfigRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfigRequest.ProtoReflect.Descriptor instead.
+func (*ConfigRequest) Descriptor() ([]byte, []int) {
+	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ConfigRequest) GetVersion() uint64 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+type ConfigResultRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Version         uint64                 `protobuf:"varint,1,opt,name=version,proto3" json:"version,omitempty"`
+	Status          string                 `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`
+	RollbackVersion uint64                 `protobuf:"varint,3,opt,name=rollback_version,json=rollbackVersion,proto3" json:"rollback_version,omitempty"`
+	ErrorCode       string                 `protobuf:"bytes,4,opt,name=error_code,json=errorCode,proto3" json:"error_code,omitempty"`
+	ErrorSummary    string                 `protobuf:"bytes,5,opt,name=error_summary,json=errorSummary,proto3" json:"error_summary,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ConfigResultRequest) Reset() {
+	*x = ConfigResultRequest{}
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfigResultRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfigResultRequest) ProtoMessage() {}
+
+func (x *ConfigResultRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfigResultRequest.ProtoReflect.Descriptor instead.
+func (*ConfigResultRequest) Descriptor() ([]byte, []int) {
+	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *ConfigResultRequest) GetVersion() uint64 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+func (x *ConfigResultRequest) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *ConfigResultRequest) GetRollbackVersion() uint64 {
+	if x != nil {
+		return x.RollbackVersion
+	}
+	return 0
+}
+
+func (x *ConfigResultRequest) GetErrorCode() string {
+	if x != nil {
+		return x.ErrorCode
+	}
+	return ""
+}
+
+func (x *ConfigResultRequest) GetErrorSummary() string {
+	if x != nil {
+		return x.ErrorSummary
+	}
+	return ""
+}
+
 var File_cdn_agent_service_v1_agent_proto protoreflect.FileDescriptor
 
 const file_cdn_agent_service_v1_agent_proto_rawDesc = "" +
@@ -868,7 +989,16 @@ const file_cdn_agent_service_v1_agent_proto_rawDesc = "" +
 	"error_code\x18\x04 \x01(\tR\terrorCode\x12\x1f\n" +
 	"\x06result\x18\x05 \x01(\fB\aڶ\x1a\x03\x82\x01\x00R\x06result\"%\n" +
 	"\x0fArtifactRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name2\xce\x03\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\")\n" +
+	"\rConfigRequest\x12\x18\n" +
+	"\aversion\x18\x01 \x01(\x04R\aversion\"\xbb\x01\n" +
+	"\x13ConfigResultRequest\x12\x18\n" +
+	"\aversion\x18\x01 \x01(\x04R\aversion\x12\x16\n" +
+	"\x06status\x18\x02 \x01(\tR\x06status\x12)\n" +
+	"\x10rollback_version\x18\x03 \x01(\x04R\x0frollbackVersion\x12\x1d\n" +
+	"\n" +
+	"error_code\x18\x04 \x01(\tR\terrorCode\x12(\n" +
+	"\rerror_summary\x18\x05 \x01(\tB\x03\x80\x01\x01R\ferrorSummary2\xce\x03\n" +
 	"\x13AgentControlService\x12[\n" +
 	"\bRegister\x12%.cdn.agent.service.v1.RegisterRequest\x1a&.cdn.agent.service.v1.RegisterResponse\"\x00\x12^\n" +
 	"\tHeartbeat\x12&.cdn.agent.service.v1.HeartbeatRequest\x1a'.cdn.agent.service.v1.HeartbeatResponse\"\x00\x12^\n" +
@@ -891,7 +1021,7 @@ func file_cdn_agent_service_v1_agent_proto_rawDescGZIP() []byte {
 	return file_cdn_agent_service_v1_agent_proto_rawDescData
 }
 
-var file_cdn_agent_service_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_cdn_agent_service_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_cdn_agent_service_v1_agent_proto_goTypes = []any{
 	(*RegisterRequest)(nil),       // 0: cdn.agent.service.v1.RegisterRequest
 	(*RegisterResponse)(nil),      // 1: cdn.agent.service.v1.RegisterResponse
@@ -903,17 +1033,19 @@ var file_cdn_agent_service_v1_agent_proto_goTypes = []any{
 	(*PollTasksResponse)(nil),     // 7: cdn.agent.service.v1.PollTasksResponse
 	(*TaskResultRequest)(nil),     // 8: cdn.agent.service.v1.TaskResultRequest
 	(*ArtifactRequest)(nil),       // 9: cdn.agent.service.v1.ArtifactRequest
-	(*timestamppb.Timestamp)(nil), // 10: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),         // 11: google.protobuf.Empty
-	(*httpbody.HttpBody)(nil),     // 12: google.api.HttpBody
+	(*ConfigRequest)(nil),         // 10: cdn.agent.service.v1.ConfigRequest
+	(*ConfigResultRequest)(nil),   // 11: cdn.agent.service.v1.ConfigResultRequest
+	(*timestamppb.Timestamp)(nil), // 12: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),         // 13: google.protobuf.Empty
+	(*httpbody.HttpBody)(nil),     // 14: google.api.HttpBody
 }
 var file_cdn_agent_service_v1_agent_proto_depIdxs = []int32{
-	10, // 0: cdn.agent.service.v1.RegisterResponse.server_time:type_name -> google.protobuf.Timestamp
+	12, // 0: cdn.agent.service.v1.RegisterResponse.server_time:type_name -> google.protobuf.Timestamp
 	2,  // 1: cdn.agent.service.v1.HeartbeatRequest.metrics:type_name -> cdn.agent.service.v1.Metrics
-	10, // 2: cdn.agent.service.v1.HeartbeatResponse.server_time:type_name -> google.protobuf.Timestamp
-	10, // 3: cdn.agent.service.v1.NodeTask.lease_until:type_name -> google.protobuf.Timestamp
+	12, // 2: cdn.agent.service.v1.HeartbeatResponse.server_time:type_name -> google.protobuf.Timestamp
+	12, // 3: cdn.agent.service.v1.NodeTask.lease_until:type_name -> google.protobuf.Timestamp
 	6,  // 4: cdn.agent.service.v1.PollTasksResponse.tasks:type_name -> cdn.agent.service.v1.NodeTask
-	10, // 5: cdn.agent.service.v1.PollTasksResponse.server_time:type_name -> google.protobuf.Timestamp
+	12, // 5: cdn.agent.service.v1.PollTasksResponse.server_time:type_name -> google.protobuf.Timestamp
 	0,  // 6: cdn.agent.service.v1.AgentControlService.Register:input_type -> cdn.agent.service.v1.RegisterRequest
 	3,  // 7: cdn.agent.service.v1.AgentControlService.Heartbeat:input_type -> cdn.agent.service.v1.HeartbeatRequest
 	5,  // 8: cdn.agent.service.v1.AgentControlService.PollTasks:input_type -> cdn.agent.service.v1.PollTasksRequest
@@ -922,8 +1054,8 @@ var file_cdn_agent_service_v1_agent_proto_depIdxs = []int32{
 	1,  // 11: cdn.agent.service.v1.AgentControlService.Register:output_type -> cdn.agent.service.v1.RegisterResponse
 	4,  // 12: cdn.agent.service.v1.AgentControlService.Heartbeat:output_type -> cdn.agent.service.v1.HeartbeatResponse
 	7,  // 13: cdn.agent.service.v1.AgentControlService.PollTasks:output_type -> cdn.agent.service.v1.PollTasksResponse
-	11, // 14: cdn.agent.service.v1.AgentControlService.TaskResult:output_type -> google.protobuf.Empty
-	12, // 15: cdn.agent.service.v1.AgentControlService.Artifact:output_type -> google.api.HttpBody
+	13, // 14: cdn.agent.service.v1.AgentControlService.TaskResult:output_type -> google.protobuf.Empty
+	14, // 15: cdn.agent.service.v1.AgentControlService.Artifact:output_type -> google.api.HttpBody
 	11, // [11:16] is the sub-list for method output_type
 	6,  // [6:11] is the sub-list for method input_type
 	6,  // [6:6] is the sub-list for extension type_name
@@ -942,7 +1074,7 @@ func file_cdn_agent_service_v1_agent_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_cdn_agent_service_v1_agent_proto_rawDesc), len(file_cdn_agent_service_v1_agent_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -555,6 +555,67 @@ export type cdnservicev1_UpdateAreaRequest = {
   updateMask: undefined | wellKnownFieldMask;
 };
 
+export interface ConfigPublishService {
+  Get(
+    request: cdnservicev1_GetConfigPublishRequest,
+  ): Promise<cdnservicev1_ConfigPublication>;
+  Retry(
+    request: cdnservicev1_RetryConfigPublishRequest,
+  ): Promise<cdnservicev1_ConfigPublication>;
+}
+
+export function createConfigPublishServiceClient(
+  transport: ClientTransport,
+): ConfigPublishService {
+  return {
+    Get(request) {
+      if (request.nodeId === undefined || request.nodeId === null) {
+        throw new Error('missing required field request.node_id');
+      }
+      const path = `/api/admin/v1/nodes/${request.nodeId}/publication`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'ConfigPublishService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_ConfigPublication>;
+    },
+    Retry(request) {
+      if (request.nodeId === undefined || request.nodeId === null) {
+        throw new Error('missing required field request.node_id');
+      }
+      const path = `/api/admin/v1/nodes/${request.nodeId}/publication/retry`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["nodeId"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'ConfigPublishService',
+        method: 'Retry',
+      }) as Promise<cdnservicev1_ConfigPublication>;
+    },
+  };
+}
+export type cdnservicev1_GetConfigPublishRequest = {
+  nodeId: string | undefined;
+};
+
+export type cdnservicev1_ConfigPublication = {
+  appliedVersion: string | undefined;
+  blobSha256: string | undefined;
+  builtGeneration: string | undefined;
+  desiredVersion: string | undefined;
+  lastError: string | undefined;
+  nodeId: string | undefined;
+  online: boolean | undefined;
+  requestedGeneration: string | undefined;
+  status: string | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+  waitingForInitialization: boolean | undefined;
+};
+
+export type cdnservicev1_RetryConfigPublishRequest = {
+  nodeId: string | undefined;
+};
+
 export interface CustomerService {
   List(
     request: pagination_PagingRequest,
@@ -1999,6 +2060,7 @@ export class ApiClient {
   private _areaService?: AreaService;
   private _cdnAdminPortalService?: CdnAdminPortalService;
   private _cdnSystemTaskService?: CdnSystemTaskService;
+  private _configPublishService?: ConfigPublishService;
   private _customerMessageService?: CustomerMessageService;
   private _customerService?: CustomerService;
   private _installTokenService?: InstallTokenService;
@@ -2031,6 +2093,10 @@ export class ApiClient {
 
   get cdnSystemTaskService(): CdnSystemTaskService {
     return this._cdnSystemTaskService ??= createCdnSystemTaskServiceClient(this._transport);
+  }
+
+  get configPublishService(): ConfigPublishService {
+    return this._configPublishService ??= createConfigPublishServiceClient(this._transport);
   }
 
   get customerMessageService(): CustomerMessageService {

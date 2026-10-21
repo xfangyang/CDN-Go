@@ -27,44 +27,52 @@ var File_cdn_agent_service_v1_i_agent_proto protoreflect.FileDescriptor
 
 const file_cdn_agent_service_v1_i_agent_proto_rawDesc = "" +
 	"\n" +
-	"\"cdn/agent/service/v1/i_agent.proto\x12\x14cdn.agent.service.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x19google/api/httpbody.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a cdn/agent/service/v1/agent.proto2\xe1\x04\n" +
+	"\"cdn/agent/service/v1/i_agent.proto\x12\x14cdn.agent.service.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x19google/api/httpbody.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a cdn/agent/service/v1/agent.proto2\xce\x06\n" +
 	"\fAgentService\x12x\n" +
 	"\bRegister\x12%.cdn.agent.service.v1.RegisterRequest\x1a&.cdn.agent.service.v1.RegisterResponse\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/agent/v1/register\x12|\n" +
 	"\tHeartbeat\x12&.cdn.agent.service.v1.HeartbeatRequest\x1a'.cdn.agent.service.v1.HeartbeatResponse\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/agent/v1/heartbeat\x12u\n" +
 	"\tPollTasks\x12&.cdn.agent.service.v1.PollTasksRequest\x1a'.cdn.agent.service.v1.PollTasksResponse\"\x17\x82\xd3\xe4\x93\x02\x11\x12\x0f/agent/v1/tasks\x12u\n" +
 	"\n" +
-	"TaskResult\x12'.cdn.agent.service.v1.TaskResultRequest\x1a\x16.google.protobuf.Empty\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/agent/v1/tasks/{id}/result\x12k\n" +
+	"TaskResult\x12'.cdn.agent.service.v1.TaskResultRequest\x1a\x16.google.protobuf.Empty\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/agent/v1/tasks/{id}/result\x12h\n" +
+	"\x06Config\x12#.cdn.agent.service.v1.ConfigRequest\x1a\x14.google.api.HttpBody\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/agent/v1/configs/{version}\x12\x80\x01\n" +
+	"\fConfigResult\x12).cdn.agent.service.v1.ConfigResultRequest\x1a\x16.google.protobuf.Empty\"-\x82\xd3\xe4\x93\x02':\x01*\"\"/agent/v1/configs/{version}/result\x12k\n" +
 	"\bArtifact\x12%.cdn.agent.service.v1.ArtifactRequest\x1a\x14.google.api.HttpBody\"\"\x82\xd3\xe4\x93\x02\x1c\x12\x1a/agent/v1/artifacts/{name}B\xca\x01\n" +
 	"\x18com.cdn.agent.service.v1B\vIAgentProtoP\x01Z.cdn-go/api/gen/go/cdn/agent/service/v1;agentpb\xa2\x02\x03CAS\xaa\x02\x14Cdn.Agent.Service.V1\xca\x02\x14Cdn\\Agent\\Service\\V1\xe2\x02 Cdn\\Agent\\Service\\V1\\GPBMetadata\xea\x02\x17Cdn::Agent::Service::V1b\x06proto3"
 
 var file_cdn_agent_service_v1_i_agent_proto_goTypes = []any{
-	(*RegisterRequest)(nil),   // 0: cdn.agent.service.v1.RegisterRequest
-	(*HeartbeatRequest)(nil),  // 1: cdn.agent.service.v1.HeartbeatRequest
-	(*PollTasksRequest)(nil),  // 2: cdn.agent.service.v1.PollTasksRequest
-	(*TaskResultRequest)(nil), // 3: cdn.agent.service.v1.TaskResultRequest
-	(*ArtifactRequest)(nil),   // 4: cdn.agent.service.v1.ArtifactRequest
-	(*RegisterResponse)(nil),  // 5: cdn.agent.service.v1.RegisterResponse
-	(*HeartbeatResponse)(nil), // 6: cdn.agent.service.v1.HeartbeatResponse
-	(*PollTasksResponse)(nil), // 7: cdn.agent.service.v1.PollTasksResponse
-	(*emptypb.Empty)(nil),     // 8: google.protobuf.Empty
-	(*httpbody.HttpBody)(nil), // 9: google.api.HttpBody
+	(*RegisterRequest)(nil),     // 0: cdn.agent.service.v1.RegisterRequest
+	(*HeartbeatRequest)(nil),    // 1: cdn.agent.service.v1.HeartbeatRequest
+	(*PollTasksRequest)(nil),    // 2: cdn.agent.service.v1.PollTasksRequest
+	(*TaskResultRequest)(nil),   // 3: cdn.agent.service.v1.TaskResultRequest
+	(*ConfigRequest)(nil),       // 4: cdn.agent.service.v1.ConfigRequest
+	(*ConfigResultRequest)(nil), // 5: cdn.agent.service.v1.ConfigResultRequest
+	(*ArtifactRequest)(nil),     // 6: cdn.agent.service.v1.ArtifactRequest
+	(*RegisterResponse)(nil),    // 7: cdn.agent.service.v1.RegisterResponse
+	(*HeartbeatResponse)(nil),   // 8: cdn.agent.service.v1.HeartbeatResponse
+	(*PollTasksResponse)(nil),   // 9: cdn.agent.service.v1.PollTasksResponse
+	(*emptypb.Empty)(nil),       // 10: google.protobuf.Empty
+	(*httpbody.HttpBody)(nil),   // 11: google.api.HttpBody
 }
 var file_cdn_agent_service_v1_i_agent_proto_depIdxs = []int32{
-	0, // 0: cdn.agent.service.v1.AgentService.Register:input_type -> cdn.agent.service.v1.RegisterRequest
-	1, // 1: cdn.agent.service.v1.AgentService.Heartbeat:input_type -> cdn.agent.service.v1.HeartbeatRequest
-	2, // 2: cdn.agent.service.v1.AgentService.PollTasks:input_type -> cdn.agent.service.v1.PollTasksRequest
-	3, // 3: cdn.agent.service.v1.AgentService.TaskResult:input_type -> cdn.agent.service.v1.TaskResultRequest
-	4, // 4: cdn.agent.service.v1.AgentService.Artifact:input_type -> cdn.agent.service.v1.ArtifactRequest
-	5, // 5: cdn.agent.service.v1.AgentService.Register:output_type -> cdn.agent.service.v1.RegisterResponse
-	6, // 6: cdn.agent.service.v1.AgentService.Heartbeat:output_type -> cdn.agent.service.v1.HeartbeatResponse
-	7, // 7: cdn.agent.service.v1.AgentService.PollTasks:output_type -> cdn.agent.service.v1.PollTasksResponse
-	8, // 8: cdn.agent.service.v1.AgentService.TaskResult:output_type -> google.protobuf.Empty
-	9, // 9: cdn.agent.service.v1.AgentService.Artifact:output_type -> google.api.HttpBody
-	5, // [5:10] is the sub-list for method output_type
-	0, // [0:5] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	0,  // 0: cdn.agent.service.v1.AgentService.Register:input_type -> cdn.agent.service.v1.RegisterRequest
+	1,  // 1: cdn.agent.service.v1.AgentService.Heartbeat:input_type -> cdn.agent.service.v1.HeartbeatRequest
+	2,  // 2: cdn.agent.service.v1.AgentService.PollTasks:input_type -> cdn.agent.service.v1.PollTasksRequest
+	3,  // 3: cdn.agent.service.v1.AgentService.TaskResult:input_type -> cdn.agent.service.v1.TaskResultRequest
+	4,  // 4: cdn.agent.service.v1.AgentService.Config:input_type -> cdn.agent.service.v1.ConfigRequest
+	5,  // 5: cdn.agent.service.v1.AgentService.ConfigResult:input_type -> cdn.agent.service.v1.ConfigResultRequest
+	6,  // 6: cdn.agent.service.v1.AgentService.Artifact:input_type -> cdn.agent.service.v1.ArtifactRequest
+	7,  // 7: cdn.agent.service.v1.AgentService.Register:output_type -> cdn.agent.service.v1.RegisterResponse
+	8,  // 8: cdn.agent.service.v1.AgentService.Heartbeat:output_type -> cdn.agent.service.v1.HeartbeatResponse
+	9,  // 9: cdn.agent.service.v1.AgentService.PollTasks:output_type -> cdn.agent.service.v1.PollTasksResponse
+	10, // 10: cdn.agent.service.v1.AgentService.TaskResult:output_type -> google.protobuf.Empty
+	11, // 11: cdn.agent.service.v1.AgentService.Config:output_type -> google.api.HttpBody
+	10, // 12: cdn.agent.service.v1.AgentService.ConfigResult:output_type -> google.protobuf.Empty
+	11, // 13: cdn.agent.service.v1.AgentService.Artifact:output_type -> google.api.HttpBody
+	7,  // [7:14] is the sub-list for method output_type
+	0,  // [0:7] is the sub-list for method input_type
+	0,  // [0:0] is the sub-list for extension type_name
+	0,  // [0:0] is the sub-list for extension extendee
+	0,  // [0:0] is the sub-list for field type_name
 }
 
 func init() { file_cdn_agent_service_v1_i_agent_proto_init() }

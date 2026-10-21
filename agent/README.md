@@ -30,3 +30,5 @@ openresty_binary: /opt/cdn-go/edge/nginx/sbin/nginx
 首次启动前从安全输入向进程环境注入 `CDN_AGENT_INSTALL_TOKEN`，然后运行 `cdn-agent --config /opt/cdn-go/agent/conf/agent.yaml`。不把令牌写入命令行、配置、URL、日志或 shell 历史。程序读环境后立即解除该环境变量，身份及加密待注册请求在首次联网前同步落盘；确认注册后清除本地待注册令牌。
 
 普通重启沿用身份。修复用 `cdn-agent --config /opt/cdn-go/agent/conf/agent.yaml --repair`，须保留原目录及密钥且不传新令牌；缺失/损坏身份不会自动生成新节点。此参数只恢复 Agent 协议进程，完整系统安装修复仍在 M3-10。
+
+M3-03 增加 `internal/client.Config` / `ConfigResult`：从已认证的主控通道读取本节点版本，验证实际 gzip 字节的大小/SHA/节点及版本绑定签名，再严格校验 envelope 和分段摘要。调用方需使用注册时受信的配置公钥；不会因下载成功就报告 APPLIED。实际渲染、持久包、测试/重载/自检/回退留 M3-04，协议见 [配置发布契约](../docs/specs/config-publication.md)。

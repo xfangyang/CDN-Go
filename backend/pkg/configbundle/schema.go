@@ -1,0 +1,107 @@
+package configbundle
+
+import (
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"net/netip"
+	"slices"
+	"strconv"
+	"time"
+)
+
+const SchemaVersion uint32 = 1
+
+var ErrInvalid = errors.New("invalid configuration bundle")
+var ErrCapability = errors.New("configuration capability unsupported")
+
+// Node contains only the authoritative service addresses, never sampled NIC metadata. / U-040。
+type Node struct {
+	ID     string   `json:"id"`
+	Type   string   `json:"type"`
+	AreaID string   `json:"area_id"`
+	Name   string   `json:"name"`
+	IPs    []string `json:"ips"`
+}
+type Keys struct {
+	Day      string `json:"day"`
+	Current  string `json:"current"`
+	Previous string `json:"previous"`
+}
+
+// Bundle is the complete v1 envelope. Unavailable domains must be real empty collections.
+// Q8: their typed policy contracts are introduced with their owning milestones, never accepted as arbitrary JSON.
+type Bundle struct {
+	SchemaVersion uint32                     `json:"schema_version"`
+	Node          Node                       `json:"node"`
+	Nginx         map[string]json.RawMessage `json:"nginx"`
+	Firewall      map[string]json.RawMessage `json:"firewall"`
+	ErrorPages    map[string]string          `json:"error_pages"`
+	Sites         []json.RawMessage          `json:"sites"`
+	Streams       []json.RawMessage          `json:"streams"`
+	Certificates  []json.RawMessage          `json:"certificates"`
+	CC            map[string]json.RawMessage `json:"cc"`
+	ACL           []json.RawMessage          `json:"acl"`
+	WAFLibraries  []json.RawMessage          `json:"waf_libraries"`
+	L2            *json.RawMessage           `json:"l2"`
+	Keys          Keys                       `json:"keys"`
+	Digests       map[string]string          `json:"digests"`
+}
+
+func Empty(n Node, keys Keys) Bundle {
+	return Bundle{
+		SchemaVersion: SchemaVersion, Node: n, Keys: keys,
+		Nginx: map[string]json.RawMessage{}, Firewall: map[string]json.RawMessage{}, ErrorPages: map[string]string{},
+		Sites: []json.RawMessage{}, Streams: []json.RawMessage{}, Certificates: []json.RawMessage{}, CC: map[string]json.RawMessage{}, ACL: []json.RawMessage{}, WAFLibraries: []json.RawMessage{},
+	}
+}
+func validID(s string) bool {
+	n, e := strconv.ParseUint(s, 10, 63)
+	return e == nil && n > 0 && strconv.FormatUint(n, 10) == s
+}
+func (b Bundle) Validate() error {
+	if b.SchemaVersion != SchemaVersion || !validID(b.Node.ID) || !validID(b.Node.AreaID) || (b.Node.Type != "L1" && b.Node.Type != "L2") || len(b.Node.IPs) == 0 {
+		return ErrInvalid
+	}
+	seen := map[string]bool{}
+	for _, ip := range b.Node.IPs {
+		a, e := netip.ParseAddr(ip)
+		if e != nil || !a.Is4() || !a.IsGlobalUnicast() || a.IsLoopback() || a.IsLinkLocalUnicast() || a.String() != ip || seen[ip] {
+			return ErrInvalid
+		}
+		seen[ip] = true
+	}
+	if b.Keys.Current == "" {
+		return ErrInvalid
+	}
+	if _, e := time.Parse("2006-01-02", b.Keys.Day); e != nil {
+		return ErrInvalid
+	}
+	for _, k := range []string{b.Keys.Current, b.Keys.Previous} {
+		if k == "" && k == b.Keys.Previous {
+			continue
+		}
+		raw, e := base64.RawURLEncoding.DecodeString(k)
+		if e != nil || len(raw) != 32 || base64.RawURLEncoding.EncodeToString(raw) != k {
+			return ErrInvalid
+		}
+	}
+	// M3-04/09 must first obtain the U-034 field table. M4-M7 add their own domain validation.
+	if b.Nginx == nil || len(b.Nginx) != 0 || b.Firewall == nil || len(b.Firewall) != 0 || b.ErrorPages == nil || len(b.ErrorPages) != 0 || b.Sites == nil || len(b.Sites) != 0 || b.Streams == nil || len(b.Streams) != 0 || b.Certificates == nil || len(b.Certificates) != 0 || b.CC == nil || len(b.CC) != 0 || b.ACL == nil || len(b.ACL) != 0 || b.WAFLibraries == nil || len(b.WAFLibraries) != 0 || b.L2 != nil {
+		return ErrInvalid
+	}
+	return nil
+}
+
+// CheckCapabilities is shared with future real policy snapshot providers. / R-CC-07 拒绝而非静默忽略。
+func CheckCapabilities(schema uint32, required, reported []string, schemas []uint32) error {
+	if !slices.Contains(schemas, schema) {
+		return ErrCapability
+	}
+	for _, capability := range required {
+		if capability == "" || !slices.Contains(reported, capability) {
+			return ErrCapability
+		}
+	}
+	return nil
+}

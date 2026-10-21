@@ -334,6 +334,9 @@ func (r *NodeRepo) Update(ctx context.Context, req *pb.UpdateNodeRequest) (resul
 		if e != nil {
 			return e
 		}
+		if e = RecordConfigChangeTx(ctx, tx, "node", n.ID, "NODE_UPDATED", []uint64{n.ID}, r.Now()); e != nil {
+			return e
+		}
 		result = nodeBaseDTO(n)
 		return r.fillNodeDetails(ctx, tx.Client(), []*pb.Node{result})
 	})

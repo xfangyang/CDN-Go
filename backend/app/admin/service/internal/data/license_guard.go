@@ -33,6 +33,23 @@ func licenseMutationExempt(ctx context.Context, m ent.Mutation) bool {
 		}
 		return len(m.AddedEdges()) == 0 && len(m.RemovedEdges()) == 0 && len(m.ClearedEdges()) == 0
 	}
+	if biz.AgentIngest(ctx) && m.Op().Is(ent.OpUpdate|ent.OpUpdateOne) {
+		var allowed []string
+		switch m.Type() {
+		case "ConfigState":
+			allowed = []string{"status", "applied_version", "last_error", "updated_at"}
+		case "NodeConfigVersion":
+			allowed = []string{"status", "rollback_version", "error_code", "result_hash", "result_ciphertext", "updated_at"}
+		}
+		if allowed != nil {
+			for _, f := range append(append(m.Fields(), m.ClearedFields()...), m.AddedFields()...) {
+				if !slices.Contains(allowed, f) {
+					return false
+				}
+			}
+			return len(m.AddedEdges()) == 0 && len(m.RemovedEdges()) == 0 && len(m.ClearedEdges()) == 0
+		}
+	}
 	// These private persistence types have no generic HTTP CRUD registration.
 	if m.Type() == "LicenseRuntime" || m.Type() == "LicenseEvent" {
 		return true

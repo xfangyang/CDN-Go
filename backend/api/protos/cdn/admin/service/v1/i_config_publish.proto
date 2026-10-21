@@ -1,0 +1,14 @@
+syntax = "proto3";
+package cdn.admin.service.v1;
+
+import "google/api/annotations.proto";
+import "cdn/service/v1/config_publish.proto";
+
+service ConfigPublishService {
+  rpc Get(cdn.service.v1.GetConfigPublishRequest) returns (cdn.service.v1.ConfigPublication) {
+    option (google.api.http) = {get: "/api/admin/v1/nodes/{node_id}/publication"};
+  }
+  rpc Retry(cdn.service.v1.RetryConfigPublishRequest) returns (cdn.service.v1.ConfigPublication) {
+    option (google.api.http) = {post: "/api/admin/v1/nodes/{node_id}/publication/retry" body: "*"};
+  }
+}

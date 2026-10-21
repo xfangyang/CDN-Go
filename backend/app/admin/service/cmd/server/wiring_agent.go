@@ -16,7 +16,7 @@ import (
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 )
 
-func configuredAgentSigningPublicKey() (ed25519.PublicKey, error) {
+func configuredAgentSigningPrivateKey() (ed25519.PrivateKey, error) {
 	path := os.Getenv("CDN_MASTER_CONFIG_SIGNING_KEY_FILE")
 	if path == "" {
 		return nil, nil
@@ -25,7 +25,12 @@ func configuredAgentSigningPublicKey() (ed25519.PublicKey, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer clear(key)
+	success := false
+	defer func() {
+		if !success {
+			clear(key)
+		}
+	}()
 	public := key.Public().(ed25519.PublicKey)
 	grant, err := licenseclient.BuildKey()
 	if err != nil {
@@ -54,20 +59,41 @@ func configuredAgentSigningPublicKey() (ed25519.PublicKey, error) {
 			return nil, fmt.Errorf("node configuration and file signing roots must differ")
 		}
 	}
-	return append(ed25519.PublicKey{}, public...), nil
+	success = true
+	return key, nil
 }
-func configuredAgentService(ctx *bootstrap.Context, infra *infrastructure, nodes *data.NodeRepo, system *data.SystemRepo, catalog *nodeartifacts.Catalog) (*service.AgentService, error) {
+func configuredAgentSigningPublicKey() (ed25519.PublicKey, error) {
+	key, e := configuredAgentSigningPrivateKey()
+	if e != nil || len(key) == 0 {
+		return nil, e
+	}
+	defer clear(key)
+	return append(ed25519.PublicKey{}, key.Public().(ed25519.PublicKey)...), nil
+}
+func configuredNodeConfigRepo(nodes *data.NodeRepo, system *data.SystemRepo) (*data.NodeConfigRepo, error) {
+	key, e := configuredAgentSigningPrivateKey()
+	if e != nil {
+		return nil, e
+	}
+	return data.NewNodeConfigRepo(nodes, system, key), nil
+}
+func configuredAgentService(ctx *bootstrap.Context, infra *infrastructure, nodes *data.NodeRepo, system *data.SystemRepo, catalog *nodeartifacts.Catalog, configs ...*data.NodeConfigRepo) (*service.AgentService, error) {
 	public, err := configuredAgentSigningPublicKey()
 	if err != nil {
 		return nil, err
 	}
 	agents := data.NewNodeAgentRepo(nodes, infra.secrets, catalog)
+	var versions biz.ConfigRepository
+	if len(configs) == 1 && configs[0] != nil {
+		versions = configs[0]
+		agents.Versions = configs[0]
+	}
 	wake := &data.AgentWakeup{Client: infra.redis}
 	tasks := &data.NodeTaskRepo{Agents: agents, System: system, Wakeup: wake}
 	return &service.AgentService{
 		Registration: &biz.AgentRegistration{Repository: agents, ConfigSigningPublicKey: public, Now: nodes.Now},
 		Heartbeats:   &biz.AgentHeartbeat{Repository: agents, Now: nodes.Now},
-		Tasks:        &biz.NodeTasks{Repository: tasks, Wakeup: wake, Now: nodes.Now}, Runtime: agents, Artifacts: agents, Nonces: &data.AgentNonceCache{Client: infra.redis}, Now: nodes.Now,
+		Tasks:        &biz.NodeTasks{Repository: tasks, Wakeup: wake, Now: nodes.Now}, Runtime: agents, Artifacts: agents, Configurations: versions, Nonces: &data.AgentNonceCache{Client: infra.redis}, Now: nodes.Now,
 		Report: func(err error) { ctx.GetLogger().Error(ctx.Context(), "Agent transport failed", "error", err) },
 	}, nil
 }

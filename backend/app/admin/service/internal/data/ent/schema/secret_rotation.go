@@ -20,7 +20,7 @@ func (SecretRotation) Mixin() []ent.Mixin {
 func (SecretRotation) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("target_key_id").NotEmpty(), field.Uint32("scope").Default(0), field.Uint64("cursor").Default(0),
-		field.Uint64("scanned").Default(0), field.Uint64("rewritten").Default(0), field.Bool("verifying").Default(false),
+		field.String("cursor_key").Default(""), field.Uint64("scanned").Default(0), field.Uint64("rewritten").Default(0), field.Bool("verifying").Default(false),
 		field.Enum("status").Values("RUNNING", "COMPLETE").Default("RUNNING"), field.Uint64("revision").Default(1),
 	}
 }

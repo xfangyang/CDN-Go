@@ -20,6 +20,12 @@ service AgentService {
     option (google.api.http) = {post: "/agent/v1/tasks/{id}/result" body: "*"};
   }
   // The handler streams raw octets with Range support, never a JSON/base64 envelope.
+  rpc Config(ConfigRequest) returns (google.api.HttpBody) {
+    option (google.api.http) = {get: "/agent/v1/configs/{version}"};
+  }
+  rpc ConfigResult(ConfigResultRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {post: "/agent/v1/configs/{version}/result" body: "*"};
+  }
   rpc Artifact(ArtifactRequest) returns (google.api.HttpBody) {
     option (google.api.http) = {get: "/agent/v1/artifacts/{name}"};
   }

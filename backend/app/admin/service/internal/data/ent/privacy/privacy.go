@@ -303,6 +303,78 @@ func (f CDNSettingMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Muta
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.CDNSettingMutation", m)
 }
 
+// The ChangeOutboxQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type ChangeOutboxQueryRuleFunc func(context.Context, *ent.ChangeOutboxQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f ChangeOutboxQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.ChangeOutboxQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.ChangeOutboxQuery", q)
+}
+
+// The ChangeOutboxMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type ChangeOutboxMutationRuleFunc func(context.Context, *ent.ChangeOutboxMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f ChangeOutboxMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.ChangeOutboxMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.ChangeOutboxMutation", m)
+}
+
+// The ConfigBlobQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type ConfigBlobQueryRuleFunc func(context.Context, *ent.ConfigBlobQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f ConfigBlobQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.ConfigBlobQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.ConfigBlobQuery", q)
+}
+
+// The ConfigBlobMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type ConfigBlobMutationRuleFunc func(context.Context, *ent.ConfigBlobMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f ConfigBlobMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.ConfigBlobMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.ConfigBlobMutation", m)
+}
+
+// The ConfigStateQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type ConfigStateQueryRuleFunc func(context.Context, *ent.ConfigStateQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f ConfigStateQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.ConfigStateQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.ConfigStateQuery", q)
+}
+
+// The ConfigStateMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type ConfigStateMutationRuleFunc func(context.Context, *ent.ConfigStateMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f ConfigStateMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.ConfigStateMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.ConfigStateMutation", m)
+}
+
 // The CustomerProfileQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type CustomerProfileQueryRuleFunc func(context.Context, *ent.CustomerProfileQuery) error
@@ -877,6 +949,30 @@ func (f NodeAgentMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutat
 		return f(ctx, m)
 	}
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.NodeAgentMutation", m)
+}
+
+// The NodeConfigVersionQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type NodeConfigVersionQueryRuleFunc func(context.Context, *ent.NodeConfigVersionQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f NodeConfigVersionQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.NodeConfigVersionQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.NodeConfigVersionQuery", q)
+}
+
+// The NodeConfigVersionMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type NodeConfigVersionMutationRuleFunc func(context.Context, *ent.NodeConfigVersionMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f NodeConfigVersionMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.NodeConfigVersionMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.NodeConfigVersionMutation", m)
 }
 
 // The NodeIPQueryRuleFunc type is an adapter to allow the use of ordinary
@@ -1818,6 +1914,12 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.CDNSettingQuery:
 		return q.Filter(), nil
+	case *ent.ChangeOutboxQuery:
+		return q.Filter(), nil
+	case *ent.ConfigBlobQuery:
+		return q.Filter(), nil
+	case *ent.ConfigStateQuery:
+		return q.Filter(), nil
 	case *ent.CustomerProfileQuery:
 		return q.Filter(), nil
 	case *ent.DataAccessAuditLogQuery:
@@ -1865,6 +1967,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 	case *ent.NodeQuery:
 		return q.Filter(), nil
 	case *ent.NodeAgentQuery:
+		return q.Filter(), nil
+	case *ent.NodeConfigVersionQuery:
 		return q.Filter(), nil
 	case *ent.NodeIPQuery:
 		return q.Filter(), nil
@@ -1963,6 +2067,12 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 		return m.Filter(), nil
 	case *ent.CDNSettingMutation:
 		return m.Filter(), nil
+	case *ent.ChangeOutboxMutation:
+		return m.Filter(), nil
+	case *ent.ConfigBlobMutation:
+		return m.Filter(), nil
+	case *ent.ConfigStateMutation:
+		return m.Filter(), nil
 	case *ent.CustomerProfileMutation:
 		return m.Filter(), nil
 	case *ent.DataAccessAuditLogMutation:
@@ -2010,6 +2120,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.NodeMutation:
 		return m.Filter(), nil
 	case *ent.NodeAgentMutation:
+		return m.Filter(), nil
+	case *ent.NodeConfigVersionMutation:
 		return m.Filter(), nil
 	case *ent.NodeIPMutation:
 		return m.Filter(), nil

@@ -91,6 +91,20 @@ func (_u *SecretRotationUpdate) AddCursor(v int64) *SecretRotationUpdate {
 	return _u
 }
 
+// SetCursorKey sets the "cursor_key" field.
+func (_u *SecretRotationUpdate) SetCursorKey(v string) *SecretRotationUpdate {
+	_u.mutation.SetCursorKey(v)
+	return _u
+}
+
+// SetNillableCursorKey sets the "cursor_key" field if the given value is not nil.
+func (_u *SecretRotationUpdate) SetNillableCursorKey(v *string) *SecretRotationUpdate {
+	if v != nil {
+		_u.SetCursorKey(*v)
+	}
+	return _u
+}
+
 // SetScanned sets the "scanned" field.
 func (_u *SecretRotationUpdate) SetScanned(v uint64) *SecretRotationUpdate {
 	_u.mutation.ResetScanned()
@@ -274,6 +288,9 @@ func (_u *SecretRotationUpdate) sqlSave(ctx context.Context) (_node int, err err
 	if value, ok := _u.mutation.AddedCursor(); ok {
 		_spec.AddField(secretrotation.FieldCursor, field.TypeUint64, value)
 	}
+	if value, ok := _u.mutation.CursorKey(); ok {
+		_spec.SetField(secretrotation.FieldCursorKey, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.Scanned(); ok {
 		_spec.SetField(secretrotation.FieldScanned, field.TypeUint64, value)
 	}
@@ -379,6 +396,20 @@ func (_u *SecretRotationUpdateOne) SetNillableCursor(v *uint64) *SecretRotationU
 // AddCursor adds value to the "cursor" field.
 func (_u *SecretRotationUpdateOne) AddCursor(v int64) *SecretRotationUpdateOne {
 	_u.mutation.AddCursor(v)
+	return _u
+}
+
+// SetCursorKey sets the "cursor_key" field.
+func (_u *SecretRotationUpdateOne) SetCursorKey(v string) *SecretRotationUpdateOne {
+	_u.mutation.SetCursorKey(v)
+	return _u
+}
+
+// SetNillableCursorKey sets the "cursor_key" field if the given value is not nil.
+func (_u *SecretRotationUpdateOne) SetNillableCursorKey(v *string) *SecretRotationUpdateOne {
+	if v != nil {
+		_u.SetCursorKey(*v)
+	}
 	return _u
 }
 
@@ -594,6 +625,9 @@ func (_u *SecretRotationUpdateOne) sqlSave(ctx context.Context) (_node *SecretRo
 	}
 	if value, ok := _u.mutation.AddedCursor(); ok {
 		_spec.AddField(secretrotation.FieldCursor, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.CursorKey(); ok {
+		_spec.SetField(secretrotation.FieldCursorKey, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Scanned(); ok {
 		_spec.SetField(secretrotation.FieldScanned, field.TypeUint64, value)

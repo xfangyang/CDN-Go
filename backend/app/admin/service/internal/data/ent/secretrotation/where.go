@@ -79,6 +79,11 @@ func Cursor(v uint64) predicate.SecretRotation {
 	return predicate.SecretRotation(sql.FieldEQ(FieldCursor, v))
 }
 
+// CursorKey applies equality check predicate on the "cursor_key" field. It's identical to CursorKeyEQ.
+func CursorKey(v string) predicate.SecretRotation {
+	return predicate.SecretRotation(sql.FieldEQ(FieldCursorKey, v))
+}
+
 // Scanned applies equality check predicate on the "scanned" field. It's identical to ScannedEQ.
 func Scanned(v uint64) predicate.SecretRotation {
 	return predicate.SecretRotation(sql.FieldEQ(FieldScanned, v))
@@ -322,6 +327,71 @@ func CursorLT(v uint64) predicate.SecretRotation {
 // CursorLTE applies the LTE predicate on the "cursor" field.
 func CursorLTE(v uint64) predicate.SecretRotation {
 	return predicate.SecretRotation(sql.FieldLTE(FieldCursor, v))
+}
+
+// CursorKeyEQ applies the EQ predicate on the "cursor_key" field.
+func CursorKeyEQ(v string) predicate.SecretRotation {
+	return predicate.SecretRotation(sql.FieldEQ(FieldCursorKey, v))
+}
+
+// CursorKeyNEQ applies the NEQ predicate on the "cursor_key" field.
+func CursorKeyNEQ(v string) predicate.SecretRotation {
+	return predicate.SecretRotation(sql.FieldNEQ(FieldCursorKey, v))
+}
+
+// CursorKeyIn applies the In predicate on the "cursor_key" field.
+func CursorKeyIn(vs ...string) predicate.SecretRotation {
+	return predicate.SecretRotation(sql.FieldIn(FieldCursorKey, vs...))
+}
+
+// CursorKeyNotIn applies the NotIn predicate on the "cursor_key" field.
+func CursorKeyNotIn(vs ...string) predicate.SecretRotation {
+	return predicate.SecretRotation(sql.FieldNotIn(FieldCursorKey, vs...))
+}
+
+// CursorKeyGT applies the GT predicate on the "cursor_key" field.
+func CursorKeyGT(v string) predicate.SecretRotation {
+	return predicate.SecretRotation(sql.FieldGT(FieldCursorKey, v))
+}
+
+// CursorKeyGTE applies the GTE predicate on the "cursor_key" field.
+func CursorKeyGTE(v string) predicate.SecretRotation {
+	return predicate.SecretRotation(sql.FieldGTE(FieldCursorKey, v))
+}
+
+// CursorKeyLT applies the LT predicate on the "cursor_key" field.
+func CursorKeyLT(v string) predicate.SecretRotation {
+	return predicate.SecretRotation(sql.FieldLT(FieldCursorKey, v))
+}
+
+// CursorKeyLTE applies the LTE predicate on the "cursor_key" field.
+func CursorKeyLTE(v string) predicate.SecretRotation {
+	return predicate.SecretRotation(sql.FieldLTE(FieldCursorKey, v))
+}
+
+// CursorKeyContains applies the Contains predicate on the "cursor_key" field.
+func CursorKeyContains(v string) predicate.SecretRotation {
+	return predicate.SecretRotation(sql.FieldContains(FieldCursorKey, v))
+}
+
+// CursorKeyHasPrefix applies the HasPrefix predicate on the "cursor_key" field.
+func CursorKeyHasPrefix(v string) predicate.SecretRotation {
+	return predicate.SecretRotation(sql.FieldHasPrefix(FieldCursorKey, v))
+}
+
+// CursorKeyHasSuffix applies the HasSuffix predicate on the "cursor_key" field.
+func CursorKeyHasSuffix(v string) predicate.SecretRotation {
+	return predicate.SecretRotation(sql.FieldHasSuffix(FieldCursorKey, v))
+}
+
+// CursorKeyEqualFold applies the EqualFold predicate on the "cursor_key" field.
+func CursorKeyEqualFold(v string) predicate.SecretRotation {
+	return predicate.SecretRotation(sql.FieldEqualFold(FieldCursorKey, v))
+}
+
+// CursorKeyContainsFold applies the ContainsFold predicate on the "cursor_key" field.
+func CursorKeyContainsFold(v string) predicate.SecretRotation {
+	return predicate.SecretRotation(sql.FieldContainsFold(FieldCursorKey, v))
 }
 
 // ScannedEQ applies the EQ predicate on the "scanned" field.

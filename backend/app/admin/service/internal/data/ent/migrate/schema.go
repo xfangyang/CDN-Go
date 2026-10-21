@@ -333,6 +333,64 @@ var (
 			},
 		},
 	}
+	// CdnChangeOutboxColumns holds the columns for the "cdn_change_outbox" table.
+	CdnChangeOutboxColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "resource_type", Type: field.TypeString},
+		{Name: "resource_id", Type: field.TypeString},
+		{Name: "reason", Type: field.TypeString},
+		{Name: "node_ids", Type: field.TypeJSON},
+		{Name: "merged_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "task_ids", Type: field.TypeJSON, Nullable: true},
+	}
+	// CdnChangeOutboxTable holds the schema information for the "cdn_change_outbox" table.
+	CdnChangeOutboxTable = &schema.Table{
+		Name:       "cdn_change_outbox",
+		Columns:    CdnChangeOutboxColumns,
+		PrimaryKey: []*schema.Column{CdnChangeOutboxColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "changeoutbox_merged_at_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{CdnChangeOutboxColumns[7], CdnChangeOutboxColumns[1]},
+			},
+		},
+	}
+	// CdnConfigBlobColumns holds the columns for the "cdn_config_blob" table.
+	CdnConfigBlobColumns = []*schema.Column{
+		{Name: "sha256", Type: field.TypeString, Size: 64},
+		{Name: "size", Type: field.TypeInt64},
+		{Name: "content_ciphertext", Type: field.TypeString},
+	}
+	// CdnConfigBlobTable holds the schema information for the "cdn_config_blob" table.
+	CdnConfigBlobTable = &schema.Table{
+		Name:       "cdn_config_blob",
+		Columns:    CdnConfigBlobColumns,
+		PrimaryKey: []*schema.Column{CdnConfigBlobColumns[0]},
+	}
+	// CdnNodeConfigStateColumns holds the columns for the "cdn_node_config_state" table.
+	CdnNodeConfigStateColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "node_id", Type: field.TypeUint64, Unique: true},
+		{Name: "desired_version", Type: field.TypeUint64, Default: 0},
+		{Name: "applied_version", Type: field.TypeUint64, Default: 0},
+		{Name: "requested_generation", Type: field.TypeUint64, Default: 0},
+		{Name: "built_generation", Type: field.TypeUint64, Default: 0},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"SYNCED", "PENDING", "APPLYING", "FAILED"}, Default: "PENDING"},
+		{Name: "last_error", Type: field.TypeString, Default: ""},
+		{Name: "key_day", Type: field.TypeString, Default: ""},
+		{Name: "keys_ciphertext", Type: field.TypeString, Nullable: true},
+	}
+	// CdnNodeConfigStateTable holds the schema information for the "cdn_node_config_state" table.
+	CdnNodeConfigStateTable = &schema.Table{
+		Name:       "cdn_node_config_state",
+		Columns:    CdnNodeConfigStateColumns,
+		PrimaryKey: []*schema.Column{CdnNodeConfigStateColumns[0]},
+	}
 	// CdnCustomerProfileColumns holds the columns for the "cdn_customer_profile" table.
 	CdnCustomerProfileColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
@@ -1750,6 +1808,46 @@ var (
 		Columns:    CdnNodeAgentColumns,
 		PrimaryKey: []*schema.Column{CdnNodeAgentColumns[0]},
 	}
+	// CdnNodeConfigVersionColumns holds the columns for the "cdn_node_config_version" table.
+	CdnNodeConfigVersionColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "node_id", Type: field.TypeUint64},
+		{Name: "version", Type: field.TypeUint64},
+		{Name: "generation", Type: field.TypeUint64},
+		{Name: "blob_sha256", Type: field.TypeString},
+		{Name: "schema_version", Type: field.TypeUint32},
+		{Name: "signature", Type: field.TypeString},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"PENDING", "APPLYING", "SYNCED", "FAILED"}, Default: "PENDING"},
+		{Name: "rollback_version", Type: field.TypeUint64, Default: 0},
+		{Name: "error_code", Type: field.TypeString, Default: ""},
+		{Name: "result_ciphertext", Type: field.TypeString, Nullable: true},
+		{Name: "result_hash", Type: field.TypeString, Nullable: true},
+	}
+	// CdnNodeConfigVersionTable holds the schema information for the "cdn_node_config_version" table.
+	CdnNodeConfigVersionTable = &schema.Table{
+		Name:       "cdn_node_config_version",
+		Columns:    CdnNodeConfigVersionColumns,
+		PrimaryKey: []*schema.Column{CdnNodeConfigVersionColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "nodeconfigversion_node_id_version",
+				Unique:  true,
+				Columns: []*schema.Column{CdnNodeConfigVersionColumns[3], CdnNodeConfigVersionColumns[4]},
+			},
+			{
+				Name:    "nodeconfigversion_node_id_generation",
+				Unique:  true,
+				Columns: []*schema.Column{CdnNodeConfigVersionColumns[3], CdnNodeConfigVersionColumns[5]},
+			},
+			{
+				Name:    "nodeconfigversion_blob_sha256",
+				Unique:  false,
+				Columns: []*schema.Column{CdnNodeConfigVersionColumns[6]},
+			},
+		},
+	}
 	// CdnNodeIPColumns holds the columns for the "cdn_node_ip" table.
 	CdnNodeIPColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
@@ -3121,6 +3219,7 @@ var (
 		{Name: "target_key_id", Type: field.TypeString},
 		{Name: "scope", Type: field.TypeUint32, Default: 0},
 		{Name: "cursor", Type: field.TypeUint64, Default: 0},
+		{Name: "cursor_key", Type: field.TypeString, Default: ""},
 		{Name: "scanned", Type: field.TypeUint64, Default: 0},
 		{Name: "rewritten", Type: field.TypeUint64, Default: 0},
 		{Name: "verifying", Type: field.TypeBool, Default: false},
@@ -3801,6 +3900,9 @@ var (
 		CdnAreaTable,
 		CdnMessageTable,
 		CdnSettingTable,
+		CdnChangeOutboxTable,
+		CdnConfigBlobTable,
+		CdnNodeConfigStateTable,
 		CdnCustomerProfileTable,
 		SysDataAccessAuditLogsTable,
 		SysDictEntriesTable,
@@ -3825,6 +3927,7 @@ var (
 		SysMenusTable,
 		CdnNodeTable,
 		CdnNodeAgentTable,
+		CdnNodeConfigVersionTable,
 		CdnNodeIPTable,
 		CdnNodeTaskTable,
 		SysNotificationChannelsTable,
@@ -3905,6 +4008,15 @@ func init() {
 	}
 	CdnSettingTable.Annotation.Checks = map[string]string{
 		"cdn_setting_revision_positive": "revision > 0",
+	}
+	CdnChangeOutboxTable.Annotation = &entsql.Annotation{
+		Table: "cdn_change_outbox",
+	}
+	CdnConfigBlobTable.Annotation = &entsql.Annotation{
+		Table: "cdn_config_blob",
+	}
+	CdnNodeConfigStateTable.Annotation = &entsql.Annotation{
+		Table: "cdn_node_config_state",
 	}
 	CdnCustomerProfileTable.Annotation = &entsql.Annotation{
 		Table: "cdn_customer_profile",
@@ -4032,6 +4144,9 @@ func init() {
 	}
 	CdnNodeAgentTable.Annotation = &entsql.Annotation{
 		Table: "cdn_node_agent",
+	}
+	CdnNodeConfigVersionTable.Annotation = &entsql.Annotation{
+		Table: "cdn_node_config_version",
 	}
 	CdnNodeIPTable.Annotation = &entsql.Annotation{
 		Table: "cdn_node_ip",

@@ -104,6 +104,42 @@ func (f CDNSettingFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, 
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CDNSettingMutation", m)
 }
 
+// The ChangeOutboxFunc type is an adapter to allow the use of ordinary
+// function as ChangeOutbox mutator.
+type ChangeOutboxFunc func(context.Context, *ent.ChangeOutboxMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ChangeOutboxFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ChangeOutboxMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ChangeOutboxMutation", m)
+}
+
+// The ConfigBlobFunc type is an adapter to allow the use of ordinary
+// function as ConfigBlob mutator.
+type ConfigBlobFunc func(context.Context, *ent.ConfigBlobMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ConfigBlobFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ConfigBlobMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ConfigBlobMutation", m)
+}
+
+// The ConfigStateFunc type is an adapter to allow the use of ordinary
+// function as ConfigState mutator.
+type ConfigStateFunc func(context.Context, *ent.ConfigStateMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ConfigStateFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ConfigStateMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ConfigStateMutation", m)
+}
+
 // The CustomerProfileFunc type is an adapter to allow the use of ordinary
 // function as CustomerProfile mutator.
 type CustomerProfileFunc func(context.Context, *ent.CustomerProfileMutation) (ent.Value, error)
@@ -390,6 +426,18 @@ func (f NodeAgentFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, e
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.NodeAgentMutation", m)
+}
+
+// The NodeConfigVersionFunc type is an adapter to allow the use of ordinary
+// function as NodeConfigVersion mutator.
+type NodeConfigVersionFunc func(context.Context, *ent.NodeConfigVersionMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f NodeConfigVersionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.NodeConfigVersionMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.NodeConfigVersionMutation", m)
 }
 
 // The NodeIPFunc type is an adapter to allow the use of ordinary

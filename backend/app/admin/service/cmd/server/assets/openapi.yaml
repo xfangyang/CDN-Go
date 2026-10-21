@@ -3736,6 +3736,48 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/admin/v1/nodes/{nodeId}/publication:
+        get:
+            tags:
+                - ConfigPublishService
+            operationId: ConfigPublishService_Get
+            parameters:
+                - name: nodeId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ConfigPublication'
+    /api/admin/v1/nodes/{nodeId}/publication/retry:
+        post:
+            tags:
+                - ConfigPublishService
+            operationId: ConfigPublishService_Retry
+            parameters:
+                - name: nodeId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/RetryConfigPublishRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ConfigPublication'
     /api/admin/v1/notification-channels:
         get:
             tags:
@@ -8369,6 +8411,32 @@ components:
                     description: 删除时间
                     format: date-time
             description: 系统参数（动态 KV 运行时配置；区别于字典管理的业务枚举，本表只承载平台全局系统开关）
+        ConfigPublication:
+            type: object
+            properties:
+                nodeId:
+                    type: string
+                desiredVersion:
+                    type: string
+                appliedVersion:
+                    type: string
+                status:
+                    type: string
+                lastError:
+                    type: string
+                online:
+                    type: boolean
+                waitingForInitialization:
+                    type: boolean
+                requestedGeneration:
+                    type: string
+                builtGeneration:
+                    type: string
+                blobSha256:
+                    type: string
+                updatedAt:
+                    type: string
+                    format: date-time
         ConfirmEnrollMethodRequest:
             type: object
             properties:
@@ -12149,6 +12217,11 @@ components:
                     type: string
                     description: 新密码
             description: 凭验证码重置密码 - 请求
+        RetryConfigPublishRequest:
+            type: object
+            properties:
+                nodeId:
+                    type: string
         RevokeMessageRequest:
             type: object
             properties:
@@ -13570,6 +13643,7 @@ tags:
       description: 用户后台登录认证服务
     - name: CdnAdminPortalService
     - name: CdnSystemTaskService
+    - name: ConfigPublishService
     - name: ConfigService
       description: 系统参数管理服务
     - name: CustomerMessageService

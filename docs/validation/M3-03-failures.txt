@@ -1,0 +1,844 @@
+Log whitespace normalized for Git; the original local logs remain in dist/validation/M3-03/.
+M3-03 failed attempts retained for review. Failed datasets were removed or reused until passing; see database record.
+
+backend-static.log
+Error: can't load config: can't read viper config: open .golangci.yml: no such file or directory
+The command is terminated due to an error: can't load config: can't read viper config: open .golangci.yml: no such file or directory
+
+backend-static-fixed.log
+tools/e2e/master_nodes.go:4:2: use of internal package cdn-go/app/admin/service/internal/biz not allowed (typecheck)
+    "cdn-go/app/admin/service/internal/biz"
+    ^
+1 issues:
+* typecheck: 1
+
+backend-static-final.log
+app/admin/service/internal/data/node_agent_repo_test.go:254:6: func runM302ConcurrentRegistration is unused (unused)
+func runM302ConcurrentRegistration(t *testing.T, c *ent.Client, driver string) {
+     ^
+1 issues:
+* unused: 1
+
+frontend-type.log
+$ vue-tsc --noEmit --skipLibCheck
+src/views/app/cdn/node/index.vue(180,59): error TS2339: Property 'open' does not exist on type 'void'.
+src/views/app/cdn/node/publish-status.vue(62,44): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/views/app/cdn/node/publish-status.vue(64,39): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/apps/admin:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @vben/web-antd@5.4.8 typecheck: `vue-tsc --noEmit --skipLibCheck`
+Exit status 2
+
+frontend-static.log
+
+/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/apps/admin/src/api/composables/config-publish.ts
+   3:1   error  Extra spacing between "vue" and "vue" imports  perfectionist/sort-imports
+  27:25  error  Expected "PENDING" to come before "SAVED"      perfectionist/sort-array-includes
+  27:36  error  Expected "APPLYING" to come before "PENDING"   perfectionist/sort-array-includes
+
+/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/apps/admin/src/api/composables/index.ts
+  82:1  error  Expected "./config-publish" to come before "./user-profile"  perfectionist/sort-exports
+
+/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/apps/admin/src/views/app/cdn/node/index.vue
+   25:1   error  Expected "./publish-status.vue" to come before "./token-history.vue"                perfectionist/sort-imports
+  184:12  error  Expected 1 line break after opening tag (`<a-button>`), but no line breaks found    vue/multiline-html-element-content-newline
+  184:37  error  Expected 1 line break before closing tag (`</a-button>`), but no line breaks found  vue/multiline-html-element-content-newline
+  184:47  error  Expected no line breaks before closing bracket, but 1 line break found              vue/html-closing-bracket-newline
+
+/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/apps/admin/src/views/app/cdn/node/publish-status.vue
+   53:26  error  Expected no line breaks before closing bracket, but 1 line break found                         vue/html-closing-bracket-newline
+   54:12  error  Expected 1 line break after opening tag (`<template>`), but no line breaks found               vue/multiline-html-element-content-newline
+   54:72  error  Expected 1 line break after opening tag (`<a-button>`), but no line breaks found               vue/multiline-html-element-content-newline
+   56:13  error  Expected 1 line break before closing tag (`</a-button>`), but no line breaks found             vue/multiline-html-element-content-newline
+   56:24  error  Expected 1 line break before closing tag (`</template>`), but no line breaks found             vue/multiline-html-element-content-newline
+   56:34  error  Expected no line breaks before closing bracket, but 1 line break found                         vue/html-closing-bracket-newline
+   64:14  error  Expected 1 line break after opening tag (`<a-tag>`), but no line breaks found                  vue/multiline-html-element-content-newline
+   64:66  error  Expected 1 line break before closing tag (`</a-tag>`), but no line breaks found                vue/multiline-html-element-content-newline
+   64:73  error  Expected no line breaks before closing bracket, but 1 line break found                         vue/html-closing-bracket-newline
+   66:68  error  Expected 1 line break after opening tag (`<a-button>`), but no line breaks found               vue/multiline-html-element-content-newline
+   68:13  error  Expected 1 line break before closing tag (`</a-button>`), but no line breaks found             vue/multiline-html-element-content-newline
+   75:14  error  Expected 1 line break after opening tag (`<a-button>`), but no line breaks found               vue/multiline-html-element-content-newline
+   75:39  error  Expected 1 line break before closing tag (`</a-button>`), but no line breaks found             vue/multiline-html-element-content-newline
+   75:49  error  Expected no line breaks before closing bracket, but 1 line break found                         vue/html-closing-bracket-newline
+  105:54  error  Expected 1 line break after opening tag (`<a-descriptions-item>`), but no line breaks found    vue/multiline-html-element-content-newline
+  107:13  error  Expected 1 line break before closing tag (`</a-descriptions-item>`), but no line breaks found  vue/multiline-html-element-content-newline
+  108:62  error  Expected no line breaks before closing bracket, but 1 line break found                         vue/html-closing-bracket-newline
+  109:14  error  Expected 1 line break after opening tag (`<a-descriptions-item>`), but no line breaks found    vue/multiline-html-element-content-newline
+  111:22  error  Expected 1 line break before closing tag (`</a-descriptions-item>`), but no line breaks found  vue/multiline-html-element-content-newline
+  111:43  error  Expected no line breaks before closing bracket, but 1 line break found                         vue/html-closing-bracket-newline
+  113:62  error  Expected no line breaks before closing bracket, but 1 line break found                         vue/html-closing-bracket-newline
+  114:14  error  Expected 1 line break after opening tag (`<a-descriptions-item>`), but no line breaks found    vue/multiline-html-element-content-newline
+  116:22  error  Expected 1 line break before closing tag (`</a-descriptions-item>`), but no line breaks found  vue/multiline-html-element-content-newline
+  116:43  error  Expected no line breaks before closing bracket, but 1 line break found                         vue/html-closing-bracket-newline
+  118:62  error  Expected 1 line break after opening tag (`<a-descriptions-item>`), but no line breaks found    vue/multiline-html-element-content-newline
+  120:13  error  Expected 1 line break before closing tag (`</a-descriptions-item>`), but no line breaks found  vue/multiline-html-element-content-newline
+
+/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/e2e/m3-publish.spec.ts
+   22:3   error  Expected "credential" to come before "node_id"            perfectionist/sort-interfaces
+   23:3   error  Expected "config_public_key" to come before "credential"  perfectionist/sort-interfaces
+   53:5   error  Expected "body" to come before "status"                   perfectionist/sort-object-types
+   62:9   error  Expected "headers" to come before "timeout"               perfectionist/sort-objects
+   65:11  error  Expected "X-Nonce" to come before "X-Timestamp"           perfectionist/sort-objects
+   67:11  error  Expected "Content-Type" to come before "X-Signature"      perfectionist/sort-objects
+   68:11  error  Expected "Content-Length" to come before "Content-Type"   perfectionist/sort-objects
+   78:13  error  Expected "body" to come before "status"                   perfectionist/sort-objects
+  110:5   error  Expected "format" to come before "key"                    perfectionist/sort-objects
+  177:5   error  Expected "data" to come before "headers"                  perfectionist/sort-objects
+  180:7   error  Expected "data" to come before "revision"                 perfectionist/sort-objects
+  196:9   error  Expected "status" to come before "version"                perfectionist/sort-objects
+  198:7   error  Do not access a member directly from an await expression  unicorn/no-await-expression-member
+  207:5   error  Expected "status" to come before "version"                perfectionist/sort-objects
+  208:5   error  Expected "rollback_version" to come before "status"       perfectionist/sort-objects
+  209:5   error  Expected "error_code" to come before "rollback_version"   perfectionist/sort-objects
+  214:69  error  Do not access a member directly from an await expression  unicorn/no-await-expression-member
+  228:9   error  Expected "status" to come before "version"                perfectionist/sort-objects
+  230:7   error  Do not access a member directly from an await expression  unicorn/no-await-expression-member
+  233:69  error  Do not access a member directly from an await expression  unicorn/no-await-expression-member
+  255:11  error  Expected "data" to come before "headers"                  perfectionist/sort-objects
+  258:7   error  Do not access a member directly from an await expression  unicorn/no-await-expression-member
+  267:9   error  Do not access a member directly from an await expression  unicorn/no-await-expression-member
+  276:7   error  Do not access a member directly from an await expression  unicorn/no-await-expression-member
+
+✖ 58 problems (58 errors, 0 warnings)
+  51 errors and 0 warnings potentially fixable with the `--fix` option.
+
+
+agent-client.log
+go: updates to go.mod needed; to update it:
+    go mod tidy
+
+browser.log
+[WebServer] (node:60976) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] $ cross-env NODE_OPTIONS=--max-old-space-size=8192 turbo build
+[WebServer] • turbo 2.10.12
+[WebServer] (node:61449) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] $ cross-env NODE_OPTIONS=--max-old-space-size=8192 turbo build
+[WebServer] • turbo 2.10.12
+[WebServer] [master api] [2026-10-21T14:39:04+08:00] CdnGo AdminService (pid:61698@ifangyangdeMac-mini.local)
+[WebServer] [master api]   Version: 1.0.0
+[WebServer] [master api]   AppId: admin-service
+[WebServer] [master api]   InstanceId: cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5s25bbhuv20mpujrg
+[WebServer] [master api] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [master api] time=2026-10-21T14:39:05.926+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5s25bbhuv20mpujrg service.version=1.0.0 ts=2026-10-21T14:39:05+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.AuthenticationService/Login args="[security request omitted]" code=200 reason="" stack="" latency=0.090636708
+[WebServer] [license api] [2026-10-21T14:39:08+08:00] CdnGo LicenseService (pid:61966@ifangyangdeMac-mini.local)
+[WebServer] [license api]   Version: 1.0.0
+[WebServer] [license api]   AppId: license-service
+[WebServer] [license api]   InstanceId: cdn-go-license-service-1.0.0@ifangyangdeMac-mini.local@dbc5s35bbhuv43l8l0u0
+[WebServer] [license api] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [license api] time=2026-10-21T14:39:08.869+08:00 level=INFO msg="[HTTP] server listening on: 127.0.0.1:7790" service.id=license-service service.instance=cdn-go-license-service-1.0.0@ifangyangdeMac-mini.local@dbc5s35bbhuv43l8l0u0 service.version=1.0.0 ts=2026-10-21T14:39:08+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master HTTPS api] [2026-10-21T14:39:09+08:00] CdnGo AdminService (pid:61968@ifangyangdeMac-mini.local)
+[WebServer] [master HTTPS api]   Version: 1.0.0
+[WebServer] [master HTTPS api]   AppId: admin-service
+[WebServer] [master HTTPS api]   InstanceId: cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5s3dbbhuv444d07bg
+[WebServer] [master HTTPS api] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [master domain API] [2026-10-21T14:39:13+08:00] CdnGo AdminService (pid:61974@ifangyangdeMac-mini.local)
+[WebServer] [master domain API]   Version: 1.0.0
+[WebServer] [master domain API]   AppId: admin-service
+[WebServer] [master domain API]   InstanceId: cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5s4dbbhuv45hq6aq0
+[WebServer] [master domain API] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [Vite user] (node:61986) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite user] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [Vite user] (node:61987) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite user] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [license task] [2026-10-21T14:39:15+08:00] CdnGo LicenseService (pid:61982@ifangyangdeMac-mini.local)
+[WebServer] [license task]   Version: 1.0.0
+[WebServer] [license task]   AppId: license-service
+[WebServer] [license task]   InstanceId: cdn-go-license-service-1.0.0@ifangyangdeMac-mini.local@dbc5s4tbbhuv47j9sbl0
+[WebServer] [license task] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [master task] [2026-10-21T14:39:15+08:00] CdnGo AdminService (pid:61981@ifangyangdeMac-mini.local)
+[WebServer] [master task]   Version: 1.0.0
+[WebServer] [master task]   AppId: admin-service
+[WebServer] [master task]   InstanceId: cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5s4tbbhuv47c4upn0
+[WebServer] [master task] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [license task] asynq: pid=61982 2026/10/21 06:39:15.869211 INFO: Starting processing
+[WebServer] [license task] asynq: pid=61982 2026/10/21 06:39:15.869280 INFO: Scheduler starting
+[WebServer] [license task] asynq: pid=61982 2026/10/21 06:39:15.869283 INFO: Scheduler timezone is set to UTC
+[WebServer] [master task] DEBUG msg=[asynq] [cdn:license:check]  registered an entry: id="23cb6564-369b-49d6-a455-3f767945e7dc"
+[WebServer] [master task] DEBUG msg=[asynq] [cdn:system:dispatch]  registered an entry: id="b4512d30-161d-400b-8aae-f2a7ddcf9500"
+[WebServer] [master task] DEBUG msg=[asynq] [cdn:mail:dispatch]  registered an entry: id="738a10a3-e6f9-4051-83c2-932b6a73e8af"
+[WebServer] [master task] DEBUG msg=[asynq] [audit_log_archive]  registered an entry: id="b3421f3e-31f3-4783-9e1c-6c6827b95866"
+[WebServer] [master task] DEBUG msg=[asynq] [notification_delivery_sweep]  registered an entry: id="f929a6b7-a954-4693-ac12-3a01ea2ff7ec"
+[WebServer] [master task] DEBUG msg=[asynq] [idempotency_cleanup]  registered an entry: id="eca73431-1fd8-41db-a5d1-f2337cb51284"
+[WebServer] [master task] asynq: pid=61981 2026/10/21 06:39:15.884715 INFO: Scheduler starting
+[WebServer] [master task] asynq: pid=61981 2026/10/21 06:39:15.884723 INFO: Scheduler timezone is set to Asia/Shanghai
+[WebServer] [master task] time=2026-10-21T14:39:15.884+08:00 level=INFO msg="[asynq] asynq server started" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5s4tbbhuv47c4upn0 service.version=1.0.0 ts=2026-10-21T14:39:15+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:39:15.884+08:00 level=INFO msg="[asynq] Starting processing" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5s4tbbhuv47c4upn0 service.version=1.0.0 ts=2026-10-21T14:39:15+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:39:15.884+08:00 level=INFO msg="[asynq] Send signal TSTP to stop processing new tasks" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5s4tbbhuv47c4upn0 service.version=1.0.0 ts=2026-10-21T14:39:15+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:39:15.884+08:00 level=INFO msg="[asynq] Send signal TERM or INT to terminate the process" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5s4tbbhuv47c4upn0 service.version=1.0.0 ts=2026-10-21T14:39:15+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [Vite user]
+[WebServer] [Vite user]   VITE v6.4.3   e2e   ready in 2135 ms
+[WebServer] [Vite user]
+[WebServer] [Vite user]   ➜  Local:   http://127.0.0.1:15667/
+[WebServer] [Vite license] (node:61999) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite license] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [Vite license] (node:62000) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite license] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [Vite license]
+[WebServer] [Vite license]   VITE v6.4.3   e2e   ready in 1035 ms
+[WebServer] [Vite license]
+[WebServer] [Vite license]   ➜  Local:   http://127.0.0.1:15668/
+[WebServer] [Vite admin] (node:62010) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite admin] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [Vite admin] (node:62012) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite admin] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [Vite admin]
+[WebServer] [Vite admin]   VITE v6.4.3  ready in 1109 ms
+[WebServer] [Vite admin]
+[WebServer] [Vite admin]   ➜  Local:   http://127.0.0.1:15666/admin/
+[WebServer] [Vite admin]   ➜  Vben Admin Docs: https://doc.vben.pro
+
+Running 2 tests using 1 worker
+
+(node:62025) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [master-auth] › e2e/m3-publish.spec.ts:137:1 › M3-03 real outbox publication displays loading empty error failed and applied states (0ms)
+(node:62032) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 [master-auth] › e2e/m3-publish.spec.ts:242:1 › M3-03 publication permissions preserve management and customer isolation (0ms)
+[WebServer] [master api] time=2026-10-21T14:39:22.829+08:00 level=INFO msg="[sse] server stopping..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5s25bbhuv20mpujrg service.version=1.0.0 ts=2026-10-21T14:39:22+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master api] time=2026-10-21T14:39:22.829+08:00 level=INFO msg="[sse] server stopped." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5s25bbhuv20mpujrg service.version=1.0.0 ts=2026-10-21T14:39:22+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master HTTPS api] time=2026-10-21T14:39:22.829+08:00 level=INFO msg="[sse] server stopping..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5s3dbbhuv444d07bg service.version=1.0.0 ts=2026-10-21T14:39:22+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master HTTPS api] time=2026-10-21T14:39:22.829+08:00 level=INFO msg="[sse] server stopped." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5s3dbbhuv444d07bg service.version=1.0.0 ts=2026-10-21T14:39:22+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:39:22.832+08:00 level=INFO msg="[asynq] asynq server stopping..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5s4tbbhuv47c4upn0 service.version=1.0.0 ts=2026-10-21T14:39:22+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] asynq: pid=61981 2026/10/21 06:39:22.832607 INFO: Scheduler shutting down
+[WebServer] [master task] time=2026-10-21T14:39:22.832+08:00 level=INFO msg="[asynq] Stopping processor" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5s4tbbhuv47c4upn0 service.version=1.0.0 ts=2026-10-21T14:39:22+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [license task] asynq: pid=61982 2026/10/21 06:39:22.832359 INFO: Scheduler shutting down
+[WebServer] [license api] time=2026-10-21T14:39:22.831+08:00 level=INFO msg="[HTTP] server stopping" service.id=license-service service.instance=cdn-go-license-service-1.0.0@ifangyangdeMac-mini.local@dbc5s35bbhuv43l8l0u0 service.version=1.0.0 ts=2026-10-21T14:39:22+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master domain API] time=2026-10-21T14:39:22.831+08:00 level=INFO msg="[sse] server stopping..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5s4dbbhuv45hq6aq0 service.version=1.0.0 ts=2026-10-21T14:39:22+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master domain API] time=2026-10-21T14:39:22.831+08:00 level=INFO msg="[sse] server stopped." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5s4dbbhuv45hq6aq0 service.version=1.0.0 ts=2026-10-21T14:39:22+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] asynq: pid=61981 2026/10/21 06:39:22.838597 INFO: Scheduler stopped
+[WebServer] [master task] time=2026-10-21T14:39:22.838+08:00 level=INFO msg="[asynq] asynq scheduler stopped" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5s4tbbhuv47c4upn0 service.version=1.0.0 ts=2026-10-21T14:39:22+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:39:22.838+08:00 level=INFO msg="[asynq] asynq server gracefully shutting down..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5s4tbbhuv47c4upn0 service.version=1.0.0 ts=2026-10-21T14:39:22+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:39:22.838+08:00 level=INFO msg="[asynq] Starting graceful shutdown" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5s4tbbhuv47c4upn0 service.version=1.0.0 ts=2026-10-21T14:39:22+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [license task] asynq: pid=61982 2026/10/21 06:39:22.841546 INFO: Scheduler stopped
+[WebServer] [license task] asynq: pid=61982 2026/10/21 06:39:22.841554 INFO: Starting graceful shutdown
+[WebServer] [master task] time=2026-10-21T14:39:23.032+08:00 level=INFO msg="[asynq] Processor stopped" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5s4tbbhuv47c4upn0 service.version=1.0.0 ts=2026-10-21T14:39:23+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:39:23.032+08:00 level=INFO msg="[asynq] Waiting for all workers to finish..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5s4tbbhuv47c4upn0 service.version=1.0.0 ts=2026-10-21T14:39:23+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:39:23.032+08:00 level=INFO msg="[asynq] All workers have finished" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5s4tbbhuv47c4upn0 service.version=1.0.0 ts=2026-10-21T14:39:23+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:39:23.036+08:00 level=INFO msg="[asynq] Exiting" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5s4tbbhuv47c4upn0 service.version=1.0.0 ts=2026-10-21T14:39:23+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:39:23.036+08:00 level=INFO msg="[asynq] asynq server gracefully stopped" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5s4tbbhuv47c4upn0 service.version=1.0.0 ts=2026-10-21T14:39:23+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:39:23.036+08:00 level=INFO msg="[asynq] asynq server stopped successfully" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5s4tbbhuv47c4upn0 service.version=1.0.0 ts=2026-10-21T14:39:23+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [license task] asynq: pid=61982 2026/10/21 06:39:23.040142 INFO: Waiting for all workers to finish...
+[WebServer] [license task] asynq: pid=61982 2026/10/21 06:39:23.040166 INFO: All workers have finished
+[WebServer] [license task] asynq: pid=61982 2026/10/21 06:39:23.042350 INFO: Exiting
+[WebServer] E2E: retained PostgreSQL/Redis and private reuse state: /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-03-final/cdn-go-e2e-2014276662
+
+
+  1) [master-auth] › e2e/m3-publish.spec.ts:137:1 › M3-03 real outbox publication displays loading empty error failed and applied states
+
+    Error: browserType.launch: Target page, context or browser has been closed
+    Browser logs:
+
+    <launching> /Users/ifangyang/Library/Caches/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --ignore-certificate-errors-spki-list=h2xDEZQ0EiVulmTfHANSLfxvt4UO0MjZKBH0aGclo8Y= --host-resolver-rules=MAP *.cdn.test 127.0.0.1 --user-data-dir=/var/folders/89/c78tc1k510g6nq0l7fhh13_h0000gn/T/playwright_chromiumdev_profile-PxmLHq --remote-debugging-pipe --no-startup-window
+    <launched> pid=62026
+    [pid=62026][err] [1021/143922.125306:ERROR:base/power_monitor/thermal_state_observer_mac.mm:140] ThermalStateObserverMac unable to register to power notifications. Result: 9
+    [pid=62026][err] [1021/143922.139784:ERROR:net/dns/dns_config_service_posix.cc:138] DNS config watch failed to start.
+    [pid=62026][err] [1021/143922.147938:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.62026: Permission denied (1100)
+    Call log:
+      - <launching> /Users/ifangyang/Library/Caches/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --ignore-certificate-errors-spki-list=h2xDEZQ0EiVulmTfHANSLfxvt4UO0MjZKBH0aGclo8Y= --host-resolver-rules=MAP *.cdn.test 127.0.0.1 --user-data-dir=/var/folders/89/c78tc1k510g6nq0l7fhh13_h0000gn/T/playwright_chromiumdev_profile-PxmLHq --remote-debugging-pipe --no-startup-window
+      - <launched> pid=62026
+      - [pid=62026][err] [1021/143922.125306:ERROR:base/power_monitor/thermal_state_observer_mac.mm:140] ThermalStateObserverMac unable to register to power notifications. Result: 9
+      - [pid=62026][err] [1021/143922.139784:ERROR:net/dns/dns_config_service_posix.cc:138] DNS config watch failed to start.
+      - [pid=62026][err] [1021/143922.147938:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.62026: Permission denied (1100)
+      - [pid=62026] <gracefully close start>
+      - [pid=62026] <kill>
+      - [pid=62026] <will force kill>
+      - [pid=62026] exception while trying to kill process: Error: kill EPERM
+      - [pid=62026] <process did exit: exitCode=null, signal=SIGTRAP>
+      - [pid=62026] starting temporary directories cleanup
+      - [pid=62026] finished temporary directories cleanup
+      - [pid=62026] <gracefully close end>
+
+
+    Error Context: .cache/m0-02/results/m3-publish-M3-03-real-outb-d9c22-r-failed-and-applied-states-master-auth/error-context.md
+
+  2) [master-auth] › e2e/m3-publish.spec.ts:242:1 › M3-03 publication permissions preserve management and customer isolation
+
+    Error: browserType.launch: Target page, context or browser has been closed
+    Browser logs:
+
+    <launching> /Users/ifangyang/Library/Caches/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --ignore-certificate-errors-spki-list=h2xDEZQ0EiVulmTfHANSLfxvt4UO0MjZKBH0aGclo8Y= --host-resolver-rules=MAP *.cdn.test 127.0.0.1 --user-data-dir=/var/folders/89/c78tc1k510g6nq0l7fhh13_h0000gn/T/playwright_chromiumdev_profile-IsaENs --remote-debugging-pipe --no-startup-window
+    <launched> pid=62033
+    [pid=62033][err] [1021/143922.619277:ERROR:base/power_monitor/thermal_state_observer_mac.mm:140] ThermalStateObserverMac unable to register to power notifications. Result: 9
+    [pid=62033][err] [1021/143922.620530:ERROR:net/dns/dns_config_service_posix.cc:138] DNS config watch failed to start.
+    [pid=62033][err] [1021/143922.621022:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.62033: Permission denied (1100)
+    Call log:
+      - <launching> /Users/ifangyang/Library/Caches/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --ignore-certificate-errors-spki-list=h2xDEZQ0EiVulmTfHANSLfxvt4UO0MjZKBH0aGclo8Y= --host-resolver-rules=MAP *.cdn.test 127.0.0.1 --user-data-dir=/var/folders/89/c78tc1k510g6nq0l7fhh13_h0000gn/T/playwright_chromiumdev_profile-IsaENs --remote-debugging-pipe --no-startup-window
+      - <launched> pid=62033
+      - [pid=62033][err] [1021/143922.619277:ERROR:base/power_monitor/thermal_state_observer_mac.mm:140] ThermalStateObserverMac unable to register to power notifications. Result: 9
+      - [pid=62033][err] [1021/143922.620530:ERROR:net/dns/dns_config_service_posix.cc:138] DNS config watch failed to start.
+      - [pid=62033][err] [1021/143922.621022:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.62033: Permission denied (1100)
+      - [pid=62033] <gracefully close start>
+      - [pid=62033] <kill>
+      - [pid=62033] <will force kill>
+      - [pid=62033] exception while trying to kill process: Error: kill EPERM
+      - [pid=62033] <process did exit: exitCode=null, signal=SIGTRAP>
+      - [pid=62033] starting temporary directories cleanup
+      - [pid=62033] finished temporary directories cleanup
+      - [pid=62033] <gracefully close end>
+
+
+    Error Context: .cache/m0-02/results/m3-publish-M3-03-publicati-5623b-ment-and-customer-isolation-master-auth/error-context.md
+
+  2 failed
+    [master-auth] › e2e/m3-publish.spec.ts:137:1 › M3-03 real outbox publication displays loading empty error failed and applied states
+    [master-auth] › e2e/m3-publish.spec.ts:242:1 › M3-03 publication permissions preserve management and customer isolation
+
+browser-unconfined.log
+[WebServer] (node:62304) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] $ cross-env NODE_OPTIONS=--max-old-space-size=8192 turbo build
+[WebServer] • turbo 2.10.12
+[WebServer] (node:62411) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] $ cross-env NODE_OPTIONS=--max-old-space-size=8192 turbo build
+[WebServer] • turbo 2.10.12
+[WebServer] [master api] [2026-10-21T14:41:40+08:00] CdnGo AdminService (pid:62539@ifangyangdeMac-mini.local)
+[WebServer] [master api]   Version: 1.0.0
+[WebServer] [master api]   AppId: admin-service
+[WebServer] [master api]   InstanceId: cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5t95bbhuv8iuob1cg
+[WebServer] [master api] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [master api] time=2026-10-21T14:41:42.426+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5t95bbhuv8iuob1cg service.version=1.0.0 ts=2026-10-21T14:41:42+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.AuthenticationService/Login args="[security request omitted]" code=200 reason="" stack="" latency=0.098207875
+[WebServer] [license api] [2026-10-21T14:41:44+08:00] CdnGo LicenseService (pid:62543@ifangyangdeMac-mini.local)
+[WebServer] [license api]   Version: 1.0.0
+[WebServer] [license api]   AppId: license-service
+[WebServer] [license api]   InstanceId: cdn-go-license-service-1.0.0@ifangyangdeMac-mini.local@dbc5ta5bbhuv8jv3oqdg
+[WebServer] [license api] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [license api] time=2026-10-21T14:41:45.357+08:00 level=INFO msg="[HTTP] server listening on: 127.0.0.1:7790" service.id=license-service service.instance=cdn-go-license-service-1.0.0@ifangyangdeMac-mini.local@dbc5ta5bbhuv8jv3oqdg service.version=1.0.0 ts=2026-10-21T14:41:45+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master HTTPS api] [2026-10-21T14:41:46+08:00] CdnGo AdminService (pid:62547@ifangyangdeMac-mini.local)
+[WebServer] [master HTTPS api]   Version: 1.0.0
+[WebServer] [master HTTPS api]   AppId: admin-service
+[WebServer] [master HTTPS api]   InstanceId: cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug
+[WebServer] [master HTTPS api] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [master domain API] [2026-10-21T14:41:48+08:00] CdnGo AdminService (pid:62549@ifangyangdeMac-mini.local)
+[WebServer] [master domain API]   Version: 1.0.0
+[WebServer] [master domain API]   AppId: admin-service
+[WebServer] [master domain API]   InstanceId: cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5tb5bbhuv8l9gcblg
+[WebServer] [master domain API] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [Vite user] (node:62556) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite user] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [Vite user] (node:62557) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite user] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [license task] [2026-10-21T14:41:50+08:00] CdnGo LicenseService (pid:62552@ifangyangdeMac-mini.local)
+[WebServer] [license task]   Version: 1.0.0
+[WebServer] [license task]   AppId: license-service
+[WebServer] [license task]   InstanceId: cdn-go-license-service-1.0.0@ifangyangdeMac-mini.local@dbc5tblbbhuv8m7gtkhg
+[WebServer] [license task] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [master task] [2026-10-21T14:41:50+08:00] CdnGo AdminService (pid:62551@ifangyangdeMac-mini.local)
+[WebServer] [master task]   Version: 1.0.0
+[WebServer] [master task]   AppId: admin-service
+[WebServer] [master task]   InstanceId: cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5tblbbhuv8lsbdid0
+[WebServer] [master task] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [license task] asynq: pid=62552 2026/10/21 06:41:50.092967 INFO: Starting processing
+[WebServer] [license task] asynq: pid=62552 2026/10/21 06:41:50.093044 INFO: Scheduler starting
+[WebServer] [license task] asynq: pid=62552 2026/10/21 06:41:50.093047 INFO: Scheduler timezone is set to UTC
+[WebServer] [master task] DEBUG msg=[asynq] [cdn:license:check]  registered an entry: id="29b1817d-d59b-416b-8329-50b104e2b831"
+[WebServer] [master task] DEBUG msg=[asynq] [cdn:system:dispatch]  registered an entry: id="5a76d3c5-ede5-4b10-bdf4-85725fa5d1f0"
+[WebServer] [master task] DEBUG msg=[asynq] [cdn:mail:dispatch]  registered an entry: id="d404861e-6700-4978-a362-ab86befd0a20"
+[WebServer] [master task] DEBUG msg=[asynq] [audit_log_archive]  registered an entry: id="fb8683b1-d3c2-47ac-998e-560df136491f"
+[WebServer] [master task] DEBUG msg=[asynq] [notification_delivery_sweep]  registered an entry: id="2752b20e-90c1-43f8-b4cb-19bc9c16a845"
+[WebServer] [master task] DEBUG msg=[asynq] [idempotency_cleanup]  registered an entry: id="c92d1b88-3cb8-4b4b-9d10-31c14e96b1c9"
+[WebServer] [master task] asynq: pid=62551 2026/10/21 06:41:50.107440 INFO: Scheduler starting
+[WebServer] [master task] asynq: pid=62551 2026/10/21 06:41:50.107445 INFO: Scheduler timezone is set to Asia/Shanghai
+[WebServer] [master task] time=2026-10-21T14:41:50.107+08:00 level=INFO msg="[asynq] asynq server started" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5tblbbhuv8lsbdid0 service.version=1.0.0 ts=2026-10-21T14:41:50+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:41:50.107+08:00 level=INFO msg="[asynq] Starting processing" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5tblbbhuv8lsbdid0 service.version=1.0.0 ts=2026-10-21T14:41:50+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:41:50.107+08:00 level=INFO msg="[asynq] Send signal TSTP to stop processing new tasks" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5tblbbhuv8lsbdid0 service.version=1.0.0 ts=2026-10-21T14:41:50+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:41:50.107+08:00 level=INFO msg="[asynq] Send signal TERM or INT to terminate the process" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5tblbbhuv8lsbdid0 service.version=1.0.0 ts=2026-10-21T14:41:50+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [Vite user]
+[WebServer] [Vite user]   VITE v6.4.3   e2e   ready in 1734 ms
+[WebServer] [Vite user]
+[WebServer] [Vite user]   ➜  Local:   http://127.0.0.1:15667/
+[WebServer] [Vite license] (node:62566) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite license] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [Vite license] (node:62567) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite license] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [Vite license]
+[WebServer] [Vite license]   VITE v6.4.3   e2e   ready in 935 ms
+[WebServer] [Vite license]
+[WebServer] [Vite license]   ➜  Local:   http://127.0.0.1:15668/
+[WebServer] [Vite admin] (node:62576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite admin] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [Vite admin] (node:62578) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite admin] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [Vite admin]
+[WebServer] [Vite admin]   VITE v6.4.3  ready in 982 ms
+[WebServer] [Vite admin]
+[WebServer] [Vite admin]   ➜  Local:   http://127.0.0.1:15666/admin/
+[WebServer] [Vite admin]   ➜  Vben Admin Docs: https://doc.vben.pro
+
+Running 2 tests using 1 worker
+
+(node:62589) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [master HTTPS api] time=2026-10-21T14:41:57.481+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:41:57+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.AuthenticationService/Login args="[security request omitted]" code=200 reason="" stack="" latency=0.100559833
+[WebServer] [master HTTPS api] time=2026-10-21T14:41:57.520+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:41:57+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.AdminPortalService/GetMyPermissionCode args="" code=200 reason="" stack="" latency=0.03633
+[WebServer] [master HTTPS api] time=2026-10-21T14:41:57.522+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:41:57+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.UserProfileService/GetUser args="" code=200 reason="" stack="" latency=0.038372542
+[WebServer] [master HTTPS api] time=2026-10-21T14:41:57.530+08:00 level=INFO msg="subscriber [1] connected" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:41:57+08:00 caller=logger@v0.1.3/adapter.go:120 module=internal-message/service/admin-service
+[WebServer] [master HTTPS api] time=2026-10-21T14:41:57.546+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:41:57+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.DictTypeService/List args="no_paging:true order_by:\"[\\\"-created_at\\\"]\"" code=200 reason="" stack="" latency=0.020693166
+[WebServer] [master HTTPS api] time=2026-10-21T14:41:57.566+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:41:57+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.DictEntryService/List args="no_paging:true order_by:\"[\\\"-created_at\\\"]\"" code=200 reason="" stack="" latency=0.018559
+[WebServer] [master HTTPS api] time=2026-10-21T14:41:57.648+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:41:57+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.InternalMessageRecipientService/ListUserInbox args="page:1 page_size:5 query:\"{\\\"recipient_user_id\\\":\\\"1\\\"}\" order_by:\"[\\\"-created_at\\\"]\"" code=200 reason="" stack="" latency=0.023871916
+[WebServer] [master HTTPS api] time=2026-10-21T14:41:57.652+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:41:57+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.admin.service.v1.MasterLicenseService/Get args="" code=200 reason="" stack="" latency=0.027619416
+[WebServer] [master HTTPS api] time=2026-10-21T14:41:57.676+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:41:57+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.admin.service.v1.CdnAdminPortalService/GetOverview args="" code=200 reason="" stack="" latency=0.051323834
+[WebServer] [master HTTPS api] time=2026-10-21T14:41:58.014+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:41:58+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.admin.service.v1.NodeService/List args="page:1 page_size:20 order_by:\"[\\\"sort\\\",\\\"id\\\"]\"" code=200 reason="" stack="" latency=0.030969541
+  ✘  1 [master-auth] › e2e/m3-publish.spec.ts:137:1 › M3-03 real outbox publication displays loading empty error failed and applied states (17.3s)
+(node:62742) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [master HTTPS api] time=2026-10-21T14:42:14.804+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:42:14+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.AuthenticationService/Login args="[security request omitted]" code=200 reason="" stack="" latency=0.089461792
+[WebServer] [master HTTPS api] time=2026-10-21T14:42:14.833+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:42:14+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.UserProfileService/GetUser args="" code=200 reason="" stack="" latency=0.027011
+[WebServer] [master HTTPS api] time=2026-10-21T14:42:14.834+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:42:14+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.AdminPortalService/GetMyPermissionCode args="" code=200 reason="" stack="" latency=0.028612375
+[WebServer] [master HTTPS api] time=2026-10-21T14:42:14.841+08:00 level=INFO msg="subscriber [13] connected" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:42:14+08:00 caller=logger@v0.1.3/adapter.go:120 module=internal-message/service/admin-service
+[WebServer] [master HTTPS api] time=2026-10-21T14:42:14.855+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:42:14+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.DictTypeService/List args="no_paging:true order_by:\"[\\\"-created_at\\\"]\"" code=200 reason="" stack="" latency=0.018328084
+[WebServer] [master HTTPS api] time=2026-10-21T14:42:14.874+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:42:14+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.DictEntryService/List args="no_paging:true order_by:\"[\\\"-created_at\\\"]\"" code=200 reason="" stack="" latency=0.017630291
+[WebServer] [master HTTPS api] time=2026-10-21T14:42:14.951+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:42:14+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.admin.service.v1.MasterLicenseService/Get args="" code=200 reason="" stack="" latency=0.033662583
+[WebServer] [master HTTPS api] time=2026-10-21T14:42:14.964+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:42:14+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.admin.service.v1.CdnAdminPortalService/GetOverview args="" code=200 reason="" stack="" latency=0.046841875
+[WebServer] [master HTTPS api] time=2026-10-21T14:42:15.102+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:42:15+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.admin.service.v1.NodeService/List args="page:1 page_size:20 order_by:\"[\\\"sort\\\",\\\"id\\\"]\"" code=200 reason="" stack="" latency=0.027873958
+[WebServer] [master HTTPS api] time=2026-10-21T14:42:16.060+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.admin.service.v1.ConfigPublishService/Get args=node_id:9007199254742093 code=200 reason="" stack="" latency=0.028545083
+[WebServer] [master HTTPS api] time=2026-10-21T14:42:16.113+08:00 level=ERROR msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:130 kind=server component=http operation=/cdn.admin.service.v1.ConfigPublishService/Retry args=node_id:9007199254742093 code=403 reason=FORBIDDEN stack="error: code = 403 reason = FORBIDDEN message = unauthorized access metadata = map[] cause = <nil>" latency=0.019341375
+[WebServer] [master HTTPS api] time=2026-10-21T14:42:16.352+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.AuthenticationService/Login args="[security request omitted]" code=200 reason="" stack="" latency=0.079570958
+[WebServer] [master HTTPS api] time=2026-10-21T14:42:16.379+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.UserProfileService/GetUser args="" code=200 reason="" stack="" latency=0.024941542
+[WebServer] [master HTTPS api] time=2026-10-21T14:42:16.380+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.AdminPortalService/GetMyPermissionCode args="" code=200 reason="" stack="" latency=0.026384959
+[WebServer] [master HTTPS api] time=2026-10-21T14:42:16.386+08:00 level=INFO msg="subscriber [12] connected" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:120 module=internal-message/service/admin-service
+[WebServer] [master HTTPS api] time=2026-10-21T14:42:16.399+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.DictTypeService/List args="no_paging:true order_by:\"[\\\"-created_at\\\"]\"" code=200 reason="" stack="" latency=0.017342458
+[WebServer] [master HTTPS api] time=2026-10-21T14:42:16.416+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.DictEntryService/List args="no_paging:true order_by:\"[\\\"-created_at\\\"]\"" code=200 reason="" stack="" latency=0.016349667
+[WebServer] [master HTTPS api] time=2026-10-21T14:42:16.461+08:00 level=ERROR msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:130 kind=server component=http operation=/cdn.admin.service.v1.ConfigPublishService/Get args=node_id:9007199254742093 code=403 reason=FORBIDDEN stack="error: code = 403 reason = FORBIDDEN message = unauthorized access metadata = map[] cause = <nil>" latency=0.019419708
+[WebServer] [master HTTPS api] time=2026-10-21T14:42:16.465+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.admin.service.v1.MasterLicenseService/Get args="" code=200 reason="" stack="" latency=0.028604209
+[WebServer] [master HTTPS api] time=2026-10-21T14:42:16.479+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.admin.service.v1.CdnAdminPortalService/GetOverview args="" code=200 reason="" stack="" latency=0.042510875
+[WebServer] [master HTTPS api] time=2026-10-21T14:42:16.781+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.user.service.v1.UserAuthService/Login args="[security request omitted]" code=200 reason="" stack="" latency=0.11142875
+[WebServer] [master HTTPS api] time=2026-10-21T14:42:16.812+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.user.service.v1.LicenseModeService/Mode args="" code=200 reason="" stack="" latency=0.026714875
+[WebServer] [master HTTPS api] time=2026-10-21T14:42:16.815+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.user.service.v1.UserPortalService/GetNavigation args="" code=200 reason="" stack="" latency=0.029528875
+[WebServer] [master HTTPS api] time=2026-10-21T14:42:16.838+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.user.service.v1.UserAccountService/MfaStatus args="[security request omitted]" code=200 reason="" stack="" latency=0.017756
+  ✓  2 [master-auth] › e2e/m3-publish.spec.ts:242:1 › M3-03 publication permissions preserve management and customer isolation (2.8s)
+[WebServer] [master HTTPS api] time=2026-10-21T14:42:16.893+08:00 level=INFO msg="[sse] server stopping..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master HTTPS api] time=2026-10-21T14:42:16.893+08:00 level=INFO msg="[sse] server stopped." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5talbbhuv8kurocug service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [license api] time=2026-10-21T14:42:16.891+08:00 level=INFO msg="[HTTP] server stopping" service.id=license-service service.instance=cdn-go-license-service-1.0.0@ifangyangdeMac-mini.local@dbc5ta5bbhuv8jv3oqdg service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master api] time=2026-10-21T14:42:16.891+08:00 level=INFO msg="[sse] server stopping..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5t95bbhuv8iuob1cg service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master api] time=2026-10-21T14:42:16.891+08:00 level=INFO msg="[sse] server stopped." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5t95bbhuv8iuob1cg service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [license task] asynq: pid=62552 2026/10/21 06:42:16.894707 INFO: Scheduler shutting down
+[WebServer] [master domain API] time=2026-10-21T14:42:16.894+08:00 level=INFO msg="[sse] server stopping..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5tb5bbhuv8l9gcblg service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master domain API] time=2026-10-21T14:42:16.894+08:00 level=INFO msg="[sse] server stopped." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5tb5bbhuv8l9gcblg service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:42:16.896+08:00 level=INFO msg="[asynq] asynq server stopping..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5tblbbhuv8lsbdid0 service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] asynq: pid=62551 2026/10/21 06:42:16.896161 INFO: Scheduler shutting down
+[WebServer] [master task] time=2026-10-21T14:42:16.896+08:00 level=INFO msg="[asynq] Stopping processor" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5tblbbhuv8lsbdid0 service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] asynq: pid=62551 2026/10/21 06:42:16.897799 INFO: Scheduler stopped
+[WebServer] [master task] time=2026-10-21T14:42:16.897+08:00 level=INFO msg="[asynq] asynq scheduler stopped" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5tblbbhuv8lsbdid0 service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:42:16.897+08:00 level=INFO msg="[asynq] asynq server gracefully shutting down..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5tblbbhuv8lsbdid0 service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:42:16.897+08:00 level=INFO msg="[asynq] Starting graceful shutdown" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5tblbbhuv8lsbdid0 service.version=1.0.0 ts=2026-10-21T14:42:16+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [license task] asynq: pid=62552 2026/10/21 06:42:16.898864 INFO: Scheduler stopped
+[WebServer] [license task] asynq: pid=62552 2026/10/21 06:42:16.898873 INFO: Starting graceful shutdown
+[WebServer] [master task] time=2026-10-21T14:42:17.797+08:00 level=INFO msg="[asynq] Processor stopped" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5tblbbhuv8lsbdid0 service.version=1.0.0 ts=2026-10-21T14:42:17+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:42:17.797+08:00 level=INFO msg="[asynq] Waiting for all workers to finish..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5tblbbhuv8lsbdid0 service.version=1.0.0 ts=2026-10-21T14:42:17+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:42:17.797+08:00 level=INFO msg="[asynq] All workers have finished" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5tblbbhuv8lsbdid0 service.version=1.0.0 ts=2026-10-21T14:42:17+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:42:17.799+08:00 level=INFO msg="[asynq] Exiting" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5tblbbhuv8lsbdid0 service.version=1.0.0 ts=2026-10-21T14:42:17+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:42:17.799+08:00 level=INFO msg="[asynq] asynq server gracefully stopped" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5tblbbhuv8lsbdid0 service.version=1.0.0 ts=2026-10-21T14:42:17+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:42:17.799+08:00 level=INFO msg="[asynq] asynq server stopped successfully" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5tblbbhuv8lsbdid0 service.version=1.0.0 ts=2026-10-21T14:42:17+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [license task] asynq: pid=62552 2026/10/21 06:42:17.858947 INFO: Waiting for all workers to finish...
+[WebServer] [license task] asynq: pid=62552 2026/10/21 06:42:17.858960 INFO: All workers have finished
+[WebServer] [license task] asynq: pid=62552 2026/10/21 06:42:17.860263 INFO: Exiting
+[WebServer] E2E: retained PostgreSQL/Redis and private reuse state: /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-03-final/cdn-go-e2e-32923544
+
+
+  1) [master-auth] › e2e/m3-publish.spec.ts:137:1 › M3-03 real outbox publication displays loading empty error failed and applied states
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('publish-loading').locator('.ant-spin-spinning')
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('publish-loading').locator('.ant-spin-spinning') with timeout 15000ms
+      - waiting for getByTestId('publish-loading').locator('.ant-spin-spinning')
+
+
+      161 |   await expect(
+      162 |     page.getByTestId('publish-loading').locator('.ant-spin-spinning'),
+    > 163 |   ).toBeVisible();
+          |     ^
+      164 |   release();
+      165 |   await page.unroute(`**/nodes/${nodeId}/publication`);
+      166 |   await expect(page.getByTestId('publish-empty')).toBeVisible();
+        at /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/e2e/m3-publish.spec.ts:163:5
+
+    Error Context: .cache/m0-02/results/m3-publish-M3-03-real-outb-d9c22-r-failed-and-applied-states-master-auth/error-context.md
+
+  1 failed
+    [master-auth] › e2e/m3-publish.spec.ts:137:1 › M3-03 real outbox publication displays loading empty error failed and applied states
+  1 passed (1.0m)
+
+browser-final.log
+[WebServer] (node:63008) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] $ cross-env NODE_OPTIONS=--max-old-space-size=8192 turbo build
+[WebServer] • turbo 2.10.12
+[WebServer] (node:63196) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] $ cross-env NODE_OPTIONS=--max-old-space-size=8192 turbo build
+[WebServer] • turbo 2.10.12
+[WebServer] [master api] [2026-10-21T14:46:50+08:00] CdnGo AdminService (pid:63408@ifangyangdeMac-mini.local)
+[WebServer] [master api]   Version: 1.0.0
+[WebServer] [master api]   AppId: admin-service
+[WebServer] [master api]   InstanceId: cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vmlbbhuvfc2hc30g
+[WebServer] [master api] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [master api] time=2026-10-21T14:46:52.223+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vmlbbhuvfc2hc30g service.version=1.0.0 ts=2026-10-21T14:46:52+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.AuthenticationService/Login args="[security request omitted]" code=200 reason="" stack="" latency=0.087364583
+[WebServer] [license api] [2026-10-21T14:46:54+08:00] CdnGo LicenseService (pid:63414@ifangyangdeMac-mini.local)
+[WebServer] [license api]   Version: 1.0.0
+[WebServer] [license api]   AppId: license-service
+[WebServer] [license api]   InstanceId: cdn-go-license-service-1.0.0@ifangyangdeMac-mini.local@dbc5vnlbbhuvfdi1ib4g
+[WebServer] [license api] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [license api] time=2026-10-21T14:46:55.065+08:00 level=INFO msg="[HTTP] server listening on: 127.0.0.1:7790" service.id=license-service service.instance=cdn-go-license-service-1.0.0@ifangyangdeMac-mini.local@dbc5vnlbbhuvfdi1ib4g service.version=1.0.0 ts=2026-10-21T14:46:55+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master HTTPS api] [2026-10-21T14:46:55+08:00] CdnGo AdminService (pid:63418@ifangyangdeMac-mini.local)
+[WebServer] [master HTTPS api]   Version: 1.0.0
+[WebServer] [master HTTPS api]   AppId: admin-service
+[WebServer] [master HTTPS api]   InstanceId: cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0
+[WebServer] [master HTTPS api] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [master domain API] [2026-10-21T14:46:57+08:00] CdnGo AdminService (pid:63420@ifangyangdeMac-mini.local)
+[WebServer] [master domain API]   Version: 1.0.0
+[WebServer] [master domain API]   AppId: admin-service
+[WebServer] [master domain API]   InstanceId: cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vodbbhuvff15960g
+[WebServer] [master domain API] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [Vite user] (node:63427) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite user] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [Vite user] (node:63428) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite user] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [license task] [2026-10-21T14:46:59+08:00] CdnGo LicenseService (pid:63423@ifangyangdeMac-mini.local)
+[WebServer] [license task]   Version: 1.0.0
+[WebServer] [license task]   AppId: license-service
+[WebServer] [license task]   InstanceId: cdn-go-license-service-1.0.0@ifangyangdeMac-mini.local@dbc5votbbhuvffoulp0g
+[WebServer] [license task] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [master task] [2026-10-21T14:46:59+08:00] CdnGo AdminService (pid:63422@ifangyangdeMac-mini.local)
+[WebServer] [master task]   Version: 1.0.0
+[WebServer] [master task]   AppId: admin-service
+[WebServer] [master task]   InstanceId: cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5votbbhuvfflbgdmg
+[WebServer] [master task] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [license task] asynq: pid=63423 2026/10/21 06:46:59.830594 INFO: Starting processing
+[WebServer] [license task] asynq: pid=63423 2026/10/21 06:46:59.830703 INFO: Scheduler starting
+[WebServer] [license task] asynq: pid=63423 2026/10/21 06:46:59.830708 INFO: Scheduler timezone is set to UTC
+[WebServer] [master task] DEBUG msg=[asynq] [cdn:license:check]  registered an entry: id="e37d2b70-01d2-4703-9095-da2ff346f1d8"
+[WebServer] [master task] DEBUG msg=[asynq] [cdn:system:dispatch]  registered an entry: id="52dc0968-85d1-4b17-b456-0cab6378bda2"
+[WebServer] [master task] DEBUG msg=[asynq] [cdn:mail:dispatch]  registered an entry: id="033ae26f-1321-4976-aeb8-9b5cd139fdd8"
+[WebServer] [master task] DEBUG msg=[asynq] [audit_log_archive]  registered an entry: id="23ccdb4c-924a-42fc-8591-f2600adfb75a"
+[WebServer] [master task] DEBUG msg=[asynq] [notification_delivery_sweep]  registered an entry: id="d5f6713b-431d-43bb-9d25-b070aef4b1b0"
+[WebServer] [master task] DEBUG msg=[asynq] [idempotency_cleanup]  registered an entry: id="6a96d70b-8a04-4b05-a4b6-77b497bd2012"
+[WebServer] [master task] asynq: pid=63422 2026/10/21 06:46:59.846812 INFO: Scheduler starting
+[WebServer] [master task] asynq: pid=63422 2026/10/21 06:46:59.846818 INFO: Scheduler timezone is set to Asia/Shanghai
+[WebServer] [master task] time=2026-10-21T14:46:59.846+08:00 level=INFO msg="[asynq] asynq server started" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5votbbhuvfflbgdmg service.version=1.0.0 ts=2026-10-21T14:46:59+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:46:59.846+08:00 level=INFO msg="[asynq] Starting processing" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5votbbhuvfflbgdmg service.version=1.0.0 ts=2026-10-21T14:46:59+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:46:59.846+08:00 level=INFO msg="[asynq] Send signal TSTP to stop processing new tasks" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5votbbhuvfflbgdmg service.version=1.0.0 ts=2026-10-21T14:46:59+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:46:59.846+08:00 level=INFO msg="[asynq] Send signal TERM or INT to terminate the process" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5votbbhuvfflbgdmg service.version=1.0.0 ts=2026-10-21T14:46:59+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [Vite user]
+[WebServer] [Vite user]   VITE v6.4.3   e2e   ready in 1761 ms
+[WebServer] [Vite user]
+[WebServer] [Vite user]   ➜  Local:   http://127.0.0.1:15667/
+[WebServer] [Vite license] (node:63435) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite license] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [Vite license] (node:63436) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite license] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [Vite license]
+[WebServer] [Vite license]   VITE v6.4.3   e2e   ready in 966 ms
+[WebServer] [Vite license]
+[WebServer] [Vite license]   ➜  Local:   http://127.0.0.1:15668/
+[WebServer] [Vite admin] (node:63443) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite admin] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [Vite admin] (node:63445) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite admin] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [Vite admin]
+[WebServer] [Vite admin]   VITE v6.4.3  ready in 965 ms
+[WebServer] [Vite admin]
+[WebServer] [Vite admin]   ➜  Local:   http://127.0.0.1:15666/admin/
+[WebServer] [Vite admin]   ➜  Vben Admin Docs: https://doc.vben.pro
+
+Running 2 tests using 1 worker
+
+(node:63452) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:06.289+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:06+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.AuthenticationService/Login args="[security request omitted]" code=200 reason="" stack="" latency=0.0949565
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:06.319+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:06+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.UserProfileService/GetUser args="" code=200 reason="" stack="" latency=0.027562458
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:06.330+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:06+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.AdminPortalService/GetMyPermissionCode args="" code=200 reason="" stack="" latency=0.039101208
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:06.338+08:00 level=INFO msg="subscriber [1] connected" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:06+08:00 caller=logger@v0.1.3/adapter.go:120 module=internal-message/service/admin-service
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:06.352+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:06+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.DictTypeService/List args="no_paging:true  order_by:\"[\\\"-created_at\\\"]\"" code=200 reason="" stack="" latency=0.018417042
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:06.377+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:06+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.DictEntryService/List args="no_paging:true  order_by:\"[\\\"-created_at\\\"]\"" code=200 reason="" stack="" latency=0.023258
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:06.461+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:06+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.InternalMessageRecipientService/ListUserInbox args="page:1  page_size:5  query:\"{\\\"recipient_user_id\\\":\\\"1\\\"}\"  order_by:\"[\\\"-created_at\\\"]\"" code=200 reason="" stack="" latency=0.027409583
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:06.465+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:06+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.admin.service.v1.MasterLicenseService/Get args="" code=200 reason="" stack="" latency=0.031221541
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:06.489+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:06+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.admin.service.v1.CdnAdminPortalService/GetOverview args="" code=200 reason="" stack="" latency=0.055341916
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:06.784+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:06+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.admin.service.v1.NodeService/List args="page:1  page_size:20  order_by:\"[\\\"sort\\\",\\\"id\\\"]\"" code=200 reason="" stack="" latency=0.0342735
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:07.566+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:07+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.admin.service.v1.ConfigPublishService/Get args=node_id:9007199254742093 code=200 reason="" stack="" latency=0.025001792
+  ✘  1 [master-auth] › e2e/m3-publish.spec.ts:137:1 › M3-03 real outbox publication displays loading empty error failed and applied states (2.3s)
+(node:63472) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:08.588+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:08+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.AuthenticationService/Login args="[security request omitted]" code=200 reason="" stack="" latency=0.094113334
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:08.613+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:08+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.UserProfileService/GetUser args="" code=200 reason="" stack="" latency=0.023107083
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:08.615+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:08+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.AdminPortalService/GetMyPermissionCode args="" code=200 reason="" stack="" latency=0.025106125
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:08.623+08:00 level=INFO msg="subscriber [13] connected" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:08+08:00 caller=logger@v0.1.3/adapter.go:120 module=internal-message/service/admin-service
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:08.635+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:08+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.DictTypeService/List args="no_paging:true  order_by:\"[\\\"-created_at\\\"]\"" code=200 reason="" stack="" latency=0.016776542
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:08.651+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:08+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.DictEntryService/List args="no_paging:true  order_by:\"[\\\"-created_at\\\"]\"" code=200 reason="" stack="" latency=0.015647
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:08.724+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:08+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.admin.service.v1.MasterLicenseService/Get args="" code=200 reason="" stack="" latency=0.030270584
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:08.737+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:08+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.admin.service.v1.CdnAdminPortalService/GetOverview args="" code=200 reason="" stack="" latency=0.043268834
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:08.840+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:08+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.admin.service.v1.NodeService/List args="page:1  page_size:20  order_by:\"[\\\"sort\\\",\\\"id\\\"]\"" code=200 reason="" stack="" latency=0.02661025
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:09.878+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:09+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.admin.service.v1.ConfigPublishService/Get args=node_id:9007199254742093 code=200 reason="" stack="" latency=0.029877292
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:09.932+08:00 level=ERROR msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:09+08:00 caller=logger@v0.1.3/adapter.go:130 kind=server component=http operation=/cdn.admin.service.v1.ConfigPublishService/Retry args=node_id:9007199254742093 code=403 reason=FORBIDDEN stack="error: code = 403 reason = FORBIDDEN message = unauthorized access metadata = map[] cause = <nil>" latency=0.018946708
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:10.191+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.AuthenticationService/Login args="[security request omitted]" code=200 reason="" stack="" latency=0.080543125
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:10.215+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.UserProfileService/GetUser args="" code=200 reason="" stack="" latency=0.02316225
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:10.217+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.AdminPortalService/GetMyPermissionCode args="" code=200 reason="" stack="" latency=0.025003416
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:10.223+08:00 level=INFO msg="subscriber [12] connected" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120 module=internal-message/service/admin-service
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:10.235+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.DictTypeService/List args="no_paging:true  order_by:\"[\\\"-created_at\\\"]\"" code=200 reason="" stack="" latency=0.016951791
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:10.252+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.DictEntryService/List args="no_paging:true  order_by:\"[\\\"-created_at\\\"]\"" code=200 reason="" stack="" latency=0.015955375
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:10.298+08:00 level=ERROR msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:130 kind=server component=http operation=/cdn.admin.service.v1.ConfigPublishService/Get args=node_id:9007199254742093 code=403 reason=FORBIDDEN stack="error: code = 403 reason = FORBIDDEN message = unauthorized access metadata = map[] cause = <nil>" latency=0.021249792
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:10.301+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.admin.service.v1.MasterLicenseService/Get args="" code=200 reason="" stack="" latency=0.02851925
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:10.311+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.admin.service.v1.CdnAdminPortalService/GetOverview args="" code=200 reason="" stack="" latency=0.039302583
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:10.564+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.user.service.v1.UserAuthService/Login args="[security request omitted]" code=200 reason="" stack="" latency=0.076002834
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:10.592+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.user.service.v1.LicenseModeService/Mode args="" code=200 reason="" stack="" latency=0.024004417
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:10.594+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.user.service.v1.UserPortalService/GetNavigation args="" code=200 reason="" stack="" latency=0.025304416
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:10.618+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.user.service.v1.UserAccountService/MfaStatus args="[security request omitted]" code=200 reason="" stack="" latency=0.01730625
+  ✓  2 [master-auth] › e2e/m3-publish.spec.ts:240:1 › M3-03 publication permissions preserve management and customer isolation (2.8s)
+[WebServer] [license api] time=2026-10-21T14:47:10.678+08:00 level=INFO msg="[HTTP] server stopping" service.id=license-service service.instance=cdn-go-license-service-1.0.0@ifangyangdeMac-mini.local@dbc5vnlbbhuvfdi1ib4g service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:10.678+08:00 level=INFO msg="[sse] server stopping..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master HTTPS api] time=2026-10-21T14:47:10.678+08:00 level=INFO msg="[sse] server stopped." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vntbbhuvfeh9q0k0 service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master domain API] time=2026-10-21T14:47:10.677+08:00 level=INFO msg="[sse] server stopping..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vodbbhuvff15960g service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master domain API] time=2026-10-21T14:47:10.677+08:00 level=INFO msg="[sse] server stopped." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vodbbhuvff15960g service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:47:10.677+08:00 level=INFO msg="[asynq] asynq server stopping..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5votbbhuvfflbgdmg service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] asynq: pid=63422 2026/10/21 06:47:10.677521 INFO: Scheduler shutting down
+[WebServer] [master task] time=2026-10-21T14:47:10.678+08:00 level=INFO msg="[asynq] Stopping processor" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5votbbhuvfflbgdmg service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master api] time=2026-10-21T14:47:10.677+08:00 level=INFO msg="[sse] server stopping..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vmlbbhuvfc2hc30g service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master api] time=2026-10-21T14:47:10.677+08:00 level=INFO msg="[sse] server stopped." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5vmlbbhuvfc2hc30g service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [license task] asynq: pid=63423 2026/10/21 06:47:10.678536 INFO: Scheduler shutting down
+[WebServer] [master task] asynq: pid=63422 2026/10/21 06:47:10.683208 INFO: Scheduler stopped
+[WebServer] [master task] time=2026-10-21T14:47:10.683+08:00 level=INFO msg="[asynq] asynq scheduler stopped" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5votbbhuvfflbgdmg service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:47:10.683+08:00 level=INFO msg="[asynq] asynq server gracefully shutting down..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5votbbhuvfflbgdmg service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:47:10.683+08:00 level=INFO msg="[asynq] Starting graceful shutdown" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5votbbhuvfflbgdmg service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [license task] asynq: pid=63423 2026/10/21 06:47:10.684921 INFO: Scheduler stopped
+[WebServer] [license task] asynq: pid=63423 2026/10/21 06:47:10.684929 INFO: Starting graceful shutdown
+[WebServer] [master task] time=2026-10-21T14:47:10.821+08:00 level=INFO msg="[asynq] Processor stopped" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5votbbhuvfflbgdmg service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:47:10.821+08:00 level=INFO msg="[asynq] Waiting for all workers to finish..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5votbbhuvfflbgdmg service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:47:10.821+08:00 level=INFO msg="[asynq] All workers have finished" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5votbbhuvfflbgdmg service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:47:10.824+08:00 level=INFO msg="[asynq] Exiting" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5votbbhuvfflbgdmg service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:47:10.824+08:00 level=INFO msg="[asynq] asynq server gracefully stopped" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5votbbhuvfflbgdmg service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:47:10.824+08:00 level=INFO msg="[asynq] asynq server stopped successfully" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc5votbbhuvfflbgdmg service.version=1.0.0 ts=2026-10-21T14:47:10+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [license task] asynq: pid=63423 2026/10/21 06:47:11.617050 INFO: Waiting for all workers to finish...
+[WebServer] [license task] asynq: pid=63423 2026/10/21 06:47:11.617077 INFO: All workers have finished
+[WebServer] [license task] asynq: pid=63423 2026/10/21 06:47:11.621640 INFO: Exiting
+[WebServer] E2E: retained PostgreSQL/Redis and private reuse state: /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-03-final/cdn-go-e2e-761632744
+
+
+  1) [master-auth] › e2e/m3-publish.spec.ts:137:1 › M3-03 real outbox publication displays loading empty error failed and applied states
+
+    Error: route.continue: Route is already handled!
+
+      154 |   await page.route(`**/nodes/${nodeId}/publication`, async (route) => {
+      155 |     await held;
+    > 156 |     await route.continue();
+          |                         ^
+      157 |   });
+      158 |   await page
+      159 |     .locator(`[data-testid="node-publication-${nodeId}"]:visible`)
+        at /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/e2e/m3-publish.spec.ts:156:25
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  getByTestId('publish-empty')
+    Expected: visible
+    Received: undefined
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('publish-empty') with timeout 15000ms
+      - waiting for getByTestId('publish-empty')
+      - Protocol error (Runtime.callFunctionOn): Internal server error, session closed.
+
+
+      162 |   release();
+      163 |   await page.unroute(`**/nodes/${nodeId}/publication`);
+    > 164 |   await expect(page.getByTestId('publish-empty')).toBeVisible();
+          |                                                   ^
+      165 |   await expect(page.getByTestId('publish-status')).toHaveText('已保存');
+      166 |   await page.route(`**/nodes/${nodeId}/publication`, (route) =>
+      167 |     route.abort('failed'),
+        at /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/e2e/m3-publish.spec.ts:164:51
+
+    Error Context: .cache/m0-02/results/m3-publish-M3-03-real-outb-d9c22-r-failed-and-applied-states-master-auth/error-context.md
+
+  1 failed
+    [master-auth] › e2e/m3-publish.spec.ts:137:1 › M3-03 real outbox publication displays loading empty error failed and applied states
+  1 passed (1.6m)
+
+browser-publication-pass.log
+[WebServer] (node:63653) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] $ cross-env NODE_OPTIONS=--max-old-space-size=8192 turbo build
+[WebServer] • turbo 2.10.12
+[WebServer] (node:63828) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] $ cross-env NODE_OPTIONS=--max-old-space-size=8192 turbo build
+[WebServer] • turbo 2.10.12
+[WebServer] [master api] [2026-10-21T14:50:04+08:00] CdnGo AdminService (pid:63963@ifangyangdeMac-mini.local)
+[WebServer] [master api]   Version: 1.0.0
+[WebServer] [master api]   AppId: admin-service
+[WebServer] [master api]   InstanceId: cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc6175bbhuvjmsaft40
+[WebServer] [master api] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [master api] time=2026-10-21T14:50:05.681+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc6175bbhuvjmsaft40 service.version=1.0.0 ts=2026-10-21T14:50:05+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.AuthenticationService/Login args="[security request omitted]" code=200 reason="" stack="" latency=0.096350584
+[WebServer] [license api] [2026-10-21T14:50:07+08:00] CdnGo LicenseService (pid:63969@ifangyangdeMac-mini.local)
+[WebServer] [license api]   Version: 1.0.0
+[WebServer] [license api]   AppId: license-service
+[WebServer] [license api]   InstanceId: cdn-go-license-service-1.0.0@ifangyangdeMac-mini.local@dbc617tbbhuvjo8h8f9g
+[WebServer] [license api] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [license api] time=2026-10-21T14:50:08.284+08:00 level=INFO msg="[HTTP] server listening on: 127.0.0.1:7790" service.id=license-service service.instance=cdn-go-license-service-1.0.0@ifangyangdeMac-mini.local@dbc617tbbhuvjo8h8f9g service.version=1.0.0 ts=2026-10-21T14:50:08+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master HTTPS api] [2026-10-21T14:50:09+08:00] CdnGo AdminService (pid:64204@ifangyangdeMac-mini.local)
+[WebServer] [master HTTPS api]   Version: 1.0.0
+[WebServer] [master HTTPS api]   AppId: admin-service
+[WebServer] [master HTTPS api]   InstanceId: cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc618dbbhuvlj7htkdg
+[WebServer] [master HTTPS api] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [master domain API] [2026-10-21T14:50:10+08:00] CdnGo AdminService (pid:64229@ifangyangdeMac-mini.local)
+[WebServer] [master domain API]   Version: 1.0.0
+[WebServer] [master domain API]   AppId: admin-service
+[WebServer] [master domain API]   InstanceId: cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc618lbbhuvlpdaeneg
+[WebServer] [master domain API] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [Vite user] (node:64239) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite user] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [Vite user] (node:64240) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite user] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [license task] [2026-10-21T14:50:14+08:00] CdnGo LicenseService (pid:64233@ifangyangdeMac-mini.local)
+[WebServer] [license task]   Version: 1.0.0
+[WebServer] [license task]   AppId: license-service
+[WebServer] [license task]   InstanceId: cdn-go-license-service-1.0.0@ifangyangdeMac-mini.local@dbc619lbbhuvlqbuto2g
+[WebServer] [license task] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [master task] [2026-10-21T14:50:14+08:00] CdnGo AdminService (pid:64232@ifangyangdeMac-mini.local)
+[WebServer] [master task]   Version: 1.0.0
+[WebServer] [master task]   AppId: admin-service
+[WebServer] [master task]   InstanceId: cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc619lbbhuvlq3mrna0
+[WebServer] [master task] DEBUG msg=config loaded: fixture.yaml format: yaml
+[WebServer] [license task] asynq: pid=64233 2026/10/21 06:50:14.509475 INFO: Starting processing
+[WebServer] [license task] asynq: pid=64233 2026/10/21 06:50:14.509585 INFO: Scheduler starting
+[WebServer] [license task] asynq: pid=64233 2026/10/21 06:50:14.509591 INFO: Scheduler timezone is set to UTC
+[WebServer] [master task] DEBUG msg=[asynq] [cdn:license:check]  registered an entry: id="2d353fb1-c3fa-42b4-9d5b-d156f9a15ad9"
+[WebServer] [master task] DEBUG msg=[asynq] [cdn:system:dispatch]  registered an entry: id="82ba4ccc-1951-48c6-82b2-01e96fcf1f1c"
+[WebServer] [master task] DEBUG msg=[asynq] [cdn:mail:dispatch]  registered an entry: id="1379b356-78ea-4348-a080-d8312c37be17"
+[WebServer] [master task] DEBUG msg=[asynq] [audit_log_archive]  registered an entry: id="0f668e36-2573-426d-8ce1-37fb58411731"
+[WebServer] [master task] DEBUG msg=[asynq] [notification_delivery_sweep]  registered an entry: id="4c14547f-04d7-4c25-ae7e-2ca33c71556a"
+[WebServer] [master task] DEBUG msg=[asynq] [idempotency_cleanup]  registered an entry: id="090383d6-08a8-4810-b18e-67860da6ba1d"
+[WebServer] [master task] asynq: pid=64232 2026/10/21 06:50:14.526652 INFO: Scheduler starting
+[WebServer] [master task] asynq: pid=64232 2026/10/21 06:50:14.526658 INFO: Scheduler timezone is set to Asia/Shanghai
+[WebServer] [master task] time=2026-10-21T14:50:14.526+08:00 level=INFO msg="[asynq] asynq server started" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc619lbbhuvlq3mrna0 service.version=1.0.0 ts=2026-10-21T14:50:14+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:50:14.526+08:00 level=INFO msg="[asynq] Starting processing" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc619lbbhuvlq3mrna0 service.version=1.0.0 ts=2026-10-21T14:50:14+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:50:14.526+08:00 level=INFO msg="[asynq] Send signal TSTP to stop processing new tasks" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc619lbbhuvlq3mrna0 service.version=1.0.0 ts=2026-10-21T14:50:14+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:50:14.526+08:00 level=INFO msg="[asynq] Send signal TERM or INT to terminate the process" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc619lbbhuvlq3mrna0 service.version=1.0.0 ts=2026-10-21T14:50:14+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [Vite user]
+[WebServer] [Vite user]   VITE v6.4.3   e2e   ready in 2099 ms
+[WebServer] [Vite user]
+[WebServer] [Vite user]   ➜  Local:   http://127.0.0.1:15667/
+[WebServer] [Vite license] (node:64253) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite license] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [Vite license] (node:64254) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite license] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [Vite license]
+[WebServer] [Vite license]   VITE v6.4.3   e2e   ready in 1364 ms
+[WebServer] [Vite license]
+[WebServer] [Vite license]   ➜  Local:   http://127.0.0.1:15668/
+[WebServer] [Vite admin] (node:64261) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite admin] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [Vite admin] (node:64265) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] [Vite admin] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [Vite admin]
+[WebServer] [Vite admin]   VITE v6.4.3  ready in 1185 ms
+[WebServer] [Vite admin]
+[WebServer] [Vite admin]   ➜  Local:   http://127.0.0.1:15666/admin/
+[WebServer] [Vite admin]   ➜  Vben Admin Docs: https://doc.vben.pro
+
+Running 1 test using 1 worker
+
+(node:64274) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [master HTTPS api] time=2026-10-21T14:50:22.793+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc618dbbhuvlj7htkdg service.version=1.0.0 ts=2026-10-21T14:50:22+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.AuthenticationService/Login args="[security request omitted]" code=200 reason="" stack="" latency=0.105789417
+[WebServer] [master HTTPS api] time=2026-10-21T14:50:22.836+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc618dbbhuvlj7htkdg service.version=1.0.0 ts=2026-10-21T14:50:22+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.UserProfileService/GetUser args="" code=200 reason="" stack="" latency=0.040513792
+[WebServer] [master HTTPS api] time=2026-10-21T14:50:22.847+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc618dbbhuvlj7htkdg service.version=1.0.0 ts=2026-10-21T14:50:22+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.AdminPortalService/GetMyPermissionCode args="" code=200 reason="" stack="" latency=0.051654208
+[WebServer] [master HTTPS api] time=2026-10-21T14:50:22.856+08:00 level=INFO msg="subscriber [1] connected" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc618dbbhuvlj7htkdg service.version=1.0.0 ts=2026-10-21T14:50:22+08:00 caller=logger@v0.1.3/adapter.go:120 module=internal-message/service/admin-service
+[WebServer] [master HTTPS api] time=2026-10-21T14:50:22.873+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc618dbbhuvlj7htkdg service.version=1.0.0 ts=2026-10-21T14:50:22+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.DictTypeService/List args="no_paging:true  order_by:\"[\\\"-created_at\\\"]\"" code=200 reason="" stack="" latency=0.022415125
+[WebServer] [master HTTPS api] time=2026-10-21T14:50:22.898+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc618dbbhuvlj7htkdg service.version=1.0.0 ts=2026-10-21T14:50:22+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.DictEntryService/List args="no_paging:true  order_by:\"[\\\"-created_at\\\"]\"" code=200 reason="" stack="" latency=0.023649208
+[WebServer] [master HTTPS api] time=2026-10-21T14:50:22.994+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc618dbbhuvlj7htkdg service.version=1.0.0 ts=2026-10-21T14:50:22+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/admin.service.v1.InternalMessageRecipientService/ListUserInbox args="page:1  page_size:5  query:\"{\\\"recipient_user_id\\\":\\\"1\\\"}\"  order_by:\"[\\\"-created_at\\\"]\"" code=200 reason="" stack="" latency=0.038942625
+[WebServer] [master HTTPS api] time=2026-10-21T14:50:22.995+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc618dbbhuvlj7htkdg service.version=1.0.0 ts=2026-10-21T14:50:22+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.admin.service.v1.MasterLicenseService/Get args="" code=200 reason="" stack="" latency=0.040566542
+[WebServer] [master HTTPS api] time=2026-10-21T14:50:23.030+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc618dbbhuvlj7htkdg service.version=1.0.0 ts=2026-10-21T14:50:23+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.admin.service.v1.CdnAdminPortalService/GetOverview args="" code=200 reason="" stack="" latency=0.075481083
+[WebServer] [master HTTPS api] time=2026-10-21T14:50:23.225+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc618dbbhuvlj7htkdg service.version=1.0.0 ts=2026-10-21T14:50:23+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.admin.service.v1.NodeService/List args="page:1  page_size:20  order_by:\"[\\\"sort\\\",\\\"id\\\"]\"" code=200 reason="" stack="" latency=0.062213791
+[WebServer] [master HTTPS api] time=2026-10-21T14:50:24.246+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc618dbbhuvlj7htkdg service.version=1.0.0 ts=2026-10-21T14:50:24+08:00 caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.admin.service.v1.ConfigPublishService/Get args=node_id:9007199254742093 code=200 reason="" stack="" latency=0.054033542
+  ✘  1 [master-auth] › e2e/m3-publish.spec.ts:137:1 › M3-03 real outbox publication displays loading empty error failed and applied states (2.4s)
+[WebServer] [master HTTPS api] time=2026-10-21T14:50:24.284+08:00 level=INFO msg="[sse] server stopping..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc618dbbhuvlj7htkdg service.version=1.0.0 ts=2026-10-21T14:50:24+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master HTTPS api] time=2026-10-21T14:50:24.284+08:00 level=INFO msg="[sse] server stopped." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc618dbbhuvlj7htkdg service.version=1.0.0 ts=2026-10-21T14:50:24+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [license task] asynq: pid=64233 2026/10/21 06:50:24.284233 INFO: Scheduler shutting down
+[WebServer] [master task] time=2026-10-21T14:50:24.282+08:00 level=INFO msg="[asynq] asynq server stopping..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc619lbbhuvlq3mrna0 service.version=1.0.0 ts=2026-10-21T14:50:24+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] asynq: pid=64232 2026/10/21 06:50:24.282695 INFO: Scheduler shutting down
+[WebServer] [master task] time=2026-10-21T14:50:24.284+08:00 level=INFO msg="[asynq] Stopping processor" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc619lbbhuvlq3mrna0 service.version=1.0.0 ts=2026-10-21T14:50:24+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:50:24.284+08:00 level=INFO msg="[asynq] Processor stopped" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc619lbbhuvlq3mrna0 service.version=1.0.0 ts=2026-10-21T14:50:24+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:50:24.284+08:00 level=INFO msg="[asynq] Starting graceful shutdown" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc619lbbhuvlq3mrna0 service.version=1.0.0 ts=2026-10-21T14:50:24+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:50:24.284+08:00 level=INFO msg="[asynq] Waiting for all workers to finish..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc619lbbhuvlq3mrna0 service.version=1.0.0 ts=2026-10-21T14:50:24+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master domain API] time=2026-10-21T14:50:24.282+08:00 level=INFO msg="[sse] server stopping..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc618lbbhuvlpdaeneg service.version=1.0.0 ts=2026-10-21T14:50:24+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master domain API] time=2026-10-21T14:50:24.282+08:00 level=INFO msg="[sse] server stopped." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc618lbbhuvlpdaeneg service.version=1.0.0 ts=2026-10-21T14:50:24+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] asynq: pid=64232 2026/10/21 06:50:24.287280 INFO: Scheduler stopped
+[WebServer] [master task] time=2026-10-21T14:50:24.287+08:00 level=INFO msg="[asynq] asynq scheduler stopped" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc619lbbhuvlq3mrna0 service.version=1.0.0 ts=2026-10-21T14:50:24+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:50:24.287+08:00 level=INFO msg="[asynq] asynq server gracefully shutting down..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc619lbbhuvlq3mrna0 service.version=1.0.0 ts=2026-10-21T14:50:24+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:50:24.287+08:00 level=INFO msg="[asynq] asynq server gracefully stopped" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc619lbbhuvlq3mrna0 service.version=1.0.0 ts=2026-10-21T14:50:24+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master task] time=2026-10-21T14:50:24.287+08:00 level=INFO msg="[asynq] asynq server stopped successfully" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc619lbbhuvlq3mrna0 service.version=1.0.0 ts=2026-10-21T14:50:24+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [license api] time=2026-10-21T14:50:24.287+08:00 level=INFO msg="[HTTP] server stopping" service.id=license-service service.instance=cdn-go-license-service-1.0.0@ifangyangdeMac-mini.local@dbc617tbbhuvjo8h8f9g service.version=1.0.0 ts=2026-10-21T14:50:24+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master api] time=2026-10-21T14:50:24.289+08:00 level=INFO msg="[sse] server stopping..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc6175bbhuvjmsaft40 service.version=1.0.0 ts=2026-10-21T14:50:24+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [master api] time=2026-10-21T14:50:24.289+08:00 level=INFO msg="[sse] server stopped." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@ifangyangdeMac-mini.local@dbc6175bbhuvjmsaft40 service.version=1.0.0 ts=2026-10-21T14:50:24+08:00 caller=logger@v0.1.3/adapter.go:120
+[WebServer] [license task] asynq: pid=64233 2026/10/21 06:50:24.298277 INFO: Scheduler stopped
+[WebServer] [license task] asynq: pid=64233 2026/10/21 06:50:24.298310 INFO: Starting graceful shutdown
+[WebServer] [license task] asynq: pid=64233 2026/10/21 06:50:24.920099 INFO: Waiting for all workers to finish...
+[WebServer] [license task] asynq: pid=64233 2026/10/21 06:50:24.920148 INFO: All workers have finished
+[WebServer] [license task] asynq: pid=64233 2026/10/21 06:50:24.925676 INFO: Exiting
+[WebServer] E2E: retained PostgreSQL/Redis and private reuse state: /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-03-final/cdn-go-e2e-2848729015
+
+
+  1) [master-auth] › e2e/m3-publish.spec.ts:137:1 › M3-03 real outbox publication displays loading empty error failed and applied states
+
+    Error: route.continue: Route is already handled!
+
+      154 |   await page.route(`**/nodes/${nodeId}/publication`, async (route) => {
+      155 |     await held;
+    > 156 |     await route.continue();
+          |                         ^
+      157 |   });
+      158 |   await page
+      159 |     .locator(`[data-testid="node-publication-${nodeId}"]:visible`)
+        at /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/e2e/m3-publish.spec.ts:156:25
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  getByTestId('publish-empty')
+    Expected: visible
+    Received: undefined
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('publish-empty') with timeout 15000ms
+      - waiting for getByTestId('publish-empty')
+      - Protocol error (Runtime.callFunctionOn): Internal server error, session closed.
+
+
+      162 |   release();
+      163 |   await page.unroute(`**/nodes/${nodeId}/publication`);
+    > 164 |   await expect(page.getByTestId('publish-empty')).toBeVisible();
+          |                                                   ^
+      165 |   await expect(page.getByTestId('publish-status')).toHaveText('已保存');
+      166 |   await page.route(`**/nodes/${nodeId}/publication`, (route) =>
+      167 |     route.abort('failed'),
+        at /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/e2e/m3-publish.spec.ts:164:51
+
+    Error Context: .cache/m0-02/results/m3-publish-M3-03-real-outb-d9c22-r-failed-and-applied-states-master-auth/error-context.md
+
+  1 failed
+    [master-auth] › e2e/m3-publish.spec.ts:137:1 › M3-03 real outbox publication displays loading empty error failed and applied states
+
+browser-reuse.log
+Error: ENOENT: no such file or directory, open '/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/m0-02/runtime.json'
+
+   at trusted-master.ts:7
+
+   5 | export default async function trustTemporaryCAs() {
+   6 |   const runtime = JSON.parse(
+>  7 |     await readFile(
+     |     ^
+   8 |       new URL('../.cache/m0-02/runtime.json', import.meta.url),
+   9 |       'utf8',
+  10 |     ),
+    at trustTemporaryCAs (/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/e2e/trusted-master.ts:7:5)
+
+{"retained_directory": "/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-03-final/cdn-go-e2e-2848729015", "reused_without_reseed": true, "service_exit_codes": [0, 0]}

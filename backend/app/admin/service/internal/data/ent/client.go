@@ -19,6 +19,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/area"
 	"cdn-go/app/admin/service/internal/data/ent/cdnmessage"
 	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
+	"cdn-go/app/admin/service/internal/data/ent/changeoutbox"
+	"cdn-go/app/admin/service/internal/data/ent/configblob"
+	"cdn-go/app/admin/service/internal/data/ent/configstate"
 	"cdn-go/app/admin/service/internal/data/ent/customerprofile"
 	"cdn-go/app/admin/service/internal/data/ent/dataaccessauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/dictentry"
@@ -43,6 +46,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/menu"
 	"cdn-go/app/admin/service/internal/data/ent/node"
 	"cdn-go/app/admin/service/internal/data/ent/nodeagent"
+	"cdn-go/app/admin/service/internal/data/ent/nodeconfigversion"
 	"cdn-go/app/admin/service/internal/data/ent/nodeip"
 	"cdn-go/app/admin/service/internal/data/ent/nodetask"
 	"cdn-go/app/admin/service/internal/data/ent/notificationchannel"
@@ -110,6 +114,12 @@ type Client struct {
 	CDNMessage *CDNMessageClient
 	// CDNSetting is the client for interacting with the CDNSetting builders.
 	CDNSetting *CDNSettingClient
+	// ChangeOutbox is the client for interacting with the ChangeOutbox builders.
+	ChangeOutbox *ChangeOutboxClient
+	// ConfigBlob is the client for interacting with the ConfigBlob builders.
+	ConfigBlob *ConfigBlobClient
+	// ConfigState is the client for interacting with the ConfigState builders.
+	ConfigState *ConfigStateClient
 	// CustomerProfile is the client for interacting with the CustomerProfile builders.
 	CustomerProfile *CustomerProfileClient
 	// DataAccessAuditLog is the client for interacting with the DataAccessAuditLog builders.
@@ -158,6 +168,8 @@ type Client struct {
 	Node *NodeClient
 	// NodeAgent is the client for interacting with the NodeAgent builders.
 	NodeAgent *NodeAgentClient
+	// NodeConfigVersion is the client for interacting with the NodeConfigVersion builders.
+	NodeConfigVersion *NodeConfigVersionClient
 	// NodeIP is the client for interacting with the NodeIP builders.
 	NodeIP *NodeIPClient
 	// NodeTask is the client for interacting with the NodeTask builders.
@@ -251,6 +263,9 @@ func (c *Client) init() {
 	c.Area = NewAreaClient(c.config)
 	c.CDNMessage = NewCDNMessageClient(c.config)
 	c.CDNSetting = NewCDNSettingClient(c.config)
+	c.ChangeOutbox = NewChangeOutboxClient(c.config)
+	c.ConfigBlob = NewConfigBlobClient(c.config)
+	c.ConfigState = NewConfigStateClient(c.config)
 	c.CustomerProfile = NewCustomerProfileClient(c.config)
 	c.DataAccessAuditLog = NewDataAccessAuditLogClient(c.config)
 	c.DictEntry = NewDictEntryClient(c.config)
@@ -275,6 +290,7 @@ func (c *Client) init() {
 	c.Menu = NewMenuClient(c.config)
 	c.Node = NewNodeClient(c.config)
 	c.NodeAgent = NewNodeAgentClient(c.config)
+	c.NodeConfigVersion = NewNodeConfigVersionClient(c.config)
 	c.NodeIP = NewNodeIPClient(c.config)
 	c.NodeTask = NewNodeTaskClient(c.config)
 	c.NotificationChannel = NewNotificationChannelClient(c.config)
@@ -412,6 +428,9 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Area:                     NewAreaClient(cfg),
 		CDNMessage:               NewCDNMessageClient(cfg),
 		CDNSetting:               NewCDNSettingClient(cfg),
+		ChangeOutbox:             NewChangeOutboxClient(cfg),
+		ConfigBlob:               NewConfigBlobClient(cfg),
+		ConfigState:              NewConfigStateClient(cfg),
 		CustomerProfile:          NewCustomerProfileClient(cfg),
 		DataAccessAuditLog:       NewDataAccessAuditLogClient(cfg),
 		DictEntry:                NewDictEntryClient(cfg),
@@ -436,6 +455,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Menu:                     NewMenuClient(cfg),
 		Node:                     NewNodeClient(cfg),
 		NodeAgent:                NewNodeAgentClient(cfg),
+		NodeConfigVersion:        NewNodeConfigVersionClient(cfg),
 		NodeIP:                   NewNodeIPClient(cfg),
 		NodeTask:                 NewNodeTaskClient(cfg),
 		NotificationChannel:      NewNotificationChannelClient(cfg),
@@ -500,6 +520,9 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Area:                     NewAreaClient(cfg),
 		CDNMessage:               NewCDNMessageClient(cfg),
 		CDNSetting:               NewCDNSettingClient(cfg),
+		ChangeOutbox:             NewChangeOutboxClient(cfg),
+		ConfigBlob:               NewConfigBlobClient(cfg),
+		ConfigState:              NewConfigStateClient(cfg),
 		CustomerProfile:          NewCustomerProfileClient(cfg),
 		DataAccessAuditLog:       NewDataAccessAuditLogClient(cfg),
 		DictEntry:                NewDictEntryClient(cfg),
@@ -524,6 +547,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Menu:                     NewMenuClient(cfg),
 		Node:                     NewNodeClient(cfg),
 		NodeAgent:                NewNodeAgentClient(cfg),
+		NodeConfigVersion:        NewNodeConfigVersionClient(cfg),
 		NodeIP:                   NewNodeIPClient(cfg),
 		NodeTask:                 NewNodeTaskClient(cfg),
 		NotificationChannel:      NewNotificationChannelClient(cfg),
@@ -591,21 +615,21 @@ func (c *Client) Close() error {
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.AccessKey, c.AccountSecurity, c.Announcement, c.Api, c.ApiAuditLog, c.Area,
-		c.CDNMessage, c.CDNSetting, c.CustomerProfile, c.DataAccessAuditLog,
-		c.DictEntry, c.DictEntryI18n, c.DictType, c.EmailVerification, c.File,
-		c.IdempotencyRecord, c.InstallToken, c.InternalMessage,
-		c.InternalMessageCategory, c.InternalMessageRecipient, c.Language,
-		c.LicenseEvent, c.LicenseRuntime, c.LoginAuditLog, c.LoginPolicy, c.Membership,
-		c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole, c.Menu, c.Node,
-		c.NodeAgent, c.NodeIP, c.NodeTask, c.NotificationChannel,
-		c.NotificationDelivery, c.NotificationRule, c.NotificationSubscription,
-		c.NotificationTask, c.OperationAuditLog, c.OrgUnit, c.Outbox, c.Permission,
-		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
-		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
-		c.Position, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
-		c.RolePermission, c.SecretRotation, c.SysConfig, c.SystemTask, c.Tenant,
-		c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit,
-		c.UserPosition, c.UserRole,
+		c.CDNMessage, c.CDNSetting, c.ChangeOutbox, c.ConfigBlob, c.ConfigState,
+		c.CustomerProfile, c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n,
+		c.DictType, c.EmailVerification, c.File, c.IdempotencyRecord, c.InstallToken,
+		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
+		c.Language, c.LicenseEvent, c.LicenseRuntime, c.LoginAuditLog, c.LoginPolicy,
+		c.Membership, c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole,
+		c.Menu, c.Node, c.NodeAgent, c.NodeConfigVersion, c.NodeIP, c.NodeTask,
+		c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
+		c.NotificationSubscription, c.NotificationTask, c.OperationAuditLog, c.OrgUnit,
+		c.Outbox, c.Permission, c.PermissionApi, c.PermissionAuditLog,
+		c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule,
+		c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.Role, c.RoleFieldPermission,
+		c.RoleMetadata, c.RoleOrgUnit, c.RolePermission, c.SecretRotation, c.SysConfig,
+		c.SystemTask, c.Tenant, c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor,
+		c.UserOrgUnit, c.UserPosition, c.UserRole,
 	} {
 		n.Use(hooks...)
 	}
@@ -616,21 +640,21 @@ func (c *Client) Use(hooks ...Hook) {
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.AccessKey, c.AccountSecurity, c.Announcement, c.Api, c.ApiAuditLog, c.Area,
-		c.CDNMessage, c.CDNSetting, c.CustomerProfile, c.DataAccessAuditLog,
-		c.DictEntry, c.DictEntryI18n, c.DictType, c.EmailVerification, c.File,
-		c.IdempotencyRecord, c.InstallToken, c.InternalMessage,
-		c.InternalMessageCategory, c.InternalMessageRecipient, c.Language,
-		c.LicenseEvent, c.LicenseRuntime, c.LoginAuditLog, c.LoginPolicy, c.Membership,
-		c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole, c.Menu, c.Node,
-		c.NodeAgent, c.NodeIP, c.NodeTask, c.NotificationChannel,
-		c.NotificationDelivery, c.NotificationRule, c.NotificationSubscription,
-		c.NotificationTask, c.OperationAuditLog, c.OrgUnit, c.Outbox, c.Permission,
-		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
-		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
-		c.Position, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
-		c.RolePermission, c.SecretRotation, c.SysConfig, c.SystemTask, c.Tenant,
-		c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit,
-		c.UserPosition, c.UserRole,
+		c.CDNMessage, c.CDNSetting, c.ChangeOutbox, c.ConfigBlob, c.ConfigState,
+		c.CustomerProfile, c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n,
+		c.DictType, c.EmailVerification, c.File, c.IdempotencyRecord, c.InstallToken,
+		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
+		c.Language, c.LicenseEvent, c.LicenseRuntime, c.LoginAuditLog, c.LoginPolicy,
+		c.Membership, c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole,
+		c.Menu, c.Node, c.NodeAgent, c.NodeConfigVersion, c.NodeIP, c.NodeTask,
+		c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
+		c.NotificationSubscription, c.NotificationTask, c.OperationAuditLog, c.OrgUnit,
+		c.Outbox, c.Permission, c.PermissionApi, c.PermissionAuditLog,
+		c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule,
+		c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.Role, c.RoleFieldPermission,
+		c.RoleMetadata, c.RoleOrgUnit, c.RolePermission, c.SecretRotation, c.SysConfig,
+		c.SystemTask, c.Tenant, c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor,
+		c.UserOrgUnit, c.UserPosition, c.UserRole,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -655,6 +679,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.CDNMessage.mutate(ctx, m)
 	case *CDNSettingMutation:
 		return c.CDNSetting.mutate(ctx, m)
+	case *ChangeOutboxMutation:
+		return c.ChangeOutbox.mutate(ctx, m)
+	case *ConfigBlobMutation:
+		return c.ConfigBlob.mutate(ctx, m)
+	case *ConfigStateMutation:
+		return c.ConfigState.mutate(ctx, m)
 	case *CustomerProfileMutation:
 		return c.CustomerProfile.mutate(ctx, m)
 	case *DataAccessAuditLogMutation:
@@ -703,6 +733,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Node.mutate(ctx, m)
 	case *NodeAgentMutation:
 		return c.NodeAgent.mutate(ctx, m)
+	case *NodeConfigVersionMutation:
+		return c.NodeConfigVersion.mutate(ctx, m)
 	case *NodeIPMutation:
 		return c.NodeIP.mutate(ctx, m)
 	case *NodeTaskMutation:
@@ -1845,6 +1877,405 @@ func (c *CDNSettingClient) mutate(ctx context.Context, m *CDNSettingMutation) (V
 		return (&CDNSettingDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown CDNSetting mutation op: %q", m.Op())
+	}
+}
+
+// ChangeOutboxClient is a client for the ChangeOutbox schema.
+type ChangeOutboxClient struct {
+	config
+}
+
+// NewChangeOutboxClient returns a client for the ChangeOutbox from the given config.
+func NewChangeOutboxClient(c config) *ChangeOutboxClient {
+	return &ChangeOutboxClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `changeoutbox.Hooks(f(g(h())))`.
+func (c *ChangeOutboxClient) Use(hooks ...Hook) {
+	c.hooks.ChangeOutbox = append(c.hooks.ChangeOutbox, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `changeoutbox.Intercept(f(g(h())))`.
+func (c *ChangeOutboxClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ChangeOutbox = append(c.inters.ChangeOutbox, interceptors...)
+}
+
+// Create returns a builder for creating a ChangeOutbox entity.
+func (c *ChangeOutboxClient) Create() *ChangeOutboxCreate {
+	mutation := newChangeOutboxMutation(c.config, OpCreate)
+	return &ChangeOutboxCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ChangeOutbox entities.
+func (c *ChangeOutboxClient) CreateBulk(builders ...*ChangeOutboxCreate) *ChangeOutboxCreateBulk {
+	return &ChangeOutboxCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ChangeOutboxClient) MapCreateBulk(slice any, setFunc func(*ChangeOutboxCreate, int)) *ChangeOutboxCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ChangeOutboxCreateBulk{err: fmt.Errorf("calling to ChangeOutboxClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ChangeOutboxCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ChangeOutboxCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ChangeOutbox.
+func (c *ChangeOutboxClient) Update() *ChangeOutboxUpdate {
+	mutation := newChangeOutboxMutation(c.config, OpUpdate)
+	return &ChangeOutboxUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ChangeOutboxClient) UpdateOne(_m *ChangeOutbox) *ChangeOutboxUpdateOne {
+	mutation := newChangeOutboxMutation(c.config, OpUpdateOne, withChangeOutbox(_m))
+	return &ChangeOutboxUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ChangeOutboxClient) UpdateOneID(id uint64) *ChangeOutboxUpdateOne {
+	mutation := newChangeOutboxMutation(c.config, OpUpdateOne, withChangeOutboxID(id))
+	return &ChangeOutboxUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ChangeOutbox.
+func (c *ChangeOutboxClient) Delete() *ChangeOutboxDelete {
+	mutation := newChangeOutboxMutation(c.config, OpDelete)
+	return &ChangeOutboxDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ChangeOutboxClient) DeleteOne(_m *ChangeOutbox) *ChangeOutboxDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ChangeOutboxClient) DeleteOneID(id uint64) *ChangeOutboxDeleteOne {
+	builder := c.Delete().Where(changeoutbox.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ChangeOutboxDeleteOne{builder}
+}
+
+// Query returns a query builder for ChangeOutbox.
+func (c *ChangeOutboxClient) Query() *ChangeOutboxQuery {
+	return &ChangeOutboxQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeChangeOutbox},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ChangeOutbox entity by its id.
+func (c *ChangeOutboxClient) Get(ctx context.Context, id uint64) (*ChangeOutbox, error) {
+	return c.Query().Where(changeoutbox.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ChangeOutboxClient) GetX(ctx context.Context, id uint64) *ChangeOutbox {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *ChangeOutboxClient) Hooks() []Hook {
+	return c.hooks.ChangeOutbox
+}
+
+// Interceptors returns the client interceptors.
+func (c *ChangeOutboxClient) Interceptors() []Interceptor {
+	return c.inters.ChangeOutbox
+}
+
+func (c *ChangeOutboxClient) mutate(ctx context.Context, m *ChangeOutboxMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ChangeOutboxCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ChangeOutboxUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ChangeOutboxUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ChangeOutboxDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ChangeOutbox mutation op: %q", m.Op())
+	}
+}
+
+// ConfigBlobClient is a client for the ConfigBlob schema.
+type ConfigBlobClient struct {
+	config
+}
+
+// NewConfigBlobClient returns a client for the ConfigBlob from the given config.
+func NewConfigBlobClient(c config) *ConfigBlobClient {
+	return &ConfigBlobClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `configblob.Hooks(f(g(h())))`.
+func (c *ConfigBlobClient) Use(hooks ...Hook) {
+	c.hooks.ConfigBlob = append(c.hooks.ConfigBlob, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `configblob.Intercept(f(g(h())))`.
+func (c *ConfigBlobClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ConfigBlob = append(c.inters.ConfigBlob, interceptors...)
+}
+
+// Create returns a builder for creating a ConfigBlob entity.
+func (c *ConfigBlobClient) Create() *ConfigBlobCreate {
+	mutation := newConfigBlobMutation(c.config, OpCreate)
+	return &ConfigBlobCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ConfigBlob entities.
+func (c *ConfigBlobClient) CreateBulk(builders ...*ConfigBlobCreate) *ConfigBlobCreateBulk {
+	return &ConfigBlobCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ConfigBlobClient) MapCreateBulk(slice any, setFunc func(*ConfigBlobCreate, int)) *ConfigBlobCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ConfigBlobCreateBulk{err: fmt.Errorf("calling to ConfigBlobClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ConfigBlobCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ConfigBlobCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ConfigBlob.
+func (c *ConfigBlobClient) Update() *ConfigBlobUpdate {
+	mutation := newConfigBlobMutation(c.config, OpUpdate)
+	return &ConfigBlobUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ConfigBlobClient) UpdateOne(_m *ConfigBlob) *ConfigBlobUpdateOne {
+	mutation := newConfigBlobMutation(c.config, OpUpdateOne, withConfigBlob(_m))
+	return &ConfigBlobUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ConfigBlobClient) UpdateOneID(id string) *ConfigBlobUpdateOne {
+	mutation := newConfigBlobMutation(c.config, OpUpdateOne, withConfigBlobID(id))
+	return &ConfigBlobUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ConfigBlob.
+func (c *ConfigBlobClient) Delete() *ConfigBlobDelete {
+	mutation := newConfigBlobMutation(c.config, OpDelete)
+	return &ConfigBlobDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ConfigBlobClient) DeleteOne(_m *ConfigBlob) *ConfigBlobDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ConfigBlobClient) DeleteOneID(id string) *ConfigBlobDeleteOne {
+	builder := c.Delete().Where(configblob.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ConfigBlobDeleteOne{builder}
+}
+
+// Query returns a query builder for ConfigBlob.
+func (c *ConfigBlobClient) Query() *ConfigBlobQuery {
+	return &ConfigBlobQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeConfigBlob},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ConfigBlob entity by its id.
+func (c *ConfigBlobClient) Get(ctx context.Context, id string) (*ConfigBlob, error) {
+	return c.Query().Where(configblob.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ConfigBlobClient) GetX(ctx context.Context, id string) *ConfigBlob {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *ConfigBlobClient) Hooks() []Hook {
+	return c.hooks.ConfigBlob
+}
+
+// Interceptors returns the client interceptors.
+func (c *ConfigBlobClient) Interceptors() []Interceptor {
+	return c.inters.ConfigBlob
+}
+
+func (c *ConfigBlobClient) mutate(ctx context.Context, m *ConfigBlobMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ConfigBlobCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ConfigBlobUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ConfigBlobUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ConfigBlobDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ConfigBlob mutation op: %q", m.Op())
+	}
+}
+
+// ConfigStateClient is a client for the ConfigState schema.
+type ConfigStateClient struct {
+	config
+}
+
+// NewConfigStateClient returns a client for the ConfigState from the given config.
+func NewConfigStateClient(c config) *ConfigStateClient {
+	return &ConfigStateClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `configstate.Hooks(f(g(h())))`.
+func (c *ConfigStateClient) Use(hooks ...Hook) {
+	c.hooks.ConfigState = append(c.hooks.ConfigState, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `configstate.Intercept(f(g(h())))`.
+func (c *ConfigStateClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ConfigState = append(c.inters.ConfigState, interceptors...)
+}
+
+// Create returns a builder for creating a ConfigState entity.
+func (c *ConfigStateClient) Create() *ConfigStateCreate {
+	mutation := newConfigStateMutation(c.config, OpCreate)
+	return &ConfigStateCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ConfigState entities.
+func (c *ConfigStateClient) CreateBulk(builders ...*ConfigStateCreate) *ConfigStateCreateBulk {
+	return &ConfigStateCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ConfigStateClient) MapCreateBulk(slice any, setFunc func(*ConfigStateCreate, int)) *ConfigStateCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ConfigStateCreateBulk{err: fmt.Errorf("calling to ConfigStateClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ConfigStateCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ConfigStateCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ConfigState.
+func (c *ConfigStateClient) Update() *ConfigStateUpdate {
+	mutation := newConfigStateMutation(c.config, OpUpdate)
+	return &ConfigStateUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ConfigStateClient) UpdateOne(_m *ConfigState) *ConfigStateUpdateOne {
+	mutation := newConfigStateMutation(c.config, OpUpdateOne, withConfigState(_m))
+	return &ConfigStateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ConfigStateClient) UpdateOneID(id uint64) *ConfigStateUpdateOne {
+	mutation := newConfigStateMutation(c.config, OpUpdateOne, withConfigStateID(id))
+	return &ConfigStateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ConfigState.
+func (c *ConfigStateClient) Delete() *ConfigStateDelete {
+	mutation := newConfigStateMutation(c.config, OpDelete)
+	return &ConfigStateDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ConfigStateClient) DeleteOne(_m *ConfigState) *ConfigStateDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ConfigStateClient) DeleteOneID(id uint64) *ConfigStateDeleteOne {
+	builder := c.Delete().Where(configstate.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ConfigStateDeleteOne{builder}
+}
+
+// Query returns a query builder for ConfigState.
+func (c *ConfigStateClient) Query() *ConfigStateQuery {
+	return &ConfigStateQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeConfigState},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ConfigState entity by its id.
+func (c *ConfigStateClient) Get(ctx context.Context, id uint64) (*ConfigState, error) {
+	return c.Query().Where(configstate.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ConfigStateClient) GetX(ctx context.Context, id uint64) *ConfigState {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *ConfigStateClient) Hooks() []Hook {
+	return c.hooks.ConfigState
+}
+
+// Interceptors returns the client interceptors.
+func (c *ConfigStateClient) Interceptors() []Interceptor {
+	return c.inters.ConfigState
+}
+
+func (c *ConfigStateClient) mutate(ctx context.Context, m *ConfigStateMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ConfigStateCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ConfigStateUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ConfigStateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ConfigStateDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ConfigState mutation op: %q", m.Op())
 	}
 }
 
@@ -5147,6 +5578,139 @@ func (c *NodeAgentClient) mutate(ctx context.Context, m *NodeAgentMutation) (Val
 		return (&NodeAgentDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown NodeAgent mutation op: %q", m.Op())
+	}
+}
+
+// NodeConfigVersionClient is a client for the NodeConfigVersion schema.
+type NodeConfigVersionClient struct {
+	config
+}
+
+// NewNodeConfigVersionClient returns a client for the NodeConfigVersion from the given config.
+func NewNodeConfigVersionClient(c config) *NodeConfigVersionClient {
+	return &NodeConfigVersionClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `nodeconfigversion.Hooks(f(g(h())))`.
+func (c *NodeConfigVersionClient) Use(hooks ...Hook) {
+	c.hooks.NodeConfigVersion = append(c.hooks.NodeConfigVersion, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `nodeconfigversion.Intercept(f(g(h())))`.
+func (c *NodeConfigVersionClient) Intercept(interceptors ...Interceptor) {
+	c.inters.NodeConfigVersion = append(c.inters.NodeConfigVersion, interceptors...)
+}
+
+// Create returns a builder for creating a NodeConfigVersion entity.
+func (c *NodeConfigVersionClient) Create() *NodeConfigVersionCreate {
+	mutation := newNodeConfigVersionMutation(c.config, OpCreate)
+	return &NodeConfigVersionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of NodeConfigVersion entities.
+func (c *NodeConfigVersionClient) CreateBulk(builders ...*NodeConfigVersionCreate) *NodeConfigVersionCreateBulk {
+	return &NodeConfigVersionCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *NodeConfigVersionClient) MapCreateBulk(slice any, setFunc func(*NodeConfigVersionCreate, int)) *NodeConfigVersionCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &NodeConfigVersionCreateBulk{err: fmt.Errorf("calling to NodeConfigVersionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*NodeConfigVersionCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &NodeConfigVersionCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for NodeConfigVersion.
+func (c *NodeConfigVersionClient) Update() *NodeConfigVersionUpdate {
+	mutation := newNodeConfigVersionMutation(c.config, OpUpdate)
+	return &NodeConfigVersionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *NodeConfigVersionClient) UpdateOne(_m *NodeConfigVersion) *NodeConfigVersionUpdateOne {
+	mutation := newNodeConfigVersionMutation(c.config, OpUpdateOne, withNodeConfigVersion(_m))
+	return &NodeConfigVersionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *NodeConfigVersionClient) UpdateOneID(id uint64) *NodeConfigVersionUpdateOne {
+	mutation := newNodeConfigVersionMutation(c.config, OpUpdateOne, withNodeConfigVersionID(id))
+	return &NodeConfigVersionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for NodeConfigVersion.
+func (c *NodeConfigVersionClient) Delete() *NodeConfigVersionDelete {
+	mutation := newNodeConfigVersionMutation(c.config, OpDelete)
+	return &NodeConfigVersionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *NodeConfigVersionClient) DeleteOne(_m *NodeConfigVersion) *NodeConfigVersionDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *NodeConfigVersionClient) DeleteOneID(id uint64) *NodeConfigVersionDeleteOne {
+	builder := c.Delete().Where(nodeconfigversion.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &NodeConfigVersionDeleteOne{builder}
+}
+
+// Query returns a query builder for NodeConfigVersion.
+func (c *NodeConfigVersionClient) Query() *NodeConfigVersionQuery {
+	return &NodeConfigVersionQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeNodeConfigVersion},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a NodeConfigVersion entity by its id.
+func (c *NodeConfigVersionClient) Get(ctx context.Context, id uint64) (*NodeConfigVersion, error) {
+	return c.Query().Where(nodeconfigversion.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *NodeConfigVersionClient) GetX(ctx context.Context, id uint64) *NodeConfigVersion {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *NodeConfigVersionClient) Hooks() []Hook {
+	return c.hooks.NodeConfigVersion
+}
+
+// Interceptors returns the client interceptors.
+func (c *NodeConfigVersionClient) Interceptors() []Interceptor {
+	return c.inters.NodeConfigVersion
+}
+
+func (c *NodeConfigVersionClient) mutate(ctx context.Context, m *NodeConfigVersionMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&NodeConfigVersionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&NodeConfigVersionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&NodeConfigVersionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&NodeConfigVersionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown NodeConfigVersion mutation op: %q", m.Op())
 	}
 }
 
@@ -10267,11 +10831,12 @@ func (c *UserRoleClient) mutate(ctx context.Context, m *UserRoleMutation) (Value
 type (
 	hooks struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, CDNMessage,
-		CDNSetting, CustomerProfile, DataAccessAuditLog, DictEntry, DictEntryI18n,
-		DictType, EmailVerification, File, IdempotencyRecord, InstallToken,
-		InternalMessage, InternalMessageCategory, InternalMessageRecipient, Language,
-		LicenseEvent, LicenseRuntime, LoginAuditLog, LoginPolicy, Membership,
-		MembershipOrgUnit, MembershipPosition, MembershipRole, Menu, Node, NodeAgent,
+		CDNSetting, ChangeOutbox, ConfigBlob, ConfigState, CustomerProfile,
+		DataAccessAuditLog, DictEntry, DictEntryI18n, DictType, EmailVerification,
+		File, IdempotencyRecord, InstallToken, InternalMessage,
+		InternalMessageCategory, InternalMessageRecipient, Language, LicenseEvent,
+		LicenseRuntime, LoginAuditLog, LoginPolicy, Membership, MembershipOrgUnit,
+		MembershipPosition, MembershipRole, Menu, Node, NodeAgent, NodeConfigVersion,
 		NodeIP, NodeTask, NotificationChannel, NotificationDelivery, NotificationRule,
 		NotificationSubscription, NotificationTask, OperationAuditLog, OrgUnit, Outbox,
 		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
@@ -10282,11 +10847,12 @@ type (
 	}
 	inters struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, CDNMessage,
-		CDNSetting, CustomerProfile, DataAccessAuditLog, DictEntry, DictEntryI18n,
-		DictType, EmailVerification, File, IdempotencyRecord, InstallToken,
-		InternalMessage, InternalMessageCategory, InternalMessageRecipient, Language,
-		LicenseEvent, LicenseRuntime, LoginAuditLog, LoginPolicy, Membership,
-		MembershipOrgUnit, MembershipPosition, MembershipRole, Menu, Node, NodeAgent,
+		CDNSetting, ChangeOutbox, ConfigBlob, ConfigState, CustomerProfile,
+		DataAccessAuditLog, DictEntry, DictEntryI18n, DictType, EmailVerification,
+		File, IdempotencyRecord, InstallToken, InternalMessage,
+		InternalMessageCategory, InternalMessageRecipient, Language, LicenseEvent,
+		LicenseRuntime, LoginAuditLog, LoginPolicy, Membership, MembershipOrgUnit,
+		MembershipPosition, MembershipRole, Menu, Node, NodeAgent, NodeConfigVersion,
 		NodeIP, NodeTask, NotificationChannel, NotificationDelivery, NotificationRule,
 		NotificationSubscription, NotificationTask, OperationAuditLog, OrgUnit, Outbox,
 		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,

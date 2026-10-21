@@ -6,6 +6,7 @@ import (
 	"cdn-go/app/admin/service/internal/service"
 	"cdn-go/pkg/agentproto"
 	"cdn-go/pkg/apicontract"
+	"cdn-go/pkg/configbundle"
 	"cdn-go/pkg/routepolicy"
 	"encoding/base64"
 	"io"
@@ -25,6 +26,8 @@ func AgentRoutes() []routepolicy.Route {
 	return []routepolicy.Route{
 		{Method: "POST", Path: "/agent/v1/register", Operation: pb.OperationAgentServiceRegister, Public: true, Portal: routepolicy.PortalAgent, License: routepolicy.LicenseBusiness},
 		{Method: "POST", Path: "/agent/v1/heartbeat", Operation: pb.OperationAgentServiceHeartbeat, Public: true, Portal: routepolicy.PortalAgent, License: routepolicy.LicenseIngest},
+		{Method: "GET", Path: "/agent/v1/configs/{version}", Operation: pb.OperationAgentServiceConfig, Public: true, Portal: routepolicy.PortalAgent, License: routepolicy.LicenseRead},
+		{Method: "POST", Path: "/agent/v1/configs/{version}/result", Operation: pb.OperationAgentServiceConfigResult, Public: true, Portal: routepolicy.PortalAgent, License: routepolicy.LicenseIngest},
 		{Method: "GET", Path: "/agent/v1/tasks", Operation: pb.OperationAgentServicePollTasks, Public: true, Portal: routepolicy.PortalAgent, License: routepolicy.LicenseRead},
 		{Method: "POST", Path: "/agent/v1/tasks/{id}/result", Operation: pb.OperationAgentServiceTaskResult, Public: true, Portal: routepolicy.PortalAgent, License: routepolicy.LicenseIngest},
 		{Method: "GET", Path: "/agent/v1/artifacts/{name}", Operation: pb.OperationAgentServiceArtifact, Public: true, Portal: routepolicy.PortalAgent, License: routepolicy.LicenseRead},
@@ -112,6 +115,35 @@ func mountAgentRoutes(router *mux.Router, s *service.AgentService, insecure bool
 					return
 				}
 				response, err = s.Heartbeat(r.Context(), request)
+			case "/agent/v1/configs/{version}":
+				version, e := agentproto.ParseID(mux.Vars(r)["version"])
+				if e != nil {
+					fail(biz.AgentError("INVALID_REQUEST"))
+					return
+				}
+				config, e := s.DownloadConfig(r.Context(), version)
+				if e != nil {
+					fail(e)
+					return
+				}
+				defer clear(config.Content)
+				w.Header().Set("Content-Type", "application/gzip")
+				w.Header().Set("Content-Length", strconv.FormatInt(config.Metadata.Size, 10))
+				w.Header().Set(configbundle.HeaderSHA256, config.Metadata.SHA256)
+				w.Header().Set(configbundle.HeaderSignature, config.Metadata.Signature)
+				w.Header().Set(configbundle.HeaderSchema, strconv.FormatUint(uint64(config.Metadata.Schema), 10))
+				if _, e = w.Write(config.Content); e != nil && s.Report != nil {
+					s.Report(e)
+				}
+				return
+			case "/agent/v1/configs/{version}/result":
+				version, e := agentproto.ParseID(mux.Vars(r)["version"])
+				request := new(pb.ConfigResultRequest)
+				if e != nil || agentproto.Decode(body, request) != nil || request.Version != version {
+					fail(biz.AgentError("INVALID_REQUEST"))
+					return
+				}
+				response, err = s.ConfigResult(r.Context(), request)
 			case "/agent/v1/tasks":
 				request, e := pollRequest(r.URL)
 				if e != nil {

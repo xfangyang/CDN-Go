@@ -1,0 +1,20 @@
+{
+  "title": "Configuration publication",
+  "statusSAVED": "Saved",
+  "statusPENDING": "Publishing",
+  "statusAPPLYING": "Publishing",
+  "statusFAILED": "Partially failed",
+  "statusSYNCED": "Effective",
+  "retry": "Publish again",
+  "queued": "Publication request saved",
+  "failed": "Configuration publication failed. Please retry.",
+  "waitingInitialization": "This node awaits initialization. No configuration version has been built.",
+  "offline": "The node is offline. Its desired version is retained until synchronization.",
+  "nodeFailed": "Node {nodeId} publication failed: {reason}",
+  "desired": "Desired version",
+  "applied": "Applied version",
+  "digest": "Bundle SHA-256",
+  "noVersion": "No built configuration versions",
+  "refresh": "Refresh",
+  "loading": "Loading publication status"
+}

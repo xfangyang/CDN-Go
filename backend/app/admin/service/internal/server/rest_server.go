@@ -336,6 +336,7 @@ func registerAdminRoutes(srv *http.Server, services RestServices) {
 	cdnAdminV1.RegisterUserGroupServiceHTTPServer(srv, services.accounts.Groups)
 	cdnAdminV1.RegisterAreaServiceHTTPServer(srv, services.accounts.Areas)
 	cdnAdminV1.RegisterNodeServiceHTTPServer(srv, services.accounts.Nodes)
+	cdnAdminV1.RegisterConfigPublishServiceHTTPServer(srv, services.accounts.ConfigPublication)
 	cdnAdminV1.RegisterInstallTokenServiceHTTPServer(srv, services.accounts.InstallTokens)
 	cdnAdminV1.RegisterSettingServiceHTTPServer(srv, services.accounts.Settings)
 	cdnAdminV1.RegisterAnnouncementServiceHTTPServer(srv, services.accounts.System.Announcements)
@@ -351,21 +352,22 @@ func registerAdminRoutes(srv *http.Server, services RestServices) {
 
 // AccountServices keeps the user BFF separate while sharing the master process. / 双门户只共享内核。
 type AccountServices struct {
-	AdminPortal    *service.CdnAdminPortalService
-	UserPortal     *service.UserPortalService
-	License        *service.MasterLicenseService
-	UserLicense    *service.UserLicenseModeService
-	System         SystemServices
-	Initial        *service.InitialPasswordService
-	Authentication *service.UserAuthService
-	Account        *service.UserAccountService
-	Registration   *service.UserRegistrationService
-	Customers      *service.CustomerService
-	Groups         *service.UserGroupService
-	Areas          *service.AreaService
-	Nodes          *service.NodeService
-	InstallTokens  *service.InstallTokenService
-	Settings       *service.CDNSettingService
+	AdminPortal       *service.CdnAdminPortalService
+	UserPortal        *service.UserPortalService
+	License           *service.MasterLicenseService
+	UserLicense       *service.UserLicenseModeService
+	System            SystemServices
+	Initial           *service.InitialPasswordService
+	Authentication    *service.UserAuthService
+	Account           *service.UserAccountService
+	Registration      *service.UserRegistrationService
+	Customers         *service.CustomerService
+	Groups            *service.UserGroupService
+	Areas             *service.AreaService
+	Nodes             *service.NodeService
+	ConfigPublication *service.ConfigPublishService
+	InstallTokens     *service.InstallTokenService
+	Settings          *service.CDNSettingService
 }
 type SystemServices struct {
 	Tasks             *service.CdnSystemTaskService

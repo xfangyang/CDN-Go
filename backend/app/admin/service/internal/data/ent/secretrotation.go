@@ -27,6 +27,8 @@ type SecretRotation struct {
 	Scope uint32 `json:"scope,omitempty"`
 	// Cursor holds the value of the "cursor" field.
 	Cursor uint64 `json:"cursor,omitempty"`
+	// CursorKey holds the value of the "cursor_key" field.
+	CursorKey string `json:"cursor_key,omitempty"`
 	// Scanned holds the value of the "scanned" field.
 	Scanned uint64 `json:"scanned,omitempty"`
 	// Rewritten holds the value of the "rewritten" field.
@@ -49,7 +51,7 @@ func (*SecretRotation) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case secretrotation.FieldID, secretrotation.FieldScope, secretrotation.FieldCursor, secretrotation.FieldScanned, secretrotation.FieldRewritten, secretrotation.FieldRevision:
 			values[i] = new(sql.NullInt64)
-		case secretrotation.FieldTargetKeyID, secretrotation.FieldStatus:
+		case secretrotation.FieldTargetKeyID, secretrotation.FieldCursorKey, secretrotation.FieldStatus:
 			values[i] = new(sql.NullString)
 		case secretrotation.FieldCreatedAt, secretrotation.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -103,6 +105,12 @@ func (_m *SecretRotation) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field cursor", values[i])
 			} else if value.Valid {
 				_m.Cursor = uint64(value.Int64)
+			}
+		case secretrotation.FieldCursorKey:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field cursor_key", values[i])
+			} else if value.Valid {
+				_m.CursorKey = value.String
 			}
 		case secretrotation.FieldScanned:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -184,6 +192,9 @@ func (_m *SecretRotation) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("cursor=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Cursor))
+	builder.WriteString(", ")
+	builder.WriteString("cursor_key=")
+	builder.WriteString(_m.CursorKey)
 	builder.WriteString(", ")
 	builder.WriteString("scanned=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Scanned))

@@ -21,11 +21,13 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	AgentService_Register_FullMethodName   = "/cdn.agent.service.v1.AgentService/Register"
-	AgentService_Heartbeat_FullMethodName  = "/cdn.agent.service.v1.AgentService/Heartbeat"
-	AgentService_PollTasks_FullMethodName  = "/cdn.agent.service.v1.AgentService/PollTasks"
-	AgentService_TaskResult_FullMethodName = "/cdn.agent.service.v1.AgentService/TaskResult"
-	AgentService_Artifact_FullMethodName   = "/cdn.agent.service.v1.AgentService/Artifact"
+	AgentService_Register_FullMethodName     = "/cdn.agent.service.v1.AgentService/Register"
+	AgentService_Heartbeat_FullMethodName    = "/cdn.agent.service.v1.AgentService/Heartbeat"
+	AgentService_PollTasks_FullMethodName    = "/cdn.agent.service.v1.AgentService/PollTasks"
+	AgentService_TaskResult_FullMethodName   = "/cdn.agent.service.v1.AgentService/TaskResult"
+	AgentService_Config_FullMethodName       = "/cdn.agent.service.v1.AgentService/Config"
+	AgentService_ConfigResult_FullMethodName = "/cdn.agent.service.v1.AgentService/ConfigResult"
+	AgentService_Artifact_FullMethodName     = "/cdn.agent.service.v1.AgentService/Artifact"
 )
 
 // AgentServiceClient is the client API for AgentService service.
@@ -37,6 +39,8 @@ type AgentServiceClient interface {
 	PollTasks(ctx context.Context, in *PollTasksRequest, opts ...grpc.CallOption) (*PollTasksResponse, error)
 	TaskResult(ctx context.Context, in *TaskResultRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// The handler streams raw octets with Range support, never a JSON/base64 envelope.
+	Config(ctx context.Context, in *ConfigRequest, opts ...grpc.CallOption) (*httpbody.HttpBody, error)
+	ConfigResult(ctx context.Context, in *ConfigResultRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	Artifact(ctx context.Context, in *ArtifactRequest, opts ...grpc.CallOption) (*httpbody.HttpBody, error)
 }
 
@@ -88,6 +92,26 @@ func (c *agentServiceClient) TaskResult(ctx context.Context, in *TaskResultReque
 	return out, nil
 }
 
+func (c *agentServiceClient) Config(ctx context.Context, in *ConfigRequest, opts ...grpc.CallOption) (*httpbody.HttpBody, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(httpbody.HttpBody)
+	err := c.cc.Invoke(ctx, AgentService_Config_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *agentServiceClient) ConfigResult(ctx context.Context, in *ConfigResultRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, AgentService_ConfigResult_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *agentServiceClient) Artifact(ctx context.Context, in *ArtifactRequest, opts ...grpc.CallOption) (*httpbody.HttpBody, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(httpbody.HttpBody)
@@ -107,6 +131,8 @@ type AgentServiceServer interface {
 	PollTasks(context.Context, *PollTasksRequest) (*PollTasksResponse, error)
 	TaskResult(context.Context, *TaskResultRequest) (*emptypb.Empty, error)
 	// The handler streams raw octets with Range support, never a JSON/base64 envelope.
+	Config(context.Context, *ConfigRequest) (*httpbody.HttpBody, error)
+	ConfigResult(context.Context, *ConfigResultRequest) (*emptypb.Empty, error)
 	Artifact(context.Context, *ArtifactRequest) (*httpbody.HttpBody, error)
 	mustEmbedUnimplementedAgentServiceServer()
 }
@@ -129,6 +155,12 @@ func (UnimplementedAgentServiceServer) PollTasks(context.Context, *PollTasksRequ
 }
 func (UnimplementedAgentServiceServer) TaskResult(context.Context, *TaskResultRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method TaskResult not implemented")
+}
+func (UnimplementedAgentServiceServer) Config(context.Context, *ConfigRequest) (*httpbody.HttpBody, error) {
+	return nil, status.Error(codes.Unimplemented, "method Config not implemented")
+}
+func (UnimplementedAgentServiceServer) ConfigResult(context.Context, *ConfigResultRequest) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method ConfigResult not implemented")
 }
 func (UnimplementedAgentServiceServer) Artifact(context.Context, *ArtifactRequest) (*httpbody.HttpBody, error) {
 	return nil, status.Error(codes.Unimplemented, "method Artifact not implemented")
@@ -226,6 +258,42 @@ func _AgentService_TaskResult_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AgentService_Config_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ConfigRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentServiceServer).Config(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AgentService_Config_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentServiceServer).Config(ctx, req.(*ConfigRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AgentService_ConfigResult_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ConfigResultRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentServiceServer).ConfigResult(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AgentService_ConfigResult_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentServiceServer).ConfigResult(ctx, req.(*ConfigResultRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _AgentService_Artifact_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ArtifactRequest)
 	if err := dec(in); err != nil {
@@ -266,6 +334,14 @@ var AgentService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "TaskResult",
 			Handler:    _AgentService_TaskResult_Handler,
+		},
+		{
+			MethodName: "Config",
+			Handler:    _AgentService_Config_Handler,
+		},
+		{
+			MethodName: "ConfigResult",
+			Handler:    _AgentService_ConfigResult_Handler,
 		},
 		{
 			MethodName: "Artifact",

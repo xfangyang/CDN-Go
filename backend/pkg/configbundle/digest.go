@@ -1,0 +1,97 @@
+package configbundle
+
+import (
+	"bytes"
+	"compress/gzip"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"io"
+	"maps"
+)
+
+const MaxCompressedBytes = 64 << 20
+const MaxJSONBytes = 256 << 20
+
+func SHA256(raw []byte) string { sum := sha256.Sum256(raw); return hex.EncodeToString(sum[:]) }
+func ValidSHA(s string) bool {
+	raw, e := hex.DecodeString(s)
+	return e == nil && len(raw) == sha256.Size && hex.EncodeToString(raw) == s
+}
+func sectionDigests(b Bundle) (map[string]string, error) {
+	sections := map[string]any{"node": b.Node, "nginx": b.Nginx, "firewall": b.Firewall, "error_pages": b.ErrorPages, "sites": b.Sites, "streams": b.Streams, "certificates": b.Certificates, "cc": b.CC, "acl": b.ACL, "waf_libraries": b.WAFLibraries, "l2": b.L2, "keys": b.Keys}
+	result := map[string]string{}
+	for name, v := range sections {
+		raw, e := json.Marshal(v)
+		if e != nil {
+			return nil, e
+		}
+		result[name] = SHA256(raw)
+	}
+	return result, nil
+}
+
+// Encode is deterministic: fixed struct ordering, sorted map keys, zero gzip timestamp and no host file name.
+func Encode(b Bundle) ([]byte, error) {
+	if e := b.Validate(); e != nil {
+		return nil, e
+	}
+	var e error
+	b.Digests, e = sectionDigests(b)
+	if e != nil {
+		return nil, e
+	}
+	raw, e := json.Marshal(b)
+	if e != nil || len(raw) > MaxJSONBytes {
+		return nil, ErrInvalid
+	}
+	defer clear(raw)
+	var out bytes.Buffer
+	w, e := gzip.NewWriterLevel(&out, gzip.BestSpeed)
+	if e != nil {
+		return nil, e
+	}
+	if _, e = w.Write(raw); e != nil {
+		return nil, e
+	}
+	if e = w.Close(); e != nil {
+		return nil, e
+	}
+	if out.Len() > MaxCompressedBytes {
+		return nil, ErrInvalid
+	}
+	return out.Bytes(), nil
+}
+
+// Decode rejects trailing/concatenated streams, expansion bombs, unknown/duplicate fields and noncanonical JSON.
+func Decode(compressed []byte) (b Bundle, err error) {
+	if len(compressed) == 0 || len(compressed) > MaxCompressedBytes {
+		return b, ErrInvalid
+	}
+	in := bytes.NewReader(compressed)
+	r, e := gzip.NewReader(in)
+	if e != nil {
+		return b, ErrInvalid
+	}
+	r.Multistream(false)
+	raw, e := io.ReadAll(io.LimitReader(r, MaxJSONBytes+1))
+	closeErr := r.Close()
+	defer clear(raw)
+	if e != nil || closeErr != nil || len(raw) > MaxJSONBytes || in.Len() != 0 {
+		return b, ErrInvalid
+	}
+	d := json.NewDecoder(bytes.NewReader(raw))
+	d.DisallowUnknownFields()
+	if d.Decode(&b) != nil || b.Validate() != nil {
+		return Bundle{}, ErrInvalid
+	}
+	canonical, e := json.Marshal(b)
+	if e != nil || !bytes.Equal(canonical, raw) {
+		return Bundle{}, ErrInvalid
+	}
+	expected, e := sectionDigests(b)
+	if e != nil || !maps.Equal(expected, b.Digests) {
+		return Bundle{}, ErrInvalid
+	}
+	return b, nil
+}

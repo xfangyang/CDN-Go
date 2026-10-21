@@ -30,6 +30,7 @@ export default defineConfig({
         '**/m2-security.spec.ts',
         '**/m3-nodes.spec.ts',
         '**/m3-agent.spec.ts',
+        '**/m3-publish.spec.ts',
       ],
       use: {
         ...devices['Desktop Chrome'],

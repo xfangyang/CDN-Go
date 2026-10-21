@@ -1,0 +1,24 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+import "google/protobuf/timestamp.proto";
+
+service ConfigPublishService {
+  rpc Get(GetConfigPublishRequest) returns (ConfigPublication) {}
+  rpc Retry(RetryConfigPublishRequest) returns (ConfigPublication) {}
+}
+message GetConfigPublishRequest { uint64 node_id = 1 [json_name = "nodeId"]; }
+message RetryConfigPublishRequest { uint64 node_id = 1 [json_name = "nodeId"]; }
+message ConfigPublication {
+  uint64 node_id = 1 [json_name = "nodeId"];
+  uint64 desired_version = 2 [json_name = "desiredVersion"];
+  uint64 applied_version = 3 [json_name = "appliedVersion"];
+  string status = 4;
+  string last_error = 5 [json_name = "lastError"];
+  bool online = 6;
+  bool waiting_for_initialization = 7 [json_name = "waitingForInitialization"];
+  uint64 requested_generation = 8 [json_name = "requestedGeneration"];
+  uint64 built_generation = 9 [json_name = "builtGeneration"];
+  string blob_sha256 = 10 [json_name = "blobSha256"];
+  google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}

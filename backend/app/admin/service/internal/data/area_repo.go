@@ -108,10 +108,18 @@ func (r *AreaRepo) Update(ctx context.Context, req *pb.UpdateAreaRequest) (resul
 			return e
 		}
 		row, e = tx.Area.UpdateOne(row).SetName(d.GetName()).SetEnabled(d.GetEnabled()).SetL2ProbePort(d.GetL2ProbePort()).SetSort(d.GetSort()).AddRevision(1).Save(ctx)
-		if e == nil {
-			result = areaDTO(row)
+		if e != nil {
+			return e
 		}
-		return e
+		ids, e := tx.Node.Query().Where(node.AreaIDEQ(row.ID), node.DeletedAtIsNil()).IDs(ctx)
+		if e != nil {
+			return e
+		}
+		if e = RecordConfigChangeTx(ctx, tx, "area", row.ID, "AREA_UPDATED", ids, r.store.Now()); e != nil {
+			return e
+		}
+		result = areaDTO(row)
+		return nil
 	})
 	return result, err
 }

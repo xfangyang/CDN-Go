@@ -117,7 +117,7 @@ func TestM302MachineHTTPAuthenticationAndRestrictedArtifacts(t *testing.T) {
 	f := newMachineFixture(t, client, "sqlite3", cache)
 	h, routes, err := communicationRoutes(f.service, false)
 	require.NoError(t, err)
-	require.Len(t, routes, 5)
+	require.Len(t, routes, 7)
 	raw, err := agentproto.Encode(f.request)
 	require.NoError(t, err)
 	response := machineRequest(t, h, f, "POST", "/agent/v1/register", raw, 0)
@@ -138,10 +138,13 @@ func TestM302MachineHTTPAuthenticationAndRestrictedArtifacts(t *testing.T) {
 	require.Equal(t, 400, response.Code)
 	response = machineRequest(t, h, f, "GET", "/agent/v1/tasks?wait=0&known_version=0", nil, registered.NodeId)
 	require.Equal(t, 200, response.Code)
-	for _, path := range []string{"/api/admin/v1/nodes", "/monitor/v1/heartbeat", "/debug/pprof/", "/agent/v1/configs/1"} {
+	for _, path := range []string{"/api/admin/v1/nodes", "/monitor/v1/heartbeat", "/debug/pprof/"} {
 		response = machineRequest(t, h, f, "GET", path, nil, 0)
 		require.Equal(t, 404, response.Code)
 	}
+	// M3-03: newly delivered configuration routes require machine authentication; unrelated routes stay 404.
+	response = machineRequest(t, h, f, "GET", "/agent/v1/configs/1", nil, 0)
+	require.Equal(t, 401, response.Code)
 	req := httptest.NewRequest("POST", "https://machine.test/agent/v1/heartbeat", bytes.NewReader(hb))
 	req.Header.Set("Authorization", "Bearer TEST-ONLY-PORTAL-JWT")
 	w := httptest.NewRecorder()

@@ -11,6 +11,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/area"
 	"cdn-go/app/admin/service/internal/data/ent/cdnmessage"
 	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
+	"cdn-go/app/admin/service/internal/data/ent/changeoutbox"
+	"cdn-go/app/admin/service/internal/data/ent/configblob"
+	"cdn-go/app/admin/service/internal/data/ent/configstate"
 	"cdn-go/app/admin/service/internal/data/ent/customerprofile"
 	"cdn-go/app/admin/service/internal/data/ent/dataaccessauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/dictentry"
@@ -35,6 +38,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/menu"
 	"cdn-go/app/admin/service/internal/data/ent/node"
 	"cdn-go/app/admin/service/internal/data/ent/nodeagent"
+	"cdn-go/app/admin/service/internal/data/ent/nodeconfigversion"
 	"cdn-go/app/admin/service/internal/data/ent/nodeip"
 	"cdn-go/app/admin/service/internal/data/ent/nodetask"
 	"cdn-go/app/admin/service/internal/data/ent/notificationchannel"
@@ -149,6 +153,9 @@ func checkColumn(t, c string) error {
 			area.Table:                     area.ValidColumn,
 			cdnmessage.Table:               cdnmessage.ValidColumn,
 			cdnsetting.Table:               cdnsetting.ValidColumn,
+			changeoutbox.Table:             changeoutbox.ValidColumn,
+			configblob.Table:               configblob.ValidColumn,
+			configstate.Table:              configstate.ValidColumn,
 			customerprofile.Table:          customerprofile.ValidColumn,
 			dataaccessauditlog.Table:       dataaccessauditlog.ValidColumn,
 			dictentry.Table:                dictentry.ValidColumn,
@@ -173,6 +180,7 @@ func checkColumn(t, c string) error {
 			menu.Table:                     menu.ValidColumn,
 			node.Table:                     node.ValidColumn,
 			nodeagent.Table:                nodeagent.ValidColumn,
+			nodeconfigversion.Table:        nodeconfigversion.ValidColumn,
 			nodeip.Table:                   nodeip.ValidColumn,
 			nodetask.Table:                 nodetask.ValidColumn,
 			notificationchannel.Table:      notificationchannel.ValidColumn,

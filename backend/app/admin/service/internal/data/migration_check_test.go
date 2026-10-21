@@ -102,7 +102,7 @@ func TestM005NewEntClientMigrationCheck(t *testing.T) {
 	require.NotNil(t, cleanup)
 	t.Cleanup(cleanup)
 	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename <> 'cdn_schema_migrations'").Scan(&tables))
-	require.Equal(t, 69, tables, "M3-02 adds one node task table after M3-01")
+	require.Equal(t, 73, tables, "M3-03 adds four configuration publication tables after M3-02")
 	var nodeTables int
 	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename IN ('cdn_area','cdn_node','cdn_node_ip','cdn_node_agent','cdn_install_token')").Scan(&nodeTables))
 	require.Equal(t, 5, nodeTables, "M3-01 inventory schemas must be installed by committed migrations")

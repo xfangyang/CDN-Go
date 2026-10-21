@@ -226,7 +226,13 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	installService := service.NewInstallTokenService(installRepo, &biz.InstallTokenUsecase{Repository: installRepo, Catalog: nodeCatalog, License: licenseRepo, TTL: installTTL, Now: nodeRepo.Now})
 
 	systemRepo := data.NewSystemRepo(customerRepo)
-	agentService, err := configuredAgentService(ctx, infra, nodeRepo, systemRepo, nodeCatalog)
+	nodeConfigs, err := configuredNodeConfigRepo(nodeRepo, systemRepo)
+	if err != nil {
+		rollback()
+		return nil, nil, err
+	}
+	configPublishService := &service.ConfigPublishService{Repository: nodeConfigs}
+	agentService, err := configuredAgentService(ctx, infra, nodeRepo, systemRepo, nodeCatalog, nodeConfigs)
 	if err != nil {
 		rollback()
 		return nil, nil, err
@@ -331,7 +337,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		notificationRuleService,
 		accessKeyService,
 		configService,
-		server.AccountServices{AdminPortal: service.NewCdnAdminPortalService(userRepo, roleRepo, portalRepo), UserPortal: service.NewUserPortalService(userRepo, roleRepo, portalRepo), License: service.NewMasterLicenseService(licenseUsecase), UserLicense: service.NewUserLicenseModeService(licenseRepo), Initial: initialPasswordService, Authentication: userAuthService, Account: userAccountService, Customers: customerService, Groups: groupService, Areas: areaService, Nodes: nodeService, InstallTokens: installService, Settings: settingService, Registration: registrationService, System: systemServices},
+		server.AccountServices{AdminPortal: service.NewCdnAdminPortalService(userRepo, roleRepo, portalRepo), UserPortal: service.NewUserPortalService(userRepo, roleRepo, portalRepo), License: service.NewMasterLicenseService(licenseUsecase), UserLicense: service.NewUserLicenseModeService(licenseRepo), Initial: initialPasswordService, Authentication: userAuthService, Account: userAccountService, Customers: customerService, Groups: groupService, Areas: areaService, Nodes: nodeService, ConfigPublication: configPublishService, InstallTokens: installService, Settings: settingService, Registration: registrationService, System: systemServices},
 	)
 	if err != nil {
 		rollback()
@@ -397,6 +403,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		groupService,
 		areaService,
 		nodeService,
+		configPublishService,
 		installService,
 		settingService,
 		registrationService,

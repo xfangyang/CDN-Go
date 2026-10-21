@@ -30,6 +30,15 @@ type CDNMessage func(*sql.Selector)
 // CDNSetting is the predicate function for cdnsetting builders.
 type CDNSetting func(*sql.Selector)
 
+// ChangeOutbox is the predicate function for changeoutbox builders.
+type ChangeOutbox func(*sql.Selector)
+
+// ConfigBlob is the predicate function for configblob builders.
+type ConfigBlob func(*sql.Selector)
+
+// ConfigState is the predicate function for configstate builders.
+type ConfigState func(*sql.Selector)
+
 // CustomerProfile is the predicate function for customerprofile builders.
 type CustomerProfile func(*sql.Selector)
 
@@ -101,6 +110,9 @@ type Node func(*sql.Selector)
 
 // NodeAgent is the predicate function for nodeagent builders.
 type NodeAgent func(*sql.Selector)
+
+// NodeConfigVersion is the predicate function for nodeconfigversion builders.
+type NodeConfigVersion func(*sql.Selector)
 
 // NodeIP is the predicate function for nodeip builders.
 type NodeIP func(*sql.Selector)

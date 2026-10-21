@@ -14,12 +14,14 @@ type RotationKeys interface {
 type SecretRecord struct {
 	Scope           string
 	ID              uint64
+	Key             string
 	AAD, Ciphertext string
 }
 type RotationProgress struct {
 	TargetKeyID string `json:"targetKeyId"`
 	Scope       uint32 `json:"scope"`
 	Cursor      uint64 `json:"cursor"`
+	CursorKey   string `json:"cursorKey,omitempty"`
 	Scanned     uint64 `json:"scanned"`
 	Rewritten   uint64 `json:"rewritten"`
 	Verifying   bool   `json:"verifying"`
@@ -30,10 +32,14 @@ type RotationProgress struct {
 type SecretMetadataError struct {
 	Scope string
 	ID    uint64
+	Key   string
 	Code  string
 }
 
 func (e *SecretMetadataError) Error() string {
+	if e.Key != "" {
+		return fmt.Sprintf("secret maintenance %s: scope=%s key=%s", e.Code, e.Scope, e.Key)
+	}
 	return fmt.Sprintf("secret maintenance %s: scope=%s id=%d", e.Code, e.Scope, e.ID)
 }
 
@@ -66,14 +72,14 @@ func (u SecretRotationUsecase) reencrypt(row SecretRecord) (string, error) {
 	plain, err := u.Keys.Open(row.AAD, row.Ciphertext)
 	defer clear(plain)
 	if err != nil {
-		return "", &SecretMetadataError{Scope: row.Scope, ID: row.ID, Code: "INVALID_CIPHERTEXT"}
+		return "", &SecretMetadataError{Scope: row.Scope, ID: row.ID, Key: row.Key, Code: "INVALID_CIPHERTEXT"}
 	}
 	if u.Keys.UsesActiveKey(row.Ciphertext) {
 		return row.Ciphertext, nil
 	}
 	sealed, err := u.Keys.Seal(row.AAD, plain)
 	if err != nil {
-		return "", &SecretMetadataError{Scope: row.Scope, ID: row.ID, Code: "ENCRYPTION_FAILED"}
+		return "", &SecretMetadataError{Scope: row.Scope, ID: row.ID, Key: row.Key, Code: "ENCRYPTION_FAILED"}
 	}
 	return sealed, nil
 }

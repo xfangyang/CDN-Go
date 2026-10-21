@@ -17,6 +17,13 @@ import (
 // Identifiers and AAD expressions are a closed inventory, never request input. / M2-08 各秘密用途及归属与原写入口一致。
 type secretScope struct{ name, table, column, aad string }
 
+func (s secretScope) primaryKey() string {
+	if s.name == "config_blob" {
+		return "sha256"
+	}
+	return "id"
+}
+
 var masterSecretScopes = []secretScope{
 	{"totp", "sys_user_mfa_factors", "secret_hash", "'master:totp:' || COALESCE(CAST(tenant_id AS text),'0') || ':' || CAST(user_id AS text)"},
 	{"channel_smtp", "sys_notification_channels", "smtp_password", "'master:notification-channel:' || CAST(id AS text) || ':smtp'"},
@@ -27,6 +34,9 @@ var masterSecretScopes = []secretScope{
 	{"outbox", "cdn_outbox", "payload_ciphertext", "CASE WHEN type = 'MAIL' THEN 'master:mail-outbox:' ELSE 'master:system-outbox:' END || event_key"},
 	{"node_agent", "cdn_node_agent", "credential_ciphertext", "'master:node-agent:' || CAST(node_id AS text)"},
 	{"node_task_result", "cdn_node_task", "result_ciphertext", "'master:node-task-result:' || CAST(node_id AS text) || ':' || CAST(id AS text)"},
+	{"config_blob", "cdn_config_blob", "content_ciphertext", "'master:config-blob:' || sha256"},
+	{"config_keys", "cdn_node_config_state", "keys_ciphertext", "'master:config-keys:' || CAST(node_id AS text)"},
+	{"config_result", "cdn_node_config_version", "result_ciphertext", "'master:config-result:' || CAST(node_id AS text) || ':' || CAST(version AS text)"},
 }
 
 type SecretRotationRepo struct {
@@ -40,7 +50,7 @@ func NewSecretRotationRepo(client *ent.Client, cache *redis.Client, driver strin
 }
 
 func rotationProgress(row *ent.SecretRotation) biz.RotationProgress {
-	return biz.RotationProgress{TargetKeyID: row.TargetKeyID, Scope: row.Scope, Cursor: row.Cursor, Scanned: row.Scanned, Rewritten: row.Rewritten, Verifying: row.Verifying, Complete: row.Status == secretrotation.StatusCOMPLETE}
+	return biz.RotationProgress{TargetKeyID: row.TargetKeyID, Scope: row.Scope, Cursor: row.Cursor, CursorKey: row.CursorKey, Scanned: row.Scanned, Rewritten: row.Rewritten, Verifying: row.Verifying, Complete: row.Status == secretrotation.StatusCOMPLETE}
 }
 
 func (r *SecretRotationRepo) Status(ctx context.Context) (biz.RotationProgress, error) {
@@ -79,7 +89,7 @@ func (r *SecretRotationRepo) Batch(ctx context.Context, target string, size int,
 	}
 	// An explicit later invocation audits again, including rows inserted since completion.
 	if row.TargetKeyID == target && row.Status == secretrotation.StatusCOMPLETE {
-		row, err = tx.SecretRotation.UpdateOne(row).SetScope(0).SetCursor(0).SetScanned(0).SetRewritten(0).SetVerifying(true).SetStatus(secretrotation.StatusRUNNING).AddRevision(1).Save(ctx)
+		row, err = tx.SecretRotation.UpdateOne(row).SetScope(0).SetCursor(0).SetCursorKey("").SetScanned(0).SetRewritten(0).SetVerifying(true).SetStatus(secretrotation.StatusRUNNING).AddRevision(1).Save(ctx)
 		if err != nil {
 			return p, err
 		}
@@ -88,7 +98,7 @@ func (r *SecretRotationRepo) Batch(ctx context.Context, target string, size int,
 		if row.Status != secretrotation.StatusCOMPLETE {
 			return p, &biz.SecretMetadataError{Scope: "progress", ID: 1, Code: "TARGET_MISMATCH"}
 		}
-		row, err = tx.SecretRotation.UpdateOne(row).SetTargetKeyID(target).SetScope(0).SetCursor(0).SetScanned(0).SetRewritten(0).SetVerifying(false).SetStatus(secretrotation.StatusRUNNING).AddRevision(1).Save(ctx)
+		row, err = tx.SecretRotation.UpdateOne(row).SetTargetKeyID(target).SetScope(0).SetCursor(0).SetCursorKey("").SetScanned(0).SetRewritten(0).SetVerifying(false).SetStatus(secretrotation.StatusRUNNING).AddRevision(1).Save(ctx)
 		if err != nil {
 			return p, err
 		}
@@ -97,6 +107,7 @@ func (r *SecretRotationRepo) Batch(ctx context.Context, target string, size int,
 	if !p.Complete {
 		var count, rewritten uint64
 		var next uint64
+		var nextKey string
 		var exhausted bool
 		// Scope 7 was Redis in M2-08; keep its persisted meaning across upgrades.
 		const cacheScope = uint32(7)
@@ -107,7 +118,7 @@ func (r *SecretRotationRepo) Batch(ctx context.Context, target string, size int,
 			}
 			scope := masterSecretScopes[index]
 			var records []biz.SecretRecord
-			records, err = readSecretBatch(ctx, tx.Client(), scope, p.Cursor, size)
+			records, err = readSecretBatchKey(ctx, tx.Client(), scope, p.Cursor, p.CursorKey, size)
 			if err != nil {
 				return p, err
 			}
@@ -117,8 +128,12 @@ func (r *SecretRotationRepo) Batch(ctx context.Context, target string, size int,
 					return p, e
 				}
 				if sealed != record.Ciphertext {
-					statement := fmt.Sprintf("UPDATE %s SET %s=$1 WHERE id=$2 AND %s=$3 AND (%s)=$4", scope.table, scope.column, scope.column, scope.aad)
-					result, e := tx.Client().ExecContext(ctx, statement, sealed, record.ID, record.Ciphertext, record.AAD)
+					statement := fmt.Sprintf("UPDATE %s SET %s=$1 WHERE %s=$2 AND %s=$3 AND (%s)=$4", scope.table, scope.column, scope.primaryKey(), scope.column, scope.aad)
+					var identity any = record.ID
+					if scope.primaryKey() == "sha256" {
+						identity = record.Key
+					}
+					result, e := tx.Client().ExecContext(ctx, statement, sealed, identity, record.Ciphertext, record.AAD)
 					if e != nil {
 						return p, secretStorageError(record, "WRITE_FAILED", e)
 					}
@@ -127,11 +142,12 @@ func (r *SecretRotationRepo) Batch(ctx context.Context, target string, size int,
 						return p, secretStorageError(record, "WRITE_FAILED", e)
 					}
 					if n != 1 {
-						return p, &biz.SecretMetadataError{Scope: scope.name, ID: record.ID, Code: "CAS_CONFLICT"}
+						return p, &biz.SecretMetadataError{Scope: scope.name, ID: record.ID, Key: record.Key, Code: "CAS_CONFLICT"}
 					}
 					rewritten++
 				}
 				next = record.ID
+				nextKey = record.Key
 				count++
 			}
 			exhausted = len(records) < size
@@ -145,13 +161,16 @@ func (r *SecretRotationRepo) Batch(ctx context.Context, target string, size int,
 			return p, &biz.SecretMetadataError{Scope: "progress", ID: 1, Code: "INVALID_SCOPE"}
 		}
 		p.Cursor = next
+		p.CursorKey = nextKey
 		p.Scanned += count
 		p.Rewritten += rewritten
 		if p.Verifying && rewritten != 0 {
 			p.Verifying, p.Scope, p.Cursor = false, 0, 0
+			p.CursorKey = ""
 		} else if exhausted {
 			p.Scope++
 			p.Cursor = 0
+			p.CursorKey = ""
 			if p.Scope > uint32(len(masterSecretScopes)) {
 				if p.Verifying {
 					p.Complete = true
@@ -164,7 +183,7 @@ func (r *SecretRotationRepo) Batch(ctx context.Context, target string, size int,
 		if p.Complete {
 			status = secretrotation.StatusCOMPLETE
 		}
-		if err = tx.SecretRotation.UpdateOne(row).SetScope(p.Scope).SetCursor(p.Cursor).SetScanned(p.Scanned).SetRewritten(p.Rewritten).SetVerifying(p.Verifying).SetStatus(status).AddRevision(1).Exec(ctx); err != nil {
+		if err = tx.SecretRotation.UpdateOne(row).SetScope(p.Scope).SetCursor(p.Cursor).SetCursorKey(p.CursorKey).SetScanned(p.Scanned).SetRewritten(p.Rewritten).SetVerifying(p.Verifying).SetStatus(status).AddRevision(1).Exec(ctx); err != nil {
 			return p, err
 		}
 	}
@@ -175,16 +194,29 @@ func (r *SecretRotationRepo) Batch(ctx context.Context, target string, size int,
 	return p, nil
 }
 
-func readSecretBatch(ctx context.Context, client *ent.Client, scope secretScope, after uint64, size int) (result []biz.SecretRecord, err error) {
-	statement := fmt.Sprintf("SELECT id,%s,(%s) FROM %s WHERE id>$1 AND %s IS NOT NULL ORDER BY id LIMIT $2", scope.column, scope.aad, scope.table, scope.column)
-	rows, err := client.QueryContext(ctx, statement, after, size)
+// readSecretBatch preserves numeric scope callers; content-addressed records use a separate persisted text cursor.
+func readSecretBatch(ctx context.Context, client *ent.Client, scope secretScope, after uint64, size int) ([]biz.SecretRecord, error) {
+	return readSecretBatchKey(ctx, client, scope, after, "", size)
+}
+func readSecretBatchKey(ctx context.Context, client *ent.Client, scope secretScope, after uint64, afterKey string, size int) (result []biz.SecretRecord, err error) {
+	key := scope.primaryKey()
+	var cursor any = after
+	if key == "sha256" {
+		cursor = afterKey
+	}
+	statement := fmt.Sprintf("SELECT %s,%s,(%s) FROM %s WHERE %s>$1 AND %s IS NOT NULL ORDER BY %s LIMIT $2", key, scope.column, scope.aad, scope.table, key, scope.column, key)
+	rows, err := client.QueryContext(ctx, statement, cursor, size)
 	if err != nil {
 		return nil, secretStorageError(biz.SecretRecord{Scope: scope.name}, "READ_FAILED", err)
 	}
 	defer func() { err = errors.Join(err, rows.Close()) }()
 	for rows.Next() {
 		record := biz.SecretRecord{Scope: scope.name}
-		if err = rows.Scan(&record.ID, &record.Ciphertext, &record.AAD); err != nil {
+		var identity any = &record.ID
+		if key == "sha256" {
+			identity = &record.Key
+		}
+		if err = rows.Scan(identity, &record.Ciphertext, &record.AAD); err != nil {
 			return nil, secretStorageError(record, "READ_FAILED", err)
 		}
 		result = append(result, record)
@@ -252,19 +284,20 @@ func (r *SecretRotationRepo) ValidateStoredSecrets(ctx context.Context, keys biz
 	ctx = appViewer.NewSystemViewerContext(ctx)
 	validate := func(row biz.SecretRecord) (string, error) {
 		if keys == nil {
-			return "", &biz.SecretMetadataError{Scope: row.Scope, ID: row.ID, Code: "KEYRING_REQUIRED"}
+			return "", &biz.SecretMetadataError{Scope: row.Scope, ID: row.ID, Key: row.Key, Code: "KEYRING_REQUIRED"}
 		}
 		plain, err := keys.Open(row.AAD, row.Ciphertext)
 		clear(plain)
 		if err != nil {
-			return "", &biz.SecretMetadataError{Scope: row.Scope, ID: row.ID, Code: "INVALID_CIPHERTEXT"}
+			return "", &biz.SecretMetadataError{Scope: row.Scope, ID: row.ID, Key: row.Key, Code: "INVALID_CIPHERTEXT"}
 		}
 		return row.Ciphertext, nil
 	}
 	for _, scope := range masterSecretScopes {
 		var after uint64
+		var afterKey string
 		for {
-			rows, err := readSecretBatch(ctx, r.client, scope, after, 100)
+			rows, err := readSecretBatchKey(ctx, r.client, scope, after, afterKey, 100)
 			if err != nil {
 				return err
 			}
@@ -273,6 +306,7 @@ func (r *SecretRotationRepo) ValidateStoredSecrets(ctx context.Context, keys biz
 					return err
 				}
 				after = row.ID
+				afterKey = row.Key
 			}
 			if len(rows) < 100 {
 				break
@@ -300,5 +334,5 @@ type secretStorageFailure struct {
 func (e *secretStorageFailure) Error() string { return e.metadata.Error() }
 func (e *secretStorageFailure) Unwrap() error { return e.cause }
 func secretStorageError(row biz.SecretRecord, code string, cause error) error {
-	return &secretStorageFailure{metadata: &biz.SecretMetadataError{Scope: row.Scope, ID: row.ID, Code: code}, cause: cause}
+	return &secretStorageFailure{metadata: &biz.SecretMetadataError{Scope: row.Scope, ID: row.ID, Key: row.Key, Code: code}, cause: cause}
 }

@@ -10,7 +10,6 @@ paths:
         get:
             tags:
                 - AgentService
-            description: The handler streams raw octets with Range support, never a JSON/base64 envelope.
             operationId: AgentService_Artifact
             parameters:
                 - name: name
@@ -23,6 +22,44 @@ paths:
                     description: OK
                     content:
                         '*/*': {}
+    /agent/v1/configs/{version}:
+        get:
+            tags:
+                - AgentService
+            description: The handler streams raw octets with Range support, never a JSON/base64 envelope.
+            operationId: AgentService_Config
+            parameters:
+                - name: version
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        '*/*': {}
+    /agent/v1/configs/{version}/result:
+        post:
+            tags:
+                - AgentService
+            operationId: AgentService_ConfigResult
+            parameters:
+                - name: version
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ConfigResultRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
     /agent/v1/heartbeat:
         post:
             tags:
@@ -105,6 +142,19 @@ paths:
                     content: {}
 components:
     schemas:
+        ConfigResultRequest:
+            type: object
+            properties:
+                version:
+                    type: string
+                status:
+                    type: string
+                rollbackVersion:
+                    type: string
+                errorCode:
+                    type: string
+                errorSummary:
+                    type: string
         HeartbeatRequest:
             type: object
             properties:

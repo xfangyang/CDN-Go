@@ -61,6 +61,8 @@ func accountRoutePolicies() []routepolicy.Route {
 		{Method: "GET", Path: "/api/admin/v1/nodes", Operation: cdnAdminV1.OperationNodeServiceList, Permission: "cdn:node:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
 		{Method: "GET", Path: "/api/admin/v1/nodes/{id}", Operation: cdnAdminV1.OperationNodeServiceGet, Permission: "cdn:node:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
 		{Method: "PUT", Path: "/api/admin/v1/nodes/{id}", Operation: cdnAdminV1.OperationNodeServiceUpdate, Permission: "cdn:node:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseBusiness},
+		{Method: "GET", Path: "/api/admin/v1/nodes/{node_id}/publication", Operation: cdnAdminV1.OperationConfigPublishServiceGet, Permission: "cdn:node:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
+		{Method: "POST", Path: "/api/admin/v1/nodes/{node_id}/publication/retry", Operation: cdnAdminV1.OperationConfigPublishServiceRetry, Permission: "cdn:node:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseBusiness},
 		{Method: "POST", Path: "/api/admin/v1/nodes/{node_id}/ips", Operation: cdnAdminV1.OperationNodeServiceAddIPs, Permission: "cdn:node:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseBusiness},
 		{Method: "PUT", Path: "/api/admin/v1/nodes/{node_id}/ips/{id}", Operation: cdnAdminV1.OperationNodeServiceUpdateIP, Permission: "cdn:node:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseBusiness},
 		{Method: "DELETE", Path: "/api/admin/v1/nodes/{node_id}/ips/{id}", Operation: cdnAdminV1.OperationNodeServiceDeleteIP, Permission: "cdn:node:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseBusiness},

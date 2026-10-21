@@ -305,3 +305,35 @@ func (x *ArtifactRequest) Redact() {
 
 	// Safe field: Name
 }
+
+// Ensure ConfigRequest implements the Redactor interface at compile time.
+var _ redact.Redactor = (*ConfigRequest)(nil)
+
+// Redact method implementation for ConfigRequest
+func (x *ConfigRequest) Redact() {
+	if x == nil {
+		return
+	}
+
+	// Safe field: Version
+}
+
+// Ensure ConfigResultRequest implements the Redactor interface at compile time.
+var _ redact.Redactor = (*ConfigResultRequest)(nil)
+
+// Redact method implementation for ConfigResultRequest
+func (x *ConfigResultRequest) Redact() {
+	if x == nil {
+		return
+	}
+
+	// Safe field: Version
+
+	// Safe field: Status
+
+	// Safe field: RollbackVersion
+
+	// Safe field: ErrorCode
+
+	// Safe field: ErrorSummary
+}

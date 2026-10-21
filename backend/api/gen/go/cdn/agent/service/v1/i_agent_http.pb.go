@@ -22,14 +22,18 @@ var _ = binding.EncodeURL
 const _ = http.SupportPackageIsVersion1
 
 const OperationAgentServiceArtifact = "/cdn.agent.service.v1.AgentService/Artifact"
+const OperationAgentServiceConfig = "/cdn.agent.service.v1.AgentService/Config"
+const OperationAgentServiceConfigResult = "/cdn.agent.service.v1.AgentService/ConfigResult"
 const OperationAgentServiceHeartbeat = "/cdn.agent.service.v1.AgentService/Heartbeat"
 const OperationAgentServicePollTasks = "/cdn.agent.service.v1.AgentService/PollTasks"
 const OperationAgentServiceRegister = "/cdn.agent.service.v1.AgentService/Register"
 const OperationAgentServiceTaskResult = "/cdn.agent.service.v1.AgentService/TaskResult"
 
 type AgentServiceHTTPServer interface {
-	// Artifact The handler streams raw octets with Range support, never a JSON/base64 envelope.
 	Artifact(context.Context, *ArtifactRequest) (*httpbody.HttpBody, error)
+	// Config The handler streams raw octets with Range support, never a JSON/base64 envelope.
+	Config(context.Context, *ConfigRequest) (*httpbody.HttpBody, error)
+	ConfigResult(context.Context, *ConfigResultRequest) (*emptypb.Empty, error)
 	Heartbeat(context.Context, *HeartbeatRequest) (*HeartbeatResponse, error)
 	PollTasks(context.Context, *PollTasksRequest) (*PollTasksResponse, error)
 	Register(context.Context, *RegisterRequest) (*RegisterResponse, error)
@@ -42,6 +46,8 @@ func RegisterAgentServiceHTTPServer(s *http.Server, srv AgentServiceHTTPServer) 
 	r.POST("/agent/v1/heartbeat", _AgentService_Heartbeat0_HTTP_Handler(srv))
 	r.GET("/agent/v1/tasks", _AgentService_PollTasks0_HTTP_Handler(srv))
 	r.POST("/agent/v1/tasks/{id}/result", _AgentService_TaskResult0_HTTP_Handler(srv))
+	r.GET("/agent/v1/configs/{version}", _AgentService_Config0_HTTP_Handler(srv))
+	r.POST("/agent/v1/configs/{version}/result", _AgentService_ConfigResult0_HTTP_Handler(srv))
 	r.GET("/agent/v1/artifacts/{name}", _AgentService_Artifact0_HTTP_Handler(srv))
 }
 
@@ -133,6 +139,53 @@ func _AgentService_TaskResult0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx
 	}
 }
 
+func _AgentService_Config0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ConfigRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationAgentServiceConfig)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.Config(ctx, req.(*ConfigRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*httpbody.HttpBody)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _AgentService_ConfigResult0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ConfigResultRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationAgentServiceConfigResult)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ConfigResult(ctx, req.(*ConfigResultRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*emptypb.Empty)
+		return ctx.Result(200, reply)
+	}
+}
+
 func _AgentService_Artifact0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in ArtifactRequest
@@ -156,8 +209,10 @@ func _AgentService_Artifact0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx h
 }
 
 type AgentServiceHTTPClient interface {
-	// Artifact The handler streams raw octets with Range support, never a JSON/base64 envelope.
 	Artifact(ctx context.Context, req *ArtifactRequest, opts ...http.CallOption) (rsp *httpbody.HttpBody, err error)
+	// Config The handler streams raw octets with Range support, never a JSON/base64 envelope.
+	Config(ctx context.Context, req *ConfigRequest, opts ...http.CallOption) (rsp *httpbody.HttpBody, err error)
+	ConfigResult(ctx context.Context, req *ConfigResultRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	Heartbeat(ctx context.Context, req *HeartbeatRequest, opts ...http.CallOption) (rsp *HeartbeatResponse, err error)
 	PollTasks(ctx context.Context, req *PollTasksRequest, opts ...http.CallOption) (rsp *PollTasksResponse, err error)
 	Register(ctx context.Context, req *RegisterRequest, opts ...http.CallOption) (rsp *RegisterResponse, err error)
@@ -172,7 +227,6 @@ func NewAgentServiceHTTPClient(client *http.Client) AgentServiceHTTPClient {
 	return &AgentServiceHTTPClientImpl{client}
 }
 
-// Artifact The handler streams raw octets with Range support, never a JSON/base64 envelope.
 func (c *AgentServiceHTTPClientImpl) Artifact(ctx context.Context, in *ArtifactRequest, opts ...http.CallOption) (*httpbody.HttpBody, error) {
 	var out httpbody.HttpBody
 	pattern := "/agent/v1/artifacts/{name}"
@@ -180,6 +234,33 @@ func (c *AgentServiceHTTPClientImpl) Artifact(ctx context.Context, in *ArtifactR
 	opts = append(opts, http.Operation(OperationAgentServiceArtifact))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Config The handler streams raw octets with Range support, never a JSON/base64 envelope.
+func (c *AgentServiceHTTPClientImpl) Config(ctx context.Context, in *ConfigRequest, opts ...http.CallOption) (*httpbody.HttpBody, error) {
+	var out httpbody.HttpBody
+	pattern := "/agent/v1/configs/{version}"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationAgentServiceConfig))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *AgentServiceHTTPClientImpl) ConfigResult(ctx context.Context, in *ConfigResultRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
+	var out emptypb.Empty
+	pattern := "/agent/v1/configs/{version}/result"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationAgentServiceConfigResult))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

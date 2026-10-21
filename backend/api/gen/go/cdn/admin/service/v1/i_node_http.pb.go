@@ -41,7 +41,7 @@ type NodeServiceHTTPServer interface {
 func RegisterNodeServiceHTTPServer(s *http.Server, srv NodeServiceHTTPServer) {
 	r := s.Route("/")
 	r.GET("/api/admin/v1/nodes", _NodeService_List5_HTTP_Handler(srv))
-	r.GET("/api/admin/v1/nodes/{id}", _NodeService_Get6_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/nodes/{id}", _NodeService_Get7_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/nodes/{id}", _NodeService_Update3_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/nodes/{node_id}/ips", _NodeService_AddIPs0_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/nodes/{node_id}/ips/{id}", _NodeService_UpdateIP0_HTTP_Handler(srv))
@@ -67,7 +67,7 @@ func _NodeService_List5_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.Co
 	}
 }
 
-func _NodeService_Get6_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.Context) error {
+func _NodeService_Get7_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.GetNodeRequest
 		if err := ctx.BindQuery(&in); err != nil {

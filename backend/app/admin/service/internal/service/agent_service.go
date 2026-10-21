@@ -17,14 +17,15 @@ type AgentArtifacts interface {
 }
 type AgentService struct {
 	pb.UnimplementedAgentServiceServer
-	Registration *biz.AgentRegistration
-	Heartbeats   *biz.AgentHeartbeat
-	Tasks        *biz.NodeTasks
-	Runtime      biz.AgentRuntimeRepository
-	Nonces       agentproto.NonceStore
-	Artifacts    AgentArtifacts
-	Now          func() time.Time
-	Report       func(error)
+	Registration   *biz.AgentRegistration
+	Heartbeats     *biz.AgentHeartbeat
+	Tasks          *biz.NodeTasks
+	Runtime        biz.AgentRuntimeRepository
+	Nonces         agentproto.NonceStore
+	Artifacts      AgentArtifacts
+	Configurations biz.ConfigRepository
+	Now            func() time.Time
+	Report         func(error)
 }
 type agentIdentityKey struct{}
 
@@ -98,4 +99,28 @@ func (s *AgentService) OpenArtifact(ctx context.Context, token, name string) (*n
 		}
 	}
 	return s.Artifacts.OpenArtifact(ctx, id, token, name)
+}
+
+func (s *AgentService) DownloadConfig(ctx context.Context, version uint64) (*biz.ConfigDownload, error) {
+	id, e := agentNode(ctx)
+	if e != nil {
+		return nil, e
+	}
+	if s.Configurations == nil {
+		return nil, biz.AgentError("UNAVAILABLE")
+	}
+	return s.Configurations.Download(ctx, id, version)
+}
+func (s *AgentService) ConfigResult(ctx context.Context, req *pb.ConfigResultRequest) (*emptypb.Empty, error) {
+	id, e := agentNode(ctx)
+	if e != nil {
+		return nil, e
+	}
+	if s.Configurations == nil {
+		return nil, biz.AgentError("UNAVAILABLE")
+	}
+	if e = s.Configurations.Result(ctx, id, req); e != nil {
+		return nil, e
+	}
+	return &emptypb.Empty{}, nil
 }

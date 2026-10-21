@@ -21,6 +21,7 @@ import { safeCdnRequestError } from '#/utils/request-error';
 import InstallDrawer from './install-drawer.vue';
 import IPsDrawer from './ips-drawer.vue';
 import NodeDrawer from './node-drawer.vue';
+import PublishStatus from './publish-status.vue';
 import TokenHistory from './token-history.vue';
 
 const error = ref('');
@@ -75,7 +76,7 @@ const gridOptions: VxeGridProps<CdnNode> = {
       field: 'action',
       title: $t('cdn.actions'),
       fixed: 'right',
-      width: 200,
+      width: 290,
       slots: { default: 'action' },
     },
   ],
@@ -108,6 +109,9 @@ const [IPs, ips] = useVbenDrawer({
   onOpenChange(open) {
     if (!open) void grid.reload();
   },
+});
+const [Publication, publication] = useVbenDrawer({
+  connectedComponent: PublishStatus,
 });
 const [History, history] = useVbenDrawer({ connectedComponent: TokenHistory });
 function edit(row: CdnNode) {
@@ -171,6 +175,16 @@ function editIPs(row: CdnNode) {
       </template>
       <template #action="{ row }">
         <a-button
+          type="link"
+          :data-testid="`node-publication-${row.id}`"
+          @click="
+            publication.setData({ nodeId: row.id });
+            publication.open();
+          "
+        >
+          {{ $t('publish.title') }}
+        </a-button>
+        <a-button
           v-access:code="['cdn:node:manage']"
           :disabled="row.status === 'NODE_STATUS_DELETING'"
           type="link"
@@ -194,5 +208,6 @@ function editIPs(row: CdnNode) {
     <Install />
     <IPs />
     <History />
+    <Publication />
   </Page>
 </template>

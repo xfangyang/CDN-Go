@@ -30,6 +30,12 @@ type Tx struct {
 	CDNMessage *CDNMessageClient
 	// CDNSetting is the client for interacting with the CDNSetting builders.
 	CDNSetting *CDNSettingClient
+	// ChangeOutbox is the client for interacting with the ChangeOutbox builders.
+	ChangeOutbox *ChangeOutboxClient
+	// ConfigBlob is the client for interacting with the ConfigBlob builders.
+	ConfigBlob *ConfigBlobClient
+	// ConfigState is the client for interacting with the ConfigState builders.
+	ConfigState *ConfigStateClient
 	// CustomerProfile is the client for interacting with the CustomerProfile builders.
 	CustomerProfile *CustomerProfileClient
 	// DataAccessAuditLog is the client for interacting with the DataAccessAuditLog builders.
@@ -78,6 +84,8 @@ type Tx struct {
 	Node *NodeClient
 	// NodeAgent is the client for interacting with the NodeAgent builders.
 	NodeAgent *NodeAgentClient
+	// NodeConfigVersion is the client for interacting with the NodeConfigVersion builders.
+	NodeConfigVersion *NodeConfigVersionClient
 	// NodeIP is the client for interacting with the NodeIP builders.
 	NodeIP *NodeIPClient
 	// NodeTask is the client for interacting with the NodeTask builders.
@@ -291,6 +299,9 @@ func (tx *Tx) init() {
 	tx.Area = NewAreaClient(tx.config)
 	tx.CDNMessage = NewCDNMessageClient(tx.config)
 	tx.CDNSetting = NewCDNSettingClient(tx.config)
+	tx.ChangeOutbox = NewChangeOutboxClient(tx.config)
+	tx.ConfigBlob = NewConfigBlobClient(tx.config)
+	tx.ConfigState = NewConfigStateClient(tx.config)
 	tx.CustomerProfile = NewCustomerProfileClient(tx.config)
 	tx.DataAccessAuditLog = NewDataAccessAuditLogClient(tx.config)
 	tx.DictEntry = NewDictEntryClient(tx.config)
@@ -315,6 +326,7 @@ func (tx *Tx) init() {
 	tx.Menu = NewMenuClient(tx.config)
 	tx.Node = NewNodeClient(tx.config)
 	tx.NodeAgent = NewNodeAgentClient(tx.config)
+	tx.NodeConfigVersion = NewNodeConfigVersionClient(tx.config)
 	tx.NodeIP = NewNodeIPClient(tx.config)
 	tx.NodeTask = NewNodeTaskClient(tx.config)
 	tx.NotificationChannel = NewNotificationChannelClient(tx.config)

@@ -1,2 +1,2 @@
-// Package configbundle 预留主控与节点 Agent 共用的配置包结构与摘要。 / Package configbundle reserves configuration bundle structures and digests shared by the master and node agents.
+// Package configbundle defines the deterministic, signed configuration envelope shared by the master and Agent. / M3-03 配置包契约、摘要、签名与能力校验。
 package configbundle

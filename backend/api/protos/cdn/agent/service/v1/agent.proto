@@ -85,3 +85,13 @@ message TaskResultRequest {
   bytes result = 5 [(redact.value).bytes = ""];
 }
 message ArtifactRequest { string name = 1; }
+
+// M3-03 config results never include configuration bytes in public metadata.
+message ConfigRequest { uint64 version = 1; }
+message ConfigResultRequest {
+  uint64 version = 1;
+  string status = 2;
+  uint64 rollback_version = 3;
+  string error_code = 4;
+  string error_summary = 5 [debug_redact = true];
+}

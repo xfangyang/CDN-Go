@@ -12,6 +12,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/area"
 	"cdn-go/app/admin/service/internal/data/ent/cdnmessage"
 	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
+	"cdn-go/app/admin/service/internal/data/ent/changeoutbox"
+	"cdn-go/app/admin/service/internal/data/ent/configblob"
+	"cdn-go/app/admin/service/internal/data/ent/configstate"
 	"cdn-go/app/admin/service/internal/data/ent/customerprofile"
 	"cdn-go/app/admin/service/internal/data/ent/dataaccessauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/dictentry"
@@ -36,6 +39,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/menu"
 	"cdn-go/app/admin/service/internal/data/ent/node"
 	"cdn-go/app/admin/service/internal/data/ent/nodeagent"
+	"cdn-go/app/admin/service/internal/data/ent/nodeconfigversion"
 	"cdn-go/app/admin/service/internal/data/ent/nodeip"
 	"cdn-go/app/admin/service/internal/data/ent/nodetask"
 	"cdn-go/app/admin/service/internal/data/ent/notificationchannel"
@@ -365,6 +369,116 @@ func init() {
 	cdnsettingDescID := cdnsettingMixinFields0[0].Descriptor()
 	// cdnsetting.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	cdnsetting.IDValidator = cdnsettingDescID.Validators[0].(func(uint64) error)
+	changeoutboxMixin := schema.ChangeOutbox{}.Mixin()
+	changeoutboxMixinFields0 := changeoutboxMixin[0].Fields()
+	_ = changeoutboxMixinFields0
+	changeoutboxMixinFields1 := changeoutboxMixin[1].Fields()
+	_ = changeoutboxMixinFields1
+	changeoutboxFields := schema.ChangeOutbox{}.Fields()
+	_ = changeoutboxFields
+	// changeoutboxDescCreatedAt is the schema descriptor for created_at field.
+	changeoutboxDescCreatedAt := changeoutboxMixinFields1[0].Descriptor()
+	// changeoutbox.DefaultCreatedAt holds the default value on creation for the created_at field.
+	changeoutbox.DefaultCreatedAt = changeoutboxDescCreatedAt.Default.(func() time.Time)
+	// changeoutboxDescUpdatedAt is the schema descriptor for updated_at field.
+	changeoutboxDescUpdatedAt := changeoutboxMixinFields1[1].Descriptor()
+	// changeoutbox.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	changeoutbox.DefaultUpdatedAt = changeoutboxDescUpdatedAt.Default.(func() time.Time)
+	// changeoutbox.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	changeoutbox.UpdateDefaultUpdatedAt = changeoutboxDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// changeoutboxDescResourceType is the schema descriptor for resource_type field.
+	changeoutboxDescResourceType := changeoutboxFields[0].Descriptor()
+	// changeoutbox.ResourceTypeValidator is a validator for the "resource_type" field. It is called by the builders before save.
+	changeoutbox.ResourceTypeValidator = changeoutboxDescResourceType.Validators[0].(func(string) error)
+	// changeoutboxDescResourceID is the schema descriptor for resource_id field.
+	changeoutboxDescResourceID := changeoutboxFields[1].Descriptor()
+	// changeoutbox.ResourceIDValidator is a validator for the "resource_id" field. It is called by the builders before save.
+	changeoutbox.ResourceIDValidator = changeoutboxDescResourceID.Validators[0].(func(string) error)
+	// changeoutboxDescReason is the schema descriptor for reason field.
+	changeoutboxDescReason := changeoutboxFields[2].Descriptor()
+	// changeoutbox.ReasonValidator is a validator for the "reason" field. It is called by the builders before save.
+	changeoutbox.ReasonValidator = changeoutboxDescReason.Validators[0].(func(string) error)
+	// changeoutboxDescID is the schema descriptor for id field.
+	changeoutboxDescID := changeoutboxMixinFields0[0].Descriptor()
+	// changeoutbox.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	changeoutbox.IDValidator = changeoutboxDescID.Validators[0].(func(uint64) error)
+	configblobFields := schema.ConfigBlob{}.Fields()
+	_ = configblobFields
+	// configblobDescSize is the schema descriptor for size field.
+	configblobDescSize := configblobFields[1].Descriptor()
+	// configblob.SizeValidator is a validator for the "size" field. It is called by the builders before save.
+	configblob.SizeValidator = configblobDescSize.Validators[0].(func(int64) error)
+	// configblobDescContentCiphertext is the schema descriptor for content_ciphertext field.
+	configblobDescContentCiphertext := configblobFields[2].Descriptor()
+	// configblob.ContentCiphertextValidator is a validator for the "content_ciphertext" field. It is called by the builders before save.
+	configblob.ContentCiphertextValidator = configblobDescContentCiphertext.Validators[0].(func(string) error)
+	// configblobDescID is the schema descriptor for id field.
+	configblobDescID := configblobFields[0].Descriptor()
+	// configblob.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	configblob.IDValidator = func() func(string) error {
+		validators := configblobDescID.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(id string) error {
+			for _, fn := range fns {
+				if err := fn(id); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	configstateMixin := schema.ConfigState{}.Mixin()
+	configstateMixinFields0 := configstateMixin[0].Fields()
+	_ = configstateMixinFields0
+	configstateMixinFields1 := configstateMixin[1].Fields()
+	_ = configstateMixinFields1
+	configstateFields := schema.ConfigState{}.Fields()
+	_ = configstateFields
+	// configstateDescCreatedAt is the schema descriptor for created_at field.
+	configstateDescCreatedAt := configstateMixinFields1[0].Descriptor()
+	// configstate.DefaultCreatedAt holds the default value on creation for the created_at field.
+	configstate.DefaultCreatedAt = configstateDescCreatedAt.Default.(func() time.Time)
+	// configstateDescUpdatedAt is the schema descriptor for updated_at field.
+	configstateDescUpdatedAt := configstateMixinFields1[1].Descriptor()
+	// configstate.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	configstate.DefaultUpdatedAt = configstateDescUpdatedAt.Default.(func() time.Time)
+	// configstate.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	configstate.UpdateDefaultUpdatedAt = configstateDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// configstateDescNodeID is the schema descriptor for node_id field.
+	configstateDescNodeID := configstateFields[0].Descriptor()
+	// configstate.NodeIDValidator is a validator for the "node_id" field. It is called by the builders before save.
+	configstate.NodeIDValidator = configstateDescNodeID.Validators[0].(func(uint64) error)
+	// configstateDescDesiredVersion is the schema descriptor for desired_version field.
+	configstateDescDesiredVersion := configstateFields[1].Descriptor()
+	// configstate.DefaultDesiredVersion holds the default value on creation for the desired_version field.
+	configstate.DefaultDesiredVersion = configstateDescDesiredVersion.Default.(uint64)
+	// configstateDescAppliedVersion is the schema descriptor for applied_version field.
+	configstateDescAppliedVersion := configstateFields[2].Descriptor()
+	// configstate.DefaultAppliedVersion holds the default value on creation for the applied_version field.
+	configstate.DefaultAppliedVersion = configstateDescAppliedVersion.Default.(uint64)
+	// configstateDescRequestedGeneration is the schema descriptor for requested_generation field.
+	configstateDescRequestedGeneration := configstateFields[3].Descriptor()
+	// configstate.DefaultRequestedGeneration holds the default value on creation for the requested_generation field.
+	configstate.DefaultRequestedGeneration = configstateDescRequestedGeneration.Default.(uint64)
+	// configstateDescBuiltGeneration is the schema descriptor for built_generation field.
+	configstateDescBuiltGeneration := configstateFields[4].Descriptor()
+	// configstate.DefaultBuiltGeneration holds the default value on creation for the built_generation field.
+	configstate.DefaultBuiltGeneration = configstateDescBuiltGeneration.Default.(uint64)
+	// configstateDescLastError is the schema descriptor for last_error field.
+	configstateDescLastError := configstateFields[6].Descriptor()
+	// configstate.DefaultLastError holds the default value on creation for the last_error field.
+	configstate.DefaultLastError = configstateDescLastError.Default.(string)
+	// configstateDescKeyDay is the schema descriptor for key_day field.
+	configstateDescKeyDay := configstateFields[7].Descriptor()
+	// configstate.DefaultKeyDay holds the default value on creation for the key_day field.
+	configstate.DefaultKeyDay = configstateDescKeyDay.Default.(string)
+	// configstateDescID is the schema descriptor for id field.
+	configstateDescID := configstateMixinFields0[0].Descriptor()
+	// configstate.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	configstate.IDValidator = configstateDescID.Validators[0].(func(uint64) error)
 	customerprofileMixin := schema.CustomerProfile{}.Mixin()
 	customerprofileMixinFields0 := customerprofileMixin[0].Fields()
 	_ = customerprofileMixinFields0
@@ -1225,6 +1339,59 @@ func init() {
 	nodeagentDescID := nodeagentMixinFields0[0].Descriptor()
 	// nodeagent.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	nodeagent.IDValidator = nodeagentDescID.Validators[0].(func(uint64) error)
+	nodeconfigversionMixin := schema.NodeConfigVersion{}.Mixin()
+	nodeconfigversionMixinFields0 := nodeconfigversionMixin[0].Fields()
+	_ = nodeconfigversionMixinFields0
+	nodeconfigversionMixinFields1 := nodeconfigversionMixin[1].Fields()
+	_ = nodeconfigversionMixinFields1
+	nodeconfigversionFields := schema.NodeConfigVersion{}.Fields()
+	_ = nodeconfigversionFields
+	// nodeconfigversionDescCreatedAt is the schema descriptor for created_at field.
+	nodeconfigversionDescCreatedAt := nodeconfigversionMixinFields1[0].Descriptor()
+	// nodeconfigversion.DefaultCreatedAt holds the default value on creation for the created_at field.
+	nodeconfigversion.DefaultCreatedAt = nodeconfigversionDescCreatedAt.Default.(func() time.Time)
+	// nodeconfigversionDescUpdatedAt is the schema descriptor for updated_at field.
+	nodeconfigversionDescUpdatedAt := nodeconfigversionMixinFields1[1].Descriptor()
+	// nodeconfigversion.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	nodeconfigversion.DefaultUpdatedAt = nodeconfigversionDescUpdatedAt.Default.(func() time.Time)
+	// nodeconfigversion.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	nodeconfigversion.UpdateDefaultUpdatedAt = nodeconfigversionDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// nodeconfigversionDescNodeID is the schema descriptor for node_id field.
+	nodeconfigversionDescNodeID := nodeconfigversionFields[0].Descriptor()
+	// nodeconfigversion.NodeIDValidator is a validator for the "node_id" field. It is called by the builders before save.
+	nodeconfigversion.NodeIDValidator = nodeconfigversionDescNodeID.Validators[0].(func(uint64) error)
+	// nodeconfigversionDescVersion is the schema descriptor for version field.
+	nodeconfigversionDescVersion := nodeconfigversionFields[1].Descriptor()
+	// nodeconfigversion.VersionValidator is a validator for the "version" field. It is called by the builders before save.
+	nodeconfigversion.VersionValidator = nodeconfigversionDescVersion.Validators[0].(func(uint64) error)
+	// nodeconfigversionDescGeneration is the schema descriptor for generation field.
+	nodeconfigversionDescGeneration := nodeconfigversionFields[2].Descriptor()
+	// nodeconfigversion.GenerationValidator is a validator for the "generation" field. It is called by the builders before save.
+	nodeconfigversion.GenerationValidator = nodeconfigversionDescGeneration.Validators[0].(func(uint64) error)
+	// nodeconfigversionDescBlobSha256 is the schema descriptor for blob_sha256 field.
+	nodeconfigversionDescBlobSha256 := nodeconfigversionFields[3].Descriptor()
+	// nodeconfigversion.BlobSha256Validator is a validator for the "blob_sha256" field. It is called by the builders before save.
+	nodeconfigversion.BlobSha256Validator = nodeconfigversionDescBlobSha256.Validators[0].(func(string) error)
+	// nodeconfigversionDescSchemaVersion is the schema descriptor for schema_version field.
+	nodeconfigversionDescSchemaVersion := nodeconfigversionFields[4].Descriptor()
+	// nodeconfigversion.SchemaVersionValidator is a validator for the "schema_version" field. It is called by the builders before save.
+	nodeconfigversion.SchemaVersionValidator = nodeconfigversionDescSchemaVersion.Validators[0].(func(uint32) error)
+	// nodeconfigversionDescSignature is the schema descriptor for signature field.
+	nodeconfigversionDescSignature := nodeconfigversionFields[5].Descriptor()
+	// nodeconfigversion.SignatureValidator is a validator for the "signature" field. It is called by the builders before save.
+	nodeconfigversion.SignatureValidator = nodeconfigversionDescSignature.Validators[0].(func(string) error)
+	// nodeconfigversionDescRollbackVersion is the schema descriptor for rollback_version field.
+	nodeconfigversionDescRollbackVersion := nodeconfigversionFields[7].Descriptor()
+	// nodeconfigversion.DefaultRollbackVersion holds the default value on creation for the rollback_version field.
+	nodeconfigversion.DefaultRollbackVersion = nodeconfigversionDescRollbackVersion.Default.(uint64)
+	// nodeconfigversionDescErrorCode is the schema descriptor for error_code field.
+	nodeconfigversionDescErrorCode := nodeconfigversionFields[8].Descriptor()
+	// nodeconfigversion.DefaultErrorCode holds the default value on creation for the error_code field.
+	nodeconfigversion.DefaultErrorCode = nodeconfigversionDescErrorCode.Default.(string)
+	// nodeconfigversionDescID is the schema descriptor for id field.
+	nodeconfigversionDescID := nodeconfigversionMixinFields0[0].Descriptor()
+	// nodeconfigversion.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	nodeconfigversion.IDValidator = nodeconfigversionDescID.Validators[0].(func(uint64) error)
 	nodeipMixin := schema.NodeIP{}.Mixin()
 	nodeipMixinFields0 := nodeipMixin[0].Fields()
 	_ = nodeipMixinFields0
@@ -1978,20 +2145,24 @@ func init() {
 	secretrotationDescCursor := secretrotationFields[2].Descriptor()
 	// secretrotation.DefaultCursor holds the default value on creation for the cursor field.
 	secretrotation.DefaultCursor = secretrotationDescCursor.Default.(uint64)
+	// secretrotationDescCursorKey is the schema descriptor for cursor_key field.
+	secretrotationDescCursorKey := secretrotationFields[3].Descriptor()
+	// secretrotation.DefaultCursorKey holds the default value on creation for the cursor_key field.
+	secretrotation.DefaultCursorKey = secretrotationDescCursorKey.Default.(string)
 	// secretrotationDescScanned is the schema descriptor for scanned field.
-	secretrotationDescScanned := secretrotationFields[3].Descriptor()
+	secretrotationDescScanned := secretrotationFields[4].Descriptor()
 	// secretrotation.DefaultScanned holds the default value on creation for the scanned field.
 	secretrotation.DefaultScanned = secretrotationDescScanned.Default.(uint64)
 	// secretrotationDescRewritten is the schema descriptor for rewritten field.
-	secretrotationDescRewritten := secretrotationFields[4].Descriptor()
+	secretrotationDescRewritten := secretrotationFields[5].Descriptor()
 	// secretrotation.DefaultRewritten holds the default value on creation for the rewritten field.
 	secretrotation.DefaultRewritten = secretrotationDescRewritten.Default.(uint64)
 	// secretrotationDescVerifying is the schema descriptor for verifying field.
-	secretrotationDescVerifying := secretrotationFields[5].Descriptor()
+	secretrotationDescVerifying := secretrotationFields[6].Descriptor()
 	// secretrotation.DefaultVerifying holds the default value on creation for the verifying field.
 	secretrotation.DefaultVerifying = secretrotationDescVerifying.Default.(bool)
 	// secretrotationDescRevision is the schema descriptor for revision field.
-	secretrotationDescRevision := secretrotationFields[7].Descriptor()
+	secretrotationDescRevision := secretrotationFields[8].Descriptor()
 	// secretrotation.DefaultRevision holds the default value on creation for the revision field.
 	secretrotation.DefaultRevision = secretrotationDescRevision.Default.(uint64)
 	// secretrotationDescID is the schema descriptor for id field.

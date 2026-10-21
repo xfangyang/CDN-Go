@@ -274,6 +274,9 @@ func (r *SystemRepo) finishTaskTx(ctx context.Context, tx *ent.Tx, job *biz.Task
 		return r.failTaskTx(ctx, tx, row, meta, now)
 	}
 	reason := "NOTIFICATION_DELIVERY_FAILED"
+	if row.Type == biz.ConfigBuildTask {
+		reason = "CONFIG_BUILD_FAILED"
+	}
 	if row.Type == biz.NodeTaskOutboxType {
 		reason = "NODE_TASK_FAILED"
 	}
@@ -291,6 +294,9 @@ func (r *SystemRepo) finishTaskTx(ctx context.Context, tx *ent.Tx, job *biz.Task
 }
 func (r *SystemRepo) failTaskTx(ctx context.Context, tx *ent.Tx, row *ent.Outbox, meta *ent.SystemTask, now time.Time) error {
 	reason := "NOTIFICATION_RETRY_DEADLINE"
+	if row.Type == biz.ConfigBuildTask {
+		reason = "CONFIG_BUILD_RETRY_DEADLINE"
+	}
 	if row.Type == biz.NodeTaskOutboxType {
 		reason = "NODE_TASK_RETRY_DEADLINE"
 	}

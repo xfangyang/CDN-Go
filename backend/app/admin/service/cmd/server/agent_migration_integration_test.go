@@ -85,5 +85,5 @@ func TestM302PostgresUpgradePreservesM301AgentIdentityAndCiphertext(t *testing.T
 	require.NoError(t, data.NewSecretRotationRepo(client, nil, "postgres").ValidateStoredSecrets(ctx, keys))
 	var count int
 	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM cdn_schema_migrations").Scan(&count))
-	require.Equal(t, 10, count)
+	require.Equal(t, 11, count)
 }

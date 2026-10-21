@@ -84,6 +84,20 @@ func (_c *SecretRotationCreate) SetNillableCursor(v *uint64) *SecretRotationCrea
 	return _c
 }
 
+// SetCursorKey sets the "cursor_key" field.
+func (_c *SecretRotationCreate) SetCursorKey(v string) *SecretRotationCreate {
+	_c.mutation.SetCursorKey(v)
+	return _c
+}
+
+// SetNillableCursorKey sets the "cursor_key" field if the given value is not nil.
+func (_c *SecretRotationCreate) SetNillableCursorKey(v *string) *SecretRotationCreate {
+	if v != nil {
+		_c.SetCursorKey(*v)
+	}
+	return _c
+}
+
 // SetScanned sets the "scanned" field.
 func (_c *SecretRotationCreate) SetScanned(v uint64) *SecretRotationCreate {
 	_c.mutation.SetScanned(v)
@@ -211,6 +225,10 @@ func (_c *SecretRotationCreate) defaults() {
 		v := secretrotation.DefaultCursor
 		_c.mutation.SetCursor(v)
 	}
+	if _, ok := _c.mutation.CursorKey(); !ok {
+		v := secretrotation.DefaultCursorKey
+		_c.mutation.SetCursorKey(v)
+	}
 	if _, ok := _c.mutation.Scanned(); !ok {
 		v := secretrotation.DefaultScanned
 		_c.mutation.SetScanned(v)
@@ -254,6 +272,9 @@ func (_c *SecretRotationCreate) check() error {
 	}
 	if _, ok := _c.mutation.Cursor(); !ok {
 		return &ValidationError{Name: "cursor", err: errors.New(`ent: missing required field "SecretRotation.cursor"`)}
+	}
+	if _, ok := _c.mutation.CursorKey(); !ok {
+		return &ValidationError{Name: "cursor_key", err: errors.New(`ent: missing required field "SecretRotation.cursor_key"`)}
 	}
 	if _, ok := _c.mutation.Scanned(); !ok {
 		return &ValidationError{Name: "scanned", err: errors.New(`ent: missing required field "SecretRotation.scanned"`)}
@@ -332,6 +353,10 @@ func (_c *SecretRotationCreate) createSpec() (*SecretRotation, *sqlgraph.CreateS
 	if value, ok := _c.mutation.Cursor(); ok {
 		_spec.SetField(secretrotation.FieldCursor, field.TypeUint64, value)
 		_node.Cursor = value
+	}
+	if value, ok := _c.mutation.CursorKey(); ok {
+		_spec.SetField(secretrotation.FieldCursorKey, field.TypeString, value)
+		_node.CursorKey = value
 	}
 	if value, ok := _c.mutation.Scanned(); ok {
 		_spec.SetField(secretrotation.FieldScanned, field.TypeUint64, value)
@@ -462,6 +487,18 @@ func (u *SecretRotationUpsert) UpdateCursor() *SecretRotationUpsert {
 // AddCursor adds v to the "cursor" field.
 func (u *SecretRotationUpsert) AddCursor(v uint64) *SecretRotationUpsert {
 	u.Add(secretrotation.FieldCursor, v)
+	return u
+}
+
+// SetCursorKey sets the "cursor_key" field.
+func (u *SecretRotationUpsert) SetCursorKey(v string) *SecretRotationUpsert {
+	u.Set(secretrotation.FieldCursorKey, v)
+	return u
+}
+
+// UpdateCursorKey sets the "cursor_key" field to the value that was provided on create.
+func (u *SecretRotationUpsert) UpdateCursorKey() *SecretRotationUpsert {
+	u.SetExcluded(secretrotation.FieldCursorKey)
 	return u
 }
 
@@ -661,6 +698,20 @@ func (u *SecretRotationUpsertOne) AddCursor(v uint64) *SecretRotationUpsertOne {
 func (u *SecretRotationUpsertOne) UpdateCursor() *SecretRotationUpsertOne {
 	return u.Update(func(s *SecretRotationUpsert) {
 		s.UpdateCursor()
+	})
+}
+
+// SetCursorKey sets the "cursor_key" field.
+func (u *SecretRotationUpsertOne) SetCursorKey(v string) *SecretRotationUpsertOne {
+	return u.Update(func(s *SecretRotationUpsert) {
+		s.SetCursorKey(v)
+	})
+}
+
+// UpdateCursorKey sets the "cursor_key" field to the value that was provided on create.
+func (u *SecretRotationUpsertOne) UpdateCursorKey() *SecretRotationUpsertOne {
+	return u.Update(func(s *SecretRotationUpsert) {
+		s.UpdateCursorKey()
 	})
 }
 
@@ -1039,6 +1090,20 @@ func (u *SecretRotationUpsertBulk) AddCursor(v uint64) *SecretRotationUpsertBulk
 func (u *SecretRotationUpsertBulk) UpdateCursor() *SecretRotationUpsertBulk {
 	return u.Update(func(s *SecretRotationUpsert) {
 		s.UpdateCursor()
+	})
+}
+
+// SetCursorKey sets the "cursor_key" field.
+func (u *SecretRotationUpsertBulk) SetCursorKey(v string) *SecretRotationUpsertBulk {
+	return u.Update(func(s *SecretRotationUpsert) {
+		s.SetCursorKey(v)
+	})
+}
+
+// UpdateCursorKey sets the "cursor_key" field to the value that was provided on create.
+func (u *SecretRotationUpsertBulk) UpdateCursorKey() *SecretRotationUpsertBulk {
+	return u.Update(func(s *SecretRotationUpsert) {
+		s.UpdateCursorKey()
 	})
 }
 

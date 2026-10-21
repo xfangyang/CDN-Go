@@ -1296,3 +1296,217 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = ArtifactRequestValidationError{}
+
+// Validate checks the field values on ConfigRequest with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *ConfigRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on ConfigRequest with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in ConfigRequestMultiError, or
+// nil if none found.
+func (m *ConfigRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *ConfigRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Version
+
+	if len(errors) > 0 {
+		return ConfigRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// ConfigRequestMultiError is an error wrapping multiple validation errors
+// returned by ConfigRequest.ValidateAll() if the designated constraints
+// aren't met.
+type ConfigRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m ConfigRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m ConfigRequestMultiError) AllErrors() []error { return m }
+
+// ConfigRequestValidationError is the validation error returned by
+// ConfigRequest.Validate if the designated constraints aren't met.
+type ConfigRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e ConfigRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e ConfigRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e ConfigRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e ConfigRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e ConfigRequestValidationError) ErrorName() string { return "ConfigRequestValidationError" }
+
+// Error satisfies the builtin error interface
+func (e ConfigRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sConfigRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = ConfigRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = ConfigRequestValidationError{}
+
+// Validate checks the field values on ConfigResultRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *ConfigResultRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on ConfigResultRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// ConfigResultRequestMultiError, or nil if none found.
+func (m *ConfigResultRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *ConfigResultRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Version
+
+	// no validation rules for Status
+
+	// no validation rules for RollbackVersion
+
+	// no validation rules for ErrorCode
+
+	// no validation rules for ErrorSummary
+
+	if len(errors) > 0 {
+		return ConfigResultRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// ConfigResultRequestMultiError is an error wrapping multiple validation
+// errors returned by ConfigResultRequest.ValidateAll() if the designated
+// constraints aren't met.
+type ConfigResultRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m ConfigResultRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m ConfigResultRequestMultiError) AllErrors() []error { return m }
+
+// ConfigResultRequestValidationError is the validation error returned by
+// ConfigResultRequest.Validate if the designated constraints aren't met.
+type ConfigResultRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e ConfigResultRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e ConfigResultRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e ConfigResultRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e ConfigResultRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e ConfigResultRequestValidationError) ErrorName() string {
+	return "ConfigResultRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e ConfigResultRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sConfigResultRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = ConfigResultRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = ConfigResultRequestValidationError{}

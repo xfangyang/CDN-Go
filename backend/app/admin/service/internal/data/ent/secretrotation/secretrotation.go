@@ -24,6 +24,8 @@ const (
 	FieldScope = "scope"
 	// FieldCursor holds the string denoting the cursor field in the database.
 	FieldCursor = "cursor"
+	// FieldCursorKey holds the string denoting the cursor_key field in the database.
+	FieldCursorKey = "cursor_key"
 	// FieldScanned holds the string denoting the scanned field in the database.
 	FieldScanned = "scanned"
 	// FieldRewritten holds the string denoting the rewritten field in the database.
@@ -46,6 +48,7 @@ var Columns = []string{
 	FieldTargetKeyID,
 	FieldScope,
 	FieldCursor,
+	FieldCursorKey,
 	FieldScanned,
 	FieldRewritten,
 	FieldVerifying,
@@ -76,6 +79,8 @@ var (
 	DefaultScope uint32
 	// DefaultCursor holds the default value on creation for the "cursor" field.
 	DefaultCursor uint64
+	// DefaultCursorKey holds the default value on creation for the "cursor_key" field.
+	DefaultCursorKey string
 	// DefaultScanned holds the default value on creation for the "scanned" field.
 	DefaultScanned uint64
 	// DefaultRewritten holds the default value on creation for the "rewritten" field.
@@ -145,6 +150,11 @@ func ByScope(opts ...sql.OrderTermOption) OrderOption {
 // ByCursor orders the results by the cursor field.
 func ByCursor(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCursor, opts...).ToFunc()
+}
+
+// ByCursorKey orders the results by the cursor_key field.
+func ByCursorKey(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCursorKey, opts...).ToFunc()
 }
 
 // ByScanned orders the results by the scanned field.

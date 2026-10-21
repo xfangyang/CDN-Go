@@ -11,7 +11,7 @@ import (
 )
 
 // NewTaskRunner is wired only in cdn-master task, never in the API process.
-func NewTaskRunner(repo *data.SystemRepo, sender *notification.Registry, messages *InternalMessageService, notifications *NotificationService) (*masterTask.Runner, error) {
+func NewTaskRunner(repo *data.SystemRepo, sender *notification.Registry, messages *InternalMessageService, notifications *NotificationService, configs ...*biz.ConfigBuild) (*masterTask.Runner, error) {
 	notifications.persistentTasks = repo
 	registry := masterTask.NewRegistry()
 	if err := registry.Register("MAIL", func(ctx context.Context, job *biz.TaskJob) error {
@@ -70,6 +70,22 @@ func NewTaskRunner(repo *data.SystemRepo, sender *notification.Registry, message
 			default:
 				return notifications.DeliverSystemOutbox(ctx, intent)
 			}
+		}); err != nil {
+			return nil, err
+		}
+	}
+	if len(configs) == 1 && configs[0] != nil {
+		if err := registry.Register(biz.ConfigBuildTask, func(ctx context.Context, job *biz.TaskJob) error {
+			raw, e := repo.LoadTaskPayload(ctx, job)
+			if e != nil {
+				return e
+			}
+			defer clear(raw)
+			var in biz.ConfigBuildInput
+			if e = json.Unmarshal(raw, &in); e != nil {
+				return e
+			}
+			return configs[0].Execute(ctx, job, in)
 		}); err != nil {
 			return nil, err
 		}
