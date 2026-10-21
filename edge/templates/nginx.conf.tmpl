@@ -1,0 +1,26 @@
+{{if .WorkerUser}}user {{.WorkerUser}} {{.WorkerGroup}};
+{{end}}worker_processes {{.Settings.WorkerProcesses}};
+worker_rlimit_nofile {{.Settings.WorkerRlimitNofile}};
+worker_shutdown_timeout {{.Settings.WorkerShutdownTimeout}}s;
+pid '{{.EdgeRoot}}/run/nginx.pid';
+error_log '{{.Settings.LogDir}}/error.log' warn;
+events { worker_connections {{.Settings.WorkerConnections}}; }
+http {
+    # Full structured access logging is delivered in M3-05.
+    access_log off;
+    lua_package_path '{{.Directory}}/lua/?.lua;{{.RuntimeHome}}/lualib/?.lua;{{.RuntimeHome}}/lualib/?/init.lua;;';
+    lua_package_cpath '{{.RuntimeHome}}/lualib/?.so;;';
+    lua_shared_dict cdn_policy {{.Settings.PolicyBytes}};
+    init_by_lua_block {
+        require('cdn.policy').load('{{.Directory}}/policy/config.json', '{{.Version}}', '{{.SHA256}}', '{{.Directory}}/pages/domain-not-configured.html')
+        require('cdn.router')
+    }
+    include '{{.Directory}}/conf/default-http.conf';
+    include '{{.Directory}}/conf/default-https.conf';
+    include '{{.Directory}}/conf/sites/*.conf';
+}
+stream {
+    lua_package_path '{{.RuntimeHome}}/lualib/?.lua;{{.RuntimeHome}}/lualib/?/init.lua;;';
+    lua_package_cpath '{{.RuntimeHome}}/lualib/?.so;;';
+    include '{{.Directory}}/conf/streams/*.conf';
+}

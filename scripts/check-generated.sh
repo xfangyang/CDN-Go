@@ -30,7 +30,7 @@ mkdir -p "$work_dir"
 # Copy current tracked and non-ignored new files. Deleted tracked files stay
 # deleted; node_modules, build outputs and developer caches are not copied.
 git -C "$repo_dir" ls-files --cached --others --exclude-standard -z -- \
-  backend frontend/admin/vue-vben |
+  backend frontend/admin/vue-vben agent edge |
   while IFS= read -r -d '' relative_path; do
     source_path=$repo_dir/$relative_path
     if [ -f "$source_path" ] || [ -L "$source_path" ]; then
@@ -52,6 +52,7 @@ export PATH="$temp_dir/bin:$PATH"
 (
   cd "$work_dir/backend"
   gow api
+  go run ./tools/edgeassets
   for schema_dir in app/*/service/internal/data/ent/schema; do
     service_name=${schema_dir#app/}
     service_name=${service_name%%/*}
@@ -66,6 +67,7 @@ export PATH="$temp_dir/bin:$PATH"
       "$tree"/backend/app/*/service/internal/data/ent \
       "$tree"/backend/app/*/service/cmd/server/assets/openapi.* \
       "$tree"/backend/app/admin/service/internal/server/agentassets \
+      "$tree"/agent/internal/assets \
       "$tree"/frontend/admin/vue-vben/apps/*/src/api/generated \
       "$tree"/frontend/admin/vue-vben/packages/cdn-api/src/generated; do
       if [ -e "$output" ]; then
@@ -86,4 +88,4 @@ if [ "$changed" -ne 0 ]; then
   printf 'Generated files differ from current sources; regenerate and review the changes.\n' >&2
   exit 1
 fi
-printf 'Generated Go, Ent, TypeScript and OpenAPI files match the current working files.\n'
+printf 'Generated Go, Ent, TypeScript, OpenAPI and Agent edge assets match the current working files.\n'

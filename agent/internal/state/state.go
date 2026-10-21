@@ -281,3 +281,40 @@ func validIdentityID(raw string) bool {
 	id, err := uuid.Parse(raw)
 	return err == nil && id != uuid.Nil && id.String() == raw
 }
+
+// ConfigState is encrypted with a purpose distinct from registration and task results.
+func (s *Store) ConfigState() ([]byte, error) {
+	path := s.path("state", "config-apply")
+	if _, err := os.Lstat(path); errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	raw, err := crypto.ReadPrivateFile(path, 262144)
+	if err != nil {
+		return nil, err
+	}
+	defer clear(raw)
+	return s.keys.Open("agent:config-apply", string(raw))
+}
+func (s *Store) SaveConfigState(raw []byte) error {
+	sealed, err := s.keys.Seal("agent:config-apply", raw)
+	if err != nil {
+		return err
+	}
+	return AtomicWrite(s.path("state", "config-apply"), []byte(sealed))
+}
+func (s *Store) SetApplied(version uint64) error {
+	i, err := s.Load()
+	if err != nil {
+		return err
+	}
+	if i == nil || i.NodeID == 0 || version > math.MaxInt64 {
+		return fmt.Errorf("AGENT_APPLIED_STATE_INVALID")
+	}
+	if i.AppliedVersion == version {
+		return nil
+	}
+	i.AppliedVersion = version
+	return s.Save(i)
+}

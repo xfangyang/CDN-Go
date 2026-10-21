@@ -1,0 +1,40 @@
+{
+  "applied": 2,
+  "desired": 2,
+  "node_id": "1",
+  "offline_restart_served_last_good": true,
+  "timings": [
+    {
+      "agent_stages": {
+        "downloaded_at": "2026-10-21T09:18:08.346472172Z",
+        "probed_at": "2026-10-21T09:18:08.666259464Z",
+        "reloaded_at": "2026-10-21T09:18:08.46721663Z",
+        "rendered_at": "2026-10-21T09:18:08.356756922Z",
+        "reported_at": "2026-10-21T09:18:08.679350214Z",
+        "started_at": "2026-10-21T09:18:08.327870547Z",
+        "switched_at": "2026-10-21T09:18:08.401182922Z",
+        "tested_at": "2026-10-21T09:18:08.39903113Z"
+      },
+      "db_write_started_at": "2026-10-21T09:18:06.20032Z",
+      "db_write_started_to_applied_ms": 2500,
+      "includes_real_merge": true,
+      "version": 1
+    },
+    {
+      "agent_stages": {
+        "downloaded_at": "2026-10-21T09:18:10.822382923Z",
+        "probed_at": "2026-10-21T09:18:11.22113959Z",
+        "reloaded_at": "2026-10-21T09:18:10.89467334Z",
+        "rendered_at": "2026-10-21T09:18:10.830445965Z",
+        "reported_at": "2026-10-21T09:18:11.23298834Z",
+        "started_at": "2026-10-21T09:18:10.808682423Z",
+        "switched_at": "2026-10-21T09:18:10.872425215Z",
+        "tested_at": "2026-10-21T09:18:10.871239882Z"
+      },
+      "db_write_started_at": "2026-10-21T09:18:08.700934Z",
+      "db_write_started_to_applied_ms": 2550,
+      "includes_real_merge": true,
+      "version": 2
+    }
+  ]
+}

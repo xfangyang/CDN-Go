@@ -1,0 +1,541 @@
+M3-04 targeted validation commands and summaries
+Full logs: dist/validation/M3-04/ (ignored, retained locally)
+No full make check / make check-full this round.
+
+backend-direct.log
+{
+  "command": [
+    "go",
+    "-C",
+    "backend",
+    "test",
+    "-race",
+    "-cover",
+    "./pkg/nginxsetting",
+    "./pkg/configbundle",
+    "./app/admin/service/internal/biz",
+    "./app/admin/service/internal/task"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 3.82
+}
+ok      cdn-go/pkg/nginxsetting 1.368s  coverage: 100.0% of statements
+ok      cdn-go/pkg/configbundle 1.660s  coverage: 93.1% of statements
+ok      cdn-go/app/admin/service/internal/biz   1.569s  coverage: 88.5% of statements
+ok      cdn-go/app/admin/service/internal/task  2.341s  coverage: 92.1% of statements
+
+backend-config-regression.log
+{
+  "command": [
+    "go",
+    "-C",
+    "backend",
+    "test",
+    "-race",
+    "-count=1",
+    "-run",
+    "TestM303|TestM302MachineHTTP|TestM302Unconsumed",
+    "./app/admin/service/internal/data",
+    "./app/admin/service/internal/server",
+    "./app/admin/service/internal/service"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 34.52
+}
+ok      cdn-go/app/admin/service/internal/data  9.769s
+ok      cdn-go/app/admin/service/internal/server    5.377s
+ok      cdn-go/app/admin/service/internal/service   4.164s [no tests to run]
+
+agent-final-units.log
+{
+  "command": [
+    "go",
+    "-C",
+    "agent",
+    "test",
+    "-race",
+    "-cover",
+    "./internal/apply",
+    "./internal/probe",
+    "./internal/render",
+    "./internal/config",
+    "./internal/state",
+    "./internal/client",
+    "./internal/tasks"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 16.09
+}
+ok      cdn-go/agent/internal/apply 15.153s coverage: 55.8% of statements
+ok      cdn-go/agent/internal/probe 2.723s  coverage: 76.6% of statements
+ok      cdn-go/agent/internal/render    2.350s  coverage: 48.1% of statements
+ok      cdn-go/agent/internal/config    (cached)    coverage: 76.9% of statements
+ok      cdn-go/agent/internal/state (cached)    coverage: 68.8% of statements
+ok      cdn-go/agent/internal/client    (cached)    coverage: 73.5% of statements
+ok      cdn-go/agent/internal/tasks (cached)    coverage: 78.6% of statements
+
+lua-current-policy.log
+{
+  "command": [
+    "sh",
+    "scripts/check-edge.sh"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 0.94
+}
+Checking test/unit/libinjection_spec.lua          OK
+Checking test/unit/router_spec.lua                OK
+Checking bench/js-challenge.lua                   OK
+Checking bench/latency.lua                        OK
+Checking bench/normal.lua                         OK
+Checking bench/sqli.lua                           OK
+Checking bench/xss.lua                            OK
+
+Total: 0 warnings / 0 errors in 13 files
+++++++++++
+10 successes / 0 failures / 0 errors / 0 pending : 0.003263 seconds
+Lua syntax + luacheck + nginx-independent busted: PASS
+
+real-edge-6.log
+{
+  "command": [
+    "env",
+    "CDN_M304_REVIEW_DIR=/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-04-final/runtime",
+    "go",
+    "-C",
+    "agent",
+    "test",
+    "-tags=integration",
+    "-count=1",
+    "-run",
+    "^TestM304RealOpenResty$",
+    "-timeout=2m",
+    "-v",
+    "./internal/apply"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 8.04
+}
+=== RUN   TestM304RealOpenResty
+    runtime_integration_test.go:97: === RUN   TestM304RealOpenResty
+            runtime_integration_test.go:234: M3-04: actual signed bytes, real -t/HUP/HTTP/TLS, integrity/schema/syntax/HUP/partial-port failures, Host/SNI isolation, process crash recovery and master-independent service passed
+        --- PASS: TestM304RealOpenResty (5.47s)
+        PASS
+    runtime_integration_test.go:98: retained runtime material: /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-04-final/runtime
+--- PASS: TestM304RealOpenResty (6.98s)
+PASS
+ok      cdn-go/agent/internal/apply 7.504s
+
+real-stream.log
+{
+  "command": [
+    "env",
+    "CDN_M304_REVIEW_DIR=/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-04-final/runtime",
+    "go",
+    "-C",
+    "agent",
+    "test",
+    "-tags=integration",
+    "-count=1",
+    "-run",
+    "^TestM304RealStreamForwarding$",
+    "-timeout=2m",
+    "-v",
+    "./internal/apply"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 4.46
+}
+=== RUN   TestM304RealStreamForwarding
+    runtime_integration_test.go:328: === RUN   TestM304RealStreamForwarding
+            runtime_integration_test.go:391: M3-04 real TCP/UDP forwarding and application-level probes passed; final baseline version 11
+        --- PASS: TestM304RealStreamForwarding (1.08s)
+        PASS
+    runtime_integration_test.go:328: retained runtime material: /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-04-final/runtime
+--- PASS: TestM304RealStreamForwarding (2.60s)
+PASS
+ok      cdn-go/agent/internal/apply 3.939s
+
+master-agent-final.log
+{
+  "command": [
+    "go",
+    "-C",
+    "backend",
+    "test",
+    "-tags=integration,agent_integration",
+    "-race",
+    "-p",
+    "1",
+    "-count=1",
+    "-run",
+    "^TestM304LinuxAgentConfigurationPublication$",
+    "-timeout=4m",
+    "-v",
+    "./app/admin/service/internal/server"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 18.62
+}
+=== RUN   TestM304LinuxAgentConfigurationPublication
+    config_apply_process_integration_test.go:302: M3-04 real Linux Agent, PostgreSQL/Redis and production TLS/HMAC routes passed; timings: [map[agent_stages:map[downloaded_at:2026-10-21 09:18:08.346472172 +0000 UTC probed_at:2026-10-21 09:18:08.666259464 +0000 UTC reloaded_at:2026-10-21 09:18:08.46721663 +0000 UTC rendered_at:2026-10-21 09:18:08.356756922 +0000 UTC reported_at:2026-10-21 09:18:08.679350214 +0000 UTC started_at:2026-10-21 09:18:08.327870547 +0000 UTC switched_at:2026-10-21 09:18:08.401182922 +0000 UTC tested_at:2026-10-21 09:18:08.39903113 +0000 UTC] db_write_started_at:2026-10-21 09:18:06.20032 +0000 UTC db_write_started_to_applied_ms:2500 includes_real_merge:true version:1] map[agent_stages:map[downloaded_at:2026-10-21 09:18:10.822382923 +0000 UTC probed_at:2026-10-21 09:18:11.22113959 +0000 UTC reloaded_at:2026-10-21 09:18:10.89467334 +0000 UTC rendered_at:2026-10-21 09:18:10.830445965 +0000 UTC reported_at:2026-10-21 09:18:11.23298834 +0000 UTC started_at:2026-10-21 09:18:10.808682423 +0000 UTC switched_at:2026-10-21 09:18:10.872425215 +0000 UTC tested_at:2026-10-21 09:18:10.871239882 +0000 UTC] db_write_started_at:2026-10-21 09:18:08.700934 +0000 UTC db_write_started_to_applied_ms:2550 includes_real_merge:true version:2]]
+--- PASS: TestM304LinuxAgentConfigurationPublication (7.62s)
+PASS
+ok      cdn-go/app/admin/service/internal/server    10.874s
+
+m302-agent-regression.log
+{
+  "command": [
+    "go",
+    "-C",
+    "backend",
+    "test",
+    "-tags=integration,agent_integration",
+    "-race",
+    "-p",
+    "1",
+    "-count=1",
+    "-run",
+    "^TestM302LinuxAgentLostRegistrationResponseAndRecovery$",
+    "-timeout=4m",
+    "-v",
+    "./app/admin/service/internal/server"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 14.04
+}
+=== RUN   TestM302LinuxAgentLostRegistrationResponseAndRecovery
+    agent_process_integration_test.go:329: M3-02: real PostgreSQL/Redis, Linux Agent, post-commit lost response, SIGKILL, repair, real metrics, immediate task wakeup, encrypted result and OpenResty -t passed
+--- PASS: TestM302LinuxAgentLostRegistrationResponseAndRecovery (5.77s)
+PASS
+ok      cdn-go/app/admin/service/internal/server    8.875s
+
+generated.log
+{
+  "command": [
+    "bash",
+    "scripts/check-generated.sh"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 60.16
+}
+                --feature sql/lock \
+                --feature sql/execquery \
+                ./internal/data/ent/schema
+ent generate \
+                --feature privacy \
+                --feature entql \
+                --feature sql/modifier \
+                --feature sql/upsert \
+                --feature sql/lock \
+                --feature sql/execquery \
+                ./internal/data/ent/schema
+Generated Go, Ent, TypeScript, OpenAPI and Agent edge assets match the current working files.
+
+asset-final-consistency.log
+{
+  "command": [
+    "python3",
+    "-c",
+    "from pathlib import Path; import hashlib,subprocess; p=Path(\"agent/internal/assets/assets_gen.go\"); before=hashlib.sha256(p.read_bytes()).hexdigest(); subprocess.run([\"go\",\"-C\",\"backend\",\"run\",\"./tools/edgeassets\"],check=True); assert hashlib.sha256(p.read_bytes()).hexdigest()==before; print(\"Final Agent edge assets regenerate identically\")"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 0.1
+}
+Final Agent edge assets regenerate identically
+
+agent-final-lint.log
+{
+  "command": [
+    "golangci-lint",
+    "run",
+    "--config",
+    "../backend/.golangci.yml",
+    "--build-tags",
+    "integration",
+    "./..."
+  ],
+  "exit": 0,
+  "elapsed_seconds": 1.36
+}
+0 issues.
+
+backend-final-lint.log
+{
+  "command": [
+    "golangci-lint",
+    "run",
+    "--build-tags",
+    "integration,agent_integration",
+    "./pkg/nginxsetting",
+    "./pkg/configbundle",
+    "./app/admin/service/internal/biz/nginxsetting",
+    "./app/admin/service/internal/server",
+    "./internal/integration/edge",
+    "./tools/edgeassets"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 4.3
+}
+0 issues.
+
+route-fixture-final.log
+{
+  "command": [
+    "go",
+    "-C",
+    "backend",
+    "test",
+    "-race",
+    "-count=1",
+    "-run",
+    "TestM302MachineHTTP|TestM302Unconsumed",
+    "./app/admin/service/internal/server"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 13.79
+}
+ok      cdn-go/app/admin/service/internal/server    5.301s
+
+agent-final-vet.log
+{
+  "command": [
+    "go",
+    "-C",
+    "agent",
+    "vet",
+    "-tags=integration",
+    "./..."
+  ],
+  "exit": 0,
+  "elapsed_seconds": 1.2
+}
+
+vet-backend.log
+{
+  "command": [
+    "go",
+    "-C",
+    "backend",
+    "vet",
+    "-tags=integration,agent_integration",
+    "./pkg/nginxsetting",
+    "./pkg/configbundle",
+    "./app/admin/service/internal/biz/nginxsetting",
+    "./app/admin/service/internal/data",
+    "./app/admin/service/internal/server",
+    "./tools/edgeassets"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 5.84
+}
+
+build-master.log
+{
+  "command": [
+    "env",
+    "CGO_ENABLED=0",
+    "GOOS=linux",
+    "GOARCH=amd64",
+    "go",
+    "-C",
+    "backend",
+    "build",
+    "-trimpath",
+    "-o",
+    "../dist/validation/M3-04/cdn-master-linux-amd64",
+    "./app/admin/service/cmd/server"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 18.52
+}
+
+agent-final-build.log
+{
+  "command": [
+    "env",
+    "CGO_ENABLED=0",
+    "GOOS=linux",
+    "GOARCH=amd64",
+    "go",
+    "-C",
+    "agent",
+    "build",
+    "-tags=production",
+    "-trimpath",
+    "-o",
+    "../dist/validation/M3-04/cdn-agent-linux-amd64",
+    "./cmd/cdn-agent"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 2.05
+}
+
+native-artifact-compare.log
+{
+  "command": [
+    "python3",
+    "-c",
+    "import tarfile,hashlib; from pathlib import Path; root=Path(\".\"); name=\"cdn-openresty-\"+(root/\"edge/VERSION\").read_text().strip()+\"-linux-amd64.tar.gz\"; a=tarfile.open(root/\"dist/edge\"/name); b=tarfile.open(root/\"dist/bench/M0-11B/runtime\"/name); checked=[]; selected=[x for x in a.getnames() if x.endswith((\"/nginx/sbin/nginx\",\"/bin/luajit-2.1.0-beta3\",\"/lib/libinjection.so.4\"))]; assert len(selected)>=2; [(checked.append(x), (_ for _ in ()).throw(AssertionError(x)) if hashlib.sha256(a.extractfile(x).read()).digest()!=hashlib.sha256(b.extractfile(x).read()).digest() else None) for x in selected]; print(\"Previously accepted native ELF files unchanged:\",checked)"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 0.52
+}
+Previously accepted native ELF files unchanged: ['cdn-openresty/lib/libinjection.so.4', 'cdn-openresty/nginx/sbin/nginx']
+
+runtime-final.log
+{
+  "command": [
+    "python3",
+    "edge/build/runtime.py"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 17.38
+}
+#15 CACHED
+#16 CACHED
+#17 CACHED
+#18 CACHED
+#19 CACHED
+#20 CACHED
+#21 CACHED
+Runtime built and recorded: ec703edf09808bcc92995401459da6a3527b06e9949579db5e5ccf25c6b5e46d
+
+
+lua-host-final.log
+{
+  "command": [
+    "sh",
+    "scripts/check-edge.sh"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 0.8
+}
+Checking test/unit/libinjection_spec.lua          OK
+Checking test/unit/router_spec.lua                OK
+Checking bench/js-challenge.lua                   OK
+Checking bench/latency.lua                        OK
+Checking bench/normal.lua                         OK
+Checking bench/sqli.lua                           OK
+Checking bench/xss.lua                            OK
+
+Total: 0 warnings / 0 errors in 13 files
++++++++++++
+11 successes / 0 failures / 0 errors / 0 pending : 0.003515 seconds
+Lua syntax + luacheck + nginx-independent busted: PASS
+
+host-normalization.log
+{
+  "command": [
+    "env",
+    "CDN_M304_REVIEW_DIR=/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-04-final/runtime",
+    "go",
+    "-C",
+    "agent",
+    "test",
+    "-tags=integration",
+    "-count=1",
+    "-run",
+    "^TestM304RealHostNormalization$",
+    "-timeout=2m",
+    "-v",
+    "./internal/apply"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 4.68
+}
+=== RUN   TestM304RealHostNormalization
+    runtime_integration_test.go:397: === RUN   TestM304RealHostNormalization
+            runtime_integration_test.go:435: M3-04 Host case, missing Host and authority mismatch passed; final baseline version 13
+        --- PASS: TestM304RealHostNormalization (1.20s)
+        PASS
+    runtime_integration_test.go:397: retained runtime material: /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-04-final/runtime
+--- PASS: TestM304RealHostNormalization (3.12s)
+PASS
+ok      cdn-go/agent/internal/apply 3.591s
+
+runtime-host-final.log
+{
+  "command": [
+    "python3",
+    "edge/build/runtime.py"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 11.27
+}
+#18 CACHED
+#19 CACHED
+#20 CACHED
+#21 CACHED
+Runtime built and recorded: a8e6a09b23d5cb6b38a0b17d32b4f2273cbbc60c1e59d5280098e0296422a3bc
+
+final-asset-consistency.log
+{
+  "command": [
+    "python3",
+    "-c",
+    "from pathlib import Path; import hashlib,subprocess; p=Path(\"agent/internal/assets/assets_gen.go\"); before=hashlib.sha256(p.read_bytes()).hexdigest(); subprocess.run([\"go\",\"-C\",\"backend\",\"run\",\"./tools/edgeassets\"],check=True); assert hashlib.sha256(p.read_bytes()).hexdigest()==before; print(\"Final Agent edge assets regenerate identically\")"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 0.15
+}
+Final Agent edge assets regenerate identically
+
+final-embedded-build.log
+{
+  "command": [
+    "env",
+    "CGO_ENABLED=0",
+    "GOOS=linux",
+    "GOARCH=amd64",
+    "go",
+    "-C",
+    "agent",
+    "build",
+    "-tags=production",
+    "-trimpath",
+    "-o",
+    "../dist/validation/M3-04/cdn-agent-linux-amd64",
+    "./cmd/cdn-agent"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 0.49
+}
+
+
+final-native-elf.log
+{
+  "command": [
+    "python3",
+    "-c",
+    "import tarfile,hashlib; from pathlib import Path; root=Path(\".\"); name=\"cdn-openresty-\"+(root/\"edge/VERSION\").read_text().strip()+\"-linux-amd64.tar.gz\"; a=tarfile.open(root/\"dist/edge\"/name); b=tarfile.open(root/\"dist/bench/M0-11B/runtime\"/name); checked=[]; selected=[x for x in a.getnames() if x.endswith((\"/nginx/sbin/nginx\",\"/lib/libinjection.so.4\"))]; assert len(selected)==2; [(checked.append(x), (_ for _ in ()).throw(AssertionError(x)) if hashlib.sha256(a.extractfile(x).read()).digest()!=hashlib.sha256(b.extractfile(x).read()).digest() else None) for x in selected]; print(\"Previously accepted native ELF files unchanged:\",checked)"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 0.36
+}
+Previously accepted native ELF files unchanged: ['cdn-openresty/lib/libinjection.so.4', 'cdn-openresty/nginx/sbin/nginx']
+
+final-test-lint.log
+{
+  "command": [
+    "golangci-lint",
+    "run",
+    "--config",
+    "../backend/.golangci.yml",
+    "--build-tags",
+    "integration",
+    "./internal/apply"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 0.6
+}
+0 issues.
+
+Final offline reuse, current production binary:
+$ docker create --platform linux/amd64 --label cdn-go.m304=final-review -p 127.0.0.1::80 -p 127.0.0.1::443 --add-host host.docker.internal:host-gateway -v /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-04-final/master:/fixture -v /Users/ifangyang/develop/CDN-Go/dist/edge/cdn-openresty-1.31.1.1-cdn.1-linux-amd64.tar.gz:/runtime.tar.gz:ro ubuntu@sha256:f610ab94648195aa356059f5b41d6085c9d4d903c072430cdd1af7bdb646106b sh -c 'mkdir -p /runtime && tar -xzf /runtime.tar.gz -C /runtime && exec /fixture/cdn-agent --config /fixture/agent.yaml --repair'
+$ docker start 4f9ab2ac612c09be127ad8683e8275e9f8fecc8348b664a763f56aaa90ad40f6
+$ docker port 4f9ab2ac612c09be127ad8683e8275e9f8fecc8348b664a763f56aaa90ad40f6 80/tcp
+$ docker stop --time 5 4f9ab2ac612c09be127ad8683e8275e9f8fecc8348b664a763f56aaa90ad40f6
+$ docker inspect --format '{{.State.ExitCode}}' 4f9ab2ac612c09be127ad8683e8275e9f8fecc8348b664a763f56aaa90ad40f6
+PASS: current production binary reused the saved v2 identity/rendered state with master unavailable; HTTP 404/version 2; exit 0; no registration or database changes
+$ docker rm -f 4f9ab2ac612c09be127ad8683e8275e9f8fecc8348b664a763f56aaa90ad40f6

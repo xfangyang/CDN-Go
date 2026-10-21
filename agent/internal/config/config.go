@@ -20,6 +20,7 @@ type Config struct {
 	MainIP                  string `yaml:"main_ip"`
 	Root                    string `yaml:"root"`
 	OpenRestyBinary         string `yaml:"openresty_binary"`
+	EdgeRoot                string `yaml:"edge_root"`
 	ReleasePublicKeyFile    string `yaml:"release_public_key_file"`
 	ReleaseVersion          string `yaml:"release_version"`
 	InsecureDevelopmentHTTP bool   `yaml:"insecure_development_http"`
@@ -52,8 +53,18 @@ func (c Config) Validate() error {
 			return fmt.Errorf("AGENT_CONFIG_PATH_INVALID")
 		}
 	}
+	if c.EdgeRoot != "" && (!filepath.IsAbs(c.EdgeRoot) || filepath.Clean(c.EdgeRoot) != c.EdgeRoot || c.EdgeRoot == c.Root) {
+		return fmt.Errorf("AGENT_EDGE_ROOT_INVALID")
+	}
 	if u.Scheme == "https" && (!filepath.IsAbs(c.CAFile) || len(c.CASHA256) != 64) {
 		return fmt.Errorf("AGENT_CA_REQUIRED")
 	}
 	return nil
+}
+
+func (c Config) EdgeDirectory() string {
+	if c.EdgeRoot != "" {
+		return c.EdgeRoot
+	}
+	return filepath.Join(filepath.Dir(c.Root), "edge")
 }

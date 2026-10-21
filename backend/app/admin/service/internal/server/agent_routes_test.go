@@ -38,16 +38,18 @@ import (
 )
 
 type machineFixture struct {
-	service *service.AgentService
-	agents  *data.NodeAgentRepo
-	tasks   *data.NodeTaskRepo
-	token   string
-	area    uint64
-	request *agentpb.RegisterRequest
-	cache   *redis.Client
+	service       *service.AgentService
+	agents        *data.NodeAgentRepo
+	tasks         *data.NodeTaskRepo
+	token         string
+	area          uint64
+	request       *agentpb.RegisterRequest
+	cache         *redis.Client
+	licensePublic ed25519.PublicKey
+	catalogPublic ed25519.PublicKey
 }
 
-func newMachineFixture(t *testing.T, client *crud.EntClient[*ent.Client], driver string, cache *redis.Client) *machineFixture {
+func newMachineFixture(t *testing.T, client *crud.EntClient[*ent.Client], driver string, cache *redis.Client, artifactDirectories ...string) *machineFixture {
 	t.Helper()
 	ctx := t.Context()
 	bctx := bootstrap.NewContextWithParam(ctx, nil, &conf.Bootstrap{Data: &conf.Data{Database: &conf.Data_Database{Driver: driver}}}, bLogger.NopLogger())
@@ -73,7 +75,12 @@ func newMachineFixture(t *testing.T, client *crud.EntClient[*ent.Client], driver
 	inventory := data.NewNodeRepo(client.Client(), driver, license)
 	a, err := data.NewAreaRepo(inventory).Create(ctx, &pb.CreateAreaRequest{Data: &pb.Area{Name: proto.String("TEST ONLY M302 HTTP area")}})
 	require.NoError(t, err)
-	artifacts, err := testnodeartifacts.Create(t.TempDir())
+	artifactDirectory := t.TempDir()
+	if len(artifactDirectories) > 0 {
+		require.Len(t, artifactDirectories, 1)
+		artifactDirectory = artifactDirectories[0]
+	}
+	artifacts, err := testnodeartifacts.Create(artifactDirectory)
 	require.NoError(t, err)
 	catalog, err := nodeartifacts.Load(artifacts.ConfigFile, artifacts.Public)
 	require.NoError(t, err)
@@ -86,6 +93,8 @@ func newMachineFixture(t *testing.T, client *crud.EntClient[*ent.Client], driver
 	configPublic, _, err := ed25519.GenerateKey(rand.Reader)
 	require.NoError(t, err)
 	f := &machineFixture{agents: agents, tasks: tasks, token: issued.Token, area: a.Id, cache: cache, request: &agentpb.RegisterRequest{InstallToken: issued.Token, InstallationId: uuid.NewString(), RegistrationRequestId: uuid.NewString(), Credential: []byte(strings.Repeat("T", 32)), Hostname: "TEST-ONLY-M302-HTTP", MainIp: "192.0.2.31", Ips: []string{"10.1.2.3"}, Os: "linux", Arch: "amd64", AgentVersion: "TEST ONLY", OpenrestyVersion: "1.27.1.2", SupportedSchemaVersions: []uint32{1}}}
+	f.licensePublic = public
+	f.catalogPublic = artifacts.Public
 	f.service = &service.AgentService{Registration: &biz.AgentRegistration{Repository: agents, ConfigSigningPublicKey: configPublic, Now: inventory.Now}, Heartbeats: &biz.AgentHeartbeat{Repository: agents, Now: inventory.Now}, Tasks: &biz.NodeTasks{Repository: tasks, Wakeup: wake, Now: inventory.Now}, Runtime: agents, Artifacts: agents, Nonces: &data.AgentNonceCache{Client: cache}, Now: inventory.Now}
 	license.InstallWriteGuard()
 	return f

@@ -1,6 +1,7 @@
 package app
 
 import (
+	"cdn-go/agent/internal/apply"
 	"cdn-go/agent/internal/client"
 	"cdn-go/agent/internal/config"
 	"cdn-go/agent/internal/heartbeat"
@@ -107,7 +108,7 @@ func (a *App) Run(ctx context.Context) (err error) {
 	if err != nil {
 		return err
 	}
-	template := &pb.RegisterRequest{InstallToken: a.Token, Hostname: hostname, MainIp: a.Config.MainIP, Ips: ips, Os: runtime.GOOS, Arch: runtime.GOARCH, AgentVersion: a.Version, OpenrestyVersion: edgeVersion, Capabilities: []string{}, SupportedSchemaVersions: []uint32{1}}
+	template := &pb.RegisterRequest{InstallToken: a.Token, Hostname: hostname, MainIp: a.Config.MainIP, Ips: ips, Os: runtime.GOOS, Arch: runtime.GOARCH, AgentVersion: a.Version, OpenrestyVersion: edgeVersion, Capabilities: []string{"config.apply.v1"}, SupportedSchemaVersions: []uint32{1}}
 	identity, pending, err := store.Prepare(template, a.Repair)
 	if err != nil {
 		return err
@@ -133,11 +134,21 @@ func (a *App) Run(ctx context.Context) (err error) {
 	defer clear(credential)
 	c.NodeID = identity.NodeID
 	c.Credential = credential
+	engine, err := apply.New(a.Config, store, identity, c)
+	if err != nil {
+		return err
+	}
+	if err = engine.Recover(ctx); err != nil {
+		if ctx.Err() != nil && errors.Is(err, ctx.Err()) {
+			return nil
+		}
+		return err
+	}
 	groupCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	done := make(chan error, 2)
-	go func() { done <- a.heartbeats(groupCtx, c, identity, edgeVersion) }()
-	go func() { done <- a.poll(groupCtx, c, store) }()
+	go func() { done <- a.heartbeats(groupCtx, c, engine, edgeVersion) }()
+	go func() { done <- a.poll(groupCtx, c, store, engine) }()
 	err = <-done
 	cancel()
 	other := <-done
@@ -146,7 +157,7 @@ func (a *App) Run(ctx context.Context) (err error) {
 	}
 	return errors.Join(err, other)
 }
-func (a *App) heartbeats(ctx context.Context, c *client.Client, identity *state.Identity, edgeVersion string) error {
+func (a *App) heartbeats(ctx context.Context, c *client.Client, engine *apply.Engine, edgeVersion string) error {
 	sample := a.Sample
 	if sample == nil {
 		sample = heartbeat.Collect
@@ -157,7 +168,7 @@ func (a *App) heartbeats(ctx context.Context, c *client.Client, identity *state.
 		sampleCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
 		metrics, err := sample(sampleCtx, a.Config.Root)
 		if err == nil {
-			_, err = c.Heartbeat(sampleCtx, &pb.HeartbeatRequest{AppliedVersion: identity.AppliedVersion, Capabilities: []string{}, SupportedSchemaVersions: []uint32{1}, Metrics: metrics, AgentVersion: a.Version, OpenrestyVersion: edgeVersion})
+			_, err = c.Heartbeat(sampleCtx, &pb.HeartbeatRequest{AppliedVersion: engine.Current(), Capabilities: []string{"config.apply.v1"}, SupportedSchemaVersions: []uint32{1}, Metrics: metrics, AgentVersion: a.Version, OpenrestyVersion: edgeVersion})
 		}
 		cancel()
 		if err != nil && ctx.Err() == nil {
@@ -170,10 +181,13 @@ func (a *App) heartbeats(ctx context.Context, c *client.Client, identity *state.
 		}
 	}
 }
-func (a *App) poll(ctx context.Context, c *client.Client, store *state.Store) error {
+func (a *App) poll(ctx context.Context, c *client.Client, store *state.Store, engine *apply.Engine) error {
 	var known uint64
 	for {
-		err := tasks.Flush(ctx, store, c)
+		err := engine.Flush(ctx)
+		if err == nil {
+			err = tasks.Flush(ctx, store, c)
+		}
 		if err == nil {
 			var response *pb.PollTasksResponse
 			response, err = c.Poll(ctx, known)
@@ -183,8 +197,12 @@ func (a *App) poll(ctx context.Context, c *client.Client, store *state.Store) er
 					if a.OnDesiredVersion != nil {
 						a.OnDesiredVersion(known)
 					}
+					err = engine.Apply(ctx, known)
 				}
 				for _, task := range response.Tasks {
+					if err != nil {
+						break
+					}
 					if err = tasks.Handle(ctx, store, c, task); err != nil {
 						break
 					}

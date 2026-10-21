@@ -1,6 +1,7 @@
 package configbundle
 
 import (
+	"cdn-go/pkg/nginxsetting"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -86,8 +87,11 @@ func (b Bundle) Validate() error {
 			return ErrInvalid
 		}
 	}
-	// M3-04/09 must first obtain the U-034 field table. M4-M7 add their own domain validation.
-	if b.Nginx == nil || len(b.Nginx) != 0 || b.Firewall == nil || len(b.Firewall) != 0 || b.ErrorPages == nil || len(b.ErrorPages) != 0 || b.Sites == nil || len(b.Sites) != 0 || b.Streams == nil || len(b.Streams) != 0 || b.Certificates == nil || len(b.Certificates) != 0 || b.CC == nil || len(b.CC) != 0 || b.ACL == nil || len(b.ACL) != 0 || b.WAFLibraries == nil || len(b.WAFLibraries) != 0 || b.L2 != nil {
+	// U-042 confirms only the minimum Nginx table; future domains remain closed.
+	if _, err := nginxsetting.Resolve(b.Nginx); err != nil {
+		return ErrInvalid
+	}
+	if b.Nginx == nil || b.Firewall == nil || len(b.Firewall) != 0 || b.ErrorPages == nil || len(b.ErrorPages) != 0 || b.Sites == nil || len(b.Sites) != 0 || b.Streams == nil || len(b.Streams) != 0 || b.Certificates == nil || len(b.Certificates) != 0 || b.CC == nil || len(b.CC) != 0 || b.ACL == nil || len(b.ACL) != 0 || b.WAFLibraries == nil || len(b.WAFLibraries) != 0 || b.L2 != nil {
 		return ErrInvalid
 	}
 	return nil
