@@ -24,6 +24,8 @@ type Tx struct {
 	Api *APIClient
 	// ApiAuditLog is the client for interacting with the ApiAuditLog builders.
 	ApiAuditLog *ApiAuditLogClient
+	// Area is the client for interacting with the Area builders.
+	Area *AreaClient
 	// CDNMessage is the client for interacting with the CDNMessage builders.
 	CDNMessage *CDNMessageClient
 	// CDNSetting is the client for interacting with the CDNSetting builders.
@@ -44,6 +46,8 @@ type Tx struct {
 	File *FileClient
 	// IdempotencyRecord is the client for interacting with the IdempotencyRecord builders.
 	IdempotencyRecord *IdempotencyRecordClient
+	// InstallToken is the client for interacting with the InstallToken builders.
+	InstallToken *InstallTokenClient
 	// InternalMessage is the client for interacting with the InternalMessage builders.
 	InternalMessage *InternalMessageClient
 	// InternalMessageCategory is the client for interacting with the InternalMessageCategory builders.
@@ -70,6 +74,12 @@ type Tx struct {
 	MembershipRole *MembershipRoleClient
 	// Menu is the client for interacting with the Menu builders.
 	Menu *MenuClient
+	// Node is the client for interacting with the Node builders.
+	Node *NodeClient
+	// NodeAgent is the client for interacting with the NodeAgent builders.
+	NodeAgent *NodeAgentClient
+	// NodeIP is the client for interacting with the NodeIP builders.
+	NodeIP *NodeIPClient
 	// NotificationChannel is the client for interacting with the NotificationChannel builders.
 	NotificationChannel *NotificationChannelClient
 	// NotificationDelivery is the client for interacting with the NotificationDelivery builders.
@@ -276,6 +286,7 @@ func (tx *Tx) init() {
 	tx.Announcement = NewAnnouncementClient(tx.config)
 	tx.Api = NewAPIClient(tx.config)
 	tx.ApiAuditLog = NewApiAuditLogClient(tx.config)
+	tx.Area = NewAreaClient(tx.config)
 	tx.CDNMessage = NewCDNMessageClient(tx.config)
 	tx.CDNSetting = NewCDNSettingClient(tx.config)
 	tx.CustomerProfile = NewCustomerProfileClient(tx.config)
@@ -286,6 +297,7 @@ func (tx *Tx) init() {
 	tx.EmailVerification = NewEmailVerificationClient(tx.config)
 	tx.File = NewFileClient(tx.config)
 	tx.IdempotencyRecord = NewIdempotencyRecordClient(tx.config)
+	tx.InstallToken = NewInstallTokenClient(tx.config)
 	tx.InternalMessage = NewInternalMessageClient(tx.config)
 	tx.InternalMessageCategory = NewInternalMessageCategoryClient(tx.config)
 	tx.InternalMessageRecipient = NewInternalMessageRecipientClient(tx.config)
@@ -299,6 +311,9 @@ func (tx *Tx) init() {
 	tx.MembershipPosition = NewMembershipPositionClient(tx.config)
 	tx.MembershipRole = NewMembershipRoleClient(tx.config)
 	tx.Menu = NewMenuClient(tx.config)
+	tx.Node = NewNodeClient(tx.config)
+	tx.NodeAgent = NewNodeAgentClient(tx.config)
+	tx.NodeIP = NewNodeIPClient(tx.config)
 	tx.NotificationChannel = NewNotificationChannelClient(tx.config)
 	tx.NotificationDelivery = NewNotificationDeliveryClient(tx.config)
 	tx.NotificationRule = NewNotificationRuleClient(tx.config)

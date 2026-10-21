@@ -1,0 +1,20 @@
+syntax = "proto3";
+package cdn.admin.service.v1;
+import "cdn/service/v1/install_token.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "pagination/v1/pagination.proto";
+service InstallTokenService {
+  rpc Releases(google.protobuf.Empty) returns (cdn.service.v1.ListNodeReleasesResponse) {
+    option (google.api.http) = { get: "/api/admin/v1/node-releases" };
+  }
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListInstallTokensResponse) {
+    option (google.api.http) = { get: "/api/admin/v1/install-tokens" };
+  }
+  rpc Get(cdn.service.v1.GetInstallTokenRequest) returns (cdn.service.v1.InstallToken) {
+    option (google.api.http) = { get: "/api/admin/v1/install-tokens/{id}" };
+  }
+  rpc Issue(cdn.service.v1.IssueInstallTokenRequest) returns (cdn.service.v1.IssueInstallTokenResponse) {
+    option (google.api.http) = { post: "/api/admin/v1/install-tokens" body: "*" };
+  }
+}

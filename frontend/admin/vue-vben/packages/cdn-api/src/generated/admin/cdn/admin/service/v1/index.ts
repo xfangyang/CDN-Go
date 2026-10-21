@@ -389,6 +389,172 @@ export type cdnservicev1_UpdateAnnouncementRequest = {
   updateMask: undefined | wellKnownFieldMask;
 };
 
+export interface AreaService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListAreasResponse>;
+  Get(
+    request: cdnservicev1_GetAreaRequest,
+  ): Promise<cdnservicev1_Area>;
+  Create(
+    request: cdnservicev1_CreateAreaRequest,
+  ): Promise<cdnservicev1_Area>;
+  Update(
+    request: cdnservicev1_UpdateAreaRequest,
+  ): Promise<cdnservicev1_Area>;
+  Delete(
+    request: cdnservicev1_GetAreaRequest,
+  ): Promise<wellKnownEmpty>;
+}
+
+export function createAreaServiceClient(
+  transport: ClientTransport,
+): AreaService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/areas`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'AreaService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListAreasResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/areas/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'AreaService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_Area>;
+    },
+    Create(request) {
+      const path = `/api/admin/v1/areas`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'AreaService',
+        method: 'Create',
+      }) as Promise<cdnservicev1_Area>;
+    },
+    Update(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/areas/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'AreaService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_Area>;
+    },
+    Delete(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/areas/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'DELETE', body, {
+        service: 'AreaService',
+        method: 'Delete',
+      }) as Promise<wellKnownEmpty>;
+    },
+  };
+}
+export type cdnservicev1_ListAreasResponse = {
+  items: cdnservicev1_Area[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_Area = {
+  createdAt: undefined | wellKnownTimestamp;
+  enabled?: boolean;
+  id: string | undefined;
+  l2ProbePort?: number;
+  name?: string;
+  revision: string | undefined;
+  sort?: number;
+  updatedAt: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_GetAreaRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_CreateAreaRequest = {
+  data: cdnservicev1_Area | undefined;
+};
+
+export type cdnservicev1_UpdateAreaRequest = {
+  data: cdnservicev1_Area | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
 export interface CustomerService {
   List(
     request: pagination_PagingRequest,
@@ -548,6 +714,176 @@ export type cdnservicev1_UpdateCustomerRequest = {
   id: string | undefined;
   revision: string | undefined;
   updateMask: undefined | wellKnownFieldMask;
+};
+
+export interface InstallTokenService {
+  Releases(
+    request: wellKnownEmpty,
+  ): Promise<cdnservicev1_ListNodeReleasesResponse>;
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListInstallTokensResponse>;
+  Get(
+    request: cdnservicev1_GetInstallTokenRequest,
+  ): Promise<cdnservicev1_InstallToken>;
+  Issue(
+    request: cdnservicev1_IssueInstallTokenRequest,
+  ): Promise<cdnservicev1_IssueInstallTokenResponse>;
+}
+
+export function createInstallTokenServiceClient(
+  transport: ClientTransport,
+): InstallTokenService {
+  return {
+    Releases(_request) {
+      const path = `/api/admin/v1/node-releases`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'InstallTokenService',
+        method: 'Releases',
+      }) as Promise<cdnservicev1_ListNodeReleasesResponse>;
+    },
+    List(request) {
+      const path = `/api/admin/v1/install-tokens`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'InstallTokenService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListInstallTokensResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/install-tokens/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'InstallTokenService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_InstallToken>;
+    },
+    Issue(request) {
+      const path = `/api/admin/v1/install-tokens`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'InstallTokenService',
+        method: 'Issue',
+      }) as Promise<cdnservicev1_IssueInstallTokenResponse>;
+    },
+  };
+}
+export type cdnservicev1_ListNodeReleasesResponse = {
+  configured: boolean | undefined;
+  items: cdnservicev1_NodeRelease[] | undefined;
+  reason: string | undefined;
+};
+
+export type cdnservicev1_NodeRelease = {
+  channel: string | undefined;
+  files: cdnservicev1_NodeArtifact[] | undefined;
+  manifestSha256: string | undefined;
+  version: string | undefined;
+};
+
+export type cdnservicev1_NodeArtifact = {
+  component: string | undefined;
+  name: string | undefined;
+  sha256: string | undefined;
+  size: string | undefined;
+};
+
+export type cdnservicev1_ListInstallTokensResponse = {
+  items: cdnservicev1_InstallToken[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_InstallToken = {
+  areaId: string | undefined;
+  consumedAt: undefined | wellKnownTimestamp;
+  consumedNodeId?: string;
+  createdAt: undefined | wellKnownTimestamp;
+  expiresAt: undefined | wellKnownTimestamp;
+  files: cdnservicev1_NodeArtifact[] | undefined;
+  id: string | undefined;
+  manifestSha256: string | undefined;
+  releaseVersion: string | undefined;
+};
+
+export type cdnservicev1_GetInstallTokenRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_IssueInstallTokenRequest = {
+  areaId: string | undefined;
+  releaseVersion: string | undefined;
+};
+
+export type cdnservicev1_IssueInstallTokenResponse = {
+  data: cdnservicev1_InstallToken | undefined;
+  // M3-10 delivers the executable installer; this response only contains parameters.
+  installationReady: boolean | undefined;
+  reason: string | undefined;
+  token: string | undefined;
 };
 
 export interface MasterLicenseService {
@@ -743,6 +1079,259 @@ export type cdnservicev1_CdnMessage = {
 
 export type cdnservicev1_GetCustomerMessageRequest = {
   id: string | undefined;
+};
+
+export interface NodeService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListNodesResponse>;
+  Get(
+    request: cdnservicev1_GetNodeRequest,
+  ): Promise<cdnservicev1_Node>;
+  Update(
+    request: cdnservicev1_UpdateNodeRequest,
+  ): Promise<cdnservicev1_Node>;
+  AddIPs(
+    request: cdnservicev1_AddNodeIPsRequest,
+  ): Promise<cdnservicev1_Node>;
+  UpdateIP(
+    request: cdnservicev1_UpdateNodeIPRequest,
+  ): Promise<cdnservicev1_Node>;
+  DeleteIP(
+    request: cdnservicev1_DeleteNodeIPRequest,
+  ): Promise<wellKnownEmpty>;
+}
+
+export function createNodeServiceClient(
+  transport: ClientTransport,
+): NodeService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/nodes`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'NodeService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListNodesResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/nodes/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'NodeService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_Node>;
+    },
+    Update(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/nodes/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'NodeService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_Node>;
+    },
+    AddIPs(request) {
+      if (request.nodeId === undefined || request.nodeId === null) {
+        throw new Error('missing required field request.node_id');
+      }
+      const path = `/api/admin/v1/nodes/${request.nodeId}/ips`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["nodeId"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'NodeService',
+        method: 'AddIPs',
+      }) as Promise<cdnservicev1_Node>;
+    },
+    UpdateIP(request) {
+      if (request.nodeId === undefined || request.nodeId === null) {
+        throw new Error('missing required field request.node_id');
+      }
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/nodes/${request.nodeId}/ips/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["nodeId"];
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'NodeService',
+        method: 'UpdateIP',
+      }) as Promise<cdnservicev1_Node>;
+    },
+    DeleteIP(request) {
+      if (request.nodeId === undefined || request.nodeId === null) {
+        throw new Error('missing required field request.node_id');
+      }
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/nodes/${request.nodeId}/ips/${request.id}`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.revision) {
+        queryParams.push(
+          `revision=${encodeURIComponent(request.revision.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'DELETE', body, {
+        service: 'NodeService',
+        method: 'DeleteIP',
+      }) as Promise<wellKnownEmpty>;
+    },
+  };
+}
+export type cdnservicev1_ListNodesResponse = {
+  items: cdnservicev1_Node[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_Node = {
+  additionalIps: cdnservicev1_NodeIP[] | undefined;
+  agentVersion: string | undefined;
+  areaId?: string;
+  bandwidthLimitBps?: string;
+  cacheDir?: string;
+  cacheMaxSize?: string;
+  createdAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  lastHeartbeatAt: undefined | wellKnownTimestamp;
+  logDir?: string;
+  mainIp: string | undefined;
+  monthlyTrafficLimitBytes?: string;
+  name?: string;
+  online: boolean | undefined;
+  openrestyVersion: string | undefined;
+  remark?: string;
+  revision: string | undefined;
+  sort?: number;
+  status: cdnservicev1_NodeStatus | undefined;
+  type?: cdnservicev1_NodeType;
+  updatedAt: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_NodeType =
+  | 'NODE_TYPE_L1'
+  | 'NODE_TYPE_L2'
+  | 'NODE_TYPE_UNSPECIFIED';
+export type cdnservicev1_NodeStatus =
+  | 'NODE_STATUS_DELETING'
+  | 'NODE_STATUS_DISABLED'
+  | 'NODE_STATUS_ENABLED'
+  | 'NODE_STATUS_PENDING_INIT'
+  | 'NODE_STATUS_UNSPECIFIED';
+export type cdnservicev1_NodeIP = {
+  enabled?: boolean;
+  id: string | undefined;
+  ip: string | undefined;
+  nodeId: string | undefined;
+  remark?: string;
+  revision: string | undefined;
+  sort?: number;
+};
+
+export type cdnservicev1_GetNodeRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_UpdateNodeRequest = {
+  data: cdnservicev1_Node | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+export type cdnservicev1_AddNodeIPsRequest = {
+  ips: string[] | undefined;
+  nodeId: string | undefined;
+  revision: string | undefined;
+};
+
+export type cdnservicev1_UpdateNodeIPRequest = {
+  data: cdnservicev1_NodeIP | undefined;
+  id: string | undefined;
+  nodeId: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+export type cdnservicev1_DeleteNodeIPRequest = {
+  id: string | undefined;
+  nodeId: string | undefined;
+  revision: string | undefined;
 };
 
 export interface NotificationTaskService {
@@ -1407,11 +1996,14 @@ export type cdnservicev1_SetDefaultUserGroupRequest = {
 export class ApiClient {
   private _accountSecurityService?: AccountSecurityService;
   private _announcementService?: AnnouncementService;
+  private _areaService?: AreaService;
   private _cdnAdminPortalService?: CdnAdminPortalService;
   private _cdnSystemTaskService?: CdnSystemTaskService;
   private _customerMessageService?: CustomerMessageService;
   private _customerService?: CustomerService;
+  private _installTokenService?: InstallTokenService;
   private _masterLicenseService?: MasterLicenseService;
+  private _nodeService?: NodeService;
   private _notificationTaskService?: NotificationTaskService;
   private _settingService?: SettingService;
   private readonly _transport: ClientTransport;
@@ -1427,6 +2019,10 @@ export class ApiClient {
 
   get announcementService(): AnnouncementService {
     return this._announcementService ??= createAnnouncementServiceClient(this._transport);
+  }
+
+  get areaService(): AreaService {
+    return this._areaService ??= createAreaServiceClient(this._transport);
   }
 
   get cdnAdminPortalService(): CdnAdminPortalService {
@@ -1445,8 +2041,16 @@ export class ApiClient {
     return this._customerService ??= createCustomerServiceClient(this._transport);
   }
 
+  get installTokenService(): InstallTokenService {
+    return this._installTokenService ??= createInstallTokenServiceClient(this._transport);
+  }
+
   get masterLicenseService(): MasterLicenseService {
     return this._masterLicenseService ??= createMasterLicenseServiceClient(this._transport);
+  }
+
+  get nodeService(): NodeService {
+    return this._nodeService ??= createNodeServiceClient(this._transport);
   }
 
   get notificationTaskService(): NotificationTaskService {

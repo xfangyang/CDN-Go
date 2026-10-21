@@ -16,6 +16,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/announcement"
 	"cdn-go/app/admin/service/internal/data/ent/api"
 	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/area"
 	"cdn-go/app/admin/service/internal/data/ent/cdnmessage"
 	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
 	"cdn-go/app/admin/service/internal/data/ent/customerprofile"
@@ -26,6 +27,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/emailverification"
 	"cdn-go/app/admin/service/internal/data/ent/file"
 	"cdn-go/app/admin/service/internal/data/ent/idempotencyrecord"
+	"cdn-go/app/admin/service/internal/data/ent/installtoken"
 	"cdn-go/app/admin/service/internal/data/ent/internalmessage"
 	"cdn-go/app/admin/service/internal/data/ent/internalmessagecategory"
 	"cdn-go/app/admin/service/internal/data/ent/internalmessagerecipient"
@@ -39,6 +41,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/membershipposition"
 	"cdn-go/app/admin/service/internal/data/ent/membershiprole"
 	"cdn-go/app/admin/service/internal/data/ent/menu"
+	"cdn-go/app/admin/service/internal/data/ent/node"
+	"cdn-go/app/admin/service/internal/data/ent/nodeagent"
+	"cdn-go/app/admin/service/internal/data/ent/nodeip"
 	"cdn-go/app/admin/service/internal/data/ent/notificationchannel"
 	"cdn-go/app/admin/service/internal/data/ent/notificationdelivery"
 	"cdn-go/app/admin/service/internal/data/ent/notificationrule"
@@ -98,6 +103,8 @@ type Client struct {
 	Api *APIClient
 	// ApiAuditLog is the client for interacting with the ApiAuditLog builders.
 	ApiAuditLog *ApiAuditLogClient
+	// Area is the client for interacting with the Area builders.
+	Area *AreaClient
 	// CDNMessage is the client for interacting with the CDNMessage builders.
 	CDNMessage *CDNMessageClient
 	// CDNSetting is the client for interacting with the CDNSetting builders.
@@ -118,6 +125,8 @@ type Client struct {
 	File *FileClient
 	// IdempotencyRecord is the client for interacting with the IdempotencyRecord builders.
 	IdempotencyRecord *IdempotencyRecordClient
+	// InstallToken is the client for interacting with the InstallToken builders.
+	InstallToken *InstallTokenClient
 	// InternalMessage is the client for interacting with the InternalMessage builders.
 	InternalMessage *InternalMessageClient
 	// InternalMessageCategory is the client for interacting with the InternalMessageCategory builders.
@@ -144,6 +153,12 @@ type Client struct {
 	MembershipRole *MembershipRoleClient
 	// Menu is the client for interacting with the Menu builders.
 	Menu *MenuClient
+	// Node is the client for interacting with the Node builders.
+	Node *NodeClient
+	// NodeAgent is the client for interacting with the NodeAgent builders.
+	NodeAgent *NodeAgentClient
+	// NodeIP is the client for interacting with the NodeIP builders.
+	NodeIP *NodeIPClient
 	// NotificationChannel is the client for interacting with the NotificationChannel builders.
 	NotificationChannel *NotificationChannelClient
 	// NotificationDelivery is the client for interacting with the NotificationDelivery builders.
@@ -230,6 +245,7 @@ func (c *Client) init() {
 	c.Announcement = NewAnnouncementClient(c.config)
 	c.Api = NewAPIClient(c.config)
 	c.ApiAuditLog = NewApiAuditLogClient(c.config)
+	c.Area = NewAreaClient(c.config)
 	c.CDNMessage = NewCDNMessageClient(c.config)
 	c.CDNSetting = NewCDNSettingClient(c.config)
 	c.CustomerProfile = NewCustomerProfileClient(c.config)
@@ -240,6 +256,7 @@ func (c *Client) init() {
 	c.EmailVerification = NewEmailVerificationClient(c.config)
 	c.File = NewFileClient(c.config)
 	c.IdempotencyRecord = NewIdempotencyRecordClient(c.config)
+	c.InstallToken = NewInstallTokenClient(c.config)
 	c.InternalMessage = NewInternalMessageClient(c.config)
 	c.InternalMessageCategory = NewInternalMessageCategoryClient(c.config)
 	c.InternalMessageRecipient = NewInternalMessageRecipientClient(c.config)
@@ -253,6 +270,9 @@ func (c *Client) init() {
 	c.MembershipPosition = NewMembershipPositionClient(c.config)
 	c.MembershipRole = NewMembershipRoleClient(c.config)
 	c.Menu = NewMenuClient(c.config)
+	c.Node = NewNodeClient(c.config)
+	c.NodeAgent = NewNodeAgentClient(c.config)
+	c.NodeIP = NewNodeIPClient(c.config)
 	c.NotificationChannel = NewNotificationChannelClient(c.config)
 	c.NotificationDelivery = NewNotificationDeliveryClient(c.config)
 	c.NotificationRule = NewNotificationRuleClient(c.config)
@@ -385,6 +405,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Announcement:             NewAnnouncementClient(cfg),
 		Api:                      NewAPIClient(cfg),
 		ApiAuditLog:              NewApiAuditLogClient(cfg),
+		Area:                     NewAreaClient(cfg),
 		CDNMessage:               NewCDNMessageClient(cfg),
 		CDNSetting:               NewCDNSettingClient(cfg),
 		CustomerProfile:          NewCustomerProfileClient(cfg),
@@ -395,6 +416,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		EmailVerification:        NewEmailVerificationClient(cfg),
 		File:                     NewFileClient(cfg),
 		IdempotencyRecord:        NewIdempotencyRecordClient(cfg),
+		InstallToken:             NewInstallTokenClient(cfg),
 		InternalMessage:          NewInternalMessageClient(cfg),
 		InternalMessageCategory:  NewInternalMessageCategoryClient(cfg),
 		InternalMessageRecipient: NewInternalMessageRecipientClient(cfg),
@@ -408,6 +430,9 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		MembershipPosition:       NewMembershipPositionClient(cfg),
 		MembershipRole:           NewMembershipRoleClient(cfg),
 		Menu:                     NewMenuClient(cfg),
+		Node:                     NewNodeClient(cfg),
+		NodeAgent:                NewNodeAgentClient(cfg),
+		NodeIP:                   NewNodeIPClient(cfg),
 		NotificationChannel:      NewNotificationChannelClient(cfg),
 		NotificationDelivery:     NewNotificationDeliveryClient(cfg),
 		NotificationRule:         NewNotificationRuleClient(cfg),
@@ -467,6 +492,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Announcement:             NewAnnouncementClient(cfg),
 		Api:                      NewAPIClient(cfg),
 		ApiAuditLog:              NewApiAuditLogClient(cfg),
+		Area:                     NewAreaClient(cfg),
 		CDNMessage:               NewCDNMessageClient(cfg),
 		CDNSetting:               NewCDNSettingClient(cfg),
 		CustomerProfile:          NewCustomerProfileClient(cfg),
@@ -477,6 +503,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		EmailVerification:        NewEmailVerificationClient(cfg),
 		File:                     NewFileClient(cfg),
 		IdempotencyRecord:        NewIdempotencyRecordClient(cfg),
+		InstallToken:             NewInstallTokenClient(cfg),
 		InternalMessage:          NewInternalMessageClient(cfg),
 		InternalMessageCategory:  NewInternalMessageCategoryClient(cfg),
 		InternalMessageRecipient: NewInternalMessageRecipientClient(cfg),
@@ -490,6 +517,9 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		MembershipPosition:       NewMembershipPositionClient(cfg),
 		MembershipRole:           NewMembershipRoleClient(cfg),
 		Menu:                     NewMenuClient(cfg),
+		Node:                     NewNodeClient(cfg),
+		NodeAgent:                NewNodeAgentClient(cfg),
+		NodeIP:                   NewNodeIPClient(cfg),
 		NotificationChannel:      NewNotificationChannelClient(cfg),
 		NotificationDelivery:     NewNotificationDeliveryClient(cfg),
 		NotificationRule:         NewNotificationRuleClient(cfg),
@@ -554,21 +584,22 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.AccessKey, c.AccountSecurity, c.Announcement, c.Api, c.ApiAuditLog,
+		c.AccessKey, c.AccountSecurity, c.Announcement, c.Api, c.ApiAuditLog, c.Area,
 		c.CDNMessage, c.CDNSetting, c.CustomerProfile, c.DataAccessAuditLog,
 		c.DictEntry, c.DictEntryI18n, c.DictType, c.EmailVerification, c.File,
-		c.IdempotencyRecord, c.InternalMessage, c.InternalMessageCategory,
-		c.InternalMessageRecipient, c.Language, c.LicenseEvent, c.LicenseRuntime,
-		c.LoginAuditLog, c.LoginPolicy, c.Membership, c.MembershipOrgUnit,
-		c.MembershipPosition, c.MembershipRole, c.Menu, c.NotificationChannel,
-		c.NotificationDelivery, c.NotificationRule, c.NotificationSubscription,
-		c.NotificationTask, c.OperationAuditLog, c.OrgUnit, c.Outbox, c.Permission,
-		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
-		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
-		c.Position, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
-		c.RolePermission, c.SecretRotation, c.SysConfig, c.SystemTask, c.Tenant,
-		c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit,
-		c.UserPosition, c.UserRole,
+		c.IdempotencyRecord, c.InstallToken, c.InternalMessage,
+		c.InternalMessageCategory, c.InternalMessageRecipient, c.Language,
+		c.LicenseEvent, c.LicenseRuntime, c.LoginAuditLog, c.LoginPolicy, c.Membership,
+		c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole, c.Menu, c.Node,
+		c.NodeAgent, c.NodeIP, c.NotificationChannel, c.NotificationDelivery,
+		c.NotificationRule, c.NotificationSubscription, c.NotificationTask,
+		c.OperationAuditLog, c.OrgUnit, c.Outbox, c.Permission, c.PermissionApi,
+		c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy,
+		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.Role,
+		c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit, c.RolePermission,
+		c.SecretRotation, c.SysConfig, c.SystemTask, c.Tenant, c.User,
+		c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition,
+		c.UserRole,
 	} {
 		n.Use(hooks...)
 	}
@@ -578,21 +609,22 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.AccessKey, c.AccountSecurity, c.Announcement, c.Api, c.ApiAuditLog,
+		c.AccessKey, c.AccountSecurity, c.Announcement, c.Api, c.ApiAuditLog, c.Area,
 		c.CDNMessage, c.CDNSetting, c.CustomerProfile, c.DataAccessAuditLog,
 		c.DictEntry, c.DictEntryI18n, c.DictType, c.EmailVerification, c.File,
-		c.IdempotencyRecord, c.InternalMessage, c.InternalMessageCategory,
-		c.InternalMessageRecipient, c.Language, c.LicenseEvent, c.LicenseRuntime,
-		c.LoginAuditLog, c.LoginPolicy, c.Membership, c.MembershipOrgUnit,
-		c.MembershipPosition, c.MembershipRole, c.Menu, c.NotificationChannel,
-		c.NotificationDelivery, c.NotificationRule, c.NotificationSubscription,
-		c.NotificationTask, c.OperationAuditLog, c.OrgUnit, c.Outbox, c.Permission,
-		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
-		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
-		c.Position, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
-		c.RolePermission, c.SecretRotation, c.SysConfig, c.SystemTask, c.Tenant,
-		c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit,
-		c.UserPosition, c.UserRole,
+		c.IdempotencyRecord, c.InstallToken, c.InternalMessage,
+		c.InternalMessageCategory, c.InternalMessageRecipient, c.Language,
+		c.LicenseEvent, c.LicenseRuntime, c.LoginAuditLog, c.LoginPolicy, c.Membership,
+		c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole, c.Menu, c.Node,
+		c.NodeAgent, c.NodeIP, c.NotificationChannel, c.NotificationDelivery,
+		c.NotificationRule, c.NotificationSubscription, c.NotificationTask,
+		c.OperationAuditLog, c.OrgUnit, c.Outbox, c.Permission, c.PermissionApi,
+		c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy,
+		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.Role,
+		c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit, c.RolePermission,
+		c.SecretRotation, c.SysConfig, c.SystemTask, c.Tenant, c.User,
+		c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition,
+		c.UserRole,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -611,6 +643,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Api.mutate(ctx, m)
 	case *ApiAuditLogMutation:
 		return c.ApiAuditLog.mutate(ctx, m)
+	case *AreaMutation:
+		return c.Area.mutate(ctx, m)
 	case *CDNMessageMutation:
 		return c.CDNMessage.mutate(ctx, m)
 	case *CDNSettingMutation:
@@ -631,6 +665,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.File.mutate(ctx, m)
 	case *IdempotencyRecordMutation:
 		return c.IdempotencyRecord.mutate(ctx, m)
+	case *InstallTokenMutation:
+		return c.InstallToken.mutate(ctx, m)
 	case *InternalMessageMutation:
 		return c.InternalMessage.mutate(ctx, m)
 	case *InternalMessageCategoryMutation:
@@ -657,6 +693,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.MembershipRole.mutate(ctx, m)
 	case *MenuMutation:
 		return c.Menu.mutate(ctx, m)
+	case *NodeMutation:
+		return c.Node.mutate(ctx, m)
+	case *NodeAgentMutation:
+		return c.NodeAgent.mutate(ctx, m)
+	case *NodeIPMutation:
+		return c.NodeIP.mutate(ctx, m)
 	case *NotificationChannelMutation:
 		return c.NotificationChannel.mutate(ctx, m)
 	case *NotificationDeliveryMutation:
@@ -1396,6 +1438,139 @@ func (c *ApiAuditLogClient) mutate(ctx context.Context, m *ApiAuditLogMutation) 
 		return (&ApiAuditLogDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown ApiAuditLog mutation op: %q", m.Op())
+	}
+}
+
+// AreaClient is a client for the Area schema.
+type AreaClient struct {
+	config
+}
+
+// NewAreaClient returns a client for the Area from the given config.
+func NewAreaClient(c config) *AreaClient {
+	return &AreaClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `area.Hooks(f(g(h())))`.
+func (c *AreaClient) Use(hooks ...Hook) {
+	c.hooks.Area = append(c.hooks.Area, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `area.Intercept(f(g(h())))`.
+func (c *AreaClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Area = append(c.inters.Area, interceptors...)
+}
+
+// Create returns a builder for creating a Area entity.
+func (c *AreaClient) Create() *AreaCreate {
+	mutation := newAreaMutation(c.config, OpCreate)
+	return &AreaCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Area entities.
+func (c *AreaClient) CreateBulk(builders ...*AreaCreate) *AreaCreateBulk {
+	return &AreaCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AreaClient) MapCreateBulk(slice any, setFunc func(*AreaCreate, int)) *AreaCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AreaCreateBulk{err: fmt.Errorf("calling to AreaClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AreaCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AreaCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Area.
+func (c *AreaClient) Update() *AreaUpdate {
+	mutation := newAreaMutation(c.config, OpUpdate)
+	return &AreaUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AreaClient) UpdateOne(_m *Area) *AreaUpdateOne {
+	mutation := newAreaMutation(c.config, OpUpdateOne, withArea(_m))
+	return &AreaUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AreaClient) UpdateOneID(id uint64) *AreaUpdateOne {
+	mutation := newAreaMutation(c.config, OpUpdateOne, withAreaID(id))
+	return &AreaUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Area.
+func (c *AreaClient) Delete() *AreaDelete {
+	mutation := newAreaMutation(c.config, OpDelete)
+	return &AreaDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AreaClient) DeleteOne(_m *Area) *AreaDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AreaClient) DeleteOneID(id uint64) *AreaDeleteOne {
+	builder := c.Delete().Where(area.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AreaDeleteOne{builder}
+}
+
+// Query returns a query builder for Area.
+func (c *AreaClient) Query() *AreaQuery {
+	return &AreaQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeArea},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Area entity by its id.
+func (c *AreaClient) Get(ctx context.Context, id uint64) (*Area, error) {
+	return c.Query().Where(area.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AreaClient) GetX(ctx context.Context, id uint64) *Area {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *AreaClient) Hooks() []Hook {
+	return c.hooks.Area
+}
+
+// Interceptors returns the client interceptors.
+func (c *AreaClient) Interceptors() []Interceptor {
+	return c.inters.Area
+}
+
+func (c *AreaClient) mutate(ctx context.Context, m *AreaMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AreaCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AreaUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AreaUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AreaDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Area mutation op: %q", m.Op())
 	}
 }
 
@@ -2795,6 +2970,139 @@ func (c *IdempotencyRecordClient) mutate(ctx context.Context, m *IdempotencyReco
 		return (&IdempotencyRecordDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown IdempotencyRecord mutation op: %q", m.Op())
+	}
+}
+
+// InstallTokenClient is a client for the InstallToken schema.
+type InstallTokenClient struct {
+	config
+}
+
+// NewInstallTokenClient returns a client for the InstallToken from the given config.
+func NewInstallTokenClient(c config) *InstallTokenClient {
+	return &InstallTokenClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `installtoken.Hooks(f(g(h())))`.
+func (c *InstallTokenClient) Use(hooks ...Hook) {
+	c.hooks.InstallToken = append(c.hooks.InstallToken, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `installtoken.Intercept(f(g(h())))`.
+func (c *InstallTokenClient) Intercept(interceptors ...Interceptor) {
+	c.inters.InstallToken = append(c.inters.InstallToken, interceptors...)
+}
+
+// Create returns a builder for creating a InstallToken entity.
+func (c *InstallTokenClient) Create() *InstallTokenCreate {
+	mutation := newInstallTokenMutation(c.config, OpCreate)
+	return &InstallTokenCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of InstallToken entities.
+func (c *InstallTokenClient) CreateBulk(builders ...*InstallTokenCreate) *InstallTokenCreateBulk {
+	return &InstallTokenCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *InstallTokenClient) MapCreateBulk(slice any, setFunc func(*InstallTokenCreate, int)) *InstallTokenCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &InstallTokenCreateBulk{err: fmt.Errorf("calling to InstallTokenClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*InstallTokenCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &InstallTokenCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for InstallToken.
+func (c *InstallTokenClient) Update() *InstallTokenUpdate {
+	mutation := newInstallTokenMutation(c.config, OpUpdate)
+	return &InstallTokenUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *InstallTokenClient) UpdateOne(_m *InstallToken) *InstallTokenUpdateOne {
+	mutation := newInstallTokenMutation(c.config, OpUpdateOne, withInstallToken(_m))
+	return &InstallTokenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *InstallTokenClient) UpdateOneID(id uint64) *InstallTokenUpdateOne {
+	mutation := newInstallTokenMutation(c.config, OpUpdateOne, withInstallTokenID(id))
+	return &InstallTokenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for InstallToken.
+func (c *InstallTokenClient) Delete() *InstallTokenDelete {
+	mutation := newInstallTokenMutation(c.config, OpDelete)
+	return &InstallTokenDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *InstallTokenClient) DeleteOne(_m *InstallToken) *InstallTokenDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *InstallTokenClient) DeleteOneID(id uint64) *InstallTokenDeleteOne {
+	builder := c.Delete().Where(installtoken.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &InstallTokenDeleteOne{builder}
+}
+
+// Query returns a query builder for InstallToken.
+func (c *InstallTokenClient) Query() *InstallTokenQuery {
+	return &InstallTokenQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeInstallToken},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a InstallToken entity by its id.
+func (c *InstallTokenClient) Get(ctx context.Context, id uint64) (*InstallToken, error) {
+	return c.Query().Where(installtoken.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *InstallTokenClient) GetX(ctx context.Context, id uint64) *InstallToken {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *InstallTokenClient) Hooks() []Hook {
+	return c.hooks.InstallToken
+}
+
+// Interceptors returns the client interceptors.
+func (c *InstallTokenClient) Interceptors() []Interceptor {
+	return c.inters.InstallToken
+}
+
+func (c *InstallTokenClient) mutate(ctx context.Context, m *InstallTokenMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&InstallTokenCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&InstallTokenUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&InstallTokenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&InstallTokenDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown InstallToken mutation op: %q", m.Op())
 	}
 }
 
@@ -4565,6 +4873,405 @@ func (c *MenuClient) mutate(ctx context.Context, m *MenuMutation) (Value, error)
 		return (&MenuDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Menu mutation op: %q", m.Op())
+	}
+}
+
+// NodeClient is a client for the Node schema.
+type NodeClient struct {
+	config
+}
+
+// NewNodeClient returns a client for the Node from the given config.
+func NewNodeClient(c config) *NodeClient {
+	return &NodeClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `node.Hooks(f(g(h())))`.
+func (c *NodeClient) Use(hooks ...Hook) {
+	c.hooks.Node = append(c.hooks.Node, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `node.Intercept(f(g(h())))`.
+func (c *NodeClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Node = append(c.inters.Node, interceptors...)
+}
+
+// Create returns a builder for creating a Node entity.
+func (c *NodeClient) Create() *NodeCreate {
+	mutation := newNodeMutation(c.config, OpCreate)
+	return &NodeCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Node entities.
+func (c *NodeClient) CreateBulk(builders ...*NodeCreate) *NodeCreateBulk {
+	return &NodeCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *NodeClient) MapCreateBulk(slice any, setFunc func(*NodeCreate, int)) *NodeCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &NodeCreateBulk{err: fmt.Errorf("calling to NodeClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*NodeCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &NodeCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Node.
+func (c *NodeClient) Update() *NodeUpdate {
+	mutation := newNodeMutation(c.config, OpUpdate)
+	return &NodeUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *NodeClient) UpdateOne(_m *Node) *NodeUpdateOne {
+	mutation := newNodeMutation(c.config, OpUpdateOne, withNode(_m))
+	return &NodeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *NodeClient) UpdateOneID(id uint64) *NodeUpdateOne {
+	mutation := newNodeMutation(c.config, OpUpdateOne, withNodeID(id))
+	return &NodeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Node.
+func (c *NodeClient) Delete() *NodeDelete {
+	mutation := newNodeMutation(c.config, OpDelete)
+	return &NodeDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *NodeClient) DeleteOne(_m *Node) *NodeDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *NodeClient) DeleteOneID(id uint64) *NodeDeleteOne {
+	builder := c.Delete().Where(node.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &NodeDeleteOne{builder}
+}
+
+// Query returns a query builder for Node.
+func (c *NodeClient) Query() *NodeQuery {
+	return &NodeQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeNode},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Node entity by its id.
+func (c *NodeClient) Get(ctx context.Context, id uint64) (*Node, error) {
+	return c.Query().Where(node.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *NodeClient) GetX(ctx context.Context, id uint64) *Node {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *NodeClient) Hooks() []Hook {
+	return c.hooks.Node
+}
+
+// Interceptors returns the client interceptors.
+func (c *NodeClient) Interceptors() []Interceptor {
+	return c.inters.Node
+}
+
+func (c *NodeClient) mutate(ctx context.Context, m *NodeMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&NodeCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&NodeUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&NodeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&NodeDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Node mutation op: %q", m.Op())
+	}
+}
+
+// NodeAgentClient is a client for the NodeAgent schema.
+type NodeAgentClient struct {
+	config
+}
+
+// NewNodeAgentClient returns a client for the NodeAgent from the given config.
+func NewNodeAgentClient(c config) *NodeAgentClient {
+	return &NodeAgentClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `nodeagent.Hooks(f(g(h())))`.
+func (c *NodeAgentClient) Use(hooks ...Hook) {
+	c.hooks.NodeAgent = append(c.hooks.NodeAgent, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `nodeagent.Intercept(f(g(h())))`.
+func (c *NodeAgentClient) Intercept(interceptors ...Interceptor) {
+	c.inters.NodeAgent = append(c.inters.NodeAgent, interceptors...)
+}
+
+// Create returns a builder for creating a NodeAgent entity.
+func (c *NodeAgentClient) Create() *NodeAgentCreate {
+	mutation := newNodeAgentMutation(c.config, OpCreate)
+	return &NodeAgentCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of NodeAgent entities.
+func (c *NodeAgentClient) CreateBulk(builders ...*NodeAgentCreate) *NodeAgentCreateBulk {
+	return &NodeAgentCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *NodeAgentClient) MapCreateBulk(slice any, setFunc func(*NodeAgentCreate, int)) *NodeAgentCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &NodeAgentCreateBulk{err: fmt.Errorf("calling to NodeAgentClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*NodeAgentCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &NodeAgentCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for NodeAgent.
+func (c *NodeAgentClient) Update() *NodeAgentUpdate {
+	mutation := newNodeAgentMutation(c.config, OpUpdate)
+	return &NodeAgentUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *NodeAgentClient) UpdateOne(_m *NodeAgent) *NodeAgentUpdateOne {
+	mutation := newNodeAgentMutation(c.config, OpUpdateOne, withNodeAgent(_m))
+	return &NodeAgentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *NodeAgentClient) UpdateOneID(id uint64) *NodeAgentUpdateOne {
+	mutation := newNodeAgentMutation(c.config, OpUpdateOne, withNodeAgentID(id))
+	return &NodeAgentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for NodeAgent.
+func (c *NodeAgentClient) Delete() *NodeAgentDelete {
+	mutation := newNodeAgentMutation(c.config, OpDelete)
+	return &NodeAgentDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *NodeAgentClient) DeleteOne(_m *NodeAgent) *NodeAgentDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *NodeAgentClient) DeleteOneID(id uint64) *NodeAgentDeleteOne {
+	builder := c.Delete().Where(nodeagent.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &NodeAgentDeleteOne{builder}
+}
+
+// Query returns a query builder for NodeAgent.
+func (c *NodeAgentClient) Query() *NodeAgentQuery {
+	return &NodeAgentQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeNodeAgent},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a NodeAgent entity by its id.
+func (c *NodeAgentClient) Get(ctx context.Context, id uint64) (*NodeAgent, error) {
+	return c.Query().Where(nodeagent.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *NodeAgentClient) GetX(ctx context.Context, id uint64) *NodeAgent {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *NodeAgentClient) Hooks() []Hook {
+	return c.hooks.NodeAgent
+}
+
+// Interceptors returns the client interceptors.
+func (c *NodeAgentClient) Interceptors() []Interceptor {
+	return c.inters.NodeAgent
+}
+
+func (c *NodeAgentClient) mutate(ctx context.Context, m *NodeAgentMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&NodeAgentCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&NodeAgentUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&NodeAgentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&NodeAgentDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown NodeAgent mutation op: %q", m.Op())
+	}
+}
+
+// NodeIPClient is a client for the NodeIP schema.
+type NodeIPClient struct {
+	config
+}
+
+// NewNodeIPClient returns a client for the NodeIP from the given config.
+func NewNodeIPClient(c config) *NodeIPClient {
+	return &NodeIPClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `nodeip.Hooks(f(g(h())))`.
+func (c *NodeIPClient) Use(hooks ...Hook) {
+	c.hooks.NodeIP = append(c.hooks.NodeIP, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `nodeip.Intercept(f(g(h())))`.
+func (c *NodeIPClient) Intercept(interceptors ...Interceptor) {
+	c.inters.NodeIP = append(c.inters.NodeIP, interceptors...)
+}
+
+// Create returns a builder for creating a NodeIP entity.
+func (c *NodeIPClient) Create() *NodeIPCreate {
+	mutation := newNodeIPMutation(c.config, OpCreate)
+	return &NodeIPCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of NodeIP entities.
+func (c *NodeIPClient) CreateBulk(builders ...*NodeIPCreate) *NodeIPCreateBulk {
+	return &NodeIPCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *NodeIPClient) MapCreateBulk(slice any, setFunc func(*NodeIPCreate, int)) *NodeIPCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &NodeIPCreateBulk{err: fmt.Errorf("calling to NodeIPClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*NodeIPCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &NodeIPCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for NodeIP.
+func (c *NodeIPClient) Update() *NodeIPUpdate {
+	mutation := newNodeIPMutation(c.config, OpUpdate)
+	return &NodeIPUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *NodeIPClient) UpdateOne(_m *NodeIP) *NodeIPUpdateOne {
+	mutation := newNodeIPMutation(c.config, OpUpdateOne, withNodeIP(_m))
+	return &NodeIPUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *NodeIPClient) UpdateOneID(id uint64) *NodeIPUpdateOne {
+	mutation := newNodeIPMutation(c.config, OpUpdateOne, withNodeIPID(id))
+	return &NodeIPUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for NodeIP.
+func (c *NodeIPClient) Delete() *NodeIPDelete {
+	mutation := newNodeIPMutation(c.config, OpDelete)
+	return &NodeIPDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *NodeIPClient) DeleteOne(_m *NodeIP) *NodeIPDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *NodeIPClient) DeleteOneID(id uint64) *NodeIPDeleteOne {
+	builder := c.Delete().Where(nodeip.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &NodeIPDeleteOne{builder}
+}
+
+// Query returns a query builder for NodeIP.
+func (c *NodeIPClient) Query() *NodeIPQuery {
+	return &NodeIPQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeNodeIP},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a NodeIP entity by its id.
+func (c *NodeIPClient) Get(ctx context.Context, id uint64) (*NodeIP, error) {
+	return c.Query().Where(nodeip.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *NodeIPClient) GetX(ctx context.Context, id uint64) *NodeIP {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *NodeIPClient) Hooks() []Hook {
+	return c.hooks.NodeIP
+}
+
+// Interceptors returns the client interceptors.
+func (c *NodeIPClient) Interceptors() []Interceptor {
+	return c.inters.NodeIP
+}
+
+func (c *NodeIPClient) mutate(ctx context.Context, m *NodeIPMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&NodeIPCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&NodeIPUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&NodeIPUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&NodeIPDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown NodeIP mutation op: %q", m.Op())
 	}
 }
 
@@ -9418,30 +10125,30 @@ func (c *UserRoleClient) mutate(ctx context.Context, m *UserRoleMutation) (Value
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, CDNMessage,
+		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, CDNMessage,
 		CDNSetting, CustomerProfile, DataAccessAuditLog, DictEntry, DictEntryI18n,
-		DictType, EmailVerification, File, IdempotencyRecord, InternalMessage,
-		InternalMessageCategory, InternalMessageRecipient, Language, LicenseEvent,
-		LicenseRuntime, LoginAuditLog, LoginPolicy, Membership, MembershipOrgUnit,
-		MembershipPosition, MembershipRole, Menu, NotificationChannel,
-		NotificationDelivery, NotificationRule, NotificationSubscription,
-		NotificationTask, OperationAuditLog, OrgUnit, Outbox, Permission,
-		PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
+		DictType, EmailVerification, File, IdempotencyRecord, InstallToken,
+		InternalMessage, InternalMessageCategory, InternalMessageRecipient, Language,
+		LicenseEvent, LicenseRuntime, LoginAuditLog, LoginPolicy, Membership,
+		MembershipOrgUnit, MembershipPosition, MembershipRole, Menu, Node, NodeAgent,
+		NodeIP, NotificationChannel, NotificationDelivery, NotificationRule,
+		NotificationSubscription, NotificationTask, OperationAuditLog, OrgUnit, Outbox,
+		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
 		Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission,
 		SecretRotation, SysConfig, SystemTask, Tenant, User, UserCredential, UserGroup,
 		UserMfaFactor, UserOrgUnit, UserPosition, UserRole []ent.Hook
 	}
 	inters struct {
-		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, CDNMessage,
+		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, CDNMessage,
 		CDNSetting, CustomerProfile, DataAccessAuditLog, DictEntry, DictEntryI18n,
-		DictType, EmailVerification, File, IdempotencyRecord, InternalMessage,
-		InternalMessageCategory, InternalMessageRecipient, Language, LicenseEvent,
-		LicenseRuntime, LoginAuditLog, LoginPolicy, Membership, MembershipOrgUnit,
-		MembershipPosition, MembershipRole, Menu, NotificationChannel,
-		NotificationDelivery, NotificationRule, NotificationSubscription,
-		NotificationTask, OperationAuditLog, OrgUnit, Outbox, Permission,
-		PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
+		DictType, EmailVerification, File, IdempotencyRecord, InstallToken,
+		InternalMessage, InternalMessageCategory, InternalMessageRecipient, Language,
+		LicenseEvent, LicenseRuntime, LoginAuditLog, LoginPolicy, Membership,
+		MembershipOrgUnit, MembershipPosition, MembershipRole, Menu, Node, NodeAgent,
+		NodeIP, NotificationChannel, NotificationDelivery, NotificationRule,
+		NotificationSubscription, NotificationTask, OperationAuditLog, OrgUnit, Outbox,
+		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
 		Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission,
 		SecretRotation, SysConfig, SystemTask, Tenant, User, UserCredential, UserGroup,

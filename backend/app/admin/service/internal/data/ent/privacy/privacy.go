@@ -231,6 +231,30 @@ func (f ApiAuditLogMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mut
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.ApiAuditLogMutation", m)
 }
 
+// The AreaQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type AreaQueryRuleFunc func(context.Context, *ent.AreaQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f AreaQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.AreaQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.AreaQuery", q)
+}
+
+// The AreaMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type AreaMutationRuleFunc func(context.Context, *ent.AreaMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f AreaMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.AreaMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.AreaMutation", m)
+}
+
 // The CDNMessageQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type CDNMessageQueryRuleFunc func(context.Context, *ent.CDNMessageQuery) error
@@ -469,6 +493,30 @@ func (f IdempotencyRecordMutationRuleFunc) EvalMutation(ctx context.Context, m e
 		return f(ctx, m)
 	}
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.IdempotencyRecordMutation", m)
+}
+
+// The InstallTokenQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type InstallTokenQueryRuleFunc func(context.Context, *ent.InstallTokenQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f InstallTokenQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.InstallTokenQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.InstallTokenQuery", q)
+}
+
+// The InstallTokenMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type InstallTokenMutationRuleFunc func(context.Context, *ent.InstallTokenMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f InstallTokenMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.InstallTokenMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.InstallTokenMutation", m)
 }
 
 // The InternalMessageQueryRuleFunc type is an adapter to allow the use of ordinary
@@ -781,6 +829,78 @@ func (f MenuMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) 
 		return f(ctx, m)
 	}
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.MenuMutation", m)
+}
+
+// The NodeQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type NodeQueryRuleFunc func(context.Context, *ent.NodeQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f NodeQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.NodeQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.NodeQuery", q)
+}
+
+// The NodeMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type NodeMutationRuleFunc func(context.Context, *ent.NodeMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f NodeMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.NodeMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.NodeMutation", m)
+}
+
+// The NodeAgentQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type NodeAgentQueryRuleFunc func(context.Context, *ent.NodeAgentQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f NodeAgentQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.NodeAgentQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.NodeAgentQuery", q)
+}
+
+// The NodeAgentMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type NodeAgentMutationRuleFunc func(context.Context, *ent.NodeAgentMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f NodeAgentMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.NodeAgentMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.NodeAgentMutation", m)
+}
+
+// The NodeIPQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type NodeIPQueryRuleFunc func(context.Context, *ent.NodeIPQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f NodeIPQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.NodeIPQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.NodeIPQuery", q)
+}
+
+// The NodeIPMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type NodeIPMutationRuleFunc func(context.Context, *ent.NodeIPMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f NodeIPMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.NodeIPMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.NodeIPMutation", m)
 }
 
 // The NotificationChannelQueryRuleFunc type is an adapter to allow the use of ordinary
@@ -1668,6 +1788,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.ApiAuditLogQuery:
 		return q.Filter(), nil
+	case *ent.AreaQuery:
+		return q.Filter(), nil
 	case *ent.CDNMessageQuery:
 		return q.Filter(), nil
 	case *ent.CDNSettingQuery:
@@ -1687,6 +1809,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 	case *ent.FileQuery:
 		return q.Filter(), nil
 	case *ent.IdempotencyRecordQuery:
+		return q.Filter(), nil
+	case *ent.InstallTokenQuery:
 		return q.Filter(), nil
 	case *ent.InternalMessageQuery:
 		return q.Filter(), nil
@@ -1713,6 +1837,12 @@ func queryFilter(q ent.Query) (Filter, error) {
 	case *ent.MembershipRoleQuery:
 		return q.Filter(), nil
 	case *ent.MenuQuery:
+		return q.Filter(), nil
+	case *ent.NodeQuery:
+		return q.Filter(), nil
+	case *ent.NodeAgentQuery:
+		return q.Filter(), nil
+	case *ent.NodeIPQuery:
 		return q.Filter(), nil
 	case *ent.NotificationChannelQuery:
 		return q.Filter(), nil
@@ -1801,6 +1931,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 		return m.Filter(), nil
 	case *ent.ApiAuditLogMutation:
 		return m.Filter(), nil
+	case *ent.AreaMutation:
+		return m.Filter(), nil
 	case *ent.CDNMessageMutation:
 		return m.Filter(), nil
 	case *ent.CDNSettingMutation:
@@ -1820,6 +1952,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.FileMutation:
 		return m.Filter(), nil
 	case *ent.IdempotencyRecordMutation:
+		return m.Filter(), nil
+	case *ent.InstallTokenMutation:
 		return m.Filter(), nil
 	case *ent.InternalMessageMutation:
 		return m.Filter(), nil
@@ -1846,6 +1980,12 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.MembershipRoleMutation:
 		return m.Filter(), nil
 	case *ent.MenuMutation:
+		return m.Filter(), nil
+	case *ent.NodeMutation:
+		return m.Filter(), nil
+	case *ent.NodeAgentMutation:
+		return m.Filter(), nil
+	case *ent.NodeIPMutation:
 		return m.Filter(), nil
 	case *ent.NotificationChannelMutation:
 		return m.Filter(), nil

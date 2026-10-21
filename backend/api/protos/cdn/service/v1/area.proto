@@ -1,0 +1,31 @@
+syntax = "proto3";
+package cdn.service.v1;
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+service AreaService {
+  rpc List(pagination.PagingRequest) returns (ListAreasResponse) {}
+  rpc Get(GetAreaRequest) returns (Area) {}
+  rpc Create(CreateAreaRequest) returns (Area) {}
+  rpc Update(UpdateAreaRequest) returns (Area) {}
+  rpc Delete(GetAreaRequest) returns (google.protobuf.Empty) {}
+}
+message Area {
+  uint64 id = 1;
+  optional string name = 2;
+  optional bool enabled = 3;
+  optional uint32 l2_probe_port = 4 [json_name = "l2ProbePort"];
+  optional uint32 sort = 5;
+  uint64 revision = 6;
+  google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
+  google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+message ListAreasResponse { repeated Area items = 1; uint64 total = 2; }
+message GetAreaRequest { uint64 id = 1; }
+message CreateAreaRequest { Area data = 1; }
+message UpdateAreaRequest {
+  uint64 id = 1; Area data = 2;
+  google.protobuf.FieldMask update_mask = 3 [json_name = "updateMask"];
+  uint64 revision = 4;
+}

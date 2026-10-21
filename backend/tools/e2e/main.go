@@ -215,6 +215,9 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 	if err = seedMasterBrowserAccounts(ctx, deps.dsn, f.masterSecrets); err != nil {
 		return err
 	}
+	if err = seedM301NodeInventory(ctx, deps.dsn); err != nil {
+		return err
+	}
 	if err = f.startProductionProcesses(ctx, deps, backendEnv); err != nil {
 		return err
 	}

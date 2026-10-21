@@ -8,6 +8,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/announcement"
 	"cdn-go/app/admin/service/internal/data/ent/api"
 	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/area"
 	"cdn-go/app/admin/service/internal/data/ent/cdnmessage"
 	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
 	"cdn-go/app/admin/service/internal/data/ent/customerprofile"
@@ -18,6 +19,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/emailverification"
 	"cdn-go/app/admin/service/internal/data/ent/file"
 	"cdn-go/app/admin/service/internal/data/ent/idempotencyrecord"
+	"cdn-go/app/admin/service/internal/data/ent/installtoken"
 	"cdn-go/app/admin/service/internal/data/ent/internalmessage"
 	"cdn-go/app/admin/service/internal/data/ent/internalmessagecategory"
 	"cdn-go/app/admin/service/internal/data/ent/internalmessagerecipient"
@@ -31,6 +33,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/membershipposition"
 	"cdn-go/app/admin/service/internal/data/ent/membershiprole"
 	"cdn-go/app/admin/service/internal/data/ent/menu"
+	"cdn-go/app/admin/service/internal/data/ent/node"
+	"cdn-go/app/admin/service/internal/data/ent/nodeagent"
+	"cdn-go/app/admin/service/internal/data/ent/nodeip"
 	"cdn-go/app/admin/service/internal/data/ent/notificationchannel"
 	"cdn-go/app/admin/service/internal/data/ent/notificationdelivery"
 	"cdn-go/app/admin/service/internal/data/ent/notificationrule"
@@ -140,6 +145,7 @@ func checkColumn(t, c string) error {
 			announcement.Table:             announcement.ValidColumn,
 			api.Table:                      api.ValidColumn,
 			apiauditlog.Table:              apiauditlog.ValidColumn,
+			area.Table:                     area.ValidColumn,
 			cdnmessage.Table:               cdnmessage.ValidColumn,
 			cdnsetting.Table:               cdnsetting.ValidColumn,
 			customerprofile.Table:          customerprofile.ValidColumn,
@@ -150,6 +156,7 @@ func checkColumn(t, c string) error {
 			emailverification.Table:        emailverification.ValidColumn,
 			file.Table:                     file.ValidColumn,
 			idempotencyrecord.Table:        idempotencyrecord.ValidColumn,
+			installtoken.Table:             installtoken.ValidColumn,
 			internalmessage.Table:          internalmessage.ValidColumn,
 			internalmessagecategory.Table:  internalmessagecategory.ValidColumn,
 			internalmessagerecipient.Table: internalmessagerecipient.ValidColumn,
@@ -163,6 +170,9 @@ func checkColumn(t, c string) error {
 			membershipposition.Table:       membershipposition.ValidColumn,
 			membershiprole.Table:           membershiprole.ValidColumn,
 			menu.Table:                     menu.ValidColumn,
+			node.Table:                     node.ValidColumn,
+			nodeagent.Table:                nodeagent.ValidColumn,
+			nodeip.Table:                   nodeip.ValidColumn,
 			notificationchannel.Table:      notificationchannel.ValidColumn,
 			notificationdelivery.Table:     notificationdelivery.ValidColumn,
 			notificationrule.Table:         notificationrule.ValidColumn,

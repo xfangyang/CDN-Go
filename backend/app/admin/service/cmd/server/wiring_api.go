@@ -214,6 +214,17 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	userAccountService := service.NewUserAccountService(userRepo, userCredentialRepo, authenticator, mfaService)
 	customerService := service.NewCustomerService(customerRepo)
 	groupService := service.NewUserGroupService(customerRepo)
+	nodeCatalog, installTTL, err := configuredNodeArtifacts()
+	if err != nil {
+		rollback()
+		return nil, nil, err
+	}
+	nodeRepo := data.NewNodeRepo(entClient.Client(), ctx.GetConfig().GetData().GetDatabase().GetDriver(), licenseRepo)
+	areaService := service.NewAreaService(data.NewAreaRepo(nodeRepo))
+	nodeService := service.NewNodeService(nodeRepo)
+	installRepo := data.NewInstallTokenRepo(nodeRepo)
+	installService := service.NewInstallTokenService(installRepo, &biz.InstallTokenUsecase{Repository: installRepo, Catalog: nodeCatalog, License: licenseRepo, TTL: installTTL, Now: nodeRepo.Now})
+
 	systemRepo := data.NewSystemRepo(customerRepo)
 	settingService := service.NewCDNSettingService(systemRepo)
 	portalRepo := &data.PortalRepo{System: systemRepo, License: licenseRepo, Version: version}
@@ -315,7 +326,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		notificationRuleService,
 		accessKeyService,
 		configService,
-		server.AccountServices{AdminPortal: service.NewCdnAdminPortalService(userRepo, roleRepo, portalRepo), UserPortal: service.NewUserPortalService(userRepo, roleRepo, portalRepo), License: service.NewMasterLicenseService(licenseUsecase), UserLicense: service.NewUserLicenseModeService(licenseRepo), Initial: initialPasswordService, Authentication: userAuthService, Account: userAccountService, Customers: customerService, Groups: groupService, Settings: settingService, Registration: registrationService, System: systemServices},
+		server.AccountServices{AdminPortal: service.NewCdnAdminPortalService(userRepo, roleRepo, portalRepo), UserPortal: service.NewUserPortalService(userRepo, roleRepo, portalRepo), License: service.NewMasterLicenseService(licenseUsecase), UserLicense: service.NewUserLicenseModeService(licenseRepo), Initial: initialPasswordService, Authentication: userAuthService, Account: userAccountService, Customers: customerService, Groups: groupService, Areas: areaService, Nodes: nodeService, InstallTokens: installService, Settings: settingService, Registration: registrationService, System: systemServices},
 	)
 	if err != nil {
 		rollback()
@@ -379,6 +390,9 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		notificationService,
 		customerService,
 		groupService,
+		areaService,
+		nodeService,
+		installService,
 		settingService,
 		registrationService,
 		loginPolicyService,

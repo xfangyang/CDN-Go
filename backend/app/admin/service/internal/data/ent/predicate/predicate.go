@@ -21,6 +21,9 @@ type Api func(*sql.Selector)
 // ApiAuditLog is the predicate function for apiauditlog builders.
 type ApiAuditLog func(*sql.Selector)
 
+// Area is the predicate function for area builders.
+type Area func(*sql.Selector)
+
 // CDNMessage is the predicate function for cdnmessage builders.
 type CDNMessage func(*sql.Selector)
 
@@ -50,6 +53,9 @@ type File func(*sql.Selector)
 
 // IdempotencyRecord is the predicate function for idempotencyrecord builders.
 type IdempotencyRecord func(*sql.Selector)
+
+// InstallToken is the predicate function for installtoken builders.
+type InstallToken func(*sql.Selector)
 
 // InternalMessage is the predicate function for internalmessage builders.
 type InternalMessage func(*sql.Selector)
@@ -89,6 +95,15 @@ type MembershipRole func(*sql.Selector)
 
 // Menu is the predicate function for menu builders.
 type Menu func(*sql.Selector)
+
+// Node is the predicate function for node builders.
+type Node func(*sql.Selector)
+
+// NodeAgent is the predicate function for nodeagent builders.
+type NodeAgent func(*sql.Selector)
+
+// NodeIP is the predicate function for nodeip builders.
+type NodeIP func(*sql.Selector)
 
 // NotificationChannel is the predicate function for notificationchannel builders.
 type NotificationChannel func(*sql.Selector)

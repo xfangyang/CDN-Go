@@ -16,6 +16,8 @@ const routes: RouteRecordRaw[] = [
       authority: [
         'sys:platform_admin',
         'cdn:customer:view',
+        'cdn:area:view',
+        'cdn:node:view',
         'cdn:user-group:view',
         'cdn:settings:manage',
         'cdn:announcement:view',
@@ -26,6 +28,26 @@ const routes: RouteRecordRaw[] = [
       ],
     },
     children: [
+      {
+        path: 'areas',
+        name: 'CdnAreas',
+        component: () => import('#/views/app/cdn/area/index.vue'),
+        meta: {
+          title: $t('nodes.areas'),
+          icon: 'lucide:map',
+          authority: ['cdn:area:view'],
+        },
+      },
+      {
+        path: 'nodes',
+        name: 'CdnNodes',
+        component: () => import('#/views/app/cdn/node/index.vue'),
+        meta: {
+          title: $t('nodes.nodes'),
+          icon: 'lucide:server',
+          authority: ['cdn:node:view'],
+        },
+      },
       {
         path: 'license',
         name: 'CdnLicense',

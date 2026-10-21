@@ -9,6 +9,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/announcement"
 	"cdn-go/app/admin/service/internal/data/ent/api"
 	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/area"
 	"cdn-go/app/admin/service/internal/data/ent/cdnmessage"
 	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
 	"cdn-go/app/admin/service/internal/data/ent/customerprofile"
@@ -19,6 +20,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/emailverification"
 	"cdn-go/app/admin/service/internal/data/ent/file"
 	"cdn-go/app/admin/service/internal/data/ent/idempotencyrecord"
+	"cdn-go/app/admin/service/internal/data/ent/installtoken"
 	"cdn-go/app/admin/service/internal/data/ent/internalmessage"
 	"cdn-go/app/admin/service/internal/data/ent/internalmessagecategory"
 	"cdn-go/app/admin/service/internal/data/ent/internalmessagerecipient"
@@ -32,6 +34,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/membershipposition"
 	"cdn-go/app/admin/service/internal/data/ent/membershiprole"
 	"cdn-go/app/admin/service/internal/data/ent/menu"
+	"cdn-go/app/admin/service/internal/data/ent/node"
+	"cdn-go/app/admin/service/internal/data/ent/nodeagent"
+	"cdn-go/app/admin/service/internal/data/ent/nodeip"
 	"cdn-go/app/admin/service/internal/data/ent/notificationchannel"
 	"cdn-go/app/admin/service/internal/data/ent/notificationdelivery"
 	"cdn-go/app/admin/service/internal/data/ent/notificationrule"
@@ -242,6 +247,61 @@ func init() {
 	apiauditlogDescID := apiauditlogMixinFields0[0].Descriptor()
 	// apiauditlog.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	apiauditlog.IDValidator = apiauditlogDescID.Validators[0].(func(uint32) error)
+	areaMixin := schema.Area{}.Mixin()
+	areaMixinFields0 := areaMixin[0].Fields()
+	_ = areaMixinFields0
+	areaMixinFields1 := areaMixin[1].Fields()
+	_ = areaMixinFields1
+	areaFields := schema.Area{}.Fields()
+	_ = areaFields
+	// areaDescCreatedAt is the schema descriptor for created_at field.
+	areaDescCreatedAt := areaMixinFields1[0].Descriptor()
+	// area.DefaultCreatedAt holds the default value on creation for the created_at field.
+	area.DefaultCreatedAt = areaDescCreatedAt.Default.(func() time.Time)
+	// areaDescUpdatedAt is the schema descriptor for updated_at field.
+	areaDescUpdatedAt := areaMixinFields1[1].Descriptor()
+	// area.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	area.DefaultUpdatedAt = areaDescUpdatedAt.Default.(func() time.Time)
+	// area.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	area.UpdateDefaultUpdatedAt = areaDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// areaDescName is the schema descriptor for name field.
+	areaDescName := areaFields[0].Descriptor()
+	// area.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	area.NameValidator = func() func(string) error {
+		validators := areaDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// areaDescEnabled is the schema descriptor for enabled field.
+	areaDescEnabled := areaFields[1].Descriptor()
+	// area.DefaultEnabled holds the default value on creation for the enabled field.
+	area.DefaultEnabled = areaDescEnabled.Default.(bool)
+	// areaDescL2ProbePort is the schema descriptor for l2_probe_port field.
+	areaDescL2ProbePort := areaFields[2].Descriptor()
+	// area.DefaultL2ProbePort holds the default value on creation for the l2_probe_port field.
+	area.DefaultL2ProbePort = areaDescL2ProbePort.Default.(uint32)
+	// areaDescSort is the schema descriptor for sort field.
+	areaDescSort := areaFields[3].Descriptor()
+	// area.DefaultSort holds the default value on creation for the sort field.
+	area.DefaultSort = areaDescSort.Default.(uint32)
+	// areaDescRevision is the schema descriptor for revision field.
+	areaDescRevision := areaFields[4].Descriptor()
+	// area.DefaultRevision holds the default value on creation for the revision field.
+	area.DefaultRevision = areaDescRevision.Default.(uint64)
+	// areaDescID is the schema descriptor for id field.
+	areaDescID := areaMixinFields0[0].Descriptor()
+	// area.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	area.IDValidator = areaDescID.Validators[0].(func(uint64) error)
 	cdnmessageMixin := schema.CDNMessage{}.Mixin()
 	cdnmessageMixinFields0 := cdnmessageMixin[0].Fields()
 	_ = cdnmessageMixinFields0
@@ -619,6 +679,47 @@ func init() {
 	idempotencyrecordDescID := idempotencyrecordMixinFields0[0].Descriptor()
 	// idempotencyrecord.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	idempotencyrecord.IDValidator = idempotencyrecordDescID.Validators[0].(func(uint64) error)
+	installtokenMixin := schema.InstallToken{}.Mixin()
+	installtokenMixinFields0 := installtokenMixin[0].Fields()
+	_ = installtokenMixinFields0
+	installtokenMixinFields1 := installtokenMixin[1].Fields()
+	_ = installtokenMixinFields1
+	installtokenFields := schema.InstallToken{}.Fields()
+	_ = installtokenFields
+	// installtokenDescCreatedAt is the schema descriptor for created_at field.
+	installtokenDescCreatedAt := installtokenMixinFields1[0].Descriptor()
+	// installtoken.DefaultCreatedAt holds the default value on creation for the created_at field.
+	installtoken.DefaultCreatedAt = installtokenDescCreatedAt.Default.(func() time.Time)
+	// installtokenDescUpdatedAt is the schema descriptor for updated_at field.
+	installtokenDescUpdatedAt := installtokenMixinFields1[1].Descriptor()
+	// installtoken.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	installtoken.DefaultUpdatedAt = installtokenDescUpdatedAt.Default.(func() time.Time)
+	// installtoken.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	installtoken.UpdateDefaultUpdatedAt = installtokenDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// installtokenDescTokenHash is the schema descriptor for token_hash field.
+	installtokenDescTokenHash := installtokenFields[0].Descriptor()
+	// installtoken.TokenHashValidator is a validator for the "token_hash" field. It is called by the builders before save.
+	installtoken.TokenHashValidator = installtokenDescTokenHash.Validators[0].(func(string) error)
+	// installtokenDescAreaID is the schema descriptor for area_id field.
+	installtokenDescAreaID := installtokenFields[1].Descriptor()
+	// installtoken.AreaIDValidator is a validator for the "area_id" field. It is called by the builders before save.
+	installtoken.AreaIDValidator = installtokenDescAreaID.Validators[0].(func(uint64) error)
+	// installtokenDescReleaseVersion is the schema descriptor for release_version field.
+	installtokenDescReleaseVersion := installtokenFields[2].Descriptor()
+	// installtoken.ReleaseVersionValidator is a validator for the "release_version" field. It is called by the builders before save.
+	installtoken.ReleaseVersionValidator = installtokenDescReleaseVersion.Validators[0].(func(string) error)
+	// installtokenDescManifestSha256 is the schema descriptor for manifest_sha256 field.
+	installtokenDescManifestSha256 := installtokenFields[3].Descriptor()
+	// installtoken.ManifestSha256Validator is a validator for the "manifest_sha256" field. It is called by the builders before save.
+	installtoken.ManifestSha256Validator = installtokenDescManifestSha256.Validators[0].(func(string) error)
+	// installtokenDescCreatedBy is the schema descriptor for created_by field.
+	installtokenDescCreatedBy := installtokenFields[8].Descriptor()
+	// installtoken.CreatedByValidator is a validator for the "created_by" field. It is called by the builders before save.
+	installtoken.CreatedByValidator = installtokenDescCreatedBy.Validators[0].(func(uint64) error)
+	// installtokenDescID is the schema descriptor for id field.
+	installtokenDescID := installtokenMixinFields0[0].Descriptor()
+	// installtoken.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	installtoken.IDValidator = installtokenDescID.Validators[0].(func(uint64) error)
 	internalmessageMixin := schema.InternalMessage{}.Mixin()
 	internalmessage.Policy = privacy.NewPolicies(internalmessageMixin[3], schema.InternalMessage{})
 	internalmessage.Hooks[0] = func(next ent.Mutator) ent.Mutator {
@@ -993,6 +1094,191 @@ func init() {
 	menuDescID := menuMixinFields0[0].Descriptor()
 	// menu.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	menu.IDValidator = menuDescID.Validators[0].(func(uint32) error)
+	nodeMixin := schema.Node{}.Mixin()
+	nodeMixinFields0 := nodeMixin[0].Fields()
+	_ = nodeMixinFields0
+	nodeMixinFields1 := nodeMixin[1].Fields()
+	_ = nodeMixinFields1
+	nodeFields := schema.Node{}.Fields()
+	_ = nodeFields
+	// nodeDescCreatedAt is the schema descriptor for created_at field.
+	nodeDescCreatedAt := nodeMixinFields1[0].Descriptor()
+	// node.DefaultCreatedAt holds the default value on creation for the created_at field.
+	node.DefaultCreatedAt = nodeDescCreatedAt.Default.(func() time.Time)
+	// nodeDescUpdatedAt is the schema descriptor for updated_at field.
+	nodeDescUpdatedAt := nodeMixinFields1[1].Descriptor()
+	// node.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	node.DefaultUpdatedAt = nodeDescUpdatedAt.Default.(func() time.Time)
+	// node.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	node.UpdateDefaultUpdatedAt = nodeDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// nodeDescName is the schema descriptor for name field.
+	nodeDescName := nodeFields[0].Descriptor()
+	// node.DefaultName holds the default value on creation for the name field.
+	node.DefaultName = nodeDescName.Default.(string)
+	// node.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	node.NameValidator = nodeDescName.Validators[0].(func(string) error)
+	// nodeDescAreaID is the schema descriptor for area_id field.
+	nodeDescAreaID := nodeFields[1].Descriptor()
+	// node.AreaIDValidator is a validator for the "area_id" field. It is called by the builders before save.
+	node.AreaIDValidator = nodeDescAreaID.Validators[0].(func(uint64) error)
+	// nodeDescMainIP is the schema descriptor for main_ip field.
+	nodeDescMainIP := nodeFields[2].Descriptor()
+	// node.MainIPValidator is a validator for the "main_ip" field. It is called by the builders before save.
+	node.MainIPValidator = func() func(string) error {
+		validators := nodeDescMainIP.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(main_ip string) error {
+			for _, fn := range fns {
+				if err := fn(main_ip); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// nodeDescBandwidthLimitBps is the schema descriptor for bandwidth_limit_bps field.
+	nodeDescBandwidthLimitBps := nodeFields[5].Descriptor()
+	// node.DefaultBandwidthLimitBps holds the default value on creation for the bandwidth_limit_bps field.
+	node.DefaultBandwidthLimitBps = nodeDescBandwidthLimitBps.Default.(uint64)
+	// nodeDescSort is the schema descriptor for sort field.
+	nodeDescSort := nodeFields[10].Descriptor()
+	// node.DefaultSort holds the default value on creation for the sort field.
+	node.DefaultSort = nodeDescSort.Default.(uint32)
+	// nodeDescRemark is the schema descriptor for remark field.
+	nodeDescRemark := nodeFields[11].Descriptor()
+	// node.DefaultRemark holds the default value on creation for the remark field.
+	node.DefaultRemark = nodeDescRemark.Default.(string)
+	// nodeDescRevision is the schema descriptor for revision field.
+	nodeDescRevision := nodeFields[12].Descriptor()
+	// node.DefaultRevision holds the default value on creation for the revision field.
+	node.DefaultRevision = nodeDescRevision.Default.(uint64)
+	// nodeDescID is the schema descriptor for id field.
+	nodeDescID := nodeMixinFields0[0].Descriptor()
+	// node.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	node.IDValidator = nodeDescID.Validators[0].(func(uint64) error)
+	nodeagentMixin := schema.NodeAgent{}.Mixin()
+	nodeagentMixinFields0 := nodeagentMixin[0].Fields()
+	_ = nodeagentMixinFields0
+	nodeagentMixinFields1 := nodeagentMixin[1].Fields()
+	_ = nodeagentMixinFields1
+	nodeagentFields := schema.NodeAgent{}.Fields()
+	_ = nodeagentFields
+	// nodeagentDescCreatedAt is the schema descriptor for created_at field.
+	nodeagentDescCreatedAt := nodeagentMixinFields1[0].Descriptor()
+	// nodeagent.DefaultCreatedAt holds the default value on creation for the created_at field.
+	nodeagent.DefaultCreatedAt = nodeagentDescCreatedAt.Default.(func() time.Time)
+	// nodeagentDescUpdatedAt is the schema descriptor for updated_at field.
+	nodeagentDescUpdatedAt := nodeagentMixinFields1[1].Descriptor()
+	// nodeagent.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	nodeagent.DefaultUpdatedAt = nodeagentDescUpdatedAt.Default.(func() time.Time)
+	// nodeagent.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	nodeagent.UpdateDefaultUpdatedAt = nodeagentDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// nodeagentDescNodeID is the schema descriptor for node_id field.
+	nodeagentDescNodeID := nodeagentFields[0].Descriptor()
+	// nodeagent.NodeIDValidator is a validator for the "node_id" field. It is called by the builders before save.
+	nodeagent.NodeIDValidator = nodeagentDescNodeID.Validators[0].(func(uint64) error)
+	// nodeagentDescInstallationID is the schema descriptor for installation_id field.
+	nodeagentDescInstallationID := nodeagentFields[1].Descriptor()
+	// nodeagent.InstallationIDValidator is a validator for the "installation_id" field. It is called by the builders before save.
+	nodeagent.InstallationIDValidator = nodeagentDescInstallationID.Validators[0].(func(string) error)
+	// nodeagentDescRegistrationRequestID is the schema descriptor for registration_request_id field.
+	nodeagentDescRegistrationRequestID := nodeagentFields[2].Descriptor()
+	// nodeagent.RegistrationRequestIDValidator is a validator for the "registration_request_id" field. It is called by the builders before save.
+	nodeagent.RegistrationRequestIDValidator = nodeagentDescRegistrationRequestID.Validators[0].(func(string) error)
+	// nodeagentDescCredentialHash is the schema descriptor for credential_hash field.
+	nodeagentDescCredentialHash := nodeagentFields[3].Descriptor()
+	// nodeagent.CredentialHashValidator is a validator for the "credential_hash" field. It is called by the builders before save.
+	nodeagent.CredentialHashValidator = nodeagentDescCredentialHash.Validators[0].(func(string) error)
+	// nodeagentDescCredentialCiphertext is the schema descriptor for credential_ciphertext field.
+	nodeagentDescCredentialCiphertext := nodeagentFields[4].Descriptor()
+	// nodeagent.CredentialCiphertextValidator is a validator for the "credential_ciphertext" field. It is called by the builders before save.
+	nodeagent.CredentialCiphertextValidator = nodeagentDescCredentialCiphertext.Validators[0].(func(string) error)
+	// nodeagentDescAgentVersion is the schema descriptor for agent_version field.
+	nodeagentDescAgentVersion := nodeagentFields[5].Descriptor()
+	// nodeagent.DefaultAgentVersion holds the default value on creation for the agent_version field.
+	nodeagent.DefaultAgentVersion = nodeagentDescAgentVersion.Default.(string)
+	// nodeagentDescOpenrestyVersion is the schema descriptor for openresty_version field.
+	nodeagentDescOpenrestyVersion := nodeagentFields[6].Descriptor()
+	// nodeagent.DefaultOpenrestyVersion holds the default value on creation for the openresty_version field.
+	nodeagent.DefaultOpenrestyVersion = nodeagentDescOpenrestyVersion.Default.(string)
+	// nodeagentDescOs is the schema descriptor for os field.
+	nodeagentDescOs := nodeagentFields[8].Descriptor()
+	// nodeagent.DefaultOs holds the default value on creation for the os field.
+	nodeagent.DefaultOs = nodeagentDescOs.Default.(string)
+	// nodeagentDescArch is the schema descriptor for arch field.
+	nodeagentDescArch := nodeagentFields[9].Descriptor()
+	// nodeagent.DefaultArch holds the default value on creation for the arch field.
+	nodeagent.DefaultArch = nodeagentDescArch.Default.(string)
+	// nodeagentDescOnline is the schema descriptor for online field.
+	nodeagentDescOnline := nodeagentFields[11].Descriptor()
+	// nodeagent.DefaultOnline holds the default value on creation for the online field.
+	nodeagent.DefaultOnline = nodeagentDescOnline.Default.(bool)
+	// nodeagentDescID is the schema descriptor for id field.
+	nodeagentDescID := nodeagentMixinFields0[0].Descriptor()
+	// nodeagent.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	nodeagent.IDValidator = nodeagentDescID.Validators[0].(func(uint64) error)
+	nodeipMixin := schema.NodeIP{}.Mixin()
+	nodeipMixinFields0 := nodeipMixin[0].Fields()
+	_ = nodeipMixinFields0
+	nodeipMixinFields1 := nodeipMixin[1].Fields()
+	_ = nodeipMixinFields1
+	nodeipFields := schema.NodeIP{}.Fields()
+	_ = nodeipFields
+	// nodeipDescCreatedAt is the schema descriptor for created_at field.
+	nodeipDescCreatedAt := nodeipMixinFields1[0].Descriptor()
+	// nodeip.DefaultCreatedAt holds the default value on creation for the created_at field.
+	nodeip.DefaultCreatedAt = nodeipDescCreatedAt.Default.(func() time.Time)
+	// nodeipDescUpdatedAt is the schema descriptor for updated_at field.
+	nodeipDescUpdatedAt := nodeipMixinFields1[1].Descriptor()
+	// nodeip.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	nodeip.DefaultUpdatedAt = nodeipDescUpdatedAt.Default.(func() time.Time)
+	// nodeip.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	nodeip.UpdateDefaultUpdatedAt = nodeipDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// nodeipDescNodeID is the schema descriptor for node_id field.
+	nodeipDescNodeID := nodeipFields[0].Descriptor()
+	// nodeip.NodeIDValidator is a validator for the "node_id" field. It is called by the builders before save.
+	nodeip.NodeIDValidator = nodeipDescNodeID.Validators[0].(func(uint64) error)
+	// nodeipDescIP is the schema descriptor for ip field.
+	nodeipDescIP := nodeipFields[1].Descriptor()
+	// nodeip.IPValidator is a validator for the "ip" field. It is called by the builders before save.
+	nodeip.IPValidator = func() func(string) error {
+		validators := nodeipDescIP.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(ip string) error {
+			for _, fn := range fns {
+				if err := fn(ip); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// nodeipDescEnabled is the schema descriptor for enabled field.
+	nodeipDescEnabled := nodeipFields[2].Descriptor()
+	// nodeip.DefaultEnabled holds the default value on creation for the enabled field.
+	nodeip.DefaultEnabled = nodeipDescEnabled.Default.(bool)
+	// nodeipDescSort is the schema descriptor for sort field.
+	nodeipDescSort := nodeipFields[3].Descriptor()
+	// nodeip.DefaultSort holds the default value on creation for the sort field.
+	nodeip.DefaultSort = nodeipDescSort.Default.(uint32)
+	// nodeipDescRemark is the schema descriptor for remark field.
+	nodeipDescRemark := nodeipFields[4].Descriptor()
+	// nodeip.DefaultRemark holds the default value on creation for the remark field.
+	nodeip.DefaultRemark = nodeipDescRemark.Default.(string)
+	// nodeipDescRevision is the schema descriptor for revision field.
+	nodeipDescRevision := nodeipFields[5].Descriptor()
+	// nodeip.DefaultRevision holds the default value on creation for the revision field.
+	nodeip.DefaultRevision = nodeipDescRevision.Default.(uint64)
+	// nodeipDescID is the schema descriptor for id field.
+	nodeipDescID := nodeipMixinFields0[0].Descriptor()
+	// nodeip.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	nodeip.IDValidator = nodeipDescID.Validators[0].(func(uint64) error)
 	notificationchannelMixin := schema.NotificationChannel{}.Mixin()
 	notificationchannelMixinFields0 := notificationchannelMixin[0].Fields()
 	_ = notificationchannelMixinFields0

@@ -25,6 +25,7 @@ var masterSecretScopes = []secretScope{
 	{"settings", "cdn_setting", "secret_ciphertext", "CASE WHEN section = 'mail' AND key = 'smtp' THEN 'master:settings:mail:smtp:password' ELSE 'master:settings:' || section || ':secret' END"},
 	{"license_instance", "cdn_license_runtime", "credential_ciphertext", "'master:license-instance:' || deployment_id"},
 	{"outbox", "cdn_outbox", "payload_ciphertext", "CASE WHEN type = 'MAIL' THEN 'master:mail-outbox:' ELSE 'master:system-outbox:' END || event_key"},
+	{"node_agent", "cdn_node_agent", "credential_ciphertext", "'master:node-agent:' || CAST(node_id AS text)"},
 }
 
 type SecretRotationRepo struct {
@@ -96,8 +97,14 @@ func (r *SecretRotationRepo) Batch(ctx context.Context, target string, size int,
 		var count, rewritten uint64
 		var next uint64
 		var exhausted bool
-		if p.Scope < uint32(len(masterSecretScopes)) {
-			scope := masterSecretScopes[p.Scope]
+		// Scope 7 was Redis in M2-08; keep its persisted meaning across upgrades.
+		const cacheScope = uint32(7)
+		if p.Scope <= uint32(len(masterSecretScopes)) && p.Scope != cacheScope {
+			index := p.Scope
+			if index > cacheScope {
+				index--
+			}
+			scope := masterSecretScopes[index]
 			var records []biz.SecretRecord
 			records, err = readSecretBatch(ctx, tx.Client(), scope, p.Cursor, size)
 			if err != nil {
@@ -127,7 +134,7 @@ func (r *SecretRotationRepo) Batch(ctx context.Context, target string, size int,
 				count++
 			}
 			exhausted = len(records) < size
-		} else if p.Scope == uint32(len(masterSecretScopes)) {
+		} else if p.Scope == cacheScope {
 			count, rewritten, next, err = r.cacheBatch(ctx, p.Cursor, int64(size), transform)
 			if err != nil {
 				return p, err

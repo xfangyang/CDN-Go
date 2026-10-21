@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"cdn-go/internal/testnodeartifacts"
 	"cdn-go/internal/testtls"
 	keycrypto "cdn-go/pkg/crypto"
 	"context"
@@ -90,6 +91,12 @@ func (f *fixture) prepareMasterAuth(env []string) ([]string, error) {
 		return nil, err
 	}
 	env = append(env, "CDN_MASTER_LICENSE_CA_FILE="+licenseCA)
+	artifacts, err := testnodeartifacts.Create(filepath.Join(f.temp, "test-only-node-artifacts"))
+	if err != nil {
+		return nil, err
+	}
+	env = append(env, "CDN_MASTER_NODE_CATALOG_FILE="+artifacts.ConfigFile, "CDN_MASTER_RELEASE_PUBLIC_KEY_FILE="+artifacts.KeyFile)
+
 	return append(append([]string{}, env...), "CDN_MASTER_KEYS_FILE="+path, "CDN_MASTER_INITIAL_ADMIN_FILE="+f.masterInitialFile), nil
 }
 

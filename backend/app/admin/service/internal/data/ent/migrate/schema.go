@@ -253,6 +253,30 @@ var (
 			},
 		},
 	}
+	// CdnAreaColumns holds the columns for the "cdn_area" table.
+	CdnAreaColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "name", Type: field.TypeString, Size: 100},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "l2_probe_port", Type: field.TypeUint32, Default: 80},
+		{Name: "sort", Type: field.TypeUint32, Default: 0},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+	}
+	// CdnAreaTable holds the schema information for the "cdn_area" table.
+	CdnAreaTable = &schema.Table{
+		Name:       "cdn_area",
+		Columns:    CdnAreaColumns,
+		PrimaryKey: []*schema.Column{CdnAreaColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "area_name",
+				Unique:  false,
+				Columns: []*schema.Column{CdnAreaColumns[3]},
+			},
+		},
+	}
 	// CdnMessageColumns holds the columns for the "cdn_message" table.
 	CdnMessageColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
@@ -754,6 +778,39 @@ var (
 				Name:    "idempotencyrecord_expires_at",
 				Unique:  false,
 				Columns: []*schema.Column{CdnIdempotencyRecordsColumns[10]},
+			},
+		},
+	}
+	// CdnInstallTokenColumns holds the columns for the "cdn_install_token" table.
+	CdnInstallTokenColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "token_hash", Type: field.TypeString, Unique: true},
+		{Name: "area_id", Type: field.TypeUint64},
+		{Name: "release_version", Type: field.TypeString},
+		{Name: "manifest_sha256", Type: field.TypeString},
+		{Name: "files", Type: field.TypeJSON},
+		{Name: "expires_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "consumed_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "consumed_node_id", Type: field.TypeUint64, Nullable: true},
+		{Name: "created_by", Type: field.TypeUint64},
+	}
+	// CdnInstallTokenTable holds the schema information for the "cdn_install_token" table.
+	CdnInstallTokenTable = &schema.Table{
+		Name:       "cdn_install_token",
+		Columns:    CdnInstallTokenColumns,
+		PrimaryKey: []*schema.Column{CdnInstallTokenColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "installtoken_area_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnInstallTokenColumns[4]},
+			},
+			{
+				Name:    "installtoken_release_version",
+				Unique:  false,
+				Columns: []*schema.Column{CdnInstallTokenColumns[5]},
 			},
 		},
 	}
@@ -1617,6 +1674,99 @@ var (
 				Name:    "idx_sys_menu_created_at",
 				Unique:  false,
 				Columns: []*schema.Column{SysMenusColumns[1]},
+			},
+		},
+	}
+	// CdnNodeColumns holds the columns for the "cdn_node" table.
+	CdnNodeColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "name", Type: field.TypeString, Size: 100, Default: ""},
+		{Name: "area_id", Type: field.TypeUint64},
+		{Name: "main_ip", Type: field.TypeString, Size: 45},
+		{Name: "type", Type: field.TypeEnum, Nullable: true, Enums: []string{"L1", "L2"}},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"PENDING_INIT", "ENABLED", "DISABLED", "DELETING"}, Default: "PENDING_INIT"},
+		{Name: "bandwidth_limit_bps", Type: field.TypeUint64, Default: 0},
+		{Name: "monthly_traffic_limit_bytes", Type: field.TypeUint64, Nullable: true},
+		{Name: "cache_dir", Type: field.TypeString, Nullable: true},
+		{Name: "cache_max_size", Type: field.TypeUint64, Nullable: true},
+		{Name: "log_dir", Type: field.TypeString, Nullable: true},
+		{Name: "sort", Type: field.TypeUint32, Default: 0},
+		{Name: "remark", Type: field.TypeString, Default: ""},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+	}
+	// CdnNodeTable holds the schema information for the "cdn_node" table.
+	CdnNodeTable = &schema.Table{
+		Name:       "cdn_node",
+		Columns:    CdnNodeColumns,
+		PrimaryKey: []*schema.Column{CdnNodeColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "node_area_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnNodeColumns[4]},
+			},
+			{
+				Name:    "node_main_ip",
+				Unique:  false,
+				Columns: []*schema.Column{CdnNodeColumns[5]},
+			},
+			{
+				Name:    "node_status_deleted_at",
+				Unique:  false,
+				Columns: []*schema.Column{CdnNodeColumns[7], CdnNodeColumns[16]},
+			},
+		},
+	}
+	// CdnNodeAgentColumns holds the columns for the "cdn_node_agent" table.
+	CdnNodeAgentColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "node_id", Type: field.TypeUint64, Unique: true},
+		{Name: "installation_id", Type: field.TypeString, Unique: true},
+		{Name: "registration_request_id", Type: field.TypeString, Unique: true},
+		{Name: "credential_hash", Type: field.TypeString},
+		{Name: "credential_ciphertext", Type: field.TypeString},
+		{Name: "agent_version", Type: field.TypeString, Default: ""},
+		{Name: "openresty_version", Type: field.TypeString, Default: ""},
+		{Name: "capabilities", Type: field.TypeJSON, Nullable: true},
+		{Name: "os", Type: field.TypeString, Default: ""},
+		{Name: "arch", Type: field.TypeString, Default: ""},
+		{Name: "last_heartbeat_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "online", Type: field.TypeBool, Default: false},
+		{Name: "es_api_key_id", Type: field.TypeString, Nullable: true},
+	}
+	// CdnNodeAgentTable holds the schema information for the "cdn_node_agent" table.
+	CdnNodeAgentTable = &schema.Table{
+		Name:       "cdn_node_agent",
+		Columns:    CdnNodeAgentColumns,
+		PrimaryKey: []*schema.Column{CdnNodeAgentColumns[0]},
+	}
+	// CdnNodeIPColumns holds the columns for the "cdn_node_ip" table.
+	CdnNodeIPColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "node_id", Type: field.TypeUint64},
+		{Name: "ip", Type: field.TypeString, Size: 15},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "sort", Type: field.TypeUint32, Default: 0},
+		{Name: "remark", Type: field.TypeString, Default: ""},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+	}
+	// CdnNodeIPTable holds the schema information for the "cdn_node_ip" table.
+	CdnNodeIPTable = &schema.Table{
+		Name:       "cdn_node_ip",
+		Columns:    CdnNodeIPColumns,
+		PrimaryKey: []*schema.Column{CdnNodeIPColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "nodeip_node_id_ip",
+				Unique:  true,
+				Columns: []*schema.Column{CdnNodeIPColumns[3], CdnNodeIPColumns[4]},
 			},
 		},
 	}
@@ -3618,6 +3768,7 @@ var (
 		CdnAnnouncementTable,
 		SysApisTable,
 		SysAPIAuditLogsTable,
+		CdnAreaTable,
 		CdnMessageTable,
 		CdnSettingTable,
 		CdnCustomerProfileTable,
@@ -3628,6 +3779,7 @@ var (
 		CdnEmailVerificationsTable,
 		FilesTable,
 		CdnIdempotencyRecordsTable,
+		CdnInstallTokenTable,
 		InternalMessagesTable,
 		InternalMessageCategoriesTable,
 		InternalMessageRecipientsTable,
@@ -3641,6 +3793,9 @@ var (
 		SysMembershipPositionsTable,
 		SysMembershipRolesTable,
 		SysMenusTable,
+		CdnNodeTable,
+		CdnNodeAgentTable,
+		CdnNodeIPTable,
 		SysNotificationChannelsTable,
 		SysNotificationDeliveriesTable,
 		SysNotificationRulesTable,
@@ -3704,6 +3859,13 @@ func init() {
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
 	}
+	CdnAreaTable.Annotation = &entsql.Annotation{
+		Table: "cdn_area",
+	}
+	CdnAreaTable.Annotation.Checks = map[string]string{
+		"cdn_area_probe_port_valid":  "l2_probe_port BETWEEN 1 AND 65535",
+		"cdn_area_revision_positive": "revision > 0",
+	}
 	CdnMessageTable.Annotation = &entsql.Annotation{
 		Table: "cdn_message",
 	}
@@ -3754,6 +3916,13 @@ func init() {
 	}
 	CdnIdempotencyRecordsTable.Annotation = &entsql.Annotation{
 		Table: "cdn_idempotency_records",
+	}
+	CdnInstallTokenTable.Annotation = &entsql.Annotation{
+		Table: "cdn_install_token",
+	}
+	CdnInstallTokenTable.Annotation.Checks = map[string]string{
+		"cdn_install_token_consumption_pair": "((consumed_at IS NULL AND consumed_node_id IS NULL) OR (consumed_at IS NOT NULL AND consumed_node_id IS NOT NULL))",
+		"cdn_install_token_expiry_valid":     "expires_at > created_at",
 	}
 	InternalMessagesTable.Annotation = &entsql.Annotation{
 		Table:     "internal_messages",
@@ -3820,6 +3989,24 @@ func init() {
 		Table:     "sys_menus",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
+	}
+	CdnNodeTable.Annotation = &entsql.Annotation{
+		Table: "cdn_node",
+	}
+	CdnNodeTable.Annotation.Checks = map[string]string{
+		"cdn_node_bandwidth_nonnegative": "bandwidth_limit_bps >= 0",
+		"cdn_node_cache_nonnegative":     "cache_max_size IS NULL OR cache_max_size >= 0",
+		"cdn_node_revision_positive":     "revision > 0",
+		"cdn_node_traffic_nonnegative":   "monthly_traffic_limit_bytes IS NULL OR monthly_traffic_limit_bytes >= 0",
+	}
+	CdnNodeAgentTable.Annotation = &entsql.Annotation{
+		Table: "cdn_node_agent",
+	}
+	CdnNodeIPTable.Annotation = &entsql.Annotation{
+		Table: "cdn_node_ip",
+	}
+	CdnNodeIPTable.Annotation.Checks = map[string]string{
+		"cdn_node_ip_revision_positive": "revision > 0",
 	}
 	SysNotificationChannelsTable.Annotation = &entsql.Annotation{
 		Table:     "sys_notification_channels",

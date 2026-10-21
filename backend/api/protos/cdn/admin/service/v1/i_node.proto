@@ -1,0 +1,27 @@
+syntax = "proto3";
+package cdn.admin.service.v1;
+import "cdn/service/v1/node.proto";
+import "cdn/service/v1/node_ip.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "pagination/v1/pagination.proto";
+service NodeService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListNodesResponse) {
+    option (google.api.http) = { get: "/api/admin/v1/nodes" };
+  }
+  rpc Get(cdn.service.v1.GetNodeRequest) returns (cdn.service.v1.Node) {
+    option (google.api.http) = { get: "/api/admin/v1/nodes/{id}" };
+  }
+  rpc Update(cdn.service.v1.UpdateNodeRequest) returns (cdn.service.v1.Node) {
+    option (google.api.http) = { put: "/api/admin/v1/nodes/{id}" body: "*" };
+  }
+  rpc AddIPs(cdn.service.v1.AddNodeIPsRequest) returns (cdn.service.v1.Node) {
+    option (google.api.http) = { post: "/api/admin/v1/nodes/{node_id}/ips" body: "*" };
+  }
+  rpc UpdateIP(cdn.service.v1.UpdateNodeIPRequest) returns (cdn.service.v1.Node) {
+    option (google.api.http) = { put: "/api/admin/v1/nodes/{node_id}/ips/{id}" body: "*" };
+  }
+  rpc DeleteIP(cdn.service.v1.DeleteNodeIPRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = { delete: "/api/admin/v1/nodes/{node_id}/ips/{id}" };
+  }
+}

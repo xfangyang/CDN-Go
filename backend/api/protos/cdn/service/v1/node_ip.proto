@@ -1,0 +1,29 @@
+syntax = "proto3";
+package cdn.service.v1;
+import "google/protobuf/field_mask.proto";
+message NodeIP {
+  uint64 id = 1;
+  uint64 node_id = 2 [json_name = "nodeId"];
+  string ip = 3;
+  optional bool enabled = 4;
+  optional uint32 sort = 5;
+  optional string remark = 6;
+  uint64 revision = 7;
+}
+message AddNodeIPsRequest {
+  uint64 node_id = 1 [json_name = "nodeId"];
+  repeated string ips = 2;
+  uint64 revision = 3;
+}
+message UpdateNodeIPRequest {
+  uint64 node_id = 1 [json_name = "nodeId"];
+  uint64 id = 2;
+  NodeIP data = 3;
+  google.protobuf.FieldMask update_mask = 4 [json_name = "updateMask"];
+  uint64 revision = 5;
+}
+message DeleteNodeIPRequest {
+  uint64 node_id = 1 [json_name = "nodeId"];
+  uint64 id = 2;
+  uint64 revision = 3;
+}

@@ -643,6 +643,155 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/admin/v1/areas:
+        get:
+            tags:
+                - AreaService
+            operationId: AreaService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListAreasResponse'
+        post:
+            tags:
+                - AreaService
+            operationId: AreaService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateAreaRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Area'
+    /api/admin/v1/areas/{id}:
+        get:
+            tags:
+                - AreaService
+            operationId: AreaService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Area'
+        put:
+            tags:
+                - AreaService
+            operationId: AreaService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateAreaRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Area'
+        delete:
+            tags:
+                - AreaService
+            operationId: AreaService_Delete
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
     /api/admin/v1/captcha:
         get:
             tags:
@@ -2046,6 +2195,118 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/admin/v1/install-tokens:
+        get:
+            tags:
+                - InstallTokenService
+            operationId: InstallTokenService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListInstallTokensResponse'
+        post:
+            tags:
+                - InstallTokenService
+            operationId: InstallTokenService_Issue
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/IssueInstallTokenRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/IssueInstallTokenResponse'
+    /api/admin/v1/install-tokens/{id}:
+        get:
+            tags:
+                - InstallTokenService
+            operationId: InstallTokenService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/InstallToken'
     /api/admin/v1/internal-message/categories:
         get:
             tags:
@@ -3262,6 +3523,212 @@ paths:
                   schema:
                     type: string
                 - name: totpCode
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/admin/v1/node-releases:
+        get:
+            tags:
+                - InstallTokenService
+            operationId: InstallTokenService_Releases
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListNodeReleasesResponse'
+    /api/admin/v1/nodes:
+        get:
+            tags:
+                - NodeService
+            operationId: NodeService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListNodesResponse'
+    /api/admin/v1/nodes/{id}:
+        get:
+            tags:
+                - NodeService
+            operationId: NodeService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Node'
+        put:
+            tags:
+                - NodeService
+            operationId: NodeService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateNodeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Node'
+    /api/admin/v1/nodes/{nodeId}/ips:
+        post:
+            tags:
+                - NodeService
+            operationId: NodeService_AddIPs
+            parameters:
+                - name: nodeId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/AddNodeIPsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Node'
+    /api/admin/v1/nodes/{nodeId}/ips/{id}:
+        put:
+            tags:
+                - NodeService
+            operationId: NodeService_UpdateIP
+            parameters:
+                - name: nodeId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateNodeIPRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Node'
+        delete:
+            tags:
+                - NodeService
+            operationId: NodeService_DeleteIP
+            parameters:
+                - name: nodeId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: revision
                   in: query
                   schema:
                     type: string
@@ -7369,6 +7836,17 @@ components:
             properties:
                 activationCode:
                     type: string
+        AddNodeIPsRequest:
+            type: object
+            properties:
+                nodeId:
+                    type: string
+                ips:
+                    type: array
+                    items:
+                        type: string
+                revision:
+                    type: string
         AdminPortalOverview:
             type: object
             properties:
@@ -7564,6 +8042,29 @@ components:
                     description: 日志创建时间
                     format: date-time
             description: 接口审计日志
+        Area:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                enabled:
+                    type: boolean
+                l2ProbePort:
+                    type: integer
+                    format: uint32
+                sort:
+                    type: integer
+                    format: uint32
+                revision:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
         BatchCreateLanguagesRequest:
             type: object
             properties:
@@ -7929,6 +8430,11 @@ components:
                 data:
                     $ref: '#/components/schemas/Api'
             description: 创建 - 请求
+        CreateAreaRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/Area'
         CreateConfigRequest:
             type: object
             properties:
@@ -8908,6 +9414,32 @@ components:
                     type: array
                     items:
                         type: string
+        InstallToken:
+            type: object
+            properties:
+                id:
+                    type: string
+                areaId:
+                    type: string
+                releaseVersion:
+                    type: string
+                manifestSha256:
+                    type: string
+                files:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/NodeArtifact'
+                expiresAt:
+                    type: string
+                    format: date-time
+                consumedAt:
+                    type: string
+                    format: date-time
+                consumedNodeId:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
         InternalMessage:
             type: object
             properties:
@@ -9112,6 +9644,25 @@ components:
                     description: 删除时间
                     format: date-time
             description: 站内信消息用户接收信息
+        IssueInstallTokenRequest:
+            type: object
+            properties:
+                areaId:
+                    type: string
+                releaseVersion:
+                    type: string
+        IssueInstallTokenResponse:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/InstallToken'
+                token:
+                    type: string
+                installationReady:
+                    type: boolean
+                    description: M3-10 delivers the executable installer; this response only contains parameters.
+                reason:
+                    type: string
         IssueTokenRequest:
             type: object
             properties:
@@ -9252,6 +9803,15 @@ components:
                 total:
                     type: string
             description: 查询列表 - 回应
+        ListAreasResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Area'
+                total:
+                    type: string
         ListConfigResponse:
             type: object
             properties:
@@ -9334,6 +9894,15 @@ components:
                 total:
                     type: string
             description: 查询列表 - 回应
+        ListInstallTokensResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/InstallToken'
+                total:
+                    type: string
         ListInternalMessageCategoryResponse:
             type: object
             properties:
@@ -9394,6 +9963,26 @@ components:
                 total:
                     type: string
             description: 查询菜单列表 - 回应
+        ListNodeReleasesResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/NodeRelease'
+                configured:
+                    type: boolean
+                reason:
+                    type: string
+        ListNodesResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Node'
+                total:
+                    type: string
         ListNotificationChannelResponse:
             type: object
             properties:
@@ -10256,6 +10845,111 @@ components:
                 meta:
                     $ref: '#/components/schemas/MenuMeta'
             description: 路由项
+        Node:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                areaId:
+                    type: string
+                mainIp:
+                    type: string
+                type:
+                    enum:
+                        - NODE_TYPE_UNSPECIFIED
+                        - NODE_TYPE_L1
+                        - NODE_TYPE_L2
+                    type: string
+                    format: enum
+                status:
+                    enum:
+                        - NODE_STATUS_UNSPECIFIED
+                        - NODE_STATUS_PENDING_INIT
+                        - NODE_STATUS_ENABLED
+                        - NODE_STATUS_DISABLED
+                        - NODE_STATUS_DELETING
+                    type: string
+                    format: enum
+                bandwidthLimitBps:
+                    type: string
+                monthlyTrafficLimitBytes:
+                    type: string
+                cacheDir:
+                    type: string
+                cacheMaxSize:
+                    type: string
+                logDir:
+                    type: string
+                sort:
+                    type: integer
+                    format: uint32
+                remark:
+                    type: string
+                revision:
+                    type: string
+                additionalIps:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/NodeIP'
+                online:
+                    type: boolean
+                lastHeartbeatAt:
+                    type: string
+                    format: date-time
+                agentVersion:
+                    type: string
+                openrestyVersion:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        NodeArtifact:
+            type: object
+            properties:
+                component:
+                    type: string
+                name:
+                    type: string
+                sha256:
+                    type: string
+                size:
+                    type: string
+        NodeIP:
+            type: object
+            properties:
+                id:
+                    type: string
+                nodeId:
+                    type: string
+                ip:
+                    type: string
+                enabled:
+                    type: boolean
+                sort:
+                    type: integer
+                    format: uint32
+                remark:
+                    type: string
+                revision:
+                    type: string
+        NodeRelease:
+            type: object
+            properties:
+                version:
+                    type: string
+                channel:
+                    type: string
+                manifestSha256:
+                    type: string
+                files:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/NodeArtifact'
         NotificationChannel:
             type: object
             properties:
@@ -12042,6 +12736,18 @@ components:
                     type: boolean
                     description: 如果设置为true的时候，资源不存在则会新增(插入)，并且在这种情况下`updateMask`字段将会被忽略。
             description: 更新 - 请求
+        UpdateAreaRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/Area'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
         UpdateConfigRequest:
             type: object
             properties:
@@ -12219,6 +12925,32 @@ components:
                     type: boolean
                     description: 如果设置为true的时候，资源不存在则会新增(插入)，并且在这种情况下`updateMask`字段将会被忽略。
             description: 更新菜单 - 请求
+        UpdateNodeIPRequest:
+            type: object
+            properties:
+                nodeId:
+                    type: string
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/NodeIP'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
+        UpdateNodeRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/Node'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
         UpdateNotificationChannelRequest:
             type: object
             properties:
@@ -12833,6 +13565,7 @@ tags:
       description: API审计日志管理服务
     - name: ApiService
       description: API资源管理服务
+    - name: AreaService
     - name: AuthenticationService
       description: 用户后台登录认证服务
     - name: CdnAdminPortalService
@@ -12854,6 +13587,7 @@ tags:
       description: 文件管理服务
     - name: FileTransferService
       description: 文件传输服务
+    - name: InstallTokenService
     - name: InternalMessageCategoryService
       description: 站内信消息分类管理服务
     - name: InternalMessageRecipientService
@@ -12876,6 +13610,7 @@ tags:
          管理侧 RPC（GetMFAStatus/ListEnrolledMethods/StartEnrollMethod/ConfirmEnrollMethod/
          DisableMFA/RevokeMFADevice）需登录态，走正常 auth+authz 中间件，不加 security:{}。
          登录挑战侧 RPC（VerifyMFAChallenge）免鉴权，加 security:{} 并加入 rest_server 白名单。
+    - name: NodeService
     - name: NotificationChannelService
       description: 通知渠道管理服务（平台级配置）
     - name: NotificationRuleService

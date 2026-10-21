@@ -68,6 +68,18 @@ func (f ApiAuditLogFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value,
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ApiAuditLogMutation", m)
 }
 
+// The AreaFunc type is an adapter to allow the use of ordinary
+// function as Area mutator.
+type AreaFunc func(context.Context, *ent.AreaMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AreaFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AreaMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AreaMutation", m)
+}
+
 // The CDNMessageFunc type is an adapter to allow the use of ordinary
 // function as CDNMessage mutator.
 type CDNMessageFunc func(context.Context, *ent.CDNMessageMutation) (ent.Value, error)
@@ -186,6 +198,18 @@ func (f IdempotencyRecordFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.IdempotencyRecordMutation", m)
+}
+
+// The InstallTokenFunc type is an adapter to allow the use of ordinary
+// function as InstallToken mutator.
+type InstallTokenFunc func(context.Context, *ent.InstallTokenMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f InstallTokenFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.InstallTokenMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.InstallTokenMutation", m)
 }
 
 // The InternalMessageFunc type is an adapter to allow the use of ordinary
@@ -342,6 +366,42 @@ func (f MenuFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error)
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MenuMutation", m)
+}
+
+// The NodeFunc type is an adapter to allow the use of ordinary
+// function as Node mutator.
+type NodeFunc func(context.Context, *ent.NodeMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f NodeFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.NodeMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.NodeMutation", m)
+}
+
+// The NodeAgentFunc type is an adapter to allow the use of ordinary
+// function as NodeAgent mutator.
+type NodeAgentFunc func(context.Context, *ent.NodeAgentMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f NodeAgentFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.NodeAgentMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.NodeAgentMutation", m)
+}
+
+// The NodeIPFunc type is an adapter to allow the use of ordinary
+// function as NodeIP mutator.
+type NodeIPFunc func(context.Context, *ent.NodeIPMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f NodeIPFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.NodeIPMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.NodeIPMutation", m)
 }
 
 // The NotificationChannelFunc type is an adapter to allow the use of ordinary

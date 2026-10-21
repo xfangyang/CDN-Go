@@ -1,0 +1,57 @@
+syntax = "proto3";
+package cdn.service.v1;
+import "cdn/service/v1/node_ip.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+service NodeService {
+  rpc List(pagination.PagingRequest) returns (ListNodesResponse) {}
+  rpc Get(GetNodeRequest) returns (Node) {}
+  rpc Update(UpdateNodeRequest) returns (Node) {}
+  rpc AddIPs(AddNodeIPsRequest) returns (Node) {}
+  rpc UpdateIP(UpdateNodeIPRequest) returns (Node) {}
+  rpc DeleteIP(DeleteNodeIPRequest) returns (google.protobuf.Empty) {}
+}
+enum NodeType {
+  NODE_TYPE_UNSPECIFIED = 0;
+  NODE_TYPE_L1 = 1;
+  NODE_TYPE_L2 = 2;
+}
+enum NodeStatus {
+  NODE_STATUS_UNSPECIFIED = 0;
+  NODE_STATUS_PENDING_INIT = 1;
+  NODE_STATUS_ENABLED = 2;
+  NODE_STATUS_DISABLED = 3;
+  NODE_STATUS_DELETING = 4;
+}
+message Node {
+  uint64 id = 1;
+  optional string name = 2;
+  optional uint64 area_id = 3 [json_name = "areaId"];
+  string main_ip = 4 [json_name = "mainIp"];
+  optional NodeType type = 5;
+  NodeStatus status = 6;
+  optional uint64 bandwidth_limit_bps = 7 [json_name = "bandwidthLimitBps"];
+  optional uint64 monthly_traffic_limit_bytes = 8 [json_name = "monthlyTrafficLimitBytes"];
+  optional string cache_dir = 9 [json_name = "cacheDir"];
+  optional uint64 cache_max_size = 10 [json_name = "cacheMaxSize"];
+  optional string log_dir = 11 [json_name = "logDir"];
+  optional uint32 sort = 12;
+  optional string remark = 13;
+  uint64 revision = 14;
+  repeated NodeIP additional_ips = 15 [json_name = "additionalIps"];
+  bool online = 16;
+  google.protobuf.Timestamp last_heartbeat_at = 17 [json_name = "lastHeartbeatAt"];
+  string agent_version = 18 [json_name = "agentVersion"];
+  string openresty_version = 19 [json_name = "openrestyVersion"];
+  google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
+  google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+message ListNodesResponse { repeated Node items = 1; uint64 total = 2; }
+message GetNodeRequest { uint64 id = 1; }
+message UpdateNodeRequest {
+  uint64 id = 1; Node data = 2;
+  google.protobuf.FieldMask update_mask = 3 [json_name = "updateMask"];
+  uint64 revision = 4;
+}

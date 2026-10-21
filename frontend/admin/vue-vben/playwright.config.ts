@@ -28,6 +28,7 @@ export default defineConfig({
         '**/m2-license.spec.ts',
         '**/m2-portals.spec.ts',
         '**/m2-security.spec.ts',
+        '**/m3-nodes.spec.ts',
       ],
       use: {
         ...devices['Desktop Chrome'],
