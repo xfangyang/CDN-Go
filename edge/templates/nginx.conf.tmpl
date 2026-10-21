@@ -6,21 +6,33 @@ pid '{{.EdgeRoot}}/run/nginx.pid';
 error_log '{{.Settings.LogDir}}/error.log' warn;
 events { worker_connections {{.Settings.WorkerConnections}}; }
 http {
-    # Full structured access logging is delivered in M3-05.
-    access_log off;
+    include '{{.Directory}}/conf/http-logging.conf';
     lua_package_path '{{.Directory}}/lua/?.lua;{{.RuntimeHome}}/lualib/?.lua;{{.RuntimeHome}}/lualib/?/init.lua;;';
     lua_package_cpath '{{.RuntimeHome}}/lualib/?.so;;';
     lua_shared_dict cdn_policy {{.Settings.PolicyBytes}};
+    lua_shared_dict cdn_metering {{.Settings.MeteringBytes}};
+    lua_shared_dict cdn_conn {{.Settings.ConnectionBytes}};
     init_by_lua_block {
-        require('cdn.policy').load('{{.Directory}}/policy/config.json', '{{.Version}}', '{{.SHA256}}', '{{.Directory}}/pages/domain-not-configured.html')
-        require('cdn.router')
+        require('cdn.init').load('{{.Directory}}/policy/config.json', '{{.Version}}', '{{.SHA256}}', '{{.Directory}}/pages/domain-not-configured.html')
     }
+    init_worker_by_lua_block { require('cdn.init').worker() }
+    header_filter_by_lua_block { require('cdn.logger').headers() }
+    log_by_lua_block { require('cdn.metering').log() }
     include '{{.Directory}}/conf/default-http.conf';
     include '{{.Directory}}/conf/default-https.conf';
     include '{{.Directory}}/conf/sites/*.conf';
 }
 stream {
-    lua_package_path '{{.RuntimeHome}}/lualib/?.lua;{{.RuntimeHome}}/lualib/?/init.lua;;';
+    include '{{.Directory}}/conf/stream-logging.conf';
+    lua_package_path '{{.Directory}}/lua/?.lua;{{.RuntimeHome}}/lualib/?.lua;{{.RuntimeHome}}/lualib/?/init.lua;;';
     lua_package_cpath '{{.RuntimeHome}}/lualib/?.so;;';
+    lua_shared_dict cdn_stream_policy {{.Settings.PolicyBytes}};
+    lua_shared_dict cdn_stream_metering {{.Settings.MeteringBytes}};
+    lua_shared_dict cdn_stream_conn {{.Settings.ConnectionBytes}};
+    init_by_lua_block {
+        require('cdn.init').load('{{.Directory}}/policy/config.json', '{{.Version}}', '{{.SHA256}}', '{{.Directory}}/pages/domain-not-configured.html')
+    }
+    init_worker_by_lua_block { require('cdn.init').worker() }
+    log_by_lua_block { require('cdn.metering').log() }
     include '{{.Directory}}/conf/streams/*.conf';
 }

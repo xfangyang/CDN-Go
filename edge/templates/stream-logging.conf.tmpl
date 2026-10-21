@@ -1,0 +1,3 @@
+{{range .StreamVariables}}map $connection $cdn_{{.}} { default ""; }
+{{end}}log_format cdn_stream escape=json '{{.StreamLog}}';
+access_log '{{.Settings.LogDir}}/stream.json' cdn_stream;

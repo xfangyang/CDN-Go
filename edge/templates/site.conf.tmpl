@@ -1,3 +1,2 @@
-# M3-04 routing boundary only. Real site/certificate inputs are closed until M6.
-# Each future site location must call router.matches before proxying a request.
-{{/* Intentionally emits no production site when the real sites collection is empty. */}}
+# M3-05: include inside a real site's location/server; M6 owns listeners, origins and certificates.
+access_by_lua_block { require('cdn.router').access() }

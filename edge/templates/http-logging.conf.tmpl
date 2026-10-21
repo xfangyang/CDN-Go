@@ -1,0 +1,6 @@
+# U-043: only one of the eight formats writes each request. Optional fields are absent when off.
+{{range .HTTPVariables}}map $request_id $cdn_{{.}} { default ""; }
+{{end}}{{range .LogFormats}}map $cdn_log_mask $cdn_log_{{.Mask}} { default 0; "{{.Mask}}" 1; }
+log_format cdn_{{.Mask}} escape=json '{{.Core}}{{.Optional}}}';
+access_log '{{$.Settings.LogDir}}/access.json' cdn_{{.Mask}} if=$cdn_log_{{.Mask}};
+{{end}}

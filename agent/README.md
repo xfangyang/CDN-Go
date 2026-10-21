@@ -41,3 +41,9 @@ M3-03 增加 `internal/client.Config` / `ConfigResult`。M3-04 接入实际签�
 go -C agent test -tags=integration -count=1 -run '^TestM304RealOpenResty$' -v ./internal/apply
 go -C backend test -tags=integration -count=1 -run '^TestM304AgentConfigurationApply$' -v ./internal/integration/edge
 ```
+
+## M3-05 基础 Lua
+
+严格基础策略、Host/SNI/端口隔离、错误页、HTTP/Stream 独立共享计量与脱敏 JSON 日志见 [契约](../docs/specs/edge-base-lua.md)。共享字典默认每个子系统 16/32/4 MiB；在线改容量在切换前拒绝，保留原版本及未移交分钟，不自动重启。日志文件 access.json / stream.json 与 error.log 一并做安全目录/0600 检查。网站/转发生产数据接入仍留 M6，可靠计量 spool/上报留 M3-06。
+
+[本项验证](../docs/validation/M3-05.md)、[最终数据集与原身份离线复用](../docs/validation/M3-05-dataset.md)。

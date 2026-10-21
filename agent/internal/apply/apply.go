@@ -450,6 +450,22 @@ func (e *Engine) Apply(ctx context.Context, v uint64) error {
 	if err != nil || b.Node.ID != strconv.FormatUint(e.NodeID, 10) || b.SchemaVersion != m.Schema {
 		return e.failed("CONFIG_SCHEMA_FAILED", configbundle.ErrInvalid, false)
 	}
+	// U-043: a successful HUP can still replace a resized zone with empty memory.
+	// Reject live size changes before switching so uncollected minutes survive.
+	if e.journal.Current != 0 {
+		previous, _, loadErr := e.load(e.journal.Current)
+		if loadErr != nil {
+			return e.failed("CONFIG_CURRENT_INVALID", loadErr, false)
+		}
+		oldSettings, oldErr := nginxsetting.Resolve(previous.Nginx)
+		newSettings, newErr := nginxsetting.Resolve(b.Nginx)
+		if oldErr != nil || newErr != nil {
+			return e.failed("CONFIG_SCHEMA_FAILED", errors.Join(oldErr, newErr), false)
+		}
+		if oldSettings.PolicyBytes != newSettings.PolicyBytes || oldSettings.MeteringBytes != newSettings.MeteringBytes || oldSettings.ConnectionBytes != newSettings.ConnectionBytes {
+			return e.failed("CONFIG_SHARED_MEMORY_RESIZE_REQUIRES_RESTART", fmt.Errorf("live shared dictionary capacity change is not supported"), false)
+		}
+	}
 	if err = state.PrivateDirectory(e.directory(v)); err != nil {
 		return e.failed("CONFIG_STAGE_FAILED", err, false)
 	}

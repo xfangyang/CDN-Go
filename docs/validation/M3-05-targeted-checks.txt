@@ -1,0 +1,535 @@
+[agent-lint-2] cwd: agent/
+command: golangci-lint run --build-tags=integration ./internal/render/... ./internal/apply/... ./internal/probe/... ./internal/client/...
+exit: 0; elapsed_seconds: 0.87
+0 issues.
+
+[agent-lint-final] cwd: agent/
+command: golangci-lint run --build-tags=integration ./internal/render/... ./internal/apply/... ./internal/probe/... ./internal/client/...
+exit: 0; elapsed_seconds: 0.85
+0 issues.
+
+[agent-lint] cwd: agent/
+command: golangci-lint run --build-tags=integration ./internal/render/... ./internal/apply/... ./internal/probe/... ./internal/client/...
+exit: 0; elapsed_seconds: 1.02
+0 issues.
+
+[agent-unit-final] cwd: repo root
+command: go -C agent test -race -cover ./internal/render ./internal/apply
+exit: 0; elapsed_seconds: 25.23
+ok  	cdn-go/agent/internal/render	2.232s	coverage: 58.8% of statements
+ok  	cdn-go/agent/internal/apply	24.036s	coverage: 56.3% of statements
+
+[agent-unit] cwd: repo root
+command: go -C agent test -race -cover ./internal/render ./internal/apply ./internal/probe ./internal/client
+exit: 0; elapsed_seconds: 21.41
+ok  	cdn-go/agent/internal/render	2.705s	coverage: 56.5% of statements
+ok  	cdn-go/agent/internal/apply	20.185s	coverage: 55.8% of statements
+ok  	cdn-go/agent/internal/probe	1.935s	coverage: 76.6% of statements
+ok  	cdn-go/agent/internal/client	2.896s	coverage: 73.5% of statements
+
+[apply-unit-2] cwd: repo root
+command: go -C agent test -race -cover ./internal/apply
+exit: 0; elapsed_seconds: 23.35
+ok  	cdn-go/agent/internal/apply	22.427s	coverage: 56.3% of statements
+
+[assets-2] cwd: repo root
+command: go -C backend run ./tools/edgeassets
+exit: 0; elapsed_seconds: 0.47
+
+
+[assets-3] cwd: repo root
+command: go -C backend run ./tools/edgeassets
+exit: 0; elapsed_seconds: 0.08
+
+
+[assets-final] cwd: repo root
+command: go -C backend run ./tools/edgeassets
+exit: 0; elapsed_seconds: 0.07
+
+
+[assets] cwd: repo root
+command: go -C backend run ./tools/edgeassets
+exit: 0; elapsed_seconds: 1.16
+
+
+[backend-callers] cwd: repo root
+command: go -C backend test -race -cover ./app/admin/service/internal/biz ./app/admin/service/internal/task
+exit: 0; elapsed_seconds: 3.83
+ok  	cdn-go/app/admin/service/internal/biz	1.651s	coverage: 88.5% of statements
+ok  	cdn-go/app/admin/service/internal/task	2.114s	coverage: 92.1% of statements
+
+[backend-lint-final] cwd: backend/
+command: golangci-lint run ./pkg/configbundle/... ./pkg/nginxsetting/... ./tools/edgeassets/...
+exit: 0; elapsed_seconds: 0.6
+0 issues.
+
+[backend-lint-last] cwd: backend/
+command: golangci-lint run ./pkg/configbundle/... ./pkg/nginxsetting/... ./tools/edgeassets/...
+exit: 0; elapsed_seconds: 0.79
+0 issues.
+
+[backend-lint] cwd: backend/
+command: golangci-lint run ./pkg/configbundle/... ./pkg/nginxsetting/... ./tools/edgeassets/...
+exit: 0; elapsed_seconds: 0.69
+0 issues.
+
+[build-agent-last] cwd: repo root
+command: env GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go -C agent build -trimpath -o ../dist/validation/M3-05/cdn-agent ./cmd/cdn-agent
+exit: 0; elapsed_seconds: 1.38
+
+
+[build-agent] cwd: repo root
+command: env GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go -C agent build -trimpath -o ../dist/validation/M3-05/cdn-agent ./cmd/cdn-agent
+exit: 0; elapsed_seconds: 1.47
+
+
+[build-master-last] cwd: repo root
+command: env GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go -C backend build -trimpath -o ../dist/validation/M3-05/cdn-master ./app/admin/service/cmd/server
+exit: 0; elapsed_seconds: 13.77
+
+
+[build-master] cwd: repo root
+command: env GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go -C backend build -trimpath -o ../dist/validation/M3-05/cdn-master ./app/admin/service/cmd/server
+exit: 0; elapsed_seconds: 14.39
+
+
+[lua-initial-lint] cwd: repo root
+command: edge/.work/tools/bin/luacheck --config edge/.luacheckrc edge/lua edge/test/unit
+exit: 1; elapsed_seconds: 0.26
+    edge/lua/cdn/router.lua:62:37: accessing undefined variable 'ngx'
+    edge/lua/cdn/router.lua:62:59: accessing undefined variable 'ngx'
+    edge/lua/cdn/router.lua:66:17: mutating non-standard global variable 'ngx'
+    edge/lua/cdn/router.lua:66:39: mutating non-standard global variable 'ngx'
+    edge/lua/cdn/router.lua:70:21: mutating non-standard global variable 'ngx'
+    edge/lua/cdn/router.lua:70:43: mutating non-standard global variable 'ngx'
+    edge/lua/cdn/router.lua:71:28: accessing undefined variable 'ngx'
+    edge/lua/cdn/router.lua:71:37: accessing undefined variable 'ngx'
+    edge/lua/cdn/router.lua:77:12: accessing undefined variable 'ngx'
+    edge/lua/cdn/router.lua:77:21: accessing undefined variable 'ngx'
+
+Checking edge/lua/cdn/waf/libinjection.lua        OK
+Checking edge/test/unit/bench_latency_spec.lua    OK
+Checking edge/test/unit/fingerprint_spec.lua      OK
+Checking edge/test/unit/libinjection_spec.lua     OK
+Checking edge/test/unit/router_spec.lua           OK
+
+Total: 74 warnings / 0 errors in 13 files
+
+[lua-lint-2] cwd: edge/
+command: .work/tools/bin/luacheck lua test/unit
+exit: 1; elapsed_seconds: 0.25
+Checking lua/cdn/logger.lua                       OK
+Checking lua/cdn/metering.lua                     OK
+Checking lua/cdn/policy.lua                       OK
+Checking lua/cdn/redact.lua                       OK
+Checking lua/cdn/router.lua                       OK
+Checking lua/cdn/waf/libinjection.lua             OK
+Checking test/unit/base_policy_spec.lua           1 warning
+
+    test/unit/base_policy_spec.lua:48:121: line is too long (124 > 120)
+
+Checking test/unit/bench_latency_spec.lua         OK
+Checking test/unit/fingerprint_spec.lua           OK
+Checking test/unit/libinjection_spec.lua          OK
+Checking test/unit/lua_json.lua                   OK
+Checking test/unit/metering_spec.lua              OK
+Checking test/unit/router_spec.lua                OK
+
+Total: 1 warning / 0 errors in 16 files
+
+[lua-lint-3] cwd: edge/
+command: .work/tools/bin/luacheck lua test/unit
+exit: 0; elapsed_seconds: 0.18
+Checking lua/cdn/error_page.lua                   OK
+Checking lua/cdn/fingerprint.lua                  OK
+Checking lua/cdn/init.lua                         OK
+Checking lua/cdn/logger.lua                       OK
+Checking lua/cdn/metering.lua                     OK
+Checking lua/cdn/policy.lua                       OK
+Checking lua/cdn/redact.lua                       OK
+Checking lua/cdn/router.lua                       OK
+Checking lua/cdn/waf/libinjection.lua             OK
+Checking test/unit/base_policy_spec.lua           OK
+Checking test/unit/bench_latency_spec.lua         OK
+Checking test/unit/fingerprint_spec.lua           OK
+Checking test/unit/libinjection_spec.lua          OK
+Checking test/unit/lua_json.lua                   OK
+Checking test/unit/metering_spec.lua              OK
+Checking test/unit/router_spec.lua                OK
+
+Total: 0 warnings / 0 errors in 16 files
+
+[lua-lint-4] cwd: edge/
+command: .work/tools/bin/luacheck lua test/unit
+exit: 0; elapsed_seconds: 0.19
+Checking lua/cdn/error_page.lua                   OK
+Checking lua/cdn/fingerprint.lua                  OK
+Checking lua/cdn/init.lua                         OK
+Checking lua/cdn/logger.lua                       OK
+Checking lua/cdn/metering.lua                     OK
+Checking lua/cdn/policy.lua                       OK
+Checking lua/cdn/redact.lua                       OK
+Checking lua/cdn/router.lua                       OK
+Checking lua/cdn/waf/libinjection.lua             OK
+Checking test/unit/base_policy_spec.lua           OK
+Checking test/unit/bench_latency_spec.lua         OK
+Checking test/unit/fingerprint_spec.lua           OK
+Checking test/unit/libinjection_spec.lua          OK
+Checking test/unit/lua_json.lua                   OK
+Checking test/unit/metering_spec.lua              OK
+Checking test/unit/router_spec.lua                OK
+
+Total: 0 warnings / 0 errors in 16 files
+
+[lua-lint-5] cwd: edge/
+command: .work/tools/bin/luacheck lua test/unit
+exit: 0; elapsed_seconds: 0.21
+Checking lua/cdn/error_page.lua                   OK
+Checking lua/cdn/fingerprint.lua                  OK
+Checking lua/cdn/init.lua                         OK
+Checking lua/cdn/logger.lua                       OK
+Checking lua/cdn/metering.lua                     OK
+Checking lua/cdn/policy.lua                       OK
+Checking lua/cdn/redact.lua                       OK
+Checking lua/cdn/router.lua                       OK
+Checking lua/cdn/waf/libinjection.lua             OK
+Checking test/unit/base_policy_spec.lua           OK
+Checking test/unit/bench_latency_spec.lua         OK
+Checking test/unit/fingerprint_spec.lua           OK
+Checking test/unit/libinjection_spec.lua          OK
+Checking test/unit/lua_json.lua                   OK
+Checking test/unit/metering_spec.lua              OK
+Checking test/unit/router_spec.lua                OK
+
+Total: 0 warnings / 0 errors in 16 files
+
+[lua-lint] cwd: edge/
+command: .work/tools/bin/luacheck lua test/unit
+exit: 2; elapsed_seconds: 0.21
+Checking lua/cdn/redact.lua                       OK
+Checking lua/cdn/router.lua                       1 warning
+
+    lua/cdn/router.lua:56:5: loop is executed at most once
+
+Checking lua/cdn/waf/libinjection.lua             OK
+Checking test/unit/base_policy_spec.lua           1 error
+
+    test/unit/base_policy_spec.lua:43:84: unfinished string
+
+Checking test/unit/bench_latency_spec.lua         OK
+Checking test/unit/fingerprint_spec.lua           OK
+Checking test/unit/libinjection_spec.lua          OK
+Checking test/unit/lua_json.lua                   OK
+Checking test/unit/metering_spec.lua              OK
+Checking test/unit/router_spec.lua                OK
+
+Total: 20 warnings / 1 error in 16 files
+
+[lua-unit-2] cwd: edge/
+command: .work/tools/bin/busted test/unit
+exit: 0; elapsed_seconds: 0.09
++++++++++++++++++++++
+21 successes / 0 failures / 0 errors / 0 pending : 0.00888 seconds
+
+[lua-unit-3] cwd: edge/
+command: .work/tools/bin/busted test/unit
+exit: 0; elapsed_seconds: 0.09
++++++++++++++++++++++++
+23 successes / 0 failures / 0 errors / 0 pending : 0.008832 seconds
+
+[lua-unit] cwd: edge/
+command: .work/tools/bin/busted test/unit
+exit: 0; elapsed_seconds: 0.13
++++++++++++++++++++++
+21 successes / 0 failures / 0 errors / 0 pending : 0.015951 seconds
+
+[m304-regression] cwd: repo root
+command: go -C agent test -tags=integration -p 1 -count=1 -run '^TestM304RealOpenResty$' -v ./internal/apply
+exit: 0; elapsed_seconds: 9.46
+=== RUN   TestM304RealOpenResty
+    runtime_integration_test.go:112: === RUN   TestM304RealOpenResty
+            runtime_integration_test.go:248: M3-04: actual signed bytes, real -t/HUP/HTTP/TLS, integrity/schema/syntax/HUP/partial-port failures, Host/SNI isolation, process crash recovery and master-independent service passed
+        --- PASS: TestM304RealOpenResty (5.87s)
+        PASS
+    runtime_integration_test.go:112: retained runtime material: /var/folders/89/c78tc1k510g6nq0l7fhh13_h0000gn/T/TestM304RealOpenResty2531612110/001
+--- PASS: TestM304RealOpenResty (7.72s)
+PASS
+ok  	cdn-go/agent/internal/apply	8.653s
+
+[real-lua-2] cwd: repo root
+command: env CDN_M305_REVIEW_DIR=/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-05-final/runtime go -C agent test -tags=integration -p 1 -count=1 -run '^TestM305RealLua$' -v ./internal/apply
+exit: 1; elapsed_seconds: 7.26
+=== RUN   TestM305RealLua
+    lua_integration_test.go:168: real runtime fixture exit 1: === RUN   TestM305RealLua
+            lua_integration_test.go:230: CONFIG_PROBE_FAILED: configuration application failed at CONFIG_PROBE_FAILED
+        --- FAIL: TestM305RealLua (3.23s)
+        FAIL
+--- FAIL: TestM305RealLua (5.41s)
+FAIL
+FAIL	cdn-go/agent/internal/apply	6.020s
+FAIL
+
+[real-lua-3] cwd: repo root
+command: env CDN_M305_REVIEW_DIR=/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-05-final/runtime go -C agent test -tags=integration -p 1 -count=1 -run '^TestM305RealLua$' -v ./internal/apply
+exit: 1; elapsed_seconds: 5.8
+            lua_integration_test.go:180: real protocol probe: Get "http://127.0.0.1:80/": EOF
+            lua_integration_test.go:180: real protocol probe: Get "http://127.0.0.1:80/": EOF
+            lua_integration_test.go:180: real protocol probe: Get "http://127.0.0.1:80/": EOF
+            lua_integration_test.go:180: real protocol probe: Get "http://127.0.0.1:80/": EOF
+            lua_integration_test.go:180: real protocol probe: Get "http://127.0.0.1:80/": EOF
+            lua_integration_test.go:180: real protocol probe: Get "http://127.0.0.1:80/": EOF
+            lua_integration_test.go:180: real protocol probe: Get "http://127.0.0.1:80/": EOF
+            lua_integration_test.go:180: real protocol probe: Get "http://127.0.0.1:80/": EOF
+            lua_integration_test.go:180: real protocol probe: Get "http://127.0.0.1:80/": EOF
+            lua_integration_test.go:180: real protocol probe: Get "http://127.0.0.1:80/": EOF
+            lua_integration_test.go:180: real protocol probe: Get "http://127.0.0.1:80/": EOF
+            lua_integration_test.go:248: CONFIG_PROBE_FAILED: configuration application failed at CONFIG_PROBE_FAILED
+        --- FAIL: TestM305RealLua (3.23s)
+        FAIL
+--- FAIL: TestM305RealLua (4.66s)
+FAIL
+FAIL	cdn-go/agent/internal/apply	5.166s
+FAIL
+
+[real-lua-4] cwd: repo root
+command: env CDN_M305_REVIEW_DIR=/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-05-final/runtime go -C agent test -tags=integration -p 1 -count=1 -run '^TestM305RealLua$' -v ./internal/apply
+exit: 1; elapsed_seconds: 9.85
+=== RUN   TestM305RealLua
+    lua_integration_test.go:170: real runtime fixture exit 1: === RUN   TestM305RealLua
+            lua_integration_test.go:182: real protocol probe: CONFIG_HTTP_PROBE_MISMATCH
+            lua_integration_test.go:182: real protocol probe: CONFIG_HTTP_PROBE_MISMATCH
+            lua_integration_test.go:182: real protocol probe: CONFIG_HTTP_PROBE_MISMATCH
+            lua_integration_test.go:182: real protocol probe: CONFIG_HTTP_PROBE_MISMATCH
+            lua_integration_test.go:182: real protocol probe: CONFIG_HTTP_PROBE_MISMATCH
+            lua_integration_test.go:182: real protocol probe: CONFIG_HTTP_PROBE_MISMATCH
+            lua_integration_test.go:385: incompatible live dictionary resize accepted
+        --- FAIL: TestM305RealLua (5.25s)
+        FAIL
+--- FAIL: TestM305RealLua (7.31s)
+FAIL
+FAIL	cdn-go/agent/internal/apply	8.763s
+FAIL
+
+[real-lua-5] cwd: repo root
+command: env CDN_M305_REVIEW_DIR=/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-05-final/runtime go -C agent test -tags=integration -p 1 -count=1 -run '^TestM305RealLua$' -v ./internal/apply
+exit: 1; elapsed_seconds: 19.81
+=== RUN   TestM305RealLua
+    lua_integration_test.go:171: real runtime fixture exit 1: === RUN   TestM305RealLua
+            lua_integration_test.go:183: real protocol probe: CONFIG_HTTP_PROBE_MISMATCH
+            lua_integration_test.go:183: real protocol probe: CONFIG_HTTP_PROBE_MISMATCH
+            lua_integration_test.go:183: real protocol probe: CONFIG_HTTP_PROBE_MISMATCH
+            lua_integration_test.go:421: real log/counter mismatch stream:12 requests got=0 want=1
+        --- FAIL: TestM305RealLua (17.37s)
+        FAIL
+--- FAIL: TestM305RealLua (18.75s)
+FAIL
+FAIL	cdn-go/agent/internal/apply	19.271s
+FAIL
+
+[real-lua-6] cwd: repo root
+command: env CDN_M305_REVIEW_DIR=/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-05-final/runtime go -C agent test -tags=integration -p 1 -count=1 -run '^TestM305RealLua$' -v ./internal/apply
+exit: 1; elapsed_seconds: 0.54
+# cdn-go/agent/internal/apply
+# [cdn-go/agent/internal/apply]
+internal/apply/lua_integration_test.go:169:40: fmt.Sprintf format %d reads arg #4, but call has 3 args
+FAIL	cdn-go/agent/internal/apply [build failed]
+FAIL
+
+[real-lua-7] cwd: repo root
+command: env CDN_M305_REVIEW_DIR=/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-05-final/runtime go -C agent test -tags=integration -p 1 -count=1 -run '^TestM305RealLua$' -v ./internal/apply
+exit: 0; elapsed_seconds: 11.37
+=== RUN   TestM305RealLua
+    lua_integration_test.go:185: === RUN   TestM305RealLua
+            lua_integration_test.go:197: real protocol probe: CONFIG_HTTP_PROBE_MISMATCH
+            lua_integration_test.go:197: real protocol probe: CONFIG_HTTP_PROBE_MISMATCH
+            lua_integration_test.go:197: real protocol probe: CONFIG_HTTP_PROBE_MISMATCH
+            lua_integration_test.go:197: real protocol probe: CONFIG_HTTP_PROBE_MISMATCH
+            lua_integration_test.go:197: real protocol probe: CONFIG_HTTP_PROBE_MISMATCH
+            lua_integration_test.go:197: real protocol probe: CONFIG_HTTP_PROBE_MISMATCH
+            lua_integration_test.go:464: real UTC completion minutes 2026-10-21T10:05:00Z..2026-10-21T10:05:00Z; rows=7, versions=1/2, invalid policy and resize rolled back, final empty v5
+        --- PASS: TestM305RealLua (8.93s)
+        PASS
+    lua_integration_test.go:185: retained runtime material: /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-05-final/runtime
+--- PASS: TestM305RealLua (10.32s)
+PASS
+ok  	cdn-go/agent/internal/apply	10.825s
+
+[real-lua-final] cwd: repo root
+command: env CDN_M305_REVIEW_DIR=/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-05-final/runtime go -C agent test -tags=integration -p 1 -count=1 -run '^TestM305RealLua$' -v ./internal/apply
+exit: 0; elapsed_seconds: 60.77
+=== RUN   TestM305RealLua
+    lua_integration_test.go:185: === RUN   TestM305RealLua
+            lua_integration_test.go:197: real protocol probe: CONFIG_HTTP_PROBE_MISMATCH
+            lua_integration_test.go:197: real protocol probe: CONFIG_HTTP_PROBE_MISMATCH
+            lua_integration_test.go:197: real protocol probe: CONFIG_HTTP_PROBE_MISMATCH
+            lua_integration_test.go:197: real protocol probe: CONFIG_HTTP_PROBE_MISMATCH
+            lua_integration_test.go:197: real protocol probe: CONFIG_HTTP_PROBE_MISMATCH
+            lua_integration_test.go:197: real protocol probe: CONFIG_HTTP_PROBE_MISMATCH
+            lua_integration_test.go:467: real UTC completion minutes 2026-10-21T10:10:00Z..2026-10-21T10:10:00Z; rows=7, versions=1/2, invalid policy and resize rolled back, final empty v5
+        --- PASS: TestM305RealLua (56.63s)
+        PASS
+    lua_integration_test.go:185: retained runtime material: /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-05-final/runtime
+--- PASS: TestM305RealLua (59.45s)
+PASS
+ok  	cdn-go/agent/internal/apply	59.892s
+
+[real-lua] cwd: repo root
+command: env CDN_M305_REVIEW_DIR=/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-05-final/runtime go -C agent test -tags=integration -p 1 -count=1 -run '^TestM305RealLua$' -v ./internal/apply
+exit: 1; elapsed_seconds: 1.04
+# cdn-go/agent/internal/apply [cdn-go/agent/internal/apply.test]
+internal/apply/lua_integration_test.go:329:17: undefined: probe.ExchangeTCP
+internal/apply/lua_integration_test.go:330:17: undefined: probe.ExchangeUDP
+internal/apply/lua_integration_test.go:404:85: e.journal.Current.SHA256 undefined (type uint64 has no field or method SHA256)
+FAIL	cdn-go/agent/internal/apply [build failed]
+FAIL
+
+[reuse-final] cwd: repo root
+command: env CDN_M305_REUSE=1 CDN_M305_REVIEW_DIR=/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-05-final/runtime go -C agent test -tags=integration -p 1 -count=1 -run '^TestM305RetainedReuse$' -v ./internal/apply
+exit: 0; elapsed_seconds: 3.51
+=== RUN   TestM305RetainedReuse
+    lua_integration_test.go:587: === RUN   TestM305RetainedReuse
+            lua_integration_test.go:611: retained final v5 and original identity recovered offline; HTTP 404 + TLS rejection confirmed
+        --- PASS: TestM305RetainedReuse (0.35s)
+        PASS
+    lua_integration_test.go:587: retained runtime material: /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-05-final/runtime
+--- PASS: TestM305RetainedReuse (1.45s)
+PASS
+ok  	cdn-go/agent/internal/apply	2.090s
+
+[reuse-last] cwd: repo root
+command: env CDN_M305_REUSE=1 CDN_M305_REVIEW_DIR=/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-05-final/runtime go -C agent test -tags=integration -p 1 -count=1 -run '^TestM305RetainedReuse$' -v ./internal/apply
+exit: 0; elapsed_seconds: 4.12
+=== RUN   TestM305RetainedReuse
+    lua_integration_test.go:587: === RUN   TestM305RetainedReuse
+            lua_integration_test.go:611: retained final v5 and original identity recovered offline; HTTP 404 + TLS rejection confirmed
+        --- PASS: TestM305RetainedReuse (0.36s)
+        PASS
+    lua_integration_test.go:587: retained runtime material: /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-05-final/runtime
+--- PASS: TestM305RetainedReuse (2.80s)
+PASS
+ok  	cdn-go/agent/internal/apply	3.301s
+
+[reuse-offline-docker] cwd: repo root
+command: docker run --rm --platform linux/amd64 --network none --label cdn-go.m305=retained-reuse -v /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-05-final/runtime:/fixture -e CDN_M304_LINUX=1 -e CDN_M305_REUSE=1 ubuntu@sha256:f610ab94648195aa356059f5b41d6085c9d4d903c072430cdd1af7bdb646106b sh -c 'mkdir /runtime && tar -xzf /fixture/runtime.tar.gz -C /runtime && exec /fixture/apply.test -test.run=TestM305RetainedReuse -test.v'
+exit: 0; elapsed_seconds: 1.02
+=== RUN   TestM305RetainedReuse
+    lua_integration_test.go:611: retained final v5 and original identity recovered offline; HTTP 404 + TLS rejection confirmed
+--- PASS: TestM305RetainedReuse (0.35s)
+PASS
+
+[runtime-build-2] cwd: repo root
+command: python3 edge/build/runtime.py
+exit: 0; elapsed_seconds: 8.97
+#24 [16/17] COPY images.lock.json bundled-components.lock.json /opt/cdn-openresty/
+#24 DONE 0.0s
+
+#25 [17/17] RUN cp /build/deps.lock.json /rpm-lock/rpms.lock.json /build/VERSION /opt/cdn-openresty/
+#25 DONE 0.1s
+
+#26 exporting to image
+#26 exporting layers 0.0s done
+#26 exporting manifest sha256:b1f69806eeffef015e759641a3bfa99fc8db106c598d0e3a12e256f045f8c083 done
+#26 exporting config sha256:4d4ea4150c054d74e4a490d10d10205931cab4d5d8fcbe6607ebe3125d20d654 done
+#26 exporting attestation manifest sha256:c28fbe281ba417cd08ea6e1386566df00ce414b106886c0c6ee6d44ce8bc610f done
+#26 exporting manifest list sha256:58b4b0f226efe3f78195b813b1a5a3351e39503bb357bb79896daf655a39c593 done
+#26 naming to docker.io/library/cdn-go-edge-build:93960444548591578e0c51e2 done
+#26 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/00qj1v1abpemgxgnjoa7q5m0j
+Runtime package: /out/cdn-openresty-1.31.1.1-cdn.1-linux-amd64.tar.gz
+Runtime built and recorded: 93960444548591578e0c51e28d18b45f190c78ce80994cecbdf5bf2d518063fc
+
+[runtime-build-final] cwd: repo root
+command: python3 edge/build/runtime.py
+exit: 0; elapsed_seconds: 11.01
+#24 [16/17] COPY images.lock.json bundled-components.lock.json /opt/cdn-openresty/
+#24 DONE 0.0s
+
+#25 [17/17] RUN cp /build/deps.lock.json /rpm-lock/rpms.lock.json /build/VERSION /opt/cdn-openresty/
+#25 DONE 0.1s
+
+#26 exporting to image
+#26 exporting layers 0.1s done
+#26 exporting manifest sha256:1a3dc93071dce6314906515bff5fb19e929daa628c2a81426cab1c1a351ba674 done
+#26 exporting config sha256:b8fff6dd5237d37ef34a741f7583a1341fb5f25a8c75cfa72494cd9bdfc0b151 done
+#26 exporting attestation manifest sha256:ebed4dbebf17317b4d5a327713ee6617aabe992de41ad9532d9a29a22300e9d3 done
+#26 exporting manifest list sha256:b6a0f5f98b2c3be7bfe079755a43340e0b071e4142b4cfdd2e1f77e4c492298a done
+#26 naming to docker.io/library/cdn-go-edge-build:4b42ec2a1dbdb2e477471445 done
+#26 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/d0eaz433cwh4gc5qt4851po0u
+Runtime package: /out/cdn-openresty-1.31.1.1-cdn.1-linux-amd64.tar.gz
+Runtime built and recorded: 4b42ec2a1dbdb2e477471445fc8c8f4a7424afc60ac93bb9778244673f666f69
+
+[runtime-build] cwd: repo root
+command: python3 edge/build/runtime.py
+exit: 0; elapsed_seconds: 11.68
+#24 [16/17] COPY images.lock.json bundled-components.lock.json /opt/cdn-openresty/
+#24 DONE 0.0s
+
+#25 [17/17] RUN cp /build/deps.lock.json /rpm-lock/rpms.lock.json /build/VERSION /opt/cdn-openresty/
+#25 DONE 0.1s
+
+#26 exporting to image
+#26 exporting layers 0.1s done
+#26 exporting manifest sha256:5aa534472cc659e99f9739c76e56aa8844012f750b7d89583f8363fcec05cc5a done
+#26 exporting config sha256:52a168eeb59c4f52cdb1a8c02e60959d3408ac9b152744b91b726a08fa2ee777 done
+#26 exporting attestation manifest sha256:da28c91ee8b725c13741f297b9fdff18a2a0bf0969d8780976b85c3c272a8a5f done
+#26 exporting manifest list sha256:321632b95c27c613c3b043b37f5382e1f011dc26c52ff94c7ed253b80f16f651 done
+#26 naming to docker.io/library/cdn-go-edge-build:cd9e2707d789dfefdac07cac done
+#26 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/pr5d55bh75r195per22c12j47
+Runtime package: /out/cdn-openresty-1.31.1.1-cdn.1-linux-amd64.tar.gz
+Runtime built and recorded: cd9e2707d789dfefdac07cac5b140a1a641d0517acff4bdfd43f78393cd3241f
+
+[shared-consumer-final] cwd: repo root
+command: go -C agent test -race -count=1 -run 'TestM305LiveZoneResizeRejectedBeforeReload|TestM304DurableSuccessAndLostResult' ./internal/apply
+exit: 0; elapsed_seconds: 5.69
+ok  	cdn-go/agent/internal/apply	4.634s
+
+[shared-unit-2] cwd: repo root
+command: go -C backend test -race -cover ./pkg/configbundle ./pkg/nginxsetting
+exit: 0; elapsed_seconds: 1.93
+ok  	cdn-go/pkg/configbundle	1.506s	coverage: 91.4% of statements
+ok  	cdn-go/pkg/nginxsetting	(cached)	coverage: 100.0% of statements
+
+[shared-unit-final] cwd: repo root
+command: go -C backend test -race -cover ./pkg/configbundle ./pkg/nginxsetting
+exit: 0; elapsed_seconds: 2.61
+ok  	cdn-go/pkg/configbundle	1.484s	coverage: 91.7% of statements
+ok  	cdn-go/pkg/nginxsetting	1.838s	coverage: 92.2% of statements
+
+[shared-unit-last] cwd: repo root
+command: go -C backend test -race -cover ./pkg/configbundle ./pkg/nginxsetting
+exit: 0; elapsed_seconds: 1.86
+ok  	cdn-go/pkg/configbundle	1.438s	coverage: 90.7% of statements
+ok  	cdn-go/pkg/nginxsetting	(cached)	coverage: 92.2% of statements
+
+[shared-unit] cwd: repo root
+command: go -C backend test -race -cover ./pkg/configbundle ./pkg/nginxsetting
+exit: 1; elapsed_seconds: 2.19
+# cdn-go/pkg/configbundle [cdn-go/pkg/configbundle.test]
+pkg/configbundle/policy_test.go:23:7: undefined: fixture
+FAIL	cdn-go/pkg/configbundle [build failed]
+ok  	cdn-go/pkg/nginxsetting	1.377s	coverage: 100.0% of statements
+FAIL
+
+[vet-agent] cwd: repo root
+command: go -C agent vet -tags=integration ./internal/render ./internal/apply ./internal/client ./internal/probe
+exit: 0; elapsed_seconds: 0.66
+
+
+[vet-shared-last] cwd: repo root
+command: go -C backend vet ./pkg/configbundle ./pkg/nginxsetting ./tools/edgeassets
+exit: 0; elapsed_seconds: 0.31
+
+
+[vet-shared] cwd: repo root
+command: go -C backend vet ./pkg/configbundle ./pkg/nginxsetting ./tools/edgeassets
+exit: 0; elapsed_seconds: 0.56
+
+
+Asset consistency: go -C backend run ./tools/edgeassets
+SHA256 before/after: 3319728f13c7b2498fcaae566b6d2ec92cf2d5b238e8dfcc08394159bb884002
+PASS

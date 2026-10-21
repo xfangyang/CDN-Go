@@ -59,3 +59,39 @@ func TestM304MinimumRenderingAndInjectionGuards(t *testing.T) {
 		t.Fatal("listener injection accepted")
 	}
 }
+
+// U-043: runtime capacity and phase hooks are shared across protocols, never fake production sites.
+func TestM305LoggingAndPhaseRendering(t *testing.T) {
+	work := t.TempDir()
+	r := Renderer{EdgeRoot: filepath.Join(work, "edge"), RuntimeHome: filepath.Join(work, "runtime")}
+	b := configbundle.Empty(configbundle.Node{ID: "1", AreaID: "1", Type: "L1", IPs: []string{"192.0.2.40"}}, configbundle.Keys{Day: "2026-10-21", Current: base64.RawURLEncoding.EncodeToString(bytes.Repeat([]byte{0x54}, 32))})
+	b.ErrorPages = map[string]string{"403": "<p>' TEST ONLY html; {{request_id}} </p>"}
+	_, err := r.Render(filepath.Join(work, "render"), b, configbundle.Metadata{NodeID: 1, Version: 1, Schema: 1, SHA256: strings.Repeat("a", 64)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(filepath.Join(work, "render/conf/nginx.conf"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, value := range []string{"cdn_metering 33554432;", "cdn_stream_metering 33554432;", "cdn_conn 4194304;", "cdn_stream_conn 4194304;", "init_worker_by_lua_block", "header_filter_by_lua_block", "log_by_lua_block"} {
+		if !strings.Contains(string(raw), value) {
+			t.Fatal("phase/zone absent", value)
+		}
+	}
+	for _, part := range []string{"http-access.conf", "stream-preread.conf"} {
+		if _, err := os.Stat(filepath.Join(work, "render/conf/hooks", part)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	raw, err = os.ReadFile(filepath.Join(work, "render/conf/http-logging.conf"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Count(string(raw), "escape=json") != 8 || strings.Count(string(raw), "access_log ") != 8 {
+		t.Fatal("conditional native JSON formats missing")
+	}
+	if strings.Contains(string(raw), "TEST ONLY html") {
+		t.Fatal("HTML interpreted as nginx configuration")
+	}
+}

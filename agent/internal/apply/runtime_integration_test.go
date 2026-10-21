@@ -59,6 +59,11 @@ func launchLinux(t *testing.T, testName string) bool {
 	must(t, err)
 	output(t, "python3", filepath.Join(repo, "edge/build/runtime.py"), "--cached-only")
 	work := os.Getenv("CDN_M304_REVIEW_DIR")
+	label := "cdn-go.m304=runtime"
+	if strings.HasPrefix(testName, "TestM305") {
+		work = os.Getenv("CDN_M305_REVIEW_DIR")
+		label = "cdn-go.m305=runtime"
+	}
 	if work == "" {
 		work = t.TempDir()
 	} else {
@@ -89,7 +94,7 @@ func launchLinux(t *testing.T, testName string) bool {
 	version, err := os.ReadFile(filepath.Join(repo, "edge/VERSION"))
 	must(t, err)
 	archive := filepath.Join(repo, "dist/edge/cdn-openresty-"+strings.TrimSpace(string(version))+"-linux-amd64.tar.gz")
-	id := output(t, "docker", "create", "--platform", "linux/amd64", "--label", "cdn-go.m304=runtime", "-v", work+":/fixture", "-v", archive+":/package.tar.gz:ro", "-e", "CDN_M304_LINUX=1", image, "sh", "-c", "mkdir /runtime && tar -xzf /package.tar.gz -C /runtime && exec /fixture/apply.test -test.run '^"+testName+"$' -test.v")
+	id := output(t, "docker", "create", "--platform", "linux/amd64", "--label", label, "-v", work+":/fixture", "-v", archive+":/package.tar.gz:ro", "-e", "CDN_M304_LINUX=1", "-e", "CDN_M305_REUSE="+os.Getenv("CDN_M305_REUSE"), image, "sh", "-c", "mkdir /runtime && tar -xzf /package.tar.gz -C /runtime && exec /fixture/apply.test -test.run '^"+testName+"$' -test.v")
 	t.Cleanup(func() { output(t, "docker", "rm", "-f", id) })
 	output(t, "docker", "start", id)
 	code := output(t, "docker", "wait", id)

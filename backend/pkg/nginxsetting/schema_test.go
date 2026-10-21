@@ -17,7 +17,7 @@ func layer(t *testing.T, raw string) map[string]json.RawMessage {
 // M3-04 / U-042: exact defaults, presence, clear-to-inherit, ranges and no text injection.
 func TestM304MinimumSchemaAndInheritance(t *testing.T) {
 	s, err := Resolve(layer(t, `{}`))
-	if err != nil || s != (Settings{"auto", 4096, 65536, 30, "/var/log/cdn-go", 16 * MiB}) {
+	if err != nil || s != (Settings{"auto", 4096, 65536, 30, "/var/log/cdn-go", 16 * MiB, 32 * MiB, 4 * MiB}) {
 		t.Fatal("confirmed defaults differ", s, err)
 	}
 	global := layer(t, `{"worker_processes":2,"worker_connections":65535,"worker_rlimit_nofile":1048576,"log_dir":"/var/log/edge-global","lua_shared_dicts":{"cdn_policy":1048576}}`)
@@ -64,6 +64,21 @@ func TestM304MinimumSchemaAndInheritance(t *testing.T) {
 		raw, _ := json.Marshal(value)
 		if _, err := Resolve(map[string]json.RawMessage{"log_dir": raw}); err == nil {
 			t.Fatal("path injection/noncanonical path accepted", value)
+		}
+	}
+}
+
+// U-043: nested presence merges independently; all three zones are bounded and cannot silently disable.
+func TestM305MeteringZoneSchema(t *testing.T) {
+	s, err := Resolve(layer(t, `{"lua_shared_dicts":{"cdn_metering":268435456,"cdn_conn":1048576}}`), layer(t, `{"lua_shared_dicts":{"cdn_conn":8388608}}`))
+	if err != nil || s.PolicyBytes != 16*MiB || s.MeteringBytes != 256*MiB || s.ConnectionBytes != 8*MiB {
+		t.Fatal(s, err)
+	}
+	for _, key := range []string{"cdn_metering", "cdn_conn"} {
+		for _, bad := range []string{`0`, `false`, `""`, `null`, `1048577`, `269484032`, `"1048576"`, `1e7`} {
+			if _, err := Resolve(layer(t, `{"lua_shared_dicts":{"`+key+`":`+bad+`}}`)); err == nil {
+				t.Fatal("invalid zone accepted", key, bad)
+			}
 		}
 	}
 }

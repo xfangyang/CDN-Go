@@ -35,6 +35,9 @@ type Renderer struct {
 type templateData struct {
 	Directory, EdgeRoot, RuntimeHome, Version, SHA256, WorkerUser, WorkerGroup, HTTPListen, HTTPSListen string
 	Settings                                                                                            nginxsetting.Settings
+	HTTPVariables, StreamVariables                                                                      []string
+	LogFormats                                                                                          []logFormat
+	StreamLog                                                                                           string
 }
 
 var accountName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_.-]*\$?$`)
@@ -64,6 +67,7 @@ func (r Renderer) Render(dir string, b configbundle.Bundle, m configbundle.Metad
 		}
 	}
 	data := templateData{Directory: dir, EdgeRoot: r.EdgeRoot, RuntimeHome: r.RuntimeHome, Version: strconv.FormatUint(m.Version, 10), SHA256: m.SHA256, HTTPListen: httpListen, HTTPSListen: httpsListen, Settings: s}
+	data.HTTPVariables, data.StreamVariables, data.LogFormats, data.StreamLog = logging()
 	if os.Geteuid() == 0 {
 		u, e := user.Lookup("nobody")
 		if e != nil {
@@ -75,12 +79,12 @@ func (r Renderer) Render(dir string, b configbundle.Bundle, m configbundle.Metad
 		}
 		data.WorkerUser, data.WorkerGroup = u.Username, g.Name
 	}
-	for _, part := range []string{"", "conf", "conf/sites", "conf/streams", "conf/certs", "lua", "lua/cdn", "policy", "pages", "logs"} {
+	for _, part := range []string{"", "conf", "conf/hooks", "conf/sites", "conf/streams", "conf/certs", "lua", "lua/cdn", "policy", "pages", "logs"} {
 		if err = state.PrivateDirectory(filepath.Join(dir, part)); err != nil {
 			return Plan{}, err
 		}
 	}
-	for _, name := range []string{"nginx.conf", "default-http.conf", "default-https.conf"} {
+	for _, name := range []string{"nginx.conf", "default-http.conf", "default-https.conf", "http-logging.conf", "stream-logging.conf", "site.conf", "stream.conf"} {
 		t, e := template.New(name).Option("missingkey=error").Parse(assets.Files["templates/"+name+".tmpl"])
 		if e != nil {
 			return Plan{}, e
@@ -89,12 +93,22 @@ func (r Renderer) Render(dir string, b configbundle.Bundle, m configbundle.Metad
 		if e = t.Execute(&raw, data); e != nil {
 			return Plan{}, e
 		}
-		if e = state.AtomicWrite(filepath.Join(dir, "conf", name), raw.Bytes()); e != nil {
+		target := filepath.Join(dir, "conf", name)
+		if name == "site.conf" {
+			target = filepath.Join(dir, "conf/hooks/http-access.conf")
+		}
+		if name == "stream.conf" {
+			target = filepath.Join(dir, "conf/hooks/stream-preread.conf")
+		}
+		if e = state.AtomicWrite(target, raw.Bytes()); e != nil {
 			return Plan{}, e
 		}
 	}
-	for _, name := range []string{"lua/cdn/policy.lua", "lua/cdn/router.lua", "pages/domain-not-configured.html"} {
-		if err = state.AtomicWrite(filepath.Join(dir, name), []byte(assets.Files[name])); err != nil {
+	for name, value := range assets.Files {
+		if !strings.HasPrefix(name, "lua/") && !strings.HasPrefix(name, "pages/") {
+			continue
+		}
+		if err = state.AtomicWrite(filepath.Join(dir, name), []byte(value)); err != nil {
 			return Plan{}, err
 		}
 	}
@@ -138,7 +152,7 @@ func EnsureLogDirectory(path string) error {
 			return fmt.Errorf("CONFIG_LOG_DIRECTORY_UNSAFE")
 		}
 	}
-	for _, name := range []string{"error.log"} {
+	for _, name := range []string{"error.log", "access.json", "stream.json"} {
 		file := filepath.Join(path, name)
 		if info, err := os.Lstat(file); err == nil {
 			if !info.Mode().IsRegular() || info.Mode().Perm() != 0600 {

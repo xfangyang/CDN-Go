@@ -608,6 +608,7 @@ M2 计划 Q6（U-024，2026-10-18 项目所有者确认）：M2 不新增公告�
 ### 8.13 用量与统计
 
 - `cdn_usage_minute`：`node_id`、`site_id` 或 `stream_id`、`minute`（UTC 整分钟）、`requests`、`body_bytes_out`、`bytes_out`、`bytes_in`、`origin_bytes`、`cache_hits`、`status_2xx`/`3xx`/`4xx`/`5xx`、`blocked`、`peak_connections`。主键 `(node_id, resource_type, resource_id, minute)`，重复上报覆盖而不是累加（R-USE-01）。保留 400 天。
+- U-043（2026-10-21 所有者确认方案 1）：`body_bytes_out` 是排除停服/挑战/拦截的计费字节，实际传输统计独立保留；HTTP 请求及 Stream 会话按结束时刻的 UTC 分钟归属，长请求/会话不拆分中途字节，额度可见性会延后，跨计费月也按结束月份归属。完整计量口径见 §10.9。
 - `cdn_usage_package_minute`：按用户套餐汇总的分钟用量，计费和用量查询使用。
 - ES 中的分钟统计用于图表；PostgreSQL 中的用量是计费依据，两者来源相同。
 
@@ -999,13 +1000,29 @@ M2 计划 Q6（U-024，2026-10-18 项目所有者确认）：M2 不新增公告�
 | `worker_rlimit_nofile` | 整数 1024～1048576，且大于最终 `worker_connections` | 65536 |
 | `worker_shutdown_timeout` | 整数秒 1～300，渲染时添加 `s` | 30 |
 | `log_dir` | 最长 4096 字节的规范化绝对目录；只允许 ASCII 字母、数字、`/`、`_`、`-`、`.`；禁止根目录、`.`/`..` 路径段、重复/末尾斜杠及控制字符 | `/var/log/cdn-go` |
-| `lua_shared_dicts.cdn_policy` | 整数字节 1～256 MiB，且为 1 MiB 的整数倍；本轮对象只允许 `cdn_policy` 键 | 16777216（16 MiB） |
+| `lua_shared_dicts.cdn_policy` | 整数字节 1～256 MiB，且为 1 MiB 的整数倍；M3-04 子表仅允许 `cdn_policy`，M3-05 按 §9.16.2 扩展 | 16777216（16 MiB） |
 
 覆盖仍为全局→区域→节点，缺失表示继承，清除覆盖表示删除该层键。最低子表不接受 0、false、空串或 null，不以它们表示继承或无限制；未配置取继承结果或本表默认。`lua_shared_dicts` 对象及其键可缺失但不得为 null，未知字段/类型拒绝。保持 `schema_version: 1`，历史 `nginx: {}` 展开为本表最低配置。主机权限/硬限制不满足 `worker_rlimit_nofile` 时明确失败，不悄悄调低；日志目录和链接在写入时安全检查，不允许路径注入指令。
 
 M3-04 仅显式设置此表及最低默认拒绝所需指令；没有网站、证书和 Stream 时保持对应真实空集合，不添加生产演示站点。空节点仍监听 `0.0.0.0:80` HTTP 和 `0.0.0.0:443` HTTPS 默认拒绝，以支持 NAT/EIP；不自动增加 IPv6，空 Stream 不额外开放端口。HTTP 未知 Host/直接访问 IP 返回 404 与内嵌“域名未配置”HTML，`Content-Type: text/html; charset=utf-8`；本轮不开放自定义错误页。HTTPS 未知/缺失 SNI 使用 `ssl_reject_handshake on` 拒绝握手，不生成兜底自签证书。受控网站夹具中的已知 SNI 配未知 Host 或另一网站 Host 也返回默认 404，禁止跨网站路由；真实网站/证书管理留 M6。每个实际 HTTP/HTTPS 监听都有对应默认拒绝 server。
 
 生产默认端口为 80/443；隔离测试可映射为临时端口，映射不进入生产包。自检按预期 HTTP 响应、TLS 拒绝及实际 Stream 协议判断；网络错误或仅 TCP 建连不算 HTTP/HTTPS 自检成功，不增加公开健康端口绕过检查。后续模块所需未确认配置仍按 U-034 先提交字段表，尚未配置的资源值不解释为零或无限制。
+
+### 9.16.2 M3-05 最低 Lua 配置（U-043）
+
+2026-10-21 项目所有者确认 U-043 建议方案 1（含长请求/Stream 按结束分钟计量）。主控和 Agent 使用唯一严格校验；保持 schema v1 的空包展开兼容，不提前交付 M3-09 管理接口。
+
+| 字段 | 类型与范围 | 默认值及空值语义 |
+| --- | --- | --- |
+| `nginx.lua_shared_dicts.cdn_metering` | 整数字节 1～256 MiB，1 MiB 的整数倍 | 33554432（32 MiB）；缺失继承/默认；0、false、空串、null 拒绝 |
+| `nginx.lua_shared_dicts.cdn_conn` | 同上 | 4194304（4 MiB）；同上 |
+| `error_pages` 中 §9.16 已列页面 | UTF-8 HTML，每页至多 262144 字节 | 缺失或空串回退内嵌默认；null、未知键、超长、非法 UTF-8 拒绝 |
+| 网站基础策略 `log_options.request_headers` / `response_headers` / `request_body` | 布尔值 | 缺失 false；false 关闭；null、数值、字符串拒绝 |
+| `log_options.request_body_limit_kib` | 整数 1～64，KiB | 缺失 4；0、false、空串、null 拒绝，即使记录开关关闭也校验 |
+
+`cdn_policy` 的 16 MiB 默认及范围沿用 §9.16.1。仅启用策略、计量、并发三类字典：HTTP 使用 `cdn_policy` / `cdn_metering` / `cdn_conn`，Stream 使用 `cdn_stream_policy` / `cdn_stream_metering` / `cdn_stream_conn` 独立区，分别取对应容量，默认两套共 104 MiB；不表示已经验证生产容量足够。其余 §10.6 字典留所属模块，不预分配或假称已防护。计量不因重载清空或强制驱逐；写失败明确报告，容量无法平滑调整时按应用失败/回退处理，不擅自停服重建。
+
+覆盖层级沿用 U-034/U-042。错误页某层空串表示明确使用内嵌默认，删除该层键才继承。HTML 只作页面内容，不能注入 Nginx/Lua 指令；动态值转义。无其他已定规则的停服/拉黑页面 403；400/403/502/504、域名未配置/访问节点 IP 的 404、连接数超限的 503 保持，WAF 拦截 403，挑战留 M7。日志开关即使开启也对敏感头/URL 参数及结构化体脱敏，体先脱敏再截断，不能安全解析则省略；关闭时不读取可选体。网站设置管理/持久化留 M6，错误页管理留 M3-09，M3-05 只建立基础契约及受控流量夹具，生产无网站仍真实空集合。
 
 ### 9.17 统计与日志
 
@@ -1202,10 +1219,12 @@ Agent 在注册和心跳时上报 `supported_schema_versions` 和能力列表（
 | `cdn_challenge` | 挑战状态、签名使用次数 |
 | `cdn_metering` | 按网站和分钟的计量计数 |
 | `cdn_events` | 待上报的封禁与记录事件队列 |
-| `cdn_conn` | 按用户套餐的连接数 |
+| `cdn_conn` | M3-05 资源活动数/并发峰值采样；后续按用户套餐的连接数约束 |
 | `cdn_l2_health` | L2 探测结果 |
 
-**Lua 模块**（`edge/lua/cdn/`）：`init.lua`（加载策略）、`router.lua`（按 Host 和 SNI 找网站）、`acl.lua`、`cc/`（`matcher.lua`、`filters/*.lua`、`challenge.lua`、`urlauth.lua`、`autoswitch.lua`）、`waf/`（`decode.lua`、`libinjection.lua`、`modules/*.lua`、`rules.lua`、`limits.lua`）、`ban.lua`、`metering.lua`、`logfmt.lua`、`l2.lua`、`pages.lua`、`geo.lua`、`fingerprint.lua`。
+U-043 的最低三类字典及 HTTP/Stream 独立命名、容量、失败处理见 §9.16.2；其余名称保留给所属模块。
+
+**Lua 模块**（`edge/lua/cdn/`）：`init.lua`（加载策略及 worker 定时器）、`policy.lua`（严格策略及不可变快照）、`error_page.lua`（错误页）、`router.lua`（按 Host 和 SNI 找网站）、`acl.lua`、`cc/`（`matcher.lua`、`filters/*.lua`、`challenge.lua`、`urlauth.lua`、`autoswitch.lua`）、`waf/`（`decode.lua`、`libinjection.lua`、`modules/*.lua`、`rules.lua`、`limits.lua`）、`ban.lua`、`metering.lua`、`logger.lua`、`redact.lua`、`l2.lua`、`pages.lua`、`geo.lua`、`fingerprint.lua`。
 
 **请求处理顺序**（`access_by_lua` 阶段，任一步拒绝即结束）：
 
@@ -1243,12 +1262,15 @@ Agent 在注册和心跳时上报 `supported_schema_versions` 和能力列表（
 ### 10.9 计量
 
 - `log_by_lua` 按 `site_id` 或 `stream_id` 加分钟累加：请求数、`body_bytes_sent`、`bytes_sent`、`request_length`、回源字节、缓存命中数、各类状态码数、拦截数；连接数峰值单独采样。
-- 停服页面、挑战页面、拦截响应只计入请求和拦截统计，不计入计费字节（R-PKG-08）。
+- U-043：`body_bytes_out` 是计费字节，正常 HTTP 取实际 `body_bytes_sent`，正常 Stream 取发送给客户端字节；停服/挑战/拦截/拒绝转发计费字节为 0。`bytes_out` / `bytes_in` / `origin_bytes` 仍保存实际传输及回源接收，日志 `body_bytes_sent` 保存实际响应体；拒绝响应仍计请求、拦截、对应 HTTP 状态。不能仅凭 4xx/5xx 排除计费，正常源站错误响应仍按响应体计费（R-PKG-08、R-STREAM-04）。
+- HTTP 每个完成请求计一次，Stream 每个完成 TCP 连接或 Nginx UDP 会话计一次，不按 UDP 数据报计数。请求/会话及字节按结束时刻 UTC 整分钟（跨月亦然），不拆分中途字节，长会话额度可见性延后；不宣称按实际发送分钟统计。
+- `peak_connections` 是每资源活动 HTTP 请求/Stream 会话的每秒采样峰值，多 worker 合计；HTTP/2 并发请求分别计，不等于物理 TCP 连接或不足一秒的瞬时峰值。Stream 不伪造 HTTP 状态/缓存命中。未知 Host/SNI 不归真实站点、不造计费资源，默认拒绝的可用 HTTP 记录仍写节点日志。
+- 分钟移交需防多 worker/分钟边界/重载竞态，不清空未移交数据。持久 spool、确认释放及可靠补报属于 M3-06；M3-05 仅基础计量契约。
 - Agent 每 60 秒读取已结束的分钟并上报；主控按主键覆盖写入（R-USE-01）。Agent 本地保留未确认的数据最多 24 小时，主控恢复后补报。
 
 ### 10.10 日志采集
 
-- OpenResty 用 `log_format ... escape=json` 写 JSON 行到 `/var/log/cdn-go/access.json`；字段见第 11.2 节。请求头、响应头、请求体是否记录，按网站设置决定。
+- OpenResty 用 `log_format ... escape=json` 写 JSON 行到 `/var/log/cdn-go/access.json`；字段见第 11.2 节。请求头、响应头、请求体是否记录，按网站设置决定。原始 JSON 行中的头对象先序列化为 `req_headers_json` / `resp_headers_json` 字符串，经 Nginx `escape=json` 写出；M3-10 Filebeat 再解码为 §11.2 的 `req_headers` / `resp_headers` flattened 字段，关闭时原始可选字段缺失。
 - Filebeat 读取后写入 ES 数据流 `cdn-access`、`cdn-stream-access`、`cdn-waf`；使用主控为该节点创建的 ES API Key，权限只有对这几个数据流的 `create_doc`。
 - 如果实测证明固定版本的 Filebeat 只有 `create_doc` 无法连接或写入（项目所有者 2026-10-03 确认的退路）：先只增加集群动作 `cluster:monitor/main`（读取版本信息）；ES 不接受这种写法，或者加上后 Filebeat 仍因缺少其他集群只读动作被拒绝时（U-007：9.5.4 还需要 `cluster:monitor/xpack/license/get`），改为增加集群权限 `monitor`，不逐个追加动作。除此之外不得增加任何索引读取、写入、管理或 `auto_configure` 权限；数据流、模板和 ILM 由主控预先创建。实际采用的权限和失败证据写入决策记录。
 - 节点删除或禁用完成时，主控吊销该 API Key；重新启用在全量配置同步后签发新 Key，再恢复 DNS，不复活旧 Key（R-NODE-02/03、U-033）。
@@ -1291,6 +1313,8 @@ M3 Q7（U-036，2026-10-21 项目所有者确认）：M3 只为必要数据流�
 | `cdn-stat-minute` | 主控（来自计量） | 90 天 |
 
 `cdn-access` 字段：`@timestamp`、`request_id`、`node_id`、`l2_node_id`、`site_id`、`user_id`、`user_package_id`、`host`、`scheme`、`server_port`、`method`、`uri`、`uri_path`、`args`、`http_version`、`status`、`body_bytes_sent`、`bytes_sent`、`request_length`、`request_time`、`upstream_addr`、`upstream_status`、`upstream_response_time`、`upstream_bytes_received`、`cache_status`、`client_ip`（ip 类型）、`country`、`province`、`city`、`isp`、`asn`、`tls_protocol`、`tls_cipher`、`tls_fingerprint`、`referer`、`user_agent`、`req_headers`（flattened，可选）、`resp_headers`（flattened，可选）、`req_body`（截断，可选）、`blocked_by`（`ACL`、`CC`、`WAF`、空）。
+
+U-043：可选头/体默认关闭、体默认 4 KiB（1～64），严格校验和脱敏见 §9.16.2；计费与原始日志字节区分见 §10.9。Stream 日志使用对应资源身份和实际协议/会话字节，不伪造 HTTP 字段。
 
 `cdn-waf` 字段：`@timestamp`、`request_id`、`node_id`、`site_id`、`user_id`、`host`、`uri`、`client_ip`、`action`、`module`、`library_id`、`rule_id`、`attack_type`、`location`、`snippet`、`country`、`asn`。
 
@@ -1616,7 +1640,7 @@ M0-11 分两步：M0-11A 只写脚本和准备文档；M0-11B 在项目所有者
 
 ### M3 节点、Agent 与配置发布
 
-执行计划：[docs/plans/M3.md](plans/M3.md)，已于 2026-10-21 获项目所有者确认，Q1～Q9 均采用建议方案 1（U-030～U-038），结论已同步本文对应章节。M0-11B、M3-01～M3-03 已完成并获项目所有者审查通过；本轮已先同步 U-042（最低配置子表及默认拒绝，§9.16.1）并完成 M3-04；只做当前任务及直接受影响链路验证，真实发布两次为 2.500 / 2.550 秒（含两秒合并），单独提交后停止等待审查，未实施 M3-05。U-039～U-041 均已确认方案 1，节点制品目录契约见 §14.5，注册主 IP 规则见 §10.3，配置版本保留见 §8.2/10.1/10.5。每次仅实施一个任务，完成并单独提交后停止等待审查；M3 的真实节点验收另按获批环境及范围执行。
+执行计划：[docs/plans/M3.md](plans/M3.md)，已于 2026-10-21 确认，Q1～Q9 / U-030～U-043 已按各条方案 1 同步。M0-11B、M3-01～M3-04 已完成并审查通过；本轮已先同步 U-043（§9.16.2 / §10.9）并完成 M3-05；本项及直接受影响链路定向验证通过，更新进度、单独提交后停止等待审查，不进入 M3-06。节点制品/主 IP/版本保留仍按 U-039～U-041。真实节点总体验收另按获批环境及范围执行。
 
 按序交付及验收边界（M3 Q8 / U-037，2026-10-21 项目所有者确认）：
 
@@ -1624,13 +1648,13 @@ M0-11 分两步：M0-11A 只写脚本和准备文档；M0-11B 在项目所有者
 - M3 实现通用节点选择/发布汇总算法、当前已有领域的真实数据接入和严格契约测试；没有网站时下发真实空集合，不添加生产演示网站。M4～M7 的线路、套餐、网站/证书/Stream、安全策略等接入真实数据和服务后，在所属里程碑补齐端到端及相应规则验收，明确此前仅验证契约的边界。
 - 节点生命周期有 DNS 引用但适配器不可用时阻塞；零引用路径也必须以真实引用检查为依据，不能用空成功适配器伪造服务商回读。M4 接入真实 DNS/监控后补齐生命周期衔接验证。
 - M3-01 只展示安装参数及安装链路未就绪状态，M3-10 完成后才启用可执行完整命令。M3 的真实网站流量验证使用受控测试夹具并如实说明，不冒充 M6 正式业务接入。
-- Q5 / U-034 的覆盖层级和字段表确认流程已批准；M3-04 最低配置子表已按 U-042 确认，见 §9.16.1。其他尚未列出的类型范围/默认值仍须在相应字段实施前另行确认，M3-09 完整 schema 表保留停点。
+- Q5 / U-034 的覆盖层级和字段表确认流程已批准；M3-04/05 最低子表已按 U-042/U-043 确认，见 §9.16.1/9.16.2。其他尚未列出的类型范围/默认值仍须在相应字段实施前另行确认，M3-09 完整 schema 表保留停点。
 
 - [x] M3-01 区域、节点、附加 IP、安装令牌数据与页面（第 9.2 节）。（2026-10-21 已完成，停止等待审查）
 - [x] M3-02 `agent/`：注册、心跳、长轮询任务、制品下载（第 10.3、10.4 节，R-AGENT-01 到 R-AGENT-03）。（2026-10-21 已完成，停止等待审查）
 - [x] M3-03 配置包构建与 outbox 合并、版本管理、发布状态（第 10.5 节，R-CFG-02 到 R-CFG-05）。（2026-10-21 已完成，停止等待审查）
 - [x] M3-04 Agent 渲染、测试、重载、自检、回退（R-AGENT-04）；默认拒绝 server（R-SITE-05）。（2026-10-21 已完成，定向验证后停止等待审查；[记录](validation/M3-04.md)）
-- [ ] M3-05 OpenResty 基础 Lua：策略加载、路由、错误页、计量、结构化日志。
+- [x] M3-05 OpenResty 基础 Lua：策略加载、路由、错误页、计量、结构化日志。（2026-10-21 已完成，定向验证后停止等待审查；[记录](validation/M3-05.md)）
 - [ ] M3-06 计量上报与 `cdn_usage_minute` 写入（R-USE-01）；节点监控数据写入 ES。
 - [ ] M3-07 节点启用、禁用、删除、替换、初始化流程（R-NODE-01 到 R-NODE-06）；节点数量上限（R-LIC-06）；ES API Key 管理。
 - [ ] M3-08 节点 Agent 升级分批（R-NODE-07）；Edge 管理升级明确未支持，后续开放另行确认（U-035）。
@@ -1846,6 +1870,7 @@ M3 执行计划于 2026-10-21 获项目所有者确认，Q1～Q9 均采用建议
 | M3 Q3 / U-032 | 心跳十五秒不变，长轮询携带期望配置版本并即时唤醒；十秒验收含两秒合并和应用回报 | §10.4/10.5、§16 M3 |
 | M3 Q4 / U-033 | 安装意图不占名额，注册创建计数节点；删除完成软删释放名额、保留历史；替换不超额，启用发新 ES Key 后恢复 DNS | §8.2、§9.2、§10.3/10.10、R-LIC-06 |
 | M3 Q5 / U-034 | 资源只做全局/区域覆盖；Nginx/错误页做三级；未定 schema 类型范围/默认值先提交字段表另行确认 | §8.12、§9.16、§16 M3-09 |
+| M3-05 / U-043 | 共享字典、错误页、日志最低子表及计费/实际字节分离；请求及 Stream 会话按结束分钟计量、每秒并发采样已确认 | §8.13、§9.16.2、§10.6/10.9、§11.2 |
 | M3-04 / U-042 | 最低 worker/日志/策略字典字段范围、默认值及继承已确认；空节点 80/443，HTTP 404，HTTPS 拒绝未知/缺失 SNI，禁止 Host/SNI 跨网站路由 | §9.16.1、§10.5、§16 M3-04 |
 | M3 Q6 / U-035 | 固定目标集及 20% 向上取整/最多二十台批次；五分钟健康超时与健康后五分钟观察分开，离线/失败阻断；M3 先交付 Agent 升级 | R-NODE-07、§10.4、§15.4、§16 M3-08 |
 | M3 Q7 / U-036 | M3 初始化必要数据流及无删除阶段 ILM，不回填保留初值、不自动删除；M8 再接实际保留设置与删除阶段 | §8.1、§11.2 |

@@ -1,7 +1,7 @@
 std = "luajit"
 max_line_length = 120
 files["lua/cdn/fingerprint.lua"] = { globals = { "ngx" } }
--- M3-04: OpenResty provides the documented request/shared-dict APIs.
+-- M3-04/05: OpenResty provides the documented request/shared-dict APIs.
 files["lua/cdn/policy.lua"] = { read_globals = { "ngx" } }
 files["lua/cdn/router.lua"] = { globals = { "ngx" } }
 files["test/unit/**/*.lua"] = { std = "luajit+busted" }
@@ -13,4 +13,8 @@ for _, filename in ipairs({ "normal", "sqli", "xss" }) do
         read_globals = { "wrk", "bench_thread_id" },
         globals = { "setup", "init", "request", "response", "done", "bench_responses", "bench_unexpected" },
     }
+end
+
+for _, module in ipairs({ "init", "error_page", "metering", "logger", "redact" }) do
+    files["lua/cdn/" .. module .. ".lua"] = { globals = { "ngx" } }
 end

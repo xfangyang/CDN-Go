@@ -31,12 +31,34 @@ func sectionDigests(b Bundle) (map[string]string, error) {
 	return result, nil
 }
 
+// Only the newly typed nested Nginx dictionary object needs normalization here.
+// Keep opaque future domains closed; do not reinterpret arbitrary policy JSON. / U-043。
+func canonicalNginx(b Bundle) (Bundle, error) {
+	if raw, ok := b.Nginx["lua_shared_dicts"]; ok {
+		var values map[string]json.RawMessage
+		if err := json.Unmarshal(raw, &values); err != nil {
+			return b, ErrInvalid
+		}
+		normalized, err := json.Marshal(values)
+		if err != nil {
+			return b, err
+		}
+		b.Nginx = maps.Clone(b.Nginx)
+		b.Nginx["lua_shared_dicts"] = normalized
+	}
+	return b, nil
+}
+
 // Encode is deterministic: fixed struct ordering, sorted map keys, zero gzip timestamp and no host file name.
 func Encode(b Bundle) ([]byte, error) {
 	if e := b.Validate(); e != nil {
 		return nil, e
 	}
 	var e error
+	b, e = canonicalNginx(b)
+	if e != nil {
+		return nil, e
+	}
 	b.Digests, e = sectionDigests(b)
 	if e != nil {
 		return nil, e
@@ -85,7 +107,11 @@ func Decode(compressed []byte) (b Bundle, err error) {
 	if d.Decode(&b) != nil || b.Validate() != nil {
 		return Bundle{}, ErrInvalid
 	}
-	canonical, e := json.Marshal(b)
+	normalized, e := canonicalNginx(b)
+	if e != nil {
+		return b, ErrInvalid
+	}
+	canonical, e := json.Marshal(normalized)
 	if e != nil || !bytes.Equal(canonical, raw) {
 		return Bundle{}, ErrInvalid
 	}

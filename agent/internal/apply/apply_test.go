@@ -24,6 +24,7 @@ type testSource struct {
 	posts         []*pb.ConfigResultRequest
 	postError     error
 	downloadError error
+	nginx         map[string]json.RawMessage
 	alter         func([]byte, *configbundle.Metadata)
 }
 
@@ -33,6 +34,9 @@ func (s *testSource) Config(_ context.Context, v uint64, _ ed25519.PublicKey) ([
 	}
 	b := configbundle.Empty(configbundle.Node{ID: "1", Type: "L1", AreaID: "1", Name: "TEST ONLY M304", IPs: []string{"192.0.2.40"}}, configbundle.Keys{Day: "2026-10-21", Current: base64.RawURLEncoding.EncodeToString(bytes.Repeat([]byte{0x54}, 32))})
 	b.Nginx = map[string]json.RawMessage{"worker_processes": json.RawMessage(`1`)}
+	for key, value := range s.nginx {
+		b.Nginx[key] = value
+	}
 	wire, err := configbundle.Encode(b)
 	if err != nil {
 		return nil, configbundle.Metadata{}, err
@@ -290,5 +294,22 @@ func TestM304EmptySyntaxTestPIDAndOwnershipGuards(t *testing.T) {
 	}
 	if parentPID([]byte("Name:\tnginx\nPPid:\t1\n")) != 1 || parentPID(nil) != 0 {
 		t.Fatal("parent process identity differs")
+	}
+}
+
+// U-043: native nginx may silently recreate resized zones. Agent must preserve uncollected minutes.
+func TestM305LiveZoneResizeRejectedBeforeReload(t *testing.T) {
+	for _, name := range []string{"cdn_policy", "cdn_metering", "cdn_conn"} {
+		t.Run(name, func(t *testing.T) {
+			e, s, r := newEngine(t)
+			must(t, e.Apply(t.Context(), 1))
+			before := r.reloads
+			s.nginx = map[string]json.RawMessage{"lua_shared_dicts": json.RawMessage(`{"` + name + `":1048576}`)}
+			err := e.Apply(t.Context(), 2)
+			var failure *Failure
+			if !errors.As(err, &failure) || failure.Code != "CONFIG_SHARED_MEMORY_RESIZE_REQUIRES_RESTART" || e.Current() != 1 || r.reloads != before {
+				t.Fatal("live zone state was exposed to resize", err, e.Current(), r.reloads)
+			}
+		})
 	}
 }
