@@ -1,0 +1,70 @@
+./scripts/install-golangci-lint.sh
+golangci-lint has version 2.14.0 built with go1.27.0 from 114493f9 on 2026-09-24T11:07:15Z (verified installation; skipping)
+./scripts/install-generation-tools.sh
+protoc 33.2 already installed; skipping.
+gow v1.0.2-0.20260831125122-5bb4931991b2 already installed; skipping.
+buf v1.72.0 already installed; skipping.
+ent v0.14.6 already installed; skipping.
+protoc-gen-go v1.36.11 already installed; skipping.
+protoc-gen-go-grpc v1.6.2 already installed; skipping.
+protoc-gen-go-http v2.0.0-20251205160234-b9fab9a5a5ab already installed; skipping.
+protoc-gen-go-errors v2.0.0-20251205160234-b9fab9a5a5ab already installed; skipping.
+protoc-gen-validate v1.3.3 already installed; skipping.
+protoc-gen-go-redact v0.0.0-20260831125122-5bb4931991b2 already installed; skipping.
+protoc-gen-openapi v0.7.1 already installed; skipping.
+TypeScript generator v0.0.0-20260930120145-e3d2a3635e9c already installed; skipping.
+Generation tools are available in /Users/ifangyang/develop/CDN-Go/bin
+./scripts/check.sh
+
++ ./scripts/check-versions.sh
+Host Go/Node/pnpm/protoc/Buf/golangci-lint versions and Python minimum: PASS
+Installed generator package/version identities: PASS
+M0-12: 123 locked inputs/inventories consistent; no network or lock mutation.
+
++ python3 -m unittest discover -s scripts/tests -v
+test_m208_dynamic_ports_keep_credentials_database_and_other_listeners (test_e2e_reuse.RetainedDatabaseTests.test_m208_dynamic_ports_keep_credentials_database_and_other_listeners) ... ok
+test_m208_license_database_and_external_destination_rejection (test_e2e_reuse.RetainedDatabaseTests.test_m208_license_database_and_external_destination_rejection) ... ok
+test_invalid_service_is_rejected_without_docker (test_migrations.MigrationSelectionTests.test_invalid_service_is_rejected_without_docker) ... ok
+test_m012_changed_or_missing_input_fails (test_versions.VersionLocks.test_m012_changed_or_missing_input_fails) ... ok
+test_m012_fixture_must_equal_reviewed_version_and_digest (test_versions.VersionLocks.test_m012_fixture_must_equal_reviewed_version_and_digest) ... ok
+test_m012_floating_or_incomplete_image_fails (test_versions.VersionLocks.test_m012_floating_or_incomplete_image_fails) ... ok
+test_m012_legacy_installation_cannot_run_floating_installers (test_versions.VersionLocks.test_m012_legacy_installation_cannot_run_floating_installers) ... ok
+test_m012_wrong_cached_ryuk_digest_fails (test_versions.VersionLocks.test_m012_wrong_cached_ryuk_digest_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.242s
+
+OK
+
++ python3 scripts/check-test-images.py
+Testcontainers Ryuk 0.14.0 image digest: PASS
+
++ ./scripts/check-license-install.sh --fixtures
+test_M109_actual_native_package_branches_are_offline_and_exact (test_install.InstallTests.test_M109_actual_native_package_branches_are_offline_and_exact) ... ok
+test_M109_architecture_and_locked_dependencies (test_install.InstallTests.test_M109_architecture_and_locked_dependencies) ... ok
+test_M109_child_failures_preserve_cause_without_disclosing_output (test_install.InstallTests.test_M109_child_failures_preserve_cause_without_disclosing_output) ... ok
+test_M109_copy_size_is_bounded_while_reading (test_install.InstallTests.test_M109_copy_size_is_bounded_while_reading) ... ok
+test_M109_currently_valid_certificate_has_no_invented_minimum_lifetime (test_install.InstallTests.test_M109_currently_valid_certificate_has_no_invented_minimum_lifetime) ... ok
+test_M109_debian_metadata_order_and_vendor_version_suffix (test_install.InstallTests.test_M109_debian_metadata_order_and_vendor_version_suffix) ... ok
+test_M109_incorrect_native_identity_stops_before_package_install (test_install.InstallTests.test_M109_incorrect_native_identity_stops_before_package_install) ... ok
+test_M109_master_and_other_root_installations_refused (test_install.InstallTests.test_M109_master_and_other_root_installations_refused) ... ok
+test_M109_migration_failure_and_interruption_preserve_data_stop_services (test_install.InstallTests.test_M109_migration_failure_and_interruption_preserve_data_stop_services) ... ok
+test_M109_plaintext_url_and_tls_mismatch_denied (test_install.InstallTests.test_M109_plaintext_url_and_tls_mismatch_denied) ... ok
+test_M109_signature_and_checksum_fail_before_mutation (test_install.InstallTests.test_M109_signature_and_checksum_fail_before_mutation) ... ok
+test_M109_six_systems_layout_units_secrets_and_repeat_refusal (test_install.InstallTests.test_M109_six_systems_layout_units_secrets_and_repeat_refusal) ... ok
+test_M109_system_detection_and_root_safety (test_install.InstallTests.test_M109_system_detection_and_root_safety) ... ok
+test_M109_tar_traversal_and_symlink_denied (test_install.InstallTests.test_M109_tar_traversal_and_symlink_denied) ... ok
+test_M109_trial_packager_roundtrip_and_no_private_material (test_install.InstallTests.test_M109_trial_packager_roundtrip_and_no_private_material) ... ok
+test_M109_trust_anchor_pinning (test_install.InstallTests.test_M109_trust_anchor_pinning) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 2.662s
+
+OK
+M1-09 fixtures: passed. 六系统真实 systemd VM 安装：未运行，M9 发行门禁。
+
++ make build
+./scripts/build.sh
+open /Users/ifangyang/Library/Caches/go-build/ce/ce2507fd09ae8288e6f7af84b56d9c49042e5db6127c4f3684eefa93b9df6407-d: operation not permitted
+make[1]: *** [build] Error 1
+make: *** [check] Error 2

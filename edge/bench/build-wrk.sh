@@ -19,5 +19,16 @@ for value in "$3" "$4"; do
 done
 [ -f "$3" ] || exit 2
 [ -d "$4" ] && [ -z "$(ls -A "$4")" ] || { printf 'Output directory must exist and be empty.\n' >&2; exit 2; }
+python3 - "$bench_dir" <<'PY'
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+bench = Path(sys.argv[1])
+helper = json.loads((bench / 'versions.lock').read_text())['wrk']['bytecode_build']
+if hashlib.sha256((bench / helper['helper']).read_bytes()).hexdigest() != helper['sha256']:
+    raise SystemExit('Bytecode build helper SHA256 mismatch; stopped before Docker')
+PY
 docker run --rm --platform linux/amd64 --entrypoint sh \
   -v "$bench_dir:/bench:ro" -v "$3:/wrk.tar.gz:ro" -v "$4:/out" "$2" /bench/build-wrk-container.sh

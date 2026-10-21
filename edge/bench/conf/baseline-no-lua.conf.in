@@ -1,5 +1,6 @@
 # M0-11B / 17.3: this must use the separate binary built without Lua modules.
 # CC worker count/affinity must be explicitly approved for both same-host baselines.
+user nobody nogroup;
 worker_processes @CC_WORKERS@;
 worker_cpu_affinity @CC_AFFINITY@;
 pid @OUTPUT@/nginx.pid;

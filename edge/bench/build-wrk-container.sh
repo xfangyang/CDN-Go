@@ -23,6 +23,11 @@ with tarfile.open('/wrk.tar.gz') as archive:
     archive.extractall('.')
 PY
 cd wrk-4.1.0
+# Build the unchanged target dependencies first. The helper only corrects the
+# build VM's MAP_32BIT handling while this same LuaJIT emits bytecode.o.
+make -j2 VER=4.1.0 obj/lib/libluajit-5.1.a obj/lib/libssl.a
+gcc -O2 -Wall -Wextra -Werror -fPIC -shared /bench/bytecode-mmap32.c -ldl -o /build/bytecode-mmap32.so
+LD_PRELOAD=/build/bytecode-mmap32.so obj/bin/luajit -b "$PWD/src/wrk.lua" "$PWD/obj/bytecode.o"
 make -j2 VER=4.1.0
 # wrk 4.1.0 prints the version, then exits 1 because no target URL is given.
 # Supplying a URL to get exit 0 would start traffic and is forbidden in a build step.
@@ -34,8 +39,12 @@ cp wrk LICENSE NOTICE /out/
 cp obj/LuaJIT-2.1.0-beta3/COPYRIGHT /out/LuaJIT-COPYRIGHT
 cp obj/openssl-1.1.0g/LICENSE /out/OpenSSL-LICENSE
 cp /bench/versions.lock /out/
+cp /bench/bytecode-mmap32.c /out/
+printf '%s\n' 'Build only: LD_PRELOAD=/build/bytecode-mmap32.so obj/bin/luajit -b src/wrk.lua obj/bytecode.o' \
+  'No wrk/LuaJIT target source, target compile flags or target library versions changed.' \
+  'The helper is not linked or preloaded when executing the delivered wrk.' > /out/bytecode-build.txt
 rpm -qa --qf '%{NAME}-%{EPOCHNUM}:%{VERSION}-%{RELEASE}.%{ARCH}\n' | sort > /out/build-rpms.txt
 readelf -d wrk > /out/dynamic.txt
 cd /out
-sha256sum wrk wrk-version.txt versions.lock LICENSE NOTICE LuaJIT-COPYRIGHT OpenSSL-LICENSE build-rpms.txt dynamic.txt > SHA256SUMS
+sha256sum wrk wrk-version.txt versions.lock LICENSE NOTICE LuaJIT-COPYRIGHT OpenSSL-LICENSE build-rpms.txt dynamic.txt bytecode-mmap32.c bytecode-build.txt > SHA256SUMS
 printf 'wrk candidate built; no benchmark has run.\n'

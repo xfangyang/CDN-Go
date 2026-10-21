@@ -1,4 +1,5 @@
 # M0-11B/M7 / 17.3: small origin response; shared counter instead of access logs.
+user nobody nogroup;
 worker_processes 12;
 pid @OUTPUT@/nginx.pid;
 error_log @OUTPUT@/error.log warn;

@@ -1,0 +1,1046 @@
+./scripts/install-golangci-lint.sh
+golangci-lint has version 2.14.0 built with go1.27.0 from 114493f9 on 2026-09-24T11:07:15Z (verified installation; skipping)
+./scripts/install-generation-tools.sh
+protoc 33.2 already installed; skipping.
+gow v1.0.2-0.20260831125122-5bb4931991b2 already installed; skipping.
+buf v1.72.0 already installed; skipping.
+ent v0.14.6 already installed; skipping.
+protoc-gen-go v1.36.11 already installed; skipping.
+protoc-gen-go-grpc v1.6.2 already installed; skipping.
+protoc-gen-go-http v2.0.0-20251205160234-b9fab9a5a5ab already installed; skipping.
+protoc-gen-go-errors v2.0.0-20251205160234-b9fab9a5a5ab already installed; skipping.
+protoc-gen-validate v1.3.3 already installed; skipping.
+protoc-gen-go-redact v0.0.0-20260831125122-5bb4931991b2 already installed; skipping.
+protoc-gen-openapi v0.7.1 already installed; skipping.
+TypeScript generator v0.0.0-20260930120145-e3d2a3635e9c already installed; skipping.
+TypeScript JSON adapter matches sources; skipping.
+Generation tools are available in /Users/ifangyang/develop/CDN-Go/bin
+./scripts/check.sh
+
++ ./scripts/check-versions.sh
+Host Go/Node/pnpm/protoc/Buf/golangci-lint versions and Python minimum: PASS
+Installed generator package/version identities: PASS
+M0-12: 123 locked inputs/inventories consistent; no network or lock mutation.
+
++ python3 -m unittest discover -s scripts/tests -v
+test_m208_dynamic_ports_keep_credentials_database_and_other_listeners (test_e2e_reuse.RetainedDatabaseTests.test_m208_dynamic_ports_keep_credentials_database_and_other_listeners) ... ok
+test_m208_license_database_and_external_destination_rejection (test_e2e_reuse.RetainedDatabaseTests.test_m208_license_database_and_external_destination_rejection) ... ok
+test_invalid_service_is_rejected_without_docker (test_migrations.MigrationSelectionTests.test_invalid_service_is_rejected_without_docker) ... ok
+test_m012_changed_or_missing_input_fails (test_versions.VersionLocks.test_m012_changed_or_missing_input_fails) ... ok
+test_m012_fixture_must_equal_reviewed_version_and_digest (test_versions.VersionLocks.test_m012_fixture_must_equal_reviewed_version_and_digest) ... ok
+test_m012_floating_or_incomplete_image_fails (test_versions.VersionLocks.test_m012_floating_or_incomplete_image_fails) ... ok
+test_m012_legacy_installation_cannot_run_floating_installers (test_versions.VersionLocks.test_m012_legacy_installation_cannot_run_floating_installers) ... ok
+test_m012_wrong_cached_ryuk_digest_fails (test_versions.VersionLocks.test_m012_wrong_cached_ryuk_digest_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.619s
+
+OK
+
++ python3 scripts/check-test-images.py
+Testcontainers Ryuk 0.14.0 image digest: PASS
+
++ ./scripts/check-license-install.sh --fixtures
+test_M109_actual_native_package_branches_are_offline_and_exact (test_install.InstallTests.test_M109_actual_native_package_branches_are_offline_and_exact) ... ok
+test_M109_architecture_and_locked_dependencies (test_install.InstallTests.test_M109_architecture_and_locked_dependencies) ... ok
+test_M109_child_failures_preserve_cause_without_disclosing_output (test_install.InstallTests.test_M109_child_failures_preserve_cause_without_disclosing_output) ... ok
+test_M109_copy_size_is_bounded_while_reading (test_install.InstallTests.test_M109_copy_size_is_bounded_while_reading) ... ok
+test_M109_currently_valid_certificate_has_no_invented_minimum_lifetime (test_install.InstallTests.test_M109_currently_valid_certificate_has_no_invented_minimum_lifetime) ... ok
+test_M109_debian_metadata_order_and_vendor_version_suffix (test_install.InstallTests.test_M109_debian_metadata_order_and_vendor_version_suffix) ... ok
+test_M109_incorrect_native_identity_stops_before_package_install (test_install.InstallTests.test_M109_incorrect_native_identity_stops_before_package_install) ... ok
+test_M109_master_and_other_root_installations_refused (test_install.InstallTests.test_M109_master_and_other_root_installations_refused) ... ok
+test_M109_migration_failure_and_interruption_preserve_data_stop_services (test_install.InstallTests.test_M109_migration_failure_and_interruption_preserve_data_stop_services) ... ok
+test_M109_plaintext_url_and_tls_mismatch_denied (test_install.InstallTests.test_M109_plaintext_url_and_tls_mismatch_denied) ... ok
+test_M109_signature_and_checksum_fail_before_mutation (test_install.InstallTests.test_M109_signature_and_checksum_fail_before_mutation) ... ok
+test_M109_six_systems_layout_units_secrets_and_repeat_refusal (test_install.InstallTests.test_M109_six_systems_layout_units_secrets_and_repeat_refusal) ... ok
+test_M109_system_detection_and_root_safety (test_install.InstallTests.test_M109_system_detection_and_root_safety) ... ok
+test_M109_tar_traversal_and_symlink_denied (test_install.InstallTests.test_M109_tar_traversal_and_symlink_denied) ... ok
+test_M109_trial_packager_roundtrip_and_no_private_material (test_install.InstallTests.test_M109_trial_packager_roundtrip_and_no_private_material) ... ok
+test_M109_trust_anchor_pinning (test_install.InstallTests.test_M109_trust_anchor_pinning) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 2.502s
+
+OK
+M1-09 fixtures: passed. 六系统真实 systemd VM 安装：未运行，M9 发行门禁。
+
++ make build
+./scripts/build.sh
+$ cross-env NODE_OPTIONS=--max-old-space-size=8192 turbo build
+• turbo 2.10.12
+
+   • Packages in scope: @cdn/api, @cdn/license, @cdn/user, @vben-core/composables, @vben-core/design, @vben-core/form-ui, @vben-core/icons, @vben-core/layout-ui, @vben-core/menu-ui, @vben-core/popup-ui, @vben-core/preferences, @vben-core/shadcn-ui, @vben-core/shared, @vben-core/tabs-ui, @vben-core/typings, @vben/access, @vben/commitlint-config, @vben/common-ui, @vben/constants, @vben/eslint-config, @vben/hooks, @vben/icons, @vben/layouts, @vben/locales, @vben/node-utils, @vben/plugins, @vben/preferences, @vben/prettier-config, @vben/request, @vben/stores, @vben/stylelint-config, @vben/styles, @vben/tailwind-config, @vben/tsconfig, @vben/turbo-run, @vben/types, @vben/utils, @vben/vite-config, @vben/vsh, @vben/web-antd
+   • Running build in 40 packages
+   • Remote caching disabled
+
+@vben-core/design:build: cache hit, replaying logs d6601effaf1a9103
+@vben-core/icons:build: cache hit, replaying logs bc4ac139a83e5d78
+@vben-core/typings:build: cache hit, replaying logs 6c5cddc3a3a6ed7e
+@vben-core/shared:build: cache hit, replaying logs 453147588da5251c
+@vben-core/shared:build: (node:52734) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/shared:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/shared:build: [2m$ pnpm unbuild[22m
+@vben-core/shared:build: (node:52808) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/shared:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/shared:build: (node:52836) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/shared:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/shared:build: ℹ Building shared
+@vben-core/shared:build: ℹ Cleaning dist directory: ./dist
+@vben-core/shared:build: ✔ Build succeeded for shared
+@vben-core/shared:build:   dist/store.mjs (total size: 37 B, chunk size: 37 B, exports: *@tanstack/vue-store)
+@vben-core/shared:build:
+@vben-core/shared:build:   dist/cache/index.mjs (total size: 2.47 kB, chunk size: 2.47 kB, exports: StorageManager)
+@vben-core/shared:build:
+@vben-core/shared:build:   dist/global-state.mjs (total size: 473 B, chunk size: 473 B, exports: globalShareState)
+@vben-core/shared:build:
+@vben-core/shared:build:   dist/constants/index.mjs (total size: 1.04 kB, chunk size: 1.04 kB, exports: CSS_VARIABLE_LAYOUT_CONTENT_HEIGHT, CSS_VARIABLE_LAYOUT_CONTENT_WIDTH, CSS_VARIABLE_LAYOUT_FOOTER_HEIGHT, CSS_VARIABLE_LAYOUT_HEADER_HEIGHT, DEFAULT_NAMESPACE, ELEMENT_ID_MAIN_CONTENT, VBEN_ANT_PREVIEW_URL, VBEN_DOC_URL, VBEN_ELE_PREVIEW_URL, VBEN_GITHUB_URL, VBEN_LOGO_URL, VBEN_NAIVE_PREVIEW_URL, VBEN_PREVIEW_URL)
+@vben-core/shared:build:
+@vben-core/shared:build:   dist/color/index.mjs (total size: 1.9 kB, chunk size: 1.9 kB, exports: TinyColor, convertToHsl, convertToHslCssVar, convertToRgb, generatorColorVariables, isDarkColor, isLightColor, isValidColor)
+@vben-core/shared:build:
+@vben-core/shared:build:   dist/utils/index.mjs (total size: 15.4 kB, chunk size: 15.4 kB, exports: StateHandler, arraysEqual, bindMethods, capitalizeFirstLetter, cloneDeep, cn, createMerge, dateInputToUTC, dateUtil, deploymentNow, diff, downloadFileFromBase64, downloadFileFromBlob, downloadFileFromBlobPart, downloadFileFromImageUrl, downloadFileFromUrl, filterTree, formatDate, formatDateTime, get, getElementVisibleRect, getFirstNonNullOrUndefined, getNestedValue, getScrollbarWidth, isBoolean, isDate, isDayjsObject, isEmpty, isEqual, isFunction, isHttpUrl, isMacOs, isNumber, isObject, isString, isUndefined, isWindow, isWindowsOs, kebabToCamelCase, mapTree, merge, mergeWithArrayOverride, needsScrollbar, openRouteInNewWindow, openWindow, setDisplayTimeZone, startProgress, stopProgress, to, toCamelCase, toLowerCaseFirstLetter, traverseTreeValues, triggerDownload, triggerWindowResize, uniqueByField, updateCSSVariables, urlToBase64)
+@vben-core/shared:build:
+@vben-core/shared:build: Σ Total dist size (byte size): 38.9 kB
+@vben-core/shared:build:
+@vben-core/icons:build: (node:52735) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/icons:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/typings:build: (node:52737) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/typings:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/typings:build: [2m$ pnpm unbuild[22m
+@vben-core/icons:build: [2m$ pnpm unbuild[22m
+@vben-core/icons:build: (node:52761) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/icons:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/icons:build: (node:52834) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/icons:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/icons:build: ℹ Building icons
+@vben-core/icons:build: ℹ Cleaning dist directory: ./dist
+@vben-core/icons:build: ✔ Build succeeded for icons
+@vben-core/typings:build: (node:52811) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/design:build: (node:52736) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/design:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/design:build: [2m$ pnpm vite build[22m
+@vben-core/icons:build:   dist/index.mjs (total size: 1.02 kB, chunk size: 1.02 kB, exports: ArrowDown, ArrowLeft, ArrowLeftToLine, ArrowRightLeft, ArrowRightToLine, ArrowUp, ArrowUpToLine, Bell, BookOpenText, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, CircleHelp, Copy, CornerDownLeft, Ellipsis, Expand, ExternalLink, Eye, EyeOff, FoldHorizontal, Fullscreen, Grip, GripVertical, IconDefault, IconifyIcon, Info, InspectionPanel, Languages, LoaderCircle, LockKeyhole, LogOut, MailCheck, Maximize, Menu, Minimize, Minimize2, MoonStar, Palette, PanelLeft, PanelRight, Pin, PinOff, RotateCw, Search, SearchX, Settings, Shrink, Sun, SunMoon, SwatchBook, UserRoundPen, X, addCollection, addIcon, createIconifyIcon, listIcons)
+@vben-core/icons:build:
+@vben-core/icons:build: Σ Total dist size (byte size): 3.37 kB
+@vben-core/typings:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/typings:build: (node:52838) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/design:build: (node:52830) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/design:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/design:build: (node:52832) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/icons:build:
+@vben-core/typings:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/typings:build: ℹ Building typings
+@vben-core/design:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/design:build: vite v6.4.3 building for production...
+@vben-core/design:build: transforming...
+@vben-core/design:build: ✓ 8 modules transformed.
+@vben-core/design:build: rendering chunks...
+@vben-core/design:build: dist/design.css  22.48 kB
+@vben-core/design:build: dist/index.mjs    0.00 kB
+@vben-core/design:build: ✓ built in 32ms
+@vben-core/typings:build: ℹ Cleaning dist directory: ./dist
+@vben-core/typings:build: Generated an empty chunk: "index".
+@vben-core/typings:build: ✔ Build succeeded for typings
+@vben-core/typings:build:   dist/index.mjs (total size: 1 B, chunk size: 1 B)
+@vben-core/typings:build:
+@vben-core/typings:build: Σ Total dist size (byte size): 17.3 kB
+@vben-core/typings:build:
+@vben-core/composables:build: cache hit, replaying logs fa7573130571ca35
+@vben-core/composables:build: (node:52870) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/composables:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/composables:build: [2m$ pnpm unbuild[22m
+@vben-core/composables:build: (node:52897) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/composables:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/composables:build: (node:52904) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/composables:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/composables:build: ℹ Building composables
+@vben-core/composables:build: ℹ Cleaning dist directory: ./dist
+@vben-core/composables:build: ✔ Build succeeded for composables
+@vben-core/composables:build:   dist/index.mjs (total size: 8.66 kB, chunk size: 8.66 kB, exports: SCROLL_FIXED_CLASS, useEmitAsProps, useForwardExpose, useForwardPriorityValues, useForwardProps, useForwardPropsEmits, useIsMobile, useLayoutContentStyle, useLayoutFooterStyle, useLayoutHeaderStyle, useNamespace, usePriorityValue, usePriorityValues, useScrollLock, useSimpleLocale, useSortable)
+@vben-core/composables:build:
+@vben-core/composables:build: Σ Total dist size (byte size): 15.6 kB
+@vben-core/composables:build:
+@vben-core/layout-ui:build: cache hit, replaying logs ce2425a7670dccee
+@vben-core/form-ui:build: cache hit, replaying logs 3efcb1c7278a5a23
+@vben-core/layout-ui:build: (node:52920) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/layout-ui:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/layout-ui:build: [2m$ pnpm unbuild[22m
+@vben-core/layout-ui:build: (node:52988) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/layout-ui:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/layout-ui:build: (node:53040) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/layout-ui:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/layout-ui:build: ℹ Building layout-ui
+@vben-core/layout-ui:build: ℹ Cleaning dist directory: ./dist
+@vben-core/layout-ui:build: ✔ Build succeeded for layout-ui
+@vben-core/layout-ui:build:   dist (total size: 27.4 kB)
+@vben-core/layout-ui:build:   └─ dist/components/layout-content.vue (1.45 kB)
+@vben-core/layout-ui:build:   └─ dist/vben-layout.vue (14.9 kB)
+@vben-core/layout-ui:build:   └─ dist/components/layout-footer.vue (802 B)
+@vben-core/layout-ui:build:   └─ dist/components/layout-header.vue (1.36 kB)
+@vben-core/layout-ui:build:   └─ dist/components/layout-sidebar.vue (7.21 kB)
+@vben-core/layout-ui:build:   └─ dist/components/layout-tabbar.vue (514 B)
+@vben-core/layout-ui:build:   └─ dist/components/widgets/sidebar-collapse-button.vue (555 B)
+@vben-core/layout-ui:build:   └─ dist/components/widgets/sidebar-fixed-button.vue (568 B)
+@vben-core/layout-ui:build:   dist (total size: 5.34 kB)
+@vben-core/layout-ui:build:   └─ dist/vben-layout.mjs
+@vben-core/layout-ui:build:   └─ dist/index.d.ts (100 B)
+@vben-core/layout-ui:build:   └─ dist/hooks/use-layout.d.ts (450 B)
+@vben-core/layout-ui:build:   └─ dist/vben-layout.d.ts (3.18 kB)
+@vben-core/layout-ui:build:   └─ dist/hooks/use-layout.mjs (600 B)
+@vben-core/layout-ui:build:   └─ dist/components/widgets/index.d.ts (158 B)
+@vben-core/layout-ui:build:   └─ dist/components/index.d.ts (319 B)
+@vben-core/layout-ui:build:   └─ dist/components/widgets/index.mjs (158 B)
+@vben-core/layout-ui:build:   └─ dist/index.mjs (64 B)
+@vben-core/layout-ui:build:   └─ dist/components/index.mjs (319 B)
+@vben-core/layout-ui:build: Σ Total dist size (byte size): 32.7 kB
+@vben-core/layout-ui:build:
+@vben-core/form-ui:build: (node:52921) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/form-ui:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/form-ui:build: [2m$ pnpm unbuild[22m
+@vben-core/form-ui:build: (node:53038) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/form-ui:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/form-ui:build: (node:53049) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/form-ui:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/form-ui:build: ℹ Building form-ui
+@vben-core/form-ui:build: ℹ Cleaning dist directory: ./dist
+@vben-core/form-ui:build: ✔ Build succeeded for form-ui
+@vben-core/form-ui:build:   dist (total size: 23.7 kB)
+@vben-core/form-ui:build:   └─ dist/components/form-actions.vue (4.79 kB)
+@vben-core/form-ui:build:   └─ dist/vben-form.vue (1.97 kB)
+@vben-core/form-ui:build:   └─ dist/vben-use-form.vue (3.29 kB)
+@vben-core/form-ui:build:   └─ dist/form-render/form-field.vue (8.65 kB)
+@vben-core/form-ui:build:   └─ dist/form-render/form.vue (4.45 kB)
+@vben-core/form-ui:build:   └─ dist/form-render/form-label.vue (553 B)
+@vben-core/form-ui:build:   dist (total size: 44.1 kB)
+@vben-core/form-ui:build:   └─ dist/types.mjs
+@vben-core/form-ui:build:   └─ dist/config.mjs (1.65 kB)
+@vben-core/form-ui:build:   └─ dist/config.d.ts (512 B)
+@vben-core/form-ui:build:   └─ dist/form-api.d.ts (2.13 kB)
+@vben-core/form-ui:build:   └─ dist/index.d.ts (218 B)
+@vben-core/form-ui:build:   └─ dist/use-form-context.mjs (1.35 kB)
+@vben-core/form-ui:build:   └─ dist/types.d.ts (9.04 kB)
+@vben-core/form-ui:build:   └─ dist/form-api.mjs (7.66 kB)
+@vben-core/form-ui:build:   └─ dist/index.mjs (109 B)
+@vben-core/form-ui:build:   └─ dist/use-vben-form.d.ts (389 B)
+@vben-core/form-ui:build:   └─ dist/use-vben-form.mjs (993 B)
+@vben-core/form-ui:build:   └─ dist/form-render/dependencies.d.ts (10.1 kB)
+@vben-core/form-ui:build:   └─ dist/form-render/dependencies.mjs (2.75 kB)
+@vben-core/form-ui:build:   └─ dist/form-render/context.d.ts (927 B)
+@vben-core/form-ui:build:   └─ dist/form-render/context.mjs (591 B)
+@vben-core/form-ui:build:   └─ dist/form-render/expandable.d.ts (332 B)
+@vben-core/form-ui:build:   └─ dist/use-form-context.d.ts (1.36 kB)
+@vben-core/form-ui:build:   └─ dist/form-render/expandable.mjs (2.17 kB)
+@vben-core/form-ui:build:   └─ dist/form-render/helper.mjs (987 B)
+@vben-core/form-ui:build:   └─ dist/form-render/helper.d.ts (527 B)
+@vben-core/form-ui:build:   └─ dist/form-render/index.mjs (160 B)
+@vben-core/form-ui:build:   └─ dist/form-render/index.d.ts (160 B)
+@vben-core/form-ui:build: Σ Total dist size (byte size): 67.8 kB
+@vben-core/form-ui:build:
+@vben-core/popup-ui:build: cache hit, replaying logs a8c20f0c645360da
+@vben-core/tabs-ui:build: cache hit, replaying logs 8192d807634990a5
+@vben-core/tabs-ui:build: (node:52922) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/menu-ui:build: cache hit, replaying logs 607a4308726e9ac0
+@vben-core/tabs-ui:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/tabs-ui:build: [2m$ pnpm unbuild[22m
+@vben-core/popup-ui:build: (node:52918) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/popup-ui:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/popup-ui:build: [2m$ pnpm unbuild[22m
+@vben-core/tabs-ui:build: (node:53026) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/tabs-ui:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/tabs-ui:build: (node:53044) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/tabs-ui:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/tabs-ui:build: ℹ Building tabs-ui
+@vben-core/tabs-ui:build: ℹ Cleaning dist directory: ./dist
+@vben-core/tabs-ui:build: ✔ Build succeeded for tabs-ui
+@vben-core/tabs-ui:build:   dist (total size: 14.3 kB)
+@vben-core/tabs-ui:build:   └─ dist/tabs-view.vue (2.43 kB)
+@vben-core/tabs-ui:build:   └─ dist/components/tabs/tabs.vue (4.65 kB)
+@vben-core/tabs-ui:build:   └─ dist/components/widgets/tool-screen.vue (515 B)
+@vben-core/tabs-ui:build:   └─ dist/components/tabs-chrome/tabs.vue (6.11 kB)
+@vben-core/tabs-ui:build:   └─ dist/components/widgets/tool-more.vue (556 B)
+@vben-core/menu-ui:build: (node:52919) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/menu-ui:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/menu-ui:build: [2m$ pnpm unbuild[22m
+@vben-core/menu-ui:build: (node:53028) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/tabs-ui:build:   dist (total size: 9.11 kB)
+@vben-core/tabs-ui:build:   └─ dist/types.mjs
+@vben-core/tabs-ui:build:   └─ dist/types.d.ts (1.23 kB)
+@vben-core/popup-ui:build: (node:52945) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/popup-ui:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/tabs-ui:build:   └─ dist/use-tabs-view-scroll.d.ts (512 B)
+@vben-core/tabs-ui:build:   └─ dist/index.d.ts (155 B)
+@vben-core/popup-ui:build: (node:53046) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/popup-ui:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/popup-ui:build: ℹ Building popup-ui
+@vben-core/menu-ui:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/menu-ui:build: (node:53042) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben-core/popup-ui:build: ℹ Cleaning dist directory: ./dist
+@vben-core/popup-ui:build: ✔ Build succeeded for popup-ui
+@vben-core/menu-ui:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben-core/menu-ui:build: ℹ Building menu-ui
+@vben-core/popup-ui:build:   dist (total size: 14.3 kB)
+@vben-core/popup-ui:build:   └─ dist/modal/modal.vue (7.99 kB)
+@vben-core/menu-ui:build: ℹ Cleaning dist directory: ./dist
+@vben-core/menu-ui:build: ✔ Build succeeded for menu-ui
+@vben-core/menu-ui:build:   dist (total size: 52.8 kB)
+@vben-core/tabs-ui:build:   └─ dist/index.mjs (103 B)
+@vben-core/tabs-ui:build:   └─ dist/use-tabs-view-scroll.mjs (3.77 kB)
+@vben-core/tabs-ui:build:   └─ dist/use-tabs-drag.mjs (2.7 kB)
+@vben-core/tabs-ui:build:   └─ dist/components/index.mjs (115 B)
+@vben-core/menu-ui:build:   └─ dist/types.mjs
+@vben-core/menu-ui:build:   └─ dist/hooks/index.d.ts (64 B)
+@vben-core/menu-ui:build:   └─ dist/components/normal-menu/normal-menu.mjs
+@vben-core/popup-ui:build:   └─ dist/drawer/drawer.vue (6.31 kB)
+@vben-core/popup-ui:build:   dist (total size: 29 kB)
+@vben-core/popup-ui:build:   └─ dist/modal/modal.mjs
+@vben-core/popup-ui:build:   └─ dist/drawer/drawer.mjs
+@vben-core/menu-ui:build:   └─ dist/components/normal-menu/index.d.ts (95 B)
+@vben-core/tabs-ui:build:   └─ dist/use-tabs-drag.d.ts (171 B)
+@vben-core/tabs-ui:build:   └─ dist/components/widgets/index.mjs (122 B)
+@vben-core/tabs-ui:build:   └─ dist/components/widgets/index.d.ts (122 B)
+@vben-core/popup-ui:build:   └─ dist/index.mjs (71 B)
+@vben-core/popup-ui:build:   └─ dist/index.d.ts (51 B)
+@vben-core/popup-ui:build:   └─ dist/modal/__tests__/modal-api.test.d.ts (11 B)
+@vben-core/menu-ui:build:   └─ dist/index.d.ts (118 B)
+@vben-core/menu-ui:build:   └─ dist/index.mjs (98 B)
+@vben-core/popup-ui:build:   └─ dist/modal/index.d.ts (126 B)
+@vben-core/tabs-ui:build:   └─ dist/components/index.d.ts (115 B)
+@vben-core/menu-ui:build:   └─ dist/types.d.ts (2.8 kB)
+@vben-core/menu-ui:build:   └─ dist/hooks/use-menu.d.ts (376 B)
+@vben-core/tabs-ui:build: Σ Total dist size (byte size): 23.4 kB
+@vben-core/popup-ui:build:   └─ dist/modal/index.mjs (100 B)
+@vben-core/popup-ui:build:   └─ dist/modal/modal-api.mjs (2.85 kB)
+@vben-core/popup-ui:build:   └─ dist/modal/modal.d.ts (3.34 kB)
+@vben-core/popup-ui:build:   └─ dist/modal/modal-api.d.ts (887 B)
+@vben-core/tabs-ui:build:
+@vben-core/popup-ui:build:   └─ dist/modal/use-modal-draggable.d.ts (479 B)
+@vben-core/popup-ui:build:   └─ dist/modal/use-modal-draggable.mjs (2.67 kB)
+@vben-core/popup-ui:build:   └─ dist/drawer/drawer-api.d.ts (720 B)
+@vben-core/popup-ui:build:   └─ dist/drawer/drawer-api.mjs (2.35 kB)
+@vben-core/popup-ui:build:   └─ dist/drawer/drawer.d.ts (2.94 kB)
+@vben-core/popup-ui:build:   └─ dist/modal/use-modal.mjs (2.43 kB)
+@vben-core/popup-ui:build:   └─ dist/drawer/index.mjs (104 B)
+@vben-core/popup-ui:build:   └─ dist/drawer/index.d.ts (131 B)
+@vben-core/popup-ui:build:   └─ dist/modal/use-modal.d.ts (325 B)
+@vben-core/menu-ui:build:   └─ dist/hooks/use-menu-context.d.ts (562 B)
+@vben-core/menu-ui:build:   └─ dist/utils/index.d.ts (668 B)
+@vben-core/menu-ui:build:   └─ dist/hooks/index.mjs (72 B)
+@vben-core/menu-ui:build:   └─ dist/hooks/use-menu-context.mjs (990 B)
+@vben-core/popup-ui:build:   └─ dist/modal/__tests__/modal-api.test.mjs (3.61 kB)
+@vben-core/popup-ui:build:   └─ dist/drawer/use-drawer.d.ts (337 B)
+@vben-core/menu-ui:build:   └─ dist/hooks/use-menu.mjs (914 B)
+@vben-core/menu-ui:build:   └─ dist/components/normal-menu/index.mjs (59 B)
+@vben-core/popup-ui:build:   └─ dist/drawer/use-drawer.mjs (2.31 kB)
+@vben-core/menu-ui:build:   └─ dist/components/index.mjs (211 B)
+@vben-core/menu-ui:build:   └─ dist/components/normal-menu/normal-menu.d.ts (456 B)
+@vben-core/menu-ui:build:   └─ dist/components/menu.vue (21.6 kB)
+@vben-core/menu-ui:build:   └─ dist/components/index.d.ts (211 B)
+@vben-core/menu-ui:build:   └─ dist/components/normal-menu/normal-menu.vue (3.59 kB)
+@vben-core/popup-ui:build:   └─ dist/drawer/__tests__/drawer-api.test.mjs (3.19 kB)
+@vben-core/popup-ui:build:   └─ dist/drawer/__tests__/drawer-api.test.d.ts (11 B)
+@vben-core/popup-ui:build: Σ Total dist size (byte size): 43.3 kB
+@vben-core/popup-ui:build:
+@vben-core/menu-ui:build:   └─ dist/utils/index.mjs (844 B)
+@vben-core/menu-ui:build:   └─ dist/components/collapse-transition.vue (2.59 kB)
+@vben-core/menu-ui:build:   └─ dist/sub-menu.vue (1.61 kB)
+@vben-core/menu-ui:build:   └─ dist/components/menu-badge.vue (1.36 kB)
+@vben-core/menu-ui:build:   └─ dist/menu.vue (793 B)
+@vben-core/menu-ui:build:   └─ dist/components/sub-menu-content.vue (2.31 kB)
+@vben-core/menu-ui:build:   └─ dist/components/menu-badge-dot.vue (597 B)
+@vben-core/menu-ui:build:   └─ dist/components/menu-item.vue (3.03 kB)
+@vben-core/menu-ui:build:   └─ dist/components/sub-menu.vue (6.76 kB)
+@vben-core/menu-ui:build:   dist (total size: 44.3 kB)
+@vben-core/menu-ui:build:   └─ dist/sub-menu.vue (1.61 kB)
+@vben-core/menu-ui:build:   └─ dist/menu.vue (793 B)
+@vben-core/menu-ui:build:   └─ dist/components/menu-badge-dot.vue (597 B)
+@vben-core/menu-ui:build:   └─ dist/components/collapse-transition.vue (2.59 kB)
+@vben-core/menu-ui:build:   └─ dist/components/menu-badge.vue (1.36 kB)
+@vben-core/menu-ui:build:   └─ dist/components/menu.vue (21.6 kB)
+@vben-core/menu-ui:build:   └─ dist/components/menu-item.vue (3.03 kB)
+@vben-core/menu-ui:build:   └─ dist/components/normal-menu/normal-menu.vue (3.59 kB)
+@vben-core/menu-ui:build:   └─ dist/components/sub-menu.vue (6.76 kB)
+@vben-core/menu-ui:build:   └─ dist/components/sub-menu-content.vue (2.31 kB)
+@vben-core/menu-ui:build:   dist (total size: 8.54 kB)
+@vben-core/menu-ui:build:   └─ dist/types.mjs
+@vben-core/menu-ui:build:   └─ dist/components/normal-menu/normal-menu.mjs
+@vben-core/menu-ui:build:   └─ dist/types.d.ts (2.8 kB)
+@vben-core/menu-ui:build:   └─ dist/index.d.ts (118 B)
+@vben-core/menu-ui:build:   └─ dist/hooks/index.mjs (72 B)
+@vben-core/menu-ui:build:   └─ dist/hooks/use-menu-context.mjs (990 B)
+@vben-core/menu-ui:build:   └─ dist/hooks/index.d.ts (64 B)
+@vben-core/menu-ui:build:   └─ dist/utils/index.d.ts (668 B)
+@vben-core/menu-ui:build:   └─ dist/hooks/use-menu-context.d.ts (562 B)
+@vben-core/menu-ui:build:   └─ dist/components/index.d.ts (211 B)
+@vben-core/menu-ui:build:   └─ dist/hooks/use-menu.mjs (914 B)
+@vben-core/menu-ui:build:   └─ dist/utils/index.mjs (844 B)
+@vben-core/menu-ui:build:   └─ dist/index.mjs (98 B)
+@vben-core/menu-ui:build:   └─ dist/hooks/use-menu.d.ts (376 B)
+@vben-core/menu-ui:build:   └─ dist/components/index.mjs (211 B)
+@vben-core/menu-ui:build:   └─ dist/components/normal-menu/normal-menu.d.ts (456 B)
+@vben-core/menu-ui:build:   └─ dist/components/normal-menu/index.d.ts (95 B)
+@vben-core/menu-ui:build:   └─ dist/components/normal-menu/index.mjs (59 B)
+@vben-core/menu-ui:build: Σ Total dist size (byte size): 52.8 kB
+@vben-core/menu-ui:build:
+@cdn/license:build: cache hit, replaying logs c6a8ec6d75f28714
+@cdn/license:build: (node:99476) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@cdn/license:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@cdn/license:build: [2m$ pnpm vite build --mode production[22m
+@cdn/license:build: (node:99533) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@cdn/license:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@cdn/license:build: (node:99547) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@cdn/license:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@cdn/license:build: vite v6.4.3 building for production...
+@cdn/license:build:
+@cdn/license:build: [43m[30m WARN [39m[49m <script src="/theme-init.js"> in "/index.html" can't be bundled without type="module" attribute
+@cdn/license:build:
+@cdn/license:build: transforming...
+@cdn/license:build: ✓ 6275 modules transformed.
+@cdn/license:build: rendering chunks...
+@cdn/license:build: [36m✨configuration file is build successfully![39m
+@cdn/license:build: dist/theme-init.js                                              0.15 kB
+@cdn/license:build: dist/_app.config.js                                             0.20 kB
+@cdn/license:build: dist/index.html                                                 1.84 kB
+@cdn/license:build: dist/css/bootstrap-DdRK32RF.css                               106.32 kB
+@cdn/license:build: dist/css/vxe-table-CMYlTxRa.css                               333.28 kB
+@cdn/license:build: dist/js/not-found-DE3VcJEM.js                                   0.49 kB
+@cdn/license:build: dist/js/access-denied-BxeIsfzb.js                               0.52 kB
+@cdn/license:build: dist/js/common-BdhHRZWL.js                                      0.57 kB
+@cdn/license:build: dist/js/common-DBBk0Vtx.js                                      0.59 kB
+@cdn/license:build: dist/js/store-CJm81ddb.js                                       0.68 kB
+@cdn/license:build: dist/js/session-error-D4ySMuXX.js                               0.76 kB
+@cdn/license:build: dist/js/catalog-UCmHcdpU.js                                     1.04 kB
+@cdn/license:build: dist/js/about-B_rZkOZ7.js                                       1.27 kB
+@cdn/license:build: dist/js/index-BIEqs7bo.js                                       1.52 kB
+@cdn/license:build: dist/js/page.vue_vue_type_script_setup_true_lang-CH27NVEj.js    1.80 kB
+@cdn/license:build: dist/js/release-B6m5YsTc.js                                     2.06 kB
+@cdn/license:build: dist/js/install-guide-D8wNGSTT.js                               2.11 kB
+@cdn/license:build: dist/js/release-BYG5pNWG.js                                     2.20 kB
+@cdn/license:build: dist/js/ui-BYnp_nkp.js                                          2.41 kB
+@cdn/license:build: dist/js/ui-CblhMNQ9.js                                          2.61 kB
+@cdn/license:build: dist/js/security-BLpyVuos.js                                    2.63 kB
+@cdn/license:build: dist/js/portal-C834YPMY.js                                      2.74 kB
+@cdn/license:build: dist/js/portal-FW8sc_Xr.js                                      3.02 kB
+@cdn/license:build: dist/js/store-accounts-CqXHk4Ql.js                              3.05 kB
+@cdn/license:build: dist/js/purchase-KEmKzJ8P.js                                    3.21 kB
+@cdn/license:build: dist/js/login-D7mUBEjm.js                                       3.39 kB
+@cdn/license:build: dist/js/home-BGST0Gcq.js                                        3.45 kB
+@cdn/license:build: dist/js/index-DXjaO9CO.js                                       3.63 kB
+@cdn/license:build: dist/js/index-B1Em5KS0.js                                       3.97 kB
+@cdn/license:build: dist/js/seller-B7U0A3Cl.js                                      4.36 kB
+@cdn/license:build: dist/js/seller-DG0W-0gi.js                                      4.39 kB
+@cdn/license:build: dist/js/orders-ByotvZ9g.js                                      4.40 kB
+@cdn/license:build: dist/js/store-settings-NmQaD8kk.js                              4.50 kB
+@cdn/license:build: dist/js/preferences-CciNWw5O.js                                 4.57 kB
+@cdn/license:build: dist/js/preferences-6HYBOYEe.js                                 4.66 kB
+@cdn/license:build: dist/js/store-XyA63kOR.js                                       5.86 kB
+@cdn/license:build: dist/js/store-DNdBN_NP.js                                       5.95 kB
+@cdn/license:build: dist/js/authentication-yFxS48gC.js                              6.11 kB
+@cdn/license:build: dist/js/authentication-D7SHDybB.js                              6.45 kB
+@cdn/license:build: dist/js/useQuery-B4tO3RCl.js                                    8.46 kB
+@cdn/license:build: dist/js/releases-CdFaxuMT.js                                   10.46 kB
+@cdn/license:build: dist/js/resources-DN5jY0zE.js                                  10.98 kB
+@cdn/license:build: dist/js/use-drawer-B4O9SDc0.js                                 11.18 kB
+@cdn/license:build: dist/js/resources-iw3dJKn4.js                                  12.54 kB
+@cdn/license:build: dist/jse/index-index-pz8anp0m.js                              156.89 kB
+@cdn/license:build: dist/js/form-u1gfA2-4.js                                      241.64 kB
+@cdn/license:build: dist/js/bootstrap-DTxIenbH.js                                 866.52 kB
+@cdn/license:build: dist/js/vxe-table-DMPE5oK6.js                                 914.22 kB
+@cdn/license:build: ✓ built in 9.95s
+@cdn/user:build: cache hit, replaying logs e3b9679cbc3c3319
+@cdn/user:build: (node:99478) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@cdn/user:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@cdn/user:build: [2m$ pnpm vite build --mode production[22m
+@cdn/user:build: (node:99544) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@cdn/user:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@cdn/user:build: (node:99545) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@cdn/user:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@cdn/user:build: vite v6.4.3 building for production...
+@cdn/user:build:
+@cdn/user:build: [43m[30m WARN [39m[49m <script src="/theme-init.js"> in "/index.html" can't be bundled without type="module" attribute
+@cdn/user:build:
+@cdn/user:build: transforming...
+@cdn/user:build: ✓ 6274 modules transformed.
+@cdn/user:build: rendering chunks...
+@cdn/user:build: [36m✨configuration file is build successfully![39m
+@cdn/user:build: dist/theme-init.js                                                     0.15 kB
+@cdn/user:build: dist/_app.config.js                                                    0.20 kB
+@cdn/user:build: dist/index.html                                                        1.82 kB
+@cdn/user:build: dist/css/bootstrap-DdRK32RF.css                                      106.32 kB
+@cdn/user:build: dist/css/vxe-table-CMYlTxRa.css                                      333.28 kB
+@cdn/user:build: dist/js/license-RM0vyHtZ.js                                            0.31 kB
+@cdn/user:build: dist/js/license-BSER0RBx.js                                            0.32 kB
+@cdn/user:build: dist/js/logs-BveL0Ehp.js                                               0.35 kB
+@cdn/user:build: dist/js/auth-DIRHupC1.js                                               0.35 kB
+@cdn/user:build: dist/js/logs-2w6DNoaF.js                                               0.35 kB
+@cdn/user:build: dist/js/crypto-Cj-d1JBj.js                                             0.37 kB
+@cdn/user:build: dist/js/forbidden-DqjV4GJS.js                                          0.49 kB
+@cdn/user:build: dist/js/not-found-C46S1wA6.js                                          0.49 kB
+@cdn/user:build: dist/js/index-BqdbCP4H.js                                              0.53 kB
+@cdn/user:build: dist/js/about-BFAdTjya.js                                              0.53 kB
+@cdn/user:build: dist/js/index-6jxCg9xR.js                                              0.53 kB
+@cdn/user:build: dist/js/common-BdhHRZWL.js                                             0.57 kB
+@cdn/user:build: dist/js/common-DBBk0Vtx.js                                             0.59 kB
+@cdn/user:build: dist/js/portal-DEKzIJje.js                                             0.61 kB
+@cdn/user:build: dist/js/portal-BLbMn3MX.js                                             0.66 kB
+@cdn/user:build: dist/js/system-P7lJ_VuO.js                                             1.00 kB
+@cdn/user:build: dist/js/registration-BiPxbxbW.js                                       1.17 kB
+@cdn/user:build: dist/js/registration-DU-CoVFI.js                                       1.27 kB
+@cdn/user:build: dist/js/registration-B8eVly9b.js                                       1.28 kB
+@cdn/user:build: dist/js/overview-Bv6mmvQi.js                                           1.41 kB
+@cdn/user:build: dist/js/overview-C_0-2Xkr.js                                           1.43 kB
+@cdn/user:build: dist/js/mfa-Bfu_3KPp.js                                                1.67 kB
+@cdn/user:build: dist/js/page.vue_vue_type_script_setup_true_lang-CTJv_HsB.js           1.77 kB
+@cdn/user:build: dist/js/forgot-password-Xxuv1oLv.js                                    1.79 kB
+@cdn/user:build: dist/js/account-o8MvHRfa.js                                            1.83 kB
+@cdn/user:build: dist/js/account-PvO4JYnP.js                                            1.87 kB
+@cdn/user:build: dist/js/change-initial-password-htdpghM_.js                            1.91 kB
+@cdn/user:build: dist/js/reset-password-BaNB0Fi9.js                                     1.95 kB
+@cdn/user:build: dist/js/detail-Dm0y0sER.js                                             2.00 kB
+@cdn/user:build: dist/js/logs-DsuR70tY.js                                               2.30 kB
+@cdn/user:build: dist/js/useMutation-v_KVw1iS.js                                        2.39 kB
+@cdn/user:build: dist/js/ui-BYnp_nkp.js                                                 2.41 kB
+@cdn/user:build: dist/js/ui-CblhMNQ9.js                                                 2.61 kB
+@cdn/user:build: dist/js/login-D1GMB-UY.js                                              3.25 kB
+@cdn/user:build: dist/js/register-DSURU03v.js                                           3.37 kB
+@cdn/user:build: dist/js/index-BkE5g-a7.js                                              3.45 kB
+@cdn/user:build: dist/js/index-DXjaO9CO.js                                              3.63 kB
+@cdn/user:build: dist/js/system-list.vue_vue_type_script_setup_true_lang-C1M-P3rm.js    3.66 kB
+@cdn/user:build: dist/js/profile-BGMLJyYH.js                                            3.68 kB
+@cdn/user:build: dist/js/system-CFwunp94.js                                             3.77 kB
+@cdn/user:build: dist/js/system-CuqN8l1b.js                                             3.87 kB
+@cdn/user:build: dist/js/preferences-CciNWw5O.js                                        4.57 kB
+@cdn/user:build: dist/js/preferences-6HYBOYEe.js                                        4.66 kB
+@cdn/user:build: dist/js/security-BvmvLAo4.js                                           4.87 kB
+@cdn/user:build: dist/js/subscriptions-DqlTGAwY.js                                      5.12 kB
+@cdn/user:build: dist/js/authentication-yFxS48gC.js                                     6.11 kB
+@cdn/user:build: dist/js/authentication-D7SHDybB.js                                     6.45 kB
+@cdn/user:build: dist/js/purify.es-B2nMigX-.js                                         21.96 kB
+@cdn/user:build: dist/js/index-ONyKlhrk.js                                             23.39 kB
+@cdn/user:build: dist/jse/index-index-KDzRrWPi.js                                     154.16 kB
+@cdn/user:build: dist/js/form--BOZ8XqC.js                                             235.98 kB
+@cdn/user:build: dist/js/vxe-table-BG4ra9V7.js                                        914.06 kB
+@cdn/user:build: dist/js/bootstrap-DAXOzO1h.js                                        976.54 kB
+@cdn/user:build: ✓ built in 9.96s
+@vben/web-antd:build: cache hit, replaying logs aea13a94c5b7ad1b
+@vben/web-antd:build: (node:99477) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben/web-antd:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben/web-antd:build: [2m$ pnpm vite build --mode production[22m
+@vben/web-antd:build: (node:99542) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben/web-antd:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben/web-antd:build: (node:99548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+@vben/web-antd:build: (Use `node --trace-warnings ...` to show where the warning was created)
+@vben/web-antd:build: vite v6.4.3 building for production...
+@vben/web-antd:build:
+@vben/web-antd:build: [43m[30m WARN [39m[49m <script src="/admin/theme-init.js"> in "/index.html" can't be bundled without type="module" attribute
+@vben/web-antd:build:
+@vben/web-antd:build: transforming...
+@vben/web-antd:build: ✓ 11230 modules transformed.
+@vben/web-antd:build: rendering chunks...
+@vben/web-antd:build: [36m✨configuration file is build successfully![39m
+@vben/web-antd:build: dist/theme-init.js                                                                            0.15 kB
+@vben/web-antd:build: dist/_app.config.js                                                                           0.27 kB
+@vben/web-antd:build: dist/index.html                                                                               2.16 kB
+@vben/web-antd:build: dist/ttf/codicon-ngg6Pgfi.ttf                                                               121.97 kB
+@vben/web-antd:build: dist/assets/editor.worker-CWEWvtdR.js                                                       251.06 kB
+@vben/web-antd:build: dist/assets/json.worker-DJDB-CSc.js                                                         382.33 kB
+@vben/web-antd:build: dist/assets/html.worker-CZikYHls.js                                                         692.40 kB
+@vben/web-antd:build: dist/assets/css.worker-BmngUJbh.js                                                        1,029.62 kB
+@vben/web-antd:build: dist/assets/ts.worker-2aRGzaJ0.js                                                         7,009.89 kB
+@vben/web-antd:build: dist/css/secure-setting-page-BkIgzlph.css                                                     0.10 kB
+@vben/web-antd:build: dist/css/login-audit-log-detail-drawer-Bsuv4Vrp.css                                           0.10 kB
+@vben/web-antd:build: dist/css/my-sessions-page-DajWgLCF.css                                                        0.12 kB
+@vben/web-antd:build: dist/css/account-bind-page-Cs6qbPoO.css                                                       0.14 kB
+@vben/web-antd:build: dist/css/operation-audit-log-detail-drawer-BipwIloH.css                                       0.26 kB
+@vben/web-antd:build: dist/css/inbox-detail-drawer-CSXpbrvH.css                                                     0.28 kB
+@vben/web-antd:build: dist/css/data-access-audit-log-detail-drawer-8RFLmTpK.css                                     0.31 kB
+@vben/web-antd:build: dist/css/permission-audit-log-detail-drawer-nfR9IciK.css                                      0.31 kB
+@vben/web-antd:build: dist/css/policy-evaluation-log-detail-drawer-CkjtH_ge.css                                     0.31 kB
+@vben/web-antd:build: dist/css/base-setting-page-CuYvvPlH.css                                                       0.47 kB
+@vben/web-antd:build: dist/css/index-C3bTg9EY.css                                                                   0.53 kB
+@vben/web-antd:build: dist/css/loading-BxEkFk4N.css                                                                 0.56 kB
+@vben/web-antd:build: dist/css/PlainTextEditor-FW83fa51.css                                                         0.74 kB
+@vben/web-antd:build: dist/css/MfaManagement-Dtbdw344.css                                                           0.81 kB
+@vben/web-antd:build: dist/css/basic-info-page-B3-OWPbE.css                                                         0.85 kB
+@vben/web-antd:build: dist/css/org-list-CPqu3qNq.css                                                                1.26 kB
+@vben/web-antd:build: dist/css/authentication-CPPWDzJk.css                                                          1.40 kB
+@vben/web-antd:build: dist/css/theme-toggle-EeIgddXJ.css                                                            1.52 kB
+@vben/web-antd:build: dist/css/JsonEditor-BOt1j7Uu.css                                                              7.54 kB
+@vben/web-antd:build: dist/css/index-C7zoLvoR.css                                                                  10.75 kB
+@vben/web-antd:build: dist/css/layout-cuWbCqnG.css                                                                 17.73 kB
+@vben/web-antd:build: dist/css/MarkdownEditor-CynMi9Hf.css                                                         71.42 kB
+@vben/web-antd:build: dist/css/bootstrap-BIT0zoNO.css                                                             106.40 kB
+@vben/web-antd:build: dist/css/CodeEditor-DbaiIJ6C.css                                                            149.44 kB
+@vben/web-antd:build: dist/css/vxe-table-BrZf14Iw.css                                                             332.73 kB
+@vben/web-antd:build: dist/js/login-l1YgxCCz.js                                                                     0.11 kB
+@vben/web-antd:build: dist/js/utils-BF0OwCfK.js                                                                     0.11 kB
+@vben/web-antd:build: dist/js/x-BG6HnFmJ.js                                                                         0.16 kB
+@vben/web-antd:build: dist/js/field-permission-BpBvGQx9.js                                                          0.17 kB
+@vben/web-antd:build: dist/js/rotate-cw-CU03Bbk6.js                                                                 0.20 kB
+@vben/web-antd:build: dist/js/section-form-CKsa-ZL3.js                                                              0.20 kB
+@vben/web-antd:build: dist/js/analytics-trends-C3VBnkpo.js                                                          0.21 kB
+@vben/web-antd:build: dist/js/api-audit-log-DaYDW0FO.js                                                             0.22 kB
+@vben/web-antd:build: dist/js/analytics-visits-data-DEkONYOD.js                                                     0.22 kB
+@vben/web-antd:build: dist/js/analytics-visits-source-q6lVAequ.js                                                   0.22 kB
+@vben/web-antd:build: dist/js/activate-_Xw0fOgR.js                                                                  0.23 kB
+@vben/web-antd:build: dist/js/sms.vue_vue_type_script_setup_true_lang-BIgwPYc8.js                                   0.24 kB
+@vben/web-antd:build: dist/js/misc.vue_vue_type_script_setup_true_lang-Bes8gTH8.js                                  0.25 kB
+@vben/web-antd:build: dist/js/site.vue_vue_type_script_setup_true_lang-zFsMKvJZ.js                                  0.25 kB
+@vben/web-antd:build: dist/js/mail.vue_vue_type_script_setup_true_lang-Dav0X5U8.js                                  0.25 kB
+@vben/web-antd:build: dist/js/user.vue_vue_type_script_setup_true_lang-DyMwgyj5.js                                  0.25 kB
+@vben/web-antd:build: dist/js/retention.vue_vue_type_script_setup_true_lang-CMTHzuOb.js                             0.26 kB
+@vben/web-antd:build: dist/js/notification.vue_vue_type_script_setup_true_lang-BtojPMIU.js                          0.26 kB
+@vben/web-antd:build: dist/js/sms-ChUAGDhy.js                                                                       0.27 kB
+@vben/web-antd:build: dist/js/misc-CuxzYrSn.js                                                                      0.27 kB
+@vben/web-antd:build: dist/js/site-COF4sOEP.js                                                                      0.27 kB
+@vben/web-antd:build: dist/js/task-detail-drawer-Dczs5Dht.js                                                        0.27 kB
+@vben/web-antd:build: dist/js/retention-DcTLYjSh.js                                                                 0.27 kB
+@vben/web-antd:build: dist/js/edit-password-page-DVHN6T7H.js                                                        0.27 kB
+@vben/web-antd:build: dist/js/notification-g2Z4oTg_.js                                                              0.27 kB
+@vben/web-antd:build: dist/js/registration-settings-CwEYfENQ.js                                                     0.28 kB
+@vben/web-antd:build: dist/js/color-PLQYnJ8N.js                                                                     0.28 kB
+@vben/web-antd:build: dist/js/org-drawer-DkE3RkrN.js                                                                0.29 kB
+@vben/web-antd:build: dist/js/api-drawer-DPpvE1fQ.js                                                                0.29 kB
+@vben/web-antd:build: dist/js/menu-drawer-q4eONQ8s.js                                                               0.29 kB
+@vben/web-antd:build: dist/js/file-drawer-DP_jsdLb.js                                                               0.29 kB
+@vben/web-antd:build: dist/js/config-drawer-CEQ7DNal.js                                                             0.29 kB
+@vben/web-antd:build: dist/js/customer-drawer-BCv4N8tE.js                                                           0.29 kB
+@vben/web-antd:build: dist/js/position-drawer-BxXoijrZ.js                                                           0.29 kB
+@vben/web-antd:build: dist/js/dict-type-drawer-WQWOCjLW.js                                                          0.29 kB
+@vben/web-antd:build: dist/js/user-group-drawer-Cuj_5TyV.js                                                         0.30 kB
+@vben/web-antd:build: dist/js/access-key-drawer-Cc662alI.js                                                         0.30 kB
+@vben/web-antd:build: dist/js/edit-password-modal-DcGPpGFz.js                                                       0.30 kB
+@vben/web-antd:build: dist/js/announcement-drawer-B1nFM6n9.js                                                       0.30 kB
+@vben/web-antd:build: dist/js/login-policy-drawer-N0E1RgiE.js                                                       0.30 kB
+@vben/web-antd:build: dist/js/internal-message-drawer-Ciqba1ej.js                                                   0.30 kB
+@vben/web-antd:build: dist/js/permission-group-drawer-BpfnO_w3.js                                                   0.30 kB
+@vben/web-antd:build: dist/js/system-detail-drawer-IRxU9uGp.js                                                      0.30 kB
+@vben/web-antd:build: dist/js/diff-DbItnlRl.js                                                                      0.31 kB
+@vben/web-antd:build: dist/js/internal-message-category-drawer-OIaccpKu.js                                          0.31 kB
+@vben/web-antd:build: dist/js/language-drawer-BPUQ44Rv.js                                                           0.32 kB
+@vben/web-antd:build: dist/js/mail-BEG2F9Gn.js                                                                      0.34 kB
+@vben/web-antd:build: dist/js/user-DPNx9ktY.js                                                                      0.34 kB
+@vben/web-antd:build: dist/js/forbidden-Bq6GFcQf.js                                                                 0.35 kB
+@vben/web-antd:build: dist/js/not-found-DXw90ktL.js                                                                 0.35 kB
+@vben/web-antd:build: dist/js/user-drawer-CPtdS8Y0.js                                                               0.36 kB
+@vben/web-antd:build: dist/js/permission-drawer-BxZ4ufcX.js                                                         0.36 kB
+@vben/web-antd:build: dist/js/internal-message-page-BmmRTmh7.js                                                     0.37 kB
+@vben/web-antd:build: dist/js/role-drawer-CxVQ-uqA.js                                                               0.38 kB
+@vben/web-antd:build: dist/js/api-log-page-DqicP6YI.js                                                              0.39 kB
+@vben/web-antd:build: dist/js/rolePolicy-Bm-G6OM4.js                                                                0.40 kB
+@vben/web-antd:build: dist/js/form-DDgQwIRo.js                                                                      0.41 kB
+@vben/web-antd:build: dist/js/dict-entry-drawer-D5mohPmZ.js                                                         0.42 kB
+@vben/web-antd:build: dist/js/rolePolicy-n8tYyaQv.js                                                                0.43 kB
+@vben/web-antd:build: dist/js/system-record-grid-YRayxyR2.js                                                        0.53 kB
+@vben/web-antd:build: dist/js/language-DvJ3lLeJ.js                                                                  0.55 kB
+@vben/web-antd:build: dist/js/common-BdhHRZWL.js                                                                    0.57 kB
+@vben/web-antd:build: dist/js/role-CWM_GrxS.js                                                                      0.58 kB
+@vben/web-antd:build: dist/js/auth-B4nWSKpc.js                                                                      0.59 kB
+@vben/web-antd:build: dist/js/common-DBBk0Vtx.js                                                                    0.59 kB
+@vben/web-antd:build: dist/js/dict-type-list-B8PiWFHl.js                                                            0.60 kB
+@vben/web-antd:build: dist/js/dict-entry-list-Dz1ANBkv.js                                                           0.60 kB
+@vben/web-antd:build: dist/js/brainfuck-C4LP7Hcl.js                                                                 0.61 kB
+@vben/web-antd:build: dist/js/permission-group-list-BFy4G47v.js                                                     0.62 kB
+@vben/web-antd:build: dist/js/permission-list-Czkzmgg5.js                                                           0.64 kB
+@vben/web-antd:build: dist/js/index-pJm-bL-R.js                                                                     0.64 kB
+@vben/web-antd:build: dist/js/index-DUpeYR7E.js                                                                     0.64 kB
+@vben/web-antd:build: dist/js/user-list-QT7jBOsC.js                                                                 0.65 kB
+@vben/web-antd:build: dist/js/online-session-JONzxQuy.js                                                            0.65 kB
+@vben/web-antd:build: dist/js/properties-C78fOPTZ.js                                                                0.67 kB
+@vben/web-antd:build: dist/js/azcli-Y6nb8tq_.js                                                                     0.71 kB
+@vben/web-antd:build: dist/js/license-BtLRGt4p.js                                                                   0.78 kB
+@vben/web-antd:build: dist/js/cmake-BQqOBYOt.js                                                                     0.78 kB
+@vben/web-antd:build: dist/js/asciiarmor-Df11BRmG.js                                                                0.79 kB
+@vben/web-antd:build: dist/js/http-DBlCnlav.js                                                                      0.85 kB
+@vben/web-antd:build: dist/js/protobuf-ChK-085T.js                                                                  0.86 kB
+@vben/web-antd:build: dist/js/solr-DehyRSwq.js                                                                      0.87 kB
+@vben/web-antd:build: dist/js/en-CEkSHgAB.js                                                                        0.91 kB
+@vben/web-antd:build: dist/js/user-view.state-N6pRiQw6.js                                                           0.93 kB
+@vben/web-antd:build: dist/js/javascript-DTtOcDEc.js                                                                0.93 kB
+@vben/web-antd:build: dist/js/analytics-trends.vue_vue_type_script_setup_true_lang-DczL05Vy.js                      0.94 kB
+@vben/web-antd:build: dist/js/troff-wAsdV37c.js                                                                     0.96 kB
+@vben/web-antd:build: dist/js/ini-Kd9XrMLS.js                                                                       0.96 kB
+@vben/web-antd:build: dist/js/tasks-CX22Lr8V.js                                                                     0.99 kB
+@vben/web-antd:build: dist/js/tasks-BfMhf8N2.js                                                                     1.02 kB
+@vben/web-antd:build: dist/js/PlainTextEditor-DeGC-VQs.js                                                           1.07 kB
+@vben/web-antd:build: dist/js/spreadsheet-BCZA_wO0.js                                                               1.14 kB
+@vben/web-antd:build: dist/js/toml-Bm5Em-hy.js                                                                      1.14 kB
+@vben/web-antd:build: dist/js/secure-setting-page-D89QzH9T.js                                                       1.16 kB
+@vben/web-antd:build: dist/js/loading-OVji4Hkx.js                                                                   1.17 kB
+@vben/web-antd:build: dist/js/analytics-visits-source.vue_vue_type_script_setup_true_lang-BVPawYC_.js               1.23 kB
+@vben/web-antd:build: dist/js/index-BJM_eTNg.js                                                                     1.27 kB
+@vben/web-antd:build: dist/js/csp-D-4FJmMZ.js                                                                       1.28 kB
+@vben/web-antd:build: dist/js/TabsList.vue_vue_type_script_setup_true_lang-D6WOI7Fc.js                              1.29 kB
+@vben/web-antd:build: dist/js/permission-view.state-D2BFTWyx.js                                                     1.30 kB
+@vben/web-antd:build: dist/js/index-BDHwFdIv.js                                                                     1.32 kB
+@vben/web-antd:build: dist/js/index-DjUv-l-v.js                                                                     1.33 kB
+@vben/web-antd:build: dist/js/index-DDNBFCIW.js                                                                     1.35 kB
+@vben/web-antd:build: dist/js/index-ChP-aY8l.js                                                                     1.36 kB
+@vben/web-antd:build: dist/js/mbox-CNhZ1qSd.js                                                                      1.40 kB
+@vben/web-antd:build: dist/js/overview-Bv6mmvQi.js                                                                  1.41 kB
+@vben/web-antd:build: dist/js/dropdown-menu.vue_vue_type_script_setup_true_lang-Dqfq5bEP.js                         1.41 kB
+@vben/web-antd:build: dist/js/overview-C_0-2Xkr.js                                                                  1.43 kB
+@vben/web-antd:build: dist/js/edit-password-modal.vue_vue_type_script_setup_true_lang-D73bikZs.js                   1.47 kB
+@vben/web-antd:build: dist/js/menu-BSq4x0sB.js                                                                      1.49 kB
+@vben/web-antd:build: dist/js/index-Vcq4gwWv.js                                                                     1.49 kB
+@vben/web-antd:build: dist/js/TableExportButton.vue_vue_type_script_setup_true_lang-BjpIU9wz.js                     1.52 kB
+@vben/web-antd:build: dist/js/activate.vue_vue_type_script_setup_true_lang-XO1qvlyC.js                              1.55 kB
+@vben/web-antd:build: dist/js/pla-DSh2-awV.js                                                                       1.55 kB
+@vben/web-antd:build: dist/js/dict-view.state-C0-YmXSq.js                                                           1.57 kB
+@vben/web-antd:build: dist/js/file-drawer.vue_vue_type_script_setup_true_lang-DLgxFdyW.js                           1.58 kB
+@vben/web-antd:build: dist/js/analytics-visits-data.vue_vue_type_script_setup_true_lang-Crw27jZ5.js                 1.61 kB
+@vben/web-antd:build: dist/js/sieve-C3Gn_uJK.js                                                                     1.62 kB
+@vben/web-antd:build: dist/js/rpm-CTu-6PCP.js                                                                       1.62 kB
+@vben/web-antd:build: dist/js/scheme-BPhDTwHR.js                                                                    1.63 kB
+@vben/web-antd:build: dist/js/menu-DJCgA_Cx.js                                                                      1.63 kB
+@vben/web-antd:build: dist/js/system-detail-drawer.vue_vue_type_script_setup_true_lang-BdX8sFz6.js                  1.66 kB
+@vben/web-antd:build: dist/js/factor-kuTfRLto.js                                                                    1.67 kB
+@vben/web-antd:build: dist/js/flow9-BeJ5waoc.js                                                                     1.67 kB
+@vben/web-antd:build: dist/js/sb-BBc9UKZt.js                                                                        1.69 kB
+@vben/web-antd:build: dist/js/bat-BwHxbl9M.js                                                                       1.71 kB
+@vben/web-antd:build: dist/js/index-_t2wcRTw.js                                                                     1.73 kB
+@vben/web-antd:build: dist/js/dockerfile-BG73LgW2.js                                                                1.73 kB
+@vben/web-antd:build: dist/js/z80-Hz9HOZM7.js                                                                       1.75 kB
+@vben/web-antd:build: dist/js/permission-COSFbBew.js                                                                1.77 kB
+@vben/web-antd:build: dist/js/page.vue_vue_type_script_setup_true_lang-DON7fN6J.js                                  1.79 kB
+@vben/web-antd:build: dist/js/zh-cn-NbeSxXyv.js                                                                     1.80 kB
+@vben/web-antd:build: dist/js/eiffel-CnydiIhH.js                                                                    1.81 kB
+@vben/web-antd:build: dist/js/mfa-challenge-CyWXRLp-.js                                                             1.82 kB
+@vben/web-antd:build: dist/js/edit-password-page.vue_vue_type_script_setup_true_lang-DxsN67YM.js                    1.85 kB
+@vben/web-antd:build: dist/js/index-DxYvgHzB.js                                                                     1.85 kB
+@vben/web-antd:build: dist/js/license-C1Bw_YIE.js                                                                   1.86 kB
+@vben/web-antd:build: dist/js/pascaligo-DtZ0uQbO.js                                                                 1.86 kB
+@vben/web-antd:build: dist/js/license-CVV78daw.js                                                                   1.87 kB
+@vben/web-antd:build: dist/js/elm-vLlmbW-K.js                                                                       1.89 kB
+@vben/web-antd:build: dist/js/change-initial-password-ipjR5jUL.js                                                   1.91 kB
+@vben/web-antd:build: dist/js/file-transfer-BKWhba71.js                                                             1.91 kB
+@vben/web-antd:build: dist/js/mathematica-DTrFuWx2.js                                                               1.92 kB
+@vben/web-antd:build: dist/js/dockerfile-BKs6k2Af.js                                                                1.95 kB
+@vben/web-antd:build: dist/js/turtle-B1tBg_DP.js                                                                    1.98 kB
+@vben/web-antd:build: dist/js/lua-Cyyb5UIc.js                                                                       1.99 kB
+@vben/web-antd:build: dist/js/ebnf-CDyGwa7X.js                                                                      1.99 kB
+@vben/web-antd:build: dist/js/smalltalk-CnHTOXQT.js                                                                 2.01 kB
+@vben/web-antd:build: dist/js/user-group-drawer.vue_vue_type_script_setup_true_lang-BZiikvbo.js                     2.03 kB
+@vben/web-antd:build: dist/js/config-drawer.vue_vue_type_script_setup_true_lang-DzI2N-ei.js                         2.03 kB
+@vben/web-antd:build: dist/js/cameligo-Bf6VGUru.js                                                                  2.05 kB
+@vben/web-antd:build: dist/js/dtd-DF_7sFjM.js                                                                       2.06 kB
+@vben/web-antd:build: dist/js/xml-D_eOSGik.js                                                                       2.06 kB
+@vben/web-antd:build: dist/js/task-detail-drawer.vue_vue_type_script_setup_true_lang-BlVwKF1F.js                    2.06 kB
+@vben/web-antd:build: dist/js/mumps-BT43cFF4.js                                                                     2.07 kB
+@vben/web-antd:build: dist/js/dict-type-drawer.vue_vue_type_script_setup_true_lang-BkvgAzN7.js                      2.08 kB
+@vben/web-antd:build: dist/js/fcl-Kvtd6kyn.js                                                                       2.08 kB
+@vben/web-antd:build: dist/js/ntriples-BfvgReVJ.js                                                                  2.10 kB
+@vben/web-antd:build: dist/js/graphql-BxJiqAUM.js                                                                   2.12 kB
+@vben/web-antd:build: dist/js/yacas-BJ4BC0dw.js                                                                     2.15 kB
+@vben/web-antd:build: dist/js/language-drawer.vue_vue_type_script_setup_true_lang-Ci8OT40x.js                       2.16 kB
+@vben/web-antd:build: dist/js/internal-message-category-drawer.vue_vue_type_script_setup_true_lang-xf-jQEY5.js      2.16 kB
+@vben/web-antd:build: dist/js/login-policy-drawer.vue_vue_type_script_setup_true_lang-RetudPNN.js                   2.25 kB
+@vben/web-antd:build: dist/js/objective-c-BDtDVThU.js                                                               2.26 kB
+@vben/web-antd:build: dist/js/simple-mode-GW_nhZxv.js                                                               2.28 kB
+@vben/web-antd:build: dist/js/lexon-OrD6JF1K.js                                                                     2.30 kB
+@vben/web-antd:build: dist/js/apl-B4CMkyY2.js                                                                       2.30 kB
+@vben/web-antd:build: dist/js/pascal--L3eBynH.js                                                                    2.30 kB
+@vben/web-antd:build: dist/js/octave-Ck1zUtKM.js                                                                    2.31 kB
+@vben/web-antd:build: dist/js/internal-message-page.vue_vue_type_script_setup_true_lang-BI_HnLmL.js                 2.32 kB
+@vben/web-antd:build: dist/js/commonlisp-DBKNyK5s.js                                                                2.32 kB
+@vben/web-antd:build: dist/js/tcl-DVfN8rqt.js                                                                       2.36 kB
+@vben/web-antd:build: dist/js/bicep-CFznDFnq.js                                                                     2.40 kB
+@vben/web-antd:build: dist/js/ui-BYnp_nkp.js                                                                        2.41 kB
+@vben/web-antd:build: dist/js/sparql-CJmd_6j2.js                                                                    2.41 kB
+@vben/web-antd:build: dist/js/index-BN69RJCh.js                                                                     2.42 kB
+@vben/web-antd:build: dist/js/mips-CiqrrVzr.js                                                                      2.44 kB
+@vben/web-antd:build: dist/js/webidl-ZXfAyPTL.js                                                                    2.52 kB
+@vben/web-antd:build: dist/js/go-acbASCJo.js                                                                        2.52 kB
+@vben/web-antd:build: dist/js/permission-group-drawer.vue_vue_type_script_setup_true_lang-DiP2CrfU.js               2.52 kB
+@vben/web-antd:build: dist/js/pig-CevX1Tat.js                                                                       2.53 kB
+@vben/web-antd:build: dist/js/puppet-DMA9R1ak.js                                                                    2.54 kB
+@vben/web-antd:build: dist/js/forth-Ffai-XNe.js                                                                     2.54 kB
+@vben/web-antd:build: dist/js/shell-CjFT_Tl9.js                                                                     2.57 kB
+@vben/web-antd:build: dist/js/inbox-detail-drawer-CXH3xEJf.js                                                       2.58 kB
+@vben/web-antd:build: dist/js/system-record-grid.vue_vue_type_script_setup_true_lang-DvComG-8.js                    2.59 kB
+@vben/web-antd:build: dist/js/ui-CblhMNQ9.js                                                                        2.61 kB
+@vben/web-antd:build: dist/js/api-drawer.vue_vue_type_script_setup_true_lang-Uaiug87N.js                            2.62 kB
+@vben/web-antd:build: dist/js/sophia-CnS9iZB_.js                                                                    2.63 kB
+@vben/web-antd:build: dist/js/index-DLH3rbsP.js                                                                     2.63 kB
+@vben/web-antd:build: dist/js/my-sessions-page-BJWrSdx4.js                                                          2.64 kB
+@vben/web-antd:build: dist/js/typespec-Btyra-wh.js                                                                  2.66 kB
+@vben/web-antd:build: dist/js/velocity-D8B20fx6.js                                                                  2.67 kB
+@vben/web-antd:build: dist/js/DropdownMenuTrigger.vue_vue_type_script_setup_true_lang-Dial7VHM.js                   2.67 kB
+@vben/web-antd:build: dist/js/m3-B8OfTtLu.js                                                                        2.68 kB
+@vben/web-antd:build: dist/js/tiddlywiki-DO-Gjzrf.js                                                                2.78 kB
+@vben/web-antd:build: dist/js/modelica-Dc1JOy9r.js                                                                  2.79 kB
+@vben/web-antd:build: dist/js/dict-type-list.vue_vue_type_script_setup_true_lang-BZwMgJt0.js                        2.80 kB
+@vben/web-antd:build: dist/js/fsharp-PahG7c26.js                                                                    2.85 kB
+@vben/web-antd:build: dist/js/pascal-vHIfCaH5.js                                                                    2.86 kB
+@vben/web-antd:build: dist/js/oz-BzwKVEFT.js                                                                        2.90 kB
+@vben/web-antd:build: dist/js/shell-DiJ1NA_G.js                                                                     2.94 kB
+@vben/web-antd:build: dist/js/r-B6wPVr8A.js                                                                         2.94 kB
+@vben/web-antd:build: dist/js/announcement-drawer.vue_vue_type_script_setup_true_lang-Do3EkkMi.js                   2.98 kB
+@vben/web-antd:build: dist/js/cdn-DZ-yTUqU.js                                                                       2.99 kB
+@vben/web-antd:build: dist/js/r-j7ic8hl3.js                                                                         2.99 kB
+@vben/web-antd:build: dist/js/position-drawer.vue_vue_type_script_setup_true_lang-CYtZLVZN.js                       3.03 kB
+@vben/web-antd:build: dist/js/qsharp-Bw9ernYp.js                                                                    3.05 kB
+@vben/web-antd:build: dist/js/index-Cn1UsYPr.js                                                                     3.06 kB
+@vben/web-antd:build: dist/js/permission-drawer.vue_vue_type_script_setup_true_lang-CigtCtHV.js                     3.06 kB
+@vben/web-antd:build: dist/js/java-CXBNlu9o.js                                                                      3.08 kB
+@vben/web-antd:build: dist/js/dict-entry-list.vue_vue_type_script_setup_true_lang-DXP0D8Ev.js                       3.08 kB
+@vben/web-antd:build: dist/js/index-pZ056L7E.js                                                                     3.10 kB
+@vben/web-antd:build: dist/js/stex-C3f8Ysf7.js                                                                      3.12 kB
+@vben/web-antd:build: dist/js/cdn-6858e0kn.js                                                                       3.13 kB
+@vben/web-antd:build: dist/js/powershell-COWaemsV.js                                                                3.13 kB
+@vben/web-antd:build: dist/js/cssMode-Fl51uwTT.js                                                                   3.14 kB
+@vben/web-antd:build: dist/js/fallback.vue_vue_type_script_setup_true_lang-BzCuHawJ.js                              3.19 kB
+@vben/web-antd:build: dist/js/index-DMcB7e1J.js                                                                     3.22 kB
+@vben/web-antd:build: dist/js/permission-audit-log-detail-drawer-CI-RCtCu.js                                        3.22 kB
+@vben/web-antd:build: dist/js/cypher-cTPe9QuQ.js                                                                    3.25 kB
+@vben/web-antd:build: dist/js/tiki-DGYXhP31.js                                                                      3.25 kB
+@vben/web-antd:build: dist/js/kotlin-s7OhZKlX.js                                                                    3.26 kB
+@vben/web-antd:build: dist/js/vhdl-lSbBsy5d.js                                                                      3.35 kB
+@vben/web-antd:build: dist/js/access-key-drawer.vue_vue_type_script_setup_true_lang-CafYd6lC.js                     3.39 kB
+@vben/web-antd:build: dist/js/lua-BgMRiT3U.js                                                                       3.40 kB
+@vben/web-antd:build: dist/js/redis-Bu5POkcn.js                                                                     3.42 kB
+@vben/web-antd:build: dist/js/tcl-Dm6ycUr_.js                                                                       3.43 kB
+@vben/web-antd:build: dist/js/index-B2DqvHNo.js                                                                     3.43 kB
+@vben/web-antd:build: dist/js/basic-info-page-CgIYll67.js                                                           3.44 kB
+@vben/web-antd:build: dist/js/coffee-Bd8akH9Z.js                                                                    3.45 kB
+@vben/web-antd:build: dist/js/hcl-DtV1sZF8.js                                                                       3.45 kB
+@vben/web-antd:build: dist/js/index-CuuGNtaA.js                                                                     3.46 kB
+@vben/web-antd:build: dist/js/index-CeFemdSW.js                                                                     3.47 kB
+@vben/web-antd:build: dist/js/mscgen-BA5vi2Kp.js                                                                    3.51 kB
+@vben/web-antd:build: dist/js/sparql-DkYu6x3z.js                                                                    3.55 kB
+@vben/web-antd:build: dist/js/index-DXDv_YKu.js                                                                     3.56 kB
+@vben/web-antd:build: dist/js/cypher-C_CwsFkJ.js                                                                    3.56 kB
+@vben/web-antd:build: dist/js/index-DGfJQlEP.js                                                                     3.57 kB
+@vben/web-antd:build: dist/js/index-prnQVm5A.js                                                                     3.57 kB
+@vben/web-antd:build: dist/js/htmlMode-CLH41jqw.js                                                                  3.61 kB
+@vben/web-antd:build: dist/js/liquid-Ch40Mmxw.js                                                                    3.61 kB
+@vben/web-antd:build: dist/js/index-DXjaO9CO.js                                                                     3.63 kB
+@vben/web-antd:build: dist/js/policy-evaluation-log-detail-drawer-ai94Pzzx.js                                       3.63 kB
+@vben/web-antd:build: dist/js/markdown-BFxVWTOG.js                                                                  3.65 kB
+@vben/web-antd:build: dist/js/index-CoObJD40.js                                                                     3.66 kB
+@vben/web-antd:build: dist/js/yaml-Kf7uuW3O.js                                                                      3.67 kB
+@vben/web-antd:build: dist/js/index-DtczJ7RR.js                                                                     3.68 kB
+@vben/web-antd:build: dist/js/api-log-page.vue_vue_type_script_setup_true_lang-B6hvTa_Z.js                          3.69 kB
+@vben/web-antd:build: dist/js/permission-group-list.vue_vue_type_script_setup_true_lang-CBK3GkgL.js                 3.72 kB
+@vben/web-antd:build: dist/js/d-pRatUO7H.js                                                                         3.72 kB
+@vben/web-antd:build: dist/js/operation-audit-log-detail-drawer-Bm26c679.js                                         3.72 kB
+@vben/web-antd:build: dist/js/org-list-BVhaYBWF.js                                                                  3.75 kB
+@vben/web-antd:build: dist/js/restructuredtext-CqXO7rUv.js                                                          3.76 kB
+@vben/web-antd:build: dist/js/less-9HpZscsL.js                                                                      3.76 kB
+@vben/web-antd:build: dist/js/org-drawer.vue_vue_type_script_setup_true_lang-D-4ukFmZ.js                            3.77 kB
+@vben/web-antd:build: dist/js/apex-DNDY2TF8.js                                                                      3.82 kB
+@vben/web-antd:build: dist/js/python-eAsx-Hjo.js                                                                    3.85 kB
+@vben/web-antd:build: dist/js/coffeescript-S37ZYGWr.js                                                              3.87 kB
+@vben/web-antd:build: dist/js/internal-message-drawer.vue_vue_type_script_setup_true_lang-lcQ06USI.js               3.87 kB
+@vben/web-antd:build: dist/js/index-Dv35acKI.js                                                                     3.90 kB
+@vben/web-antd:build: dist/js/vb-CmGdzxic.js                                                                        3.90 kB
+@vben/web-antd:build: dist/js/index-zhzgsAQ2.js                                                                     3.91 kB
+@vben/web-antd:build: dist/js/customer-drawer.vue_vue_type_script_setup_true_lang-CUHz7fPD.js                       3.93 kB
+@vben/web-antd:build: dist/js/swift-BzpIVaGY.js                                                                     3.96 kB
+@vben/web-antd:build: dist/js/account-bind-page-B7ZogwTF.js                                                         3.96 kB
+@vben/web-antd:build: dist/js/col-page.vue_vue_type_script_setup_true_lang-uwgVQJ-_.js                              3.97 kB
+@vben/web-antd:build: dist/js/permission-list.vue_vue_type_script_setup_true_lang-IjoQIdJK.js                       3.97 kB
+@vben/web-antd:build: dist/js/system-fDlq4nds.js                                                                    3.97 kB
+@vben/web-antd:build: dist/js/asn1-EdZsLKOL.js                                                                      3.98 kB
+@vben/web-antd:build: dist/js/base-setting-page-DuB5lOc9.js                                                         4.02 kB
+@vben/web-antd:build: dist/js/rust-BzKRNQWT.js                                                                      4.02 kB
+@vben/web-antd:build: dist/js/index-D4QU4FdG.js                                                                     4.03 kB
+@vben/web-antd:build: dist/js/q-pXgVlZs6.js                                                                         4.03 kB
+@vben/web-antd:build: dist/js/index-Da7etmVX.js                                                                     4.04 kB
+@vben/web-antd:build: dist/js/ttcn-cfg-B9xdYoR4.js                                                                  4.05 kB
+@vben/web-antd:build: dist/js/dylan-DwRh75JA.js                                                                     4.05 kB
+@vben/web-antd:build: dist/js/index-Bu8ZKhdm.js                                                                     4.08 kB
+@vben/web-antd:build: dist/js/livescript-BwQOo05w.js                                                                4.09 kB
+@vben/web-antd:build: dist/js/dart-BOtBlQCF.js                                                                      4.11 kB
+@vben/web-antd:build: dist/js/system-DCEYxt53.js                                                                    4.12 kB
+@vben/web-antd:build: dist/js/groovy-D9Dt4D0W.js                                                                    4.14 kB
+@vben/web-antd:build: dist/js/haskell-BWDZoCOh.js                                                                   4.16 kB
+@vben/web-antd:build: dist/js/index-CDJv2Fle.js                                                                     4.19 kB
+@vben/web-antd:build: dist/js/index-CWqwR0wi.js                                                                     4.22 kB
+@vben/web-antd:build: dist/js/MfaManagement-DslAdHjv.js                                                             4.31 kB
+@vben/web-antd:build: dist/js/index-CUgfEzMP.js                                                                     4.31 kB
+@vben/web-antd:build: dist/js/index-BeoY2KWQ.js                                                                     4.33 kB
+@vben/web-antd:build: dist/js/index-z-UZevTd.js                                                                     4.36 kB
+@vben/web-antd:build: dist/js/css-DdJfP1eB.js                                                                       4.37 kB
+@vben/web-antd:build: dist/js/csharp-Co3qMtFm.js                                                                    4.39 kB
+@vben/web-antd:build: dist/js/mdx-iE3BgWfa.js                                                                       4.45 kB
+@vben/web-antd:build: dist/js/asterisk-B-8jnY81.js                                                                  4.48 kB
+@vben/web-antd:build: dist/js/preferences-CciNWw5O.js                                                               4.57 kB
+@vben/web-antd:build: dist/js/gas-Bneqetm1.js                                                                       4.57 kB
+@vben/web-antd:build: dist/js/nprogress-Cs7pLtZ7.js                                                                 4.59 kB
+@vben/web-antd:build: dist/js/index-DDnTJ-sX.js                                                                     4.62 kB
+@vben/web-antd:build: dist/js/role-drawer.vue_vue_type_script_setup_true_lang-BOPMeh5i.js                           4.62 kB
+@vben/web-antd:build: dist/js/enum-Dx551paZ.js                                                                      4.64 kB
+@vben/web-antd:build: dist/js/index-br-aDP2b.js                                                                     4.64 kB
+@vben/web-antd:build: dist/js/fortran-DYz_wnZ1.js                                                                   4.65 kB
+@vben/web-antd:build: dist/js/preferences-6HYBOYEe.js                                                               4.66 kB
+@vben/web-antd:build: dist/js/html-CJVlOiAp.js                                                                      4.66 kB
+@vben/web-antd:build: dist/js/login-audit-log-detail-drawer-C9lNP-gJ.js                                             4.66 kB
+@vben/web-antd:build: dist/js/index-C_-KeBlH.js                                                                     4.68 kB
+@vben/web-antd:build: dist/js/pug-8SOpv6rk.js                                                                       4.69 kB
+@vben/web-antd:build: dist/js/enum-DUFF0j9F.js                                                                      4.71 kB
+@vben/web-antd:build: dist/js/dict-entry-drawer.vue_vue_type_script_setup_true_lang-B5U7IQdg.js                     4.77 kB
+@vben/web-antd:build: dist/js/msdax-DmeGPVcC.js                                                                     4.77 kB
+@vben/web-antd:build: dist/js/swift-CnmFD0ga.js                                                                     4.77 kB
+@vben/web-antd:build: dist/js/data-access-audit-log-detail-drawer-8-jE81gu.js                                       4.78 kB
+@vben/web-antd:build: dist/js/mllike-CXdrOF99.js                                                                    4.79 kB
+@vben/web-antd:build: dist/js/ttcn-CfJYG6tj.js                                                                      4.80 kB
+@vben/web-antd:build: dist/js/index-B8tV5LZP.js                                                                     4.80 kB
+@vben/web-antd:build: dist/js/user-drawer.vue_vue_type_script_setup_true_lang-Dkqit0wu.js                           4.84 kB
+@vben/web-antd:build: dist/js/typescript-jvekKBg4.js                                                                5.03 kB
+@vben/web-antd:build: dist/js/index-JgFW1uuy.js                                                                     5.13 kB
+@vben/web-antd:build: dist/js/ecl-Cabwm37j.js                                                                       5.13 kB
+@vben/web-antd:build: dist/js/crystal-SjHAIU92.js                                                                   5.13 kB
+@vben/web-antd:build: dist/js/cpp-BbWJElDN.js                                                                       5.16 kB
+@vben/web-antd:build: dist/js/menu-drawer.vue_vue_type_script_setup_true_lang-C33ViG-q.js                           5.16 kB
+@vben/web-antd:build: dist/js/ruby-B2Rjki9n.js                                                                      5.16 kB
+@vben/web-antd:build: dist/js/ecl-BEgZUVRK.js                                                                       5.20 kB
+@vben/web-antd:build: dist/js/index-CJB2h_GI.js                                                                     5.32 kB
+@vben/web-antd:build: dist/js/index-1_6Y5QIe.js                                                                     5.34 kB
+@vben/web-antd:build: dist/js/section-form.vue_vue_type_script_setup_true_lang-BteeJNAY.js                          5.36 kB
+@vben/web-antd:build: dist/js/julia-DuME0IfC.js                                                                     5.39 kB
+@vben/web-antd:build: dist/js/index-ByAOjo1_.js                                                                     5.42 kB
+@vben/web-antd:build: dist/js/index-B8_ByYn0.js                                                                     5.51 kB
+@vben/web-antd:build: dist/js/index-DnLXPcAS.js                                                                     5.57 kB
+@vben/web-antd:build: dist/js/index-B-8zCF9m.js                                                                     5.59 kB
+@vben/web-antd:build: dist/js/vb-Db0cS2oM.js                                                                        5.65 kB
+@vben/web-antd:build: dist/js/vbscript-BuJXcnF6.js                                                                  5.82 kB
+@vben/web-antd:build: dist/js/twig-Csy3S7wG.js                                                                      5.84 kB
+@vben/web-antd:build: dist/js/mirc-CjQqDB4T.js                                                                      5.92 kB
+@vben/web-antd:build: dist/js/authentication-yFxS48gC.js                                                            6.11 kB
+@vben/web-antd:build: dist/js/user-list.vue_vue_type_script_setup_true_lang-Ckv7CW6_.js                             6.13 kB
+@vben/web-antd:build: dist/js/cobol-CWcv1MsR.js                                                                     6.20 kB
+@vben/web-antd:build: dist/js/registration-settings.vue_vue_type_script_setup_true_lang-CQUhNCDs.js                 6.21 kB
+@vben/web-antd:build: dist/js/scss-CBJaRo0y.js                                                                      6.27 kB
+@vben/web-antd:build: dist/js/scheme-C41bIUwD.js                                                                    6.37 kB
+@vben/web-antd:build: dist/js/handlebars-DKVs4MHY.js                                                                6.42 kB
+@vben/web-antd:build: dist/js/authentication-D7SHDybB.js                                                            6.45 kB
+@vben/web-antd:build: dist/js/python-BuPzkPfP.js                                                                    6.48 kB
+@vben/web-antd:build: dist/js/basic-C5PNTVHf.js                                                                     6.51 kB
+@vben/web-antd:build: dist/js/xquery-CQfU5ijd.js                                                                    6.62 kB
+@vben/web-antd:build: dist/js/pug-DukmZTjD.js                                                                       6.67 kB
+@vben/web-antd:build: dist/js/textile-CnDTJFAw.js                                                                   6.80 kB
+@vben/web-antd:build: dist/js/nsis-LdVXkNf5.js                                                                      6.81 kB
+@vben/web-antd:build: dist/js/julia-cl7-CwDS.js                                                                     7.01 kB
+@vben/web-antd:build: dist/js/icon-500-BJm7s0Gd.js                                                                  7.08 kB
+@vben/web-antd:build: dist/js/scala-D9hQfWCl.js                                                                     7.18 kB
+@vben/web-antd:build: dist/js/wgsl-DumH7NcR.js                                                                      7.19 kB
+@vben/web-antd:build: dist/js/index-7MRYbAP5.js                                                                     7.23 kB
+@vben/web-antd:build: dist/js/st-CHwy0fLd.js                                                                        7.26 kB
+@vben/web-antd:build: dist/js/nginx-DdIZxoE0.js                                                                     7.34 kB
+@vben/web-antd:build: dist/js/systemverilog-Bs9z6M-B.js                                                             7.47 kB
+@vben/web-antd:build: dist/js/index-BUFIEkOz.js                                                                     7.63 kB
+@vben/web-antd:build: dist/js/postiats-CocnycG-.js                                                                  7.72 kB
+@vben/web-antd:build: dist/js/powershell-CFHJl5sT.js                                                                7.77 kB
+@vben/web-antd:build: dist/js/php-BBUBE1dy.js                                                                       7.89 kB
+@vben/web-antd:build: dist/js/haxe-H-WmDvRZ.js                                                                      7.89 kB
+@vben/web-antd:build: dist/js/icon-offline-D6EIRHsg.js                                                              8.09 kB
+@vben/web-antd:build: dist/js/erlang-BNw1qcRV.js                                                                    8.10 kB
+@vben/web-antd:build: dist/js/perl-Ub6l9XKa.js                                                                      8.12 kB
+@vben/web-antd:build: dist/js/verilog-C6RDOZhf.js                                                                   8.24 kB
+@vben/web-antd:build: dist/js/ruby-zBfavPgS.js                                                                      8.37 kB
+@vben/web-antd:build: dist/js/theme-toggle.vue_vue_type_script_setup_true_lang-CfM3po_J.js                          8.37 kB
+@vben/web-antd:build: dist/js/razor-Ce6MiyUC.js                                                                     8.43 kB
+@vben/web-antd:build: dist/js/index-BtqnYuOZ.js                                                                     8.51 kB
+@vben/web-antd:build: dist/js/ui-tkliwV0w.js                                                                        8.59 kB
+@vben/web-antd:build: dist/js/protobuf-Brw8urJB.js                                                                  8.91 kB
+@vben/web-antd:build: dist/js/ui-D4xwupcn.js                                                                        8.99 kB
+@vben/web-antd:build: dist/js/sas-B4kiWyti.js                                                                       9.33 kB
+@vben/web-antd:build: dist/js/icon-403-DZdU5kyC.js                                                                  9.39 kB
+@vben/web-antd:build: dist/js/clojure-Dnu-v4kV.js                                                                   9.51 kB
+@vben/web-antd:build: dist/js/perl-CdXCOZ3F.js                                                                      9.75 kB
+@vben/web-antd:build: dist/js/use-drawer-DBLAu9jH.js                                                               10.01 kB
+@vben/web-antd:build: dist/js/elixir-BkW5O-1t.js                                                                   10.12 kB
+@vben/web-antd:build: dist/js/gherkin-heZmZLOM.js                                                                  10.16 kB
+@vben/web-antd:build: dist/js/sql-ClhHkBeG.js                                                                      10.16 kB
+@vben/web-antd:build: dist/js/clojure-BMjYHr_A.js                                                                  10.82 kB
+@vben/web-antd:build: dist/js/authentication-Djob_N7j.js                                                           11.11 kB
+@vben/web-antd:build: dist/js/mysql-C_tMU-Nz.js                                                                    11.14 kB
+@vben/web-antd:build: dist/js/index-9tf0d5et.js                                                                    11.37 kB
+@vben/web-antd:build: dist/js/idl-BEugSyMb.js                                                                      11.63 kB
+@vben/web-antd:build: dist/js/redshift-Bs9aos_-.js                                                                 11.66 kB
+@vben/web-antd:build: dist/js/jsonMode-2cdnOhnX.js                                                                 12.53 kB
+@vben/web-antd:build: dist/js/index-vQCni4Kc.js                                                                    12.69 kB
+@vben/web-antd:build: dist/js/icon-coming-soon-CZ4W0eCJ.js                                                         12.90 kB
+@vben/web-antd:build: dist/js/use-modal-BW2tB4hQ.js                                                                13.13 kB
+@vben/web-antd:build: dist/js/pgsql-BlNEE0v7.js                                                                    13.33 kB
+@vben/web-antd:build: dist/js/abap-DLDM7-KI.js                                                                     14.03 kB
+@vben/web-antd:build: dist/js/index-DirfE-Vj.js                                                                    14.67 kB
+@vben/web-antd:build: dist/js/index-BY9gJQMO.js                                                                    15.33 kB
+@vben/web-antd:build: dist/js/freemarker2-DJmHwbo0.js                                                              15.73 kB
+@vben/web-antd:build: dist/js/index-Nh8wAj61.js                                                                    16.43 kB
+@vben/web-antd:build: dist/js/powerquery-tScXyioY.js                                                               16.80 kB
+@vben/web-antd:build: dist/js/javascript-qCveANmP.js                                                               17.08 kB
+@vben/web-antd:build: dist/js/solidity-Db0IVjzk.js                                                                 18.46 kB
+@vben/web-antd:build: dist/js/vanilla-picker-CRhc1AL2.js                                                           18.59 kB
+@vben/web-antd:build: dist/js/page-GdRCtzzW.js                                                                     19.30 kB
+@vben/web-antd:build: dist/js/page-Be_YK4bz.js                                                                     19.37 kB
+@vben/web-antd:build: dist/js/core-BKD46Gmy.js                                                                     20.87 kB
+@vben/web-antd:build: dist/js/index-DSbmUsTJ.js                                                                    21.00 kB
+@vben/web-antd:build: dist/js/index-YtmTvZVe.js                                                                    21.27 kB
+@vben/web-antd:build: dist/js/purify.es-B2nMigX-.js                                                                21.96 kB
+@vben/web-antd:build: dist/js/tsMode-D_3Z4_zg.js                                                                   22.10 kB
+@vben/web-antd:build: dist/js/clike-B9uivgTg.js                                                                    22.30 kB
+@vben/web-antd:build: dist/js/index-KtOAXg4a.js                                                                    23.03 kB
+@vben/web-antd:build: dist/js/index-3GDUiWMk.js                                                                    23.17 kB
+@vben/web-antd:build: dist/js/icon-404-wJbMu0NT.js                                                                 24.34 kB
+@vben/web-antd:build: dist/js/stylus-B533Al4x.js                                                                   25.80 kB
+@vben/web-antd:build: dist/js/css-BnMrqG3P.js                                                                      27.13 kB
+@vben/web-antd:build: dist/js/lspLanguageFeatures-B-SHcfKX.js                                                      28.69 kB
+@vben/web-antd:build: dist/js/index.esm-CzyF3c59.js                                                                29.31 kB
+@vben/web-antd:build: dist/js/index-DrGaAaiL.js                                                                    30.79 kB
+@vben/web-antd:build: dist/js/index-Cd003tvn.js                                                                    32.29 kB
+@vben/web-antd:build: dist/js/sql-D0XecflT.js                                                                      37.05 kB
+@vben/web-antd:build: dist/js/index-CfV4K2SE.js                                                                    40.73 kB
+@vben/web-antd:build: dist/js/index-D07oCCsf.js                                                                    45.10 kB
+@vben/web-antd:build: dist/js/sortable.complete.esm-B-RWqt5n.js                                                    46.08 kB
+@vben/web-antd:build: dist/js/index-C-cvI35U.js                                                                    70.80 kB
+@vben/web-antd:build: dist/js/index-Blcv1S-Y.js                                                                    97.94 kB
+@vben/web-antd:build: dist/js/index-CyQE0bzs.js                                                                   100.55 kB
+@vben/web-antd:build: dist/js/layout.vue_vue_type_script_setup_true_lang-B83Kn6oE.js                              179.63 kB
+@vben/web-antd:build: dist/jse/index-index-Cxw4AvVm.js                                                            184.03 kB
+@vben/web-antd:build: dist/js/index-SLX-dHo0.js                                                                   415.22 kB
+@vben/web-antd:build: dist/js/MarkdownEditor-BBjXqJte.js                                                          495.57 kB
+@vben/web-antd:build: dist/js/chart-theme-DINB6S33.js                                                             623.25 kB
+@vben/web-antd:build: dist/js/JsonEditor-DqBYvq8z.js                                                              749.07 kB
+@vben/web-antd:build: dist/js/vxe-table-fvWB_ZyD.js                                                               798.08 kB
+@vben/web-antd:build: dist/js/csv-BB8YBu1D.js                                                                     938.40 kB
+@vben/web-antd:build: dist/js/index-s6yYcA7g.js                                                                 1,455.36 kB
+@vben/web-antd:build: dist/js/bootstrap-BG0YmSxF.js                                                             2,644.59 kB
+@vben/web-antd:build: dist/js/CodeEditor-0O6QuHJo.js                                                            4,693.18 kB
+@vben/web-antd:build:
+@vben/web-antd:build: [43m[30m WARN [39m[49m
+@vben/web-antd:build: (!) Some chunks are larger than 2000 kB after minification. Consider:
+@vben/web-antd:build: - Using dynamic import() to code-split the application
+@vben/web-antd:build: - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+@vben/web-antd:build: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+@vben/web-antd:build:
+@vben/web-antd:build: ✓ built in 32.83s
+
+ Tasks:    13 successful, 13 total
+Cached:    13 cached, 13 total
+  Time:    84ms >>> FULL TURBO
+
+Validated and embedded admin portal at /admin/.
+Validated and embedded user portal at /.
+Validated and embedded license portal at /.
+License verification key is not configured; this build cannot accept grants and remains unactivated/read-only.
+Built dist/cdn-master (admin + user) and cdn-license (license), target=linux/amd64 CGO_ENABLED=0, with embedded production portals.
+
++ ./scripts/check-build.sh
+/Users/ifangyang/develop/CDN-Go/dist/cdn-master: static Linux x86_64, CGO_ENABLED=0 verified.
+/Users/ifangyang/develop/CDN-Go/dist/cdn-license: static Linux x86_64, CGO_ENABLED=0 verified.
+cdn-master: isolated Linux startup passed.
+cdn-license: isolated Linux startup passed.
+ok  	cdn-go/pkg/licenseclient	0.452s
+ok  	cdn-go/pkg/licenseclient	0.929s
+ok  	cdn-go/pkg/licenseclient	0.447s
+ok  	cdn-go/app/admin/service/internal/server	1.969s
+ok  	cdn-go/app/admin/service/internal/server	1.969s
+ok  	cdn-go/app/admin/service/internal/server	1.961s
+
++ go -C backend build ./...
+
++ go -C backend vet ./...
+
++ golangci-lint run --config .golangci.yml --max-issues-per-linter=0 --max-same-issues=0 --build-tags=integration
+2026/10/21 09:43:57 failed to initialize build cache at /Users/ifangyang/Library/Caches/golangci-lint: mkdir /Users/ifangyang/Library/Caches/golangci-lint: operation not permitted
+make: *** [check] Error 1

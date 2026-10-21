@@ -26,10 +26,16 @@
       }
     ],
     "build_command": "make -j2 VER=4.1.0",
-    "status": "source inspected; not built or benchmarked in M0-11A"
+    "status": "source inspected; not built or benchmarked in M0-11A",
+    "bytecode_build": {
+      "helper": "bytecode-mmap32.c",
+      "sha256": "d4ff09192dcef27dd06210e016261188c6b3c6d12c0138869028ee44d9b10e54",
+      "scope": "LD_PRELOAD only for bundled LuaJIT bytecode generation; never linked/preloaded into delivered wrk",
+      "target_changes": "none: upstream sources, dependency versions and target compile flags unchanged"
+    }
   },
   "runtime_lock": "../deps.lock.json",
   "builder_lock": "../build/rpms.lock.json",
   "target": "linux/amd64",
-  "validation": "syntax only; M0-11B pending owner approval"
+  "validation": "M0-11A syntax checks; M0-11B local builds/config checks approved 2026-10-21; real-host benchmark pending"
 }

@@ -117,7 +117,7 @@
     "docs/versions/host-toolchains.json": "59c07a56b0634fff05a721d575b750c4dbbb5748fc67cdf04f19a094f78693bd",
     "docs/versions/host-utilities.json": "42254cd13b53306ba91a4f5c85d14a7c208f12255f6448e073fde26fa187cce8",
     "docs/versions/system-packages.json": "f8b95fdc2a279b0843b6fd56a085641704802f2b1dda8beaf575cd298ed63abe",
-    "edge/bench/versions.lock": "52941169d30a31c85ad3029bfaa9640caef173411cede6fee3fc727f14f72b8d",
+    "edge/bench/versions.lock": "fcfb381231abb76e981e84c554235316f8a4c7583f2150a2dc4f517e1a63b8b4",
     "edge/build/Dockerfile": "e825718895e9a3174aa93930ad7a104bfd3deb6e1e964747653953643b774ced",
     "edge/build/build.sh": "61002f43babe788ac78157825426b9985b798f46457e47343dc68df3aade3dfe",
     "edge/build/link-runtime.sh": "dcec41373068ce10a4bc566708327f70ca9a42ae330ecf55320cdc4685722891",
@@ -189,7 +189,8 @@
     "scripts/generate-migration.sh": "5c3e1a41b9d218e91db09c2226d97cb52ac85bb11348108deaf2f6714efe1be5",
     "scripts/install-generation-tools.sh": "fc4c866467c25473e9b3b9babb8a20883e1800d7bc8e27cdc0b455ec83d3b485",
     "scripts/install-golangci-lint.sh": "6ce3d631185fabab363cc31982ead17f2dc7bca38a49e2b28f6951158356c133",
-    "scripts/tests/test_versions.py": "04a2411ecde1ea378a1787852757ebb214e81c89b49da4d8449dca065511fb8a"
+    "scripts/tests/test_versions.py": "04a2411ecde1ea378a1787852757ebb214e81c89b49da4d8449dca065511fb8a",
+    "edge/bench/bytecode-mmap32.c": "d4ff09192dcef27dd06210e016261188c6b3c6d12c0138869028ee44d9b10e54"
   },
   "inventories": {
     "go": "docs/versions/go-modules.json",
