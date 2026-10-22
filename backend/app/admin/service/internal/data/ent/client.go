@@ -76,6 +76,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/secretrotation"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
+	"cdn-go/app/admin/service/internal/data/ent/telemetrydocument"
 	"cdn-go/app/admin/service/internal/data/ent/tenant"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 	"cdn-go/app/admin/service/internal/data/ent/usercredential"
@@ -228,6 +229,8 @@ type Client struct {
 	SysConfig *SysConfigClient
 	// SystemTask is the client for interacting with the SystemTask builders.
 	SystemTask *SystemTaskClient
+	// TelemetryDocument is the client for interacting with the TelemetryDocument builders.
+	TelemetryDocument *TelemetryDocumentClient
 	// Tenant is the client for interacting with the Tenant builders.
 	Tenant *TenantClient
 	// User is the client for interacting with the User builders.
@@ -320,6 +323,7 @@ func (c *Client) init() {
 	c.SecretRotation = NewSecretRotationClient(c.config)
 	c.SysConfig = NewSysConfigClient(c.config)
 	c.SystemTask = NewSystemTaskClient(c.config)
+	c.TelemetryDocument = NewTelemetryDocumentClient(c.config)
 	c.Tenant = NewTenantClient(c.config)
 	c.User = NewUserClient(c.config)
 	c.UserCredential = NewUserCredentialClient(c.config)
@@ -485,6 +489,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		SecretRotation:           NewSecretRotationClient(cfg),
 		SysConfig:                NewSysConfigClient(cfg),
 		SystemTask:               NewSystemTaskClient(cfg),
+		TelemetryDocument:        NewTelemetryDocumentClient(cfg),
 		Tenant:                   NewTenantClient(cfg),
 		User:                     NewUserClient(cfg),
 		UserCredential:           NewUserCredentialClient(cfg),
@@ -577,6 +582,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		SecretRotation:           NewSecretRotationClient(cfg),
 		SysConfig:                NewSysConfigClient(cfg),
 		SystemTask:               NewSystemTaskClient(cfg),
+		TelemetryDocument:        NewTelemetryDocumentClient(cfg),
 		Tenant:                   NewTenantClient(cfg),
 		User:                     NewUserClient(cfg),
 		UserCredential:           NewUserCredentialClient(cfg),
@@ -628,8 +634,8 @@ func (c *Client) Use(hooks ...Hook) {
 		c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule,
 		c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.Role, c.RoleFieldPermission,
 		c.RoleMetadata, c.RoleOrgUnit, c.RolePermission, c.SecretRotation, c.SysConfig,
-		c.SystemTask, c.Tenant, c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor,
-		c.UserOrgUnit, c.UserPosition, c.UserRole,
+		c.SystemTask, c.TelemetryDocument, c.Tenant, c.User, c.UserCredential,
+		c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
 	} {
 		n.Use(hooks...)
 	}
@@ -653,8 +659,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule,
 		c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.Role, c.RoleFieldPermission,
 		c.RoleMetadata, c.RoleOrgUnit, c.RolePermission, c.SecretRotation, c.SysConfig,
-		c.SystemTask, c.Tenant, c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor,
-		c.UserOrgUnit, c.UserPosition, c.UserRole,
+		c.SystemTask, c.TelemetryDocument, c.Tenant, c.User, c.UserCredential,
+		c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -793,6 +799,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.SysConfig.mutate(ctx, m)
 	case *SystemTaskMutation:
 		return c.SystemTask.mutate(ctx, m)
+	case *TelemetryDocumentMutation:
+		return c.TelemetryDocument.mutate(ctx, m)
 	case *TenantMutation:
 		return c.Tenant.mutate(ctx, m)
 	case *UserMutation:
@@ -9741,6 +9749,139 @@ func (c *SystemTaskClient) mutate(ctx context.Context, m *SystemTaskMutation) (V
 	}
 }
 
+// TelemetryDocumentClient is a client for the TelemetryDocument schema.
+type TelemetryDocumentClient struct {
+	config
+}
+
+// NewTelemetryDocumentClient returns a client for the TelemetryDocument from the given config.
+func NewTelemetryDocumentClient(c config) *TelemetryDocumentClient {
+	return &TelemetryDocumentClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `telemetrydocument.Hooks(f(g(h())))`.
+func (c *TelemetryDocumentClient) Use(hooks ...Hook) {
+	c.hooks.TelemetryDocument = append(c.hooks.TelemetryDocument, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `telemetrydocument.Intercept(f(g(h())))`.
+func (c *TelemetryDocumentClient) Intercept(interceptors ...Interceptor) {
+	c.inters.TelemetryDocument = append(c.inters.TelemetryDocument, interceptors...)
+}
+
+// Create returns a builder for creating a TelemetryDocument entity.
+func (c *TelemetryDocumentClient) Create() *TelemetryDocumentCreate {
+	mutation := newTelemetryDocumentMutation(c.config, OpCreate)
+	return &TelemetryDocumentCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of TelemetryDocument entities.
+func (c *TelemetryDocumentClient) CreateBulk(builders ...*TelemetryDocumentCreate) *TelemetryDocumentCreateBulk {
+	return &TelemetryDocumentCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *TelemetryDocumentClient) MapCreateBulk(slice any, setFunc func(*TelemetryDocumentCreate, int)) *TelemetryDocumentCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &TelemetryDocumentCreateBulk{err: fmt.Errorf("calling to TelemetryDocumentClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*TelemetryDocumentCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &TelemetryDocumentCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for TelemetryDocument.
+func (c *TelemetryDocumentClient) Update() *TelemetryDocumentUpdate {
+	mutation := newTelemetryDocumentMutation(c.config, OpUpdate)
+	return &TelemetryDocumentUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *TelemetryDocumentClient) UpdateOne(_m *TelemetryDocument) *TelemetryDocumentUpdateOne {
+	mutation := newTelemetryDocumentMutation(c.config, OpUpdateOne, withTelemetryDocument(_m))
+	return &TelemetryDocumentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *TelemetryDocumentClient) UpdateOneID(id string) *TelemetryDocumentUpdateOne {
+	mutation := newTelemetryDocumentMutation(c.config, OpUpdateOne, withTelemetryDocumentID(id))
+	return &TelemetryDocumentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for TelemetryDocument.
+func (c *TelemetryDocumentClient) Delete() *TelemetryDocumentDelete {
+	mutation := newTelemetryDocumentMutation(c.config, OpDelete)
+	return &TelemetryDocumentDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *TelemetryDocumentClient) DeleteOne(_m *TelemetryDocument) *TelemetryDocumentDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *TelemetryDocumentClient) DeleteOneID(id string) *TelemetryDocumentDeleteOne {
+	builder := c.Delete().Where(telemetrydocument.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &TelemetryDocumentDeleteOne{builder}
+}
+
+// Query returns a query builder for TelemetryDocument.
+func (c *TelemetryDocumentClient) Query() *TelemetryDocumentQuery {
+	return &TelemetryDocumentQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeTelemetryDocument},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a TelemetryDocument entity by its id.
+func (c *TelemetryDocumentClient) Get(ctx context.Context, id string) (*TelemetryDocument, error) {
+	return c.Query().Where(telemetrydocument.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *TelemetryDocumentClient) GetX(ctx context.Context, id string) *TelemetryDocument {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *TelemetryDocumentClient) Hooks() []Hook {
+	return c.hooks.TelemetryDocument
+}
+
+// Interceptors returns the client interceptors.
+func (c *TelemetryDocumentClient) Interceptors() []Interceptor {
+	return c.inters.TelemetryDocument
+}
+
+func (c *TelemetryDocumentClient) mutate(ctx context.Context, m *TelemetryDocumentMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&TelemetryDocumentCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&TelemetryDocumentUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&TelemetryDocumentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&TelemetryDocumentDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown TelemetryDocument mutation op: %q", m.Op())
+	}
+}
+
 // TenantClient is a client for the Tenant schema.
 type TenantClient struct {
 	config
@@ -10842,8 +10983,9 @@ type (
 		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
 		Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission,
-		SecretRotation, SysConfig, SystemTask, Tenant, User, UserCredential, UserGroup,
-		UserMfaFactor, UserOrgUnit, UserPosition, UserRole []ent.Hook
+		SecretRotation, SysConfig, SystemTask, TelemetryDocument, Tenant, User,
+		UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPosition,
+		UserRole []ent.Hook
 	}
 	inters struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, CDNMessage,
@@ -10858,8 +11000,9 @@ type (
 		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
 		Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission,
-		SecretRotation, SysConfig, SystemTask, Tenant, User, UserCredential, UserGroup,
-		UserMfaFactor, UserOrgUnit, UserPosition, UserRole []ent.Interceptor
+		SecretRotation, SysConfig, SystemTask, TelemetryDocument, Tenant, User,
+		UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPosition,
+		UserRole []ent.Interceptor
 	}
 )
 

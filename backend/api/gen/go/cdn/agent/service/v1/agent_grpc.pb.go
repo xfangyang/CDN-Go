@@ -23,6 +23,7 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	AgentControlService_Register_FullMethodName   = "/cdn.agent.service.v1.AgentControlService/Register"
 	AgentControlService_Heartbeat_FullMethodName  = "/cdn.agent.service.v1.AgentControlService/Heartbeat"
+	AgentControlService_Usage_FullMethodName      = "/cdn.agent.service.v1.AgentControlService/Usage"
 	AgentControlService_PollTasks_FullMethodName  = "/cdn.agent.service.v1.AgentControlService/PollTasks"
 	AgentControlService_TaskResult_FullMethodName = "/cdn.agent.service.v1.AgentControlService/TaskResult"
 	AgentControlService_Artifact_FullMethodName   = "/cdn.agent.service.v1.AgentControlService/Artifact"
@@ -36,6 +37,7 @@ const (
 type AgentControlServiceClient interface {
 	Register(ctx context.Context, in *RegisterRequest, opts ...grpc.CallOption) (*RegisterResponse, error)
 	Heartbeat(ctx context.Context, in *HeartbeatRequest, opts ...grpc.CallOption) (*HeartbeatResponse, error)
+	Usage(ctx context.Context, in *UsageRequest, opts ...grpc.CallOption) (*UsageResponse, error)
 	PollTasks(ctx context.Context, in *PollTasksRequest, opts ...grpc.CallOption) (*PollTasksResponse, error)
 	TaskResult(ctx context.Context, in *TaskResultRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	Artifact(ctx context.Context, in *ArtifactRequest, opts ...grpc.CallOption) (*httpbody.HttpBody, error)
@@ -63,6 +65,16 @@ func (c *agentControlServiceClient) Heartbeat(ctx context.Context, in *Heartbeat
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(HeartbeatResponse)
 	err := c.cc.Invoke(ctx, AgentControlService_Heartbeat_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *agentControlServiceClient) Usage(ctx context.Context, in *UsageRequest, opts ...grpc.CallOption) (*UsageResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UsageResponse)
+	err := c.cc.Invoke(ctx, AgentControlService_Usage_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -107,6 +119,7 @@ func (c *agentControlServiceClient) Artifact(ctx context.Context, in *ArtifactRe
 type AgentControlServiceServer interface {
 	Register(context.Context, *RegisterRequest) (*RegisterResponse, error)
 	Heartbeat(context.Context, *HeartbeatRequest) (*HeartbeatResponse, error)
+	Usage(context.Context, *UsageRequest) (*UsageResponse, error)
 	PollTasks(context.Context, *PollTasksRequest) (*PollTasksResponse, error)
 	TaskResult(context.Context, *TaskResultRequest) (*emptypb.Empty, error)
 	Artifact(context.Context, *ArtifactRequest) (*httpbody.HttpBody, error)
@@ -125,6 +138,9 @@ func (UnimplementedAgentControlServiceServer) Register(context.Context, *Registe
 }
 func (UnimplementedAgentControlServiceServer) Heartbeat(context.Context, *HeartbeatRequest) (*HeartbeatResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Heartbeat not implemented")
+}
+func (UnimplementedAgentControlServiceServer) Usage(context.Context, *UsageRequest) (*UsageResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method Usage not implemented")
 }
 func (UnimplementedAgentControlServiceServer) PollTasks(context.Context, *PollTasksRequest) (*PollTasksResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method PollTasks not implemented")
@@ -188,6 +204,24 @@ func _AgentControlService_Heartbeat_Handler(srv interface{}, ctx context.Context
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(AgentControlServiceServer).Heartbeat(ctx, req.(*HeartbeatRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AgentControlService_Usage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UsageRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentControlServiceServer).Usage(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AgentControlService_Usage_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentControlServiceServer).Usage(ctx, req.(*UsageRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -260,6 +294,10 @@ var AgentControlService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Heartbeat",
 			Handler:    _AgentControlService_Heartbeat_Handler,
+		},
+		{
+			MethodName: "Usage",
+			Handler:    _AgentControlService_Usage_Handler,
 		},
 		{
 			MethodName: "PollTasks",

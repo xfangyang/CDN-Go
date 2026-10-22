@@ -70,6 +70,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/secretrotation"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
+	"cdn-go/app/admin/service/internal/data/ent/telemetrydocument"
 	"cdn-go/app/admin/service/internal/data/ent/tenant"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 	"cdn-go/app/admin/service/internal/data/ent/usercredential"
@@ -2245,6 +2246,44 @@ func init() {
 	systemtaskDescID := systemtaskMixinFields0[0].Descriptor()
 	// systemtask.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	systemtask.IDValidator = systemtaskDescID.Validators[0].(func(uint64) error)
+	telemetrydocumentFields := schema.TelemetryDocument{}.Fields()
+	_ = telemetrydocumentFields
+	// telemetrydocumentDescNodeID is the schema descriptor for node_id field.
+	telemetrydocumentDescNodeID := telemetrydocumentFields[1].Descriptor()
+	// telemetrydocument.NodeIDValidator is a validator for the "node_id" field. It is called by the builders before save.
+	telemetrydocument.NodeIDValidator = telemetrydocumentDescNodeID.Validators[0].(func(uint64) error)
+	// telemetrydocumentDescDocument is the schema descriptor for document field.
+	telemetrydocumentDescDocument := telemetrydocumentFields[3].Descriptor()
+	// telemetrydocument.DocumentValidator is a validator for the "document" field. It is called by the builders before save.
+	telemetrydocument.DocumentValidator = telemetrydocumentDescDocument.Validators[0].(func([]byte) error)
+	// telemetrydocumentDescSha256 is the schema descriptor for sha256 field.
+	telemetrydocumentDescSha256 := telemetrydocumentFields[4].Descriptor()
+	// telemetrydocument.Sha256Validator is a validator for the "sha256" field. It is called by the builders before save.
+	telemetrydocument.Sha256Validator = telemetrydocumentDescSha256.Validators[0].(func(string) error)
+	// telemetrydocumentDescRevision is the schema descriptor for revision field.
+	telemetrydocumentDescRevision := telemetrydocumentFields[5].Descriptor()
+	// telemetrydocument.DefaultRevision holds the default value on creation for the revision field.
+	telemetrydocument.DefaultRevision = telemetrydocumentDescRevision.Default.(int64)
+	// telemetrydocument.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
+	telemetrydocument.RevisionValidator = telemetrydocumentDescRevision.Validators[0].(func(int64) error)
+	// telemetrydocumentDescID is the schema descriptor for id field.
+	telemetrydocumentDescID := telemetrydocumentFields[0].Descriptor()
+	// telemetrydocument.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	telemetrydocument.IDValidator = func() func(string) error {
+		validators := telemetrydocumentDescID.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(id string) error {
+			for _, fn := range fns {
+				if err := fn(id); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
 	tenantMixin := schema.Tenant{}.Mixin()
 	tenantMixinFields0 := tenantMixin[0].Fields()
 	_ = tenantMixinFields0

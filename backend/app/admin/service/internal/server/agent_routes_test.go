@@ -126,7 +126,7 @@ func TestM302MachineHTTPAuthenticationAndRestrictedArtifacts(t *testing.T) {
 	f := newMachineFixture(t, client, "sqlite3", cache)
 	h, routes, err := communicationRoutes(f.service, false)
 	require.NoError(t, err)
-	require.Len(t, routes, 7)
+	require.Len(t, routes, 8)
 	raw, err := agentproto.Encode(f.request)
 	require.NoError(t, err)
 	response := machineRequest(t, h, f, "POST", "/agent/v1/register", raw, 0)

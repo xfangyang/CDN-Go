@@ -114,6 +114,7 @@ gen: ent api openapi
 ent:
 ifneq ("$(wildcard ./internal/data/ent)","")
 	ent generate \
+				$(ENT_EXTRA_ARGS) \
 				--feature privacy \
 				--feature entql \
 				--feature sql/modifier \

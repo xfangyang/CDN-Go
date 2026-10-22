@@ -135,6 +135,11 @@ func (c *Client) Heartbeat(ctx context.Context, r *pb.HeartbeatRequest) (*pb.Hea
 	err := c.JSON(ctx, "POST", "/agent/v1/heartbeat", "", r, response, "")
 	return response, err
 }
+func (c *Client) Usage(ctx context.Context, r *pb.UsageRequest) (*pb.UsageResponse, error) {
+	response := new(pb.UsageResponse)
+	err := c.JSON(ctx, "POST", "/agent/v1/usage", "", r, response, "")
+	return response, err
+}
 func (c *Client) Poll(ctx context.Context, known uint64) (*pb.PollTasksResponse, error) {
 	response := new(pb.PollTasksResponse)
 	query := "wait=25&known_version=" + strconv.FormatUint(known, 10)

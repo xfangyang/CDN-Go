@@ -13,6 +13,9 @@ service AgentService {
   rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse) {
     option (google.api.http) = {post: "/agent/v1/heartbeat" body: "*"};
   }
+  rpc Usage(UsageRequest) returns (UsageResponse) {
+    option (google.api.http) = {post: "/agent/v1/usage" body: "*"};
+  }
   rpc PollTasks(PollTasksRequest) returns (PollTasksResponse) {
     option (google.api.http) = {get: "/agent/v1/tasks"};
   }

@@ -5,6 +5,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent"
 	"cdn-go/pkg/routepolicy"
 	"context"
+	"fmt"
 	"slices"
 )
 
@@ -24,6 +25,12 @@ func (r *LicenseRuntimeRepo) InstallWriteGuard() {
 	})
 }
 func licenseMutationExempt(ctx context.Context, m ent.Mutation) bool {
+	if telemetryFailureAlertExempt(ctx, m) {
+		return true
+	}
+	if biz.AgentIngest(ctx) && telemetryMutationExempt(m) {
+		return true
+	}
 	if biz.AgentIngest(ctx) && m.Type() == "NodeAgent" && m.Op().Is(ent.OpUpdate|ent.OpUpdateOne) {
 		allowed := []string{"last_heartbeat_at", "online", "agent_version", "openresty_version", "capabilities", "supported_schema_versions", "reported_applied_version", "metrics", "updated_at"}
 		for _, f := range append(append(m.Fields(), m.ClearedFields()...), m.AddedFields()...) {
@@ -106,4 +113,72 @@ func licenseMutationExempt(ctx context.Context, m ent.Mutation) bool {
 		return true
 	}
 	return false
+}
+
+// Only queueTaskFailureAlert sets this private scope after reading an actual
+// failed ES task. It persists the existing alarm intent; delivery keeps the
+// normal notification/license policy. No HTTP input can create this scope.
+type telemetryFailureAlertKey struct{}
+
+func telemetryFailureAlertExempt(ctx context.Context, m ent.Mutation) bool {
+	id, _ := ctx.Value(telemetryFailureAlertKey{}).(uint64)
+	if id == 0 {
+		return false
+	}
+	value := func(name string) string {
+		v, ok := m.Field(name)
+		if !ok {
+			return ""
+		}
+		return fmt.Sprint(v)
+	}
+	event := fmt.Sprintf("task-failed:%d", id)
+	switch m.Type() {
+	case "InternalMessage":
+		return m.Op().Is(ent.OpCreate) && value("tenant_id") == "0" && value("sender_id") == "0"
+	case "Outbox":
+		return m.Op().Is(ent.OpCreate) && value("type") == "INTERNAL_FANOUT" && value("event_key") == event
+	case "SystemTask":
+		if m.Op().Is(ent.OpCreate) {
+			return value("type") == "INTERNAL_FANOUT" && value("idempotency_key") == event
+		}
+		if !m.Op().Is(ent.OpUpdateOne) {
+			return false
+		}
+		for _, f := range append(append(m.Fields(), m.ClearedFields()...), m.AddedFields()...) {
+			if !slices.Contains([]string{"failure_alert", "resource_type", "resource_id", "updated_at"}, f) {
+				return false
+			}
+		}
+		return value("failure_alert") == "true" && value("resource_type") == "system_task" && value("resource_id") == fmt.Sprint(id)
+	case "NotificationTask":
+		return m.Op().Is(ent.OpCreate) && value("event_key") == event && value("message_type") == "TASK_FAILED" && value("channel") == "INTERNAL"
+	}
+	return false
+}
+
+// Only the internal ingestion context can create telemetry projections/tasks.
+// No inventory, credential, configuration or arbitrary outbox write is exempted.
+func telemetryMutationExempt(m ent.Mutation) bool {
+	// SystemTask's required outbox_id is represented as its sole added edge.
+	edges := m.AddedEdges()
+	if m.Type() == "SystemTask" && m.Op().Is(ent.OpCreate) && len(edges) == 1 && edges[0] == "outbox" {
+		edges = nil
+	}
+	if len(edges)+len(m.RemovedEdges())+len(m.ClearedEdges()) != 0 {
+		return false
+	}
+	if m.Type() == "TelemetryDocument" && m.Op().Is(ent.OpCreate|ent.OpUpdate|ent.OpUpdateOne) {
+		for _, f := range append(append(m.Fields(), m.ClearedFields()...), m.AddedFields()...) {
+			if !slices.Contains([]string{"id", "node_id", "stream", "document", "sha256", "revision", "backing_index"}, f) {
+				return false
+			}
+		}
+		return true
+	}
+	if !m.Op().Is(ent.OpCreate) || (m.Type() != "Outbox" && m.Type() != "SystemTask") {
+		return false
+	}
+	kind, ok := m.Field("type")
+	return ok && kind == biz.TelemetryTask
 }

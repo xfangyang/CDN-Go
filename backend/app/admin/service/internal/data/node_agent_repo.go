@@ -29,6 +29,7 @@ type NodeAgentRepo struct {
 	Secrets  biz.SecretStore
 	Catalog  *nodeartifacts.Catalog
 	Versions AgentVersions
+	Metrics  *NodeMetricRepo
 }
 
 func NewNodeAgentRepo(store *NodeRepo, secrets biz.SecretStore, catalog *nodeartifacts.Catalog) *NodeAgentRepo {
@@ -212,7 +213,14 @@ func (r *NodeAgentRepo) HeartbeatAgent(ctx context.Context, id uint64, req *pb.H
 		if err != nil {
 			return err
 		}
-		return tx.NodeAgent.UpdateOneID(a.ID).SetLastHeartbeatAt(r.Store.Now().UTC()).SetOnline(true).SetAgentVersion(req.AgentVersion).SetOpenrestyVersion(req.OpenrestyVersion).SetCapabilities(append([]string{}, req.Capabilities...)).SetSupportedSchemaVersions(append([]uint32{}, req.SupportedSchemaVersions...)).SetReportedAppliedVersion(req.AppliedVersion).SetMetrics(proto.Clone(req.Metrics).(*pb.Metrics)).Exec(ctx)
+		now := r.Store.Now().UTC()
+		if err = tx.NodeAgent.UpdateOneID(a.ID).SetLastHeartbeatAt(now).SetOnline(true).SetAgentVersion(req.AgentVersion).SetOpenrestyVersion(req.OpenrestyVersion).SetCapabilities(append([]string{}, req.Capabilities...)).SetSupportedSchemaVersions(append([]uint32{}, req.SupportedSchemaVersions...)).SetReportedAppliedVersion(req.AppliedVersion).SetMetrics(proto.Clone(req.Metrics).(*pb.Metrics)).Exec(ctx); err != nil {
+			return err
+		}
+		if r.Metrics != nil {
+			return r.Metrics.HeartbeatTx(ctx, tx, id, req, now)
+		}
+		return nil
 	})
 }
 func (r *NodeAgentRepo) DesiredVersion(ctx context.Context, id uint64) (uint64, error) {

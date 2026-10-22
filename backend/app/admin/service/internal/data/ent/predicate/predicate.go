@@ -201,6 +201,9 @@ type SysConfig func(*sql.Selector)
 // SystemTask is the predicate function for systemtask builders.
 type SystemTask func(*sql.Selector)
 
+// TelemetryDocument is the predicate function for telemetrydocument builders.
+type TelemetryDocument func(*sql.Selector)
+
 // Tenant is the predicate function for tenant builders.
 type Tenant func(*sql.Selector)
 

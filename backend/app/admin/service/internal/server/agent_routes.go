@@ -26,6 +26,7 @@ func AgentRoutes() []routepolicy.Route {
 	return []routepolicy.Route{
 		{Method: "POST", Path: "/agent/v1/register", Operation: pb.OperationAgentServiceRegister, Public: true, Portal: routepolicy.PortalAgent, License: routepolicy.LicenseBusiness},
 		{Method: "POST", Path: "/agent/v1/heartbeat", Operation: pb.OperationAgentServiceHeartbeat, Public: true, Portal: routepolicy.PortalAgent, License: routepolicy.LicenseIngest},
+		{Method: "POST", Path: "/agent/v1/usage", Operation: pb.OperationAgentServiceUsage, Public: true, Portal: routepolicy.PortalAgent, License: routepolicy.LicenseIngest},
 		{Method: "GET", Path: "/agent/v1/configs/{version}", Operation: pb.OperationAgentServiceConfig, Public: true, Portal: routepolicy.PortalAgent, License: routepolicy.LicenseRead},
 		{Method: "POST", Path: "/agent/v1/configs/{version}/result", Operation: pb.OperationAgentServiceConfigResult, Public: true, Portal: routepolicy.PortalAgent, License: routepolicy.LicenseIngest},
 		{Method: "GET", Path: "/agent/v1/tasks", Operation: pb.OperationAgentServicePollTasks, Public: true, Portal: routepolicy.PortalAgent, License: routepolicy.LicenseRead},
@@ -115,6 +116,13 @@ func mountAgentRoutes(router *mux.Router, s *service.AgentService, insecure bool
 					return
 				}
 				response, err = s.Heartbeat(r.Context(), request)
+			case "/agent/v1/usage":
+				request := new(pb.UsageRequest)
+				if agentproto.Decode(body, request) != nil {
+					fail(biz.AgentError("INVALID_REQUEST"))
+					return
+				}
+				response, err = s.Usage(r.Context(), request)
 			case "/agent/v1/configs/{version}":
 				version, e := agentproto.ParseID(mux.Vars(r)["version"])
 				if e != nil {

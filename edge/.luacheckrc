@@ -18,3 +18,5 @@ end
 for _, module in ipairs({ "init", "error_page", "metering", "logger", "redact" }) do
     files["lua/cdn/" .. module .. ".lua"] = { globals = { "ngx" } }
 end
+
+files["lua/cdn/metering_rpc.lua"] = { globals = { "ngx" } }

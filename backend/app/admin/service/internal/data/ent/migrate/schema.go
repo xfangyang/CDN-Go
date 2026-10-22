@@ -3312,6 +3312,21 @@ var (
 			},
 		},
 	}
+	// CdnTelemetryDocumentColumns holds the columns for the "cdn_telemetry_document" table.
+	CdnTelemetryDocumentColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 64},
+		{Name: "node_id", Type: field.TypeUint64},
+		{Name: "stream", Type: field.TypeEnum, Enums: []string{"cdn-stat-minute", "cdn-node-metric"}},
+		{Name: "document", Type: field.TypeBytes},
+		{Name: "sha256", Type: field.TypeString},
+		{Name: "revision", Type: field.TypeInt64, Default: 1},
+	}
+	// CdnTelemetryDocumentTable holds the schema information for the "cdn_telemetry_document" table.
+	CdnTelemetryDocumentTable = &schema.Table{
+		Name:       "cdn_telemetry_document",
+		Columns:    CdnTelemetryDocumentColumns,
+		PrimaryKey: []*schema.Column{CdnTelemetryDocumentColumns[0]},
+	}
 	// SysTenantsColumns holds the columns for the "sys_tenants" table.
 	SysTenantsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
@@ -3957,6 +3972,7 @@ var (
 		CdnSecretRotationTable,
 		SysConfigsTable,
 		CdnSystemTaskTable,
+		CdnTelemetryDocumentTable,
 		SysTenantsTable,
 		SysUsersTable,
 		SysUserCredentialsTable,
@@ -4301,6 +4317,9 @@ func init() {
 	CdnSystemTaskTable.Annotation.Checks = map[string]string{
 		"cdn_system_task_failures_nonnegative": "failures >= 0",
 		"cdn_system_task_identity":             "id = outbox_id",
+	}
+	CdnTelemetryDocumentTable.Annotation = &entsql.Annotation{
+		Table: "cdn_telemetry_document",
 	}
 	SysTenantsTable.ForeignKeys[0].RefTable = SysPlansTable
 	SysTenantsTable.Annotation = &entsql.Annotation{

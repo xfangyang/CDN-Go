@@ -23,6 +23,11 @@ function M.new(dict, connections, clock, pid, alive)
         if not incoming then return nil, err end
         -- The short global barrier covers clock assignment only; updates are isolated by minute.
         local minute = math.floor(self.clock() / 60) * 60
+        if minute <= (self.dict:get('sealed_through') or 0) then
+            local left, leave_err = self.dict:incr('incoming', -1)
+            if not left then return nil, leave_err end
+            return nil, 'clock entered sealed minute'
+        end
         local ok, reason = ensure(self.dict, 'revision:' .. minute)
         local writer
         if ok then writer, reason = add(self.dict, 'writers:' .. minute, 1) end
@@ -122,6 +127,7 @@ function M.new(dict, connections, clock, pid, alive)
             return nil, 'minute not ended'
         end
         local revision = self.dict:get('revision:' .. minute) or 0
+        if self.dict:get('release:' .. minute) then return nil, 'release in progress' end
         if (self.dict:get('incoming') or 0) ~= 0 or (self.dict:get('writers:' .. minute) or 0) ~= 0 then
             return nil, 'writers active'
         end
@@ -153,6 +159,85 @@ function M.new(dict, connections, clock, pid, alive)
             return a.resource_type .. ':' .. a.resource_id < b.resource_type .. ':' .. b.resource_id
         end)
         return result, nil, revision
+    end
+    -- Seal only ended minutes. Old workers finish before the stable snapshot is handed off.
+    function counter:seal(minute)
+        if not integer(minute) or minute % 60 ~= 0 or minute + 60 > self.clock() then
+            return nil, 'minute not ended'
+        end
+        local previous = self.dict:get('sealed_through') or 0
+        if minute > previous then
+            local ok, err = self.dict:safe_set('sealed_through', minute)
+            if not ok then return nil, err end
+        end
+        if (self.dict:get('incoming') or 0) ~= 0 or (self.dict:get('writers:' .. minute) or 0) ~= 0 then
+            return nil, 'writers active'
+        end
+        return true
+    end
+    function counter:minutes()
+        local result, seen = {}, {}
+        for _, name in ipairs(self.dict:get_keys(0)) do
+            local minute = tonumber(name:match('^revision:(%d+)$') or name:match('^release:(%d+)$'))
+            if minute and not seen[minute] and minute + 60 <= self.clock() then
+                seen[minute] = true
+                result[#result + 1] = minute
+            end
+        end
+        table.sort(result)
+        return result
+    end
+    -- U-044: even a previously invalid/partial bucket must expire. Only an alarm
+    -- summary is returned; unknown totals aren't disguised as billable zeroes.
+    function counter:expiry_summary(minute)
+        if not integer(minute) or minute + 60 + 86400 > self.clock() then
+            return nil, 'minute not expired'
+        end
+        local ok, err = self:seal(minute)
+        if not ok then return nil, err end
+        local revision = self.dict:get('revision:' .. minute) or self.dict:get('release:' .. minute) or 0
+        local rows, billed, sent, incomplete = 0, 0, 0, false
+        for _, name in ipairs(self.dict:get_keys(0)) do
+            local stamp, kind, id = name:match('^bucket:(%d+):(%a+):(%d+)$')
+            if tonumber(stamp) == minute then
+                rows = rows + 1
+                local key = stamp .. ':' .. kind .. ':' .. id
+                local b, s = self.dict:get('body_bytes_out:' .. key), self.dict:get('bytes_out:' .. key)
+                if self.dict:get(name) ~= 0 or not integer(b) or not integer(s)
+                    or b > MAX - billed or s > MAX - sent then incomplete = true
+                else billed, sent = billed + b, sent + s end
+            end
+        end
+        if (self.dict:get('revision:' .. minute) or self.dict:get('release:' .. minute) or 0) ~= revision
+            or (self.dict:get('incoming') or 0) ~= 0 or (self.dict:get('writers:' .. minute) or 0) ~= 0 then
+            return nil, 'summary changed'
+        end
+        return { rows = rows, body_bytes_out = incomplete and 'unknown' or string.format('%.0f', billed),
+            bytes_out = incomplete and 'unknown' or string.format('%.0f', sent),
+            incomplete = incomplete }, nil, revision
+    end
+    -- The Agent calls this ONLY after fsync of a full snapshot or an U-044 expiry summary.
+    -- A release marker makes an interrupted purge resumable without treating partial data as new.
+    function counter:release(minute, revision)
+        if not integer(revision) then return nil, 'invalid revision' end
+        local ok, err = self:seal(minute)
+        if not ok then return nil, err end
+        local marker = 'release:' .. minute
+        local releasing = self.dict:get(marker)
+        local current = self.dict:get('revision:' .. minute)
+        if releasing and releasing ~= revision then return nil, 'release conflict' end
+        if not releasing and current and current ~= revision then return nil, 'snapshot changed' end
+        ok, err = self.dict:safe_set(marker, revision)
+        if not ok then return nil, err end
+        local stamp = tostring(minute)
+        for _, name in ipairs(self.dict:get_keys(0)) do
+            local n = name:match('^[^:]+:(%d+):')
+            if n == stamp then self.dict:delete(name) end
+        end
+        self.dict:delete('writers:' .. minute)
+        self.dict:delete('revision:' .. minute)
+        self.dict:delete(marker)
+        return true
     end
     return counter
 end

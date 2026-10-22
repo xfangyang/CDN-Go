@@ -68,6 +68,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/secretrotation"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
+	"cdn-go/app/admin/service/internal/data/ent/telemetrydocument"
 	"cdn-go/app/admin/service/internal/data/ent/tenant"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 	"cdn-go/app/admin/service/internal/data/ent/usercredential"
@@ -210,6 +211,7 @@ func checkColumn(t, c string) error {
 			secretrotation.Table:           secretrotation.ValidColumn,
 			sysconfig.Table:                sysconfig.ValidColumn,
 			systemtask.Table:               systemtask.ValidColumn,
+			telemetrydocument.Table:        telemetrydocument.ValidColumn,
 			tenant.Table:                   tenant.ValidColumn,
 			user.Table:                     user.ValidColumn,
 			usercredential.Table:           usercredential.ValidColumn,

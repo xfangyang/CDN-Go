@@ -120,4 +120,45 @@ describe('M3-05 consistent completion-minute counters', function()
         assert.is_true(b:sample())
         assert.is_nil(c:get('site:1:10'))
     end)
+    it('M3-06 seals a final minute, rejects stale releases, and purges every counter', function()
+        assert.is_true(a:record('site', '1', { requests = 1, bytes_out = 10, status_2xx = 1 }))
+        now = 120
+        assert.same({60}, a:minutes())
+        assert.is_true(a:seal(60))
+        local rows, err, revision = a:snapshot(60)
+        assert.is_nil(err)
+        assert.equal(1, rows[1].requests)
+        assert.is_nil(a:release(60, revision + 1))
+        assert.equal(1, assert(a:snapshot(60))[1].requests)
+        assert.is_true(a:release(60, revision))
+        assert.same({}, a:minutes())
+        assert.is_nil(d:get('status_2xx:60:site:1'))
+        assert.is_true(a:release(60, revision)) -- lost release response
+        now = 119.9
+        assert.is_nil(a:record('site', '1', { requests = 1 })) -- clock rollback
+    end)
+    it('M3-06 resumes a partial purge without presenting its remaining keys as a fresh snapshot', function()
+        assert.is_true(a:record('site', '1', { requests = 1, bytes_out = 10 }))
+        now = 120
+        local _, _, revision = a:snapshot(60)
+        d.data['release:60'] = revision
+        d:delete('requests:60:site:1')
+        assert.is_nil(a:snapshot(60))
+        assert.is_true(a:release(60, revision))
+        assert.same({}, a:minutes())
+    end)
+    it('U-044 expires invalid buckets using an explicit incomplete alarm summary', function()
+        assert.is_true(a:record('site', '1', { requests = 1, bytes_out = 10 }))
+        d.data['bucket:60:site:1'] = 1
+        now = 120 + 86400 - 1
+        assert.is_nil(a:expiry_summary(60))
+        now = 120 + 86400
+        local summary, err, revision = a:expiry_summary(60)
+        assert.is_nil(err)
+        assert.equal(1, summary.rows)
+        assert.is_true(summary.incomplete)
+        assert.equal('unknown', summary.bytes_out)
+        assert.is_true(a:release(60, revision))
+        assert.same({}, a:minutes())
+    end)
 end)

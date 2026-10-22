@@ -18,6 +18,15 @@ http {
     init_worker_by_lua_block { require('cdn.init').worker() }
     header_filter_by_lua_block { require('cdn.logger').headers() }
     log_by_lua_block { require('cdn.metering').log() }
+    server {
+        listen unix:{{.EdgeRoot}}/run/mh.sock;
+        access_log off;
+        client_max_body_size 1k;
+        header_filter_by_lua_block { }
+        log_by_lua_block { }
+        location = /metering { content_by_lua_block { require('cdn.metering_rpc').http() } }
+        location / { return 404; }
+    }
     include '{{.Directory}}/conf/default-http.conf';
     include '{{.Directory}}/conf/default-https.conf';
     include '{{.Directory}}/conf/sites/*.conf';
@@ -34,5 +43,11 @@ stream {
     }
     init_worker_by_lua_block { require('cdn.init').worker() }
     log_by_lua_block { require('cdn.metering').log() }
+    server {
+        listen unix:{{.EdgeRoot}}/run/ms.sock;
+        access_log off;
+        log_by_lua_block { }
+        content_by_lua_block { require('cdn.metering_rpc').stream() }
+    }
     include '{{.Directory}}/conf/streams/*.conf';
 }

@@ -1,0 +1,19 @@
+{
+  "baseline": "M0-11B",
+  "native_sha256": {
+    "cdn-openresty/nginx/sbin/nginx": "ddcbabb5a9beac25527ffad7548eca894a5c3fa5d4812df6035163280e73319c",
+    "cdn-openresty/lib/libinjection.so.4": "a34eafef54cb01e892685a10d1cb01d3dfe2f61f89968242de975015a1e3e2d2"
+  },
+  "archives": [
+    {
+      "path": "frontend/admin/vue-vben/.cache/review/M3-06-final/runtime/runtime.tar.gz",
+      "archive_sha256": "40ff6ad45b1e317812ea26db566441346753d68af87b7e489c70ead2cd5aef29",
+      "native_equal": true
+    },
+    {
+      "path": "dist/edge/cdn-openresty-1.31.1.1-cdn.1-linux-amd64.tar.gz",
+      "archive_sha256": "a8119826203a2aca3ee5dec7d9dbace984d9f367e6986808fd15e576708af1a3",
+      "native_equal": true
+    }
+  ]
+}

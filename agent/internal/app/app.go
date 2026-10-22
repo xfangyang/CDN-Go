@@ -4,8 +4,10 @@ import (
 	"cdn-go/agent/internal/apply"
 	"cdn-go/agent/internal/client"
 	"cdn-go/agent/internal/config"
-	"cdn-go/agent/internal/heartbeat"
+	"cdn-go/agent/internal/metering"
+	"cdn-go/agent/internal/metrics"
 	"cdn-go/agent/internal/registration"
+	"cdn-go/agent/internal/spool"
 	"cdn-go/agent/internal/state"
 	"cdn-go/agent/internal/tasks"
 	pb "cdn-go/api/gen/go/cdn/agent/service/v1"
@@ -16,6 +18,7 @@ import (
 	"net"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"runtime"
 	"sort"
@@ -146,21 +149,28 @@ func (a *App) Run(ctx context.Context) (err error) {
 	}
 	groupCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	done := make(chan error, 2)
+	spooled, err := spool.Open(filepath.Join(a.Config.Root, "usage-spool"), identity.NodeID, identity.InstallationID)
+	if err != nil {
+		return err
+	}
+	meter := &metering.Worker{Source: &metering.LocalSource{Directory: filepath.Join(a.Config.EdgeRoot, "run")}, Spool: spooled, Reporter: c, Now: time.Now, Report: a.report, Enabled: func() bool { return engine.Current() != 0 }}
+	done := make(chan error, 3)
 	go func() { done <- a.heartbeats(groupCtx, c, engine, edgeVersion) }()
 	go func() { done <- a.poll(groupCtx, c, store, engine) }()
+	go func() { done <- meter.Run(groupCtx) }()
 	err = <-done
 	cancel()
 	other := <-done
+	third := <-done
 	if ctx.Err() != nil {
 		return nil
 	}
-	return errors.Join(err, other)
+	return errors.Join(err, other, third)
 }
 func (a *App) heartbeats(ctx context.Context, c *client.Client, engine *apply.Engine, edgeVersion string) error {
 	sample := a.Sample
 	if sample == nil {
-		sample = heartbeat.Collect
+		sample = metrics.New().Collect
 	}
 	ticker := time.NewTicker(agentproto.HeartbeatInterval)
 	defer ticker.Stop()

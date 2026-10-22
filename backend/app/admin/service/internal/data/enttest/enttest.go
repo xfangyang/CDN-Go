@@ -24,10 +24,12 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"maps"
 	"testing"
 	"time"
 
 	"entgo.io/ent/dialect"
+	"entgo.io/ent/dialect/sql/schema"
 	"github.com/stretchr/testify/require"
 
 	_ "modernc.org/sqlite" // 纯 Go SQLite（注册名 "sqlite"），无需 CGO
@@ -36,6 +38,7 @@ import (
 	entCrud "github.com/tx7do/go-crud/entgo"
 
 	"cdn-go/app/admin/service/internal/data/ent"
+	entMigrate "cdn-go/app/admin/service/internal/data/ent/migrate"
 	appViewer "cdn-go/pkg/entgo/viewer"
 )
 
@@ -59,7 +62,18 @@ func NewEntClientForTest(t *testing.T) *entCrud.EntClient[*ent.Client] {
 
 	client := ent.NewClient(ent.Driver(drv))
 	t.Cleanup(func() { client.Close() })
-	require.NoError(t, client.Schema.Create(context.Background()), "SQLite schema 迁移失败")
+	tables, err := schema.CopyTables(entMigrate.Tables)
+	require.NoError(t, err)
+	for _, table := range tables {
+		if table.Name == "cdn_usage_minute" {
+			annotation := *table.Annotation
+			annotation.Checks = maps.Clone(annotation.Checks)
+			// Equivalent SQLite expression; PG's EXTRACT syntax is not portable.
+			annotation.Checks["cdn_usage_minute_utc_minute"] = "strftime('%S', minute) IS NOT NULL AND CAST(strftime('%S', minute) AS INTEGER) = 0"
+			table.Annotation = &annotation
+		}
+	}
+	require.NoError(t, entMigrate.Create(context.Background(), client.Schema, tables), "SQLite schema 迁移失败")
 
 	return entCrud.NewEntClient[*ent.Client](client, drv)
 }

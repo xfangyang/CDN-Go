@@ -15,6 +15,13 @@ import (
 
 // Failure + exactly one alert intent commit together; alert failures never recursively alert.
 func (r *SystemRepo) queueTaskFailureAlert(ctx context.Context, tx *ent.Tx, id uint64, now time.Time) error {
+	job, err := tx.Outbox.Get(ctx, id)
+	if err != nil {
+		return err
+	}
+	if job.Type == biz.TelemetryTask {
+		ctx = context.WithValue(ctx, telemetryFailureAlertKey{}, id)
+	}
 	key := fmt.Sprintf("task-failed:%d", id)
 	exists, err := tx.Outbox.Query().Where(outbox.EventKeyEQ(key)).Exist(ctx)
 	if err != nil || exists {
@@ -40,10 +47,6 @@ func (r *SystemRepo) queueTaskFailureAlert(ctx context.Context, tx *ent.Tx, id u
 	}
 	title := "后台任务执行失败"
 	description := fmt.Sprintf("任务 %d 已达到 24 小时重试期限，请在后台任务页查看。", id)
-	job, err := tx.Outbox.Get(ctx, id)
-	if err != nil {
-		return err
-	}
 	if job.LastError == "UNSUPPORTED_TASK" {
 		description = fmt.Sprintf("节点不支持任务 %d，执行已失败，请在后台任务页查看。", id)
 	}

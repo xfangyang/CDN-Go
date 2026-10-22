@@ -11,6 +11,7 @@ import (
 	"cdn-go/app/admin/service/internal/server"
 	"cdn-go/app/admin/service/internal/service"
 	masterTask "cdn-go/app/admin/service/internal/task"
+	"cdn-go/pkg/esx"
 	"context"
 )
 
@@ -60,6 +61,18 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	configBuild := &biz.ConfigBuild{Repository: configs, Wakeup: &data.AgentWakeup{Client: infra.redis}}
 	runner, err := service.NewTaskRunner(systemRepo, deliveryRegistry, messages, notifications, configBuild)
 	if err != nil {
+		cleanup()
+		return nil, nil, err
+	}
+	esClient, err := esx.FromEnvironment()
+	if err != nil {
+		cleanup()
+		return nil, nil, err
+	}
+	closePrevious := cleanup
+	cleanup = func() { esClient.Close(); closePrevious() }
+	metrics := &data.NodeMetricRepo{System: systemRepo, Writer: esClient}
+	if err = runner.Registry.Register(biz.TelemetryTask, metrics.Execute); err != nil {
 		cleanup()
 		return nil, nil, err
 	}

@@ -28,6 +28,7 @@ const OperationAgentServiceHeartbeat = "/cdn.agent.service.v1.AgentService/Heart
 const OperationAgentServicePollTasks = "/cdn.agent.service.v1.AgentService/PollTasks"
 const OperationAgentServiceRegister = "/cdn.agent.service.v1.AgentService/Register"
 const OperationAgentServiceTaskResult = "/cdn.agent.service.v1.AgentService/TaskResult"
+const OperationAgentServiceUsage = "/cdn.agent.service.v1.AgentService/Usage"
 
 type AgentServiceHTTPServer interface {
 	Artifact(context.Context, *ArtifactRequest) (*httpbody.HttpBody, error)
@@ -38,12 +39,14 @@ type AgentServiceHTTPServer interface {
 	PollTasks(context.Context, *PollTasksRequest) (*PollTasksResponse, error)
 	Register(context.Context, *RegisterRequest) (*RegisterResponse, error)
 	TaskResult(context.Context, *TaskResultRequest) (*emptypb.Empty, error)
+	Usage(context.Context, *UsageRequest) (*UsageResponse, error)
 }
 
 func RegisterAgentServiceHTTPServer(s *http.Server, srv AgentServiceHTTPServer) {
 	r := s.Route("/")
 	r.POST("/agent/v1/register", _AgentService_Register0_HTTP_Handler(srv))
 	r.POST("/agent/v1/heartbeat", _AgentService_Heartbeat0_HTTP_Handler(srv))
+	r.POST("/agent/v1/usage", _AgentService_Usage0_HTTP_Handler(srv))
 	r.GET("/agent/v1/tasks", _AgentService_PollTasks0_HTTP_Handler(srv))
 	r.POST("/agent/v1/tasks/{id}/result", _AgentService_TaskResult0_HTTP_Handler(srv))
 	r.GET("/agent/v1/configs/{version}", _AgentService_Config0_HTTP_Handler(srv))
@@ -91,6 +94,28 @@ func _AgentService_Heartbeat0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx 
 			return err
 		}
 		reply := out.(*HeartbeatResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _AgentService_Usage0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in UsageRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationAgentServiceUsage)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.Usage(ctx, req.(*UsageRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*UsageResponse)
 		return ctx.Result(200, reply)
 	}
 }
@@ -217,6 +242,7 @@ type AgentServiceHTTPClient interface {
 	PollTasks(ctx context.Context, req *PollTasksRequest, opts ...http.CallOption) (rsp *PollTasksResponse, err error)
 	Register(ctx context.Context, req *RegisterRequest, opts ...http.CallOption) (rsp *RegisterResponse, err error)
 	TaskResult(ctx context.Context, req *TaskResultRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
+	Usage(ctx context.Context, req *UsageRequest, opts ...http.CallOption) (rsp *UsageResponse, err error)
 }
 
 type AgentServiceHTTPClientImpl struct {
@@ -311,6 +337,19 @@ func (c *AgentServiceHTTPClientImpl) TaskResult(ctx context.Context, in *TaskRes
 	pattern := "/agent/v1/tasks/{id}/result"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationAgentServiceTaskResult))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *AgentServiceHTTPClientImpl) Usage(ctx context.Context, in *UsageRequest, opts ...http.CallOption) (*UsageResponse, error) {
+	var out UsageResponse
+	pattern := "/agent/v1/usage"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationAgentServiceUsage))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {

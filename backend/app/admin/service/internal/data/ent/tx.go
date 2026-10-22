@@ -144,6 +144,8 @@ type Tx struct {
 	SysConfig *SysConfigClient
 	// SystemTask is the client for interacting with the SystemTask builders.
 	SystemTask *SystemTaskClient
+	// TelemetryDocument is the client for interacting with the TelemetryDocument builders.
+	TelemetryDocument *TelemetryDocumentClient
 	// Tenant is the client for interacting with the Tenant builders.
 	Tenant *TenantClient
 	// User is the client for interacting with the User builders.
@@ -356,6 +358,7 @@ func (tx *Tx) init() {
 	tx.SecretRotation = NewSecretRotationClient(tx.config)
 	tx.SysConfig = NewSysConfigClient(tx.config)
 	tx.SystemTask = NewSystemTaskClient(tx.config)
+	tx.TelemetryDocument = NewTelemetryDocumentClient(tx.config)
 	tx.Tenant = NewTenantClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 	tx.UserCredential = NewUserCredentialClient(tx.config)

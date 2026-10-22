@@ -67,6 +67,17 @@ func (s *redactedAgentControlServiceServer) Heartbeat(ctx context.Context, in *H
 	return res, err
 }
 
+// Usage is the redacted wrapper for the actual AgentControlServiceServer.Usage method
+// Unary RPC
+func (s *redactedAgentControlServiceServer) Usage(ctx context.Context, in *UsageRequest) (*UsageResponse, error) {
+	res, err := s.srv.Usage(ctx, in)
+	if !s.bypass.CheckInternal(ctx) {
+		// Apply redaction to the response
+		redact.Apply(res)
+	}
+	return res, err
+}
+
 // PollTasks is the redacted wrapper for the actual AgentControlServiceServer.PollTasks method
 // Unary RPC
 func (s *redactedAgentControlServiceServer) PollTasks(ctx context.Context, in *PollTasksRequest) (*PollTasksResponse, error) {
@@ -182,6 +193,82 @@ func (x *Metrics) Redact() {
 	// Safe field: NetworkReceivedBytes
 
 	// Safe field: NetworkSentBytes
+
+	// Safe field: SampledAt
+
+	// Safe field: BootId
+
+	// Safe field: NetworkReceivedBps
+
+	// Safe field: NetworkSentBps
+
+	// Safe field: NetworkIntervalMs
+
+	// Safe field: NetworkCounterReset
+}
+
+// Ensure UsageMinute implements the Redactor interface at compile time.
+var _ redact.Redactor = (*UsageMinute)(nil)
+
+// Redact method implementation for UsageMinute
+func (x *UsageMinute) Redact() {
+	if x == nil {
+		return
+	}
+
+	// Safe field: ResourceType
+
+	// Safe field: ResourceId
+
+	// Safe field: Minute
+
+	// Safe field: Requests
+
+	// Safe field: BodyBytesOut
+
+	// Safe field: BytesOut
+
+	// Safe field: BytesIn
+
+	// Safe field: OriginBytes
+
+	// Safe field: CacheHits
+
+	// Safe field: Status_2Xx
+
+	// Safe field: Status_3Xx
+
+	// Safe field: Status_4Xx
+
+	// Safe field: Status_5Xx
+
+	// Safe field: Blocked
+
+	// Safe field: PeakConnections
+}
+
+// Ensure UsageRequest implements the Redactor interface at compile time.
+var _ redact.Redactor = (*UsageRequest)(nil)
+
+// Redact method implementation for UsageRequest
+func (x *UsageRequest) Redact() {
+	if x == nil {
+		return
+	}
+
+	// Safe field: Minutes
+}
+
+// Ensure UsageResponse implements the Redactor interface at compile time.
+var _ redact.Redactor = (*UsageResponse)(nil)
+
+// Redact method implementation for UsageResponse
+func (x *UsageResponse) Redact() {
+	if x == nil {
+		return
+	}
+
+	// Safe field: Sha256
 }
 
 // Ensure HeartbeatRequest implements the Redactor interface at compile time.

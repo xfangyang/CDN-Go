@@ -244,6 +244,12 @@ type Metrics struct {
 	Connections          uint64                 `protobuf:"varint,7,opt,name=connections,proto3" json:"connections,omitempty"`
 	NetworkReceivedBytes uint64                 `protobuf:"varint,8,opt,name=network_received_bytes,json=networkReceivedBytes,proto3" json:"network_received_bytes,omitempty"`
 	NetworkSentBytes     uint64                 `protobuf:"varint,9,opt,name=network_sent_bytes,json=networkSentBytes,proto3" json:"network_sent_bytes,omitempty"`
+	SampledAt            *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=sampled_at,json=sampledAt,proto3" json:"sampled_at,omitempty"`
+	BootId               string                 `protobuf:"bytes,11,opt,name=boot_id,json=bootId,proto3" json:"boot_id,omitempty"`
+	NetworkReceivedBps   *float64               `protobuf:"fixed64,12,opt,name=network_received_bps,json=networkReceivedBps,proto3,oneof" json:"network_received_bps,omitempty"`
+	NetworkSentBps       *float64               `protobuf:"fixed64,13,opt,name=network_sent_bps,json=networkSentBps,proto3,oneof" json:"network_sent_bps,omitempty"`
+	NetworkIntervalMs    uint64                 `protobuf:"varint,14,opt,name=network_interval_ms,json=networkIntervalMs,proto3" json:"network_interval_ms,omitempty"`
+	NetworkCounterReset  bool                   `protobuf:"varint,15,opt,name=network_counter_reset,json=networkCounterReset,proto3" json:"network_counter_reset,omitempty"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -341,6 +347,294 @@ func (x *Metrics) GetNetworkSentBytes() uint64 {
 	return 0
 }
 
+func (x *Metrics) GetSampledAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.SampledAt
+	}
+	return nil
+}
+
+func (x *Metrics) GetBootId() string {
+	if x != nil {
+		return x.BootId
+	}
+	return ""
+}
+
+func (x *Metrics) GetNetworkReceivedBps() float64 {
+	if x != nil && x.NetworkReceivedBps != nil {
+		return *x.NetworkReceivedBps
+	}
+	return 0
+}
+
+func (x *Metrics) GetNetworkSentBps() float64 {
+	if x != nil && x.NetworkSentBps != nil {
+		return *x.NetworkSentBps
+	}
+	return 0
+}
+
+func (x *Metrics) GetNetworkIntervalMs() uint64 {
+	if x != nil {
+		return x.NetworkIntervalMs
+	}
+	return 0
+}
+
+func (x *Metrics) GetNetworkCounterReset() bool {
+	if x != nil {
+		return x.NetworkCounterReset
+	}
+	return false
+}
+
+// R-USE-01 / U-043: final completion-minute totals, never deltas.
+type UsageMinute struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	ResourceType    string                 `protobuf:"bytes,1,opt,name=resource_type,json=resourceType,proto3" json:"resource_type,omitempty"`
+	ResourceId      uint64                 `protobuf:"varint,2,opt,name=resource_id,json=resourceId,proto3" json:"resource_id,omitempty"`
+	Minute          *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=minute,proto3" json:"minute,omitempty"`
+	Requests        uint64                 `protobuf:"varint,4,opt,name=requests,proto3" json:"requests,omitempty"`
+	BodyBytesOut    uint64                 `protobuf:"varint,5,opt,name=body_bytes_out,json=bodyBytesOut,proto3" json:"body_bytes_out,omitempty"`
+	BytesOut        uint64                 `protobuf:"varint,6,opt,name=bytes_out,json=bytesOut,proto3" json:"bytes_out,omitempty"`
+	BytesIn         uint64                 `protobuf:"varint,7,opt,name=bytes_in,json=bytesIn,proto3" json:"bytes_in,omitempty"`
+	OriginBytes     uint64                 `protobuf:"varint,8,opt,name=origin_bytes,json=originBytes,proto3" json:"origin_bytes,omitempty"`
+	CacheHits       uint64                 `protobuf:"varint,9,opt,name=cache_hits,json=cacheHits,proto3" json:"cache_hits,omitempty"`
+	Status_2Xx      uint64                 `protobuf:"varint,10,opt,name=status_2xx,json=status2xx,proto3" json:"status_2xx,omitempty"`
+	Status_3Xx      uint64                 `protobuf:"varint,11,opt,name=status_3xx,json=status3xx,proto3" json:"status_3xx,omitempty"`
+	Status_4Xx      uint64                 `protobuf:"varint,12,opt,name=status_4xx,json=status4xx,proto3" json:"status_4xx,omitempty"`
+	Status_5Xx      uint64                 `protobuf:"varint,13,opt,name=status_5xx,json=status5xx,proto3" json:"status_5xx,omitempty"`
+	Blocked         uint64                 `protobuf:"varint,14,opt,name=blocked,proto3" json:"blocked,omitempty"`
+	PeakConnections uint64                 `protobuf:"varint,15,opt,name=peak_connections,json=peakConnections,proto3" json:"peak_connections,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *UsageMinute) Reset() {
+	*x = UsageMinute{}
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UsageMinute) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UsageMinute) ProtoMessage() {}
+
+func (x *UsageMinute) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UsageMinute.ProtoReflect.Descriptor instead.
+func (*UsageMinute) Descriptor() ([]byte, []int) {
+	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *UsageMinute) GetResourceType() string {
+	if x != nil {
+		return x.ResourceType
+	}
+	return ""
+}
+
+func (x *UsageMinute) GetResourceId() uint64 {
+	if x != nil {
+		return x.ResourceId
+	}
+	return 0
+}
+
+func (x *UsageMinute) GetMinute() *timestamppb.Timestamp {
+	if x != nil {
+		return x.Minute
+	}
+	return nil
+}
+
+func (x *UsageMinute) GetRequests() uint64 {
+	if x != nil {
+		return x.Requests
+	}
+	return 0
+}
+
+func (x *UsageMinute) GetBodyBytesOut() uint64 {
+	if x != nil {
+		return x.BodyBytesOut
+	}
+	return 0
+}
+
+func (x *UsageMinute) GetBytesOut() uint64 {
+	if x != nil {
+		return x.BytesOut
+	}
+	return 0
+}
+
+func (x *UsageMinute) GetBytesIn() uint64 {
+	if x != nil {
+		return x.BytesIn
+	}
+	return 0
+}
+
+func (x *UsageMinute) GetOriginBytes() uint64 {
+	if x != nil {
+		return x.OriginBytes
+	}
+	return 0
+}
+
+func (x *UsageMinute) GetCacheHits() uint64 {
+	if x != nil {
+		return x.CacheHits
+	}
+	return 0
+}
+
+func (x *UsageMinute) GetStatus_2Xx() uint64 {
+	if x != nil {
+		return x.Status_2Xx
+	}
+	return 0
+}
+
+func (x *UsageMinute) GetStatus_3Xx() uint64 {
+	if x != nil {
+		return x.Status_3Xx
+	}
+	return 0
+}
+
+func (x *UsageMinute) GetStatus_4Xx() uint64 {
+	if x != nil {
+		return x.Status_4Xx
+	}
+	return 0
+}
+
+func (x *UsageMinute) GetStatus_5Xx() uint64 {
+	if x != nil {
+		return x.Status_5Xx
+	}
+	return 0
+}
+
+func (x *UsageMinute) GetBlocked() uint64 {
+	if x != nil {
+		return x.Blocked
+	}
+	return 0
+}
+
+func (x *UsageMinute) GetPeakConnections() uint64 {
+	if x != nil {
+		return x.PeakConnections
+	}
+	return 0
+}
+
+type UsageRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Minutes       []*UsageMinute         `protobuf:"bytes,1,rep,name=minutes,proto3" json:"minutes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UsageRequest) Reset() {
+	*x = UsageRequest{}
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UsageRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UsageRequest) ProtoMessage() {}
+
+func (x *UsageRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UsageRequest.ProtoReflect.Descriptor instead.
+func (*UsageRequest) Descriptor() ([]byte, []int) {
+	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *UsageRequest) GetMinutes() []*UsageMinute {
+	if x != nil {
+		return x.Minutes
+	}
+	return nil
+}
+
+// SHA-256 of deterministic binary UsageRequest (ordered rows), only after PG commit.
+type UsageResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Sha256        string                 `protobuf:"bytes,1,opt,name=sha256,proto3" json:"sha256,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UsageResponse) Reset() {
+	*x = UsageResponse{}
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UsageResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UsageResponse) ProtoMessage() {}
+
+func (x *UsageResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UsageResponse.ProtoReflect.Descriptor instead.
+func (*UsageResponse) Descriptor() ([]byte, []int) {
+	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *UsageResponse) GetSha256() string {
+	if x != nil {
+		return x.Sha256
+	}
+	return ""
+}
+
 type HeartbeatRequest struct {
 	state                   protoimpl.MessageState `protogen:"open.v1"`
 	AppliedVersion          uint64                 `protobuf:"varint,1,opt,name=applied_version,json=appliedVersion,proto3" json:"applied_version,omitempty"`
@@ -355,7 +649,7 @@ type HeartbeatRequest struct {
 
 func (x *HeartbeatRequest) Reset() {
 	*x = HeartbeatRequest{}
-	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[3]
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -367,7 +661,7 @@ func (x *HeartbeatRequest) String() string {
 func (*HeartbeatRequest) ProtoMessage() {}
 
 func (x *HeartbeatRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[3]
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -380,7 +674,7 @@ func (x *HeartbeatRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HeartbeatRequest.ProtoReflect.Descriptor instead.
 func (*HeartbeatRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{3}
+	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *HeartbeatRequest) GetAppliedVersion() uint64 {
@@ -436,7 +730,7 @@ type HeartbeatResponse struct {
 
 func (x *HeartbeatResponse) Reset() {
 	*x = HeartbeatResponse{}
-	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[4]
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -448,7 +742,7 @@ func (x *HeartbeatResponse) String() string {
 func (*HeartbeatResponse) ProtoMessage() {}
 
 func (x *HeartbeatResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[4]
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -461,7 +755,7 @@ func (x *HeartbeatResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HeartbeatResponse.ProtoReflect.Descriptor instead.
 func (*HeartbeatResponse) Descriptor() ([]byte, []int) {
-	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{4}
+	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *HeartbeatResponse) GetDesiredVersion() uint64 {
@@ -496,7 +790,7 @@ type PollTasksRequest struct {
 
 func (x *PollTasksRequest) Reset() {
 	*x = PollTasksRequest{}
-	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[5]
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -508,7 +802,7 @@ func (x *PollTasksRequest) String() string {
 func (*PollTasksRequest) ProtoMessage() {}
 
 func (x *PollTasksRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[5]
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -521,7 +815,7 @@ func (x *PollTasksRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PollTasksRequest.ProtoReflect.Descriptor instead.
 func (*PollTasksRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{5}
+	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *PollTasksRequest) GetWait() uint32 {
@@ -551,7 +845,7 @@ type NodeTask struct {
 
 func (x *NodeTask) Reset() {
 	*x = NodeTask{}
-	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[6]
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -563,7 +857,7 @@ func (x *NodeTask) String() string {
 func (*NodeTask) ProtoMessage() {}
 
 func (x *NodeTask) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[6]
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -576,7 +870,7 @@ func (x *NodeTask) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeTask.ProtoReflect.Descriptor instead.
 func (*NodeTask) Descriptor() ([]byte, []int) {
-	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{6}
+	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *NodeTask) GetId() uint64 {
@@ -625,7 +919,7 @@ type PollTasksResponse struct {
 
 func (x *PollTasksResponse) Reset() {
 	*x = PollTasksResponse{}
-	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[7]
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -637,7 +931,7 @@ func (x *PollTasksResponse) String() string {
 func (*PollTasksResponse) ProtoMessage() {}
 
 func (x *PollTasksResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[7]
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -650,7 +944,7 @@ func (x *PollTasksResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PollTasksResponse.ProtoReflect.Descriptor instead.
 func (*PollTasksResponse) Descriptor() ([]byte, []int) {
-	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{7}
+	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *PollTasksResponse) GetTasks() []*NodeTask {
@@ -687,7 +981,7 @@ type TaskResultRequest struct {
 
 func (x *TaskResultRequest) Reset() {
 	*x = TaskResultRequest{}
-	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[8]
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -699,7 +993,7 @@ func (x *TaskResultRequest) String() string {
 func (*TaskResultRequest) ProtoMessage() {}
 
 func (x *TaskResultRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[8]
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -712,7 +1006,7 @@ func (x *TaskResultRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TaskResultRequest.ProtoReflect.Descriptor instead.
 func (*TaskResultRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{8}
+	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *TaskResultRequest) GetId() uint64 {
@@ -759,7 +1053,7 @@ type ArtifactRequest struct {
 
 func (x *ArtifactRequest) Reset() {
 	*x = ArtifactRequest{}
-	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[9]
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -771,7 +1065,7 @@ func (x *ArtifactRequest) String() string {
 func (*ArtifactRequest) ProtoMessage() {}
 
 func (x *ArtifactRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[9]
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -784,7 +1078,7 @@ func (x *ArtifactRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArtifactRequest.ProtoReflect.Descriptor instead.
 func (*ArtifactRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{9}
+	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ArtifactRequest) GetName() string {
@@ -804,7 +1098,7 @@ type ConfigRequest struct {
 
 func (x *ConfigRequest) Reset() {
 	*x = ConfigRequest{}
-	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[10]
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -816,7 +1110,7 @@ func (x *ConfigRequest) String() string {
 func (*ConfigRequest) ProtoMessage() {}
 
 func (x *ConfigRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[10]
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -829,7 +1123,7 @@ func (x *ConfigRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfigRequest.ProtoReflect.Descriptor instead.
 func (*ConfigRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{10}
+	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ConfigRequest) GetVersion() uint64 {
@@ -852,7 +1146,7 @@ type ConfigResultRequest struct {
 
 func (x *ConfigResultRequest) Reset() {
 	*x = ConfigResultRequest{}
-	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[11]
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -864,7 +1158,7 @@ func (x *ConfigResultRequest) String() string {
 func (*ConfigResultRequest) ProtoMessage() {}
 
 func (x *ConfigResultRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[11]
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -877,7 +1171,7 @@ func (x *ConfigResultRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfigResultRequest.ProtoReflect.Descriptor instead.
 func (*ConfigResultRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{11}
+	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ConfigResultRequest) GetVersion() uint64 {
@@ -942,7 +1236,7 @@ const file_cdn_agent_service_v1_agent_proto_rawDesc = "" +
 	"\x1aheartbeat_interval_seconds\x18\x02 \x01(\rR\x18heartbeatIntervalSeconds\x129\n" +
 	"\x19config_signing_public_key\x18\x03 \x01(\fR\x16configSigningPublicKey\x12;\n" +
 	"\vserver_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"serverTime\"\xf7\x02\n" +
+	"serverTime\"\xc3\x05\n" +
 	"\aMetrics\x12\x1f\n" +
 	"\vcpu_percent\x18\x01 \x01(\x01R\n" +
 	"cpuPercent\x12\x19\n" +
@@ -953,7 +1247,44 @@ const file_cdn_agent_service_v1_agent_proto_rawDesc = "" +
 	"\x0fdisk_used_bytes\x18\x06 \x01(\x04R\rdiskUsedBytes\x12 \n" +
 	"\vconnections\x18\a \x01(\x04R\vconnections\x124\n" +
 	"\x16network_received_bytes\x18\b \x01(\x04R\x14networkReceivedBytes\x12,\n" +
-	"\x12network_sent_bytes\x18\t \x01(\x04R\x10networkSentBytes\"\xa6\x02\n" +
+	"\x12network_sent_bytes\x18\t \x01(\x04R\x10networkSentBytes\x129\n" +
+	"\n" +
+	"sampled_at\x18\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampR\tsampledAt\x12\x17\n" +
+	"\aboot_id\x18\v \x01(\tR\x06bootId\x125\n" +
+	"\x14network_received_bps\x18\f \x01(\x01H\x00R\x12networkReceivedBps\x88\x01\x01\x12-\n" +
+	"\x10network_sent_bps\x18\r \x01(\x01H\x01R\x0enetworkSentBps\x88\x01\x01\x12.\n" +
+	"\x13network_interval_ms\x18\x0e \x01(\x04R\x11networkIntervalMs\x122\n" +
+	"\x15network_counter_reset\x18\x0f \x01(\bR\x13networkCounterResetB\x17\n" +
+	"\x15_network_received_bpsB\x13\n" +
+	"\x11_network_sent_bps\"\x84\x04\n" +
+	"\vUsageMinute\x12#\n" +
+	"\rresource_type\x18\x01 \x01(\tR\fresourceType\x12\x1f\n" +
+	"\vresource_id\x18\x02 \x01(\x04R\n" +
+	"resourceId\x122\n" +
+	"\x06minute\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x06minute\x12\x1a\n" +
+	"\brequests\x18\x04 \x01(\x04R\brequests\x12$\n" +
+	"\x0ebody_bytes_out\x18\x05 \x01(\x04R\fbodyBytesOut\x12\x1b\n" +
+	"\tbytes_out\x18\x06 \x01(\x04R\bbytesOut\x12\x19\n" +
+	"\bbytes_in\x18\a \x01(\x04R\abytesIn\x12!\n" +
+	"\forigin_bytes\x18\b \x01(\x04R\voriginBytes\x12\x1d\n" +
+	"\n" +
+	"cache_hits\x18\t \x01(\x04R\tcacheHits\x12\x1d\n" +
+	"\n" +
+	"status_2xx\x18\n" +
+	" \x01(\x04R\tstatus2xx\x12\x1d\n" +
+	"\n" +
+	"status_3xx\x18\v \x01(\x04R\tstatus3xx\x12\x1d\n" +
+	"\n" +
+	"status_4xx\x18\f \x01(\x04R\tstatus4xx\x12\x1d\n" +
+	"\n" +
+	"status_5xx\x18\r \x01(\x04R\tstatus5xx\x12\x18\n" +
+	"\ablocked\x18\x0e \x01(\x04R\ablocked\x12)\n" +
+	"\x10peak_connections\x18\x0f \x01(\x04R\x0fpeakConnections\"K\n" +
+	"\fUsageRequest\x12;\n" +
+	"\aminutes\x18\x01 \x03(\v2!.cdn.agent.service.v1.UsageMinuteR\aminutes\"'\n" +
+	"\rUsageResponse\x12\x16\n" +
+	"\x06sha256\x18\x01 \x01(\tR\x06sha256\"\xa6\x02\n" +
 	"\x10HeartbeatRequest\x12'\n" +
 	"\x0fapplied_version\x18\x01 \x01(\x04R\x0eappliedVersion\x12\"\n" +
 	"\fcapabilities\x18\x02 \x03(\tR\fcapabilities\x12:\n" +
@@ -998,10 +1329,11 @@ const file_cdn_agent_service_v1_agent_proto_rawDesc = "" +
 	"\x10rollback_version\x18\x03 \x01(\x04R\x0frollbackVersion\x12\x1d\n" +
 	"\n" +
 	"error_code\x18\x04 \x01(\tR\terrorCode\x12(\n" +
-	"\rerror_summary\x18\x05 \x01(\tB\x03\x80\x01\x01R\ferrorSummary2\xce\x03\n" +
+	"\rerror_summary\x18\x05 \x01(\tB\x03\x80\x01\x01R\ferrorSummary2\xa2\x04\n" +
 	"\x13AgentControlService\x12[\n" +
 	"\bRegister\x12%.cdn.agent.service.v1.RegisterRequest\x1a&.cdn.agent.service.v1.RegisterResponse\"\x00\x12^\n" +
-	"\tHeartbeat\x12&.cdn.agent.service.v1.HeartbeatRequest\x1a'.cdn.agent.service.v1.HeartbeatResponse\"\x00\x12^\n" +
+	"\tHeartbeat\x12&.cdn.agent.service.v1.HeartbeatRequest\x1a'.cdn.agent.service.v1.HeartbeatResponse\"\x00\x12R\n" +
+	"\x05Usage\x12\".cdn.agent.service.v1.UsageRequest\x1a#.cdn.agent.service.v1.UsageResponse\"\x00\x12^\n" +
 	"\tPollTasks\x12&.cdn.agent.service.v1.PollTasksRequest\x1a'.cdn.agent.service.v1.PollTasksResponse\"\x00\x12O\n" +
 	"\n" +
 	"TaskResult\x12'.cdn.agent.service.v1.TaskResultRequest\x1a\x16.google.protobuf.Empty\"\x00\x12I\n" +
@@ -1021,46 +1353,54 @@ func file_cdn_agent_service_v1_agent_proto_rawDescGZIP() []byte {
 	return file_cdn_agent_service_v1_agent_proto_rawDescData
 }
 
-var file_cdn_agent_service_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_cdn_agent_service_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
 var file_cdn_agent_service_v1_agent_proto_goTypes = []any{
 	(*RegisterRequest)(nil),       // 0: cdn.agent.service.v1.RegisterRequest
 	(*RegisterResponse)(nil),      // 1: cdn.agent.service.v1.RegisterResponse
 	(*Metrics)(nil),               // 2: cdn.agent.service.v1.Metrics
-	(*HeartbeatRequest)(nil),      // 3: cdn.agent.service.v1.HeartbeatRequest
-	(*HeartbeatResponse)(nil),     // 4: cdn.agent.service.v1.HeartbeatResponse
-	(*PollTasksRequest)(nil),      // 5: cdn.agent.service.v1.PollTasksRequest
-	(*NodeTask)(nil),              // 6: cdn.agent.service.v1.NodeTask
-	(*PollTasksResponse)(nil),     // 7: cdn.agent.service.v1.PollTasksResponse
-	(*TaskResultRequest)(nil),     // 8: cdn.agent.service.v1.TaskResultRequest
-	(*ArtifactRequest)(nil),       // 9: cdn.agent.service.v1.ArtifactRequest
-	(*ConfigRequest)(nil),         // 10: cdn.agent.service.v1.ConfigRequest
-	(*ConfigResultRequest)(nil),   // 11: cdn.agent.service.v1.ConfigResultRequest
-	(*timestamppb.Timestamp)(nil), // 12: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),         // 13: google.protobuf.Empty
-	(*httpbody.HttpBody)(nil),     // 14: google.api.HttpBody
+	(*UsageMinute)(nil),           // 3: cdn.agent.service.v1.UsageMinute
+	(*UsageRequest)(nil),          // 4: cdn.agent.service.v1.UsageRequest
+	(*UsageResponse)(nil),         // 5: cdn.agent.service.v1.UsageResponse
+	(*HeartbeatRequest)(nil),      // 6: cdn.agent.service.v1.HeartbeatRequest
+	(*HeartbeatResponse)(nil),     // 7: cdn.agent.service.v1.HeartbeatResponse
+	(*PollTasksRequest)(nil),      // 8: cdn.agent.service.v1.PollTasksRequest
+	(*NodeTask)(nil),              // 9: cdn.agent.service.v1.NodeTask
+	(*PollTasksResponse)(nil),     // 10: cdn.agent.service.v1.PollTasksResponse
+	(*TaskResultRequest)(nil),     // 11: cdn.agent.service.v1.TaskResultRequest
+	(*ArtifactRequest)(nil),       // 12: cdn.agent.service.v1.ArtifactRequest
+	(*ConfigRequest)(nil),         // 13: cdn.agent.service.v1.ConfigRequest
+	(*ConfigResultRequest)(nil),   // 14: cdn.agent.service.v1.ConfigResultRequest
+	(*timestamppb.Timestamp)(nil), // 15: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),         // 16: google.protobuf.Empty
+	(*httpbody.HttpBody)(nil),     // 17: google.api.HttpBody
 }
 var file_cdn_agent_service_v1_agent_proto_depIdxs = []int32{
-	12, // 0: cdn.agent.service.v1.RegisterResponse.server_time:type_name -> google.protobuf.Timestamp
-	2,  // 1: cdn.agent.service.v1.HeartbeatRequest.metrics:type_name -> cdn.agent.service.v1.Metrics
-	12, // 2: cdn.agent.service.v1.HeartbeatResponse.server_time:type_name -> google.protobuf.Timestamp
-	12, // 3: cdn.agent.service.v1.NodeTask.lease_until:type_name -> google.protobuf.Timestamp
-	6,  // 4: cdn.agent.service.v1.PollTasksResponse.tasks:type_name -> cdn.agent.service.v1.NodeTask
-	12, // 5: cdn.agent.service.v1.PollTasksResponse.server_time:type_name -> google.protobuf.Timestamp
-	0,  // 6: cdn.agent.service.v1.AgentControlService.Register:input_type -> cdn.agent.service.v1.RegisterRequest
-	3,  // 7: cdn.agent.service.v1.AgentControlService.Heartbeat:input_type -> cdn.agent.service.v1.HeartbeatRequest
-	5,  // 8: cdn.agent.service.v1.AgentControlService.PollTasks:input_type -> cdn.agent.service.v1.PollTasksRequest
-	8,  // 9: cdn.agent.service.v1.AgentControlService.TaskResult:input_type -> cdn.agent.service.v1.TaskResultRequest
-	9,  // 10: cdn.agent.service.v1.AgentControlService.Artifact:input_type -> cdn.agent.service.v1.ArtifactRequest
-	1,  // 11: cdn.agent.service.v1.AgentControlService.Register:output_type -> cdn.agent.service.v1.RegisterResponse
-	4,  // 12: cdn.agent.service.v1.AgentControlService.Heartbeat:output_type -> cdn.agent.service.v1.HeartbeatResponse
-	7,  // 13: cdn.agent.service.v1.AgentControlService.PollTasks:output_type -> cdn.agent.service.v1.PollTasksResponse
-	13, // 14: cdn.agent.service.v1.AgentControlService.TaskResult:output_type -> google.protobuf.Empty
-	14, // 15: cdn.agent.service.v1.AgentControlService.Artifact:output_type -> google.api.HttpBody
-	11, // [11:16] is the sub-list for method output_type
-	6,  // [6:11] is the sub-list for method input_type
-	6,  // [6:6] is the sub-list for extension type_name
-	6,  // [6:6] is the sub-list for extension extendee
-	0,  // [0:6] is the sub-list for field type_name
+	15, // 0: cdn.agent.service.v1.RegisterResponse.server_time:type_name -> google.protobuf.Timestamp
+	15, // 1: cdn.agent.service.v1.Metrics.sampled_at:type_name -> google.protobuf.Timestamp
+	15, // 2: cdn.agent.service.v1.UsageMinute.minute:type_name -> google.protobuf.Timestamp
+	3,  // 3: cdn.agent.service.v1.UsageRequest.minutes:type_name -> cdn.agent.service.v1.UsageMinute
+	2,  // 4: cdn.agent.service.v1.HeartbeatRequest.metrics:type_name -> cdn.agent.service.v1.Metrics
+	15, // 5: cdn.agent.service.v1.HeartbeatResponse.server_time:type_name -> google.protobuf.Timestamp
+	15, // 6: cdn.agent.service.v1.NodeTask.lease_until:type_name -> google.protobuf.Timestamp
+	9,  // 7: cdn.agent.service.v1.PollTasksResponse.tasks:type_name -> cdn.agent.service.v1.NodeTask
+	15, // 8: cdn.agent.service.v1.PollTasksResponse.server_time:type_name -> google.protobuf.Timestamp
+	0,  // 9: cdn.agent.service.v1.AgentControlService.Register:input_type -> cdn.agent.service.v1.RegisterRequest
+	6,  // 10: cdn.agent.service.v1.AgentControlService.Heartbeat:input_type -> cdn.agent.service.v1.HeartbeatRequest
+	4,  // 11: cdn.agent.service.v1.AgentControlService.Usage:input_type -> cdn.agent.service.v1.UsageRequest
+	8,  // 12: cdn.agent.service.v1.AgentControlService.PollTasks:input_type -> cdn.agent.service.v1.PollTasksRequest
+	11, // 13: cdn.agent.service.v1.AgentControlService.TaskResult:input_type -> cdn.agent.service.v1.TaskResultRequest
+	12, // 14: cdn.agent.service.v1.AgentControlService.Artifact:input_type -> cdn.agent.service.v1.ArtifactRequest
+	1,  // 15: cdn.agent.service.v1.AgentControlService.Register:output_type -> cdn.agent.service.v1.RegisterResponse
+	7,  // 16: cdn.agent.service.v1.AgentControlService.Heartbeat:output_type -> cdn.agent.service.v1.HeartbeatResponse
+	5,  // 17: cdn.agent.service.v1.AgentControlService.Usage:output_type -> cdn.agent.service.v1.UsageResponse
+	10, // 18: cdn.agent.service.v1.AgentControlService.PollTasks:output_type -> cdn.agent.service.v1.PollTasksResponse
+	16, // 19: cdn.agent.service.v1.AgentControlService.TaskResult:output_type -> google.protobuf.Empty
+	17, // 20: cdn.agent.service.v1.AgentControlService.Artifact:output_type -> google.api.HttpBody
+	15, // [15:21] is the sub-list for method output_type
+	9,  // [9:15] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_cdn_agent_service_v1_agent_proto_init() }
@@ -1068,13 +1408,14 @@ func file_cdn_agent_service_v1_agent_proto_init() {
 	if File_cdn_agent_service_v1_agent_proto != nil {
 		return
 	}
+	file_cdn_agent_service_v1_agent_proto_msgTypes[2].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_cdn_agent_service_v1_agent_proto_rawDesc), len(file_cdn_agent_service_v1_agent_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   12,
+			NumMessages:   15,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

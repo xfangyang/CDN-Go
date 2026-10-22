@@ -83,6 +83,8 @@ func configuredAgentService(ctx *bootstrap.Context, infra *infrastructure, nodes
 		return nil, err
 	}
 	agents := data.NewNodeAgentRepo(nodes, infra.secrets, catalog)
+	metrics := &data.NodeMetricRepo{System: system}
+	agents.Metrics = metrics
 	var versions biz.ConfigRepository
 	if len(configs) == 1 && configs[0] != nil {
 		versions = configs[0]
@@ -93,6 +95,7 @@ func configuredAgentService(ctx *bootstrap.Context, infra *infrastructure, nodes
 	return &service.AgentService{
 		Registration: &biz.AgentRegistration{Repository: agents, ConfigSigningPublicKey: public, Now: nodes.Now},
 		Heartbeats:   &biz.AgentHeartbeat{Repository: agents, Now: nodes.Now},
+		UsageReports: &biz.Usage{Repository: &data.UsageRepo{Agents: agents, Telemetry: metrics}, Now: nodes.Now},
 		Tasks:        &biz.NodeTasks{Repository: tasks, Wakeup: wake, Now: nodes.Now}, Runtime: agents, Artifacts: agents, Configurations: versions, Nonces: &data.AgentNonceCache{Client: infra.redis}, Now: nodes.Now,
 		Report: func(err error) { ctx.GetLogger().Error(ctx.Context(), "Agent transport failed", "error", err) },
 	}, nil

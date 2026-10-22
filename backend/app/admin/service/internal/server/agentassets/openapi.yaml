@@ -140,6 +140,24 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /agent/v1/usage:
+        post:
+            tags:
+                - AgentService
+            operationId: AgentService_Usage
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UsageRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UsageResponse'
 components:
     schemas:
         ConfigResultRequest:
@@ -208,6 +226,21 @@ components:
                     type: string
                 networkSentBytes:
                     type: string
+                sampledAt:
+                    type: string
+                    format: date-time
+                bootId:
+                    type: string
+                networkReceivedBps:
+                    type: number
+                    format: double
+                networkSentBps:
+                    type: number
+                    format: double
+                networkIntervalMs:
+                    type: string
+                networkCounterReset:
+                    type: boolean
         NodeTask:
             type: object
             properties:
@@ -300,5 +333,53 @@ components:
                 result:
                     type: string
                     format: bytes
+        UsageMinute:
+            type: object
+            properties:
+                resourceType:
+                    type: string
+                resourceId:
+                    type: string
+                minute:
+                    type: string
+                    format: date-time
+                requests:
+                    type: string
+                bodyBytesOut:
+                    type: string
+                bytesOut:
+                    type: string
+                bytesIn:
+                    type: string
+                originBytes:
+                    type: string
+                cacheHits:
+                    type: string
+                status2xx:
+                    type: string
+                status3xx:
+                    type: string
+                status4xx:
+                    type: string
+                status5xx:
+                    type: string
+                blocked:
+                    type: string
+                peakConnections:
+                    type: string
+            description: 'R-USE-01 / U-043: final completion-minute totals, never deltas.'
+        UsageRequest:
+            type: object
+            properties:
+                minutes:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/UsageMinute'
+        UsageResponse:
+            type: object
+            properties:
+                sha256:
+                    type: string
+            description: SHA-256 of deterministic binary UsageRequest (ordered rows), only after PG commit.
 tags:
     - name: AgentService

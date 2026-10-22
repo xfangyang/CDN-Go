@@ -788,6 +788,18 @@ func (f SystemTaskFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, 
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SystemTaskMutation", m)
 }
 
+// The TelemetryDocumentFunc type is an adapter to allow the use of ordinary
+// function as TelemetryDocument mutator.
+type TelemetryDocumentFunc func(context.Context, *ent.TelemetryDocumentMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f TelemetryDocumentFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.TelemetryDocumentMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.TelemetryDocumentMutation", m)
+}
+
 // The TenantFunc type is an adapter to allow the use of ordinary
 // function as Tenant mutator.
 type TenantFunc func(context.Context, *ent.TenantMutation) (ent.Value, error)

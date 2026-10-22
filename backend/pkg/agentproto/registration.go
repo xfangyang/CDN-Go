@@ -103,6 +103,27 @@ func ValidateHeartbeat(r *pb.HeartbeatRequest) error {
 			return ErrInvalid
 		}
 	}
+	if m.SampledAt != nil && (m.SampledAt.CheckValid() != nil || m.SampledAt.Seconds <= 0 || !validUUID(m.BootId)) {
+		return ErrInvalid
+	}
+	if m.SampledAt == nil && (m.BootId != "" || m.NetworkReceivedBps != nil || m.NetworkSentBps != nil || m.NetworkIntervalMs != 0 || m.NetworkCounterReset) {
+		return ErrInvalid
+	}
+	if (m.NetworkReceivedBps == nil) != (m.NetworkSentBps == nil) {
+		return ErrInvalid
+	}
+	if m.NetworkReceivedBps != nil {
+		if m.NetworkCounterReset || m.NetworkIntervalMs == 0 || m.NetworkIntervalMs > math.MaxInt64 {
+			return ErrInvalid
+		}
+		for _, v := range []float64{*m.NetworkReceivedBps, *m.NetworkSentBps} {
+			if math.IsNaN(v) || math.IsInf(v, 0) || v < 0 || v > math.MaxInt64 {
+				return ErrInvalid
+			}
+		}
+	} else if m.NetworkIntervalMs != 0 {
+		return ErrInvalid
+	}
 	return nil
 }
 func Online(lastUnixNano, nowUnixNano int64) bool {

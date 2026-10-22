@@ -19,6 +19,7 @@ type AgentService struct {
 	pb.UnimplementedAgentServiceServer
 	Registration   *biz.AgentRegistration
 	Heartbeats     *biz.AgentHeartbeat
+	UsageReports   *biz.Usage
 	Tasks          *biz.NodeTasks
 	Runtime        biz.AgentRuntimeRepository
 	Nonces         agentproto.NonceStore
@@ -68,6 +69,16 @@ func (s *AgentService) Heartbeat(ctx context.Context, r *pb.HeartbeatRequest) (*
 		return nil, err
 	}
 	return s.Heartbeats.Heartbeat(ctx, id, r)
+}
+func (s *AgentService) Usage(ctx context.Context, r *pb.UsageRequest) (*pb.UsageResponse, error) {
+	id, err := agentNode(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if s.UsageReports == nil {
+		return nil, biz.AgentError("UNAVAILABLE")
+	}
+	return s.UsageReports.Report(ctx, id, r)
 }
 func (s *AgentService) PollTasks(ctx context.Context, r *pb.PollTasksRequest) (*pb.PollTasksResponse, error) {
 	id, err := agentNode(ctx)

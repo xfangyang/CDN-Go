@@ -329,6 +329,49 @@ func (m *Metrics) validate(all bool) error {
 
 	// no validation rules for NetworkSentBytes
 
+	if all {
+		switch v := interface{}(m.GetSampledAt()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, MetricsValidationError{
+					field:  "SampledAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, MetricsValidationError{
+					field:  "SampledAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetSampledAt()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return MetricsValidationError{
+				field:  "SampledAt",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	// no validation rules for BootId
+
+	// no validation rules for NetworkIntervalMs
+
+	// no validation rules for NetworkCounterReset
+
+	if m.NetworkReceivedBps != nil {
+		// no validation rules for NetworkReceivedBps
+	}
+
+	if m.NetworkSentBps != nil {
+		// no validation rules for NetworkSentBps
+	}
+
 	if len(errors) > 0 {
 		return MetricsMultiError(errors)
 	}
@@ -405,6 +448,397 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = MetricsValidationError{}
+
+// Validate checks the field values on UsageMinute with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *UsageMinute) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on UsageMinute with the rules defined in
+// the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in UsageMinuteMultiError, or
+// nil if none found.
+func (m *UsageMinute) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *UsageMinute) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for ResourceType
+
+	// no validation rules for ResourceId
+
+	if all {
+		switch v := interface{}(m.GetMinute()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, UsageMinuteValidationError{
+					field:  "Minute",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, UsageMinuteValidationError{
+					field:  "Minute",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetMinute()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return UsageMinuteValidationError{
+				field:  "Minute",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	// no validation rules for Requests
+
+	// no validation rules for BodyBytesOut
+
+	// no validation rules for BytesOut
+
+	// no validation rules for BytesIn
+
+	// no validation rules for OriginBytes
+
+	// no validation rules for CacheHits
+
+	// no validation rules for Status_2Xx
+
+	// no validation rules for Status_3Xx
+
+	// no validation rules for Status_4Xx
+
+	// no validation rules for Status_5Xx
+
+	// no validation rules for Blocked
+
+	// no validation rules for PeakConnections
+
+	if len(errors) > 0 {
+		return UsageMinuteMultiError(errors)
+	}
+
+	return nil
+}
+
+// UsageMinuteMultiError is an error wrapping multiple validation errors
+// returned by UsageMinute.ValidateAll() if the designated constraints aren't met.
+type UsageMinuteMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m UsageMinuteMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m UsageMinuteMultiError) AllErrors() []error { return m }
+
+// UsageMinuteValidationError is the validation error returned by
+// UsageMinute.Validate if the designated constraints aren't met.
+type UsageMinuteValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e UsageMinuteValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e UsageMinuteValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e UsageMinuteValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e UsageMinuteValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e UsageMinuteValidationError) ErrorName() string { return "UsageMinuteValidationError" }
+
+// Error satisfies the builtin error interface
+func (e UsageMinuteValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sUsageMinute.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = UsageMinuteValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = UsageMinuteValidationError{}
+
+// Validate checks the field values on UsageRequest with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *UsageRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on UsageRequest with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in UsageRequestMultiError, or
+// nil if none found.
+func (m *UsageRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *UsageRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	for idx, item := range m.GetMinutes() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, UsageRequestValidationError{
+						field:  fmt.Sprintf("Minutes[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, UsageRequestValidationError{
+						field:  fmt.Sprintf("Minutes[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return UsageRequestValidationError{
+					field:  fmt.Sprintf("Minutes[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	if len(errors) > 0 {
+		return UsageRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// UsageRequestMultiError is an error wrapping multiple validation errors
+// returned by UsageRequest.ValidateAll() if the designated constraints aren't met.
+type UsageRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m UsageRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m UsageRequestMultiError) AllErrors() []error { return m }
+
+// UsageRequestValidationError is the validation error returned by
+// UsageRequest.Validate if the designated constraints aren't met.
+type UsageRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e UsageRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e UsageRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e UsageRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e UsageRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e UsageRequestValidationError) ErrorName() string { return "UsageRequestValidationError" }
+
+// Error satisfies the builtin error interface
+func (e UsageRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sUsageRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = UsageRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = UsageRequestValidationError{}
+
+// Validate checks the field values on UsageResponse with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *UsageResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on UsageResponse with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in UsageResponseMultiError, or
+// nil if none found.
+func (m *UsageResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *UsageResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Sha256
+
+	if len(errors) > 0 {
+		return UsageResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// UsageResponseMultiError is an error wrapping multiple validation errors
+// returned by UsageResponse.ValidateAll() if the designated constraints
+// aren't met.
+type UsageResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m UsageResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m UsageResponseMultiError) AllErrors() []error { return m }
+
+// UsageResponseValidationError is the validation error returned by
+// UsageResponse.Validate if the designated constraints aren't met.
+type UsageResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e UsageResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e UsageResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e UsageResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e UsageResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e UsageResponseValidationError) ErrorName() string { return "UsageResponseValidationError" }
+
+// Error satisfies the builtin error interface
+func (e UsageResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sUsageResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = UsageResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = UsageResponseValidationError{}
 
 // Validate checks the field values on HeartbeatRequest with the rules defined
 // in the proto definition for this message. If any rules are violated, the

@@ -10,6 +10,7 @@ import "redact/v1/redact.proto";
 service AgentControlService {
   rpc Register(RegisterRequest) returns (RegisterResponse) {}
   rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse) {}
+  rpc Usage(UsageRequest) returns (UsageResponse) {}
   rpc PollTasks(PollTasksRequest) returns (PollTasksResponse) {}
   rpc TaskResult(TaskResultRequest) returns (google.protobuf.Empty) {}
   rpc Artifact(ArtifactRequest) returns (google.api.HttpBody) {}
@@ -46,7 +47,35 @@ message Metrics {
   uint64 connections = 7;
   uint64 network_received_bytes = 8;
   uint64 network_sent_bytes = 9;
+  google.protobuf.Timestamp sampled_at = 10;
+  string boot_id = 11;
+  optional double network_received_bps = 12;
+  optional double network_sent_bps = 13;
+  uint64 network_interval_ms = 14;
+  bool network_counter_reset = 15;
 }
+
+// R-USE-01 / U-043: final completion-minute totals, never deltas.
+message UsageMinute {
+  string resource_type = 1;
+  uint64 resource_id = 2;
+  google.protobuf.Timestamp minute = 3;
+  uint64 requests = 4;
+  uint64 body_bytes_out = 5;
+  uint64 bytes_out = 6;
+  uint64 bytes_in = 7;
+  uint64 origin_bytes = 8;
+  uint64 cache_hits = 9;
+  uint64 status_2xx = 10;
+  uint64 status_3xx = 11;
+  uint64 status_4xx = 12;
+  uint64 status_5xx = 13;
+  uint64 blocked = 14;
+  uint64 peak_connections = 15;
+}
+message UsageRequest { repeated UsageMinute minutes = 1; }
+// SHA-256 of deterministic binary UsageRequest (ordered rows), only after PG commit.
+message UsageResponse { string sha256 = 1; }
 message HeartbeatRequest {
   uint64 applied_version = 1;
   repeated string capabilities = 2;
