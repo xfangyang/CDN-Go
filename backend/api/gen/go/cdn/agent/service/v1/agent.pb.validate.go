@@ -1731,6 +1731,255 @@ var _ interface {
 	ErrorName() string
 } = ArtifactRequestValidationError{}
 
+// Validate checks the field values on UpgradeStatusRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *UpgradeStatusRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on UpgradeStatusRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// UpgradeStatusRequestMultiError, or nil if none found.
+func (m *UpgradeStatusRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *UpgradeStatusRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for TargetId
+
+	// no validation rules for TaskId
+
+	// no validation rules for LeaseRevision
+
+	// no validation rules for Stage
+
+	// no validation rules for Version
+
+	// no validation rules for LocalHealthy
+
+	// no validation rules for ErrorCode
+
+	if len(errors) > 0 {
+		return UpgradeStatusRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// UpgradeStatusRequestMultiError is an error wrapping multiple validation
+// errors returned by UpgradeStatusRequest.ValidateAll() if the designated
+// constraints aren't met.
+type UpgradeStatusRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m UpgradeStatusRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m UpgradeStatusRequestMultiError) AllErrors() []error { return m }
+
+// UpgradeStatusRequestValidationError is the validation error returned by
+// UpgradeStatusRequest.Validate if the designated constraints aren't met.
+type UpgradeStatusRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e UpgradeStatusRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e UpgradeStatusRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e UpgradeStatusRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e UpgradeStatusRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e UpgradeStatusRequestValidationError) ErrorName() string {
+	return "UpgradeStatusRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e UpgradeStatusRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sUpgradeStatusRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = UpgradeStatusRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = UpgradeStatusRequestValidationError{}
+
+// Validate checks the field values on UpgradeStatusResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *UpgradeStatusResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on UpgradeStatusResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// UpgradeStatusResponseMultiError, or nil if none found.
+func (m *UpgradeStatusResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *UpgradeStatusResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Action
+
+	if all {
+		switch v := interface{}(m.GetExecutionDeadline()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, UpgradeStatusResponseValidationError{
+					field:  "ExecutionDeadline",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, UpgradeStatusResponseValidationError{
+					field:  "ExecutionDeadline",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetExecutionDeadline()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return UpgradeStatusResponseValidationError{
+				field:  "ExecutionDeadline",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if len(errors) > 0 {
+		return UpgradeStatusResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// UpgradeStatusResponseMultiError is an error wrapping multiple validation
+// errors returned by UpgradeStatusResponse.ValidateAll() if the designated
+// constraints aren't met.
+type UpgradeStatusResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m UpgradeStatusResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m UpgradeStatusResponseMultiError) AllErrors() []error { return m }
+
+// UpgradeStatusResponseValidationError is the validation error returned by
+// UpgradeStatusResponse.Validate if the designated constraints aren't met.
+type UpgradeStatusResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e UpgradeStatusResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e UpgradeStatusResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e UpgradeStatusResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e UpgradeStatusResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e UpgradeStatusResponseValidationError) ErrorName() string {
+	return "UpgradeStatusResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e UpgradeStatusResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sUpgradeStatusResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = UpgradeStatusResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = UpgradeStatusResponseValidationError{}
+
 // Validate checks the field values on ConfigRequest with the rules defined in
 // the proto definition for this message. If any rules are violated, the first
 // error encountered is returned, or nil if there are no violations.

@@ -40,10 +40,11 @@ type Artifact struct {
 	Size      int64  `json:"size"`
 }
 type Release struct {
-	Version        string
-	Channel        string
-	ManifestSHA256 string
-	Files          []Artifact
+	Version               string
+	MinimumUpgradeVersion string
+	Channel               string
+	ManifestSHA256        string
+	Files                 []Artifact
 }
 type Catalog struct {
 	root    string
@@ -152,7 +153,7 @@ func (c *Catalog) verify(entry Entry) (Release, error) {
 		return result, ErrUnavailable
 	}
 	digest := sha256.Sum256(canonical)
-	result = Release{Version: manifest.Version, Channel: manifest.Channel, ManifestSHA256: hex.EncodeToString(digest[:]), Files: []Artifact{}}
+	result = Release{Version: manifest.Version, MinimumUpgradeVersion: manifest.MinimumUpgradeVersion, Channel: manifest.Channel, ManifestSHA256: hex.EncodeToString(digest[:]), Files: []Artifact{}}
 	files := map[string]licenseproto.ReleaseFile{}
 	for _, file := range manifest.Files {
 		files[file.Name] = file

@@ -10,6 +10,7 @@ import (
 	"cdn-go/agent/internal/spool"
 	"cdn-go/agent/internal/state"
 	"cdn-go/agent/internal/tasks"
+	"cdn-go/agent/internal/upgrade"
 	pb "cdn-go/api/gen/go/cdn/agent/service/v1"
 	"cdn-go/pkg/agentproto"
 	"context"
@@ -29,6 +30,8 @@ var openRestyVersion = regexp.MustCompile(`openresty/([0-9]+\.[0-9]+\.[0-9]+\.[0
 
 type App struct {
 	Config           config.Config
+	ConfigPath       string
+	LaunchUpgrade    func(context.Context, config.Config, *upgrade.Journal) error
 	Version          string
 	Repair           bool
 	Token            string
@@ -147,6 +150,13 @@ func (a *App) Run(ctx context.Context) (err error) {
 		}
 		return err
 	}
+	launch := a.LaunchUpgrade
+	if launch == nil {
+		launch = upgrade.Launch
+	}
+	if err = upgrade.ResumeWithLauncher(ctx, a.Config, launch); err != nil {
+		return err
+	}
 	groupCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	spooled, err := spool.Open(filepath.Join(a.Config.Root, "usage-spool"), identity.NodeID, identity.InstallationID)
@@ -180,7 +190,19 @@ func (a *App) heartbeats(ctx context.Context, c *client.Client, engine *apply.En
 		sampleCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
 		metrics, err := sample(sampleCtx, a.Config.Root)
 		if err == nil {
-			_, err = c.Heartbeat(sampleCtx, &pb.HeartbeatRequest{AppliedVersion: engine.Current(), Capabilities: []string{"config.apply.v1"}, SupportedSchemaVersions: []uint32{1}, Metrics: metrics, AgentVersion: a.Version, OpenrestyVersion: edgeVersion})
+			_, err = c.Heartbeat(sampleCtx, &pb.HeartbeatRequest{AppliedVersion: engine.Current(), Capabilities: []string{"config.apply.v1", "agent.upgrade.v1"}, SupportedSchemaVersions: []uint32{1}, Metrics: metrics, AgentVersion: a.Version, OpenrestyVersion: edgeVersion})
+			if err == nil {
+				active, e := upgrade.Active(a.Config)
+				err = e
+				if err == nil && active {
+					err = engine.CheckHealth(sampleCtx)
+					if err == nil {
+						err = upgrade.MarkHealthy(a.Config, a.Version, c.NodeID)
+					} else {
+						err = errors.Join(err, upgrade.MarkHealth(a.Config, a.Version, c.NodeID, false))
+					}
+				}
+			}
 		}
 		cancel()
 		if err != nil && ctx.Err() == nil {
@@ -215,7 +237,12 @@ func (a *App) poll(ctx context.Context, c *client.Client, store *state.Store, en
 					if err != nil {
 						break
 					}
-					if err = tasks.Handle(ctx, store, c, task); err != nil {
+					if task.Type == "UPGRADE_AGENT" {
+						err = a.upgradeTask(ctx, store, c, task)
+					} else {
+						err = tasks.Handle(ctx, store, c, task)
+					}
+					if err != nil {
 						break
 					}
 				}
@@ -235,4 +262,23 @@ func (a *App) poll(ctx context.Context, c *client.Client, store *state.Store, en
 			}
 		}
 	}
+}
+
+func (a *App) upgradeTask(ctx context.Context, store *state.Store, c *client.Client, t *pb.NodeTask) error {
+	j, e := upgrade.Prepare(ctx, a.Config, a.ConfigPath, a.Version, c.NodeID, t)
+	if e == nil {
+		launch := a.LaunchUpgrade
+		if launch == nil {
+			launch = upgrade.Launch
+		}
+		e = launch(ctx, a.Config, j)
+	}
+	if e == nil {
+		return nil
+	}
+	a.report(e)
+	if e = store.SaveResult(&pb.TaskResultRequest{Id: t.Id, LeaseRevision: t.LeaseRevision, ErrorCode: "UPGRADE_PREPARE_FAILED"}); e != nil {
+		return e
+	}
+	return tasks.Flush(ctx, store, c)
 }

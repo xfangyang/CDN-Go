@@ -21,21 +21,23 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	AgentService_ESCredential_FullMethodName = "/cdn.agent.service.v1.AgentService/ESCredential"
-	AgentService_Register_FullMethodName     = "/cdn.agent.service.v1.AgentService/Register"
-	AgentService_Heartbeat_FullMethodName    = "/cdn.agent.service.v1.AgentService/Heartbeat"
-	AgentService_Usage_FullMethodName        = "/cdn.agent.service.v1.AgentService/Usage"
-	AgentService_PollTasks_FullMethodName    = "/cdn.agent.service.v1.AgentService/PollTasks"
-	AgentService_TaskResult_FullMethodName   = "/cdn.agent.service.v1.AgentService/TaskResult"
-	AgentService_Config_FullMethodName       = "/cdn.agent.service.v1.AgentService/Config"
-	AgentService_ConfigResult_FullMethodName = "/cdn.agent.service.v1.AgentService/ConfigResult"
-	AgentService_Artifact_FullMethodName     = "/cdn.agent.service.v1.AgentService/Artifact"
+	AgentService_UpgradeStatus_FullMethodName = "/cdn.agent.service.v1.AgentService/UpgradeStatus"
+	AgentService_ESCredential_FullMethodName  = "/cdn.agent.service.v1.AgentService/ESCredential"
+	AgentService_Register_FullMethodName      = "/cdn.agent.service.v1.AgentService/Register"
+	AgentService_Heartbeat_FullMethodName     = "/cdn.agent.service.v1.AgentService/Heartbeat"
+	AgentService_Usage_FullMethodName         = "/cdn.agent.service.v1.AgentService/Usage"
+	AgentService_PollTasks_FullMethodName     = "/cdn.agent.service.v1.AgentService/PollTasks"
+	AgentService_TaskResult_FullMethodName    = "/cdn.agent.service.v1.AgentService/TaskResult"
+	AgentService_Config_FullMethodName        = "/cdn.agent.service.v1.AgentService/Config"
+	AgentService_ConfigResult_FullMethodName  = "/cdn.agent.service.v1.AgentService/ConfigResult"
+	AgentService_Artifact_FullMethodName      = "/cdn.agent.service.v1.AgentService/Artifact"
 )
 
 // AgentServiceClient is the client API for AgentService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type AgentServiceClient interface {
+	UpgradeStatus(ctx context.Context, in *UpgradeStatusRequest, opts ...grpc.CallOption) (*UpgradeStatusResponse, error)
 	ESCredential(ctx context.Context, in *ESCredentialRequest, opts ...grpc.CallOption) (*ESCredentialResponse, error)
 	Register(ctx context.Context, in *RegisterRequest, opts ...grpc.CallOption) (*RegisterResponse, error)
 	Heartbeat(ctx context.Context, in *HeartbeatRequest, opts ...grpc.CallOption) (*HeartbeatResponse, error)
@@ -54,6 +56,16 @@ type agentServiceClient struct {
 
 func NewAgentServiceClient(cc grpc.ClientConnInterface) AgentServiceClient {
 	return &agentServiceClient{cc}
+}
+
+func (c *agentServiceClient) UpgradeStatus(ctx context.Context, in *UpgradeStatusRequest, opts ...grpc.CallOption) (*UpgradeStatusResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpgradeStatusResponse)
+	err := c.cc.Invoke(ctx, AgentService_UpgradeStatus_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *agentServiceClient) ESCredential(ctx context.Context, in *ESCredentialRequest, opts ...grpc.CallOption) (*ESCredentialResponse, error) {
@@ -150,6 +162,7 @@ func (c *agentServiceClient) Artifact(ctx context.Context, in *ArtifactRequest, 
 // All implementations must embed UnimplementedAgentServiceServer
 // for forward compatibility.
 type AgentServiceServer interface {
+	UpgradeStatus(context.Context, *UpgradeStatusRequest) (*UpgradeStatusResponse, error)
 	ESCredential(context.Context, *ESCredentialRequest) (*ESCredentialResponse, error)
 	Register(context.Context, *RegisterRequest) (*RegisterResponse, error)
 	Heartbeat(context.Context, *HeartbeatRequest) (*HeartbeatResponse, error)
@@ -170,6 +183,9 @@ type AgentServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedAgentServiceServer struct{}
 
+func (UnimplementedAgentServiceServer) UpgradeStatus(context.Context, *UpgradeStatusRequest) (*UpgradeStatusResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpgradeStatus not implemented")
+}
 func (UnimplementedAgentServiceServer) ESCredential(context.Context, *ESCredentialRequest) (*ESCredentialResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ESCredential not implemented")
 }
@@ -216,6 +232,24 @@ func RegisterAgentServiceServer(s grpc.ServiceRegistrar, srv AgentServiceServer)
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&AgentService_ServiceDesc, srv)
+}
+
+func _AgentService_UpgradeStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpgradeStatusRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentServiceServer).UpgradeStatus(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AgentService_UpgradeStatus_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentServiceServer).UpgradeStatus(ctx, req.(*UpgradeStatusRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _AgentService_ESCredential_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -387,6 +421,10 @@ var AgentService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "cdn.agent.service.v1.AgentService",
 	HandlerType: (*AgentServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "UpgradeStatus",
+			Handler:    _AgentService_UpgradeStatus_Handler,
+		},
 		{
 			MethodName: "ESCredential",
 			Handler:    _AgentService_ESCredential_Handler,

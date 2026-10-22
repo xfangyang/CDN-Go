@@ -45,6 +45,17 @@ type redactedAgentControlServiceServer struct {
 	bypass redact.Bypass
 }
 
+// UpgradeStatus is the redacted wrapper for the actual AgentControlServiceServer.UpgradeStatus method
+// Unary RPC
+func (s *redactedAgentControlServiceServer) UpgradeStatus(ctx context.Context, in *UpgradeStatusRequest) (*UpgradeStatusResponse, error) {
+	res, err := s.srv.UpgradeStatus(ctx, in)
+	if !s.bypass.CheckInternal(ctx) {
+		// Apply redaction to the response
+		redact.Apply(res)
+	}
+	return res, err
+}
+
 // ESCredential is the redacted wrapper for the actual AgentControlServiceServer.ESCredential method
 // Unary RPC
 func (s *redactedAgentControlServiceServer) ESCredential(ctx context.Context, in *ESCredentialRequest) (*ESCredentialResponse, error) {
@@ -402,6 +413,44 @@ func (x *ArtifactRequest) Redact() {
 	}
 
 	// Safe field: Name
+}
+
+// Ensure UpgradeStatusRequest implements the Redactor interface at compile time.
+var _ redact.Redactor = (*UpgradeStatusRequest)(nil)
+
+// Redact method implementation for UpgradeStatusRequest
+func (x *UpgradeStatusRequest) Redact() {
+	if x == nil {
+		return
+	}
+
+	// Safe field: TargetId
+
+	// Safe field: TaskId
+
+	// Safe field: LeaseRevision
+
+	// Safe field: Stage
+
+	// Safe field: Version
+
+	// Safe field: LocalHealthy
+
+	// Safe field: ErrorCode
+}
+
+// Ensure UpgradeStatusResponse implements the Redactor interface at compile time.
+var _ redact.Redactor = (*UpgradeStatusResponse)(nil)
+
+// Redact method implementation for UpgradeStatusResponse
+func (x *UpgradeStatusResponse) Redact() {
+	if x == nil {
+		return
+	}
+
+	// Safe field: Action
+
+	// Safe field: ExecutionDeadline
 }
 
 // Ensure ConfigRequest implements the Redactor interface at compile time.

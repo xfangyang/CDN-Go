@@ -161,6 +161,9 @@ func (r *NodeTaskRepo) CompleteNodeTask(ctx context.Context, nodeID uint64, resu
 			}
 			return biz.AgentError("RESULT_CONFLICT")
 		}
+		if meta.Type == "UPGRADE_AGENT" && result.Success {
+			return biz.AgentError("INVALID_REQUEST")
+		}
 		now := r.Agents.Store.Now()
 		if row.Status != outbox.StatusRUNNING || row.Revision != result.LeaseRevision || row.LeaseUntil == nil || !now.Before(*row.LeaseUntil) {
 			return biz.AgentError("LEASE_LOST")
@@ -171,6 +174,9 @@ func (r *NodeTaskRepo) CompleteNodeTask(ctx context.Context, nodeID uint64, resu
 		}
 		if e = tx.NodeTask.UpdateOneID(meta.ID).SetResultCiphertext(sealed).SetResultHash(hash).SetResultRevision(result.LeaseRevision).Exec(ctx); e != nil {
 			return e
+		}
+		if meta.Type == "UPGRADE_AGENT" {
+			return finishTaskState(ctx, tx, row, now, "FAILED", "UPGRADE_PREPARE_FAILED")
 		}
 		if !result.Success && result.ErrorCode == "UNSUPPORTED_TASK" {
 			if e = tx.SystemTask.UpdateOneID(row.ID).AddFailures(1).Exec(ctx); e != nil {

@@ -254,7 +254,7 @@ func (r *SystemRepo) finishTaskTx(ctx context.Context, tx *ent.Tx, job *biz.Task
 		return finishTaskState(ctx, tx, row, now, "CANCELLED", cancelReason)
 	}
 	var deferred *biz.TaskDeferred
-	if row.Type == biz.NodeLifecycleTask && errors.As(runErr, &deferred) {
+	if (row.Type == biz.NodeLifecycleTask || row.Type == biz.NodeUpgradeTask) && errors.As(runErr, &deferred) {
 		// U-021 dependency waits do not create failures or reset a prior real failure deadline.
 		if row.FirstFailedAt != nil && taskRetryExpired(now, row.FirstFailedAt, meta) {
 			return r.failTaskTx(ctx, tx, row, meta, now)
@@ -263,7 +263,17 @@ func (r *SystemRepo) finishTaskTx(ctx context.Context, tx *ent.Tx, job *biz.Task
 		if delay < time.Second || delay > time.Minute {
 			delay = 5 * time.Second
 		}
-		return tx.Outbox.UpdateOneID(row.ID).SetStatus(outbox.StatusRETRY).ClearLeaseUntil().SetLastError("NODE_LIFECYCLE_DEPENDENCY_WAIT").SetNextAttemptAt(now.Add(delay)).AddRevision(1).Exec(ctx)
+		return tx.Outbox.UpdateOneID(row.ID).SetStatus(outbox.StatusRETRY).ClearLeaseUntil().SetLastError(row.Type + "_DEPENDENCY_WAIT").SetNextAttemptAt(now.Add(delay)).AddRevision(1).Exec(ctx)
+	}
+	var upgradeFailed *biz.UpgradeFailed
+	if row.Type == biz.NodeUpgradeTask && errors.As(runErr, &upgradeFailed) {
+		if err = tx.SystemTask.UpdateOneID(row.ID).AddFailures(1).Exec(ctx); err != nil {
+			return err
+		}
+		if err = finishTaskState(ctx, tx, row, now, "FAILED", "NODE_UPGRADE_FAILED"); err != nil {
+			return err
+		}
+		return r.queueTaskFailureAlert(ctx, tx, row.ID, now)
 	}
 	// A returned success means effects completed; a racing cancel request cannot undo it.
 	if runErr == nil {

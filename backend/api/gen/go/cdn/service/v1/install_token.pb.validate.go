@@ -204,6 +204,8 @@ func (m *NodeRelease) validate(all bool) error {
 
 	}
 
+	// no validation rules for MinimumUpgradeVersion
+
 	if len(errors) > 0 {
 		return NodeReleaseMultiError(errors)
 	}

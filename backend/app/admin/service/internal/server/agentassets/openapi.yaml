@@ -158,6 +158,30 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /agent/v1/upgrades/{target_id}/status:
+        post:
+            tags:
+                - AgentService
+            operationId: AgentService_UpgradeStatus
+            parameters:
+                - name: target_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpgradeStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UpgradeStatusResponse'
     /agent/v1/usage:
         post:
             tags:
@@ -369,6 +393,32 @@ components:
                 result:
                     type: string
                     format: bytes
+        UpgradeStatusRequest:
+            type: object
+            properties:
+                target_id:
+                    type: string
+                task_id:
+                    type: string
+                lease_revision:
+                    type: string
+                stage:
+                    type: string
+                version:
+                    type: string
+                local_healthy:
+                    type: boolean
+                error_code:
+                    type: string
+            description: 'R-NODE-07: a task lease belongs to one target; HEALTHY includes local readiness, not just claiming work.'
+        UpgradeStatusResponse:
+            type: object
+            properties:
+                action:
+                    type: string
+                execution_deadline:
+                    type: string
+                    format: date-time
         UsageMinute:
             type: object
             properties:

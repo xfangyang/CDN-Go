@@ -1767,6 +1767,54 @@ func (f TenantMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.TenantMutation", m)
 }
 
+// The UpgradeBatchQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type UpgradeBatchQueryRuleFunc func(context.Context, *ent.UpgradeBatchQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f UpgradeBatchQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.UpgradeBatchQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.UpgradeBatchQuery", q)
+}
+
+// The UpgradeBatchMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type UpgradeBatchMutationRuleFunc func(context.Context, *ent.UpgradeBatchMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f UpgradeBatchMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.UpgradeBatchMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.UpgradeBatchMutation", m)
+}
+
+// The UpgradeTargetQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type UpgradeTargetQueryRuleFunc func(context.Context, *ent.UpgradeTargetQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f UpgradeTargetQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.UpgradeTargetQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.UpgradeTargetQuery", q)
+}
+
+// The UpgradeTargetMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type UpgradeTargetMutationRuleFunc func(context.Context, *ent.UpgradeTargetMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f UpgradeTargetMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.UpgradeTargetMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.UpgradeTargetMutation", m)
+}
+
 // The UserQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type UserQueryRuleFunc func(context.Context, *ent.UserQuery) error
@@ -2108,6 +2156,10 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.TenantQuery:
 		return q.Filter(), nil
+	case *ent.UpgradeBatchQuery:
+		return q.Filter(), nil
+	case *ent.UpgradeTargetQuery:
+		return q.Filter(), nil
 	case *ent.UserQuery:
 		return q.Filter(), nil
 	case *ent.UserCredentialQuery:
@@ -2266,6 +2318,10 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.TelemetryDocumentMutation:
 		return m.Filter(), nil
 	case *ent.TenantMutation:
+		return m.Filter(), nil
+	case *ent.UpgradeBatchMutation:
+		return m.Filter(), nil
+	case *ent.UpgradeTargetMutation:
 		return m.Filter(), nil
 	case *ent.UserMutation:
 		return m.Filter(), nil

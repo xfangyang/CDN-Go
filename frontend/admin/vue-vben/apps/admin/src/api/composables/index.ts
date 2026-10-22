@@ -42,6 +42,7 @@ export * from './menu';
 export * from './mfa';
 
 export * from './node';
+export * from './node-upgrade';
 export * from './node-lifecycle';
 // 通知渠道
 export * from './notification-channel';

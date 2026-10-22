@@ -1,0 +1,36 @@
+syntax = "proto3";
+package cdn.service.v1;
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+service NodeUpgradeService {
+  rpc Create(CreateNodeUpgradeRequest) returns (NodeUpgrade) {}
+  rpc Get(GetNodeUpgradeRequest) returns (NodeUpgrade) {}
+  rpc List(pagination.PagingRequest) returns (ListNodeUpgradesResponse) {}
+}
+message CreateNodeUpgradeRequest {
+  string request_id = 1 [json_name = "requestId"];
+  string version = 2;
+  repeated uint64 node_ids = 3 [json_name = "nodeIds"];
+}
+message GetNodeUpgradeRequest { uint64 id = 1; }
+message ListNodeUpgradesResponse { repeated NodeUpgrade items = 1; uint64 total = 2; }
+message NodeUpgrade {
+  uint64 id = 1; string version = 2;
+  string minimum_version = 3 [json_name = "minimumVersion"];
+  string status = 4; string last_error = 5 [json_name = "lastError"];
+  uint32 batch_size = 6 [json_name = "batchSize"];
+  uint64 task_id = 7 [json_name = "taskId"];
+  repeated NodeUpgradeTarget targets = 8;
+  google.protobuf.Timestamp canary_healthy_at = 9 [json_name = "canaryHealthyAt"];
+  google.protobuf.Timestamp completed_at = 10 [json_name = "completedAt"];
+  google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
+}
+message NodeUpgradeTarget {
+  uint64 id = 1; uint64 node_id = 2 [json_name = "nodeId"];
+  uint32 batch_number = 3 [json_name = "batchNumber"];
+  string source_version = 4 [json_name = "sourceVersion"];
+  string status = 5; string last_error = 6 [json_name = "lastError"];
+  string rollback_version = 7 [json_name = "rollbackVersion"];
+  google.protobuf.Timestamp started_at = 8 [json_name = "startedAt"];
+  google.protobuf.Timestamp healthy_at = 9 [json_name = "healthyAt"];
+}

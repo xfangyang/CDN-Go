@@ -21,6 +21,7 @@ message NodeRelease {
   string channel = 2;
   string manifest_sha256 = 3 [json_name = "manifestSha256"];
   repeated NodeArtifact files = 4;
+  string minimum_upgrade_version = 5 [json_name = "minimumUpgradeVersion"];
 }
 message ListNodeReleasesResponse {
   repeated NodeRelease items = 1;

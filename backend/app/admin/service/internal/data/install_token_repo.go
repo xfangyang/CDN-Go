@@ -27,7 +27,7 @@ func artifactDTO(files []nodeartifacts.Artifact) []*pb.NodeArtifact {
 	return result
 }
 func NodeReleaseDTO(r nodeartifacts.Release) *pb.NodeRelease {
-	return &pb.NodeRelease{Version: r.Version, Channel: r.Channel, ManifestSha256: r.ManifestSHA256, Files: artifactDTO(r.Files)}
+	return &pb.NodeRelease{Version: r.Version, MinimumUpgradeVersion: r.MinimumUpgradeVersion, Channel: r.Channel, ManifestSha256: r.ManifestSHA256, Files: artifactDTO(r.Files)}
 }
 func installTokenDTO(row *ent.InstallToken) *pb.InstallToken {
 	d := &pb.InstallToken{Id: row.ID, AreaId: row.AreaID, ReleaseVersion: row.ReleaseVersion, ManifestSha256: row.ManifestSha256, Files: artifactDTO(row.Files), ExpiresAt: timestamppb.New(row.ExpiresAt), ConsumedNodeId: row.ConsumedNodeID, CreatedAt: timestamppb.New(row.CreatedAt)}

@@ -73,6 +73,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/app/admin/service/internal/data/ent/telemetrydocument"
 	"cdn-go/app/admin/service/internal/data/ent/tenant"
+	"cdn-go/app/admin/service/internal/data/ent/upgradebatch"
+	"cdn-go/app/admin/service/internal/data/ent/upgradetarget"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 	"cdn-go/app/admin/service/internal/data/ent/usercredential"
 	"cdn-go/app/admin/service/internal/data/ent/usergroup"
@@ -89,7 +91,7 @@ import (
 
 // schemaGraph holds a representation of ent/schema at runtime.
 var schemaGraph = func() *sqlgraph.Schema {
-	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 76)}
+	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 78)}
 	graph.Nodes[0] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   accesskey.Table,
@@ -1894,6 +1896,63 @@ var schemaGraph = func() *sqlgraph.Schema {
 	}
 	graph.Nodes[69] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
+			Table:   upgradebatch.Table,
+			Columns: upgradebatch.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: upgradebatch.FieldID,
+			},
+		},
+		Type: "UpgradeBatch",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			upgradebatch.FieldCreatedAt:       {Type: field.TypeTime, Column: upgradebatch.FieldCreatedAt},
+			upgradebatch.FieldUpdatedAt:       {Type: field.TypeTime, Column: upgradebatch.FieldUpdatedAt},
+			upgradebatch.FieldRequestID:       {Type: field.TypeString, Column: upgradebatch.FieldRequestID},
+			upgradebatch.FieldVersion:         {Type: field.TypeString, Column: upgradebatch.FieldVersion},
+			upgradebatch.FieldMinimumVersion:  {Type: field.TypeString, Column: upgradebatch.FieldMinimumVersion},
+			upgradebatch.FieldManifestSha256:  {Type: field.TypeString, Column: upgradebatch.FieldManifestSha256},
+			upgradebatch.FieldAgentName:       {Type: field.TypeString, Column: upgradebatch.FieldAgentName},
+			upgradebatch.FieldAgentSha256:     {Type: field.TypeString, Column: upgradebatch.FieldAgentSha256},
+			upgradebatch.FieldAgentSize:       {Type: field.TypeInt64, Column: upgradebatch.FieldAgentSize},
+			upgradebatch.FieldTargetCount:     {Type: field.TypeInt, Column: upgradebatch.FieldTargetCount},
+			upgradebatch.FieldBatchSize:       {Type: field.TypeInt, Column: upgradebatch.FieldBatchSize},
+			upgradebatch.FieldStatus:          {Type: field.TypeString, Column: upgradebatch.FieldStatus},
+			upgradebatch.FieldLastError:       {Type: field.TypeString, Column: upgradebatch.FieldLastError},
+			upgradebatch.FieldTaskID:          {Type: field.TypeUint64, Column: upgradebatch.FieldTaskID},
+			upgradebatch.FieldCanaryHealthyAt: {Type: field.TypeTime, Column: upgradebatch.FieldCanaryHealthyAt},
+			upgradebatch.FieldCompletedAt:     {Type: field.TypeTime, Column: upgradebatch.FieldCompletedAt},
+		},
+	}
+	graph.Nodes[70] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   upgradetarget.Table,
+			Columns: upgradetarget.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: upgradetarget.FieldID,
+			},
+		},
+		Type: "UpgradeTarget",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			upgradetarget.FieldCreatedAt:       {Type: field.TypeTime, Column: upgradetarget.FieldCreatedAt},
+			upgradetarget.FieldUpdatedAt:       {Type: field.TypeTime, Column: upgradetarget.FieldUpdatedAt},
+			upgradetarget.FieldBatchID:         {Type: field.TypeUint64, Column: upgradetarget.FieldBatchID},
+			upgradetarget.FieldNodeID:          {Type: field.TypeUint64, Column: upgradetarget.FieldNodeID},
+			upgradetarget.FieldPosition:        {Type: field.TypeInt, Column: upgradetarget.FieldPosition},
+			upgradetarget.FieldBatchNumber:     {Type: field.TypeInt, Column: upgradetarget.FieldBatchNumber},
+			upgradetarget.FieldSourceVersion:   {Type: field.TypeString, Column: upgradetarget.FieldSourceVersion},
+			upgradetarget.FieldStatus:          {Type: field.TypeString, Column: upgradetarget.FieldStatus},
+			upgradetarget.FieldTaskID:          {Type: field.TypeUint64, Column: upgradetarget.FieldTaskID},
+			upgradetarget.FieldTaskRevision:    {Type: field.TypeUint64, Column: upgradetarget.FieldTaskRevision},
+			upgradetarget.FieldLastError:       {Type: field.TypeString, Column: upgradetarget.FieldLastError},
+			upgradetarget.FieldRollbackVersion: {Type: field.TypeString, Column: upgradetarget.FieldRollbackVersion},
+			upgradetarget.FieldStartedAt:       {Type: field.TypeTime, Column: upgradetarget.FieldStartedAt},
+			upgradetarget.FieldHealthyAt:       {Type: field.TypeTime, Column: upgradetarget.FieldHealthyAt},
+			upgradetarget.FieldReportedAt:      {Type: field.TypeTime, Column: upgradetarget.FieldReportedAt},
+		},
+	}
+	graph.Nodes[71] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
 			Table:   user.Table,
 			Columns: user.Columns,
 			ID: &sqlgraph.FieldSpec{
@@ -1929,7 +1988,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			user.FieldStatus:      {Type: field.TypeEnum, Column: user.FieldStatus},
 		},
 	}
-	graph.Nodes[70] = &sqlgraph.Node{
+	graph.Nodes[72] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usercredential.Table,
 			Columns: usercredential.Columns,
@@ -1962,7 +2021,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usercredential.FieldResetTokenUsedAt:       {Type: field.TypeTime, Column: usercredential.FieldResetTokenUsedAt},
 		},
 	}
-	graph.Nodes[71] = &sqlgraph.Node{
+	graph.Nodes[73] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usergroup.Table,
 			Columns: usergroup.Columns,
@@ -1981,7 +2040,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usergroup.FieldRevision:  {Type: field.TypeUint64, Column: usergroup.FieldRevision},
 		},
 	}
-	graph.Nodes[72] = &sqlgraph.Node{
+	graph.Nodes[74] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usermfafactor.Table,
 			Columns: usermfafactor.Columns,
@@ -2004,7 +2063,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usermfafactor.FieldLastUsedAt:  {Type: field.TypeTime, Column: usermfafactor.FieldLastUsedAt},
 		},
 	}
-	graph.Nodes[73] = &sqlgraph.Node{
+	graph.Nodes[75] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userorgunit.Table,
 			Columns: userorgunit.Columns,
@@ -2034,7 +2093,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userorgunit.FieldStatus:     {Type: field.TypeEnum, Column: userorgunit.FieldStatus},
 		},
 	}
-	graph.Nodes[74] = &sqlgraph.Node{
+	graph.Nodes[76] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userposition.Table,
 			Columns: userposition.Columns,
@@ -2063,7 +2122,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userposition.FieldStatus:     {Type: field.TypeEnum, Column: userposition.FieldStatus},
 		},
 	}
-	graph.Nodes[75] = &sqlgraph.Node{
+	graph.Nodes[77] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userrole.Table,
 			Columns: userrole.Columns,
@@ -9828,6 +9887,241 @@ func (f *TenantFilter) WhereHasPlanWith(preds ...predicate.Plan) {
 }
 
 // addPredicate implements the predicateAdder interface.
+func (_q *UpgradeBatchQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the UpgradeBatchQuery builder.
+func (_q *UpgradeBatchQuery) Filter() *UpgradeBatchFilter {
+	return &UpgradeBatchFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *UpgradeBatchMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the UpgradeBatchMutation builder.
+func (m *UpgradeBatchMutation) Filter() *UpgradeBatchFilter {
+	return &UpgradeBatchFilter{config: m.config, predicateAdder: m}
+}
+
+// UpgradeBatchFilter provides a generic filtering capability at runtime for UpgradeBatchQuery.
+type UpgradeBatchFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *UpgradeBatchFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[69].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *UpgradeBatchFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(upgradebatch.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *UpgradeBatchFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(upgradebatch.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *UpgradeBatchFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(upgradebatch.FieldUpdatedAt))
+}
+
+// WhereRequestID applies the entql string predicate on the request_id field.
+func (f *UpgradeBatchFilter) WhereRequestID(p entql.StringP) {
+	f.Where(p.Field(upgradebatch.FieldRequestID))
+}
+
+// WhereVersion applies the entql string predicate on the version field.
+func (f *UpgradeBatchFilter) WhereVersion(p entql.StringP) {
+	f.Where(p.Field(upgradebatch.FieldVersion))
+}
+
+// WhereMinimumVersion applies the entql string predicate on the minimum_version field.
+func (f *UpgradeBatchFilter) WhereMinimumVersion(p entql.StringP) {
+	f.Where(p.Field(upgradebatch.FieldMinimumVersion))
+}
+
+// WhereManifestSha256 applies the entql string predicate on the manifest_sha256 field.
+func (f *UpgradeBatchFilter) WhereManifestSha256(p entql.StringP) {
+	f.Where(p.Field(upgradebatch.FieldManifestSha256))
+}
+
+// WhereAgentName applies the entql string predicate on the agent_name field.
+func (f *UpgradeBatchFilter) WhereAgentName(p entql.StringP) {
+	f.Where(p.Field(upgradebatch.FieldAgentName))
+}
+
+// WhereAgentSha256 applies the entql string predicate on the agent_sha256 field.
+func (f *UpgradeBatchFilter) WhereAgentSha256(p entql.StringP) {
+	f.Where(p.Field(upgradebatch.FieldAgentSha256))
+}
+
+// WhereAgentSize applies the entql int64 predicate on the agent_size field.
+func (f *UpgradeBatchFilter) WhereAgentSize(p entql.Int64P) {
+	f.Where(p.Field(upgradebatch.FieldAgentSize))
+}
+
+// WhereTargetCount applies the entql int predicate on the target_count field.
+func (f *UpgradeBatchFilter) WhereTargetCount(p entql.IntP) {
+	f.Where(p.Field(upgradebatch.FieldTargetCount))
+}
+
+// WhereBatchSize applies the entql int predicate on the batch_size field.
+func (f *UpgradeBatchFilter) WhereBatchSize(p entql.IntP) {
+	f.Where(p.Field(upgradebatch.FieldBatchSize))
+}
+
+// WhereStatus applies the entql string predicate on the status field.
+func (f *UpgradeBatchFilter) WhereStatus(p entql.StringP) {
+	f.Where(p.Field(upgradebatch.FieldStatus))
+}
+
+// WhereLastError applies the entql string predicate on the last_error field.
+func (f *UpgradeBatchFilter) WhereLastError(p entql.StringP) {
+	f.Where(p.Field(upgradebatch.FieldLastError))
+}
+
+// WhereTaskID applies the entql uint64 predicate on the task_id field.
+func (f *UpgradeBatchFilter) WhereTaskID(p entql.Uint64P) {
+	f.Where(p.Field(upgradebatch.FieldTaskID))
+}
+
+// WhereCanaryHealthyAt applies the entql time.Time predicate on the canary_healthy_at field.
+func (f *UpgradeBatchFilter) WhereCanaryHealthyAt(p entql.TimeP) {
+	f.Where(p.Field(upgradebatch.FieldCanaryHealthyAt))
+}
+
+// WhereCompletedAt applies the entql time.Time predicate on the completed_at field.
+func (f *UpgradeBatchFilter) WhereCompletedAt(p entql.TimeP) {
+	f.Where(p.Field(upgradebatch.FieldCompletedAt))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *UpgradeTargetQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the UpgradeTargetQuery builder.
+func (_q *UpgradeTargetQuery) Filter() *UpgradeTargetFilter {
+	return &UpgradeTargetFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *UpgradeTargetMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the UpgradeTargetMutation builder.
+func (m *UpgradeTargetMutation) Filter() *UpgradeTargetFilter {
+	return &UpgradeTargetFilter{config: m.config, predicateAdder: m}
+}
+
+// UpgradeTargetFilter provides a generic filtering capability at runtime for UpgradeTargetQuery.
+type UpgradeTargetFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *UpgradeTargetFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[70].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *UpgradeTargetFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(upgradetarget.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *UpgradeTargetFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(upgradetarget.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *UpgradeTargetFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(upgradetarget.FieldUpdatedAt))
+}
+
+// WhereBatchID applies the entql uint64 predicate on the batch_id field.
+func (f *UpgradeTargetFilter) WhereBatchID(p entql.Uint64P) {
+	f.Where(p.Field(upgradetarget.FieldBatchID))
+}
+
+// WhereNodeID applies the entql uint64 predicate on the node_id field.
+func (f *UpgradeTargetFilter) WhereNodeID(p entql.Uint64P) {
+	f.Where(p.Field(upgradetarget.FieldNodeID))
+}
+
+// WherePosition applies the entql int predicate on the position field.
+func (f *UpgradeTargetFilter) WherePosition(p entql.IntP) {
+	f.Where(p.Field(upgradetarget.FieldPosition))
+}
+
+// WhereBatchNumber applies the entql int predicate on the batch_number field.
+func (f *UpgradeTargetFilter) WhereBatchNumber(p entql.IntP) {
+	f.Where(p.Field(upgradetarget.FieldBatchNumber))
+}
+
+// WhereSourceVersion applies the entql string predicate on the source_version field.
+func (f *UpgradeTargetFilter) WhereSourceVersion(p entql.StringP) {
+	f.Where(p.Field(upgradetarget.FieldSourceVersion))
+}
+
+// WhereStatus applies the entql string predicate on the status field.
+func (f *UpgradeTargetFilter) WhereStatus(p entql.StringP) {
+	f.Where(p.Field(upgradetarget.FieldStatus))
+}
+
+// WhereTaskID applies the entql uint64 predicate on the task_id field.
+func (f *UpgradeTargetFilter) WhereTaskID(p entql.Uint64P) {
+	f.Where(p.Field(upgradetarget.FieldTaskID))
+}
+
+// WhereTaskRevision applies the entql uint64 predicate on the task_revision field.
+func (f *UpgradeTargetFilter) WhereTaskRevision(p entql.Uint64P) {
+	f.Where(p.Field(upgradetarget.FieldTaskRevision))
+}
+
+// WhereLastError applies the entql string predicate on the last_error field.
+func (f *UpgradeTargetFilter) WhereLastError(p entql.StringP) {
+	f.Where(p.Field(upgradetarget.FieldLastError))
+}
+
+// WhereRollbackVersion applies the entql string predicate on the rollback_version field.
+func (f *UpgradeTargetFilter) WhereRollbackVersion(p entql.StringP) {
+	f.Where(p.Field(upgradetarget.FieldRollbackVersion))
+}
+
+// WhereStartedAt applies the entql time.Time predicate on the started_at field.
+func (f *UpgradeTargetFilter) WhereStartedAt(p entql.TimeP) {
+	f.Where(p.Field(upgradetarget.FieldStartedAt))
+}
+
+// WhereHealthyAt applies the entql time.Time predicate on the healthy_at field.
+func (f *UpgradeTargetFilter) WhereHealthyAt(p entql.TimeP) {
+	f.Where(p.Field(upgradetarget.FieldHealthyAt))
+}
+
+// WhereReportedAt applies the entql time.Time predicate on the reported_at field.
+func (f *UpgradeTargetFilter) WhereReportedAt(p entql.TimeP) {
+	f.Where(p.Field(upgradetarget.FieldReportedAt))
+}
+
+// addPredicate implements the predicateAdder interface.
 func (_q *UserQuery) addPredicate(pred func(s *sql.Selector)) {
 	_q.predicates = append(_q.predicates, pred)
 }
@@ -9856,7 +10150,7 @@ type UserFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[69].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[71].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -10016,7 +10310,7 @@ type UserCredentialFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserCredentialFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[70].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[72].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -10156,7 +10450,7 @@ type UserGroupFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserGroupFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[71].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[73].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -10226,7 +10520,7 @@ type UserMfaFactorFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserMfaFactorFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[72].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[74].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -10316,7 +10610,7 @@ type UserOrgUnitFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserOrgUnitFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[73].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[75].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -10441,7 +10735,7 @@ type UserPositionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserPositionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[74].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[76].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -10561,7 +10855,7 @@ type UserRoleFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserRoleFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[75].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[77].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})

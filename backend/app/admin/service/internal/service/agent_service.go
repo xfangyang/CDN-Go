@@ -28,11 +28,23 @@ type AgentService struct {
 	Runtime        biz.AgentRuntimeRepository
 	Nonces         agentproto.NonceStore
 	Artifacts      AgentArtifacts
+	Upgrades       biz.NodeUpgradeRepository
 	Configurations biz.ConfigRepository
 	Now            func() time.Time
 	Report         func(error)
 }
 type agentIdentityKey struct{}
+
+func (s *AgentService) UpgradeStatus(ctx context.Context, q *pb.UpgradeStatusRequest) (*pb.UpgradeStatusResponse, error) {
+	id, e := agentNode(ctx)
+	if e != nil {
+		return nil, e
+	}
+	if s.Upgrades == nil {
+		return nil, biz.AgentError("UNAVAILABLE")
+	}
+	return s.Upgrades.Report(ctx, id, q)
+}
 
 func (s *AgentService) Authenticate(ctx context.Context, request agentproto.Request) (context.Context, error) {
 	if s == nil || s.Runtime == nil || s.Nonces == nil {

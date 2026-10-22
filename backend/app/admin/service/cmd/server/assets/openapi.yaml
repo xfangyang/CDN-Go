@@ -3542,6 +3542,118 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ListNodeReleasesResponse'
+    /api/admin/v1/node-upgrades:
+        get:
+            tags:
+                - NodeUpgradeService
+            operationId: NodeUpgradeService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListNodeUpgradesResponse'
+        post:
+            tags:
+                - NodeUpgradeService
+            operationId: NodeUpgradeService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateNodeUpgradeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/NodeUpgrade'
+    /api/admin/v1/node-upgrades/{id}:
+        get:
+            tags:
+                - NodeUpgradeService
+            operationId: NodeUpgradeService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/NodeUpgrade'
     /api/admin/v1/nodes:
         get:
             tags:
@@ -8663,6 +8775,17 @@ components:
                 data:
                     $ref: '#/components/schemas/Menu'
             description: 创建菜单 - 请求
+        CreateNodeUpgradeRequest:
+            type: object
+            properties:
+                requestId:
+                    type: string
+                version:
+                    type: string
+                nodeIds:
+                    type: array
+                    items:
+                        type: string
         CreateNotificationChannelRequest:
             type: object
             properties:
@@ -10147,6 +10270,15 @@ components:
                     type: boolean
                 reason:
                     type: string
+        ListNodeUpgradesResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/NodeUpgrade'
+                total:
+                    type: string
         ListNodesResponse:
             type: object
             properties:
@@ -11166,6 +11298,63 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/NodeArtifact'
+                minimumUpgradeVersion:
+                    type: string
+        NodeUpgrade:
+            type: object
+            properties:
+                id:
+                    type: string
+                version:
+                    type: string
+                minimumVersion:
+                    type: string
+                status:
+                    type: string
+                lastError:
+                    type: string
+                batchSize:
+                    type: integer
+                    format: uint32
+                taskId:
+                    type: string
+                targets:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/NodeUpgradeTarget'
+                canaryHealthyAt:
+                    type: string
+                    format: date-time
+                completedAt:
+                    type: string
+                    format: date-time
+                createdAt:
+                    type: string
+                    format: date-time
+        NodeUpgradeTarget:
+            type: object
+            properties:
+                id:
+                    type: string
+                nodeId:
+                    type: string
+                batchNumber:
+                    type: integer
+                    format: uint32
+                sourceVersion:
+                    type: string
+                status:
+                    type: string
+                lastError:
+                    type: string
+                rollbackVersion:
+                    type: string
+                startedAt:
+                    type: string
+                    format: date-time
+                healthyAt:
+                    type: string
+                    format: date-time
         NotificationChannel:
             type: object
             properties:
@@ -13840,6 +14029,7 @@ tags:
          DisableMFA/RevokeMFADevice）需登录态，走正常 auth+authz 中间件，不加 security:{}。
          登录挑战侧 RPC（VerifyMFAChallenge）免鉴权，加 security:{} 并加入 rest_server 白名单。
     - name: NodeService
+    - name: NodeUpgradeService
     - name: NotificationChannelService
       description: 通知渠道管理服务（平台级配置）
     - name: NotificationRuleService

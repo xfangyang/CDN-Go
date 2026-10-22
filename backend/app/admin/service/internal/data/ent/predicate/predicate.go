@@ -213,6 +213,12 @@ type TelemetryDocument func(*sql.Selector)
 // Tenant is the predicate function for tenant builders.
 type Tenant func(*sql.Selector)
 
+// UpgradeBatch is the predicate function for upgradebatch builders.
+type UpgradeBatch func(*sql.Selector)
+
+// UpgradeTarget is the predicate function for upgradetarget builders.
+type UpgradeTarget func(*sql.Selector)
+
 // User is the predicate function for user builders.
 type User func(*sql.Selector)
 

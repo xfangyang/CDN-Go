@@ -250,6 +250,12 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		return nil, nil, err
 	}
 	agentService.ESKeys = nodeKeys
+	nodeUpgrades := data.NewNodeUpgradeRepo(nodeRepo, systemRepo, nodeCatalog)
+	nodeUpgrades.InitialArtifacts = agentService.Artifacts
+	agentService.Upgrades = nodeUpgrades
+	agentService.Artifacts = nodeUpgrades
+	nodeUpgradeService := &service.NodeUpgradeService{Repository: nodeUpgrades}
+	nodeUpgradeService.SetLicenseGuard(licenseRepo)
 	settingService := service.NewCDNSettingService(systemRepo)
 	portalRepo := &data.PortalRepo{System: systemRepo, License: licenseRepo, Version: version}
 	systemServices := server.SystemServices{
@@ -350,7 +356,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		notificationRuleService,
 		accessKeyService,
 		configService,
-		server.AccountServices{AdminPortal: service.NewCdnAdminPortalService(userRepo, roleRepo, portalRepo), UserPortal: service.NewUserPortalService(userRepo, roleRepo, portalRepo), License: service.NewMasterLicenseService(licenseUsecase), UserLicense: service.NewUserLicenseModeService(licenseRepo), Initial: initialPasswordService, Authentication: userAuthService, Account: userAccountService, Customers: customerService, Groups: groupService, Areas: areaService, Nodes: nodeService, ConfigPublication: configPublishService, InstallTokens: installService, Settings: settingService, Registration: registrationService, System: systemServices},
+		server.AccountServices{AdminPortal: service.NewCdnAdminPortalService(userRepo, roleRepo, portalRepo), UserPortal: service.NewUserPortalService(userRepo, roleRepo, portalRepo), License: service.NewMasterLicenseService(licenseUsecase), UserLicense: service.NewUserLicenseModeService(licenseRepo), Initial: initialPasswordService, Authentication: userAuthService, Account: userAccountService, Customers: customerService, Groups: groupService, Areas: areaService, Nodes: nodeService, ConfigPublication: configPublishService, NodeUpgrades: nodeUpgradeService, InstallTokens: installService, Settings: settingService, Registration: registrationService, System: systemServices},
 	)
 	if err != nil {
 		rollback()

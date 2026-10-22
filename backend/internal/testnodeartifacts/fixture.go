@@ -72,3 +72,51 @@ func (f Fixture) SaveManifest() error {
 	}
 	return os.WriteFile(filepath.Join(f.Directory, "manifest.json"), raw, 0600)
 }
+
+// AddUpgrade appends one inert signed SemVer release for M3-08 browser admission tests. / 不提供可安装程序。
+func (f Fixture) AddUpgrade() error {
+	root := filepath.Dir(f.Directory)
+	dir := filepath.Join(root, "1.10.0")
+	if e := os.Mkdir(dir, 0700); e != nil {
+		return e
+	}
+	m := f.Manifest
+	m.Version = "1.10.0"
+	m.MinimumUpgradeVersion = "1.9.0"
+	for _, file := range m.Files {
+		raw, e := os.ReadFile(filepath.Join(f.Directory, file.Name))
+		if e != nil {
+			return e
+		}
+		if e = os.WriteFile(filepath.Join(dir, file.Name), raw, 0600); e != nil {
+			return e
+		}
+	}
+	signed, e := licenseproto.SignRelease(m, f.Private)
+	if e != nil {
+		return e
+	}
+	raw, e := json.Marshal(signed)
+	if e != nil {
+		return e
+	}
+	if e = os.WriteFile(filepath.Join(dir, "manifest.json"), raw, 0600); e != nil {
+		return e
+	}
+	raw, e = os.ReadFile(f.ConfigFile)
+	if e != nil {
+		return e
+	}
+	var cfg nodeartifacts.Config
+	if e = json.Unmarshal(raw, &cfg); e != nil {
+		return e
+	}
+	entry := cfg.Releases[0]
+	entry.Version = m.Version
+	cfg.Releases = append(cfg.Releases, entry)
+	raw, e = json.Marshal(cfg)
+	if e != nil {
+		return e
+	}
+	return os.WriteFile(f.ConfigFile, raw, 0600)
+}

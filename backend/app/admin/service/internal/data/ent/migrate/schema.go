@@ -3492,6 +3492,91 @@ var (
 			},
 		},
 	}
+	// CdnNodeUpgradeBatchColumns holds the columns for the "cdn_node_upgrade_batch" table.
+	CdnNodeUpgradeBatchColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "request_id", Type: field.TypeString},
+		{Name: "version", Type: field.TypeString},
+		{Name: "minimum_version", Type: field.TypeString},
+		{Name: "manifest_sha256", Type: field.TypeString},
+		{Name: "agent_name", Type: field.TypeString},
+		{Name: "agent_sha256", Type: field.TypeString},
+		{Name: "agent_size", Type: field.TypeInt64},
+		{Name: "target_count", Type: field.TypeInt},
+		{Name: "batch_size", Type: field.TypeInt},
+		{Name: "status", Type: field.TypeString, Default: "PENDING"},
+		{Name: "last_error", Type: field.TypeString, Default: ""},
+		{Name: "task_id", Type: field.TypeUint64, Default: 0},
+		{Name: "canary_healthy_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "completed_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+	}
+	// CdnNodeUpgradeBatchTable holds the schema information for the "cdn_node_upgrade_batch" table.
+	CdnNodeUpgradeBatchTable = &schema.Table{
+		Name:       "cdn_node_upgrade_batch",
+		Columns:    CdnNodeUpgradeBatchColumns,
+		PrimaryKey: []*schema.Column{CdnNodeUpgradeBatchColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "upgradebatch_request_id",
+				Unique:  true,
+				Columns: []*schema.Column{CdnNodeUpgradeBatchColumns[3]},
+			},
+			{
+				Name:    "upgradebatch_status_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnNodeUpgradeBatchColumns[12], CdnNodeUpgradeBatchColumns[0]},
+			},
+		},
+	}
+	// CdnNodeUpgradeTargetColumns holds the columns for the "cdn_node_upgrade_target" table.
+	CdnNodeUpgradeTargetColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "batch_id", Type: field.TypeUint64},
+		{Name: "node_id", Type: field.TypeUint64},
+		{Name: "position", Type: field.TypeInt},
+		{Name: "batch_number", Type: field.TypeInt},
+		{Name: "source_version", Type: field.TypeString},
+		{Name: "status", Type: field.TypeString, Default: "PENDING"},
+		{Name: "task_id", Type: field.TypeUint64, Default: 0},
+		{Name: "task_revision", Type: field.TypeUint64, Default: 0},
+		{Name: "last_error", Type: field.TypeString, Default: ""},
+		{Name: "rollback_version", Type: field.TypeString, Default: ""},
+		{Name: "started_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "healthy_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "reported_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+	}
+	// CdnNodeUpgradeTargetTable holds the schema information for the "cdn_node_upgrade_target" table.
+	CdnNodeUpgradeTargetTable = &schema.Table{
+		Name:       "cdn_node_upgrade_target",
+		Columns:    CdnNodeUpgradeTargetColumns,
+		PrimaryKey: []*schema.Column{CdnNodeUpgradeTargetColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "upgradetarget_batch_id_node_id",
+				Unique:  true,
+				Columns: []*schema.Column{CdnNodeUpgradeTargetColumns[3], CdnNodeUpgradeTargetColumns[4]},
+			},
+			{
+				Name:    "upgradetarget_batch_id_position",
+				Unique:  true,
+				Columns: []*schema.Column{CdnNodeUpgradeTargetColumns[3], CdnNodeUpgradeTargetColumns[5]},
+			},
+			{
+				Name:    "upgradetarget_node_id_status",
+				Unique:  false,
+				Columns: []*schema.Column{CdnNodeUpgradeTargetColumns[4], CdnNodeUpgradeTargetColumns[8]},
+			},
+			{
+				Name:    "upgradetarget_task_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnNodeUpgradeTargetColumns[9]},
+			},
+		},
+	}
 	// SysUsersColumns holds the columns for the "sys_users" table.
 	SysUsersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
@@ -4049,6 +4134,8 @@ var (
 		CdnSystemTaskTable,
 		CdnTelemetryDocumentTable,
 		SysTenantsTable,
+		CdnNodeUpgradeBatchTable,
+		CdnNodeUpgradeTargetTable,
 		SysUsersTable,
 		SysUserCredentialsTable,
 		CdnUserGroupTable,
@@ -4407,6 +4494,20 @@ func init() {
 		Table:     "sys_tenants",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
+	}
+	CdnNodeUpgradeBatchTable.Annotation = &entsql.Annotation{
+		Table: "cdn_node_upgrade_batch",
+	}
+	CdnNodeUpgradeBatchTable.Annotation.Checks = map[string]string{
+		"cdn_node_upgrade_batch_bounds": "target_count > 0 AND batch_size BETWEEN 1 AND 20 AND agent_size > 0",
+		"cdn_node_upgrade_batch_status": "status IN ('PENDING','UPGRADING','OBSERVING','STOPPING','SUCCEEDED','FAILED','CANCELLED')",
+	}
+	CdnNodeUpgradeTargetTable.Annotation = &entsql.Annotation{
+		Table: "cdn_node_upgrade_target",
+	}
+	CdnNodeUpgradeTargetTable.Annotation.Checks = map[string]string{
+		"cdn_node_upgrade_target_bounds": "batch_id > 0 AND node_id > 0 AND position >= 0 AND batch_number >= 0",
+		"cdn_node_upgrade_target_status": "status IN ('PENDING','QUEUED','RUNNING','HEALTHY','ROLLBACK_PENDING','ROLLED_BACK','SUCCEEDED','FAILED','CANCELLED')",
 	}
 	SysUsersTable.Annotation = &entsql.Annotation{
 		Table:     "sys_users",

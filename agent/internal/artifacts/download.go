@@ -3,6 +3,7 @@ package artifacts
 import (
 	"cdn-go/agent/internal/client"
 	"cdn-go/agent/internal/state"
+	"cdn-go/pkg/agentupgrade"
 	"cdn-go/pkg/licenseproto"
 	"context"
 	"crypto/ed25519"
@@ -26,6 +27,15 @@ var contentRange = regexp.MustCompile(`^bytes ([0-9]+)-([0-9]+)/([0-9]+)$`)
 // Download authenticates the seller's manifest before writing, resumes only a bounded private partial file,
 // and publishes the destination only after hashing the complete content. / 不执行或解包下载内容。
 func Download(ctx context.Context, c *client.Client, token, version, name, destination string, key ed25519.PublicKey) (err error) {
+	return download(ctx, c, token, version, name, destination, key, nil)
+}
+func DownloadUpgrade(ctx context.Context, c *client.Client, p agentupgrade.Payload, destination string, key ed25519.PublicKey) error {
+	if e := p.Validate(); e != nil {
+		return e
+	}
+	return download(ctx, c, "", p.Version, p.Name, destination, key, &p)
+}
+func download(ctx context.Context, c *client.Client, token, version, name, destination string, key ed25519.PublicKey, bound *agentupgrade.Payload) (err error) {
 	if !licenseproto.ValidReleaseName(version) || !licenseproto.ValidReleaseName(name) || !filepath.IsAbs(destination) || filepath.Clean(destination) != destination || len(key) != ed25519.PublicKeySize {
 		return fmt.Errorf("AGENT_ARTIFACT_INVALID")
 	}
@@ -77,6 +87,16 @@ func Download(ctx context.Context, c *client.Client, token, version, name, desti
 	}
 	if expected == nil || expected.Size > MaxArtifactBytes {
 		return fmt.Errorf("AGENT_ARTIFACT_NOT_LISTED")
+	}
+	if bound != nil {
+		canonical, e := manifest.Canonical()
+		if e != nil {
+			return e
+		}
+		sum := sha256.Sum256(canonical)
+		if hex.EncodeToString(sum[:]) != bound.ManifestSHA256 || manifest.MinimumUpgradeVersion != bound.Minimum || expected.SHA256 != bound.SHA256 || expected.Size != bound.Size {
+			return fmt.Errorf("AGENT_UPGRADE_MANIFEST_CHANGED")
+		}
 	}
 	if response.StatusCode == 206 {
 		match := contentRange.FindStringSubmatch(response.Header.Get("Content-Range"))

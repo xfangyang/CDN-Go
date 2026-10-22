@@ -114,6 +114,9 @@ func (f *fixture) prepareMasterAuth(env []string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
+	if err = artifacts.AddUpgrade(); err != nil {
+		return nil, err
+	}
 	env = append(env, "CDN_MASTER_NODE_CATALOG_FILE="+artifacts.ConfigFile, "CDN_MASTER_RELEASE_PUBLIC_KEY_FILE="+artifacts.KeyFile)
 
 	return append(append([]string{}, env...), "CDN_MASTER_KEYS_FILE="+path, "CDN_MASTER_INITIAL_ADMIN_FILE="+f.masterInitialFile), nil

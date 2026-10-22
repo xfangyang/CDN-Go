@@ -30,6 +30,8 @@ import LifecycleProgress from './lifecycle-progress.vue';
 import NodeDrawer from './node-drawer.vue';
 import PublishStatus from './publish-status.vue';
 import TokenHistory from './token-history.vue';
+import UpgradeDrawer from './upgrade-drawer.vue';
+import UpgradeProgress from './upgrade-progress.vue';
 
 const error = ref('');
 const actionRequest = useCdnNodeAction();
@@ -59,6 +61,7 @@ const gridOptions: VxeGridProps<CdnNode> = {
     },
   },
   columns: [
+    { type: 'checkbox', width: 45 },
     { field: 'id', title: $t('cdn.id'), width: 150 },
     { field: 'name', title: $t('cdn.name'), minWidth: 150 },
     { field: 'mainIp', title: $t('nodes.mainIp'), minWidth: 150 },
@@ -122,6 +125,19 @@ const [Publication, publication] = useVbenDrawer({
   connectedComponent: PublishStatus,
 });
 const [History, history] = useVbenDrawer({ connectedComponent: TokenHistory });
+const [Upgrade, upgrade] = useVbenDrawer({ connectedComponent: UpgradeDrawer });
+const [UpgradeStatus, upgradeStatus] = useVbenDrawer({
+  connectedComponent: UpgradeProgress,
+});
+function beginUpgrade() {
+  const rows = (grid.grid?.getCheckboxRecords() ?? []) as CdnNode[];
+  upgrade.setData({ nodeIds: rows.map((r) => r.id ?? '') });
+  upgrade.open();
+}
+function showUpgrade(id: string) {
+  upgradeStatus.setData({ id });
+  upgradeStatus.open();
+}
 const [Lifecycle, lifecycle] = useVbenDrawer({
   connectedComponent: LifecycleDrawer,
 });
@@ -188,6 +204,13 @@ function editIPs(row: CdnNode) {
     <Grid :table-title="$t('nodes.nodes')" data-testid="nodes-grid">
       <template #toolbar-tools>
         <a-space>
+          <a-button
+            v-access:code="['cdn:node:manage']"
+            data-testid="node-upgrade"
+            @click="beginUpgrade"
+          >
+            {{ $t('upgrade.title') }}
+          </a-button>
           <a-button data-testid="token-history" @click="history.open()">
             {{ $t('nodes.history') }}
           </a-button>
@@ -217,6 +240,16 @@ function editIPs(row: CdnNode) {
         </a-tag>
       </template>
       <template #action="{ row }">
+        <a-button
+          type="link"
+          data-testid="node-upgrade-progress"
+          @click="
+            upgradeStatus.setData({ nodeId: row.id });
+            upgradeStatus.open();
+          "
+        >
+          {{ $t('upgrade.progress') }}
+        </a-button>
         <a-button
           type="link"
           data-testid="node-operation"
@@ -322,5 +355,7 @@ function editIPs(row: CdnNode) {
     <Publication />
     <Lifecycle @submitted="showProgress" />
     <Progress />
+    <Upgrade @submitted="showUpgrade" />
+    <UpgradeStatus />
   </Page>
 </template>

@@ -78,6 +78,19 @@ func New(cfg config.Config, store *state.Store, identity *state.Identity, source
 	return e, nil
 }
 func (e *Engine) Current() uint64 { return e.current.Load() }
+
+// CheckHealth reuses the actual configured protocol probes without reloading OpenResty. / R-NODE-07。
+func (e *Engine) CheckHealth(ctx context.Context) error {
+	v := e.Current()
+	if v == 0 {
+		return fmt.Errorf("AGENT_UPGRADE_CONFIG_NOT_READY")
+	}
+	_, p, err := e.load(v)
+	if err != nil {
+		return err
+	}
+	return e.Probe(ctx, p)
+}
 func (e *Engine) directory(v uint64) string {
 	return filepath.Join(e.Store.Root, "bundles", strconv.FormatUint(v, 10))
 }

@@ -80,6 +80,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/app/admin/service/internal/data/ent/telemetrydocument"
 	"cdn-go/app/admin/service/internal/data/ent/tenant"
+	"cdn-go/app/admin/service/internal/data/ent/upgradebatch"
+	"cdn-go/app/admin/service/internal/data/ent/upgradetarget"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 	"cdn-go/app/admin/service/internal/data/ent/usercredential"
 	"cdn-go/app/admin/service/internal/data/ent/usergroup"
@@ -239,6 +241,10 @@ type Client struct {
 	TelemetryDocument *TelemetryDocumentClient
 	// Tenant is the client for interacting with the Tenant builders.
 	Tenant *TenantClient
+	// UpgradeBatch is the client for interacting with the UpgradeBatch builders.
+	UpgradeBatch *UpgradeBatchClient
+	// UpgradeTarget is the client for interacting with the UpgradeTarget builders.
+	UpgradeTarget *UpgradeTargetClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
 	// UserCredential is the client for interacting with the UserCredential builders.
@@ -333,6 +339,8 @@ func (c *Client) init() {
 	c.SystemTask = NewSystemTaskClient(c.config)
 	c.TelemetryDocument = NewTelemetryDocumentClient(c.config)
 	c.Tenant = NewTenantClient(c.config)
+	c.UpgradeBatch = NewUpgradeBatchClient(c.config)
+	c.UpgradeTarget = NewUpgradeTargetClient(c.config)
 	c.User = NewUserClient(c.config)
 	c.UserCredential = NewUserCredentialClient(c.config)
 	c.UserGroup = NewUserGroupClient(c.config)
@@ -501,6 +509,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		SystemTask:               NewSystemTaskClient(cfg),
 		TelemetryDocument:        NewTelemetryDocumentClient(cfg),
 		Tenant:                   NewTenantClient(cfg),
+		UpgradeBatch:             NewUpgradeBatchClient(cfg),
+		UpgradeTarget:            NewUpgradeTargetClient(cfg),
 		User:                     NewUserClient(cfg),
 		UserCredential:           NewUserCredentialClient(cfg),
 		UserGroup:                NewUserGroupClient(cfg),
@@ -596,6 +606,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		SystemTask:               NewSystemTaskClient(cfg),
 		TelemetryDocument:        NewTelemetryDocumentClient(cfg),
 		Tenant:                   NewTenantClient(cfg),
+		UpgradeBatch:             NewUpgradeBatchClient(cfg),
+		UpgradeTarget:            NewUpgradeTargetClient(cfg),
 		User:                     NewUserClient(cfg),
 		UserCredential:           NewUserCredentialClient(cfg),
 		UserGroup:                NewUserGroupClient(cfg),
@@ -647,8 +659,9 @@ func (c *Client) Use(hooks ...Hook) {
 		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
 		c.Position, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
 		c.RolePermission, c.SecretRotation, c.SysConfig, c.SystemTask,
-		c.TelemetryDocument, c.Tenant, c.User, c.UserCredential, c.UserGroup,
-		c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
+		c.TelemetryDocument, c.Tenant, c.UpgradeBatch, c.UpgradeTarget, c.User,
+		c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition,
+		c.UserRole,
 	} {
 		n.Use(hooks...)
 	}
@@ -673,8 +686,9 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
 		c.Position, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
 		c.RolePermission, c.SecretRotation, c.SysConfig, c.SystemTask,
-		c.TelemetryDocument, c.Tenant, c.User, c.UserCredential, c.UserGroup,
-		c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
+		c.TelemetryDocument, c.Tenant, c.UpgradeBatch, c.UpgradeTarget, c.User,
+		c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition,
+		c.UserRole,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -821,6 +835,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.TelemetryDocument.mutate(ctx, m)
 	case *TenantMutation:
 		return c.Tenant.mutate(ctx, m)
+	case *UpgradeBatchMutation:
+		return c.UpgradeBatch.mutate(ctx, m)
+	case *UpgradeTargetMutation:
+		return c.UpgradeTarget.mutate(ctx, m)
 	case *UserMutation:
 		return c.User.mutate(ctx, m)
 	case *UserCredentialMutation:
@@ -10315,6 +10333,272 @@ func (c *TenantClient) mutate(ctx context.Context, m *TenantMutation) (Value, er
 	}
 }
 
+// UpgradeBatchClient is a client for the UpgradeBatch schema.
+type UpgradeBatchClient struct {
+	config
+}
+
+// NewUpgradeBatchClient returns a client for the UpgradeBatch from the given config.
+func NewUpgradeBatchClient(c config) *UpgradeBatchClient {
+	return &UpgradeBatchClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `upgradebatch.Hooks(f(g(h())))`.
+func (c *UpgradeBatchClient) Use(hooks ...Hook) {
+	c.hooks.UpgradeBatch = append(c.hooks.UpgradeBatch, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `upgradebatch.Intercept(f(g(h())))`.
+func (c *UpgradeBatchClient) Intercept(interceptors ...Interceptor) {
+	c.inters.UpgradeBatch = append(c.inters.UpgradeBatch, interceptors...)
+}
+
+// Create returns a builder for creating a UpgradeBatch entity.
+func (c *UpgradeBatchClient) Create() *UpgradeBatchCreate {
+	mutation := newUpgradeBatchMutation(c.config, OpCreate)
+	return &UpgradeBatchCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of UpgradeBatch entities.
+func (c *UpgradeBatchClient) CreateBulk(builders ...*UpgradeBatchCreate) *UpgradeBatchCreateBulk {
+	return &UpgradeBatchCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *UpgradeBatchClient) MapCreateBulk(slice any, setFunc func(*UpgradeBatchCreate, int)) *UpgradeBatchCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &UpgradeBatchCreateBulk{err: fmt.Errorf("calling to UpgradeBatchClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*UpgradeBatchCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &UpgradeBatchCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for UpgradeBatch.
+func (c *UpgradeBatchClient) Update() *UpgradeBatchUpdate {
+	mutation := newUpgradeBatchMutation(c.config, OpUpdate)
+	return &UpgradeBatchUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *UpgradeBatchClient) UpdateOne(_m *UpgradeBatch) *UpgradeBatchUpdateOne {
+	mutation := newUpgradeBatchMutation(c.config, OpUpdateOne, withUpgradeBatch(_m))
+	return &UpgradeBatchUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *UpgradeBatchClient) UpdateOneID(id uint64) *UpgradeBatchUpdateOne {
+	mutation := newUpgradeBatchMutation(c.config, OpUpdateOne, withUpgradeBatchID(id))
+	return &UpgradeBatchUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for UpgradeBatch.
+func (c *UpgradeBatchClient) Delete() *UpgradeBatchDelete {
+	mutation := newUpgradeBatchMutation(c.config, OpDelete)
+	return &UpgradeBatchDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *UpgradeBatchClient) DeleteOne(_m *UpgradeBatch) *UpgradeBatchDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *UpgradeBatchClient) DeleteOneID(id uint64) *UpgradeBatchDeleteOne {
+	builder := c.Delete().Where(upgradebatch.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &UpgradeBatchDeleteOne{builder}
+}
+
+// Query returns a query builder for UpgradeBatch.
+func (c *UpgradeBatchClient) Query() *UpgradeBatchQuery {
+	return &UpgradeBatchQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeUpgradeBatch},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a UpgradeBatch entity by its id.
+func (c *UpgradeBatchClient) Get(ctx context.Context, id uint64) (*UpgradeBatch, error) {
+	return c.Query().Where(upgradebatch.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *UpgradeBatchClient) GetX(ctx context.Context, id uint64) *UpgradeBatch {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *UpgradeBatchClient) Hooks() []Hook {
+	return c.hooks.UpgradeBatch
+}
+
+// Interceptors returns the client interceptors.
+func (c *UpgradeBatchClient) Interceptors() []Interceptor {
+	return c.inters.UpgradeBatch
+}
+
+func (c *UpgradeBatchClient) mutate(ctx context.Context, m *UpgradeBatchMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&UpgradeBatchCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&UpgradeBatchUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&UpgradeBatchUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&UpgradeBatchDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown UpgradeBatch mutation op: %q", m.Op())
+	}
+}
+
+// UpgradeTargetClient is a client for the UpgradeTarget schema.
+type UpgradeTargetClient struct {
+	config
+}
+
+// NewUpgradeTargetClient returns a client for the UpgradeTarget from the given config.
+func NewUpgradeTargetClient(c config) *UpgradeTargetClient {
+	return &UpgradeTargetClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `upgradetarget.Hooks(f(g(h())))`.
+func (c *UpgradeTargetClient) Use(hooks ...Hook) {
+	c.hooks.UpgradeTarget = append(c.hooks.UpgradeTarget, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `upgradetarget.Intercept(f(g(h())))`.
+func (c *UpgradeTargetClient) Intercept(interceptors ...Interceptor) {
+	c.inters.UpgradeTarget = append(c.inters.UpgradeTarget, interceptors...)
+}
+
+// Create returns a builder for creating a UpgradeTarget entity.
+func (c *UpgradeTargetClient) Create() *UpgradeTargetCreate {
+	mutation := newUpgradeTargetMutation(c.config, OpCreate)
+	return &UpgradeTargetCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of UpgradeTarget entities.
+func (c *UpgradeTargetClient) CreateBulk(builders ...*UpgradeTargetCreate) *UpgradeTargetCreateBulk {
+	return &UpgradeTargetCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *UpgradeTargetClient) MapCreateBulk(slice any, setFunc func(*UpgradeTargetCreate, int)) *UpgradeTargetCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &UpgradeTargetCreateBulk{err: fmt.Errorf("calling to UpgradeTargetClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*UpgradeTargetCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &UpgradeTargetCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for UpgradeTarget.
+func (c *UpgradeTargetClient) Update() *UpgradeTargetUpdate {
+	mutation := newUpgradeTargetMutation(c.config, OpUpdate)
+	return &UpgradeTargetUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *UpgradeTargetClient) UpdateOne(_m *UpgradeTarget) *UpgradeTargetUpdateOne {
+	mutation := newUpgradeTargetMutation(c.config, OpUpdateOne, withUpgradeTarget(_m))
+	return &UpgradeTargetUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *UpgradeTargetClient) UpdateOneID(id uint64) *UpgradeTargetUpdateOne {
+	mutation := newUpgradeTargetMutation(c.config, OpUpdateOne, withUpgradeTargetID(id))
+	return &UpgradeTargetUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for UpgradeTarget.
+func (c *UpgradeTargetClient) Delete() *UpgradeTargetDelete {
+	mutation := newUpgradeTargetMutation(c.config, OpDelete)
+	return &UpgradeTargetDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *UpgradeTargetClient) DeleteOne(_m *UpgradeTarget) *UpgradeTargetDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *UpgradeTargetClient) DeleteOneID(id uint64) *UpgradeTargetDeleteOne {
+	builder := c.Delete().Where(upgradetarget.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &UpgradeTargetDeleteOne{builder}
+}
+
+// Query returns a query builder for UpgradeTarget.
+func (c *UpgradeTargetClient) Query() *UpgradeTargetQuery {
+	return &UpgradeTargetQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeUpgradeTarget},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a UpgradeTarget entity by its id.
+func (c *UpgradeTargetClient) Get(ctx context.Context, id uint64) (*UpgradeTarget, error) {
+	return c.Query().Where(upgradetarget.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *UpgradeTargetClient) GetX(ctx context.Context, id uint64) *UpgradeTarget {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *UpgradeTargetClient) Hooks() []Hook {
+	return c.hooks.UpgradeTarget
+}
+
+// Interceptors returns the client interceptors.
+func (c *UpgradeTargetClient) Interceptors() []Interceptor {
+	return c.inters.UpgradeTarget
+}
+
+func (c *UpgradeTargetClient) mutate(ctx context.Context, m *UpgradeTargetMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&UpgradeTargetCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&UpgradeTargetUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&UpgradeTargetUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&UpgradeTargetDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown UpgradeTarget mutation op: %q", m.Op())
+	}
+}
+
 // UserClient is a client for the User schema.
 type UserClient struct {
 	config
@@ -11268,9 +11552,9 @@ type (
 		PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
 		Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission,
-		SecretRotation, SysConfig, SystemTask, TelemetryDocument, Tenant, User,
-		UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPosition,
-		UserRole []ent.Hook
+		SecretRotation, SysConfig, SystemTask, TelemetryDocument, Tenant, UpgradeBatch,
+		UpgradeTarget, User, UserCredential, UserGroup, UserMfaFactor, UserOrgUnit,
+		UserPosition, UserRole []ent.Hook
 	}
 	inters struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, CDNMessage,
@@ -11286,9 +11570,9 @@ type (
 		PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
 		Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission,
-		SecretRotation, SysConfig, SystemTask, TelemetryDocument, Tenant, User,
-		UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPosition,
-		UserRole []ent.Interceptor
+		SecretRotation, SysConfig, SystemTask, TelemetryDocument, Tenant, UpgradeBatch,
+		UpgradeTarget, User, UserCredential, UserGroup, UserMfaFactor, UserOrgUnit,
+		UserPosition, UserRole []ent.Interceptor
 	}
 )
 

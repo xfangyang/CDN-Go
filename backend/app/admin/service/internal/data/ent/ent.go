@@ -72,6 +72,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/app/admin/service/internal/data/ent/telemetrydocument"
 	"cdn-go/app/admin/service/internal/data/ent/tenant"
+	"cdn-go/app/admin/service/internal/data/ent/upgradebatch"
+	"cdn-go/app/admin/service/internal/data/ent/upgradetarget"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 	"cdn-go/app/admin/service/internal/data/ent/usercredential"
 	"cdn-go/app/admin/service/internal/data/ent/usergroup"
@@ -217,6 +219,8 @@ func checkColumn(t, c string) error {
 			systemtask.Table:               systemtask.ValidColumn,
 			telemetrydocument.Table:        telemetrydocument.ValidColumn,
 			tenant.Table:                   tenant.ValidColumn,
+			upgradebatch.Table:             upgradebatch.ValidColumn,
+			upgradetarget.Table:            upgradetarget.ValidColumn,
 			user.Table:                     user.ValidColumn,
 			usercredential.Table:           usercredential.ValidColumn,
 			usergroup.Table:                usergroup.ValidColumn,

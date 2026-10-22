@@ -836,6 +836,30 @@ func (f TenantFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, erro
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.TenantMutation", m)
 }
 
+// The UpgradeBatchFunc type is an adapter to allow the use of ordinary
+// function as UpgradeBatch mutator.
+type UpgradeBatchFunc func(context.Context, *ent.UpgradeBatchMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f UpgradeBatchFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.UpgradeBatchMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UpgradeBatchMutation", m)
+}
+
+// The UpgradeTargetFunc type is an adapter to allow the use of ordinary
+// function as UpgradeTarget mutator.
+type UpgradeTargetFunc func(context.Context, *ent.UpgradeTargetMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f UpgradeTargetFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.UpgradeTargetMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UpgradeTargetMutation", m)
+}
+
 // The UserFunc type is an adapter to allow the use of ordinary
 // function as User mutator.
 type UserFunc func(context.Context, *ent.UserMutation) (ent.Value, error)

@@ -74,6 +74,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/app/admin/service/internal/data/ent/telemetrydocument"
 	"cdn-go/app/admin/service/internal/data/ent/tenant"
+	"cdn-go/app/admin/service/internal/data/ent/upgradebatch"
+	"cdn-go/app/admin/service/internal/data/ent/upgradetarget"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 	"cdn-go/app/admin/service/internal/data/ent/usercredential"
 	"cdn-go/app/admin/service/internal/data/ent/usergroup"
@@ -2413,6 +2415,136 @@ func init() {
 	tenantDescID := tenantMixinFields0[0].Descriptor()
 	// tenant.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	tenant.IDValidator = tenantDescID.Validators[0].(func(uint32) error)
+	upgradebatchMixin := schema.UpgradeBatch{}.Mixin()
+	upgradebatchMixinFields0 := upgradebatchMixin[0].Fields()
+	_ = upgradebatchMixinFields0
+	upgradebatchMixinFields1 := upgradebatchMixin[1].Fields()
+	_ = upgradebatchMixinFields1
+	upgradebatchFields := schema.UpgradeBatch{}.Fields()
+	_ = upgradebatchFields
+	// upgradebatchDescCreatedAt is the schema descriptor for created_at field.
+	upgradebatchDescCreatedAt := upgradebatchMixinFields1[0].Descriptor()
+	// upgradebatch.DefaultCreatedAt holds the default value on creation for the created_at field.
+	upgradebatch.DefaultCreatedAt = upgradebatchDescCreatedAt.Default.(func() time.Time)
+	// upgradebatchDescUpdatedAt is the schema descriptor for updated_at field.
+	upgradebatchDescUpdatedAt := upgradebatchMixinFields1[1].Descriptor()
+	// upgradebatch.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	upgradebatch.DefaultUpdatedAt = upgradebatchDescUpdatedAt.Default.(func() time.Time)
+	// upgradebatch.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	upgradebatch.UpdateDefaultUpdatedAt = upgradebatchDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// upgradebatchDescRequestID is the schema descriptor for request_id field.
+	upgradebatchDescRequestID := upgradebatchFields[0].Descriptor()
+	// upgradebatch.RequestIDValidator is a validator for the "request_id" field. It is called by the builders before save.
+	upgradebatch.RequestIDValidator = upgradebatchDescRequestID.Validators[0].(func(string) error)
+	// upgradebatchDescVersion is the schema descriptor for version field.
+	upgradebatchDescVersion := upgradebatchFields[1].Descriptor()
+	// upgradebatch.VersionValidator is a validator for the "version" field. It is called by the builders before save.
+	upgradebatch.VersionValidator = upgradebatchDescVersion.Validators[0].(func(string) error)
+	// upgradebatchDescMinimumVersion is the schema descriptor for minimum_version field.
+	upgradebatchDescMinimumVersion := upgradebatchFields[2].Descriptor()
+	// upgradebatch.MinimumVersionValidator is a validator for the "minimum_version" field. It is called by the builders before save.
+	upgradebatch.MinimumVersionValidator = upgradebatchDescMinimumVersion.Validators[0].(func(string) error)
+	// upgradebatchDescManifestSha256 is the schema descriptor for manifest_sha256 field.
+	upgradebatchDescManifestSha256 := upgradebatchFields[3].Descriptor()
+	// upgradebatch.ManifestSha256Validator is a validator for the "manifest_sha256" field. It is called by the builders before save.
+	upgradebatch.ManifestSha256Validator = upgradebatchDescManifestSha256.Validators[0].(func(string) error)
+	// upgradebatchDescAgentName is the schema descriptor for agent_name field.
+	upgradebatchDescAgentName := upgradebatchFields[4].Descriptor()
+	// upgradebatch.AgentNameValidator is a validator for the "agent_name" field. It is called by the builders before save.
+	upgradebatch.AgentNameValidator = upgradebatchDescAgentName.Validators[0].(func(string) error)
+	// upgradebatchDescAgentSha256 is the schema descriptor for agent_sha256 field.
+	upgradebatchDescAgentSha256 := upgradebatchFields[5].Descriptor()
+	// upgradebatch.AgentSha256Validator is a validator for the "agent_sha256" field. It is called by the builders before save.
+	upgradebatch.AgentSha256Validator = upgradebatchDescAgentSha256.Validators[0].(func(string) error)
+	// upgradebatchDescAgentSize is the schema descriptor for agent_size field.
+	upgradebatchDescAgentSize := upgradebatchFields[6].Descriptor()
+	// upgradebatch.AgentSizeValidator is a validator for the "agent_size" field. It is called by the builders before save.
+	upgradebatch.AgentSizeValidator = upgradebatchDescAgentSize.Validators[0].(func(int64) error)
+	// upgradebatchDescTargetCount is the schema descriptor for target_count field.
+	upgradebatchDescTargetCount := upgradebatchFields[7].Descriptor()
+	// upgradebatch.TargetCountValidator is a validator for the "target_count" field. It is called by the builders before save.
+	upgradebatch.TargetCountValidator = upgradebatchDescTargetCount.Validators[0].(func(int) error)
+	// upgradebatchDescBatchSize is the schema descriptor for batch_size field.
+	upgradebatchDescBatchSize := upgradebatchFields[8].Descriptor()
+	// upgradebatch.BatchSizeValidator is a validator for the "batch_size" field. It is called by the builders before save.
+	upgradebatch.BatchSizeValidator = upgradebatchDescBatchSize.Validators[0].(func(int) error)
+	// upgradebatchDescStatus is the schema descriptor for status field.
+	upgradebatchDescStatus := upgradebatchFields[9].Descriptor()
+	// upgradebatch.DefaultStatus holds the default value on creation for the status field.
+	upgradebatch.DefaultStatus = upgradebatchDescStatus.Default.(string)
+	// upgradebatchDescLastError is the schema descriptor for last_error field.
+	upgradebatchDescLastError := upgradebatchFields[10].Descriptor()
+	// upgradebatch.DefaultLastError holds the default value on creation for the last_error field.
+	upgradebatch.DefaultLastError = upgradebatchDescLastError.Default.(string)
+	// upgradebatchDescTaskID is the schema descriptor for task_id field.
+	upgradebatchDescTaskID := upgradebatchFields[11].Descriptor()
+	// upgradebatch.DefaultTaskID holds the default value on creation for the task_id field.
+	upgradebatch.DefaultTaskID = upgradebatchDescTaskID.Default.(uint64)
+	// upgradebatchDescID is the schema descriptor for id field.
+	upgradebatchDescID := upgradebatchMixinFields0[0].Descriptor()
+	// upgradebatch.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	upgradebatch.IDValidator = upgradebatchDescID.Validators[0].(func(uint64) error)
+	upgradetargetMixin := schema.UpgradeTarget{}.Mixin()
+	upgradetargetMixinFields0 := upgradetargetMixin[0].Fields()
+	_ = upgradetargetMixinFields0
+	upgradetargetMixinFields1 := upgradetargetMixin[1].Fields()
+	_ = upgradetargetMixinFields1
+	upgradetargetFields := schema.UpgradeTarget{}.Fields()
+	_ = upgradetargetFields
+	// upgradetargetDescCreatedAt is the schema descriptor for created_at field.
+	upgradetargetDescCreatedAt := upgradetargetMixinFields1[0].Descriptor()
+	// upgradetarget.DefaultCreatedAt holds the default value on creation for the created_at field.
+	upgradetarget.DefaultCreatedAt = upgradetargetDescCreatedAt.Default.(func() time.Time)
+	// upgradetargetDescUpdatedAt is the schema descriptor for updated_at field.
+	upgradetargetDescUpdatedAt := upgradetargetMixinFields1[1].Descriptor()
+	// upgradetarget.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	upgradetarget.DefaultUpdatedAt = upgradetargetDescUpdatedAt.Default.(func() time.Time)
+	// upgradetarget.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	upgradetarget.UpdateDefaultUpdatedAt = upgradetargetDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// upgradetargetDescBatchID is the schema descriptor for batch_id field.
+	upgradetargetDescBatchID := upgradetargetFields[0].Descriptor()
+	// upgradetarget.BatchIDValidator is a validator for the "batch_id" field. It is called by the builders before save.
+	upgradetarget.BatchIDValidator = upgradetargetDescBatchID.Validators[0].(func(uint64) error)
+	// upgradetargetDescNodeID is the schema descriptor for node_id field.
+	upgradetargetDescNodeID := upgradetargetFields[1].Descriptor()
+	// upgradetarget.NodeIDValidator is a validator for the "node_id" field. It is called by the builders before save.
+	upgradetarget.NodeIDValidator = upgradetargetDescNodeID.Validators[0].(func(uint64) error)
+	// upgradetargetDescPosition is the schema descriptor for position field.
+	upgradetargetDescPosition := upgradetargetFields[2].Descriptor()
+	// upgradetarget.PositionValidator is a validator for the "position" field. It is called by the builders before save.
+	upgradetarget.PositionValidator = upgradetargetDescPosition.Validators[0].(func(int) error)
+	// upgradetargetDescBatchNumber is the schema descriptor for batch_number field.
+	upgradetargetDescBatchNumber := upgradetargetFields[3].Descriptor()
+	// upgradetarget.BatchNumberValidator is a validator for the "batch_number" field. It is called by the builders before save.
+	upgradetarget.BatchNumberValidator = upgradetargetDescBatchNumber.Validators[0].(func(int) error)
+	// upgradetargetDescSourceVersion is the schema descriptor for source_version field.
+	upgradetargetDescSourceVersion := upgradetargetFields[4].Descriptor()
+	// upgradetarget.SourceVersionValidator is a validator for the "source_version" field. It is called by the builders before save.
+	upgradetarget.SourceVersionValidator = upgradetargetDescSourceVersion.Validators[0].(func(string) error)
+	// upgradetargetDescStatus is the schema descriptor for status field.
+	upgradetargetDescStatus := upgradetargetFields[5].Descriptor()
+	// upgradetarget.DefaultStatus holds the default value on creation for the status field.
+	upgradetarget.DefaultStatus = upgradetargetDescStatus.Default.(string)
+	// upgradetargetDescTaskID is the schema descriptor for task_id field.
+	upgradetargetDescTaskID := upgradetargetFields[6].Descriptor()
+	// upgradetarget.DefaultTaskID holds the default value on creation for the task_id field.
+	upgradetarget.DefaultTaskID = upgradetargetDescTaskID.Default.(uint64)
+	// upgradetargetDescTaskRevision is the schema descriptor for task_revision field.
+	upgradetargetDescTaskRevision := upgradetargetFields[7].Descriptor()
+	// upgradetarget.DefaultTaskRevision holds the default value on creation for the task_revision field.
+	upgradetarget.DefaultTaskRevision = upgradetargetDescTaskRevision.Default.(uint64)
+	// upgradetargetDescLastError is the schema descriptor for last_error field.
+	upgradetargetDescLastError := upgradetargetFields[8].Descriptor()
+	// upgradetarget.DefaultLastError holds the default value on creation for the last_error field.
+	upgradetarget.DefaultLastError = upgradetargetDescLastError.Default.(string)
+	// upgradetargetDescRollbackVersion is the schema descriptor for rollback_version field.
+	upgradetargetDescRollbackVersion := upgradetargetFields[9].Descriptor()
+	// upgradetarget.DefaultRollbackVersion holds the default value on creation for the rollback_version field.
+	upgradetarget.DefaultRollbackVersion = upgradetargetDescRollbackVersion.Default.(string)
+	// upgradetargetDescID is the schema descriptor for id field.
+	upgradetargetDescID := upgradetargetMixinFields0[0].Descriptor()
+	// upgradetarget.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	upgradetarget.IDValidator = upgradetargetDescID.Validators[0].(func(uint64) error)
 	userMixin := schema.User{}.Mixin()
 	user.Policy = privacy.NewPolicies(userMixin[4], schema.User{})
 	user.Hooks[0] = func(next ent.Mutator) ent.Mutator {

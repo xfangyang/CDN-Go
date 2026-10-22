@@ -903,6 +903,7 @@ export type cdnservicev1_NodeRelease = {
   channel: string | undefined;
   files: cdnservicev1_NodeArtifact[] | undefined;
   manifestSha256: string | undefined;
+  minimumUpgradeVersion: string | undefined;
   version: string | undefined;
 };
 
@@ -1491,6 +1492,152 @@ export type cdnservicev1_DeleteNodeIPRequest = {
   id: string | undefined;
   nodeId: string | undefined;
   revision: string | undefined;
+};
+
+export interface NodeUpgradeService {
+  Create(
+    request: cdnservicev1_CreateNodeUpgradeRequest,
+  ): Promise<cdnservicev1_NodeUpgrade>;
+  Get(
+    request: cdnservicev1_GetNodeUpgradeRequest,
+  ): Promise<cdnservicev1_NodeUpgrade>;
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListNodeUpgradesResponse>;
+}
+
+export function createNodeUpgradeServiceClient(
+  transport: ClientTransport,
+): NodeUpgradeService {
+  return {
+    Create(request) {
+      const path = `/api/admin/v1/node-upgrades`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'NodeUpgradeService',
+        method: 'Create',
+      }) as Promise<cdnservicev1_NodeUpgrade>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/node-upgrades/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'NodeUpgradeService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_NodeUpgrade>;
+    },
+    List(request) {
+      const path = `/api/admin/v1/node-upgrades`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'NodeUpgradeService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListNodeUpgradesResponse>;
+    },
+  };
+}
+export type cdnservicev1_CreateNodeUpgradeRequest = {
+  nodeIds: string[] | undefined;
+  requestId: string | undefined;
+  version: string | undefined;
+};
+
+export type cdnservicev1_NodeUpgrade = {
+  batchSize: number | undefined;
+  canaryHealthyAt: undefined | wellKnownTimestamp;
+  completedAt: undefined | wellKnownTimestamp;
+  createdAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  lastError: string | undefined;
+  minimumVersion: string | undefined;
+  status: string | undefined;
+  targets: cdnservicev1_NodeUpgradeTarget[] | undefined;
+  taskId: string | undefined;
+  version: string | undefined;
+};
+
+export type cdnservicev1_NodeUpgradeTarget = {
+  batchNumber: number | undefined;
+  healthyAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  lastError: string | undefined;
+  nodeId: string | undefined;
+  rollbackVersion: string | undefined;
+  sourceVersion: string | undefined;
+  startedAt: undefined | wellKnownTimestamp;
+  status: string | undefined;
+};
+
+export type cdnservicev1_GetNodeUpgradeRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_ListNodeUpgradesResponse = {
+  items: cdnservicev1_NodeUpgrade[] | undefined;
+  total: string | undefined;
 };
 
 export interface NotificationTaskService {
@@ -2164,6 +2311,7 @@ export class ApiClient {
   private _installTokenService?: InstallTokenService;
   private _masterLicenseService?: MasterLicenseService;
   private _nodeService?: NodeService;
+  private _nodeUpgradeService?: NodeUpgradeService;
   private _notificationTaskService?: NotificationTaskService;
   private _settingService?: SettingService;
   private readonly _transport: ClientTransport;
@@ -2215,6 +2363,10 @@ export class ApiClient {
 
   get nodeService(): NodeService {
     return this._nodeService ??= createNodeServiceClient(this._transport);
+  }
+
+  get nodeUpgradeService(): NodeUpgradeService {
+    return this._nodeUpgradeService ??= createNodeUpgradeServiceClient(this._transport);
   }
 
   get notificationTaskService(): NotificationTaskService {

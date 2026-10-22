@@ -8,6 +8,7 @@ import "redact/v1/redact.proto";
 
 // The machine domain is separate from portal identities. / 节点不使用门户身份。
 service AgentControlService {
+  rpc UpgradeStatus(UpgradeStatusRequest) returns (UpgradeStatusResponse) {}
   rpc ESCredential(ESCredentialRequest) returns (ESCredentialResponse) {}
   rpc Register(RegisterRequest) returns (RegisterResponse) {}
   rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse) {}
@@ -115,6 +116,21 @@ message TaskResultRequest {
   bytes result = 5 [(redact.value).bytes = ""];
 }
 message ArtifactRequest { string name = 1; }
+
+// R-NODE-07: a task lease belongs to one target; HEALTHY includes local readiness, not just claiming work.
+message UpgradeStatusRequest {
+  uint64 target_id = 1 [json_name = "target_id"];
+  uint64 task_id = 2 [json_name = "task_id"];
+  uint64 lease_revision = 3 [json_name = "lease_revision"];
+  string stage = 4;
+  string version = 5;
+  bool local_healthy = 6 [json_name = "local_healthy"];
+  string error_code = 7 [json_name = "error_code"];
+}
+message UpgradeStatusResponse {
+  string action = 1;
+  google.protobuf.Timestamp execution_deadline = 2 [json_name = "execution_deadline"];
+}
 
 // M3-03 config results never include configuration bytes in public metadata.
 message ConfigRequest { uint64 version = 1; }

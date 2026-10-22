@@ -89,9 +89,22 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		cleanup()
 		return nil, nil, err
 	}
+	nodeCatalog, _, err := configuredNodeArtifacts()
+	if err != nil {
+		cleanup()
+		return nil, nil, err
+	}
+	upgrades := data.NewNodeUpgradeRepo(nodes, systemRepo, nodeCatalog)
+	if err = runner.Registry.Register(biz.NodeUpgradeTask, upgrades.Execute); err != nil {
+		cleanup()
+		return nil, nil, err
+	}
 	mailTasks := masterTask.NewMailTasks(customerRepo)
 	mailTasks.License = &masterTask.LicenseTasks{Usecase: licenseUsecase, Report: func(err error) { ctx.NewLoggerHelper("task/license").Errorf(ctx.Context(), "license check: %v", err) }}
 	dispatch := func(runCtx context.Context, kind string, payload *struct{}) error {
+		if e := upgrades.Reconcile(runCtx); e != nil && !biz.IsLicenseReadOnly(e) {
+			return e
+		}
 		if _, e := systemRepo.RecoverCancelledNodeTasks(runCtx, systemRepo.Now()); e != nil {
 			return e
 		}

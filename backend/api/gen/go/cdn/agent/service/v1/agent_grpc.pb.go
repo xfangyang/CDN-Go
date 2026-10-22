@@ -21,13 +21,14 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	AgentControlService_ESCredential_FullMethodName = "/cdn.agent.service.v1.AgentControlService/ESCredential"
-	AgentControlService_Register_FullMethodName     = "/cdn.agent.service.v1.AgentControlService/Register"
-	AgentControlService_Heartbeat_FullMethodName    = "/cdn.agent.service.v1.AgentControlService/Heartbeat"
-	AgentControlService_Usage_FullMethodName        = "/cdn.agent.service.v1.AgentControlService/Usage"
-	AgentControlService_PollTasks_FullMethodName    = "/cdn.agent.service.v1.AgentControlService/PollTasks"
-	AgentControlService_TaskResult_FullMethodName   = "/cdn.agent.service.v1.AgentControlService/TaskResult"
-	AgentControlService_Artifact_FullMethodName     = "/cdn.agent.service.v1.AgentControlService/Artifact"
+	AgentControlService_UpgradeStatus_FullMethodName = "/cdn.agent.service.v1.AgentControlService/UpgradeStatus"
+	AgentControlService_ESCredential_FullMethodName  = "/cdn.agent.service.v1.AgentControlService/ESCredential"
+	AgentControlService_Register_FullMethodName      = "/cdn.agent.service.v1.AgentControlService/Register"
+	AgentControlService_Heartbeat_FullMethodName     = "/cdn.agent.service.v1.AgentControlService/Heartbeat"
+	AgentControlService_Usage_FullMethodName         = "/cdn.agent.service.v1.AgentControlService/Usage"
+	AgentControlService_PollTasks_FullMethodName     = "/cdn.agent.service.v1.AgentControlService/PollTasks"
+	AgentControlService_TaskResult_FullMethodName    = "/cdn.agent.service.v1.AgentControlService/TaskResult"
+	AgentControlService_Artifact_FullMethodName      = "/cdn.agent.service.v1.AgentControlService/Artifact"
 )
 
 // AgentControlServiceClient is the client API for AgentControlService service.
@@ -36,6 +37,7 @@ const (
 //
 // The machine domain is separate from portal identities. / 节点不使用门户身份。
 type AgentControlServiceClient interface {
+	UpgradeStatus(ctx context.Context, in *UpgradeStatusRequest, opts ...grpc.CallOption) (*UpgradeStatusResponse, error)
 	ESCredential(ctx context.Context, in *ESCredentialRequest, opts ...grpc.CallOption) (*ESCredentialResponse, error)
 	Register(ctx context.Context, in *RegisterRequest, opts ...grpc.CallOption) (*RegisterResponse, error)
 	Heartbeat(ctx context.Context, in *HeartbeatRequest, opts ...grpc.CallOption) (*HeartbeatResponse, error)
@@ -51,6 +53,16 @@ type agentControlServiceClient struct {
 
 func NewAgentControlServiceClient(cc grpc.ClientConnInterface) AgentControlServiceClient {
 	return &agentControlServiceClient{cc}
+}
+
+func (c *agentControlServiceClient) UpgradeStatus(ctx context.Context, in *UpgradeStatusRequest, opts ...grpc.CallOption) (*UpgradeStatusResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpgradeStatusResponse)
+	err := c.cc.Invoke(ctx, AgentControlService_UpgradeStatus_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *agentControlServiceClient) ESCredential(ctx context.Context, in *ESCredentialRequest, opts ...grpc.CallOption) (*ESCredentialResponse, error) {
@@ -129,6 +141,7 @@ func (c *agentControlServiceClient) Artifact(ctx context.Context, in *ArtifactRe
 //
 // The machine domain is separate from portal identities. / 节点不使用门户身份。
 type AgentControlServiceServer interface {
+	UpgradeStatus(context.Context, *UpgradeStatusRequest) (*UpgradeStatusResponse, error)
 	ESCredential(context.Context, *ESCredentialRequest) (*ESCredentialResponse, error)
 	Register(context.Context, *RegisterRequest) (*RegisterResponse, error)
 	Heartbeat(context.Context, *HeartbeatRequest) (*HeartbeatResponse, error)
@@ -146,6 +159,9 @@ type AgentControlServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedAgentControlServiceServer struct{}
 
+func (UnimplementedAgentControlServiceServer) UpgradeStatus(context.Context, *UpgradeStatusRequest) (*UpgradeStatusResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpgradeStatus not implemented")
+}
 func (UnimplementedAgentControlServiceServer) ESCredential(context.Context, *ESCredentialRequest) (*ESCredentialResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ESCredential not implemented")
 }
@@ -186,6 +202,24 @@ func RegisterAgentControlServiceServer(s grpc.ServiceRegistrar, srv AgentControl
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&AgentControlService_ServiceDesc, srv)
+}
+
+func _AgentControlService_UpgradeStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpgradeStatusRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentControlServiceServer).UpgradeStatus(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AgentControlService_UpgradeStatus_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentControlServiceServer).UpgradeStatus(ctx, req.(*UpgradeStatusRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _AgentControlService_ESCredential_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -321,6 +355,10 @@ var AgentControlService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "cdn.agent.service.v1.AgentControlService",
 	HandlerType: (*AgentControlServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "UpgradeStatus",
+			Handler:    _AgentControlService_UpgradeStatus_Handler,
+		},
 		{
 			MethodName: "ESCredential",
 			Handler:    _AgentControlService_ESCredential_Handler,

@@ -123,6 +123,8 @@ func (x *NodeRelease) Redact() {
 	// Safe field: ManifestSha256
 
 	// Safe field: Files
+
+	// Safe field: MinimumUpgradeVersion
 }
 
 // Ensure ListNodeReleasesResponse implements the Redactor interface at compile time.

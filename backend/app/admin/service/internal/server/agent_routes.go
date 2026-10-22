@@ -24,6 +24,7 @@ import (
 // AgentRoutes declares machine authentication independently of portal JWT/Casbin. / 逐条登记真实路由。
 func AgentRoutes() []routepolicy.Route {
 	return []routepolicy.Route{
+		{Method: "POST", Path: "/agent/v1/upgrades/{target_id}/status", Operation: pb.OperationAgentServiceUpgradeStatus, Public: true, Portal: routepolicy.PortalAgent, License: routepolicy.LicenseBusiness},
 		{Method: "POST", Path: "/agent/v1/es-credential", Operation: pb.OperationAgentServiceESCredential, Public: true, Portal: routepolicy.PortalAgent, License: routepolicy.LicenseRead},
 		{Method: "POST", Path: "/agent/v1/register", Operation: pb.OperationAgentServiceRegister, Public: true, Portal: routepolicy.PortalAgent, License: routepolicy.LicenseBusiness},
 		{Method: "POST", Path: "/agent/v1/heartbeat", Operation: pb.OperationAgentServiceHeartbeat, Public: true, Portal: routepolicy.PortalAgent, License: routepolicy.LicenseIngest},
@@ -102,6 +103,14 @@ func mountAgentRoutes(router *mux.Router, s *service.AgentService, insecure bool
 			}
 			var response proto.Message
 			switch route.Path {
+			case "/agent/v1/upgrades/{target_id}/status":
+				request := new(pb.UpgradeStatusRequest)
+				id, e := agentproto.ParseID(mux.Vars(r)["target_id"])
+				if e != nil || agentproto.Decode(body, request) != nil || request.TargetId != id {
+					fail(biz.AgentError("INVALID_REQUEST"))
+					return
+				}
+				response, err = s.UpgradeStatus(r.Context(), request)
 			case "/agent/v1/es-credential":
 				request := new(pb.ESCredentialRequest)
 				if agentproto.Decode(body, request) != nil {

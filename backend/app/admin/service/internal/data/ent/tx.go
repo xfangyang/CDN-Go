@@ -152,6 +152,10 @@ type Tx struct {
 	TelemetryDocument *TelemetryDocumentClient
 	// Tenant is the client for interacting with the Tenant builders.
 	Tenant *TenantClient
+	// UpgradeBatch is the client for interacting with the UpgradeBatch builders.
+	UpgradeBatch *UpgradeBatchClient
+	// UpgradeTarget is the client for interacting with the UpgradeTarget builders.
+	UpgradeTarget *UpgradeTargetClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
 	// UserCredential is the client for interacting with the UserCredential builders.
@@ -366,6 +370,8 @@ func (tx *Tx) init() {
 	tx.SystemTask = NewSystemTaskClient(tx.config)
 	tx.TelemetryDocument = NewTelemetryDocumentClient(tx.config)
 	tx.Tenant = NewTenantClient(tx.config)
+	tx.UpgradeBatch = NewUpgradeBatchClient(tx.config)
+	tx.UpgradeTarget = NewUpgradeTargetClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 	tx.UserCredential = NewUserCredentialClient(tx.config)
 	tx.UserGroup = NewUserGroupClient(tx.config)

@@ -94,13 +94,14 @@ func (x *NodeArtifact) GetSize() int64 {
 }
 
 type NodeRelease struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	Version        string                 `protobuf:"bytes,1,opt,name=version,proto3" json:"version,omitempty"`
-	Channel        string                 `protobuf:"bytes,2,opt,name=channel,proto3" json:"channel,omitempty"`
-	ManifestSha256 string                 `protobuf:"bytes,3,opt,name=manifest_sha256,json=manifestSha256,proto3" json:"manifest_sha256,omitempty"`
-	Files          []*NodeArtifact        `protobuf:"bytes,4,rep,name=files,proto3" json:"files,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	state                 protoimpl.MessageState `protogen:"open.v1"`
+	Version               string                 `protobuf:"bytes,1,opt,name=version,proto3" json:"version,omitempty"`
+	Channel               string                 `protobuf:"bytes,2,opt,name=channel,proto3" json:"channel,omitempty"`
+	ManifestSha256        string                 `protobuf:"bytes,3,opt,name=manifest_sha256,json=manifestSha256,proto3" json:"manifest_sha256,omitempty"`
+	Files                 []*NodeArtifact        `protobuf:"bytes,4,rep,name=files,proto3" json:"files,omitempty"`
+	MinimumUpgradeVersion string                 `protobuf:"bytes,5,opt,name=minimum_upgrade_version,json=minimumUpgradeVersion,proto3" json:"minimum_upgrade_version,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *NodeRelease) Reset() {
@@ -159,6 +160,13 @@ func (x *NodeRelease) GetFiles() []*NodeArtifact {
 		return x.Files
 	}
 	return nil
+}
+
+func (x *NodeRelease) GetMinimumUpgradeVersion() string {
+	if x != nil {
+		return x.MinimumUpgradeVersion
+	}
+	return ""
 }
 
 type ListNodeReleasesResponse struct {
@@ -555,12 +563,13 @@ const file_cdn_service_v1_install_token_proto_rawDesc = "" +
 	"\tcomponent\x18\x01 \x01(\tR\tcomponent\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
 	"\x06sha256\x18\x03 \x01(\tR\x06sha256\x12\x12\n" +
-	"\x04size\x18\x04 \x01(\x03R\x04size\"\x9e\x01\n" +
+	"\x04size\x18\x04 \x01(\x03R\x04size\"\xd6\x01\n" +
 	"\vNodeRelease\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\tR\aversion\x12\x18\n" +
 	"\achannel\x18\x02 \x01(\tR\achannel\x12'\n" +
 	"\x0fmanifest_sha256\x18\x03 \x01(\tR\x0emanifestSha256\x122\n" +
-	"\x05files\x18\x04 \x03(\v2\x1c.cdn.service.v1.NodeArtifactR\x05files\"\x85\x01\n" +
+	"\x05files\x18\x04 \x03(\v2\x1c.cdn.service.v1.NodeArtifactR\x05files\x126\n" +
+	"\x17minimum_upgrade_version\x18\x05 \x01(\tR\x15minimumUpgradeVersion\"\x85\x01\n" +
 	"\x18ListNodeReleasesResponse\x121\n" +
 	"\x05items\x18\x01 \x03(\v2\x1b.cdn.service.v1.NodeReleaseR\x05items\x12\x1e\n" +
 	"\n" +
