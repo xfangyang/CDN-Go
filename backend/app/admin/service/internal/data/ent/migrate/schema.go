@@ -1753,6 +1753,7 @@ var (
 		{Name: "sort", Type: field.TypeUint32, Default: 0},
 		{Name: "remark", Type: field.TypeString, Default: ""},
 		{Name: "revision", Type: field.TypeUint64, Default: 1},
+		{Name: "lifecycle_operation_id", Type: field.TypeUint64, Default: 0},
 		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
 	}
 	// CdnNodeTable holds the schema information for the "cdn_node" table.
@@ -1774,7 +1775,7 @@ var (
 			{
 				Name:    "node_status_deleted_at",
 				Unique:  false,
-				Columns: []*schema.Column{CdnNodeColumns[7], CdnNodeColumns[16]},
+				Columns: []*schema.Column{CdnNodeColumns[7], CdnNodeColumns[17]},
 			},
 		},
 	}
@@ -1848,6 +1849,37 @@ var (
 			},
 		},
 	}
+	// CdnNodeEsKeyColumns holds the columns for the "cdn_node_es_key" table.
+	CdnNodeEsKeyColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "node_id", Type: field.TypeUint64},
+		{Name: "operation_id", Type: field.TypeUint64, Unique: true},
+		{Name: "generation", Type: field.TypeUint64},
+		{Name: "stable_name", Type: field.TypeString, Unique: true},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"CREATING", "ACTIVE", "REVOKED"}, Default: "CREATING"},
+		{Name: "key_id", Type: field.TypeString, Nullable: true},
+		{Name: "credential_ciphertext", Type: field.TypeString, Nullable: true},
+	}
+	// CdnNodeEsKeyTable holds the schema information for the "cdn_node_es_key" table.
+	CdnNodeEsKeyTable = &schema.Table{
+		Name:       "cdn_node_es_key",
+		Columns:    CdnNodeEsKeyColumns,
+		PrimaryKey: []*schema.Column{CdnNodeEsKeyColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "nodeeskey_node_id_generation",
+				Unique:  true,
+				Columns: []*schema.Column{CdnNodeEsKeyColumns[3], CdnNodeEsKeyColumns[5]},
+			},
+			{
+				Name:    "nodeeskey_node_id_status",
+				Unique:  false,
+				Columns: []*schema.Column{CdnNodeEsKeyColumns[3], CdnNodeEsKeyColumns[7]},
+			},
+		},
+	}
 	// CdnNodeIPColumns holds the columns for the "cdn_node_ip" table.
 	CdnNodeIPColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
@@ -1870,6 +1902,47 @@ var (
 				Name:    "nodeip_node_id_ip",
 				Unique:  true,
 				Columns: []*schema.Column{CdnNodeIPColumns[3], CdnNodeIPColumns[4]},
+			},
+		},
+	}
+	// CdnNodeLifecycleOperationColumns holds the columns for the "cdn_node_lifecycle_operation" table.
+	CdnNodeLifecycleOperationColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "node_id", Type: field.TypeUint64},
+		{Name: "source_node_id", Type: field.TypeUint64, Default: 0},
+		{Name: "action", Type: field.TypeEnum, Enums: []string{"INITIALIZE", "ENABLE", "DISABLE", "DELETE", "REPLACE"}},
+		{Name: "stage", Type: field.TypeString},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"PENDING", "WAITING", "DONE"}, Default: "PENDING"},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+		{Name: "request_revision", Type: field.TypeUint64},
+		{Name: "source_revision", Type: field.TypeUint64, Default: 0},
+		{Name: "area_id", Type: field.TypeUint64, Default: 0},
+		{Name: "node_type", Type: field.TypeString, Default: ""},
+		{Name: "ip_mappings", Type: field.TypeJSON, Nullable: true},
+		{Name: "member_snapshot", Type: field.TypeJSON, Nullable: true},
+		{Name: "config_generation", Type: field.TypeUint64, Default: 0},
+		{Name: "config_version", Type: field.TypeUint64, Default: 0},
+		{Name: "task_id", Type: field.TypeUint64, Default: 0},
+		{Name: "last_error", Type: field.TypeString, Default: ""},
+		{Name: "completed_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+	}
+	// CdnNodeLifecycleOperationTable holds the schema information for the "cdn_node_lifecycle_operation" table.
+	CdnNodeLifecycleOperationTable = &schema.Table{
+		Name:       "cdn_node_lifecycle_operation",
+		Columns:    CdnNodeLifecycleOperationColumns,
+		PrimaryKey: []*schema.Column{CdnNodeLifecycleOperationColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "nodelifecycleoperation_node_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnNodeLifecycleOperationColumns[3], CdnNodeLifecycleOperationColumns[0]},
+			},
+			{
+				Name:    "nodelifecycleoperation_source_node_id_status",
+				Unique:  false,
+				Columns: []*schema.Column{CdnNodeLifecycleOperationColumns[4], CdnNodeLifecycleOperationColumns[7]},
 			},
 		},
 	}
@@ -3943,7 +4016,9 @@ var (
 		CdnNodeTable,
 		CdnNodeAgentTable,
 		CdnNodeConfigVersionTable,
+		CdnNodeEsKeyTable,
 		CdnNodeIPTable,
+		CdnNodeLifecycleOperationTable,
 		CdnNodeTaskTable,
 		SysNotificationChannelsTable,
 		SysNotificationDeliveriesTable,
@@ -4164,11 +4239,17 @@ func init() {
 	CdnNodeConfigVersionTable.Annotation = &entsql.Annotation{
 		Table: "cdn_node_config_version",
 	}
+	CdnNodeEsKeyTable.Annotation = &entsql.Annotation{
+		Table: "cdn_node_es_key",
+	}
 	CdnNodeIPTable.Annotation = &entsql.Annotation{
 		Table: "cdn_node_ip",
 	}
 	CdnNodeIPTable.Annotation.Checks = map[string]string{
 		"cdn_node_ip_revision_positive": "revision > 0",
+	}
+	CdnNodeLifecycleOperationTable.Annotation = &entsql.Annotation{
+		Table: "cdn_node_lifecycle_operation",
 	}
 	CdnNodeTaskTable.Annotation = &entsql.Annotation{
 		Table: "cdn_node_task",

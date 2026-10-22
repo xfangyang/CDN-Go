@@ -227,6 +227,13 @@ func (r *NodeAgentRepo) DesiredVersion(ctx context.Context, id uint64) (uint64, 
 	if _, err := r.active(ctx, r.Store.client, id, false); err != nil {
 		return 0, err
 	}
+	n, e := nodeRow(appViewer.NewSystemViewerContext(ctx), r.Store.client, id)
+	if e != nil {
+		return 0, e
+	}
+	if n.Status != node.StatusENABLED {
+		return 0, nil
+	}
 	if r.Versions != nil {
 		return r.Versions.DesiredVersion(ctx, id)
 	}
@@ -236,7 +243,7 @@ func (r *NodeAgentRepo) HasNodeTasks(ctx context.Context, id uint64) (bool, erro
 	if _, err := r.active(ctx, r.Store.client, id, false); err != nil {
 		return false, err
 	}
-	enabled, err := r.Store.client.Node.Query().Where(node.IDEQ(id), node.DeletedAtIsNil(), node.StatusEQ(node.StatusENABLED)).Exist(ctx)
+	enabled, err := nodeAllowsTasks(ctx, r.Store.client, id)
 	if err != nil || !enabled {
 		return false, err
 	}

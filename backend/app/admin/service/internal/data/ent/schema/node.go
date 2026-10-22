@@ -31,6 +31,7 @@ func (Node) Fields() []ent.Field {
 		field.Uint32("sort").Default(0),
 		field.String("remark").Default(""),
 		field.Uint64("revision").Default(1),
+		field.Uint64("lifecycle_operation_id").Default(0),
 		field.Time("deleted_at").Optional().Nillable().SchemaType(map[string]string{"postgres": "timestamptz"}),
 	}
 }

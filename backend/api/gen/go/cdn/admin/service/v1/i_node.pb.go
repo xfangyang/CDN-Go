@@ -7,8 +7,8 @@
 package servicev1
 
 import (
-	v11 "cdn-go/api/gen/go/cdn/service/v1"
-	v1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
+	v1 "cdn-go/api/gen/go/cdn/service/v1"
+	v11 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -28,8 +28,11 @@ var File_cdn_admin_service_v1_i_node_proto protoreflect.FileDescriptor
 
 const file_cdn_admin_service_v1_i_node_proto_rawDesc = "" +
 	"\n" +
-	"!cdn/admin/service/v1/i_node.proto\x12\x14cdn.admin.service.v1\x1a\x19cdn/service/v1/node.proto\x1a\x1ccdn/service/v1/node_ip.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1epagination/v1/pagination.proto2\x9b\x05\n" +
-	"\vNodeService\x12a\n" +
+	"!cdn/admin/service/v1/i_node.proto\x12\x14cdn.admin.service.v1\x1a\x19cdn/service/v1/node.proto\x1a\x1ccdn/service/v1/node_ip.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1epagination/v1/pagination.proto2\xda\b\n" +
+	"\vNodeService\x12\x80\x01\n" +
+	"\x06Action\x12!.cdn.service.v1.ActionNodeRequest\x1a&.cdn.service.v1.NodeLifecycleOperation\"+\x82\xd3\xe4\x93\x02%:\x01*\" /api/admin/v1/nodes/{id}/actions\x12\x90\x01\n" +
+	"\fGetOperation\x12'.cdn.service.v1.GetNodeOperationRequest\x1a&.cdn.service.v1.NodeLifecycleOperation\"/\x82\xd3\xe4\x93\x02)\x12'/api/admin/v1/nodes/{node_id}/operation\x12\xa6\x01\n" +
+	"\x06Resume\x12*.cdn.service.v1.ResumeNodeOperationRequest\x1a&.cdn.service.v1.NodeLifecycleOperation\"H\x82\xd3\xe4\x93\x02B:\x01*\"=/api/admin/v1/nodes/{node_id}/operation/{operation_id}/resume\x12a\n" +
 	"\x04List\x12\x19.pagination.PagingRequest\x1a!.cdn.service.v1.ListNodesResponse\"\x1b\x82\xd3\xe4\x93\x02\x15\x12\x13/api/admin/v1/nodes\x12]\n" +
 	"\x03Get\x12\x1e.cdn.service.v1.GetNodeRequest\x1a\x14.cdn.service.v1.Node\" \x82\xd3\xe4\x93\x02\x1a\x12\x18/api/admin/v1/nodes/{id}\x12f\n" +
 	"\x06Update\x12!.cdn.service.v1.UpdateNodeRequest\x1a\x14.cdn.service.v1.Node\"#\x82\xd3\xe4\x93\x02\x1d:\x01*\x1a\x18/api/admin/v1/nodes/{id}\x12o\n" +
@@ -40,34 +43,44 @@ const file_cdn_admin_service_v1_i_node_proto_rawDesc = "" +
 	"INodeProtoP\x01Z0cdn-go/api/gen/go/cdn/admin/service/v1;servicev1\xa2\x02\x03CAS\xaa\x02\x14Cdn.Admin.Service.V1\xca\x02\x14Cdn\\Admin\\Service\\V1\xe2\x02 Cdn\\Admin\\Service\\V1\\GPBMetadata\xea\x02\x17Cdn::Admin::Service::V1b\x06proto3"
 
 var file_cdn_admin_service_v1_i_node_proto_goTypes = []any{
-	(*v1.PagingRequest)(nil),        // 0: pagination.PagingRequest
-	(*v11.GetNodeRequest)(nil),      // 1: cdn.service.v1.GetNodeRequest
-	(*v11.UpdateNodeRequest)(nil),   // 2: cdn.service.v1.UpdateNodeRequest
-	(*v11.AddNodeIPsRequest)(nil),   // 3: cdn.service.v1.AddNodeIPsRequest
-	(*v11.UpdateNodeIPRequest)(nil), // 4: cdn.service.v1.UpdateNodeIPRequest
-	(*v11.DeleteNodeIPRequest)(nil), // 5: cdn.service.v1.DeleteNodeIPRequest
-	(*v11.ListNodesResponse)(nil),   // 6: cdn.service.v1.ListNodesResponse
-	(*v11.Node)(nil),                // 7: cdn.service.v1.Node
-	(*emptypb.Empty)(nil),           // 8: google.protobuf.Empty
+	(*v1.ActionNodeRequest)(nil),          // 0: cdn.service.v1.ActionNodeRequest
+	(*v1.GetNodeOperationRequest)(nil),    // 1: cdn.service.v1.GetNodeOperationRequest
+	(*v1.ResumeNodeOperationRequest)(nil), // 2: cdn.service.v1.ResumeNodeOperationRequest
+	(*v11.PagingRequest)(nil),             // 3: pagination.PagingRequest
+	(*v1.GetNodeRequest)(nil),             // 4: cdn.service.v1.GetNodeRequest
+	(*v1.UpdateNodeRequest)(nil),          // 5: cdn.service.v1.UpdateNodeRequest
+	(*v1.AddNodeIPsRequest)(nil),          // 6: cdn.service.v1.AddNodeIPsRequest
+	(*v1.UpdateNodeIPRequest)(nil),        // 7: cdn.service.v1.UpdateNodeIPRequest
+	(*v1.DeleteNodeIPRequest)(nil),        // 8: cdn.service.v1.DeleteNodeIPRequest
+	(*v1.NodeLifecycleOperation)(nil),     // 9: cdn.service.v1.NodeLifecycleOperation
+	(*v1.ListNodesResponse)(nil),          // 10: cdn.service.v1.ListNodesResponse
+	(*v1.Node)(nil),                       // 11: cdn.service.v1.Node
+	(*emptypb.Empty)(nil),                 // 12: google.protobuf.Empty
 }
 var file_cdn_admin_service_v1_i_node_proto_depIdxs = []int32{
-	0, // 0: cdn.admin.service.v1.NodeService.List:input_type -> pagination.PagingRequest
-	1, // 1: cdn.admin.service.v1.NodeService.Get:input_type -> cdn.service.v1.GetNodeRequest
-	2, // 2: cdn.admin.service.v1.NodeService.Update:input_type -> cdn.service.v1.UpdateNodeRequest
-	3, // 3: cdn.admin.service.v1.NodeService.AddIPs:input_type -> cdn.service.v1.AddNodeIPsRequest
-	4, // 4: cdn.admin.service.v1.NodeService.UpdateIP:input_type -> cdn.service.v1.UpdateNodeIPRequest
-	5, // 5: cdn.admin.service.v1.NodeService.DeleteIP:input_type -> cdn.service.v1.DeleteNodeIPRequest
-	6, // 6: cdn.admin.service.v1.NodeService.List:output_type -> cdn.service.v1.ListNodesResponse
-	7, // 7: cdn.admin.service.v1.NodeService.Get:output_type -> cdn.service.v1.Node
-	7, // 8: cdn.admin.service.v1.NodeService.Update:output_type -> cdn.service.v1.Node
-	7, // 9: cdn.admin.service.v1.NodeService.AddIPs:output_type -> cdn.service.v1.Node
-	7, // 10: cdn.admin.service.v1.NodeService.UpdateIP:output_type -> cdn.service.v1.Node
-	8, // 11: cdn.admin.service.v1.NodeService.DeleteIP:output_type -> google.protobuf.Empty
-	6, // [6:12] is the sub-list for method output_type
-	0, // [0:6] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	0,  // 0: cdn.admin.service.v1.NodeService.Action:input_type -> cdn.service.v1.ActionNodeRequest
+	1,  // 1: cdn.admin.service.v1.NodeService.GetOperation:input_type -> cdn.service.v1.GetNodeOperationRequest
+	2,  // 2: cdn.admin.service.v1.NodeService.Resume:input_type -> cdn.service.v1.ResumeNodeOperationRequest
+	3,  // 3: cdn.admin.service.v1.NodeService.List:input_type -> pagination.PagingRequest
+	4,  // 4: cdn.admin.service.v1.NodeService.Get:input_type -> cdn.service.v1.GetNodeRequest
+	5,  // 5: cdn.admin.service.v1.NodeService.Update:input_type -> cdn.service.v1.UpdateNodeRequest
+	6,  // 6: cdn.admin.service.v1.NodeService.AddIPs:input_type -> cdn.service.v1.AddNodeIPsRequest
+	7,  // 7: cdn.admin.service.v1.NodeService.UpdateIP:input_type -> cdn.service.v1.UpdateNodeIPRequest
+	8,  // 8: cdn.admin.service.v1.NodeService.DeleteIP:input_type -> cdn.service.v1.DeleteNodeIPRequest
+	9,  // 9: cdn.admin.service.v1.NodeService.Action:output_type -> cdn.service.v1.NodeLifecycleOperation
+	9,  // 10: cdn.admin.service.v1.NodeService.GetOperation:output_type -> cdn.service.v1.NodeLifecycleOperation
+	9,  // 11: cdn.admin.service.v1.NodeService.Resume:output_type -> cdn.service.v1.NodeLifecycleOperation
+	10, // 12: cdn.admin.service.v1.NodeService.List:output_type -> cdn.service.v1.ListNodesResponse
+	11, // 13: cdn.admin.service.v1.NodeService.Get:output_type -> cdn.service.v1.Node
+	11, // 14: cdn.admin.service.v1.NodeService.Update:output_type -> cdn.service.v1.Node
+	11, // 15: cdn.admin.service.v1.NodeService.AddIPs:output_type -> cdn.service.v1.Node
+	11, // 16: cdn.admin.service.v1.NodeService.UpdateIP:output_type -> cdn.service.v1.Node
+	12, // 17: cdn.admin.service.v1.NodeService.DeleteIP:output_type -> google.protobuf.Empty
+	9,  // [9:18] is the sub-list for method output_type
+	0,  // [0:9] is the sub-list for method input_type
+	0,  // [0:0] is the sub-list for extension type_name
+	0,  // [0:0] is the sub-list for extension extendee
+	0,  // [0:0] is the sub-list for field type_name
 }
 
 func init() { file_cdn_admin_service_v1_i_node_proto_init() }

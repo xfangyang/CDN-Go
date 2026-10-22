@@ -216,6 +216,20 @@ func (_c *NodeCreate) SetNillableRevision(v *uint64) *NodeCreate {
 	return _c
 }
 
+// SetLifecycleOperationID sets the "lifecycle_operation_id" field.
+func (_c *NodeCreate) SetLifecycleOperationID(v uint64) *NodeCreate {
+	_c.mutation.SetLifecycleOperationID(v)
+	return _c
+}
+
+// SetNillableLifecycleOperationID sets the "lifecycle_operation_id" field if the given value is not nil.
+func (_c *NodeCreate) SetNillableLifecycleOperationID(v *uint64) *NodeCreate {
+	if v != nil {
+		_c.SetLifecycleOperationID(*v)
+	}
+	return _c
+}
+
 // SetDeletedAt sets the "deleted_at" field.
 func (_c *NodeCreate) SetDeletedAt(v time.Time) *NodeCreate {
 	_c.mutation.SetDeletedAt(v)
@@ -303,6 +317,10 @@ func (_c *NodeCreate) defaults() {
 		v := node.DefaultRevision
 		_c.mutation.SetRevision(v)
 	}
+	if _, ok := _c.mutation.LifecycleOperationID(); !ok {
+		v := node.DefaultLifecycleOperationID
+		_c.mutation.SetLifecycleOperationID(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -361,6 +379,9 @@ func (_c *NodeCreate) check() error {
 	}
 	if _, ok := _c.mutation.Revision(); !ok {
 		return &ValidationError{Name: "revision", err: errors.New(`ent: missing required field "Node.revision"`)}
+	}
+	if _, ok := _c.mutation.LifecycleOperationID(); !ok {
+		return &ValidationError{Name: "lifecycle_operation_id", err: errors.New(`ent: missing required field "Node.lifecycle_operation_id"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := node.IDValidator(v); err != nil {
@@ -459,6 +480,10 @@ func (_c *NodeCreate) createSpec() (*Node, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Revision(); ok {
 		_spec.SetField(node.FieldRevision, field.TypeUint64, value)
 		_node.Revision = value
+	}
+	if value, ok := _c.mutation.LifecycleOperationID(); ok {
+		_spec.SetField(node.FieldLifecycleOperationID, field.TypeUint64, value)
+		_node.LifecycleOperationID = value
 	}
 	if value, ok := _c.mutation.DeletedAt(); ok {
 		_spec.SetField(node.FieldDeletedAt, field.TypeTime, value)
@@ -747,6 +772,24 @@ func (u *NodeUpsert) UpdateRevision() *NodeUpsert {
 // AddRevision adds v to the "revision" field.
 func (u *NodeUpsert) AddRevision(v uint64) *NodeUpsert {
 	u.Add(node.FieldRevision, v)
+	return u
+}
+
+// SetLifecycleOperationID sets the "lifecycle_operation_id" field.
+func (u *NodeUpsert) SetLifecycleOperationID(v uint64) *NodeUpsert {
+	u.Set(node.FieldLifecycleOperationID, v)
+	return u
+}
+
+// UpdateLifecycleOperationID sets the "lifecycle_operation_id" field to the value that was provided on create.
+func (u *NodeUpsert) UpdateLifecycleOperationID() *NodeUpsert {
+	u.SetExcluded(node.FieldLifecycleOperationID)
+	return u
+}
+
+// AddLifecycleOperationID adds v to the "lifecycle_operation_id" field.
+func (u *NodeUpsert) AddLifecycleOperationID(v uint64) *NodeUpsert {
+	u.Add(node.FieldLifecycleOperationID, v)
 	return u
 }
 
@@ -1089,6 +1132,27 @@ func (u *NodeUpsertOne) AddRevision(v uint64) *NodeUpsertOne {
 func (u *NodeUpsertOne) UpdateRevision() *NodeUpsertOne {
 	return u.Update(func(s *NodeUpsert) {
 		s.UpdateRevision()
+	})
+}
+
+// SetLifecycleOperationID sets the "lifecycle_operation_id" field.
+func (u *NodeUpsertOne) SetLifecycleOperationID(v uint64) *NodeUpsertOne {
+	return u.Update(func(s *NodeUpsert) {
+		s.SetLifecycleOperationID(v)
+	})
+}
+
+// AddLifecycleOperationID adds v to the "lifecycle_operation_id" field.
+func (u *NodeUpsertOne) AddLifecycleOperationID(v uint64) *NodeUpsertOne {
+	return u.Update(func(s *NodeUpsert) {
+		s.AddLifecycleOperationID(v)
+	})
+}
+
+// UpdateLifecycleOperationID sets the "lifecycle_operation_id" field to the value that was provided on create.
+func (u *NodeUpsertOne) UpdateLifecycleOperationID() *NodeUpsertOne {
+	return u.Update(func(s *NodeUpsert) {
+		s.UpdateLifecycleOperationID()
 	})
 }
 
@@ -1600,6 +1664,27 @@ func (u *NodeUpsertBulk) AddRevision(v uint64) *NodeUpsertBulk {
 func (u *NodeUpsertBulk) UpdateRevision() *NodeUpsertBulk {
 	return u.Update(func(s *NodeUpsert) {
 		s.UpdateRevision()
+	})
+}
+
+// SetLifecycleOperationID sets the "lifecycle_operation_id" field.
+func (u *NodeUpsertBulk) SetLifecycleOperationID(v uint64) *NodeUpsertBulk {
+	return u.Update(func(s *NodeUpsert) {
+		s.SetLifecycleOperationID(v)
+	})
+}
+
+// AddLifecycleOperationID adds v to the "lifecycle_operation_id" field.
+func (u *NodeUpsertBulk) AddLifecycleOperationID(v uint64) *NodeUpsertBulk {
+	return u.Update(func(s *NodeUpsert) {
+		s.AddLifecycleOperationID(v)
+	})
+}
+
+// UpdateLifecycleOperationID sets the "lifecycle_operation_id" field to the value that was provided on create.
+func (u *NodeUpsertBulk) UpdateLifecycleOperationID() *NodeUpsertBulk {
+	return u.Update(func(s *NodeUpsert) {
+		s.UpdateLifecycleOperationID()
 	})
 }
 

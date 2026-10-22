@@ -24,6 +24,7 @@ import (
 // AgentRoutes declares machine authentication independently of portal JWT/Casbin. / 逐条登记真实路由。
 func AgentRoutes() []routepolicy.Route {
 	return []routepolicy.Route{
+		{Method: "POST", Path: "/agent/v1/es-credential", Operation: pb.OperationAgentServiceESCredential, Public: true, Portal: routepolicy.PortalAgent, License: routepolicy.LicenseRead},
 		{Method: "POST", Path: "/agent/v1/register", Operation: pb.OperationAgentServiceRegister, Public: true, Portal: routepolicy.PortalAgent, License: routepolicy.LicenseBusiness},
 		{Method: "POST", Path: "/agent/v1/heartbeat", Operation: pb.OperationAgentServiceHeartbeat, Public: true, Portal: routepolicy.PortalAgent, License: routepolicy.LicenseIngest},
 		{Method: "POST", Path: "/agent/v1/usage", Operation: pb.OperationAgentServiceUsage, Public: true, Portal: routepolicy.PortalAgent, License: routepolicy.LicenseIngest},
@@ -101,6 +102,13 @@ func mountAgentRoutes(router *mux.Router, s *service.AgentService, insecure bool
 			}
 			var response proto.Message
 			switch route.Path {
+			case "/agent/v1/es-credential":
+				request := new(pb.ESCredentialRequest)
+				if agentproto.Decode(body, request) != nil {
+					fail(biz.AgentError("INVALID_REQUEST"))
+					return
+				}
+				response, err = s.ESCredential(r.Context(), request)
 			case "/agent/v1/register":
 				request := new(pb.RegisterRequest)
 				if agentproto.Decode(body, request) != nil {
@@ -195,6 +203,7 @@ func mountAgentRoutes(router *mux.Router, s *service.AgentService, insecure bool
 				fail(err)
 				return
 			}
+			defer clear(raw)
 			w.Header().Set("Content-Type", "application/json")
 			if _, err = w.Write(raw); err != nil && s.Report != nil {
 				s.Report(err)

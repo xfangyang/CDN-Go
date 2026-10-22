@@ -3660,6 +3660,30 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Node'
+    /api/admin/v1/nodes/{id}/actions:
+        post:
+            tags:
+                - NodeService
+            operationId: NodeService_Action
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ActionNodeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/NodeLifecycleOperation'
     /api/admin/v1/nodes/{nodeId}/ips:
         post:
             tags:
@@ -3736,6 +3760,53 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/admin/v1/nodes/{nodeId}/operation:
+        get:
+            tags:
+                - NodeService
+            operationId: NodeService_GetOperation
+            parameters:
+                - name: nodeId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/NodeLifecycleOperation'
+    /api/admin/v1/nodes/{nodeId}/operation/{operationId}/resume:
+        post:
+            tags:
+                - NodeService
+            operationId: NodeService_Resume
+            parameters:
+                - name: nodeId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: operationId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ResumeNodeOperationRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/NodeLifecycleOperation'
     /api/admin/v1/nodes/{nodeId}/publication:
         get:
             tags:
@@ -7873,6 +7944,40 @@ components:
                     items:
                         $ref: '#/components/schemas/DistributionItem'
             description: 操作类型分布 - 回应
+        ActionNodeRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: string
+                action:
+                    enum:
+                        - NODE_ACTION_UNSPECIFIED
+                        - NODE_ACTION_INITIALIZE
+                        - NODE_ACTION_ENABLE
+                        - NODE_ACTION_DISABLE
+                        - NODE_ACTION_DELETE
+                        - NODE_ACTION_REPLACE
+                    type: string
+                    format: enum
+                areaId:
+                    type: string
+                type:
+                    enum:
+                        - NODE_TYPE_UNSPECIFIED
+                        - NODE_TYPE_L1
+                        - NODE_TYPE_L2
+                    type: string
+                    format: enum
+                oldNodeId:
+                    type: string
+                oldRevision:
+                    type: string
+                ipMappings:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/NodeIPMapping'
         ActivateMasterLicenseRequest:
             type: object
             properties:
@@ -11005,6 +11110,49 @@ components:
                     type: string
                 revision:
                     type: string
+        NodeIPMapping:
+            type: object
+            properties:
+                oldNodeIpId:
+                    type: string
+                newNodeIpId:
+                    type: string
+        NodeLifecycleOperation:
+            type: object
+            properties:
+                id:
+                    type: string
+                nodeId:
+                    type: string
+                oldNodeId:
+                    type: string
+                action:
+                    enum:
+                        - NODE_ACTION_UNSPECIFIED
+                        - NODE_ACTION_INITIALIZE
+                        - NODE_ACTION_ENABLE
+                        - NODE_ACTION_DISABLE
+                        - NODE_ACTION_DELETE
+                        - NODE_ACTION_REPLACE
+                    type: string
+                    format: enum
+                phase:
+                    type: string
+                status:
+                    type: string
+                lastError:
+                    type: string
+                desiredVersion:
+                    type: string
+                taskId:
+                    type: string
+                firewallStatus:
+                    type: string
+                completedAt:
+                    type: string
+                    format: date-time
+                taskStatus:
+                    type: string
         NodeRelease:
             type: object
             properties:
@@ -12217,6 +12365,13 @@ components:
                     type: string
                     description: 新密码
             description: 凭验证码重置密码 - 请求
+        ResumeNodeOperationRequest:
+            type: object
+            properties:
+                nodeId:
+                    type: string
+                operationId:
+                    type: string
         RetryConfigPublishRequest:
             type: object
             properties:

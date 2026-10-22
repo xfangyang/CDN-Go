@@ -711,3 +711,620 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = UpdateNodeRequestValidationError{}
+
+// Validate checks the field values on NodeIPMapping with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *NodeIPMapping) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on NodeIPMapping with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in NodeIPMappingMultiError, or
+// nil if none found.
+func (m *NodeIPMapping) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *NodeIPMapping) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for OldNodeIpId
+
+	// no validation rules for NewNodeIpId
+
+	if len(errors) > 0 {
+		return NodeIPMappingMultiError(errors)
+	}
+
+	return nil
+}
+
+// NodeIPMappingMultiError is an error wrapping multiple validation errors
+// returned by NodeIPMapping.ValidateAll() if the designated constraints
+// aren't met.
+type NodeIPMappingMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m NodeIPMappingMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m NodeIPMappingMultiError) AllErrors() []error { return m }
+
+// NodeIPMappingValidationError is the validation error returned by
+// NodeIPMapping.Validate if the designated constraints aren't met.
+type NodeIPMappingValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e NodeIPMappingValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e NodeIPMappingValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e NodeIPMappingValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e NodeIPMappingValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e NodeIPMappingValidationError) ErrorName() string { return "NodeIPMappingValidationError" }
+
+// Error satisfies the builtin error interface
+func (e NodeIPMappingValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sNodeIPMapping.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = NodeIPMappingValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = NodeIPMappingValidationError{}
+
+// Validate checks the field values on ActionNodeRequest with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// first error encountered is returned, or nil if there are no violations.
+func (m *ActionNodeRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on ActionNodeRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// ActionNodeRequestMultiError, or nil if none found.
+func (m *ActionNodeRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *ActionNodeRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Id
+
+	// no validation rules for Revision
+
+	// no validation rules for Action
+
+	// no validation rules for AreaId
+
+	// no validation rules for Type
+
+	// no validation rules for OldNodeId
+
+	// no validation rules for OldRevision
+
+	for idx, item := range m.GetIpMappings() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, ActionNodeRequestValidationError{
+						field:  fmt.Sprintf("IpMappings[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, ActionNodeRequestValidationError{
+						field:  fmt.Sprintf("IpMappings[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return ActionNodeRequestValidationError{
+					field:  fmt.Sprintf("IpMappings[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	if len(errors) > 0 {
+		return ActionNodeRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// ActionNodeRequestMultiError is an error wrapping multiple validation errors
+// returned by ActionNodeRequest.ValidateAll() if the designated constraints
+// aren't met.
+type ActionNodeRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m ActionNodeRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m ActionNodeRequestMultiError) AllErrors() []error { return m }
+
+// ActionNodeRequestValidationError is the validation error returned by
+// ActionNodeRequest.Validate if the designated constraints aren't met.
+type ActionNodeRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e ActionNodeRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e ActionNodeRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e ActionNodeRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e ActionNodeRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e ActionNodeRequestValidationError) ErrorName() string {
+	return "ActionNodeRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e ActionNodeRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sActionNodeRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = ActionNodeRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = ActionNodeRequestValidationError{}
+
+// Validate checks the field values on GetNodeOperationRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *GetNodeOperationRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on GetNodeOperationRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// GetNodeOperationRequestMultiError, or nil if none found.
+func (m *GetNodeOperationRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *GetNodeOperationRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for NodeId
+
+	if len(errors) > 0 {
+		return GetNodeOperationRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// GetNodeOperationRequestMultiError is an error wrapping multiple validation
+// errors returned by GetNodeOperationRequest.ValidateAll() if the designated
+// constraints aren't met.
+type GetNodeOperationRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m GetNodeOperationRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m GetNodeOperationRequestMultiError) AllErrors() []error { return m }
+
+// GetNodeOperationRequestValidationError is the validation error returned by
+// GetNodeOperationRequest.Validate if the designated constraints aren't met.
+type GetNodeOperationRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e GetNodeOperationRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e GetNodeOperationRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e GetNodeOperationRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e GetNodeOperationRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e GetNodeOperationRequestValidationError) ErrorName() string {
+	return "GetNodeOperationRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e GetNodeOperationRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sGetNodeOperationRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = GetNodeOperationRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = GetNodeOperationRequestValidationError{}
+
+// Validate checks the field values on ResumeNodeOperationRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *ResumeNodeOperationRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on ResumeNodeOperationRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// ResumeNodeOperationRequestMultiError, or nil if none found.
+func (m *ResumeNodeOperationRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *ResumeNodeOperationRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for NodeId
+
+	// no validation rules for OperationId
+
+	if len(errors) > 0 {
+		return ResumeNodeOperationRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// ResumeNodeOperationRequestMultiError is an error wrapping multiple
+// validation errors returned by ResumeNodeOperationRequest.ValidateAll() if
+// the designated constraints aren't met.
+type ResumeNodeOperationRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m ResumeNodeOperationRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m ResumeNodeOperationRequestMultiError) AllErrors() []error { return m }
+
+// ResumeNodeOperationRequestValidationError is the validation error returned
+// by ResumeNodeOperationRequest.Validate if the designated constraints aren't met.
+type ResumeNodeOperationRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e ResumeNodeOperationRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e ResumeNodeOperationRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e ResumeNodeOperationRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e ResumeNodeOperationRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e ResumeNodeOperationRequestValidationError) ErrorName() string {
+	return "ResumeNodeOperationRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e ResumeNodeOperationRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sResumeNodeOperationRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = ResumeNodeOperationRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = ResumeNodeOperationRequestValidationError{}
+
+// Validate checks the field values on NodeLifecycleOperation with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *NodeLifecycleOperation) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on NodeLifecycleOperation with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// NodeLifecycleOperationMultiError, or nil if none found.
+func (m *NodeLifecycleOperation) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *NodeLifecycleOperation) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Id
+
+	// no validation rules for NodeId
+
+	// no validation rules for OldNodeId
+
+	// no validation rules for Action
+
+	// no validation rules for Phase
+
+	// no validation rules for Status
+
+	// no validation rules for LastError
+
+	// no validation rules for DesiredVersion
+
+	// no validation rules for TaskId
+
+	// no validation rules for FirewallStatus
+
+	if all {
+		switch v := interface{}(m.GetCompletedAt()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, NodeLifecycleOperationValidationError{
+					field:  "CompletedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, NodeLifecycleOperationValidationError{
+					field:  "CompletedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetCompletedAt()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return NodeLifecycleOperationValidationError{
+				field:  "CompletedAt",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	// no validation rules for TaskStatus
+
+	if len(errors) > 0 {
+		return NodeLifecycleOperationMultiError(errors)
+	}
+
+	return nil
+}
+
+// NodeLifecycleOperationMultiError is an error wrapping multiple validation
+// errors returned by NodeLifecycleOperation.ValidateAll() if the designated
+// constraints aren't met.
+type NodeLifecycleOperationMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m NodeLifecycleOperationMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m NodeLifecycleOperationMultiError) AllErrors() []error { return m }
+
+// NodeLifecycleOperationValidationError is the validation error returned by
+// NodeLifecycleOperation.Validate if the designated constraints aren't met.
+type NodeLifecycleOperationValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e NodeLifecycleOperationValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e NodeLifecycleOperationValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e NodeLifecycleOperationValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e NodeLifecycleOperationValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e NodeLifecycleOperationValidationError) ErrorName() string {
+	return "NodeLifecycleOperationValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e NodeLifecycleOperationValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sNodeLifecycleOperation.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = NodeLifecycleOperationValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = NodeLifecycleOperationValidationError{}

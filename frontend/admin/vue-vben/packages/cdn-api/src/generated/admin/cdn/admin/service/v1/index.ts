@@ -1143,6 +1143,15 @@ export type cdnservicev1_GetCustomerMessageRequest = {
 };
 
 export interface NodeService {
+  Action(
+    request: cdnservicev1_ActionNodeRequest,
+  ): Promise<cdnservicev1_NodeLifecycleOperation>;
+  GetOperation(
+    request: cdnservicev1_GetNodeOperationRequest,
+  ): Promise<cdnservicev1_NodeLifecycleOperation>;
+  Resume(
+    request: cdnservicev1_ResumeNodeOperationRequest,
+  ): Promise<cdnservicev1_NodeLifecycleOperation>;
   List(
     request: pagination_PagingRequest,
   ): Promise<cdnservicev1_ListNodesResponse>;
@@ -1167,6 +1176,47 @@ export function createNodeServiceClient(
   transport: ClientTransport,
 ): NodeService {
   return {
+    Action(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/nodes/${request.id}/actions`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'NodeService',
+        method: 'Action',
+      }) as Promise<cdnservicev1_NodeLifecycleOperation>;
+    },
+    GetOperation(request) {
+      if (request.nodeId === undefined || request.nodeId === null) {
+        throw new Error('missing required field request.node_id');
+      }
+      const path = `/api/admin/v1/nodes/${request.nodeId}/operation`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'NodeService',
+        method: 'GetOperation',
+      }) as Promise<cdnservicev1_NodeLifecycleOperation>;
+    },
+    Resume(request) {
+      if (request.nodeId === undefined || request.nodeId === null) {
+        throw new Error('missing required field request.node_id');
+      }
+      if (request.operationId === undefined || request.operationId === null) {
+        throw new Error('missing required field request.operation_id');
+      }
+      const path = `/api/admin/v1/nodes/${request.nodeId}/operation/${request.operationId}/resume`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["nodeId"];
+      delete bodyMap["operationId"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'NodeService',
+        method: 'Resume',
+      }) as Promise<cdnservicev1_NodeLifecycleOperation>;
+    },
     List(request) {
       const path = `/api/admin/v1/nodes`;
       const body = null;
@@ -1315,6 +1365,58 @@ export function createNodeServiceClient(
     },
   };
 }
+export type cdnservicev1_ActionNodeRequest = {
+  action: cdnservicev1_NodeAction | undefined;
+  areaId: string | undefined;
+  id: string | undefined;
+  ipMappings: cdnservicev1_NodeIPMapping[] | undefined;
+  oldNodeId: string | undefined;
+  oldRevision: string | undefined;
+  revision: string | undefined;
+  type: cdnservicev1_NodeType | undefined;
+};
+
+// R-NODE-02/03 and U-045: lifecycle actions are durable, not immediate DNS success.
+export type cdnservicev1_NodeAction =
+  | 'NODE_ACTION_DELETE'
+  | 'NODE_ACTION_DISABLE'
+  | 'NODE_ACTION_ENABLE'
+  | 'NODE_ACTION_INITIALIZE'
+  | 'NODE_ACTION_REPLACE'
+  | 'NODE_ACTION_UNSPECIFIED';
+export type cdnservicev1_NodeType =
+  | 'NODE_TYPE_L1'
+  | 'NODE_TYPE_L2'
+  | 'NODE_TYPE_UNSPECIFIED';
+export type cdnservicev1_NodeIPMapping = {
+  newNodeIpId: string | undefined;
+  oldNodeIpId: string | undefined;
+};
+
+export type cdnservicev1_NodeLifecycleOperation = {
+  action: cdnservicev1_NodeAction | undefined;
+  completedAt: undefined | wellKnownTimestamp;
+  desiredVersion: string | undefined;
+  firewallStatus: string | undefined;
+  id: string | undefined;
+  lastError: string | undefined;
+  nodeId: string | undefined;
+  oldNodeId: string | undefined;
+  phase: string | undefined;
+  status: string | undefined;
+  taskId: string | undefined;
+  taskStatus: string | undefined;
+};
+
+export type cdnservicev1_GetNodeOperationRequest = {
+  nodeId: string | undefined;
+};
+
+export type cdnservicev1_ResumeNodeOperationRequest = {
+  nodeId: string | undefined;
+  operationId: string | undefined;
+};
+
 export type cdnservicev1_ListNodesResponse = {
   items: cdnservicev1_Node[] | undefined;
   total: string | undefined;
@@ -1344,10 +1446,6 @@ export type cdnservicev1_Node = {
   updatedAt: undefined | wellKnownTimestamp;
 };
 
-export type cdnservicev1_NodeType =
-  | 'NODE_TYPE_L1'
-  | 'NODE_TYPE_L2'
-  | 'NODE_TYPE_UNSPECIFIED';
 export type cdnservicev1_NodeStatus =
   | 'NODE_STATUS_DELETING'
   | 'NODE_STATUS_DISABLED'

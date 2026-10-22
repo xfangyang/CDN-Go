@@ -3,6 +3,8 @@ package main
 import (
 	cdnConf "cdn-go/api/gen/go/cdn/conf/v1"
 	"cdn-go/pkg/diagnostics"
+	"cdn-go/pkg/esfirewall"
+	"cdn-go/pkg/esx"
 	"cdn-go/pkg/routepolicy"
 	"context"
 	"fmt"
@@ -231,12 +233,23 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		rollback()
 		return nil, nil, err
 	}
+	esClient, err := esx.FromEnvironment()
+	if err != nil {
+		rollback()
+		return nil, nil, err
+	}
+	cleanups = append(cleanups, func() { esClient.Close() })
+	nodeKeys := data.NewNodeESKeyRepo(nodeRepo, infra.secrets, esClient)
+	nodeService.Lifecycle = data.NewNodeLifecycleRepo(nodeRepo, nodeConfigs, systemRepo, nodeKeys)
+	nodeService.Firewall = data.NewNodeESFirewallRepo(nodeRepo, systemRepo, esfirewall.FromEnvironment())
+	nodeService.Lifecycle.Firewall = nodeService.Firewall
 	configPublishService := &service.ConfigPublishService{Repository: nodeConfigs}
 	agentService, err := configuredAgentService(ctx, infra, nodeRepo, systemRepo, nodeCatalog, nodeConfigs)
 	if err != nil {
 		rollback()
 		return nil, nil, err
 	}
+	agentService.ESKeys = nodeKeys
 	settingService := service.NewCDNSettingService(systemRepo)
 	portalRepo := &data.PortalRepo{System: systemRepo, License: licenseRepo, Version: version}
 	systemServices := server.SystemServices{

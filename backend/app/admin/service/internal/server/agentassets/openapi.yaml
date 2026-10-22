@@ -60,6 +60,24 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /agent/v1/es-credential:
+        post:
+            tags:
+                - AgentService
+            operationId: AgentService_ESCredential
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ESCredentialRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ESCredentialResponse'
     /agent/v1/heartbeat:
         post:
             tags:
@@ -173,6 +191,24 @@ components:
                     type: string
                 errorSummary:
                     type: string
+        ESCredentialRequest:
+            type: object
+            properties: {}
+        ESCredentialResponse:
+            type: object
+            properties:
+                url:
+                    type: string
+                caPem:
+                    type: string
+                    format: bytes
+                keyId:
+                    type: string
+                apiKey:
+                    type: string
+                generation:
+                    type: string
+            description: 'R-NODE-02/03: the caller can only read its own current key over authenticated TLS.'
         HeartbeatRequest:
             type: object
             properties:

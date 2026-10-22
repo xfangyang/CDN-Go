@@ -154,18 +154,20 @@ func (a *App) Run(ctx context.Context) (err error) {
 		return err
 	}
 	meter := &metering.Worker{Source: &metering.LocalSource{Directory: filepath.Join(a.Config.EdgeRoot, "run")}, Spool: spooled, Reporter: c, Now: time.Now, Report: a.report, Enabled: func() bool { return engine.Current() != 0 }}
-	done := make(chan error, 3)
+	done := make(chan error, 4)
 	go func() { done <- a.heartbeats(groupCtx, c, engine, edgeVersion) }()
 	go func() { done <- a.poll(groupCtx, c, store, engine) }()
 	go func() { done <- meter.Run(groupCtx) }()
+	go func() { done <- a.esCredentials(groupCtx, c, store) }()
 	err = <-done
 	cancel()
 	other := <-done
 	third := <-done
+	fourth := <-done
 	if ctx.Err() != nil {
 		return nil
 	}
-	return errors.Join(err, other, third)
+	return errors.Join(err, other, third, fourth)
 }
 func (a *App) heartbeats(ctx context.Context, c *client.Client, engine *apply.Engine, edgeVersion string) error {
 	sample := a.Sample

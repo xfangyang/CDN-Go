@@ -289,6 +289,27 @@ func (_u *NodeUpdate) AddRevision(v int64) *NodeUpdate {
 	return _u
 }
 
+// SetLifecycleOperationID sets the "lifecycle_operation_id" field.
+func (_u *NodeUpdate) SetLifecycleOperationID(v uint64) *NodeUpdate {
+	_u.mutation.ResetLifecycleOperationID()
+	_u.mutation.SetLifecycleOperationID(v)
+	return _u
+}
+
+// SetNillableLifecycleOperationID sets the "lifecycle_operation_id" field if the given value is not nil.
+func (_u *NodeUpdate) SetNillableLifecycleOperationID(v *uint64) *NodeUpdate {
+	if v != nil {
+		_u.SetLifecycleOperationID(*v)
+	}
+	return _u
+}
+
+// AddLifecycleOperationID adds value to the "lifecycle_operation_id" field.
+func (_u *NodeUpdate) AddLifecycleOperationID(v int64) *NodeUpdate {
+	_u.mutation.AddLifecycleOperationID(v)
+	return _u
+}
+
 // SetDeletedAt sets the "deleted_at" field.
 func (_u *NodeUpdate) SetDeletedAt(v time.Time) *NodeUpdate {
 	_u.mutation.SetDeletedAt(v)
@@ -472,6 +493,12 @@ func (_u *NodeUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.AddedRevision(); ok {
 		_spec.AddField(node.FieldRevision, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.LifecycleOperationID(); ok {
+		_spec.SetField(node.FieldLifecycleOperationID, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.AddedLifecycleOperationID(); ok {
+		_spec.AddField(node.FieldLifecycleOperationID, field.TypeUint64, value)
 	}
 	if value, ok := _u.mutation.DeletedAt(); ok {
 		_spec.SetField(node.FieldDeletedAt, field.TypeTime, value)
@@ -761,6 +788,27 @@ func (_u *NodeUpdateOne) AddRevision(v int64) *NodeUpdateOne {
 	return _u
 }
 
+// SetLifecycleOperationID sets the "lifecycle_operation_id" field.
+func (_u *NodeUpdateOne) SetLifecycleOperationID(v uint64) *NodeUpdateOne {
+	_u.mutation.ResetLifecycleOperationID()
+	_u.mutation.SetLifecycleOperationID(v)
+	return _u
+}
+
+// SetNillableLifecycleOperationID sets the "lifecycle_operation_id" field if the given value is not nil.
+func (_u *NodeUpdateOne) SetNillableLifecycleOperationID(v *uint64) *NodeUpdateOne {
+	if v != nil {
+		_u.SetLifecycleOperationID(*v)
+	}
+	return _u
+}
+
+// AddLifecycleOperationID adds value to the "lifecycle_operation_id" field.
+func (_u *NodeUpdateOne) AddLifecycleOperationID(v int64) *NodeUpdateOne {
+	_u.mutation.AddLifecycleOperationID(v)
+	return _u
+}
+
 // SetDeletedAt sets the "deleted_at" field.
 func (_u *NodeUpdateOne) SetDeletedAt(v time.Time) *NodeUpdateOne {
 	_u.mutation.SetDeletedAt(v)
@@ -974,6 +1022,12 @@ func (_u *NodeUpdateOne) sqlSave(ctx context.Context) (_node *Node, err error) {
 	}
 	if value, ok := _u.mutation.AddedRevision(); ok {
 		_spec.AddField(node.FieldRevision, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.LifecycleOperationID(); ok {
+		_spec.SetField(node.FieldLifecycleOperationID, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.AddedLifecycleOperationID(); ok {
+		_spec.AddField(node.FieldLifecycleOperationID, field.TypeUint64, value)
 	}
 	if value, ok := _u.mutation.DeletedAt(); ok {
 		_spec.SetField(node.FieldDeletedAt, field.TypeTime, value)

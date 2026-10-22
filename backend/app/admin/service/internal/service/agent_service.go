@@ -15,12 +15,16 @@ import (
 type AgentArtifacts interface {
 	OpenArtifact(context.Context, uint64, string, string) (*nodeartifacts.Download, error)
 }
+type AgentESKeys interface {
+	Credential(context.Context, uint64) (*pb.ESCredentialResponse, error)
+}
 type AgentService struct {
 	pb.UnimplementedAgentServiceServer
 	Registration   *biz.AgentRegistration
 	Heartbeats     *biz.AgentHeartbeat
 	UsageReports   *biz.Usage
 	Tasks          *biz.NodeTasks
+	ESKeys         AgentESKeys
 	Runtime        biz.AgentRuntimeRepository
 	Nonces         agentproto.NonceStore
 	Artifacts      AgentArtifacts
@@ -134,4 +138,15 @@ func (s *AgentService) ConfigResult(ctx context.Context, req *pb.ConfigResultReq
 		return nil, e
 	}
 	return &emptypb.Empty{}, nil
+}
+
+func (s *AgentService) ESCredential(ctx context.Context, _ *pb.ESCredentialRequest) (*pb.ESCredentialResponse, error) {
+	id, err := agentNode(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if s.ESKeys == nil {
+		return nil, biz.AgentError("UNAVAILABLE")
+	}
+	return s.ESKeys.Credential(ctx, id)
 }

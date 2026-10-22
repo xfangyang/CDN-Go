@@ -111,6 +111,15 @@ func editableNode(ctx context.Context, c *ent.Client, id uint64) (*ent.Node, err
 	if err == nil && row.Status == node.StatusDELETING {
 		return nil, biz.NodeError("DELETING")
 	}
+	if err == nil && row.LifecycleOperationID != 0 {
+		op, e := c.NodeLifecycleOperation.Get(ctx, row.LifecycleOperationID)
+		if e != nil {
+			return nil, e
+		}
+		if string(op.Status) != "DONE" {
+			return nil, biz.LifecycleError("BUSY")
+		}
+	}
 	return row, err
 }
 func mergeNodeFields(dst, src proto.Message, fields map[string]bool) {

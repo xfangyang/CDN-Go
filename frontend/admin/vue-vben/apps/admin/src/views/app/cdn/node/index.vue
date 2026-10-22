@@ -1,30 +1,38 @@
 <script setup lang="ts">
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { CdnNode } from '#/api';
+import type { CdnNode, CdnNodeAction } from '#/api';
 
 import { h, ref } from 'vue';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
 import { LucideFilePenLine } from '@vben/icons';
 
+import { notification } from 'ant-design-vue';
+
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
+  fetchCdnNode,
   fetchCdnNodes,
+  nodeActionName,
   nodeStatusColor,
   nodeStatusName,
   nodeStatusOptions,
   PaginationQuery,
+  useCdnNodeAction,
 } from '#/api';
 import { $t } from '#/locales';
 import { safeCdnRequestError } from '#/utils/request-error';
 
 import InstallDrawer from './install-drawer.vue';
 import IPsDrawer from './ips-drawer.vue';
+import LifecycleDrawer from './lifecycle-drawer.vue';
+import LifecycleProgress from './lifecycle-progress.vue';
 import NodeDrawer from './node-drawer.vue';
 import PublishStatus from './publish-status.vue';
 import TokenHistory from './token-history.vue';
 
 const error = ref('');
+const actionRequest = useCdnNodeAction();
 const gridOptions: VxeGridProps<CdnNode> = {
   height: 'auto',
   rowConfig: { keyField: 'id' },
@@ -76,7 +84,7 @@ const gridOptions: VxeGridProps<CdnNode> = {
       field: 'action',
       title: $t('cdn.actions'),
       fixed: 'right',
-      width: 290,
+      width: 530,
       slots: { default: 'action' },
     },
   ],
@@ -114,6 +122,46 @@ const [Publication, publication] = useVbenDrawer({
   connectedComponent: PublishStatus,
 });
 const [History, history] = useVbenDrawer({ connectedComponent: TokenHistory });
+const [Lifecycle, lifecycle] = useVbenDrawer({
+  connectedComponent: LifecycleDrawer,
+});
+const [Progress, progress] = useVbenDrawer({
+  connectedComponent: LifecycleProgress,
+  onOpenChange(open) {
+    if (!open) void grid.reload();
+  },
+});
+function showProgress(nodeId: string, expectedOperationId?: string) {
+  progress.setData({ nodeId, expectedOperationId });
+  progress.open();
+}
+function openAction(row: CdnNode, action: CdnNodeAction) {
+  lifecycle.setData({ row, action });
+  lifecycle.open();
+}
+async function runAction(row: CdnNode, action: CdnNodeAction) {
+  error.value = '';
+  try {
+    const current = await fetchCdnNode(row.id ?? '');
+    const operation = await actionRequest.mutateAsync({
+      id: current.id,
+      revision: current.revision,
+      action,
+      areaId: undefined,
+      type: undefined,
+      oldNodeId: undefined,
+      oldRevision: undefined,
+      ipMappings: [],
+    });
+    notification.success({ message: $t('lifecycle.queued') });
+    showProgress(current.id ?? '', operation.id);
+    await grid.reload();
+  } catch (error_) {
+    console.error(safeCdnRequestError(error_));
+    error.value = $t('lifecycle.submitFailed');
+  }
+}
+
 function edit(row: CdnNode) {
   editDrawer.setData({ row });
   editDrawer.open();
@@ -125,11 +173,6 @@ function editIPs(row: CdnNode) {
 </script>
 <template>
   <Page auto-content-height>
-    <a-alert
-      type="info"
-      :message="$t('nodes.lifecycleUnavailable')"
-      data-testid="node-actions-unavailable"
-    />
     <a-alert
       v-if="error"
       type="error"
@@ -176,6 +219,74 @@ function editIPs(row: CdnNode) {
       <template #action="{ row }">
         <a-button
           type="link"
+          data-testid="node-operation"
+          @click="showProgress(row.id)"
+        >
+          {{ $t('lifecycle.progress') }}
+        </a-button>
+        <a-button
+          v-if="row.status === 'NODE_STATUS_PENDING_INIT'"
+          v-access:code="['cdn:node:manage']"
+          type="link"
+          data-testid="node-initialize"
+          @click="openAction(row, 'NODE_ACTION_INITIALIZE')"
+        >
+          {{ $t('lifecycle.actionINITIALIZE') }}
+        </a-button>
+        <a-button
+          v-if="row.status === 'NODE_STATUS_PENDING_INIT'"
+          v-access:code="['cdn:node:manage']"
+          type="link"
+          data-testid="node-replace"
+          @click="openAction(row, 'NODE_ACTION_REPLACE')"
+        >
+          {{ $t('lifecycle.actionREPLACE') }}
+        </a-button>
+        <a-popconfirm
+          v-if="row.status === 'NODE_STATUS_DISABLED'"
+          :title="$t('lifecycle.confirmENABLE')"
+          @confirm="runAction(row, 'NODE_ACTION_ENABLE')"
+        >
+          <a-button
+            v-access:code="['cdn:node:manage']"
+            type="link"
+            :loading="actionRequest.isPending.value"
+            data-testid="node-enable"
+          >
+            {{ nodeActionName('NODE_ACTION_ENABLE') }}
+          </a-button>
+        </a-popconfirm>
+        <a-popconfirm
+          v-if="row.status === 'NODE_STATUS_ENABLED'"
+          :title="$t('lifecycle.confirmDISABLE')"
+          @confirm="runAction(row, 'NODE_ACTION_DISABLE')"
+        >
+          <a-button
+            v-access:code="['cdn:node:manage']"
+            type="link"
+            :loading="actionRequest.isPending.value"
+            data-testid="node-disable"
+          >
+            {{ nodeActionName('NODE_ACTION_DISABLE') }}
+          </a-button>
+        </a-popconfirm>
+        <a-popconfirm
+          v-if="row.status !== 'NODE_STATUS_DELETING'"
+          :title="$t('lifecycle.confirmDELETE')"
+          @confirm="runAction(row, 'NODE_ACTION_DELETE')"
+        >
+          <a-button
+            v-access:code="['cdn:node:manage']"
+            type="link"
+            danger
+            :loading="actionRequest.isPending.value"
+            data-testid="node-delete"
+          >
+            {{ nodeActionName('NODE_ACTION_DELETE') }}
+          </a-button>
+        </a-popconfirm>
+        <a-button
+          type="link"
           :data-testid="`node-publication-${row.id}`"
           @click="
             publication.setData({ nodeId: row.id });
@@ -209,5 +320,7 @@ function editIPs(row: CdnNode) {
     <IPs />
     <History />
     <Publication />
+    <Lifecycle @submitted="showProgress" />
+    <Progress />
   </Page>
 </template>

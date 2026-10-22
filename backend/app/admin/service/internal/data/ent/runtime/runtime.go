@@ -40,7 +40,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/node"
 	"cdn-go/app/admin/service/internal/data/ent/nodeagent"
 	"cdn-go/app/admin/service/internal/data/ent/nodeconfigversion"
+	"cdn-go/app/admin/service/internal/data/ent/nodeeskey"
 	"cdn-go/app/admin/service/internal/data/ent/nodeip"
+	"cdn-go/app/admin/service/internal/data/ent/nodelifecycleoperation"
 	"cdn-go/app/admin/service/internal/data/ent/nodetask"
 	"cdn-go/app/admin/service/internal/data/ent/notificationchannel"
 	"cdn-go/app/admin/service/internal/data/ent/notificationdelivery"
@@ -1271,6 +1273,10 @@ func init() {
 	nodeDescRevision := nodeFields[12].Descriptor()
 	// node.DefaultRevision holds the default value on creation for the revision field.
 	node.DefaultRevision = nodeDescRevision.Default.(uint64)
+	// nodeDescLifecycleOperationID is the schema descriptor for lifecycle_operation_id field.
+	nodeDescLifecycleOperationID := nodeFields[13].Descriptor()
+	// node.DefaultLifecycleOperationID holds the default value on creation for the lifecycle_operation_id field.
+	node.DefaultLifecycleOperationID = nodeDescLifecycleOperationID.Default.(uint64)
 	// nodeDescID is the schema descriptor for id field.
 	nodeDescID := nodeMixinFields0[0].Descriptor()
 	// node.IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -1393,6 +1399,43 @@ func init() {
 	nodeconfigversionDescID := nodeconfigversionMixinFields0[0].Descriptor()
 	// nodeconfigversion.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	nodeconfigversion.IDValidator = nodeconfigversionDescID.Validators[0].(func(uint64) error)
+	nodeeskeyMixin := schema.NodeESKey{}.Mixin()
+	nodeeskeyMixinFields0 := nodeeskeyMixin[0].Fields()
+	_ = nodeeskeyMixinFields0
+	nodeeskeyMixinFields1 := nodeeskeyMixin[1].Fields()
+	_ = nodeeskeyMixinFields1
+	nodeeskeyFields := schema.NodeESKey{}.Fields()
+	_ = nodeeskeyFields
+	// nodeeskeyDescCreatedAt is the schema descriptor for created_at field.
+	nodeeskeyDescCreatedAt := nodeeskeyMixinFields1[0].Descriptor()
+	// nodeeskey.DefaultCreatedAt holds the default value on creation for the created_at field.
+	nodeeskey.DefaultCreatedAt = nodeeskeyDescCreatedAt.Default.(func() time.Time)
+	// nodeeskeyDescUpdatedAt is the schema descriptor for updated_at field.
+	nodeeskeyDescUpdatedAt := nodeeskeyMixinFields1[1].Descriptor()
+	// nodeeskey.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	nodeeskey.DefaultUpdatedAt = nodeeskeyDescUpdatedAt.Default.(func() time.Time)
+	// nodeeskey.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	nodeeskey.UpdateDefaultUpdatedAt = nodeeskeyDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// nodeeskeyDescNodeID is the schema descriptor for node_id field.
+	nodeeskeyDescNodeID := nodeeskeyFields[0].Descriptor()
+	// nodeeskey.NodeIDValidator is a validator for the "node_id" field. It is called by the builders before save.
+	nodeeskey.NodeIDValidator = nodeeskeyDescNodeID.Validators[0].(func(uint64) error)
+	// nodeeskeyDescOperationID is the schema descriptor for operation_id field.
+	nodeeskeyDescOperationID := nodeeskeyFields[1].Descriptor()
+	// nodeeskey.OperationIDValidator is a validator for the "operation_id" field. It is called by the builders before save.
+	nodeeskey.OperationIDValidator = nodeeskeyDescOperationID.Validators[0].(func(uint64) error)
+	// nodeeskeyDescGeneration is the schema descriptor for generation field.
+	nodeeskeyDescGeneration := nodeeskeyFields[2].Descriptor()
+	// nodeeskey.GenerationValidator is a validator for the "generation" field. It is called by the builders before save.
+	nodeeskey.GenerationValidator = nodeeskeyDescGeneration.Validators[0].(func(uint64) error)
+	// nodeeskeyDescStableName is the schema descriptor for stable_name field.
+	nodeeskeyDescStableName := nodeeskeyFields[3].Descriptor()
+	// nodeeskey.StableNameValidator is a validator for the "stable_name" field. It is called by the builders before save.
+	nodeeskey.StableNameValidator = nodeeskeyDescStableName.Validators[0].(func(string) error)
+	// nodeeskeyDescID is the schema descriptor for id field.
+	nodeeskeyDescID := nodeeskeyMixinFields0[0].Descriptor()
+	// nodeeskey.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	nodeeskey.IDValidator = nodeeskeyDescID.Validators[0].(func(uint64) error)
 	nodeipMixin := schema.NodeIP{}.Mixin()
 	nodeipMixinFields0 := nodeipMixin[0].Fields()
 	_ = nodeipMixinFields0
@@ -1452,6 +1495,75 @@ func init() {
 	nodeipDescID := nodeipMixinFields0[0].Descriptor()
 	// nodeip.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	nodeip.IDValidator = nodeipDescID.Validators[0].(func(uint64) error)
+	nodelifecycleoperationMixin := schema.NodeLifecycleOperation{}.Mixin()
+	nodelifecycleoperationMixinFields0 := nodelifecycleoperationMixin[0].Fields()
+	_ = nodelifecycleoperationMixinFields0
+	nodelifecycleoperationMixinFields1 := nodelifecycleoperationMixin[1].Fields()
+	_ = nodelifecycleoperationMixinFields1
+	nodelifecycleoperationFields := schema.NodeLifecycleOperation{}.Fields()
+	_ = nodelifecycleoperationFields
+	// nodelifecycleoperationDescCreatedAt is the schema descriptor for created_at field.
+	nodelifecycleoperationDescCreatedAt := nodelifecycleoperationMixinFields1[0].Descriptor()
+	// nodelifecycleoperation.DefaultCreatedAt holds the default value on creation for the created_at field.
+	nodelifecycleoperation.DefaultCreatedAt = nodelifecycleoperationDescCreatedAt.Default.(func() time.Time)
+	// nodelifecycleoperationDescUpdatedAt is the schema descriptor for updated_at field.
+	nodelifecycleoperationDescUpdatedAt := nodelifecycleoperationMixinFields1[1].Descriptor()
+	// nodelifecycleoperation.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	nodelifecycleoperation.DefaultUpdatedAt = nodelifecycleoperationDescUpdatedAt.Default.(func() time.Time)
+	// nodelifecycleoperation.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	nodelifecycleoperation.UpdateDefaultUpdatedAt = nodelifecycleoperationDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// nodelifecycleoperationDescNodeID is the schema descriptor for node_id field.
+	nodelifecycleoperationDescNodeID := nodelifecycleoperationFields[0].Descriptor()
+	// nodelifecycleoperation.NodeIDValidator is a validator for the "node_id" field. It is called by the builders before save.
+	nodelifecycleoperation.NodeIDValidator = nodelifecycleoperationDescNodeID.Validators[0].(func(uint64) error)
+	// nodelifecycleoperationDescSourceNodeID is the schema descriptor for source_node_id field.
+	nodelifecycleoperationDescSourceNodeID := nodelifecycleoperationFields[1].Descriptor()
+	// nodelifecycleoperation.DefaultSourceNodeID holds the default value on creation for the source_node_id field.
+	nodelifecycleoperation.DefaultSourceNodeID = nodelifecycleoperationDescSourceNodeID.Default.(uint64)
+	// nodelifecycleoperationDescStage is the schema descriptor for stage field.
+	nodelifecycleoperationDescStage := nodelifecycleoperationFields[3].Descriptor()
+	// nodelifecycleoperation.StageValidator is a validator for the "stage" field. It is called by the builders before save.
+	nodelifecycleoperation.StageValidator = nodelifecycleoperationDescStage.Validators[0].(func(string) error)
+	// nodelifecycleoperationDescRevision is the schema descriptor for revision field.
+	nodelifecycleoperationDescRevision := nodelifecycleoperationFields[5].Descriptor()
+	// nodelifecycleoperation.DefaultRevision holds the default value on creation for the revision field.
+	nodelifecycleoperation.DefaultRevision = nodelifecycleoperationDescRevision.Default.(uint64)
+	// nodelifecycleoperationDescRequestRevision is the schema descriptor for request_revision field.
+	nodelifecycleoperationDescRequestRevision := nodelifecycleoperationFields[6].Descriptor()
+	// nodelifecycleoperation.RequestRevisionValidator is a validator for the "request_revision" field. It is called by the builders before save.
+	nodelifecycleoperation.RequestRevisionValidator = nodelifecycleoperationDescRequestRevision.Validators[0].(func(uint64) error)
+	// nodelifecycleoperationDescSourceRevision is the schema descriptor for source_revision field.
+	nodelifecycleoperationDescSourceRevision := nodelifecycleoperationFields[7].Descriptor()
+	// nodelifecycleoperation.DefaultSourceRevision holds the default value on creation for the source_revision field.
+	nodelifecycleoperation.DefaultSourceRevision = nodelifecycleoperationDescSourceRevision.Default.(uint64)
+	// nodelifecycleoperationDescAreaID is the schema descriptor for area_id field.
+	nodelifecycleoperationDescAreaID := nodelifecycleoperationFields[8].Descriptor()
+	// nodelifecycleoperation.DefaultAreaID holds the default value on creation for the area_id field.
+	nodelifecycleoperation.DefaultAreaID = nodelifecycleoperationDescAreaID.Default.(uint64)
+	// nodelifecycleoperationDescNodeType is the schema descriptor for node_type field.
+	nodelifecycleoperationDescNodeType := nodelifecycleoperationFields[9].Descriptor()
+	// nodelifecycleoperation.DefaultNodeType holds the default value on creation for the node_type field.
+	nodelifecycleoperation.DefaultNodeType = nodelifecycleoperationDescNodeType.Default.(string)
+	// nodelifecycleoperationDescConfigGeneration is the schema descriptor for config_generation field.
+	nodelifecycleoperationDescConfigGeneration := nodelifecycleoperationFields[12].Descriptor()
+	// nodelifecycleoperation.DefaultConfigGeneration holds the default value on creation for the config_generation field.
+	nodelifecycleoperation.DefaultConfigGeneration = nodelifecycleoperationDescConfigGeneration.Default.(uint64)
+	// nodelifecycleoperationDescConfigVersion is the schema descriptor for config_version field.
+	nodelifecycleoperationDescConfigVersion := nodelifecycleoperationFields[13].Descriptor()
+	// nodelifecycleoperation.DefaultConfigVersion holds the default value on creation for the config_version field.
+	nodelifecycleoperation.DefaultConfigVersion = nodelifecycleoperationDescConfigVersion.Default.(uint64)
+	// nodelifecycleoperationDescTaskID is the schema descriptor for task_id field.
+	nodelifecycleoperationDescTaskID := nodelifecycleoperationFields[14].Descriptor()
+	// nodelifecycleoperation.DefaultTaskID holds the default value on creation for the task_id field.
+	nodelifecycleoperation.DefaultTaskID = nodelifecycleoperationDescTaskID.Default.(uint64)
+	// nodelifecycleoperationDescLastError is the schema descriptor for last_error field.
+	nodelifecycleoperationDescLastError := nodelifecycleoperationFields[15].Descriptor()
+	// nodelifecycleoperation.DefaultLastError holds the default value on creation for the last_error field.
+	nodelifecycleoperation.DefaultLastError = nodelifecycleoperationDescLastError.Default.(string)
+	// nodelifecycleoperationDescID is the schema descriptor for id field.
+	nodelifecycleoperationDescID := nodelifecycleoperationMixinFields0[0].Descriptor()
+	// nodelifecycleoperation.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	nodelifecycleoperation.IDValidator = nodelifecycleoperationDescID.Validators[0].(func(uint64) error)
 	nodetaskMixin := schema.NodeTask{}.Mixin()
 	nodetaskMixinFields0 := nodetaskMixin[0].Fields()
 	_ = nodetaskMixinFields0

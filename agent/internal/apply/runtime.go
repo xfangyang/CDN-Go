@@ -181,6 +181,11 @@ func (o OpenResty) Reload(ctx context.Context) error {
 			}
 		}
 	}
+	// A hard process/container stop leaves filesystem Unix socket names behind.
+	// Never unlink these while a verified master is running (the branch above).
+	if err = o.cleanStaleMeteringSockets(ctx); err != nil {
+		return err
+	}
 	// The initial fixture bootstrap runs before the M3-10 systemd units are delivered.
 	// Subsequent reloads signal only the master whose executable and prefix are verified.
 	if err = command(ctx, o.Binary, "-p", o.EdgeRoot+"/", "-c", "conf/nginx.conf"); err != nil {

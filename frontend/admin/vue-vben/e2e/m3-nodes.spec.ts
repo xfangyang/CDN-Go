@@ -84,7 +84,7 @@ test('M3-01 node edit and additional IPv4 use bigint strings and explicit FieldM
 }) => {
   const session = await login(page, 'admin', 'admin');
   await page.goto('/admin/#/cdn/nodes');
-  await expect(page.getByTestId('node-actions-unavailable')).toBeVisible();
+  await expect(page.getByTestId('node-initialize').first()).toBeVisible();
   const nodeDetail = page.waitForResponse(
     (r) =>
       new URL(r.url()).pathname === `/api/admin/v1/nodes/${nodeId}` &&

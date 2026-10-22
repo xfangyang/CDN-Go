@@ -24,6 +24,7 @@ const _ = http.SupportPackageIsVersion1
 const OperationAgentServiceArtifact = "/cdn.agent.service.v1.AgentService/Artifact"
 const OperationAgentServiceConfig = "/cdn.agent.service.v1.AgentService/Config"
 const OperationAgentServiceConfigResult = "/cdn.agent.service.v1.AgentService/ConfigResult"
+const OperationAgentServiceESCredential = "/cdn.agent.service.v1.AgentService/ESCredential"
 const OperationAgentServiceHeartbeat = "/cdn.agent.service.v1.AgentService/Heartbeat"
 const OperationAgentServicePollTasks = "/cdn.agent.service.v1.AgentService/PollTasks"
 const OperationAgentServiceRegister = "/cdn.agent.service.v1.AgentService/Register"
@@ -35,6 +36,7 @@ type AgentServiceHTTPServer interface {
 	// Config The handler streams raw octets with Range support, never a JSON/base64 envelope.
 	Config(context.Context, *ConfigRequest) (*httpbody.HttpBody, error)
 	ConfigResult(context.Context, *ConfigResultRequest) (*emptypb.Empty, error)
+	ESCredential(context.Context, *ESCredentialRequest) (*ESCredentialResponse, error)
 	Heartbeat(context.Context, *HeartbeatRequest) (*HeartbeatResponse, error)
 	PollTasks(context.Context, *PollTasksRequest) (*PollTasksResponse, error)
 	Register(context.Context, *RegisterRequest) (*RegisterResponse, error)
@@ -44,6 +46,7 @@ type AgentServiceHTTPServer interface {
 
 func RegisterAgentServiceHTTPServer(s *http.Server, srv AgentServiceHTTPServer) {
 	r := s.Route("/")
+	r.POST("/agent/v1/es-credential", _AgentService_ESCredential0_HTTP_Handler(srv))
 	r.POST("/agent/v1/register", _AgentService_Register0_HTTP_Handler(srv))
 	r.POST("/agent/v1/heartbeat", _AgentService_Heartbeat0_HTTP_Handler(srv))
 	r.POST("/agent/v1/usage", _AgentService_Usage0_HTTP_Handler(srv))
@@ -52,6 +55,28 @@ func RegisterAgentServiceHTTPServer(s *http.Server, srv AgentServiceHTTPServer) 
 	r.GET("/agent/v1/configs/{version}", _AgentService_Config0_HTTP_Handler(srv))
 	r.POST("/agent/v1/configs/{version}/result", _AgentService_ConfigResult0_HTTP_Handler(srv))
 	r.GET("/agent/v1/artifacts/{name}", _AgentService_Artifact0_HTTP_Handler(srv))
+}
+
+func _AgentService_ESCredential0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ESCredentialRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationAgentServiceESCredential)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ESCredential(ctx, req.(*ESCredentialRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ESCredentialResponse)
+		return ctx.Result(200, reply)
+	}
 }
 
 func _AgentService_Register0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
@@ -238,6 +263,7 @@ type AgentServiceHTTPClient interface {
 	// Config The handler streams raw octets with Range support, never a JSON/base64 envelope.
 	Config(ctx context.Context, req *ConfigRequest, opts ...http.CallOption) (rsp *httpbody.HttpBody, err error)
 	ConfigResult(ctx context.Context, req *ConfigResultRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
+	ESCredential(ctx context.Context, req *ESCredentialRequest, opts ...http.CallOption) (rsp *ESCredentialResponse, err error)
 	Heartbeat(ctx context.Context, req *HeartbeatRequest, opts ...http.CallOption) (rsp *HeartbeatResponse, err error)
 	PollTasks(ctx context.Context, req *PollTasksRequest, opts ...http.CallOption) (rsp *PollTasksResponse, err error)
 	Register(ctx context.Context, req *RegisterRequest, opts ...http.CallOption) (rsp *RegisterResponse, err error)
@@ -285,6 +311,19 @@ func (c *AgentServiceHTTPClientImpl) ConfigResult(ctx context.Context, in *Confi
 	pattern := "/agent/v1/configs/{version}/result"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationAgentServiceConfigResult))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *AgentServiceHTTPClientImpl) ESCredential(ctx context.Context, in *ESCredentialRequest, opts ...http.CallOption) (*ESCredentialResponse, error) {
+	var out ESCredentialResponse
+	pattern := "/agent/v1/es-credential"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationAgentServiceESCredential))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {

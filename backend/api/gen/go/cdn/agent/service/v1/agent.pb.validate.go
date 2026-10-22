@@ -1944,3 +1944,217 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = ConfigResultRequestValidationError{}
+
+// Validate checks the field values on ESCredentialRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *ESCredentialRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on ESCredentialRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// ESCredentialRequestMultiError, or nil if none found.
+func (m *ESCredentialRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *ESCredentialRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if len(errors) > 0 {
+		return ESCredentialRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// ESCredentialRequestMultiError is an error wrapping multiple validation
+// errors returned by ESCredentialRequest.ValidateAll() if the designated
+// constraints aren't met.
+type ESCredentialRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m ESCredentialRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m ESCredentialRequestMultiError) AllErrors() []error { return m }
+
+// ESCredentialRequestValidationError is the validation error returned by
+// ESCredentialRequest.Validate if the designated constraints aren't met.
+type ESCredentialRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e ESCredentialRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e ESCredentialRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e ESCredentialRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e ESCredentialRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e ESCredentialRequestValidationError) ErrorName() string {
+	return "ESCredentialRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e ESCredentialRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sESCredentialRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = ESCredentialRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = ESCredentialRequestValidationError{}
+
+// Validate checks the field values on ESCredentialResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *ESCredentialResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on ESCredentialResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// ESCredentialResponseMultiError, or nil if none found.
+func (m *ESCredentialResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *ESCredentialResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Url
+
+	// no validation rules for CaPem
+
+	// no validation rules for KeyId
+
+	// no validation rules for ApiKey
+
+	// no validation rules for Generation
+
+	if len(errors) > 0 {
+		return ESCredentialResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// ESCredentialResponseMultiError is an error wrapping multiple validation
+// errors returned by ESCredentialResponse.ValidateAll() if the designated
+// constraints aren't met.
+type ESCredentialResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m ESCredentialResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m ESCredentialResponseMultiError) AllErrors() []error { return m }
+
+// ESCredentialResponseValidationError is the validation error returned by
+// ESCredentialResponse.Validate if the designated constraints aren't met.
+type ESCredentialResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e ESCredentialResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e ESCredentialResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e ESCredentialResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e ESCredentialResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e ESCredentialResponseValidationError) ErrorName() string {
+	return "ESCredentialResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e ESCredentialResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sESCredentialResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = ESCredentialResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = ESCredentialResponseValidationError{}

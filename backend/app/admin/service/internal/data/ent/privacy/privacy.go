@@ -975,6 +975,30 @@ func (f NodeConfigVersionMutationRuleFunc) EvalMutation(ctx context.Context, m e
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.NodeConfigVersionMutation", m)
 }
 
+// The NodeESKeyQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type NodeESKeyQueryRuleFunc func(context.Context, *ent.NodeESKeyQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f NodeESKeyQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.NodeESKeyQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.NodeESKeyQuery", q)
+}
+
+// The NodeESKeyMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type NodeESKeyMutationRuleFunc func(context.Context, *ent.NodeESKeyMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f NodeESKeyMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.NodeESKeyMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.NodeESKeyMutation", m)
+}
+
 // The NodeIPQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type NodeIPQueryRuleFunc func(context.Context, *ent.NodeIPQuery) error
@@ -997,6 +1021,30 @@ func (f NodeIPMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation
 		return f(ctx, m)
 	}
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.NodeIPMutation", m)
+}
+
+// The NodeLifecycleOperationQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type NodeLifecycleOperationQueryRuleFunc func(context.Context, *ent.NodeLifecycleOperationQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f NodeLifecycleOperationQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.NodeLifecycleOperationQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.NodeLifecycleOperationQuery", q)
+}
+
+// The NodeLifecycleOperationMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type NodeLifecycleOperationMutationRuleFunc func(context.Context, *ent.NodeLifecycleOperationMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f NodeLifecycleOperationMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.NodeLifecycleOperationMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.NodeLifecycleOperationMutation", m)
 }
 
 // The NodeTaskQueryRuleFunc type is an adapter to allow the use of ordinary
@@ -1994,7 +2042,11 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.NodeConfigVersionQuery:
 		return q.Filter(), nil
+	case *ent.NodeESKeyQuery:
+		return q.Filter(), nil
 	case *ent.NodeIPQuery:
+		return q.Filter(), nil
+	case *ent.NodeLifecycleOperationQuery:
 		return q.Filter(), nil
 	case *ent.NodeTaskQuery:
 		return q.Filter(), nil
@@ -2149,7 +2201,11 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 		return m.Filter(), nil
 	case *ent.NodeConfigVersionMutation:
 		return m.Filter(), nil
+	case *ent.NodeESKeyMutation:
+		return m.Filter(), nil
 	case *ent.NodeIPMutation:
+		return m.Filter(), nil
+	case *ent.NodeLifecycleOperationMutation:
 		return m.Filter(), nil
 	case *ent.NodeTaskMutation:
 		return m.Filter(), nil

@@ -10,7 +10,7 @@ const TaskLease = time.Minute
 // NodeTaskOutboxType is claimed only by the authenticated owning Agent. / 不由主控 worker 执行。
 const NodeTaskOutboxType = "NODE_TASK"
 
-var TaskTypes = []string{"MAIL", "CDN_NOTIFICATION", "INTERNAL_FANOUT", "LEGACY_NOTIFICATION", ConfigBuildTask, TelemetryTask}
+var TaskTypes = []string{"MAIL", "CDN_NOTIFICATION", "INTERNAL_FANOUT", "LEGACY_NOTIFICATION", ConfigBuildTask, TelemetryTask, NodeLifecycleTask, ESFirewallTask}
 
 type TaskOptions struct {
 	Name, ResourceType, ResourceID string
@@ -40,3 +40,11 @@ type TaskExecutionError struct{ Cause error }
 
 func (*TaskExecutionError) Error() string   { return "TASK_EXECUTION_FAILED: persistent retry scheduled" }
 func (e *TaskExecutionError) Unwrap() error { return e.Cause }
+
+// TaskDeferred is a known dependency wait, not a failed attempt.
+type TaskDeferred struct {
+	Reason string
+	Delay  time.Duration
+}
+
+func (e *TaskDeferred) Error() string { return e.Reason }

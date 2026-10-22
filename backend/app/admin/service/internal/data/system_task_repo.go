@@ -4,7 +4,6 @@ import (
 	pb "cdn-go/api/gen/go/cdn/service/v1"
 	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data/ent"
-	"cdn-go/app/admin/service/internal/data/ent/node"
 	"cdn-go/app/admin/service/internal/data/ent/nodeagent"
 	"cdn-go/app/admin/service/internal/data/ent/nodetask"
 	"cdn-go/app/admin/service/internal/data/ent/outbox"
@@ -80,7 +79,7 @@ func (r *SystemRepo) claimTask(ctx context.Context, now time.Time, kinds []strin
 				}
 				return e
 			}
-			enabled, e := tx.Node.Query().Where(node.IDEQ(nodeID), node.DeletedAtIsNil(), node.StatusEQ(node.StatusENABLED)).Exist(ctx)
+			enabled, e := nodeAllowsTasks(ctx, tx.Client(), nodeID)
 			if e != nil {
 				return e
 			}
@@ -254,6 +253,18 @@ func (r *SystemRepo) finishTaskTx(ctx context.Context, tx *ent.Tx, job *biz.Task
 	if cancelReason != "" {
 		return finishTaskState(ctx, tx, row, now, "CANCELLED", cancelReason)
 	}
+	var deferred *biz.TaskDeferred
+	if row.Type == biz.NodeLifecycleTask && errors.As(runErr, &deferred) {
+		// U-021 dependency waits do not create failures or reset a prior real failure deadline.
+		if row.FirstFailedAt != nil && taskRetryExpired(now, row.FirstFailedAt, meta) {
+			return r.failTaskTx(ctx, tx, row, meta, now)
+		}
+		delay := deferred.Delay
+		if delay < time.Second || delay > time.Minute {
+			delay = 5 * time.Second
+		}
+		return tx.Outbox.UpdateOneID(row.ID).SetStatus(outbox.StatusRETRY).ClearLeaseUntil().SetLastError("NODE_LIFECYCLE_DEPENDENCY_WAIT").SetNextAttemptAt(now.Add(delay)).AddRevision(1).Exec(ctx)
+	}
 	// A returned success means effects completed; a racing cancel request cannot undo it.
 	if runErr == nil {
 		if row.Type == "MAIL" {
@@ -274,8 +285,14 @@ func (r *SystemRepo) finishTaskTx(ctx context.Context, tx *ent.Tx, job *biz.Task
 		return r.failTaskTx(ctx, tx, row, meta, now)
 	}
 	reason := "NOTIFICATION_DELIVERY_FAILED"
+	if row.Type == biz.NodeLifecycleTask {
+		reason = "NODE_LIFECYCLE_FAILED"
+	}
 	if row.Type == biz.TelemetryTask {
 		reason = "ES_PROJECTION_FAILED"
+	}
+	if row.Type == biz.ESFirewallTask {
+		reason = "ES_FIREWALL_SYNC_FAILED"
 	}
 	if row.Type == biz.ConfigBuildTask {
 		reason = "CONFIG_BUILD_FAILED"
@@ -297,8 +314,14 @@ func (r *SystemRepo) finishTaskTx(ctx context.Context, tx *ent.Tx, job *biz.Task
 }
 func (r *SystemRepo) failTaskTx(ctx context.Context, tx *ent.Tx, row *ent.Outbox, meta *ent.SystemTask, now time.Time) error {
 	reason := "NOTIFICATION_RETRY_DEADLINE"
+	if row.Type == biz.NodeLifecycleTask {
+		reason = "NODE_LIFECYCLE_RETRY_DEADLINE"
+	}
 	if row.Type == biz.TelemetryTask {
 		reason = "ES_PROJECTION_RETRY_DEADLINE"
+	}
+	if row.Type == biz.ESFirewallTask {
+		reason = "ES_FIREWALL_RETRY_DEADLINE"
 	}
 	if row.Type == biz.ConfigBuildTask {
 		reason = "CONFIG_BUILD_RETRY_DEADLINE"

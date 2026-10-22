@@ -114,6 +114,11 @@ func (r *NodeRepo) DeleteIP(ctx context.Context, req *pb.DeleteNodeIPRequest) er
 			return e
 		}
 		// R-NODE-04: future real line/DNS guards run before monitor soft deletion.
+		if len(r.References) == 0 {
+			if e = checkLifecycleReferenceTables(ctx, tx.Client(), r.driver); e != nil {
+				return e
+			}
+		}
 		for _, check := range r.References {
 			if e = check.CheckIPDeletion(ctx, tx.Client(), ip); e != nil {
 				return e

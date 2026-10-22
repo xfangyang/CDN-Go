@@ -7,9 +7,9 @@
 package servicev1
 
 import (
-	v11 "cdn-go/api/gen/go/cdn/service/v1"
+	v1 "cdn-go/api/gen/go/cdn/service/v1"
 	context "context"
-	v1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
+	v11 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	grpc "google.golang.org/grpc"
 	codes "google.golang.org/grpc/codes"
 	status "google.golang.org/grpc/status"
@@ -22,24 +22,30 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	NodeService_List_FullMethodName     = "/cdn.admin.service.v1.NodeService/List"
-	NodeService_Get_FullMethodName      = "/cdn.admin.service.v1.NodeService/Get"
-	NodeService_Update_FullMethodName   = "/cdn.admin.service.v1.NodeService/Update"
-	NodeService_AddIPs_FullMethodName   = "/cdn.admin.service.v1.NodeService/AddIPs"
-	NodeService_UpdateIP_FullMethodName = "/cdn.admin.service.v1.NodeService/UpdateIP"
-	NodeService_DeleteIP_FullMethodName = "/cdn.admin.service.v1.NodeService/DeleteIP"
+	NodeService_Action_FullMethodName       = "/cdn.admin.service.v1.NodeService/Action"
+	NodeService_GetOperation_FullMethodName = "/cdn.admin.service.v1.NodeService/GetOperation"
+	NodeService_Resume_FullMethodName       = "/cdn.admin.service.v1.NodeService/Resume"
+	NodeService_List_FullMethodName         = "/cdn.admin.service.v1.NodeService/List"
+	NodeService_Get_FullMethodName          = "/cdn.admin.service.v1.NodeService/Get"
+	NodeService_Update_FullMethodName       = "/cdn.admin.service.v1.NodeService/Update"
+	NodeService_AddIPs_FullMethodName       = "/cdn.admin.service.v1.NodeService/AddIPs"
+	NodeService_UpdateIP_FullMethodName     = "/cdn.admin.service.v1.NodeService/UpdateIP"
+	NodeService_DeleteIP_FullMethodName     = "/cdn.admin.service.v1.NodeService/DeleteIP"
 )
 
 // NodeServiceClient is the client API for NodeService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type NodeServiceClient interface {
-	List(ctx context.Context, in *v1.PagingRequest, opts ...grpc.CallOption) (*v11.ListNodesResponse, error)
-	Get(ctx context.Context, in *v11.GetNodeRequest, opts ...grpc.CallOption) (*v11.Node, error)
-	Update(ctx context.Context, in *v11.UpdateNodeRequest, opts ...grpc.CallOption) (*v11.Node, error)
-	AddIPs(ctx context.Context, in *v11.AddNodeIPsRequest, opts ...grpc.CallOption) (*v11.Node, error)
-	UpdateIP(ctx context.Context, in *v11.UpdateNodeIPRequest, opts ...grpc.CallOption) (*v11.Node, error)
-	DeleteIP(ctx context.Context, in *v11.DeleteNodeIPRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	Action(ctx context.Context, in *v1.ActionNodeRequest, opts ...grpc.CallOption) (*v1.NodeLifecycleOperation, error)
+	GetOperation(ctx context.Context, in *v1.GetNodeOperationRequest, opts ...grpc.CallOption) (*v1.NodeLifecycleOperation, error)
+	Resume(ctx context.Context, in *v1.ResumeNodeOperationRequest, opts ...grpc.CallOption) (*v1.NodeLifecycleOperation, error)
+	List(ctx context.Context, in *v11.PagingRequest, opts ...grpc.CallOption) (*v1.ListNodesResponse, error)
+	Get(ctx context.Context, in *v1.GetNodeRequest, opts ...grpc.CallOption) (*v1.Node, error)
+	Update(ctx context.Context, in *v1.UpdateNodeRequest, opts ...grpc.CallOption) (*v1.Node, error)
+	AddIPs(ctx context.Context, in *v1.AddNodeIPsRequest, opts ...grpc.CallOption) (*v1.Node, error)
+	UpdateIP(ctx context.Context, in *v1.UpdateNodeIPRequest, opts ...grpc.CallOption) (*v1.Node, error)
+	DeleteIP(ctx context.Context, in *v1.DeleteNodeIPRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 }
 
 type nodeServiceClient struct {
@@ -50,9 +56,39 @@ func NewNodeServiceClient(cc grpc.ClientConnInterface) NodeServiceClient {
 	return &nodeServiceClient{cc}
 }
 
-func (c *nodeServiceClient) List(ctx context.Context, in *v1.PagingRequest, opts ...grpc.CallOption) (*v11.ListNodesResponse, error) {
+func (c *nodeServiceClient) Action(ctx context.Context, in *v1.ActionNodeRequest, opts ...grpc.CallOption) (*v1.NodeLifecycleOperation, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(v11.ListNodesResponse)
+	out := new(v1.NodeLifecycleOperation)
+	err := c.cc.Invoke(ctx, NodeService_Action_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *nodeServiceClient) GetOperation(ctx context.Context, in *v1.GetNodeOperationRequest, opts ...grpc.CallOption) (*v1.NodeLifecycleOperation, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.NodeLifecycleOperation)
+	err := c.cc.Invoke(ctx, NodeService_GetOperation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *nodeServiceClient) Resume(ctx context.Context, in *v1.ResumeNodeOperationRequest, opts ...grpc.CallOption) (*v1.NodeLifecycleOperation, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.NodeLifecycleOperation)
+	err := c.cc.Invoke(ctx, NodeService_Resume_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *nodeServiceClient) List(ctx context.Context, in *v11.PagingRequest, opts ...grpc.CallOption) (*v1.ListNodesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.ListNodesResponse)
 	err := c.cc.Invoke(ctx, NodeService_List_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
@@ -60,9 +96,9 @@ func (c *nodeServiceClient) List(ctx context.Context, in *v1.PagingRequest, opts
 	return out, nil
 }
 
-func (c *nodeServiceClient) Get(ctx context.Context, in *v11.GetNodeRequest, opts ...grpc.CallOption) (*v11.Node, error) {
+func (c *nodeServiceClient) Get(ctx context.Context, in *v1.GetNodeRequest, opts ...grpc.CallOption) (*v1.Node, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(v11.Node)
+	out := new(v1.Node)
 	err := c.cc.Invoke(ctx, NodeService_Get_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
@@ -70,9 +106,9 @@ func (c *nodeServiceClient) Get(ctx context.Context, in *v11.GetNodeRequest, opt
 	return out, nil
 }
 
-func (c *nodeServiceClient) Update(ctx context.Context, in *v11.UpdateNodeRequest, opts ...grpc.CallOption) (*v11.Node, error) {
+func (c *nodeServiceClient) Update(ctx context.Context, in *v1.UpdateNodeRequest, opts ...grpc.CallOption) (*v1.Node, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(v11.Node)
+	out := new(v1.Node)
 	err := c.cc.Invoke(ctx, NodeService_Update_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
@@ -80,9 +116,9 @@ func (c *nodeServiceClient) Update(ctx context.Context, in *v11.UpdateNodeReques
 	return out, nil
 }
 
-func (c *nodeServiceClient) AddIPs(ctx context.Context, in *v11.AddNodeIPsRequest, opts ...grpc.CallOption) (*v11.Node, error) {
+func (c *nodeServiceClient) AddIPs(ctx context.Context, in *v1.AddNodeIPsRequest, opts ...grpc.CallOption) (*v1.Node, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(v11.Node)
+	out := new(v1.Node)
 	err := c.cc.Invoke(ctx, NodeService_AddIPs_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
@@ -90,9 +126,9 @@ func (c *nodeServiceClient) AddIPs(ctx context.Context, in *v11.AddNodeIPsReques
 	return out, nil
 }
 
-func (c *nodeServiceClient) UpdateIP(ctx context.Context, in *v11.UpdateNodeIPRequest, opts ...grpc.CallOption) (*v11.Node, error) {
+func (c *nodeServiceClient) UpdateIP(ctx context.Context, in *v1.UpdateNodeIPRequest, opts ...grpc.CallOption) (*v1.Node, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(v11.Node)
+	out := new(v1.Node)
 	err := c.cc.Invoke(ctx, NodeService_UpdateIP_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
@@ -100,7 +136,7 @@ func (c *nodeServiceClient) UpdateIP(ctx context.Context, in *v11.UpdateNodeIPRe
 	return out, nil
 }
 
-func (c *nodeServiceClient) DeleteIP(ctx context.Context, in *v11.DeleteNodeIPRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+func (c *nodeServiceClient) DeleteIP(ctx context.Context, in *v1.DeleteNodeIPRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
 	err := c.cc.Invoke(ctx, NodeService_DeleteIP_FullMethodName, in, out, cOpts...)
@@ -114,12 +150,15 @@ func (c *nodeServiceClient) DeleteIP(ctx context.Context, in *v11.DeleteNodeIPRe
 // All implementations must embed UnimplementedNodeServiceServer
 // for forward compatibility.
 type NodeServiceServer interface {
-	List(context.Context, *v1.PagingRequest) (*v11.ListNodesResponse, error)
-	Get(context.Context, *v11.GetNodeRequest) (*v11.Node, error)
-	Update(context.Context, *v11.UpdateNodeRequest) (*v11.Node, error)
-	AddIPs(context.Context, *v11.AddNodeIPsRequest) (*v11.Node, error)
-	UpdateIP(context.Context, *v11.UpdateNodeIPRequest) (*v11.Node, error)
-	DeleteIP(context.Context, *v11.DeleteNodeIPRequest) (*emptypb.Empty, error)
+	Action(context.Context, *v1.ActionNodeRequest) (*v1.NodeLifecycleOperation, error)
+	GetOperation(context.Context, *v1.GetNodeOperationRequest) (*v1.NodeLifecycleOperation, error)
+	Resume(context.Context, *v1.ResumeNodeOperationRequest) (*v1.NodeLifecycleOperation, error)
+	List(context.Context, *v11.PagingRequest) (*v1.ListNodesResponse, error)
+	Get(context.Context, *v1.GetNodeRequest) (*v1.Node, error)
+	Update(context.Context, *v1.UpdateNodeRequest) (*v1.Node, error)
+	AddIPs(context.Context, *v1.AddNodeIPsRequest) (*v1.Node, error)
+	UpdateIP(context.Context, *v1.UpdateNodeIPRequest) (*v1.Node, error)
+	DeleteIP(context.Context, *v1.DeleteNodeIPRequest) (*emptypb.Empty, error)
 	mustEmbedUnimplementedNodeServiceServer()
 }
 
@@ -130,22 +169,31 @@ type NodeServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedNodeServiceServer struct{}
 
-func (UnimplementedNodeServiceServer) List(context.Context, *v1.PagingRequest) (*v11.ListNodesResponse, error) {
+func (UnimplementedNodeServiceServer) Action(context.Context, *v1.ActionNodeRequest) (*v1.NodeLifecycleOperation, error) {
+	return nil, status.Error(codes.Unimplemented, "method Action not implemented")
+}
+func (UnimplementedNodeServiceServer) GetOperation(context.Context, *v1.GetNodeOperationRequest) (*v1.NodeLifecycleOperation, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetOperation not implemented")
+}
+func (UnimplementedNodeServiceServer) Resume(context.Context, *v1.ResumeNodeOperationRequest) (*v1.NodeLifecycleOperation, error) {
+	return nil, status.Error(codes.Unimplemented, "method Resume not implemented")
+}
+func (UnimplementedNodeServiceServer) List(context.Context, *v11.PagingRequest) (*v1.ListNodesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method List not implemented")
 }
-func (UnimplementedNodeServiceServer) Get(context.Context, *v11.GetNodeRequest) (*v11.Node, error) {
+func (UnimplementedNodeServiceServer) Get(context.Context, *v1.GetNodeRequest) (*v1.Node, error) {
 	return nil, status.Error(codes.Unimplemented, "method Get not implemented")
 }
-func (UnimplementedNodeServiceServer) Update(context.Context, *v11.UpdateNodeRequest) (*v11.Node, error) {
+func (UnimplementedNodeServiceServer) Update(context.Context, *v1.UpdateNodeRequest) (*v1.Node, error) {
 	return nil, status.Error(codes.Unimplemented, "method Update not implemented")
 }
-func (UnimplementedNodeServiceServer) AddIPs(context.Context, *v11.AddNodeIPsRequest) (*v11.Node, error) {
+func (UnimplementedNodeServiceServer) AddIPs(context.Context, *v1.AddNodeIPsRequest) (*v1.Node, error) {
 	return nil, status.Error(codes.Unimplemented, "method AddIPs not implemented")
 }
-func (UnimplementedNodeServiceServer) UpdateIP(context.Context, *v11.UpdateNodeIPRequest) (*v11.Node, error) {
+func (UnimplementedNodeServiceServer) UpdateIP(context.Context, *v1.UpdateNodeIPRequest) (*v1.Node, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateIP not implemented")
 }
-func (UnimplementedNodeServiceServer) DeleteIP(context.Context, *v11.DeleteNodeIPRequest) (*emptypb.Empty, error) {
+func (UnimplementedNodeServiceServer) DeleteIP(context.Context, *v1.DeleteNodeIPRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteIP not implemented")
 }
 func (UnimplementedNodeServiceServer) mustEmbedUnimplementedNodeServiceServer() {}
@@ -169,8 +217,62 @@ func RegisterNodeServiceServer(s grpc.ServiceRegistrar, srv NodeServiceServer) {
 	s.RegisterService(&NodeService_ServiceDesc, srv)
 }
 
+func _NodeService_Action_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.ActionNodeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NodeServiceServer).Action(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: NodeService_Action_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NodeServiceServer).Action(ctx, req.(*v1.ActionNodeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _NodeService_GetOperation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.GetNodeOperationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NodeServiceServer).GetOperation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: NodeService_GetOperation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NodeServiceServer).GetOperation(ctx, req.(*v1.GetNodeOperationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _NodeService_Resume_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.ResumeNodeOperationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NodeServiceServer).Resume(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: NodeService_Resume_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NodeServiceServer).Resume(ctx, req.(*v1.ResumeNodeOperationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _NodeService_List_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(v1.PagingRequest)
+	in := new(v11.PagingRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -182,13 +284,13 @@ func _NodeService_List_Handler(srv interface{}, ctx context.Context, dec func(in
 		FullMethod: NodeService_List_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(NodeServiceServer).List(ctx, req.(*v1.PagingRequest))
+		return srv.(NodeServiceServer).List(ctx, req.(*v11.PagingRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
 func _NodeService_Get_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(v11.GetNodeRequest)
+	in := new(v1.GetNodeRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -200,13 +302,13 @@ func _NodeService_Get_Handler(srv interface{}, ctx context.Context, dec func(int
 		FullMethod: NodeService_Get_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(NodeServiceServer).Get(ctx, req.(*v11.GetNodeRequest))
+		return srv.(NodeServiceServer).Get(ctx, req.(*v1.GetNodeRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
 func _NodeService_Update_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(v11.UpdateNodeRequest)
+	in := new(v1.UpdateNodeRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -218,13 +320,13 @@ func _NodeService_Update_Handler(srv interface{}, ctx context.Context, dec func(
 		FullMethod: NodeService_Update_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(NodeServiceServer).Update(ctx, req.(*v11.UpdateNodeRequest))
+		return srv.(NodeServiceServer).Update(ctx, req.(*v1.UpdateNodeRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
 func _NodeService_AddIPs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(v11.AddNodeIPsRequest)
+	in := new(v1.AddNodeIPsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -236,13 +338,13 @@ func _NodeService_AddIPs_Handler(srv interface{}, ctx context.Context, dec func(
 		FullMethod: NodeService_AddIPs_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(NodeServiceServer).AddIPs(ctx, req.(*v11.AddNodeIPsRequest))
+		return srv.(NodeServiceServer).AddIPs(ctx, req.(*v1.AddNodeIPsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
 func _NodeService_UpdateIP_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(v11.UpdateNodeIPRequest)
+	in := new(v1.UpdateNodeIPRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -254,13 +356,13 @@ func _NodeService_UpdateIP_Handler(srv interface{}, ctx context.Context, dec fun
 		FullMethod: NodeService_UpdateIP_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(NodeServiceServer).UpdateIP(ctx, req.(*v11.UpdateNodeIPRequest))
+		return srv.(NodeServiceServer).UpdateIP(ctx, req.(*v1.UpdateNodeIPRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
 func _NodeService_DeleteIP_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(v11.DeleteNodeIPRequest)
+	in := new(v1.DeleteNodeIPRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -272,7 +374,7 @@ func _NodeService_DeleteIP_Handler(srv interface{}, ctx context.Context, dec fun
 		FullMethod: NodeService_DeleteIP_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(NodeServiceServer).DeleteIP(ctx, req.(*v11.DeleteNodeIPRequest))
+		return srv.(NodeServiceServer).DeleteIP(ctx, req.(*v1.DeleteNodeIPRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -284,6 +386,18 @@ var NodeService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "cdn.admin.service.v1.NodeService",
 	HandlerType: (*NodeServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "Action",
+			Handler:    _NodeService_Action_Handler,
+		},
+		{
+			MethodName: "GetOperation",
+			Handler:    _NodeService_GetOperation_Handler,
+		},
+		{
+			MethodName: "Resume",
+			Handler:    _NodeService_Resume_Handler,
+		},
 		{
 			MethodName: "List",
 			Handler:    _NodeService_List_Handler,

@@ -114,8 +114,14 @@ type NodeAgent func(*sql.Selector)
 // NodeConfigVersion is the predicate function for nodeconfigversion builders.
 type NodeConfigVersion func(*sql.Selector)
 
+// NodeESKey is the predicate function for nodeeskey builders.
+type NodeESKey func(*sql.Selector)
+
 // NodeIP is the predicate function for nodeip builders.
 type NodeIP func(*sql.Selector)
+
+// NodeLifecycleOperation is the predicate function for nodelifecycleoperation builders.
+type NodeLifecycleOperation func(*sql.Selector)
 
 // NodeTask is the predicate function for nodetask builders.
 type NodeTask func(*sql.Selector)

@@ -73,7 +73,15 @@ func RecordConfigChangeTx(ctx context.Context, tx *ent.Tx, resource string, id u
 	return nil
 }
 func (r *NodeConfigRepo) DesiredVersion(ctx context.Context, id uint64) (uint64, error) {
-	s, e := configStateRow(appViewer.NewSystemViewerContext(ctx), r.Store.client, id, false)
+	ctx = appViewer.NewSystemViewerContext(ctx)
+	n, e := nodeRow(ctx, r.Store.client, id)
+	if e != nil {
+		return 0, e
+	}
+	if n.Status != node.StatusENABLED {
+		return 0, nil
+	}
+	s, e := configStateRow(ctx, r.Store.client, id, false)
 	if ent.IsNotFound(e) {
 		return 0, nil
 	}

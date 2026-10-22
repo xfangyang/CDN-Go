@@ -7,6 +7,9 @@ import "google/protobuf/empty.proto";
 import "cdn/agent/service/v1/agent.proto";
 
 service AgentService {
+  rpc ESCredential(ESCredentialRequest) returns (ESCredentialResponse) {
+    option (google.api.http) = {post: "/agent/v1/es-credential" body: "*"};
+  }
   rpc Register(RegisterRequest) returns (RegisterResponse) {
     option (google.api.http) = {post: "/agent/v1/register" body: "*"};
   }

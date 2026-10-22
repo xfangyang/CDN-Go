@@ -6,6 +6,15 @@ import "google/api/annotations.proto";
 import "google/protobuf/empty.proto";
 import "pagination/v1/pagination.proto";
 service NodeService {
+  rpc Action(cdn.service.v1.ActionNodeRequest) returns (cdn.service.v1.NodeLifecycleOperation) {
+    option (google.api.http) = { post: "/api/admin/v1/nodes/{id}/actions" body: "*" };
+  }
+  rpc GetOperation(cdn.service.v1.GetNodeOperationRequest) returns (cdn.service.v1.NodeLifecycleOperation) {
+    option (google.api.http) = { get: "/api/admin/v1/nodes/{node_id}/operation" };
+  }
+  rpc Resume(cdn.service.v1.ResumeNodeOperationRequest) returns (cdn.service.v1.NodeLifecycleOperation) {
+    option (google.api.http) = { post: "/api/admin/v1/nodes/{node_id}/operation/{operation_id}/resume" body: "*" };
+  }
   rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListNodesResponse) {
     option (google.api.http) = { get: "/api/admin/v1/nodes" };
   }

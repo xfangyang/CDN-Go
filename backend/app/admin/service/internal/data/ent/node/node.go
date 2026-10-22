@@ -44,6 +44,8 @@ const (
 	FieldRemark = "remark"
 	// FieldRevision holds the string denoting the revision field in the database.
 	FieldRevision = "revision"
+	// FieldLifecycleOperationID holds the string denoting the lifecycle_operation_id field in the database.
+	FieldLifecycleOperationID = "lifecycle_operation_id"
 	// FieldDeletedAt holds the string denoting the deleted_at field in the database.
 	FieldDeletedAt = "deleted_at"
 	// Table holds the table name of the node in the database.
@@ -68,6 +70,7 @@ var Columns = []string{
 	FieldSort,
 	FieldRemark,
 	FieldRevision,
+	FieldLifecycleOperationID,
 	FieldDeletedAt,
 }
 
@@ -104,6 +107,8 @@ var (
 	DefaultRemark string
 	// DefaultRevision holds the default value on creation for the "revision" field.
 	DefaultRevision uint64
+	// DefaultLifecycleOperationID holds the default value on creation for the "lifecycle_operation_id" field.
+	DefaultLifecycleOperationID uint64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(uint64) error
 )
@@ -240,6 +245,11 @@ func ByRemark(opts ...sql.OrderTermOption) OrderOption {
 // ByRevision orders the results by the revision field.
 func ByRevision(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRevision, opts...).ToFunc()
+}
+
+// ByLifecycleOperationID orders the results by the lifecycle_operation_id field.
+func ByLifecycleOperationID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLifecycleOperationID, opts...).ToFunc()
 }
 
 // ByDeletedAt orders the results by the deleted_at field.

@@ -15,6 +15,7 @@ import (
 	appcrypto "cdn-go/pkg/crypto"
 	"cdn-go/pkg/licenseproto"
 	"cdn-go/pkg/nodeartifacts"
+	"context"
 	"crypto/ed25519"
 	"crypto/rand"
 	"crypto/tls"
@@ -126,7 +127,7 @@ func TestM302MachineHTTPAuthenticationAndRestrictedArtifacts(t *testing.T) {
 	f := newMachineFixture(t, client, "sqlite3", cache)
 	h, routes, err := communicationRoutes(f.service, false)
 	require.NoError(t, err)
-	require.Len(t, routes, 8)
+	require.Len(t, routes, 9)
 	raw, err := agentproto.Encode(f.request)
 	require.NoError(t, err)
 	response := machineRequest(t, h, f, "POST", "/agent/v1/register", raw, 0)
@@ -202,4 +203,38 @@ func TestM302UnconsumedDownloadRangeDoesNotConsumeToken(t *testing.T) {
 	response = httptest.NewRecorder()
 	h.ServeHTTP(response, bad)
 	require.Equal(t, 400, response.Code)
+}
+
+// M3-07 / R-NODE-02: ES delivery uses the authenticated node identity, never a body ID.
+type m307CredentialReader struct{ node uint64 }
+
+func (r *m307CredentialReader) Credential(_ context.Context, id uint64) (*agentpb.ESCredentialResponse, error) {
+	r.node = id
+	return &agentpb.ESCredentialResponse{Url: "https://es.test-only.invalid:9200", CaPem: []byte("TEST ONLY public CA"), KeyId: "TEST_ONLY_KEY_ID", ApiKey: "TEST_ONLY_API_KEY", Generation: 2}, nil
+}
+func TestM307ESCredentialMachineBoundary(t *testing.T) {
+	cacheServer := miniredis.RunT(t)
+	cache := redis.NewClient(&redis.Options{Addr: cacheServer.Addr(), MaxRetries: -1})
+	t.Cleanup(func() { require.NoError(t, cache.Close()) })
+	client := enttest.NewEntClientForTest(t)
+	f := newMachineFixture(t, client, "sqlite3", cache)
+	id, err := f.agents.RegisterAgent(t.Context(), f.request)
+	require.NoError(t, err)
+	keys := new(m307CredentialReader)
+	f.service.ESKeys = keys
+	h, _, err := communicationRoutes(f.service, false)
+	require.NoError(t, err)
+	response := machineRequest(t, h, f, "POST", "/agent/v1/es-credential", []byte("{}"), id)
+	require.Equal(t, 200, response.Code)
+	require.Equal(t, id, keys.node)
+	require.Equal(t, "no-store", response.Header().Get("Cache-Control"))
+	payload := new(agentpb.ESCredentialResponse)
+	require.NoError(t, agentproto.Decode(response.Body.Bytes(), payload))
+	require.Equal(t, uint64(2), payload.Generation)
+	response = machineRequest(t, h, f, "POST", "/agent/v1/es-credential", []byte(`{"nodeId":"999"}`), id)
+	require.Equal(t, 400, response.Code)
+	response = machineRequest(t, h, f, "POST", "/agent/v1/es-credential", []byte("{}"), id+1)
+	require.Equal(t, 401, response.Code)
+	response = machineRequest(t, h, f, "POST", "/agent/v1/es-credential", []byte("{}"), 0)
+	require.Equal(t, 401, response.Code)
 }

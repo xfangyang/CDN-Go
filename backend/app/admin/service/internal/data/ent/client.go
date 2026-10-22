@@ -47,7 +47,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/node"
 	"cdn-go/app/admin/service/internal/data/ent/nodeagent"
 	"cdn-go/app/admin/service/internal/data/ent/nodeconfigversion"
+	"cdn-go/app/admin/service/internal/data/ent/nodeeskey"
 	"cdn-go/app/admin/service/internal/data/ent/nodeip"
+	"cdn-go/app/admin/service/internal/data/ent/nodelifecycleoperation"
 	"cdn-go/app/admin/service/internal/data/ent/nodetask"
 	"cdn-go/app/admin/service/internal/data/ent/notificationchannel"
 	"cdn-go/app/admin/service/internal/data/ent/notificationdelivery"
@@ -171,8 +173,12 @@ type Client struct {
 	NodeAgent *NodeAgentClient
 	// NodeConfigVersion is the client for interacting with the NodeConfigVersion builders.
 	NodeConfigVersion *NodeConfigVersionClient
+	// NodeESKey is the client for interacting with the NodeESKey builders.
+	NodeESKey *NodeESKeyClient
 	// NodeIP is the client for interacting with the NodeIP builders.
 	NodeIP *NodeIPClient
+	// NodeLifecycleOperation is the client for interacting with the NodeLifecycleOperation builders.
+	NodeLifecycleOperation *NodeLifecycleOperationClient
 	// NodeTask is the client for interacting with the NodeTask builders.
 	NodeTask *NodeTaskClient
 	// NotificationChannel is the client for interacting with the NotificationChannel builders.
@@ -294,7 +300,9 @@ func (c *Client) init() {
 	c.Node = NewNodeClient(c.config)
 	c.NodeAgent = NewNodeAgentClient(c.config)
 	c.NodeConfigVersion = NewNodeConfigVersionClient(c.config)
+	c.NodeESKey = NewNodeESKeyClient(c.config)
 	c.NodeIP = NewNodeIPClient(c.config)
+	c.NodeLifecycleOperation = NewNodeLifecycleOperationClient(c.config)
 	c.NodeTask = NewNodeTaskClient(c.config)
 	c.NotificationChannel = NewNotificationChannelClient(c.config)
 	c.NotificationDelivery = NewNotificationDeliveryClient(c.config)
@@ -460,7 +468,9 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Node:                     NewNodeClient(cfg),
 		NodeAgent:                NewNodeAgentClient(cfg),
 		NodeConfigVersion:        NewNodeConfigVersionClient(cfg),
+		NodeESKey:                NewNodeESKeyClient(cfg),
 		NodeIP:                   NewNodeIPClient(cfg),
+		NodeLifecycleOperation:   NewNodeLifecycleOperationClient(cfg),
 		NodeTask:                 NewNodeTaskClient(cfg),
 		NotificationChannel:      NewNotificationChannelClient(cfg),
 		NotificationDelivery:     NewNotificationDeliveryClient(cfg),
@@ -553,7 +563,9 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Node:                     NewNodeClient(cfg),
 		NodeAgent:                NewNodeAgentClient(cfg),
 		NodeConfigVersion:        NewNodeConfigVersionClient(cfg),
+		NodeESKey:                NewNodeESKeyClient(cfg),
 		NodeIP:                   NewNodeIPClient(cfg),
+		NodeLifecycleOperation:   NewNodeLifecycleOperationClient(cfg),
 		NodeTask:                 NewNodeTaskClient(cfg),
 		NotificationChannel:      NewNotificationChannelClient(cfg),
 		NotificationDelivery:     NewNotificationDeliveryClient(cfg),
@@ -627,15 +639,16 @@ func (c *Client) Use(hooks ...Hook) {
 		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
 		c.Language, c.LicenseEvent, c.LicenseRuntime, c.LoginAuditLog, c.LoginPolicy,
 		c.Membership, c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole,
-		c.Menu, c.Node, c.NodeAgent, c.NodeConfigVersion, c.NodeIP, c.NodeTask,
-		c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
-		c.NotificationSubscription, c.NotificationTask, c.OperationAuditLog, c.OrgUnit,
-		c.Outbox, c.Permission, c.PermissionApi, c.PermissionAuditLog,
-		c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule,
-		c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.Role, c.RoleFieldPermission,
-		c.RoleMetadata, c.RoleOrgUnit, c.RolePermission, c.SecretRotation, c.SysConfig,
-		c.SystemTask, c.TelemetryDocument, c.Tenant, c.User, c.UserCredential,
-		c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
+		c.Menu, c.Node, c.NodeAgent, c.NodeConfigVersion, c.NodeESKey, c.NodeIP,
+		c.NodeLifecycleOperation, c.NodeTask, c.NotificationChannel,
+		c.NotificationDelivery, c.NotificationRule, c.NotificationSubscription,
+		c.NotificationTask, c.OperationAuditLog, c.OrgUnit, c.Outbox, c.Permission,
+		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
+		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
+		c.Position, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
+		c.RolePermission, c.SecretRotation, c.SysConfig, c.SystemTask,
+		c.TelemetryDocument, c.Tenant, c.User, c.UserCredential, c.UserGroup,
+		c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
 	} {
 		n.Use(hooks...)
 	}
@@ -652,15 +665,16 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
 		c.Language, c.LicenseEvent, c.LicenseRuntime, c.LoginAuditLog, c.LoginPolicy,
 		c.Membership, c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole,
-		c.Menu, c.Node, c.NodeAgent, c.NodeConfigVersion, c.NodeIP, c.NodeTask,
-		c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
-		c.NotificationSubscription, c.NotificationTask, c.OperationAuditLog, c.OrgUnit,
-		c.Outbox, c.Permission, c.PermissionApi, c.PermissionAuditLog,
-		c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule,
-		c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.Role, c.RoleFieldPermission,
-		c.RoleMetadata, c.RoleOrgUnit, c.RolePermission, c.SecretRotation, c.SysConfig,
-		c.SystemTask, c.TelemetryDocument, c.Tenant, c.User, c.UserCredential,
-		c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
+		c.Menu, c.Node, c.NodeAgent, c.NodeConfigVersion, c.NodeESKey, c.NodeIP,
+		c.NodeLifecycleOperation, c.NodeTask, c.NotificationChannel,
+		c.NotificationDelivery, c.NotificationRule, c.NotificationSubscription,
+		c.NotificationTask, c.OperationAuditLog, c.OrgUnit, c.Outbox, c.Permission,
+		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
+		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
+		c.Position, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
+		c.RolePermission, c.SecretRotation, c.SysConfig, c.SystemTask,
+		c.TelemetryDocument, c.Tenant, c.User, c.UserCredential, c.UserGroup,
+		c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -741,8 +755,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.NodeAgent.mutate(ctx, m)
 	case *NodeConfigVersionMutation:
 		return c.NodeConfigVersion.mutate(ctx, m)
+	case *NodeESKeyMutation:
+		return c.NodeESKey.mutate(ctx, m)
 	case *NodeIPMutation:
 		return c.NodeIP.mutate(ctx, m)
+	case *NodeLifecycleOperationMutation:
+		return c.NodeLifecycleOperation.mutate(ctx, m)
 	case *NodeTaskMutation:
 		return c.NodeTask.mutate(ctx, m)
 	case *NotificationChannelMutation:
@@ -5722,6 +5740,139 @@ func (c *NodeConfigVersionClient) mutate(ctx context.Context, m *NodeConfigVersi
 	}
 }
 
+// NodeESKeyClient is a client for the NodeESKey schema.
+type NodeESKeyClient struct {
+	config
+}
+
+// NewNodeESKeyClient returns a client for the NodeESKey from the given config.
+func NewNodeESKeyClient(c config) *NodeESKeyClient {
+	return &NodeESKeyClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `nodeeskey.Hooks(f(g(h())))`.
+func (c *NodeESKeyClient) Use(hooks ...Hook) {
+	c.hooks.NodeESKey = append(c.hooks.NodeESKey, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `nodeeskey.Intercept(f(g(h())))`.
+func (c *NodeESKeyClient) Intercept(interceptors ...Interceptor) {
+	c.inters.NodeESKey = append(c.inters.NodeESKey, interceptors...)
+}
+
+// Create returns a builder for creating a NodeESKey entity.
+func (c *NodeESKeyClient) Create() *NodeESKeyCreate {
+	mutation := newNodeESKeyMutation(c.config, OpCreate)
+	return &NodeESKeyCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of NodeESKey entities.
+func (c *NodeESKeyClient) CreateBulk(builders ...*NodeESKeyCreate) *NodeESKeyCreateBulk {
+	return &NodeESKeyCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *NodeESKeyClient) MapCreateBulk(slice any, setFunc func(*NodeESKeyCreate, int)) *NodeESKeyCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &NodeESKeyCreateBulk{err: fmt.Errorf("calling to NodeESKeyClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*NodeESKeyCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &NodeESKeyCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for NodeESKey.
+func (c *NodeESKeyClient) Update() *NodeESKeyUpdate {
+	mutation := newNodeESKeyMutation(c.config, OpUpdate)
+	return &NodeESKeyUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *NodeESKeyClient) UpdateOne(_m *NodeESKey) *NodeESKeyUpdateOne {
+	mutation := newNodeESKeyMutation(c.config, OpUpdateOne, withNodeESKey(_m))
+	return &NodeESKeyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *NodeESKeyClient) UpdateOneID(id uint64) *NodeESKeyUpdateOne {
+	mutation := newNodeESKeyMutation(c.config, OpUpdateOne, withNodeESKeyID(id))
+	return &NodeESKeyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for NodeESKey.
+func (c *NodeESKeyClient) Delete() *NodeESKeyDelete {
+	mutation := newNodeESKeyMutation(c.config, OpDelete)
+	return &NodeESKeyDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *NodeESKeyClient) DeleteOne(_m *NodeESKey) *NodeESKeyDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *NodeESKeyClient) DeleteOneID(id uint64) *NodeESKeyDeleteOne {
+	builder := c.Delete().Where(nodeeskey.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &NodeESKeyDeleteOne{builder}
+}
+
+// Query returns a query builder for NodeESKey.
+func (c *NodeESKeyClient) Query() *NodeESKeyQuery {
+	return &NodeESKeyQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeNodeESKey},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a NodeESKey entity by its id.
+func (c *NodeESKeyClient) Get(ctx context.Context, id uint64) (*NodeESKey, error) {
+	return c.Query().Where(nodeeskey.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *NodeESKeyClient) GetX(ctx context.Context, id uint64) *NodeESKey {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *NodeESKeyClient) Hooks() []Hook {
+	return c.hooks.NodeESKey
+}
+
+// Interceptors returns the client interceptors.
+func (c *NodeESKeyClient) Interceptors() []Interceptor {
+	return c.inters.NodeESKey
+}
+
+func (c *NodeESKeyClient) mutate(ctx context.Context, m *NodeESKeyMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&NodeESKeyCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&NodeESKeyUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&NodeESKeyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&NodeESKeyDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown NodeESKey mutation op: %q", m.Op())
+	}
+}
+
 // NodeIPClient is a client for the NodeIP schema.
 type NodeIPClient struct {
 	config
@@ -5852,6 +6003,139 @@ func (c *NodeIPClient) mutate(ctx context.Context, m *NodeIPMutation) (Value, er
 		return (&NodeIPDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown NodeIP mutation op: %q", m.Op())
+	}
+}
+
+// NodeLifecycleOperationClient is a client for the NodeLifecycleOperation schema.
+type NodeLifecycleOperationClient struct {
+	config
+}
+
+// NewNodeLifecycleOperationClient returns a client for the NodeLifecycleOperation from the given config.
+func NewNodeLifecycleOperationClient(c config) *NodeLifecycleOperationClient {
+	return &NodeLifecycleOperationClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `nodelifecycleoperation.Hooks(f(g(h())))`.
+func (c *NodeLifecycleOperationClient) Use(hooks ...Hook) {
+	c.hooks.NodeLifecycleOperation = append(c.hooks.NodeLifecycleOperation, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `nodelifecycleoperation.Intercept(f(g(h())))`.
+func (c *NodeLifecycleOperationClient) Intercept(interceptors ...Interceptor) {
+	c.inters.NodeLifecycleOperation = append(c.inters.NodeLifecycleOperation, interceptors...)
+}
+
+// Create returns a builder for creating a NodeLifecycleOperation entity.
+func (c *NodeLifecycleOperationClient) Create() *NodeLifecycleOperationCreate {
+	mutation := newNodeLifecycleOperationMutation(c.config, OpCreate)
+	return &NodeLifecycleOperationCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of NodeLifecycleOperation entities.
+func (c *NodeLifecycleOperationClient) CreateBulk(builders ...*NodeLifecycleOperationCreate) *NodeLifecycleOperationCreateBulk {
+	return &NodeLifecycleOperationCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *NodeLifecycleOperationClient) MapCreateBulk(slice any, setFunc func(*NodeLifecycleOperationCreate, int)) *NodeLifecycleOperationCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &NodeLifecycleOperationCreateBulk{err: fmt.Errorf("calling to NodeLifecycleOperationClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*NodeLifecycleOperationCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &NodeLifecycleOperationCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for NodeLifecycleOperation.
+func (c *NodeLifecycleOperationClient) Update() *NodeLifecycleOperationUpdate {
+	mutation := newNodeLifecycleOperationMutation(c.config, OpUpdate)
+	return &NodeLifecycleOperationUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *NodeLifecycleOperationClient) UpdateOne(_m *NodeLifecycleOperation) *NodeLifecycleOperationUpdateOne {
+	mutation := newNodeLifecycleOperationMutation(c.config, OpUpdateOne, withNodeLifecycleOperation(_m))
+	return &NodeLifecycleOperationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *NodeLifecycleOperationClient) UpdateOneID(id uint64) *NodeLifecycleOperationUpdateOne {
+	mutation := newNodeLifecycleOperationMutation(c.config, OpUpdateOne, withNodeLifecycleOperationID(id))
+	return &NodeLifecycleOperationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for NodeLifecycleOperation.
+func (c *NodeLifecycleOperationClient) Delete() *NodeLifecycleOperationDelete {
+	mutation := newNodeLifecycleOperationMutation(c.config, OpDelete)
+	return &NodeLifecycleOperationDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *NodeLifecycleOperationClient) DeleteOne(_m *NodeLifecycleOperation) *NodeLifecycleOperationDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *NodeLifecycleOperationClient) DeleteOneID(id uint64) *NodeLifecycleOperationDeleteOne {
+	builder := c.Delete().Where(nodelifecycleoperation.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &NodeLifecycleOperationDeleteOne{builder}
+}
+
+// Query returns a query builder for NodeLifecycleOperation.
+func (c *NodeLifecycleOperationClient) Query() *NodeLifecycleOperationQuery {
+	return &NodeLifecycleOperationQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeNodeLifecycleOperation},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a NodeLifecycleOperation entity by its id.
+func (c *NodeLifecycleOperationClient) Get(ctx context.Context, id uint64) (*NodeLifecycleOperation, error) {
+	return c.Query().Where(nodelifecycleoperation.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *NodeLifecycleOperationClient) GetX(ctx context.Context, id uint64) *NodeLifecycleOperation {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *NodeLifecycleOperationClient) Hooks() []Hook {
+	return c.hooks.NodeLifecycleOperation
+}
+
+// Interceptors returns the client interceptors.
+func (c *NodeLifecycleOperationClient) Interceptors() []Interceptor {
+	return c.inters.NodeLifecycleOperation
+}
+
+func (c *NodeLifecycleOperationClient) mutate(ctx context.Context, m *NodeLifecycleOperationMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&NodeLifecycleOperationCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&NodeLifecycleOperationUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&NodeLifecycleOperationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&NodeLifecycleOperationDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown NodeLifecycleOperation mutation op: %q", m.Op())
 	}
 }
 
@@ -10978,9 +11262,10 @@ type (
 		InternalMessageCategory, InternalMessageRecipient, Language, LicenseEvent,
 		LicenseRuntime, LoginAuditLog, LoginPolicy, Membership, MembershipOrgUnit,
 		MembershipPosition, MembershipRole, Menu, Node, NodeAgent, NodeConfigVersion,
-		NodeIP, NodeTask, NotificationChannel, NotificationDelivery, NotificationRule,
-		NotificationSubscription, NotificationTask, OperationAuditLog, OrgUnit, Outbox,
-		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
+		NodeESKey, NodeIP, NodeLifecycleOperation, NodeTask, NotificationChannel,
+		NotificationDelivery, NotificationRule, NotificationSubscription,
+		NotificationTask, OperationAuditLog, OrgUnit, Outbox, Permission,
+		PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
 		Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission,
 		SecretRotation, SysConfig, SystemTask, TelemetryDocument, Tenant, User,
@@ -10995,9 +11280,10 @@ type (
 		InternalMessageCategory, InternalMessageRecipient, Language, LicenseEvent,
 		LicenseRuntime, LoginAuditLog, LoginPolicy, Membership, MembershipOrgUnit,
 		MembershipPosition, MembershipRole, Menu, Node, NodeAgent, NodeConfigVersion,
-		NodeIP, NodeTask, NotificationChannel, NotificationDelivery, NotificationRule,
-		NotificationSubscription, NotificationTask, OperationAuditLog, OrgUnit, Outbox,
-		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
+		NodeESKey, NodeIP, NodeLifecycleOperation, NodeTask, NotificationChannel,
+		NotificationDelivery, NotificationRule, NotificationSubscription,
+		NotificationTask, OperationAuditLog, OrgUnit, Outbox, Permission,
+		PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
 		Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission,
 		SecretRotation, SysConfig, SystemTask, TelemetryDocument, Tenant, User,

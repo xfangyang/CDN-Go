@@ -47,6 +47,8 @@ type Node struct {
 	Remark string `json:"remark,omitempty"`
 	// Revision holds the value of the "revision" field.
 	Revision uint64 `json:"revision,omitempty"`
+	// LifecycleOperationID holds the value of the "lifecycle_operation_id" field.
+	LifecycleOperationID uint64 `json:"lifecycle_operation_id,omitempty"`
 	// DeletedAt holds the value of the "deleted_at" field.
 	DeletedAt    *time.Time `json:"deleted_at,omitempty"`
 	selectValues sql.SelectValues
@@ -57,7 +59,7 @@ func (*Node) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case node.FieldID, node.FieldAreaID, node.FieldBandwidthLimitBps, node.FieldMonthlyTrafficLimitBytes, node.FieldCacheMaxSize, node.FieldSort, node.FieldRevision:
+		case node.FieldID, node.FieldAreaID, node.FieldBandwidthLimitBps, node.FieldMonthlyTrafficLimitBytes, node.FieldCacheMaxSize, node.FieldSort, node.FieldRevision, node.FieldLifecycleOperationID:
 			values[i] = new(sql.NullInt64)
 		case node.FieldName, node.FieldMainIP, node.FieldType, node.FieldStatus, node.FieldCacheDir, node.FieldLogDir, node.FieldRemark:
 			values[i] = new(sql.NullString)
@@ -179,6 +181,12 @@ func (_m *Node) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Revision = uint64(value.Int64)
 			}
+		case node.FieldLifecycleOperationID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field lifecycle_operation_id", values[i])
+			} else if value.Valid {
+				_m.LifecycleOperationID = uint64(value.Int64)
+			}
 		case node.FieldDeletedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field deleted_at", values[i])
@@ -276,6 +284,9 @@ func (_m *Node) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("revision=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Revision))
+	builder.WriteString(", ")
+	builder.WriteString("lifecycle_operation_id=")
+	builder.WriteString(fmt.Sprintf("%v", _m.LifecycleOperationID))
 	builder.WriteString(", ")
 	if v := _m.DeletedAt; v != nil {
 		builder.WriteString("deleted_at=")

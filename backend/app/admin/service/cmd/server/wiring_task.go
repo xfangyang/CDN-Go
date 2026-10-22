@@ -11,6 +11,7 @@ import (
 	"cdn-go/app/admin/service/internal/server"
 	"cdn-go/app/admin/service/internal/service"
 	masterTask "cdn-go/app/admin/service/internal/task"
+	"cdn-go/pkg/esfirewall"
 	"cdn-go/pkg/esx"
 	"context"
 )
@@ -76,9 +77,27 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		cleanup()
 		return nil, nil, err
 	}
+	nodeKeys := data.NewNodeESKeyRepo(nodes, infra.secrets, esClient)
+	lifecycle := data.NewNodeLifecycleRepo(nodes, configs, systemRepo, nodeKeys)
+	firewall := data.NewNodeESFirewallRepo(nodes, systemRepo, esfirewall.FromEnvironment())
+	lifecycle.Firewall = firewall
+	if err = runner.Registry.Register(biz.NodeLifecycleTask, lifecycle.Execute); err != nil {
+		cleanup()
+		return nil, nil, err
+	}
+	if err = runner.Registry.Register(biz.ESFirewallTask, firewall.Execute); err != nil {
+		cleanup()
+		return nil, nil, err
+	}
 	mailTasks := masterTask.NewMailTasks(customerRepo)
 	mailTasks.License = &masterTask.LicenseTasks{Usecase: licenseUsecase, Report: func(err error) { ctx.NewLoggerHelper("task/license").Errorf(ctx.Context(), "license check: %v", err) }}
 	dispatch := func(runCtx context.Context, kind string, payload *struct{}) error {
+		if _, e := systemRepo.RecoverCancelledNodeTasks(runCtx, systemRepo.Now()); e != nil {
+			return e
+		}
+		if e := firewall.Merge(runCtx); e != nil && !biz.IsLicenseReadOnly(e) {
+			return e
+		}
 		if e := configs.Merge(runCtx); e != nil && !biz.IsLicenseReadOnly(e) {
 			return e
 		}

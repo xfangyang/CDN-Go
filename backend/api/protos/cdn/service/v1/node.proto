@@ -6,6 +6,9 @@ import "google/protobuf/field_mask.proto";
 import "google/protobuf/timestamp.proto";
 import "pagination/v1/pagination.proto";
 service NodeService {
+  rpc Action(ActionNodeRequest) returns (NodeLifecycleOperation) {}
+  rpc GetOperation(GetNodeOperationRequest) returns (NodeLifecycleOperation) {}
+  rpc Resume(ResumeNodeOperationRequest) returns (NodeLifecycleOperation) {}
   rpc List(pagination.PagingRequest) returns (ListNodesResponse) {}
   rpc Get(GetNodeRequest) returns (Node) {}
   rpc Update(UpdateNodeRequest) returns (Node) {}
@@ -54,4 +57,47 @@ message UpdateNodeRequest {
   uint64 id = 1; Node data = 2;
   google.protobuf.FieldMask update_mask = 3 [json_name = "updateMask"];
   uint64 revision = 4;
+}
+
+// R-NODE-02/03 and U-045: lifecycle actions are durable, not immediate DNS success.
+enum NodeAction {
+  NODE_ACTION_UNSPECIFIED = 0;
+  NODE_ACTION_INITIALIZE = 1;
+  NODE_ACTION_ENABLE = 2;
+  NODE_ACTION_DISABLE = 3;
+  NODE_ACTION_DELETE = 4;
+  NODE_ACTION_REPLACE = 5;
+}
+message NodeIPMapping {
+  uint64 old_node_ip_id = 1 [json_name = "oldNodeIpId"];
+  uint64 new_node_ip_id = 2 [json_name = "newNodeIpId"];
+}
+message ActionNodeRequest {
+  uint64 id = 1;
+  uint64 revision = 2;
+  NodeAction action = 3;
+  uint64 area_id = 4 [json_name = "areaId"];
+  NodeType type = 5;
+  uint64 old_node_id = 6 [json_name = "oldNodeId"];
+  uint64 old_revision = 7 [json_name = "oldRevision"];
+  repeated NodeIPMapping ip_mappings = 8 [json_name = "ipMappings"];
+}
+message GetNodeOperationRequest { uint64 node_id = 1 [json_name = "nodeId"]; }
+message ResumeNodeOperationRequest {
+  uint64 node_id = 1 [json_name = "nodeId"];
+  uint64 operation_id = 2 [json_name = "operationId"];
+}
+message NodeLifecycleOperation {
+  uint64 id = 1;
+  uint64 node_id = 2 [json_name = "nodeId"];
+  uint64 old_node_id = 3 [json_name = "oldNodeId"];
+  NodeAction action = 4;
+  string phase = 5;
+  string status = 6;
+  string last_error = 7 [json_name = "lastError"];
+  uint64 desired_version = 8 [json_name = "desiredVersion"];
+  uint64 task_id = 9 [json_name = "taskId"];
+  string firewall_status = 10 [json_name = "firewallStatus"];
+  google.protobuf.Timestamp completed_at = 11 [json_name = "completedAt"];
+  string task_status = 12 [json_name = "taskStatus"];
 }

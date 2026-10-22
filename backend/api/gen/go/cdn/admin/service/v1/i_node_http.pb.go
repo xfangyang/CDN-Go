@@ -7,11 +7,11 @@
 package servicev1
 
 import (
-	v11 "cdn-go/api/gen/go/cdn/service/v1"
+	v1 "cdn-go/api/gen/go/cdn/service/v1"
 	context "context"
 	http "github.com/go-kratos/kratos/v2/transport/http"
 	binding "github.com/go-kratos/kratos/v2/transport/http/binding"
-	v1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
+	v11 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
 
@@ -22,24 +22,33 @@ var _ = binding.EncodeURL
 
 const _ = http.SupportPackageIsVersion1
 
+const OperationNodeServiceAction = "/cdn.admin.service.v1.NodeService/Action"
 const OperationNodeServiceAddIPs = "/cdn.admin.service.v1.NodeService/AddIPs"
 const OperationNodeServiceDeleteIP = "/cdn.admin.service.v1.NodeService/DeleteIP"
 const OperationNodeServiceGet = "/cdn.admin.service.v1.NodeService/Get"
+const OperationNodeServiceGetOperation = "/cdn.admin.service.v1.NodeService/GetOperation"
 const OperationNodeServiceList = "/cdn.admin.service.v1.NodeService/List"
+const OperationNodeServiceResume = "/cdn.admin.service.v1.NodeService/Resume"
 const OperationNodeServiceUpdate = "/cdn.admin.service.v1.NodeService/Update"
 const OperationNodeServiceUpdateIP = "/cdn.admin.service.v1.NodeService/UpdateIP"
 
 type NodeServiceHTTPServer interface {
-	AddIPs(context.Context, *v11.AddNodeIPsRequest) (*v11.Node, error)
-	DeleteIP(context.Context, *v11.DeleteNodeIPRequest) (*emptypb.Empty, error)
-	Get(context.Context, *v11.GetNodeRequest) (*v11.Node, error)
-	List(context.Context, *v1.PagingRequest) (*v11.ListNodesResponse, error)
-	Update(context.Context, *v11.UpdateNodeRequest) (*v11.Node, error)
-	UpdateIP(context.Context, *v11.UpdateNodeIPRequest) (*v11.Node, error)
+	Action(context.Context, *v1.ActionNodeRequest) (*v1.NodeLifecycleOperation, error)
+	AddIPs(context.Context, *v1.AddNodeIPsRequest) (*v1.Node, error)
+	DeleteIP(context.Context, *v1.DeleteNodeIPRequest) (*emptypb.Empty, error)
+	Get(context.Context, *v1.GetNodeRequest) (*v1.Node, error)
+	GetOperation(context.Context, *v1.GetNodeOperationRequest) (*v1.NodeLifecycleOperation, error)
+	List(context.Context, *v11.PagingRequest) (*v1.ListNodesResponse, error)
+	Resume(context.Context, *v1.ResumeNodeOperationRequest) (*v1.NodeLifecycleOperation, error)
+	Update(context.Context, *v1.UpdateNodeRequest) (*v1.Node, error)
+	UpdateIP(context.Context, *v1.UpdateNodeIPRequest) (*v1.Node, error)
 }
 
 func RegisterNodeServiceHTTPServer(s *http.Server, srv NodeServiceHTTPServer) {
 	r := s.Route("/")
+	r.POST("/api/admin/v1/nodes/{id}/actions", _NodeService_Action0_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/nodes/{node_id}/operation", _NodeService_GetOperation0_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/nodes/{node_id}/operation/{operation_id}/resume", _NodeService_Resume0_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/nodes", _NodeService_List5_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/nodes/{id}", _NodeService_Get7_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/nodes/{id}", _NodeService_Update3_HTTP_Handler(srv))
@@ -48,28 +57,100 @@ func RegisterNodeServiceHTTPServer(s *http.Server, srv NodeServiceHTTPServer) {
 	r.DELETE("/api/admin/v1/nodes/{node_id}/ips/{id}", _NodeService_DeleteIP0_HTTP_Handler(srv))
 }
 
-func _NodeService_List5_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.Context) error {
+func _NodeService_Action0_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in v1.PagingRequest
+		var in v1.ActionNodeRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationNodeServiceList)
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationNodeServiceAction)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.List(ctx, req.(*v1.PagingRequest))
+			return srv.Action(ctx, req.(*v1.ActionNodeRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*v11.ListNodesResponse)
+		reply := out.(*v1.NodeLifecycleOperation)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _NodeService_GetOperation0_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.GetNodeOperationRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationNodeServiceGetOperation)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetOperation(ctx, req.(*v1.GetNodeOperationRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.NodeLifecycleOperation)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _NodeService_Resume0_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.ResumeNodeOperationRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationNodeServiceResume)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.Resume(ctx, req.(*v1.ResumeNodeOperationRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.NodeLifecycleOperation)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _NodeService_List5_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.PagingRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationNodeServiceList)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.List(ctx, req.(*v11.PagingRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.ListNodesResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
 func _NodeService_Get7_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in v11.GetNodeRequest
+		var in v1.GetNodeRequest
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
@@ -78,20 +159,20 @@ func _NodeService_Get7_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.Con
 		}
 		http.SetOperation(ctx, OperationNodeServiceGet)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.Get(ctx, req.(*v11.GetNodeRequest))
+			return srv.Get(ctx, req.(*v1.GetNodeRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*v11.Node)
+		reply := out.(*v1.Node)
 		return ctx.Result(200, reply)
 	}
 }
 
 func _NodeService_Update3_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in v11.UpdateNodeRequest
+		var in v1.UpdateNodeRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -103,20 +184,20 @@ func _NodeService_Update3_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.
 		}
 		http.SetOperation(ctx, OperationNodeServiceUpdate)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.Update(ctx, req.(*v11.UpdateNodeRequest))
+			return srv.Update(ctx, req.(*v1.UpdateNodeRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*v11.Node)
+		reply := out.(*v1.Node)
 		return ctx.Result(200, reply)
 	}
 }
 
 func _NodeService_AddIPs0_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in v11.AddNodeIPsRequest
+		var in v1.AddNodeIPsRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -128,20 +209,20 @@ func _NodeService_AddIPs0_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.
 		}
 		http.SetOperation(ctx, OperationNodeServiceAddIPs)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.AddIPs(ctx, req.(*v11.AddNodeIPsRequest))
+			return srv.AddIPs(ctx, req.(*v1.AddNodeIPsRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*v11.Node)
+		reply := out.(*v1.Node)
 		return ctx.Result(200, reply)
 	}
 }
 
 func _NodeService_UpdateIP0_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in v11.UpdateNodeIPRequest
+		var in v1.UpdateNodeIPRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -153,20 +234,20 @@ func _NodeService_UpdateIP0_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx htt
 		}
 		http.SetOperation(ctx, OperationNodeServiceUpdateIP)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.UpdateIP(ctx, req.(*v11.UpdateNodeIPRequest))
+			return srv.UpdateIP(ctx, req.(*v1.UpdateNodeIPRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*v11.Node)
+		reply := out.(*v1.Node)
 		return ctx.Result(200, reply)
 	}
 }
 
 func _NodeService_DeleteIP0_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in v11.DeleteNodeIPRequest
+		var in v1.DeleteNodeIPRequest
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
@@ -175,7 +256,7 @@ func _NodeService_DeleteIP0_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx htt
 		}
 		http.SetOperation(ctx, OperationNodeServiceDeleteIP)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.DeleteIP(ctx, req.(*v11.DeleteNodeIPRequest))
+			return srv.DeleteIP(ctx, req.(*v1.DeleteNodeIPRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
@@ -187,12 +268,15 @@ func _NodeService_DeleteIP0_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx htt
 }
 
 type NodeServiceHTTPClient interface {
-	AddIPs(ctx context.Context, req *v11.AddNodeIPsRequest, opts ...http.CallOption) (rsp *v11.Node, err error)
-	DeleteIP(ctx context.Context, req *v11.DeleteNodeIPRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
-	Get(ctx context.Context, req *v11.GetNodeRequest, opts ...http.CallOption) (rsp *v11.Node, err error)
-	List(ctx context.Context, req *v1.PagingRequest, opts ...http.CallOption) (rsp *v11.ListNodesResponse, err error)
-	Update(ctx context.Context, req *v11.UpdateNodeRequest, opts ...http.CallOption) (rsp *v11.Node, err error)
-	UpdateIP(ctx context.Context, req *v11.UpdateNodeIPRequest, opts ...http.CallOption) (rsp *v11.Node, err error)
+	Action(ctx context.Context, req *v1.ActionNodeRequest, opts ...http.CallOption) (rsp *v1.NodeLifecycleOperation, err error)
+	AddIPs(ctx context.Context, req *v1.AddNodeIPsRequest, opts ...http.CallOption) (rsp *v1.Node, err error)
+	DeleteIP(ctx context.Context, req *v1.DeleteNodeIPRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
+	Get(ctx context.Context, req *v1.GetNodeRequest, opts ...http.CallOption) (rsp *v1.Node, err error)
+	GetOperation(ctx context.Context, req *v1.GetNodeOperationRequest, opts ...http.CallOption) (rsp *v1.NodeLifecycleOperation, err error)
+	List(ctx context.Context, req *v11.PagingRequest, opts ...http.CallOption) (rsp *v1.ListNodesResponse, err error)
+	Resume(ctx context.Context, req *v1.ResumeNodeOperationRequest, opts ...http.CallOption) (rsp *v1.NodeLifecycleOperation, err error)
+	Update(ctx context.Context, req *v1.UpdateNodeRequest, opts ...http.CallOption) (rsp *v1.Node, err error)
+	UpdateIP(ctx context.Context, req *v1.UpdateNodeIPRequest, opts ...http.CallOption) (rsp *v1.Node, err error)
 }
 
 type NodeServiceHTTPClientImpl struct {
@@ -203,8 +287,21 @@ func NewNodeServiceHTTPClient(client *http.Client) NodeServiceHTTPClient {
 	return &NodeServiceHTTPClientImpl{client}
 }
 
-func (c *NodeServiceHTTPClientImpl) AddIPs(ctx context.Context, in *v11.AddNodeIPsRequest, opts ...http.CallOption) (*v11.Node, error) {
-	var out v11.Node
+func (c *NodeServiceHTTPClientImpl) Action(ctx context.Context, in *v1.ActionNodeRequest, opts ...http.CallOption) (*v1.NodeLifecycleOperation, error) {
+	var out v1.NodeLifecycleOperation
+	pattern := "/api/admin/v1/nodes/{id}/actions"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationNodeServiceAction))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *NodeServiceHTTPClientImpl) AddIPs(ctx context.Context, in *v1.AddNodeIPsRequest, opts ...http.CallOption) (*v1.Node, error) {
+	var out v1.Node
 	pattern := "/api/admin/v1/nodes/{node_id}/ips"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationNodeServiceAddIPs))
@@ -216,7 +313,7 @@ func (c *NodeServiceHTTPClientImpl) AddIPs(ctx context.Context, in *v11.AddNodeI
 	return &out, nil
 }
 
-func (c *NodeServiceHTTPClientImpl) DeleteIP(ctx context.Context, in *v11.DeleteNodeIPRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
+func (c *NodeServiceHTTPClientImpl) DeleteIP(ctx context.Context, in *v1.DeleteNodeIPRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
 	var out emptypb.Empty
 	pattern := "/api/admin/v1/nodes/{node_id}/ips/{id}"
 	path := binding.EncodeURL(pattern, in, true)
@@ -229,8 +326,8 @@ func (c *NodeServiceHTTPClientImpl) DeleteIP(ctx context.Context, in *v11.Delete
 	return &out, nil
 }
 
-func (c *NodeServiceHTTPClientImpl) Get(ctx context.Context, in *v11.GetNodeRequest, opts ...http.CallOption) (*v11.Node, error) {
-	var out v11.Node
+func (c *NodeServiceHTTPClientImpl) Get(ctx context.Context, in *v1.GetNodeRequest, opts ...http.CallOption) (*v1.Node, error) {
+	var out v1.Node
 	pattern := "/api/admin/v1/nodes/{id}"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationNodeServiceGet))
@@ -242,8 +339,21 @@ func (c *NodeServiceHTTPClientImpl) Get(ctx context.Context, in *v11.GetNodeRequ
 	return &out, nil
 }
 
-func (c *NodeServiceHTTPClientImpl) List(ctx context.Context, in *v1.PagingRequest, opts ...http.CallOption) (*v11.ListNodesResponse, error) {
-	var out v11.ListNodesResponse
+func (c *NodeServiceHTTPClientImpl) GetOperation(ctx context.Context, in *v1.GetNodeOperationRequest, opts ...http.CallOption) (*v1.NodeLifecycleOperation, error) {
+	var out v1.NodeLifecycleOperation
+	pattern := "/api/admin/v1/nodes/{node_id}/operation"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationNodeServiceGetOperation))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *NodeServiceHTTPClientImpl) List(ctx context.Context, in *v11.PagingRequest, opts ...http.CallOption) (*v1.ListNodesResponse, error) {
+	var out v1.ListNodesResponse
 	pattern := "/api/admin/v1/nodes"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationNodeServiceList))
@@ -255,8 +365,21 @@ func (c *NodeServiceHTTPClientImpl) List(ctx context.Context, in *v1.PagingReque
 	return &out, nil
 }
 
-func (c *NodeServiceHTTPClientImpl) Update(ctx context.Context, in *v11.UpdateNodeRequest, opts ...http.CallOption) (*v11.Node, error) {
-	var out v11.Node
+func (c *NodeServiceHTTPClientImpl) Resume(ctx context.Context, in *v1.ResumeNodeOperationRequest, opts ...http.CallOption) (*v1.NodeLifecycleOperation, error) {
+	var out v1.NodeLifecycleOperation
+	pattern := "/api/admin/v1/nodes/{node_id}/operation/{operation_id}/resume"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationNodeServiceResume))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *NodeServiceHTTPClientImpl) Update(ctx context.Context, in *v1.UpdateNodeRequest, opts ...http.CallOption) (*v1.Node, error) {
+	var out v1.Node
 	pattern := "/api/admin/v1/nodes/{id}"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationNodeServiceUpdate))
@@ -268,8 +391,8 @@ func (c *NodeServiceHTTPClientImpl) Update(ctx context.Context, in *v11.UpdateNo
 	return &out, nil
 }
 
-func (c *NodeServiceHTTPClientImpl) UpdateIP(ctx context.Context, in *v11.UpdateNodeIPRequest, opts ...http.CallOption) (*v11.Node, error) {
-	var out v11.Node
+func (c *NodeServiceHTTPClientImpl) UpdateIP(ctx context.Context, in *v1.UpdateNodeIPRequest, opts ...http.CallOption) (*v1.Node, error) {
+	var out v1.Node
 	pattern := "/api/admin/v1/nodes/{node_id}/ips/{id}"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationNodeServiceUpdateIP))

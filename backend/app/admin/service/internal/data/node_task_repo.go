@@ -4,7 +4,6 @@ import (
 	pb "cdn-go/api/gen/go/cdn/agent/service/v1"
 	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data/ent"
-	"cdn-go/app/admin/service/internal/data/ent/node"
 	"cdn-go/app/admin/service/internal/data/ent/nodetask"
 	"cdn-go/app/admin/service/internal/data/ent/outbox"
 	"cdn-go/pkg/agentproto"
@@ -70,7 +69,7 @@ func (r *NodeTaskRepo) Queue(ctx context.Context, nodeID uint64, key, kind strin
 		if _, e = r.Agents.active(ctx, tx.Client(), nodeID, true); e != nil {
 			return e
 		}
-		enabled, e := tx.Node.Query().Where(node.IDEQ(nodeID), node.DeletedAtIsNil(), node.StatusEQ(node.StatusENABLED)).Exist(ctx)
+		enabled, e := nodeAllowsTasks(ctx, tx.Client(), nodeID)
 		if e != nil {
 			return e
 		}

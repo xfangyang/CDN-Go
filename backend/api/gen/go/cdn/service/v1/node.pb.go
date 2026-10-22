@@ -129,6 +129,65 @@ func (NodeStatus) EnumDescriptor() ([]byte, []int) {
 	return file_cdn_service_v1_node_proto_rawDescGZIP(), []int{1}
 }
 
+// R-NODE-02/03 and U-045: lifecycle actions are durable, not immediate DNS success.
+type NodeAction int32
+
+const (
+	NodeAction_NODE_ACTION_UNSPECIFIED NodeAction = 0
+	NodeAction_NODE_ACTION_INITIALIZE  NodeAction = 1
+	NodeAction_NODE_ACTION_ENABLE      NodeAction = 2
+	NodeAction_NODE_ACTION_DISABLE     NodeAction = 3
+	NodeAction_NODE_ACTION_DELETE      NodeAction = 4
+	NodeAction_NODE_ACTION_REPLACE     NodeAction = 5
+)
+
+// Enum value maps for NodeAction.
+var (
+	NodeAction_name = map[int32]string{
+		0: "NODE_ACTION_UNSPECIFIED",
+		1: "NODE_ACTION_INITIALIZE",
+		2: "NODE_ACTION_ENABLE",
+		3: "NODE_ACTION_DISABLE",
+		4: "NODE_ACTION_DELETE",
+		5: "NODE_ACTION_REPLACE",
+	}
+	NodeAction_value = map[string]int32{
+		"NODE_ACTION_UNSPECIFIED": 0,
+		"NODE_ACTION_INITIALIZE":  1,
+		"NODE_ACTION_ENABLE":      2,
+		"NODE_ACTION_DISABLE":     3,
+		"NODE_ACTION_DELETE":      4,
+		"NODE_ACTION_REPLACE":     5,
+	}
+)
+
+func (x NodeAction) Enum() *NodeAction {
+	p := new(NodeAction)
+	*p = x
+	return p
+}
+
+func (x NodeAction) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (NodeAction) Descriptor() protoreflect.EnumDescriptor {
+	return file_cdn_service_v1_node_proto_enumTypes[2].Descriptor()
+}
+
+func (NodeAction) Type() protoreflect.EnumType {
+	return &file_cdn_service_v1_node_proto_enumTypes[2]
+}
+
+func (x NodeAction) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use NodeAction.Descriptor instead.
+func (NodeAction) EnumDescriptor() ([]byte, []int) {
+	return file_cdn_service_v1_node_proto_rawDescGZIP(), []int{2}
+}
+
 type Node struct {
 	state                    protoimpl.MessageState `protogen:"open.v1"`
 	Id                       uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -497,6 +556,386 @@ func (x *UpdateNodeRequest) GetRevision() uint64 {
 	return 0
 }
 
+type NodeIPMapping struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OldNodeIpId   uint64                 `protobuf:"varint,1,opt,name=old_node_ip_id,json=oldNodeIpId,proto3" json:"old_node_ip_id,omitempty"`
+	NewNodeIpId   uint64                 `protobuf:"varint,2,opt,name=new_node_ip_id,json=newNodeIpId,proto3" json:"new_node_ip_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NodeIPMapping) Reset() {
+	*x = NodeIPMapping{}
+	mi := &file_cdn_service_v1_node_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NodeIPMapping) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NodeIPMapping) ProtoMessage() {}
+
+func (x *NodeIPMapping) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_node_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NodeIPMapping.ProtoReflect.Descriptor instead.
+func (*NodeIPMapping) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_node_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *NodeIPMapping) GetOldNodeIpId() uint64 {
+	if x != nil {
+		return x.OldNodeIpId
+	}
+	return 0
+}
+
+func (x *NodeIPMapping) GetNewNodeIpId() uint64 {
+	if x != nil {
+		return x.NewNodeIpId
+	}
+	return 0
+}
+
+type ActionNodeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Revision      uint64                 `protobuf:"varint,2,opt,name=revision,proto3" json:"revision,omitempty"`
+	Action        NodeAction             `protobuf:"varint,3,opt,name=action,proto3,enum=cdn.service.v1.NodeAction" json:"action,omitempty"`
+	AreaId        uint64                 `protobuf:"varint,4,opt,name=area_id,json=areaId,proto3" json:"area_id,omitempty"`
+	Type          NodeType               `protobuf:"varint,5,opt,name=type,proto3,enum=cdn.service.v1.NodeType" json:"type,omitempty"`
+	OldNodeId     uint64                 `protobuf:"varint,6,opt,name=old_node_id,json=oldNodeId,proto3" json:"old_node_id,omitempty"`
+	OldRevision   uint64                 `protobuf:"varint,7,opt,name=old_revision,json=oldRevision,proto3" json:"old_revision,omitempty"`
+	IpMappings    []*NodeIPMapping       `protobuf:"bytes,8,rep,name=ip_mappings,json=ipMappings,proto3" json:"ip_mappings,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ActionNodeRequest) Reset() {
+	*x = ActionNodeRequest{}
+	mi := &file_cdn_service_v1_node_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ActionNodeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ActionNodeRequest) ProtoMessage() {}
+
+func (x *ActionNodeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_node_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ActionNodeRequest.ProtoReflect.Descriptor instead.
+func (*ActionNodeRequest) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_node_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *ActionNodeRequest) GetId() uint64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *ActionNodeRequest) GetRevision() uint64 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
+func (x *ActionNodeRequest) GetAction() NodeAction {
+	if x != nil {
+		return x.Action
+	}
+	return NodeAction_NODE_ACTION_UNSPECIFIED
+}
+
+func (x *ActionNodeRequest) GetAreaId() uint64 {
+	if x != nil {
+		return x.AreaId
+	}
+	return 0
+}
+
+func (x *ActionNodeRequest) GetType() NodeType {
+	if x != nil {
+		return x.Type
+	}
+	return NodeType_NODE_TYPE_UNSPECIFIED
+}
+
+func (x *ActionNodeRequest) GetOldNodeId() uint64 {
+	if x != nil {
+		return x.OldNodeId
+	}
+	return 0
+}
+
+func (x *ActionNodeRequest) GetOldRevision() uint64 {
+	if x != nil {
+		return x.OldRevision
+	}
+	return 0
+}
+
+func (x *ActionNodeRequest) GetIpMappings() []*NodeIPMapping {
+	if x != nil {
+		return x.IpMappings
+	}
+	return nil
+}
+
+type GetNodeOperationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	NodeId        uint64                 `protobuf:"varint,1,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetNodeOperationRequest) Reset() {
+	*x = GetNodeOperationRequest{}
+	mi := &file_cdn_service_v1_node_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetNodeOperationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetNodeOperationRequest) ProtoMessage() {}
+
+func (x *GetNodeOperationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_node_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetNodeOperationRequest.ProtoReflect.Descriptor instead.
+func (*GetNodeOperationRequest) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_node_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *GetNodeOperationRequest) GetNodeId() uint64 {
+	if x != nil {
+		return x.NodeId
+	}
+	return 0
+}
+
+type ResumeNodeOperationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	NodeId        uint64                 `protobuf:"varint,1,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
+	OperationId   uint64                 `protobuf:"varint,2,opt,name=operation_id,json=operationId,proto3" json:"operation_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResumeNodeOperationRequest) Reset() {
+	*x = ResumeNodeOperationRequest{}
+	mi := &file_cdn_service_v1_node_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResumeNodeOperationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResumeNodeOperationRequest) ProtoMessage() {}
+
+func (x *ResumeNodeOperationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_node_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResumeNodeOperationRequest.ProtoReflect.Descriptor instead.
+func (*ResumeNodeOperationRequest) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_node_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *ResumeNodeOperationRequest) GetNodeId() uint64 {
+	if x != nil {
+		return x.NodeId
+	}
+	return 0
+}
+
+func (x *ResumeNodeOperationRequest) GetOperationId() uint64 {
+	if x != nil {
+		return x.OperationId
+	}
+	return 0
+}
+
+type NodeLifecycleOperation struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Id             uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	NodeId         uint64                 `protobuf:"varint,2,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
+	OldNodeId      uint64                 `protobuf:"varint,3,opt,name=old_node_id,json=oldNodeId,proto3" json:"old_node_id,omitempty"`
+	Action         NodeAction             `protobuf:"varint,4,opt,name=action,proto3,enum=cdn.service.v1.NodeAction" json:"action,omitempty"`
+	Phase          string                 `protobuf:"bytes,5,opt,name=phase,proto3" json:"phase,omitempty"`
+	Status         string                 `protobuf:"bytes,6,opt,name=status,proto3" json:"status,omitempty"`
+	LastError      string                 `protobuf:"bytes,7,opt,name=last_error,json=lastError,proto3" json:"last_error,omitempty"`
+	DesiredVersion uint64                 `protobuf:"varint,8,opt,name=desired_version,json=desiredVersion,proto3" json:"desired_version,omitempty"`
+	TaskId         uint64                 `protobuf:"varint,9,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
+	FirewallStatus string                 `protobuf:"bytes,10,opt,name=firewall_status,json=firewallStatus,proto3" json:"firewall_status,omitempty"`
+	CompletedAt    *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=completed_at,json=completedAt,proto3" json:"completed_at,omitempty"`
+	TaskStatus     string                 `protobuf:"bytes,12,opt,name=task_status,json=taskStatus,proto3" json:"task_status,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *NodeLifecycleOperation) Reset() {
+	*x = NodeLifecycleOperation{}
+	mi := &file_cdn_service_v1_node_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NodeLifecycleOperation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NodeLifecycleOperation) ProtoMessage() {}
+
+func (x *NodeLifecycleOperation) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_node_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NodeLifecycleOperation.ProtoReflect.Descriptor instead.
+func (*NodeLifecycleOperation) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_node_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *NodeLifecycleOperation) GetId() uint64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *NodeLifecycleOperation) GetNodeId() uint64 {
+	if x != nil {
+		return x.NodeId
+	}
+	return 0
+}
+
+func (x *NodeLifecycleOperation) GetOldNodeId() uint64 {
+	if x != nil {
+		return x.OldNodeId
+	}
+	return 0
+}
+
+func (x *NodeLifecycleOperation) GetAction() NodeAction {
+	if x != nil {
+		return x.Action
+	}
+	return NodeAction_NODE_ACTION_UNSPECIFIED
+}
+
+func (x *NodeLifecycleOperation) GetPhase() string {
+	if x != nil {
+		return x.Phase
+	}
+	return ""
+}
+
+func (x *NodeLifecycleOperation) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *NodeLifecycleOperation) GetLastError() string {
+	if x != nil {
+		return x.LastError
+	}
+	return ""
+}
+
+func (x *NodeLifecycleOperation) GetDesiredVersion() uint64 {
+	if x != nil {
+		return x.DesiredVersion
+	}
+	return 0
+}
+
+func (x *NodeLifecycleOperation) GetTaskId() uint64 {
+	if x != nil {
+		return x.TaskId
+	}
+	return 0
+}
+
+func (x *NodeLifecycleOperation) GetFirewallStatus() string {
+	if x != nil {
+		return x.FirewallStatus
+	}
+	return ""
+}
+
+func (x *NodeLifecycleOperation) GetCompletedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CompletedAt
+	}
+	return nil
+}
+
+func (x *NodeLifecycleOperation) GetTaskStatus() string {
+	if x != nil {
+		return x.TaskStatus
+	}
+	return ""
+}
+
 var File_cdn_service_v1_node_proto protoreflect.FileDescriptor
 
 const file_cdn_service_v1_node_proto_rawDesc = "" +
@@ -550,7 +989,41 @@ const file_cdn_service_v1_node_proto_rawDesc = "" +
 	"\x04data\x18\x02 \x01(\v2\x14.cdn.service.v1.NodeR\x04data\x12;\n" +
 	"\vupdate_mask\x18\x03 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
 	"updateMask\x12\x1a\n" +
-	"\brevision\x18\x04 \x01(\x04R\brevision*I\n" +
+	"\brevision\x18\x04 \x01(\x04R\brevision\"Y\n" +
+	"\rNodeIPMapping\x12#\n" +
+	"\x0eold_node_ip_id\x18\x01 \x01(\x04R\voldNodeIpId\x12#\n" +
+	"\x0enew_node_ip_id\x18\x02 \x01(\x04R\vnewNodeIpId\"\xbd\x02\n" +
+	"\x11ActionNodeRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x1a\n" +
+	"\brevision\x18\x02 \x01(\x04R\brevision\x122\n" +
+	"\x06action\x18\x03 \x01(\x0e2\x1a.cdn.service.v1.NodeActionR\x06action\x12\x17\n" +
+	"\aarea_id\x18\x04 \x01(\x04R\x06areaId\x12,\n" +
+	"\x04type\x18\x05 \x01(\x0e2\x18.cdn.service.v1.NodeTypeR\x04type\x12\x1e\n" +
+	"\vold_node_id\x18\x06 \x01(\x04R\toldNodeId\x12!\n" +
+	"\fold_revision\x18\a \x01(\x04R\voldRevision\x12>\n" +
+	"\vip_mappings\x18\b \x03(\v2\x1d.cdn.service.v1.NodeIPMappingR\n" +
+	"ipMappings\"2\n" +
+	"\x17GetNodeOperationRequest\x12\x17\n" +
+	"\anode_id\x18\x01 \x01(\x04R\x06nodeId\"X\n" +
+	"\x1aResumeNodeOperationRequest\x12\x17\n" +
+	"\anode_id\x18\x01 \x01(\x04R\x06nodeId\x12!\n" +
+	"\foperation_id\x18\x02 \x01(\x04R\voperationId\"\xad\x03\n" +
+	"\x16NodeLifecycleOperation\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x17\n" +
+	"\anode_id\x18\x02 \x01(\x04R\x06nodeId\x12\x1e\n" +
+	"\vold_node_id\x18\x03 \x01(\x04R\toldNodeId\x122\n" +
+	"\x06action\x18\x04 \x01(\x0e2\x1a.cdn.service.v1.NodeActionR\x06action\x12\x14\n" +
+	"\x05phase\x18\x05 \x01(\tR\x05phase\x12\x16\n" +
+	"\x06status\x18\x06 \x01(\tR\x06status\x12\x1d\n" +
+	"\n" +
+	"last_error\x18\a \x01(\tR\tlastError\x12'\n" +
+	"\x0fdesired_version\x18\b \x01(\x04R\x0edesiredVersion\x12\x17\n" +
+	"\atask_id\x18\t \x01(\x04R\x06taskId\x12'\n" +
+	"\x0ffirewall_status\x18\n" +
+	" \x01(\tR\x0efirewallStatus\x12=\n" +
+	"\fcompleted_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\vcompletedAt\x12\x1f\n" +
+	"\vtask_status\x18\f \x01(\tR\n" +
+	"taskStatus*I\n" +
 	"\bNodeType\x12\x19\n" +
 	"\x15NODE_TYPE_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fNODE_TYPE_L1\x10\x01\x12\x10\n" +
@@ -561,8 +1034,19 @@ const file_cdn_service_v1_node_proto_rawDesc = "" +
 	"\x18NODE_STATUS_PENDING_INIT\x10\x01\x12\x17\n" +
 	"\x13NODE_STATUS_ENABLED\x10\x02\x12\x18\n" +
 	"\x14NODE_STATUS_DISABLED\x10\x03\x12\x18\n" +
-	"\x14NODE_STATUS_DELETING\x10\x042\xb2\x03\n" +
-	"\vNodeService\x12F\n" +
+	"\x14NODE_STATUS_DELETING\x10\x04*\xa7\x01\n" +
+	"\n" +
+	"NodeAction\x12\x1b\n" +
+	"\x17NODE_ACTION_UNSPECIFIED\x10\x00\x12\x1a\n" +
+	"\x16NODE_ACTION_INITIALIZE\x10\x01\x12\x16\n" +
+	"\x12NODE_ACTION_ENABLE\x10\x02\x12\x17\n" +
+	"\x13NODE_ACTION_DISABLE\x10\x03\x12\x16\n" +
+	"\x12NODE_ACTION_DELETE\x10\x04\x12\x17\n" +
+	"\x13NODE_ACTION_REPLACE\x10\x052\xcc\x05\n" +
+	"\vNodeService\x12U\n" +
+	"\x06Action\x12!.cdn.service.v1.ActionNodeRequest\x1a&.cdn.service.v1.NodeLifecycleOperation\"\x00\x12a\n" +
+	"\fGetOperation\x12'.cdn.service.v1.GetNodeOperationRequest\x1a&.cdn.service.v1.NodeLifecycleOperation\"\x00\x12^\n" +
+	"\x06Resume\x12*.cdn.service.v1.ResumeNodeOperationRequest\x1a&.cdn.service.v1.NodeLifecycleOperation\"\x00\x12F\n" +
 	"\x04List\x12\x19.pagination.PagingRequest\x1a!.cdn.service.v1.ListNodesResponse\"\x00\x12=\n" +
 	"\x03Get\x12\x1e.cdn.service.v1.GetNodeRequest\x1a\x14.cdn.service.v1.Node\"\x00\x12C\n" +
 	"\x06Update\x12!.cdn.service.v1.UpdateNodeRequest\x1a\x14.cdn.service.v1.Node\"\x00\x12C\n" +
@@ -583,51 +1067,68 @@ func file_cdn_service_v1_node_proto_rawDescGZIP() []byte {
 	return file_cdn_service_v1_node_proto_rawDescData
 }
 
-var file_cdn_service_v1_node_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_cdn_service_v1_node_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_cdn_service_v1_node_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_cdn_service_v1_node_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_cdn_service_v1_node_proto_goTypes = []any{
-	(NodeType)(0),                 // 0: cdn.service.v1.NodeType
-	(NodeStatus)(0),               // 1: cdn.service.v1.NodeStatus
-	(*Node)(nil),                  // 2: cdn.service.v1.Node
-	(*ListNodesResponse)(nil),     // 3: cdn.service.v1.ListNodesResponse
-	(*GetNodeRequest)(nil),        // 4: cdn.service.v1.GetNodeRequest
-	(*UpdateNodeRequest)(nil),     // 5: cdn.service.v1.UpdateNodeRequest
-	(*NodeIP)(nil),                // 6: cdn.service.v1.NodeIP
-	(*timestamppb.Timestamp)(nil), // 7: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil), // 8: google.protobuf.FieldMask
-	(*v1.PagingRequest)(nil),      // 9: pagination.PagingRequest
-	(*AddNodeIPsRequest)(nil),     // 10: cdn.service.v1.AddNodeIPsRequest
-	(*UpdateNodeIPRequest)(nil),   // 11: cdn.service.v1.UpdateNodeIPRequest
-	(*DeleteNodeIPRequest)(nil),   // 12: cdn.service.v1.DeleteNodeIPRequest
-	(*emptypb.Empty)(nil),         // 13: google.protobuf.Empty
+	(NodeType)(0),                      // 0: cdn.service.v1.NodeType
+	(NodeStatus)(0),                    // 1: cdn.service.v1.NodeStatus
+	(NodeAction)(0),                    // 2: cdn.service.v1.NodeAction
+	(*Node)(nil),                       // 3: cdn.service.v1.Node
+	(*ListNodesResponse)(nil),          // 4: cdn.service.v1.ListNodesResponse
+	(*GetNodeRequest)(nil),             // 5: cdn.service.v1.GetNodeRequest
+	(*UpdateNodeRequest)(nil),          // 6: cdn.service.v1.UpdateNodeRequest
+	(*NodeIPMapping)(nil),              // 7: cdn.service.v1.NodeIPMapping
+	(*ActionNodeRequest)(nil),          // 8: cdn.service.v1.ActionNodeRequest
+	(*GetNodeOperationRequest)(nil),    // 9: cdn.service.v1.GetNodeOperationRequest
+	(*ResumeNodeOperationRequest)(nil), // 10: cdn.service.v1.ResumeNodeOperationRequest
+	(*NodeLifecycleOperation)(nil),     // 11: cdn.service.v1.NodeLifecycleOperation
+	(*NodeIP)(nil),                     // 12: cdn.service.v1.NodeIP
+	(*timestamppb.Timestamp)(nil),      // 13: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),      // 14: google.protobuf.FieldMask
+	(*v1.PagingRequest)(nil),           // 15: pagination.PagingRequest
+	(*AddNodeIPsRequest)(nil),          // 16: cdn.service.v1.AddNodeIPsRequest
+	(*UpdateNodeIPRequest)(nil),        // 17: cdn.service.v1.UpdateNodeIPRequest
+	(*DeleteNodeIPRequest)(nil),        // 18: cdn.service.v1.DeleteNodeIPRequest
+	(*emptypb.Empty)(nil),              // 19: google.protobuf.Empty
 }
 var file_cdn_service_v1_node_proto_depIdxs = []int32{
 	0,  // 0: cdn.service.v1.Node.type:type_name -> cdn.service.v1.NodeType
 	1,  // 1: cdn.service.v1.Node.status:type_name -> cdn.service.v1.NodeStatus
-	6,  // 2: cdn.service.v1.Node.additional_ips:type_name -> cdn.service.v1.NodeIP
-	7,  // 3: cdn.service.v1.Node.last_heartbeat_at:type_name -> google.protobuf.Timestamp
-	7,  // 4: cdn.service.v1.Node.created_at:type_name -> google.protobuf.Timestamp
-	7,  // 5: cdn.service.v1.Node.updated_at:type_name -> google.protobuf.Timestamp
-	2,  // 6: cdn.service.v1.ListNodesResponse.items:type_name -> cdn.service.v1.Node
-	2,  // 7: cdn.service.v1.UpdateNodeRequest.data:type_name -> cdn.service.v1.Node
-	8,  // 8: cdn.service.v1.UpdateNodeRequest.update_mask:type_name -> google.protobuf.FieldMask
-	9,  // 9: cdn.service.v1.NodeService.List:input_type -> pagination.PagingRequest
-	4,  // 10: cdn.service.v1.NodeService.Get:input_type -> cdn.service.v1.GetNodeRequest
-	5,  // 11: cdn.service.v1.NodeService.Update:input_type -> cdn.service.v1.UpdateNodeRequest
-	10, // 12: cdn.service.v1.NodeService.AddIPs:input_type -> cdn.service.v1.AddNodeIPsRequest
-	11, // 13: cdn.service.v1.NodeService.UpdateIP:input_type -> cdn.service.v1.UpdateNodeIPRequest
-	12, // 14: cdn.service.v1.NodeService.DeleteIP:input_type -> cdn.service.v1.DeleteNodeIPRequest
-	3,  // 15: cdn.service.v1.NodeService.List:output_type -> cdn.service.v1.ListNodesResponse
-	2,  // 16: cdn.service.v1.NodeService.Get:output_type -> cdn.service.v1.Node
-	2,  // 17: cdn.service.v1.NodeService.Update:output_type -> cdn.service.v1.Node
-	2,  // 18: cdn.service.v1.NodeService.AddIPs:output_type -> cdn.service.v1.Node
-	2,  // 19: cdn.service.v1.NodeService.UpdateIP:output_type -> cdn.service.v1.Node
-	13, // 20: cdn.service.v1.NodeService.DeleteIP:output_type -> google.protobuf.Empty
-	15, // [15:21] is the sub-list for method output_type
-	9,  // [9:15] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	12, // 2: cdn.service.v1.Node.additional_ips:type_name -> cdn.service.v1.NodeIP
+	13, // 3: cdn.service.v1.Node.last_heartbeat_at:type_name -> google.protobuf.Timestamp
+	13, // 4: cdn.service.v1.Node.created_at:type_name -> google.protobuf.Timestamp
+	13, // 5: cdn.service.v1.Node.updated_at:type_name -> google.protobuf.Timestamp
+	3,  // 6: cdn.service.v1.ListNodesResponse.items:type_name -> cdn.service.v1.Node
+	3,  // 7: cdn.service.v1.UpdateNodeRequest.data:type_name -> cdn.service.v1.Node
+	14, // 8: cdn.service.v1.UpdateNodeRequest.update_mask:type_name -> google.protobuf.FieldMask
+	2,  // 9: cdn.service.v1.ActionNodeRequest.action:type_name -> cdn.service.v1.NodeAction
+	0,  // 10: cdn.service.v1.ActionNodeRequest.type:type_name -> cdn.service.v1.NodeType
+	7,  // 11: cdn.service.v1.ActionNodeRequest.ip_mappings:type_name -> cdn.service.v1.NodeIPMapping
+	2,  // 12: cdn.service.v1.NodeLifecycleOperation.action:type_name -> cdn.service.v1.NodeAction
+	13, // 13: cdn.service.v1.NodeLifecycleOperation.completed_at:type_name -> google.protobuf.Timestamp
+	8,  // 14: cdn.service.v1.NodeService.Action:input_type -> cdn.service.v1.ActionNodeRequest
+	9,  // 15: cdn.service.v1.NodeService.GetOperation:input_type -> cdn.service.v1.GetNodeOperationRequest
+	10, // 16: cdn.service.v1.NodeService.Resume:input_type -> cdn.service.v1.ResumeNodeOperationRequest
+	15, // 17: cdn.service.v1.NodeService.List:input_type -> pagination.PagingRequest
+	5,  // 18: cdn.service.v1.NodeService.Get:input_type -> cdn.service.v1.GetNodeRequest
+	6,  // 19: cdn.service.v1.NodeService.Update:input_type -> cdn.service.v1.UpdateNodeRequest
+	16, // 20: cdn.service.v1.NodeService.AddIPs:input_type -> cdn.service.v1.AddNodeIPsRequest
+	17, // 21: cdn.service.v1.NodeService.UpdateIP:input_type -> cdn.service.v1.UpdateNodeIPRequest
+	18, // 22: cdn.service.v1.NodeService.DeleteIP:input_type -> cdn.service.v1.DeleteNodeIPRequest
+	11, // 23: cdn.service.v1.NodeService.Action:output_type -> cdn.service.v1.NodeLifecycleOperation
+	11, // 24: cdn.service.v1.NodeService.GetOperation:output_type -> cdn.service.v1.NodeLifecycleOperation
+	11, // 25: cdn.service.v1.NodeService.Resume:output_type -> cdn.service.v1.NodeLifecycleOperation
+	4,  // 26: cdn.service.v1.NodeService.List:output_type -> cdn.service.v1.ListNodesResponse
+	3,  // 27: cdn.service.v1.NodeService.Get:output_type -> cdn.service.v1.Node
+	3,  // 28: cdn.service.v1.NodeService.Update:output_type -> cdn.service.v1.Node
+	3,  // 29: cdn.service.v1.NodeService.AddIPs:output_type -> cdn.service.v1.Node
+	3,  // 30: cdn.service.v1.NodeService.UpdateIP:output_type -> cdn.service.v1.Node
+	19, // 31: cdn.service.v1.NodeService.DeleteIP:output_type -> google.protobuf.Empty
+	23, // [23:32] is the sub-list for method output_type
+	14, // [14:23] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_cdn_service_v1_node_proto_init() }
@@ -642,8 +1143,8 @@ func file_cdn_service_v1_node_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_cdn_service_v1_node_proto_rawDesc), len(file_cdn_service_v1_node_proto_rawDesc)),
-			NumEnums:      2,
-			NumMessages:   4,
+			NumEnums:      3,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

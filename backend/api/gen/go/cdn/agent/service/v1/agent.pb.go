@@ -1209,6 +1209,119 @@ func (x *ConfigResultRequest) GetErrorSummary() string {
 	return ""
 }
 
+type ESCredentialRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ESCredentialRequest) Reset() {
+	*x = ESCredentialRequest{}
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ESCredentialRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ESCredentialRequest) ProtoMessage() {}
+
+func (x *ESCredentialRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ESCredentialRequest.ProtoReflect.Descriptor instead.
+func (*ESCredentialRequest) Descriptor() ([]byte, []int) {
+	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{15}
+}
+
+// R-NODE-02/03: the caller can only read its own current key over authenticated TLS.
+type ESCredentialResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Url           string                 `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
+	CaPem         []byte                 `protobuf:"bytes,2,opt,name=ca_pem,json=caPem,proto3" json:"ca_pem,omitempty"`
+	KeyId         string                 `protobuf:"bytes,3,opt,name=key_id,json=keyId,proto3" json:"key_id,omitempty"`
+	ApiKey        string                 `protobuf:"bytes,4,opt,name=api_key,json=apiKey,proto3" json:"api_key,omitempty"`
+	Generation    uint64                 `protobuf:"varint,5,opt,name=generation,proto3" json:"generation,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ESCredentialResponse) Reset() {
+	*x = ESCredentialResponse{}
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ESCredentialResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ESCredentialResponse) ProtoMessage() {}
+
+func (x *ESCredentialResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ESCredentialResponse.ProtoReflect.Descriptor instead.
+func (*ESCredentialResponse) Descriptor() ([]byte, []int) {
+	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *ESCredentialResponse) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+func (x *ESCredentialResponse) GetCaPem() []byte {
+	if x != nil {
+		return x.CaPem
+	}
+	return nil
+}
+
+func (x *ESCredentialResponse) GetKeyId() string {
+	if x != nil {
+		return x.KeyId
+	}
+	return ""
+}
+
+func (x *ESCredentialResponse) GetApiKey() string {
+	if x != nil {
+		return x.ApiKey
+	}
+	return ""
+}
+
+func (x *ESCredentialResponse) GetGeneration() uint64 {
+	if x != nil {
+		return x.Generation
+	}
+	return 0
+}
+
 var File_cdn_agent_service_v1_agent_proto protoreflect.FileDescriptor
 
 const file_cdn_agent_service_v1_agent_proto_rawDesc = "" +
@@ -1329,8 +1442,18 @@ const file_cdn_agent_service_v1_agent_proto_rawDesc = "" +
 	"\x10rollback_version\x18\x03 \x01(\x04R\x0frollbackVersion\x12\x1d\n" +
 	"\n" +
 	"error_code\x18\x04 \x01(\tR\terrorCode\x12(\n" +
-	"\rerror_summary\x18\x05 \x01(\tB\x03\x80\x01\x01R\ferrorSummary2\xa2\x04\n" +
-	"\x13AgentControlService\x12[\n" +
+	"\rerror_summary\x18\x05 \x01(\tB\x03\x80\x01\x01R\ferrorSummary\"\x15\n" +
+	"\x13ESCredentialRequest\"\x97\x01\n" +
+	"\x14ESCredentialResponse\x12\x10\n" +
+	"\x03url\x18\x01 \x01(\tR\x03url\x12\x15\n" +
+	"\x06ca_pem\x18\x02 \x01(\fR\x05caPem\x12\x15\n" +
+	"\x06key_id\x18\x03 \x01(\tR\x05keyId\x12\x1f\n" +
+	"\aapi_key\x18\x04 \x01(\tB\x06ڶ\x1a\x02z\x00R\x06apiKey\x12\x1e\n" +
+	"\n" +
+	"generation\x18\x05 \x01(\x04R\n" +
+	"generation2\x8b\x05\n" +
+	"\x13AgentControlService\x12g\n" +
+	"\fESCredential\x12).cdn.agent.service.v1.ESCredentialRequest\x1a*.cdn.agent.service.v1.ESCredentialResponse\"\x00\x12[\n" +
 	"\bRegister\x12%.cdn.agent.service.v1.RegisterRequest\x1a&.cdn.agent.service.v1.RegisterResponse\"\x00\x12^\n" +
 	"\tHeartbeat\x12&.cdn.agent.service.v1.HeartbeatRequest\x1a'.cdn.agent.service.v1.HeartbeatResponse\"\x00\x12R\n" +
 	"\x05Usage\x12\".cdn.agent.service.v1.UsageRequest\x1a#.cdn.agent.service.v1.UsageResponse\"\x00\x12^\n" +
@@ -1353,7 +1476,7 @@ func file_cdn_agent_service_v1_agent_proto_rawDescGZIP() []byte {
 	return file_cdn_agent_service_v1_agent_proto_rawDescData
 }
 
-var file_cdn_agent_service_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_cdn_agent_service_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_cdn_agent_service_v1_agent_proto_goTypes = []any{
 	(*RegisterRequest)(nil),       // 0: cdn.agent.service.v1.RegisterRequest
 	(*RegisterResponse)(nil),      // 1: cdn.agent.service.v1.RegisterResponse
@@ -1370,34 +1493,38 @@ var file_cdn_agent_service_v1_agent_proto_goTypes = []any{
 	(*ArtifactRequest)(nil),       // 12: cdn.agent.service.v1.ArtifactRequest
 	(*ConfigRequest)(nil),         // 13: cdn.agent.service.v1.ConfigRequest
 	(*ConfigResultRequest)(nil),   // 14: cdn.agent.service.v1.ConfigResultRequest
-	(*timestamppb.Timestamp)(nil), // 15: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),         // 16: google.protobuf.Empty
-	(*httpbody.HttpBody)(nil),     // 17: google.api.HttpBody
+	(*ESCredentialRequest)(nil),   // 15: cdn.agent.service.v1.ESCredentialRequest
+	(*ESCredentialResponse)(nil),  // 16: cdn.agent.service.v1.ESCredentialResponse
+	(*timestamppb.Timestamp)(nil), // 17: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),         // 18: google.protobuf.Empty
+	(*httpbody.HttpBody)(nil),     // 19: google.api.HttpBody
 }
 var file_cdn_agent_service_v1_agent_proto_depIdxs = []int32{
-	15, // 0: cdn.agent.service.v1.RegisterResponse.server_time:type_name -> google.protobuf.Timestamp
-	15, // 1: cdn.agent.service.v1.Metrics.sampled_at:type_name -> google.protobuf.Timestamp
-	15, // 2: cdn.agent.service.v1.UsageMinute.minute:type_name -> google.protobuf.Timestamp
+	17, // 0: cdn.agent.service.v1.RegisterResponse.server_time:type_name -> google.protobuf.Timestamp
+	17, // 1: cdn.agent.service.v1.Metrics.sampled_at:type_name -> google.protobuf.Timestamp
+	17, // 2: cdn.agent.service.v1.UsageMinute.minute:type_name -> google.protobuf.Timestamp
 	3,  // 3: cdn.agent.service.v1.UsageRequest.minutes:type_name -> cdn.agent.service.v1.UsageMinute
 	2,  // 4: cdn.agent.service.v1.HeartbeatRequest.metrics:type_name -> cdn.agent.service.v1.Metrics
-	15, // 5: cdn.agent.service.v1.HeartbeatResponse.server_time:type_name -> google.protobuf.Timestamp
-	15, // 6: cdn.agent.service.v1.NodeTask.lease_until:type_name -> google.protobuf.Timestamp
+	17, // 5: cdn.agent.service.v1.HeartbeatResponse.server_time:type_name -> google.protobuf.Timestamp
+	17, // 6: cdn.agent.service.v1.NodeTask.lease_until:type_name -> google.protobuf.Timestamp
 	9,  // 7: cdn.agent.service.v1.PollTasksResponse.tasks:type_name -> cdn.agent.service.v1.NodeTask
-	15, // 8: cdn.agent.service.v1.PollTasksResponse.server_time:type_name -> google.protobuf.Timestamp
-	0,  // 9: cdn.agent.service.v1.AgentControlService.Register:input_type -> cdn.agent.service.v1.RegisterRequest
-	6,  // 10: cdn.agent.service.v1.AgentControlService.Heartbeat:input_type -> cdn.agent.service.v1.HeartbeatRequest
-	4,  // 11: cdn.agent.service.v1.AgentControlService.Usage:input_type -> cdn.agent.service.v1.UsageRequest
-	8,  // 12: cdn.agent.service.v1.AgentControlService.PollTasks:input_type -> cdn.agent.service.v1.PollTasksRequest
-	11, // 13: cdn.agent.service.v1.AgentControlService.TaskResult:input_type -> cdn.agent.service.v1.TaskResultRequest
-	12, // 14: cdn.agent.service.v1.AgentControlService.Artifact:input_type -> cdn.agent.service.v1.ArtifactRequest
-	1,  // 15: cdn.agent.service.v1.AgentControlService.Register:output_type -> cdn.agent.service.v1.RegisterResponse
-	7,  // 16: cdn.agent.service.v1.AgentControlService.Heartbeat:output_type -> cdn.agent.service.v1.HeartbeatResponse
-	5,  // 17: cdn.agent.service.v1.AgentControlService.Usage:output_type -> cdn.agent.service.v1.UsageResponse
-	10, // 18: cdn.agent.service.v1.AgentControlService.PollTasks:output_type -> cdn.agent.service.v1.PollTasksResponse
-	16, // 19: cdn.agent.service.v1.AgentControlService.TaskResult:output_type -> google.protobuf.Empty
-	17, // 20: cdn.agent.service.v1.AgentControlService.Artifact:output_type -> google.api.HttpBody
-	15, // [15:21] is the sub-list for method output_type
-	9,  // [9:15] is the sub-list for method input_type
+	17, // 8: cdn.agent.service.v1.PollTasksResponse.server_time:type_name -> google.protobuf.Timestamp
+	15, // 9: cdn.agent.service.v1.AgentControlService.ESCredential:input_type -> cdn.agent.service.v1.ESCredentialRequest
+	0,  // 10: cdn.agent.service.v1.AgentControlService.Register:input_type -> cdn.agent.service.v1.RegisterRequest
+	6,  // 11: cdn.agent.service.v1.AgentControlService.Heartbeat:input_type -> cdn.agent.service.v1.HeartbeatRequest
+	4,  // 12: cdn.agent.service.v1.AgentControlService.Usage:input_type -> cdn.agent.service.v1.UsageRequest
+	8,  // 13: cdn.agent.service.v1.AgentControlService.PollTasks:input_type -> cdn.agent.service.v1.PollTasksRequest
+	11, // 14: cdn.agent.service.v1.AgentControlService.TaskResult:input_type -> cdn.agent.service.v1.TaskResultRequest
+	12, // 15: cdn.agent.service.v1.AgentControlService.Artifact:input_type -> cdn.agent.service.v1.ArtifactRequest
+	16, // 16: cdn.agent.service.v1.AgentControlService.ESCredential:output_type -> cdn.agent.service.v1.ESCredentialResponse
+	1,  // 17: cdn.agent.service.v1.AgentControlService.Register:output_type -> cdn.agent.service.v1.RegisterResponse
+	7,  // 18: cdn.agent.service.v1.AgentControlService.Heartbeat:output_type -> cdn.agent.service.v1.HeartbeatResponse
+	5,  // 19: cdn.agent.service.v1.AgentControlService.Usage:output_type -> cdn.agent.service.v1.UsageResponse
+	10, // 20: cdn.agent.service.v1.AgentControlService.PollTasks:output_type -> cdn.agent.service.v1.PollTasksResponse
+	18, // 21: cdn.agent.service.v1.AgentControlService.TaskResult:output_type -> google.protobuf.Empty
+	19, // 22: cdn.agent.service.v1.AgentControlService.Artifact:output_type -> google.api.HttpBody
+	16, // [16:23] is the sub-list for method output_type
+	9,  // [9:16] is the sub-list for method input_type
 	9,  // [9:9] is the sub-list for extension type_name
 	9,  // [9:9] is the sub-list for extension extendee
 	0,  // [0:9] is the sub-list for field type_name
@@ -1415,7 +1542,7 @@ func file_cdn_agent_service_v1_agent_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_cdn_agent_service_v1_agent_proto_rawDesc), len(file_cdn_agent_service_v1_agent_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   15,
+			NumMessages:   17,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

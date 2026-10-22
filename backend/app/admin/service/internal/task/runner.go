@@ -80,7 +80,8 @@ finished:
 		return err
 	}
 	var pause *biz.TaskPaused
-	if runErr != nil && reason == "" && !errors.As(runErr, &pause) && !biz.IsLicenseReadOnly(runErr) {
+	var deferred *biz.TaskDeferred
+	if runErr != nil && reason == "" && !errors.As(runErr, &pause) && (job.Kind != biz.NodeLifecycleTask || !errors.As(runErr, &deferred)) && !biz.IsLicenseReadOnly(runErr) {
 		return &biz.TaskExecutionError{Cause: runErr}
 	}
 	return nil

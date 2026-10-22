@@ -119,6 +119,11 @@ func Revision(v uint64) predicate.Node {
 	return predicate.Node(sql.FieldEQ(FieldRevision, v))
 }
 
+// LifecycleOperationID applies equality check predicate on the "lifecycle_operation_id" field. It's identical to LifecycleOperationIDEQ.
+func LifecycleOperationID(v uint64) predicate.Node {
+	return predicate.Node(sql.FieldEQ(FieldLifecycleOperationID, v))
+}
+
 // DeletedAt applies equality check predicate on the "deleted_at" field. It's identical to DeletedAtEQ.
 func DeletedAt(v time.Time) predicate.Node {
 	return predicate.Node(sql.FieldEQ(FieldDeletedAt, v))
@@ -857,6 +862,46 @@ func RevisionLT(v uint64) predicate.Node {
 // RevisionLTE applies the LTE predicate on the "revision" field.
 func RevisionLTE(v uint64) predicate.Node {
 	return predicate.Node(sql.FieldLTE(FieldRevision, v))
+}
+
+// LifecycleOperationIDEQ applies the EQ predicate on the "lifecycle_operation_id" field.
+func LifecycleOperationIDEQ(v uint64) predicate.Node {
+	return predicate.Node(sql.FieldEQ(FieldLifecycleOperationID, v))
+}
+
+// LifecycleOperationIDNEQ applies the NEQ predicate on the "lifecycle_operation_id" field.
+func LifecycleOperationIDNEQ(v uint64) predicate.Node {
+	return predicate.Node(sql.FieldNEQ(FieldLifecycleOperationID, v))
+}
+
+// LifecycleOperationIDIn applies the In predicate on the "lifecycle_operation_id" field.
+func LifecycleOperationIDIn(vs ...uint64) predicate.Node {
+	return predicate.Node(sql.FieldIn(FieldLifecycleOperationID, vs...))
+}
+
+// LifecycleOperationIDNotIn applies the NotIn predicate on the "lifecycle_operation_id" field.
+func LifecycleOperationIDNotIn(vs ...uint64) predicate.Node {
+	return predicate.Node(sql.FieldNotIn(FieldLifecycleOperationID, vs...))
+}
+
+// LifecycleOperationIDGT applies the GT predicate on the "lifecycle_operation_id" field.
+func LifecycleOperationIDGT(v uint64) predicate.Node {
+	return predicate.Node(sql.FieldGT(FieldLifecycleOperationID, v))
+}
+
+// LifecycleOperationIDGTE applies the GTE predicate on the "lifecycle_operation_id" field.
+func LifecycleOperationIDGTE(v uint64) predicate.Node {
+	return predicate.Node(sql.FieldGTE(FieldLifecycleOperationID, v))
+}
+
+// LifecycleOperationIDLT applies the LT predicate on the "lifecycle_operation_id" field.
+func LifecycleOperationIDLT(v uint64) predicate.Node {
+	return predicate.Node(sql.FieldLT(FieldLifecycleOperationID, v))
+}
+
+// LifecycleOperationIDLTE applies the LTE predicate on the "lifecycle_operation_id" field.
+func LifecycleOperationIDLTE(v uint64) predicate.Node {
+	return predicate.Node(sql.FieldLTE(FieldLifecycleOperationID, v))
 }
 
 // DeletedAtEQ applies the EQ predicate on the "deleted_at" field.

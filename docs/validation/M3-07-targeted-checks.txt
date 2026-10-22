@@ -1,0 +1,156 @@
+M3-07 actual targeted commands (2026-10-22)
+Baseline: e0afc8b
+PASS below means the recorded command completed with exit 0. Skipped/no-tests checks are not test evidence.
+Repository root cwd except gow api and buf lint, which run in backend and backend/api.
+Private fixture environment inputs and read-only replay commands: docs/validation/M3-07-dataset.md.
+Full raw logs, including failed attempts: dist/validation/M3-07 (ignored).
+No make check/check-full or unrelated milestone regression.
+
+[PASS] protocol-final-2
+command: gow api
+
+[PASS] migration-check-final
+command: make migrate-check
+
+[PASS] generated-final
+command: ./scripts/check-generated.sh
+
+[PASS] buf-lint-final
+command: buf lint
+
+[PASS] api-breaking-final
+command: ./scripts/check-api-breaking.sh
+
+[PASS] protocol-biz-tasks
+command: go -C backend test -race -cover ./app/admin/service/internal/biz ./app/admin/service/internal/task ./pkg/agentproto
+
+[PASS] final-biz-task-race
+command: go -C backend test -race -cover -count=1 ./app/admin/service/internal/biz ./app/admin/service/internal/task
+
+[PASS] final-data-direct
+command: go -C backend test -race -count=1 -run '^TestM(205|206|301|302|303|306|307)' ./app/admin/service/internal/data
+
+[PASS] final-data-m208-rotation
+command: go -C backend test -race -count=1 -run '^TestM208' ./app/admin/service/internal/data
+
+[PASS] final-server-boundaries
+command: go -C backend test -race -count=1 -run '^(TestRoutePolicy|TestRouteDeclarationMiddleware|TestPortal|TestM0R1|TestM201|TestM203|TestM206|TestM208|TestM302|TestM307|TestSSE)' ./app/admin/service/internal/server
+
+[PASS] lifecycle-postgres-3
+command: go -C backend test -tags=integration,m307_review -race -count=1 -run '^TestM307PostgresLifecycle$' -v ./app/admin/service/internal/data
+
+[PASS] final-pg-retained-reuse
+command: go -C backend test -tags=integration,m307_review -race -count=1 -run '^TestM307RetainedDatabaseReuse$' -v ./app/admin/service/internal/data
+
+[PASS] es-key-final-repo
+command: go -C backend test -tags=integration -race -count=1 -run 'TestM307ESKey|TestM307RetainedPostgresESKeyLifecycle' -v ./app/admin/service/internal/data
+
+[PASS] es-keys-final-unit
+command: go -C backend test -race -cover ./pkg/esx -count=1
+
+[PASS] es-keys-real-final-2
+command: go -C backend test -tags=integration -race -cover -count=1 -run TestM307 -v ./pkg/esx
+
+[PASS] firewall-controller-final
+command: go -C backend test -race -count=1 -run '^TestM307Firewall' -v ./app/admin/service/internal/data
+
+[PASS] firewall-driver-final
+command: go -C backend test -race -cover ./pkg/esfirewall
+
+[PASS] firewall-pg-nonempty-reuse
+command: go -C backend test -tags=integration -race -count=1 -run '^TestM307RetainedPostgresFirewallProjection$' -v ./app/admin/service/internal/data
+
+[PASS] cancelled-recovery-reference-guards-final
+command: go -C backend test -race -count=1 -run '^TestM307(CancelledNodeTaskLeaseRecoveryAndReadonlyScope|NoAdapterRefusesActualReferenceTablesAndLease)$' ./app/admin/service/internal/data
+
+[PASS] agent-es-keys-unit
+command: go -C agent test -race -cover ./internal/state ./internal/client ./internal/app
+
+[PASS] agent-ipc-final-unit
+command: go -C agent test -race -count=1 -run '^TestM307' ./internal/apply
+
+[PASS] final-native-retained-recovery
+command: go -C backend test -tags=integration,agent_integration,m307_review -race -count=1 -run '^TestM307RetainedLinuxConfigurationRestart$' -v ./app/admin/service/internal/server
+
+[PASS] frontend-zero-fields-final-type
+command: pnpm --dir frontend/admin/vue-vben --filter @vben/web-antd typecheck
+
+[PASS] frontend-permission-final-type
+command: pnpm --dir frontend/admin/vue-vben --filter @vben/web-antd typecheck
+
+[PASS] frontend-identity-unit (earlier six assertions; final seven below)
+command: pnpm --dir frontend/admin/vue-vben exec vitest run apps/admin/src/api/composables/node-lifecycle-state.test.ts apps/admin/src/views/app/cdn/node/lifecycle-form.test.ts
+
+[PASS] frontend-zero-fields-final-lint
+cwd: frontend/admin/vue-vben
+command: pnpm exec eslint --fix apps/admin/src/api/composables/node-lifecycle.ts apps/admin/src/views/app/cdn/node/lifecycle-progress.vue
+
+[PASS] frontend-permission-final-lint
+cwd: frontend/admin/vue-vben
+command: pnpm exec eslint --fix apps/admin/src/views/app/cdn/node/index.vue apps/admin/src/views/app/cdn/node/lifecycle-progress.vue
+
+[PASS] frontend-permission-final-style
+cwd: frontend/admin/vue-vben
+command: pnpm exec stylelint apps/admin/src/views/app/cdn/node/index.vue apps/admin/src/views/app/cdn/node/lifecycle-progress.vue
+
+[PASS] frontend-permission-final-format
+cwd: frontend/admin/vue-vben
+command: pnpm exec prettier --write apps/admin/src/views/app/cdn/node/index.vue apps/admin/src/views/app/cdn/node/lifecycle-progress.vue
+
+[PASS] frontend-permission-final-build
+command: pnpm --dir frontend/admin/vue-vben --filter @vben/web-antd build
+
+[PASS] backend-vet-final
+command: go vet -tags=integration,agent_integration,m307_review ./app/admin/service/internal/biz ./app/admin/service/internal/data ./app/admin/service/internal/task ./app/admin/service/internal/service ./app/admin/service/internal/server ./app/admin/service/cmd/server ./pkg/esx ./pkg/esfirewall ./tools/e2e
+
+[PASS] backend-vet-complete
+command: go vet -tags=integration,agent_integration,m307_review ./app/admin/service/internal/data ./app/admin/service/cmd/server ./pkg/esfirewall
+
+[PASS] backend-lint-final-2
+command: golangci-lint run --config .golangci.yml --max-issues-per-linter=0 --max-same-issues=0 --build-tags=integration,agent_integration,m307_review ./app/admin/service/internal/biz/... ./app/admin/service/internal/data/... ./app/admin/service/internal/task/... ./app/admin/service/internal/service/... ./app/admin/service/internal/server/... ./app/admin/service/cmd/server/... ./pkg/esx/... ./pkg/esfirewall/... ./tools/e2e/...
+
+[PASS] backend-lint-complete
+command: golangci-lint run --config .golangci.yml --max-issues-per-linter=0 --max-same-issues=0 --build-tags=integration,agent_integration,m307_review ./app/admin/service/internal/data/... ./app/admin/service/cmd/server/... ./pkg/esfirewall/...
+
+[PASS] agent-vet-final
+command: go vet -tags=integration ./internal/app ./internal/client ./internal/state ./internal/apply
+
+[PASS] agent-lint-final
+command: golangci-lint run --config .golangci.yml --max-issues-per-linter=0 --max-same-issues=0 --build-tags=integration ./internal/app/... ./internal/client/... ./internal/state/... ./internal/apply/...
+
+[PASS] agent-production-build-final
+command: env GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go -C agent build -tags=production -trimpath -o "$PWD"/frontend/admin/vue-vben/.cache/review/M3-07-final/cdn-agent-linux-amd64 ./cmd/cdn-agent
+
+[PASS] master-delivery-build
+command: env GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go -C backend build -tags=production -trimpath -o "$PWD"/frontend/admin/vue-vben/.cache/review/M3-07-final/cdn-master-linux-amd64 ./app/admin/service/cmd/server
+
+Initial whole TestM304LinuxAgentConfigurationPublication: FAIL at offline restart after two APPLIED versions;
+repaired stale Unix IPC sockets, then passed TestM307RetainedLinuxConfigurationRestart using the same identity/data.
+Do not treat the old whole-run log as PASS.
+Browser case-by-case final results are listed in docs/validation/M3-07.md; passed writes are not repeated.
+
+[PASS] frontend-zero-id-unit
+cwd: .
+command: pnpm --dir frontend/admin/vue-vben exec vitest run apps/admin/src/api/composables/node-lifecycle-state.test.ts apps/admin/src/views/app/cdn/node/lifecycle-form.test.ts
+
+[PASS] frontend-prettier-complete
+cwd: frontend/admin/vue-vben
+command: pnpm exec prettier --check apps/admin/src/api/composables/index.ts apps/admin/src/api/composables/node-lifecycle-state.test.ts apps/admin/src/api/composables/node-lifecycle-state.ts apps/admin/src/api/composables/node-lifecycle.ts apps/admin/src/locales/langs/en-US/lifecycle.json apps/admin/src/locales/langs/zh-CN/lifecycle.json apps/admin/src/views/app/cdn/node/index.vue apps/admin/src/views/app/cdn/node/lifecycle-drawer.vue apps/admin/src/views/app/cdn/node/lifecycle-form.test.ts apps/admin/src/views/app/cdn/node/lifecycle-form.ts apps/admin/src/views/app/cdn/node/lifecycle-progress.vue e2e/m3-node-lifecycle.spec.ts e2e/m3-nodes.spec.ts playwright.config.ts
+
+[PASS] firewall-final-dataset-reuse
+cwd: .
+command: env CDN_M307_DEPENDENCIES="$PWD"/frontend/admin/vue-vben/.cache/review/M3-07-final/dependencies.json go -C backend test -tags=integration -race -count=1 -run '^TestM307RetainedPostgresFirewallProjection$' -v ./app/admin/service/internal/data
+
+[2 case passes, run exit 1: delete confirmation and delayed DONE; remaining failures fixed later] frontend-browser-4
+command: env NODE_EXTRA_CA_CERTS="$PWD"/frontend/admin/vue-vben/.cache/review/M3-07-final/ui/test-only-browser-ca.pem E2E_BASE_URL=https://localhost:7794/admin/ E2E_REUSE_SERVER=1 CDN_M307_UI_FIXTURE="$PWD"/frontend/admin/vue-vben/.cache/review/M3-07-final/ui/test-only-m307-ui.json pnpm --dir frontend/admin/vue-vben exec playwright test --project=master-auth e2e/m3-node-lifecycle.spec.ts --output="$PWD"/frontend/admin/vue-vben/.cache/review/M3-07-final/ui/playwright-results
+
+[2 case passes, run exit 1: load/empty/error and INITIALIZE; remaining failures fixed later] frontend-browser-5-failed-six
+command: env NODE_EXTRA_CA_CERTS="$PWD"/frontend/admin/vue-vben/.cache/review/M3-07-final/ui/test-only-browser-ca.pem E2E_BASE_URL=https://localhost:7794/admin/ E2E_REUSE_SERVER=1 CDN_M307_UI_FIXTURE="$PWD"/frontend/admin/vue-vben/.cache/review/M3-07-final/ui/test-only-m307-ui.json pnpm --dir frontend/admin/vue-vben exec playwright test --project=master-auth e2e/m3-node-lifecycle.spec.ts --grep-invert 'delete requires explicit confirmation|delayed old DONE' --output="$PWD"/frontend/admin/vue-vben/.cache/review/M3-07-final/ui/playwright-results
+
+[3 case passes, run exit 1: REPLACE, retained data, resume UI; viewer fixed later] frontend-browser-6-failed-four
+command: env NODE_EXTRA_CA_CERTS="$PWD"/frontend/admin/vue-vben/.cache/review/M3-07-final/ui/test-only-browser-ca.pem E2E_BASE_URL=https://localhost:7794/admin/ E2E_REUSE_SERVER=1 CDN_M307_UI_FIXTURE="$PWD"/frontend/admin/vue-vben/.cache/review/M3-07-final/ui/test-only-m307-ui.json pnpm --dir frontend/admin/vue-vben exec playwright test --project=master-auth e2e/m3-node-lifecycle.spec.ts --grep 'U-045 explicit replacement|viewer progress access|retained dataset|resume UI confirms' --output="$PWD"/frontend/admin/vue-vben/.cache/review/M3-07-final/ui/playwright-results
+
+[PASS run exit 0: viewer hidden actions and real Action/Resume 403] frontend-browser-7-viewer-final
+command: env NODE_EXTRA_CA_CERTS="$PWD"/frontend/admin/vue-vben/.cache/review/M3-07-final/ui/test-only-browser-ca.pem E2E_BASE_URL=https://localhost:7794/admin/ E2E_REUSE_SERVER=1 CDN_M307_UI_FIXTURE="$PWD"/frontend/admin/vue-vben/.cache/review/M3-07-final/ui/test-only-m307-ui.json pnpm --dir frontend/admin/vue-vben exec playwright test --project=master-auth e2e/m3-node-lifecycle.spec.ts --grep 'viewer progress access' --output="$PWD"/frontend/admin/vue-vben/.cache/review/M3-07-final/ui/playwright-results
+
+Cumulative browser result: 8/8 case passes. INITIALIZE and REPLACE were each accepted exactly once.

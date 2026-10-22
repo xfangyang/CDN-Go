@@ -440,6 +440,18 @@ func (f NodeConfigVersionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.NodeConfigVersionMutation", m)
 }
 
+// The NodeESKeyFunc type is an adapter to allow the use of ordinary
+// function as NodeESKey mutator.
+type NodeESKeyFunc func(context.Context, *ent.NodeESKeyMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f NodeESKeyFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.NodeESKeyMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.NodeESKeyMutation", m)
+}
+
 // The NodeIPFunc type is an adapter to allow the use of ordinary
 // function as NodeIP mutator.
 type NodeIPFunc func(context.Context, *ent.NodeIPMutation) (ent.Value, error)
@@ -450,6 +462,18 @@ func (f NodeIPFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, erro
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.NodeIPMutation", m)
+}
+
+// The NodeLifecycleOperationFunc type is an adapter to allow the use of ordinary
+// function as NodeLifecycleOperation mutator.
+type NodeLifecycleOperationFunc func(context.Context, *ent.NodeLifecycleOperationMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f NodeLifecycleOperationFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.NodeLifecycleOperationMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.NodeLifecycleOperationMutation", m)
 }
 
 // The NodeTaskFunc type is an adapter to allow the use of ordinary

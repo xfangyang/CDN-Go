@@ -21,6 +21,7 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	AgentService_ESCredential_FullMethodName = "/cdn.agent.service.v1.AgentService/ESCredential"
 	AgentService_Register_FullMethodName     = "/cdn.agent.service.v1.AgentService/Register"
 	AgentService_Heartbeat_FullMethodName    = "/cdn.agent.service.v1.AgentService/Heartbeat"
 	AgentService_Usage_FullMethodName        = "/cdn.agent.service.v1.AgentService/Usage"
@@ -35,6 +36,7 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type AgentServiceClient interface {
+	ESCredential(ctx context.Context, in *ESCredentialRequest, opts ...grpc.CallOption) (*ESCredentialResponse, error)
 	Register(ctx context.Context, in *RegisterRequest, opts ...grpc.CallOption) (*RegisterResponse, error)
 	Heartbeat(ctx context.Context, in *HeartbeatRequest, opts ...grpc.CallOption) (*HeartbeatResponse, error)
 	Usage(ctx context.Context, in *UsageRequest, opts ...grpc.CallOption) (*UsageResponse, error)
@@ -52,6 +54,16 @@ type agentServiceClient struct {
 
 func NewAgentServiceClient(cc grpc.ClientConnInterface) AgentServiceClient {
 	return &agentServiceClient{cc}
+}
+
+func (c *agentServiceClient) ESCredential(ctx context.Context, in *ESCredentialRequest, opts ...grpc.CallOption) (*ESCredentialResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ESCredentialResponse)
+	err := c.cc.Invoke(ctx, AgentService_ESCredential_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *agentServiceClient) Register(ctx context.Context, in *RegisterRequest, opts ...grpc.CallOption) (*RegisterResponse, error) {
@@ -138,6 +150,7 @@ func (c *agentServiceClient) Artifact(ctx context.Context, in *ArtifactRequest, 
 // All implementations must embed UnimplementedAgentServiceServer
 // for forward compatibility.
 type AgentServiceServer interface {
+	ESCredential(context.Context, *ESCredentialRequest) (*ESCredentialResponse, error)
 	Register(context.Context, *RegisterRequest) (*RegisterResponse, error)
 	Heartbeat(context.Context, *HeartbeatRequest) (*HeartbeatResponse, error)
 	Usage(context.Context, *UsageRequest) (*UsageResponse, error)
@@ -157,6 +170,9 @@ type AgentServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedAgentServiceServer struct{}
 
+func (UnimplementedAgentServiceServer) ESCredential(context.Context, *ESCredentialRequest) (*ESCredentialResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ESCredential not implemented")
+}
 func (UnimplementedAgentServiceServer) Register(context.Context, *RegisterRequest) (*RegisterResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Register not implemented")
 }
@@ -200,6 +216,24 @@ func RegisterAgentServiceServer(s grpc.ServiceRegistrar, srv AgentServiceServer)
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&AgentService_ServiceDesc, srv)
+}
+
+func _AgentService_ESCredential_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ESCredentialRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentServiceServer).ESCredential(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AgentService_ESCredential_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentServiceServer).ESCredential(ctx, req.(*ESCredentialRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _AgentService_Register_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -353,6 +387,10 @@ var AgentService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "cdn.agent.service.v1.AgentService",
 	HandlerType: (*AgentServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "ESCredential",
+			Handler:    _AgentService_ESCredential_Handler,
+		},
 		{
 			MethodName: "Register",
 			Handler:    _AgentService_Register_Handler,

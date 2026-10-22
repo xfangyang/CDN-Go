@@ -221,6 +221,9 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 	if err = f.seedM303Node(ctx, deps.dsn); err != nil {
 		return err
 	}
+	if err = f.seedM307Node(ctx, deps.dsn); err != nil {
+		return err
+	}
 	if err = f.startProductionProcesses(ctx, deps, backendEnv); err != nil {
 		return err
 	}

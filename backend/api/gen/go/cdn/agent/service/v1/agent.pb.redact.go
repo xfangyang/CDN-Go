@@ -45,6 +45,17 @@ type redactedAgentControlServiceServer struct {
 	bypass redact.Bypass
 }
 
+// ESCredential is the redacted wrapper for the actual AgentControlServiceServer.ESCredential method
+// Unary RPC
+func (s *redactedAgentControlServiceServer) ESCredential(ctx context.Context, in *ESCredentialRequest) (*ESCredentialResponse, error) {
+	res, err := s.srv.ESCredential(ctx, in)
+	if !s.bypass.CheckInternal(ctx) {
+		// Apply redaction to the response
+		redact.Apply(res)
+	}
+	return res, err
+}
+
 // Register is the redacted wrapper for the actual AgentControlServiceServer.Register method
 // Unary RPC
 func (s *redactedAgentControlServiceServer) Register(ctx context.Context, in *RegisterRequest) (*RegisterResponse, error) {
@@ -423,4 +434,35 @@ func (x *ConfigResultRequest) Redact() {
 	// Safe field: ErrorCode
 
 	// Safe field: ErrorSummary
+}
+
+// Ensure ESCredentialRequest implements the Redactor interface at compile time.
+var _ redact.Redactor = (*ESCredentialRequest)(nil)
+
+// Redact method implementation for ESCredentialRequest
+func (x *ESCredentialRequest) Redact() {
+	if x == nil {
+		return
+	}
+}
+
+// Ensure ESCredentialResponse implements the Redactor interface at compile time.
+var _ redact.Redactor = (*ESCredentialResponse)(nil)
+
+// Redact method implementation for ESCredentialResponse
+func (x *ESCredentialResponse) Redact() {
+	if x == nil {
+		return
+	}
+
+	// Safe field: Url
+
+	// Safe field: CaPem
+
+	// Safe field: KeyId
+
+	// Redacting field: ApiKey
+	x.ApiKey = ``
+
+	// Safe field: Generation
 }
