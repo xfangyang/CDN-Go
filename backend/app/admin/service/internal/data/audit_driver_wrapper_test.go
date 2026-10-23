@@ -24,6 +24,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/enttest"
 	"cdn-go/pkg/audit"
 )
 
@@ -38,7 +39,7 @@ func newAuditWrappedClient(t *testing.T) (*ent.Client, context.Context, *[]audit
 	t.Cleanup(func() { _ = drv.Close() })
 	client := ent.NewClient(ent.Driver(&auditDriver{drv}))
 	t.Cleanup(func() { _ = client.Close() })
-	require.NoError(t, client.Schema.Create(context.Background()), "SQLite schema 迁移失败")
+	enttest.CreateSQLiteSchema(t, client)
 
 	events := make([]audit.AuditEvent, 0)
 	accCtx := context.WithValue(context.Background(), audit.AccumulatorKey(), &events)

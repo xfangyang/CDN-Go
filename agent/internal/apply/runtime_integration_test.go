@@ -60,6 +60,10 @@ func launchLinux(t *testing.T, testName string) bool {
 	output(t, "python3", filepath.Join(repo, "edge/build/runtime.py"), "--cached-only")
 	work := os.Getenv("CDN_M304_REVIEW_DIR")
 	label := "cdn-go.m304=runtime"
+	if strings.HasPrefix(testName, "TestM309") {
+		work = os.Getenv("CDN_M309_REVIEW_DIR")
+		label = "cdn-go.m309=runtime"
+	}
 	if strings.HasPrefix(testName, "TestM305") {
 		work = os.Getenv("CDN_M305_REVIEW_DIR")
 		label = "cdn-go.m305=runtime"

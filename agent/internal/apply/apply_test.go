@@ -25,6 +25,7 @@ type testSource struct {
 	postError     error
 	downloadError error
 	nginx         map[string]json.RawMessage
+	pages         map[string]string
 	alter         func([]byte, *configbundle.Metadata)
 }
 
@@ -36,6 +37,9 @@ func (s *testSource) Config(_ context.Context, v uint64, _ ed25519.PublicKey) ([
 	b.Nginx = map[string]json.RawMessage{"worker_processes": json.RawMessage(`1`)}
 	for key, value := range s.nginx {
 		b.Nginx[key] = value
+	}
+	for key, value := range s.pages {
+		b.ErrorPages[key] = value
 	}
 	wire, err := configbundle.Encode(b)
 	if err != nil {

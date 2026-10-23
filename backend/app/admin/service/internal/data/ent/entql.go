@@ -63,11 +63,13 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/policyevaluationlog"
 	"cdn-go/app/admin/service/internal/data/ent/position"
 	"cdn-go/app/admin/service/internal/data/ent/predicate"
+	"cdn-go/app/admin/service/internal/data/ent/resourcelimit"
 	"cdn-go/app/admin/service/internal/data/ent/role"
 	"cdn-go/app/admin/service/internal/data/ent/rolefieldpermission"
 	"cdn-go/app/admin/service/internal/data/ent/rolemetadata"
 	"cdn-go/app/admin/service/internal/data/ent/roleorgunit"
 	"cdn-go/app/admin/service/internal/data/ent/rolepermission"
+	"cdn-go/app/admin/service/internal/data/ent/scopedsetting"
 	"cdn-go/app/admin/service/internal/data/ent/secretrotation"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
@@ -91,7 +93,7 @@ import (
 
 // schemaGraph holds a representation of ent/schema at runtime.
 var schemaGraph = func() *sqlgraph.Schema {
-	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 78)}
+	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 80)}
 	graph.Nodes[0] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   accesskey.Table,
@@ -1640,6 +1642,26 @@ var schemaGraph = func() *sqlgraph.Schema {
 	}
 	graph.Nodes[59] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
+			Table:   resourcelimit.Table,
+			Columns: resourcelimit.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: resourcelimit.FieldID,
+			},
+		},
+		Type: "ResourceLimit",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			resourcelimit.FieldCreatedAt:  {Type: field.TypeTime, Column: resourcelimit.FieldCreatedAt},
+			resourcelimit.FieldUpdatedAt:  {Type: field.TypeTime, Column: resourcelimit.FieldUpdatedAt},
+			resourcelimit.FieldScope:      {Type: field.TypeEnum, Column: resourcelimit.FieldScope},
+			resourcelimit.FieldScopeID:    {Type: field.TypeUint64, Column: resourcelimit.FieldScopeID},
+			resourcelimit.FieldValuesJSON: {Type: field.TypeJSON, Column: resourcelimit.FieldValuesJSON},
+			resourcelimit.FieldRevision:   {Type: field.TypeUint64, Column: resourcelimit.FieldRevision},
+			resourcelimit.FieldUpdatedBy:  {Type: field.TypeUint32, Column: resourcelimit.FieldUpdatedBy},
+		},
+	}
+	graph.Nodes[60] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
 			Table:   role.Table,
 			Columns: role.Columns,
 			ID: &sqlgraph.FieldSpec{
@@ -1667,7 +1689,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			role.FieldDataScope:   {Type: field.TypeEnum, Column: role.FieldDataScope},
 		},
 	}
-	graph.Nodes[60] = &sqlgraph.Node{
+	graph.Nodes[61] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   rolefieldpermission.Table,
 			Columns: rolefieldpermission.Columns,
@@ -1690,7 +1712,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			rolefieldpermission.FieldFieldName: {Type: field.TypeString, Column: rolefieldpermission.FieldFieldName},
 		},
 	}
-	graph.Nodes[61] = &sqlgraph.Node{
+	graph.Nodes[62] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   rolemetadata.Table,
 			Columns: rolemetadata.Columns,
@@ -1719,7 +1741,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			rolemetadata.FieldCustomOverrides:   {Type: field.TypeJSON, Column: rolemetadata.FieldCustomOverrides},
 		},
 	}
-	graph.Nodes[62] = &sqlgraph.Node{
+	graph.Nodes[63] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   roleorgunit.Table,
 			Columns: roleorgunit.Columns,
@@ -1741,7 +1763,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			roleorgunit.FieldOrgUnitID: {Type: field.TypeUint32, Column: roleorgunit.FieldOrgUnitID},
 		},
 	}
-	graph.Nodes[63] = &sqlgraph.Node{
+	graph.Nodes[64] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   rolepermission.Table,
 			Columns: rolepermission.Columns,
@@ -1766,7 +1788,28 @@ var schemaGraph = func() *sqlgraph.Schema {
 			rolepermission.FieldPriority:     {Type: field.TypeInt32, Column: rolepermission.FieldPriority},
 		},
 	}
-	graph.Nodes[64] = &sqlgraph.Node{
+	graph.Nodes[65] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   scopedsetting.Table,
+			Columns: scopedsetting.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: scopedsetting.FieldID,
+			},
+		},
+		Type: "ScopedSetting",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			scopedsetting.FieldCreatedAt:  {Type: field.TypeTime, Column: scopedsetting.FieldCreatedAt},
+			scopedsetting.FieldUpdatedAt:  {Type: field.TypeTime, Column: scopedsetting.FieldUpdatedAt},
+			scopedsetting.FieldCategory:   {Type: field.TypeEnum, Column: scopedsetting.FieldCategory},
+			scopedsetting.FieldScope:      {Type: field.TypeEnum, Column: scopedsetting.FieldScope},
+			scopedsetting.FieldScopeID:    {Type: field.TypeUint64, Column: scopedsetting.FieldScopeID},
+			scopedsetting.FieldValuesJSON: {Type: field.TypeJSON, Column: scopedsetting.FieldValuesJSON},
+			scopedsetting.FieldRevision:   {Type: field.TypeUint64, Column: scopedsetting.FieldRevision},
+			scopedsetting.FieldUpdatedBy:  {Type: field.TypeUint32, Column: scopedsetting.FieldUpdatedBy},
+		},
+	}
+	graph.Nodes[66] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   secretrotation.Table,
 			Columns: secretrotation.Columns,
@@ -1790,7 +1833,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			secretrotation.FieldRevision:    {Type: field.TypeUint64, Column: secretrotation.FieldRevision},
 		},
 	}
-	graph.Nodes[65] = &sqlgraph.Node{
+	graph.Nodes[67] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   sysconfig.Table,
 			Columns: sysconfig.Columns,
@@ -1814,7 +1857,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			sysconfig.FieldIsBuiltIn: {Type: field.TypeBool, Column: sysconfig.FieldIsBuiltIn},
 		},
 	}
-	graph.Nodes[66] = &sqlgraph.Node{
+	graph.Nodes[68] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   systemtask.Table,
 			Columns: systemtask.Columns,
@@ -1843,7 +1886,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			systemtask.FieldLicenseWaitNanoseconds: {Type: field.TypeInt64, Column: systemtask.FieldLicenseWaitNanoseconds},
 		},
 	}
-	graph.Nodes[67] = &sqlgraph.Node{
+	graph.Nodes[69] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   telemetrydocument.Table,
 			Columns: telemetrydocument.Columns,
@@ -1861,7 +1904,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			telemetrydocument.FieldRevision: {Type: field.TypeInt64, Column: telemetrydocument.FieldRevision},
 		},
 	}
-	graph.Nodes[68] = &sqlgraph.Node{
+	graph.Nodes[70] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   tenant.Table,
 			Columns: tenant.Columns,
@@ -1894,7 +1937,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			tenant.FieldExpiredAt:        {Type: field.TypeTime, Column: tenant.FieldExpiredAt},
 		},
 	}
-	graph.Nodes[69] = &sqlgraph.Node{
+	graph.Nodes[71] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   upgradebatch.Table,
 			Columns: upgradebatch.Columns,
@@ -1923,7 +1966,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			upgradebatch.FieldCompletedAt:     {Type: field.TypeTime, Column: upgradebatch.FieldCompletedAt},
 		},
 	}
-	graph.Nodes[70] = &sqlgraph.Node{
+	graph.Nodes[72] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   upgradetarget.Table,
 			Columns: upgradetarget.Columns,
@@ -1951,7 +1994,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			upgradetarget.FieldReportedAt:      {Type: field.TypeTime, Column: upgradetarget.FieldReportedAt},
 		},
 	}
-	graph.Nodes[71] = &sqlgraph.Node{
+	graph.Nodes[73] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   user.Table,
 			Columns: user.Columns,
@@ -1988,7 +2031,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			user.FieldStatus:      {Type: field.TypeEnum, Column: user.FieldStatus},
 		},
 	}
-	graph.Nodes[72] = &sqlgraph.Node{
+	graph.Nodes[74] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usercredential.Table,
 			Columns: usercredential.Columns,
@@ -2021,7 +2064,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usercredential.FieldResetTokenUsedAt:       {Type: field.TypeTime, Column: usercredential.FieldResetTokenUsedAt},
 		},
 	}
-	graph.Nodes[73] = &sqlgraph.Node{
+	graph.Nodes[75] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usergroup.Table,
 			Columns: usergroup.Columns,
@@ -2040,7 +2083,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usergroup.FieldRevision:  {Type: field.TypeUint64, Column: usergroup.FieldRevision},
 		},
 	}
-	graph.Nodes[74] = &sqlgraph.Node{
+	graph.Nodes[76] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usermfafactor.Table,
 			Columns: usermfafactor.Columns,
@@ -2063,7 +2106,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usermfafactor.FieldLastUsedAt:  {Type: field.TypeTime, Column: usermfafactor.FieldLastUsedAt},
 		},
 	}
-	graph.Nodes[75] = &sqlgraph.Node{
+	graph.Nodes[77] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userorgunit.Table,
 			Columns: userorgunit.Columns,
@@ -2093,7 +2136,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userorgunit.FieldStatus:     {Type: field.TypeEnum, Column: userorgunit.FieldStatus},
 		},
 	}
-	graph.Nodes[76] = &sqlgraph.Node{
+	graph.Nodes[78] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userposition.Table,
 			Columns: userposition.Columns,
@@ -2122,7 +2165,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userposition.FieldStatus:     {Type: field.TypeEnum, Column: userposition.FieldStatus},
 		},
 	}
-	graph.Nodes[77] = &sqlgraph.Node{
+	graph.Nodes[79] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userrole.Table,
 			Columns: userrole.Columns,
@@ -8829,6 +8872,81 @@ func (f *PositionFilter) WhereEndAt(p entql.TimeP) {
 }
 
 // addPredicate implements the predicateAdder interface.
+func (_q *ResourceLimitQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the ResourceLimitQuery builder.
+func (_q *ResourceLimitQuery) Filter() *ResourceLimitFilter {
+	return &ResourceLimitFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *ResourceLimitMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the ResourceLimitMutation builder.
+func (m *ResourceLimitMutation) Filter() *ResourceLimitFilter {
+	return &ResourceLimitFilter{config: m.config, predicateAdder: m}
+}
+
+// ResourceLimitFilter provides a generic filtering capability at runtime for ResourceLimitQuery.
+type ResourceLimitFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *ResourceLimitFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[59].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *ResourceLimitFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(resourcelimit.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *ResourceLimitFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(resourcelimit.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *ResourceLimitFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(resourcelimit.FieldUpdatedAt))
+}
+
+// WhereScope applies the entql string predicate on the scope field.
+func (f *ResourceLimitFilter) WhereScope(p entql.StringP) {
+	f.Where(p.Field(resourcelimit.FieldScope))
+}
+
+// WhereScopeID applies the entql uint64 predicate on the scope_id field.
+func (f *ResourceLimitFilter) WhereScopeID(p entql.Uint64P) {
+	f.Where(p.Field(resourcelimit.FieldScopeID))
+}
+
+// WhereValuesJSON applies the entql json.RawMessage predicate on the values_json field.
+func (f *ResourceLimitFilter) WhereValuesJSON(p entql.BytesP) {
+	f.Where(p.Field(resourcelimit.FieldValuesJSON))
+}
+
+// WhereRevision applies the entql uint64 predicate on the revision field.
+func (f *ResourceLimitFilter) WhereRevision(p entql.Uint64P) {
+	f.Where(p.Field(resourcelimit.FieldRevision))
+}
+
+// WhereUpdatedBy applies the entql uint32 predicate on the updated_by field.
+func (f *ResourceLimitFilter) WhereUpdatedBy(p entql.Uint32P) {
+	f.Where(p.Field(resourcelimit.FieldUpdatedBy))
+}
+
+// addPredicate implements the predicateAdder interface.
 func (_q *RoleQuery) addPredicate(pred func(s *sql.Selector)) {
 	_q.predicates = append(_q.predicates, pred)
 }
@@ -8857,7 +8975,7 @@ type RoleFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *RoleFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[59].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[60].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -8977,7 +9095,7 @@ type RoleFieldPermissionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *RoleFieldPermissionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[60].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[61].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -9067,7 +9185,7 @@ type RoleMetadataFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *RoleMetadataFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[61].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[62].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -9187,7 +9305,7 @@ type RoleOrgUnitFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *RoleOrgUnitFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[62].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[63].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -9272,7 +9390,7 @@ type RolePermissionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *RolePermissionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[63].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[64].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -9344,6 +9462,86 @@ func (f *RolePermissionFilter) WherePriority(p entql.Int32P) {
 }
 
 // addPredicate implements the predicateAdder interface.
+func (_q *ScopedSettingQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the ScopedSettingQuery builder.
+func (_q *ScopedSettingQuery) Filter() *ScopedSettingFilter {
+	return &ScopedSettingFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *ScopedSettingMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the ScopedSettingMutation builder.
+func (m *ScopedSettingMutation) Filter() *ScopedSettingFilter {
+	return &ScopedSettingFilter{config: m.config, predicateAdder: m}
+}
+
+// ScopedSettingFilter provides a generic filtering capability at runtime for ScopedSettingQuery.
+type ScopedSettingFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *ScopedSettingFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[65].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *ScopedSettingFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(scopedsetting.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *ScopedSettingFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(scopedsetting.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *ScopedSettingFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(scopedsetting.FieldUpdatedAt))
+}
+
+// WhereCategory applies the entql string predicate on the category field.
+func (f *ScopedSettingFilter) WhereCategory(p entql.StringP) {
+	f.Where(p.Field(scopedsetting.FieldCategory))
+}
+
+// WhereScope applies the entql string predicate on the scope field.
+func (f *ScopedSettingFilter) WhereScope(p entql.StringP) {
+	f.Where(p.Field(scopedsetting.FieldScope))
+}
+
+// WhereScopeID applies the entql uint64 predicate on the scope_id field.
+func (f *ScopedSettingFilter) WhereScopeID(p entql.Uint64P) {
+	f.Where(p.Field(scopedsetting.FieldScopeID))
+}
+
+// WhereValuesJSON applies the entql json.RawMessage predicate on the values_json field.
+func (f *ScopedSettingFilter) WhereValuesJSON(p entql.BytesP) {
+	f.Where(p.Field(scopedsetting.FieldValuesJSON))
+}
+
+// WhereRevision applies the entql uint64 predicate on the revision field.
+func (f *ScopedSettingFilter) WhereRevision(p entql.Uint64P) {
+	f.Where(p.Field(scopedsetting.FieldRevision))
+}
+
+// WhereUpdatedBy applies the entql uint32 predicate on the updated_by field.
+func (f *ScopedSettingFilter) WhereUpdatedBy(p entql.Uint32P) {
+	f.Where(p.Field(scopedsetting.FieldUpdatedBy))
+}
+
+// addPredicate implements the predicateAdder interface.
 func (_q *SecretRotationQuery) addPredicate(pred func(s *sql.Selector)) {
 	_q.predicates = append(_q.predicates, pred)
 }
@@ -9372,7 +9570,7 @@ type SecretRotationFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *SecretRotationFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[64].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[66].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -9467,7 +9665,7 @@ type SysConfigFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *SysConfigFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[65].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[67].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -9562,7 +9760,7 @@ type SystemTaskFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *SystemTaskFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[66].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[68].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -9696,7 +9894,7 @@ type TelemetryDocumentFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TelemetryDocumentFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[67].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[69].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -9761,7 +9959,7 @@ type TenantFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TenantFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[68].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[70].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -9915,7 +10113,7 @@ type UpgradeBatchFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UpgradeBatchFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[69].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[71].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -10035,7 +10233,7 @@ type UpgradeTargetFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UpgradeTargetFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[70].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[72].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -10150,7 +10348,7 @@ type UserFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[71].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[73].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -10310,7 +10508,7 @@ type UserCredentialFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserCredentialFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[72].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[74].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -10450,7 +10648,7 @@ type UserGroupFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserGroupFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[73].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[75].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -10520,7 +10718,7 @@ type UserMfaFactorFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserMfaFactorFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[74].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[76].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -10610,7 +10808,7 @@ type UserOrgUnitFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserOrgUnitFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[75].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[77].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -10735,7 +10933,7 @@ type UserPositionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserPositionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[76].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[78].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -10855,7 +11053,7 @@ type UserRoleFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserRoleFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[77].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[79].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})

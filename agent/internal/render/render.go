@@ -21,10 +21,11 @@ import (
 
 // Plan describes actual listeners, not a separate public health endpoint.
 type Plan struct {
-	Version uint64 `json:"version"`
-	SHA256  string `json:"sha256"`
-	HTTP    string `json:"http"`
-	HTTPS   string `json:"https"`
+	Version  uint64 `json:"version"`
+	SHA256   string `json:"sha256"`
+	HTTPPage string `json:"http_page"`
+	HTTP     string `json:"http"`
+	HTTPS    string `json:"https"`
 }
 
 type Renderer struct {
@@ -85,7 +86,18 @@ func (r Renderer) Render(dir string, b configbundle.Bundle, m configbundle.Metad
 		}
 	}
 	for _, name := range []string{"nginx.conf", "default-http.conf", "default-https.conf", "http-logging.conf", "stream-logging.conf", "site.conf", "stream.conf"} {
-		t, e := template.New(name).Option("missingkey=error").Parse(assets.Files["templates/"+name+".tmpl"])
+		t, e := template.New(name).Funcs(template.FuncMap{"on": func(v bool) string {
+			if v {
+				return "on"
+			}
+			return "off"
+		}, "join": func(v []any) string {
+			parts := []string{}
+			for _, p := range v {
+				parts = append(parts, p.(string))
+			}
+			return strings.Join(parts, " ")
+		}}).Option("missingkey=error").Parse(assets.Files["templates/"+name+".tmpl"])
 		if e != nil {
 			return Plan{}, e
 		}
@@ -120,7 +132,11 @@ func (r Renderer) Render(dir string, b configbundle.Bundle, m configbundle.Metad
 	if err = state.AtomicWrite(filepath.Join(dir, "policy/config.json"), raw); err != nil {
 		return Plan{}, err
 	}
-	return Plan{Version: m.Version, SHA256: m.SHA256, HTTP: loopback(httpListen), HTTPS: loopback(httpsListen)}, nil
+	page := b.ErrorPages["domain_not_configured"]
+	if page == "" {
+		page = assets.Files["pages/domain-not-configured.html"]
+	}
+	return Plan{HTTPPage: page, Version: m.Version, SHA256: m.SHA256, HTTP: loopback(httpListen), HTTPS: loopback(httpsListen)}, nil
 }
 
 func loopback(address string) string {
@@ -168,6 +184,50 @@ func EnsureLogDirectory(path string) error {
 			}
 		} else {
 			return err
+		}
+	}
+	return nil
+}
+
+// EnsureCacheDirectory keeps persistent cache outside version cleanup and rejects links. / U-047.
+func EnsureCacheDirectory(path string) error {
+	if !safePath(path) {
+		return fmt.Errorf("CONFIG_CACHE_DIRECTORY_INVALID")
+	}
+	current := "/"
+	for _, part := range strings.Split(strings.TrimPrefix(path, "/"), "/") {
+		current = filepath.Join(current, part)
+		info, e := os.Lstat(current)
+		if errors.Is(e, os.ErrNotExist) {
+			// Workers must traverse newly created parents; only the cache leaf is private.
+			mode := os.FileMode(0755)
+			if current == path {
+				mode = 0700
+			}
+			if e = os.Mkdir(current, mode); e != nil {
+				return e
+			}
+			if current == path && os.Geteuid() == 0 {
+				u, e := user.Lookup("nobody")
+				if e != nil {
+					return e
+				}
+				uid, e := strconv.Atoi(u.Uid)
+				if e != nil {
+					return e
+				}
+				gid, e := strconv.Atoi(u.Gid)
+				if e != nil {
+					return e
+				}
+				if e = os.Chown(current, uid, gid); e != nil {
+					return e
+				}
+			}
+			info, e = os.Lstat(current)
+		}
+		if e != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 || info.Mode().Perm()&0022 != 0 {
+			return fmt.Errorf("CONFIG_CACHE_DIRECTORY_UNSAFE")
 		}
 	}
 	return nil

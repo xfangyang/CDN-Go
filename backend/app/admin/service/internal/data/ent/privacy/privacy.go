@@ -1527,6 +1527,30 @@ func (f PositionMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutati
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.PositionMutation", m)
 }
 
+// The ResourceLimitQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type ResourceLimitQueryRuleFunc func(context.Context, *ent.ResourceLimitQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f ResourceLimitQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.ResourceLimitQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.ResourceLimitQuery", q)
+}
+
+// The ResourceLimitMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type ResourceLimitMutationRuleFunc func(context.Context, *ent.ResourceLimitMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f ResourceLimitMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.ResourceLimitMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.ResourceLimitMutation", m)
+}
+
 // The RoleQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type RoleQueryRuleFunc func(context.Context, *ent.RoleQuery) error
@@ -1645,6 +1669,30 @@ func (f RolePermissionMutationRuleFunc) EvalMutation(ctx context.Context, m ent.
 		return f(ctx, m)
 	}
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.RolePermissionMutation", m)
+}
+
+// The ScopedSettingQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type ScopedSettingQueryRuleFunc func(context.Context, *ent.ScopedSettingQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f ScopedSettingQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.ScopedSettingQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.ScopedSettingQuery", q)
+}
+
+// The ScopedSettingMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type ScopedSettingMutationRuleFunc func(context.Context, *ent.ScopedSettingMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f ScopedSettingMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.ScopedSettingMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.ScopedSettingMutation", m)
 }
 
 // The SecretRotationQueryRuleFunc type is an adapter to allow the use of ordinary
@@ -2136,6 +2184,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.PositionQuery:
 		return q.Filter(), nil
+	case *ent.ResourceLimitQuery:
+		return q.Filter(), nil
 	case *ent.RoleQuery:
 		return q.Filter(), nil
 	case *ent.RoleFieldPermissionQuery:
@@ -2145,6 +2195,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 	case *ent.RoleOrgUnitQuery:
 		return q.Filter(), nil
 	case *ent.RolePermissionQuery:
+		return q.Filter(), nil
+	case *ent.ScopedSettingQuery:
 		return q.Filter(), nil
 	case *ent.SecretRotationQuery:
 		return q.Filter(), nil
@@ -2299,6 +2351,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 		return m.Filter(), nil
 	case *ent.PositionMutation:
 		return m.Filter(), nil
+	case *ent.ResourceLimitMutation:
+		return m.Filter(), nil
 	case *ent.RoleMutation:
 		return m.Filter(), nil
 	case *ent.RoleFieldPermissionMutation:
@@ -2308,6 +2362,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.RoleOrgUnitMutation:
 		return m.Filter(), nil
 	case *ent.RolePermissionMutation:
+		return m.Filter(), nil
+	case *ent.ScopedSettingMutation:
 		return m.Filter(), nil
 	case *ent.SecretRotationMutation:
 		return m.Filter(), nil

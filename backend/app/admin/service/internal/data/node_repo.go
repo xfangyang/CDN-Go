@@ -339,8 +339,14 @@ func (r *NodeRepo) Update(ctx context.Context, req *pb.UpdateNodeRequest) (resul
 		} else {
 			u.SetLogDir(*d.LogDir)
 		}
+		if e = syncLegacySettings(ctx, tx, n, d, fields); e != nil {
+			return e
+		}
 		n, e = u.Save(ctx)
 		if e != nil {
+			return e
+		}
+		if _, e = getScoped(ctx, tx.Client(), &pb.GetScopedSettingRequest{Category: "NGINX", Scope: "NODE", ScopeId: n.ID}); e != nil {
 			return e
 		}
 		if e = RecordConfigChangeTx(ctx, tx, "node", n.ID, "NODE_UPDATED", []uint64{n.ID}, r.Now()); e != nil {

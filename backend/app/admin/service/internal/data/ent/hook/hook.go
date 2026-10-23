@@ -716,6 +716,18 @@ func (f PositionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, er
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PositionMutation", m)
 }
 
+// The ResourceLimitFunc type is an adapter to allow the use of ordinary
+// function as ResourceLimit mutator.
+type ResourceLimitFunc func(context.Context, *ent.ResourceLimitMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ResourceLimitFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ResourceLimitMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ResourceLimitMutation", m)
+}
+
 // The RoleFunc type is an adapter to allow the use of ordinary
 // function as Role mutator.
 type RoleFunc func(context.Context, *ent.RoleMutation) (ent.Value, error)
@@ -774,6 +786,18 @@ func (f RolePermissionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Val
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.RolePermissionMutation", m)
+}
+
+// The ScopedSettingFunc type is an adapter to allow the use of ordinary
+// function as ScopedSetting mutator.
+type ScopedSettingFunc func(context.Context, *ent.ScopedSettingMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ScopedSettingFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ScopedSettingMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ScopedSettingMutation", m)
 }
 
 // The SecretRotationFunc type is an adapter to allow the use of ordinary

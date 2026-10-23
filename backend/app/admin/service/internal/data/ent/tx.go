@@ -132,6 +132,8 @@ type Tx struct {
 	PolicyEvaluationLog *PolicyEvaluationLogClient
 	// Position is the client for interacting with the Position builders.
 	Position *PositionClient
+	// ResourceLimit is the client for interacting with the ResourceLimit builders.
+	ResourceLimit *ResourceLimitClient
 	// Role is the client for interacting with the Role builders.
 	Role *RoleClient
 	// RoleFieldPermission is the client for interacting with the RoleFieldPermission builders.
@@ -142,6 +144,8 @@ type Tx struct {
 	RoleOrgUnit *RoleOrgUnitClient
 	// RolePermission is the client for interacting with the RolePermission builders.
 	RolePermission *RolePermissionClient
+	// ScopedSetting is the client for interacting with the ScopedSetting builders.
+	ScopedSetting *ScopedSettingClient
 	// SecretRotation is the client for interacting with the SecretRotation builders.
 	SecretRotation *SecretRotationClient
 	// SysConfig is the client for interacting with the SysConfig builders.
@@ -360,11 +364,13 @@ func (tx *Tx) init() {
 	tx.PlanQuota = NewPlanQuotaClient(tx.config)
 	tx.PolicyEvaluationLog = NewPolicyEvaluationLogClient(tx.config)
 	tx.Position = NewPositionClient(tx.config)
+	tx.ResourceLimit = NewResourceLimitClient(tx.config)
 	tx.Role = NewRoleClient(tx.config)
 	tx.RoleFieldPermission = NewRoleFieldPermissionClient(tx.config)
 	tx.RoleMetadata = NewRoleMetadataClient(tx.config)
 	tx.RoleOrgUnit = NewRoleOrgUnitClient(tx.config)
 	tx.RolePermission = NewRolePermissionClient(tx.config)
+	tx.ScopedSetting = NewScopedSettingClient(tx.config)
 	tx.SecretRotation = NewSecretRotationClient(tx.config)
 	tx.SysConfig = NewSysConfigClient(tx.config)
 	tx.SystemTask = NewSystemTaskClient(tx.config)

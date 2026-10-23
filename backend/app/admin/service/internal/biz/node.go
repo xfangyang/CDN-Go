@@ -4,7 +4,6 @@ import (
 	pb "cdn-go/api/gen/go/cdn/service/v1"
 	"math"
 	"net/netip"
-	"path"
 	"strings"
 )
 
@@ -39,11 +38,10 @@ func ValidateNode(d *pb.Node) error {
 			return NodeError("INVALID_LIMIT")
 		}
 	}
-	for _, v := range []string{d.GetCacheDir(), d.GetLogDir()} {
-		if v != "" && (!path.IsAbs(v) || path.Clean(v) != v || strings.ContainsAny(v, "\x00\r\n") || len(v) > 4096) {
-			return NodeError("INVALID_PATH")
-		}
+	if _, err := LegacyNodeOverrides(d.CacheDir, d.LogDir, d.CacheMaxSize); err != nil {
+		return err
 	}
+
 	name := strings.TrimSpace(d.GetName())
 	d.Name = &name
 	return nil

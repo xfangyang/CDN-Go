@@ -20,6 +20,7 @@ const routes: RouteRecordRaw[] = [
         'cdn:node:view',
         'cdn:user-group:view',
         'cdn:settings:manage',
+        'cdn:config:view',
         'cdn:announcement:view',
         'cdn:message:view',
         'cdn:notification:view',
@@ -28,6 +29,37 @@ const routes: RouteRecordRaw[] = [
       ],
     },
     children: [
+      {
+        path: 'config/nginx',
+        name: 'CdnConfigNginx',
+        component: () => import('#/views/app/cdn/config/nginx/index.vue'),
+        meta: {
+          title: $t('scoped.nginx'),
+          icon: 'lucide:settings',
+          authority: ['cdn:config:view'],
+        },
+      },
+      {
+        path: 'config/error-pages',
+        name: 'CdnConfigErrorPages',
+        component: () => import('#/views/app/cdn/config/error-pages/index.vue'),
+        meta: {
+          title: $t('scoped.errorPages'),
+          icon: 'lucide:settings',
+          authority: ['cdn:config:view'],
+        },
+      },
+      {
+        path: 'config/resource-limits',
+        name: 'CdnConfigResourceLimits',
+        component: () =>
+          import('#/views/app/cdn/config/resource-limits/index.vue'),
+        meta: {
+          title: $t('scoped.resourceLimits'),
+          icon: 'lucide:settings',
+          authority: ['cdn:config:view'],
+        },
+      },
       {
         path: 'areas',
         name: 'CdnAreas',

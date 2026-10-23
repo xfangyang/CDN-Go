@@ -62,11 +62,13 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/planquota"
 	"cdn-go/app/admin/service/internal/data/ent/policyevaluationlog"
 	"cdn-go/app/admin/service/internal/data/ent/position"
+	"cdn-go/app/admin/service/internal/data/ent/resourcelimit"
 	"cdn-go/app/admin/service/internal/data/ent/role"
 	"cdn-go/app/admin/service/internal/data/ent/rolefieldpermission"
 	"cdn-go/app/admin/service/internal/data/ent/rolemetadata"
 	"cdn-go/app/admin/service/internal/data/ent/roleorgunit"
 	"cdn-go/app/admin/service/internal/data/ent/rolepermission"
+	"cdn-go/app/admin/service/internal/data/ent/scopedsetting"
 	"cdn-go/app/admin/service/internal/data/ent/secretrotation"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
@@ -209,11 +211,13 @@ func checkColumn(t, c string) error {
 			planquota.Table:                planquota.ValidColumn,
 			policyevaluationlog.Table:      policyevaluationlog.ValidColumn,
 			position.Table:                 position.ValidColumn,
+			resourcelimit.Table:            resourcelimit.ValidColumn,
 			role.Table:                     role.ValidColumn,
 			rolefieldpermission.Table:      rolefieldpermission.ValidColumn,
 			rolemetadata.Table:             rolemetadata.ValidColumn,
 			roleorgunit.Table:              roleorgunit.ValidColumn,
 			rolepermission.Table:           rolepermission.ValidColumn,
+			scopedsetting.Table:            scopedsetting.ValidColumn,
 			secretrotation.Table:           secretrotation.ValidColumn,
 			sysconfig.Table:                sysconfig.ValidColumn,
 			systemtask.Table:               systemtask.ValidColumn,

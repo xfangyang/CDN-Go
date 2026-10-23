@@ -1812,6 +1812,87 @@ export type cdnservicev1_PortalTaskCounts = {
   running: string | undefined;
 };
 
+export interface ScopedSettingService {
+  Get(
+    request: cdnservicev1_GetScopedSettingRequest,
+  ): Promise<cdnservicev1_ScopedSetting>;
+  Update(
+    request: cdnservicev1_UpdateScopedSettingRequest,
+  ): Promise<cdnservicev1_ScopedSetting>;
+}
+
+export function createScopedSettingServiceClient(
+  transport: ClientTransport,
+): ScopedSettingService {
+  return {
+    Get(request) {
+      if (request.category === undefined || request.category === null) {
+        throw new Error('missing required field request.category');
+      }
+      if (request.scope === undefined || request.scope === null) {
+        throw new Error('missing required field request.scope');
+      }
+      if (request.scopeId === undefined || request.scopeId === null) {
+        throw new Error('missing required field request.scope_id');
+      }
+      const path = `/api/admin/v1/scoped-settings/${request.category}/${request.scope}/${request.scopeId}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'ScopedSettingService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_ScopedSetting>;
+    },
+    Update(request) {
+      if (request.category === undefined || request.category === null) {
+        throw new Error('missing required field request.category');
+      }
+      if (request.scope === undefined || request.scope === null) {
+        throw new Error('missing required field request.scope');
+      }
+      if (request.scopeId === undefined || request.scopeId === null) {
+        throw new Error('missing required field request.scope_id');
+      }
+      const path = `/api/admin/v1/scoped-settings/${request.category}/${request.scope}/${request.scopeId}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["category"];
+      delete bodyMap["scope"];
+      delete bodyMap["scopeId"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'ScopedSettingService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_ScopedSetting>;
+    },
+  };
+}
+export type cdnservicev1_GetScopedSettingRequest = {
+  category: string | undefined;
+  scope: string | undefined;
+  scopeId: string | undefined;
+};
+
+export type cdnservicev1_ScopedSetting = {
+  category: string | undefined;
+  defaultPages: { [key: string]: string } | undefined;
+  effectiveJson: string | undefined;
+  revision: string | undefined;
+  schemaJson: string | undefined;
+  scope: string | undefined;
+  scopeId: string | undefined;
+  sources: { [key: string]: string } | undefined;
+  valuesJson: string | undefined;
+};
+
+export type cdnservicev1_UpdateScopedSettingRequest = {
+  category: string | undefined;
+  removePaths: string[] | undefined;
+  revision: string | undefined;
+  scope: string | undefined;
+  scopeId: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+  valuesJson: string | undefined;
+};
+
 export interface SettingService {
   GetSection(
     request: cdnservicev1_GetSystemSettingRequest,
@@ -2313,6 +2394,7 @@ export class ApiClient {
   private _nodeService?: NodeService;
   private _nodeUpgradeService?: NodeUpgradeService;
   private _notificationTaskService?: NotificationTaskService;
+  private _scopedSettingService?: ScopedSettingService;
   private _settingService?: SettingService;
   private readonly _transport: ClientTransport;
   private _userGroupService?: UserGroupService;
@@ -2371,6 +2453,10 @@ export class ApiClient {
 
   get notificationTaskService(): NotificationTaskService {
     return this._notificationTaskService ??= createNotificationTaskServiceClient(this._transport);
+  }
+
+  get scopedSettingService(): ScopedSettingService {
+    return this._scopedSettingService ??= createScopedSettingServiceClient(this._transport);
   }
 
   get settingService(): SettingService {

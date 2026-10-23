@@ -17,7 +17,7 @@ func layer(t *testing.T, raw string) map[string]json.RawMessage {
 // M3-04 / U-042: exact defaults, presence, clear-to-inherit, ranges and no text injection.
 func TestM304MinimumSchemaAndInheritance(t *testing.T) {
 	s, err := Resolve(layer(t, `{}`))
-	if err != nil || s != (Settings{"auto", 4096, 65536, 30, "/var/log/cdn-go", 16 * MiB, 32 * MiB, 4 * MiB}) {
+	if err != nil || s.WorkerProcesses != "auto" || s.WorkerConnections != 4096 || s.WorkerRlimitNofile != 65536 || s.WorkerShutdownTimeout != 30 || s.LogDir != "/var/log/cdn-go" || s.PolicyBytes != 16*MiB || s.MeteringBytes != 32*MiB || s.ConnectionBytes != 4*MiB {
 		t.Fatal("confirmed defaults differ", s, err)
 	}
 	global := layer(t, `{"worker_processes":2,"worker_connections":65535,"worker_rlimit_nofile":1048576,"log_dir":"/var/log/edge-global","lua_shared_dicts":{"cdn_policy":1048576}}`)

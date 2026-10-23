@@ -6,6 +6,33 @@ pid '{{.EdgeRoot}}/run/nginx.pid';
 error_log '{{.Settings.LogDir}}/error.log' warn;
 events { worker_connections {{.Settings.WorkerConnections}}; }
 http {
+
+    gzip_comp_level {{.Settings.Values.gzip_comp_level}};
+    gzip_http_version {{.Settings.Values.gzip_http_version}};
+    gzip_min_length {{.Settings.Values.gzip_min_length}};
+    gzip_vary {{on .Settings.Values.gzip_vary}};
+    proxy_bind {{if .Settings.Values.origin_bind_ingress_ip}}$server_addr{{else}}off{{end}};
+    proxy_request_buffering {{on .Settings.Values.proxy_request_buffering}};
+    proxy_buffering {{on .Settings.Values.proxy_buffering}};
+    proxy_cache_path '{{.Settings.Values.cache_dir}}' keys_zone=cdn_cache:10m max_size={{.Settings.Values.proxy_cache_max_size}};
+    proxy_cache_methods {{join .Settings.Values.proxy_cache_methods}};
+    proxy_http_version {{.Settings.Values.proxy_http_version}};
+    proxy_max_temp_file_size {{.Settings.Values.proxy_max_temp_file_size}};
+    proxy_next_upstream {{join .Settings.Values.proxy_next_upstream}};
+    proxy_connect_timeout {{.Settings.Values.proxy_connect_timeout}}s;
+    proxy_send_timeout {{.Settings.Values.proxy_send_timeout}}s;
+    proxy_read_timeout {{.Settings.Values.proxy_read_timeout}}s;
+    client_body_buffer_size {{.Settings.Values.client_body_buffer_size}};
+    client_max_body_size {{.Settings.Values.client_max_body_size}};
+    default_type {{.Settings.Values.default_type}};
+    keepalive_requests {{.Settings.Values.keepalive_requests}};
+    keepalive_timeout {{.Settings.Values.keepalive_timeout}}s;
+    log_not_found {{on .Settings.Values.log_not_found}};
+    server_tokens {{on .Settings.Values.server_tokens}};
+    {{if .Settings.Values.server_header}}more_set_headers 'Server: {{.Settings.Values.server_header}}';{{else}}more_clear_headers Server;{{end}}
+    large_client_header_buffers {{.Settings.Values.large_client_header_buffers.count}} {{.Settings.Values.large_client_header_buffers.size_bytes}};
+    server_names_hash_max_size {{.Settings.Values.server_names_hash_max_size}};
+    server_names_hash_bucket_size {{.Settings.Values.server_names_hash_bucket_size}};
     include '{{.Directory}}/conf/http-logging.conf';
     lua_package_path '{{.Directory}}/lua/?.lua;{{.RuntimeHome}}/lualib/?.lua;{{.RuntimeHome}}/lualib/?/init.lua;;';
     lua_package_cpath '{{.RuntimeHome}}/lualib/?.so;;';
@@ -32,6 +59,8 @@ http {
     include '{{.Directory}}/conf/sites/*.conf';
 }
 stream {
+    proxy_connect_timeout {{.Settings.Values.stream.proxy_connect_timeout}}s;
+    proxy_timeout {{.Settings.Values.stream.proxy_timeout}}s;
     include '{{.Directory}}/conf/stream-logging.conf';
     lua_package_path '{{.Directory}}/lua/?.lua;{{.RuntimeHome}}/lualib/?.lua;{{.RuntimeHome}}/lualib/?/init.lua;;';
     lua_package_cpath '{{.RuntimeHome}}/lualib/?.so;;';

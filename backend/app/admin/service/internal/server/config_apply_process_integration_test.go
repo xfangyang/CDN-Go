@@ -47,6 +47,15 @@ import (
 // R-AGENT-04 / U-032: real PG/Redis, production TLS/HMAC handlers and independent Linux Agent.
 // Timings include the actual two-second merge; no manually returned APPLIED or renderer stub.
 func TestM304LinuxAgentConfigurationPublication(t *testing.T) {
+	runConfigurationPublication(t, false)
+}
+
+// R-CFG-01: persisted overrides traverse the real outbox, signed download and Linux Agent.
+func TestM309LinuxAgentScopedPublication(t *testing.T) {
+	runConfigurationPublication(t, true)
+}
+
+func runConfigurationPublication(t *testing.T, scoped bool) {
 	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Minute)
 	defer cancel()
 	repo := m302ProjectRoot(t)
@@ -203,6 +212,9 @@ func TestM304LinuxAgentConfigurationPublication(t *testing.T) {
 		start := time.Now()
 		if v == 1 {
 			require.NoError(t, configs.RetryPublication(ctx, n.ID))
+		} else if scoped {
+			_, err = f.agents.Store.UpdateScoped(ctx, &pb.UpdateScopedSettingRequest{Category: "NGINX", Scope: "GLOBAL", ValuesJson: `{"server_header":"TEST-ONLY-M309","proxy_connect_timeout":75,"gzip_vary":false}`, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"values_json"}}}, 1)
+			require.NoError(t, err)
 		} else {
 			current := client.Node.GetX(ctx, n.ID)
 			_, err = f.agents.Store.Update(ctx, &pb.UpdateNodeRequest{Id: n.ID, Revision: current.Revision, Data: &pb.Node{Name: proto.String("TEST ONLY M304 updated")}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"name"}}})
@@ -258,6 +270,9 @@ func TestM304LinuxAgentConfigurationPublication(t *testing.T) {
 		require.Equal(t, 404, response.StatusCode)
 		require.Contains(t, string(body), "域名未配置")
 		require.Equal(t, "2", response.Header.Get("X-CDN-Config-Version"))
+		if scoped {
+			require.Equal(t, "TEST-ONLY-M309", response.Header.Get("Server"))
+		}
 	}
 	assertServing()
 	server.CloseClientConnections()

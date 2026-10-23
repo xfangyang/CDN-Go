@@ -59,6 +59,7 @@ func TestM206DirectServiceWrites_R_LIC_05(t *testing.T) {
 		service interface{ SetLicenseGuard(biz.LicenseChecker) }
 		methods []string
 	}{
+		{&ScopedSettingService{}, []string{"Update"}},
 		{&RoleService{}, []string{"Create", "Update", "Delete"}},
 		{&PermissionService{}, []string{"Create", "Update", "Delete", "SyncPermissions"}},
 		{&ApiService{}, []string{"Create", "Update", "Delete", "SyncApis"}},

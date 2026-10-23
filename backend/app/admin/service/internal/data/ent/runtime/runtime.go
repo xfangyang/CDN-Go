@@ -63,12 +63,14 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/planquota"
 	"cdn-go/app/admin/service/internal/data/ent/policyevaluationlog"
 	"cdn-go/app/admin/service/internal/data/ent/position"
+	"cdn-go/app/admin/service/internal/data/ent/resourcelimit"
 	"cdn-go/app/admin/service/internal/data/ent/role"
 	"cdn-go/app/admin/service/internal/data/ent/rolefieldpermission"
 	"cdn-go/app/admin/service/internal/data/ent/rolemetadata"
 	"cdn-go/app/admin/service/internal/data/ent/roleorgunit"
 	"cdn-go/app/admin/service/internal/data/ent/rolepermission"
 	"cdn-go/app/admin/service/internal/data/ent/schema"
+	"cdn-go/app/admin/service/internal/data/ent/scopedsetting"
 	"cdn-go/app/admin/service/internal/data/ent/secretrotation"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
@@ -2065,6 +2067,35 @@ func init() {
 	positionDescID := positionMixinFields0[0].Descriptor()
 	// position.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	position.IDValidator = positionDescID.Validators[0].(func(uint32) error)
+	resourcelimitMixin := schema.ResourceLimit{}.Mixin()
+	resourcelimitMixinFields0 := resourcelimitMixin[0].Fields()
+	_ = resourcelimitMixinFields0
+	resourcelimitMixinFields1 := resourcelimitMixin[1].Fields()
+	_ = resourcelimitMixinFields1
+	resourcelimitFields := schema.ResourceLimit{}.Fields()
+	_ = resourcelimitFields
+	// resourcelimitDescCreatedAt is the schema descriptor for created_at field.
+	resourcelimitDescCreatedAt := resourcelimitMixinFields1[0].Descriptor()
+	// resourcelimit.DefaultCreatedAt holds the default value on creation for the created_at field.
+	resourcelimit.DefaultCreatedAt = resourcelimitDescCreatedAt.Default.(func() time.Time)
+	// resourcelimitDescUpdatedAt is the schema descriptor for updated_at field.
+	resourcelimitDescUpdatedAt := resourcelimitMixinFields1[1].Descriptor()
+	// resourcelimit.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	resourcelimit.DefaultUpdatedAt = resourcelimitDescUpdatedAt.Default.(func() time.Time)
+	// resourcelimit.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	resourcelimit.UpdateDefaultUpdatedAt = resourcelimitDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// resourcelimitDescRevision is the schema descriptor for revision field.
+	resourcelimitDescRevision := resourcelimitFields[3].Descriptor()
+	// resourcelimit.DefaultRevision holds the default value on creation for the revision field.
+	resourcelimit.DefaultRevision = resourcelimitDescRevision.Default.(uint64)
+	// resourcelimitDescUpdatedBy is the schema descriptor for updated_by field.
+	resourcelimitDescUpdatedBy := resourcelimitFields[4].Descriptor()
+	// resourcelimit.DefaultUpdatedBy holds the default value on creation for the updated_by field.
+	resourcelimit.DefaultUpdatedBy = resourcelimitDescUpdatedBy.Default.(uint32)
+	// resourcelimitDescID is the schema descriptor for id field.
+	resourcelimitDescID := resourcelimitMixinFields0[0].Descriptor()
+	// resourcelimit.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	resourcelimit.IDValidator = resourcelimitDescID.Validators[0].(func(uint64) error)
 	roleMixin := schema.Role{}.Mixin()
 	role.Policy = privacy.NewPolicies(roleMixin[6], schema.Role{})
 	role.Hooks[0] = func(next ent.Mutator) ent.Mutator {
@@ -2231,6 +2262,35 @@ func init() {
 	rolepermissionDescID := rolepermissionMixinFields0[0].Descriptor()
 	// rolepermission.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	rolepermission.IDValidator = rolepermissionDescID.Validators[0].(func(uint32) error)
+	scopedsettingMixin := schema.ScopedSetting{}.Mixin()
+	scopedsettingMixinFields0 := scopedsettingMixin[0].Fields()
+	_ = scopedsettingMixinFields0
+	scopedsettingMixinFields1 := scopedsettingMixin[1].Fields()
+	_ = scopedsettingMixinFields1
+	scopedsettingFields := schema.ScopedSetting{}.Fields()
+	_ = scopedsettingFields
+	// scopedsettingDescCreatedAt is the schema descriptor for created_at field.
+	scopedsettingDescCreatedAt := scopedsettingMixinFields1[0].Descriptor()
+	// scopedsetting.DefaultCreatedAt holds the default value on creation for the created_at field.
+	scopedsetting.DefaultCreatedAt = scopedsettingDescCreatedAt.Default.(func() time.Time)
+	// scopedsettingDescUpdatedAt is the schema descriptor for updated_at field.
+	scopedsettingDescUpdatedAt := scopedsettingMixinFields1[1].Descriptor()
+	// scopedsetting.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	scopedsetting.DefaultUpdatedAt = scopedsettingDescUpdatedAt.Default.(func() time.Time)
+	// scopedsetting.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	scopedsetting.UpdateDefaultUpdatedAt = scopedsettingDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// scopedsettingDescRevision is the schema descriptor for revision field.
+	scopedsettingDescRevision := scopedsettingFields[4].Descriptor()
+	// scopedsetting.DefaultRevision holds the default value on creation for the revision field.
+	scopedsetting.DefaultRevision = scopedsettingDescRevision.Default.(uint64)
+	// scopedsettingDescUpdatedBy is the schema descriptor for updated_by field.
+	scopedsettingDescUpdatedBy := scopedsettingFields[5].Descriptor()
+	// scopedsetting.DefaultUpdatedBy holds the default value on creation for the updated_by field.
+	scopedsetting.DefaultUpdatedBy = scopedsettingDescUpdatedBy.Default.(uint32)
+	// scopedsettingDescID is the schema descriptor for id field.
+	scopedsettingDescID := scopedsettingMixinFields0[0].Descriptor()
+	// scopedsetting.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	scopedsetting.IDValidator = scopedsettingDescID.Validators[0].(func(uint64) error)
 	secretrotationMixin := schema.SecretRotation{}.Mixin()
 	secretrotationMixinFields0 := secretrotationMixin[0].Fields()
 	_ = secretrotationMixinFields0

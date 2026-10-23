@@ -6254,6 +6254,67 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ListRouteResponse'
+    /api/admin/v1/scoped-settings/{category}/{scope}/{scopeId}:
+        get:
+            tags:
+                - ScopedSettingService
+            operationId: ScopedSettingService_Get
+            parameters:
+                - name: category
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: scope
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: scopeId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ScopedSetting'
+        put:
+            tags:
+                - ScopedSettingService
+            operationId: ScopedSettingService_Update
+            parameters:
+                - name: category
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: scope
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: scopeId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateScopedSettingRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ScopedSetting'
     /api/admin/v1/server-monitor:
         get:
             tags:
@@ -12722,6 +12783,31 @@ components:
                     type: string
                 code:
                     type: string
+        ScopedSetting:
+            type: object
+            properties:
+                category:
+                    type: string
+                scope:
+                    type: string
+                scopeId:
+                    type: string
+                revision:
+                    type: string
+                valuesJson:
+                    type: string
+                effectiveJson:
+                    type: string
+                sources:
+                    type: object
+                    additionalProperties:
+                        type: string
+                schemaJson:
+                    type: string
+                defaultPages:
+                    type: object
+                    additionalProperties:
+                        type: string
         SendMessageRequest:
             type: object
             properties:
@@ -13565,6 +13651,26 @@ components:
                     type: boolean
                     description: 如果设置为true的时候，资源不存在则会新增(插入)，并且在这种情况下`updateMask`字段将会被忽略。
             description: 更新角色 - 请求
+        UpdateScopedSettingRequest:
+            type: object
+            properties:
+                category:
+                    type: string
+                scope:
+                    type: string
+                scopeId:
+                    type: string
+                revision:
+                    type: string
+                valuesJson:
+                    type: string
+                removePaths:
+                    type: array
+                    items:
+                        type: string
+                updateMask:
+                    type: string
+                    format: field-mask
         UpdateSystemSettingRequest:
             type: object
             properties:
@@ -14071,6 +14177,7 @@ tags:
     - name: RegistrationService
     - name: RoleService
       description: 角色管理服务
+    - name: ScopedSettingService
     - name: ServerMonitorService
       description: 服务监控管理服务（只读）
     - name: SettingService

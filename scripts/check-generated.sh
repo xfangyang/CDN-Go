@@ -68,6 +68,7 @@ export PATH="$temp_dir/bin:$PATH"
       "$tree"/backend/app/*/service/cmd/server/assets/openapi.* \
       "$tree"/backend/app/admin/service/internal/server/agentassets \
       "$tree"/agent/internal/assets \
+      "$tree"/backend/pkg/edgepages \
       "$tree"/frontend/admin/vue-vben/apps/*/src/api/generated \
       "$tree"/frontend/admin/vue-vben/packages/cdn-api/src/generated; do
       if [ -e "$output" ]; then

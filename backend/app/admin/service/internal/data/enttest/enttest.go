@@ -62,6 +62,20 @@ func NewEntClientForTest(t *testing.T) *entCrud.EntClient[*ent.Client] {
 
 	client := ent.NewClient(ent.Driver(drv))
 	t.Cleanup(func() { client.Close() })
+	CreateSQLiteSchema(t, client)
+
+	return entCrud.NewEntClient[*ent.Client](client, drv)
+}
+
+// NewSystemViewerCtx 返回注入了平台级 SystemViewer 的 context，
+// 满足 ent mixin 多租户隐私规则对 ViewerContext 的强制要求。
+func NewSystemViewerCtx(ctx context.Context) context.Context {
+	return appViewer.NewSystemViewerContext(ctx)
+}
+
+// CreateSQLiteSchema preserves dialect-equivalent constraints for custom driver fixtures.
+func CreateSQLiteSchema(t *testing.T, client *ent.Client) {
+	t.Helper()
 	tables, err := schema.CopyTables(entMigrate.Tables)
 	require.NoError(t, err)
 	for _, table := range tables {
@@ -75,11 +89,4 @@ func NewEntClientForTest(t *testing.T) *entCrud.EntClient[*ent.Client] {
 	}
 	require.NoError(t, entMigrate.Create(context.Background(), client.Schema, tables), "SQLite schema 迁移失败")
 
-	return entCrud.NewEntClient[*ent.Client](client, drv)
-}
-
-// NewSystemViewerCtx 返回注入了平台级 SystemViewer 的 context，
-// 满足 ent mixin 多租户隐私规则对 ViewerContext 的强制要求。
-func NewSystemViewerCtx(ctx context.Context) context.Context {
-	return appViewer.NewSystemViewerContext(ctx)
 }

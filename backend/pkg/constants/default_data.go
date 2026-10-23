@@ -186,6 +186,8 @@ var DefaultPermissions = []*permissionV1.Permission{
 	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("查询用户组"), Code: trans.Ptr("cdn:user-group:view"), Status: trans.Ptr(permissionV1.Permission_ON)},
 	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("管理用户组"), Code: trans.Ptr("cdn:user-group:manage"), Status: trans.Ptr(permissionV1.Permission_ON)},
 	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("系统设置"), Code: trans.Ptr("cdn:settings:manage"), Status: trans.Ptr(permissionV1.Permission_ON)},
+	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("查看运行配置"), Code: trans.Ptr("cdn:config:view"), Status: trans.Ptr(permissionV1.Permission_ON)},
+	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("管理运行配置"), Code: trans.Ptr("cdn:config:manage"), Status: trans.Ptr(permissionV1.Permission_ON)},
 	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("主控服务概览"), Code: trans.Ptr("cdn:overview:view"), MenuIds: []uint32{1, 2}, Status: permissionV1.Permission_ON.Enum()},
 	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("本人服务概览"), Code: trans.Ptr("cdn:portal:view"), Status: permissionV1.Permission_ON.Enum()},
 }

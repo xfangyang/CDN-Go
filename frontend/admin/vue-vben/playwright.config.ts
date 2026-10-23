@@ -33,6 +33,7 @@ export default defineConfig({
         '**/m3-publish.spec.ts',
         '**/m3-node-lifecycle.spec.ts',
         '**/m3-node-upgrade.spec.ts',
+        '**/m3-scoped-settings.spec.ts',
       ],
       use: {
         ...devices['Desktop Chrome'],

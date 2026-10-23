@@ -70,11 +70,13 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/planquota"
 	"cdn-go/app/admin/service/internal/data/ent/policyevaluationlog"
 	"cdn-go/app/admin/service/internal/data/ent/position"
+	"cdn-go/app/admin/service/internal/data/ent/resourcelimit"
 	"cdn-go/app/admin/service/internal/data/ent/role"
 	"cdn-go/app/admin/service/internal/data/ent/rolefieldpermission"
 	"cdn-go/app/admin/service/internal/data/ent/rolemetadata"
 	"cdn-go/app/admin/service/internal/data/ent/roleorgunit"
 	"cdn-go/app/admin/service/internal/data/ent/rolepermission"
+	"cdn-go/app/admin/service/internal/data/ent/scopedsetting"
 	"cdn-go/app/admin/service/internal/data/ent/secretrotation"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
@@ -221,6 +223,8 @@ type Client struct {
 	PolicyEvaluationLog *PolicyEvaluationLogClient
 	// Position is the client for interacting with the Position builders.
 	Position *PositionClient
+	// ResourceLimit is the client for interacting with the ResourceLimit builders.
+	ResourceLimit *ResourceLimitClient
 	// Role is the client for interacting with the Role builders.
 	Role *RoleClient
 	// RoleFieldPermission is the client for interacting with the RoleFieldPermission builders.
@@ -231,6 +235,8 @@ type Client struct {
 	RoleOrgUnit *RoleOrgUnitClient
 	// RolePermission is the client for interacting with the RolePermission builders.
 	RolePermission *RolePermissionClient
+	// ScopedSetting is the client for interacting with the ScopedSetting builders.
+	ScopedSetting *ScopedSettingClient
 	// SecretRotation is the client for interacting with the SecretRotation builders.
 	SecretRotation *SecretRotationClient
 	// SysConfig is the client for interacting with the SysConfig builders.
@@ -329,11 +335,13 @@ func (c *Client) init() {
 	c.PlanQuota = NewPlanQuotaClient(c.config)
 	c.PolicyEvaluationLog = NewPolicyEvaluationLogClient(c.config)
 	c.Position = NewPositionClient(c.config)
+	c.ResourceLimit = NewResourceLimitClient(c.config)
 	c.Role = NewRoleClient(c.config)
 	c.RoleFieldPermission = NewRoleFieldPermissionClient(c.config)
 	c.RoleMetadata = NewRoleMetadataClient(c.config)
 	c.RoleOrgUnit = NewRoleOrgUnitClient(c.config)
 	c.RolePermission = NewRolePermissionClient(c.config)
+	c.ScopedSetting = NewScopedSettingClient(c.config)
 	c.SecretRotation = NewSecretRotationClient(c.config)
 	c.SysConfig = NewSysConfigClient(c.config)
 	c.SystemTask = NewSystemTaskClient(c.config)
@@ -499,11 +507,13 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		PlanQuota:                NewPlanQuotaClient(cfg),
 		PolicyEvaluationLog:      NewPolicyEvaluationLogClient(cfg),
 		Position:                 NewPositionClient(cfg),
+		ResourceLimit:            NewResourceLimitClient(cfg),
 		Role:                     NewRoleClient(cfg),
 		RoleFieldPermission:      NewRoleFieldPermissionClient(cfg),
 		RoleMetadata:             NewRoleMetadataClient(cfg),
 		RoleOrgUnit:              NewRoleOrgUnitClient(cfg),
 		RolePermission:           NewRolePermissionClient(cfg),
+		ScopedSetting:            NewScopedSettingClient(cfg),
 		SecretRotation:           NewSecretRotationClient(cfg),
 		SysConfig:                NewSysConfigClient(cfg),
 		SystemTask:               NewSystemTaskClient(cfg),
@@ -596,11 +606,13 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		PlanQuota:                NewPlanQuotaClient(cfg),
 		PolicyEvaluationLog:      NewPolicyEvaluationLogClient(cfg),
 		Position:                 NewPositionClient(cfg),
+		ResourceLimit:            NewResourceLimitClient(cfg),
 		Role:                     NewRoleClient(cfg),
 		RoleFieldPermission:      NewRoleFieldPermissionClient(cfg),
 		RoleMetadata:             NewRoleMetadataClient(cfg),
 		RoleOrgUnit:              NewRoleOrgUnitClient(cfg),
 		RolePermission:           NewRolePermissionClient(cfg),
+		ScopedSetting:            NewScopedSettingClient(cfg),
 		SecretRotation:           NewSecretRotationClient(cfg),
 		SysConfig:                NewSysConfigClient(cfg),
 		SystemTask:               NewSystemTaskClient(cfg),
@@ -657,11 +669,11 @@ func (c *Client) Use(hooks ...Hook) {
 		c.NotificationTask, c.OperationAuditLog, c.OrgUnit, c.Outbox, c.Permission,
 		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
 		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
-		c.Position, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
-		c.RolePermission, c.SecretRotation, c.SysConfig, c.SystemTask,
-		c.TelemetryDocument, c.Tenant, c.UpgradeBatch, c.UpgradeTarget, c.User,
-		c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition,
-		c.UserRole,
+		c.Position, c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata,
+		c.RoleOrgUnit, c.RolePermission, c.ScopedSetting, c.SecretRotation,
+		c.SysConfig, c.SystemTask, c.TelemetryDocument, c.Tenant, c.UpgradeBatch,
+		c.UpgradeTarget, c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor,
+		c.UserOrgUnit, c.UserPosition, c.UserRole,
 	} {
 		n.Use(hooks...)
 	}
@@ -684,11 +696,11 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.NotificationTask, c.OperationAuditLog, c.OrgUnit, c.Outbox, c.Permission,
 		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
 		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
-		c.Position, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
-		c.RolePermission, c.SecretRotation, c.SysConfig, c.SystemTask,
-		c.TelemetryDocument, c.Tenant, c.UpgradeBatch, c.UpgradeTarget, c.User,
-		c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition,
-		c.UserRole,
+		c.Position, c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata,
+		c.RoleOrgUnit, c.RolePermission, c.ScopedSetting, c.SecretRotation,
+		c.SysConfig, c.SystemTask, c.TelemetryDocument, c.Tenant, c.UpgradeBatch,
+		c.UpgradeTarget, c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor,
+		c.UserOrgUnit, c.UserPosition, c.UserRole,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -815,6 +827,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.PolicyEvaluationLog.mutate(ctx, m)
 	case *PositionMutation:
 		return c.Position.mutate(ctx, m)
+	case *ResourceLimitMutation:
+		return c.ResourceLimit.mutate(ctx, m)
 	case *RoleMutation:
 		return c.Role.mutate(ctx, m)
 	case *RoleFieldPermissionMutation:
@@ -825,6 +839,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.RoleOrgUnit.mutate(ctx, m)
 	case *RolePermissionMutation:
 		return c.RolePermission.mutate(ctx, m)
+	case *ScopedSettingMutation:
+		return c.ScopedSetting.mutate(ctx, m)
 	case *SecretRotationMutation:
 		return c.SecretRotation.mutate(ctx, m)
 	case *SysConfigMutation:
@@ -8966,6 +8982,139 @@ func (c *PositionClient) mutate(ctx context.Context, m *PositionMutation) (Value
 	}
 }
 
+// ResourceLimitClient is a client for the ResourceLimit schema.
+type ResourceLimitClient struct {
+	config
+}
+
+// NewResourceLimitClient returns a client for the ResourceLimit from the given config.
+func NewResourceLimitClient(c config) *ResourceLimitClient {
+	return &ResourceLimitClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `resourcelimit.Hooks(f(g(h())))`.
+func (c *ResourceLimitClient) Use(hooks ...Hook) {
+	c.hooks.ResourceLimit = append(c.hooks.ResourceLimit, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `resourcelimit.Intercept(f(g(h())))`.
+func (c *ResourceLimitClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ResourceLimit = append(c.inters.ResourceLimit, interceptors...)
+}
+
+// Create returns a builder for creating a ResourceLimit entity.
+func (c *ResourceLimitClient) Create() *ResourceLimitCreate {
+	mutation := newResourceLimitMutation(c.config, OpCreate)
+	return &ResourceLimitCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ResourceLimit entities.
+func (c *ResourceLimitClient) CreateBulk(builders ...*ResourceLimitCreate) *ResourceLimitCreateBulk {
+	return &ResourceLimitCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ResourceLimitClient) MapCreateBulk(slice any, setFunc func(*ResourceLimitCreate, int)) *ResourceLimitCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ResourceLimitCreateBulk{err: fmt.Errorf("calling to ResourceLimitClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ResourceLimitCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ResourceLimitCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ResourceLimit.
+func (c *ResourceLimitClient) Update() *ResourceLimitUpdate {
+	mutation := newResourceLimitMutation(c.config, OpUpdate)
+	return &ResourceLimitUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ResourceLimitClient) UpdateOne(_m *ResourceLimit) *ResourceLimitUpdateOne {
+	mutation := newResourceLimitMutation(c.config, OpUpdateOne, withResourceLimit(_m))
+	return &ResourceLimitUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ResourceLimitClient) UpdateOneID(id uint64) *ResourceLimitUpdateOne {
+	mutation := newResourceLimitMutation(c.config, OpUpdateOne, withResourceLimitID(id))
+	return &ResourceLimitUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ResourceLimit.
+func (c *ResourceLimitClient) Delete() *ResourceLimitDelete {
+	mutation := newResourceLimitMutation(c.config, OpDelete)
+	return &ResourceLimitDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ResourceLimitClient) DeleteOne(_m *ResourceLimit) *ResourceLimitDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ResourceLimitClient) DeleteOneID(id uint64) *ResourceLimitDeleteOne {
+	builder := c.Delete().Where(resourcelimit.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ResourceLimitDeleteOne{builder}
+}
+
+// Query returns a query builder for ResourceLimit.
+func (c *ResourceLimitClient) Query() *ResourceLimitQuery {
+	return &ResourceLimitQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeResourceLimit},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ResourceLimit entity by its id.
+func (c *ResourceLimitClient) Get(ctx context.Context, id uint64) (*ResourceLimit, error) {
+	return c.Query().Where(resourcelimit.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ResourceLimitClient) GetX(ctx context.Context, id uint64) *ResourceLimit {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *ResourceLimitClient) Hooks() []Hook {
+	return c.hooks.ResourceLimit
+}
+
+// Interceptors returns the client interceptors.
+func (c *ResourceLimitClient) Interceptors() []Interceptor {
+	return c.inters.ResourceLimit
+}
+
+func (c *ResourceLimitClient) mutate(ctx context.Context, m *ResourceLimitMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ResourceLimitCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ResourceLimitUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ResourceLimitUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ResourceLimitDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ResourceLimit mutation op: %q", m.Op())
+	}
+}
+
 // RoleClient is a client for the Role schema.
 type RoleClient struct {
 	config
@@ -9633,6 +9782,139 @@ func (c *RolePermissionClient) mutate(ctx context.Context, m *RolePermissionMuta
 		return (&RolePermissionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown RolePermission mutation op: %q", m.Op())
+	}
+}
+
+// ScopedSettingClient is a client for the ScopedSetting schema.
+type ScopedSettingClient struct {
+	config
+}
+
+// NewScopedSettingClient returns a client for the ScopedSetting from the given config.
+func NewScopedSettingClient(c config) *ScopedSettingClient {
+	return &ScopedSettingClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `scopedsetting.Hooks(f(g(h())))`.
+func (c *ScopedSettingClient) Use(hooks ...Hook) {
+	c.hooks.ScopedSetting = append(c.hooks.ScopedSetting, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `scopedsetting.Intercept(f(g(h())))`.
+func (c *ScopedSettingClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ScopedSetting = append(c.inters.ScopedSetting, interceptors...)
+}
+
+// Create returns a builder for creating a ScopedSetting entity.
+func (c *ScopedSettingClient) Create() *ScopedSettingCreate {
+	mutation := newScopedSettingMutation(c.config, OpCreate)
+	return &ScopedSettingCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ScopedSetting entities.
+func (c *ScopedSettingClient) CreateBulk(builders ...*ScopedSettingCreate) *ScopedSettingCreateBulk {
+	return &ScopedSettingCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ScopedSettingClient) MapCreateBulk(slice any, setFunc func(*ScopedSettingCreate, int)) *ScopedSettingCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ScopedSettingCreateBulk{err: fmt.Errorf("calling to ScopedSettingClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ScopedSettingCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ScopedSettingCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ScopedSetting.
+func (c *ScopedSettingClient) Update() *ScopedSettingUpdate {
+	mutation := newScopedSettingMutation(c.config, OpUpdate)
+	return &ScopedSettingUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ScopedSettingClient) UpdateOne(_m *ScopedSetting) *ScopedSettingUpdateOne {
+	mutation := newScopedSettingMutation(c.config, OpUpdateOne, withScopedSetting(_m))
+	return &ScopedSettingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ScopedSettingClient) UpdateOneID(id uint64) *ScopedSettingUpdateOne {
+	mutation := newScopedSettingMutation(c.config, OpUpdateOne, withScopedSettingID(id))
+	return &ScopedSettingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ScopedSetting.
+func (c *ScopedSettingClient) Delete() *ScopedSettingDelete {
+	mutation := newScopedSettingMutation(c.config, OpDelete)
+	return &ScopedSettingDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ScopedSettingClient) DeleteOne(_m *ScopedSetting) *ScopedSettingDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ScopedSettingClient) DeleteOneID(id uint64) *ScopedSettingDeleteOne {
+	builder := c.Delete().Where(scopedsetting.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ScopedSettingDeleteOne{builder}
+}
+
+// Query returns a query builder for ScopedSetting.
+func (c *ScopedSettingClient) Query() *ScopedSettingQuery {
+	return &ScopedSettingQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeScopedSetting},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ScopedSetting entity by its id.
+func (c *ScopedSettingClient) Get(ctx context.Context, id uint64) (*ScopedSetting, error) {
+	return c.Query().Where(scopedsetting.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ScopedSettingClient) GetX(ctx context.Context, id uint64) *ScopedSetting {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *ScopedSettingClient) Hooks() []Hook {
+	return c.hooks.ScopedSetting
+}
+
+// Interceptors returns the client interceptors.
+func (c *ScopedSettingClient) Interceptors() []Interceptor {
+	return c.inters.ScopedSetting
+}
+
+func (c *ScopedSettingClient) mutate(ctx context.Context, m *ScopedSettingMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ScopedSettingCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ScopedSettingUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ScopedSettingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ScopedSettingDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ScopedSetting mutation op: %q", m.Op())
 	}
 }
 
@@ -11551,10 +11833,10 @@ type (
 		NotificationTask, OperationAuditLog, OrgUnit, Outbox, Permission,
 		PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
-		Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission,
-		SecretRotation, SysConfig, SystemTask, TelemetryDocument, Tenant, UpgradeBatch,
-		UpgradeTarget, User, UserCredential, UserGroup, UserMfaFactor, UserOrgUnit,
-		UserPosition, UserRole []ent.Hook
+		ResourceLimit, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
+		RolePermission, ScopedSetting, SecretRotation, SysConfig, SystemTask,
+		TelemetryDocument, Tenant, UpgradeBatch, UpgradeTarget, User, UserCredential,
+		UserGroup, UserMfaFactor, UserOrgUnit, UserPosition, UserRole []ent.Hook
 	}
 	inters struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, CDNMessage,
@@ -11569,10 +11851,10 @@ type (
 		NotificationTask, OperationAuditLog, OrgUnit, Outbox, Permission,
 		PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
-		Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission,
-		SecretRotation, SysConfig, SystemTask, TelemetryDocument, Tenant, UpgradeBatch,
-		UpgradeTarget, User, UserCredential, UserGroup, UserMfaFactor, UserOrgUnit,
-		UserPosition, UserRole []ent.Interceptor
+		ResourceLimit, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
+		RolePermission, ScopedSetting, SecretRotation, SysConfig, SystemTask,
+		TelemetryDocument, Tenant, UpgradeBatch, UpgradeTarget, User, UserCredential,
+		UserGroup, UserMfaFactor, UserOrgUnit, UserPosition, UserRole []ent.Interceptor
 	}
 )
 

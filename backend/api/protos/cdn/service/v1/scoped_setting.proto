@@ -1,0 +1,23 @@
+syntax = "proto3";
+package cdn.service.v1;
+import "google/protobuf/field_mask.proto";
+service ScopedSettingService {
+ rpc Get(GetScopedSettingRequest) returns (ScopedSetting) {}
+ rpc Update(UpdateScopedSettingRequest) returns (ScopedSetting) {}
+}
+message GetScopedSettingRequest { string category = 1; string scope = 2; uint64 scope_id = 3 [json_name="scopeId"]; }
+message UpdateScopedSettingRequest {
+ string category = 1; string scope = 2; uint64 scope_id = 3 [json_name="scopeId"];
+ uint64 revision = 4;
+ string values_json = 5 [json_name="valuesJson"];
+ repeated string remove_paths = 6 [json_name="removePaths"];
+ google.protobuf.FieldMask update_mask = 7 [json_name="updateMask"];
+}
+message ScopedSetting {
+ string category = 1; string scope = 2; uint64 scope_id = 3 [json_name="scopeId"]; uint64 revision = 4;
+ string values_json = 5 [json_name="valuesJson"];
+ string effective_json = 6 [json_name="effectiveJson"];
+ map<string,string> sources = 7;
+ string schema_json = 8 [json_name="schemaJson"];
+ map<string,string> default_pages = 9 [json_name="defaultPages"];
+}

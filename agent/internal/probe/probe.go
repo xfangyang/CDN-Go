@@ -12,19 +12,21 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"regexp"
 	"strconv"
+	"strings"
 	"time"
 )
 
 func Check(ctx context.Context, plan render.Plan) error {
-	if err := HTTP(ctx, plan.HTTP, plan.Version, plan.SHA256); err != nil {
+	if err := HTTP(ctx, plan.HTTP, plan.Version, plan.SHA256, plan.HTTPPage); err != nil {
 		return err
 	}
 	return TLSReject(ctx, plan.HTTPS)
 }
 
 // HTTP requires the generation marker and deny page, not just a listening socket.
-func HTTP(ctx context.Context, address string, version uint64, digest string) (err error) {
+func HTTP(ctx context.Context, address string, version uint64, digest string, expectedPage ...string) (err error) {
 	if !localAddress(address) {
 		return fmt.Errorf("CONFIG_PROBE_ADDRESS_INVALID")
 	}
@@ -41,11 +43,17 @@ func HTTP(ctx context.Context, address string, version uint64, digest string) (e
 		return err
 	}
 	defer func() { err = errors.Join(err, response.Body.Close()) }()
-	raw, err := io.ReadAll(io.LimitReader(response.Body, 4097))
+	raw, err := io.ReadAll(io.LimitReader(response.Body, 1048577))
 	if err != nil {
 		return err
 	}
-	if len(raw) > 4096 || response.StatusCode != 404 || response.Header.Get("Content-Type") != "text/html; charset=utf-8" || response.Header.Get("X-CDN-Config-Version") != strconv.FormatUint(version, 10) || response.Header.Get("X-CDN-Config-SHA256") != digest || !bytes.Contains(raw, []byte("域名未配置")) {
+	pageOK := bytes.Contains(raw, []byte("域名未配置"))
+	if len(expectedPage) > 0 && expectedPage[0] != "" {
+		pattern := regexp.QuoteMeta(expectedPage[0])
+		pattern = strings.ReplaceAll(pattern, regexp.QuoteMeta("{{request_id}}"), "[0-9a-f]{32}")
+		pageOK = regexp.MustCompile("(?s)\\A" + pattern + "\\z").Match(raw)
+	}
+	if len(raw) > 1048576 || response.StatusCode != 404 || response.Header.Get("Content-Type") != "text/html; charset=utf-8" || response.Header.Get("X-CDN-Config-Version") != strconv.FormatUint(version, 10) || response.Header.Get("X-CDN-Config-SHA256") != digest || !pageOK {
 		return fmt.Errorf("CONFIG_HTTP_PROBE_MISMATCH")
 	}
 	return nil

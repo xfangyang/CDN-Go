@@ -36,7 +36,7 @@ type NodeConfigRepo struct {
 }
 
 func NewNodeConfigRepo(store *NodeRepo, system *SystemRepo, signer ed25519.PrivateKey) *NodeConfigRepo {
-	return &NodeConfigRepo{Store: store, System: system, Signer: signer}
+	return &NodeConfigRepo{Store: store, System: system, Signer: signer, Sources: []ConfigSnapshotSource{ScopedSnapshot{}}}
 }
 func configStateRow(ctx context.Context, c *ent.Client, id uint64, locked bool) (*ent.ConfigState, error) {
 	q := c.ConfigState.Query().Where(configstate.NodeIDEQ(id))

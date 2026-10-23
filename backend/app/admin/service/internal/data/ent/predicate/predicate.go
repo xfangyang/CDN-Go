@@ -183,6 +183,9 @@ type PolicyEvaluationLog func(*sql.Selector)
 // Position is the predicate function for position builders.
 type Position func(*sql.Selector)
 
+// ResourceLimit is the predicate function for resourcelimit builders.
+type ResourceLimit func(*sql.Selector)
+
 // Role is the predicate function for role builders.
 type Role func(*sql.Selector)
 
@@ -197,6 +200,9 @@ type RoleOrgUnit func(*sql.Selector)
 
 // RolePermission is the predicate function for rolepermission builders.
 type RolePermission func(*sql.Selector)
+
+// ScopedSetting is the predicate function for scopedsetting builders.
+type ScopedSetting func(*sql.Selector)
 
 // SecretRotation is the predicate function for secretrotation builders.
 type SecretRotation func(*sql.Selector)

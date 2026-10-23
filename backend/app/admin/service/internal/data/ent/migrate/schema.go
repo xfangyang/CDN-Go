@@ -3016,6 +3016,30 @@ var (
 			},
 		},
 	}
+	// CdnResourceLimitColumns holds the columns for the "cdn_resource_limit" table.
+	CdnResourceLimitColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "scope", Type: field.TypeEnum, Enums: []string{"GLOBAL", "AREA"}},
+		{Name: "scope_id", Type: field.TypeUint64},
+		{Name: "values_json", Type: field.TypeJSON},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+		{Name: "updated_by", Type: field.TypeUint32, Default: 0},
+	}
+	// CdnResourceLimitTable holds the schema information for the "cdn_resource_limit" table.
+	CdnResourceLimitTable = &schema.Table{
+		Name:       "cdn_resource_limit",
+		Columns:    CdnResourceLimitColumns,
+		PrimaryKey: []*schema.Column{CdnResourceLimitColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "resourcelimit_scope_scope_id",
+				Unique:  true,
+				Columns: []*schema.Column{CdnResourceLimitColumns[3], CdnResourceLimitColumns[4]},
+			},
+		},
+	}
 	// SysRolesColumns holds the columns for the "sys_roles" table.
 	SysRolesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
@@ -3281,6 +3305,31 @@ var (
 				Name:    "idx_rp_created_by",
 				Unique:  false,
 				Columns: []*schema.Column{SysRolePermissionsColumns[4]},
+			},
+		},
+	}
+	// CdnScopedSettingColumns holds the columns for the "cdn_scoped_setting" table.
+	CdnScopedSettingColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "category", Type: field.TypeEnum, Enums: []string{"NGINX", "ERROR_PAGE", "FIREWALL_CC", "FIREWALL_WAF"}},
+		{Name: "scope", Type: field.TypeEnum, Enums: []string{"GLOBAL", "AREA", "NODE"}},
+		{Name: "scope_id", Type: field.TypeUint64},
+		{Name: "values_json", Type: field.TypeJSON},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+		{Name: "updated_by", Type: field.TypeUint32, Default: 0},
+	}
+	// CdnScopedSettingTable holds the schema information for the "cdn_scoped_setting" table.
+	CdnScopedSettingTable = &schema.Table{
+		Name:       "cdn_scoped_setting",
+		Columns:    CdnScopedSettingColumns,
+		PrimaryKey: []*schema.Column{CdnScopedSettingColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "scopedsetting_category_scope_scope_id",
+				Unique:  true,
+				Columns: []*schema.Column{CdnScopedSettingColumns[3], CdnScopedSettingColumns[4], CdnScopedSettingColumns[5]},
 			},
 		},
 	}
@@ -4124,11 +4173,13 @@ var (
 		SysPlanQuotasTable,
 		SysPolicyEvaluationLogsTable,
 		SysPositionsTable,
+		CdnResourceLimitTable,
 		SysRolesTable,
 		SysRoleFieldPermissionsTable,
 		SysRoleMetadataTable,
 		SysRoleOrgUnitsTable,
 		SysRolePermissionsTable,
+		CdnScopedSettingTable,
 		CdnSecretRotationTable,
 		SysConfigsTable,
 		CdnSystemTaskTable,
@@ -4441,6 +4492,13 @@ func init() {
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
 	}
+	CdnResourceLimitTable.Annotation = &entsql.Annotation{
+		Table: "cdn_resource_limit",
+	}
+	CdnResourceLimitTable.Annotation.Checks = map[string]string{
+		"cdn_resource_limit_revision_positive": "revision > 0",
+		"cdn_resource_limit_scope_valid":       "((scope = 'GLOBAL' AND scope_id = 0) OR (scope <> 'GLOBAL' AND scope_id > 0))",
+	}
 	SysRolesTable.Annotation = &entsql.Annotation{
 		Table:     "sys_roles",
 		Charset:   "utf8mb4",
@@ -4465,6 +4523,13 @@ func init() {
 		Table:     "sys_role_permissions",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
+	}
+	CdnScopedSettingTable.Annotation = &entsql.Annotation{
+		Table: "cdn_scoped_setting",
+	}
+	CdnScopedSettingTable.Annotation.Checks = map[string]string{
+		"cdn_scoped_setting_revision_positive": "revision > 0",
+		"cdn_scoped_setting_scope_valid":       "((scope = 'GLOBAL' AND scope_id = 0) OR (scope <> 'GLOBAL' AND scope_id > 0))",
 	}
 	CdnSecretRotationTable.Annotation = &entsql.Annotation{
 		Table: "cdn_secret_rotation",

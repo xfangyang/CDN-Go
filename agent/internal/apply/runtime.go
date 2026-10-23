@@ -61,6 +61,13 @@ func (o OpenResty) Test(ctx context.Context, dir string, s nginxsetting.Settings
 	if err := render.EnsureLogDirectory(s.LogDir); err != nil {
 		return err
 	}
+	cacheDir, ok := s.Values["cache_dir"].(string)
+	if !ok {
+		return fmt.Errorf("CONFIG_CACHE_DIRECTORY_INVALID")
+	}
+	if err := render.EnsureCacheDirectory(cacheDir); err != nil {
+		return err
+	}
 	return command(ctx, o.Binary, "-t", "-p", dir+"/", "-c", "conf/nginx.conf")
 }
 
