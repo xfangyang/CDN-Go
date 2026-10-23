@@ -40,7 +40,7 @@ type UserGroupServiceHTTPServer interface {
 
 func RegisterUserGroupServiceHTTPServer(s *http.Server, srv UserGroupServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/user-groups", _UserGroupService_List9_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/user-groups", _UserGroupService_List10_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/user-groups/{id}", _UserGroupService_Get12_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/user-groups", _UserGroupService_Create4_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/user-groups/{id}", _UserGroupService_Update5_HTTP_Handler(srv))
@@ -48,7 +48,7 @@ func RegisterUserGroupServiceHTTPServer(s *http.Server, srv UserGroupServiceHTTP
 	r.POST("/api/admin/v1/user-groups/{id}/default", _UserGroupService_SetDefault0_HTTP_Handler(srv))
 }
 
-func _UserGroupService_List9_HTTP_Handler(srv UserGroupServiceHTTPServer) func(ctx http.Context) error {
+func _UserGroupService_List10_HTTP_Handler(srv UserGroupServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {

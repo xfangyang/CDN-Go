@@ -1,0 +1,15 @@
+syntax = "proto3";
+package cdn.admin.service.v1;
+
+import "cdn/service/v1/node_monitor.proto";
+import "google/api/annotations.proto";
+import "pagination/v1/pagination.proto";
+
+service NodeMonitorService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListNodeMonitorResponse) {
+    option (google.api.http) = {get: "/api/admin/v1/node-monitor"};
+  }
+  rpc Metrics(cdn.service.v1.NodeMonitorMetricsRequest) returns (cdn.service.v1.NodeMonitorMetricsResponse) {
+    option (google.api.http) = {get: "/api/admin/v1/node-monitor/{node_id}/metrics"};
+  }
+}

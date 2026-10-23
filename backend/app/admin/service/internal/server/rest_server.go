@@ -336,6 +336,7 @@ func registerAdminRoutes(srv *http.Server, services RestServices) {
 	cdnAdminV1.RegisterUserGroupServiceHTTPServer(srv, services.accounts.Groups)
 	cdnAdminV1.RegisterAreaServiceHTTPServer(srv, services.accounts.Areas)
 	cdnAdminV1.RegisterNodeServiceHTTPServer(srv, services.accounts.Nodes)
+	cdnAdminV1.RegisterNodeMonitorServiceHTTPServer(srv, services.accounts.NodeMonitor)
 	cdnAdminV1.RegisterConfigPublishServiceHTTPServer(srv, services.accounts.ConfigPublication)
 	cdnAdminV1.RegisterScopedSettingServiceHTTPServer(srv, services.accounts.ScopedSettings)
 	cdnAdminV1.RegisterNodeUpgradeServiceHTTPServer(srv, services.accounts.NodeUpgrades)
@@ -366,6 +367,7 @@ type AccountServices struct {
 	Customers         *service.CustomerService
 	Groups            *service.UserGroupService
 	Areas             *service.AreaService
+	NodeMonitor       *service.NodeMonitorService
 	Nodes             *service.NodeService
 	ScopedSettings    *service.ScopedSettingService
 	ConfigPublication *service.ConfigPublishService

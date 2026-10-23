@@ -64,6 +64,8 @@ func accountRoutePolicies() []routepolicy.Route {
 		{Method: "GET", Path: "/api/admin/v1/node-upgrades/{id}", Operation: cdnAdminV1.OperationNodeUpgradeServiceGet, Permission: "cdn:node:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
 		{Method: "GET", Path: "/api/admin/v1/nodes/{node_id}/operation", Operation: cdnAdminV1.OperationNodeServiceGetOperation, Permission: "cdn:node:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
 		{Method: "POST", Path: "/api/admin/v1/nodes/{node_id}/operation/{operation_id}/resume", Operation: cdnAdminV1.OperationNodeServiceResume, Permission: "cdn:node:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseBusiness},
+		{Method: "GET", Path: "/api/admin/v1/node-monitor", Operation: cdnAdminV1.OperationNodeMonitorServiceList, Permission: "cdn:node:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
+		{Method: "GET", Path: "/api/admin/v1/node-monitor/{node_id}/metrics", Operation: cdnAdminV1.OperationNodeMonitorServiceMetrics, Permission: "cdn:node:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
 		{Method: "GET", Path: "/api/admin/v1/nodes", Operation: cdnAdminV1.OperationNodeServiceList, Permission: "cdn:node:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
 		{Method: "GET", Path: "/api/admin/v1/nodes/{id}", Operation: cdnAdminV1.OperationNodeServiceGet, Permission: "cdn:node:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
 		{Method: "PUT", Path: "/api/admin/v1/nodes/{id}", Operation: cdnAdminV1.OperationNodeServiceUpdate, Permission: "cdn:node:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseBusiness},

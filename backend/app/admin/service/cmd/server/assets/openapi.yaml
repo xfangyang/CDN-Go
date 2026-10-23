@@ -3530,6 +3530,116 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/admin/v1/node-monitor:
+        get:
+            tags:
+                - NodeMonitorService
+            operationId: NodeMonitorService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListNodeMonitorResponse'
+    /api/admin/v1/node-monitor/{nodeId}/metrics:
+        get:
+            tags:
+                - NodeMonitorService
+            operationId: NodeMonitorService_Metrics
+            parameters:
+                - name: nodeId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: rangeMinutes
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: start
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+                - name: end
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/NodeMonitorMetricsResponse'
     /api/admin/v1/node-releases:
         get:
             tags:
@@ -10320,6 +10430,21 @@ components:
                 total:
                     type: string
             description: 查询菜单列表 - 回应
+        ListNodeMonitorResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/NodeMonitorRow'
+                total:
+                    type: string
+                start:
+                    type: string
+                    format: date-time
+                end:
+                    type: string
+                    format: date-time
         ListNodeReleasesResponse:
             type: object
             properties:
@@ -11346,6 +11471,107 @@ components:
                     format: date-time
                 taskStatus:
                     type: string
+        NodeMonitorMetricsResponse:
+            type: object
+            properties:
+                node:
+                    $ref: '#/components/schemas/NodeMonitorRow'
+                samples:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/NodeMonitorSample'
+                minutes:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/NodeMonitorMinute'
+                start:
+                    type: string
+                    format: date-time
+                end:
+                    type: string
+                    format: date-time
+        NodeMonitorMinute:
+            type: object
+            properties:
+                minute:
+                    type: string
+                    format: date-time
+                bytesOut:
+                    type: string
+                bandwidthBps:
+                    type: number
+                    format: double
+        NodeMonitorRow:
+            type: object
+            properties:
+                nodeId:
+                    type: string
+                name:
+                    type: string
+                mainIp:
+                    type: string
+                areaId:
+                    type: string
+                status:
+                    enum:
+                        - NODE_STATUS_UNSPECIFIED
+                        - NODE_STATUS_PENDING_INIT
+                        - NODE_STATUS_ENABLED
+                        - NODE_STATUS_DISABLED
+                        - NODE_STATUS_DELETING
+                    type: string
+                    format: enum
+                online:
+                    type: boolean
+                pendingSync:
+                    type: boolean
+                lastHeartbeatAt:
+                    type: string
+                    format: date-time
+                latest:
+                    $ref: '#/components/schemas/NodeMonitorSample'
+                networkSentPeakBps:
+                    type: number
+                    format: double
+                businessBytesOut:
+                    type: string
+                businessPeakBps:
+                    type: number
+                    format: double
+                businessSampledAt:
+                    type: string
+                    format: date-time
+        NodeMonitorSample:
+            type: object
+            properties:
+                sampledAt:
+                    type: string
+                    format: date-time
+                cpuPercent:
+                    type: number
+                    format: double
+                loadOne:
+                    type: number
+                    format: double
+                connections:
+                    type: string
+                memoryTotalBytes:
+                    type: string
+                memoryUsedBytes:
+                    type: string
+                diskTotalBytes:
+                    type: string
+                diskUsedBytes:
+                    type: string
+                networkReceivedBps:
+                    type: number
+                    format: double
+                networkSentBps:
+                    type: number
+                    format: double
+                networkCounterReset:
+                    type: boolean
+            description: 'U-051: host samples and business minutes have different sources and units.'
         NodeRelease:
             type: object
             properties:
@@ -14134,6 +14360,7 @@ tags:
          管理侧 RPC（GetMFAStatus/ListEnrolledMethods/StartEnrollMethod/ConfirmEnrollMethod/
          DisableMFA/RevokeMFADevice）需登录态，走正常 auth+authz 中间件，不加 security:{}。
          登录挑战侧 RPC（VerifyMFAChallenge）免鉴权，加 security:{} 并加入 rest_server 白名单。
+    - name: NodeMonitorService
     - name: NodeService
     - name: NodeUpgradeService
     - name: NotificationChannelService

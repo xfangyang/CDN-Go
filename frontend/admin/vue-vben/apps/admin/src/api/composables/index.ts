@@ -42,10 +42,12 @@ export * from './menu';
 export * from './mfa';
 
 export * from './node';
-export * from './node-upgrade';
 export * from './node-lifecycle';
+export * from './node-monitor';
+export * from './node-upgrade';
 // 通知渠道
 export * from './notification-channel';
+
 // 通知投递台账（只读）
 export * from './notification-delivery';
 
@@ -54,7 +56,6 @@ export * from './notification-rule';
 
 // 在线会话
 export * from './online-session';
-
 export * from './operation-audit-log';
 // 组织人员管理 (OPM)
 export * from './org-unit';
@@ -62,25 +63,26 @@ export * from './overview';
 // 权限管理
 export * from './permission';
 export * from './permission-audit-log';
-export * from './permission-group';
 
+export * from './permission-group';
 export * from './policy-evaluation-log';
 export * from './position';
 export * from './redis-cache-monitor';
 export * from './role';
+
+export * from './scoped-setting';
+
 // 服务监控
 export * from './server-monitor';
 
 export * from './setting';
-
 // 通用枚举与工具函数
 export * from './shared';
 
 export * from './system-task';
+
 // 用户相关
 export * from './user';
 
 // 用户个人资料
 export * from './user-profile';
-
-export * from './scoped-setting';

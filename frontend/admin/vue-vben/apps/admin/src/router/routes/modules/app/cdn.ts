@@ -71,6 +71,16 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
+        path: 'node-monitor',
+        name: 'CdnNodeMonitor',
+        component: () => import('#/views/app/cdn/node-monitor/index.vue'),
+        meta: {
+          title: $t('nodeMonitor.title'),
+          icon: 'lucide:activity',
+          authority: ['cdn:node:view'],
+        },
+      },
+      {
         path: 'nodes',
         name: 'CdnNodes',
         component: () => import('#/views/app/cdn/node/index.vue'),

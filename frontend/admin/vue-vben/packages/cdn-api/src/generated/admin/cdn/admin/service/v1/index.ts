@@ -1494,6 +1494,179 @@ export type cdnservicev1_DeleteNodeIPRequest = {
   revision: string | undefined;
 };
 
+export interface NodeMonitorService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListNodeMonitorResponse>;
+  Metrics(
+    request: cdnservicev1_NodeMonitorMetricsRequest,
+  ): Promise<cdnservicev1_NodeMonitorMetricsResponse>;
+}
+
+export function createNodeMonitorServiceClient(
+  transport: ClientTransport,
+): NodeMonitorService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/node-monitor`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'NodeMonitorService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListNodeMonitorResponse>;
+    },
+    Metrics(request) {
+      if (request.nodeId === undefined || request.nodeId === null) {
+        throw new Error('missing required field request.node_id');
+      }
+      const path = `/api/admin/v1/node-monitor/${request.nodeId}/metrics`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.rangeMinutes) {
+        queryParams.push(
+          `rangeMinutes=${encodeURIComponent(request.rangeMinutes.toString())}`,
+        );
+      }
+      if (request.start) {
+        queryParams.push(
+          `start=${encodeURIComponent(request.start.toString())}`,
+        );
+      }
+      if (request.end) {
+        queryParams.push(
+          `end=${encodeURIComponent(request.end.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'NodeMonitorService',
+        method: 'Metrics',
+      }) as Promise<cdnservicev1_NodeMonitorMetricsResponse>;
+    },
+  };
+}
+export type cdnservicev1_ListNodeMonitorResponse = {
+  end: undefined | wellKnownTimestamp;
+  items: cdnservicev1_NodeMonitorRow[] | undefined;
+  start: undefined | wellKnownTimestamp;
+  total: string | undefined;
+};
+
+export type cdnservicev1_NodeMonitorRow = {
+  areaId: string | undefined;
+  businessBytesOut?: string;
+  businessPeakBps?: number;
+  businessSampledAt: undefined | wellKnownTimestamp;
+  lastHeartbeatAt: undefined | wellKnownTimestamp;
+  latest: cdnservicev1_NodeMonitorSample | undefined;
+  mainIp: string | undefined;
+  name: string | undefined;
+  networkSentPeakBps?: number;
+  nodeId: string | undefined;
+  online: boolean | undefined;
+  pendingSync: boolean | undefined;
+  status: cdnservicev1_NodeStatus | undefined;
+};
+
+// U-051: host samples and business minutes have different sources and units.
+export type cdnservicev1_NodeMonitorSample = {
+  connections?: string;
+  cpuPercent?: number;
+  diskTotalBytes?: string;
+  diskUsedBytes?: string;
+  loadOne?: number;
+  memoryTotalBytes?: string;
+  memoryUsedBytes?: string;
+  networkCounterReset: boolean | undefined;
+  networkReceivedBps?: number;
+  networkSentBps?: number;
+  sampledAt: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_NodeMonitorMetricsRequest = {
+  end: undefined | wellKnownTimestamp;
+  nodeId: string | undefined;
+  rangeMinutes: number | undefined;
+  start: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_NodeMonitorMetricsResponse = {
+  end: undefined | wellKnownTimestamp;
+  minutes: cdnservicev1_NodeMonitorMinute[] | undefined;
+  node: cdnservicev1_NodeMonitorRow | undefined;
+  samples: cdnservicev1_NodeMonitorSample[] | undefined;
+  start: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_NodeMonitorMinute = {
+  bandwidthBps: number | undefined;
+  bytesOut: string | undefined;
+  minute: undefined | wellKnownTimestamp;
+};
+
 export interface NodeUpgradeService {
   Create(
     request: cdnservicev1_CreateNodeUpgradeRequest,
@@ -2391,6 +2564,7 @@ export class ApiClient {
   private _customerService?: CustomerService;
   private _installTokenService?: InstallTokenService;
   private _masterLicenseService?: MasterLicenseService;
+  private _nodeMonitorService?: NodeMonitorService;
   private _nodeService?: NodeService;
   private _nodeUpgradeService?: NodeUpgradeService;
   private _notificationTaskService?: NotificationTaskService;
@@ -2441,6 +2615,10 @@ export class ApiClient {
 
   get masterLicenseService(): MasterLicenseService {
     return this._masterLicenseService ??= createMasterLicenseServiceClient(this._transport);
+  }
+
+  get nodeMonitorService(): NodeMonitorService {
+    return this._nodeMonitorService ??= createNodeMonitorServiceClient(this._transport);
   }
 
   get nodeService(): NodeService {

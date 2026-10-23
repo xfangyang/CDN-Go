@@ -35,7 +35,7 @@ func RegisterNodeUpgradeServiceHTTPServer(s *http.Server, srv NodeUpgradeService
 	r := s.Route("/")
 	r.POST("/api/admin/v1/node-upgrades", _NodeUpgradeService_Create3_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/node-upgrades/{id}", _NodeUpgradeService_Get8_HTTP_Handler(srv))
-	r.GET("/api/admin/v1/node-upgrades", _NodeUpgradeService_List6_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/node-upgrades", _NodeUpgradeService_List7_HTTP_Handler(srv))
 }
 
 func _NodeUpgradeService_Create3_HTTP_Handler(srv NodeUpgradeServiceHTTPServer) func(ctx http.Context) error {
@@ -82,7 +82,7 @@ func _NodeUpgradeService_Get8_HTTP_Handler(srv NodeUpgradeServiceHTTPServer) fun
 	}
 }
 
-func _NodeUpgradeService_List6_HTTP_Handler(srv NodeUpgradeServiceHTTPServer) func(ctx http.Context) error {
+func _NodeUpgradeService_List7_HTTP_Handler(srv NodeUpgradeServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {

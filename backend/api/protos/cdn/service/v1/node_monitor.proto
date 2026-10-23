@@ -1,0 +1,65 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+import "cdn/service/v1/node.proto";
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+
+service NodeMonitorService {
+  rpc List(pagination.PagingRequest) returns (ListNodeMonitorResponse) {}
+  rpc Metrics(NodeMonitorMetricsRequest) returns (NodeMonitorMetricsResponse) {}
+}
+
+// U-051: host samples and business minutes have different sources and units.
+message NodeMonitorSample {
+  google.protobuf.Timestamp sampled_at = 1 [json_name = "sampledAt"];
+  optional double cpu_percent = 2 [json_name = "cpuPercent"];
+  optional double load_one = 3 [json_name = "loadOne"];
+  optional uint64 connections = 4;
+  optional uint64 memory_total_bytes = 5 [json_name = "memoryTotalBytes"];
+  optional uint64 memory_used_bytes = 6 [json_name = "memoryUsedBytes"];
+  optional uint64 disk_total_bytes = 7 [json_name = "diskTotalBytes"];
+  optional uint64 disk_used_bytes = 8 [json_name = "diskUsedBytes"];
+  optional double network_received_bps = 9 [json_name = "networkReceivedBps"];
+  optional double network_sent_bps = 10 [json_name = "networkSentBps"];
+  bool network_counter_reset = 11 [json_name = "networkCounterReset"];
+}
+message NodeMonitorMinute {
+  google.protobuf.Timestamp minute = 1;
+  uint64 bytes_out = 2 [json_name = "bytesOut"];
+  double bandwidth_bps = 3 [json_name = "bandwidthBps"];
+}
+message NodeMonitorRow {
+  uint64 node_id = 1 [json_name = "nodeId"];
+  string name = 2;
+  string main_ip = 3 [json_name = "mainIp"];
+  uint64 area_id = 4 [json_name = "areaId"];
+  NodeStatus status = 5;
+  bool online = 6;
+  bool pending_sync = 7 [json_name = "pendingSync"];
+  google.protobuf.Timestamp last_heartbeat_at = 8 [json_name = "lastHeartbeatAt"];
+  NodeMonitorSample latest = 9;
+  optional double network_sent_peak_bps = 10 [json_name = "networkSentPeakBps"];
+  optional uint64 business_bytes_out = 11 [json_name = "businessBytesOut"];
+  optional double business_peak_bps = 12 [json_name = "businessPeakBps"];
+  google.protobuf.Timestamp business_sampled_at = 13 [json_name = "businessSampledAt"];
+}
+message ListNodeMonitorResponse {
+  repeated NodeMonitorRow items = 1;
+  uint64 total = 2;
+  google.protobuf.Timestamp start = 3;
+  google.protobuf.Timestamp end = 4;
+}
+message NodeMonitorMetricsRequest {
+  uint64 node_id = 1 [json_name = "nodeId"];
+  uint32 range_minutes = 2 [json_name = "rangeMinutes"];
+  google.protobuf.Timestamp start = 3;
+  google.protobuf.Timestamp end = 4;
+}
+message NodeMonitorMetricsResponse {
+  NodeMonitorRow node = 1;
+  repeated NodeMonitorSample samples = 2;
+  repeated NodeMonitorMinute minutes = 3;
+  google.protobuf.Timestamp start = 4;
+  google.protobuf.Timestamp end = 5;
+}
