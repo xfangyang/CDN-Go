@@ -1,0 +1,118 @@
+{
+  "provenance": "official_documentation_response_sample_adapted",
+  "checked": "2026-10-24",
+  "sources": [
+    "https://support.huaweicloud.com/api-dns/dns_api_64001.html",
+    "https://support.huaweicloud.com/api-dns/ListSystemLines.html"
+  ],
+  "adaptations": "Offline success fixtures, not live success recordings. Selected native response fields; all domains, values, IDs, comments and request IDs replaced with explicit test data. Branch variations are synthetic. Live rejected-credential recordings are separate under ../recordings/.",
+  "responses": {
+    "zone": {
+      "zones": [
+        {
+          "id": "zone-1",
+          "name": "example.co.uk.",
+          "zone_type": "public"
+        }
+      ],
+      "metadata": {
+        "total_count": 1
+      }
+    },
+    "lines": {
+      "lines": [
+        {
+          "id": "default_view",
+          "father_id": "DEFAULT",
+          "name": "全网默认"
+        },
+        {
+          "id": "Dianxin",
+          "father_id": "ISP",
+          "name": "电信"
+        },
+        {
+          "id": "Guangdong",
+          "father_id": "Huanan",
+          "name": "广东"
+        }
+      ],
+      "metadata": {
+        "total_count": 3
+      }
+    },
+    "zone_lines": {
+      "lines": [
+        {
+          "line": "default_view",
+          "line_name": null
+        }
+      ],
+      "metadata": {
+        "total_count": 1
+      }
+    },
+    "get": {
+      "id": "9007199254740995",
+      "zone_id": "zone-1",
+      "name": "m401.example.co.uk.",
+      "type": "A",
+      "ttl": 600,
+      "records": [
+        "192.0.2.10",
+        "192.0.2.11"
+      ],
+      "line": "default_view",
+      "weight": 1,
+      "status": "ACTIVE",
+      "description": "FAKE_M401_COMMENT"
+    },
+    "delete": {
+      "id": "9007199254740995",
+      "status": "PENDING_DELETE"
+    },
+    "verify": {
+      "zones": [],
+      "metadata": {
+        "total_count": 0
+      }
+    },
+    "write": {
+      "id": "9007199254740995",
+      "zone_id": "zone-1",
+      "name": "m401.example.co.uk.",
+      "type": "A",
+      "ttl": 600,
+      "records": [
+        "192.0.2.20",
+        "192.0.2.11"
+      ],
+      "line": "default_view",
+      "weight": 1,
+      "status": "PENDING_UPDATE",
+      "description": "FAKE_M401_COMMENT"
+    },
+    "page": {
+      "recordsets": [
+        {
+          "id": "9007199254740995",
+          "zone_id": "zone-1",
+          "name": "m401.example.co.uk.",
+          "type": "A",
+          "ttl": 600,
+          "records": [
+            "192.0.2.10",
+            "192.0.2.11"
+          ],
+          "line": "default_view",
+          "weight": 1,
+          "status": "ACTIVE",
+          "description": "FAKE_M401_COMMENT"
+        }
+      ],
+      "metadata": {
+        "total_count": 1
+      }
+    }
+  }
+}

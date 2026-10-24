@@ -1,0 +1,94 @@
+{
+  "provenance": "official_documentation_response_sample_adapted",
+  "checked": "2026-10-24",
+  "sources": [
+    "https://developers.cloudflare.com/api/resources/dns/subresources/records/",
+    "https://developers.cloudflare.com/api/resources/zones/"
+  ],
+  "adaptations": "Offline success fixtures, not live success recordings. Selected native response fields; all domains, values, IDs, comments and request IDs replaced with explicit test data. Branch variations are synthetic. Live rejected-credential recordings are separate under ../recordings/.",
+  "responses": {
+    "zone": {
+      "success": true,
+      "errors": [],
+      "messages": [],
+      "result": [
+        {
+          "id": "zone-1",
+          "name": "example.co.uk"
+        }
+      ],
+      "result_info": {
+        "page": 1,
+        "total_pages": 1,
+        "total_count": 1
+      }
+    },
+    "get": {
+      "success": true,
+      "errors": [],
+      "messages": [],
+      "result": {
+        "id": "9007199254740995",
+        "name": "m401.example.co.uk",
+        "type": "A",
+        "content": "192.0.2.10",
+        "ttl": 600,
+        "proxied": false,
+        "comment": "FAKE_M401_COMMENT"
+      }
+    },
+    "write": {
+      "success": true,
+      "errors": [],
+      "messages": [],
+      "result": {
+        "id": "9007199254740995",
+        "name": "m401.example.co.uk",
+        "type": "A",
+        "content": "192.0.2.20",
+        "ttl": 600,
+        "proxied": false,
+        "comment": "FAKE_M401_COMMENT"
+      }
+    },
+    "delete": {
+      "success": true,
+      "errors": [],
+      "messages": [],
+      "result": {
+        "id": "9007199254740995"
+      }
+    },
+    "verify": {
+      "success": true,
+      "errors": [],
+      "messages": [],
+      "result": [],
+      "result_info": {
+        "page": 1,
+        "total_pages": 0,
+        "total_count": 0
+      }
+    },
+    "page": {
+      "success": true,
+      "errors": [],
+      "messages": [],
+      "result": [
+        {
+          "id": "9007199254740995",
+          "name": "m401.example.co.uk",
+          "type": "A",
+          "content": "192.0.2.10",
+          "ttl": 600,
+          "proxied": false
+        }
+      ],
+      "result_info": {
+        "page": 1,
+        "total_pages": 1,
+        "total_count": 1
+      }
+    }
+  }
+}

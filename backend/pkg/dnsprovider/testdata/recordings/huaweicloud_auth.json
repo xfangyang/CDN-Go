@@ -1,0 +1,9 @@
+{
+  "source": "live_readonly_auth_failure",
+  "captured_utc": "2026-10-24T06:16:51Z",
+  "credentials": "Obvious FAKE_M401 values only; no real account or DNS write",
+  "method": "GET",
+  "url": "https://dns.myhuaweicloud.com/v2/zones?limit=1\u0026type=public",
+  "status": 401,
+  "body": "{\"request_id\":\"6b10d3655b259c7a808cd9832b17c977\",\"error_msg\":\"Incorrect IAM authentication information: Unauthorized\",\"error_code\":\"APIGW.0301\"}\n"
+}

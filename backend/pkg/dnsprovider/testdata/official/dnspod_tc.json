@@ -1,0 +1,94 @@
+{
+  "provenance": "official_documentation_response_sample_adapted",
+  "checked": "2026-10-24",
+  "sources": [
+    "https://cloud.tencent.com/document/product/1427/56185",
+    "https://cloud.tencent.com/document/api/1427/56168",
+    "https://cloud.tencent.com/document/product/1427/56167"
+  ],
+  "adaptations": "Offline success fixtures, not live success recordings. Selected native response fields; all domains, values, IDs, comments and request IDs replaced with explicit test data. Branch variations are synthetic. Live rejected-credential recordings are separate under ../recordings/.",
+  "responses": {
+    "zone": {
+      "Response": {
+        "RequestId": "FAKE_M401_REQUEST",
+        "DomainInfo": {
+          "DomainId": 9007199254740993,
+          "Domain": "example.co.uk",
+          "Grade": "DP_FREE"
+        }
+      }
+    },
+    "lines": {
+      "Response": {
+        "RequestId": "FAKE_M401_REQUEST",
+        "LineList": [
+          {
+            "LineId": "0",
+            "Name": "默认"
+          },
+          {
+            "LineId": "10=0",
+            "Name": "电信"
+          }
+        ],
+        "LineGroupList": []
+      }
+    },
+    "get": {
+      "Response": {
+        "RequestId": "FAKE_M401_REQUEST",
+        "RecordInfo": {
+          "Id": 9007199254740995,
+          "SubDomain": "m401",
+          "RecordType": "A",
+          "RecordLine": "默认",
+          "RecordLineId": "0",
+          "Value": "192.0.2.10",
+          "TTL": 600,
+          "Enabled": 1,
+          "DomainId": 9007199254740993,
+          "Weight": null,
+          "Remark": "FAKE_M401_COMMENT"
+        }
+      }
+    },
+    "write": {
+      "Response": {
+        "RequestId": "FAKE_M401_REQUEST",
+        "RecordId": 9007199254740995
+      }
+    },
+    "delete": {
+      "Response": {
+        "RequestId": "FAKE_M401_REQUEST"
+      }
+    },
+    "verify": {
+      "Response": {
+        "RequestId": "FAKE_M401_REQUEST",
+        "DomainList": []
+      }
+    },
+    "page": {
+      "Response": {
+        "RequestId": "FAKE_M401_REQUEST",
+        "RecordCountInfo": {
+          "TotalCount": 1
+        },
+        "RecordList": [
+          {
+            "RecordId": 9007199254740995,
+            "Name": "m401",
+            "Type": "A",
+            "Line": "默认",
+            "LineId": "0",
+            "Value": "192.0.2.10",
+            "TTL": 600,
+            "Status": "ENABLE",
+            "Weight": null
+          }
+        ]
+      }
+    }
+  }
+}

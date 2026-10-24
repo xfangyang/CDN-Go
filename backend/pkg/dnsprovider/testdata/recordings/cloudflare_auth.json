@@ -1,0 +1,9 @@
+{
+  "source": "live_readonly_auth_failure",
+  "captured_utc": "2026-10-24T06:16:52Z",
+  "credentials": "Obvious FAKE_M401 values only; no real account or DNS write",
+  "method": "GET",
+  "url": "https://api.cloudflare.com/client/v4/zones?page=1\u0026per_page=1",
+  "status": 400,
+  "body": "{\"success\":false,\"errors\":[{\"code\":6003,\"message\":\"Invalid request headers\",\"error_chain\":[{\"code\":6111,\"message\":\"Invalid format for Authorization header\"}]}],\"messages\":[],\"result\":null}"
+}

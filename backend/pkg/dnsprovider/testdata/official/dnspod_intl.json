@@ -1,0 +1,102 @@
+{
+  "provenance": "official_documentation_response_sample_adapted",
+  "checked": "2026-10-24",
+  "sources": [
+    "https://docs.dnspod.com/api/get-the-record-information/",
+    "https://docs.dnspod.com/api/get-record-list/",
+    "https://docs.dnspod.com/api-legacy/domains.html"
+  ],
+  "adaptations": "Offline success fixtures, not live success recordings. Selected native response fields; all domains, values, IDs, comments and request IDs replaced with explicit test data. Branch variations are synthetic. Live rejected-credential recordings are separate under ../recordings/.",
+  "responses": {
+    "zone": {
+      "status": {
+        "code": "1",
+        "message": "FAKE_M401_SUCCESS"
+      },
+      "domain": {
+        "id": "9007199254740993",
+        "name": "example.co.uk",
+        "grade": "DP_Free"
+      }
+    },
+    "lines": {
+      "status": {
+        "code": "1",
+        "message": "FAKE_M401_SUCCESS"
+      },
+      "lines": {
+        "default": {
+          "name": "Default",
+          "sub_area": {
+            "default": "Default"
+          }
+        }
+      }
+    },
+    "get": {
+      "status": {
+        "code": "1",
+        "message": "FAKE_M401_SUCCESS"
+      },
+      "domain": {
+        "id": "9007199254740993",
+        "domain": "example.co.uk"
+      },
+      "record": {
+        "id": "9007199254740995",
+        "domain_id": "9007199254740993",
+        "sub_domain": "m401",
+        "record_type": "A",
+        "record_line": "Default",
+        "record_line_id": "default",
+        "value": "192.0.2.10",
+        "ttl": "600",
+        "enabled": "1",
+        "remark": "FAKE_M401_COMMENT"
+      }
+    },
+    "write": {
+      "status": {
+        "code": "1",
+        "message": "FAKE_M401_SUCCESS"
+      },
+      "record": {
+        "id": "9007199254740995"
+      }
+    },
+    "delete": {
+      "status": {
+        "code": "1",
+        "message": "FAKE_M401_SUCCESS"
+      }
+    },
+    "verify": {
+      "status": {
+        "code": "1",
+        "message": "FAKE_M401_SUCCESS"
+      },
+      "info": {}
+    },
+    "page": {
+      "status": {
+        "code": "1",
+        "message": "FAKE_M401_SUCCESS"
+      },
+      "info": {
+        "record_total": "1"
+      },
+      "records": [
+        {
+          "id": "9007199254740995",
+          "name": "m401",
+          "type": "A",
+          "line": "Default",
+          "line_id": "default",
+          "value": "192.0.2.10",
+          "ttl": "600",
+          "enabled": "1"
+        }
+      ]
+    }
+  }
+}

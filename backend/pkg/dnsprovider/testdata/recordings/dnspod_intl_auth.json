@@ -1,0 +1,9 @@
+{
+  "source": "live_readonly_auth_failure",
+  "captured_utc": "2026-10-24T06:16:52Z",
+  "credentials": "Obvious FAKE_M401 values only; no real account or DNS write",
+  "method": "POST",
+  "url": "https://api.dnspod.com/User.Detail",
+  "status": 200,
+  "body": "{\"status\":{\"code\":\"10002\",\"message\":\"Incorrect token ID\",\"created_at\":\"2026-10-24 14:16:51\"}}"
+}

@@ -1,0 +1,9 @@
+{
+  "source": "live_readonly_auth_failure",
+  "captured_utc": "2026-10-24T06:16:51Z",
+  "credentials": "Obvious FAKE_M401 values only; no real account or DNS write",
+  "method": "POST",
+  "url": "https://alidns.aliyuncs.com/",
+  "status": 404,
+  "body": "{\"RequestId\":\"01A16C8E-0ED1-57F0-B04D-1389F3B72065\",\"Message\":\"Specified access key is not found.\",\"Recommend\":\"https://api.aliyun.com/troubleshoot?q=InvalidAccessKeyId.NotFound\u0026product=Alidns\u0026requestId=01A16C8E-0ED1-57F0-B04D-1389F3B72065\",\"HostId\":\"alidns.aliyuncs.com\",\"Code\":\"InvalidAccessKeyId.NotFound\"}"
+}

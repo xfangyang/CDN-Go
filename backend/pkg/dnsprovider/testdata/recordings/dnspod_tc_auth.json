@@ -1,0 +1,9 @@
+{
+  "source": "live_readonly_auth_failure",
+  "captured_utc": "2026-10-24T06:16:51Z",
+  "credentials": "Obvious FAKE_M401 values only; no real account or DNS write",
+  "method": "POST",
+  "url": "https://dnspod.tencentcloudapi.com/",
+  "status": 200,
+  "body": "{\"Response\":{\"Error\":{\"Code\":\"AuthFailure.SecretIdNotFound\",\"Message\":\"The SecretId is not found, please ensure that your SecretId is correct.\"},\"RequestId\":\"ad55ac20-55bd-486a-955f-95ecee28dea9\"}}"
+}

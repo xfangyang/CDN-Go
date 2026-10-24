@@ -1,0 +1,62 @@
+# M4 计划与 M3 真实 VM 暂缓：本轮文档检查
+
+日期：2026-10-24。范围：记录所有者最新执行安排，准备 M4 六项任务计划。
+仅文档检查，不执行计划中的应用/集成命令。以下在仓库根运行，无本机包装器。
+
+mkdir -p dist/validation/M4-plan
+python3 - <<'PY' > dist/validation/M4-plan/docs.log 2>&1
+from pathlib import Path
+from urllib.parse import unquote
+import re
+import subprocess
+
+root = Path.cwd()
+names = (
+    "docs/00_master-plan.md",
+    "docs/plans/M3.md",
+    "docs/plans/M3-10-vm-acceptance.md",
+    "docs/plans/M4.md",
+    "docs/UNKNOWN.md",
+    "docs/progress.md",
+    "docs/validation/M4-plan-checks.txt",
+)
+checked = 0
+for name in names:
+    path = root / name
+    raw = path.read_text()
+    assert all(line == line.rstrip() for line in raw.splitlines()), name
+    assert not re.search(r"-----BEGIN [A-Z ]*PRIVATE KEY-----", raw), name
+    if path.suffix != ".md":
+        continue
+    for target in re.findall(r"\[[^\]]*\]\(([^)\s]+)\)", raw):
+        if target.startswith("#") or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", target):
+            continue
+        destination = unquote(target.split("#", 1)[0].strip("<>"))
+        if destination:
+            assert (path.parent / destination).exists(), (name, destination)
+            checked += 1
+master = (root / names[0]).read_text()
+plan = (root / "docs/plans/M4.md").read_text()
+assert re.search(r"^- \[ \] M3-10 ", master, re.M)
+assert re.search(r"^- \[x\] M3-11 ", master, re.M)
+for number in range(1, 7):
+    task = f"M4-{number:02d}"
+    assert re.search(rf"^- \[ \] {task} ", master, re.M), task
+    assert re.search(rf"^### {task} ", plan, re.M), task
+assert "计划待所有者确认" in plan
+assert "真 VM 先跳过，先把后续任务做完" in master
+assert not subprocess.check_output(["git", "diff", "--cached", "--name-only"], text=True).strip()
+subprocess.run(["git", "diff", "--check"], check=True)
+head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+assert head == "f35502cef71b44113c895644b5d4225b73ea06ff", head
+print("PASS: documentation files:", len(names), "; local references:", checked)
+print("PASS: whitespace/private-key-form checks; M3-10 and M4 unchecked; M3-11 remains complete")
+print("PASS: six M4 task plans; plan awaiting confirmation; VM deferral synchronized")
+print("PASS: index empty; HEAD unchanged; git diff --check")
+print("Scope: documentation only; no SSH, DNS, services, application tests or new test dataset")
+PY
+
+结果：exit 0；7 份文档、288 个本地引用、空白/私钥形式和任务状态检查通过，六项 M4 计划齐备且待确认；M3-10/M4 保持未勾选、M3-11 保持完成。暂存区为空、HEAD 未变化、git diff --check 通过。
+完整日志：dist/validation/M4-plan/docs.log。
+未运行：SSH/VM、DNS/通知/删除、服务启动、应用测试、make check/check-full。
+无新测试数据集；历史最终通过数据保持；未暂存、未提交。

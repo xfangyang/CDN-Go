@@ -1,0 +1,89 @@
+{
+  "provenance": "official_documentation_response_sample_adapted",
+  "checked": "2026-10-24",
+  "sources": [
+    "https://help.aliyun.com/zh/dns/api-alidns-2015-01-09-describedomaininfo",
+    "https://help.aliyun.com/zh/dns/api-alidns-2015-01-09-describedomainrecords"
+  ],
+  "adaptations": "Offline success fixtures, not live success recordings. Selected native response fields; all domains, values, IDs, comments and request IDs replaced with explicit test data. Branch variations are synthetic. Live rejected-credential recordings are separate under ../recordings/.",
+  "responses": {
+    "zone": {
+      "RequestId": "FAKE_M401_REQUEST",
+      "DomainId": "zone-1",
+      "DomainName": "example.co.uk",
+      "RecordLineTreeJson": "{\"default\":{},\"telecom\":{},\"cn_region_guangdong\":{}}"
+    },
+    "get": {
+      "RequestId": "FAKE_M401_REQUEST",
+      "RecordId": "9007199254740995",
+      "DomainName": "example.co.uk",
+      "RR": "m401",
+      "Type": "A",
+      "Value": "192.0.2.10",
+      "TTL": 600,
+      "Line": "default",
+      "Status": "ENABLE",
+      "Remark": "FAKE_M401_COMMENT"
+    },
+    "lines": null,
+    "write": {
+      "RequestId": "FAKE_M401_REQUEST",
+      "RecordId": "9007199254740995"
+    },
+    "delete": {
+      "RequestId": "FAKE_M401_REQUEST",
+      "RecordId": "9007199254740995"
+    },
+    "page": {
+      "RequestId": "FAKE_M401_REQUEST",
+      "TotalCount": 1,
+      "DomainRecords": {
+        "Record": [
+          {
+            "RecordId": "9007199254740995",
+            "DomainName": "example.co.uk",
+            "RR": "m401",
+            "Type": "A",
+            "Value": "192.0.2.10",
+            "TTL": 600,
+            "Line": "default",
+            "Status": "ENABLE"
+          }
+        ]
+      }
+    },
+    "verify": {
+      "RequestId": "FAKE_M401_REQUEST",
+      "TotalCount": 0,
+      "Domains": {
+        "Domain": []
+      }
+    },
+    "weight_on": {
+      "RequestId": "FAKE_M401_REQUEST",
+      "TotalCount": 1,
+      "SlbSubDomains": {
+        "SlbSubDomain": [
+          {
+            "SubDomain": "m401.example.co.uk",
+            "Type": "A",
+            "Open": true,
+            "LineAlgorithms": {
+              "LineAlgorithm": [
+                {
+                  "Line": "default",
+                  "Open": true
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "weight": {
+      "RequestId": "FAKE_M401_REQUEST",
+      "RecordId": "9007199254740995",
+      "Weight": 25
+    }
+  }
+}

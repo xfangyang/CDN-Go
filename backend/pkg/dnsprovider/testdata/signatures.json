@@ -1,0 +1,7 @@
+{
+  "provenance": "Frozen protocol vectors calculated independently with Python standard library from provider signing specifications; FAKE_M401 keys only, not live signatures",
+  "time_utc": "2021-01-01T00:00:00Z",
+  "aliyun": "4LeVJ6P0fJFVkc9x8n5Pjg/RRok=",
+  "tencent": "7feafc811fba8ca8f9a6c941d7fe80d2b9d1c34943d3e66c00a2d881b2bc880d",
+  "huawei": "05d4cf869984969da914fad93d7e7869aed48e680d8e9862ae8174e7210551c3"
+}
