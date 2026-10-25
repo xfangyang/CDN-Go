@@ -179,6 +179,8 @@ var DefaultPermissions = []*permissionV1.Permission{
 	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("查询客户"), Code: trans.Ptr("cdn:customer:view"), Status: trans.Ptr(permissionV1.Permission_ON)},
 	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("管理客户"), Code: trans.Ptr("cdn:customer:manage"), Status: trans.Ptr(permissionV1.Permission_ON)},
 	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("查询 DNS"), Code: trans.Ptr("cdn:dns:view"), Status: trans.Ptr(permissionV1.Permission_ON)},
+	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("查询线路"), Code: trans.Ptr("cdn:line:view"), Status: trans.Ptr(permissionV1.Permission_ON)},
+	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("管理线路"), Code: trans.Ptr("cdn:line:manage"), Status: trans.Ptr(permissionV1.Permission_ON)},
 	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("管理 DNS"), Code: trans.Ptr("cdn:dns:manage"), Status: trans.Ptr(permissionV1.Permission_ON)},
 	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("查询区域"), Code: trans.Ptr("cdn:area:view"), Status: trans.Ptr(permissionV1.Permission_ON)},
 	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("管理区域"), Code: trans.Ptr("cdn:area:manage"), Status: trans.Ptr(permissionV1.Permission_ON)},

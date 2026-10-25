@@ -356,6 +356,30 @@ func (f LicenseRuntimeFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Val
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.LicenseRuntimeMutation", m)
 }
 
+// The LineGroupFunc type is an adapter to allow the use of ordinary
+// function as LineGroup mutator.
+type LineGroupFunc func(context.Context, *ent.LineGroupMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f LineGroupFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.LineGroupMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.LineGroupMutation", m)
+}
+
+// The LineMemberFunc type is an adapter to allow the use of ordinary
+// function as LineMember mutator.
+type LineMemberFunc func(context.Context, *ent.LineMemberMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f LineMemberFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.LineMemberMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.LineMemberMutation", m)
+}
+
 // The LoginAuditLogFunc type is an adapter to allow the use of ordinary
 // function as LoginAuditLog mutator.
 type LoginAuditLogFunc func(context.Context, *ent.LoginAuditLogMutation) (ent.Value, error)

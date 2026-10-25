@@ -33,6 +33,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/language"
 	"cdn-go/app/admin/service/internal/data/ent/licenseevent"
 	"cdn-go/app/admin/service/internal/data/ent/licenseruntime"
+	"cdn-go/app/admin/service/internal/data/ent/linegroup"
+	"cdn-go/app/admin/service/internal/data/ent/linemember"
 	"cdn-go/app/admin/service/internal/data/ent/loginauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/loginpolicy"
 	"cdn-go/app/admin/service/internal/data/ent/membership"
@@ -1270,6 +1272,184 @@ func init() {
 	licenseruntimeDescID := licenseruntimeMixinFields0[0].Descriptor()
 	// licenseruntime.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	licenseruntime.IDValidator = licenseruntimeDescID.Validators[0].(func(uint64) error)
+	linegroupMixin := schema.LineGroup{}.Mixin()
+	linegroupMixinFields0 := linegroupMixin[0].Fields()
+	_ = linegroupMixinFields0
+	linegroupMixinFields1 := linegroupMixin[1].Fields()
+	_ = linegroupMixinFields1
+	linegroupFields := schema.LineGroup{}.Fields()
+	_ = linegroupFields
+	// linegroupDescCreatedAt is the schema descriptor for created_at field.
+	linegroupDescCreatedAt := linegroupMixinFields1[0].Descriptor()
+	// linegroup.DefaultCreatedAt holds the default value on creation for the created_at field.
+	linegroup.DefaultCreatedAt = linegroupDescCreatedAt.Default.(func() time.Time)
+	// linegroupDescUpdatedAt is the schema descriptor for updated_at field.
+	linegroupDescUpdatedAt := linegroupMixinFields1[1].Descriptor()
+	// linegroup.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	linegroup.DefaultUpdatedAt = linegroupDescUpdatedAt.Default.(func() time.Time)
+	// linegroup.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	linegroup.UpdateDefaultUpdatedAt = linegroupDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// linegroupDescName is the schema descriptor for name field.
+	linegroupDescName := linegroupFields[0].Descriptor()
+	// linegroup.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	linegroup.NameValidator = func() func(string) error {
+		validators := linegroupDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// linegroupDescAreaID is the schema descriptor for area_id field.
+	linegroupDescAreaID := linegroupFields[1].Descriptor()
+	// linegroup.AreaIDValidator is a validator for the "area_id" field. It is called by the builders before save.
+	linegroup.AreaIDValidator = linegroupDescAreaID.Validators[0].(func(uint64) error)
+	// linegroupDescResolveLabel is the schema descriptor for resolve_label field.
+	linegroupDescResolveLabel := linegroupFields[2].Descriptor()
+	// linegroup.ResolveLabelValidator is a validator for the "resolve_label" field. It is called by the builders before save.
+	linegroup.ResolveLabelValidator = func() func(string) error {
+		validators := linegroupDescResolveLabel.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(resolve_label string) error {
+			for _, fn := range fns {
+				if err := fn(resolve_label); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// linegroupDescL2ConfigID is the schema descriptor for l2_config_id field.
+	linegroupDescL2ConfigID := linegroupFields[3].Descriptor()
+	// linegroup.DefaultL2ConfigID holds the default value on creation for the l2_config_id field.
+	linegroup.DefaultL2ConfigID = linegroupDescL2ConfigID.Default.(uint64)
+	// linegroupDescSort is the schema descriptor for sort field.
+	linegroupDescSort := linegroupFields[4].Descriptor()
+	// linegroup.DefaultSort holds the default value on creation for the sort field.
+	linegroup.DefaultSort = linegroupDescSort.Default.(uint32)
+	// linegroupDescRemark is the schema descriptor for remark field.
+	linegroupDescRemark := linegroupFields[5].Descriptor()
+	// linegroup.DefaultRemark holds the default value on creation for the remark field.
+	linegroup.DefaultRemark = linegroupDescRemark.Default.(string)
+	// linegroupDescRevision is the schema descriptor for revision field.
+	linegroupDescRevision := linegroupFields[6].Descriptor()
+	// linegroup.DefaultRevision holds the default value on creation for the revision field.
+	linegroup.DefaultRevision = linegroupDescRevision.Default.(uint64)
+	// linegroupDescID is the schema descriptor for id field.
+	linegroupDescID := linegroupMixinFields0[0].Descriptor()
+	// linegroup.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	linegroup.IDValidator = linegroupDescID.Validators[0].(func(uint64) error)
+	linememberMixin := schema.LineMember{}.Mixin()
+	linememberMixinFields0 := linememberMixin[0].Fields()
+	_ = linememberMixinFields0
+	linememberMixinFields1 := linememberMixin[1].Fields()
+	_ = linememberMixinFields1
+	linememberFields := schema.LineMember{}.Fields()
+	_ = linememberFields
+	// linememberDescCreatedAt is the schema descriptor for created_at field.
+	linememberDescCreatedAt := linememberMixinFields1[0].Descriptor()
+	// linemember.DefaultCreatedAt holds the default value on creation for the created_at field.
+	linemember.DefaultCreatedAt = linememberDescCreatedAt.Default.(func() time.Time)
+	// linememberDescUpdatedAt is the schema descriptor for updated_at field.
+	linememberDescUpdatedAt := linememberMixinFields1[1].Descriptor()
+	// linemember.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	linemember.DefaultUpdatedAt = linememberDescUpdatedAt.Default.(func() time.Time)
+	// linemember.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	linemember.UpdateDefaultUpdatedAt = linememberDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// linememberDescLineGroupID is the schema descriptor for line_group_id field.
+	linememberDescLineGroupID := linememberFields[0].Descriptor()
+	// linemember.LineGroupIDValidator is a validator for the "line_group_id" field. It is called by the builders before save.
+	linemember.LineGroupIDValidator = linememberDescLineGroupID.Validators[0].(func(uint64) error)
+	// linememberDescNodeID is the schema descriptor for node_id field.
+	linememberDescNodeID := linememberFields[1].Descriptor()
+	// linemember.NodeIDValidator is a validator for the "node_id" field. It is called by the builders before save.
+	linemember.NodeIDValidator = linememberDescNodeID.Validators[0].(func(uint64) error)
+	// linememberDescNodeIPID is the schema descriptor for node_ip_id field.
+	linememberDescNodeIPID := linememberFields[2].Descriptor()
+	// linemember.DefaultNodeIPID holds the default value on creation for the node_ip_id field.
+	linemember.DefaultNodeIPID = linememberDescNodeIPID.Default.(uint64)
+	// linememberDescIPSnapshot is the schema descriptor for ip_snapshot field.
+	linememberDescIPSnapshot := linememberFields[3].Descriptor()
+	// linemember.IPSnapshotValidator is a validator for the "ip_snapshot" field. It is called by the builders before save.
+	linemember.IPSnapshotValidator = func() func(string) error {
+		validators := linememberDescIPSnapshot.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(ip_snapshot string) error {
+			for _, fn := range fns {
+				if err := fn(ip_snapshot); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// linememberDescDNSLine is the schema descriptor for dns_line field.
+	linememberDescDNSLine := linememberFields[4].Descriptor()
+	// linemember.DNSLineValidator is a validator for the "dns_line" field. It is called by the builders before save.
+	linemember.DNSLineValidator = func() func(string) error {
+		validators := linememberDescDNSLine.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(dns_line string) error {
+			for _, fn := range fns {
+				if err := fn(dns_line); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// linememberDescBackupDefault is the schema descriptor for backup_default field.
+	linememberDescBackupDefault := linememberFields[6].Descriptor()
+	// linemember.DefaultBackupDefault holds the default value on creation for the backup_default field.
+	linemember.DefaultBackupDefault = linememberDescBackupDefault.Default.(bool)
+	// linememberDescWeight is the schema descriptor for weight field.
+	linememberDescWeight := linememberFields[7].Descriptor()
+	// linemember.DefaultWeight holds the default value on creation for the weight field.
+	linemember.DefaultWeight = linememberDescWeight.Default.(uint32)
+	// linemember.WeightValidator is a validator for the "weight" field. It is called by the builders before save.
+	linemember.WeightValidator = func() func(uint32) error {
+		validators := linememberDescWeight.Validators
+		fns := [...]func(uint32) error{
+			validators[0].(func(uint32) error),
+			validators[1].(func(uint32) error),
+		}
+		return func(weight uint32) error {
+			for _, fn := range fns {
+				if err := fn(weight); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// linememberDescEnabled is the schema descriptor for enabled field.
+	linememberDescEnabled := linememberFields[8].Descriptor()
+	// linemember.DefaultEnabled holds the default value on creation for the enabled field.
+	linemember.DefaultEnabled = linememberDescEnabled.Default.(bool)
+	// linememberDescRevision is the schema descriptor for revision field.
+	linememberDescRevision := linememberFields[9].Descriptor()
+	// linemember.DefaultRevision holds the default value on creation for the revision field.
+	linemember.DefaultRevision = linememberDescRevision.Default.(uint64)
+	// linememberDescID is the schema descriptor for id field.
+	linememberDescID := linememberMixinFields0[0].Descriptor()
+	// linemember.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	linemember.IDValidator = linememberDescID.Validators[0].(func(uint64) error)
 	loginauditlogMixin := schema.LoginAuditLog{}.Mixin()
 	loginauditlog.Policy = privacy.NewPolicies(loginauditlogMixin[2], schema.LoginAuditLog{})
 	loginauditlog.Hooks[0] = func(next ent.Mutator) ent.Mutator {

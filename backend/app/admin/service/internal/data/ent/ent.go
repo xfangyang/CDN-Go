@@ -32,6 +32,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/language"
 	"cdn-go/app/admin/service/internal/data/ent/licenseevent"
 	"cdn-go/app/admin/service/internal/data/ent/licenseruntime"
+	"cdn-go/app/admin/service/internal/data/ent/linegroup"
+	"cdn-go/app/admin/service/internal/data/ent/linemember"
 	"cdn-go/app/admin/service/internal/data/ent/loginauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/loginpolicy"
 	"cdn-go/app/admin/service/internal/data/ent/membership"
@@ -185,6 +187,8 @@ func checkColumn(t, c string) error {
 			language.Table:                 language.ValidColumn,
 			licenseevent.Table:             licenseevent.ValidColumn,
 			licenseruntime.Table:           licenseruntime.ValidColumn,
+			linegroup.Table:                linegroup.ValidColumn,
+			linemember.Table:               linemember.ValidColumn,
 			loginauditlog.Table:            loginauditlog.ValidColumn,
 			loginpolicy.Table:              loginpolicy.ValidColumn,
 			membership.Table:               membership.ValidColumn,

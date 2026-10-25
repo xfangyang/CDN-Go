@@ -36,6 +36,7 @@ type DNSRepo struct {
 	Secrets       biz.SecretStore
 	BuildProvider func(dnsprovider.Config) (dnsprovider.Provider, error)
 	References    []DNSReferenceChecks
+	LineGuard     func(context.Context, *ent.Client, *ent.DNSRecordTask) error
 }
 
 func NewDNSRepo(nodes *NodeRepo, system *SystemRepo, secrets biz.SecretStore) *DNSRepo {

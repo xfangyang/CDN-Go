@@ -33,6 +33,11 @@ type NodeReferenceChecks interface {
 	CheckIPDeletion(context.Context, *ent.Client, *ent.NodeIP) error
 	DeleteIPMonitorTargets(context.Context, *ent.Client, *ent.NodeIP) error
 }
+
+// NodeIPReferenceChanges projects actual eligibility changes in the same inventory transaction.
+type NodeIPReferenceChanges interface {
+	NodeIPChangedTx(context.Context, *ent.Tx, *ent.NodeIP) error
+}
 type NodeRepo struct {
 	client     *ent.Client
 	driver     string

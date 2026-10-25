@@ -36,6 +36,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/language"
 	"cdn-go/app/admin/service/internal/data/ent/licenseevent"
 	"cdn-go/app/admin/service/internal/data/ent/licenseruntime"
+	"cdn-go/app/admin/service/internal/data/ent/linegroup"
+	"cdn-go/app/admin/service/internal/data/ent/linemember"
 	"cdn-go/app/admin/service/internal/data/ent/loginauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/loginpolicy"
 	"cdn-go/app/admin/service/internal/data/ent/membership"
@@ -142,6 +144,8 @@ const (
 	TypeLanguage                 = "Language"
 	TypeLicenseEvent             = "LicenseEvent"
 	TypeLicenseRuntime           = "LicenseRuntime"
+	TypeLineGroup                = "LineGroup"
+	TypeLineMember               = "LineMember"
 	TypeLoginAuditLog            = "LoginAuditLog"
 	TypeLoginPolicy              = "LoginPolicy"
 	TypeMembership               = "Membership"
@@ -35098,6 +35102,2067 @@ func (m *LicenseRuntimeMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *LicenseRuntimeMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown LicenseRuntime edge %s", name)
+}
+
+// LineGroupMutation represents an operation that mutates the LineGroup nodes in the graph.
+type LineGroupMutation struct {
+	config
+	op              Op
+	typ             string
+	id              *uint64
+	created_at      *time.Time
+	updated_at      *time.Time
+	name            *string
+	resolve_label   *string
+	l2_config_id    *uint64
+	addl2_config_id *int64
+	sort            *uint32
+	addsort         *int32
+	remark          *string
+	revision        *uint64
+	addrevision     *int64
+	clearedFields   map[string]struct{}
+	area            *uint64
+	clearedarea     bool
+	done            bool
+	oldValue        func(context.Context) (*LineGroup, error)
+	predicates      []predicate.LineGroup
+}
+
+var _ ent.Mutation = (*LineGroupMutation)(nil)
+
+// linegroupOption allows management of the mutation configuration using functional options.
+type linegroupOption func(*LineGroupMutation)
+
+// newLineGroupMutation creates new mutation for the LineGroup entity.
+func newLineGroupMutation(c config, op Op, opts ...linegroupOption) *LineGroupMutation {
+	m := &LineGroupMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeLineGroup,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withLineGroupID sets the ID field of the mutation.
+func withLineGroupID(id uint64) linegroupOption {
+	return func(m *LineGroupMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *LineGroup
+		)
+		m.oldValue = func(ctx context.Context) (*LineGroup, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().LineGroup.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withLineGroup sets the old LineGroup of the mutation.
+func withLineGroup(node *LineGroup) linegroupOption {
+	return func(m *LineGroupMutation) {
+		m.oldValue = func(context.Context) (*LineGroup, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m LineGroupMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m LineGroupMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of LineGroup entities.
+func (m *LineGroupMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *LineGroupMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *LineGroupMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().LineGroup.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *LineGroupMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *LineGroupMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the LineGroup entity.
+// If the LineGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LineGroupMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *LineGroupMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *LineGroupMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *LineGroupMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the LineGroup entity.
+// If the LineGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LineGroupMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *LineGroupMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetName sets the "name" field.
+func (m *LineGroupMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *LineGroupMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the LineGroup entity.
+// If the LineGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LineGroupMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *LineGroupMutation) ResetName() {
+	m.name = nil
+}
+
+// SetAreaID sets the "area_id" field.
+func (m *LineGroupMutation) SetAreaID(u uint64) {
+	m.area = &u
+}
+
+// AreaID returns the value of the "area_id" field in the mutation.
+func (m *LineGroupMutation) AreaID() (r uint64, exists bool) {
+	v := m.area
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAreaID returns the old "area_id" field's value of the LineGroup entity.
+// If the LineGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LineGroupMutation) OldAreaID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAreaID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAreaID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAreaID: %w", err)
+	}
+	return oldValue.AreaID, nil
+}
+
+// ResetAreaID resets all changes to the "area_id" field.
+func (m *LineGroupMutation) ResetAreaID() {
+	m.area = nil
+}
+
+// SetResolveLabel sets the "resolve_label" field.
+func (m *LineGroupMutation) SetResolveLabel(s string) {
+	m.resolve_label = &s
+}
+
+// ResolveLabel returns the value of the "resolve_label" field in the mutation.
+func (m *LineGroupMutation) ResolveLabel() (r string, exists bool) {
+	v := m.resolve_label
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldResolveLabel returns the old "resolve_label" field's value of the LineGroup entity.
+// If the LineGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LineGroupMutation) OldResolveLabel(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldResolveLabel is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldResolveLabel requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldResolveLabel: %w", err)
+	}
+	return oldValue.ResolveLabel, nil
+}
+
+// ResetResolveLabel resets all changes to the "resolve_label" field.
+func (m *LineGroupMutation) ResetResolveLabel() {
+	m.resolve_label = nil
+}
+
+// SetL2ConfigID sets the "l2_config_id" field.
+func (m *LineGroupMutation) SetL2ConfigID(u uint64) {
+	m.l2_config_id = &u
+	m.addl2_config_id = nil
+}
+
+// L2ConfigID returns the value of the "l2_config_id" field in the mutation.
+func (m *LineGroupMutation) L2ConfigID() (r uint64, exists bool) {
+	v := m.l2_config_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldL2ConfigID returns the old "l2_config_id" field's value of the LineGroup entity.
+// If the LineGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LineGroupMutation) OldL2ConfigID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldL2ConfigID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldL2ConfigID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldL2ConfigID: %w", err)
+	}
+	return oldValue.L2ConfigID, nil
+}
+
+// AddL2ConfigID adds u to the "l2_config_id" field.
+func (m *LineGroupMutation) AddL2ConfigID(u int64) {
+	if m.addl2_config_id != nil {
+		*m.addl2_config_id += u
+	} else {
+		m.addl2_config_id = &u
+	}
+}
+
+// AddedL2ConfigID returns the value that was added to the "l2_config_id" field in this mutation.
+func (m *LineGroupMutation) AddedL2ConfigID() (r int64, exists bool) {
+	v := m.addl2_config_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetL2ConfigID resets all changes to the "l2_config_id" field.
+func (m *LineGroupMutation) ResetL2ConfigID() {
+	m.l2_config_id = nil
+	m.addl2_config_id = nil
+}
+
+// SetSort sets the "sort" field.
+func (m *LineGroupMutation) SetSort(u uint32) {
+	m.sort = &u
+	m.addsort = nil
+}
+
+// Sort returns the value of the "sort" field in the mutation.
+func (m *LineGroupMutation) Sort() (r uint32, exists bool) {
+	v := m.sort
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSort returns the old "sort" field's value of the LineGroup entity.
+// If the LineGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LineGroupMutation) OldSort(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSort is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSort requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSort: %w", err)
+	}
+	return oldValue.Sort, nil
+}
+
+// AddSort adds u to the "sort" field.
+func (m *LineGroupMutation) AddSort(u int32) {
+	if m.addsort != nil {
+		*m.addsort += u
+	} else {
+		m.addsort = &u
+	}
+}
+
+// AddedSort returns the value that was added to the "sort" field in this mutation.
+func (m *LineGroupMutation) AddedSort() (r int32, exists bool) {
+	v := m.addsort
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSort resets all changes to the "sort" field.
+func (m *LineGroupMutation) ResetSort() {
+	m.sort = nil
+	m.addsort = nil
+}
+
+// SetRemark sets the "remark" field.
+func (m *LineGroupMutation) SetRemark(s string) {
+	m.remark = &s
+}
+
+// Remark returns the value of the "remark" field in the mutation.
+func (m *LineGroupMutation) Remark() (r string, exists bool) {
+	v := m.remark
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRemark returns the old "remark" field's value of the LineGroup entity.
+// If the LineGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LineGroupMutation) OldRemark(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRemark is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRemark requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemark: %w", err)
+	}
+	return oldValue.Remark, nil
+}
+
+// ResetRemark resets all changes to the "remark" field.
+func (m *LineGroupMutation) ResetRemark() {
+	m.remark = nil
+}
+
+// SetRevision sets the "revision" field.
+func (m *LineGroupMutation) SetRevision(u uint64) {
+	m.revision = &u
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *LineGroupMutation) Revision() (r uint64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the LineGroup entity.
+// If the LineGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LineGroupMutation) OldRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds u to the "revision" field.
+func (m *LineGroupMutation) AddRevision(u int64) {
+	if m.addrevision != nil {
+		*m.addrevision += u
+	} else {
+		m.addrevision = &u
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *LineGroupMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *LineGroupMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// ClearArea clears the "area" edge to the Area entity.
+func (m *LineGroupMutation) ClearArea() {
+	m.clearedarea = true
+	m.clearedFields[linegroup.FieldAreaID] = struct{}{}
+}
+
+// AreaCleared reports if the "area" edge to the Area entity was cleared.
+func (m *LineGroupMutation) AreaCleared() bool {
+	return m.clearedarea
+}
+
+// AreaIDs returns the "area" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AreaID instead. It exists only for internal usage by the builders.
+func (m *LineGroupMutation) AreaIDs() (ids []uint64) {
+	if id := m.area; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetArea resets all changes to the "area" edge.
+func (m *LineGroupMutation) ResetArea() {
+	m.area = nil
+	m.clearedarea = false
+}
+
+// Where appends a list predicates to the LineGroupMutation builder.
+func (m *LineGroupMutation) Where(ps ...predicate.LineGroup) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the LineGroupMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *LineGroupMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.LineGroup, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *LineGroupMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *LineGroupMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (LineGroup).
+func (m *LineGroupMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *LineGroupMutation) Fields() []string {
+	fields := make([]string, 0, 9)
+	if m.created_at != nil {
+		fields = append(fields, linegroup.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, linegroup.FieldUpdatedAt)
+	}
+	if m.name != nil {
+		fields = append(fields, linegroup.FieldName)
+	}
+	if m.area != nil {
+		fields = append(fields, linegroup.FieldAreaID)
+	}
+	if m.resolve_label != nil {
+		fields = append(fields, linegroup.FieldResolveLabel)
+	}
+	if m.l2_config_id != nil {
+		fields = append(fields, linegroup.FieldL2ConfigID)
+	}
+	if m.sort != nil {
+		fields = append(fields, linegroup.FieldSort)
+	}
+	if m.remark != nil {
+		fields = append(fields, linegroup.FieldRemark)
+	}
+	if m.revision != nil {
+		fields = append(fields, linegroup.FieldRevision)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *LineGroupMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case linegroup.FieldCreatedAt:
+		return m.CreatedAt()
+	case linegroup.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case linegroup.FieldName:
+		return m.Name()
+	case linegroup.FieldAreaID:
+		return m.AreaID()
+	case linegroup.FieldResolveLabel:
+		return m.ResolveLabel()
+	case linegroup.FieldL2ConfigID:
+		return m.L2ConfigID()
+	case linegroup.FieldSort:
+		return m.Sort()
+	case linegroup.FieldRemark:
+		return m.Remark()
+	case linegroup.FieldRevision:
+		return m.Revision()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *LineGroupMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case linegroup.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case linegroup.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case linegroup.FieldName:
+		return m.OldName(ctx)
+	case linegroup.FieldAreaID:
+		return m.OldAreaID(ctx)
+	case linegroup.FieldResolveLabel:
+		return m.OldResolveLabel(ctx)
+	case linegroup.FieldL2ConfigID:
+		return m.OldL2ConfigID(ctx)
+	case linegroup.FieldSort:
+		return m.OldSort(ctx)
+	case linegroup.FieldRemark:
+		return m.OldRemark(ctx)
+	case linegroup.FieldRevision:
+		return m.OldRevision(ctx)
+	}
+	return nil, fmt.Errorf("unknown LineGroup field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *LineGroupMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case linegroup.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case linegroup.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case linegroup.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case linegroup.FieldAreaID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAreaID(v)
+		return nil
+	case linegroup.FieldResolveLabel:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetResolveLabel(v)
+		return nil
+	case linegroup.FieldL2ConfigID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetL2ConfigID(v)
+		return nil
+	case linegroup.FieldSort:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSort(v)
+		return nil
+	case linegroup.FieldRemark:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemark(v)
+		return nil
+	case linegroup.FieldRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown LineGroup field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *LineGroupMutation) AddedFields() []string {
+	var fields []string
+	if m.addl2_config_id != nil {
+		fields = append(fields, linegroup.FieldL2ConfigID)
+	}
+	if m.addsort != nil {
+		fields = append(fields, linegroup.FieldSort)
+	}
+	if m.addrevision != nil {
+		fields = append(fields, linegroup.FieldRevision)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *LineGroupMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case linegroup.FieldL2ConfigID:
+		return m.AddedL2ConfigID()
+	case linegroup.FieldSort:
+		return m.AddedSort()
+	case linegroup.FieldRevision:
+		return m.AddedRevision()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *LineGroupMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case linegroup.FieldL2ConfigID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddL2ConfigID(v)
+		return nil
+	case linegroup.FieldSort:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSort(v)
+		return nil
+	case linegroup.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown LineGroup numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *LineGroupMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *LineGroupMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *LineGroupMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown LineGroup nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *LineGroupMutation) ResetField(name string) error {
+	switch name {
+	case linegroup.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case linegroup.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case linegroup.FieldName:
+		m.ResetName()
+		return nil
+	case linegroup.FieldAreaID:
+		m.ResetAreaID()
+		return nil
+	case linegroup.FieldResolveLabel:
+		m.ResetResolveLabel()
+		return nil
+	case linegroup.FieldL2ConfigID:
+		m.ResetL2ConfigID()
+		return nil
+	case linegroup.FieldSort:
+		m.ResetSort()
+		return nil
+	case linegroup.FieldRemark:
+		m.ResetRemark()
+		return nil
+	case linegroup.FieldRevision:
+		m.ResetRevision()
+		return nil
+	}
+	return fmt.Errorf("unknown LineGroup field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *LineGroupMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.area != nil {
+		edges = append(edges, linegroup.EdgeArea)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *LineGroupMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case linegroup.EdgeArea:
+		if id := m.area; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *LineGroupMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *LineGroupMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *LineGroupMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedarea {
+		edges = append(edges, linegroup.EdgeArea)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *LineGroupMutation) EdgeCleared(name string) bool {
+	switch name {
+	case linegroup.EdgeArea:
+		return m.clearedarea
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *LineGroupMutation) ClearEdge(name string) error {
+	switch name {
+	case linegroup.EdgeArea:
+		m.ClearArea()
+		return nil
+	}
+	return fmt.Errorf("unknown LineGroup unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *LineGroupMutation) ResetEdge(name string) error {
+	switch name {
+	case linegroup.EdgeArea:
+		m.ResetArea()
+		return nil
+	}
+	return fmt.Errorf("unknown LineGroup edge %s", name)
+}
+
+// LineMemberMutation represents an operation that mutates the LineMember nodes in the graph.
+type LineMemberMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *uint64
+	created_at     *time.Time
+	updated_at     *time.Time
+	node_ip_id     *uint64
+	addnode_ip_id  *int64
+	ip_snapshot    *string
+	dns_line       *string
+	role           *linemember.Role
+	backup_default *bool
+	weight         *uint32
+	addweight      *int32
+	enabled        *bool
+	revision       *uint64
+	addrevision    *int64
+	clearedFields  map[string]struct{}
+	group          *uint64
+	clearedgroup   bool
+	node           *uint64
+	clearednode    bool
+	done           bool
+	oldValue       func(context.Context) (*LineMember, error)
+	predicates     []predicate.LineMember
+}
+
+var _ ent.Mutation = (*LineMemberMutation)(nil)
+
+// linememberOption allows management of the mutation configuration using functional options.
+type linememberOption func(*LineMemberMutation)
+
+// newLineMemberMutation creates new mutation for the LineMember entity.
+func newLineMemberMutation(c config, op Op, opts ...linememberOption) *LineMemberMutation {
+	m := &LineMemberMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeLineMember,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withLineMemberID sets the ID field of the mutation.
+func withLineMemberID(id uint64) linememberOption {
+	return func(m *LineMemberMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *LineMember
+		)
+		m.oldValue = func(ctx context.Context) (*LineMember, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().LineMember.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withLineMember sets the old LineMember of the mutation.
+func withLineMember(node *LineMember) linememberOption {
+	return func(m *LineMemberMutation) {
+		m.oldValue = func(context.Context) (*LineMember, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m LineMemberMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m LineMemberMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of LineMember entities.
+func (m *LineMemberMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *LineMemberMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *LineMemberMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().LineMember.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *LineMemberMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *LineMemberMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the LineMember entity.
+// If the LineMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LineMemberMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *LineMemberMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *LineMemberMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *LineMemberMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the LineMember entity.
+// If the LineMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LineMemberMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *LineMemberMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetLineGroupID sets the "line_group_id" field.
+func (m *LineMemberMutation) SetLineGroupID(u uint64) {
+	m.group = &u
+}
+
+// LineGroupID returns the value of the "line_group_id" field in the mutation.
+func (m *LineMemberMutation) LineGroupID() (r uint64, exists bool) {
+	v := m.group
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLineGroupID returns the old "line_group_id" field's value of the LineMember entity.
+// If the LineMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LineMemberMutation) OldLineGroupID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLineGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLineGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLineGroupID: %w", err)
+	}
+	return oldValue.LineGroupID, nil
+}
+
+// ResetLineGroupID resets all changes to the "line_group_id" field.
+func (m *LineMemberMutation) ResetLineGroupID() {
+	m.group = nil
+}
+
+// SetNodeID sets the "node_id" field.
+func (m *LineMemberMutation) SetNodeID(u uint64) {
+	m.node = &u
+}
+
+// NodeID returns the value of the "node_id" field in the mutation.
+func (m *LineMemberMutation) NodeID() (r uint64, exists bool) {
+	v := m.node
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNodeID returns the old "node_id" field's value of the LineMember entity.
+// If the LineMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LineMemberMutation) OldNodeID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNodeID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNodeID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNodeID: %w", err)
+	}
+	return oldValue.NodeID, nil
+}
+
+// ResetNodeID resets all changes to the "node_id" field.
+func (m *LineMemberMutation) ResetNodeID() {
+	m.node = nil
+}
+
+// SetNodeIPID sets the "node_ip_id" field.
+func (m *LineMemberMutation) SetNodeIPID(u uint64) {
+	m.node_ip_id = &u
+	m.addnode_ip_id = nil
+}
+
+// NodeIPID returns the value of the "node_ip_id" field in the mutation.
+func (m *LineMemberMutation) NodeIPID() (r uint64, exists bool) {
+	v := m.node_ip_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNodeIPID returns the old "node_ip_id" field's value of the LineMember entity.
+// If the LineMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LineMemberMutation) OldNodeIPID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNodeIPID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNodeIPID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNodeIPID: %w", err)
+	}
+	return oldValue.NodeIPID, nil
+}
+
+// AddNodeIPID adds u to the "node_ip_id" field.
+func (m *LineMemberMutation) AddNodeIPID(u int64) {
+	if m.addnode_ip_id != nil {
+		*m.addnode_ip_id += u
+	} else {
+		m.addnode_ip_id = &u
+	}
+}
+
+// AddedNodeIPID returns the value that was added to the "node_ip_id" field in this mutation.
+func (m *LineMemberMutation) AddedNodeIPID() (r int64, exists bool) {
+	v := m.addnode_ip_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetNodeIPID resets all changes to the "node_ip_id" field.
+func (m *LineMemberMutation) ResetNodeIPID() {
+	m.node_ip_id = nil
+	m.addnode_ip_id = nil
+}
+
+// SetIPSnapshot sets the "ip_snapshot" field.
+func (m *LineMemberMutation) SetIPSnapshot(s string) {
+	m.ip_snapshot = &s
+}
+
+// IPSnapshot returns the value of the "ip_snapshot" field in the mutation.
+func (m *LineMemberMutation) IPSnapshot() (r string, exists bool) {
+	v := m.ip_snapshot
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIPSnapshot returns the old "ip_snapshot" field's value of the LineMember entity.
+// If the LineMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LineMemberMutation) OldIPSnapshot(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIPSnapshot is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIPSnapshot requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIPSnapshot: %w", err)
+	}
+	return oldValue.IPSnapshot, nil
+}
+
+// ResetIPSnapshot resets all changes to the "ip_snapshot" field.
+func (m *LineMemberMutation) ResetIPSnapshot() {
+	m.ip_snapshot = nil
+}
+
+// SetDNSLine sets the "dns_line" field.
+func (m *LineMemberMutation) SetDNSLine(s string) {
+	m.dns_line = &s
+}
+
+// DNSLine returns the value of the "dns_line" field in the mutation.
+func (m *LineMemberMutation) DNSLine() (r string, exists bool) {
+	v := m.dns_line
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDNSLine returns the old "dns_line" field's value of the LineMember entity.
+// If the LineMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LineMemberMutation) OldDNSLine(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDNSLine is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDNSLine requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDNSLine: %w", err)
+	}
+	return oldValue.DNSLine, nil
+}
+
+// ResetDNSLine resets all changes to the "dns_line" field.
+func (m *LineMemberMutation) ResetDNSLine() {
+	m.dns_line = nil
+}
+
+// SetRole sets the "role" field.
+func (m *LineMemberMutation) SetRole(l linemember.Role) {
+	m.role = &l
+}
+
+// Role returns the value of the "role" field in the mutation.
+func (m *LineMemberMutation) Role() (r linemember.Role, exists bool) {
+	v := m.role
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRole returns the old "role" field's value of the LineMember entity.
+// If the LineMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LineMemberMutation) OldRole(ctx context.Context) (v linemember.Role, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRole is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRole requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRole: %w", err)
+	}
+	return oldValue.Role, nil
+}
+
+// ResetRole resets all changes to the "role" field.
+func (m *LineMemberMutation) ResetRole() {
+	m.role = nil
+}
+
+// SetBackupDefault sets the "backup_default" field.
+func (m *LineMemberMutation) SetBackupDefault(b bool) {
+	m.backup_default = &b
+}
+
+// BackupDefault returns the value of the "backup_default" field in the mutation.
+func (m *LineMemberMutation) BackupDefault() (r bool, exists bool) {
+	v := m.backup_default
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBackupDefault returns the old "backup_default" field's value of the LineMember entity.
+// If the LineMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LineMemberMutation) OldBackupDefault(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBackupDefault is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBackupDefault requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBackupDefault: %w", err)
+	}
+	return oldValue.BackupDefault, nil
+}
+
+// ResetBackupDefault resets all changes to the "backup_default" field.
+func (m *LineMemberMutation) ResetBackupDefault() {
+	m.backup_default = nil
+}
+
+// SetWeight sets the "weight" field.
+func (m *LineMemberMutation) SetWeight(u uint32) {
+	m.weight = &u
+	m.addweight = nil
+}
+
+// Weight returns the value of the "weight" field in the mutation.
+func (m *LineMemberMutation) Weight() (r uint32, exists bool) {
+	v := m.weight
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWeight returns the old "weight" field's value of the LineMember entity.
+// If the LineMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LineMemberMutation) OldWeight(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWeight is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWeight requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWeight: %w", err)
+	}
+	return oldValue.Weight, nil
+}
+
+// AddWeight adds u to the "weight" field.
+func (m *LineMemberMutation) AddWeight(u int32) {
+	if m.addweight != nil {
+		*m.addweight += u
+	} else {
+		m.addweight = &u
+	}
+}
+
+// AddedWeight returns the value that was added to the "weight" field in this mutation.
+func (m *LineMemberMutation) AddedWeight() (r int32, exists bool) {
+	v := m.addweight
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetWeight resets all changes to the "weight" field.
+func (m *LineMemberMutation) ResetWeight() {
+	m.weight = nil
+	m.addweight = nil
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *LineMemberMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *LineMemberMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the LineMember entity.
+// If the LineMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LineMemberMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *LineMemberMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// SetRevision sets the "revision" field.
+func (m *LineMemberMutation) SetRevision(u uint64) {
+	m.revision = &u
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *LineMemberMutation) Revision() (r uint64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the LineMember entity.
+// If the LineMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LineMemberMutation) OldRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds u to the "revision" field.
+func (m *LineMemberMutation) AddRevision(u int64) {
+	if m.addrevision != nil {
+		*m.addrevision += u
+	} else {
+		m.addrevision = &u
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *LineMemberMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *LineMemberMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// SetGroupID sets the "group" edge to the LineGroup entity by id.
+func (m *LineMemberMutation) SetGroupID(id uint64) {
+	m.group = &id
+}
+
+// ClearGroup clears the "group" edge to the LineGroup entity.
+func (m *LineMemberMutation) ClearGroup() {
+	m.clearedgroup = true
+	m.clearedFields[linemember.FieldLineGroupID] = struct{}{}
+}
+
+// GroupCleared reports if the "group" edge to the LineGroup entity was cleared.
+func (m *LineMemberMutation) GroupCleared() bool {
+	return m.clearedgroup
+}
+
+// GroupID returns the "group" edge ID in the mutation.
+func (m *LineMemberMutation) GroupID() (id uint64, exists bool) {
+	if m.group != nil {
+		return *m.group, true
+	}
+	return
+}
+
+// GroupIDs returns the "group" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// GroupID instead. It exists only for internal usage by the builders.
+func (m *LineMemberMutation) GroupIDs() (ids []uint64) {
+	if id := m.group; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetGroup resets all changes to the "group" edge.
+func (m *LineMemberMutation) ResetGroup() {
+	m.group = nil
+	m.clearedgroup = false
+}
+
+// ClearNode clears the "node" edge to the Node entity.
+func (m *LineMemberMutation) ClearNode() {
+	m.clearednode = true
+	m.clearedFields[linemember.FieldNodeID] = struct{}{}
+}
+
+// NodeCleared reports if the "node" edge to the Node entity was cleared.
+func (m *LineMemberMutation) NodeCleared() bool {
+	return m.clearednode
+}
+
+// NodeIDs returns the "node" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// NodeID instead. It exists only for internal usage by the builders.
+func (m *LineMemberMutation) NodeIDs() (ids []uint64) {
+	if id := m.node; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetNode resets all changes to the "node" edge.
+func (m *LineMemberMutation) ResetNode() {
+	m.node = nil
+	m.clearednode = false
+}
+
+// Where appends a list predicates to the LineMemberMutation builder.
+func (m *LineMemberMutation) Where(ps ...predicate.LineMember) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the LineMemberMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *LineMemberMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.LineMember, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *LineMemberMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *LineMemberMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (LineMember).
+func (m *LineMemberMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *LineMemberMutation) Fields() []string {
+	fields := make([]string, 0, 12)
+	if m.created_at != nil {
+		fields = append(fields, linemember.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, linemember.FieldUpdatedAt)
+	}
+	if m.group != nil {
+		fields = append(fields, linemember.FieldLineGroupID)
+	}
+	if m.node != nil {
+		fields = append(fields, linemember.FieldNodeID)
+	}
+	if m.node_ip_id != nil {
+		fields = append(fields, linemember.FieldNodeIPID)
+	}
+	if m.ip_snapshot != nil {
+		fields = append(fields, linemember.FieldIPSnapshot)
+	}
+	if m.dns_line != nil {
+		fields = append(fields, linemember.FieldDNSLine)
+	}
+	if m.role != nil {
+		fields = append(fields, linemember.FieldRole)
+	}
+	if m.backup_default != nil {
+		fields = append(fields, linemember.FieldBackupDefault)
+	}
+	if m.weight != nil {
+		fields = append(fields, linemember.FieldWeight)
+	}
+	if m.enabled != nil {
+		fields = append(fields, linemember.FieldEnabled)
+	}
+	if m.revision != nil {
+		fields = append(fields, linemember.FieldRevision)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *LineMemberMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case linemember.FieldCreatedAt:
+		return m.CreatedAt()
+	case linemember.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case linemember.FieldLineGroupID:
+		return m.LineGroupID()
+	case linemember.FieldNodeID:
+		return m.NodeID()
+	case linemember.FieldNodeIPID:
+		return m.NodeIPID()
+	case linemember.FieldIPSnapshot:
+		return m.IPSnapshot()
+	case linemember.FieldDNSLine:
+		return m.DNSLine()
+	case linemember.FieldRole:
+		return m.Role()
+	case linemember.FieldBackupDefault:
+		return m.BackupDefault()
+	case linemember.FieldWeight:
+		return m.Weight()
+	case linemember.FieldEnabled:
+		return m.Enabled()
+	case linemember.FieldRevision:
+		return m.Revision()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *LineMemberMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case linemember.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case linemember.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case linemember.FieldLineGroupID:
+		return m.OldLineGroupID(ctx)
+	case linemember.FieldNodeID:
+		return m.OldNodeID(ctx)
+	case linemember.FieldNodeIPID:
+		return m.OldNodeIPID(ctx)
+	case linemember.FieldIPSnapshot:
+		return m.OldIPSnapshot(ctx)
+	case linemember.FieldDNSLine:
+		return m.OldDNSLine(ctx)
+	case linemember.FieldRole:
+		return m.OldRole(ctx)
+	case linemember.FieldBackupDefault:
+		return m.OldBackupDefault(ctx)
+	case linemember.FieldWeight:
+		return m.OldWeight(ctx)
+	case linemember.FieldEnabled:
+		return m.OldEnabled(ctx)
+	case linemember.FieldRevision:
+		return m.OldRevision(ctx)
+	}
+	return nil, fmt.Errorf("unknown LineMember field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *LineMemberMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case linemember.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case linemember.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case linemember.FieldLineGroupID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLineGroupID(v)
+		return nil
+	case linemember.FieldNodeID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNodeID(v)
+		return nil
+	case linemember.FieldNodeIPID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNodeIPID(v)
+		return nil
+	case linemember.FieldIPSnapshot:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIPSnapshot(v)
+		return nil
+	case linemember.FieldDNSLine:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDNSLine(v)
+		return nil
+	case linemember.FieldRole:
+		v, ok := value.(linemember.Role)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRole(v)
+		return nil
+	case linemember.FieldBackupDefault:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBackupDefault(v)
+		return nil
+	case linemember.FieldWeight:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWeight(v)
+		return nil
+	case linemember.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	case linemember.FieldRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown LineMember field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *LineMemberMutation) AddedFields() []string {
+	var fields []string
+	if m.addnode_ip_id != nil {
+		fields = append(fields, linemember.FieldNodeIPID)
+	}
+	if m.addweight != nil {
+		fields = append(fields, linemember.FieldWeight)
+	}
+	if m.addrevision != nil {
+		fields = append(fields, linemember.FieldRevision)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *LineMemberMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case linemember.FieldNodeIPID:
+		return m.AddedNodeIPID()
+	case linemember.FieldWeight:
+		return m.AddedWeight()
+	case linemember.FieldRevision:
+		return m.AddedRevision()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *LineMemberMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case linemember.FieldNodeIPID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddNodeIPID(v)
+		return nil
+	case linemember.FieldWeight:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddWeight(v)
+		return nil
+	case linemember.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown LineMember numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *LineMemberMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *LineMemberMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *LineMemberMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown LineMember nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *LineMemberMutation) ResetField(name string) error {
+	switch name {
+	case linemember.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case linemember.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case linemember.FieldLineGroupID:
+		m.ResetLineGroupID()
+		return nil
+	case linemember.FieldNodeID:
+		m.ResetNodeID()
+		return nil
+	case linemember.FieldNodeIPID:
+		m.ResetNodeIPID()
+		return nil
+	case linemember.FieldIPSnapshot:
+		m.ResetIPSnapshot()
+		return nil
+	case linemember.FieldDNSLine:
+		m.ResetDNSLine()
+		return nil
+	case linemember.FieldRole:
+		m.ResetRole()
+		return nil
+	case linemember.FieldBackupDefault:
+		m.ResetBackupDefault()
+		return nil
+	case linemember.FieldWeight:
+		m.ResetWeight()
+		return nil
+	case linemember.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	case linemember.FieldRevision:
+		m.ResetRevision()
+		return nil
+	}
+	return fmt.Errorf("unknown LineMember field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *LineMemberMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.group != nil {
+		edges = append(edges, linemember.EdgeGroup)
+	}
+	if m.node != nil {
+		edges = append(edges, linemember.EdgeNode)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *LineMemberMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case linemember.EdgeGroup:
+		if id := m.group; id != nil {
+			return []ent.Value{*id}
+		}
+	case linemember.EdgeNode:
+		if id := m.node; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *LineMemberMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *LineMemberMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *LineMemberMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.clearedgroup {
+		edges = append(edges, linemember.EdgeGroup)
+	}
+	if m.clearednode {
+		edges = append(edges, linemember.EdgeNode)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *LineMemberMutation) EdgeCleared(name string) bool {
+	switch name {
+	case linemember.EdgeGroup:
+		return m.clearedgroup
+	case linemember.EdgeNode:
+		return m.clearednode
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *LineMemberMutation) ClearEdge(name string) error {
+	switch name {
+	case linemember.EdgeGroup:
+		m.ClearGroup()
+		return nil
+	case linemember.EdgeNode:
+		m.ClearNode()
+		return nil
+	}
+	return fmt.Errorf("unknown LineMember unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *LineMemberMutation) ResetEdge(name string) error {
+	switch name {
+	case linemember.EdgeGroup:
+		m.ResetGroup()
+		return nil
+	case linemember.EdgeNode:
+		m.ResetNode()
+		return nil
+	}
+	return fmt.Errorf("unknown LineMember edge %s", name)
 }
 
 // LoginAuditLogMutation represents an operation that mutates the LoginAuditLog nodes in the graph.

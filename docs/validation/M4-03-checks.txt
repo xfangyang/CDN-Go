@@ -1,0 +1,100 @@
+M4-03 actual commands/results (2026-10-25; repository root unless noted)
+Logs: dist/validation/M4-03/. Commands are raw, without the local command wrapper.
+PATH includes bin, Go, Node 24.12.0 and the installed pnpm executable.
+export GOCACHE="$PWD/dist/validation/M4-03/go-cache"
+export GOLANGCI_LINT_CACHE="$PWD/dist/validation/M4-03/lint-cache"
+candidate_dir=/private/tmp/cdn-go-m403-n32zj50y
+m403_ui_dir="$PWD/frontend/admin/vue-vben/.cache/review/M4-03-final/ui"
+The candidate path records this run's temporary checkout, not a required install path.
+
+1. Source generation, migrations and protocol
+(cd backend && gow api)
+make -C backend/app/admin/service ent
+generation.log / ent-final-generation.log: PASS.
+./scripts/generate-migration.sh --service admin m403_lines
+./scripts/generate-migration.sh --service admin m403_line_guards
+./scripts/generate-migration.sh --service admin --check
+migration-generation.log / migration-guards-generation.log / migration-check.log: PASS.
+0018/0019 and atlas.sum added by generator; earlier migration SQL unchanged.
+./scripts/check-generated.sh
+(cd backend/api && buf lint)
+./scripts/check-api-breaking.sh
+generated-consistency.log / proto-lint-final.log / api-breaking.log: PASS.
+
+2. Rules and directly affected callers
+go -C backend test -race -count=1 -timeout=5m -run '^Test(M301|M303|M307|M402|M403|M208)' ./app/admin/service/internal/data
+data-targeted-final.log: PASS, 53.383s.
+go -C backend test -race -count=1 -run '^TestM403(MultipleRoot|RejectedConfiguration|RetiredRoot|AdditionalIP)' ./app/admin/service/internal/data
+data-followup.log: PASS, 7.202s after the final retired-root guard.
+go -C backend test -race -count=1 -coverprofile="$PWD/dist/validation/M4-03/biz-final.cover" ./app/admin/service/internal/biz ./app/admin/service/internal/service ./app/admin/service/internal/server ./app/admin/service/cmd/server ./app/admin/service/internal/task ./pkg/constants ./pkg/dnsprovider/...
+callers-targeted.log: PASS; whole biz 90.2%, task 91.5%, Provider 80.5%.
+go -C backend vet ./app/admin/service/internal/biz ./app/admin/service/internal/data ./app/admin/service/internal/service ./app/admin/service/internal/server ./app/admin/service/cmd/server ./app/admin/service/internal/task ./pkg/constants ./pkg/dnsprovider/...
+backend-vet.log: PASS.
+(cd backend && golangci-lint run --build-tags=integration,m403_review --timeout=6m ./app/admin/service/internal/biz ./app/admin/service/internal/data ./app/admin/service/internal/service ./app/admin/service/internal/server ./app/admin/service/cmd/server ./app/admin/service/internal/task ./pkg/constants ./pkg/dnsprovider/...)
+backend-lint.log: one test selector QF1008, fixed to the promoted field.
+(cd backend && golangci-lint run --build-tags=integration,m403_review --timeout=6m ./app/admin/service/internal/data)
+backend-lint-recheck.log: PASS, 0 issues; latest data sources included.
+Earlier line-data/lifecycle tests initially exposed a wrong test helper call and an expired fixed test clock; corrected and passed. No production clock or rule weakened.
+
+3. PostgreSQL and retained data
+python3 scripts/tests/m403_lines_runtime.py prepare
+Source M4-02 dump read-only; own PG/Redis created. Source store state restored.
+export CDN_M403_DEPENDENCIES="$PWD/frontend/admin/vue-vben/.cache/review/M4-03-final/dependencies.json"
+export CDN_M403_UI_DEPENDENCIES="$PWD/frontend/admin/vue-vben/.cache/review/M4-03-final/ui-dependencies.json"
+go -C backend test -tags=integration,m403_review -count=1 -run '^TestM403Postgres' ./app/admin/service/internal/data
+postgres-integration.log: 9 cases PASS, ip initially FAIL; only failed ip DB removed.
+go -C backend test -tags=integration,m403_review -count=1 -run '^TestM403PostgresDomains/ip$' ./app/admin/service/internal/data
+postgres-ip-recheck.log: PASS after capturing enabled before pointer merge.
+go -C backend test -tags=integration,m403_review -count=1 -run '^TestM403PostgresMultiRoot$' ./app/admin/service/internal/data
+postgres-multiroot.log: PASS; total 11 passed PG histories, no reseeding of passed cases.
+go -C backend test -tags=integration,m403_review -count=1 -run '^TestM403Retained' ./app/admin/service/internal/data
+retained-reuse.log: PASS exact 11 receipts and UI business facts.
+python3 scripts/tests/m403_lines_runtime.py stop-stores
+python3 scripts/tests/m403_lines_runtime.py start-stores
+Independent candidate ran the same TestM403Retained command after store restart; retained-restart-candidate.log: PASS.
+Final UI replaced its earlier incomplete UI-only candidate; the same store stop/start and TestM403Retained command then passed again (final-retained-restart.log), preserving the 11 PG histories.
+Final controllers and owned stores stopped; volumes retained, no source DB migration/reset.
+
+4. Frontend and browser
+pnpm --dir frontend/admin/vue-vben exec vitest run apps/admin/src/api/composables/line-group.test.ts apps/admin/src/api/composables/dns.test.ts --dom
+frontend-unit.log / candidate-unit.log: PASS 6/6.
+pnpm --dir frontend/admin/vue-vben --filter @vben/web-antd run typecheck
+frontend-type-final.log / candidate-type-recheck.log: PASS.
+pnpm --dir frontend/admin/vue-vben exec eslint e2e/m4-lines.spec.ts e2e/m4-lines-trust.ts playwright.m403.config.ts apps/admin/src/views/app/cdn/line-group apps/admin/src/api/composables/line-group.ts apps/admin/src/api/composables/line-group.test.ts apps/admin/src/router/routes/modules/app/cdn.ts
+pnpm --dir frontend/admin/vue-vben exec stylelint 'apps/admin/src/views/app/cdn/line-group/*.vue'
+pnpm --dir frontend/admin/vue-vben exec prettier --check apps/admin/src/api/composables/line-group.ts apps/admin/src/api/composables/line-group.test.ts 'apps/admin/src/views/app/cdn/line-group/*.vue' apps/admin/src/locales/langs/en-US/lines.json apps/admin/src/locales/langs/zh-CN/lines.json e2e/m4-lines.spec.ts e2e/m4-lines-trust.ts playwright.m403.config.ts
+candidate-eslint-recheck.log / candidate-style.log / candidate-format.log: PASS. New formatting applied without rule exceptions. Initial shell glob invocation corrected before the final format check.
+./scripts/build.sh --prepare-web
+web-build.log and candidate-web-build-recheck.log: PASS; candidate all 13 build tasks passed. Existing large-chunk warning retained.
+python3 scripts/tests/m403_lines_runtime.py build
+python3 scripts/e2e/reuse.py frontend/admin/vue-vben/.cache/review/M4-03-final/ui 'master migrate'
+go -C backend test -tags=integration,m403_review -count=1 -run '^TestM403SeedBrowserNodes$' ./app/admin/service/internal/data
+python3 scripts/tests/m403_lines_runtime.py serve
+pnpm --dir frontend/admin/vue-vben exec playwright test --config=playwright.m403.config.ts
+Final run used the independent candidate's binary and embedded assets; browser-complete-final.log: PASS 5/5, 30.6s.
+Initial failed UI candidate and locator problems are not counted as passing. Sandbox Chromium Mach launch failed before data use; approved local launch outside the sandbox succeeded. No credential screenshots/traces/video.
+Earlier UI passed subsections and retained runs are diagnostic only; final continuous run is the completion evidence.
+
+5. Independent M4-only candidate
+Temporary local clone of b5cc1fb plus task-owned handwritten files, reconstructed shared wiring/docs and separately generated outputs. M3-10 WIP excluded; runtime paths and dependency caches reused only as explicit local test inputs.
+(cd "$candidate_dir/backend" && gow api)
+make -C "$candidate_dir/backend/app/admin/service" ent
+candidate-api-recheck.log / candidate-ent.log: PASS. Initial gow invoked outside backend failed and was corrected.
+pnpm --dir "$candidate_dir/frontend/admin/vue-vben" run postinstall
+candidate-stub.log: PASS; existing stub preparation fixes missing generated workspace entries, no dependency changes.
+go -C "$candidate_dir/backend" test -race -count=1 -timeout=5m -coverprofile="$PWD/dist/validation/M4-03/candidate-cover.out" -run '^Test(M301|M303|M307|M402|M403|M208|Cdn|Business|Policy|Route)' ./app/admin/service/internal/biz ./app/admin/service/internal/data ./app/admin/service/internal/server ./app/admin/service/cmd/server ./pkg/constants
+candidate-targeted.log: biz/data/server/cmd PASS. constants matched no tests, compilation only, NOT counted as a test pass.
+go -C "$candidate_dir/backend" test -race -count=1 -coverprofile="$PWD/dist/validation/M4-03/candidate-biz-full.cover" ./app/admin/service/internal/biz ./pkg/constants ./app/admin/service/internal/server
+candidate-policy-biz.log: PASS full biz/constants/HTTP suites, biz 90.2%.
+From candidate: ./scripts/check-generated.sh
+candidate-generated.log: PASS current candidate Go/Ent/TS/OpenAPI/edge assets.
+go -C "$candidate_dir/backend" build -tags=development -trimpath -ldflags="-X cdn-go/pkg/licenseclient.VerificationKey=$CDN_M403_PUBLIC_VERIFY_KEY" -o "$m403_ui_dir/run/cdn-master" ./app/admin/service/cmd/server
+GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go -C "$candidate_dir/backend" build -tags=production -trimpath -o "$PWD/dist/validation/M4-03/cdn-master-linux" ./app/admin/service/cmd/server
+candidate-native-build.log / candidate-linux-build.log / candidate-builds.log: PASS. Local helper derives CDN_M403_PUBLIC_VERIFY_KEY from the existing TEST ONLY signing key's public DER, never prints or embeds private material; no provider override/task daemon.
+
+6. Final docs and scope
+python3 -m py_compile scripts/tests/m403_lines_runtime.py
+PASS. Locale parity, local links/anchors, baseline protection, staged M4-only scope, secret patterns, generated-file equality and git diff --check are recorded in final-scope.json.
+Only final UI + 11 passed PG histories retained. Testnet/fake inventory only; no real DNS/node operation.
+
+NOT RUN: make check/check-full, ES/OpenResty/Filebeat/system matrices, license schema changes, SSH/WSL/real VM, real provider credentials or effects, M4 milestone acceptance, M4-04 onward. Scope and rationale: M4-03.md. M3-10 VM acceptance remains deferred, unchecked and outside this commit.

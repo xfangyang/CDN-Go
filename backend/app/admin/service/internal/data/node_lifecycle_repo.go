@@ -42,6 +42,16 @@ type NodeLifecycleReferences interface {
 	DeleteMonitorTargets(context.Context, *ent.Client, uint64) error
 }
 
+// NodeLifecycleDNSTransactions persists DNS intent before waiting for its worker.
+// Returning false commits the intent while leaving the lifecycle stage unchanged.
+type NodeLifecycleDNSTransactions interface {
+	PrepareDNSTx(context.Context, *ent.Tx, *ent.NodeLifecycleOperation, bool) (bool, error)
+}
+
+type NodeLifecycleMemberValidator interface {
+	ValidateRestore(context.Context, *ent.Client, uint64, []biz.NodeLifecycleMember) error
+}
+
 type NodeLifecycleFirewall interface{ Sync(context.Context) error }
 
 type NodeLifecycleRepo struct {
@@ -291,6 +301,11 @@ func (r *NodeLifecycleRepo) Start(ctx context.Context, in biz.NodeLifecycleInput
 			} else if !ent.IsNotFound(e) {
 				return e
 			}
+			if refs, ok := r.References.(NodeLifecycleMemberValidator); ok {
+				if e = refs.ValidateRestore(ctx, tx.Client(), n.ID, snapshot); e != nil {
+					return e
+				}
+			}
 		}
 		op, e := tx.NodeLifecycleOperation.Create().SetNodeID(n.ID).SetSourceNodeID(in.OldNodeID).SetAction(nodelifecycleoperation.Action(in.Action)).SetStage("PREPARE").SetRequestRevision(in.Revision).SetSourceRevision(in.OldRevision).SetAreaID(in.AreaID).SetNodeType(in.Type).SetIPMappings(in.IPMappings).SetMemberSnapshot(snapshot).Save(ctx)
 		if e != nil {
@@ -499,35 +514,11 @@ func (r *NodeLifecycleRepo) Execute(ctx context.Context, job *biz.TaskJob) (err 
 				return tx.NodeLifecycleOperation.UpdateOne(op).SetConfigGeneration(state.RequestedGeneration).SetStage("SYNC_CONFIG").AddRevision(1).Exec(ctx)
 			})
 		case "WITHDRAW_DNS":
-			e = r.external(ctx, job, op, func(ctx context.Context, c *ent.Client, op *ent.NodeLifecycleOperation) error {
-				subjectID := op.NodeID
-				if op.Action == nodelifecycleoperation.ActionREPLACE {
-					subjectID = op.SourceNodeID
-					if _, _, _, e := r.replacement(ctx, c, op); e != nil {
-						return e
-					}
-				}
-				n, e := nodeRow(ctx, c, subjectID)
-				if e != nil {
-					return e
-				}
-				ips, e := r.ips(ctx, c, n.ID)
-				if e != nil {
-					return e
-				}
-				if r.References == nil {
-					if len(op.MemberSnapshot) > 0 {
-						return biz.LifecycleError("ADAPTER_UNAVAILABLE")
-					}
-					return checkLifecycleReferenceTables(ctx, c, r.Nodes.driver)
-				}
-				return r.References.Withdraw(ctx, op.ID, n, ips, op.MemberSnapshot)
-			}, func(op *ent.NodeLifecycleOperation) string {
-				if op.Action == nodelifecycleoperation.ActionREPLACE {
-					return "TRANSFER_MEMBERS"
-				}
-				return "REVOKE_KEYS"
-			}(op))
+			next := "REVOKE_KEYS"
+			if op.Action == nodelifecycleoperation.ActionREPLACE {
+				next = "TRANSFER_MEMBERS"
+			}
+			e = r.dnsStage(ctx, job, op, false, next)
 		case "TRANSFER_MEMBERS":
 			e = r.advance(ctx, job, op.ID, op.Stage, func(ctx context.Context, tx *ent.Tx, op *ent.NodeLifecycleOperation) error {
 				_, target, mapping, e := r.replacement(ctx, tx.Client(), op)
@@ -584,38 +575,11 @@ func (r *NodeLifecycleRepo) Execute(ctx context.Context, job *biz.TaskJob) (err 
 				}
 			}
 		case "RESTORE_DNS":
-			e = r.external(ctx, job, op, func(ctx context.Context, c *ent.Client, op *ent.NodeLifecycleOperation) error {
-				if e := r.capacity(ctx, c); e != nil {
-					return e
-				}
-				s, e := configStateRow(ctx, c, op.NodeID, false)
-				if e != nil {
-					return e
-				}
-				if s.Status != configstate.StatusSYNCED || s.AppliedVersion != s.DesiredVersion || s.AppliedVersion < op.ConfigVersion {
-					return biz.LifecycleError("CONFIG_CHANGED")
-				}
-				n, e := nodeRow(ctx, c, op.NodeID)
-				if e != nil {
-					return e
-				}
-				ips, e := r.ips(ctx, c, n.ID)
-				if e != nil {
-					return e
-				}
-				if r.References == nil {
-					if len(op.MemberSnapshot) > 0 {
-						return biz.LifecycleError("ADAPTER_UNAVAILABLE")
-					}
-					return checkLifecycleReferenceTables(ctx, c, r.Nodes.driver)
-				}
-				return r.References.RestoreDNS(ctx, op.ID, n, ips, op.MemberSnapshot)
-			}, func(op *ent.NodeLifecycleOperation) string {
-				if op.Action == nodelifecycleoperation.ActionREPLACE {
-					return "REVOKE_KEYS"
-				}
-				return "COMPLETE"
-			}(op))
+			next := "COMPLETE"
+			if op.Action == nodelifecycleoperation.ActionREPLACE {
+				next = "REVOKE_KEYS"
+			}
+			e = r.dnsStage(ctx, job, op, true, next)
 		case "REVOKE_KEYS":
 			subject := op.NodeID
 			if op.Action == nodelifecycleoperation.ActionREPLACE {
@@ -682,17 +646,76 @@ func (r *NodeLifecycleRepo) Execute(ctx context.Context, job *biz.TaskJob) (err 
 	return &biz.TaskDeferred{Reason: "LIFECYCLE_CONTINUE", Delay: time.Second}
 }
 
-// External provider effects happen under the same inventory/authorization fence;
-// stage commits only after real readback. A failed DB commit is safely reissued
-// using the stable operation ID, never described as an external rollback.
-func (r *NodeLifecycleRepo) external(ctx context.Context, job *biz.TaskJob, op *ent.NodeLifecycleOperation, run func(context.Context, *ent.Client, *ent.NodeLifecycleOperation) error, next string) error {
-	return r.advance(ctx, job, op.ID, op.Stage, func(ctx context.Context, tx *ent.Tx, op *ent.NodeLifecycleOperation) error {
-		if e := run(ctx, tx.Client(), op); e != nil {
+// dnsStage commits durable DNS work before deferring; it never rolls back queued intent
+// merely because the independent DNS worker has not confirmed readback yet.
+func (r *NodeLifecycleRepo) dnsStage(ctx context.Context, job *biz.TaskJob, op *ent.NodeLifecycleOperation, restore bool, next string) error {
+	waiting := false
+	err := r.advance(ctx, job, op.ID, op.Stage, func(ctx context.Context, tx *ent.Tx, current *ent.NodeLifecycleOperation) error {
+		if restore {
+			if e := r.capacity(ctx, tx.Client()); e != nil {
+				return e
+			}
+			s, e := configStateRow(ctx, tx.Client(), current.NodeID, false)
+			if e != nil {
+				return e
+			}
+			if s.Status != configstate.StatusSYNCED || s.AppliedVersion != s.DesiredVersion || s.AppliedVersion < current.ConfigVersion {
+				return biz.LifecycleError("CONFIG_CHANGED")
+			}
+		} else if current.Action == nodelifecycleoperation.ActionREPLACE {
+			if _, _, _, e := r.replacement(ctx, tx.Client(), current); e != nil {
+				return e
+			}
+		}
+		if refs, ok := r.References.(NodeLifecycleDNSTransactions); ok {
+			ready, e := refs.PrepareDNSTx(ctx, tx, current, restore)
+			if e != nil {
+				return e
+			}
+			if !ready {
+				waiting = true
+				_, e = r.jobOperation(ctx, tx, job, current.ID)
+				return e
+			}
+		} else {
+			subject := current.NodeID
+			if !restore && current.Action == nodelifecycleoperation.ActionREPLACE {
+				subject = current.SourceNodeID
+			}
+			n, e := nodeRow(ctx, tx.Client(), subject)
+			if e != nil {
+				return e
+			}
+			ips, e := r.ips(ctx, tx.Client(), subject)
+			if e != nil {
+				return e
+			}
+			if r.References == nil {
+				if len(current.MemberSnapshot) > 0 {
+					return biz.LifecycleError("ADAPTER_UNAVAILABLE")
+				}
+				if e = checkLifecycleReferenceTables(ctx, tx.Client(), r.Nodes.driver); e != nil {
+					return e
+				}
+			} else if restore {
+				if e = r.References.RestoreDNS(ctx, current.ID, n, ips, current.MemberSnapshot); e != nil {
+					return e
+				}
+			} else if e = r.References.Withdraw(ctx, current.ID, n, ips, current.MemberSnapshot); e != nil {
+				return e
+			}
+		}
+		if _, e := r.jobOperation(ctx, tx, job, current.ID); e != nil {
 			return e
 		}
-		return r.setStage(ctx, tx, op, next)
+		return r.setStage(ctx, tx, current, next)
 	})
+	if err == nil && waiting {
+		return &biz.TaskDeferred{Reason: "DNS_READBACK_PENDING", Delay: 5 * time.Second}
+	}
+	return err
 }
+
 func (r *NodeLifecycleRepo) recordFailure(ctx context.Context, job *biz.TaskJob, id uint64, cause error) error {
 	if biz.IsLicenseReadOnly(cause) || ctx.Err() != nil {
 		return nil

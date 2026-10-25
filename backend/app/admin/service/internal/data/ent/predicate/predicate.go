@@ -93,6 +93,12 @@ type LicenseEvent func(*sql.Selector)
 // LicenseRuntime is the predicate function for licenseruntime builders.
 type LicenseRuntime func(*sql.Selector)
 
+// LineGroup is the predicate function for linegroup builders.
+type LineGroup func(*sql.Selector)
+
+// LineMember is the predicate function for linemember builders.
+type LineMember func(*sql.Selector)
+
 // LoginAuditLog is the predicate function for loginauditlog builders.
 type LoginAuditLog func(*sql.Selector)
 

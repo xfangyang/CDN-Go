@@ -40,6 +40,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/language"
 	"cdn-go/app/admin/service/internal/data/ent/licenseevent"
 	"cdn-go/app/admin/service/internal/data/ent/licenseruntime"
+	"cdn-go/app/admin/service/internal/data/ent/linegroup"
+	"cdn-go/app/admin/service/internal/data/ent/linemember"
 	"cdn-go/app/admin/service/internal/data/ent/loginauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/loginpolicy"
 	"cdn-go/app/admin/service/internal/data/ent/membership"
@@ -167,6 +169,10 @@ type Client struct {
 	LicenseEvent *LicenseEventClient
 	// LicenseRuntime is the client for interacting with the LicenseRuntime builders.
 	LicenseRuntime *LicenseRuntimeClient
+	// LineGroup is the client for interacting with the LineGroup builders.
+	LineGroup *LineGroupClient
+	// LineMember is the client for interacting with the LineMember builders.
+	LineMember *LineMemberClient
 	// LoginAuditLog is the client for interacting with the LoginAuditLog builders.
 	LoginAuditLog *LoginAuditLogClient
 	// LoginPolicy is the client for interacting with the LoginPolicy builders.
@@ -317,6 +323,8 @@ func (c *Client) init() {
 	c.Language = NewLanguageClient(c.config)
 	c.LicenseEvent = NewLicenseEventClient(c.config)
 	c.LicenseRuntime = NewLicenseRuntimeClient(c.config)
+	c.LineGroup = NewLineGroupClient(c.config)
+	c.LineMember = NewLineMemberClient(c.config)
 	c.LoginAuditLog = NewLoginAuditLogClient(c.config)
 	c.LoginPolicy = NewLoginPolicyClient(c.config)
 	c.Membership = NewMembershipClient(c.config)
@@ -493,6 +501,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Language:                 NewLanguageClient(cfg),
 		LicenseEvent:             NewLicenseEventClient(cfg),
 		LicenseRuntime:           NewLicenseRuntimeClient(cfg),
+		LineGroup:                NewLineGroupClient(cfg),
+		LineMember:               NewLineMemberClient(cfg),
 		LoginAuditLog:            NewLoginAuditLogClient(cfg),
 		LoginPolicy:              NewLoginPolicyClient(cfg),
 		Membership:               NewMembershipClient(cfg),
@@ -596,6 +606,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Language:                 NewLanguageClient(cfg),
 		LicenseEvent:             NewLicenseEventClient(cfg),
 		LicenseRuntime:           NewLicenseRuntimeClient(cfg),
+		LineGroup:                NewLineGroupClient(cfg),
+		LineMember:               NewLineMemberClient(cfg),
 		LoginAuditLog:            NewLoginAuditLogClient(cfg),
 		LoginPolicy:              NewLoginPolicyClient(cfg),
 		Membership:               NewMembershipClient(cfg),
@@ -686,19 +698,20 @@ func (c *Client) Use(hooks ...Hook) {
 		c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n, c.DictType,
 		c.EmailVerification, c.File, c.IdempotencyRecord, c.InstallToken,
 		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
-		c.Language, c.LicenseEvent, c.LicenseRuntime, c.LoginAuditLog, c.LoginPolicy,
-		c.Membership, c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole,
-		c.Menu, c.Node, c.NodeAgent, c.NodeConfigVersion, c.NodeESKey, c.NodeIP,
-		c.NodeLifecycleOperation, c.NodeTask, c.NotificationChannel,
-		c.NotificationDelivery, c.NotificationRule, c.NotificationSubscription,
-		c.NotificationTask, c.OperationAuditLog, c.OrgUnit, c.Outbox, c.Permission,
-		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
-		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
-		c.Position, c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata,
-		c.RoleOrgUnit, c.RolePermission, c.RootDomain, c.ScopedSetting,
-		c.SecretRotation, c.SysConfig, c.SystemTask, c.TelemetryDocument, c.Tenant,
-		c.UpgradeBatch, c.UpgradeTarget, c.User, c.UserCredential, c.UserGroup,
-		c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
+		c.Language, c.LicenseEvent, c.LicenseRuntime, c.LineGroup, c.LineMember,
+		c.LoginAuditLog, c.LoginPolicy, c.Membership, c.MembershipOrgUnit,
+		c.MembershipPosition, c.MembershipRole, c.Menu, c.Node, c.NodeAgent,
+		c.NodeConfigVersion, c.NodeESKey, c.NodeIP, c.NodeLifecycleOperation,
+		c.NodeTask, c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
+		c.NotificationSubscription, c.NotificationTask, c.OperationAuditLog, c.OrgUnit,
+		c.Outbox, c.Permission, c.PermissionApi, c.PermissionAuditLog,
+		c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule,
+		c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.ResourceLimit, c.Role,
+		c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit, c.RolePermission,
+		c.RootDomain, c.ScopedSetting, c.SecretRotation, c.SysConfig, c.SystemTask,
+		c.TelemetryDocument, c.Tenant, c.UpgradeBatch, c.UpgradeTarget, c.User,
+		c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition,
+		c.UserRole,
 	} {
 		n.Use(hooks...)
 	}
@@ -714,19 +727,20 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n, c.DictType,
 		c.EmailVerification, c.File, c.IdempotencyRecord, c.InstallToken,
 		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
-		c.Language, c.LicenseEvent, c.LicenseRuntime, c.LoginAuditLog, c.LoginPolicy,
-		c.Membership, c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole,
-		c.Menu, c.Node, c.NodeAgent, c.NodeConfigVersion, c.NodeESKey, c.NodeIP,
-		c.NodeLifecycleOperation, c.NodeTask, c.NotificationChannel,
-		c.NotificationDelivery, c.NotificationRule, c.NotificationSubscription,
-		c.NotificationTask, c.OperationAuditLog, c.OrgUnit, c.Outbox, c.Permission,
-		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
-		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
-		c.Position, c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata,
-		c.RoleOrgUnit, c.RolePermission, c.RootDomain, c.ScopedSetting,
-		c.SecretRotation, c.SysConfig, c.SystemTask, c.TelemetryDocument, c.Tenant,
-		c.UpgradeBatch, c.UpgradeTarget, c.User, c.UserCredential, c.UserGroup,
-		c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
+		c.Language, c.LicenseEvent, c.LicenseRuntime, c.LineGroup, c.LineMember,
+		c.LoginAuditLog, c.LoginPolicy, c.Membership, c.MembershipOrgUnit,
+		c.MembershipPosition, c.MembershipRole, c.Menu, c.Node, c.NodeAgent,
+		c.NodeConfigVersion, c.NodeESKey, c.NodeIP, c.NodeLifecycleOperation,
+		c.NodeTask, c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
+		c.NotificationSubscription, c.NotificationTask, c.OperationAuditLog, c.OrgUnit,
+		c.Outbox, c.Permission, c.PermissionApi, c.PermissionAuditLog,
+		c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule,
+		c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.ResourceLimit, c.Role,
+		c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit, c.RolePermission,
+		c.RootDomain, c.ScopedSetting, c.SecretRotation, c.SysConfig, c.SystemTask,
+		c.TelemetryDocument, c.Tenant, c.UpgradeBatch, c.UpgradeTarget, c.User,
+		c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition,
+		c.UserRole,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -793,6 +807,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.LicenseEvent.mutate(ctx, m)
 	case *LicenseRuntimeMutation:
 		return c.LicenseRuntime.mutate(ctx, m)
+	case *LineGroupMutation:
+		return c.LineGroup.mutate(ctx, m)
+	case *LineMemberMutation:
+		return c.LineMember.mutate(ctx, m)
 	case *LoginAuditLogMutation:
 		return c.LoginAuditLog.mutate(ctx, m)
 	case *LoginPolicyMutation:
@@ -4868,6 +4886,320 @@ func (c *LicenseRuntimeClient) mutate(ctx context.Context, m *LicenseRuntimeMuta
 		return (&LicenseRuntimeDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown LicenseRuntime mutation op: %q", m.Op())
+	}
+}
+
+// LineGroupClient is a client for the LineGroup schema.
+type LineGroupClient struct {
+	config
+}
+
+// NewLineGroupClient returns a client for the LineGroup from the given config.
+func NewLineGroupClient(c config) *LineGroupClient {
+	return &LineGroupClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `linegroup.Hooks(f(g(h())))`.
+func (c *LineGroupClient) Use(hooks ...Hook) {
+	c.hooks.LineGroup = append(c.hooks.LineGroup, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `linegroup.Intercept(f(g(h())))`.
+func (c *LineGroupClient) Intercept(interceptors ...Interceptor) {
+	c.inters.LineGroup = append(c.inters.LineGroup, interceptors...)
+}
+
+// Create returns a builder for creating a LineGroup entity.
+func (c *LineGroupClient) Create() *LineGroupCreate {
+	mutation := newLineGroupMutation(c.config, OpCreate)
+	return &LineGroupCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of LineGroup entities.
+func (c *LineGroupClient) CreateBulk(builders ...*LineGroupCreate) *LineGroupCreateBulk {
+	return &LineGroupCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *LineGroupClient) MapCreateBulk(slice any, setFunc func(*LineGroupCreate, int)) *LineGroupCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &LineGroupCreateBulk{err: fmt.Errorf("calling to LineGroupClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*LineGroupCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &LineGroupCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for LineGroup.
+func (c *LineGroupClient) Update() *LineGroupUpdate {
+	mutation := newLineGroupMutation(c.config, OpUpdate)
+	return &LineGroupUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *LineGroupClient) UpdateOne(_m *LineGroup) *LineGroupUpdateOne {
+	mutation := newLineGroupMutation(c.config, OpUpdateOne, withLineGroup(_m))
+	return &LineGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *LineGroupClient) UpdateOneID(id uint64) *LineGroupUpdateOne {
+	mutation := newLineGroupMutation(c.config, OpUpdateOne, withLineGroupID(id))
+	return &LineGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for LineGroup.
+func (c *LineGroupClient) Delete() *LineGroupDelete {
+	mutation := newLineGroupMutation(c.config, OpDelete)
+	return &LineGroupDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *LineGroupClient) DeleteOne(_m *LineGroup) *LineGroupDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *LineGroupClient) DeleteOneID(id uint64) *LineGroupDeleteOne {
+	builder := c.Delete().Where(linegroup.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &LineGroupDeleteOne{builder}
+}
+
+// Query returns a query builder for LineGroup.
+func (c *LineGroupClient) Query() *LineGroupQuery {
+	return &LineGroupQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeLineGroup},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a LineGroup entity by its id.
+func (c *LineGroupClient) Get(ctx context.Context, id uint64) (*LineGroup, error) {
+	return c.Query().Where(linegroup.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *LineGroupClient) GetX(ctx context.Context, id uint64) *LineGroup {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryArea queries the area edge of a LineGroup.
+func (c *LineGroupClient) QueryArea(_m *LineGroup) *AreaQuery {
+	query := (&AreaClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(linegroup.Table, linegroup.FieldID, id),
+			sqlgraph.To(area.Table, area.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, linegroup.AreaTable, linegroup.AreaColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *LineGroupClient) Hooks() []Hook {
+	return c.hooks.LineGroup
+}
+
+// Interceptors returns the client interceptors.
+func (c *LineGroupClient) Interceptors() []Interceptor {
+	return c.inters.LineGroup
+}
+
+func (c *LineGroupClient) mutate(ctx context.Context, m *LineGroupMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&LineGroupCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&LineGroupUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&LineGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&LineGroupDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown LineGroup mutation op: %q", m.Op())
+	}
+}
+
+// LineMemberClient is a client for the LineMember schema.
+type LineMemberClient struct {
+	config
+}
+
+// NewLineMemberClient returns a client for the LineMember from the given config.
+func NewLineMemberClient(c config) *LineMemberClient {
+	return &LineMemberClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `linemember.Hooks(f(g(h())))`.
+func (c *LineMemberClient) Use(hooks ...Hook) {
+	c.hooks.LineMember = append(c.hooks.LineMember, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `linemember.Intercept(f(g(h())))`.
+func (c *LineMemberClient) Intercept(interceptors ...Interceptor) {
+	c.inters.LineMember = append(c.inters.LineMember, interceptors...)
+}
+
+// Create returns a builder for creating a LineMember entity.
+func (c *LineMemberClient) Create() *LineMemberCreate {
+	mutation := newLineMemberMutation(c.config, OpCreate)
+	return &LineMemberCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of LineMember entities.
+func (c *LineMemberClient) CreateBulk(builders ...*LineMemberCreate) *LineMemberCreateBulk {
+	return &LineMemberCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *LineMemberClient) MapCreateBulk(slice any, setFunc func(*LineMemberCreate, int)) *LineMemberCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &LineMemberCreateBulk{err: fmt.Errorf("calling to LineMemberClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*LineMemberCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &LineMemberCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for LineMember.
+func (c *LineMemberClient) Update() *LineMemberUpdate {
+	mutation := newLineMemberMutation(c.config, OpUpdate)
+	return &LineMemberUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *LineMemberClient) UpdateOne(_m *LineMember) *LineMemberUpdateOne {
+	mutation := newLineMemberMutation(c.config, OpUpdateOne, withLineMember(_m))
+	return &LineMemberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *LineMemberClient) UpdateOneID(id uint64) *LineMemberUpdateOne {
+	mutation := newLineMemberMutation(c.config, OpUpdateOne, withLineMemberID(id))
+	return &LineMemberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for LineMember.
+func (c *LineMemberClient) Delete() *LineMemberDelete {
+	mutation := newLineMemberMutation(c.config, OpDelete)
+	return &LineMemberDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *LineMemberClient) DeleteOne(_m *LineMember) *LineMemberDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *LineMemberClient) DeleteOneID(id uint64) *LineMemberDeleteOne {
+	builder := c.Delete().Where(linemember.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &LineMemberDeleteOne{builder}
+}
+
+// Query returns a query builder for LineMember.
+func (c *LineMemberClient) Query() *LineMemberQuery {
+	return &LineMemberQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeLineMember},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a LineMember entity by its id.
+func (c *LineMemberClient) Get(ctx context.Context, id uint64) (*LineMember, error) {
+	return c.Query().Where(linemember.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *LineMemberClient) GetX(ctx context.Context, id uint64) *LineMember {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryGroup queries the group edge of a LineMember.
+func (c *LineMemberClient) QueryGroup(_m *LineMember) *LineGroupQuery {
+	query := (&LineGroupClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(linemember.Table, linemember.FieldID, id),
+			sqlgraph.To(linegroup.Table, linegroup.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, linemember.GroupTable, linemember.GroupColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryNode queries the node edge of a LineMember.
+func (c *LineMemberClient) QueryNode(_m *LineMember) *NodeQuery {
+	query := (&NodeClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(linemember.Table, linemember.FieldID, id),
+			sqlgraph.To(node.Table, node.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, linemember.NodeTable, linemember.NodeColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *LineMemberClient) Hooks() []Hook {
+	return c.hooks.LineMember
+}
+
+// Interceptors returns the client interceptors.
+func (c *LineMemberClient) Interceptors() []Interceptor {
+	return c.inters.LineMember
+}
+
+func (c *LineMemberClient) mutate(ctx context.Context, m *LineMemberMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&LineMemberCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&LineMemberUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&LineMemberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&LineMemberDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown LineMember mutation op: %q", m.Op())
 	}
 }
 
@@ -12440,18 +12772,18 @@ type (
 		DNSRecordState, DNSRecordTask, DataAccessAuditLog, DictEntry, DictEntryI18n,
 		DictType, EmailVerification, File, IdempotencyRecord, InstallToken,
 		InternalMessage, InternalMessageCategory, InternalMessageRecipient, Language,
-		LicenseEvent, LicenseRuntime, LoginAuditLog, LoginPolicy, Membership,
-		MembershipOrgUnit, MembershipPosition, MembershipRole, Menu, Node, NodeAgent,
-		NodeConfigVersion, NodeESKey, NodeIP, NodeLifecycleOperation, NodeTask,
-		NotificationChannel, NotificationDelivery, NotificationRule,
-		NotificationSubscription, NotificationTask, OperationAuditLog, OrgUnit, Outbox,
-		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
-		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
-		ResourceLimit, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
-		RolePermission, RootDomain, ScopedSetting, SecretRotation, SysConfig,
-		SystemTask, TelemetryDocument, Tenant, UpgradeBatch, UpgradeTarget, User,
-		UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPosition,
-		UserRole []ent.Hook
+		LicenseEvent, LicenseRuntime, LineGroup, LineMember, LoginAuditLog,
+		LoginPolicy, Membership, MembershipOrgUnit, MembershipPosition, MembershipRole,
+		Menu, Node, NodeAgent, NodeConfigVersion, NodeESKey, NodeIP,
+		NodeLifecycleOperation, NodeTask, NotificationChannel, NotificationDelivery,
+		NotificationRule, NotificationSubscription, NotificationTask,
+		OperationAuditLog, OrgUnit, Outbox, Permission, PermissionApi,
+		PermissionAuditLog, PermissionGroup, PermissionMenu, PermissionPolicy, Plan,
+		PlanModule, PlanQuota, PolicyEvaluationLog, Position, ResourceLimit, Role,
+		RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission, RootDomain,
+		ScopedSetting, SecretRotation, SysConfig, SystemTask, TelemetryDocument,
+		Tenant, UpgradeBatch, UpgradeTarget, User, UserCredential, UserGroup,
+		UserMfaFactor, UserOrgUnit, UserPosition, UserRole []ent.Hook
 	}
 	inters struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, CDNMessage,
@@ -12459,18 +12791,18 @@ type (
 		DNSRecordState, DNSRecordTask, DataAccessAuditLog, DictEntry, DictEntryI18n,
 		DictType, EmailVerification, File, IdempotencyRecord, InstallToken,
 		InternalMessage, InternalMessageCategory, InternalMessageRecipient, Language,
-		LicenseEvent, LicenseRuntime, LoginAuditLog, LoginPolicy, Membership,
-		MembershipOrgUnit, MembershipPosition, MembershipRole, Menu, Node, NodeAgent,
-		NodeConfigVersion, NodeESKey, NodeIP, NodeLifecycleOperation, NodeTask,
-		NotificationChannel, NotificationDelivery, NotificationRule,
-		NotificationSubscription, NotificationTask, OperationAuditLog, OrgUnit, Outbox,
-		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
-		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
-		ResourceLimit, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
-		RolePermission, RootDomain, ScopedSetting, SecretRotation, SysConfig,
-		SystemTask, TelemetryDocument, Tenant, UpgradeBatch, UpgradeTarget, User,
-		UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPosition,
-		UserRole []ent.Interceptor
+		LicenseEvent, LicenseRuntime, LineGroup, LineMember, LoginAuditLog,
+		LoginPolicy, Membership, MembershipOrgUnit, MembershipPosition, MembershipRole,
+		Menu, Node, NodeAgent, NodeConfigVersion, NodeESKey, NodeIP,
+		NodeLifecycleOperation, NodeTask, NotificationChannel, NotificationDelivery,
+		NotificationRule, NotificationSubscription, NotificationTask,
+		OperationAuditLog, OrgUnit, Outbox, Permission, PermissionApi,
+		PermissionAuditLog, PermissionGroup, PermissionMenu, PermissionPolicy, Plan,
+		PlanModule, PlanQuota, PolicyEvaluationLog, Position, ResourceLimit, Role,
+		RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission, RootDomain,
+		ScopedSetting, SecretRotation, SysConfig, SystemTask, TelemetryDocument,
+		Tenant, UpgradeBatch, UpgradeTarget, User, UserCredential, UserGroup,
+		UserMfaFactor, UserOrgUnit, UserPosition, UserRole []ent.Interceptor
 	}
 )
 

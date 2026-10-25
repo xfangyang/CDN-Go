@@ -3124,6 +3124,201 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/MasterLicenseStatus'
+    /api/admin/v1/line-groups:
+        get:
+            tags:
+                - LineGroupService
+            operationId: LineGroupService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListLineGroupsResponse'
+        post:
+            tags:
+                - LineGroupService
+            operationId: LineGroupService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateLineGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/LineGroup'
+    /api/admin/v1/line-groups/{id}:
+        get:
+            tags:
+                - LineGroupService
+            operationId: LineGroupService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/LineGroup'
+        put:
+            tags:
+                - LineGroupService
+            operationId: LineGroupService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateLineGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/LineGroup'
+        delete:
+            tags:
+                - LineGroupService
+            operationId: LineGroupService_Delete
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: revision
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/admin/v1/line-groups/{id}/configuration:
+        get:
+            tags:
+                - LineGroupService
+            operationId: LineGroupService_Configuration
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/LineConfiguration'
+    /api/admin/v1/line-groups/{id}/members:
+        put:
+            tags:
+                - LineGroupService
+            operationId: LineGroupService_SaveMembers
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SaveLineMembersRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/LineConfiguration'
     /api/admin/v1/login:
         post:
             tags:
@@ -9416,6 +9611,11 @@ components:
                 data:
                     $ref: '#/components/schemas/Language'
             description: 创建语言 - 请求
+        CreateLineGroupRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/LineGroup'
         CreateLoginPolicyRequest:
             type: object
             properties:
@@ -10806,6 +11006,147 @@ components:
                     description: 删除时间
                     format: date-time
             description: 语言
+        LineCandidateIP:
+            type: object
+            properties:
+                nodeId:
+                    type: string
+                nodeIpId:
+                    type: string
+                ip:
+                    type: string
+                nodeName:
+                    type: string
+                available:
+                    type: boolean
+                frozen:
+                    type: boolean
+        LineConfiguration:
+            type: object
+            properties:
+                group:
+                    $ref: '#/components/schemas/LineGroup'
+                members:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/LineMember'
+                candidates:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/LineCandidateIP'
+                internalDnsLines:
+                    type: array
+                    items:
+                        type: string
+                targets:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/LineTargetCapability'
+        LineGroup:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                areaId:
+                    type: string
+                resolveLabel:
+                    type: string
+                l2ConfigId:
+                    type: string
+                sort:
+                    type: integer
+                    format: uint32
+                remark:
+                    type: string
+                revision:
+                    type: string
+                memberStats:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/LineMemberStats'
+                validationStatus:
+                    enum:
+                        - LINE_VALIDATION_STATUS_UNSPECIFIED
+                        - LINE_VALIDATION_STATUS_PENDING_ROOT
+                        - LINE_VALIDATION_STATUS_VERIFIED
+                        - LINE_VALIDATION_STATUS_REJECTED
+                    type: string
+                    format: enum
+                rootDomainCount:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        LineMember:
+            type: object
+            properties:
+                id:
+                    type: string
+                configuration:
+                    $ref: '#/components/schemas/LineMemberInput'
+                ip:
+                    type: string
+                available:
+                    type: boolean
+                revision:
+                    type: string
+                frozen:
+                    type: boolean
+        LineMemberInput:
+            type: object
+            properties:
+                nodeId:
+                    type: string
+                nodeIpId:
+                    type: string
+                dnsLine:
+                    type: string
+                role:
+                    enum:
+                        - LINE_MEMBER_ROLE_UNSPECIFIED
+                        - LINE_MEMBER_ROLE_PRIMARY
+                        - LINE_MEMBER_ROLE_BACKUP
+                    type: string
+                    format: enum
+                backupDefault:
+                    type: boolean
+                weight:
+                    type: integer
+                    format: uint32
+                enabled:
+                    type: boolean
+            description: |-
+                The full membership set is replaced atomically under the group revision.
+                 Addresses, availability, IDs and revisions are resolved by the server.
+        LineMemberStats:
+            type: object
+            properties:
+                dnsLine:
+                    type: string
+                primary:
+                    type: string
+                backup:
+                    type: string
+        LineTargetCapability:
+            type: object
+            properties:
+                rootDomainId:
+                    type: string
+                domain:
+                    type: string
+                provider:
+                    type: string
+                dnsLines:
+                    type: array
+                    items:
+                        type: string
+                weights:
+                    type: boolean
         ListAccessKeyResponse:
             type: object
             properties:
@@ -11002,6 +11343,15 @@ components:
                 total:
                     type: string
             description: 语言列表 - 答复
+        ListLineGroupsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/LineGroup'
+                total:
+                    type: string
         ListLoginAuditLogResponse:
             type: object
             properties:
@@ -13650,6 +14000,17 @@ components:
                     type: string
                 code:
                     type: string
+        SaveLineMembersRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: string
+                members:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/LineMemberInput'
         ScopedSetting:
             type: object
             properties:
@@ -14261,6 +14622,18 @@ components:
                     type: boolean
                     description: 如果设置为true的时候，资源不存在则会新增(插入)，并且在这种情况下`updateMask`字段将会被忽略。
             description: 更新语言 - 请求
+        UpdateLineGroupRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/LineGroup'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
         UpdateLoginPolicyRequest:
             type: object
             properties:
@@ -15014,6 +15387,7 @@ tags:
     - name: LanguageService
       description: 语言管理服务
     - name: LicenseModeService
+    - name: LineGroupService
     - name: LoginAuditLogService
       description: 登录审计日志管理服务
     - name: LoginPolicyService

@@ -1,0 +1,34 @@
+M4-03 / U-058 synchronization and U-059 pause (2026-10-25)
+Baseline: b5cc1fb (M4-02 reviewed and accepted), preserving pre-existing M3-10 worktree changes.
+Scope: approved U-058 specification/plan synchronization, read-only rule/contract inspection, documentation checks.
+
+Changes:
+U-058 scheme 1 is confirmed in UNKNOWN and synchronized into master section 9.3, its decision index and the M4 plan.
+No actual root references: internally valid configuration may be saved, explicitly pending provider validation, with zero DNS effects.
+Actual references: validate every target zone before changes and first binding; reject atomically on unsupported or unverifiable capabilities.
+No manual root binding, arbitrary zone fallback or demonstration package is added.
+
+New unresolved rule:
+U-059 records the case where one concrete IP has different weights in multiple enabled backup-default memberships.
+The specification does not choose the effective DEFAULT fallback weight. The proposed consistency check and deduplication are not yet approved rules.
+Implementation stops pending the owner's answer, as required for ambiguity affecting DNS writes.
+
+Read-only commands/inspection (raw command families, repository root):
+rg / sed / Python pathlib reads of the master, M4 plan, progress, UNKNOWN, Provider and node-lifecycle contracts.
+Old project's 05_entities-data-model.md / 06_business-rules.md behavior reference only; no implicit fallback weight rule imported.
+git rev-parse HEAD
+git diff --cached --name-only
+git ls-files --cached --others --exclude-standard -z
+Python stdlib SHA-256 comparison against dist/validation/M4-03/baseline.json.
+Python local Markdown target/anchor and task/status checks for the changed M4 documentation.
+git diff --check
+
+Validation result: PASS; 18 scoped local references valid, HEAD unchanged, index empty, U-058 confirmed/synchronized and U-059 pending.
+Only the four shared documentation files changed among 5059 baseline files; other 5055 files unchanged. Two new check records added across the preflight and this pause.
+Task markers remain correct and git diff --check passed; no application validation claimed.
+Receipt/log: dist/validation/M4-03/U059-doc-checks.json and U059-doc-checks.log.
+
+No business code, proto, generated output, migration, dependency or test fixture changes.
+No application tests, database/service startup, real DNS, SSH/WSL/VM, make check or make check-full run.
+No new dataset. Historical final datasets were not read or changed; no failed candidate was created.
+M4-03 remains unchecked; no stage/commit. M3-10 real VM remains deferred and unchecked, without a completion commit.

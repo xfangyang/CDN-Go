@@ -1395,6 +1395,289 @@ export type cdnservicev1_ActivateMasterLicenseRequest = {
   activationCode: string | undefined;
 };
 
+export interface LineGroupService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListLineGroupsResponse>;
+  Get(
+    request: cdnservicev1_GetLineGroupRequest,
+  ): Promise<cdnservicev1_LineGroup>;
+  Create(
+    request: cdnservicev1_CreateLineGroupRequest,
+  ): Promise<cdnservicev1_LineGroup>;
+  Update(
+    request: cdnservicev1_UpdateLineGroupRequest,
+  ): Promise<cdnservicev1_LineGroup>;
+  Delete(
+    request: cdnservicev1_DeleteLineGroupRequest,
+  ): Promise<wellKnownEmpty>;
+  Configuration(
+    request: cdnservicev1_GetLineGroupRequest,
+  ): Promise<cdnservicev1_LineConfiguration>;
+  SaveMembers(
+    request: cdnservicev1_SaveLineMembersRequest,
+  ): Promise<cdnservicev1_LineConfiguration>;
+}
+
+export function createLineGroupServiceClient(
+  transport: ClientTransport,
+): LineGroupService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/line-groups`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'LineGroupService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListLineGroupsResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/line-groups/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'LineGroupService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_LineGroup>;
+    },
+    Create(request) {
+      const path = `/api/admin/v1/line-groups`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'LineGroupService',
+        method: 'Create',
+      }) as Promise<cdnservicev1_LineGroup>;
+    },
+    Update(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/line-groups/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'LineGroupService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_LineGroup>;
+    },
+    Delete(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/line-groups/${request.id}`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.revision) {
+        queryParams.push(
+          `revision=${encodeURIComponent(request.revision.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'DELETE', body, {
+        service: 'LineGroupService',
+        method: 'Delete',
+      }) as Promise<wellKnownEmpty>;
+    },
+    Configuration(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/line-groups/${request.id}/configuration`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'LineGroupService',
+        method: 'Configuration',
+      }) as Promise<cdnservicev1_LineConfiguration>;
+    },
+    SaveMembers(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/line-groups/${request.id}/members`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'LineGroupService',
+        method: 'SaveMembers',
+      }) as Promise<cdnservicev1_LineConfiguration>;
+    },
+  };
+}
+export type cdnservicev1_ListLineGroupsResponse = {
+  items: cdnservicev1_LineGroup[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_LineGroup = {
+  areaId?: string;
+  createdAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  l2ConfigId?: string;
+  memberStats: cdnservicev1_LineMemberStats[] | undefined;
+  name?: string;
+  remark?: string;
+  resolveLabel?: string;
+  revision: string | undefined;
+  rootDomainCount: string | undefined;
+  sort?: number;
+  updatedAt: undefined | wellKnownTimestamp;
+  validationStatus: cdnservicev1_LineValidationStatus | undefined;
+};
+
+export type cdnservicev1_LineMemberStats = {
+  backup: string | undefined;
+  dnsLine: string | undefined;
+  primary: string | undefined;
+};
+
+export type cdnservicev1_LineValidationStatus =
+  | 'LINE_VALIDATION_STATUS_PENDING_ROOT'
+  | 'LINE_VALIDATION_STATUS_REJECTED'
+  | 'LINE_VALIDATION_STATUS_UNSPECIFIED'
+  | 'LINE_VALIDATION_STATUS_VERIFIED';
+export type cdnservicev1_GetLineGroupRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_CreateLineGroupRequest = {
+  data: cdnservicev1_LineGroup | undefined;
+};
+
+export type cdnservicev1_UpdateLineGroupRequest = {
+  data: cdnservicev1_LineGroup | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+export type cdnservicev1_DeleteLineGroupRequest = {
+  id: string | undefined;
+  revision: string | undefined;
+};
+
+export type cdnservicev1_LineConfiguration = {
+  candidates: cdnservicev1_LineCandidateIP[] | undefined;
+  group: cdnservicev1_LineGroup | undefined;
+  internalDnsLines: string[] | undefined;
+  members: cdnservicev1_LineMember[] | undefined;
+  targets: cdnservicev1_LineTargetCapability[] | undefined;
+};
+
+export type cdnservicev1_LineMember = {
+  available: boolean | undefined;
+  configuration: cdnservicev1_LineMemberInput | undefined;
+  frozen: boolean | undefined;
+  id: string | undefined;
+  ip: string | undefined;
+  revision: string | undefined;
+};
+
+// The full membership set is replaced atomically under the group revision.
+// Addresses, availability, IDs and revisions are resolved by the server.
+export type cdnservicev1_LineMemberInput = {
+  backupDefault?: boolean;
+  dnsLine: string | undefined;
+  enabled?: boolean;
+  nodeId: string | undefined;
+  nodeIpId: string | undefined;
+  role?: cdnservicev1_LineMemberRole;
+  weight?: number;
+};
+
+export type cdnservicev1_LineMemberRole =
+  | 'LINE_MEMBER_ROLE_BACKUP'
+  | 'LINE_MEMBER_ROLE_PRIMARY'
+  | 'LINE_MEMBER_ROLE_UNSPECIFIED';
+export type cdnservicev1_LineCandidateIP = {
+  available: boolean | undefined;
+  frozen: boolean | undefined;
+  ip: string | undefined;
+  nodeId: string | undefined;
+  nodeIpId: string | undefined;
+  nodeName: string | undefined;
+};
+
+export type cdnservicev1_LineTargetCapability = {
+  dnsLines: string[] | undefined;
+  domain: string | undefined;
+  provider: string | undefined;
+  rootDomainId: string | undefined;
+  weights: boolean | undefined;
+};
+
+export type cdnservicev1_SaveLineMembersRequest = {
+  id: string | undefined;
+  members: cdnservicev1_LineMemberInput[] | undefined;
+  revision: string | undefined;
+};
+
 export interface CustomerMessageService {
   List(
     request: pagination_PagingRequest,
@@ -3100,6 +3383,7 @@ export class ApiClient {
   private _dNSAccountService?: DNSAccountService;
   private _dNSRecordService?: DNSRecordService;
   private _installTokenService?: InstallTokenService;
+  private _lineGroupService?: LineGroupService;
   private _masterLicenseService?: MasterLicenseService;
   private _nodeMonitorService?: NodeMonitorService;
   private _nodeService?: NodeService;
@@ -3157,6 +3441,10 @@ export class ApiClient {
 
   get installTokenService(): InstallTokenService {
     return this._installTokenService ??= createInstallTokenServiceClient(this._transport);
+  }
+
+  get lineGroupService(): LineGroupService {
+    return this._lineGroupService ??= createLineGroupServiceClient(this._transport);
   }
 
   get masterLicenseService(): MasterLicenseService {

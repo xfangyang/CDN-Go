@@ -1,0 +1,115 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+
+service LineGroupService {
+  rpc List(pagination.PagingRequest) returns (ListLineGroupsResponse) {}
+  rpc Get(GetLineGroupRequest) returns (LineGroup) {}
+  rpc Create(CreateLineGroupRequest) returns (LineGroup) {}
+  rpc Update(UpdateLineGroupRequest) returns (LineGroup) {}
+  rpc Delete(DeleteLineGroupRequest) returns (google.protobuf.Empty) {}
+  rpc Configuration(GetLineGroupRequest) returns (LineConfiguration) {}
+  rpc SaveMembers(SaveLineMembersRequest) returns (LineConfiguration) {}
+}
+
+enum LineMemberRole {
+  LINE_MEMBER_ROLE_UNSPECIFIED = 0;
+  LINE_MEMBER_ROLE_PRIMARY = 1;
+  LINE_MEMBER_ROLE_BACKUP = 2;
+}
+enum LineValidationStatus {
+  LINE_VALIDATION_STATUS_UNSPECIFIED = 0;
+  LINE_VALIDATION_STATUS_PENDING_ROOT = 1;
+  LINE_VALIDATION_STATUS_VERIFIED = 2;
+  LINE_VALIDATION_STATUS_REJECTED = 3;
+}
+message LineMemberStats {
+  string dns_line = 1 [json_name = "dnsLine"];
+  uint64 primary = 2;
+  uint64 backup = 3;
+}
+message LineGroup {
+  uint64 id = 1;
+  optional string name = 2;
+  optional uint64 area_id = 3 [json_name = "areaId"];
+  optional string resolve_label = 4 [json_name = "resolveLabel"];
+  optional uint64 l2_config_id = 5 [json_name = "l2ConfigId"];
+  optional uint32 sort = 6;
+  optional string remark = 7;
+  uint64 revision = 8;
+  repeated LineMemberStats member_stats = 9 [json_name = "memberStats"];
+  LineValidationStatus validation_status = 10 [json_name = "validationStatus"];
+  uint64 root_domain_count = 11 [json_name = "rootDomainCount"];
+  google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
+  google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+message ListLineGroupsResponse {
+  repeated LineGroup items = 1;
+  uint64 total = 2;
+}
+message GetLineGroupRequest {
+  uint64 id = 1;
+}
+message CreateLineGroupRequest {
+  LineGroup data = 1;
+}
+message UpdateLineGroupRequest {
+  uint64 id = 1;
+  LineGroup data = 2;
+  google.protobuf.FieldMask update_mask = 3 [json_name = "updateMask"];
+  uint64 revision = 4;
+}
+message DeleteLineGroupRequest {
+  uint64 id = 1;
+  uint64 revision = 2;
+}
+// The full membership set is replaced atomically under the group revision.
+// Addresses, availability, IDs and revisions are resolved by the server.
+message LineMemberInput {
+  uint64 node_id = 1 [json_name = "nodeId"];
+  uint64 node_ip_id = 2 [json_name = "nodeIpId"];
+  string dns_line = 3 [json_name = "dnsLine"];
+  optional LineMemberRole role = 4;
+  optional bool backup_default = 5 [json_name = "backupDefault"];
+  optional uint32 weight = 6;
+  optional bool enabled = 7;
+}
+message LineMember {
+  uint64 id = 1;
+  LineMemberInput configuration = 2;
+  string ip = 3;
+  bool available = 4;
+  uint64 revision = 5;
+  bool frozen = 6;
+}
+message LineCandidateIP {
+  uint64 node_id = 1 [json_name = "nodeId"];
+  uint64 node_ip_id = 2 [json_name = "nodeIpId"];
+  string ip = 3;
+  string node_name = 4 [json_name = "nodeName"];
+  bool available = 5;
+  bool frozen = 6;
+}
+message LineTargetCapability {
+  uint64 root_domain_id = 1 [json_name = "rootDomainId"];
+  string domain = 2;
+  string provider = 3;
+  repeated string dns_lines = 4 [json_name = "dnsLines"];
+  bool weights = 5;
+}
+message LineConfiguration {
+  LineGroup group = 1;
+  repeated LineMember members = 2;
+  repeated LineCandidateIP candidates = 3;
+  repeated string internal_dns_lines = 4 [json_name = "internalDnsLines"];
+  repeated LineTargetCapability targets = 5;
+}
+message SaveLineMembersRequest {
+  uint64 id = 1;
+  uint64 revision = 2;
+  repeated LineMemberInput members = 3;
+}

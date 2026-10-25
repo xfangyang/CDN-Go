@@ -12,7 +12,10 @@ var dnsProviderBuilder = dnsprovider.New
 func configuredDNS(nodes *data.NodeRepo, system *data.SystemRepo, secrets biz.SecretStore) (*data.DNSRepo, *data.DNSNodeReferences) {
 	repo := data.NewDNSRepo(nodes, system, secrets)
 	repo.BuildProvider = dnsProviderBuilder
-	refs := &data.DNSNodeReferences{DNS: repo}
+	lines := data.NewLineGroupRepo(repo)
+	repo.References = append(repo.References, lines)
+	repo.LineGuard = lines.GuardTask
+	refs := &data.DNSNodeReferences{DNS: repo, Lines: lines}
 	nodes.References = append(nodes.References, refs)
 	return repo, refs
 }

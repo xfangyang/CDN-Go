@@ -182,6 +182,11 @@ func (r *DNSRepo) guardDNSJob(ctx context.Context, c *ent.Client, job *biz.TaskJ
 	if a.Provider != t.ProviderSnapshot || root.DNSAccountID != a.ID || root.Domain != t.ZoneNameSnapshot || root.ZoneID != t.ZoneIDSnapshot || s.Fqdn != t.Fqdn || s.ZoneID != t.ZoneIDSnapshot || s.Provider != t.ProviderSnapshot || s.DNSAccountID != a.ID {
 		return nil, nil, time.Time{}, biz.DNSError("TARGET_CHANGED")
 	}
+	if r.LineGuard != nil {
+		if e = r.LineGuard(ctx, c, t); e != nil {
+			return nil, nil, time.Time{}, e
+		}
+	}
 	return s, a, *o.LeaseUntil, nil
 }
 
@@ -277,6 +282,12 @@ func (r *DNSRepo) Execute(ctx context.Context, job *biz.TaskJob) error {
 		}
 		if s.IntentGeneration != 0 || s.ReadbackGeneration == s.DesiredGeneration {
 			return nil
+		}
+		// No ID and no unresolved intent proves this system never created an object,
+		// or already confirmed its deletion. Superseding an unexecuted creation must
+		// not issue a DELETE against an unknown/foreign object. / M4-03。
+		if t.Operation == dnsrecordtask.OperationDELETE && s.ProviderRecordID == "" {
+			return tx.DNSRecordState.UpdateOne(s).SetWrittenGeneration(t.Generation).SetReadbackGeneration(t.Generation).SetLastError("").SetNodeIds(t.NodeIds).SetNodeIPIds(t.NodeIPIds).Exec(ctx)
 		}
 		root, e := dnsRootRow(ctx, tx.Client(), t.RootDomainIDSnapshot)
 		if e != nil {

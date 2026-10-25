@@ -1,0 +1,31 @@
+syntax = "proto3";
+package cdn.admin.service.v1;
+
+import "cdn/service/v1/line_group.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "pagination/v1/pagination.proto";
+
+service LineGroupService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListLineGroupsResponse) {
+    option (google.api.http) = {get: "/api/admin/v1/line-groups"};
+  }
+  rpc Get(cdn.service.v1.GetLineGroupRequest) returns (cdn.service.v1.LineGroup) {
+    option (google.api.http) = {get: "/api/admin/v1/line-groups/{id}"};
+  }
+  rpc Create(cdn.service.v1.CreateLineGroupRequest) returns (cdn.service.v1.LineGroup) {
+    option (google.api.http) = {post: "/api/admin/v1/line-groups" body: "*"};
+  }
+  rpc Update(cdn.service.v1.UpdateLineGroupRequest) returns (cdn.service.v1.LineGroup) {
+    option (google.api.http) = {put: "/api/admin/v1/line-groups/{id}" body: "*"};
+  }
+  rpc Delete(cdn.service.v1.DeleteLineGroupRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {delete: "/api/admin/v1/line-groups/{id}"};
+  }
+  rpc Configuration(cdn.service.v1.GetLineGroupRequest) returns (cdn.service.v1.LineConfiguration) {
+    option (google.api.http) = {get: "/api/admin/v1/line-groups/{id}/configuration"};
+  }
+  rpc SaveMembers(cdn.service.v1.SaveLineMembersRequest) returns (cdn.service.v1.LineConfiguration) {
+    option (google.api.http) = {put: "/api/admin/v1/line-groups/{id}/members" body: "*"};
+  }
+}

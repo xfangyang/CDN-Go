@@ -72,6 +72,10 @@ type Tx struct {
 	LicenseEvent *LicenseEventClient
 	// LicenseRuntime is the client for interacting with the LicenseRuntime builders.
 	LicenseRuntime *LicenseRuntimeClient
+	// LineGroup is the client for interacting with the LineGroup builders.
+	LineGroup *LineGroupClient
+	// LineMember is the client for interacting with the LineMember builders.
+	LineMember *LineMemberClient
 	// LoginAuditLog is the client for interacting with the LoginAuditLog builders.
 	LoginAuditLog *LoginAuditLogClient
 	// LoginPolicy is the client for interacting with the LoginPolicy builders.
@@ -342,6 +346,8 @@ func (tx *Tx) init() {
 	tx.Language = NewLanguageClient(tx.config)
 	tx.LicenseEvent = NewLicenseEventClient(tx.config)
 	tx.LicenseRuntime = NewLicenseRuntimeClient(tx.config)
+	tx.LineGroup = NewLineGroupClient(tx.config)
+	tx.LineMember = NewLineMemberClient(tx.config)
 	tx.LoginAuditLog = NewLoginAuditLogClient(tx.config)
 	tx.LoginPolicy = NewLoginPolicyClient(tx.config)
 	tx.Membership = NewMembershipClient(tx.config)

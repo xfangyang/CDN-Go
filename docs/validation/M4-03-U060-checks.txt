@@ -1,0 +1,39 @@
+M4-03 / U-059 synchronization and U-060 pause (2026-10-25)
+Baseline: b5cc1fb (M4-02 reviewed and accepted), preserving pre-existing M3-10 worktree changes.
+Scope: approved U-059 specification synchronization, read-only capability/intent inspection and documentation checks.
+
+Changes:
+U-059 scheme 1 is confirmed in UNKNOWN and synchronized into master section 9.3, the decision index and M4 plan.
+Enabled backup-default members of the same concrete IP must have identical weights, regardless of temporary health/pause state.
+Conflicts reject the whole change before DNS effects; actual fallback emits the IP once without rewriting original memberships.
+U-058 remains confirmed: no-reference configuration is explicitly pending provider validation, with no DNS effects.
+
+Finding:
+U-060 records the undefined mapping from mandatory member weight 1..100 to providers with no A-record weight support.
+The existing Provider and DNSRepo reject every explicit weight for such providers, including 1.
+Do not silently omit configured weights or assume that equal values mean ordinary unweighted DNS.
+Proposed default-1 / unsupported-provider projection rules remain pending, not part of the effective specification.
+Implementation is paused as required by the owner and root AGENTS.md for ambiguous DNS write rules.
+
+Read-only commands/inspection (raw commands/families, repository root):
+git status --short
+rg --files -g AGENTS.md -g AGENTS.override.md
+sed / Python pathlib reads of required master/plan/progress/UNKNOWN and backend/Vben instructions.
+Read Provider/DNSRepo, node lifecycle/reference contracts and local provider capability documentation.
+rg targeted weight defaults/unsupported-weight rules in current specifications and old 05/06/07 behavior references.
+git rev-parse HEAD
+git diff --cached --name-only
+git ls-files --cached --others --exclude-standard -z
+Python stdlib SHA-256 comparison against dist/validation/M4-03/baseline.json.
+Python scoped local Markdown target/anchor and task/status checks.
+git diff --check
+
+Validation result: PASS; 28 scoped local references valid, HEAD unchanged, index empty, U-059 confirmed/synchronized and U-060 pending.
+Only the four shared documentation files changed among 5059 baseline files; other 5055 files unchanged. Three check records added across the M4-03 preflight and pauses.
+Task markers remain correct and git diff --check passed; no application validation claimed.
+Receipt/log: dist/validation/M4-03/U060-doc-checks.json and U060-doc-checks.log.
+
+No business code, proto, generated output, migration, dependency or test fixture changes.
+No application tests, database/service startup, real DNS, SSH/WSL/VM, make check or make check-full run.
+No new dataset. Historical final datasets were not read or changed; no failed candidate was created.
+M4-03 remains unchecked; no stage/commit. M3-10 real VM remains deferred and unchecked, without a completion commit.

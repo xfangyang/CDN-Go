@@ -11,7 +11,10 @@ import (
 
 // DNSNodeReferences understands the four real DNS tables. Membership and monitor
 // integration is added by M4-03/05; unknown populated tables still fail closed.
-type DNSNodeReferences struct{ DNS *DNSRepo }
+type DNSNodeReferences struct {
+	DNS   *DNSRepo
+	Lines *LineGroupRepo
+}
 
 func (r *DNSNodeReferences) unknown(ctx context.Context, c *ent.Client) error {
 	query := "SELECT name FROM sqlite_master WHERE type='table'"
@@ -28,6 +31,9 @@ func (r *DNSNodeReferences) unknown(ctx context.Context, c *ent.Client) error {
 		if e = rows.Scan(&name); e != nil {
 			_ = rows.Close()
 			return e
+		}
+		if r.Lines != nil && slices.Contains([]string{"cdn_line_group", "cdn_line_member"}, name) {
+			continue
 		}
 		if strings.HasPrefix(name, "cdn_line_") || strings.HasPrefix(name, "cdn_monitor_") || strings.HasPrefix(name, "cdn_dns_") && !slices.Contains([]string{"cdn_dns_account", "cdn_dns_record_state", "cdn_dns_record_task"}, name) {
 			tables = append(tables, name)
@@ -66,6 +72,9 @@ func (r *DNSNodeReferences) nodeUsed(ctx context.Context, c *ent.Client, nodeID,
 		return false, e
 	}
 	for _, s := range states {
+		if _, own := managedLineGroup(s.RecordKey); r.Lines != nil && own {
+			continue
+		}
 		active := s.ProviderRecordID != "" || s.IntentGeneration != 0 || s.ReadbackGeneration != s.DesiredGeneration
 		if active && (nodeID != 0 && slices.Contains(s.NodeIds, nodeID) || ipID != 0 && slices.Contains(s.NodeIPIds, ipID)) {
 			return true, nil
@@ -76,6 +85,15 @@ func (r *DNSNodeReferences) nodeUsed(ctx context.Context, c *ent.Client, nodeID,
 		return false, e
 	}
 	for _, t := range tasks {
+		if r.Lines != nil {
+			state, e := c.DNSRecordState.Get(ctx, t.StateID)
+			if e != nil {
+				return false, e
+			}
+			if _, own := managedLineGroup(state.RecordKey); own {
+				continue
+			}
+		}
 		if nodeID != 0 && slices.Contains(t.NodeIds, nodeID) || ipID != 0 && slices.Contains(t.NodeIPIds, ipID) {
 			return true, nil
 		}
@@ -83,6 +101,9 @@ func (r *DNSNodeReferences) nodeUsed(ctx context.Context, c *ent.Client, nodeID,
 	return false, r.unknown(ctx, c)
 }
 func (r *DNSNodeReferences) Capture(ctx context.Context, c *ent.Client, n *ent.Node, ips []*ent.NodeIP) ([]biz.NodeLifecycleMember, error) {
+	if r.Lines != nil {
+		return r.captureLineMembers(ctx, c, n, ips)
+	}
 	used, e := r.nodeUsed(ctx, c, n.ID, 0)
 	if e != nil {
 		return nil, e
@@ -101,7 +122,10 @@ func (r *DNSNodeReferences) Capture(ctx context.Context, c *ent.Client, n *ent.N
 	}
 	return []biz.NodeLifecycleMember{}, nil
 }
-func (r *DNSNodeReferences) ValidateReplacement(ctx context.Context, c *ent.Client, old, next *ent.Node, m []biz.NodeLifecycleMember, _ map[uint64]uint64) error {
+func (r *DNSNodeReferences) ValidateReplacement(ctx context.Context, c *ent.Client, old, next *ent.Node, m []biz.NodeLifecycleMember, mapping map[uint64]uint64) error {
+	if r.Lines != nil {
+		return r.validateLineReplacement(ctx, c, old, next, m, mapping)
+	}
 	if len(m) > 0 {
 		return biz.LifecycleError("ADAPTER_UNAVAILABLE")
 	}
@@ -117,6 +141,9 @@ func (r *DNSNodeReferences) ValidateReplacement(ctx context.Context, c *ent.Clie
 	return nil
 }
 func (r *DNSNodeReferences) RestoreMembers(ctx context.Context, c *ent.Client, id uint64, m []biz.NodeLifecycleMember) error {
+	if r.Lines != nil {
+		return r.restoreLineMembers(ctx, c, id, m)
+	}
 	if len(m) > 0 {
 		return biz.LifecycleError("ADAPTER_UNAVAILABLE")
 	}
@@ -129,7 +156,10 @@ func (r *DNSNodeReferences) RestoreMembers(ctx context.Context, c *ent.Client, i
 	}
 	return nil
 }
-func (r *DNSNodeReferences) TransferMembers(ctx context.Context, c *ent.Client, old, next uint64, m []biz.NodeLifecycleMember, _ map[uint64]uint64) error {
+func (r *DNSNodeReferences) TransferMembers(ctx context.Context, c *ent.Client, old, next uint64, m []biz.NodeLifecycleMember, mapping map[uint64]uint64) error {
+	if r.Lines != nil {
+		return r.transferLineMembers(ctx, c, old, next, m, mapping)
+	}
 	if e := r.RestoreMembers(ctx, c, old, m); e != nil {
 		return e
 	}
@@ -145,13 +175,22 @@ func (r *DNSNodeReferences) Withdraw(ctx context.Context, _ uint64, n *ent.Node,
 func (r *DNSNodeReferences) RestoreDNS(ctx context.Context, id uint64, n *ent.Node, ips []*ent.NodeIP, m []biz.NodeLifecycleMember) error {
 	return r.Withdraw(ctx, id, n, ips, m)
 }
-func (r *DNSNodeReferences) DeleteMonitorTargets(ctx context.Context, c *ent.Client, _ uint64) error {
+func (r *DNSNodeReferences) DeleteMonitorTargets(ctx context.Context, c *ent.Client, id uint64) error {
+	if r.Lines != nil {
+		return r.deleteLineMembers(ctx, c, id)
+	}
 	return r.unknown(ctx, c)
 }
-func (r *DNSNodeReferences) CheckAreaDeletion(ctx context.Context, c *ent.Client, _ uint64) error {
+func (r *DNSNodeReferences) CheckAreaDeletion(ctx context.Context, c *ent.Client, id uint64) error {
+	if r.Lines != nil {
+		return r.checkLineAreaDeletion(ctx, c, id)
+	}
 	return r.unknown(ctx, c)
 }
 func (r *DNSNodeReferences) CheckIPDeletion(ctx context.Context, c *ent.Client, ip *ent.NodeIP) error {
+	if r.Lines != nil {
+		return r.checkLineIPDeletion(ctx, c, ip)
+	}
 	used, e := r.nodeUsed(ctx, c, 0, ip.ID)
 	if e != nil {
 		return e

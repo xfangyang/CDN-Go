@@ -25,6 +25,7 @@ func MasterPermissionClasses() map[string]PermissionClass {
 		},
 		PermissionBusinessRead: {
 			"cdn:dns:view",
+			"cdn:line:view",
 			"cdn:area:view", "cdn:node:view", "cdn:config:view",
 			"cdn:task:view",
 			"cdn:announcement:view", "cdn:message:view", "cdn:notification:view",
@@ -34,6 +35,7 @@ func MasterPermissionClasses() map[string]PermissionClass {
 		},
 		PermissionBusinessWrite: {
 			"cdn:dns:manage",
+			"cdn:line:manage",
 			"cdn:area:manage", "cdn:node:manage", "cdn:node:install", "cdn:config:manage",
 			"cdn:task:cancel",
 			"cdn:announcement:manage",

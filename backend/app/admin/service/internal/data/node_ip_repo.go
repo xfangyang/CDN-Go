@@ -80,6 +80,7 @@ func (r *NodeRepo) UpdateIP(ctx context.Context, req *pb.UpdateNodeIPRequest) (r
 		if e != nil {
 			return e
 		}
+		previousEnabled := ip.Enabled
 		d := nodeIPDTO(ip)
 		mergeNodeFields(d, req.Data, fields)
 		if len(d.GetRemark()) > 2000 {
@@ -87,6 +88,19 @@ func (r *NodeRepo) UpdateIP(ctx context.Context, req *pb.UpdateNodeIPRequest) (r
 		}
 		if e = tx.NodeIP.UpdateOne(ip).SetEnabled(d.GetEnabled()).SetSort(d.GetSort()).SetRemark(d.GetRemark()).AddRevision(1).Exec(ctx); e != nil {
 			return e
+		}
+		if previousEnabled != d.GetEnabled() {
+			changed, e := tx.NodeIP.Get(ctx, ip.ID)
+			if e != nil {
+				return e
+			}
+			for _, refs := range r.References {
+				if project, ok := refs.(NodeIPReferenceChanges); ok {
+					if e = project.NodeIPChangedTx(ctx, tx, changed); e != nil {
+						return e
+					}
+				}
+			}
 		}
 		n, e = tx.Node.UpdateOne(n).AddRevision(1).Save(ctx)
 		if e != nil {

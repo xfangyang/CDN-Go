@@ -1268,6 +1268,93 @@ var (
 		Columns:    CdnLicenseRuntimeColumns,
 		PrimaryKey: []*schema.Column{CdnLicenseRuntimeColumns[0]},
 	}
+	// CdnLineGroupColumns holds the columns for the "cdn_line_group" table.
+	CdnLineGroupColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "name", Type: field.TypeString, Size: 128},
+		{Name: "resolve_label", Type: field.TypeString, Unique: true, Size: 63},
+		{Name: "l2_config_id", Type: field.TypeUint64, Default: 0},
+		{Name: "sort", Type: field.TypeUint32, Default: 0},
+		{Name: "remark", Type: field.TypeString, Default: ""},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+		{Name: "area_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+	}
+	// CdnLineGroupTable holds the schema information for the "cdn_line_group" table.
+	CdnLineGroupTable = &schema.Table{
+		Name:       "cdn_line_group",
+		Columns:    CdnLineGroupColumns,
+		PrimaryKey: []*schema.Column{CdnLineGroupColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cdn_line_group_cdn_area_area",
+				Columns:    []*schema.Column{CdnLineGroupColumns[9]},
+				RefColumns: []*schema.Column{CdnAreaColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "linegroup_area_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnLineGroupColumns[9]},
+			},
+		},
+	}
+	// CdnLineMemberColumns holds the columns for the "cdn_line_member" table.
+	CdnLineMemberColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "node_ip_id", Type: field.TypeUint64, Default: 0},
+		{Name: "ip_snapshot", Type: field.TypeString, Size: 15},
+		{Name: "dns_line", Type: field.TypeString, Size: 64},
+		{Name: "role", Type: field.TypeEnum, Enums: []string{"PRIMARY", "BACKUP"}, Default: "PRIMARY"},
+		{Name: "backup_default", Type: field.TypeBool, Default: false},
+		{Name: "weight", Type: field.TypeUint32, Default: 1},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+		{Name: "line_group_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "node_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+	}
+	// CdnLineMemberTable holds the schema information for the "cdn_line_member" table.
+	CdnLineMemberTable = &schema.Table{
+		Name:       "cdn_line_member",
+		Columns:    CdnLineMemberColumns,
+		PrimaryKey: []*schema.Column{CdnLineMemberColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cdn_line_member_cdn_line_group_group",
+				Columns:    []*schema.Column{CdnLineMemberColumns[11]},
+				RefColumns: []*schema.Column{CdnLineGroupColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "cdn_line_member_cdn_node_node",
+				Columns:    []*schema.Column{CdnLineMemberColumns[12]},
+				RefColumns: []*schema.Column{CdnNodeColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "linemember_line_group_id_dns_line_node_id_node_ip_id",
+				Unique:  true,
+				Columns: []*schema.Column{CdnLineMemberColumns[11], CdnLineMemberColumns[5], CdnLineMemberColumns[12], CdnLineMemberColumns[3]},
+			},
+			{
+				Name:    "linemember_node_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnLineMemberColumns[12]},
+			},
+			{
+				Name:    "linemember_node_ip_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnLineMemberColumns[3]},
+			},
+		},
+	}
 	// SysLoginAuditLogsColumns holds the columns for the "sys_login_audit_logs" table.
 	SysLoginAuditLogsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
@@ -4315,6 +4402,8 @@ var (
 		SysLanguagesTable,
 		CdnLicenseEventTable,
 		CdnLicenseRuntimeTable,
+		CdnLineGroupTable,
+		CdnLineMemberTable,
 		SysLoginAuditLogsTable,
 		SysLoginPoliciesTable,
 		SysMembershipsTable,
@@ -4522,6 +4611,22 @@ func init() {
 	CdnLicenseRuntimeTable.Annotation.Checks = map[string]string{
 		"cdn_license_runtime_revision_positive": "revision > 0",
 		"cdn_license_runtime_singleton":         "id = 1",
+	}
+	CdnLineGroupTable.ForeignKeys[0].RefTable = CdnAreaTable
+	CdnLineGroupTable.Annotation = &entsql.Annotation{
+		Table: "cdn_line_group",
+	}
+	CdnLineGroupTable.Annotation.Checks = map[string]string{
+		"cdn_line_group_revision_positive": "revision > 0",
+	}
+	CdnLineMemberTable.ForeignKeys[0].RefTable = CdnLineGroupTable
+	CdnLineMemberTable.ForeignKeys[1].RefTable = CdnNodeTable
+	CdnLineMemberTable.Annotation = &entsql.Annotation{
+		Table: "cdn_line_member",
+	}
+	CdnLineMemberTable.Annotation.Checks = map[string]string{
+		"cdn_line_member_revision_positive": "revision > 0",
+		"cdn_line_member_weight_range":      "weight >= 1 AND weight <= 100",
 	}
 	SysLoginAuditLogsTable.Annotation = &entsql.Annotation{
 		Table:     "sys_login_audit_logs",

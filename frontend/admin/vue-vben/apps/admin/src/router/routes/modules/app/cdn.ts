@@ -18,6 +18,7 @@ const routes: RouteRecordRaw[] = [
         'cdn:customer:view',
         'cdn:area:view',
         'cdn:dns:view',
+        'cdn:line:view',
         'cdn:node:view',
         'cdn:user-group:view',
         'cdn:settings:manage',
@@ -30,6 +31,16 @@ const routes: RouteRecordRaw[] = [
       ],
     },
     children: [
+      {
+        path: 'line-groups',
+        name: 'CdnLineGroups',
+        component: () => import('#/views/app/cdn/line-group/index.vue'),
+        meta: {
+          title: $t('lines.title'),
+          icon: 'lucide:network',
+          authority: ['cdn:line:view'],
+        },
+      },
       {
         path: 'dns/accounts',
         name: 'CdnDNSAccounts',

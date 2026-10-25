@@ -88,3 +88,5 @@ export * from './user';
 export * from './user-profile';
 
 export * from './dns';
+
+export * from './line-group';
