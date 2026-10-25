@@ -86,3 +86,5 @@ export * from './user';
 
 // 用户个人资料
 export * from './user-profile';
+
+export * from './dns';

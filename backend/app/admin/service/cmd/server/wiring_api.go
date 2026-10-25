@@ -228,6 +228,10 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	installService := service.NewInstallTokenService(installRepo, &biz.InstallTokenUsecase{Repository: installRepo, Catalog: nodeCatalog, License: licenseRepo, TTL: installTTL, Now: nodeRepo.Now})
 
 	systemRepo := data.NewSystemRepo(customerRepo)
+	dnsRepo, dnsReferences := configuredDNS(nodeRepo, systemRepo, infra.secrets)
+	dnsAccounts := service.NewDNSAccountService(dnsRepo)
+	rootDomains := service.NewRootDomainService(dnsRepo)
+	dnsRecords := service.NewDNSRecordService(dnsRepo)
 	nodeConfigs, err := configuredNodeConfigRepo(nodeRepo, systemRepo)
 	if err != nil {
 		rollback()
@@ -246,6 +250,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	nodeMonitorService := &service.NodeMonitorService{Repo: nodeMonitorRepo}
 	nodeKeys := data.NewNodeESKeyRepo(nodeRepo, infra.secrets, esClient)
 	nodeService.Lifecycle = data.NewNodeLifecycleRepo(nodeRepo, nodeConfigs, systemRepo, nodeKeys)
+	nodeService.Lifecycle.References = dnsReferences
 	nodeService.Firewall = data.NewNodeESFirewallRepo(nodeRepo, systemRepo, esfirewall.FromEnvironment())
 	nodeService.Lifecycle.Firewall = nodeService.Firewall
 	scopedSettingService := &service.ScopedSettingService{Repository: nodeRepo}
@@ -362,7 +367,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		notificationRuleService,
 		accessKeyService,
 		configService,
-		server.AccountServices{AdminPortal: service.NewCdnAdminPortalService(userRepo, roleRepo, portalRepo), UserPortal: service.NewUserPortalService(userRepo, roleRepo, portalRepo), License: service.NewMasterLicenseService(licenseUsecase), UserLicense: service.NewUserLicenseModeService(licenseRepo), Initial: initialPasswordService, Authentication: userAuthService, Account: userAccountService, Customers: customerService, Groups: groupService, Areas: areaService, Nodes: nodeService, NodeMonitor: nodeMonitorService, ConfigPublication: configPublishService, ScopedSettings: scopedSettingService, NodeUpgrades: nodeUpgradeService, InstallTokens: installService, Settings: settingService, Registration: registrationService, System: systemServices},
+		server.AccountServices{AdminPortal: service.NewCdnAdminPortalService(userRepo, roleRepo, portalRepo), UserPortal: service.NewUserPortalService(userRepo, roleRepo, portalRepo), License: service.NewMasterLicenseService(licenseUsecase), UserLicense: service.NewUserLicenseModeService(licenseRepo), Initial: initialPasswordService, Authentication: userAuthService, Account: userAccountService, Customers: customerService, Groups: groupService, DNSAccounts: dnsAccounts, RootDomains: rootDomains, DNSRecords: dnsRecords, Areas: areaService, Nodes: nodeService, NodeMonitor: nodeMonitorService, ConfigPublication: configPublishService, ScopedSettings: scopedSettingService, NodeUpgrades: nodeUpgradeService, InstallTokens: installService, Settings: settingService, Registration: registrationService, System: systemServices},
 	)
 	if err != nil {
 		rollback()
@@ -423,6 +428,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		return nil, nil, err
 	}
 	service.ApplyLicenseGuard(licenseRepo,
+		dnsAccounts, rootDomains, dnsRecords,
 		notificationService,
 		customerService,
 		groupService,

@@ -42,6 +42,15 @@ type ConfigState func(*sql.Selector)
 // CustomerProfile is the predicate function for customerprofile builders.
 type CustomerProfile func(*sql.Selector)
 
+// DNSAccount is the predicate function for dnsaccount builders.
+type DNSAccount func(*sql.Selector)
+
+// DNSRecordState is the predicate function for dnsrecordstate builders.
+type DNSRecordState func(*sql.Selector)
+
+// DNSRecordTask is the predicate function for dnsrecordtask builders.
+type DNSRecordTask func(*sql.Selector)
+
 // DataAccessAuditLog is the predicate function for dataaccessauditlog builders.
 type DataAccessAuditLog func(*sql.Selector)
 
@@ -200,6 +209,9 @@ type RoleOrgUnit func(*sql.Selector)
 
 // RolePermission is the predicate function for rolepermission builders.
 type RolePermission func(*sql.Selector)
+
+// RootDomain is the predicate function for rootdomain builders.
+type RootDomain func(*sql.Selector)
 
 // ScopedSetting is the predicate function for scopedsetting builders.
 type ScopedSetting func(*sql.Selector)

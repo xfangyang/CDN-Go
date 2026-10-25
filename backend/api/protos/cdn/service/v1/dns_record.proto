@@ -1,0 +1,62 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+service DNSRecordService {
+  rpc List(pagination.PagingRequest) returns (ListDNSRecordsResponse) {}
+  rpc Get(GetDNSRecordRequest) returns (DNSRecordState) {}
+  rpc PreviewOwnership(PreviewDNSOwnershipRequest) returns (DNSOwnershipPreview) {}
+  rpc ConfirmOwnership(ConfirmDNSOwnershipRequest) returns (DNSRecordState) {}
+}
+// Each state is one explicitly managed native object, not an arbitrary-name write API.
+message DNSRecordState {
+  uint64 id = 1;
+  uint64 root_domain_id = 2 [json_name = "rootDomainId"];
+  uint64 dns_account_id = 3 [json_name = "dnsAccountId"];
+  string provider = 4;
+  string zone_id = 5 [json_name = "zoneId"];
+  string fqdn = 6;
+  string kind = 7;
+  string operation = 8;
+  uint64 desired_generation = 9 [json_name = "desiredGeneration"];
+  uint64 written_generation = 10 [json_name = "writtenGeneration"];
+  uint64 readback_generation = 11 [json_name = "readbackGeneration"];
+  string provider_record_id = 12 [json_name = "providerRecordId"];
+  string last_error = 13 [json_name = "lastError"];
+  uint64 task_id = 14 [json_name = "taskId"];
+  string task_status = 15 [json_name = "taskStatus"];
+  uint64 intent_generation = 16 [json_name = "intentGeneration"];
+  string intent_operation = 17 [json_name = "intentOperation"];
+  google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+message ListDNSRecordsResponse {
+  repeated DNSRecordState items = 1;
+  uint64 total = 2;
+}
+message GetDNSRecordRequest {
+  uint64 id = 1;
+}
+
+message PreviewDNSOwnershipRequest {
+  uint64 id = 1;
+  string provider_record_id = 2 [json_name = "providerRecordId"];
+}
+message DNSOwnershipPreview {
+  uint64 id = 1;
+  uint64 expected_generation = 2 [json_name = "expectedGeneration"];
+  uint64 intent_generation = 3 [json_name = "intentGeneration"];
+  string provider_record_id = 4 [json_name = "providerRecordId"];
+  string object_json = 5 [json_name = "objectJson"];
+  string object_digest = 6 [json_name = "objectDigest"];
+  string desired_json = 7 [json_name = "desiredJson"];
+  string intent_json = 8 [json_name = "intentJson"];
+}
+message ConfirmDNSOwnershipRequest {
+  uint64 id = 1;
+  uint64 expected_generation = 2 [json_name = "expectedGeneration"];
+  uint64 intent_generation = 3 [json_name = "intentGeneration"];
+  string provider_record_id = 4 [json_name = "providerRecordId"];
+  string object_digest = 5 [json_name = "objectDigest"];
+  bool confirmed = 6;
+}

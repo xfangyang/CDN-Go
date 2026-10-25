@@ -1,0 +1,49 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+import "redact/v1/redact.proto";
+service DNSAccountService {
+  rpc List(pagination.PagingRequest) returns (ListDNSAccountsResponse) {}
+  rpc Get(GetDNSAccountRequest) returns (DNSAccount) {}
+  rpc Create(CreateDNSAccountRequest) returns (DNSAccount) {}
+  rpc Update(UpdateDNSAccountRequest) returns (DNSAccount) {}
+  rpc Delete(GetDNSAccountRequest) returns (google.protobuf.Empty) {}
+  rpc TestConnection(GetDNSAccountRequest) returns (google.protobuf.Empty) {}
+}
+message DNSAccount {
+  uint64 id = 1;
+  optional string name = 2;
+  optional string provider = 3;
+  optional string credentials_json = 4 [
+    json_name = "credentialsJson",
+    (redact.value).string = ""
+  ];
+  optional uint32 ttl = 5;
+  optional bool enabled = 6;
+  optional string remark = 7;
+  bool credentials_set = 8 [json_name = "credentialsSet"];
+  map<string, string> credentials_last_four = 9 [json_name = "credentialsLastFour"];
+  uint64 revision = 10;
+  google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
+  google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+message ListDNSAccountsResponse {
+  repeated DNSAccount items = 1;
+  uint64 total = 2;
+}
+message GetDNSAccountRequest {
+  uint64 id = 1;
+}
+message CreateDNSAccountRequest {
+  DNSAccount data = 1;
+}
+message UpdateDNSAccountRequest {
+  uint64 id = 1;
+  DNSAccount data = 2;
+  google.protobuf.FieldMask update_mask = 3 [json_name = "updateMask"];
+  uint64 revision = 4;
+}

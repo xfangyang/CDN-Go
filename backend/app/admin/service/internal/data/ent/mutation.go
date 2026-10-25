@@ -23,6 +23,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/dictentry"
 	"cdn-go/app/admin/service/internal/data/ent/dictentryi18n"
 	"cdn-go/app/admin/service/internal/data/ent/dicttype"
+	"cdn-go/app/admin/service/internal/data/ent/dnsaccount"
+	"cdn-go/app/admin/service/internal/data/ent/dnsrecordstate"
+	"cdn-go/app/admin/service/internal/data/ent/dnsrecordtask"
 	"cdn-go/app/admin/service/internal/data/ent/emailverification"
 	"cdn-go/app/admin/service/internal/data/ent/file"
 	"cdn-go/app/admin/service/internal/data/ent/idempotencyrecord"
@@ -73,6 +76,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/rolemetadata"
 	"cdn-go/app/admin/service/internal/data/ent/roleorgunit"
 	"cdn-go/app/admin/service/internal/data/ent/rolepermission"
+	"cdn-go/app/admin/service/internal/data/ent/rootdomain"
 	"cdn-go/app/admin/service/internal/data/ent/scopedsetting"
 	"cdn-go/app/admin/service/internal/data/ent/secretrotation"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
@@ -121,6 +125,9 @@ const (
 	TypeConfigBlob               = "ConfigBlob"
 	TypeConfigState              = "ConfigState"
 	TypeCustomerProfile          = "CustomerProfile"
+	TypeDNSAccount               = "DNSAccount"
+	TypeDNSRecordState           = "DNSRecordState"
+	TypeDNSRecordTask            = "DNSRecordTask"
 	TypeDataAccessAuditLog       = "DataAccessAuditLog"
 	TypeDictEntry                = "DictEntry"
 	TypeDictEntryI18n            = "DictEntryI18n"
@@ -174,6 +181,7 @@ const (
 	TypeRoleMetadata             = "RoleMetadata"
 	TypeRoleOrgUnit              = "RoleOrgUnit"
 	TypeRolePermission           = "RolePermission"
+	TypeRootDomain               = "RootDomain"
 	TypeScopedSetting            = "ScopedSetting"
 	TypeSecretRotation           = "SecretRotation"
 	TypeSysConfig                = "SysConfig"
@@ -12506,6 +12514,4422 @@ func (m *CustomerProfileMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *CustomerProfileMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown CustomerProfile edge %s", name)
+}
+
+// DNSAccountMutation represents an operation that mutates the DNSAccount nodes in the graph.
+type DNSAccountMutation struct {
+	config
+	op                     Op
+	typ                    string
+	id                     *uint64
+	created_at             *time.Time
+	updated_at             *time.Time
+	name                   *string
+	provider               *string
+	credentials_ciphertext *string
+	ttl                    *uint32
+	addttl                 *int32
+	enabled                *bool
+	remark                 *string
+	revision               *uint64
+	addrevision            *int64
+	credential_revision    *uint64
+	addcredential_revision *int64
+	clearedFields          map[string]struct{}
+	done                   bool
+	oldValue               func(context.Context) (*DNSAccount, error)
+	predicates             []predicate.DNSAccount
+}
+
+var _ ent.Mutation = (*DNSAccountMutation)(nil)
+
+// dnsaccountOption allows management of the mutation configuration using functional options.
+type dnsaccountOption func(*DNSAccountMutation)
+
+// newDNSAccountMutation creates new mutation for the DNSAccount entity.
+func newDNSAccountMutation(c config, op Op, opts ...dnsaccountOption) *DNSAccountMutation {
+	m := &DNSAccountMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeDNSAccount,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withDNSAccountID sets the ID field of the mutation.
+func withDNSAccountID(id uint64) dnsaccountOption {
+	return func(m *DNSAccountMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *DNSAccount
+		)
+		m.oldValue = func(ctx context.Context) (*DNSAccount, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().DNSAccount.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withDNSAccount sets the old DNSAccount of the mutation.
+func withDNSAccount(node *DNSAccount) dnsaccountOption {
+	return func(m *DNSAccountMutation) {
+		m.oldValue = func(context.Context) (*DNSAccount, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m DNSAccountMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m DNSAccountMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of DNSAccount entities.
+func (m *DNSAccountMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *DNSAccountMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *DNSAccountMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().DNSAccount.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *DNSAccountMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *DNSAccountMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the DNSAccount entity.
+// If the DNSAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSAccountMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *DNSAccountMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *DNSAccountMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *DNSAccountMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the DNSAccount entity.
+// If the DNSAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSAccountMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *DNSAccountMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetName sets the "name" field.
+func (m *DNSAccountMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *DNSAccountMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the DNSAccount entity.
+// If the DNSAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSAccountMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *DNSAccountMutation) ResetName() {
+	m.name = nil
+}
+
+// SetProvider sets the "provider" field.
+func (m *DNSAccountMutation) SetProvider(s string) {
+	m.provider = &s
+}
+
+// Provider returns the value of the "provider" field in the mutation.
+func (m *DNSAccountMutation) Provider() (r string, exists bool) {
+	v := m.provider
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProvider returns the old "provider" field's value of the DNSAccount entity.
+// If the DNSAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSAccountMutation) OldProvider(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProvider is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProvider requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProvider: %w", err)
+	}
+	return oldValue.Provider, nil
+}
+
+// ResetProvider resets all changes to the "provider" field.
+func (m *DNSAccountMutation) ResetProvider() {
+	m.provider = nil
+}
+
+// SetCredentialsCiphertext sets the "credentials_ciphertext" field.
+func (m *DNSAccountMutation) SetCredentialsCiphertext(s string) {
+	m.credentials_ciphertext = &s
+}
+
+// CredentialsCiphertext returns the value of the "credentials_ciphertext" field in the mutation.
+func (m *DNSAccountMutation) CredentialsCiphertext() (r string, exists bool) {
+	v := m.credentials_ciphertext
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCredentialsCiphertext returns the old "credentials_ciphertext" field's value of the DNSAccount entity.
+// If the DNSAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSAccountMutation) OldCredentialsCiphertext(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCredentialsCiphertext is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCredentialsCiphertext requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCredentialsCiphertext: %w", err)
+	}
+	return oldValue.CredentialsCiphertext, nil
+}
+
+// ResetCredentialsCiphertext resets all changes to the "credentials_ciphertext" field.
+func (m *DNSAccountMutation) ResetCredentialsCiphertext() {
+	m.credentials_ciphertext = nil
+}
+
+// SetTTL sets the "ttl" field.
+func (m *DNSAccountMutation) SetTTL(u uint32) {
+	m.ttl = &u
+	m.addttl = nil
+}
+
+// TTL returns the value of the "ttl" field in the mutation.
+func (m *DNSAccountMutation) TTL() (r uint32, exists bool) {
+	v := m.ttl
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTTL returns the old "ttl" field's value of the DNSAccount entity.
+// If the DNSAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSAccountMutation) OldTTL(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTTL is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTTL requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTTL: %w", err)
+	}
+	return oldValue.TTL, nil
+}
+
+// AddTTL adds u to the "ttl" field.
+func (m *DNSAccountMutation) AddTTL(u int32) {
+	if m.addttl != nil {
+		*m.addttl += u
+	} else {
+		m.addttl = &u
+	}
+}
+
+// AddedTTL returns the value that was added to the "ttl" field in this mutation.
+func (m *DNSAccountMutation) AddedTTL() (r int32, exists bool) {
+	v := m.addttl
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTTL resets all changes to the "ttl" field.
+func (m *DNSAccountMutation) ResetTTL() {
+	m.ttl = nil
+	m.addttl = nil
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *DNSAccountMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *DNSAccountMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the DNSAccount entity.
+// If the DNSAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSAccountMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *DNSAccountMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// SetRemark sets the "remark" field.
+func (m *DNSAccountMutation) SetRemark(s string) {
+	m.remark = &s
+}
+
+// Remark returns the value of the "remark" field in the mutation.
+func (m *DNSAccountMutation) Remark() (r string, exists bool) {
+	v := m.remark
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRemark returns the old "remark" field's value of the DNSAccount entity.
+// If the DNSAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSAccountMutation) OldRemark(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRemark is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRemark requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemark: %w", err)
+	}
+	return oldValue.Remark, nil
+}
+
+// ResetRemark resets all changes to the "remark" field.
+func (m *DNSAccountMutation) ResetRemark() {
+	m.remark = nil
+}
+
+// SetRevision sets the "revision" field.
+func (m *DNSAccountMutation) SetRevision(u uint64) {
+	m.revision = &u
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *DNSAccountMutation) Revision() (r uint64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the DNSAccount entity.
+// If the DNSAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSAccountMutation) OldRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds u to the "revision" field.
+func (m *DNSAccountMutation) AddRevision(u int64) {
+	if m.addrevision != nil {
+		*m.addrevision += u
+	} else {
+		m.addrevision = &u
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *DNSAccountMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *DNSAccountMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// SetCredentialRevision sets the "credential_revision" field.
+func (m *DNSAccountMutation) SetCredentialRevision(u uint64) {
+	m.credential_revision = &u
+	m.addcredential_revision = nil
+}
+
+// CredentialRevision returns the value of the "credential_revision" field in the mutation.
+func (m *DNSAccountMutation) CredentialRevision() (r uint64, exists bool) {
+	v := m.credential_revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCredentialRevision returns the old "credential_revision" field's value of the DNSAccount entity.
+// If the DNSAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSAccountMutation) OldCredentialRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCredentialRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCredentialRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCredentialRevision: %w", err)
+	}
+	return oldValue.CredentialRevision, nil
+}
+
+// AddCredentialRevision adds u to the "credential_revision" field.
+func (m *DNSAccountMutation) AddCredentialRevision(u int64) {
+	if m.addcredential_revision != nil {
+		*m.addcredential_revision += u
+	} else {
+		m.addcredential_revision = &u
+	}
+}
+
+// AddedCredentialRevision returns the value that was added to the "credential_revision" field in this mutation.
+func (m *DNSAccountMutation) AddedCredentialRevision() (r int64, exists bool) {
+	v := m.addcredential_revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCredentialRevision resets all changes to the "credential_revision" field.
+func (m *DNSAccountMutation) ResetCredentialRevision() {
+	m.credential_revision = nil
+	m.addcredential_revision = nil
+}
+
+// Where appends a list predicates to the DNSAccountMutation builder.
+func (m *DNSAccountMutation) Where(ps ...predicate.DNSAccount) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the DNSAccountMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *DNSAccountMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.DNSAccount, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *DNSAccountMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *DNSAccountMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (DNSAccount).
+func (m *DNSAccountMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *DNSAccountMutation) Fields() []string {
+	fields := make([]string, 0, 10)
+	if m.created_at != nil {
+		fields = append(fields, dnsaccount.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, dnsaccount.FieldUpdatedAt)
+	}
+	if m.name != nil {
+		fields = append(fields, dnsaccount.FieldName)
+	}
+	if m.provider != nil {
+		fields = append(fields, dnsaccount.FieldProvider)
+	}
+	if m.credentials_ciphertext != nil {
+		fields = append(fields, dnsaccount.FieldCredentialsCiphertext)
+	}
+	if m.ttl != nil {
+		fields = append(fields, dnsaccount.FieldTTL)
+	}
+	if m.enabled != nil {
+		fields = append(fields, dnsaccount.FieldEnabled)
+	}
+	if m.remark != nil {
+		fields = append(fields, dnsaccount.FieldRemark)
+	}
+	if m.revision != nil {
+		fields = append(fields, dnsaccount.FieldRevision)
+	}
+	if m.credential_revision != nil {
+		fields = append(fields, dnsaccount.FieldCredentialRevision)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *DNSAccountMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case dnsaccount.FieldCreatedAt:
+		return m.CreatedAt()
+	case dnsaccount.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case dnsaccount.FieldName:
+		return m.Name()
+	case dnsaccount.FieldProvider:
+		return m.Provider()
+	case dnsaccount.FieldCredentialsCiphertext:
+		return m.CredentialsCiphertext()
+	case dnsaccount.FieldTTL:
+		return m.TTL()
+	case dnsaccount.FieldEnabled:
+		return m.Enabled()
+	case dnsaccount.FieldRemark:
+		return m.Remark()
+	case dnsaccount.FieldRevision:
+		return m.Revision()
+	case dnsaccount.FieldCredentialRevision:
+		return m.CredentialRevision()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *DNSAccountMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case dnsaccount.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case dnsaccount.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case dnsaccount.FieldName:
+		return m.OldName(ctx)
+	case dnsaccount.FieldProvider:
+		return m.OldProvider(ctx)
+	case dnsaccount.FieldCredentialsCiphertext:
+		return m.OldCredentialsCiphertext(ctx)
+	case dnsaccount.FieldTTL:
+		return m.OldTTL(ctx)
+	case dnsaccount.FieldEnabled:
+		return m.OldEnabled(ctx)
+	case dnsaccount.FieldRemark:
+		return m.OldRemark(ctx)
+	case dnsaccount.FieldRevision:
+		return m.OldRevision(ctx)
+	case dnsaccount.FieldCredentialRevision:
+		return m.OldCredentialRevision(ctx)
+	}
+	return nil, fmt.Errorf("unknown DNSAccount field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *DNSAccountMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case dnsaccount.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case dnsaccount.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case dnsaccount.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case dnsaccount.FieldProvider:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProvider(v)
+		return nil
+	case dnsaccount.FieldCredentialsCiphertext:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCredentialsCiphertext(v)
+		return nil
+	case dnsaccount.FieldTTL:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTTL(v)
+		return nil
+	case dnsaccount.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	case dnsaccount.FieldRemark:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemark(v)
+		return nil
+	case dnsaccount.FieldRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	case dnsaccount.FieldCredentialRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCredentialRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown DNSAccount field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *DNSAccountMutation) AddedFields() []string {
+	var fields []string
+	if m.addttl != nil {
+		fields = append(fields, dnsaccount.FieldTTL)
+	}
+	if m.addrevision != nil {
+		fields = append(fields, dnsaccount.FieldRevision)
+	}
+	if m.addcredential_revision != nil {
+		fields = append(fields, dnsaccount.FieldCredentialRevision)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *DNSAccountMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case dnsaccount.FieldTTL:
+		return m.AddedTTL()
+	case dnsaccount.FieldRevision:
+		return m.AddedRevision()
+	case dnsaccount.FieldCredentialRevision:
+		return m.AddedCredentialRevision()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *DNSAccountMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case dnsaccount.FieldTTL:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTTL(v)
+		return nil
+	case dnsaccount.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	case dnsaccount.FieldCredentialRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCredentialRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown DNSAccount numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *DNSAccountMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *DNSAccountMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *DNSAccountMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown DNSAccount nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *DNSAccountMutation) ResetField(name string) error {
+	switch name {
+	case dnsaccount.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case dnsaccount.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case dnsaccount.FieldName:
+		m.ResetName()
+		return nil
+	case dnsaccount.FieldProvider:
+		m.ResetProvider()
+		return nil
+	case dnsaccount.FieldCredentialsCiphertext:
+		m.ResetCredentialsCiphertext()
+		return nil
+	case dnsaccount.FieldTTL:
+		m.ResetTTL()
+		return nil
+	case dnsaccount.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	case dnsaccount.FieldRemark:
+		m.ResetRemark()
+		return nil
+	case dnsaccount.FieldRevision:
+		m.ResetRevision()
+		return nil
+	case dnsaccount.FieldCredentialRevision:
+		m.ResetCredentialRevision()
+		return nil
+	}
+	return fmt.Errorf("unknown DNSAccount field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *DNSAccountMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *DNSAccountMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *DNSAccountMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *DNSAccountMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *DNSAccountMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *DNSAccountMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *DNSAccountMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown DNSAccount unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *DNSAccountMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown DNSAccount edge %s", name)
+}
+
+// DNSRecordStateMutation represents an operation that mutates the DNSRecordState nodes in the graph.
+type DNSRecordStateMutation struct {
+	config
+	op                            Op
+	typ                           string
+	id                            *uint64
+	created_at                    *time.Time
+	updated_at                    *time.Time
+	record_key                    *string
+	root_domain_id                *uint64
+	addroot_domain_id             *int64
+	dns_account_id                *uint64
+	adddns_account_id             *int64
+	provider                      *string
+	zone_id                       *string
+	zone_name                     *string
+	fqdn                          *string
+	kind                          *dnsrecordstate.Kind
+	operation                     *dnsrecordstate.Operation
+	ownership_confirmations       *json.RawMessage
+	appendownership_confirmations json.RawMessage
+	desired_json                  *json.RawMessage
+	appenddesired_json            json.RawMessage
+	applied_json                  *json.RawMessage
+	appendapplied_json            json.RawMessage
+	desired_generation            *uint64
+	adddesired_generation         *int64
+	written_generation            *uint64
+	addwritten_generation         *int64
+	readback_generation           *uint64
+	addreadback_generation        *int64
+	provider_record_id            *string
+	last_error                    *string
+	task_id                       *uint64
+	addtask_id                    *int64
+	intent_generation             *uint64
+	addintent_generation          *int64
+	intent_operation              *string
+	intent_json                   *json.RawMessage
+	appendintent_json             json.RawMessage
+	node_ids                      *[]uint64
+	appendnode_ids                []uint64
+	node_ip_ids                   *[]uint64
+	appendnode_ip_ids             []uint64
+	clearedFields                 map[string]struct{}
+	done                          bool
+	oldValue                      func(context.Context) (*DNSRecordState, error)
+	predicates                    []predicate.DNSRecordState
+}
+
+var _ ent.Mutation = (*DNSRecordStateMutation)(nil)
+
+// dnsrecordstateOption allows management of the mutation configuration using functional options.
+type dnsrecordstateOption func(*DNSRecordStateMutation)
+
+// newDNSRecordStateMutation creates new mutation for the DNSRecordState entity.
+func newDNSRecordStateMutation(c config, op Op, opts ...dnsrecordstateOption) *DNSRecordStateMutation {
+	m := &DNSRecordStateMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeDNSRecordState,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withDNSRecordStateID sets the ID field of the mutation.
+func withDNSRecordStateID(id uint64) dnsrecordstateOption {
+	return func(m *DNSRecordStateMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *DNSRecordState
+		)
+		m.oldValue = func(ctx context.Context) (*DNSRecordState, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().DNSRecordState.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withDNSRecordState sets the old DNSRecordState of the mutation.
+func withDNSRecordState(node *DNSRecordState) dnsrecordstateOption {
+	return func(m *DNSRecordStateMutation) {
+		m.oldValue = func(context.Context) (*DNSRecordState, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m DNSRecordStateMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m DNSRecordStateMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of DNSRecordState entities.
+func (m *DNSRecordStateMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *DNSRecordStateMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *DNSRecordStateMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().DNSRecordState.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *DNSRecordStateMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *DNSRecordStateMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the DNSRecordState entity.
+// If the DNSRecordState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordStateMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *DNSRecordStateMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *DNSRecordStateMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *DNSRecordStateMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the DNSRecordState entity.
+// If the DNSRecordState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordStateMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *DNSRecordStateMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetRecordKey sets the "record_key" field.
+func (m *DNSRecordStateMutation) SetRecordKey(s string) {
+	m.record_key = &s
+}
+
+// RecordKey returns the value of the "record_key" field in the mutation.
+func (m *DNSRecordStateMutation) RecordKey() (r string, exists bool) {
+	v := m.record_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRecordKey returns the old "record_key" field's value of the DNSRecordState entity.
+// If the DNSRecordState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordStateMutation) OldRecordKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRecordKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRecordKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRecordKey: %w", err)
+	}
+	return oldValue.RecordKey, nil
+}
+
+// ResetRecordKey resets all changes to the "record_key" field.
+func (m *DNSRecordStateMutation) ResetRecordKey() {
+	m.record_key = nil
+}
+
+// SetRootDomainID sets the "root_domain_id" field.
+func (m *DNSRecordStateMutation) SetRootDomainID(u uint64) {
+	m.root_domain_id = &u
+	m.addroot_domain_id = nil
+}
+
+// RootDomainID returns the value of the "root_domain_id" field in the mutation.
+func (m *DNSRecordStateMutation) RootDomainID() (r uint64, exists bool) {
+	v := m.root_domain_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRootDomainID returns the old "root_domain_id" field's value of the DNSRecordState entity.
+// If the DNSRecordState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordStateMutation) OldRootDomainID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRootDomainID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRootDomainID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRootDomainID: %w", err)
+	}
+	return oldValue.RootDomainID, nil
+}
+
+// AddRootDomainID adds u to the "root_domain_id" field.
+func (m *DNSRecordStateMutation) AddRootDomainID(u int64) {
+	if m.addroot_domain_id != nil {
+		*m.addroot_domain_id += u
+	} else {
+		m.addroot_domain_id = &u
+	}
+}
+
+// AddedRootDomainID returns the value that was added to the "root_domain_id" field in this mutation.
+func (m *DNSRecordStateMutation) AddedRootDomainID() (r int64, exists bool) {
+	v := m.addroot_domain_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRootDomainID resets all changes to the "root_domain_id" field.
+func (m *DNSRecordStateMutation) ResetRootDomainID() {
+	m.root_domain_id = nil
+	m.addroot_domain_id = nil
+}
+
+// SetDNSAccountID sets the "dns_account_id" field.
+func (m *DNSRecordStateMutation) SetDNSAccountID(u uint64) {
+	m.dns_account_id = &u
+	m.adddns_account_id = nil
+}
+
+// DNSAccountID returns the value of the "dns_account_id" field in the mutation.
+func (m *DNSRecordStateMutation) DNSAccountID() (r uint64, exists bool) {
+	v := m.dns_account_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDNSAccountID returns the old "dns_account_id" field's value of the DNSRecordState entity.
+// If the DNSRecordState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordStateMutation) OldDNSAccountID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDNSAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDNSAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDNSAccountID: %w", err)
+	}
+	return oldValue.DNSAccountID, nil
+}
+
+// AddDNSAccountID adds u to the "dns_account_id" field.
+func (m *DNSRecordStateMutation) AddDNSAccountID(u int64) {
+	if m.adddns_account_id != nil {
+		*m.adddns_account_id += u
+	} else {
+		m.adddns_account_id = &u
+	}
+}
+
+// AddedDNSAccountID returns the value that was added to the "dns_account_id" field in this mutation.
+func (m *DNSRecordStateMutation) AddedDNSAccountID() (r int64, exists bool) {
+	v := m.adddns_account_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDNSAccountID resets all changes to the "dns_account_id" field.
+func (m *DNSRecordStateMutation) ResetDNSAccountID() {
+	m.dns_account_id = nil
+	m.adddns_account_id = nil
+}
+
+// SetProvider sets the "provider" field.
+func (m *DNSRecordStateMutation) SetProvider(s string) {
+	m.provider = &s
+}
+
+// Provider returns the value of the "provider" field in the mutation.
+func (m *DNSRecordStateMutation) Provider() (r string, exists bool) {
+	v := m.provider
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProvider returns the old "provider" field's value of the DNSRecordState entity.
+// If the DNSRecordState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordStateMutation) OldProvider(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProvider is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProvider requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProvider: %w", err)
+	}
+	return oldValue.Provider, nil
+}
+
+// ResetProvider resets all changes to the "provider" field.
+func (m *DNSRecordStateMutation) ResetProvider() {
+	m.provider = nil
+}
+
+// SetZoneID sets the "zone_id" field.
+func (m *DNSRecordStateMutation) SetZoneID(s string) {
+	m.zone_id = &s
+}
+
+// ZoneID returns the value of the "zone_id" field in the mutation.
+func (m *DNSRecordStateMutation) ZoneID() (r string, exists bool) {
+	v := m.zone_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldZoneID returns the old "zone_id" field's value of the DNSRecordState entity.
+// If the DNSRecordState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordStateMutation) OldZoneID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldZoneID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldZoneID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldZoneID: %w", err)
+	}
+	return oldValue.ZoneID, nil
+}
+
+// ResetZoneID resets all changes to the "zone_id" field.
+func (m *DNSRecordStateMutation) ResetZoneID() {
+	m.zone_id = nil
+}
+
+// SetZoneName sets the "zone_name" field.
+func (m *DNSRecordStateMutation) SetZoneName(s string) {
+	m.zone_name = &s
+}
+
+// ZoneName returns the value of the "zone_name" field in the mutation.
+func (m *DNSRecordStateMutation) ZoneName() (r string, exists bool) {
+	v := m.zone_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldZoneName returns the old "zone_name" field's value of the DNSRecordState entity.
+// If the DNSRecordState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordStateMutation) OldZoneName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldZoneName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldZoneName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldZoneName: %w", err)
+	}
+	return oldValue.ZoneName, nil
+}
+
+// ResetZoneName resets all changes to the "zone_name" field.
+func (m *DNSRecordStateMutation) ResetZoneName() {
+	m.zone_name = nil
+}
+
+// SetFqdn sets the "fqdn" field.
+func (m *DNSRecordStateMutation) SetFqdn(s string) {
+	m.fqdn = &s
+}
+
+// Fqdn returns the value of the "fqdn" field in the mutation.
+func (m *DNSRecordStateMutation) Fqdn() (r string, exists bool) {
+	v := m.fqdn
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFqdn returns the old "fqdn" field's value of the DNSRecordState entity.
+// If the DNSRecordState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordStateMutation) OldFqdn(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFqdn is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFqdn requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFqdn: %w", err)
+	}
+	return oldValue.Fqdn, nil
+}
+
+// ResetFqdn resets all changes to the "fqdn" field.
+func (m *DNSRecordStateMutation) ResetFqdn() {
+	m.fqdn = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *DNSRecordStateMutation) SetKind(d dnsrecordstate.Kind) {
+	m.kind = &d
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *DNSRecordStateMutation) Kind() (r dnsrecordstate.Kind, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the DNSRecordState entity.
+// If the DNSRecordState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordStateMutation) OldKind(ctx context.Context) (v dnsrecordstate.Kind, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *DNSRecordStateMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetOperation sets the "operation" field.
+func (m *DNSRecordStateMutation) SetOperation(d dnsrecordstate.Operation) {
+	m.operation = &d
+}
+
+// Operation returns the value of the "operation" field in the mutation.
+func (m *DNSRecordStateMutation) Operation() (r dnsrecordstate.Operation, exists bool) {
+	v := m.operation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOperation returns the old "operation" field's value of the DNSRecordState entity.
+// If the DNSRecordState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordStateMutation) OldOperation(ctx context.Context) (v dnsrecordstate.Operation, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOperation is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOperation requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOperation: %w", err)
+	}
+	return oldValue.Operation, nil
+}
+
+// ResetOperation resets all changes to the "operation" field.
+func (m *DNSRecordStateMutation) ResetOperation() {
+	m.operation = nil
+}
+
+// SetOwnershipConfirmations sets the "ownership_confirmations" field.
+func (m *DNSRecordStateMutation) SetOwnershipConfirmations(jm json.RawMessage) {
+	m.ownership_confirmations = &jm
+	m.appendownership_confirmations = nil
+}
+
+// OwnershipConfirmations returns the value of the "ownership_confirmations" field in the mutation.
+func (m *DNSRecordStateMutation) OwnershipConfirmations() (r json.RawMessage, exists bool) {
+	v := m.ownership_confirmations
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOwnershipConfirmations returns the old "ownership_confirmations" field's value of the DNSRecordState entity.
+// If the DNSRecordState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordStateMutation) OldOwnershipConfirmations(ctx context.Context) (v json.RawMessage, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOwnershipConfirmations is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOwnershipConfirmations requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOwnershipConfirmations: %w", err)
+	}
+	return oldValue.OwnershipConfirmations, nil
+}
+
+// AppendOwnershipConfirmations adds jm to the "ownership_confirmations" field.
+func (m *DNSRecordStateMutation) AppendOwnershipConfirmations(jm json.RawMessage) {
+	m.appendownership_confirmations = append(m.appendownership_confirmations, jm...)
+}
+
+// AppendedOwnershipConfirmations returns the list of values that were appended to the "ownership_confirmations" field in this mutation.
+func (m *DNSRecordStateMutation) AppendedOwnershipConfirmations() (json.RawMessage, bool) {
+	if len(m.appendownership_confirmations) == 0 {
+		return nil, false
+	}
+	return m.appendownership_confirmations, true
+}
+
+// ClearOwnershipConfirmations clears the value of the "ownership_confirmations" field.
+func (m *DNSRecordStateMutation) ClearOwnershipConfirmations() {
+	m.ownership_confirmations = nil
+	m.appendownership_confirmations = nil
+	m.clearedFields[dnsrecordstate.FieldOwnershipConfirmations] = struct{}{}
+}
+
+// OwnershipConfirmationsCleared returns if the "ownership_confirmations" field was cleared in this mutation.
+func (m *DNSRecordStateMutation) OwnershipConfirmationsCleared() bool {
+	_, ok := m.clearedFields[dnsrecordstate.FieldOwnershipConfirmations]
+	return ok
+}
+
+// ResetOwnershipConfirmations resets all changes to the "ownership_confirmations" field.
+func (m *DNSRecordStateMutation) ResetOwnershipConfirmations() {
+	m.ownership_confirmations = nil
+	m.appendownership_confirmations = nil
+	delete(m.clearedFields, dnsrecordstate.FieldOwnershipConfirmations)
+}
+
+// SetDesiredJSON sets the "desired_json" field.
+func (m *DNSRecordStateMutation) SetDesiredJSON(jm json.RawMessage) {
+	m.desired_json = &jm
+	m.appenddesired_json = nil
+}
+
+// DesiredJSON returns the value of the "desired_json" field in the mutation.
+func (m *DNSRecordStateMutation) DesiredJSON() (r json.RawMessage, exists bool) {
+	v := m.desired_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDesiredJSON returns the old "desired_json" field's value of the DNSRecordState entity.
+// If the DNSRecordState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordStateMutation) OldDesiredJSON(ctx context.Context) (v json.RawMessage, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDesiredJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDesiredJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDesiredJSON: %w", err)
+	}
+	return oldValue.DesiredJSON, nil
+}
+
+// AppendDesiredJSON adds jm to the "desired_json" field.
+func (m *DNSRecordStateMutation) AppendDesiredJSON(jm json.RawMessage) {
+	m.appenddesired_json = append(m.appenddesired_json, jm...)
+}
+
+// AppendedDesiredJSON returns the list of values that were appended to the "desired_json" field in this mutation.
+func (m *DNSRecordStateMutation) AppendedDesiredJSON() (json.RawMessage, bool) {
+	if len(m.appenddesired_json) == 0 {
+		return nil, false
+	}
+	return m.appenddesired_json, true
+}
+
+// ResetDesiredJSON resets all changes to the "desired_json" field.
+func (m *DNSRecordStateMutation) ResetDesiredJSON() {
+	m.desired_json = nil
+	m.appenddesired_json = nil
+}
+
+// SetAppliedJSON sets the "applied_json" field.
+func (m *DNSRecordStateMutation) SetAppliedJSON(jm json.RawMessage) {
+	m.applied_json = &jm
+	m.appendapplied_json = nil
+}
+
+// AppliedJSON returns the value of the "applied_json" field in the mutation.
+func (m *DNSRecordStateMutation) AppliedJSON() (r json.RawMessage, exists bool) {
+	v := m.applied_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAppliedJSON returns the old "applied_json" field's value of the DNSRecordState entity.
+// If the DNSRecordState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordStateMutation) OldAppliedJSON(ctx context.Context) (v json.RawMessage, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAppliedJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAppliedJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAppliedJSON: %w", err)
+	}
+	return oldValue.AppliedJSON, nil
+}
+
+// AppendAppliedJSON adds jm to the "applied_json" field.
+func (m *DNSRecordStateMutation) AppendAppliedJSON(jm json.RawMessage) {
+	m.appendapplied_json = append(m.appendapplied_json, jm...)
+}
+
+// AppendedAppliedJSON returns the list of values that were appended to the "applied_json" field in this mutation.
+func (m *DNSRecordStateMutation) AppendedAppliedJSON() (json.RawMessage, bool) {
+	if len(m.appendapplied_json) == 0 {
+		return nil, false
+	}
+	return m.appendapplied_json, true
+}
+
+// ClearAppliedJSON clears the value of the "applied_json" field.
+func (m *DNSRecordStateMutation) ClearAppliedJSON() {
+	m.applied_json = nil
+	m.appendapplied_json = nil
+	m.clearedFields[dnsrecordstate.FieldAppliedJSON] = struct{}{}
+}
+
+// AppliedJSONCleared returns if the "applied_json" field was cleared in this mutation.
+func (m *DNSRecordStateMutation) AppliedJSONCleared() bool {
+	_, ok := m.clearedFields[dnsrecordstate.FieldAppliedJSON]
+	return ok
+}
+
+// ResetAppliedJSON resets all changes to the "applied_json" field.
+func (m *DNSRecordStateMutation) ResetAppliedJSON() {
+	m.applied_json = nil
+	m.appendapplied_json = nil
+	delete(m.clearedFields, dnsrecordstate.FieldAppliedJSON)
+}
+
+// SetDesiredGeneration sets the "desired_generation" field.
+func (m *DNSRecordStateMutation) SetDesiredGeneration(u uint64) {
+	m.desired_generation = &u
+	m.adddesired_generation = nil
+}
+
+// DesiredGeneration returns the value of the "desired_generation" field in the mutation.
+func (m *DNSRecordStateMutation) DesiredGeneration() (r uint64, exists bool) {
+	v := m.desired_generation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDesiredGeneration returns the old "desired_generation" field's value of the DNSRecordState entity.
+// If the DNSRecordState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordStateMutation) OldDesiredGeneration(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDesiredGeneration is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDesiredGeneration requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDesiredGeneration: %w", err)
+	}
+	return oldValue.DesiredGeneration, nil
+}
+
+// AddDesiredGeneration adds u to the "desired_generation" field.
+func (m *DNSRecordStateMutation) AddDesiredGeneration(u int64) {
+	if m.adddesired_generation != nil {
+		*m.adddesired_generation += u
+	} else {
+		m.adddesired_generation = &u
+	}
+}
+
+// AddedDesiredGeneration returns the value that was added to the "desired_generation" field in this mutation.
+func (m *DNSRecordStateMutation) AddedDesiredGeneration() (r int64, exists bool) {
+	v := m.adddesired_generation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDesiredGeneration resets all changes to the "desired_generation" field.
+func (m *DNSRecordStateMutation) ResetDesiredGeneration() {
+	m.desired_generation = nil
+	m.adddesired_generation = nil
+}
+
+// SetWrittenGeneration sets the "written_generation" field.
+func (m *DNSRecordStateMutation) SetWrittenGeneration(u uint64) {
+	m.written_generation = &u
+	m.addwritten_generation = nil
+}
+
+// WrittenGeneration returns the value of the "written_generation" field in the mutation.
+func (m *DNSRecordStateMutation) WrittenGeneration() (r uint64, exists bool) {
+	v := m.written_generation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWrittenGeneration returns the old "written_generation" field's value of the DNSRecordState entity.
+// If the DNSRecordState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordStateMutation) OldWrittenGeneration(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWrittenGeneration is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWrittenGeneration requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWrittenGeneration: %w", err)
+	}
+	return oldValue.WrittenGeneration, nil
+}
+
+// AddWrittenGeneration adds u to the "written_generation" field.
+func (m *DNSRecordStateMutation) AddWrittenGeneration(u int64) {
+	if m.addwritten_generation != nil {
+		*m.addwritten_generation += u
+	} else {
+		m.addwritten_generation = &u
+	}
+}
+
+// AddedWrittenGeneration returns the value that was added to the "written_generation" field in this mutation.
+func (m *DNSRecordStateMutation) AddedWrittenGeneration() (r int64, exists bool) {
+	v := m.addwritten_generation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetWrittenGeneration resets all changes to the "written_generation" field.
+func (m *DNSRecordStateMutation) ResetWrittenGeneration() {
+	m.written_generation = nil
+	m.addwritten_generation = nil
+}
+
+// SetReadbackGeneration sets the "readback_generation" field.
+func (m *DNSRecordStateMutation) SetReadbackGeneration(u uint64) {
+	m.readback_generation = &u
+	m.addreadback_generation = nil
+}
+
+// ReadbackGeneration returns the value of the "readback_generation" field in the mutation.
+func (m *DNSRecordStateMutation) ReadbackGeneration() (r uint64, exists bool) {
+	v := m.readback_generation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReadbackGeneration returns the old "readback_generation" field's value of the DNSRecordState entity.
+// If the DNSRecordState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordStateMutation) OldReadbackGeneration(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReadbackGeneration is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReadbackGeneration requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReadbackGeneration: %w", err)
+	}
+	return oldValue.ReadbackGeneration, nil
+}
+
+// AddReadbackGeneration adds u to the "readback_generation" field.
+func (m *DNSRecordStateMutation) AddReadbackGeneration(u int64) {
+	if m.addreadback_generation != nil {
+		*m.addreadback_generation += u
+	} else {
+		m.addreadback_generation = &u
+	}
+}
+
+// AddedReadbackGeneration returns the value that was added to the "readback_generation" field in this mutation.
+func (m *DNSRecordStateMutation) AddedReadbackGeneration() (r int64, exists bool) {
+	v := m.addreadback_generation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetReadbackGeneration resets all changes to the "readback_generation" field.
+func (m *DNSRecordStateMutation) ResetReadbackGeneration() {
+	m.readback_generation = nil
+	m.addreadback_generation = nil
+}
+
+// SetProviderRecordID sets the "provider_record_id" field.
+func (m *DNSRecordStateMutation) SetProviderRecordID(s string) {
+	m.provider_record_id = &s
+}
+
+// ProviderRecordID returns the value of the "provider_record_id" field in the mutation.
+func (m *DNSRecordStateMutation) ProviderRecordID() (r string, exists bool) {
+	v := m.provider_record_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProviderRecordID returns the old "provider_record_id" field's value of the DNSRecordState entity.
+// If the DNSRecordState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordStateMutation) OldProviderRecordID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProviderRecordID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProviderRecordID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProviderRecordID: %w", err)
+	}
+	return oldValue.ProviderRecordID, nil
+}
+
+// ResetProviderRecordID resets all changes to the "provider_record_id" field.
+func (m *DNSRecordStateMutation) ResetProviderRecordID() {
+	m.provider_record_id = nil
+}
+
+// SetLastError sets the "last_error" field.
+func (m *DNSRecordStateMutation) SetLastError(s string) {
+	m.last_error = &s
+}
+
+// LastError returns the value of the "last_error" field in the mutation.
+func (m *DNSRecordStateMutation) LastError() (r string, exists bool) {
+	v := m.last_error
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastError returns the old "last_error" field's value of the DNSRecordState entity.
+// If the DNSRecordState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordStateMutation) OldLastError(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastError is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastError requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastError: %w", err)
+	}
+	return oldValue.LastError, nil
+}
+
+// ResetLastError resets all changes to the "last_error" field.
+func (m *DNSRecordStateMutation) ResetLastError() {
+	m.last_error = nil
+}
+
+// SetTaskID sets the "task_id" field.
+func (m *DNSRecordStateMutation) SetTaskID(u uint64) {
+	m.task_id = &u
+	m.addtask_id = nil
+}
+
+// TaskID returns the value of the "task_id" field in the mutation.
+func (m *DNSRecordStateMutation) TaskID() (r uint64, exists bool) {
+	v := m.task_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTaskID returns the old "task_id" field's value of the DNSRecordState entity.
+// If the DNSRecordState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordStateMutation) OldTaskID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTaskID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTaskID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTaskID: %w", err)
+	}
+	return oldValue.TaskID, nil
+}
+
+// AddTaskID adds u to the "task_id" field.
+func (m *DNSRecordStateMutation) AddTaskID(u int64) {
+	if m.addtask_id != nil {
+		*m.addtask_id += u
+	} else {
+		m.addtask_id = &u
+	}
+}
+
+// AddedTaskID returns the value that was added to the "task_id" field in this mutation.
+func (m *DNSRecordStateMutation) AddedTaskID() (r int64, exists bool) {
+	v := m.addtask_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTaskID resets all changes to the "task_id" field.
+func (m *DNSRecordStateMutation) ResetTaskID() {
+	m.task_id = nil
+	m.addtask_id = nil
+}
+
+// SetIntentGeneration sets the "intent_generation" field.
+func (m *DNSRecordStateMutation) SetIntentGeneration(u uint64) {
+	m.intent_generation = &u
+	m.addintent_generation = nil
+}
+
+// IntentGeneration returns the value of the "intent_generation" field in the mutation.
+func (m *DNSRecordStateMutation) IntentGeneration() (r uint64, exists bool) {
+	v := m.intent_generation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntentGeneration returns the old "intent_generation" field's value of the DNSRecordState entity.
+// If the DNSRecordState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordStateMutation) OldIntentGeneration(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntentGeneration is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntentGeneration requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntentGeneration: %w", err)
+	}
+	return oldValue.IntentGeneration, nil
+}
+
+// AddIntentGeneration adds u to the "intent_generation" field.
+func (m *DNSRecordStateMutation) AddIntentGeneration(u int64) {
+	if m.addintent_generation != nil {
+		*m.addintent_generation += u
+	} else {
+		m.addintent_generation = &u
+	}
+}
+
+// AddedIntentGeneration returns the value that was added to the "intent_generation" field in this mutation.
+func (m *DNSRecordStateMutation) AddedIntentGeneration() (r int64, exists bool) {
+	v := m.addintent_generation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetIntentGeneration resets all changes to the "intent_generation" field.
+func (m *DNSRecordStateMutation) ResetIntentGeneration() {
+	m.intent_generation = nil
+	m.addintent_generation = nil
+}
+
+// SetIntentOperation sets the "intent_operation" field.
+func (m *DNSRecordStateMutation) SetIntentOperation(s string) {
+	m.intent_operation = &s
+}
+
+// IntentOperation returns the value of the "intent_operation" field in the mutation.
+func (m *DNSRecordStateMutation) IntentOperation() (r string, exists bool) {
+	v := m.intent_operation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntentOperation returns the old "intent_operation" field's value of the DNSRecordState entity.
+// If the DNSRecordState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordStateMutation) OldIntentOperation(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntentOperation is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntentOperation requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntentOperation: %w", err)
+	}
+	return oldValue.IntentOperation, nil
+}
+
+// ResetIntentOperation resets all changes to the "intent_operation" field.
+func (m *DNSRecordStateMutation) ResetIntentOperation() {
+	m.intent_operation = nil
+}
+
+// SetIntentJSON sets the "intent_json" field.
+func (m *DNSRecordStateMutation) SetIntentJSON(jm json.RawMessage) {
+	m.intent_json = &jm
+	m.appendintent_json = nil
+}
+
+// IntentJSON returns the value of the "intent_json" field in the mutation.
+func (m *DNSRecordStateMutation) IntentJSON() (r json.RawMessage, exists bool) {
+	v := m.intent_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntentJSON returns the old "intent_json" field's value of the DNSRecordState entity.
+// If the DNSRecordState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordStateMutation) OldIntentJSON(ctx context.Context) (v json.RawMessage, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntentJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntentJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntentJSON: %w", err)
+	}
+	return oldValue.IntentJSON, nil
+}
+
+// AppendIntentJSON adds jm to the "intent_json" field.
+func (m *DNSRecordStateMutation) AppendIntentJSON(jm json.RawMessage) {
+	m.appendintent_json = append(m.appendintent_json, jm...)
+}
+
+// AppendedIntentJSON returns the list of values that were appended to the "intent_json" field in this mutation.
+func (m *DNSRecordStateMutation) AppendedIntentJSON() (json.RawMessage, bool) {
+	if len(m.appendintent_json) == 0 {
+		return nil, false
+	}
+	return m.appendintent_json, true
+}
+
+// ClearIntentJSON clears the value of the "intent_json" field.
+func (m *DNSRecordStateMutation) ClearIntentJSON() {
+	m.intent_json = nil
+	m.appendintent_json = nil
+	m.clearedFields[dnsrecordstate.FieldIntentJSON] = struct{}{}
+}
+
+// IntentJSONCleared returns if the "intent_json" field was cleared in this mutation.
+func (m *DNSRecordStateMutation) IntentJSONCleared() bool {
+	_, ok := m.clearedFields[dnsrecordstate.FieldIntentJSON]
+	return ok
+}
+
+// ResetIntentJSON resets all changes to the "intent_json" field.
+func (m *DNSRecordStateMutation) ResetIntentJSON() {
+	m.intent_json = nil
+	m.appendintent_json = nil
+	delete(m.clearedFields, dnsrecordstate.FieldIntentJSON)
+}
+
+// SetNodeIds sets the "node_ids" field.
+func (m *DNSRecordStateMutation) SetNodeIds(u []uint64) {
+	m.node_ids = &u
+	m.appendnode_ids = nil
+}
+
+// NodeIds returns the value of the "node_ids" field in the mutation.
+func (m *DNSRecordStateMutation) NodeIds() (r []uint64, exists bool) {
+	v := m.node_ids
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNodeIds returns the old "node_ids" field's value of the DNSRecordState entity.
+// If the DNSRecordState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordStateMutation) OldNodeIds(ctx context.Context) (v []uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNodeIds is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNodeIds requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNodeIds: %w", err)
+	}
+	return oldValue.NodeIds, nil
+}
+
+// AppendNodeIds adds u to the "node_ids" field.
+func (m *DNSRecordStateMutation) AppendNodeIds(u []uint64) {
+	m.appendnode_ids = append(m.appendnode_ids, u...)
+}
+
+// AppendedNodeIds returns the list of values that were appended to the "node_ids" field in this mutation.
+func (m *DNSRecordStateMutation) AppendedNodeIds() ([]uint64, bool) {
+	if len(m.appendnode_ids) == 0 {
+		return nil, false
+	}
+	return m.appendnode_ids, true
+}
+
+// ClearNodeIds clears the value of the "node_ids" field.
+func (m *DNSRecordStateMutation) ClearNodeIds() {
+	m.node_ids = nil
+	m.appendnode_ids = nil
+	m.clearedFields[dnsrecordstate.FieldNodeIds] = struct{}{}
+}
+
+// NodeIdsCleared returns if the "node_ids" field was cleared in this mutation.
+func (m *DNSRecordStateMutation) NodeIdsCleared() bool {
+	_, ok := m.clearedFields[dnsrecordstate.FieldNodeIds]
+	return ok
+}
+
+// ResetNodeIds resets all changes to the "node_ids" field.
+func (m *DNSRecordStateMutation) ResetNodeIds() {
+	m.node_ids = nil
+	m.appendnode_ids = nil
+	delete(m.clearedFields, dnsrecordstate.FieldNodeIds)
+}
+
+// SetNodeIPIds sets the "node_ip_ids" field.
+func (m *DNSRecordStateMutation) SetNodeIPIds(u []uint64) {
+	m.node_ip_ids = &u
+	m.appendnode_ip_ids = nil
+}
+
+// NodeIPIds returns the value of the "node_ip_ids" field in the mutation.
+func (m *DNSRecordStateMutation) NodeIPIds() (r []uint64, exists bool) {
+	v := m.node_ip_ids
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNodeIPIds returns the old "node_ip_ids" field's value of the DNSRecordState entity.
+// If the DNSRecordState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordStateMutation) OldNodeIPIds(ctx context.Context) (v []uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNodeIPIds is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNodeIPIds requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNodeIPIds: %w", err)
+	}
+	return oldValue.NodeIPIds, nil
+}
+
+// AppendNodeIPIds adds u to the "node_ip_ids" field.
+func (m *DNSRecordStateMutation) AppendNodeIPIds(u []uint64) {
+	m.appendnode_ip_ids = append(m.appendnode_ip_ids, u...)
+}
+
+// AppendedNodeIPIds returns the list of values that were appended to the "node_ip_ids" field in this mutation.
+func (m *DNSRecordStateMutation) AppendedNodeIPIds() ([]uint64, bool) {
+	if len(m.appendnode_ip_ids) == 0 {
+		return nil, false
+	}
+	return m.appendnode_ip_ids, true
+}
+
+// ClearNodeIPIds clears the value of the "node_ip_ids" field.
+func (m *DNSRecordStateMutation) ClearNodeIPIds() {
+	m.node_ip_ids = nil
+	m.appendnode_ip_ids = nil
+	m.clearedFields[dnsrecordstate.FieldNodeIPIds] = struct{}{}
+}
+
+// NodeIPIdsCleared returns if the "node_ip_ids" field was cleared in this mutation.
+func (m *DNSRecordStateMutation) NodeIPIdsCleared() bool {
+	_, ok := m.clearedFields[dnsrecordstate.FieldNodeIPIds]
+	return ok
+}
+
+// ResetNodeIPIds resets all changes to the "node_ip_ids" field.
+func (m *DNSRecordStateMutation) ResetNodeIPIds() {
+	m.node_ip_ids = nil
+	m.appendnode_ip_ids = nil
+	delete(m.clearedFields, dnsrecordstate.FieldNodeIPIds)
+}
+
+// Where appends a list predicates to the DNSRecordStateMutation builder.
+func (m *DNSRecordStateMutation) Where(ps ...predicate.DNSRecordState) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the DNSRecordStateMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *DNSRecordStateMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.DNSRecordState, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *DNSRecordStateMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *DNSRecordStateMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (DNSRecordState).
+func (m *DNSRecordStateMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *DNSRecordStateMutation) Fields() []string {
+	fields := make([]string, 0, 25)
+	if m.created_at != nil {
+		fields = append(fields, dnsrecordstate.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, dnsrecordstate.FieldUpdatedAt)
+	}
+	if m.record_key != nil {
+		fields = append(fields, dnsrecordstate.FieldRecordKey)
+	}
+	if m.root_domain_id != nil {
+		fields = append(fields, dnsrecordstate.FieldRootDomainID)
+	}
+	if m.dns_account_id != nil {
+		fields = append(fields, dnsrecordstate.FieldDNSAccountID)
+	}
+	if m.provider != nil {
+		fields = append(fields, dnsrecordstate.FieldProvider)
+	}
+	if m.zone_id != nil {
+		fields = append(fields, dnsrecordstate.FieldZoneID)
+	}
+	if m.zone_name != nil {
+		fields = append(fields, dnsrecordstate.FieldZoneName)
+	}
+	if m.fqdn != nil {
+		fields = append(fields, dnsrecordstate.FieldFqdn)
+	}
+	if m.kind != nil {
+		fields = append(fields, dnsrecordstate.FieldKind)
+	}
+	if m.operation != nil {
+		fields = append(fields, dnsrecordstate.FieldOperation)
+	}
+	if m.ownership_confirmations != nil {
+		fields = append(fields, dnsrecordstate.FieldOwnershipConfirmations)
+	}
+	if m.desired_json != nil {
+		fields = append(fields, dnsrecordstate.FieldDesiredJSON)
+	}
+	if m.applied_json != nil {
+		fields = append(fields, dnsrecordstate.FieldAppliedJSON)
+	}
+	if m.desired_generation != nil {
+		fields = append(fields, dnsrecordstate.FieldDesiredGeneration)
+	}
+	if m.written_generation != nil {
+		fields = append(fields, dnsrecordstate.FieldWrittenGeneration)
+	}
+	if m.readback_generation != nil {
+		fields = append(fields, dnsrecordstate.FieldReadbackGeneration)
+	}
+	if m.provider_record_id != nil {
+		fields = append(fields, dnsrecordstate.FieldProviderRecordID)
+	}
+	if m.last_error != nil {
+		fields = append(fields, dnsrecordstate.FieldLastError)
+	}
+	if m.task_id != nil {
+		fields = append(fields, dnsrecordstate.FieldTaskID)
+	}
+	if m.intent_generation != nil {
+		fields = append(fields, dnsrecordstate.FieldIntentGeneration)
+	}
+	if m.intent_operation != nil {
+		fields = append(fields, dnsrecordstate.FieldIntentOperation)
+	}
+	if m.intent_json != nil {
+		fields = append(fields, dnsrecordstate.FieldIntentJSON)
+	}
+	if m.node_ids != nil {
+		fields = append(fields, dnsrecordstate.FieldNodeIds)
+	}
+	if m.node_ip_ids != nil {
+		fields = append(fields, dnsrecordstate.FieldNodeIPIds)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *DNSRecordStateMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case dnsrecordstate.FieldCreatedAt:
+		return m.CreatedAt()
+	case dnsrecordstate.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case dnsrecordstate.FieldRecordKey:
+		return m.RecordKey()
+	case dnsrecordstate.FieldRootDomainID:
+		return m.RootDomainID()
+	case dnsrecordstate.FieldDNSAccountID:
+		return m.DNSAccountID()
+	case dnsrecordstate.FieldProvider:
+		return m.Provider()
+	case dnsrecordstate.FieldZoneID:
+		return m.ZoneID()
+	case dnsrecordstate.FieldZoneName:
+		return m.ZoneName()
+	case dnsrecordstate.FieldFqdn:
+		return m.Fqdn()
+	case dnsrecordstate.FieldKind:
+		return m.Kind()
+	case dnsrecordstate.FieldOperation:
+		return m.Operation()
+	case dnsrecordstate.FieldOwnershipConfirmations:
+		return m.OwnershipConfirmations()
+	case dnsrecordstate.FieldDesiredJSON:
+		return m.DesiredJSON()
+	case dnsrecordstate.FieldAppliedJSON:
+		return m.AppliedJSON()
+	case dnsrecordstate.FieldDesiredGeneration:
+		return m.DesiredGeneration()
+	case dnsrecordstate.FieldWrittenGeneration:
+		return m.WrittenGeneration()
+	case dnsrecordstate.FieldReadbackGeneration:
+		return m.ReadbackGeneration()
+	case dnsrecordstate.FieldProviderRecordID:
+		return m.ProviderRecordID()
+	case dnsrecordstate.FieldLastError:
+		return m.LastError()
+	case dnsrecordstate.FieldTaskID:
+		return m.TaskID()
+	case dnsrecordstate.FieldIntentGeneration:
+		return m.IntentGeneration()
+	case dnsrecordstate.FieldIntentOperation:
+		return m.IntentOperation()
+	case dnsrecordstate.FieldIntentJSON:
+		return m.IntentJSON()
+	case dnsrecordstate.FieldNodeIds:
+		return m.NodeIds()
+	case dnsrecordstate.FieldNodeIPIds:
+		return m.NodeIPIds()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *DNSRecordStateMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case dnsrecordstate.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case dnsrecordstate.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case dnsrecordstate.FieldRecordKey:
+		return m.OldRecordKey(ctx)
+	case dnsrecordstate.FieldRootDomainID:
+		return m.OldRootDomainID(ctx)
+	case dnsrecordstate.FieldDNSAccountID:
+		return m.OldDNSAccountID(ctx)
+	case dnsrecordstate.FieldProvider:
+		return m.OldProvider(ctx)
+	case dnsrecordstate.FieldZoneID:
+		return m.OldZoneID(ctx)
+	case dnsrecordstate.FieldZoneName:
+		return m.OldZoneName(ctx)
+	case dnsrecordstate.FieldFqdn:
+		return m.OldFqdn(ctx)
+	case dnsrecordstate.FieldKind:
+		return m.OldKind(ctx)
+	case dnsrecordstate.FieldOperation:
+		return m.OldOperation(ctx)
+	case dnsrecordstate.FieldOwnershipConfirmations:
+		return m.OldOwnershipConfirmations(ctx)
+	case dnsrecordstate.FieldDesiredJSON:
+		return m.OldDesiredJSON(ctx)
+	case dnsrecordstate.FieldAppliedJSON:
+		return m.OldAppliedJSON(ctx)
+	case dnsrecordstate.FieldDesiredGeneration:
+		return m.OldDesiredGeneration(ctx)
+	case dnsrecordstate.FieldWrittenGeneration:
+		return m.OldWrittenGeneration(ctx)
+	case dnsrecordstate.FieldReadbackGeneration:
+		return m.OldReadbackGeneration(ctx)
+	case dnsrecordstate.FieldProviderRecordID:
+		return m.OldProviderRecordID(ctx)
+	case dnsrecordstate.FieldLastError:
+		return m.OldLastError(ctx)
+	case dnsrecordstate.FieldTaskID:
+		return m.OldTaskID(ctx)
+	case dnsrecordstate.FieldIntentGeneration:
+		return m.OldIntentGeneration(ctx)
+	case dnsrecordstate.FieldIntentOperation:
+		return m.OldIntentOperation(ctx)
+	case dnsrecordstate.FieldIntentJSON:
+		return m.OldIntentJSON(ctx)
+	case dnsrecordstate.FieldNodeIds:
+		return m.OldNodeIds(ctx)
+	case dnsrecordstate.FieldNodeIPIds:
+		return m.OldNodeIPIds(ctx)
+	}
+	return nil, fmt.Errorf("unknown DNSRecordState field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *DNSRecordStateMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case dnsrecordstate.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case dnsrecordstate.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case dnsrecordstate.FieldRecordKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRecordKey(v)
+		return nil
+	case dnsrecordstate.FieldRootDomainID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRootDomainID(v)
+		return nil
+	case dnsrecordstate.FieldDNSAccountID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDNSAccountID(v)
+		return nil
+	case dnsrecordstate.FieldProvider:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProvider(v)
+		return nil
+	case dnsrecordstate.FieldZoneID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetZoneID(v)
+		return nil
+	case dnsrecordstate.FieldZoneName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetZoneName(v)
+		return nil
+	case dnsrecordstate.FieldFqdn:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFqdn(v)
+		return nil
+	case dnsrecordstate.FieldKind:
+		v, ok := value.(dnsrecordstate.Kind)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case dnsrecordstate.FieldOperation:
+		v, ok := value.(dnsrecordstate.Operation)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOperation(v)
+		return nil
+	case dnsrecordstate.FieldOwnershipConfirmations:
+		v, ok := value.(json.RawMessage)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOwnershipConfirmations(v)
+		return nil
+	case dnsrecordstate.FieldDesiredJSON:
+		v, ok := value.(json.RawMessage)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDesiredJSON(v)
+		return nil
+	case dnsrecordstate.FieldAppliedJSON:
+		v, ok := value.(json.RawMessage)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAppliedJSON(v)
+		return nil
+	case dnsrecordstate.FieldDesiredGeneration:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDesiredGeneration(v)
+		return nil
+	case dnsrecordstate.FieldWrittenGeneration:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWrittenGeneration(v)
+		return nil
+	case dnsrecordstate.FieldReadbackGeneration:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReadbackGeneration(v)
+		return nil
+	case dnsrecordstate.FieldProviderRecordID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProviderRecordID(v)
+		return nil
+	case dnsrecordstate.FieldLastError:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastError(v)
+		return nil
+	case dnsrecordstate.FieldTaskID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTaskID(v)
+		return nil
+	case dnsrecordstate.FieldIntentGeneration:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntentGeneration(v)
+		return nil
+	case dnsrecordstate.FieldIntentOperation:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntentOperation(v)
+		return nil
+	case dnsrecordstate.FieldIntentJSON:
+		v, ok := value.(json.RawMessage)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntentJSON(v)
+		return nil
+	case dnsrecordstate.FieldNodeIds:
+		v, ok := value.([]uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNodeIds(v)
+		return nil
+	case dnsrecordstate.FieldNodeIPIds:
+		v, ok := value.([]uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNodeIPIds(v)
+		return nil
+	}
+	return fmt.Errorf("unknown DNSRecordState field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *DNSRecordStateMutation) AddedFields() []string {
+	var fields []string
+	if m.addroot_domain_id != nil {
+		fields = append(fields, dnsrecordstate.FieldRootDomainID)
+	}
+	if m.adddns_account_id != nil {
+		fields = append(fields, dnsrecordstate.FieldDNSAccountID)
+	}
+	if m.adddesired_generation != nil {
+		fields = append(fields, dnsrecordstate.FieldDesiredGeneration)
+	}
+	if m.addwritten_generation != nil {
+		fields = append(fields, dnsrecordstate.FieldWrittenGeneration)
+	}
+	if m.addreadback_generation != nil {
+		fields = append(fields, dnsrecordstate.FieldReadbackGeneration)
+	}
+	if m.addtask_id != nil {
+		fields = append(fields, dnsrecordstate.FieldTaskID)
+	}
+	if m.addintent_generation != nil {
+		fields = append(fields, dnsrecordstate.FieldIntentGeneration)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *DNSRecordStateMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case dnsrecordstate.FieldRootDomainID:
+		return m.AddedRootDomainID()
+	case dnsrecordstate.FieldDNSAccountID:
+		return m.AddedDNSAccountID()
+	case dnsrecordstate.FieldDesiredGeneration:
+		return m.AddedDesiredGeneration()
+	case dnsrecordstate.FieldWrittenGeneration:
+		return m.AddedWrittenGeneration()
+	case dnsrecordstate.FieldReadbackGeneration:
+		return m.AddedReadbackGeneration()
+	case dnsrecordstate.FieldTaskID:
+		return m.AddedTaskID()
+	case dnsrecordstate.FieldIntentGeneration:
+		return m.AddedIntentGeneration()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *DNSRecordStateMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case dnsrecordstate.FieldRootDomainID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRootDomainID(v)
+		return nil
+	case dnsrecordstate.FieldDNSAccountID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDNSAccountID(v)
+		return nil
+	case dnsrecordstate.FieldDesiredGeneration:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDesiredGeneration(v)
+		return nil
+	case dnsrecordstate.FieldWrittenGeneration:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddWrittenGeneration(v)
+		return nil
+	case dnsrecordstate.FieldReadbackGeneration:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddReadbackGeneration(v)
+		return nil
+	case dnsrecordstate.FieldTaskID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTaskID(v)
+		return nil
+	case dnsrecordstate.FieldIntentGeneration:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddIntentGeneration(v)
+		return nil
+	}
+	return fmt.Errorf("unknown DNSRecordState numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *DNSRecordStateMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(dnsrecordstate.FieldOwnershipConfirmations) {
+		fields = append(fields, dnsrecordstate.FieldOwnershipConfirmations)
+	}
+	if m.FieldCleared(dnsrecordstate.FieldAppliedJSON) {
+		fields = append(fields, dnsrecordstate.FieldAppliedJSON)
+	}
+	if m.FieldCleared(dnsrecordstate.FieldIntentJSON) {
+		fields = append(fields, dnsrecordstate.FieldIntentJSON)
+	}
+	if m.FieldCleared(dnsrecordstate.FieldNodeIds) {
+		fields = append(fields, dnsrecordstate.FieldNodeIds)
+	}
+	if m.FieldCleared(dnsrecordstate.FieldNodeIPIds) {
+		fields = append(fields, dnsrecordstate.FieldNodeIPIds)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *DNSRecordStateMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *DNSRecordStateMutation) ClearField(name string) error {
+	switch name {
+	case dnsrecordstate.FieldOwnershipConfirmations:
+		m.ClearOwnershipConfirmations()
+		return nil
+	case dnsrecordstate.FieldAppliedJSON:
+		m.ClearAppliedJSON()
+		return nil
+	case dnsrecordstate.FieldIntentJSON:
+		m.ClearIntentJSON()
+		return nil
+	case dnsrecordstate.FieldNodeIds:
+		m.ClearNodeIds()
+		return nil
+	case dnsrecordstate.FieldNodeIPIds:
+		m.ClearNodeIPIds()
+		return nil
+	}
+	return fmt.Errorf("unknown DNSRecordState nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *DNSRecordStateMutation) ResetField(name string) error {
+	switch name {
+	case dnsrecordstate.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case dnsrecordstate.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case dnsrecordstate.FieldRecordKey:
+		m.ResetRecordKey()
+		return nil
+	case dnsrecordstate.FieldRootDomainID:
+		m.ResetRootDomainID()
+		return nil
+	case dnsrecordstate.FieldDNSAccountID:
+		m.ResetDNSAccountID()
+		return nil
+	case dnsrecordstate.FieldProvider:
+		m.ResetProvider()
+		return nil
+	case dnsrecordstate.FieldZoneID:
+		m.ResetZoneID()
+		return nil
+	case dnsrecordstate.FieldZoneName:
+		m.ResetZoneName()
+		return nil
+	case dnsrecordstate.FieldFqdn:
+		m.ResetFqdn()
+		return nil
+	case dnsrecordstate.FieldKind:
+		m.ResetKind()
+		return nil
+	case dnsrecordstate.FieldOperation:
+		m.ResetOperation()
+		return nil
+	case dnsrecordstate.FieldOwnershipConfirmations:
+		m.ResetOwnershipConfirmations()
+		return nil
+	case dnsrecordstate.FieldDesiredJSON:
+		m.ResetDesiredJSON()
+		return nil
+	case dnsrecordstate.FieldAppliedJSON:
+		m.ResetAppliedJSON()
+		return nil
+	case dnsrecordstate.FieldDesiredGeneration:
+		m.ResetDesiredGeneration()
+		return nil
+	case dnsrecordstate.FieldWrittenGeneration:
+		m.ResetWrittenGeneration()
+		return nil
+	case dnsrecordstate.FieldReadbackGeneration:
+		m.ResetReadbackGeneration()
+		return nil
+	case dnsrecordstate.FieldProviderRecordID:
+		m.ResetProviderRecordID()
+		return nil
+	case dnsrecordstate.FieldLastError:
+		m.ResetLastError()
+		return nil
+	case dnsrecordstate.FieldTaskID:
+		m.ResetTaskID()
+		return nil
+	case dnsrecordstate.FieldIntentGeneration:
+		m.ResetIntentGeneration()
+		return nil
+	case dnsrecordstate.FieldIntentOperation:
+		m.ResetIntentOperation()
+		return nil
+	case dnsrecordstate.FieldIntentJSON:
+		m.ResetIntentJSON()
+		return nil
+	case dnsrecordstate.FieldNodeIds:
+		m.ResetNodeIds()
+		return nil
+	case dnsrecordstate.FieldNodeIPIds:
+		m.ResetNodeIPIds()
+		return nil
+	}
+	return fmt.Errorf("unknown DNSRecordState field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *DNSRecordStateMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *DNSRecordStateMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *DNSRecordStateMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *DNSRecordStateMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *DNSRecordStateMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *DNSRecordStateMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *DNSRecordStateMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown DNSRecordState unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *DNSRecordStateMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown DNSRecordState edge %s", name)
+}
+
+// DNSRecordTaskMutation represents an operation that mutates the DNSRecordTask nodes in the graph.
+type DNSRecordTaskMutation struct {
+	config
+	op                         Op
+	typ                        string
+	id                         *uint64
+	created_at                 *time.Time
+	updated_at                 *time.Time
+	generation                 *uint64
+	addgeneration              *int64
+	dns_account_id_snapshot    *uint64
+	adddns_account_id_snapshot *int64
+	root_domain_id_snapshot    *uint64
+	addroot_domain_id_snapshot *int64
+	provider_snapshot          *string
+	zone_id_snapshot           *string
+	zone_name_snapshot         *string
+	fqdn                       *string
+	kind                       *dnsrecordtask.Kind
+	operation                  *dnsrecordtask.Operation
+	payload_json               *json.RawMessage
+	appendpayload_json         json.RawMessage
+	node_ids                   *[]uint64
+	appendnode_ids             []uint64
+	node_ip_ids                *[]uint64
+	appendnode_ip_ids          []uint64
+	clearedFields              map[string]struct{}
+	state                      *uint64
+	clearedstate               bool
+	outbox                     *uint64
+	clearedoutbox              bool
+	done                       bool
+	oldValue                   func(context.Context) (*DNSRecordTask, error)
+	predicates                 []predicate.DNSRecordTask
+}
+
+var _ ent.Mutation = (*DNSRecordTaskMutation)(nil)
+
+// dnsrecordtaskOption allows management of the mutation configuration using functional options.
+type dnsrecordtaskOption func(*DNSRecordTaskMutation)
+
+// newDNSRecordTaskMutation creates new mutation for the DNSRecordTask entity.
+func newDNSRecordTaskMutation(c config, op Op, opts ...dnsrecordtaskOption) *DNSRecordTaskMutation {
+	m := &DNSRecordTaskMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeDNSRecordTask,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withDNSRecordTaskID sets the ID field of the mutation.
+func withDNSRecordTaskID(id uint64) dnsrecordtaskOption {
+	return func(m *DNSRecordTaskMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *DNSRecordTask
+		)
+		m.oldValue = func(ctx context.Context) (*DNSRecordTask, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().DNSRecordTask.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withDNSRecordTask sets the old DNSRecordTask of the mutation.
+func withDNSRecordTask(node *DNSRecordTask) dnsrecordtaskOption {
+	return func(m *DNSRecordTaskMutation) {
+		m.oldValue = func(context.Context) (*DNSRecordTask, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m DNSRecordTaskMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m DNSRecordTaskMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of DNSRecordTask entities.
+func (m *DNSRecordTaskMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *DNSRecordTaskMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *DNSRecordTaskMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().DNSRecordTask.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *DNSRecordTaskMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *DNSRecordTaskMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the DNSRecordTask entity.
+// If the DNSRecordTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordTaskMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *DNSRecordTaskMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *DNSRecordTaskMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *DNSRecordTaskMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the DNSRecordTask entity.
+// If the DNSRecordTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordTaskMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *DNSRecordTaskMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetStateID sets the "state_id" field.
+func (m *DNSRecordTaskMutation) SetStateID(u uint64) {
+	m.state = &u
+}
+
+// StateID returns the value of the "state_id" field in the mutation.
+func (m *DNSRecordTaskMutation) StateID() (r uint64, exists bool) {
+	v := m.state
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStateID returns the old "state_id" field's value of the DNSRecordTask entity.
+// If the DNSRecordTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordTaskMutation) OldStateID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStateID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStateID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStateID: %w", err)
+	}
+	return oldValue.StateID, nil
+}
+
+// ResetStateID resets all changes to the "state_id" field.
+func (m *DNSRecordTaskMutation) ResetStateID() {
+	m.state = nil
+}
+
+// SetOutboxID sets the "outbox_id" field.
+func (m *DNSRecordTaskMutation) SetOutboxID(u uint64) {
+	m.outbox = &u
+}
+
+// OutboxID returns the value of the "outbox_id" field in the mutation.
+func (m *DNSRecordTaskMutation) OutboxID() (r uint64, exists bool) {
+	v := m.outbox
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOutboxID returns the old "outbox_id" field's value of the DNSRecordTask entity.
+// If the DNSRecordTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordTaskMutation) OldOutboxID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOutboxID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOutboxID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOutboxID: %w", err)
+	}
+	return oldValue.OutboxID, nil
+}
+
+// ResetOutboxID resets all changes to the "outbox_id" field.
+func (m *DNSRecordTaskMutation) ResetOutboxID() {
+	m.outbox = nil
+}
+
+// SetGeneration sets the "generation" field.
+func (m *DNSRecordTaskMutation) SetGeneration(u uint64) {
+	m.generation = &u
+	m.addgeneration = nil
+}
+
+// Generation returns the value of the "generation" field in the mutation.
+func (m *DNSRecordTaskMutation) Generation() (r uint64, exists bool) {
+	v := m.generation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGeneration returns the old "generation" field's value of the DNSRecordTask entity.
+// If the DNSRecordTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordTaskMutation) OldGeneration(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGeneration is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGeneration requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGeneration: %w", err)
+	}
+	return oldValue.Generation, nil
+}
+
+// AddGeneration adds u to the "generation" field.
+func (m *DNSRecordTaskMutation) AddGeneration(u int64) {
+	if m.addgeneration != nil {
+		*m.addgeneration += u
+	} else {
+		m.addgeneration = &u
+	}
+}
+
+// AddedGeneration returns the value that was added to the "generation" field in this mutation.
+func (m *DNSRecordTaskMutation) AddedGeneration() (r int64, exists bool) {
+	v := m.addgeneration
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetGeneration resets all changes to the "generation" field.
+func (m *DNSRecordTaskMutation) ResetGeneration() {
+	m.generation = nil
+	m.addgeneration = nil
+}
+
+// SetDNSAccountIDSnapshot sets the "dns_account_id_snapshot" field.
+func (m *DNSRecordTaskMutation) SetDNSAccountIDSnapshot(u uint64) {
+	m.dns_account_id_snapshot = &u
+	m.adddns_account_id_snapshot = nil
+}
+
+// DNSAccountIDSnapshot returns the value of the "dns_account_id_snapshot" field in the mutation.
+func (m *DNSRecordTaskMutation) DNSAccountIDSnapshot() (r uint64, exists bool) {
+	v := m.dns_account_id_snapshot
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDNSAccountIDSnapshot returns the old "dns_account_id_snapshot" field's value of the DNSRecordTask entity.
+// If the DNSRecordTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordTaskMutation) OldDNSAccountIDSnapshot(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDNSAccountIDSnapshot is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDNSAccountIDSnapshot requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDNSAccountIDSnapshot: %w", err)
+	}
+	return oldValue.DNSAccountIDSnapshot, nil
+}
+
+// AddDNSAccountIDSnapshot adds u to the "dns_account_id_snapshot" field.
+func (m *DNSRecordTaskMutation) AddDNSAccountIDSnapshot(u int64) {
+	if m.adddns_account_id_snapshot != nil {
+		*m.adddns_account_id_snapshot += u
+	} else {
+		m.adddns_account_id_snapshot = &u
+	}
+}
+
+// AddedDNSAccountIDSnapshot returns the value that was added to the "dns_account_id_snapshot" field in this mutation.
+func (m *DNSRecordTaskMutation) AddedDNSAccountIDSnapshot() (r int64, exists bool) {
+	v := m.adddns_account_id_snapshot
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDNSAccountIDSnapshot resets all changes to the "dns_account_id_snapshot" field.
+func (m *DNSRecordTaskMutation) ResetDNSAccountIDSnapshot() {
+	m.dns_account_id_snapshot = nil
+	m.adddns_account_id_snapshot = nil
+}
+
+// SetRootDomainIDSnapshot sets the "root_domain_id_snapshot" field.
+func (m *DNSRecordTaskMutation) SetRootDomainIDSnapshot(u uint64) {
+	m.root_domain_id_snapshot = &u
+	m.addroot_domain_id_snapshot = nil
+}
+
+// RootDomainIDSnapshot returns the value of the "root_domain_id_snapshot" field in the mutation.
+func (m *DNSRecordTaskMutation) RootDomainIDSnapshot() (r uint64, exists bool) {
+	v := m.root_domain_id_snapshot
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRootDomainIDSnapshot returns the old "root_domain_id_snapshot" field's value of the DNSRecordTask entity.
+// If the DNSRecordTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordTaskMutation) OldRootDomainIDSnapshot(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRootDomainIDSnapshot is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRootDomainIDSnapshot requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRootDomainIDSnapshot: %w", err)
+	}
+	return oldValue.RootDomainIDSnapshot, nil
+}
+
+// AddRootDomainIDSnapshot adds u to the "root_domain_id_snapshot" field.
+func (m *DNSRecordTaskMutation) AddRootDomainIDSnapshot(u int64) {
+	if m.addroot_domain_id_snapshot != nil {
+		*m.addroot_domain_id_snapshot += u
+	} else {
+		m.addroot_domain_id_snapshot = &u
+	}
+}
+
+// AddedRootDomainIDSnapshot returns the value that was added to the "root_domain_id_snapshot" field in this mutation.
+func (m *DNSRecordTaskMutation) AddedRootDomainIDSnapshot() (r int64, exists bool) {
+	v := m.addroot_domain_id_snapshot
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRootDomainIDSnapshot resets all changes to the "root_domain_id_snapshot" field.
+func (m *DNSRecordTaskMutation) ResetRootDomainIDSnapshot() {
+	m.root_domain_id_snapshot = nil
+	m.addroot_domain_id_snapshot = nil
+}
+
+// SetProviderSnapshot sets the "provider_snapshot" field.
+func (m *DNSRecordTaskMutation) SetProviderSnapshot(s string) {
+	m.provider_snapshot = &s
+}
+
+// ProviderSnapshot returns the value of the "provider_snapshot" field in the mutation.
+func (m *DNSRecordTaskMutation) ProviderSnapshot() (r string, exists bool) {
+	v := m.provider_snapshot
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProviderSnapshot returns the old "provider_snapshot" field's value of the DNSRecordTask entity.
+// If the DNSRecordTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordTaskMutation) OldProviderSnapshot(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProviderSnapshot is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProviderSnapshot requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProviderSnapshot: %w", err)
+	}
+	return oldValue.ProviderSnapshot, nil
+}
+
+// ResetProviderSnapshot resets all changes to the "provider_snapshot" field.
+func (m *DNSRecordTaskMutation) ResetProviderSnapshot() {
+	m.provider_snapshot = nil
+}
+
+// SetZoneIDSnapshot sets the "zone_id_snapshot" field.
+func (m *DNSRecordTaskMutation) SetZoneIDSnapshot(s string) {
+	m.zone_id_snapshot = &s
+}
+
+// ZoneIDSnapshot returns the value of the "zone_id_snapshot" field in the mutation.
+func (m *DNSRecordTaskMutation) ZoneIDSnapshot() (r string, exists bool) {
+	v := m.zone_id_snapshot
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldZoneIDSnapshot returns the old "zone_id_snapshot" field's value of the DNSRecordTask entity.
+// If the DNSRecordTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordTaskMutation) OldZoneIDSnapshot(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldZoneIDSnapshot is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldZoneIDSnapshot requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldZoneIDSnapshot: %w", err)
+	}
+	return oldValue.ZoneIDSnapshot, nil
+}
+
+// ResetZoneIDSnapshot resets all changes to the "zone_id_snapshot" field.
+func (m *DNSRecordTaskMutation) ResetZoneIDSnapshot() {
+	m.zone_id_snapshot = nil
+}
+
+// SetZoneNameSnapshot sets the "zone_name_snapshot" field.
+func (m *DNSRecordTaskMutation) SetZoneNameSnapshot(s string) {
+	m.zone_name_snapshot = &s
+}
+
+// ZoneNameSnapshot returns the value of the "zone_name_snapshot" field in the mutation.
+func (m *DNSRecordTaskMutation) ZoneNameSnapshot() (r string, exists bool) {
+	v := m.zone_name_snapshot
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldZoneNameSnapshot returns the old "zone_name_snapshot" field's value of the DNSRecordTask entity.
+// If the DNSRecordTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordTaskMutation) OldZoneNameSnapshot(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldZoneNameSnapshot is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldZoneNameSnapshot requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldZoneNameSnapshot: %w", err)
+	}
+	return oldValue.ZoneNameSnapshot, nil
+}
+
+// ResetZoneNameSnapshot resets all changes to the "zone_name_snapshot" field.
+func (m *DNSRecordTaskMutation) ResetZoneNameSnapshot() {
+	m.zone_name_snapshot = nil
+}
+
+// SetFqdn sets the "fqdn" field.
+func (m *DNSRecordTaskMutation) SetFqdn(s string) {
+	m.fqdn = &s
+}
+
+// Fqdn returns the value of the "fqdn" field in the mutation.
+func (m *DNSRecordTaskMutation) Fqdn() (r string, exists bool) {
+	v := m.fqdn
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFqdn returns the old "fqdn" field's value of the DNSRecordTask entity.
+// If the DNSRecordTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordTaskMutation) OldFqdn(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFqdn is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFqdn requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFqdn: %w", err)
+	}
+	return oldValue.Fqdn, nil
+}
+
+// ResetFqdn resets all changes to the "fqdn" field.
+func (m *DNSRecordTaskMutation) ResetFqdn() {
+	m.fqdn = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *DNSRecordTaskMutation) SetKind(d dnsrecordtask.Kind) {
+	m.kind = &d
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *DNSRecordTaskMutation) Kind() (r dnsrecordtask.Kind, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the DNSRecordTask entity.
+// If the DNSRecordTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordTaskMutation) OldKind(ctx context.Context) (v dnsrecordtask.Kind, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *DNSRecordTaskMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetOperation sets the "operation" field.
+func (m *DNSRecordTaskMutation) SetOperation(d dnsrecordtask.Operation) {
+	m.operation = &d
+}
+
+// Operation returns the value of the "operation" field in the mutation.
+func (m *DNSRecordTaskMutation) Operation() (r dnsrecordtask.Operation, exists bool) {
+	v := m.operation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOperation returns the old "operation" field's value of the DNSRecordTask entity.
+// If the DNSRecordTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordTaskMutation) OldOperation(ctx context.Context) (v dnsrecordtask.Operation, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOperation is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOperation requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOperation: %w", err)
+	}
+	return oldValue.Operation, nil
+}
+
+// ResetOperation resets all changes to the "operation" field.
+func (m *DNSRecordTaskMutation) ResetOperation() {
+	m.operation = nil
+}
+
+// SetPayloadJSON sets the "payload_json" field.
+func (m *DNSRecordTaskMutation) SetPayloadJSON(jm json.RawMessage) {
+	m.payload_json = &jm
+	m.appendpayload_json = nil
+}
+
+// PayloadJSON returns the value of the "payload_json" field in the mutation.
+func (m *DNSRecordTaskMutation) PayloadJSON() (r json.RawMessage, exists bool) {
+	v := m.payload_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPayloadJSON returns the old "payload_json" field's value of the DNSRecordTask entity.
+// If the DNSRecordTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordTaskMutation) OldPayloadJSON(ctx context.Context) (v json.RawMessage, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPayloadJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPayloadJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPayloadJSON: %w", err)
+	}
+	return oldValue.PayloadJSON, nil
+}
+
+// AppendPayloadJSON adds jm to the "payload_json" field.
+func (m *DNSRecordTaskMutation) AppendPayloadJSON(jm json.RawMessage) {
+	m.appendpayload_json = append(m.appendpayload_json, jm...)
+}
+
+// AppendedPayloadJSON returns the list of values that were appended to the "payload_json" field in this mutation.
+func (m *DNSRecordTaskMutation) AppendedPayloadJSON() (json.RawMessage, bool) {
+	if len(m.appendpayload_json) == 0 {
+		return nil, false
+	}
+	return m.appendpayload_json, true
+}
+
+// ResetPayloadJSON resets all changes to the "payload_json" field.
+func (m *DNSRecordTaskMutation) ResetPayloadJSON() {
+	m.payload_json = nil
+	m.appendpayload_json = nil
+}
+
+// SetNodeIds sets the "node_ids" field.
+func (m *DNSRecordTaskMutation) SetNodeIds(u []uint64) {
+	m.node_ids = &u
+	m.appendnode_ids = nil
+}
+
+// NodeIds returns the value of the "node_ids" field in the mutation.
+func (m *DNSRecordTaskMutation) NodeIds() (r []uint64, exists bool) {
+	v := m.node_ids
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNodeIds returns the old "node_ids" field's value of the DNSRecordTask entity.
+// If the DNSRecordTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordTaskMutation) OldNodeIds(ctx context.Context) (v []uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNodeIds is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNodeIds requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNodeIds: %w", err)
+	}
+	return oldValue.NodeIds, nil
+}
+
+// AppendNodeIds adds u to the "node_ids" field.
+func (m *DNSRecordTaskMutation) AppendNodeIds(u []uint64) {
+	m.appendnode_ids = append(m.appendnode_ids, u...)
+}
+
+// AppendedNodeIds returns the list of values that were appended to the "node_ids" field in this mutation.
+func (m *DNSRecordTaskMutation) AppendedNodeIds() ([]uint64, bool) {
+	if len(m.appendnode_ids) == 0 {
+		return nil, false
+	}
+	return m.appendnode_ids, true
+}
+
+// ClearNodeIds clears the value of the "node_ids" field.
+func (m *DNSRecordTaskMutation) ClearNodeIds() {
+	m.node_ids = nil
+	m.appendnode_ids = nil
+	m.clearedFields[dnsrecordtask.FieldNodeIds] = struct{}{}
+}
+
+// NodeIdsCleared returns if the "node_ids" field was cleared in this mutation.
+func (m *DNSRecordTaskMutation) NodeIdsCleared() bool {
+	_, ok := m.clearedFields[dnsrecordtask.FieldNodeIds]
+	return ok
+}
+
+// ResetNodeIds resets all changes to the "node_ids" field.
+func (m *DNSRecordTaskMutation) ResetNodeIds() {
+	m.node_ids = nil
+	m.appendnode_ids = nil
+	delete(m.clearedFields, dnsrecordtask.FieldNodeIds)
+}
+
+// SetNodeIPIds sets the "node_ip_ids" field.
+func (m *DNSRecordTaskMutation) SetNodeIPIds(u []uint64) {
+	m.node_ip_ids = &u
+	m.appendnode_ip_ids = nil
+}
+
+// NodeIPIds returns the value of the "node_ip_ids" field in the mutation.
+func (m *DNSRecordTaskMutation) NodeIPIds() (r []uint64, exists bool) {
+	v := m.node_ip_ids
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNodeIPIds returns the old "node_ip_ids" field's value of the DNSRecordTask entity.
+// If the DNSRecordTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSRecordTaskMutation) OldNodeIPIds(ctx context.Context) (v []uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNodeIPIds is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNodeIPIds requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNodeIPIds: %w", err)
+	}
+	return oldValue.NodeIPIds, nil
+}
+
+// AppendNodeIPIds adds u to the "node_ip_ids" field.
+func (m *DNSRecordTaskMutation) AppendNodeIPIds(u []uint64) {
+	m.appendnode_ip_ids = append(m.appendnode_ip_ids, u...)
+}
+
+// AppendedNodeIPIds returns the list of values that were appended to the "node_ip_ids" field in this mutation.
+func (m *DNSRecordTaskMutation) AppendedNodeIPIds() ([]uint64, bool) {
+	if len(m.appendnode_ip_ids) == 0 {
+		return nil, false
+	}
+	return m.appendnode_ip_ids, true
+}
+
+// ClearNodeIPIds clears the value of the "node_ip_ids" field.
+func (m *DNSRecordTaskMutation) ClearNodeIPIds() {
+	m.node_ip_ids = nil
+	m.appendnode_ip_ids = nil
+	m.clearedFields[dnsrecordtask.FieldNodeIPIds] = struct{}{}
+}
+
+// NodeIPIdsCleared returns if the "node_ip_ids" field was cleared in this mutation.
+func (m *DNSRecordTaskMutation) NodeIPIdsCleared() bool {
+	_, ok := m.clearedFields[dnsrecordtask.FieldNodeIPIds]
+	return ok
+}
+
+// ResetNodeIPIds resets all changes to the "node_ip_ids" field.
+func (m *DNSRecordTaskMutation) ResetNodeIPIds() {
+	m.node_ip_ids = nil
+	m.appendnode_ip_ids = nil
+	delete(m.clearedFields, dnsrecordtask.FieldNodeIPIds)
+}
+
+// ClearState clears the "state" edge to the DNSRecordState entity.
+func (m *DNSRecordTaskMutation) ClearState() {
+	m.clearedstate = true
+	m.clearedFields[dnsrecordtask.FieldStateID] = struct{}{}
+}
+
+// StateCleared reports if the "state" edge to the DNSRecordState entity was cleared.
+func (m *DNSRecordTaskMutation) StateCleared() bool {
+	return m.clearedstate
+}
+
+// StateIDs returns the "state" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// StateID instead. It exists only for internal usage by the builders.
+func (m *DNSRecordTaskMutation) StateIDs() (ids []uint64) {
+	if id := m.state; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetState resets all changes to the "state" edge.
+func (m *DNSRecordTaskMutation) ResetState() {
+	m.state = nil
+	m.clearedstate = false
+}
+
+// ClearOutbox clears the "outbox" edge to the Outbox entity.
+func (m *DNSRecordTaskMutation) ClearOutbox() {
+	m.clearedoutbox = true
+	m.clearedFields[dnsrecordtask.FieldOutboxID] = struct{}{}
+}
+
+// OutboxCleared reports if the "outbox" edge to the Outbox entity was cleared.
+func (m *DNSRecordTaskMutation) OutboxCleared() bool {
+	return m.clearedoutbox
+}
+
+// OutboxIDs returns the "outbox" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// OutboxID instead. It exists only for internal usage by the builders.
+func (m *DNSRecordTaskMutation) OutboxIDs() (ids []uint64) {
+	if id := m.outbox; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetOutbox resets all changes to the "outbox" edge.
+func (m *DNSRecordTaskMutation) ResetOutbox() {
+	m.outbox = nil
+	m.clearedoutbox = false
+}
+
+// Where appends a list predicates to the DNSRecordTaskMutation builder.
+func (m *DNSRecordTaskMutation) Where(ps ...predicate.DNSRecordTask) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the DNSRecordTaskMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *DNSRecordTaskMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.DNSRecordTask, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *DNSRecordTaskMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *DNSRecordTaskMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (DNSRecordTask).
+func (m *DNSRecordTaskMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *DNSRecordTaskMutation) Fields() []string {
+	fields := make([]string, 0, 16)
+	if m.created_at != nil {
+		fields = append(fields, dnsrecordtask.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, dnsrecordtask.FieldUpdatedAt)
+	}
+	if m.state != nil {
+		fields = append(fields, dnsrecordtask.FieldStateID)
+	}
+	if m.outbox != nil {
+		fields = append(fields, dnsrecordtask.FieldOutboxID)
+	}
+	if m.generation != nil {
+		fields = append(fields, dnsrecordtask.FieldGeneration)
+	}
+	if m.dns_account_id_snapshot != nil {
+		fields = append(fields, dnsrecordtask.FieldDNSAccountIDSnapshot)
+	}
+	if m.root_domain_id_snapshot != nil {
+		fields = append(fields, dnsrecordtask.FieldRootDomainIDSnapshot)
+	}
+	if m.provider_snapshot != nil {
+		fields = append(fields, dnsrecordtask.FieldProviderSnapshot)
+	}
+	if m.zone_id_snapshot != nil {
+		fields = append(fields, dnsrecordtask.FieldZoneIDSnapshot)
+	}
+	if m.zone_name_snapshot != nil {
+		fields = append(fields, dnsrecordtask.FieldZoneNameSnapshot)
+	}
+	if m.fqdn != nil {
+		fields = append(fields, dnsrecordtask.FieldFqdn)
+	}
+	if m.kind != nil {
+		fields = append(fields, dnsrecordtask.FieldKind)
+	}
+	if m.operation != nil {
+		fields = append(fields, dnsrecordtask.FieldOperation)
+	}
+	if m.payload_json != nil {
+		fields = append(fields, dnsrecordtask.FieldPayloadJSON)
+	}
+	if m.node_ids != nil {
+		fields = append(fields, dnsrecordtask.FieldNodeIds)
+	}
+	if m.node_ip_ids != nil {
+		fields = append(fields, dnsrecordtask.FieldNodeIPIds)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *DNSRecordTaskMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case dnsrecordtask.FieldCreatedAt:
+		return m.CreatedAt()
+	case dnsrecordtask.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case dnsrecordtask.FieldStateID:
+		return m.StateID()
+	case dnsrecordtask.FieldOutboxID:
+		return m.OutboxID()
+	case dnsrecordtask.FieldGeneration:
+		return m.Generation()
+	case dnsrecordtask.FieldDNSAccountIDSnapshot:
+		return m.DNSAccountIDSnapshot()
+	case dnsrecordtask.FieldRootDomainIDSnapshot:
+		return m.RootDomainIDSnapshot()
+	case dnsrecordtask.FieldProviderSnapshot:
+		return m.ProviderSnapshot()
+	case dnsrecordtask.FieldZoneIDSnapshot:
+		return m.ZoneIDSnapshot()
+	case dnsrecordtask.FieldZoneNameSnapshot:
+		return m.ZoneNameSnapshot()
+	case dnsrecordtask.FieldFqdn:
+		return m.Fqdn()
+	case dnsrecordtask.FieldKind:
+		return m.Kind()
+	case dnsrecordtask.FieldOperation:
+		return m.Operation()
+	case dnsrecordtask.FieldPayloadJSON:
+		return m.PayloadJSON()
+	case dnsrecordtask.FieldNodeIds:
+		return m.NodeIds()
+	case dnsrecordtask.FieldNodeIPIds:
+		return m.NodeIPIds()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *DNSRecordTaskMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case dnsrecordtask.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case dnsrecordtask.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case dnsrecordtask.FieldStateID:
+		return m.OldStateID(ctx)
+	case dnsrecordtask.FieldOutboxID:
+		return m.OldOutboxID(ctx)
+	case dnsrecordtask.FieldGeneration:
+		return m.OldGeneration(ctx)
+	case dnsrecordtask.FieldDNSAccountIDSnapshot:
+		return m.OldDNSAccountIDSnapshot(ctx)
+	case dnsrecordtask.FieldRootDomainIDSnapshot:
+		return m.OldRootDomainIDSnapshot(ctx)
+	case dnsrecordtask.FieldProviderSnapshot:
+		return m.OldProviderSnapshot(ctx)
+	case dnsrecordtask.FieldZoneIDSnapshot:
+		return m.OldZoneIDSnapshot(ctx)
+	case dnsrecordtask.FieldZoneNameSnapshot:
+		return m.OldZoneNameSnapshot(ctx)
+	case dnsrecordtask.FieldFqdn:
+		return m.OldFqdn(ctx)
+	case dnsrecordtask.FieldKind:
+		return m.OldKind(ctx)
+	case dnsrecordtask.FieldOperation:
+		return m.OldOperation(ctx)
+	case dnsrecordtask.FieldPayloadJSON:
+		return m.OldPayloadJSON(ctx)
+	case dnsrecordtask.FieldNodeIds:
+		return m.OldNodeIds(ctx)
+	case dnsrecordtask.FieldNodeIPIds:
+		return m.OldNodeIPIds(ctx)
+	}
+	return nil, fmt.Errorf("unknown DNSRecordTask field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *DNSRecordTaskMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case dnsrecordtask.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case dnsrecordtask.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case dnsrecordtask.FieldStateID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStateID(v)
+		return nil
+	case dnsrecordtask.FieldOutboxID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOutboxID(v)
+		return nil
+	case dnsrecordtask.FieldGeneration:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGeneration(v)
+		return nil
+	case dnsrecordtask.FieldDNSAccountIDSnapshot:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDNSAccountIDSnapshot(v)
+		return nil
+	case dnsrecordtask.FieldRootDomainIDSnapshot:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRootDomainIDSnapshot(v)
+		return nil
+	case dnsrecordtask.FieldProviderSnapshot:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProviderSnapshot(v)
+		return nil
+	case dnsrecordtask.FieldZoneIDSnapshot:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetZoneIDSnapshot(v)
+		return nil
+	case dnsrecordtask.FieldZoneNameSnapshot:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetZoneNameSnapshot(v)
+		return nil
+	case dnsrecordtask.FieldFqdn:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFqdn(v)
+		return nil
+	case dnsrecordtask.FieldKind:
+		v, ok := value.(dnsrecordtask.Kind)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case dnsrecordtask.FieldOperation:
+		v, ok := value.(dnsrecordtask.Operation)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOperation(v)
+		return nil
+	case dnsrecordtask.FieldPayloadJSON:
+		v, ok := value.(json.RawMessage)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPayloadJSON(v)
+		return nil
+	case dnsrecordtask.FieldNodeIds:
+		v, ok := value.([]uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNodeIds(v)
+		return nil
+	case dnsrecordtask.FieldNodeIPIds:
+		v, ok := value.([]uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNodeIPIds(v)
+		return nil
+	}
+	return fmt.Errorf("unknown DNSRecordTask field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *DNSRecordTaskMutation) AddedFields() []string {
+	var fields []string
+	if m.addgeneration != nil {
+		fields = append(fields, dnsrecordtask.FieldGeneration)
+	}
+	if m.adddns_account_id_snapshot != nil {
+		fields = append(fields, dnsrecordtask.FieldDNSAccountIDSnapshot)
+	}
+	if m.addroot_domain_id_snapshot != nil {
+		fields = append(fields, dnsrecordtask.FieldRootDomainIDSnapshot)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *DNSRecordTaskMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case dnsrecordtask.FieldGeneration:
+		return m.AddedGeneration()
+	case dnsrecordtask.FieldDNSAccountIDSnapshot:
+		return m.AddedDNSAccountIDSnapshot()
+	case dnsrecordtask.FieldRootDomainIDSnapshot:
+		return m.AddedRootDomainIDSnapshot()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *DNSRecordTaskMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case dnsrecordtask.FieldGeneration:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddGeneration(v)
+		return nil
+	case dnsrecordtask.FieldDNSAccountIDSnapshot:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDNSAccountIDSnapshot(v)
+		return nil
+	case dnsrecordtask.FieldRootDomainIDSnapshot:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRootDomainIDSnapshot(v)
+		return nil
+	}
+	return fmt.Errorf("unknown DNSRecordTask numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *DNSRecordTaskMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(dnsrecordtask.FieldNodeIds) {
+		fields = append(fields, dnsrecordtask.FieldNodeIds)
+	}
+	if m.FieldCleared(dnsrecordtask.FieldNodeIPIds) {
+		fields = append(fields, dnsrecordtask.FieldNodeIPIds)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *DNSRecordTaskMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *DNSRecordTaskMutation) ClearField(name string) error {
+	switch name {
+	case dnsrecordtask.FieldNodeIds:
+		m.ClearNodeIds()
+		return nil
+	case dnsrecordtask.FieldNodeIPIds:
+		m.ClearNodeIPIds()
+		return nil
+	}
+	return fmt.Errorf("unknown DNSRecordTask nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *DNSRecordTaskMutation) ResetField(name string) error {
+	switch name {
+	case dnsrecordtask.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case dnsrecordtask.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case dnsrecordtask.FieldStateID:
+		m.ResetStateID()
+		return nil
+	case dnsrecordtask.FieldOutboxID:
+		m.ResetOutboxID()
+		return nil
+	case dnsrecordtask.FieldGeneration:
+		m.ResetGeneration()
+		return nil
+	case dnsrecordtask.FieldDNSAccountIDSnapshot:
+		m.ResetDNSAccountIDSnapshot()
+		return nil
+	case dnsrecordtask.FieldRootDomainIDSnapshot:
+		m.ResetRootDomainIDSnapshot()
+		return nil
+	case dnsrecordtask.FieldProviderSnapshot:
+		m.ResetProviderSnapshot()
+		return nil
+	case dnsrecordtask.FieldZoneIDSnapshot:
+		m.ResetZoneIDSnapshot()
+		return nil
+	case dnsrecordtask.FieldZoneNameSnapshot:
+		m.ResetZoneNameSnapshot()
+		return nil
+	case dnsrecordtask.FieldFqdn:
+		m.ResetFqdn()
+		return nil
+	case dnsrecordtask.FieldKind:
+		m.ResetKind()
+		return nil
+	case dnsrecordtask.FieldOperation:
+		m.ResetOperation()
+		return nil
+	case dnsrecordtask.FieldPayloadJSON:
+		m.ResetPayloadJSON()
+		return nil
+	case dnsrecordtask.FieldNodeIds:
+		m.ResetNodeIds()
+		return nil
+	case dnsrecordtask.FieldNodeIPIds:
+		m.ResetNodeIPIds()
+		return nil
+	}
+	return fmt.Errorf("unknown DNSRecordTask field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *DNSRecordTaskMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.state != nil {
+		edges = append(edges, dnsrecordtask.EdgeState)
+	}
+	if m.outbox != nil {
+		edges = append(edges, dnsrecordtask.EdgeOutbox)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *DNSRecordTaskMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case dnsrecordtask.EdgeState:
+		if id := m.state; id != nil {
+			return []ent.Value{*id}
+		}
+	case dnsrecordtask.EdgeOutbox:
+		if id := m.outbox; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *DNSRecordTaskMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *DNSRecordTaskMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *DNSRecordTaskMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.clearedstate {
+		edges = append(edges, dnsrecordtask.EdgeState)
+	}
+	if m.clearedoutbox {
+		edges = append(edges, dnsrecordtask.EdgeOutbox)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *DNSRecordTaskMutation) EdgeCleared(name string) bool {
+	switch name {
+	case dnsrecordtask.EdgeState:
+		return m.clearedstate
+	case dnsrecordtask.EdgeOutbox:
+		return m.clearedoutbox
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *DNSRecordTaskMutation) ClearEdge(name string) error {
+	switch name {
+	case dnsrecordtask.EdgeState:
+		m.ClearState()
+		return nil
+	case dnsrecordtask.EdgeOutbox:
+		m.ClearOutbox()
+		return nil
+	}
+	return fmt.Errorf("unknown DNSRecordTask unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *DNSRecordTaskMutation) ResetEdge(name string) error {
+	switch name {
+	case dnsrecordtask.EdgeState:
+		m.ResetState()
+		return nil
+	case dnsrecordtask.EdgeOutbox:
+		m.ResetOutbox()
+		return nil
+	}
+	return fmt.Errorf("unknown DNSRecordTask edge %s", name)
 }
 
 // DataAccessAuditLogMutation represents an operation that mutates the DataAccessAuditLog nodes in the graph.
@@ -86049,6 +90473,819 @@ func (m *RolePermissionMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *RolePermissionMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown RolePermission edge %s", name)
+}
+
+// RootDomainMutation represents an operation that mutates the RootDomain nodes in the graph.
+type RootDomainMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *uint64
+	created_at     *time.Time
+	updated_at     *time.Time
+	domain         *string
+	zone_id        *string
+	enabled        *bool
+	remark         *string
+	revision       *uint64
+	addrevision    *int64
+	clearedFields  map[string]struct{}
+	account        *uint64
+	clearedaccount bool
+	done           bool
+	oldValue       func(context.Context) (*RootDomain, error)
+	predicates     []predicate.RootDomain
+}
+
+var _ ent.Mutation = (*RootDomainMutation)(nil)
+
+// rootdomainOption allows management of the mutation configuration using functional options.
+type rootdomainOption func(*RootDomainMutation)
+
+// newRootDomainMutation creates new mutation for the RootDomain entity.
+func newRootDomainMutation(c config, op Op, opts ...rootdomainOption) *RootDomainMutation {
+	m := &RootDomainMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeRootDomain,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withRootDomainID sets the ID field of the mutation.
+func withRootDomainID(id uint64) rootdomainOption {
+	return func(m *RootDomainMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *RootDomain
+		)
+		m.oldValue = func(ctx context.Context) (*RootDomain, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().RootDomain.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withRootDomain sets the old RootDomain of the mutation.
+func withRootDomain(node *RootDomain) rootdomainOption {
+	return func(m *RootDomainMutation) {
+		m.oldValue = func(context.Context) (*RootDomain, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m RootDomainMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m RootDomainMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of RootDomain entities.
+func (m *RootDomainMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *RootDomainMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *RootDomainMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().RootDomain.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *RootDomainMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *RootDomainMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the RootDomain entity.
+// If the RootDomain object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RootDomainMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *RootDomainMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *RootDomainMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *RootDomainMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the RootDomain entity.
+// If the RootDomain object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RootDomainMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *RootDomainMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetDomain sets the "domain" field.
+func (m *RootDomainMutation) SetDomain(s string) {
+	m.domain = &s
+}
+
+// Domain returns the value of the "domain" field in the mutation.
+func (m *RootDomainMutation) Domain() (r string, exists bool) {
+	v := m.domain
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDomain returns the old "domain" field's value of the RootDomain entity.
+// If the RootDomain object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RootDomainMutation) OldDomain(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDomain is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDomain requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDomain: %w", err)
+	}
+	return oldValue.Domain, nil
+}
+
+// ResetDomain resets all changes to the "domain" field.
+func (m *RootDomainMutation) ResetDomain() {
+	m.domain = nil
+}
+
+// SetDNSAccountID sets the "dns_account_id" field.
+func (m *RootDomainMutation) SetDNSAccountID(u uint64) {
+	m.account = &u
+}
+
+// DNSAccountID returns the value of the "dns_account_id" field in the mutation.
+func (m *RootDomainMutation) DNSAccountID() (r uint64, exists bool) {
+	v := m.account
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDNSAccountID returns the old "dns_account_id" field's value of the RootDomain entity.
+// If the RootDomain object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RootDomainMutation) OldDNSAccountID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDNSAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDNSAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDNSAccountID: %w", err)
+	}
+	return oldValue.DNSAccountID, nil
+}
+
+// ResetDNSAccountID resets all changes to the "dns_account_id" field.
+func (m *RootDomainMutation) ResetDNSAccountID() {
+	m.account = nil
+}
+
+// SetZoneID sets the "zone_id" field.
+func (m *RootDomainMutation) SetZoneID(s string) {
+	m.zone_id = &s
+}
+
+// ZoneID returns the value of the "zone_id" field in the mutation.
+func (m *RootDomainMutation) ZoneID() (r string, exists bool) {
+	v := m.zone_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldZoneID returns the old "zone_id" field's value of the RootDomain entity.
+// If the RootDomain object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RootDomainMutation) OldZoneID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldZoneID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldZoneID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldZoneID: %w", err)
+	}
+	return oldValue.ZoneID, nil
+}
+
+// ResetZoneID resets all changes to the "zone_id" field.
+func (m *RootDomainMutation) ResetZoneID() {
+	m.zone_id = nil
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *RootDomainMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *RootDomainMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the RootDomain entity.
+// If the RootDomain object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RootDomainMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *RootDomainMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// SetRemark sets the "remark" field.
+func (m *RootDomainMutation) SetRemark(s string) {
+	m.remark = &s
+}
+
+// Remark returns the value of the "remark" field in the mutation.
+func (m *RootDomainMutation) Remark() (r string, exists bool) {
+	v := m.remark
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRemark returns the old "remark" field's value of the RootDomain entity.
+// If the RootDomain object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RootDomainMutation) OldRemark(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRemark is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRemark requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemark: %w", err)
+	}
+	return oldValue.Remark, nil
+}
+
+// ResetRemark resets all changes to the "remark" field.
+func (m *RootDomainMutation) ResetRemark() {
+	m.remark = nil
+}
+
+// SetRevision sets the "revision" field.
+func (m *RootDomainMutation) SetRevision(u uint64) {
+	m.revision = &u
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *RootDomainMutation) Revision() (r uint64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the RootDomain entity.
+// If the RootDomain object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RootDomainMutation) OldRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds u to the "revision" field.
+func (m *RootDomainMutation) AddRevision(u int64) {
+	if m.addrevision != nil {
+		*m.addrevision += u
+	} else {
+		m.addrevision = &u
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *RootDomainMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *RootDomainMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// SetAccountID sets the "account" edge to the DNSAccount entity by id.
+func (m *RootDomainMutation) SetAccountID(id uint64) {
+	m.account = &id
+}
+
+// ClearAccount clears the "account" edge to the DNSAccount entity.
+func (m *RootDomainMutation) ClearAccount() {
+	m.clearedaccount = true
+	m.clearedFields[rootdomain.FieldDNSAccountID] = struct{}{}
+}
+
+// AccountCleared reports if the "account" edge to the DNSAccount entity was cleared.
+func (m *RootDomainMutation) AccountCleared() bool {
+	return m.clearedaccount
+}
+
+// AccountID returns the "account" edge ID in the mutation.
+func (m *RootDomainMutation) AccountID() (id uint64, exists bool) {
+	if m.account != nil {
+		return *m.account, true
+	}
+	return
+}
+
+// AccountIDs returns the "account" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AccountID instead. It exists only for internal usage by the builders.
+func (m *RootDomainMutation) AccountIDs() (ids []uint64) {
+	if id := m.account; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAccount resets all changes to the "account" edge.
+func (m *RootDomainMutation) ResetAccount() {
+	m.account = nil
+	m.clearedaccount = false
+}
+
+// Where appends a list predicates to the RootDomainMutation builder.
+func (m *RootDomainMutation) Where(ps ...predicate.RootDomain) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the RootDomainMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *RootDomainMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.RootDomain, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *RootDomainMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *RootDomainMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (RootDomain).
+func (m *RootDomainMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *RootDomainMutation) Fields() []string {
+	fields := make([]string, 0, 8)
+	if m.created_at != nil {
+		fields = append(fields, rootdomain.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, rootdomain.FieldUpdatedAt)
+	}
+	if m.domain != nil {
+		fields = append(fields, rootdomain.FieldDomain)
+	}
+	if m.account != nil {
+		fields = append(fields, rootdomain.FieldDNSAccountID)
+	}
+	if m.zone_id != nil {
+		fields = append(fields, rootdomain.FieldZoneID)
+	}
+	if m.enabled != nil {
+		fields = append(fields, rootdomain.FieldEnabled)
+	}
+	if m.remark != nil {
+		fields = append(fields, rootdomain.FieldRemark)
+	}
+	if m.revision != nil {
+		fields = append(fields, rootdomain.FieldRevision)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *RootDomainMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case rootdomain.FieldCreatedAt:
+		return m.CreatedAt()
+	case rootdomain.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case rootdomain.FieldDomain:
+		return m.Domain()
+	case rootdomain.FieldDNSAccountID:
+		return m.DNSAccountID()
+	case rootdomain.FieldZoneID:
+		return m.ZoneID()
+	case rootdomain.FieldEnabled:
+		return m.Enabled()
+	case rootdomain.FieldRemark:
+		return m.Remark()
+	case rootdomain.FieldRevision:
+		return m.Revision()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *RootDomainMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case rootdomain.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case rootdomain.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case rootdomain.FieldDomain:
+		return m.OldDomain(ctx)
+	case rootdomain.FieldDNSAccountID:
+		return m.OldDNSAccountID(ctx)
+	case rootdomain.FieldZoneID:
+		return m.OldZoneID(ctx)
+	case rootdomain.FieldEnabled:
+		return m.OldEnabled(ctx)
+	case rootdomain.FieldRemark:
+		return m.OldRemark(ctx)
+	case rootdomain.FieldRevision:
+		return m.OldRevision(ctx)
+	}
+	return nil, fmt.Errorf("unknown RootDomain field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *RootDomainMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case rootdomain.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case rootdomain.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case rootdomain.FieldDomain:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDomain(v)
+		return nil
+	case rootdomain.FieldDNSAccountID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDNSAccountID(v)
+		return nil
+	case rootdomain.FieldZoneID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetZoneID(v)
+		return nil
+	case rootdomain.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	case rootdomain.FieldRemark:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemark(v)
+		return nil
+	case rootdomain.FieldRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown RootDomain field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *RootDomainMutation) AddedFields() []string {
+	var fields []string
+	if m.addrevision != nil {
+		fields = append(fields, rootdomain.FieldRevision)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *RootDomainMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case rootdomain.FieldRevision:
+		return m.AddedRevision()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *RootDomainMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case rootdomain.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown RootDomain numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *RootDomainMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *RootDomainMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *RootDomainMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown RootDomain nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *RootDomainMutation) ResetField(name string) error {
+	switch name {
+	case rootdomain.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case rootdomain.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case rootdomain.FieldDomain:
+		m.ResetDomain()
+		return nil
+	case rootdomain.FieldDNSAccountID:
+		m.ResetDNSAccountID()
+		return nil
+	case rootdomain.FieldZoneID:
+		m.ResetZoneID()
+		return nil
+	case rootdomain.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	case rootdomain.FieldRemark:
+		m.ResetRemark()
+		return nil
+	case rootdomain.FieldRevision:
+		m.ResetRevision()
+		return nil
+	}
+	return fmt.Errorf("unknown RootDomain field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *RootDomainMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.account != nil {
+		edges = append(edges, rootdomain.EdgeAccount)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *RootDomainMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case rootdomain.EdgeAccount:
+		if id := m.account; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *RootDomainMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *RootDomainMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *RootDomainMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedaccount {
+		edges = append(edges, rootdomain.EdgeAccount)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *RootDomainMutation) EdgeCleared(name string) bool {
+	switch name {
+	case rootdomain.EdgeAccount:
+		return m.clearedaccount
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *RootDomainMutation) ClearEdge(name string) error {
+	switch name {
+	case rootdomain.EdgeAccount:
+		m.ClearAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown RootDomain unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *RootDomainMutation) ResetEdge(name string) error {
+	switch name {
+	case rootdomain.EdgeAccount:
+		m.ResetAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown RootDomain edge %s", name)
 }
 
 // ScopedSettingMutation represents an operation that mutates the ScopedSetting nodes in the graph.

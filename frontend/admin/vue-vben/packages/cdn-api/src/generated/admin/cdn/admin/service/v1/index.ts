@@ -777,6 +777,374 @@ export type cdnservicev1_UpdateCustomerRequest = {
   updateMask: undefined | wellKnownFieldMask;
 };
 
+export interface DNSAccountService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListDNSAccountsResponse>;
+  Get(
+    request: cdnservicev1_GetDNSAccountRequest,
+  ): Promise<cdnservicev1_DNSAccount>;
+  Create(
+    request: cdnservicev1_CreateDNSAccountRequest,
+  ): Promise<cdnservicev1_DNSAccount>;
+  Update(
+    request: cdnservicev1_UpdateDNSAccountRequest,
+  ): Promise<cdnservicev1_DNSAccount>;
+  Delete(
+    request: cdnservicev1_GetDNSAccountRequest,
+  ): Promise<wellKnownEmpty>;
+  TestConnection(
+    request: cdnservicev1_GetDNSAccountRequest,
+  ): Promise<wellKnownEmpty>;
+}
+
+export function createDNSAccountServiceClient(
+  transport: ClientTransport,
+): DNSAccountService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/dns-accounts`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'DNSAccountService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListDNSAccountsResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/dns-accounts/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'DNSAccountService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_DNSAccount>;
+    },
+    Create(request) {
+      const path = `/api/admin/v1/dns-accounts`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'DNSAccountService',
+        method: 'Create',
+      }) as Promise<cdnservicev1_DNSAccount>;
+    },
+    Update(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/dns-accounts/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'DNSAccountService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_DNSAccount>;
+    },
+    Delete(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/dns-accounts/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'DELETE', body, {
+        service: 'DNSAccountService',
+        method: 'Delete',
+      }) as Promise<wellKnownEmpty>;
+    },
+    TestConnection(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/dns-accounts/${request.id}/test-connection`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'DNSAccountService',
+        method: 'TestConnection',
+      }) as Promise<wellKnownEmpty>;
+    },
+  };
+}
+export type cdnservicev1_ListDNSAccountsResponse = {
+  items: cdnservicev1_DNSAccount[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_DNSAccount = {
+  createdAt: undefined | wellKnownTimestamp;
+  credentialsJson?: string;
+  credentialsLastFour: { [key: string]: string } | undefined;
+  credentialsSet: boolean | undefined;
+  enabled?: boolean;
+  id: string | undefined;
+  name?: string;
+  provider?: string;
+  remark?: string;
+  revision: string | undefined;
+  ttl?: number;
+  updatedAt: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_GetDNSAccountRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_CreateDNSAccountRequest = {
+  data: cdnservicev1_DNSAccount | undefined;
+};
+
+export type cdnservicev1_UpdateDNSAccountRequest = {
+  data: cdnservicev1_DNSAccount | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+export interface DNSRecordService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListDNSRecordsResponse>;
+  Get(
+    request: cdnservicev1_GetDNSRecordRequest,
+  ): Promise<cdnservicev1_DNSRecordState>;
+  PreviewOwnership(
+    request: cdnservicev1_PreviewDNSOwnershipRequest,
+  ): Promise<cdnservicev1_DNSOwnershipPreview>;
+  ConfirmOwnership(
+    request: cdnservicev1_ConfirmDNSOwnershipRequest,
+  ): Promise<cdnservicev1_DNSRecordState>;
+}
+
+export function createDNSRecordServiceClient(
+  transport: ClientTransport,
+): DNSRecordService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/dns-records`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'DNSRecordService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListDNSRecordsResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/dns-records/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'DNSRecordService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_DNSRecordState>;
+    },
+    PreviewOwnership(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/dns-records/${request.id}/ownership/preview`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'DNSRecordService',
+        method: 'PreviewOwnership',
+      }) as Promise<cdnservicev1_DNSOwnershipPreview>;
+    },
+    ConfirmOwnership(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/dns-records/${request.id}/ownership/confirm`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'DNSRecordService',
+        method: 'ConfirmOwnership',
+      }) as Promise<cdnservicev1_DNSRecordState>;
+    },
+  };
+}
+export type cdnservicev1_ListDNSRecordsResponse = {
+  items: cdnservicev1_DNSRecordState[] | undefined;
+  total: string | undefined;
+};
+
+// Each state is one explicitly managed native object, not an arbitrary-name write API.
+export type cdnservicev1_DNSRecordState = {
+  desiredGeneration: string | undefined;
+  dnsAccountId: string | undefined;
+  fqdn: string | undefined;
+  id: string | undefined;
+  intentGeneration: string | undefined;
+  intentOperation: string | undefined;
+  kind: string | undefined;
+  lastError: string | undefined;
+  operation: string | undefined;
+  provider: string | undefined;
+  providerRecordId: string | undefined;
+  readbackGeneration: string | undefined;
+  rootDomainId: string | undefined;
+  taskId: string | undefined;
+  taskStatus: string | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+  writtenGeneration: string | undefined;
+  zoneId: string | undefined;
+};
+
+export type cdnservicev1_GetDNSRecordRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_PreviewDNSOwnershipRequest = {
+  id: string | undefined;
+  providerRecordId: string | undefined;
+};
+
+export type cdnservicev1_DNSOwnershipPreview = {
+  desiredJson: string | undefined;
+  expectedGeneration: string | undefined;
+  id: string | undefined;
+  intentGeneration: string | undefined;
+  intentJson: string | undefined;
+  objectDigest: string | undefined;
+  objectJson: string | undefined;
+  providerRecordId: string | undefined;
+};
+
+export type cdnservicev1_ConfirmDNSOwnershipRequest = {
+  confirmed: boolean | undefined;
+  expectedGeneration: string | undefined;
+  id: string | undefined;
+  intentGeneration: string | undefined;
+  objectDigest: string | undefined;
+  providerRecordId: string | undefined;
+};
+
 export interface InstallTokenService {
   Releases(
     request: wellKnownEmpty,
@@ -1985,6 +2353,173 @@ export type cdnservicev1_PortalTaskCounts = {
   running: string | undefined;
 };
 
+export interface RootDomainService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListRootDomainsResponse>;
+  Get(
+    request: cdnservicev1_GetRootDomainRequest,
+  ): Promise<cdnservicev1_RootDomain>;
+  Create(
+    request: cdnservicev1_CreateRootDomainRequest,
+  ): Promise<cdnservicev1_RootDomain>;
+  Update(
+    request: cdnservicev1_UpdateRootDomainRequest,
+  ): Promise<cdnservicev1_RootDomain>;
+  Delete(
+    request: cdnservicev1_GetRootDomainRequest,
+  ): Promise<wellKnownEmpty>;
+}
+
+export function createRootDomainServiceClient(
+  transport: ClientTransport,
+): RootDomainService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/root-domains`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'RootDomainService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListRootDomainsResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/root-domains/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'RootDomainService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_RootDomain>;
+    },
+    Create(request) {
+      const path = `/api/admin/v1/root-domains`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'RootDomainService',
+        method: 'Create',
+      }) as Promise<cdnservicev1_RootDomain>;
+    },
+    Update(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/root-domains/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'RootDomainService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_RootDomain>;
+    },
+    Delete(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/root-domains/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'DELETE', body, {
+        service: 'RootDomainService',
+        method: 'Delete',
+      }) as Promise<wellKnownEmpty>;
+    },
+  };
+}
+export type cdnservicev1_ListRootDomainsResponse = {
+  items: cdnservicev1_RootDomain[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_RootDomain = {
+  createdAt: undefined | wellKnownTimestamp;
+  dnsAccountId?: string;
+  domain?: string;
+  enabled?: boolean;
+  id: string | undefined;
+  remark?: string;
+  revision: string | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+  zoneId: string | undefined;
+};
+
+export type cdnservicev1_GetRootDomainRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_CreateRootDomainRequest = {
+  data: cdnservicev1_RootDomain | undefined;
+};
+
+export type cdnservicev1_UpdateRootDomainRequest = {
+  data: cdnservicev1_RootDomain | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
 export interface ScopedSettingService {
   Get(
     request: cdnservicev1_GetScopedSettingRequest,
@@ -2562,12 +3097,15 @@ export class ApiClient {
   private _configPublishService?: ConfigPublishService;
   private _customerMessageService?: CustomerMessageService;
   private _customerService?: CustomerService;
+  private _dNSAccountService?: DNSAccountService;
+  private _dNSRecordService?: DNSRecordService;
   private _installTokenService?: InstallTokenService;
   private _masterLicenseService?: MasterLicenseService;
   private _nodeMonitorService?: NodeMonitorService;
   private _nodeService?: NodeService;
   private _nodeUpgradeService?: NodeUpgradeService;
   private _notificationTaskService?: NotificationTaskService;
+  private _rootDomainService?: RootDomainService;
   private _scopedSettingService?: ScopedSettingService;
   private _settingService?: SettingService;
   private readonly _transport: ClientTransport;
@@ -2609,6 +3147,14 @@ export class ApiClient {
     return this._customerService ??= createCustomerServiceClient(this._transport);
   }
 
+  get dNSAccountService(): DNSAccountService {
+    return this._dNSAccountService ??= createDNSAccountServiceClient(this._transport);
+  }
+
+  get dNSRecordService(): DNSRecordService {
+    return this._dNSRecordService ??= createDNSRecordServiceClient(this._transport);
+  }
+
   get installTokenService(): InstallTokenService {
     return this._installTokenService ??= createInstallTokenServiceClient(this._transport);
   }
@@ -2631,6 +3177,10 @@ export class ApiClient {
 
   get notificationTaskService(): NotificationTaskService {
     return this._notificationTaskService ??= createNotificationTaskServiceClient(this._transport);
+  }
+
+  get rootDomainService(): RootDomainService {
+    return this._rootDomainService ??= createRootDomainServiceClient(this._transport);
   }
 
   get scopedSettingService(): ScopedSettingService {

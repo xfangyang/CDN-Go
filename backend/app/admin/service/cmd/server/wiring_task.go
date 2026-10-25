@@ -54,6 +54,7 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	deliveryRegistry := notification.NewRegistry()
 	deliveryRegistry.Register("EMAIL", notification.NewEmail(customerRepo))
 	nodes := data.NewNodeRepo(entClient.Client(), ctx.GetConfig().GetData().GetDatabase().GetDriver(), licenseRepo)
+	dnsRepo, dnsReferences := configuredDNS(nodes, systemRepo, infra.secrets)
 	configs, err := configuredNodeConfigRepo(nodes, systemRepo)
 	if err != nil {
 		cleanup()
@@ -62,6 +63,10 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	configBuild := &biz.ConfigBuild{Repository: configs, Wakeup: &data.AgentWakeup{Client: infra.redis}}
 	runner, err := service.NewTaskRunner(systemRepo, deliveryRegistry, messages, notifications, configBuild)
 	if err != nil {
+		cleanup()
+		return nil, nil, err
+	}
+	if err = runner.Registry.Register(biz.DNSRecordTaskType, dnsRepo.Execute); err != nil {
 		cleanup()
 		return nil, nil, err
 	}
@@ -79,6 +84,7 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	}
 	nodeKeys := data.NewNodeESKeyRepo(nodes, infra.secrets, esClient)
 	lifecycle := data.NewNodeLifecycleRepo(nodes, configs, systemRepo, nodeKeys)
+	lifecycle.References = dnsReferences
 	firewall := data.NewNodeESFirewallRepo(nodes, systemRepo, esfirewall.FromEnvironment())
 	lifecycle.Firewall = firewall
 	if err = runner.Registry.Register(biz.NodeLifecycleTask, lifecycle.Execute); err != nil {

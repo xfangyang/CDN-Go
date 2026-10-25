@@ -17,6 +17,7 @@ const routes: RouteRecordRaw[] = [
         'sys:platform_admin',
         'cdn:customer:view',
         'cdn:area:view',
+        'cdn:dns:view',
         'cdn:node:view',
         'cdn:user-group:view',
         'cdn:settings:manage',
@@ -29,6 +30,37 @@ const routes: RouteRecordRaw[] = [
       ],
     },
     children: [
+      {
+        path: 'dns/accounts',
+        name: 'CdnDNSAccounts',
+        component: () => import('#/views/app/cdn/dns/account/index.vue'),
+        meta: {
+          title: $t('dns.accounts'),
+          icon: 'lucide:globe',
+          authority: ['cdn:dns:view'],
+        },
+      },
+      {
+        path: 'dns/root-domains',
+        name: 'CdnRootDomains',
+        component: () => import('#/views/app/cdn/dns/root-domain/index.vue'),
+        meta: {
+          title: $t('dns.roots'),
+          icon: 'lucide:globe',
+          authority: ['cdn:dns:view'],
+        },
+      },
+      {
+        path: 'dns/records',
+        name: 'CdnDNSRecords',
+        component: () => import('#/views/app/cdn/dns/task/index.vue'),
+        meta: {
+          title: $t('dns.records'),
+          icon: 'lucide:globe',
+          authority: ['cdn:dns:view'],
+        },
+      },
+
       {
         path: 'config/nginx',
         name: 'CdnConfigNginx',

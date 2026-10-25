@@ -19,6 +19,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/dictentry"
 	"cdn-go/app/admin/service/internal/data/ent/dictentryi18n"
 	"cdn-go/app/admin/service/internal/data/ent/dicttype"
+	"cdn-go/app/admin/service/internal/data/ent/dnsaccount"
+	"cdn-go/app/admin/service/internal/data/ent/dnsrecordstate"
+	"cdn-go/app/admin/service/internal/data/ent/dnsrecordtask"
 	"cdn-go/app/admin/service/internal/data/ent/emailverification"
 	"cdn-go/app/admin/service/internal/data/ent/file"
 	"cdn-go/app/admin/service/internal/data/ent/idempotencyrecord"
@@ -68,6 +71,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/rolemetadata"
 	"cdn-go/app/admin/service/internal/data/ent/roleorgunit"
 	"cdn-go/app/admin/service/internal/data/ent/rolepermission"
+	"cdn-go/app/admin/service/internal/data/ent/rootdomain"
 	"cdn-go/app/admin/service/internal/data/ent/scopedsetting"
 	"cdn-go/app/admin/service/internal/data/ent/secretrotation"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
@@ -164,6 +168,9 @@ func checkColumn(t, c string) error {
 			configblob.Table:               configblob.ValidColumn,
 			configstate.Table:              configstate.ValidColumn,
 			customerprofile.Table:          customerprofile.ValidColumn,
+			dnsaccount.Table:               dnsaccount.ValidColumn,
+			dnsrecordstate.Table:           dnsrecordstate.ValidColumn,
+			dnsrecordtask.Table:            dnsrecordtask.ValidColumn,
 			dataaccessauditlog.Table:       dataaccessauditlog.ValidColumn,
 			dictentry.Table:                dictentry.ValidColumn,
 			dictentryi18n.Table:            dictentryi18n.ValidColumn,
@@ -217,6 +224,7 @@ func checkColumn(t, c string) error {
 			rolemetadata.Table:             rolemetadata.ValidColumn,
 			roleorgunit.Table:              roleorgunit.ValidColumn,
 			rolepermission.Table:           rolepermission.ValidColumn,
+			rootdomain.Table:               rootdomain.ValidColumn,
 			scopedsetting.Table:            scopedsetting.ValidColumn,
 			secretrotation.Table:           secretrotation.ValidColumn,
 			sysconfig.Table:                sysconfig.ValidColumn,

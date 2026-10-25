@@ -1,0 +1,101 @@
+# M4-02：U-056 同步与 U-057 恢复入口停点
+
+日期：2026-10-25。HEAD：f94dfe0e1f701d03c83e6bc73e2301eb3eac1110。
+U-056 方案 1 已确认并写入总体规格 §8.4/§9.5 及 M4 计划。
+本轮新增账号/根域名/记录状态查询 proto、四张 Ent 模型和基础策略/仓储/执行器草稿，
+更新当前任务类型及 DNS 密文轮换清单；没有服务装配、迁移或前端交付。
+新代码尚未完成，不把生成成功或早期编译当作业务验证。
+
+以下原始命令在仓库根执行：
+PATH="$PWD/bin:$PATH" GOCACHE="$PWD/dist/validation/M4-02/go-cache" make -C backend api > dist/validation/M4-02/api-generate.log 2>&1
+PATH="$PWD/bin:$PATH" GOCACHE="$PWD/dist/validation/M4-02/go-cache" make -C backend/app/admin/service ent > dist/validation/M4-02/ent-generate.log 2>&1
+
+结果：Go/Ent 生成 exit 0，固定仓库工具链，未引入依赖。
+第一次 api 命令因 PATH 缺 buf 失败，加入已有仓库 bin 后重跑成功，没有安装或升级工具。
+模型添加节点引用后重新生成 Ent；生成进程均已结束。
+10 份既有 HTTP 生成文件仅因全模块新增 RPC 发生 handler 后缀重编号；
+源 proto 和既有 M3-10 手写代码未修改，后续提交仍须分离既有 M3 候选。
+
+早期实际运行的编译调用：
+GOCACHE="$PWD/dist/validation/M4-02/go-cache" go -C backend test -run '^TestM401SigningVectors$' ./app/admin/service/internal/biz ./app/admin/service/internal/data > dist/validation/M4-02/compile-initial.log 2>&1
+
+结果：两个包均 no tests to run，未命中 M4-02 或受影响旧用例，不计任何测试通过。
+该调用只编译了当时的早期账号/策略草稿；之后新增的执行器代码尚未编译/测试。
+此命令不是本项有效测试入口，确认后须用实际测试名及受影响链路补齐。
+
+U-057 停点：无原生 ID 的不确定创建不能盲重发或同名认领；
+需确认本项是否提供限定于本次任务的管理员原生 ID/完整对象确认恢复入口。
+提案未写成生效规则，没有开放该入口，也没有调用 DNS。
+发现停点时以 u057-candidate-receipt.json 保存当前 5023 份非本轮状态文档文件的哈希。
+原始 baseline.json 中除 26 份明确实现/生成/状态文档外，4937 文件哈希未变；
+只有本项新 proto/schema/Go/生成及文档文件，原 M3 源代码候选和通过数据保留。
+
+# 停点后的文档/候选保护检查，代码同保存的 dist/validation/M4-02/u057-docs.py
+python3 - <<'PY' > dist/validation/M4-02/u057-docs.log 2>&1
+from pathlib import Path
+from urllib.parse import unquote
+import hashlib
+import json
+import re
+import subprocess
+
+root = Path.cwd()
+docs = ("docs/00_master-plan.md", "docs/plans/M4.md", "docs/UNKNOWN.md",
+        "docs/progress.md", "docs/validation/M4-02-U057-checks.txt")
+refs = 0
+for name in docs:
+    path = root / name
+    raw = path.read_text()
+    assert all(line == line.rstrip() for line in raw.splitlines()), name
+    assert raw.endswith("\n") and not raw.endswith("\n\n"), name
+    assert not re.search(r"-----BEGIN [A-Z ]*PRIVATE KEY-----", raw), name
+    if path.suffix != ".md":
+        continue
+    for target in re.findall(r"\[[^\]]*\]\(([^)\s]+)\)", raw):
+        if target.startswith("#") or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", target):
+            continue
+        dest = unquote(target.split("#", 1)[0].strip("<>"))
+        if dest:
+            assert (path.parent / dest).exists(), (name, target)
+            refs += 1
+master = (root / docs[0]).read_text()
+assert re.search(r"^- \[ \] M3-10 ", master, re.M)
+assert re.search(r"^- \[x\] M4-01 ", master, re.M)
+for number in range(2, 7):
+    assert re.search(rf"^- \[ \] M4-{number:02d} ", master, re.M)
+assert "账号与任务执行身份（U-056，2026-10-25 所有者确认方案 1）" in master
+assert "原生 zone ID 快照" in master
+assert "U-057" in master and "按要求暂停" in master
+unknown = (root / docs[2]).read_text()
+u056 = unknown.split("## U-056 ", 1)[1].split("## U-057 ", 1)[0]
+assert "已确认（2026-10-25，项目所有者）：采用建议方案 1" in u056
+u057 = unknown.split("## U-057 ", 1)[1]
+assert "停止 M4-02 继续实现，等待本条确认" in u057
+assert "备选方案 2" in u057 and "待项目所有者确认方案 1 或 2" in u057
+assert "#u-057-m4-02-无原生-id-的不确定创建与人工恢复入口" in (root / docs[1]).read_text()
+
+receipt = json.loads((root / "dist/validation/M4-02/u057-candidate-receipt.json").read_text())
+for name, expected in receipt["files"].items():
+    path = root / name
+    assert path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == expected, name
+current = set(filter(None, subprocess.check_output(
+    ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+    text=True).split("\0")))
+assert not current.difference(receipt["files"], docs), "unexpected files after pause"
+assert not subprocess.check_output(["git", "diff", "--cached", "--name-only"], text=True).strip()
+assert subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() == receipt["head"]
+subprocess.run(["git", "diff", "--check"], check=True)
+print(f"PASS: {len(docs)} documents; {refs} local references; U-056 confirmed/U-057 pending")
+print("PASS: M4-02..06/M3-10 unchecked; no completion or migration/production execution claimed")
+print(f"PASS: {len(receipt['files'])} candidate files unchanged after U-057; index empty; HEAD unchanged")
+print("PASS: git diff --check")
+print("Not passed: no M4-02 application test case ran; full candidate compilation/migration/wiring/UI unfinished")
+print("Data: no new test dataset; retained passing data not modified or recreated")
+
+PY
+
+结果：exit 0；5 份文档引用/状态、U-056 已确认/U-057 待确认、5023 个候选文件保护、HEAD/空暂存区及 git diff --check 通过。
+完整日志：dist/validation/M4-02/u057-docs.log；早期编译及生成日志见上方。
+未运行：有效应用测试、完整候选编译/vet/lint、生成一致性/兼容性门禁、迁移、页面、PG/Redis/ES、真实 DNS/SSH/节点、make check/check-full。
+没有新测试数据集，未修改或重建历史最终通过组；未读私有凭据或既有独立库/卷。
+M4-02 未完成、未勾选、未暂存、未提交；M3-10 真 VM 继续暂缓、不作完成提交。

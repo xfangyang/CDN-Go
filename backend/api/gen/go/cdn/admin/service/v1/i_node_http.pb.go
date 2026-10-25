@@ -49,9 +49,9 @@ func RegisterNodeServiceHTTPServer(s *http.Server, srv NodeServiceHTTPServer) {
 	r.POST("/api/admin/v1/nodes/{id}/actions", _NodeService_Action0_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/nodes/{node_id}/operation", _NodeService_GetOperation0_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/nodes/{node_id}/operation/{operation_id}/resume", _NodeService_Resume0_HTTP_Handler(srv))
-	r.GET("/api/admin/v1/nodes", _NodeService_List5_HTTP_Handler(srv))
-	r.GET("/api/admin/v1/nodes/{id}", _NodeService_Get7_HTTP_Handler(srv))
-	r.PUT("/api/admin/v1/nodes/{id}", _NodeService_Update3_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/nodes", _NodeService_List7_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/nodes/{id}", _NodeService_Get9_HTTP_Handler(srv))
+	r.PUT("/api/admin/v1/nodes/{id}", _NodeService_Update4_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/nodes/{node_id}/ips", _NodeService_AddIPs0_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/nodes/{node_id}/ips/{id}", _NodeService_UpdateIP0_HTTP_Handler(srv))
 	r.DELETE("/api/admin/v1/nodes/{node_id}/ips/{id}", _NodeService_DeleteIP0_HTTP_Handler(srv))
@@ -129,7 +129,7 @@ func _NodeService_Resume0_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.
 	}
 }
 
-func _NodeService_List5_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.Context) error {
+func _NodeService_List7_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -148,7 +148,7 @@ func _NodeService_List5_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.Co
 	}
 }
 
-func _NodeService_Get7_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.Context) error {
+func _NodeService_Get9_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.GetNodeRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -170,7 +170,7 @@ func _NodeService_Get7_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.Con
 	}
 }
 
-func _NodeService_Update3_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.Context) error {
+func _NodeService_Update4_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.UpdateNodeRequest
 		if err := ctx.Bind(&in); err != nil {

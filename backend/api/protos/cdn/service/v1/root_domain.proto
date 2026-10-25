@@ -1,0 +1,41 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+service RootDomainService {
+  rpc List(pagination.PagingRequest) returns (ListRootDomainsResponse) {}
+  rpc Get(GetRootDomainRequest) returns (RootDomain) {}
+  rpc Create(CreateRootDomainRequest) returns (RootDomain) {}
+  rpc Update(UpdateRootDomainRequest) returns (RootDomain) {}
+  rpc Delete(GetRootDomainRequest) returns (google.protobuf.Empty) {}
+}
+message RootDomain {
+  uint64 id = 1;
+  optional string domain = 2;
+  optional uint64 dns_account_id = 3 [json_name = "dnsAccountId"];
+  string zone_id = 4 [json_name = "zoneId"];
+  optional bool enabled = 5;
+  optional string remark = 6;
+  uint64 revision = 7;
+  google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
+  google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+message ListRootDomainsResponse {
+  repeated RootDomain items = 1;
+  uint64 total = 2;
+}
+message GetRootDomainRequest {
+  uint64 id = 1;
+}
+message CreateRootDomainRequest {
+  RootDomain data = 1;
+}
+message UpdateRootDomainRequest {
+  uint64 id = 1;
+  RootDomain data = 2;
+  google.protobuf.FieldMask update_mask = 3 [json_name = "updateMask"];
+  uint64 revision = 4;
+}

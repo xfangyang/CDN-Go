@@ -38,6 +38,12 @@ type Tx struct {
 	ConfigState *ConfigStateClient
 	// CustomerProfile is the client for interacting with the CustomerProfile builders.
 	CustomerProfile *CustomerProfileClient
+	// DNSAccount is the client for interacting with the DNSAccount builders.
+	DNSAccount *DNSAccountClient
+	// DNSRecordState is the client for interacting with the DNSRecordState builders.
+	DNSRecordState *DNSRecordStateClient
+	// DNSRecordTask is the client for interacting with the DNSRecordTask builders.
+	DNSRecordTask *DNSRecordTaskClient
 	// DataAccessAuditLog is the client for interacting with the DataAccessAuditLog builders.
 	DataAccessAuditLog *DataAccessAuditLogClient
 	// DictEntry is the client for interacting with the DictEntry builders.
@@ -144,6 +150,8 @@ type Tx struct {
 	RoleOrgUnit *RoleOrgUnitClient
 	// RolePermission is the client for interacting with the RolePermission builders.
 	RolePermission *RolePermissionClient
+	// RootDomain is the client for interacting with the RootDomain builders.
+	RootDomain *RootDomainClient
 	// ScopedSetting is the client for interacting with the ScopedSetting builders.
 	ScopedSetting *ScopedSettingClient
 	// SecretRotation is the client for interacting with the SecretRotation builders.
@@ -317,6 +325,9 @@ func (tx *Tx) init() {
 	tx.ConfigBlob = NewConfigBlobClient(tx.config)
 	tx.ConfigState = NewConfigStateClient(tx.config)
 	tx.CustomerProfile = NewCustomerProfileClient(tx.config)
+	tx.DNSAccount = NewDNSAccountClient(tx.config)
+	tx.DNSRecordState = NewDNSRecordStateClient(tx.config)
+	tx.DNSRecordTask = NewDNSRecordTaskClient(tx.config)
 	tx.DataAccessAuditLog = NewDataAccessAuditLogClient(tx.config)
 	tx.DictEntry = NewDictEntryClient(tx.config)
 	tx.DictEntryI18n = NewDictEntryI18nClient(tx.config)
@@ -370,6 +381,7 @@ func (tx *Tx) init() {
 	tx.RoleMetadata = NewRoleMetadataClient(tx.config)
 	tx.RoleOrgUnit = NewRoleOrgUnitClient(tx.config)
 	tx.RolePermission = NewRolePermissionClient(tx.config)
+	tx.RootDomain = NewRootDomainClient(tx.config)
 	tx.ScopedSetting = NewScopedSettingClient(tx.config)
 	tx.SecretRotation = NewSecretRotationClient(tx.config)
 	tx.SysConfig = NewSysConfigClient(tx.config)

@@ -254,7 +254,7 @@ func (r *SystemRepo) finishTaskTx(ctx context.Context, tx *ent.Tx, job *biz.Task
 		return finishTaskState(ctx, tx, row, now, "CANCELLED", cancelReason)
 	}
 	var deferred *biz.TaskDeferred
-	if (row.Type == biz.NodeLifecycleTask || row.Type == biz.NodeUpgradeTask) && errors.As(runErr, &deferred) {
+	if (row.Type == biz.NodeLifecycleTask || row.Type == biz.NodeUpgradeTask || row.Type == biz.DNSRecordTaskType) && errors.As(runErr, &deferred) {
 		// U-021 dependency waits do not create failures or reset a prior real failure deadline.
 		if row.FirstFailedAt != nil && taskRetryExpired(now, row.FirstFailedAt, meta) {
 			return r.failTaskTx(ctx, tx, row, meta, now)
@@ -295,6 +295,9 @@ func (r *SystemRepo) finishTaskTx(ctx context.Context, tx *ent.Tx, job *biz.Task
 		return r.failTaskTx(ctx, tx, row, meta, now)
 	}
 	reason := "NOTIFICATION_DELIVERY_FAILED"
+	if row.Type == biz.DNSRecordTaskType {
+		reason = "DNS_RECORD_FAILED"
+	}
 	if row.Type == biz.NodeLifecycleTask {
 		reason = "NODE_LIFECYCLE_FAILED"
 	}
@@ -324,6 +327,9 @@ func (r *SystemRepo) finishTaskTx(ctx context.Context, tx *ent.Tx, job *biz.Task
 }
 func (r *SystemRepo) failTaskTx(ctx context.Context, tx *ent.Tx, row *ent.Outbox, meta *ent.SystemTask, now time.Time) error {
 	reason := "NOTIFICATION_RETRY_DEADLINE"
+	if row.Type == biz.DNSRecordTaskType {
+		reason = "DNS_RECORD_RETRY_DEADLINE"
+	}
 	if row.Type == biz.NodeLifecycleTask {
 		reason = "NODE_LIFECYCLE_RETRY_DEADLINE"
 	}

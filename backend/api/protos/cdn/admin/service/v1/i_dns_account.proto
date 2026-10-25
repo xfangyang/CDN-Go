@@ -1,0 +1,36 @@
+syntax = "proto3";
+package cdn.admin.service.v1;
+
+import "cdn/service/v1/dns_account.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "pagination/v1/pagination.proto";
+service DNSAccountService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListDNSAccountsResponse) {
+    option (google.api.http) = {get: "/api/admin/v1/dns-accounts"};
+  }
+  rpc Get(cdn.service.v1.GetDNSAccountRequest) returns (cdn.service.v1.DNSAccount) {
+    option (google.api.http) = {get: "/api/admin/v1/dns-accounts/{id}"};
+  }
+  rpc Create(cdn.service.v1.CreateDNSAccountRequest) returns (cdn.service.v1.DNSAccount) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/dns-accounts"
+      body: "*"
+    };
+  }
+  rpc Update(cdn.service.v1.UpdateDNSAccountRequest) returns (cdn.service.v1.DNSAccount) {
+    option (google.api.http) = {
+      put: "/api/admin/v1/dns-accounts/{id}"
+      body: "*"
+    };
+  }
+  rpc Delete(cdn.service.v1.GetDNSAccountRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {delete: "/api/admin/v1/dns-accounts/{id}"};
+  }
+  rpc TestConnection(cdn.service.v1.GetDNSAccountRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/dns-accounts/{id}/test-connection"
+      body: "*"
+    };
+  }
+}

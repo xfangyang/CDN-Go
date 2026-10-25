@@ -38,6 +38,7 @@ var masterSecretScopes = []secretScope{
 	{"config_keys", "cdn_node_config_state", "keys_ciphertext", "'master:config-keys:' || CAST(node_id AS text)"},
 	{"config_result", "cdn_node_config_version", "result_ciphertext", "'master:config-result:' || CAST(node_id AS text) || ':' || CAST(version AS text)"},
 	{"node_es_key", "cdn_node_es_key", "credential_ciphertext", "'master:node-es-key:' || CAST(node_id AS text) || ':' || CAST(generation AS text)"},
+	{"dns_account", "cdn_dns_account", "credentials_ciphertext", "'master:dns-account:' || CAST(id AS text) || ':credentials'"},
 }
 
 type SecretRotationRepo struct {

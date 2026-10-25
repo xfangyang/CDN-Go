@@ -27,6 +27,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/dictentry"
 	"cdn-go/app/admin/service/internal/data/ent/dictentryi18n"
 	"cdn-go/app/admin/service/internal/data/ent/dicttype"
+	"cdn-go/app/admin/service/internal/data/ent/dnsaccount"
+	"cdn-go/app/admin/service/internal/data/ent/dnsrecordstate"
+	"cdn-go/app/admin/service/internal/data/ent/dnsrecordtask"
 	"cdn-go/app/admin/service/internal/data/ent/emailverification"
 	"cdn-go/app/admin/service/internal/data/ent/file"
 	"cdn-go/app/admin/service/internal/data/ent/idempotencyrecord"
@@ -76,6 +79,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/rolemetadata"
 	"cdn-go/app/admin/service/internal/data/ent/roleorgunit"
 	"cdn-go/app/admin/service/internal/data/ent/rolepermission"
+	"cdn-go/app/admin/service/internal/data/ent/rootdomain"
 	"cdn-go/app/admin/service/internal/data/ent/scopedsetting"
 	"cdn-go/app/admin/service/internal/data/ent/secretrotation"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
@@ -129,6 +133,12 @@ type Client struct {
 	ConfigState *ConfigStateClient
 	// CustomerProfile is the client for interacting with the CustomerProfile builders.
 	CustomerProfile *CustomerProfileClient
+	// DNSAccount is the client for interacting with the DNSAccount builders.
+	DNSAccount *DNSAccountClient
+	// DNSRecordState is the client for interacting with the DNSRecordState builders.
+	DNSRecordState *DNSRecordStateClient
+	// DNSRecordTask is the client for interacting with the DNSRecordTask builders.
+	DNSRecordTask *DNSRecordTaskClient
 	// DataAccessAuditLog is the client for interacting with the DataAccessAuditLog builders.
 	DataAccessAuditLog *DataAccessAuditLogClient
 	// DictEntry is the client for interacting with the DictEntry builders.
@@ -235,6 +245,8 @@ type Client struct {
 	RoleOrgUnit *RoleOrgUnitClient
 	// RolePermission is the client for interacting with the RolePermission builders.
 	RolePermission *RolePermissionClient
+	// RootDomain is the client for interacting with the RootDomain builders.
+	RootDomain *RootDomainClient
 	// ScopedSetting is the client for interacting with the ScopedSetting builders.
 	ScopedSetting *ScopedSettingClient
 	// SecretRotation is the client for interacting with the SecretRotation builders.
@@ -288,6 +300,9 @@ func (c *Client) init() {
 	c.ConfigBlob = NewConfigBlobClient(c.config)
 	c.ConfigState = NewConfigStateClient(c.config)
 	c.CustomerProfile = NewCustomerProfileClient(c.config)
+	c.DNSAccount = NewDNSAccountClient(c.config)
+	c.DNSRecordState = NewDNSRecordStateClient(c.config)
+	c.DNSRecordTask = NewDNSRecordTaskClient(c.config)
 	c.DataAccessAuditLog = NewDataAccessAuditLogClient(c.config)
 	c.DictEntry = NewDictEntryClient(c.config)
 	c.DictEntryI18n = NewDictEntryI18nClient(c.config)
@@ -341,6 +356,7 @@ func (c *Client) init() {
 	c.RoleMetadata = NewRoleMetadataClient(c.config)
 	c.RoleOrgUnit = NewRoleOrgUnitClient(c.config)
 	c.RolePermission = NewRolePermissionClient(c.config)
+	c.RootDomain = NewRootDomainClient(c.config)
 	c.ScopedSetting = NewScopedSettingClient(c.config)
 	c.SecretRotation = NewSecretRotationClient(c.config)
 	c.SysConfig = NewSysConfigClient(c.config)
@@ -460,6 +476,9 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ConfigBlob:               NewConfigBlobClient(cfg),
 		ConfigState:              NewConfigStateClient(cfg),
 		CustomerProfile:          NewCustomerProfileClient(cfg),
+		DNSAccount:               NewDNSAccountClient(cfg),
+		DNSRecordState:           NewDNSRecordStateClient(cfg),
+		DNSRecordTask:            NewDNSRecordTaskClient(cfg),
 		DataAccessAuditLog:       NewDataAccessAuditLogClient(cfg),
 		DictEntry:                NewDictEntryClient(cfg),
 		DictEntryI18n:            NewDictEntryI18nClient(cfg),
@@ -513,6 +532,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		RoleMetadata:             NewRoleMetadataClient(cfg),
 		RoleOrgUnit:              NewRoleOrgUnitClient(cfg),
 		RolePermission:           NewRolePermissionClient(cfg),
+		RootDomain:               NewRootDomainClient(cfg),
 		ScopedSetting:            NewScopedSettingClient(cfg),
 		SecretRotation:           NewSecretRotationClient(cfg),
 		SysConfig:                NewSysConfigClient(cfg),
@@ -559,6 +579,9 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ConfigBlob:               NewConfigBlobClient(cfg),
 		ConfigState:              NewConfigStateClient(cfg),
 		CustomerProfile:          NewCustomerProfileClient(cfg),
+		DNSAccount:               NewDNSAccountClient(cfg),
+		DNSRecordState:           NewDNSRecordStateClient(cfg),
+		DNSRecordTask:            NewDNSRecordTaskClient(cfg),
 		DataAccessAuditLog:       NewDataAccessAuditLogClient(cfg),
 		DictEntry:                NewDictEntryClient(cfg),
 		DictEntryI18n:            NewDictEntryI18nClient(cfg),
@@ -612,6 +635,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		RoleMetadata:             NewRoleMetadataClient(cfg),
 		RoleOrgUnit:              NewRoleOrgUnitClient(cfg),
 		RolePermission:           NewRolePermissionClient(cfg),
+		RootDomain:               NewRootDomainClient(cfg),
 		ScopedSetting:            NewScopedSettingClient(cfg),
 		SecretRotation:           NewSecretRotationClient(cfg),
 		SysConfig:                NewSysConfigClient(cfg),
@@ -658,8 +682,9 @@ func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.AccessKey, c.AccountSecurity, c.Announcement, c.Api, c.ApiAuditLog, c.Area,
 		c.CDNMessage, c.CDNSetting, c.ChangeOutbox, c.ConfigBlob, c.ConfigState,
-		c.CustomerProfile, c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n,
-		c.DictType, c.EmailVerification, c.File, c.IdempotencyRecord, c.InstallToken,
+		c.CustomerProfile, c.DNSAccount, c.DNSRecordState, c.DNSRecordTask,
+		c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n, c.DictType,
+		c.EmailVerification, c.File, c.IdempotencyRecord, c.InstallToken,
 		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
 		c.Language, c.LicenseEvent, c.LicenseRuntime, c.LoginAuditLog, c.LoginPolicy,
 		c.Membership, c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole,
@@ -670,10 +695,10 @@ func (c *Client) Use(hooks ...Hook) {
 		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
 		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
 		c.Position, c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata,
-		c.RoleOrgUnit, c.RolePermission, c.ScopedSetting, c.SecretRotation,
-		c.SysConfig, c.SystemTask, c.TelemetryDocument, c.Tenant, c.UpgradeBatch,
-		c.UpgradeTarget, c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor,
-		c.UserOrgUnit, c.UserPosition, c.UserRole,
+		c.RoleOrgUnit, c.RolePermission, c.RootDomain, c.ScopedSetting,
+		c.SecretRotation, c.SysConfig, c.SystemTask, c.TelemetryDocument, c.Tenant,
+		c.UpgradeBatch, c.UpgradeTarget, c.User, c.UserCredential, c.UserGroup,
+		c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
 	} {
 		n.Use(hooks...)
 	}
@@ -685,8 +710,9 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.AccessKey, c.AccountSecurity, c.Announcement, c.Api, c.ApiAuditLog, c.Area,
 		c.CDNMessage, c.CDNSetting, c.ChangeOutbox, c.ConfigBlob, c.ConfigState,
-		c.CustomerProfile, c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n,
-		c.DictType, c.EmailVerification, c.File, c.IdempotencyRecord, c.InstallToken,
+		c.CustomerProfile, c.DNSAccount, c.DNSRecordState, c.DNSRecordTask,
+		c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n, c.DictType,
+		c.EmailVerification, c.File, c.IdempotencyRecord, c.InstallToken,
 		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
 		c.Language, c.LicenseEvent, c.LicenseRuntime, c.LoginAuditLog, c.LoginPolicy,
 		c.Membership, c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole,
@@ -697,10 +723,10 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
 		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
 		c.Position, c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata,
-		c.RoleOrgUnit, c.RolePermission, c.ScopedSetting, c.SecretRotation,
-		c.SysConfig, c.SystemTask, c.TelemetryDocument, c.Tenant, c.UpgradeBatch,
-		c.UpgradeTarget, c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor,
-		c.UserOrgUnit, c.UserPosition, c.UserRole,
+		c.RoleOrgUnit, c.RolePermission, c.RootDomain, c.ScopedSetting,
+		c.SecretRotation, c.SysConfig, c.SystemTask, c.TelemetryDocument, c.Tenant,
+		c.UpgradeBatch, c.UpgradeTarget, c.User, c.UserCredential, c.UserGroup,
+		c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -733,6 +759,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.ConfigState.mutate(ctx, m)
 	case *CustomerProfileMutation:
 		return c.CustomerProfile.mutate(ctx, m)
+	case *DNSAccountMutation:
+		return c.DNSAccount.mutate(ctx, m)
+	case *DNSRecordStateMutation:
+		return c.DNSRecordState.mutate(ctx, m)
+	case *DNSRecordTaskMutation:
+		return c.DNSRecordTask.mutate(ctx, m)
 	case *DataAccessAuditLogMutation:
 		return c.DataAccessAuditLog.mutate(ctx, m)
 	case *DictEntryMutation:
@@ -839,6 +871,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.RoleOrgUnit.mutate(ctx, m)
 	case *RolePermissionMutation:
 		return c.RolePermission.mutate(ctx, m)
+	case *RootDomainMutation:
+		return c.RootDomain.mutate(ctx, m)
 	case *ScopedSettingMutation:
 		return c.ScopedSetting.mutate(ctx, m)
 	case *SecretRotationMutation:
@@ -2469,6 +2503,437 @@ func (c *CustomerProfileClient) mutate(ctx context.Context, m *CustomerProfileMu
 		return (&CustomerProfileDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown CustomerProfile mutation op: %q", m.Op())
+	}
+}
+
+// DNSAccountClient is a client for the DNSAccount schema.
+type DNSAccountClient struct {
+	config
+}
+
+// NewDNSAccountClient returns a client for the DNSAccount from the given config.
+func NewDNSAccountClient(c config) *DNSAccountClient {
+	return &DNSAccountClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `dnsaccount.Hooks(f(g(h())))`.
+func (c *DNSAccountClient) Use(hooks ...Hook) {
+	c.hooks.DNSAccount = append(c.hooks.DNSAccount, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `dnsaccount.Intercept(f(g(h())))`.
+func (c *DNSAccountClient) Intercept(interceptors ...Interceptor) {
+	c.inters.DNSAccount = append(c.inters.DNSAccount, interceptors...)
+}
+
+// Create returns a builder for creating a DNSAccount entity.
+func (c *DNSAccountClient) Create() *DNSAccountCreate {
+	mutation := newDNSAccountMutation(c.config, OpCreate)
+	return &DNSAccountCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of DNSAccount entities.
+func (c *DNSAccountClient) CreateBulk(builders ...*DNSAccountCreate) *DNSAccountCreateBulk {
+	return &DNSAccountCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *DNSAccountClient) MapCreateBulk(slice any, setFunc func(*DNSAccountCreate, int)) *DNSAccountCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &DNSAccountCreateBulk{err: fmt.Errorf("calling to DNSAccountClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*DNSAccountCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &DNSAccountCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for DNSAccount.
+func (c *DNSAccountClient) Update() *DNSAccountUpdate {
+	mutation := newDNSAccountMutation(c.config, OpUpdate)
+	return &DNSAccountUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *DNSAccountClient) UpdateOne(_m *DNSAccount) *DNSAccountUpdateOne {
+	mutation := newDNSAccountMutation(c.config, OpUpdateOne, withDNSAccount(_m))
+	return &DNSAccountUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *DNSAccountClient) UpdateOneID(id uint64) *DNSAccountUpdateOne {
+	mutation := newDNSAccountMutation(c.config, OpUpdateOne, withDNSAccountID(id))
+	return &DNSAccountUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for DNSAccount.
+func (c *DNSAccountClient) Delete() *DNSAccountDelete {
+	mutation := newDNSAccountMutation(c.config, OpDelete)
+	return &DNSAccountDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *DNSAccountClient) DeleteOne(_m *DNSAccount) *DNSAccountDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *DNSAccountClient) DeleteOneID(id uint64) *DNSAccountDeleteOne {
+	builder := c.Delete().Where(dnsaccount.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &DNSAccountDeleteOne{builder}
+}
+
+// Query returns a query builder for DNSAccount.
+func (c *DNSAccountClient) Query() *DNSAccountQuery {
+	return &DNSAccountQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeDNSAccount},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a DNSAccount entity by its id.
+func (c *DNSAccountClient) Get(ctx context.Context, id uint64) (*DNSAccount, error) {
+	return c.Query().Where(dnsaccount.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *DNSAccountClient) GetX(ctx context.Context, id uint64) *DNSAccount {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *DNSAccountClient) Hooks() []Hook {
+	return c.hooks.DNSAccount
+}
+
+// Interceptors returns the client interceptors.
+func (c *DNSAccountClient) Interceptors() []Interceptor {
+	return c.inters.DNSAccount
+}
+
+func (c *DNSAccountClient) mutate(ctx context.Context, m *DNSAccountMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&DNSAccountCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&DNSAccountUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&DNSAccountUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&DNSAccountDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown DNSAccount mutation op: %q", m.Op())
+	}
+}
+
+// DNSRecordStateClient is a client for the DNSRecordState schema.
+type DNSRecordStateClient struct {
+	config
+}
+
+// NewDNSRecordStateClient returns a client for the DNSRecordState from the given config.
+func NewDNSRecordStateClient(c config) *DNSRecordStateClient {
+	return &DNSRecordStateClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `dnsrecordstate.Hooks(f(g(h())))`.
+func (c *DNSRecordStateClient) Use(hooks ...Hook) {
+	c.hooks.DNSRecordState = append(c.hooks.DNSRecordState, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `dnsrecordstate.Intercept(f(g(h())))`.
+func (c *DNSRecordStateClient) Intercept(interceptors ...Interceptor) {
+	c.inters.DNSRecordState = append(c.inters.DNSRecordState, interceptors...)
+}
+
+// Create returns a builder for creating a DNSRecordState entity.
+func (c *DNSRecordStateClient) Create() *DNSRecordStateCreate {
+	mutation := newDNSRecordStateMutation(c.config, OpCreate)
+	return &DNSRecordStateCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of DNSRecordState entities.
+func (c *DNSRecordStateClient) CreateBulk(builders ...*DNSRecordStateCreate) *DNSRecordStateCreateBulk {
+	return &DNSRecordStateCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *DNSRecordStateClient) MapCreateBulk(slice any, setFunc func(*DNSRecordStateCreate, int)) *DNSRecordStateCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &DNSRecordStateCreateBulk{err: fmt.Errorf("calling to DNSRecordStateClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*DNSRecordStateCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &DNSRecordStateCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for DNSRecordState.
+func (c *DNSRecordStateClient) Update() *DNSRecordStateUpdate {
+	mutation := newDNSRecordStateMutation(c.config, OpUpdate)
+	return &DNSRecordStateUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *DNSRecordStateClient) UpdateOne(_m *DNSRecordState) *DNSRecordStateUpdateOne {
+	mutation := newDNSRecordStateMutation(c.config, OpUpdateOne, withDNSRecordState(_m))
+	return &DNSRecordStateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *DNSRecordStateClient) UpdateOneID(id uint64) *DNSRecordStateUpdateOne {
+	mutation := newDNSRecordStateMutation(c.config, OpUpdateOne, withDNSRecordStateID(id))
+	return &DNSRecordStateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for DNSRecordState.
+func (c *DNSRecordStateClient) Delete() *DNSRecordStateDelete {
+	mutation := newDNSRecordStateMutation(c.config, OpDelete)
+	return &DNSRecordStateDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *DNSRecordStateClient) DeleteOne(_m *DNSRecordState) *DNSRecordStateDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *DNSRecordStateClient) DeleteOneID(id uint64) *DNSRecordStateDeleteOne {
+	builder := c.Delete().Where(dnsrecordstate.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &DNSRecordStateDeleteOne{builder}
+}
+
+// Query returns a query builder for DNSRecordState.
+func (c *DNSRecordStateClient) Query() *DNSRecordStateQuery {
+	return &DNSRecordStateQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeDNSRecordState},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a DNSRecordState entity by its id.
+func (c *DNSRecordStateClient) Get(ctx context.Context, id uint64) (*DNSRecordState, error) {
+	return c.Query().Where(dnsrecordstate.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *DNSRecordStateClient) GetX(ctx context.Context, id uint64) *DNSRecordState {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *DNSRecordStateClient) Hooks() []Hook {
+	return c.hooks.DNSRecordState
+}
+
+// Interceptors returns the client interceptors.
+func (c *DNSRecordStateClient) Interceptors() []Interceptor {
+	return c.inters.DNSRecordState
+}
+
+func (c *DNSRecordStateClient) mutate(ctx context.Context, m *DNSRecordStateMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&DNSRecordStateCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&DNSRecordStateUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&DNSRecordStateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&DNSRecordStateDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown DNSRecordState mutation op: %q", m.Op())
+	}
+}
+
+// DNSRecordTaskClient is a client for the DNSRecordTask schema.
+type DNSRecordTaskClient struct {
+	config
+}
+
+// NewDNSRecordTaskClient returns a client for the DNSRecordTask from the given config.
+func NewDNSRecordTaskClient(c config) *DNSRecordTaskClient {
+	return &DNSRecordTaskClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `dnsrecordtask.Hooks(f(g(h())))`.
+func (c *DNSRecordTaskClient) Use(hooks ...Hook) {
+	c.hooks.DNSRecordTask = append(c.hooks.DNSRecordTask, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `dnsrecordtask.Intercept(f(g(h())))`.
+func (c *DNSRecordTaskClient) Intercept(interceptors ...Interceptor) {
+	c.inters.DNSRecordTask = append(c.inters.DNSRecordTask, interceptors...)
+}
+
+// Create returns a builder for creating a DNSRecordTask entity.
+func (c *DNSRecordTaskClient) Create() *DNSRecordTaskCreate {
+	mutation := newDNSRecordTaskMutation(c.config, OpCreate)
+	return &DNSRecordTaskCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of DNSRecordTask entities.
+func (c *DNSRecordTaskClient) CreateBulk(builders ...*DNSRecordTaskCreate) *DNSRecordTaskCreateBulk {
+	return &DNSRecordTaskCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *DNSRecordTaskClient) MapCreateBulk(slice any, setFunc func(*DNSRecordTaskCreate, int)) *DNSRecordTaskCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &DNSRecordTaskCreateBulk{err: fmt.Errorf("calling to DNSRecordTaskClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*DNSRecordTaskCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &DNSRecordTaskCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for DNSRecordTask.
+func (c *DNSRecordTaskClient) Update() *DNSRecordTaskUpdate {
+	mutation := newDNSRecordTaskMutation(c.config, OpUpdate)
+	return &DNSRecordTaskUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *DNSRecordTaskClient) UpdateOne(_m *DNSRecordTask) *DNSRecordTaskUpdateOne {
+	mutation := newDNSRecordTaskMutation(c.config, OpUpdateOne, withDNSRecordTask(_m))
+	return &DNSRecordTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *DNSRecordTaskClient) UpdateOneID(id uint64) *DNSRecordTaskUpdateOne {
+	mutation := newDNSRecordTaskMutation(c.config, OpUpdateOne, withDNSRecordTaskID(id))
+	return &DNSRecordTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for DNSRecordTask.
+func (c *DNSRecordTaskClient) Delete() *DNSRecordTaskDelete {
+	mutation := newDNSRecordTaskMutation(c.config, OpDelete)
+	return &DNSRecordTaskDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *DNSRecordTaskClient) DeleteOne(_m *DNSRecordTask) *DNSRecordTaskDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *DNSRecordTaskClient) DeleteOneID(id uint64) *DNSRecordTaskDeleteOne {
+	builder := c.Delete().Where(dnsrecordtask.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &DNSRecordTaskDeleteOne{builder}
+}
+
+// Query returns a query builder for DNSRecordTask.
+func (c *DNSRecordTaskClient) Query() *DNSRecordTaskQuery {
+	return &DNSRecordTaskQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeDNSRecordTask},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a DNSRecordTask entity by its id.
+func (c *DNSRecordTaskClient) Get(ctx context.Context, id uint64) (*DNSRecordTask, error) {
+	return c.Query().Where(dnsrecordtask.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *DNSRecordTaskClient) GetX(ctx context.Context, id uint64) *DNSRecordTask {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryState queries the state edge of a DNSRecordTask.
+func (c *DNSRecordTaskClient) QueryState(_m *DNSRecordTask) *DNSRecordStateQuery {
+	query := (&DNSRecordStateClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(dnsrecordtask.Table, dnsrecordtask.FieldID, id),
+			sqlgraph.To(dnsrecordstate.Table, dnsrecordstate.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, dnsrecordtask.StateTable, dnsrecordtask.StateColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryOutbox queries the outbox edge of a DNSRecordTask.
+func (c *DNSRecordTaskClient) QueryOutbox(_m *DNSRecordTask) *OutboxQuery {
+	query := (&OutboxClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(dnsrecordtask.Table, dnsrecordtask.FieldID, id),
+			sqlgraph.To(outbox.Table, outbox.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, dnsrecordtask.OutboxTable, dnsrecordtask.OutboxColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *DNSRecordTaskClient) Hooks() []Hook {
+	return c.hooks.DNSRecordTask
+}
+
+// Interceptors returns the client interceptors.
+func (c *DNSRecordTaskClient) Interceptors() []Interceptor {
+	return c.inters.DNSRecordTask
+}
+
+func (c *DNSRecordTaskClient) mutate(ctx context.Context, m *DNSRecordTaskMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&DNSRecordTaskCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&DNSRecordTaskUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&DNSRecordTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&DNSRecordTaskDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown DNSRecordTask mutation op: %q", m.Op())
 	}
 }
 
@@ -9785,6 +10250,155 @@ func (c *RolePermissionClient) mutate(ctx context.Context, m *RolePermissionMuta
 	}
 }
 
+// RootDomainClient is a client for the RootDomain schema.
+type RootDomainClient struct {
+	config
+}
+
+// NewRootDomainClient returns a client for the RootDomain from the given config.
+func NewRootDomainClient(c config) *RootDomainClient {
+	return &RootDomainClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `rootdomain.Hooks(f(g(h())))`.
+func (c *RootDomainClient) Use(hooks ...Hook) {
+	c.hooks.RootDomain = append(c.hooks.RootDomain, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `rootdomain.Intercept(f(g(h())))`.
+func (c *RootDomainClient) Intercept(interceptors ...Interceptor) {
+	c.inters.RootDomain = append(c.inters.RootDomain, interceptors...)
+}
+
+// Create returns a builder for creating a RootDomain entity.
+func (c *RootDomainClient) Create() *RootDomainCreate {
+	mutation := newRootDomainMutation(c.config, OpCreate)
+	return &RootDomainCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of RootDomain entities.
+func (c *RootDomainClient) CreateBulk(builders ...*RootDomainCreate) *RootDomainCreateBulk {
+	return &RootDomainCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *RootDomainClient) MapCreateBulk(slice any, setFunc func(*RootDomainCreate, int)) *RootDomainCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &RootDomainCreateBulk{err: fmt.Errorf("calling to RootDomainClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*RootDomainCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &RootDomainCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for RootDomain.
+func (c *RootDomainClient) Update() *RootDomainUpdate {
+	mutation := newRootDomainMutation(c.config, OpUpdate)
+	return &RootDomainUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *RootDomainClient) UpdateOne(_m *RootDomain) *RootDomainUpdateOne {
+	mutation := newRootDomainMutation(c.config, OpUpdateOne, withRootDomain(_m))
+	return &RootDomainUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *RootDomainClient) UpdateOneID(id uint64) *RootDomainUpdateOne {
+	mutation := newRootDomainMutation(c.config, OpUpdateOne, withRootDomainID(id))
+	return &RootDomainUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for RootDomain.
+func (c *RootDomainClient) Delete() *RootDomainDelete {
+	mutation := newRootDomainMutation(c.config, OpDelete)
+	return &RootDomainDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *RootDomainClient) DeleteOne(_m *RootDomain) *RootDomainDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *RootDomainClient) DeleteOneID(id uint64) *RootDomainDeleteOne {
+	builder := c.Delete().Where(rootdomain.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &RootDomainDeleteOne{builder}
+}
+
+// Query returns a query builder for RootDomain.
+func (c *RootDomainClient) Query() *RootDomainQuery {
+	return &RootDomainQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeRootDomain},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a RootDomain entity by its id.
+func (c *RootDomainClient) Get(ctx context.Context, id uint64) (*RootDomain, error) {
+	return c.Query().Where(rootdomain.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *RootDomainClient) GetX(ctx context.Context, id uint64) *RootDomain {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryAccount queries the account edge of a RootDomain.
+func (c *RootDomainClient) QueryAccount(_m *RootDomain) *DNSAccountQuery {
+	query := (&DNSAccountClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(rootdomain.Table, rootdomain.FieldID, id),
+			sqlgraph.To(dnsaccount.Table, dnsaccount.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, rootdomain.AccountTable, rootdomain.AccountColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *RootDomainClient) Hooks() []Hook {
+	return c.hooks.RootDomain
+}
+
+// Interceptors returns the client interceptors.
+func (c *RootDomainClient) Interceptors() []Interceptor {
+	return c.inters.RootDomain
+}
+
+func (c *RootDomainClient) mutate(ctx context.Context, m *RootDomainMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&RootDomainCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&RootDomainUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&RootDomainUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&RootDomainDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown RootDomain mutation op: %q", m.Op())
+	}
+}
+
 // ScopedSettingClient is a client for the ScopedSetting schema.
 type ScopedSettingClient struct {
 	config
@@ -11822,39 +12436,41 @@ func (c *UserRoleClient) mutate(ctx context.Context, m *UserRoleMutation) (Value
 type (
 	hooks struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, CDNMessage,
-		CDNSetting, ChangeOutbox, ConfigBlob, ConfigState, CustomerProfile,
-		DataAccessAuditLog, DictEntry, DictEntryI18n, DictType, EmailVerification,
-		File, IdempotencyRecord, InstallToken, InternalMessage,
-		InternalMessageCategory, InternalMessageRecipient, Language, LicenseEvent,
-		LicenseRuntime, LoginAuditLog, LoginPolicy, Membership, MembershipOrgUnit,
-		MembershipPosition, MembershipRole, Menu, Node, NodeAgent, NodeConfigVersion,
-		NodeESKey, NodeIP, NodeLifecycleOperation, NodeTask, NotificationChannel,
-		NotificationDelivery, NotificationRule, NotificationSubscription,
-		NotificationTask, OperationAuditLog, OrgUnit, Outbox, Permission,
-		PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
+		CDNSetting, ChangeOutbox, ConfigBlob, ConfigState, CustomerProfile, DNSAccount,
+		DNSRecordState, DNSRecordTask, DataAccessAuditLog, DictEntry, DictEntryI18n,
+		DictType, EmailVerification, File, IdempotencyRecord, InstallToken,
+		InternalMessage, InternalMessageCategory, InternalMessageRecipient, Language,
+		LicenseEvent, LicenseRuntime, LoginAuditLog, LoginPolicy, Membership,
+		MembershipOrgUnit, MembershipPosition, MembershipRole, Menu, Node, NodeAgent,
+		NodeConfigVersion, NodeESKey, NodeIP, NodeLifecycleOperation, NodeTask,
+		NotificationChannel, NotificationDelivery, NotificationRule,
+		NotificationSubscription, NotificationTask, OperationAuditLog, OrgUnit, Outbox,
+		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
 		ResourceLimit, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
-		RolePermission, ScopedSetting, SecretRotation, SysConfig, SystemTask,
-		TelemetryDocument, Tenant, UpgradeBatch, UpgradeTarget, User, UserCredential,
-		UserGroup, UserMfaFactor, UserOrgUnit, UserPosition, UserRole []ent.Hook
+		RolePermission, RootDomain, ScopedSetting, SecretRotation, SysConfig,
+		SystemTask, TelemetryDocument, Tenant, UpgradeBatch, UpgradeTarget, User,
+		UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPosition,
+		UserRole []ent.Hook
 	}
 	inters struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, CDNMessage,
-		CDNSetting, ChangeOutbox, ConfigBlob, ConfigState, CustomerProfile,
-		DataAccessAuditLog, DictEntry, DictEntryI18n, DictType, EmailVerification,
-		File, IdempotencyRecord, InstallToken, InternalMessage,
-		InternalMessageCategory, InternalMessageRecipient, Language, LicenseEvent,
-		LicenseRuntime, LoginAuditLog, LoginPolicy, Membership, MembershipOrgUnit,
-		MembershipPosition, MembershipRole, Menu, Node, NodeAgent, NodeConfigVersion,
-		NodeESKey, NodeIP, NodeLifecycleOperation, NodeTask, NotificationChannel,
-		NotificationDelivery, NotificationRule, NotificationSubscription,
-		NotificationTask, OperationAuditLog, OrgUnit, Outbox, Permission,
-		PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
+		CDNSetting, ChangeOutbox, ConfigBlob, ConfigState, CustomerProfile, DNSAccount,
+		DNSRecordState, DNSRecordTask, DataAccessAuditLog, DictEntry, DictEntryI18n,
+		DictType, EmailVerification, File, IdempotencyRecord, InstallToken,
+		InternalMessage, InternalMessageCategory, InternalMessageRecipient, Language,
+		LicenseEvent, LicenseRuntime, LoginAuditLog, LoginPolicy, Membership,
+		MembershipOrgUnit, MembershipPosition, MembershipRole, Menu, Node, NodeAgent,
+		NodeConfigVersion, NodeESKey, NodeIP, NodeLifecycleOperation, NodeTask,
+		NotificationChannel, NotificationDelivery, NotificationRule,
+		NotificationSubscription, NotificationTask, OperationAuditLog, OrgUnit, Outbox,
+		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
 		ResourceLimit, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
-		RolePermission, ScopedSetting, SecretRotation, SysConfig, SystemTask,
-		TelemetryDocument, Tenant, UpgradeBatch, UpgradeTarget, User, UserCredential,
-		UserGroup, UserMfaFactor, UserOrgUnit, UserPosition, UserRole []ent.Interceptor
+		RolePermission, RootDomain, ScopedSetting, SecretRotation, SysConfig,
+		SystemTask, TelemetryDocument, Tenant, UpgradeBatch, UpgradeTarget, User,
+		UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPosition,
+		UserRole []ent.Interceptor
 	}
 )
 

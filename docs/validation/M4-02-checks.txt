@@ -1,0 +1,87 @@
+M4-02 actual commands and results (2026-10-25; repository root unless noted)
+Logs: dist/validation/M4-02/. Commands below are raw, without local wrappers.
+PATH includes repository bin and the installed Node 24.12.0/pnpm runtime.
+GOCACHE and GOLANGCI_LINT_CACHE use this task's ignored validation directory:
+export GOCACHE="$PWD/dist/validation/M4-02/go-cache"
+export GOLANGCI_LINT_CACHE="$PWD/dist/validation/M4-02/lint-cache"
+export PATH="$PWD/bin:$PATH"
+
+1. Domain and directly affected callers
+go -C backend test -race -coverprofile="$PWD/dist/validation/M4-02/backend.cover" ./app/admin/service/internal/biz ./app/admin/service/internal/data ./app/admin/service/internal/service ./app/admin/service/internal/server ./app/admin/service/cmd/server ./app/admin/service/internal/task ./pkg/constants ./pkg/dnsprovider/...
+backend-targeted.log: data interrupted after broad SQLite schema work; NOT PASS.
+Its completed biz/service/server/cmd/task/constants/provider results passed (biz 90.1%, provider 80.5%).
+go -C backend test -race -count=1 -timeout=4m -json -run '^Test(M402|M205|M208|M301|M307)' ./app/admin/service/internal/data
+data-targeted.jsonl: PASS, 47 tests including subtests (35 top level).
+go -C backend test -race -count=1 ./app/admin/service/internal/service ./app/admin/service/internal/server ./app/admin/service/cmd/server ./app/admin/service/internal/task ./pkg/constants ./pkg/dnsprovider/...
+callers-targeted.log: PASS; this overlapped the initial broad caller run, not a new full repository regression.
+go -C backend test -race -count=1 -run '^TestM402' ./app/admin/service/internal/data ./pkg/middleware/logging
+dns-final-unit.log: PASS (credential rotation, readonly, intent/CAS, logging).
+go -C backend test -race -count=1 -run '^TestM402(ZeroDNSNodeLifecycleAdapter|ForeignRecordAndAtomicOutbox)$' ./app/admin/service/internal/data
+node-zero-reference.log: PASS after fixing test action's declared type.
+go -C backend test -race -count=1 -run '^TestM402UnusedRootAndAccountDeletion$' ./app/admin/service/internal/data
+unused-crud-delete.log: PASS.
+go -C backend test -race ./pkg/middleware/logging
+logging-targeted.log: PASS, including existing security operations.
+go -C backend test -coverprofile="$PWD/dist/validation/M4-02/dns.cover" -run '^TestM402' ./app/admin/service/internal/biz ./app/admin/service/internal/data ./pkg/middleware/logging
+dns-coverage.log: PASS; new biz/dns.go 77/77 statements (100%).
+
+2. Real PostgreSQL (CDN_M402_DEPENDENCIES is the private final dependencies.json)
+go -C backend test -tags=integration,m402_review -count=1 -run '^TestM402Postgres' ./app/admin/service/internal/data
+postgres-integration.log: accounts/concurrent/upgrade PASS; known/ownership initially failed.
+Fixed jsonb semantic idempotence and JSON assertion formatting; removed ONLY failed current known/ownership candidate DBs.
+go -C backend test -tags=integration,m402_review -count=1 -run '^TestM402PostgresDomains/(known|ownership)$' ./app/admin/service/internal/data
+postgres-jsonb-recheck.log: PASS. Passed original accounts/concurrent/upgrade DBs were not reseeded.
+go -C backend test -tags=integration,m402_review -count=1 -run '^TestM402Retained' ./app/admin/service/internal/data
+final-dataset-reuse.log and dataset-stop-start-reuse.log: PASS against original five PG histories and original browser DB; second run after store stop/start and private endpoint refresh.
+
+3. Engineering
+make -C backend api openapi ts
+make -C backend/app/admin/service ent
+api-generate.log / generation logs: PASS.
+./scripts/check-generated.sh
+generated-consistency.log: PASS (current sources, including uncommitted work).
+(cd backend/api && buf lint)
+./scripts/check-api-breaking.sh
+proto-lint.log / api-breaking.log: PASS.
+./scripts/generate-migration.sh --service admin --check
+migration-check.log: PASS. Added 0016_m402_dns.sql and 0017_m402_dns_guards.sql; earlier SQL unchanged.
+go -C backend vet ./app/admin/service/internal/biz ./app/admin/service/internal/data ./app/admin/service/internal/service ./app/admin/service/internal/server ./app/admin/service/cmd/server ./app/admin/service/internal/task ./pkg/constants ./pkg/dnsprovider/...
+go -C backend vet ./app/admin/service/internal/data ./pkg/middleware/logging
+backend-vet.log / final-vet.log: PASS.
+(cd backend && golangci-lint run --build-tags=integration,m402_review --timeout=6m ./app/admin/service/internal/biz ./app/admin/service/internal/data ./app/admin/service/internal/service ./app/admin/service/internal/server ./app/admin/service/cmd/server ./app/admin/service/internal/task ./pkg/constants ./pkg/dnsprovider/...)
+(cd backend && golangci-lint run --build-tags=integration,m402_review --timeout=6m ./app/admin/service/internal/data ./pkg/middleware/logging)
+backend-lint.log / final-lint.log: PASS, 0 issues.
+Review-only injection and retained-data helpers also linted with --build-tags=integration,development,m402_review (review-build-lint.log: 0 issues). Initial missing integration tag was corrected, no rule disabled.
+GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go -C backend build -tags=production -trimpath -o "$PWD/dist/validation/M4-02/cdn-master" ./app/admin/service/cmd/server
+linux-build.log: PASS; file reports statically linked x86-64 ELF.
+M4-only temporary source candidate: regenerate api/openapi/ts, compile cmd and run DNS biz/data/logging cases.
+candidate-generation.log / candidate-checks.log: PASS. cmd had no matching tests, compilation only.
+Final isolated candidate admin vue-tsc and added node/CRUD cases: candidate-frontend-type.log / candidate-final-go.log PASS.
+
+4. Frontend (pnpm --dir frontend/admin/vue-vben)
+exec vitest run --dom apps/admin/src/api/composables/dns.test.ts
+frontend-unit.log: PASS 3/3.
+run check:type
+frontend-typecheck.log: PASS (final checkbox import included).
+exec eslint apps/admin/src/api/composables/dns.ts apps/admin/src/api/composables/dns.test.ts apps/admin/src/views/app/cdn/dns e2e/m4-dns.spec.ts
+frontend-final-lint.log / e2e-final-lint.log: PASS after documented fixes and formatting.
+exec stylelint 'apps/admin/src/views/app/cdn/dns/**/*.vue'
+frontend-stylelint.log: PASS.
+./scripts/build.sh --prepare-web
+web-build.log: PASS production portal assets; existing large-chunk warnings retained.
+exec playwright test e2e/m4-dns.spec.ts --project=master-auth
+Browser uses E2E_BASE_URL=https://localhost:7804/, E2E_REUSE_SERVER=1, NODE_EXTRA_CA_CERTS=<final>/ui/test-only-browser-ca.pem; seed command has private dependency paths and task GOCACHE.
+browser.log: role/portal PASS; initial main wait failed; initial sandbox browser launch also failed before data use.
+browser-final.log: complete real-identity/API/task/native protocol main PASS; list loading selector initially failed.
+--grep 'list loading': browser-list-recheck.log PASS after explicitly issuing the query and selecting actual VXE loading layer.
+--grep 'retained UI reuse': browser-reuse.log PASS on original three records, no new effects.
+No screenshot/trace/video of credential entry. Final screenshot contains only public fake record metadata.
+
+5. Scope, retention and docs
+python3 -m py_compile scripts/tests/m402_dns_runtime.py scripts/tests/m402_dns_stub.py
+PASS. Only one passed M402 UI/protocol group plus five passed PG histories retained; failed candidates removed.
+41 initial baseline files changed within explicit M4/shared generation/doc scope; 4922 initial files unchanged.
+Shared docs/wiring/generated assets staged from isolated M4-only content; M3-10 changes remain outside commit.
+M4 introduced/changed local links/anchors (68 checks across workspace/candidate), locale parity, secret patterns, formatting and git diff --check: PASS (scope-and-docs.json). Historical M3 link wording is outside this task.
+
+NOT RUN: make check/check-full, license migration regeneration, ES/OpenResty/Filebeat/system matrices, SSH/WSL/real VM, real provider credentials/writes, M4 milestone acceptance. No shared foundation semantic change; exact scope and reasons in M4-02.md.

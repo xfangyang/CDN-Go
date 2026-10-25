@@ -1,0 +1,30 @@
+syntax = "proto3";
+package cdn.admin.service.v1;
+
+import "cdn/service/v1/root_domain.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "pagination/v1/pagination.proto";
+service RootDomainService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListRootDomainsResponse) {
+    option (google.api.http) = {get: "/api/admin/v1/root-domains"};
+  }
+  rpc Get(cdn.service.v1.GetRootDomainRequest) returns (cdn.service.v1.RootDomain) {
+    option (google.api.http) = {get: "/api/admin/v1/root-domains/{id}"};
+  }
+  rpc Create(cdn.service.v1.CreateRootDomainRequest) returns (cdn.service.v1.RootDomain) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/root-domains"
+      body: "*"
+    };
+  }
+  rpc Update(cdn.service.v1.UpdateRootDomainRequest) returns (cdn.service.v1.RootDomain) {
+    option (google.api.http) = {
+      put: "/api/admin/v1/root-domains/{id}"
+      body: "*"
+    };
+  }
+  rpc Delete(cdn.service.v1.GetRootDomainRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {delete: "/api/admin/v1/root-domains/{id}"};
+  }
+}

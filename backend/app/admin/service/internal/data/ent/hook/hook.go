@@ -152,6 +152,42 @@ func (f CustomerProfileFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Va
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CustomerProfileMutation", m)
 }
 
+// The DNSAccountFunc type is an adapter to allow the use of ordinary
+// function as DNSAccount mutator.
+type DNSAccountFunc func(context.Context, *ent.DNSAccountMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f DNSAccountFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.DNSAccountMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.DNSAccountMutation", m)
+}
+
+// The DNSRecordStateFunc type is an adapter to allow the use of ordinary
+// function as DNSRecordState mutator.
+type DNSRecordStateFunc func(context.Context, *ent.DNSRecordStateMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f DNSRecordStateFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.DNSRecordStateMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.DNSRecordStateMutation", m)
+}
+
+// The DNSRecordTaskFunc type is an adapter to allow the use of ordinary
+// function as DNSRecordTask mutator.
+type DNSRecordTaskFunc func(context.Context, *ent.DNSRecordTaskMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f DNSRecordTaskFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.DNSRecordTaskMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.DNSRecordTaskMutation", m)
+}
+
 // The DataAccessAuditLogFunc type is an adapter to allow the use of ordinary
 // function as DataAccessAuditLog mutator.
 type DataAccessAuditLogFunc func(context.Context, *ent.DataAccessAuditLogMutation) (ent.Value, error)
@@ -786,6 +822,18 @@ func (f RolePermissionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Val
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.RolePermissionMutation", m)
+}
+
+// The RootDomainFunc type is an adapter to allow the use of ordinary
+// function as RootDomain mutator.
+type RootDomainFunc func(context.Context, *ent.RootDomainMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f RootDomainFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.RootDomainMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.RootDomainMutation", m)
 }
 
 // The ScopedSettingFunc type is an adapter to allow the use of ordinary

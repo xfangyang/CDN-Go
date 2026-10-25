@@ -20,6 +20,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/dictentry"
 	"cdn-go/app/admin/service/internal/data/ent/dictentryi18n"
 	"cdn-go/app/admin/service/internal/data/ent/dicttype"
+	"cdn-go/app/admin/service/internal/data/ent/dnsaccount"
+	"cdn-go/app/admin/service/internal/data/ent/dnsrecordstate"
+	"cdn-go/app/admin/service/internal/data/ent/dnsrecordtask"
 	"cdn-go/app/admin/service/internal/data/ent/emailverification"
 	"cdn-go/app/admin/service/internal/data/ent/file"
 	"cdn-go/app/admin/service/internal/data/ent/idempotencyrecord"
@@ -69,6 +72,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/rolemetadata"
 	"cdn-go/app/admin/service/internal/data/ent/roleorgunit"
 	"cdn-go/app/admin/service/internal/data/ent/rolepermission"
+	"cdn-go/app/admin/service/internal/data/ent/rootdomain"
 	"cdn-go/app/admin/service/internal/data/ent/schema"
 	"cdn-go/app/admin/service/internal/data/ent/scopedsetting"
 	"cdn-go/app/admin/service/internal/data/ent/secretrotation"
@@ -525,6 +529,235 @@ func init() {
 	customerprofileDescID := customerprofileMixinFields0[0].Descriptor()
 	// customerprofile.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	customerprofile.IDValidator = customerprofileDescID.Validators[0].(func(uint64) error)
+	dnsaccountMixin := schema.DNSAccount{}.Mixin()
+	dnsaccountMixinFields0 := dnsaccountMixin[0].Fields()
+	_ = dnsaccountMixinFields0
+	dnsaccountMixinFields1 := dnsaccountMixin[1].Fields()
+	_ = dnsaccountMixinFields1
+	dnsaccountFields := schema.DNSAccount{}.Fields()
+	_ = dnsaccountFields
+	// dnsaccountDescCreatedAt is the schema descriptor for created_at field.
+	dnsaccountDescCreatedAt := dnsaccountMixinFields1[0].Descriptor()
+	// dnsaccount.DefaultCreatedAt holds the default value on creation for the created_at field.
+	dnsaccount.DefaultCreatedAt = dnsaccountDescCreatedAt.Default.(func() time.Time)
+	// dnsaccountDescUpdatedAt is the schema descriptor for updated_at field.
+	dnsaccountDescUpdatedAt := dnsaccountMixinFields1[1].Descriptor()
+	// dnsaccount.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	dnsaccount.DefaultUpdatedAt = dnsaccountDescUpdatedAt.Default.(func() time.Time)
+	// dnsaccount.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	dnsaccount.UpdateDefaultUpdatedAt = dnsaccountDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// dnsaccountDescName is the schema descriptor for name field.
+	dnsaccountDescName := dnsaccountFields[0].Descriptor()
+	// dnsaccount.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	dnsaccount.NameValidator = func() func(string) error {
+		validators := dnsaccountDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// dnsaccountDescProvider is the schema descriptor for provider field.
+	dnsaccountDescProvider := dnsaccountFields[1].Descriptor()
+	// dnsaccount.ProviderValidator is a validator for the "provider" field. It is called by the builders before save.
+	dnsaccount.ProviderValidator = func() func(string) error {
+		validators := dnsaccountDescProvider.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(provider string) error {
+			for _, fn := range fns {
+				if err := fn(provider); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// dnsaccountDescTTL is the schema descriptor for ttl field.
+	dnsaccountDescTTL := dnsaccountFields[3].Descriptor()
+	// dnsaccount.TTLValidator is a validator for the "ttl" field. It is called by the builders before save.
+	dnsaccount.TTLValidator = dnsaccountDescTTL.Validators[0].(func(uint32) error)
+	// dnsaccountDescEnabled is the schema descriptor for enabled field.
+	dnsaccountDescEnabled := dnsaccountFields[4].Descriptor()
+	// dnsaccount.DefaultEnabled holds the default value on creation for the enabled field.
+	dnsaccount.DefaultEnabled = dnsaccountDescEnabled.Default.(bool)
+	// dnsaccountDescRemark is the schema descriptor for remark field.
+	dnsaccountDescRemark := dnsaccountFields[5].Descriptor()
+	// dnsaccount.DefaultRemark holds the default value on creation for the remark field.
+	dnsaccount.DefaultRemark = dnsaccountDescRemark.Default.(string)
+	// dnsaccountDescRevision is the schema descriptor for revision field.
+	dnsaccountDescRevision := dnsaccountFields[6].Descriptor()
+	// dnsaccount.DefaultRevision holds the default value on creation for the revision field.
+	dnsaccount.DefaultRevision = dnsaccountDescRevision.Default.(uint64)
+	// dnsaccountDescCredentialRevision is the schema descriptor for credential_revision field.
+	dnsaccountDescCredentialRevision := dnsaccountFields[7].Descriptor()
+	// dnsaccount.DefaultCredentialRevision holds the default value on creation for the credential_revision field.
+	dnsaccount.DefaultCredentialRevision = dnsaccountDescCredentialRevision.Default.(uint64)
+	// dnsaccountDescID is the schema descriptor for id field.
+	dnsaccountDescID := dnsaccountMixinFields0[0].Descriptor()
+	// dnsaccount.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	dnsaccount.IDValidator = dnsaccountDescID.Validators[0].(func(uint64) error)
+	dnsrecordstateMixin := schema.DNSRecordState{}.Mixin()
+	dnsrecordstateMixinFields0 := dnsrecordstateMixin[0].Fields()
+	_ = dnsrecordstateMixinFields0
+	dnsrecordstateMixinFields1 := dnsrecordstateMixin[1].Fields()
+	_ = dnsrecordstateMixinFields1
+	dnsrecordstateFields := schema.DNSRecordState{}.Fields()
+	_ = dnsrecordstateFields
+	// dnsrecordstateDescCreatedAt is the schema descriptor for created_at field.
+	dnsrecordstateDescCreatedAt := dnsrecordstateMixinFields1[0].Descriptor()
+	// dnsrecordstate.DefaultCreatedAt holds the default value on creation for the created_at field.
+	dnsrecordstate.DefaultCreatedAt = dnsrecordstateDescCreatedAt.Default.(func() time.Time)
+	// dnsrecordstateDescUpdatedAt is the schema descriptor for updated_at field.
+	dnsrecordstateDescUpdatedAt := dnsrecordstateMixinFields1[1].Descriptor()
+	// dnsrecordstate.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	dnsrecordstate.DefaultUpdatedAt = dnsrecordstateDescUpdatedAt.Default.(func() time.Time)
+	// dnsrecordstate.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	dnsrecordstate.UpdateDefaultUpdatedAt = dnsrecordstateDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// dnsrecordstateDescRecordKey is the schema descriptor for record_key field.
+	dnsrecordstateDescRecordKey := dnsrecordstateFields[0].Descriptor()
+	// dnsrecordstate.RecordKeyValidator is a validator for the "record_key" field. It is called by the builders before save.
+	dnsrecordstate.RecordKeyValidator = func() func(string) error {
+		validators := dnsrecordstateDescRecordKey.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(record_key string) error {
+			for _, fn := range fns {
+				if err := fn(record_key); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// dnsrecordstateDescRootDomainID is the schema descriptor for root_domain_id field.
+	dnsrecordstateDescRootDomainID := dnsrecordstateFields[1].Descriptor()
+	// dnsrecordstate.RootDomainIDValidator is a validator for the "root_domain_id" field. It is called by the builders before save.
+	dnsrecordstate.RootDomainIDValidator = dnsrecordstateDescRootDomainID.Validators[0].(func(uint64) error)
+	// dnsrecordstateDescDNSAccountID is the schema descriptor for dns_account_id field.
+	dnsrecordstateDescDNSAccountID := dnsrecordstateFields[2].Descriptor()
+	// dnsrecordstate.DNSAccountIDValidator is a validator for the "dns_account_id" field. It is called by the builders before save.
+	dnsrecordstate.DNSAccountIDValidator = dnsrecordstateDescDNSAccountID.Validators[0].(func(uint64) error)
+	// dnsrecordstateDescProvider is the schema descriptor for provider field.
+	dnsrecordstateDescProvider := dnsrecordstateFields[3].Descriptor()
+	// dnsrecordstate.ProviderValidator is a validator for the "provider" field. It is called by the builders before save.
+	dnsrecordstate.ProviderValidator = dnsrecordstateDescProvider.Validators[0].(func(string) error)
+	// dnsrecordstateDescZoneID is the schema descriptor for zone_id field.
+	dnsrecordstateDescZoneID := dnsrecordstateFields[4].Descriptor()
+	// dnsrecordstate.ZoneIDValidator is a validator for the "zone_id" field. It is called by the builders before save.
+	dnsrecordstate.ZoneIDValidator = dnsrecordstateDescZoneID.Validators[0].(func(string) error)
+	// dnsrecordstateDescZoneName is the schema descriptor for zone_name field.
+	dnsrecordstateDescZoneName := dnsrecordstateFields[5].Descriptor()
+	// dnsrecordstate.ZoneNameValidator is a validator for the "zone_name" field. It is called by the builders before save.
+	dnsrecordstate.ZoneNameValidator = dnsrecordstateDescZoneName.Validators[0].(func(string) error)
+	// dnsrecordstateDescFqdn is the schema descriptor for fqdn field.
+	dnsrecordstateDescFqdn := dnsrecordstateFields[6].Descriptor()
+	// dnsrecordstate.FqdnValidator is a validator for the "fqdn" field. It is called by the builders before save.
+	dnsrecordstate.FqdnValidator = dnsrecordstateDescFqdn.Validators[0].(func(string) error)
+	// dnsrecordstateDescDesiredGeneration is the schema descriptor for desired_generation field.
+	dnsrecordstateDescDesiredGeneration := dnsrecordstateFields[12].Descriptor()
+	// dnsrecordstate.DefaultDesiredGeneration holds the default value on creation for the desired_generation field.
+	dnsrecordstate.DefaultDesiredGeneration = dnsrecordstateDescDesiredGeneration.Default.(uint64)
+	// dnsrecordstateDescWrittenGeneration is the schema descriptor for written_generation field.
+	dnsrecordstateDescWrittenGeneration := dnsrecordstateFields[13].Descriptor()
+	// dnsrecordstate.DefaultWrittenGeneration holds the default value on creation for the written_generation field.
+	dnsrecordstate.DefaultWrittenGeneration = dnsrecordstateDescWrittenGeneration.Default.(uint64)
+	// dnsrecordstateDescReadbackGeneration is the schema descriptor for readback_generation field.
+	dnsrecordstateDescReadbackGeneration := dnsrecordstateFields[14].Descriptor()
+	// dnsrecordstate.DefaultReadbackGeneration holds the default value on creation for the readback_generation field.
+	dnsrecordstate.DefaultReadbackGeneration = dnsrecordstateDescReadbackGeneration.Default.(uint64)
+	// dnsrecordstateDescProviderRecordID is the schema descriptor for provider_record_id field.
+	dnsrecordstateDescProviderRecordID := dnsrecordstateFields[15].Descriptor()
+	// dnsrecordstate.DefaultProviderRecordID holds the default value on creation for the provider_record_id field.
+	dnsrecordstate.DefaultProviderRecordID = dnsrecordstateDescProviderRecordID.Default.(string)
+	// dnsrecordstateDescLastError is the schema descriptor for last_error field.
+	dnsrecordstateDescLastError := dnsrecordstateFields[16].Descriptor()
+	// dnsrecordstate.DefaultLastError holds the default value on creation for the last_error field.
+	dnsrecordstate.DefaultLastError = dnsrecordstateDescLastError.Default.(string)
+	// dnsrecordstateDescTaskID is the schema descriptor for task_id field.
+	dnsrecordstateDescTaskID := dnsrecordstateFields[17].Descriptor()
+	// dnsrecordstate.DefaultTaskID holds the default value on creation for the task_id field.
+	dnsrecordstate.DefaultTaskID = dnsrecordstateDescTaskID.Default.(uint64)
+	// dnsrecordstateDescIntentGeneration is the schema descriptor for intent_generation field.
+	dnsrecordstateDescIntentGeneration := dnsrecordstateFields[18].Descriptor()
+	// dnsrecordstate.DefaultIntentGeneration holds the default value on creation for the intent_generation field.
+	dnsrecordstate.DefaultIntentGeneration = dnsrecordstateDescIntentGeneration.Default.(uint64)
+	// dnsrecordstateDescIntentOperation is the schema descriptor for intent_operation field.
+	dnsrecordstateDescIntentOperation := dnsrecordstateFields[19].Descriptor()
+	// dnsrecordstate.DefaultIntentOperation holds the default value on creation for the intent_operation field.
+	dnsrecordstate.DefaultIntentOperation = dnsrecordstateDescIntentOperation.Default.(string)
+	// dnsrecordstateDescID is the schema descriptor for id field.
+	dnsrecordstateDescID := dnsrecordstateMixinFields0[0].Descriptor()
+	// dnsrecordstate.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	dnsrecordstate.IDValidator = dnsrecordstateDescID.Validators[0].(func(uint64) error)
+	dnsrecordtaskMixin := schema.DNSRecordTask{}.Mixin()
+	dnsrecordtaskMixinFields0 := dnsrecordtaskMixin[0].Fields()
+	_ = dnsrecordtaskMixinFields0
+	dnsrecordtaskMixinFields1 := dnsrecordtaskMixin[1].Fields()
+	_ = dnsrecordtaskMixinFields1
+	dnsrecordtaskFields := schema.DNSRecordTask{}.Fields()
+	_ = dnsrecordtaskFields
+	// dnsrecordtaskDescCreatedAt is the schema descriptor for created_at field.
+	dnsrecordtaskDescCreatedAt := dnsrecordtaskMixinFields1[0].Descriptor()
+	// dnsrecordtask.DefaultCreatedAt holds the default value on creation for the created_at field.
+	dnsrecordtask.DefaultCreatedAt = dnsrecordtaskDescCreatedAt.Default.(func() time.Time)
+	// dnsrecordtaskDescUpdatedAt is the schema descriptor for updated_at field.
+	dnsrecordtaskDescUpdatedAt := dnsrecordtaskMixinFields1[1].Descriptor()
+	// dnsrecordtask.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	dnsrecordtask.DefaultUpdatedAt = dnsrecordtaskDescUpdatedAt.Default.(func() time.Time)
+	// dnsrecordtask.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	dnsrecordtask.UpdateDefaultUpdatedAt = dnsrecordtaskDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// dnsrecordtaskDescStateID is the schema descriptor for state_id field.
+	dnsrecordtaskDescStateID := dnsrecordtaskFields[0].Descriptor()
+	// dnsrecordtask.StateIDValidator is a validator for the "state_id" field. It is called by the builders before save.
+	dnsrecordtask.StateIDValidator = dnsrecordtaskDescStateID.Validators[0].(func(uint64) error)
+	// dnsrecordtaskDescOutboxID is the schema descriptor for outbox_id field.
+	dnsrecordtaskDescOutboxID := dnsrecordtaskFields[1].Descriptor()
+	// dnsrecordtask.OutboxIDValidator is a validator for the "outbox_id" field. It is called by the builders before save.
+	dnsrecordtask.OutboxIDValidator = dnsrecordtaskDescOutboxID.Validators[0].(func(uint64) error)
+	// dnsrecordtaskDescGeneration is the schema descriptor for generation field.
+	dnsrecordtaskDescGeneration := dnsrecordtaskFields[2].Descriptor()
+	// dnsrecordtask.GenerationValidator is a validator for the "generation" field. It is called by the builders before save.
+	dnsrecordtask.GenerationValidator = dnsrecordtaskDescGeneration.Validators[0].(func(uint64) error)
+	// dnsrecordtaskDescDNSAccountIDSnapshot is the schema descriptor for dns_account_id_snapshot field.
+	dnsrecordtaskDescDNSAccountIDSnapshot := dnsrecordtaskFields[3].Descriptor()
+	// dnsrecordtask.DNSAccountIDSnapshotValidator is a validator for the "dns_account_id_snapshot" field. It is called by the builders before save.
+	dnsrecordtask.DNSAccountIDSnapshotValidator = dnsrecordtaskDescDNSAccountIDSnapshot.Validators[0].(func(uint64) error)
+	// dnsrecordtaskDescRootDomainIDSnapshot is the schema descriptor for root_domain_id_snapshot field.
+	dnsrecordtaskDescRootDomainIDSnapshot := dnsrecordtaskFields[4].Descriptor()
+	// dnsrecordtask.RootDomainIDSnapshotValidator is a validator for the "root_domain_id_snapshot" field. It is called by the builders before save.
+	dnsrecordtask.RootDomainIDSnapshotValidator = dnsrecordtaskDescRootDomainIDSnapshot.Validators[0].(func(uint64) error)
+	// dnsrecordtaskDescProviderSnapshot is the schema descriptor for provider_snapshot field.
+	dnsrecordtaskDescProviderSnapshot := dnsrecordtaskFields[5].Descriptor()
+	// dnsrecordtask.ProviderSnapshotValidator is a validator for the "provider_snapshot" field. It is called by the builders before save.
+	dnsrecordtask.ProviderSnapshotValidator = dnsrecordtaskDescProviderSnapshot.Validators[0].(func(string) error)
+	// dnsrecordtaskDescZoneIDSnapshot is the schema descriptor for zone_id_snapshot field.
+	dnsrecordtaskDescZoneIDSnapshot := dnsrecordtaskFields[6].Descriptor()
+	// dnsrecordtask.ZoneIDSnapshotValidator is a validator for the "zone_id_snapshot" field. It is called by the builders before save.
+	dnsrecordtask.ZoneIDSnapshotValidator = dnsrecordtaskDescZoneIDSnapshot.Validators[0].(func(string) error)
+	// dnsrecordtaskDescZoneNameSnapshot is the schema descriptor for zone_name_snapshot field.
+	dnsrecordtaskDescZoneNameSnapshot := dnsrecordtaskFields[7].Descriptor()
+	// dnsrecordtask.ZoneNameSnapshotValidator is a validator for the "zone_name_snapshot" field. It is called by the builders before save.
+	dnsrecordtask.ZoneNameSnapshotValidator = dnsrecordtaskDescZoneNameSnapshot.Validators[0].(func(string) error)
+	// dnsrecordtaskDescFqdn is the schema descriptor for fqdn field.
+	dnsrecordtaskDescFqdn := dnsrecordtaskFields[8].Descriptor()
+	// dnsrecordtask.FqdnValidator is a validator for the "fqdn" field. It is called by the builders before save.
+	dnsrecordtask.FqdnValidator = dnsrecordtaskDescFqdn.Validators[0].(func(string) error)
+	// dnsrecordtaskDescID is the schema descriptor for id field.
+	dnsrecordtaskDescID := dnsrecordtaskMixinFields0[0].Descriptor()
+	// dnsrecordtask.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	dnsrecordtask.IDValidator = dnsrecordtaskDescID.Validators[0].(func(uint64) error)
 	dataaccessauditlogMixin := schema.DataAccessAuditLog{}.Mixin()
 	dataaccessauditlog.Policy = privacy.NewPolicies(dataaccessauditlogMixin[2], schema.DataAccessAuditLog{})
 	dataaccessauditlog.Hooks[0] = func(next ent.Mutator) ent.Mutator {
@@ -2262,6 +2495,65 @@ func init() {
 	rolepermissionDescID := rolepermissionMixinFields0[0].Descriptor()
 	// rolepermission.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	rolepermission.IDValidator = rolepermissionDescID.Validators[0].(func(uint32) error)
+	rootdomainMixin := schema.RootDomain{}.Mixin()
+	rootdomainMixinFields0 := rootdomainMixin[0].Fields()
+	_ = rootdomainMixinFields0
+	rootdomainMixinFields1 := rootdomainMixin[1].Fields()
+	_ = rootdomainMixinFields1
+	rootdomainFields := schema.RootDomain{}.Fields()
+	_ = rootdomainFields
+	// rootdomainDescCreatedAt is the schema descriptor for created_at field.
+	rootdomainDescCreatedAt := rootdomainMixinFields1[0].Descriptor()
+	// rootdomain.DefaultCreatedAt holds the default value on creation for the created_at field.
+	rootdomain.DefaultCreatedAt = rootdomainDescCreatedAt.Default.(func() time.Time)
+	// rootdomainDescUpdatedAt is the schema descriptor for updated_at field.
+	rootdomainDescUpdatedAt := rootdomainMixinFields1[1].Descriptor()
+	// rootdomain.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	rootdomain.DefaultUpdatedAt = rootdomainDescUpdatedAt.Default.(func() time.Time)
+	// rootdomain.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	rootdomain.UpdateDefaultUpdatedAt = rootdomainDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// rootdomainDescDomain is the schema descriptor for domain field.
+	rootdomainDescDomain := rootdomainFields[0].Descriptor()
+	// rootdomain.DomainValidator is a validator for the "domain" field. It is called by the builders before save.
+	rootdomain.DomainValidator = func() func(string) error {
+		validators := rootdomainDescDomain.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(domain string) error {
+			for _, fn := range fns {
+				if err := fn(domain); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// rootdomainDescDNSAccountID is the schema descriptor for dns_account_id field.
+	rootdomainDescDNSAccountID := rootdomainFields[1].Descriptor()
+	// rootdomain.DNSAccountIDValidator is a validator for the "dns_account_id" field. It is called by the builders before save.
+	rootdomain.DNSAccountIDValidator = rootdomainDescDNSAccountID.Validators[0].(func(uint64) error)
+	// rootdomainDescZoneID is the schema descriptor for zone_id field.
+	rootdomainDescZoneID := rootdomainFields[2].Descriptor()
+	// rootdomain.ZoneIDValidator is a validator for the "zone_id" field. It is called by the builders before save.
+	rootdomain.ZoneIDValidator = rootdomainDescZoneID.Validators[0].(func(string) error)
+	// rootdomainDescEnabled is the schema descriptor for enabled field.
+	rootdomainDescEnabled := rootdomainFields[3].Descriptor()
+	// rootdomain.DefaultEnabled holds the default value on creation for the enabled field.
+	rootdomain.DefaultEnabled = rootdomainDescEnabled.Default.(bool)
+	// rootdomainDescRemark is the schema descriptor for remark field.
+	rootdomainDescRemark := rootdomainFields[4].Descriptor()
+	// rootdomain.DefaultRemark holds the default value on creation for the remark field.
+	rootdomain.DefaultRemark = rootdomainDescRemark.Default.(string)
+	// rootdomainDescRevision is the schema descriptor for revision field.
+	rootdomainDescRevision := rootdomainFields[5].Descriptor()
+	// rootdomain.DefaultRevision holds the default value on creation for the revision field.
+	rootdomain.DefaultRevision = rootdomainDescRevision.Default.(uint64)
+	// rootdomainDescID is the schema descriptor for id field.
+	rootdomainDescID := rootdomainMixinFields0[0].Descriptor()
+	// rootdomain.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	rootdomain.IDValidator = rootdomainDescID.Validators[0].(func(uint64) error)
 	scopedsettingMixin := schema.ScopedSetting{}.Mixin()
 	scopedsettingMixinFields0 := scopedsettingMixin[0].Fields()
 	_ = scopedsettingMixinFields0

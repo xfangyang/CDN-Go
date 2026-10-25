@@ -426,6 +426,145 @@ var (
 			},
 		},
 	}
+	// CdnDNSAccountColumns holds the columns for the "cdn_dns_account" table.
+	CdnDNSAccountColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "name", Type: field.TypeString, Size: 100},
+		{Name: "provider", Type: field.TypeString, Size: 40},
+		{Name: "credentials_ciphertext", Type: field.TypeString},
+		{Name: "ttl", Type: field.TypeUint32},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "remark", Type: field.TypeString, Default: ""},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+		{Name: "credential_revision", Type: field.TypeUint64, Default: 1},
+	}
+	// CdnDNSAccountTable holds the schema information for the "cdn_dns_account" table.
+	CdnDNSAccountTable = &schema.Table{
+		Name:       "cdn_dns_account",
+		Columns:    CdnDNSAccountColumns,
+		PrimaryKey: []*schema.Column{CdnDNSAccountColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "dnsaccount_name",
+				Unique:  false,
+				Columns: []*schema.Column{CdnDNSAccountColumns[3]},
+			},
+		},
+	}
+	// CdnDNSRecordStateColumns holds the columns for the "cdn_dns_record_state" table.
+	CdnDNSRecordStateColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "record_key", Type: field.TypeString, Unique: true, Size: 512},
+		{Name: "root_domain_id", Type: field.TypeUint64},
+		{Name: "dns_account_id", Type: field.TypeUint64},
+		{Name: "provider", Type: field.TypeString},
+		{Name: "zone_id", Type: field.TypeString},
+		{Name: "zone_name", Type: field.TypeString},
+		{Name: "fqdn", Type: field.TypeString},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"LINE_A", "PACKAGE_CNAME"}},
+		{Name: "operation", Type: field.TypeEnum, Enums: []string{"UPSERT", "DELETE"}},
+		{Name: "ownership_confirmations", Type: field.TypeJSON, Nullable: true},
+		{Name: "desired_json", Type: field.TypeJSON},
+		{Name: "applied_json", Type: field.TypeJSON, Nullable: true},
+		{Name: "desired_generation", Type: field.TypeUint64, Default: 1},
+		{Name: "written_generation", Type: field.TypeUint64, Default: 0},
+		{Name: "readback_generation", Type: field.TypeUint64, Default: 0},
+		{Name: "provider_record_id", Type: field.TypeString, Default: ""},
+		{Name: "last_error", Type: field.TypeString, Default: ""},
+		{Name: "task_id", Type: field.TypeUint64, Default: 0},
+		{Name: "intent_generation", Type: field.TypeUint64, Default: 0},
+		{Name: "intent_operation", Type: field.TypeString, Default: ""},
+		{Name: "intent_json", Type: field.TypeJSON, Nullable: true},
+		{Name: "node_ids", Type: field.TypeJSON, Nullable: true},
+		{Name: "node_ip_ids", Type: field.TypeJSON, Nullable: true},
+	}
+	// CdnDNSRecordStateTable holds the schema information for the "cdn_dns_record_state" table.
+	CdnDNSRecordStateTable = &schema.Table{
+		Name:       "cdn_dns_record_state",
+		Columns:    CdnDNSRecordStateColumns,
+		PrimaryKey: []*schema.Column{CdnDNSRecordStateColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "dnsrecordstate_root_domain_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnDNSRecordStateColumns[4]},
+			},
+			{
+				Name:    "dnsrecordstate_dns_account_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnDNSRecordStateColumns[5]},
+			},
+			{
+				Name:    "dnsrecordstate_fqdn",
+				Unique:  false,
+				Columns: []*schema.Column{CdnDNSRecordStateColumns[9]},
+			},
+			{
+				Name:    "dnsrecordstate_provider_zone_id_provider_record_id",
+				Unique:  true,
+				Columns: []*schema.Column{CdnDNSRecordStateColumns[6], CdnDNSRecordStateColumns[7], CdnDNSRecordStateColumns[18]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "provider_record_id <> ''",
+				},
+			},
+		},
+	}
+	// CdnDNSRecordTaskColumns holds the columns for the "cdn_dns_record_task" table.
+	CdnDNSRecordTaskColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "generation", Type: field.TypeUint64},
+		{Name: "dns_account_id_snapshot", Type: field.TypeUint64},
+		{Name: "root_domain_id_snapshot", Type: field.TypeUint64},
+		{Name: "provider_snapshot", Type: field.TypeString},
+		{Name: "zone_id_snapshot", Type: field.TypeString},
+		{Name: "zone_name_snapshot", Type: field.TypeString},
+		{Name: "fqdn", Type: field.TypeString},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"LINE_A", "PACKAGE_CNAME"}},
+		{Name: "operation", Type: field.TypeEnum, Enums: []string{"UPSERT", "DELETE"}},
+		{Name: "payload_json", Type: field.TypeJSON},
+		{Name: "node_ids", Type: field.TypeJSON, Nullable: true},
+		{Name: "node_ip_ids", Type: field.TypeJSON, Nullable: true},
+		{Name: "state_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "outbox_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+	}
+	// CdnDNSRecordTaskTable holds the schema information for the "cdn_dns_record_task" table.
+	CdnDNSRecordTaskTable = &schema.Table{
+		Name:       "cdn_dns_record_task",
+		Columns:    CdnDNSRecordTaskColumns,
+		PrimaryKey: []*schema.Column{CdnDNSRecordTaskColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cdn_dns_record_task_cdn_dns_record_state_state",
+				Columns:    []*schema.Column{CdnDNSRecordTaskColumns[15]},
+				RefColumns: []*schema.Column{CdnDNSRecordStateColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "cdn_dns_record_task_cdn_outbox_outbox",
+				Columns:    []*schema.Column{CdnDNSRecordTaskColumns[16]},
+				RefColumns: []*schema.Column{CdnOutboxColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "dnsrecordtask_state_id_generation",
+				Unique:  true,
+				Columns: []*schema.Column{CdnDNSRecordTaskColumns[15], CdnDNSRecordTaskColumns[3]},
+			},
+			{
+				Name:    "dnsrecordtask_dns_account_id_snapshot",
+				Unique:  false,
+				Columns: []*schema.Column{CdnDNSRecordTaskColumns[4]},
+			},
+		},
+	}
 	// SysDataAccessAuditLogsColumns holds the columns for the "sys_data_access_audit_logs" table.
 	SysDataAccessAuditLogsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
@@ -3308,6 +3447,39 @@ var (
 			},
 		},
 	}
+	// CdnRootDomainColumns holds the columns for the "cdn_root_domain" table.
+	CdnRootDomainColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "domain", Type: field.TypeString, Unique: true, Size: 253},
+		{Name: "zone_id", Type: field.TypeString},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "remark", Type: field.TypeString, Default: ""},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+		{Name: "dns_account_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+	}
+	// CdnRootDomainTable holds the schema information for the "cdn_root_domain" table.
+	CdnRootDomainTable = &schema.Table{
+		Name:       "cdn_root_domain",
+		Columns:    CdnRootDomainColumns,
+		PrimaryKey: []*schema.Column{CdnRootDomainColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cdn_root_domain_cdn_dns_account_account",
+				Columns:    []*schema.Column{CdnRootDomainColumns[8]},
+				RefColumns: []*schema.Column{CdnDNSAccountColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "rootdomain_dns_account_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnRootDomainColumns[8]},
+			},
+		},
+	}
 	// CdnScopedSettingColumns holds the columns for the "cdn_scoped_setting" table.
 	CdnScopedSettingColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
@@ -4126,6 +4298,9 @@ var (
 		CdnConfigBlobTable,
 		CdnNodeConfigStateTable,
 		CdnCustomerProfileTable,
+		CdnDNSAccountTable,
+		CdnDNSRecordStateTable,
+		CdnDNSRecordTaskTable,
 		SysDataAccessAuditLogsTable,
 		SysDictEntriesTable,
 		SysDictEntryI18nTable,
@@ -4179,6 +4354,7 @@ var (
 		SysRoleMetadataTable,
 		SysRoleOrgUnitsTable,
 		SysRolePermissionsTable,
+		CdnRootDomainTable,
 		CdnScopedSettingTable,
 		CdnSecretRotationTable,
 		SysConfigsTable,
@@ -4252,6 +4428,27 @@ func init() {
 	}
 	CdnCustomerProfileTable.Annotation.Checks = map[string]string{
 		"cdn_customer_profile_revision_positive": "revision > 0",
+	}
+	CdnDNSAccountTable.Annotation = &entsql.Annotation{
+		Table: "cdn_dns_account",
+	}
+	CdnDNSAccountTable.Annotation.Checks = map[string]string{
+		"cdn_dns_account_revision_positive": "revision > 0 AND credential_revision > 0",
+		"cdn_dns_account_ttl_valid":         "ttl > 0 AND ttl <= 4294967295",
+	}
+	CdnDNSRecordStateTable.Annotation = &entsql.Annotation{
+		Table: "cdn_dns_record_state",
+	}
+	CdnDNSRecordStateTable.Annotation.Checks = map[string]string{
+		"cdn_dns_record_state_generations_valid": "desired_generation > 0 AND written_generation >= 0 AND readback_generation >= 0 AND written_generation <= desired_generation AND readback_generation <= desired_generation AND intent_generation >= 0 AND intent_generation <= desired_generation",
+	}
+	CdnDNSRecordTaskTable.ForeignKeys[0].RefTable = CdnDNSRecordStateTable
+	CdnDNSRecordTaskTable.ForeignKeys[1].RefTable = CdnOutboxTable
+	CdnDNSRecordTaskTable.Annotation = &entsql.Annotation{
+		Table: "cdn_dns_record_task",
+	}
+	CdnDNSRecordTaskTable.Annotation.Checks = map[string]string{
+		"cdn_dns_record_task_generation_positive": "generation > 0",
 	}
 	SysDataAccessAuditLogsTable.Annotation = &entsql.Annotation{
 		Table:     "sys_data_access_audit_logs",
@@ -4523,6 +4720,14 @@ func init() {
 		Table:     "sys_role_permissions",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
+	}
+	CdnRootDomainTable.ForeignKeys[0].RefTable = CdnDNSAccountTable
+	CdnRootDomainTable.Annotation = &entsql.Annotation{
+		Table: "cdn_root_domain",
+	}
+	CdnRootDomainTable.Annotation.Checks = map[string]string{
+		"cdn_root_domain_revision_positive": "revision > 0",
+		"cdn_root_domain_zone_present":      "length(zone_id) > 0",
 	}
 	CdnScopedSettingTable.Annotation = &entsql.Annotation{
 		Table: "cdn_scoped_setting",

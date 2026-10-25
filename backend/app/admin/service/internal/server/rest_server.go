@@ -335,6 +335,9 @@ func registerAdminRoutes(srv *http.Server, services RestServices) {
 	cdnAdminV1.RegisterCustomerServiceHTTPServer(srv, services.accounts.Customers)
 	cdnAdminV1.RegisterUserGroupServiceHTTPServer(srv, services.accounts.Groups)
 	cdnAdminV1.RegisterAreaServiceHTTPServer(srv, services.accounts.Areas)
+	cdnAdminV1.RegisterDNSAccountServiceHTTPServer(srv, services.accounts.DNSAccounts)
+	cdnAdminV1.RegisterRootDomainServiceHTTPServer(srv, services.accounts.RootDomains)
+	cdnAdminV1.RegisterDNSRecordServiceHTTPServer(srv, services.accounts.DNSRecords)
 	cdnAdminV1.RegisterNodeServiceHTTPServer(srv, services.accounts.Nodes)
 	cdnAdminV1.RegisterNodeMonitorServiceHTTPServer(srv, services.accounts.NodeMonitor)
 	cdnAdminV1.RegisterConfigPublishServiceHTTPServer(srv, services.accounts.ConfigPublication)
@@ -355,6 +358,9 @@ func registerAdminRoutes(srv *http.Server, services RestServices) {
 
 // AccountServices keeps the user BFF separate while sharing the master process. / 双门户只共享内核。
 type AccountServices struct {
+	DNSAccounts       *service.DNSAccountService
+	RootDomains       *service.RootDomainService
+	DNSRecords        *service.DNSRecordService
 	AdminPortal       *service.CdnAdminPortalService
 	UserPortal        *service.UserPortalService
 	License           *service.MasterLicenseService

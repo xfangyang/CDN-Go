@@ -399,6 +399,78 @@ func (f CustomerProfileMutationRuleFunc) EvalMutation(ctx context.Context, m ent
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.CustomerProfileMutation", m)
 }
 
+// The DNSAccountQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type DNSAccountQueryRuleFunc func(context.Context, *ent.DNSAccountQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f DNSAccountQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.DNSAccountQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.DNSAccountQuery", q)
+}
+
+// The DNSAccountMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type DNSAccountMutationRuleFunc func(context.Context, *ent.DNSAccountMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f DNSAccountMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.DNSAccountMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.DNSAccountMutation", m)
+}
+
+// The DNSRecordStateQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type DNSRecordStateQueryRuleFunc func(context.Context, *ent.DNSRecordStateQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f DNSRecordStateQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.DNSRecordStateQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.DNSRecordStateQuery", q)
+}
+
+// The DNSRecordStateMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type DNSRecordStateMutationRuleFunc func(context.Context, *ent.DNSRecordStateMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f DNSRecordStateMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.DNSRecordStateMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.DNSRecordStateMutation", m)
+}
+
+// The DNSRecordTaskQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type DNSRecordTaskQueryRuleFunc func(context.Context, *ent.DNSRecordTaskQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f DNSRecordTaskQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.DNSRecordTaskQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.DNSRecordTaskQuery", q)
+}
+
+// The DNSRecordTaskMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type DNSRecordTaskMutationRuleFunc func(context.Context, *ent.DNSRecordTaskMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f DNSRecordTaskMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.DNSRecordTaskMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.DNSRecordTaskMutation", m)
+}
+
 // The DataAccessAuditLogQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type DataAccessAuditLogQueryRuleFunc func(context.Context, *ent.DataAccessAuditLogQuery) error
@@ -1671,6 +1743,30 @@ func (f RolePermissionMutationRuleFunc) EvalMutation(ctx context.Context, m ent.
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.RolePermissionMutation", m)
 }
 
+// The RootDomainQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type RootDomainQueryRuleFunc func(context.Context, *ent.RootDomainQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f RootDomainQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.RootDomainQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.RootDomainQuery", q)
+}
+
+// The RootDomainMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type RootDomainMutationRuleFunc func(context.Context, *ent.RootDomainMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f RootDomainMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.RootDomainMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.RootDomainMutation", m)
+}
+
 // The ScopedSettingQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type ScopedSettingQueryRuleFunc func(context.Context, *ent.ScopedSettingQuery) error
@@ -2090,6 +2186,12 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.CustomerProfileQuery:
 		return q.Filter(), nil
+	case *ent.DNSAccountQuery:
+		return q.Filter(), nil
+	case *ent.DNSRecordStateQuery:
+		return q.Filter(), nil
+	case *ent.DNSRecordTaskQuery:
+		return q.Filter(), nil
 	case *ent.DataAccessAuditLogQuery:
 		return q.Filter(), nil
 	case *ent.DictEntryQuery:
@@ -2196,6 +2298,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.RolePermissionQuery:
 		return q.Filter(), nil
+	case *ent.RootDomainQuery:
+		return q.Filter(), nil
 	case *ent.ScopedSettingQuery:
 		return q.Filter(), nil
 	case *ent.SecretRotationQuery:
@@ -2256,6 +2360,12 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.ConfigStateMutation:
 		return m.Filter(), nil
 	case *ent.CustomerProfileMutation:
+		return m.Filter(), nil
+	case *ent.DNSAccountMutation:
+		return m.Filter(), nil
+	case *ent.DNSRecordStateMutation:
+		return m.Filter(), nil
+	case *ent.DNSRecordTaskMutation:
 		return m.Filter(), nil
 	case *ent.DataAccessAuditLogMutation:
 		return m.Filter(), nil
@@ -2362,6 +2472,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.RoleOrgUnitMutation:
 		return m.Filter(), nil
 	case *ent.RolePermissionMutation:
+		return m.Filter(), nil
+	case *ent.RootDomainMutation:
 		return m.Filter(), nil
 	case *ent.ScopedSettingMutation:
 		return m.Filter(), nil

@@ -1895,6 +1895,319 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/admin/v1/dns-accounts:
+        get:
+            tags:
+                - DNSAccountService
+            operationId: DNSAccountService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListDNSAccountsResponse'
+        post:
+            tags:
+                - DNSAccountService
+            operationId: DNSAccountService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateDNSAccountRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/DNSAccount'
+    /api/admin/v1/dns-accounts/{id}:
+        get:
+            tags:
+                - DNSAccountService
+            operationId: DNSAccountService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/DNSAccount'
+        put:
+            tags:
+                - DNSAccountService
+            operationId: DNSAccountService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateDNSAccountRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/DNSAccount'
+        delete:
+            tags:
+                - DNSAccountService
+            operationId: DNSAccountService_Delete
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/admin/v1/dns-accounts/{id}/test-connection:
+        post:
+            tags:
+                - DNSAccountService
+            operationId: DNSAccountService_TestConnection
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/GetDNSAccountRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/admin/v1/dns-records:
+        get:
+            tags:
+                - DNSRecordService
+            operationId: DNSRecordService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListDNSRecordsResponse'
+    /api/admin/v1/dns-records/{id}:
+        get:
+            tags:
+                - DNSRecordService
+            operationId: DNSRecordService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/DNSRecordState'
+    /api/admin/v1/dns-records/{id}/ownership/confirm:
+        post:
+            tags:
+                - DNSRecordService
+            operationId: DNSRecordService_ConfirmOwnership
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ConfirmDNSOwnershipRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/DNSRecordState'
+    /api/admin/v1/dns-records/{id}/ownership/preview:
+        post:
+            tags:
+                - DNSRecordService
+            operationId: DNSRecordService_PreviewOwnership
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/PreviewDNSOwnershipRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/DNSOwnershipPreview'
     /api/admin/v1/file/download:
         get:
             tags:
@@ -6351,6 +6664,155 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/admin/v1/root-domains:
+        get:
+            tags:
+                - RootDomainService
+            operationId: RootDomainService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListRootDomainsResponse'
+        post:
+            tags:
+                - RootDomainService
+            operationId: RootDomainService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateRootDomainRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/RootDomain'
+    /api/admin/v1/root-domains/{id}:
+        get:
+            tags:
+                - RootDomainService
+            operationId: RootDomainService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/RootDomain'
+        put:
+            tags:
+                - RootDomainService
+            operationId: RootDomainService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateRootDomainRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/RootDomain'
+        delete:
+            tags:
+                - RootDomainService
+            operationId: RootDomainService_Delete
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
     /api/admin/v1/routes:
         get:
             tags:
@@ -8825,6 +9287,21 @@ components:
                 updatedAt:
                     type: string
                     format: date-time
+        ConfirmDNSOwnershipRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                expectedGeneration:
+                    type: string
+                intentGeneration:
+                    type: string
+                providerRecordId:
+                    type: string
+                objectDigest:
+                    type: string
+                confirmed:
+                    type: boolean
         ConfirmEnrollMethodRequest:
             type: object
             properties:
@@ -8904,6 +9381,11 @@ components:
                     $ref: '#/components/schemas/Customer'
                 password:
                     type: string
+        CreateDNSAccountRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/DNSAccount'
         CreateDictEntryRequest:
             type: object
             properties:
@@ -9023,6 +9505,11 @@ components:
                 data:
                     $ref: '#/components/schemas/Role'
             description: 创建角色 - 请求
+        CreateRootDomainRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/RootDomain'
         CreateTenantRequest:
             type: object
             properties:
@@ -9103,6 +9590,98 @@ components:
                     type: boolean
                 phoneAvailable:
                     type: boolean
+        DNSAccount:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                provider:
+                    type: string
+                credentialsJson:
+                    type: string
+                ttl:
+                    type: integer
+                    format: uint32
+                enabled:
+                    type: boolean
+                remark:
+                    type: string
+                credentialsSet:
+                    type: boolean
+                credentialsLastFour:
+                    type: object
+                    additionalProperties:
+                        type: string
+                revision:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        DNSOwnershipPreview:
+            type: object
+            properties:
+                id:
+                    type: string
+                expectedGeneration:
+                    type: string
+                intentGeneration:
+                    type: string
+                providerRecordId:
+                    type: string
+                objectJson:
+                    type: string
+                objectDigest:
+                    type: string
+                desiredJson:
+                    type: string
+                intentJson:
+                    type: string
+        DNSRecordState:
+            type: object
+            properties:
+                id:
+                    type: string
+                rootDomainId:
+                    type: string
+                dnsAccountId:
+                    type: string
+                provider:
+                    type: string
+                zoneId:
+                    type: string
+                fqdn:
+                    type: string
+                kind:
+                    type: string
+                operation:
+                    type: string
+                desiredGeneration:
+                    type: string
+                writtenGeneration:
+                    type: string
+                readbackGeneration:
+                    type: string
+                providerRecordId:
+                    type: string
+                lastError:
+                    type: string
+                taskId:
+                    type: string
+                taskStatus:
+                    type: string
+                intentGeneration:
+                    type: string
+                intentOperation:
+                    type: string
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: Each state is one explicitly managed native object, not an arbitrary-name write API.
         DashboardOverviewResponse:
             type: object
             properties:
@@ -9787,6 +10366,11 @@ components:
             properties:
                 id:
                     type: string
+        GetDNSAccountRequest:
+            type: object
+            properties:
+                id:
+                    type: string
         GetMFAStatusResponse:
             type: object
             properties:
@@ -10307,6 +10891,24 @@ components:
                         $ref: '#/components/schemas/Customer'
                 total:
                     type: string
+        ListDNSAccountsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/DNSAccount'
+                total:
+                    type: string
+        ListDNSRecordsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/DNSRecordState'
+                total:
+                    type: string
         ListDataAccessAuditLogResponse:
             type: object
             properties:
@@ -10652,6 +11254,15 @@ components:
                 total:
                     type: string
             description: 角色列表 - 答复
+        ListRootDomainsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/RootDomain'
+                total:
+                    type: string
         ListRouteResponse:
             type: object
             properties:
@@ -12753,6 +13364,13 @@ components:
                     type: string
                     description: 预签名约束的 Content-Type（可选）
             description: 预签名选项
+        PreviewDNSOwnershipRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                providerRecordId:
+                    type: string
         QuotaUsage:
             type: object
             properties:
@@ -12993,6 +13611,29 @@ components:
                         type: string
                     description: 隐藏字段列表（proto 字段 json_name，如 email）
             description: 角色字段权限条目：角色在某资源上隐藏的字段集（黑名单语义）
+        RootDomain:
+            type: object
+            properties:
+                id:
+                    type: string
+                domain:
+                    type: string
+                dnsAccountId:
+                    type: string
+                zoneId:
+                    type: string
+                enabled:
+                    type: boolean
+                remark:
+                    type: string
+                revision:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
         SMSResult:
             type: object
             properties:
@@ -13506,6 +14147,18 @@ components:
                     format: field-mask
                 revision:
                     type: string
+        UpdateDNSAccountRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/DNSAccount'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
         UpdateDictEntryRequest:
             type: object
             properties:
@@ -13877,6 +14530,18 @@ components:
                     type: boolean
                     description: 如果设置为true的时候，资源不存在则会新增(插入)，并且在这种情况下`updateMask`字段将会被忽略。
             description: 更新角色 - 请求
+        UpdateRootDomainRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/RootDomain'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
         UpdateScopedSettingRequest:
             type: object
             properties:
@@ -14325,6 +14990,8 @@ tags:
     - name: CustomerMessageService
     - name: CustomerMessageService
     - name: CustomerService
+    - name: DNSAccountService
+    - name: DNSRecordService
     - name: DashboardService
       description: 后台首页分析概览服务（只读聚合）
     - name: DataAccessAuditLogService
@@ -14404,6 +15071,7 @@ tags:
     - name: RegistrationService
     - name: RoleService
       description: 角色管理服务
+    - name: RootDomainService
     - name: ScopedSettingService
     - name: ServerMonitorService
       description: 服务监控管理服务（只读）

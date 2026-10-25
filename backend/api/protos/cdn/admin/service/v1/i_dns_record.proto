@@ -1,0 +1,26 @@
+syntax = "proto3";
+package cdn.admin.service.v1;
+
+import "cdn/service/v1/dns_record.proto";
+import "google/api/annotations.proto";
+import "pagination/v1/pagination.proto";
+service DNSRecordService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListDNSRecordsResponse) {
+    option (google.api.http) = {get: "/api/admin/v1/dns-records"};
+  }
+  rpc Get(cdn.service.v1.GetDNSRecordRequest) returns (cdn.service.v1.DNSRecordState) {
+    option (google.api.http) = {get: "/api/admin/v1/dns-records/{id}"};
+  }
+  rpc PreviewOwnership(cdn.service.v1.PreviewDNSOwnershipRequest) returns (cdn.service.v1.DNSOwnershipPreview) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/dns-records/{id}/ownership/preview"
+      body: "*"
+    };
+  }
+  rpc ConfirmOwnership(cdn.service.v1.ConfirmDNSOwnershipRequest) returns (cdn.service.v1.DNSRecordState) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/dns-records/{id}/ownership/confirm"
+      body: "*"
+    };
+  }
+}
