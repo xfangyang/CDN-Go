@@ -423,6 +423,30 @@ func (f DNSAccountMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Muta
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.DNSAccountMutation", m)
 }
 
+// The DNSReconcileActionQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type DNSReconcileActionQueryRuleFunc func(context.Context, *ent.DNSReconcileActionQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f DNSReconcileActionQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.DNSReconcileActionQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.DNSReconcileActionQuery", q)
+}
+
+// The DNSReconcileActionMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type DNSReconcileActionMutationRuleFunc func(context.Context, *ent.DNSReconcileActionMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f DNSReconcileActionMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.DNSReconcileActionMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.DNSReconcileActionMutation", m)
+}
+
 // The DNSRecordStateQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type DNSRecordStateQueryRuleFunc func(context.Context, *ent.DNSRecordStateQuery) error
@@ -2236,6 +2260,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.DNSAccountQuery:
 		return q.Filter(), nil
+	case *ent.DNSReconcileActionQuery:
+		return q.Filter(), nil
 	case *ent.DNSRecordStateQuery:
 		return q.Filter(), nil
 	case *ent.DNSRecordTaskQuery:
@@ -2414,6 +2440,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.CustomerProfileMutation:
 		return m.Filter(), nil
 	case *ent.DNSAccountMutation:
+		return m.Filter(), nil
+	case *ent.DNSReconcileActionMutation:
 		return m.Filter(), nil
 	case *ent.DNSRecordStateMutation:
 		return m.Filter(), nil

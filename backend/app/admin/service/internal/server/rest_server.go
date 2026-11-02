@@ -338,6 +338,7 @@ func registerAdminRoutes(srv *http.Server, services RestServices) {
 	cdnAdminV1.RegisterDNSAccountServiceHTTPServer(srv, services.accounts.DNSAccounts)
 	cdnAdminV1.RegisterRootDomainServiceHTTPServer(srv, services.accounts.RootDomains)
 	cdnAdminV1.RegisterDNSRecordServiceHTTPServer(srv, services.accounts.DNSRecords)
+	cdnAdminV1.RegisterDNSReconcileServiceHTTPServer(srv, services.accounts.DNSReconcile)
 	cdnAdminV1.RegisterLineGroupServiceHTTPServer(srv, services.accounts.LineGroups)
 	cdnAdminV1.RegisterNodeServiceHTTPServer(srv, services.accounts.Nodes)
 	cdnAdminV1.RegisterNodeMonitorServiceHTTPServer(srv, services.accounts.NodeMonitor)
@@ -362,6 +363,7 @@ type AccountServices struct {
 	DNSAccounts       *service.DNSAccountService
 	RootDomains       *service.RootDomainService
 	DNSRecords        *service.DNSRecordService
+	DNSReconcile      *service.DNSReconcileService
 	LineGroups        *service.LineGroupService
 	AdminPortal       *service.CdnAdminPortalService
 	UserPortal        *service.UserPortalService

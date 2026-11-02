@@ -42,7 +42,7 @@ type LineGroupServiceHTTPServer interface {
 
 func RegisterLineGroupServiceHTTPServer(s *http.Server, srv LineGroupServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/line-groups", _LineGroupService_List6_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/line-groups", _LineGroupService_List7_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/line-groups/{id}", _LineGroupService_Get8_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/line-groups", _LineGroupService_Create4_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/line-groups/{id}", _LineGroupService_Update4_HTTP_Handler(srv))
@@ -51,7 +51,7 @@ func RegisterLineGroupServiceHTTPServer(s *http.Server, srv LineGroupServiceHTTP
 	r.PUT("/api/admin/v1/line-groups/{id}/members", _LineGroupService_SaveMembers0_HTTP_Handler(srv))
 }
 
-func _LineGroupService_List6_HTTP_Handler(srv LineGroupServiceHTTPServer) func(ctx http.Context) error {
+func _LineGroupService_List7_HTTP_Handler(srv LineGroupServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {

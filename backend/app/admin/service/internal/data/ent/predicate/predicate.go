@@ -45,6 +45,9 @@ type CustomerProfile func(*sql.Selector)
 // DNSAccount is the predicate function for dnsaccount builders.
 type DNSAccount func(*sql.Selector)
 
+// DNSReconcileAction is the predicate function for dnsreconcileaction builders.
+type DNSReconcileAction func(*sql.Selector)
+
 // DNSRecordState is the predicate function for dnsrecordstate builders.
 type DNSRecordState func(*sql.Selector)
 

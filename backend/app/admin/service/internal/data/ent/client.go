@@ -28,6 +28,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/dictentryi18n"
 	"cdn-go/app/admin/service/internal/data/ent/dicttype"
 	"cdn-go/app/admin/service/internal/data/ent/dnsaccount"
+	"cdn-go/app/admin/service/internal/data/ent/dnsreconcileaction"
 	"cdn-go/app/admin/service/internal/data/ent/dnsrecordstate"
 	"cdn-go/app/admin/service/internal/data/ent/dnsrecordtask"
 	"cdn-go/app/admin/service/internal/data/ent/emailverification"
@@ -137,6 +138,8 @@ type Client struct {
 	CustomerProfile *CustomerProfileClient
 	// DNSAccount is the client for interacting with the DNSAccount builders.
 	DNSAccount *DNSAccountClient
+	// DNSReconcileAction is the client for interacting with the DNSReconcileAction builders.
+	DNSReconcileAction *DNSReconcileActionClient
 	// DNSRecordState is the client for interacting with the DNSRecordState builders.
 	DNSRecordState *DNSRecordStateClient
 	// DNSRecordTask is the client for interacting with the DNSRecordTask builders.
@@ -307,6 +310,7 @@ func (c *Client) init() {
 	c.ConfigState = NewConfigStateClient(c.config)
 	c.CustomerProfile = NewCustomerProfileClient(c.config)
 	c.DNSAccount = NewDNSAccountClient(c.config)
+	c.DNSReconcileAction = NewDNSReconcileActionClient(c.config)
 	c.DNSRecordState = NewDNSRecordStateClient(c.config)
 	c.DNSRecordTask = NewDNSRecordTaskClient(c.config)
 	c.DataAccessAuditLog = NewDataAccessAuditLogClient(c.config)
@@ -485,6 +489,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ConfigState:              NewConfigStateClient(cfg),
 		CustomerProfile:          NewCustomerProfileClient(cfg),
 		DNSAccount:               NewDNSAccountClient(cfg),
+		DNSReconcileAction:       NewDNSReconcileActionClient(cfg),
 		DNSRecordState:           NewDNSRecordStateClient(cfg),
 		DNSRecordTask:            NewDNSRecordTaskClient(cfg),
 		DataAccessAuditLog:       NewDataAccessAuditLogClient(cfg),
@@ -590,6 +595,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ConfigState:              NewConfigStateClient(cfg),
 		CustomerProfile:          NewCustomerProfileClient(cfg),
 		DNSAccount:               NewDNSAccountClient(cfg),
+		DNSReconcileAction:       NewDNSReconcileActionClient(cfg),
 		DNSRecordState:           NewDNSRecordStateClient(cfg),
 		DNSRecordTask:            NewDNSRecordTaskClient(cfg),
 		DataAccessAuditLog:       NewDataAccessAuditLogClient(cfg),
@@ -694,9 +700,9 @@ func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.AccessKey, c.AccountSecurity, c.Announcement, c.Api, c.ApiAuditLog, c.Area,
 		c.CDNMessage, c.CDNSetting, c.ChangeOutbox, c.ConfigBlob, c.ConfigState,
-		c.CustomerProfile, c.DNSAccount, c.DNSRecordState, c.DNSRecordTask,
-		c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n, c.DictType,
-		c.EmailVerification, c.File, c.IdempotencyRecord, c.InstallToken,
+		c.CustomerProfile, c.DNSAccount, c.DNSReconcileAction, c.DNSRecordState,
+		c.DNSRecordTask, c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n,
+		c.DictType, c.EmailVerification, c.File, c.IdempotencyRecord, c.InstallToken,
 		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
 		c.Language, c.LicenseEvent, c.LicenseRuntime, c.LineGroup, c.LineMember,
 		c.LoginAuditLog, c.LoginPolicy, c.Membership, c.MembershipOrgUnit,
@@ -723,9 +729,9 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.AccessKey, c.AccountSecurity, c.Announcement, c.Api, c.ApiAuditLog, c.Area,
 		c.CDNMessage, c.CDNSetting, c.ChangeOutbox, c.ConfigBlob, c.ConfigState,
-		c.CustomerProfile, c.DNSAccount, c.DNSRecordState, c.DNSRecordTask,
-		c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n, c.DictType,
-		c.EmailVerification, c.File, c.IdempotencyRecord, c.InstallToken,
+		c.CustomerProfile, c.DNSAccount, c.DNSReconcileAction, c.DNSRecordState,
+		c.DNSRecordTask, c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n,
+		c.DictType, c.EmailVerification, c.File, c.IdempotencyRecord, c.InstallToken,
 		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
 		c.Language, c.LicenseEvent, c.LicenseRuntime, c.LineGroup, c.LineMember,
 		c.LoginAuditLog, c.LoginPolicy, c.Membership, c.MembershipOrgUnit,
@@ -775,6 +781,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.CustomerProfile.mutate(ctx, m)
 	case *DNSAccountMutation:
 		return c.DNSAccount.mutate(ctx, m)
+	case *DNSReconcileActionMutation:
+		return c.DNSReconcileAction.mutate(ctx, m)
 	case *DNSRecordStateMutation:
 		return c.DNSRecordState.mutate(ctx, m)
 	case *DNSRecordTaskMutation:
@@ -2654,6 +2662,155 @@ func (c *DNSAccountClient) mutate(ctx context.Context, m *DNSAccountMutation) (V
 		return (&DNSAccountDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown DNSAccount mutation op: %q", m.Op())
+	}
+}
+
+// DNSReconcileActionClient is a client for the DNSReconcileAction schema.
+type DNSReconcileActionClient struct {
+	config
+}
+
+// NewDNSReconcileActionClient returns a client for the DNSReconcileAction from the given config.
+func NewDNSReconcileActionClient(c config) *DNSReconcileActionClient {
+	return &DNSReconcileActionClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `dnsreconcileaction.Hooks(f(g(h())))`.
+func (c *DNSReconcileActionClient) Use(hooks ...Hook) {
+	c.hooks.DNSReconcileAction = append(c.hooks.DNSReconcileAction, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `dnsreconcileaction.Intercept(f(g(h())))`.
+func (c *DNSReconcileActionClient) Intercept(interceptors ...Interceptor) {
+	c.inters.DNSReconcileAction = append(c.inters.DNSReconcileAction, interceptors...)
+}
+
+// Create returns a builder for creating a DNSReconcileAction entity.
+func (c *DNSReconcileActionClient) Create() *DNSReconcileActionCreate {
+	mutation := newDNSReconcileActionMutation(c.config, OpCreate)
+	return &DNSReconcileActionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of DNSReconcileAction entities.
+func (c *DNSReconcileActionClient) CreateBulk(builders ...*DNSReconcileActionCreate) *DNSReconcileActionCreateBulk {
+	return &DNSReconcileActionCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *DNSReconcileActionClient) MapCreateBulk(slice any, setFunc func(*DNSReconcileActionCreate, int)) *DNSReconcileActionCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &DNSReconcileActionCreateBulk{err: fmt.Errorf("calling to DNSReconcileActionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*DNSReconcileActionCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &DNSReconcileActionCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for DNSReconcileAction.
+func (c *DNSReconcileActionClient) Update() *DNSReconcileActionUpdate {
+	mutation := newDNSReconcileActionMutation(c.config, OpUpdate)
+	return &DNSReconcileActionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *DNSReconcileActionClient) UpdateOne(_m *DNSReconcileAction) *DNSReconcileActionUpdateOne {
+	mutation := newDNSReconcileActionMutation(c.config, OpUpdateOne, withDNSReconcileAction(_m))
+	return &DNSReconcileActionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *DNSReconcileActionClient) UpdateOneID(id uint64) *DNSReconcileActionUpdateOne {
+	mutation := newDNSReconcileActionMutation(c.config, OpUpdateOne, withDNSReconcileActionID(id))
+	return &DNSReconcileActionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for DNSReconcileAction.
+func (c *DNSReconcileActionClient) Delete() *DNSReconcileActionDelete {
+	mutation := newDNSReconcileActionMutation(c.config, OpDelete)
+	return &DNSReconcileActionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *DNSReconcileActionClient) DeleteOne(_m *DNSReconcileAction) *DNSReconcileActionDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *DNSReconcileActionClient) DeleteOneID(id uint64) *DNSReconcileActionDeleteOne {
+	builder := c.Delete().Where(dnsreconcileaction.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &DNSReconcileActionDeleteOne{builder}
+}
+
+// Query returns a query builder for DNSReconcileAction.
+func (c *DNSReconcileActionClient) Query() *DNSReconcileActionQuery {
+	return &DNSReconcileActionQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeDNSReconcileAction},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a DNSReconcileAction entity by its id.
+func (c *DNSReconcileActionClient) Get(ctx context.Context, id uint64) (*DNSReconcileAction, error) {
+	return c.Query().Where(dnsreconcileaction.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *DNSReconcileActionClient) GetX(ctx context.Context, id uint64) *DNSReconcileAction {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryOutbox queries the outbox edge of a DNSReconcileAction.
+func (c *DNSReconcileActionClient) QueryOutbox(_m *DNSReconcileAction) *OutboxQuery {
+	query := (&OutboxClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(dnsreconcileaction.Table, dnsreconcileaction.FieldID, id),
+			sqlgraph.To(outbox.Table, outbox.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, dnsreconcileaction.OutboxTable, dnsreconcileaction.OutboxColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *DNSReconcileActionClient) Hooks() []Hook {
+	return c.hooks.DNSReconcileAction
+}
+
+// Interceptors returns the client interceptors.
+func (c *DNSReconcileActionClient) Interceptors() []Interceptor {
+	return c.inters.DNSReconcileAction
+}
+
+func (c *DNSReconcileActionClient) mutate(ctx context.Context, m *DNSReconcileActionMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&DNSReconcileActionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&DNSReconcileActionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&DNSReconcileActionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&DNSReconcileActionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown DNSReconcileAction mutation op: %q", m.Op())
 	}
 }
 
@@ -12769,40 +12926,42 @@ type (
 	hooks struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, CDNMessage,
 		CDNSetting, ChangeOutbox, ConfigBlob, ConfigState, CustomerProfile, DNSAccount,
-		DNSRecordState, DNSRecordTask, DataAccessAuditLog, DictEntry, DictEntryI18n,
-		DictType, EmailVerification, File, IdempotencyRecord, InstallToken,
-		InternalMessage, InternalMessageCategory, InternalMessageRecipient, Language,
-		LicenseEvent, LicenseRuntime, LineGroup, LineMember, LoginAuditLog,
-		LoginPolicy, Membership, MembershipOrgUnit, MembershipPosition, MembershipRole,
-		Menu, Node, NodeAgent, NodeConfigVersion, NodeESKey, NodeIP,
-		NodeLifecycleOperation, NodeTask, NotificationChannel, NotificationDelivery,
-		NotificationRule, NotificationSubscription, NotificationTask,
-		OperationAuditLog, OrgUnit, Outbox, Permission, PermissionApi,
-		PermissionAuditLog, PermissionGroup, PermissionMenu, PermissionPolicy, Plan,
-		PlanModule, PlanQuota, PolicyEvaluationLog, Position, ResourceLimit, Role,
-		RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission, RootDomain,
-		ScopedSetting, SecretRotation, SysConfig, SystemTask, TelemetryDocument,
-		Tenant, UpgradeBatch, UpgradeTarget, User, UserCredential, UserGroup,
-		UserMfaFactor, UserOrgUnit, UserPosition, UserRole []ent.Hook
+		DNSReconcileAction, DNSRecordState, DNSRecordTask, DataAccessAuditLog,
+		DictEntry, DictEntryI18n, DictType, EmailVerification, File, IdempotencyRecord,
+		InstallToken, InternalMessage, InternalMessageCategory,
+		InternalMessageRecipient, Language, LicenseEvent, LicenseRuntime, LineGroup,
+		LineMember, LoginAuditLog, LoginPolicy, Membership, MembershipOrgUnit,
+		MembershipPosition, MembershipRole, Menu, Node, NodeAgent, NodeConfigVersion,
+		NodeESKey, NodeIP, NodeLifecycleOperation, NodeTask, NotificationChannel,
+		NotificationDelivery, NotificationRule, NotificationSubscription,
+		NotificationTask, OperationAuditLog, OrgUnit, Outbox, Permission,
+		PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
+		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
+		ResourceLimit, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
+		RolePermission, RootDomain, ScopedSetting, SecretRotation, SysConfig,
+		SystemTask, TelemetryDocument, Tenant, UpgradeBatch, UpgradeTarget, User,
+		UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPosition,
+		UserRole []ent.Hook
 	}
 	inters struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, CDNMessage,
 		CDNSetting, ChangeOutbox, ConfigBlob, ConfigState, CustomerProfile, DNSAccount,
-		DNSRecordState, DNSRecordTask, DataAccessAuditLog, DictEntry, DictEntryI18n,
-		DictType, EmailVerification, File, IdempotencyRecord, InstallToken,
-		InternalMessage, InternalMessageCategory, InternalMessageRecipient, Language,
-		LicenseEvent, LicenseRuntime, LineGroup, LineMember, LoginAuditLog,
-		LoginPolicy, Membership, MembershipOrgUnit, MembershipPosition, MembershipRole,
-		Menu, Node, NodeAgent, NodeConfigVersion, NodeESKey, NodeIP,
-		NodeLifecycleOperation, NodeTask, NotificationChannel, NotificationDelivery,
-		NotificationRule, NotificationSubscription, NotificationTask,
-		OperationAuditLog, OrgUnit, Outbox, Permission, PermissionApi,
-		PermissionAuditLog, PermissionGroup, PermissionMenu, PermissionPolicy, Plan,
-		PlanModule, PlanQuota, PolicyEvaluationLog, Position, ResourceLimit, Role,
-		RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission, RootDomain,
-		ScopedSetting, SecretRotation, SysConfig, SystemTask, TelemetryDocument,
-		Tenant, UpgradeBatch, UpgradeTarget, User, UserCredential, UserGroup,
-		UserMfaFactor, UserOrgUnit, UserPosition, UserRole []ent.Interceptor
+		DNSReconcileAction, DNSRecordState, DNSRecordTask, DataAccessAuditLog,
+		DictEntry, DictEntryI18n, DictType, EmailVerification, File, IdempotencyRecord,
+		InstallToken, InternalMessage, InternalMessageCategory,
+		InternalMessageRecipient, Language, LicenseEvent, LicenseRuntime, LineGroup,
+		LineMember, LoginAuditLog, LoginPolicy, Membership, MembershipOrgUnit,
+		MembershipPosition, MembershipRole, Menu, Node, NodeAgent, NodeConfigVersion,
+		NodeESKey, NodeIP, NodeLifecycleOperation, NodeTask, NotificationChannel,
+		NotificationDelivery, NotificationRule, NotificationSubscription,
+		NotificationTask, OperationAuditLog, OrgUnit, Outbox, Permission,
+		PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
+		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
+		ResourceLimit, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
+		RolePermission, RootDomain, ScopedSetting, SecretRotation, SysConfig,
+		SystemTask, TelemetryDocument, Tenant, UpgradeBatch, UpgradeTarget, User,
+		UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPosition,
+		UserRole []ent.Interceptor
 	}
 )
 

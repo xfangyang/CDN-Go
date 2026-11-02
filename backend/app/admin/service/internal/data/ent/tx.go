@@ -40,6 +40,8 @@ type Tx struct {
 	CustomerProfile *CustomerProfileClient
 	// DNSAccount is the client for interacting with the DNSAccount builders.
 	DNSAccount *DNSAccountClient
+	// DNSReconcileAction is the client for interacting with the DNSReconcileAction builders.
+	DNSReconcileAction *DNSReconcileActionClient
 	// DNSRecordState is the client for interacting with the DNSRecordState builders.
 	DNSRecordState *DNSRecordStateClient
 	// DNSRecordTask is the client for interacting with the DNSRecordTask builders.
@@ -330,6 +332,7 @@ func (tx *Tx) init() {
 	tx.ConfigState = NewConfigStateClient(tx.config)
 	tx.CustomerProfile = NewCustomerProfileClient(tx.config)
 	tx.DNSAccount = NewDNSAccountClient(tx.config)
+	tx.DNSReconcileAction = NewDNSReconcileActionClient(tx.config)
 	tx.DNSRecordState = NewDNSRecordStateClient(tx.config)
 	tx.DNSRecordTask = NewDNSRecordTaskClient(tx.config)
 	tx.DataAccessAuditLog = NewDataAccessAuditLogClient(tx.config)

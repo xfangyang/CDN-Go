@@ -25,6 +25,8 @@ export * from './dashboard';
 
 export * from './data-access-audit-log';
 export * from './dict';
+export * from './dns';
+export * from './dns-reconcile';
 export * from './file';
 export * from './file-transfer';
 
@@ -32,6 +34,7 @@ export * from './file-transfer';
 export * from './internal-message';
 export * from './language';
 export * from './license';
+export * from './line-group';
 // 日志审计
 export * from './login-audit-log';
 export * from './login-policy';
@@ -86,7 +89,3 @@ export * from './user';
 
 // 用户个人资料
 export * from './user-profile';
-
-export * from './dns';
-
-export * from './line-group';

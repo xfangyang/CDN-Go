@@ -66,5 +66,61 @@
     "api_token": "API Token",
     "contact_email": "Application contact email"
   },
-  "intentGeneration": "Creation intent generation"
+  "intentGeneration": "Creation intent generation",
+  "reconcile": {
+    "title": "DNS record reconciliation",
+    "readOnlyCheck": "Reconciliation only reads complete native objects in the selected root domain. Results show matching, missing, differing and orphan candidates; no records are written or deleted.",
+    "readonly": "Current permissions or license allow queries only. Repair, overwrite, deletion and failure retry require DNS management access and a writable license.",
+    "chooseRoot": "Select a root domain before querying actual provider records.",
+    "classification": "Classification",
+    "eligibility": "Allowed action / blocking reason",
+    "inspect": "Inspect complete object and action",
+    "noAction": "No action required",
+    "digest": "Target, complete object and generation digest",
+    "ack": "I checked all values, zone, native ID and generation of this individual object, understand the consequences above and confirm only the action shown",
+    "confirmAgain": "The preview expired or the action was rejected. Close this window and reconcile again, inspect the complete object, then confirm it individually.",
+    "loadFailed": "Reconciliation failed. Check provider connectivity, exact root domain and permissions, then retry.",
+    "applyFailed": "The action was not accepted. Reconcile the current object again.",
+    "queued": "DNS action added to the durable task queue",
+    "queuedTask": "Task {id} is awaiting execution. Success requires the provider write and readback confirmation. Check DNS tasks and readback or DNS errors.",
+    "classes": {
+      "REFERENCED": "Matching",
+      "REPAIR_ADD": "Missing, repairable",
+      "REPAIR_UPDATE": "Target differs",
+      "ORPHAN_CANDIDATE": "Orphan candidate"
+    },
+    "actions": {
+      "ADD": "Confirm repair",
+      "UPDATE": "Confirm overwrite",
+      "DELETE": "Confirm whole object deletion"
+    },
+    "consequence": {
+      "ADD": "Creates the missing record from the complete desired state. The full name is checked again before execution; an existing same-name object prevents creation. Success requires asynchronous readback confirmation.",
+      "UPDATE": "Overwrites the complete object at this already managed native ID. The complete desired state above replaces every value and writable TTL or weight fields, preserving provider control metadata such as enabled and proxy state. Changes to the object, generation or target prevent execution. This action cannot switch native IDs or claim foreign objects.",
+      "DELETE": "Deletes the entire object at the native ID shown above, including all its values. Authorization covers this deletion only and establishes no managed ownership. Execution must find exactly one precise match and confirm absence after deletion. Other candidates remain untouched."
+    },
+    "blocked": {
+      "AMBIGUOUS_OBJECT": "The complete object cannot be proven unique or operable. Verify it at the provider before reconciling again.",
+      "UNRESOLVED_INTENT": "This uncertain creation is unresolved. Use the original creation ownership confirmation in DNS tasks and readback. This action cannot bypass protection across generations.",
+      "PENDING_REMOVAL": "This record still has a removal intent. Check its original DNS task and readback state.",
+      "PROVIDER_METADATA_CHANGED": "Provider metadata such as enabled or proxy state changed. Resolve it explicitly at the provider before reconciling again; overwriting record values cannot restore this metadata.",
+      "FOREIGN_RECORD": "A same-name object has no system ownership, or the native ID has changed. Resolve it explicitly at the provider before reconciling again. This action cannot claim or overwrite it, even when values match.",
+      "TARGET_CHANGED": "The native object's zone, name, type, line or operable state changed. Verify it at the provider before reconciling again.",
+      "UNKNOWN": "The server blocked this object. Verify provider records and task state before reconciling again."
+    }
+  },
+  "errors": {
+    "title": "DNS errors",
+    "hint": "Shows failed tasks, tasks awaiting retry, and cancelled tasks with an unverified deletion result. Tasks with a persisted deletion intent offer verification only and never resend deletion. Ordinary retry preserves the original target, generation and uncertain effects. Queuing is not provider success; actual readback is required.",
+    "loadFailed": "DNS errors could not be loaded. Check permissions or connectivity, then retry.",
+    "confirmRetry": "Queue this task again? Its fixed target and currently saved credentials remain in use. Generation, permissions, license and operation conditions will be checked again.",
+    "retryQueued": "DNS task queued again, awaiting execution and readback",
+    "retryFailed": "Retry was not accepted. Refresh and check the task state.",
+    "notRetryable": "Reconcile again or recover the original task",
+    "verifyDelete": "Verify deletion result (read only)",
+    "confirmVerifyDelete": "Only reads the deletion result for this native ID in its fixed zone. No deletion is sent again, and this does not renew deletion authorization or claim ownership. Cancelled tasks remain cancelled; a separate verification successor is created when needed. Queue verification?",
+    "verifyQueued": "Deletion verification queued, awaiting read-only readback",
+    "verifyQueuedTask": "Verification task {id} only reads the original fixed target's deletion result and never sends another deletion. The cancelled task's historical state is retained. Refresh to check actual readback.",
+    "verifyFailed": "Verification was not queued. Refresh and check the original task state."
+  }
 }

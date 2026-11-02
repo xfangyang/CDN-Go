@@ -1,0 +1,60 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+import "cdn/service/v1/system_task.proto";
+import "pagination/v1/pagination.proto";
+
+service DNSReconcileService {
+  rpc List(pagination.PagingRequest) returns (ListDNSReconcileResponse) {}
+  rpc Apply(ApplyDNSReconcileRequest) returns (CdnSystemTask) {}
+  rpc Errors(pagination.PagingRequest) returns (ListDNSFailuresResponse) {}
+  rpc Retry(RetryDNSFailureRequest) returns (CdnSystemTask) {}
+}
+// A row represents a full native object or one missing managed expectation.
+message DNSReconcileItem {
+  string row_key = 1 [json_name = "rowKey"];
+  string classification = 2;
+  uint64 root_domain_id = 3 [json_name = "rootDomainId"];
+  uint64 state_id = 4 [json_name = "stateId"];
+  string provider = 5;
+  string zone_id = 6 [json_name = "zoneId"];
+  string fqdn = 7;
+  string provider_record_id = 8 [json_name = "providerRecordId"];
+  uint64 generation = 9;
+  string actual_json = 10 [json_name = "actualJson"];
+  string desired_json = 11 [json_name = "desiredJson"];
+  string object_digest = 12 [json_name = "objectDigest"];
+  string allowed_action = 13 [json_name = "allowedAction"];
+  string blocked_reason = 14 [json_name = "blockedReason"];
+}
+message ListDNSReconcileResponse {
+  repeated DNSReconcileItem items = 1;
+  uint64 total = 2;
+}
+message ApplyDNSReconcileRequest {
+  uint64 root_domain_id = 1 [json_name = "rootDomainId"];
+  string row_key = 2 [json_name = "rowKey"];
+  string action = 3;
+  string object_digest = 4 [json_name = "objectDigest"];
+  bool confirmed = 5;
+}
+message DNSFailure {
+  CdnSystemTask task = 1;
+  uint64 root_domain_id = 2 [json_name = "rootDomainId"];
+  uint64 state_id = 3 [json_name = "stateId"];
+  string fqdn = 4;
+  string operation = 5;
+  uint64 generation = 6;
+  uint64 readback_generation = 7 [json_name = "readbackGeneration"];
+  string record_error = 8 [json_name = "recordError"];
+  bool retryable = 9;
+  bool recovery_only = 10 [json_name = "recoveryOnly"];
+}
+message ListDNSFailuresResponse {
+  repeated DNSFailure items = 1;
+  uint64 total = 2;
+}
+message RetryDNSFailureRequest {
+  uint64 id = 1;
+  uint64 revision = 2;
+}

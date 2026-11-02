@@ -24,6 +24,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/dictentryi18n"
 	"cdn-go/app/admin/service/internal/data/ent/dicttype"
 	"cdn-go/app/admin/service/internal/data/ent/dnsaccount"
+	"cdn-go/app/admin/service/internal/data/ent/dnsreconcileaction"
 	"cdn-go/app/admin/service/internal/data/ent/dnsrecordstate"
 	"cdn-go/app/admin/service/internal/data/ent/dnsrecordtask"
 	"cdn-go/app/admin/service/internal/data/ent/emailverification"
@@ -128,6 +129,7 @@ const (
 	TypeConfigState              = "ConfigState"
 	TypeCustomerProfile          = "CustomerProfile"
 	TypeDNSAccount               = "DNSAccount"
+	TypeDNSReconcileAction       = "DNSReconcileAction"
 	TypeDNSRecordState           = "DNSRecordState"
 	TypeDNSRecordTask            = "DNSRecordTask"
 	TypeDataAccessAuditLog       = "DataAccessAuditLog"
@@ -13438,6 +13440,1191 @@ func (m *DNSAccountMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *DNSAccountMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown DNSAccount edge %s", name)
+}
+
+// DNSReconcileActionMutation represents an operation that mutates the DNSReconcileAction nodes in the graph.
+type DNSReconcileActionMutation struct {
+	config
+	op                  Op
+	typ                 string
+	id                  *uint64
+	created_at          *time.Time
+	updated_at          *time.Time
+	root_domain_id      *uint64
+	addroot_domain_id   *int64
+	dns_account_id      *uint64
+	adddns_account_id   *int64
+	state_id            *uint64
+	addstate_id         *int64
+	action              *string
+	fqdn                *string
+	object_digest       *string
+	approval_json       *json.RawMessage
+	appendapproval_json json.RawMessage
+	actor_id            *uint32
+	addactor_id         *int32
+	intent_started      *bool
+	readback_confirmed  *bool
+	clearedFields       map[string]struct{}
+	outbox              *uint64
+	clearedoutbox       bool
+	done                bool
+	oldValue            func(context.Context) (*DNSReconcileAction, error)
+	predicates          []predicate.DNSReconcileAction
+}
+
+var _ ent.Mutation = (*DNSReconcileActionMutation)(nil)
+
+// dnsreconcileactionOption allows management of the mutation configuration using functional options.
+type dnsreconcileactionOption func(*DNSReconcileActionMutation)
+
+// newDNSReconcileActionMutation creates new mutation for the DNSReconcileAction entity.
+func newDNSReconcileActionMutation(c config, op Op, opts ...dnsreconcileactionOption) *DNSReconcileActionMutation {
+	m := &DNSReconcileActionMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeDNSReconcileAction,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withDNSReconcileActionID sets the ID field of the mutation.
+func withDNSReconcileActionID(id uint64) dnsreconcileactionOption {
+	return func(m *DNSReconcileActionMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *DNSReconcileAction
+		)
+		m.oldValue = func(ctx context.Context) (*DNSReconcileAction, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().DNSReconcileAction.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withDNSReconcileAction sets the old DNSReconcileAction of the mutation.
+func withDNSReconcileAction(node *DNSReconcileAction) dnsreconcileactionOption {
+	return func(m *DNSReconcileActionMutation) {
+		m.oldValue = func(context.Context) (*DNSReconcileAction, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m DNSReconcileActionMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m DNSReconcileActionMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of DNSReconcileAction entities.
+func (m *DNSReconcileActionMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *DNSReconcileActionMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *DNSReconcileActionMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().DNSReconcileAction.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *DNSReconcileActionMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *DNSReconcileActionMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the DNSReconcileAction entity.
+// If the DNSReconcileAction object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSReconcileActionMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *DNSReconcileActionMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *DNSReconcileActionMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *DNSReconcileActionMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the DNSReconcileAction entity.
+// If the DNSReconcileAction object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSReconcileActionMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *DNSReconcileActionMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetOutboxID sets the "outbox_id" field.
+func (m *DNSReconcileActionMutation) SetOutboxID(u uint64) {
+	m.outbox = &u
+}
+
+// OutboxID returns the value of the "outbox_id" field in the mutation.
+func (m *DNSReconcileActionMutation) OutboxID() (r uint64, exists bool) {
+	v := m.outbox
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOutboxID returns the old "outbox_id" field's value of the DNSReconcileAction entity.
+// If the DNSReconcileAction object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSReconcileActionMutation) OldOutboxID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOutboxID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOutboxID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOutboxID: %w", err)
+	}
+	return oldValue.OutboxID, nil
+}
+
+// ResetOutboxID resets all changes to the "outbox_id" field.
+func (m *DNSReconcileActionMutation) ResetOutboxID() {
+	m.outbox = nil
+}
+
+// SetRootDomainID sets the "root_domain_id" field.
+func (m *DNSReconcileActionMutation) SetRootDomainID(u uint64) {
+	m.root_domain_id = &u
+	m.addroot_domain_id = nil
+}
+
+// RootDomainID returns the value of the "root_domain_id" field in the mutation.
+func (m *DNSReconcileActionMutation) RootDomainID() (r uint64, exists bool) {
+	v := m.root_domain_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRootDomainID returns the old "root_domain_id" field's value of the DNSReconcileAction entity.
+// If the DNSReconcileAction object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSReconcileActionMutation) OldRootDomainID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRootDomainID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRootDomainID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRootDomainID: %w", err)
+	}
+	return oldValue.RootDomainID, nil
+}
+
+// AddRootDomainID adds u to the "root_domain_id" field.
+func (m *DNSReconcileActionMutation) AddRootDomainID(u int64) {
+	if m.addroot_domain_id != nil {
+		*m.addroot_domain_id += u
+	} else {
+		m.addroot_domain_id = &u
+	}
+}
+
+// AddedRootDomainID returns the value that was added to the "root_domain_id" field in this mutation.
+func (m *DNSReconcileActionMutation) AddedRootDomainID() (r int64, exists bool) {
+	v := m.addroot_domain_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRootDomainID resets all changes to the "root_domain_id" field.
+func (m *DNSReconcileActionMutation) ResetRootDomainID() {
+	m.root_domain_id = nil
+	m.addroot_domain_id = nil
+}
+
+// SetDNSAccountID sets the "dns_account_id" field.
+func (m *DNSReconcileActionMutation) SetDNSAccountID(u uint64) {
+	m.dns_account_id = &u
+	m.adddns_account_id = nil
+}
+
+// DNSAccountID returns the value of the "dns_account_id" field in the mutation.
+func (m *DNSReconcileActionMutation) DNSAccountID() (r uint64, exists bool) {
+	v := m.dns_account_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDNSAccountID returns the old "dns_account_id" field's value of the DNSReconcileAction entity.
+// If the DNSReconcileAction object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSReconcileActionMutation) OldDNSAccountID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDNSAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDNSAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDNSAccountID: %w", err)
+	}
+	return oldValue.DNSAccountID, nil
+}
+
+// AddDNSAccountID adds u to the "dns_account_id" field.
+func (m *DNSReconcileActionMutation) AddDNSAccountID(u int64) {
+	if m.adddns_account_id != nil {
+		*m.adddns_account_id += u
+	} else {
+		m.adddns_account_id = &u
+	}
+}
+
+// AddedDNSAccountID returns the value that was added to the "dns_account_id" field in this mutation.
+func (m *DNSReconcileActionMutation) AddedDNSAccountID() (r int64, exists bool) {
+	v := m.adddns_account_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDNSAccountID resets all changes to the "dns_account_id" field.
+func (m *DNSReconcileActionMutation) ResetDNSAccountID() {
+	m.dns_account_id = nil
+	m.adddns_account_id = nil
+}
+
+// SetStateID sets the "state_id" field.
+func (m *DNSReconcileActionMutation) SetStateID(u uint64) {
+	m.state_id = &u
+	m.addstate_id = nil
+}
+
+// StateID returns the value of the "state_id" field in the mutation.
+func (m *DNSReconcileActionMutation) StateID() (r uint64, exists bool) {
+	v := m.state_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStateID returns the old "state_id" field's value of the DNSReconcileAction entity.
+// If the DNSReconcileAction object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSReconcileActionMutation) OldStateID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStateID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStateID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStateID: %w", err)
+	}
+	return oldValue.StateID, nil
+}
+
+// AddStateID adds u to the "state_id" field.
+func (m *DNSReconcileActionMutation) AddStateID(u int64) {
+	if m.addstate_id != nil {
+		*m.addstate_id += u
+	} else {
+		m.addstate_id = &u
+	}
+}
+
+// AddedStateID returns the value that was added to the "state_id" field in this mutation.
+func (m *DNSReconcileActionMutation) AddedStateID() (r int64, exists bool) {
+	v := m.addstate_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetStateID resets all changes to the "state_id" field.
+func (m *DNSReconcileActionMutation) ResetStateID() {
+	m.state_id = nil
+	m.addstate_id = nil
+}
+
+// SetAction sets the "action" field.
+func (m *DNSReconcileActionMutation) SetAction(s string) {
+	m.action = &s
+}
+
+// Action returns the value of the "action" field in the mutation.
+func (m *DNSReconcileActionMutation) Action() (r string, exists bool) {
+	v := m.action
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAction returns the old "action" field's value of the DNSReconcileAction entity.
+// If the DNSReconcileAction object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSReconcileActionMutation) OldAction(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAction is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAction requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAction: %w", err)
+	}
+	return oldValue.Action, nil
+}
+
+// ResetAction resets all changes to the "action" field.
+func (m *DNSReconcileActionMutation) ResetAction() {
+	m.action = nil
+}
+
+// SetFqdn sets the "fqdn" field.
+func (m *DNSReconcileActionMutation) SetFqdn(s string) {
+	m.fqdn = &s
+}
+
+// Fqdn returns the value of the "fqdn" field in the mutation.
+func (m *DNSReconcileActionMutation) Fqdn() (r string, exists bool) {
+	v := m.fqdn
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFqdn returns the old "fqdn" field's value of the DNSReconcileAction entity.
+// If the DNSReconcileAction object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSReconcileActionMutation) OldFqdn(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFqdn is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFqdn requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFqdn: %w", err)
+	}
+	return oldValue.Fqdn, nil
+}
+
+// ResetFqdn resets all changes to the "fqdn" field.
+func (m *DNSReconcileActionMutation) ResetFqdn() {
+	m.fqdn = nil
+}
+
+// SetObjectDigest sets the "object_digest" field.
+func (m *DNSReconcileActionMutation) SetObjectDigest(s string) {
+	m.object_digest = &s
+}
+
+// ObjectDigest returns the value of the "object_digest" field in the mutation.
+func (m *DNSReconcileActionMutation) ObjectDigest() (r string, exists bool) {
+	v := m.object_digest
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldObjectDigest returns the old "object_digest" field's value of the DNSReconcileAction entity.
+// If the DNSReconcileAction object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSReconcileActionMutation) OldObjectDigest(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldObjectDigest is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldObjectDigest requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldObjectDigest: %w", err)
+	}
+	return oldValue.ObjectDigest, nil
+}
+
+// ResetObjectDigest resets all changes to the "object_digest" field.
+func (m *DNSReconcileActionMutation) ResetObjectDigest() {
+	m.object_digest = nil
+}
+
+// SetApprovalJSON sets the "approval_json" field.
+func (m *DNSReconcileActionMutation) SetApprovalJSON(jm json.RawMessage) {
+	m.approval_json = &jm
+	m.appendapproval_json = nil
+}
+
+// ApprovalJSON returns the value of the "approval_json" field in the mutation.
+func (m *DNSReconcileActionMutation) ApprovalJSON() (r json.RawMessage, exists bool) {
+	v := m.approval_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldApprovalJSON returns the old "approval_json" field's value of the DNSReconcileAction entity.
+// If the DNSReconcileAction object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSReconcileActionMutation) OldApprovalJSON(ctx context.Context) (v json.RawMessage, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldApprovalJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldApprovalJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldApprovalJSON: %w", err)
+	}
+	return oldValue.ApprovalJSON, nil
+}
+
+// AppendApprovalJSON adds jm to the "approval_json" field.
+func (m *DNSReconcileActionMutation) AppendApprovalJSON(jm json.RawMessage) {
+	m.appendapproval_json = append(m.appendapproval_json, jm...)
+}
+
+// AppendedApprovalJSON returns the list of values that were appended to the "approval_json" field in this mutation.
+func (m *DNSReconcileActionMutation) AppendedApprovalJSON() (json.RawMessage, bool) {
+	if len(m.appendapproval_json) == 0 {
+		return nil, false
+	}
+	return m.appendapproval_json, true
+}
+
+// ResetApprovalJSON resets all changes to the "approval_json" field.
+func (m *DNSReconcileActionMutation) ResetApprovalJSON() {
+	m.approval_json = nil
+	m.appendapproval_json = nil
+}
+
+// SetActorID sets the "actor_id" field.
+func (m *DNSReconcileActionMutation) SetActorID(u uint32) {
+	m.actor_id = &u
+	m.addactor_id = nil
+}
+
+// ActorID returns the value of the "actor_id" field in the mutation.
+func (m *DNSReconcileActionMutation) ActorID() (r uint32, exists bool) {
+	v := m.actor_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldActorID returns the old "actor_id" field's value of the DNSReconcileAction entity.
+// If the DNSReconcileAction object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSReconcileActionMutation) OldActorID(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldActorID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldActorID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActorID: %w", err)
+	}
+	return oldValue.ActorID, nil
+}
+
+// AddActorID adds u to the "actor_id" field.
+func (m *DNSReconcileActionMutation) AddActorID(u int32) {
+	if m.addactor_id != nil {
+		*m.addactor_id += u
+	} else {
+		m.addactor_id = &u
+	}
+}
+
+// AddedActorID returns the value that was added to the "actor_id" field in this mutation.
+func (m *DNSReconcileActionMutation) AddedActorID() (r int32, exists bool) {
+	v := m.addactor_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetActorID resets all changes to the "actor_id" field.
+func (m *DNSReconcileActionMutation) ResetActorID() {
+	m.actor_id = nil
+	m.addactor_id = nil
+}
+
+// SetIntentStarted sets the "intent_started" field.
+func (m *DNSReconcileActionMutation) SetIntentStarted(b bool) {
+	m.intent_started = &b
+}
+
+// IntentStarted returns the value of the "intent_started" field in the mutation.
+func (m *DNSReconcileActionMutation) IntentStarted() (r bool, exists bool) {
+	v := m.intent_started
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntentStarted returns the old "intent_started" field's value of the DNSReconcileAction entity.
+// If the DNSReconcileAction object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSReconcileActionMutation) OldIntentStarted(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntentStarted is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntentStarted requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntentStarted: %w", err)
+	}
+	return oldValue.IntentStarted, nil
+}
+
+// ResetIntentStarted resets all changes to the "intent_started" field.
+func (m *DNSReconcileActionMutation) ResetIntentStarted() {
+	m.intent_started = nil
+}
+
+// SetReadbackConfirmed sets the "readback_confirmed" field.
+func (m *DNSReconcileActionMutation) SetReadbackConfirmed(b bool) {
+	m.readback_confirmed = &b
+}
+
+// ReadbackConfirmed returns the value of the "readback_confirmed" field in the mutation.
+func (m *DNSReconcileActionMutation) ReadbackConfirmed() (r bool, exists bool) {
+	v := m.readback_confirmed
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReadbackConfirmed returns the old "readback_confirmed" field's value of the DNSReconcileAction entity.
+// If the DNSReconcileAction object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DNSReconcileActionMutation) OldReadbackConfirmed(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReadbackConfirmed is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReadbackConfirmed requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReadbackConfirmed: %w", err)
+	}
+	return oldValue.ReadbackConfirmed, nil
+}
+
+// ResetReadbackConfirmed resets all changes to the "readback_confirmed" field.
+func (m *DNSReconcileActionMutation) ResetReadbackConfirmed() {
+	m.readback_confirmed = nil
+}
+
+// ClearOutbox clears the "outbox" edge to the Outbox entity.
+func (m *DNSReconcileActionMutation) ClearOutbox() {
+	m.clearedoutbox = true
+	m.clearedFields[dnsreconcileaction.FieldOutboxID] = struct{}{}
+}
+
+// OutboxCleared reports if the "outbox" edge to the Outbox entity was cleared.
+func (m *DNSReconcileActionMutation) OutboxCleared() bool {
+	return m.clearedoutbox
+}
+
+// OutboxIDs returns the "outbox" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// OutboxID instead. It exists only for internal usage by the builders.
+func (m *DNSReconcileActionMutation) OutboxIDs() (ids []uint64) {
+	if id := m.outbox; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetOutbox resets all changes to the "outbox" edge.
+func (m *DNSReconcileActionMutation) ResetOutbox() {
+	m.outbox = nil
+	m.clearedoutbox = false
+}
+
+// Where appends a list predicates to the DNSReconcileActionMutation builder.
+func (m *DNSReconcileActionMutation) Where(ps ...predicate.DNSReconcileAction) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the DNSReconcileActionMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *DNSReconcileActionMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.DNSReconcileAction, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *DNSReconcileActionMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *DNSReconcileActionMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (DNSReconcileAction).
+func (m *DNSReconcileActionMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *DNSReconcileActionMutation) Fields() []string {
+	fields := make([]string, 0, 13)
+	if m.created_at != nil {
+		fields = append(fields, dnsreconcileaction.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, dnsreconcileaction.FieldUpdatedAt)
+	}
+	if m.outbox != nil {
+		fields = append(fields, dnsreconcileaction.FieldOutboxID)
+	}
+	if m.root_domain_id != nil {
+		fields = append(fields, dnsreconcileaction.FieldRootDomainID)
+	}
+	if m.dns_account_id != nil {
+		fields = append(fields, dnsreconcileaction.FieldDNSAccountID)
+	}
+	if m.state_id != nil {
+		fields = append(fields, dnsreconcileaction.FieldStateID)
+	}
+	if m.action != nil {
+		fields = append(fields, dnsreconcileaction.FieldAction)
+	}
+	if m.fqdn != nil {
+		fields = append(fields, dnsreconcileaction.FieldFqdn)
+	}
+	if m.object_digest != nil {
+		fields = append(fields, dnsreconcileaction.FieldObjectDigest)
+	}
+	if m.approval_json != nil {
+		fields = append(fields, dnsreconcileaction.FieldApprovalJSON)
+	}
+	if m.actor_id != nil {
+		fields = append(fields, dnsreconcileaction.FieldActorID)
+	}
+	if m.intent_started != nil {
+		fields = append(fields, dnsreconcileaction.FieldIntentStarted)
+	}
+	if m.readback_confirmed != nil {
+		fields = append(fields, dnsreconcileaction.FieldReadbackConfirmed)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *DNSReconcileActionMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case dnsreconcileaction.FieldCreatedAt:
+		return m.CreatedAt()
+	case dnsreconcileaction.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case dnsreconcileaction.FieldOutboxID:
+		return m.OutboxID()
+	case dnsreconcileaction.FieldRootDomainID:
+		return m.RootDomainID()
+	case dnsreconcileaction.FieldDNSAccountID:
+		return m.DNSAccountID()
+	case dnsreconcileaction.FieldStateID:
+		return m.StateID()
+	case dnsreconcileaction.FieldAction:
+		return m.Action()
+	case dnsreconcileaction.FieldFqdn:
+		return m.Fqdn()
+	case dnsreconcileaction.FieldObjectDigest:
+		return m.ObjectDigest()
+	case dnsreconcileaction.FieldApprovalJSON:
+		return m.ApprovalJSON()
+	case dnsreconcileaction.FieldActorID:
+		return m.ActorID()
+	case dnsreconcileaction.FieldIntentStarted:
+		return m.IntentStarted()
+	case dnsreconcileaction.FieldReadbackConfirmed:
+		return m.ReadbackConfirmed()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *DNSReconcileActionMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case dnsreconcileaction.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case dnsreconcileaction.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case dnsreconcileaction.FieldOutboxID:
+		return m.OldOutboxID(ctx)
+	case dnsreconcileaction.FieldRootDomainID:
+		return m.OldRootDomainID(ctx)
+	case dnsreconcileaction.FieldDNSAccountID:
+		return m.OldDNSAccountID(ctx)
+	case dnsreconcileaction.FieldStateID:
+		return m.OldStateID(ctx)
+	case dnsreconcileaction.FieldAction:
+		return m.OldAction(ctx)
+	case dnsreconcileaction.FieldFqdn:
+		return m.OldFqdn(ctx)
+	case dnsreconcileaction.FieldObjectDigest:
+		return m.OldObjectDigest(ctx)
+	case dnsreconcileaction.FieldApprovalJSON:
+		return m.OldApprovalJSON(ctx)
+	case dnsreconcileaction.FieldActorID:
+		return m.OldActorID(ctx)
+	case dnsreconcileaction.FieldIntentStarted:
+		return m.OldIntentStarted(ctx)
+	case dnsreconcileaction.FieldReadbackConfirmed:
+		return m.OldReadbackConfirmed(ctx)
+	}
+	return nil, fmt.Errorf("unknown DNSReconcileAction field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *DNSReconcileActionMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case dnsreconcileaction.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case dnsreconcileaction.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case dnsreconcileaction.FieldOutboxID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOutboxID(v)
+		return nil
+	case dnsreconcileaction.FieldRootDomainID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRootDomainID(v)
+		return nil
+	case dnsreconcileaction.FieldDNSAccountID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDNSAccountID(v)
+		return nil
+	case dnsreconcileaction.FieldStateID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStateID(v)
+		return nil
+	case dnsreconcileaction.FieldAction:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAction(v)
+		return nil
+	case dnsreconcileaction.FieldFqdn:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFqdn(v)
+		return nil
+	case dnsreconcileaction.FieldObjectDigest:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetObjectDigest(v)
+		return nil
+	case dnsreconcileaction.FieldApprovalJSON:
+		v, ok := value.(json.RawMessage)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetApprovalJSON(v)
+		return nil
+	case dnsreconcileaction.FieldActorID:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetActorID(v)
+		return nil
+	case dnsreconcileaction.FieldIntentStarted:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntentStarted(v)
+		return nil
+	case dnsreconcileaction.FieldReadbackConfirmed:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReadbackConfirmed(v)
+		return nil
+	}
+	return fmt.Errorf("unknown DNSReconcileAction field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *DNSReconcileActionMutation) AddedFields() []string {
+	var fields []string
+	if m.addroot_domain_id != nil {
+		fields = append(fields, dnsreconcileaction.FieldRootDomainID)
+	}
+	if m.adddns_account_id != nil {
+		fields = append(fields, dnsreconcileaction.FieldDNSAccountID)
+	}
+	if m.addstate_id != nil {
+		fields = append(fields, dnsreconcileaction.FieldStateID)
+	}
+	if m.addactor_id != nil {
+		fields = append(fields, dnsreconcileaction.FieldActorID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *DNSReconcileActionMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case dnsreconcileaction.FieldRootDomainID:
+		return m.AddedRootDomainID()
+	case dnsreconcileaction.FieldDNSAccountID:
+		return m.AddedDNSAccountID()
+	case dnsreconcileaction.FieldStateID:
+		return m.AddedStateID()
+	case dnsreconcileaction.FieldActorID:
+		return m.AddedActorID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *DNSReconcileActionMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case dnsreconcileaction.FieldRootDomainID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRootDomainID(v)
+		return nil
+	case dnsreconcileaction.FieldDNSAccountID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDNSAccountID(v)
+		return nil
+	case dnsreconcileaction.FieldStateID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddStateID(v)
+		return nil
+	case dnsreconcileaction.FieldActorID:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddActorID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown DNSReconcileAction numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *DNSReconcileActionMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *DNSReconcileActionMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *DNSReconcileActionMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown DNSReconcileAction nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *DNSReconcileActionMutation) ResetField(name string) error {
+	switch name {
+	case dnsreconcileaction.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case dnsreconcileaction.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case dnsreconcileaction.FieldOutboxID:
+		m.ResetOutboxID()
+		return nil
+	case dnsreconcileaction.FieldRootDomainID:
+		m.ResetRootDomainID()
+		return nil
+	case dnsreconcileaction.FieldDNSAccountID:
+		m.ResetDNSAccountID()
+		return nil
+	case dnsreconcileaction.FieldStateID:
+		m.ResetStateID()
+		return nil
+	case dnsreconcileaction.FieldAction:
+		m.ResetAction()
+		return nil
+	case dnsreconcileaction.FieldFqdn:
+		m.ResetFqdn()
+		return nil
+	case dnsreconcileaction.FieldObjectDigest:
+		m.ResetObjectDigest()
+		return nil
+	case dnsreconcileaction.FieldApprovalJSON:
+		m.ResetApprovalJSON()
+		return nil
+	case dnsreconcileaction.FieldActorID:
+		m.ResetActorID()
+		return nil
+	case dnsreconcileaction.FieldIntentStarted:
+		m.ResetIntentStarted()
+		return nil
+	case dnsreconcileaction.FieldReadbackConfirmed:
+		m.ResetReadbackConfirmed()
+		return nil
+	}
+	return fmt.Errorf("unknown DNSReconcileAction field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *DNSReconcileActionMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.outbox != nil {
+		edges = append(edges, dnsreconcileaction.EdgeOutbox)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *DNSReconcileActionMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case dnsreconcileaction.EdgeOutbox:
+		if id := m.outbox; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *DNSReconcileActionMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *DNSReconcileActionMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *DNSReconcileActionMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedoutbox {
+		edges = append(edges, dnsreconcileaction.EdgeOutbox)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *DNSReconcileActionMutation) EdgeCleared(name string) bool {
+	switch name {
+	case dnsreconcileaction.EdgeOutbox:
+		return m.clearedoutbox
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *DNSReconcileActionMutation) ClearEdge(name string) error {
+	switch name {
+	case dnsreconcileaction.EdgeOutbox:
+		m.ClearOutbox()
+		return nil
+	}
+	return fmt.Errorf("unknown DNSReconcileAction unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *DNSReconcileActionMutation) ResetEdge(name string) error {
+	switch name {
+	case dnsreconcileaction.EdgeOutbox:
+		m.ResetOutbox()
+		return nil
+	}
+	return fmt.Errorf("unknown DNSReconcileAction edge %s", name)
 }
 
 // DNSRecordStateMutation represents an operation that mutates the DNSRecordState nodes in the graph.

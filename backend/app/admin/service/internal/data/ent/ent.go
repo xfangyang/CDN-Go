@@ -20,6 +20,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/dictentryi18n"
 	"cdn-go/app/admin/service/internal/data/ent/dicttype"
 	"cdn-go/app/admin/service/internal/data/ent/dnsaccount"
+	"cdn-go/app/admin/service/internal/data/ent/dnsreconcileaction"
 	"cdn-go/app/admin/service/internal/data/ent/dnsrecordstate"
 	"cdn-go/app/admin/service/internal/data/ent/dnsrecordtask"
 	"cdn-go/app/admin/service/internal/data/ent/emailverification"
@@ -171,6 +172,7 @@ func checkColumn(t, c string) error {
 			configstate.Table:              configstate.ValidColumn,
 			customerprofile.Table:          customerprofile.ValidColumn,
 			dnsaccount.Table:               dnsaccount.ValidColumn,
+			dnsreconcileaction.Table:       dnsreconcileaction.ValidColumn,
 			dnsrecordstate.Table:           dnsrecordstate.ValidColumn,
 			dnsrecordtask.Table:            dnsrecordtask.ValidColumn,
 			dataaccessauditlog.Table:       dataaccessauditlog.ValidColumn,

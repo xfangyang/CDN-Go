@@ -62,6 +62,26 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
+        path: 'dns/reconcile',
+        name: 'CdnDNSReconcile',
+        component: () => import('#/views/app/cdn/dns/reconcile/index.vue'),
+        meta: {
+          title: $t('dns.reconcile.title'),
+          icon: 'lucide:list-checks',
+          authority: ['cdn:dns:view'],
+        },
+      },
+      {
+        path: 'dns/errors',
+        name: 'CdnDNSErrors',
+        component: () => import('#/views/app/cdn/dns/error/index.vue'),
+        meta: {
+          title: $t('dns.errors.title'),
+          icon: 'lucide:circle-alert',
+          authority: ['cdn:dns:view'],
+        },
+      },
+      {
         path: 'dns/records',
         name: 'CdnDNSRecords',
         component: () => import('#/views/app/cdn/dns/task/index.vue'),

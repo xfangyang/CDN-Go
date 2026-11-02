@@ -164,6 +164,18 @@ func (f DNSAccountFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, 
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.DNSAccountMutation", m)
 }
 
+// The DNSReconcileActionFunc type is an adapter to allow the use of ordinary
+// function as DNSReconcileAction mutator.
+type DNSReconcileActionFunc func(context.Context, *ent.DNSReconcileActionMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f DNSReconcileActionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.DNSReconcileActionMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.DNSReconcileActionMutation", m)
+}
+
 // The DNSRecordStateFunc type is an adapter to allow the use of ordinary
 // function as DNSRecordState mutator.
 type DNSRecordStateFunc func(context.Context, *ent.DNSRecordStateMutation) (ent.Value, error)

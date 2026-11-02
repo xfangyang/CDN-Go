@@ -21,6 +21,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/dictentryi18n"
 	"cdn-go/app/admin/service/internal/data/ent/dicttype"
 	"cdn-go/app/admin/service/internal/data/ent/dnsaccount"
+	"cdn-go/app/admin/service/internal/data/ent/dnsreconcileaction"
 	"cdn-go/app/admin/service/internal/data/ent/dnsrecordstate"
 	"cdn-go/app/admin/service/internal/data/ent/dnsrecordtask"
 	"cdn-go/app/admin/service/internal/data/ent/emailverification"
@@ -608,6 +609,67 @@ func init() {
 	dnsaccountDescID := dnsaccountMixinFields0[0].Descriptor()
 	// dnsaccount.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	dnsaccount.IDValidator = dnsaccountDescID.Validators[0].(func(uint64) error)
+	dnsreconcileactionMixin := schema.DNSReconcileAction{}.Mixin()
+	dnsreconcileactionMixinFields0 := dnsreconcileactionMixin[0].Fields()
+	_ = dnsreconcileactionMixinFields0
+	dnsreconcileactionMixinFields1 := dnsreconcileactionMixin[1].Fields()
+	_ = dnsreconcileactionMixinFields1
+	dnsreconcileactionFields := schema.DNSReconcileAction{}.Fields()
+	_ = dnsreconcileactionFields
+	// dnsreconcileactionDescCreatedAt is the schema descriptor for created_at field.
+	dnsreconcileactionDescCreatedAt := dnsreconcileactionMixinFields1[0].Descriptor()
+	// dnsreconcileaction.DefaultCreatedAt holds the default value on creation for the created_at field.
+	dnsreconcileaction.DefaultCreatedAt = dnsreconcileactionDescCreatedAt.Default.(func() time.Time)
+	// dnsreconcileactionDescUpdatedAt is the schema descriptor for updated_at field.
+	dnsreconcileactionDescUpdatedAt := dnsreconcileactionMixinFields1[1].Descriptor()
+	// dnsreconcileaction.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	dnsreconcileaction.DefaultUpdatedAt = dnsreconcileactionDescUpdatedAt.Default.(func() time.Time)
+	// dnsreconcileaction.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	dnsreconcileaction.UpdateDefaultUpdatedAt = dnsreconcileactionDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// dnsreconcileactionDescOutboxID is the schema descriptor for outbox_id field.
+	dnsreconcileactionDescOutboxID := dnsreconcileactionFields[0].Descriptor()
+	// dnsreconcileaction.OutboxIDValidator is a validator for the "outbox_id" field. It is called by the builders before save.
+	dnsreconcileaction.OutboxIDValidator = dnsreconcileactionDescOutboxID.Validators[0].(func(uint64) error)
+	// dnsreconcileactionDescRootDomainID is the schema descriptor for root_domain_id field.
+	dnsreconcileactionDescRootDomainID := dnsreconcileactionFields[1].Descriptor()
+	// dnsreconcileaction.RootDomainIDValidator is a validator for the "root_domain_id" field. It is called by the builders before save.
+	dnsreconcileaction.RootDomainIDValidator = dnsreconcileactionDescRootDomainID.Validators[0].(func(uint64) error)
+	// dnsreconcileactionDescDNSAccountID is the schema descriptor for dns_account_id field.
+	dnsreconcileactionDescDNSAccountID := dnsreconcileactionFields[2].Descriptor()
+	// dnsreconcileaction.DNSAccountIDValidator is a validator for the "dns_account_id" field. It is called by the builders before save.
+	dnsreconcileaction.DNSAccountIDValidator = dnsreconcileactionDescDNSAccountID.Validators[0].(func(uint64) error)
+	// dnsreconcileactionDescStateID is the schema descriptor for state_id field.
+	dnsreconcileactionDescStateID := dnsreconcileactionFields[3].Descriptor()
+	// dnsreconcileaction.DefaultStateID holds the default value on creation for the state_id field.
+	dnsreconcileaction.DefaultStateID = dnsreconcileactionDescStateID.Default.(uint64)
+	// dnsreconcileactionDescAction is the schema descriptor for action field.
+	dnsreconcileactionDescAction := dnsreconcileactionFields[4].Descriptor()
+	// dnsreconcileaction.ActionValidator is a validator for the "action" field. It is called by the builders before save.
+	dnsreconcileaction.ActionValidator = dnsreconcileactionDescAction.Validators[0].(func(string) error)
+	// dnsreconcileactionDescFqdn is the schema descriptor for fqdn field.
+	dnsreconcileactionDescFqdn := dnsreconcileactionFields[5].Descriptor()
+	// dnsreconcileaction.FqdnValidator is a validator for the "fqdn" field. It is called by the builders before save.
+	dnsreconcileaction.FqdnValidator = dnsreconcileactionDescFqdn.Validators[0].(func(string) error)
+	// dnsreconcileactionDescObjectDigest is the schema descriptor for object_digest field.
+	dnsreconcileactionDescObjectDigest := dnsreconcileactionFields[6].Descriptor()
+	// dnsreconcileaction.ObjectDigestValidator is a validator for the "object_digest" field. It is called by the builders before save.
+	dnsreconcileaction.ObjectDigestValidator = dnsreconcileactionDescObjectDigest.Validators[0].(func(string) error)
+	// dnsreconcileactionDescActorID is the schema descriptor for actor_id field.
+	dnsreconcileactionDescActorID := dnsreconcileactionFields[8].Descriptor()
+	// dnsreconcileaction.ActorIDValidator is a validator for the "actor_id" field. It is called by the builders before save.
+	dnsreconcileaction.ActorIDValidator = dnsreconcileactionDescActorID.Validators[0].(func(uint32) error)
+	// dnsreconcileactionDescIntentStarted is the schema descriptor for intent_started field.
+	dnsreconcileactionDescIntentStarted := dnsreconcileactionFields[9].Descriptor()
+	// dnsreconcileaction.DefaultIntentStarted holds the default value on creation for the intent_started field.
+	dnsreconcileaction.DefaultIntentStarted = dnsreconcileactionDescIntentStarted.Default.(bool)
+	// dnsreconcileactionDescReadbackConfirmed is the schema descriptor for readback_confirmed field.
+	dnsreconcileactionDescReadbackConfirmed := dnsreconcileactionFields[10].Descriptor()
+	// dnsreconcileaction.DefaultReadbackConfirmed holds the default value on creation for the readback_confirmed field.
+	dnsreconcileaction.DefaultReadbackConfirmed = dnsreconcileactionDescReadbackConfirmed.Default.(bool)
+	// dnsreconcileactionDescID is the schema descriptor for id field.
+	dnsreconcileactionDescID := dnsreconcileactionMixinFields0[0].Descriptor()
+	// dnsreconcileaction.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	dnsreconcileaction.IDValidator = dnsreconcileactionDescID.Validators[0].(func(uint64) error)
 	dnsrecordstateMixin := schema.DNSRecordState{}.Mixin()
 	dnsrecordstateMixinFields0 := dnsrecordstateMixin[0].Fields()
 	_ = dnsrecordstateMixinFields0

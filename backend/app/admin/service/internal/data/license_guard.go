@@ -67,6 +67,41 @@ func licenseMutationExempt(ctx context.Context, m ent.Mutation) bool {
 		return true
 	}
 	if biz.TaskLifecycle(ctx) && m.Op().Is(ent.OpUpdate|ent.OpUpdateOne) {
+		// The only DNSRecordState lifecycle write is a complete, proven
+		// zero-effect intent reset. It cannot acknowledge or alter a DNS object.
+		if m.Type() == "DNSRecordState" && m.Op() == ent.OpUpdateOne {
+			generation, gok := m.Field("intent_generation")
+			operation, ook := m.Field("intent_operation")
+			if !gok || generation != uint64(0) || !ook || operation != "" {
+				return false
+			}
+			if !slices.Equal(m.ClearedFields(), []string{"intent_json"}) || len(m.AddedFields())+len(m.AddedEdges())+len(m.RemovedEdges())+len(m.ClearedEdges()) != 0 {
+				return false
+			}
+			for _, f := range m.Fields() {
+				if !slices.Contains([]string{"intent_generation", "intent_operation", "updated_at"}, f) {
+					return false
+				}
+			}
+			return true
+		}
+		// M4-04: persisting a proven zero-effect receipt cannot authorize a DNS
+		// operation, change an approval or clear an uncertain external effect.
+		if m.Type() == "DNSReconcileAction" && m.Op() == ent.OpUpdateOne {
+			value, ok := m.Field("intent_started")
+			if !ok || value != false {
+				return false
+			}
+			if len(m.ClearedFields())+len(m.AddedFields())+len(m.AddedEdges())+len(m.RemovedEdges())+len(m.ClearedEdges()) != 0 {
+				return false
+			}
+			for _, f := range m.Fields() {
+				if f != "intent_started" && f != "updated_at" {
+					return false
+				}
+			}
+			return true
+		}
 		var allowed []string
 		switch m.Type() {
 		case "Outbox":

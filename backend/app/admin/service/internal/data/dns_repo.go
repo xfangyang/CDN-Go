@@ -12,6 +12,7 @@ import (
 	pb "cdn-go/api/gen/go/cdn/service/v1"
 	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/dnsreconcileaction"
 	"cdn-go/app/admin/service/internal/data/ent/dnsrecordstate"
 	"cdn-go/app/admin/service/internal/data/ent/dnsrecordtask"
 	"cdn-go/app/admin/service/internal/data/ent/outbox"
@@ -211,6 +212,17 @@ func (r *DNSRepo) targetZones(ctx context.Context, c *ent.Client, id uint64) ([]
 	}
 	for _, task := range tasks {
 		add(dnsprovider.Zone{Provider: task.ProviderSnapshot, Name: task.ZoneNameSnapshot, ID: task.ZoneIDSnapshot})
+	}
+	actions, e := c.DNSReconcileAction.Query().Where(dnsreconcileaction.DNSAccountIDEQ(id), dnsreconcileaction.Or(dnsreconcileaction.HasOutboxWith(outbox.StatusNotIn(outbox.StatusSUCCEEDED, outbox.StatusFAILED, outbox.StatusCANCELLED)), dnsreconcileaction.And(dnsreconcileaction.IntentStartedEQ(true), dnsreconcileaction.ReadbackConfirmedEQ(false)))).All(ctx)
+	if e != nil {
+		return nil, e
+	}
+	for _, action := range actions {
+		var snapshot biz.DNSReconcileSnapshot
+		if e = json.Unmarshal(action.ApprovalJSON, &snapshot); e != nil {
+			return nil, e
+		}
+		add(snapshot.Target.Zone)
 	}
 	result := make([]dnsprovider.Zone, 0, len(byKey))
 	for _, z := range byKey {
@@ -455,6 +467,10 @@ func (r *DNSRepo) CreateRoot(ctx context.Context, q *pb.CreateRootDomainRequest)
 	return result, err
 }
 func (r *DNSRepo) rootUsed(ctx context.Context, c *ent.Client, id uint64) (bool, error) {
+	busy, e := c.DNSReconcileAction.Query().Where(dnsreconcileaction.RootDomainIDEQ(id), dnsreconcileaction.Or(dnsreconcileaction.HasOutboxWith(outbox.StatusNotIn(outbox.StatusSUCCEEDED, outbox.StatusFAILED, outbox.StatusCANCELLED)), dnsreconcileaction.And(dnsreconcileaction.IntentStartedEQ(true), dnsreconcileaction.ReadbackConfirmedEQ(false)))).Exist(ctx)
+	if e != nil || busy {
+		return busy, e
+	}
 	states, e := c.DNSRecordState.Query().Where(dnsrecordstate.RootDomainIDEQ(id)).All(ctx)
 	if e != nil {
 		return false, e
@@ -624,7 +640,7 @@ func checkDNSFutureReferences(ctx context.Context, c *ent.Client, driver string,
 }
 
 func (r *DNSRepo) knownReferenceTables() []string {
-	var tables []string
+	tables := []string{"cdn_dns_reconcile_action"}
 	for _, refs := range r.References {
 		tables = append(tables, refs.KnownTables()...)
 	}

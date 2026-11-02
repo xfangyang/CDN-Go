@@ -963,6 +963,263 @@ export type cdnservicev1_UpdateDNSAccountRequest = {
   updateMask: undefined | wellKnownFieldMask;
 };
 
+export interface DNSReconcileService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListDNSReconcileResponse>;
+  Apply(
+    request: cdnservicev1_ApplyDNSReconcileRequest,
+  ): Promise<cdnservicev1_CdnSystemTask>;
+  Errors(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListDNSFailuresResponse>;
+  Retry(
+    request: cdnservicev1_RetryDNSFailureRequest,
+  ): Promise<cdnservicev1_CdnSystemTask>;
+}
+
+export function createDNSReconcileServiceClient(
+  transport: ClientTransport,
+): DNSReconcileService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/dns-reconcile`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'DNSReconcileService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListDNSReconcileResponse>;
+    },
+    Apply(request) {
+      const path = `/api/admin/v1/dns-reconcile/actions`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'DNSReconcileService',
+        method: 'Apply',
+      }) as Promise<cdnservicev1_CdnSystemTask>;
+    },
+    Errors(request) {
+      const path = `/api/admin/v1/dns-errors`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'DNSReconcileService',
+        method: 'Errors',
+      }) as Promise<cdnservicev1_ListDNSFailuresResponse>;
+    },
+    Retry(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/dns-errors/${request.id}/retry`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'DNSReconcileService',
+        method: 'Retry',
+      }) as Promise<cdnservicev1_CdnSystemTask>;
+    },
+  };
+}
+export type cdnservicev1_ListDNSReconcileResponse = {
+  items: cdnservicev1_DNSReconcileItem[] | undefined;
+  total: string | undefined;
+};
+
+// A row represents a full native object or one missing managed expectation.
+export type cdnservicev1_DNSReconcileItem = {
+  actualJson: string | undefined;
+  allowedAction: string | undefined;
+  blockedReason: string | undefined;
+  classification: string | undefined;
+  desiredJson: string | undefined;
+  fqdn: string | undefined;
+  generation: string | undefined;
+  objectDigest: string | undefined;
+  provider: string | undefined;
+  providerRecordId: string | undefined;
+  rootDomainId: string | undefined;
+  rowKey: string | undefined;
+  stateId: string | undefined;
+  zoneId: string | undefined;
+};
+
+export type cdnservicev1_ApplyDNSReconcileRequest = {
+  action: string | undefined;
+  confirmed: boolean | undefined;
+  objectDigest: string | undefined;
+  rootDomainId: string | undefined;
+  rowKey: string | undefined;
+};
+
+// State and retry fields are read from the transactional outbox, never a second state machine.
+export type cdnservicev1_CdnSystemTask = {
+  attempts: number | undefined;
+  cancelRequestedAt: undefined | wellKnownTimestamp;
+  completedAt: undefined | wellKnownTimestamp;
+  createdAt: undefined | wellKnownTimestamp;
+  dependsOn: string[] | undefined;
+  durationMs: string | undefined;
+  failures: number | undefined;
+  firstFailedAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  idempotencyKey: string | undefined;
+  lastError: string | undefined;
+  name: string | undefined;
+  nextAttemptAt: undefined | wellKnownTimestamp;
+  priority: number | undefined;
+  resourceId: string | undefined;
+  resourceType: string | undefined;
+  revision: string | undefined;
+  startedAt: undefined | wellKnownTimestamp;
+  status: string | undefined;
+  type: string | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_ListDNSFailuresResponse = {
+  items: cdnservicev1_DNSFailure[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_DNSFailure = {
+  fqdn: string | undefined;
+  generation: string | undefined;
+  operation: string | undefined;
+  readbackGeneration: string | undefined;
+  recordError: string | undefined;
+  recoveryOnly: boolean | undefined;
+  retryable: boolean | undefined;
+  rootDomainId: string | undefined;
+  stateId: string | undefined;
+  task: cdnservicev1_CdnSystemTask | undefined;
+};
+
+export type cdnservicev1_RetryDNSFailureRequest = {
+  id: string | undefined;
+  revision: string | undefined;
+};
+
 export interface DNSRecordService {
   List(
     request: pagination_PagingRequest,
@@ -3151,31 +3408,6 @@ export type cdnservicev1_ListSystemTasksResponse = {
   total: string | undefined;
 };
 
-// State and retry fields are read from the transactional outbox, never a second state machine.
-export type cdnservicev1_CdnSystemTask = {
-  attempts: number | undefined;
-  cancelRequestedAt: undefined | wellKnownTimestamp;
-  completedAt: undefined | wellKnownTimestamp;
-  createdAt: undefined | wellKnownTimestamp;
-  dependsOn: string[] | undefined;
-  durationMs: string | undefined;
-  failures: number | undefined;
-  firstFailedAt: undefined | wellKnownTimestamp;
-  id: string | undefined;
-  idempotencyKey: string | undefined;
-  lastError: string | undefined;
-  name: string | undefined;
-  nextAttemptAt: undefined | wellKnownTimestamp;
-  priority: number | undefined;
-  resourceId: string | undefined;
-  resourceType: string | undefined;
-  revision: string | undefined;
-  startedAt: undefined | wellKnownTimestamp;
-  status: string | undefined;
-  type: string | undefined;
-  updatedAt: undefined | wellKnownTimestamp;
-};
-
 export type cdnservicev1_GetSystemTaskRequest = {
   id: string | undefined;
 };
@@ -3381,6 +3613,7 @@ export class ApiClient {
   private _customerMessageService?: CustomerMessageService;
   private _customerService?: CustomerService;
   private _dNSAccountService?: DNSAccountService;
+  private _dNSReconcileService?: DNSReconcileService;
   private _dNSRecordService?: DNSRecordService;
   private _installTokenService?: InstallTokenService;
   private _lineGroupService?: LineGroupService;
@@ -3433,6 +3666,10 @@ export class ApiClient {
 
   get dNSAccountService(): DNSAccountService {
     return this._dNSAccountService ??= createDNSAccountServiceClient(this._transport);
+  }
+
+  get dNSReconcileService(): DNSReconcileService {
+    return this._dNSReconcileService ??= createDNSReconcileServiceClient(this._transport);
   }
 
   get dNSRecordService(): DNSRecordService {

@@ -1,0 +1,22 @@
+syntax = "proto3";
+package cdn.admin.service.v1;
+
+import "cdn/service/v1/dns_reconcile.proto";
+import "cdn/service/v1/system_task.proto";
+import "google/api/annotations.proto";
+import "pagination/v1/pagination.proto";
+
+service DNSReconcileService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListDNSReconcileResponse) {
+    option (google.api.http) = {get: "/api/admin/v1/dns-reconcile"};
+  }
+  rpc Apply(cdn.service.v1.ApplyDNSReconcileRequest) returns (cdn.service.v1.CdnSystemTask) {
+    option (google.api.http) = {post: "/api/admin/v1/dns-reconcile/actions" body: "*"};
+  }
+  rpc Errors(pagination.PagingRequest) returns (cdn.service.v1.ListDNSFailuresResponse) {
+    option (google.api.http) = {get: "/api/admin/v1/dns-errors"};
+  }
+  rpc Retry(cdn.service.v1.RetryDNSFailureRequest) returns (cdn.service.v1.CdnSystemTask) {
+    option (google.api.http) = {post: "/api/admin/v1/dns-errors/{id}/retry" body: "*"};
+  }
+}

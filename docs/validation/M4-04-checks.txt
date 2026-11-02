@@ -1,0 +1,131 @@
+M4-04 actual commands/results; repository root unless noted; 2026-11-02
+Commands below are the original commands, without local wrappers.
+Fixed PATH includes /usr/local/go/bin, /opt/homebrew/bin, repository bin,
+Node 24.12.0 and the installed pnpm location under Node 20.19.4.
+Full logs: dist/validation/M4-04/.
+
+Generation:
+  make -C backend api openapi ts
+  make -C backend/app/admin/service ent
+  PASS; generate.log / generate-final.log. Known existing HEAD documentation warning retained.
+  atlas.sum updated with ariga.io/atlas/sql/migrate.NewHashFile over the exact SQL history.
+
+Full biz package (coverage is for the full package):
+  go -C backend test -race -count=1 -coverprofile=../dist/validation/M4-04/biz.cover ./app/admin/service/internal/biz
+  PASS; biz-final.log; 89.8% statements.
+
+New M404 unit/safety iteration:
+  go -C backend test -race -count=1 -v ./app/admin/service/internal/data -run '^TestM404'
+  PASS after fixes; m404-safety-final-2.log.
+  go -C backend test -race -count=1 -v ./app/admin/service/internal/data -run '^TestM404CancelledOrphanReadOnlyRecovery$|^TestM404FailedOrphanRetryResolvesOriginalFact$|^TestM404TerminalApprovalRetryAfterUnknownRecovery$'
+  PASS; retry-successor-final.log.
+
+Affected existing data callers and the task/permission/rotation contracts:
+  go -C backend test -race -count=1 -v ./app/admin/service/internal/data -run '^Test(M40[234]|M205TaskLifecycle|M208Rotation|M208SecretCorruption|M301Inventory|M301DirectWrites|M307|M206|M306Telemetry|M306ReadOnlyHeartbeatProjectionAndFailureIntent)'
+  PASS; data-freeze-final.log; 67 top-level / 92 including subtests.
+  go -C backend test -race -count=1 -v ./app/admin/service/internal/data -run '^TestM306ReadOnlyHeartbeatProjectionAndFailureIntent$|^TestM404OrphanSecondFencePreEffectFailures$'
+  PASS; receipt-guard-final.log.
+
+Service/actual HTTP registry/default denial/cross-portal/roles/licence/API sync:
+  go -C backend test -race -count=1 -v ./app/admin/service/internal/service ./app/admin/service/internal/server -run 'Test(M404|RoutePolicy|M0R1EveryProtected|M201EveryRoute|M203ActualRegistry|M203FourAdminRole|M206|BootstrapPermissions|ApiServiceSqlite_GetWalkRouteData|RouteDeclaration)'
+  Existing selected cases PASS; new registry test initially failed due test using a concrete path with Lookup.
+  Fixed test only, then:
+  go -C backend test -race -count=1 -v ./app/admin/service/internal/service ./app/admin/service/internal/server -run '^TestM404'
+  PASS; m404-http-recheck.log. Original full output http-targeted-race.log retained.
+
+Actual PostgreSQL, fresh M404-owned databases only:
+  CDN_M404_DEPENDENCIES="$PWD/frontend/admin/vue-vben/.cache/review/M4-04-final/dependencies.json" go -C backend test -tags=integration,m404_review -race -p 1 -count=1 -v ./app/admin/service/internal/data -run '^TestM404Postgres'
+  PASS for Domains/{repair,safety,orphan}, ConcurrentApproval, UpgradeAndRollback; postgres.log.
+  Added recovery/receipt cases afterward (do not recreate prior successful DBs):
+  CDN_M404_DEPENDENCIES="$PWD/frontend/admin/vue-vben/.cache/review/M4-04-final/dependencies.json" go -C backend test -tags=integration,m404_review -race -p 1 -count=1 -v ./app/admin/service/internal/data -run '^TestM404PostgresOrphanRecovery$'
+  PASS; postgres-recovery.log.
+  CDN_M404_DEPENDENCIES="$PWD/frontend/admin/vue-vben/.cache/review/M4-04-final/dependencies.json" go -C backend test -tags=integration,m404_review -race -p 1 -count=1 -v ./app/admin/service/internal/data -run '^TestM404PostgresStandardReceiptDenial$'
+  PASS; postgres-receipt.log, actual PostgreSQL licence/inventory locks and zero-effect receipt.
+  CDN_M404_DEPENDENCIES="$PWD/frontend/admin/vue-vben/.cache/review/M4-04-final/dependencies.json" go -C backend test -tags=integration,m404_review -race -p 1 -count=1 -v ./app/admin/service/internal/data -run '^TestM404RetainedPostgresReuse$'
+  PASS read-only reuse of all eight databases; postgres-reuse-final-8.log.
+
+Native provider regression:
+  go -C backend test -race -cover ./pkg/dnsprovider/...
+  go -C backend vet ./pkg/dnsprovider/...
+  PASS; provider-regression.log (80.5%) / provider-vet.log.
+
+Static:
+  go -C backend vet ./app/admin/service/internal/biz ./app/admin/service/internal/data ./app/admin/service/internal/service ./app/admin/service/internal/server ./app/admin/service/cmd/server ./app/admin/service/migrations
+  PASS; vet-freeze.log.
+  (cd backend && ../bin/golangci-lint run --build-tags=integration,m404_review --config .golangci.yml ./app/admin/service/internal/biz ./app/admin/service/internal/data ./app/admin/service/internal/service ./app/admin/service/internal/server ./app/admin/service/cmd/server)
+  PASS; golangci-freeze.log, 0 issues.
+  No-tag initial lint had an existing integration-only helper unused warning; the real dependent build tag fixes its scope, not a rule/config suppression.
+
+Scope adjustment / iteration notes:
+  An initial broad data/service/server/cmd race invocation was interrupted in compilation (exit 130),
+  replaced with the actual affected selections above; it is not counted as a passing check.
+  Environment/tag compile probes and failed development runs are not counted as passing application/integration evidence.
+  No historical successful database was recreated or migrated; no production DNS API was called.
+
+Independent candidate generation/compatibility/schema:
+  ./scripts/check-generated.sh
+  (cd backend/api && buf lint)
+  ./scripts/check-api-breaking.sh
+  ./scripts/generate-migration.sh --service admin --check
+  PASS in the HEAD+M404 independent candidate; logs candidate-generated-consistency.log,
+  candidate-proto-lint.log, candidate-api-breaking.log, candidate-migration-check.log.
+  Breaking uses the unchanged backend/api/buf-breaking-baseline.txt and the script's
+  buf breaking --against "../../.git#ref=$baseline,subdir=backend/api" invocation.
+  Only admin schema is affected/checked; no unrelated licence schema check is claimed.
+
+Final implementation correction / model alignment:
+  go -C backend test -race -count=1 -v ./app/admin/service/internal/data -run '^TestM404StandardDNSSecondTransactionLicenceDenial$|^TestM404DNSStateNoEffectReceiptWhitelist$|^TestM404LicenceChangesBeforeEffectTransaction$'
+  PASS; standard-receipt-final.log (create/update/delete before-effect denial plus both narrow resource scopes).
+  Independent migration-check first detected exactly an extra target DROP of the correct existing unique outbox index.
+  Added an explicit Ent unique index with the same StorageKey, preserving SQL 0020 and all passed DBs.
+  make -C backend/app/admin/service ent
+  PASS; ent-freeze-index.log. No DROP migration was retained or applied.
+  go -C backend test -race -count=1 -v ./app/admin/service/internal/data ./app/admin/service/migrations -run '^TestM404ApprovalOutboxRollback$|^TestM404NoEffectReceiptMutationWhitelist$|^TestM404DNSStateNoEffectReceiptWhitelist$|^TestEmbeddedBaseline$'
+  PASS; index-model-unit.log. The seven retained PG databases then passed read-only reuse again.
+  git diff --check
+  PASS after module/validation documentation updates.
+
+Final generation race / retained data:
+  go -C backend test -race -count=1 -v ./app/admin/service/internal/data -run '^TestM404SupersedingBetweenWriteFences$|^TestM404StandardDNSSecondTransactionLicenceDenial$|^TestM402TaskSafetyBoundaries$|^TestM402UnknownCreationOwnershipConfirmation$|^TestM403UnexecutedCreateWithdrawal$'
+  PASS; generation-affected-final.log. A committed legitimate producer advances desired between the old write fences;
+  old unattempted fact is cleared precisely, new intent facts remain protected, and the new generation creates once.
+  CDN_M404_DEPENDENCIES="$PWD/frontend/admin/vue-vben/.cache/review/M4-04-final/dependencies.json" go -C backend test -tags=integration,m404_review -race -p 1 -count=1 -v ./app/admin/service/internal/data -run '^TestM404PostgresSupersededNoEffectReceipt$'
+  First run hit a test-only driver forwarding omission before account writes (postgres-superseded.log).
+  Only the new failed empty superseded DB was removed after explicit ownership/zero-row/version checks;
+  failed-superseded-cleanup.json records before/after names, with seven passed DBs/UI/licence unchanged.
+  Fixed test-only ExecContext/QueryContext forwarding; PASS in postgres-superseded-recheck.log.
+  Eight retained DBs PASS read-only reuse in postgres-reuse-final-8.log.
+  go -C backend vet ./app/admin/service/internal/data ./app/admin/service/internal/data/ent/schema
+  (cd backend && ../bin/golangci-lint run --build-tags=integration,m404_review --config .golangci.yml ./app/admin/service/internal/data)
+  PASS; generation-vet-final.log / generation-lint-final.log (0 issues).
+
+Final isolated candidate binding:
+  python3 dist/validation/M4-04/sync_candidate.py
+  PASS; baseline/M310 preservation assertions, HEAD+M404 candidate with only two explicit shared deltas.
+  python3 dist/validation/M4-04/build_candidate.py
+  PASS; candidate-builds-final-confirmed.log (native development,m404_review master, native development licence,
+  production Linux amd64 CGO_ENABLED=0 master); same existing TEST ONLY signing identity, no key regeneration.
+  final-binary-receipt.json binds exact candidate/freeze revision 3 and SHA256 of all three binaries.
+
+Final real browser / retained storage:
+  Full raw UI commands, compatibility repairs, permission boundaries and screenshots:
+  docs/validation/M4-04-ui.md (6/6 real local tests, 47.8s; capture 1/1; verify 1/1, 3.4s).
+  Only the first read-only group ran during selector/environment failures; the six business groups succeeded once.
+  No database/fixture reset, no successful DNS action replay, no real provider credentials or endpoint.
+  Test TLS P-256 compatibility and strict old Python readiness PASS; controller stop and all services stop exit 0.
+
+  python3 scripts/tests/m404_dns_runtime.py start-stores
+  GOCACHE="$PWD/dist/validation/M4-03/go-cache" CDN_M404_DEPENDENCIES="$PWD/frontend/admin/vue-vben/.cache/review/M4-04-final/dependencies.json" go -C backend test -tags=integration,m404_review -race -p 1 -count=1 -v ./app/admin/service/internal/data -run '^TestM404RetainedPostgresReuse$'
+  python3 scripts/tests/m404_dns_runtime.py stop-stores
+  PASS, all exit 0; pg-retained-start-confirmed.log / pg-retained-after-restart.log / pg-retained-stop-confirmed.log.
+  Eight subcases verify schema 20, the actual UNIQUE index and meaningful final business states after same-volume restart.
+  Original 3 database names + 8 backend datasets remain in ui/reuse.json (11 total), receipt reuse-inventory-final.json.
+  Earlier missing Docker PATH / sandbox-denied default user GOCACHE failed before any business check;
+  logs retained, fixed PATH and approved workspace GOCACHE used, no test assertion or product guard changed.
+
+Final data/status markers (root owner):
+  PENDING removed only after all local checks; ignored 0600 UI_SUCCESS created.
+  Receipt: dist/validation/M4-04/dataset-finalization.json.
+  All API/task/licence/native/Vite/browser processes stopped; same PG/Redis containers stopped with original named volumes retained.
+  Public native checkpoint remained creates=4, updates=1, deletes=1, writeAttempts=7 before/after reuse.
+  git diff --check and local Markdown target checks PASS after final documentation rollup.

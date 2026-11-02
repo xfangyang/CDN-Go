@@ -37,7 +37,7 @@ type InstallTokenServiceHTTPServer interface {
 func RegisterInstallTokenServiceHTTPServer(s *http.Server, srv InstallTokenServiceHTTPServer) {
 	r := s.Route("/")
 	r.GET("/api/admin/v1/node-releases", _InstallTokenService_Releases0_HTTP_Handler(srv))
-	r.GET("/api/admin/v1/install-tokens", _InstallTokenService_List5_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/install-tokens", _InstallTokenService_List6_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/install-tokens/{id}", _InstallTokenService_Get6_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/install-tokens", _InstallTokenService_Issue0_HTTP_Handler(srv))
 }
@@ -61,7 +61,7 @@ func _InstallTokenService_Releases0_HTTP_Handler(srv InstallTokenServiceHTTPServ
 	}
 }
 
-func _InstallTokenService_List5_HTTP_Handler(srv InstallTokenServiceHTTPServer) func(ctx http.Context) error {
+func _InstallTokenService_List6_HTTP_Handler(srv InstallTokenServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {

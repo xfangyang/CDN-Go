@@ -453,6 +453,59 @@ var (
 			},
 		},
 	}
+	// CdnDNSReconcileActionColumns holds the columns for the "cdn_dns_reconcile_action" table.
+	CdnDNSReconcileActionColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "root_domain_id", Type: field.TypeUint64},
+		{Name: "dns_account_id", Type: field.TypeUint64},
+		{Name: "state_id", Type: field.TypeUint64, Default: 0},
+		{Name: "action", Type: field.TypeString},
+		{Name: "fqdn", Type: field.TypeString},
+		{Name: "object_digest", Type: field.TypeString},
+		{Name: "approval_json", Type: field.TypeJSON},
+		{Name: "actor_id", Type: field.TypeUint32},
+		{Name: "intent_started", Type: field.TypeBool, Default: false},
+		{Name: "readback_confirmed", Type: field.TypeBool, Default: false},
+		{Name: "outbox_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+	}
+	// CdnDNSReconcileActionTable holds the schema information for the "cdn_dns_reconcile_action" table.
+	CdnDNSReconcileActionTable = &schema.Table{
+		Name:       "cdn_dns_reconcile_action",
+		Columns:    CdnDNSReconcileActionColumns,
+		PrimaryKey: []*schema.Column{CdnDNSReconcileActionColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cdn_dns_reconcile_action_cdn_outbox_outbox",
+				Columns:    []*schema.Column{CdnDNSReconcileActionColumns[13]},
+				RefColumns: []*schema.Column{CdnOutboxColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "cdn_dns_reconcile_action_outbox_id_key",
+				Unique:  true,
+				Columns: []*schema.Column{CdnDNSReconcileActionColumns[13]},
+			},
+			{
+				Name:    "dnsreconcileaction_root_domain_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnDNSReconcileActionColumns[3]},
+			},
+			{
+				Name:    "dnsreconcileaction_dns_account_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnDNSReconcileActionColumns[4]},
+			},
+			{
+				Name:    "dnsreconcileaction_state_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnDNSReconcileActionColumns[5]},
+			},
+		},
+	}
 	// CdnDNSRecordStateColumns holds the columns for the "cdn_dns_record_state" table.
 	CdnDNSRecordStateColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
@@ -4386,6 +4439,7 @@ var (
 		CdnNodeConfigStateTable,
 		CdnCustomerProfileTable,
 		CdnDNSAccountTable,
+		CdnDNSReconcileActionTable,
 		CdnDNSRecordStateTable,
 		CdnDNSRecordTaskTable,
 		SysDataAccessAuditLogsTable,
@@ -4524,6 +4578,10 @@ func init() {
 	CdnDNSAccountTable.Annotation.Checks = map[string]string{
 		"cdn_dns_account_revision_positive": "revision > 0 AND credential_revision > 0",
 		"cdn_dns_account_ttl_valid":         "ttl > 0 AND ttl <= 4294967295",
+	}
+	CdnDNSReconcileActionTable.ForeignKeys[0].RefTable = CdnOutboxTable
+	CdnDNSReconcileActionTable.Annotation = &entsql.Annotation{
+		Table: "cdn_dns_reconcile_action",
 	}
 	CdnDNSRecordStateTable.Annotation = &entsql.Annotation{
 		Table: "cdn_dns_record_state",

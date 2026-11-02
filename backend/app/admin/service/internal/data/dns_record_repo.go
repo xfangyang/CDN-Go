@@ -13,6 +13,7 @@ import (
 
 	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/dnsreconcileaction"
 	"cdn-go/app/admin/service/internal/data/ent/dnsrecordstate"
 	"cdn-go/app/admin/service/internal/data/ent/dnsrecordtask"
 	"cdn-go/app/admin/service/internal/data/ent/outbox"
@@ -206,7 +207,10 @@ func exactDNSRecord(ctx context.Context, p dnsprovider.Provider, z dnsprovider.Z
 	}
 	return &rows[0], nil
 }
-func (r *DNSRepo) prepareDNSWrite(ctx context.Context, c *ent.Client, s *ent.DNSRecordState, p dnsprovider.Provider, z dnsprovider.Zone, want dnsprovider.Record, operation string) error {
+func (r *DNSRepo) prepareDNSWrite(ctx context.Context, c *ent.Client, s *ent.DNSRecordState, p dnsprovider.Provider, z dnsprovider.Zone, want dnsprovider.Record, operation string, jobID uint64) error {
+	if approved, err := r.prepareReconcileWrite(ctx, c, s, p, z, want, jobID); approved || err != nil {
+		return err
+	}
 	if s.ProviderRecordID == "" {
 		rows, e := p.ListRecords(ctx, z, dnsprovider.RecordFilter{Name: s.Fqdn})
 		if e != nil {
@@ -259,9 +263,13 @@ func (r *DNSRepo) Execute(ctx context.Context, job *biz.TaskJob) error {
 	defer clear(raw)
 	var payload struct {
 		StateID uint64 `json:"state_id"`
+		Orphan  bool   `json:"orphan"`
 	}
 	if e = json.Unmarshal(raw, &payload); e != nil {
 		return e
+	}
+	if payload.Orphan {
+		return r.executeOrphan(ctx, job)
 	}
 	t, e := r.Nodes.client.DNSRecordTask.Query().Where(dnsrecordtask.OutboxIDEQ(job.ID)).Only(ctx)
 	if e != nil {
@@ -283,6 +291,29 @@ func (r *DNSRepo) Execute(ctx context.Context, job *biz.TaskJob) error {
 		if s.IntentGeneration != 0 || s.ReadbackGeneration == s.DesiredGeneration {
 			return nil
 		}
+		// An explicit retry may follow a recovered older effect that already matches
+		// the current desired object. Verify the known ID again without another write.
+		if t.Operation == dnsrecordtask.OperationUPSERT && s.ProviderRecordID != "" && len(s.AppliedJSON) > 0 {
+			var applied dnsprovider.Record
+			if e = json.Unmarshal(s.AppliedJSON, &applied); e != nil {
+				return e
+			}
+			if biz.DNSIntentMatches(applied, want) {
+				approval, e := tx.DNSReconcileAction.Query().Where(dnsreconcileaction.OutboxIDEQ(job.ID)).Only(ctx)
+				if e != nil && !ent.IsNotFound(e) {
+					return e
+				}
+				if approval != nil {
+					var snapshot biz.DNSReconcileSnapshot
+					if e = json.Unmarshal(approval.ApprovalJSON, &snapshot); e != nil {
+						return e
+					}
+					if snapshot.Generation > snapshot.OriginalGeneration && s.WrittenGeneration > snapshot.OriginalGeneration {
+						return tx.DNSRecordState.UpdateOne(s).SetIntentGeneration(t.Generation).SetIntentOperation("UPSERT").SetIntentJSON(t.PayloadJSON).Exec(ctx)
+					}
+				}
+			}
+		}
 		// No ID and no unresolved intent proves this system never created an object,
 		// or already confirmed its deletion. Superseding an unexecuted creation must
 		// not issue a DELETE against an unknown/foreign object. / M4-03。
@@ -302,7 +333,7 @@ func (r *DNSRepo) Execute(ctx context.Context, job *biz.TaskJob) error {
 		if e != nil {
 			return e
 		}
-		if e = r.prepareDNSWrite(effectCtx, tx.Client(), s, p, dnsTarget(t), want, string(t.Operation)); e != nil {
+		if e = r.prepareDNSWrite(effectCtx, tx.Client(), s, p, dnsTarget(t), want, string(t.Operation), job.ID); e != nil {
 			return e
 		}
 		_, e = tx.DNSRecordState.UpdateOne(s).SetIntentGeneration(t.Generation).SetIntentOperation(string(t.Operation)).SetIntentJSON(t.PayloadJSON).SetLastError("").Save(ctx)
@@ -310,10 +341,14 @@ func (r *DNSRepo) Execute(ctx context.Context, job *biz.TaskJob) error {
 		return e
 	})
 	if e != nil {
+		if needsWrite {
+			e = errors.Join(e, r.clearDNSRecordNoEffectReceipt(ctx, job, t))
+		}
 		return e
 	}
 	if needsWrite {
 		var effectErr error
+		attempted := false
 		e = r.Nodes.transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
 			s, a, deadline, e := r.guardDNSJob(ctx, tx.Client(), job, t)
 			if e != nil {
@@ -337,7 +372,7 @@ func (r *DNSRepo) Execute(ctx context.Context, job *biz.TaskJob) error {
 				effectErr = &biz.TaskDeferred{Reason: "DNS_TARGET_DISABLED", Delay: time.Minute}
 				return tx.DNSRecordState.UpdateOneID(s.ID).SetIntentGeneration(0).SetIntentOperation("").ClearIntentJSON().Exec(ctx)
 			}
-			if e = r.prepareDNSWrite(effectCtx, tx.Client(), s, p, dnsTarget(t), want, string(t.Operation)); e != nil {
+			if e = r.prepareDNSWrite(effectCtx, tx.Client(), s, p, dnsTarget(t), want, string(t.Operation), job.ID); e != nil {
 				effectErr = e
 				return tx.DNSRecordState.UpdateOneID(s.ID).SetIntentGeneration(0).SetIntentOperation("").ClearIntentJSON().Exec(ctx)
 			}
@@ -352,10 +387,12 @@ func (r *DNSRepo) Execute(ctx context.Context, job *biz.TaskJob) error {
 					return e
 				}
 				if actual != nil {
+					attempted = true
 					effectErr = p.DeleteRecord(effectCtx, dnsTarget(t), s.ProviderRecordID)
 				}
 			} else {
 				want.ID = s.ProviderRecordID
+				attempted = true
 				result, e := p.UpsertRecord(effectCtx, dnsTarget(t), want)
 				effectErr = e
 				if result.ID != "" {
@@ -375,6 +412,9 @@ func (r *DNSRepo) Execute(ctx context.Context, job *biz.TaskJob) error {
 			return tx.DNSRecordState.UpdateOneID(s.ID).SetWrittenGeneration(t.Generation).Exec(ctx)
 		})
 		if e != nil {
+			if !attempted {
+				e = errors.Join(e, r.clearDNSRecordNoEffectReceipt(ctx, job, t))
+			}
 			return e
 		}
 		if effectErr != nil {
@@ -387,6 +427,39 @@ func (r *DNSRepo) Execute(ctx context.Context, job *biz.TaskJob) error {
 		}
 	}
 	return r.readbackDNS(ctx, job, t)
+}
+
+// The caller reaches this helper only after preparing this generation and
+// proving that it never called an external write. Unknown effects stay intact.
+func (r *DNSRepo) clearDNSRecordNoEffectReceipt(ctx context.Context, job *biz.TaskJob, t *ent.DNSRecordTask) error {
+	ctx, cancel := context.WithTimeout(biz.WithTaskLifecycle(context.WithoutCancel(ctx)), 20*time.Second)
+	defer cancel()
+	return r.System.transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
+		if r.Nodes.driver == "postgres" {
+			if _, e := tx.Client().ExecContext(ctx, "SELECT pg_advisory_xact_lock($1)", int64(493921436752901)); e != nil {
+				return e
+			}
+		}
+		o, e := tx.Outbox.Get(ctx, job.ID)
+		if e != nil {
+			return e
+		}
+		if o.Status != outbox.StatusRUNNING || o.Revision != job.Revision {
+			return biz.DNSError("TASK_LEASE_LOST")
+		}
+		s, e := tx.DNSRecordState.Get(ctx, t.StateID)
+		if e != nil {
+			return e
+		}
+		var intent dnsprovider.Record
+		if e = json.Unmarshal(t.PayloadJSON, &intent); e != nil {
+			return e
+		}
+		if s.IntentGeneration != t.Generation || s.IntentOperation != string(t.Operation) || !dnsDesiredEqual(s.IntentJSON, intent) {
+			return biz.DNSError("TARGET_CHANGED")
+		}
+		return tx.DNSRecordState.UpdateOne(s).SetIntentGeneration(0).SetIntentOperation("").ClearIntentJSON().Exec(ctx)
+	})
 }
 
 func (r *DNSRepo) readbackDNS(ctx context.Context, job *biz.TaskJob, t *ent.DNSRecordTask) error {

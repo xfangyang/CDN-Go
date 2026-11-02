@@ -35,13 +35,13 @@ type DNSRecordServiceHTTPServer interface {
 
 func RegisterDNSRecordServiceHTTPServer(s *http.Server, srv DNSRecordServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/dns-records", _DNSRecordService_List4_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/dns-records", _DNSRecordService_List5_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/dns-records/{id}", _DNSRecordService_Get5_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/dns-records/{id}/ownership/preview", _DNSRecordService_PreviewOwnership0_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/dns-records/{id}/ownership/confirm", _DNSRecordService_ConfirmOwnership0_HTTP_Handler(srv))
 }
 
-func _DNSRecordService_List4_HTTP_Handler(srv DNSRecordServiceHTTPServer) func(ctx http.Context) error {
+func _DNSRecordService_List5_HTTP_Handler(srv DNSRecordServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
