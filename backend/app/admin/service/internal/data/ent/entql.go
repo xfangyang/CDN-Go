@@ -42,6 +42,18 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/membershipposition"
 	"cdn-go/app/admin/service/internal/data/ent/membershiprole"
 	"cdn-go/app/admin/service/internal/data/ent/menu"
+	"cdn-go/app/admin/service/internal/data/ent/monitorbandwidthstate"
+	"cdn-go/app/admin/service/internal/data/ent/monitordnsfence"
+	"cdn-go/app/admin/service/internal/data/ent/monitorgroup"
+	"cdn-go/app/admin/service/internal/data/ent/monitorinstalltoken"
+	"cdn-go/app/admin/service/internal/data/ent/monitorpoint"
+	"cdn-go/app/admin/service/internal/data/ent/monitorpointgroup"
+	"cdn-go/app/admin/service/internal/data/ent/monitorpolicy"
+	"cdn-go/app/admin/service/internal/data/ent/monitorresult"
+	"cdn-go/app/admin/service/internal/data/ent/monitorround"
+	"cdn-go/app/admin/service/internal/data/ent/monitorsetting"
+	"cdn-go/app/admin/service/internal/data/ent/monitorswitchlog"
+	"cdn-go/app/admin/service/internal/data/ent/monitortarget"
 	"cdn-go/app/admin/service/internal/data/ent/node"
 	"cdn-go/app/admin/service/internal/data/ent/nodeagent"
 	"cdn-go/app/admin/service/internal/data/ent/nodeconfigversion"
@@ -100,7 +112,7 @@ import (
 
 // schemaGraph holds a representation of ent/schema at runtime.
 var schemaGraph = func() *sqlgraph.Schema {
-	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 87)}
+	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 99)}
 	graph.Nodes[0] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   accesskey.Table,
@@ -1113,6 +1125,309 @@ var schemaGraph = func() *sqlgraph.Schema {
 	}
 	graph.Nodes[39] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
+			Table:   monitorbandwidthstate.Table,
+			Columns: monitorbandwidthstate.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: monitorbandwidthstate.FieldID,
+			},
+		},
+		Type: "MonitorBandwidthState",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			monitorbandwidthstate.FieldCreatedAt:            {Type: field.TypeTime, Column: monitorbandwidthstate.FieldCreatedAt},
+			monitorbandwidthstate.FieldUpdatedAt:            {Type: field.TypeTime, Column: monitorbandwidthstate.FieldUpdatedAt},
+			monitorbandwidthstate.FieldNodeID:               {Type: field.TypeUint64, Column: monitorbandwidthstate.FieldNodeID},
+			monitorbandwidthstate.FieldConsecutiveThreshold: {Type: field.TypeUint32, Column: monitorbandwidthstate.FieldConsecutiveThreshold},
+			monitorbandwidthstate.FieldRevision:             {Type: field.TypeUint64, Column: monitorbandwidthstate.FieldRevision},
+			monitorbandwidthstate.FieldConsecutiveExceeded:  {Type: field.TypeUint32, Column: monitorbandwidthstate.FieldConsecutiveExceeded},
+			monitorbandwidthstate.FieldConsecutiveRecovered: {Type: field.TypeUint32, Column: monitorbandwidthstate.FieldConsecutiveRecovered},
+			monitorbandwidthstate.FieldPaused:               {Type: field.TypeBool, Column: monitorbandwidthstate.FieldPaused},
+			monitorbandwidthstate.FieldState:                {Type: field.TypeString, Column: monitorbandwidthstate.FieldState},
+			monitorbandwidthstate.FieldBootID:               {Type: field.TypeString, Column: monitorbandwidthstate.FieldBootID},
+			monitorbandwidthstate.FieldSampledAt:            {Type: field.TypeTime, Column: monitorbandwidthstate.FieldSampledAt},
+			monitorbandwidthstate.FieldSampledTxBps:         {Type: field.TypeFloat64, Column: monitorbandwidthstate.FieldSampledTxBps},
+			monitorbandwidthstate.FieldSampleDigest:         {Type: field.TypeString, Column: monitorbandwidthstate.FieldSampleDigest},
+			monitorbandwidthstate.FieldQualifiedAt:          {Type: field.TypeTime, Column: monitorbandwidthstate.FieldQualifiedAt},
+		},
+	}
+	graph.Nodes[40] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   monitordnsfence.Table,
+			Columns: monitordnsfence.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: monitordnsfence.FieldID,
+			},
+		},
+		Type: "MonitorDNSFence",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			monitordnsfence.FieldCreatedAt:            {Type: field.TypeTime, Column: monitordnsfence.FieldCreatedAt},
+			monitordnsfence.FieldUpdatedAt:            {Type: field.TypeTime, Column: monitordnsfence.FieldUpdatedAt},
+			monitordnsfence.FieldOutboxID:             {Type: field.TypeUint64, Column: monitordnsfence.FieldOutboxID},
+			monitordnsfence.FieldConfigurationVersion: {Type: field.TypeUint64, Column: monitordnsfence.FieldConfigurationVersion},
+			monitordnsfence.FieldGateRevision:         {Type: field.TypeUint64, Column: monitordnsfence.FieldGateRevision},
+			monitordnsfence.FieldTargetsJSON:          {Type: field.TypeJSON, Column: monitordnsfence.FieldTargetsJSON},
+		},
+	}
+	graph.Nodes[41] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   monitorgroup.Table,
+			Columns: monitorgroup.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: monitorgroup.FieldID,
+			},
+		},
+		Type: "MonitorGroup",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			monitorgroup.FieldCreatedAt:          {Type: field.TypeTime, Column: monitorgroup.FieldCreatedAt},
+			monitorgroup.FieldUpdatedAt:          {Type: field.TypeTime, Column: monitorgroup.FieldUpdatedAt},
+			monitorgroup.FieldName:               {Type: field.TypeString, Column: monitorgroup.FieldName},
+			monitorgroup.FieldMinimumValidPoints: {Type: field.TypeUint32, Column: monitorgroup.FieldMinimumValidPoints},
+			monitorgroup.FieldFailureRatio:       {Type: field.TypeFloat64, Column: monitorgroup.FieldFailureRatio},
+			monitorgroup.FieldRevision:           {Type: field.TypeUint64, Column: monitorgroup.FieldRevision},
+		},
+	}
+	graph.Nodes[42] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   monitorinstalltoken.Table,
+			Columns: monitorinstalltoken.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: monitorinstalltoken.FieldID,
+			},
+		},
+		Type: "MonitorInstallToken",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			monitorinstalltoken.FieldCreatedAt:   {Type: field.TypeTime, Column: monitorinstalltoken.FieldCreatedAt},
+			monitorinstalltoken.FieldUpdatedAt:   {Type: field.TypeTime, Column: monitorinstalltoken.FieldUpdatedAt},
+			monitorinstalltoken.FieldPointID:     {Type: field.TypeUint64, Column: monitorinstalltoken.FieldPointID},
+			monitorinstalltoken.FieldTokenHash:   {Type: field.TypeString, Column: monitorinstalltoken.FieldTokenHash},
+			monitorinstalltoken.FieldExpiresAt:   {Type: field.TypeTime, Column: monitorinstalltoken.FieldExpiresAt},
+			monitorinstalltoken.FieldConsumedAt:  {Type: field.TypeTime, Column: monitorinstalltoken.FieldConsumedAt},
+			monitorinstalltoken.FieldBindingJSON: {Type: field.TypeJSON, Column: monitorinstalltoken.FieldBindingJSON},
+		},
+	}
+	graph.Nodes[43] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   monitorpoint.Table,
+			Columns: monitorpoint.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: monitorpoint.FieldID,
+			},
+		},
+		Type: "MonitorPoint",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			monitorpoint.FieldCreatedAt:                {Type: field.TypeTime, Column: monitorpoint.FieldCreatedAt},
+			monitorpoint.FieldUpdatedAt:                {Type: field.TypeTime, Column: monitorpoint.FieldUpdatedAt},
+			monitorpoint.FieldName:                     {Type: field.TypeString, Column: monitorpoint.FieldName},
+			monitorpoint.FieldRegionLabel:              {Type: field.TypeString, Column: monitorpoint.FieldRegionLabel},
+			monitorpoint.FieldEnabled:                  {Type: field.TypeBool, Column: monitorpoint.FieldEnabled},
+			monitorpoint.FieldRevision:                 {Type: field.TypeUint64, Column: monitorpoint.FieldRevision},
+			monitorpoint.FieldHeartbeatIntervalSeconds: {Type: field.TypeUint32, Column: monitorpoint.FieldHeartbeatIntervalSeconds},
+			monitorpoint.FieldPollIntervalSeconds:      {Type: field.TypeUint32, Column: monitorpoint.FieldPollIntervalSeconds},
+			monitorpoint.FieldRequestTimeoutMs:         {Type: field.TypeUint32, Column: monitorpoint.FieldRequestTimeoutMs},
+			monitorpoint.FieldConcurrency:              {Type: field.TypeUint32, Column: monitorpoint.FieldConcurrency},
+			monitorpoint.FieldInstallationID:           {Type: field.TypeString, Column: monitorpoint.FieldInstallationID},
+			monitorpoint.FieldRegistrationRequestID:    {Type: field.TypeString, Column: monitorpoint.FieldRegistrationRequestID},
+			monitorpoint.FieldCredentialHash:           {Type: field.TypeString, Column: monitorpoint.FieldCredentialHash},
+			monitorpoint.FieldCredentialCiphertext:     {Type: field.TypeString, Column: monitorpoint.FieldCredentialCiphertext},
+			monitorpoint.FieldMonitorVersion:           {Type: field.TypeString, Column: monitorpoint.FieldMonitorVersion},
+			monitorpoint.FieldHostname:                 {Type: field.TypeString, Column: monitorpoint.FieldHostname},
+			monitorpoint.FieldOs:                       {Type: field.TypeString, Column: monitorpoint.FieldOs},
+			monitorpoint.FieldArch:                     {Type: field.TypeString, Column: monitorpoint.FieldArch},
+			monitorpoint.FieldCapabilities:             {Type: field.TypeJSON, Column: monitorpoint.FieldCapabilities},
+			monitorpoint.FieldLastHeartbeatAt:          {Type: field.TypeTime, Column: monitorpoint.FieldLastHeartbeatAt},
+			monitorpoint.FieldDeletedAt:                {Type: field.TypeTime, Column: monitorpoint.FieldDeletedAt},
+		},
+	}
+	graph.Nodes[44] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   monitorpointgroup.Table,
+			Columns: monitorpointgroup.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: monitorpointgroup.FieldID,
+			},
+		},
+		Type: "MonitorPointGroup",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			monitorpointgroup.FieldCreatedAt: {Type: field.TypeTime, Column: monitorpointgroup.FieldCreatedAt},
+			monitorpointgroup.FieldUpdatedAt: {Type: field.TypeTime, Column: monitorpointgroup.FieldUpdatedAt},
+			monitorpointgroup.FieldPointID:   {Type: field.TypeUint64, Column: monitorpointgroup.FieldPointID},
+			monitorpointgroup.FieldGroupID:   {Type: field.TypeUint64, Column: monitorpointgroup.FieldGroupID},
+		},
+	}
+	graph.Nodes[45] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   monitorpolicy.Table,
+			Columns: monitorpolicy.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: monitorpolicy.FieldID,
+			},
+		},
+		Type: "MonitorPolicy",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			monitorpolicy.FieldCreatedAt:            {Type: field.TypeTime, Column: monitorpolicy.FieldCreatedAt},
+			monitorpolicy.FieldUpdatedAt:            {Type: field.TypeTime, Column: monitorpolicy.FieldUpdatedAt},
+			monitorpolicy.FieldName:                 {Type: field.TypeString, Column: monitorpolicy.FieldName},
+			monitorpolicy.FieldScope:                {Type: field.TypeString, Column: monitorpolicy.FieldScope},
+			monitorpolicy.FieldAreaID:               {Type: field.TypeUint64, Column: monitorpolicy.FieldAreaID},
+			monitorpolicy.FieldNodeID:               {Type: field.TypeUint64, Column: monitorpolicy.FieldNodeID},
+			monitorpolicy.FieldNodeIPID:             {Type: field.TypeUint64, Column: monitorpolicy.FieldNodeIPID},
+			monitorpolicy.FieldEnabled:              {Type: field.TypeBool, Column: monitorpolicy.FieldEnabled},
+			monitorpolicy.FieldRevision:             {Type: field.TypeUint64, Column: monitorpolicy.FieldRevision},
+			monitorpolicy.FieldProtocol:             {Type: field.TypeString, Column: monitorpolicy.FieldProtocol},
+			monitorpolicy.FieldPort:                 {Type: field.TypeUint32, Column: monitorpolicy.FieldPort},
+			monitorpolicy.FieldPath:                 {Type: field.TypeString, Column: monitorpolicy.FieldPath},
+			monitorpolicy.FieldHost:                 {Type: field.TypeString, Column: monitorpolicy.FieldHost},
+			monitorpolicy.FieldExpectedStatus:       {Type: field.TypeUint32, Column: monitorpolicy.FieldExpectedStatus},
+			monitorpolicy.FieldTimeoutMs:            {Type: field.TypeUint32, Column: monitorpolicy.FieldTimeoutMs},
+			monitorpolicy.FieldIntervalSeconds:      {Type: field.TypeUint32, Column: monitorpolicy.FieldIntervalSeconds},
+			monitorpolicy.FieldConsecutiveThreshold: {Type: field.TypeUint32, Column: monitorpolicy.FieldConsecutiveThreshold},
+			monitorpolicy.FieldAction:               {Type: field.TypeString, Column: monitorpolicy.FieldAction},
+			monitorpolicy.FieldGroupIds:             {Type: field.TypeJSON, Column: monitorpolicy.FieldGroupIds},
+			monitorpolicy.FieldDeletedAt:            {Type: field.TypeTime, Column: monitorpolicy.FieldDeletedAt},
+		},
+	}
+	graph.Nodes[46] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   monitorresult.Table,
+			Columns: monitorresult.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: monitorresult.FieldID,
+			},
+		},
+		Type: "MonitorResult",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			monitorresult.FieldCreatedAt:  {Type: field.TypeTime, Column: monitorresult.FieldCreatedAt},
+			monitorresult.FieldUpdatedAt:  {Type: field.TypeTime, Column: monitorresult.FieldUpdatedAt},
+			monitorresult.FieldRoundID:    {Type: field.TypeUint64, Column: monitorresult.FieldRoundID},
+			monitorresult.FieldTargetID:   {Type: field.TypeUint64, Column: monitorresult.FieldTargetID},
+			monitorresult.FieldPointID:    {Type: field.TypeUint64, Column: monitorresult.FieldPointID},
+			monitorresult.FieldSha256:     {Type: field.TypeString, Column: monitorresult.FieldSha256},
+			monitorresult.FieldResultJSON: {Type: field.TypeJSON, Column: monitorresult.FieldResultJSON},
+			monitorresult.FieldReceivedAt: {Type: field.TypeTime, Column: monitorresult.FieldReceivedAt},
+			monitorresult.FieldReceipt:    {Type: field.TypeString, Column: monitorresult.FieldReceipt},
+			monitorresult.FieldEsIndex:    {Type: field.TypeString, Column: monitorresult.FieldEsIndex},
+		},
+	}
+	graph.Nodes[47] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   monitorround.Table,
+			Columns: monitorround.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: monitorround.FieldID,
+			},
+		},
+		Type: "MonitorRound",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			monitorround.FieldCreatedAt:         {Type: field.TypeTime, Column: monitorround.FieldCreatedAt},
+			monitorround.FieldUpdatedAt:         {Type: field.TypeTime, Column: monitorround.FieldUpdatedAt},
+			monitorround.FieldTargetID:          {Type: field.TypeUint64, Column: monitorround.FieldTargetID},
+			monitorround.FieldTargetVersion:     {Type: field.TypeUint64, Column: monitorround.FieldTargetVersion},
+			monitorround.FieldPolicyVersion:     {Type: field.TypeUint64, Column: monitorround.FieldPolicyVersion},
+			monitorround.FieldAssignmentVersion: {Type: field.TypeUint64, Column: monitorround.FieldAssignmentVersion},
+			monitorround.FieldSlotStart:         {Type: field.TypeTime, Column: monitorround.FieldSlotStart},
+			monitorround.FieldDeadline:          {Type: field.TypeTime, Column: monitorround.FieldDeadline},
+			monitorround.FieldSnapshotJSON:      {Type: field.TypeJSON, Column: monitorround.FieldSnapshotJSON},
+			monitorround.FieldSettledAt:         {Type: field.TypeTime, Column: monitorround.FieldSettledAt},
+			monitorround.FieldStatus:            {Type: field.TypeString, Column: monitorround.FieldStatus},
+			monitorround.FieldEvidenceJSON:      {Type: field.TypeJSON, Column: monitorround.FieldEvidenceJSON},
+		},
+	}
+	graph.Nodes[48] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   monitorsetting.Table,
+			Columns: monitorsetting.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: monitorsetting.FieldID,
+			},
+		},
+		Type: "MonitorSetting",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			monitorsetting.FieldCreatedAt:            {Type: field.TypeTime, Column: monitorsetting.FieldCreatedAt},
+			monitorsetting.FieldUpdatedAt:            {Type: field.TypeTime, Column: monitorsetting.FieldUpdatedAt},
+			monitorsetting.FieldDNSAutoSwitchEnabled: {Type: field.TypeBool, Column: monitorsetting.FieldDNSAutoSwitchEnabled},
+			monitorsetting.FieldRevision:             {Type: field.TypeUint64, Column: monitorsetting.FieldRevision},
+			monitorsetting.FieldConfigurationVersion: {Type: field.TypeUint64, Column: monitorsetting.FieldConfigurationVersion},
+			monitorsetting.FieldEnabledAt:            {Type: field.TypeTime, Column: monitorsetting.FieldEnabledAt},
+			monitorsetting.FieldNotificationsJSON:    {Type: field.TypeJSON, Column: monitorsetting.FieldNotificationsJSON},
+		},
+	}
+	graph.Nodes[49] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   monitorswitchlog.Table,
+			Columns: monitorswitchlog.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: monitorswitchlog.FieldID,
+			},
+		},
+		Type: "MonitorSwitchLog",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			monitorswitchlog.FieldCreatedAt:            {Type: field.TypeTime, Column: monitorswitchlog.FieldCreatedAt},
+			monitorswitchlog.FieldUpdatedAt:            {Type: field.TypeTime, Column: monitorswitchlog.FieldUpdatedAt},
+			monitorswitchlog.FieldTargetID:             {Type: field.TypeUint64, Column: monitorswitchlog.FieldTargetID},
+			monitorswitchlog.FieldNodeID:               {Type: field.TypeUint64, Column: monitorswitchlog.FieldNodeID},
+			monitorswitchlog.FieldNodeIPID:             {Type: field.TypeUint64, Column: monitorswitchlog.FieldNodeIPID},
+			monitorswitchlog.FieldIP:                   {Type: field.TypeString, Column: monitorswitchlog.FieldIP},
+			monitorswitchlog.FieldEvent:                {Type: field.TypeString, Column: monitorswitchlog.FieldEvent},
+			monitorswitchlog.FieldPauseReasons:         {Type: field.TypeJSON, Column: monitorswitchlog.FieldPauseReasons},
+			monitorswitchlog.FieldDesiredPaused:        {Type: field.TypeBool, Column: monitorswitchlog.FieldDesiredPaused},
+			monitorswitchlog.FieldDNSStatus:            {Type: field.TypeString, Column: monitorswitchlog.FieldDNSStatus},
+			monitorswitchlog.FieldErrorCode:            {Type: field.TypeString, Column: monitorswitchlog.FieldErrorCode},
+			monitorswitchlog.FieldLineGroupIds:         {Type: field.TypeJSON, Column: monitorswitchlog.FieldLineGroupIds},
+			monitorswitchlog.FieldDNSTaskIds:           {Type: field.TypeJSON, Column: monitorswitchlog.FieldDNSTaskIds},
+			monitorswitchlog.FieldConfigurationVersion: {Type: field.TypeUint64, Column: monitorswitchlog.FieldConfigurationVersion},
+			monitorswitchlog.FieldTargetRevision:       {Type: field.TypeUint64, Column: monitorswitchlog.FieldTargetRevision},
+			monitorswitchlog.FieldOutboxID:             {Type: field.TypeUint64, Column: monitorswitchlog.FieldOutboxID},
+		},
+	}
+	graph.Nodes[50] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   monitortarget.Table,
+			Columns: monitortarget.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: monitortarget.FieldID,
+			},
+		},
+		Type: "MonitorTarget",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			monitortarget.FieldCreatedAt:            {Type: field.TypeTime, Column: monitortarget.FieldCreatedAt},
+			monitortarget.FieldUpdatedAt:            {Type: field.TypeTime, Column: monitortarget.FieldUpdatedAt},
+			monitortarget.FieldNodeID:               {Type: field.TypeUint64, Column: monitortarget.FieldNodeID},
+			monitortarget.FieldNodeIPID:             {Type: field.TypeUint64, Column: monitortarget.FieldNodeIPID},
+			monitortarget.FieldIP:                   {Type: field.TypeString, Column: monitortarget.FieldIP},
+			monitortarget.FieldPolicyID:             {Type: field.TypeUint64, Column: monitortarget.FieldPolicyID},
+			monitortarget.FieldPolicyVersion:        {Type: field.TypeUint64, Column: monitortarget.FieldPolicyVersion},
+			monitortarget.FieldAssignmentVersion:    {Type: field.TypeUint64, Column: monitortarget.FieldAssignmentVersion},
+			monitortarget.FieldRevision:             {Type: field.TypeUint64, Column: monitortarget.FieldRevision},
+			monitortarget.FieldState:                {Type: field.TypeString, Column: monitortarget.FieldState},
+			monitortarget.FieldConsecutiveFailures:  {Type: field.TypeUint32, Column: monitortarget.FieldConsecutiveFailures},
+			monitortarget.FieldConsecutiveSuccesses: {Type: field.TypeUint32, Column: monitortarget.FieldConsecutiveSuccesses},
+			monitortarget.FieldAvailabilityPaused:   {Type: field.TypeBool, Column: monitortarget.FieldAvailabilityPaused},
+			monitortarget.FieldBandwidthPaused:      {Type: field.TypeBool, Column: monitortarget.FieldBandwidthPaused},
+			monitortarget.FieldAppliedPaused:        {Type: field.TypeBool, Column: monitortarget.FieldAppliedPaused},
+			monitortarget.FieldPending:              {Type: field.TypeBool, Column: monitortarget.FieldPending},
+			monitortarget.FieldDNSStatus:            {Type: field.TypeString, Column: monitortarget.FieldDNSStatus},
+			monitortarget.FieldLastError:            {Type: field.TypeString, Column: monitortarget.FieldLastError},
+			monitortarget.FieldLastRoundID:          {Type: field.TypeUint64, Column: monitortarget.FieldLastRoundID},
+			monitortarget.FieldJudgedAt:             {Type: field.TypeTime, Column: monitortarget.FieldJudgedAt},
+			monitortarget.FieldQualifiedAt:          {Type: field.TypeTime, Column: monitortarget.FieldQualifiedAt},
+			monitortarget.FieldWithdrawn:            {Type: field.TypeBool, Column: monitortarget.FieldWithdrawn},
+			monitortarget.FieldBandwidthRevoked:     {Type: field.TypeBool, Column: monitortarget.FieldBandwidthRevoked},
+			monitortarget.FieldDeletedAt:            {Type: field.TypeTime, Column: monitortarget.FieldDeletedAt},
+		},
+	}
+	graph.Nodes[51] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
 			Table:   node.Table,
 			Columns: node.Columns,
 			ID: &sqlgraph.FieldSpec{
@@ -1141,7 +1456,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			node.FieldDeletedAt:                {Type: field.TypeTime, Column: node.FieldDeletedAt},
 		},
 	}
-	graph.Nodes[40] = &sqlgraph.Node{
+	graph.Nodes[52] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   nodeagent.Table,
 			Columns: nodeagent.Columns,
@@ -1174,7 +1489,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			nodeagent.FieldEsAPIKeyID:              {Type: field.TypeString, Column: nodeagent.FieldEsAPIKeyID},
 		},
 	}
-	graph.Nodes[41] = &sqlgraph.Node{
+	graph.Nodes[53] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   nodeconfigversion.Table,
 			Columns: nodeconfigversion.Columns,
@@ -1200,7 +1515,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			nodeconfigversion.FieldResultHash:       {Type: field.TypeString, Column: nodeconfigversion.FieldResultHash},
 		},
 	}
-	graph.Nodes[42] = &sqlgraph.Node{
+	graph.Nodes[54] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   nodeeskey.Table,
 			Columns: nodeeskey.Columns,
@@ -1222,7 +1537,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			nodeeskey.FieldCredentialCiphertext: {Type: field.TypeString, Column: nodeeskey.FieldCredentialCiphertext},
 		},
 	}
-	graph.Nodes[43] = &sqlgraph.Node{
+	graph.Nodes[55] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   nodeip.Table,
 			Columns: nodeip.Columns,
@@ -1243,7 +1558,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			nodeip.FieldRevision:  {Type: field.TypeUint64, Column: nodeip.FieldRevision},
 		},
 	}
-	graph.Nodes[44] = &sqlgraph.Node{
+	graph.Nodes[56] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   nodelifecycleoperation.Table,
 			Columns: nodelifecycleoperation.Columns,
@@ -1275,7 +1590,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			nodelifecycleoperation.FieldCompletedAt:      {Type: field.TypeTime, Column: nodelifecycleoperation.FieldCompletedAt},
 		},
 	}
-	graph.Nodes[45] = &sqlgraph.Node{
+	graph.Nodes[57] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   nodetask.Table,
 			Columns: nodetask.Columns,
@@ -1296,7 +1611,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			nodetask.FieldResultRevision:   {Type: field.TypeUint64, Column: nodetask.FieldResultRevision},
 		},
 	}
-	graph.Nodes[46] = &sqlgraph.Node{
+	graph.Nodes[58] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   notificationchannel.Table,
 			Columns: notificationchannel.Columns,
@@ -1329,7 +1644,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			notificationchannel.FieldWebhookPayloadTemplate: {Type: field.TypeString, Column: notificationchannel.FieldWebhookPayloadTemplate},
 		},
 	}
-	graph.Nodes[47] = &sqlgraph.Node{
+	graph.Nodes[59] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   notificationdelivery.Table,
 			Columns: notificationdelivery.Columns,
@@ -1359,7 +1674,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			notificationdelivery.FieldSentAt:          {Type: field.TypeTime, Column: notificationdelivery.FieldSentAt},
 		},
 	}
-	graph.Nodes[48] = &sqlgraph.Node{
+	graph.Nodes[60] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   notificationrule.Table,
 			Columns: notificationrule.Columns,
@@ -1383,7 +1698,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			notificationrule.FieldIsAsync:   {Type: field.TypeBool, Column: notificationrule.FieldIsAsync},
 		},
 	}
-	graph.Nodes[49] = &sqlgraph.Node{
+	graph.Nodes[61] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   notificationsubscription.Table,
 			Columns: notificationsubscription.Columns,
@@ -1405,7 +1720,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			notificationsubscription.FieldSmsGeneration:   {Type: field.TypeUint64, Column: notificationsubscription.FieldSmsGeneration},
 		},
 	}
-	graph.Nodes[50] = &sqlgraph.Node{
+	graph.Nodes[62] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   notificationtask.Table,
 			Columns: notificationtask.Columns,
@@ -1427,7 +1742,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			notificationtask.FieldOutboxID:     {Type: field.TypeUint64, Column: notificationtask.FieldOutboxID},
 		},
 	}
-	graph.Nodes[51] = &sqlgraph.Node{
+	graph.Nodes[63] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   operationauditlog.Table,
 			Columns: operationauditlog.Columns,
@@ -1459,7 +1774,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			operationauditlog.FieldSignature:      {Type: field.TypeBytes, Column: operationauditlog.FieldSignature},
 		},
 	}
-	graph.Nodes[52] = &sqlgraph.Node{
+	graph.Nodes[64] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   orgunit.Table,
 			Columns: orgunit.Columns,
@@ -1506,7 +1821,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			orgunit.FieldPermissionTags:     {Type: field.TypeJSON, Column: orgunit.FieldPermissionTags},
 		},
 	}
-	graph.Nodes[53] = &sqlgraph.Node{
+	graph.Nodes[65] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   outbox.Table,
 			Columns: outbox.Columns,
@@ -1533,7 +1848,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			outbox.FieldRevision:          {Type: field.TypeUint64, Column: outbox.FieldRevision},
 		},
 	}
-	graph.Nodes[54] = &sqlgraph.Node{
+	graph.Nodes[66] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   permission.Table,
 			Columns: permission.Columns,
@@ -1557,7 +1872,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			permission.FieldGroupID:     {Type: field.TypeUint32, Column: permission.FieldGroupID},
 		},
 	}
-	graph.Nodes[55] = &sqlgraph.Node{
+	graph.Nodes[67] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   permissionapi.Table,
 			Columns: permissionapi.Columns,
@@ -1578,7 +1893,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			permissionapi.FieldAPIID:        {Type: field.TypeUint32, Column: permissionapi.FieldAPIID},
 		},
 	}
-	graph.Nodes[56] = &sqlgraph.Node{
+	graph.Nodes[68] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   permissionauditlog.Table,
 			Columns: permissionauditlog.Columns,
@@ -1606,7 +1921,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			permissionauditlog.FieldSignature:    {Type: field.TypeBytes, Column: permissionauditlog.FieldSignature},
 		},
 	}
-	graph.Nodes[57] = &sqlgraph.Node{
+	graph.Nodes[69] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   permissiongroup.Table,
 			Columns: permissiongroup.Columns,
@@ -1632,7 +1947,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			permissiongroup.FieldModule:      {Type: field.TypeString, Column: permissiongroup.FieldModule},
 		},
 	}
-	graph.Nodes[58] = &sqlgraph.Node{
+	graph.Nodes[70] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   permissionmenu.Table,
 			Columns: permissionmenu.Columns,
@@ -1653,7 +1968,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			permissionmenu.FieldMenuID:       {Type: field.TypeUint32, Column: permissionmenu.FieldMenuID},
 		},
 	}
-	graph.Nodes[59] = &sqlgraph.Node{
+	graph.Nodes[71] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   permissionpolicy.Table,
 			Columns: permissionpolicy.Columns,
@@ -1679,7 +1994,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			permissionpolicy.FieldCacheTTL:     {Type: field.TypeUint32, Column: permissionpolicy.FieldCacheTTL},
 		},
 	}
-	graph.Nodes[60] = &sqlgraph.Node{
+	graph.Nodes[72] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   plan.Table,
 			Columns: plan.Columns,
@@ -1704,7 +2019,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			plan.FieldDescription:       {Type: field.TypeString, Column: plan.FieldDescription},
 		},
 	}
-	graph.Nodes[61] = &sqlgraph.Node{
+	graph.Nodes[73] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   planmodule.Table,
 			Columns: planmodule.Columns,
@@ -1724,7 +2039,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			planmodule.FieldModule:    {Type: field.TypeEnum, Column: planmodule.FieldModule},
 		},
 	}
-	graph.Nodes[62] = &sqlgraph.Node{
+	graph.Nodes[74] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   planquota.Table,
 			Columns: planquota.Columns,
@@ -1745,7 +2060,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			planquota.FieldQuotaValue: {Type: field.TypeUint64, Column: planquota.FieldQuotaValue},
 		},
 	}
-	graph.Nodes[63] = &sqlgraph.Node{
+	graph.Nodes[75] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   policyevaluationlog.Table,
 			Columns: policyevaluationlog.Columns,
@@ -1774,7 +2089,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			policyevaluationlog.FieldSignature:         {Type: field.TypeBytes, Column: policyevaluationlog.FieldSignature},
 		},
 	}
-	graph.Nodes[64] = &sqlgraph.Node{
+	graph.Nodes[76] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   position.Table,
 			Columns: position.Columns,
@@ -1810,7 +2125,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			position.FieldEndAt:               {Type: field.TypeTime, Column: position.FieldEndAt},
 		},
 	}
-	graph.Nodes[65] = &sqlgraph.Node{
+	graph.Nodes[77] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   resourcelimit.Table,
 			Columns: resourcelimit.Columns,
@@ -1830,7 +2145,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			resourcelimit.FieldUpdatedBy:  {Type: field.TypeUint32, Column: resourcelimit.FieldUpdatedBy},
 		},
 	}
-	graph.Nodes[66] = &sqlgraph.Node{
+	graph.Nodes[78] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   role.Table,
 			Columns: role.Columns,
@@ -1859,7 +2174,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			role.FieldDataScope:   {Type: field.TypeEnum, Column: role.FieldDataScope},
 		},
 	}
-	graph.Nodes[67] = &sqlgraph.Node{
+	graph.Nodes[79] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   rolefieldpermission.Table,
 			Columns: rolefieldpermission.Columns,
@@ -1882,7 +2197,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			rolefieldpermission.FieldFieldName: {Type: field.TypeString, Column: rolefieldpermission.FieldFieldName},
 		},
 	}
-	graph.Nodes[68] = &sqlgraph.Node{
+	graph.Nodes[80] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   rolemetadata.Table,
 			Columns: rolemetadata.Columns,
@@ -1911,7 +2226,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			rolemetadata.FieldCustomOverrides:   {Type: field.TypeJSON, Column: rolemetadata.FieldCustomOverrides},
 		},
 	}
-	graph.Nodes[69] = &sqlgraph.Node{
+	graph.Nodes[81] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   roleorgunit.Table,
 			Columns: roleorgunit.Columns,
@@ -1933,7 +2248,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			roleorgunit.FieldOrgUnitID: {Type: field.TypeUint32, Column: roleorgunit.FieldOrgUnitID},
 		},
 	}
-	graph.Nodes[70] = &sqlgraph.Node{
+	graph.Nodes[82] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   rolepermission.Table,
 			Columns: rolepermission.Columns,
@@ -1958,7 +2273,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			rolepermission.FieldPriority:     {Type: field.TypeInt32, Column: rolepermission.FieldPriority},
 		},
 	}
-	graph.Nodes[71] = &sqlgraph.Node{
+	graph.Nodes[83] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   rootdomain.Table,
 			Columns: rootdomain.Columns,
@@ -1979,7 +2294,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			rootdomain.FieldRevision:     {Type: field.TypeUint64, Column: rootdomain.FieldRevision},
 		},
 	}
-	graph.Nodes[72] = &sqlgraph.Node{
+	graph.Nodes[84] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   scopedsetting.Table,
 			Columns: scopedsetting.Columns,
@@ -2000,7 +2315,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			scopedsetting.FieldUpdatedBy:  {Type: field.TypeUint32, Column: scopedsetting.FieldUpdatedBy},
 		},
 	}
-	graph.Nodes[73] = &sqlgraph.Node{
+	graph.Nodes[85] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   secretrotation.Table,
 			Columns: secretrotation.Columns,
@@ -2024,7 +2339,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			secretrotation.FieldRevision:    {Type: field.TypeUint64, Column: secretrotation.FieldRevision},
 		},
 	}
-	graph.Nodes[74] = &sqlgraph.Node{
+	graph.Nodes[86] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   sysconfig.Table,
 			Columns: sysconfig.Columns,
@@ -2048,7 +2363,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			sysconfig.FieldIsBuiltIn: {Type: field.TypeBool, Column: sysconfig.FieldIsBuiltIn},
 		},
 	}
-	graph.Nodes[75] = &sqlgraph.Node{
+	graph.Nodes[87] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   systemtask.Table,
 			Columns: systemtask.Columns,
@@ -2077,7 +2392,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			systemtask.FieldLicenseWaitNanoseconds: {Type: field.TypeInt64, Column: systemtask.FieldLicenseWaitNanoseconds},
 		},
 	}
-	graph.Nodes[76] = &sqlgraph.Node{
+	graph.Nodes[88] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   telemetrydocument.Table,
 			Columns: telemetrydocument.Columns,
@@ -2095,7 +2410,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			telemetrydocument.FieldRevision: {Type: field.TypeInt64, Column: telemetrydocument.FieldRevision},
 		},
 	}
-	graph.Nodes[77] = &sqlgraph.Node{
+	graph.Nodes[89] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   tenant.Table,
 			Columns: tenant.Columns,
@@ -2128,7 +2443,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			tenant.FieldExpiredAt:        {Type: field.TypeTime, Column: tenant.FieldExpiredAt},
 		},
 	}
-	graph.Nodes[78] = &sqlgraph.Node{
+	graph.Nodes[90] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   upgradebatch.Table,
 			Columns: upgradebatch.Columns,
@@ -2157,7 +2472,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			upgradebatch.FieldCompletedAt:     {Type: field.TypeTime, Column: upgradebatch.FieldCompletedAt},
 		},
 	}
-	graph.Nodes[79] = &sqlgraph.Node{
+	graph.Nodes[91] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   upgradetarget.Table,
 			Columns: upgradetarget.Columns,
@@ -2185,7 +2500,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			upgradetarget.FieldReportedAt:      {Type: field.TypeTime, Column: upgradetarget.FieldReportedAt},
 		},
 	}
-	graph.Nodes[80] = &sqlgraph.Node{
+	graph.Nodes[92] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   user.Table,
 			Columns: user.Columns,
@@ -2222,7 +2537,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			user.FieldStatus:      {Type: field.TypeEnum, Column: user.FieldStatus},
 		},
 	}
-	graph.Nodes[81] = &sqlgraph.Node{
+	graph.Nodes[93] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usercredential.Table,
 			Columns: usercredential.Columns,
@@ -2255,7 +2570,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usercredential.FieldResetTokenUsedAt:       {Type: field.TypeTime, Column: usercredential.FieldResetTokenUsedAt},
 		},
 	}
-	graph.Nodes[82] = &sqlgraph.Node{
+	graph.Nodes[94] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usergroup.Table,
 			Columns: usergroup.Columns,
@@ -2274,7 +2589,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usergroup.FieldRevision:  {Type: field.TypeUint64, Column: usergroup.FieldRevision},
 		},
 	}
-	graph.Nodes[83] = &sqlgraph.Node{
+	graph.Nodes[95] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usermfafactor.Table,
 			Columns: usermfafactor.Columns,
@@ -2297,7 +2612,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usermfafactor.FieldLastUsedAt:  {Type: field.TypeTime, Column: usermfafactor.FieldLastUsedAt},
 		},
 	}
-	graph.Nodes[84] = &sqlgraph.Node{
+	graph.Nodes[96] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userorgunit.Table,
 			Columns: userorgunit.Columns,
@@ -2327,7 +2642,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userorgunit.FieldStatus:     {Type: field.TypeEnum, Column: userorgunit.FieldStatus},
 		},
 	}
-	graph.Nodes[85] = &sqlgraph.Node{
+	graph.Nodes[97] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userposition.Table,
 			Columns: userposition.Columns,
@@ -2356,7 +2671,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userposition.FieldStatus:     {Type: field.TypeEnum, Column: userposition.FieldStatus},
 		},
 	}
-	graph.Nodes[86] = &sqlgraph.Node{
+	graph.Nodes[98] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userrole.Table,
 			Columns: userrole.Columns,
@@ -6925,6 +7240,1221 @@ func (f *MenuFilter) WhereHasChildrenWith(preds ...predicate.Menu) {
 }
 
 // addPredicate implements the predicateAdder interface.
+func (_q *MonitorBandwidthStateQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the MonitorBandwidthStateQuery builder.
+func (_q *MonitorBandwidthStateQuery) Filter() *MonitorBandwidthStateFilter {
+	return &MonitorBandwidthStateFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *MonitorBandwidthStateMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the MonitorBandwidthStateMutation builder.
+func (m *MonitorBandwidthStateMutation) Filter() *MonitorBandwidthStateFilter {
+	return &MonitorBandwidthStateFilter{config: m.config, predicateAdder: m}
+}
+
+// MonitorBandwidthStateFilter provides a generic filtering capability at runtime for MonitorBandwidthStateQuery.
+type MonitorBandwidthStateFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *MonitorBandwidthStateFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[39].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *MonitorBandwidthStateFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(monitorbandwidthstate.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *MonitorBandwidthStateFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(monitorbandwidthstate.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *MonitorBandwidthStateFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(monitorbandwidthstate.FieldUpdatedAt))
+}
+
+// WhereNodeID applies the entql uint64 predicate on the node_id field.
+func (f *MonitorBandwidthStateFilter) WhereNodeID(p entql.Uint64P) {
+	f.Where(p.Field(monitorbandwidthstate.FieldNodeID))
+}
+
+// WhereConsecutiveThreshold applies the entql uint32 predicate on the consecutive_threshold field.
+func (f *MonitorBandwidthStateFilter) WhereConsecutiveThreshold(p entql.Uint32P) {
+	f.Where(p.Field(monitorbandwidthstate.FieldConsecutiveThreshold))
+}
+
+// WhereRevision applies the entql uint64 predicate on the revision field.
+func (f *MonitorBandwidthStateFilter) WhereRevision(p entql.Uint64P) {
+	f.Where(p.Field(monitorbandwidthstate.FieldRevision))
+}
+
+// WhereConsecutiveExceeded applies the entql uint32 predicate on the consecutive_exceeded field.
+func (f *MonitorBandwidthStateFilter) WhereConsecutiveExceeded(p entql.Uint32P) {
+	f.Where(p.Field(monitorbandwidthstate.FieldConsecutiveExceeded))
+}
+
+// WhereConsecutiveRecovered applies the entql uint32 predicate on the consecutive_recovered field.
+func (f *MonitorBandwidthStateFilter) WhereConsecutiveRecovered(p entql.Uint32P) {
+	f.Where(p.Field(monitorbandwidthstate.FieldConsecutiveRecovered))
+}
+
+// WherePaused applies the entql bool predicate on the paused field.
+func (f *MonitorBandwidthStateFilter) WherePaused(p entql.BoolP) {
+	f.Where(p.Field(monitorbandwidthstate.FieldPaused))
+}
+
+// WhereState applies the entql string predicate on the state field.
+func (f *MonitorBandwidthStateFilter) WhereState(p entql.StringP) {
+	f.Where(p.Field(monitorbandwidthstate.FieldState))
+}
+
+// WhereBootID applies the entql string predicate on the boot_id field.
+func (f *MonitorBandwidthStateFilter) WhereBootID(p entql.StringP) {
+	f.Where(p.Field(monitorbandwidthstate.FieldBootID))
+}
+
+// WhereSampledAt applies the entql time.Time predicate on the sampled_at field.
+func (f *MonitorBandwidthStateFilter) WhereSampledAt(p entql.TimeP) {
+	f.Where(p.Field(monitorbandwidthstate.FieldSampledAt))
+}
+
+// WhereSampledTxBps applies the entql float64 predicate on the sampled_tx_bps field.
+func (f *MonitorBandwidthStateFilter) WhereSampledTxBps(p entql.Float64P) {
+	f.Where(p.Field(monitorbandwidthstate.FieldSampledTxBps))
+}
+
+// WhereSampleDigest applies the entql string predicate on the sample_digest field.
+func (f *MonitorBandwidthStateFilter) WhereSampleDigest(p entql.StringP) {
+	f.Where(p.Field(monitorbandwidthstate.FieldSampleDigest))
+}
+
+// WhereQualifiedAt applies the entql time.Time predicate on the qualified_at field.
+func (f *MonitorBandwidthStateFilter) WhereQualifiedAt(p entql.TimeP) {
+	f.Where(p.Field(monitorbandwidthstate.FieldQualifiedAt))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *MonitorDNSFenceQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the MonitorDNSFenceQuery builder.
+func (_q *MonitorDNSFenceQuery) Filter() *MonitorDNSFenceFilter {
+	return &MonitorDNSFenceFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *MonitorDNSFenceMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the MonitorDNSFenceMutation builder.
+func (m *MonitorDNSFenceMutation) Filter() *MonitorDNSFenceFilter {
+	return &MonitorDNSFenceFilter{config: m.config, predicateAdder: m}
+}
+
+// MonitorDNSFenceFilter provides a generic filtering capability at runtime for MonitorDNSFenceQuery.
+type MonitorDNSFenceFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *MonitorDNSFenceFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[40].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *MonitorDNSFenceFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(monitordnsfence.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *MonitorDNSFenceFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(monitordnsfence.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *MonitorDNSFenceFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(monitordnsfence.FieldUpdatedAt))
+}
+
+// WhereOutboxID applies the entql uint64 predicate on the outbox_id field.
+func (f *MonitorDNSFenceFilter) WhereOutboxID(p entql.Uint64P) {
+	f.Where(p.Field(monitordnsfence.FieldOutboxID))
+}
+
+// WhereConfigurationVersion applies the entql uint64 predicate on the configuration_version field.
+func (f *MonitorDNSFenceFilter) WhereConfigurationVersion(p entql.Uint64P) {
+	f.Where(p.Field(monitordnsfence.FieldConfigurationVersion))
+}
+
+// WhereGateRevision applies the entql uint64 predicate on the gate_revision field.
+func (f *MonitorDNSFenceFilter) WhereGateRevision(p entql.Uint64P) {
+	f.Where(p.Field(monitordnsfence.FieldGateRevision))
+}
+
+// WhereTargetsJSON applies the entql json.RawMessage predicate on the targets_json field.
+func (f *MonitorDNSFenceFilter) WhereTargetsJSON(p entql.BytesP) {
+	f.Where(p.Field(monitordnsfence.FieldTargetsJSON))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *MonitorGroupQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the MonitorGroupQuery builder.
+func (_q *MonitorGroupQuery) Filter() *MonitorGroupFilter {
+	return &MonitorGroupFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *MonitorGroupMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the MonitorGroupMutation builder.
+func (m *MonitorGroupMutation) Filter() *MonitorGroupFilter {
+	return &MonitorGroupFilter{config: m.config, predicateAdder: m}
+}
+
+// MonitorGroupFilter provides a generic filtering capability at runtime for MonitorGroupQuery.
+type MonitorGroupFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *MonitorGroupFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[41].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *MonitorGroupFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(monitorgroup.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *MonitorGroupFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(monitorgroup.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *MonitorGroupFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(monitorgroup.FieldUpdatedAt))
+}
+
+// WhereName applies the entql string predicate on the name field.
+func (f *MonitorGroupFilter) WhereName(p entql.StringP) {
+	f.Where(p.Field(monitorgroup.FieldName))
+}
+
+// WhereMinimumValidPoints applies the entql uint32 predicate on the minimum_valid_points field.
+func (f *MonitorGroupFilter) WhereMinimumValidPoints(p entql.Uint32P) {
+	f.Where(p.Field(monitorgroup.FieldMinimumValidPoints))
+}
+
+// WhereFailureRatio applies the entql float64 predicate on the failure_ratio field.
+func (f *MonitorGroupFilter) WhereFailureRatio(p entql.Float64P) {
+	f.Where(p.Field(monitorgroup.FieldFailureRatio))
+}
+
+// WhereRevision applies the entql uint64 predicate on the revision field.
+func (f *MonitorGroupFilter) WhereRevision(p entql.Uint64P) {
+	f.Where(p.Field(monitorgroup.FieldRevision))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *MonitorInstallTokenQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the MonitorInstallTokenQuery builder.
+func (_q *MonitorInstallTokenQuery) Filter() *MonitorInstallTokenFilter {
+	return &MonitorInstallTokenFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *MonitorInstallTokenMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the MonitorInstallTokenMutation builder.
+func (m *MonitorInstallTokenMutation) Filter() *MonitorInstallTokenFilter {
+	return &MonitorInstallTokenFilter{config: m.config, predicateAdder: m}
+}
+
+// MonitorInstallTokenFilter provides a generic filtering capability at runtime for MonitorInstallTokenQuery.
+type MonitorInstallTokenFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *MonitorInstallTokenFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[42].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *MonitorInstallTokenFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(monitorinstalltoken.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *MonitorInstallTokenFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(monitorinstalltoken.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *MonitorInstallTokenFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(monitorinstalltoken.FieldUpdatedAt))
+}
+
+// WherePointID applies the entql uint64 predicate on the point_id field.
+func (f *MonitorInstallTokenFilter) WherePointID(p entql.Uint64P) {
+	f.Where(p.Field(monitorinstalltoken.FieldPointID))
+}
+
+// WhereTokenHash applies the entql string predicate on the token_hash field.
+func (f *MonitorInstallTokenFilter) WhereTokenHash(p entql.StringP) {
+	f.Where(p.Field(monitorinstalltoken.FieldTokenHash))
+}
+
+// WhereExpiresAt applies the entql time.Time predicate on the expires_at field.
+func (f *MonitorInstallTokenFilter) WhereExpiresAt(p entql.TimeP) {
+	f.Where(p.Field(monitorinstalltoken.FieldExpiresAt))
+}
+
+// WhereConsumedAt applies the entql time.Time predicate on the consumed_at field.
+func (f *MonitorInstallTokenFilter) WhereConsumedAt(p entql.TimeP) {
+	f.Where(p.Field(monitorinstalltoken.FieldConsumedAt))
+}
+
+// WhereBindingJSON applies the entql json.RawMessage predicate on the binding_json field.
+func (f *MonitorInstallTokenFilter) WhereBindingJSON(p entql.BytesP) {
+	f.Where(p.Field(monitorinstalltoken.FieldBindingJSON))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *MonitorPointQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the MonitorPointQuery builder.
+func (_q *MonitorPointQuery) Filter() *MonitorPointFilter {
+	return &MonitorPointFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *MonitorPointMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the MonitorPointMutation builder.
+func (m *MonitorPointMutation) Filter() *MonitorPointFilter {
+	return &MonitorPointFilter{config: m.config, predicateAdder: m}
+}
+
+// MonitorPointFilter provides a generic filtering capability at runtime for MonitorPointQuery.
+type MonitorPointFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *MonitorPointFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[43].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *MonitorPointFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(monitorpoint.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *MonitorPointFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(monitorpoint.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *MonitorPointFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(monitorpoint.FieldUpdatedAt))
+}
+
+// WhereName applies the entql string predicate on the name field.
+func (f *MonitorPointFilter) WhereName(p entql.StringP) {
+	f.Where(p.Field(monitorpoint.FieldName))
+}
+
+// WhereRegionLabel applies the entql string predicate on the region_label field.
+func (f *MonitorPointFilter) WhereRegionLabel(p entql.StringP) {
+	f.Where(p.Field(monitorpoint.FieldRegionLabel))
+}
+
+// WhereEnabled applies the entql bool predicate on the enabled field.
+func (f *MonitorPointFilter) WhereEnabled(p entql.BoolP) {
+	f.Where(p.Field(monitorpoint.FieldEnabled))
+}
+
+// WhereRevision applies the entql uint64 predicate on the revision field.
+func (f *MonitorPointFilter) WhereRevision(p entql.Uint64P) {
+	f.Where(p.Field(monitorpoint.FieldRevision))
+}
+
+// WhereHeartbeatIntervalSeconds applies the entql uint32 predicate on the heartbeat_interval_seconds field.
+func (f *MonitorPointFilter) WhereHeartbeatIntervalSeconds(p entql.Uint32P) {
+	f.Where(p.Field(monitorpoint.FieldHeartbeatIntervalSeconds))
+}
+
+// WherePollIntervalSeconds applies the entql uint32 predicate on the poll_interval_seconds field.
+func (f *MonitorPointFilter) WherePollIntervalSeconds(p entql.Uint32P) {
+	f.Where(p.Field(monitorpoint.FieldPollIntervalSeconds))
+}
+
+// WhereRequestTimeoutMs applies the entql uint32 predicate on the request_timeout_ms field.
+func (f *MonitorPointFilter) WhereRequestTimeoutMs(p entql.Uint32P) {
+	f.Where(p.Field(monitorpoint.FieldRequestTimeoutMs))
+}
+
+// WhereConcurrency applies the entql uint32 predicate on the concurrency field.
+func (f *MonitorPointFilter) WhereConcurrency(p entql.Uint32P) {
+	f.Where(p.Field(monitorpoint.FieldConcurrency))
+}
+
+// WhereInstallationID applies the entql string predicate on the installation_id field.
+func (f *MonitorPointFilter) WhereInstallationID(p entql.StringP) {
+	f.Where(p.Field(monitorpoint.FieldInstallationID))
+}
+
+// WhereRegistrationRequestID applies the entql string predicate on the registration_request_id field.
+func (f *MonitorPointFilter) WhereRegistrationRequestID(p entql.StringP) {
+	f.Where(p.Field(monitorpoint.FieldRegistrationRequestID))
+}
+
+// WhereCredentialHash applies the entql string predicate on the credential_hash field.
+func (f *MonitorPointFilter) WhereCredentialHash(p entql.StringP) {
+	f.Where(p.Field(monitorpoint.FieldCredentialHash))
+}
+
+// WhereCredentialCiphertext applies the entql string predicate on the credential_ciphertext field.
+func (f *MonitorPointFilter) WhereCredentialCiphertext(p entql.StringP) {
+	f.Where(p.Field(monitorpoint.FieldCredentialCiphertext))
+}
+
+// WhereMonitorVersion applies the entql string predicate on the monitor_version field.
+func (f *MonitorPointFilter) WhereMonitorVersion(p entql.StringP) {
+	f.Where(p.Field(monitorpoint.FieldMonitorVersion))
+}
+
+// WhereHostname applies the entql string predicate on the hostname field.
+func (f *MonitorPointFilter) WhereHostname(p entql.StringP) {
+	f.Where(p.Field(monitorpoint.FieldHostname))
+}
+
+// WhereOs applies the entql string predicate on the os field.
+func (f *MonitorPointFilter) WhereOs(p entql.StringP) {
+	f.Where(p.Field(monitorpoint.FieldOs))
+}
+
+// WhereArch applies the entql string predicate on the arch field.
+func (f *MonitorPointFilter) WhereArch(p entql.StringP) {
+	f.Where(p.Field(monitorpoint.FieldArch))
+}
+
+// WhereCapabilities applies the entql json.RawMessage predicate on the capabilities field.
+func (f *MonitorPointFilter) WhereCapabilities(p entql.BytesP) {
+	f.Where(p.Field(monitorpoint.FieldCapabilities))
+}
+
+// WhereLastHeartbeatAt applies the entql time.Time predicate on the last_heartbeat_at field.
+func (f *MonitorPointFilter) WhereLastHeartbeatAt(p entql.TimeP) {
+	f.Where(p.Field(monitorpoint.FieldLastHeartbeatAt))
+}
+
+// WhereDeletedAt applies the entql time.Time predicate on the deleted_at field.
+func (f *MonitorPointFilter) WhereDeletedAt(p entql.TimeP) {
+	f.Where(p.Field(monitorpoint.FieldDeletedAt))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *MonitorPointGroupQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the MonitorPointGroupQuery builder.
+func (_q *MonitorPointGroupQuery) Filter() *MonitorPointGroupFilter {
+	return &MonitorPointGroupFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *MonitorPointGroupMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the MonitorPointGroupMutation builder.
+func (m *MonitorPointGroupMutation) Filter() *MonitorPointGroupFilter {
+	return &MonitorPointGroupFilter{config: m.config, predicateAdder: m}
+}
+
+// MonitorPointGroupFilter provides a generic filtering capability at runtime for MonitorPointGroupQuery.
+type MonitorPointGroupFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *MonitorPointGroupFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[44].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *MonitorPointGroupFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(monitorpointgroup.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *MonitorPointGroupFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(monitorpointgroup.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *MonitorPointGroupFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(monitorpointgroup.FieldUpdatedAt))
+}
+
+// WherePointID applies the entql uint64 predicate on the point_id field.
+func (f *MonitorPointGroupFilter) WherePointID(p entql.Uint64P) {
+	f.Where(p.Field(monitorpointgroup.FieldPointID))
+}
+
+// WhereGroupID applies the entql uint64 predicate on the group_id field.
+func (f *MonitorPointGroupFilter) WhereGroupID(p entql.Uint64P) {
+	f.Where(p.Field(monitorpointgroup.FieldGroupID))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *MonitorPolicyQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the MonitorPolicyQuery builder.
+func (_q *MonitorPolicyQuery) Filter() *MonitorPolicyFilter {
+	return &MonitorPolicyFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *MonitorPolicyMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the MonitorPolicyMutation builder.
+func (m *MonitorPolicyMutation) Filter() *MonitorPolicyFilter {
+	return &MonitorPolicyFilter{config: m.config, predicateAdder: m}
+}
+
+// MonitorPolicyFilter provides a generic filtering capability at runtime for MonitorPolicyQuery.
+type MonitorPolicyFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *MonitorPolicyFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[45].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *MonitorPolicyFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(monitorpolicy.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *MonitorPolicyFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(monitorpolicy.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *MonitorPolicyFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(monitorpolicy.FieldUpdatedAt))
+}
+
+// WhereName applies the entql string predicate on the name field.
+func (f *MonitorPolicyFilter) WhereName(p entql.StringP) {
+	f.Where(p.Field(monitorpolicy.FieldName))
+}
+
+// WhereScope applies the entql string predicate on the scope field.
+func (f *MonitorPolicyFilter) WhereScope(p entql.StringP) {
+	f.Where(p.Field(monitorpolicy.FieldScope))
+}
+
+// WhereAreaID applies the entql uint64 predicate on the area_id field.
+func (f *MonitorPolicyFilter) WhereAreaID(p entql.Uint64P) {
+	f.Where(p.Field(monitorpolicy.FieldAreaID))
+}
+
+// WhereNodeID applies the entql uint64 predicate on the node_id field.
+func (f *MonitorPolicyFilter) WhereNodeID(p entql.Uint64P) {
+	f.Where(p.Field(monitorpolicy.FieldNodeID))
+}
+
+// WhereNodeIPID applies the entql uint64 predicate on the node_ip_id field.
+func (f *MonitorPolicyFilter) WhereNodeIPID(p entql.Uint64P) {
+	f.Where(p.Field(monitorpolicy.FieldNodeIPID))
+}
+
+// WhereEnabled applies the entql bool predicate on the enabled field.
+func (f *MonitorPolicyFilter) WhereEnabled(p entql.BoolP) {
+	f.Where(p.Field(monitorpolicy.FieldEnabled))
+}
+
+// WhereRevision applies the entql uint64 predicate on the revision field.
+func (f *MonitorPolicyFilter) WhereRevision(p entql.Uint64P) {
+	f.Where(p.Field(monitorpolicy.FieldRevision))
+}
+
+// WhereProtocol applies the entql string predicate on the protocol field.
+func (f *MonitorPolicyFilter) WhereProtocol(p entql.StringP) {
+	f.Where(p.Field(monitorpolicy.FieldProtocol))
+}
+
+// WherePort applies the entql uint32 predicate on the port field.
+func (f *MonitorPolicyFilter) WherePort(p entql.Uint32P) {
+	f.Where(p.Field(monitorpolicy.FieldPort))
+}
+
+// WherePath applies the entql string predicate on the path field.
+func (f *MonitorPolicyFilter) WherePath(p entql.StringP) {
+	f.Where(p.Field(monitorpolicy.FieldPath))
+}
+
+// WhereHost applies the entql string predicate on the host field.
+func (f *MonitorPolicyFilter) WhereHost(p entql.StringP) {
+	f.Where(p.Field(monitorpolicy.FieldHost))
+}
+
+// WhereExpectedStatus applies the entql uint32 predicate on the expected_status field.
+func (f *MonitorPolicyFilter) WhereExpectedStatus(p entql.Uint32P) {
+	f.Where(p.Field(monitorpolicy.FieldExpectedStatus))
+}
+
+// WhereTimeoutMs applies the entql uint32 predicate on the timeout_ms field.
+func (f *MonitorPolicyFilter) WhereTimeoutMs(p entql.Uint32P) {
+	f.Where(p.Field(monitorpolicy.FieldTimeoutMs))
+}
+
+// WhereIntervalSeconds applies the entql uint32 predicate on the interval_seconds field.
+func (f *MonitorPolicyFilter) WhereIntervalSeconds(p entql.Uint32P) {
+	f.Where(p.Field(monitorpolicy.FieldIntervalSeconds))
+}
+
+// WhereConsecutiveThreshold applies the entql uint32 predicate on the consecutive_threshold field.
+func (f *MonitorPolicyFilter) WhereConsecutiveThreshold(p entql.Uint32P) {
+	f.Where(p.Field(monitorpolicy.FieldConsecutiveThreshold))
+}
+
+// WhereAction applies the entql string predicate on the action field.
+func (f *MonitorPolicyFilter) WhereAction(p entql.StringP) {
+	f.Where(p.Field(monitorpolicy.FieldAction))
+}
+
+// WhereGroupIds applies the entql json.RawMessage predicate on the group_ids field.
+func (f *MonitorPolicyFilter) WhereGroupIds(p entql.BytesP) {
+	f.Where(p.Field(monitorpolicy.FieldGroupIds))
+}
+
+// WhereDeletedAt applies the entql time.Time predicate on the deleted_at field.
+func (f *MonitorPolicyFilter) WhereDeletedAt(p entql.TimeP) {
+	f.Where(p.Field(monitorpolicy.FieldDeletedAt))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *MonitorResultQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the MonitorResultQuery builder.
+func (_q *MonitorResultQuery) Filter() *MonitorResultFilter {
+	return &MonitorResultFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *MonitorResultMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the MonitorResultMutation builder.
+func (m *MonitorResultMutation) Filter() *MonitorResultFilter {
+	return &MonitorResultFilter{config: m.config, predicateAdder: m}
+}
+
+// MonitorResultFilter provides a generic filtering capability at runtime for MonitorResultQuery.
+type MonitorResultFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *MonitorResultFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[46].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *MonitorResultFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(monitorresult.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *MonitorResultFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(monitorresult.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *MonitorResultFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(monitorresult.FieldUpdatedAt))
+}
+
+// WhereRoundID applies the entql uint64 predicate on the round_id field.
+func (f *MonitorResultFilter) WhereRoundID(p entql.Uint64P) {
+	f.Where(p.Field(monitorresult.FieldRoundID))
+}
+
+// WhereTargetID applies the entql uint64 predicate on the target_id field.
+func (f *MonitorResultFilter) WhereTargetID(p entql.Uint64P) {
+	f.Where(p.Field(monitorresult.FieldTargetID))
+}
+
+// WherePointID applies the entql uint64 predicate on the point_id field.
+func (f *MonitorResultFilter) WherePointID(p entql.Uint64P) {
+	f.Where(p.Field(monitorresult.FieldPointID))
+}
+
+// WhereSha256 applies the entql string predicate on the sha256 field.
+func (f *MonitorResultFilter) WhereSha256(p entql.StringP) {
+	f.Where(p.Field(monitorresult.FieldSha256))
+}
+
+// WhereResultJSON applies the entql json.RawMessage predicate on the result_json field.
+func (f *MonitorResultFilter) WhereResultJSON(p entql.BytesP) {
+	f.Where(p.Field(monitorresult.FieldResultJSON))
+}
+
+// WhereReceivedAt applies the entql time.Time predicate on the received_at field.
+func (f *MonitorResultFilter) WhereReceivedAt(p entql.TimeP) {
+	f.Where(p.Field(monitorresult.FieldReceivedAt))
+}
+
+// WhereReceipt applies the entql string predicate on the receipt field.
+func (f *MonitorResultFilter) WhereReceipt(p entql.StringP) {
+	f.Where(p.Field(monitorresult.FieldReceipt))
+}
+
+// WhereEsIndex applies the entql string predicate on the es_index field.
+func (f *MonitorResultFilter) WhereEsIndex(p entql.StringP) {
+	f.Where(p.Field(monitorresult.FieldEsIndex))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *MonitorRoundQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the MonitorRoundQuery builder.
+func (_q *MonitorRoundQuery) Filter() *MonitorRoundFilter {
+	return &MonitorRoundFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *MonitorRoundMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the MonitorRoundMutation builder.
+func (m *MonitorRoundMutation) Filter() *MonitorRoundFilter {
+	return &MonitorRoundFilter{config: m.config, predicateAdder: m}
+}
+
+// MonitorRoundFilter provides a generic filtering capability at runtime for MonitorRoundQuery.
+type MonitorRoundFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *MonitorRoundFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[47].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *MonitorRoundFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(monitorround.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *MonitorRoundFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(monitorround.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *MonitorRoundFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(monitorround.FieldUpdatedAt))
+}
+
+// WhereTargetID applies the entql uint64 predicate on the target_id field.
+func (f *MonitorRoundFilter) WhereTargetID(p entql.Uint64P) {
+	f.Where(p.Field(monitorround.FieldTargetID))
+}
+
+// WhereTargetVersion applies the entql uint64 predicate on the target_version field.
+func (f *MonitorRoundFilter) WhereTargetVersion(p entql.Uint64P) {
+	f.Where(p.Field(monitorround.FieldTargetVersion))
+}
+
+// WherePolicyVersion applies the entql uint64 predicate on the policy_version field.
+func (f *MonitorRoundFilter) WherePolicyVersion(p entql.Uint64P) {
+	f.Where(p.Field(monitorround.FieldPolicyVersion))
+}
+
+// WhereAssignmentVersion applies the entql uint64 predicate on the assignment_version field.
+func (f *MonitorRoundFilter) WhereAssignmentVersion(p entql.Uint64P) {
+	f.Where(p.Field(monitorround.FieldAssignmentVersion))
+}
+
+// WhereSlotStart applies the entql time.Time predicate on the slot_start field.
+func (f *MonitorRoundFilter) WhereSlotStart(p entql.TimeP) {
+	f.Where(p.Field(monitorround.FieldSlotStart))
+}
+
+// WhereDeadline applies the entql time.Time predicate on the deadline field.
+func (f *MonitorRoundFilter) WhereDeadline(p entql.TimeP) {
+	f.Where(p.Field(monitorround.FieldDeadline))
+}
+
+// WhereSnapshotJSON applies the entql json.RawMessage predicate on the snapshot_json field.
+func (f *MonitorRoundFilter) WhereSnapshotJSON(p entql.BytesP) {
+	f.Where(p.Field(monitorround.FieldSnapshotJSON))
+}
+
+// WhereSettledAt applies the entql time.Time predicate on the settled_at field.
+func (f *MonitorRoundFilter) WhereSettledAt(p entql.TimeP) {
+	f.Where(p.Field(monitorround.FieldSettledAt))
+}
+
+// WhereStatus applies the entql string predicate on the status field.
+func (f *MonitorRoundFilter) WhereStatus(p entql.StringP) {
+	f.Where(p.Field(monitorround.FieldStatus))
+}
+
+// WhereEvidenceJSON applies the entql json.RawMessage predicate on the evidence_json field.
+func (f *MonitorRoundFilter) WhereEvidenceJSON(p entql.BytesP) {
+	f.Where(p.Field(monitorround.FieldEvidenceJSON))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *MonitorSettingQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the MonitorSettingQuery builder.
+func (_q *MonitorSettingQuery) Filter() *MonitorSettingFilter {
+	return &MonitorSettingFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *MonitorSettingMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the MonitorSettingMutation builder.
+func (m *MonitorSettingMutation) Filter() *MonitorSettingFilter {
+	return &MonitorSettingFilter{config: m.config, predicateAdder: m}
+}
+
+// MonitorSettingFilter provides a generic filtering capability at runtime for MonitorSettingQuery.
+type MonitorSettingFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *MonitorSettingFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[48].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *MonitorSettingFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(monitorsetting.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *MonitorSettingFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(monitorsetting.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *MonitorSettingFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(monitorsetting.FieldUpdatedAt))
+}
+
+// WhereDNSAutoSwitchEnabled applies the entql bool predicate on the dns_auto_switch_enabled field.
+func (f *MonitorSettingFilter) WhereDNSAutoSwitchEnabled(p entql.BoolP) {
+	f.Where(p.Field(monitorsetting.FieldDNSAutoSwitchEnabled))
+}
+
+// WhereRevision applies the entql uint64 predicate on the revision field.
+func (f *MonitorSettingFilter) WhereRevision(p entql.Uint64P) {
+	f.Where(p.Field(monitorsetting.FieldRevision))
+}
+
+// WhereConfigurationVersion applies the entql uint64 predicate on the configuration_version field.
+func (f *MonitorSettingFilter) WhereConfigurationVersion(p entql.Uint64P) {
+	f.Where(p.Field(monitorsetting.FieldConfigurationVersion))
+}
+
+// WhereEnabledAt applies the entql time.Time predicate on the enabled_at field.
+func (f *MonitorSettingFilter) WhereEnabledAt(p entql.TimeP) {
+	f.Where(p.Field(monitorsetting.FieldEnabledAt))
+}
+
+// WhereNotificationsJSON applies the entql json.RawMessage predicate on the notifications_json field.
+func (f *MonitorSettingFilter) WhereNotificationsJSON(p entql.BytesP) {
+	f.Where(p.Field(monitorsetting.FieldNotificationsJSON))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *MonitorSwitchLogQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the MonitorSwitchLogQuery builder.
+func (_q *MonitorSwitchLogQuery) Filter() *MonitorSwitchLogFilter {
+	return &MonitorSwitchLogFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *MonitorSwitchLogMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the MonitorSwitchLogMutation builder.
+func (m *MonitorSwitchLogMutation) Filter() *MonitorSwitchLogFilter {
+	return &MonitorSwitchLogFilter{config: m.config, predicateAdder: m}
+}
+
+// MonitorSwitchLogFilter provides a generic filtering capability at runtime for MonitorSwitchLogQuery.
+type MonitorSwitchLogFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *MonitorSwitchLogFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[49].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *MonitorSwitchLogFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(monitorswitchlog.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *MonitorSwitchLogFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(monitorswitchlog.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *MonitorSwitchLogFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(monitorswitchlog.FieldUpdatedAt))
+}
+
+// WhereTargetID applies the entql uint64 predicate on the target_id field.
+func (f *MonitorSwitchLogFilter) WhereTargetID(p entql.Uint64P) {
+	f.Where(p.Field(monitorswitchlog.FieldTargetID))
+}
+
+// WhereNodeID applies the entql uint64 predicate on the node_id field.
+func (f *MonitorSwitchLogFilter) WhereNodeID(p entql.Uint64P) {
+	f.Where(p.Field(monitorswitchlog.FieldNodeID))
+}
+
+// WhereNodeIPID applies the entql uint64 predicate on the node_ip_id field.
+func (f *MonitorSwitchLogFilter) WhereNodeIPID(p entql.Uint64P) {
+	f.Where(p.Field(monitorswitchlog.FieldNodeIPID))
+}
+
+// WhereIP applies the entql string predicate on the ip field.
+func (f *MonitorSwitchLogFilter) WhereIP(p entql.StringP) {
+	f.Where(p.Field(monitorswitchlog.FieldIP))
+}
+
+// WhereEvent applies the entql string predicate on the event field.
+func (f *MonitorSwitchLogFilter) WhereEvent(p entql.StringP) {
+	f.Where(p.Field(monitorswitchlog.FieldEvent))
+}
+
+// WherePauseReasons applies the entql json.RawMessage predicate on the pause_reasons field.
+func (f *MonitorSwitchLogFilter) WherePauseReasons(p entql.BytesP) {
+	f.Where(p.Field(monitorswitchlog.FieldPauseReasons))
+}
+
+// WhereDesiredPaused applies the entql bool predicate on the desired_paused field.
+func (f *MonitorSwitchLogFilter) WhereDesiredPaused(p entql.BoolP) {
+	f.Where(p.Field(monitorswitchlog.FieldDesiredPaused))
+}
+
+// WhereDNSStatus applies the entql string predicate on the dns_status field.
+func (f *MonitorSwitchLogFilter) WhereDNSStatus(p entql.StringP) {
+	f.Where(p.Field(monitorswitchlog.FieldDNSStatus))
+}
+
+// WhereErrorCode applies the entql string predicate on the error_code field.
+func (f *MonitorSwitchLogFilter) WhereErrorCode(p entql.StringP) {
+	f.Where(p.Field(monitorswitchlog.FieldErrorCode))
+}
+
+// WhereLineGroupIds applies the entql json.RawMessage predicate on the line_group_ids field.
+func (f *MonitorSwitchLogFilter) WhereLineGroupIds(p entql.BytesP) {
+	f.Where(p.Field(monitorswitchlog.FieldLineGroupIds))
+}
+
+// WhereDNSTaskIds applies the entql json.RawMessage predicate on the dns_task_ids field.
+func (f *MonitorSwitchLogFilter) WhereDNSTaskIds(p entql.BytesP) {
+	f.Where(p.Field(monitorswitchlog.FieldDNSTaskIds))
+}
+
+// WhereConfigurationVersion applies the entql uint64 predicate on the configuration_version field.
+func (f *MonitorSwitchLogFilter) WhereConfigurationVersion(p entql.Uint64P) {
+	f.Where(p.Field(monitorswitchlog.FieldConfigurationVersion))
+}
+
+// WhereTargetRevision applies the entql uint64 predicate on the target_revision field.
+func (f *MonitorSwitchLogFilter) WhereTargetRevision(p entql.Uint64P) {
+	f.Where(p.Field(monitorswitchlog.FieldTargetRevision))
+}
+
+// WhereOutboxID applies the entql uint64 predicate on the outbox_id field.
+func (f *MonitorSwitchLogFilter) WhereOutboxID(p entql.Uint64P) {
+	f.Where(p.Field(monitorswitchlog.FieldOutboxID))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *MonitorTargetQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the MonitorTargetQuery builder.
+func (_q *MonitorTargetQuery) Filter() *MonitorTargetFilter {
+	return &MonitorTargetFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *MonitorTargetMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the MonitorTargetMutation builder.
+func (m *MonitorTargetMutation) Filter() *MonitorTargetFilter {
+	return &MonitorTargetFilter{config: m.config, predicateAdder: m}
+}
+
+// MonitorTargetFilter provides a generic filtering capability at runtime for MonitorTargetQuery.
+type MonitorTargetFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *MonitorTargetFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[50].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *MonitorTargetFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(monitortarget.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *MonitorTargetFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(monitortarget.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *MonitorTargetFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(monitortarget.FieldUpdatedAt))
+}
+
+// WhereNodeID applies the entql uint64 predicate on the node_id field.
+func (f *MonitorTargetFilter) WhereNodeID(p entql.Uint64P) {
+	f.Where(p.Field(monitortarget.FieldNodeID))
+}
+
+// WhereNodeIPID applies the entql uint64 predicate on the node_ip_id field.
+func (f *MonitorTargetFilter) WhereNodeIPID(p entql.Uint64P) {
+	f.Where(p.Field(monitortarget.FieldNodeIPID))
+}
+
+// WhereIP applies the entql string predicate on the ip field.
+func (f *MonitorTargetFilter) WhereIP(p entql.StringP) {
+	f.Where(p.Field(monitortarget.FieldIP))
+}
+
+// WherePolicyID applies the entql uint64 predicate on the policy_id field.
+func (f *MonitorTargetFilter) WherePolicyID(p entql.Uint64P) {
+	f.Where(p.Field(monitortarget.FieldPolicyID))
+}
+
+// WherePolicyVersion applies the entql uint64 predicate on the policy_version field.
+func (f *MonitorTargetFilter) WherePolicyVersion(p entql.Uint64P) {
+	f.Where(p.Field(monitortarget.FieldPolicyVersion))
+}
+
+// WhereAssignmentVersion applies the entql uint64 predicate on the assignment_version field.
+func (f *MonitorTargetFilter) WhereAssignmentVersion(p entql.Uint64P) {
+	f.Where(p.Field(monitortarget.FieldAssignmentVersion))
+}
+
+// WhereRevision applies the entql uint64 predicate on the revision field.
+func (f *MonitorTargetFilter) WhereRevision(p entql.Uint64P) {
+	f.Where(p.Field(monitortarget.FieldRevision))
+}
+
+// WhereState applies the entql string predicate on the state field.
+func (f *MonitorTargetFilter) WhereState(p entql.StringP) {
+	f.Where(p.Field(monitortarget.FieldState))
+}
+
+// WhereConsecutiveFailures applies the entql uint32 predicate on the consecutive_failures field.
+func (f *MonitorTargetFilter) WhereConsecutiveFailures(p entql.Uint32P) {
+	f.Where(p.Field(monitortarget.FieldConsecutiveFailures))
+}
+
+// WhereConsecutiveSuccesses applies the entql uint32 predicate on the consecutive_successes field.
+func (f *MonitorTargetFilter) WhereConsecutiveSuccesses(p entql.Uint32P) {
+	f.Where(p.Field(monitortarget.FieldConsecutiveSuccesses))
+}
+
+// WhereAvailabilityPaused applies the entql bool predicate on the availability_paused field.
+func (f *MonitorTargetFilter) WhereAvailabilityPaused(p entql.BoolP) {
+	f.Where(p.Field(monitortarget.FieldAvailabilityPaused))
+}
+
+// WhereBandwidthPaused applies the entql bool predicate on the bandwidth_paused field.
+func (f *MonitorTargetFilter) WhereBandwidthPaused(p entql.BoolP) {
+	f.Where(p.Field(monitortarget.FieldBandwidthPaused))
+}
+
+// WhereAppliedPaused applies the entql bool predicate on the applied_paused field.
+func (f *MonitorTargetFilter) WhereAppliedPaused(p entql.BoolP) {
+	f.Where(p.Field(monitortarget.FieldAppliedPaused))
+}
+
+// WherePending applies the entql bool predicate on the pending field.
+func (f *MonitorTargetFilter) WherePending(p entql.BoolP) {
+	f.Where(p.Field(monitortarget.FieldPending))
+}
+
+// WhereDNSStatus applies the entql string predicate on the dns_status field.
+func (f *MonitorTargetFilter) WhereDNSStatus(p entql.StringP) {
+	f.Where(p.Field(monitortarget.FieldDNSStatus))
+}
+
+// WhereLastError applies the entql string predicate on the last_error field.
+func (f *MonitorTargetFilter) WhereLastError(p entql.StringP) {
+	f.Where(p.Field(monitortarget.FieldLastError))
+}
+
+// WhereLastRoundID applies the entql uint64 predicate on the last_round_id field.
+func (f *MonitorTargetFilter) WhereLastRoundID(p entql.Uint64P) {
+	f.Where(p.Field(monitortarget.FieldLastRoundID))
+}
+
+// WhereJudgedAt applies the entql time.Time predicate on the judged_at field.
+func (f *MonitorTargetFilter) WhereJudgedAt(p entql.TimeP) {
+	f.Where(p.Field(monitortarget.FieldJudgedAt))
+}
+
+// WhereQualifiedAt applies the entql time.Time predicate on the qualified_at field.
+func (f *MonitorTargetFilter) WhereQualifiedAt(p entql.TimeP) {
+	f.Where(p.Field(monitortarget.FieldQualifiedAt))
+}
+
+// WhereWithdrawn applies the entql bool predicate on the withdrawn field.
+func (f *MonitorTargetFilter) WhereWithdrawn(p entql.BoolP) {
+	f.Where(p.Field(monitortarget.FieldWithdrawn))
+}
+
+// WhereBandwidthRevoked applies the entql bool predicate on the bandwidth_revoked field.
+func (f *MonitorTargetFilter) WhereBandwidthRevoked(p entql.BoolP) {
+	f.Where(p.Field(monitortarget.FieldBandwidthRevoked))
+}
+
+// WhereDeletedAt applies the entql time.Time predicate on the deleted_at field.
+func (f *MonitorTargetFilter) WhereDeletedAt(p entql.TimeP) {
+	f.Where(p.Field(monitortarget.FieldDeletedAt))
+}
+
+// addPredicate implements the predicateAdder interface.
 func (_q *NodeQuery) addPredicate(pred func(s *sql.Selector)) {
 	_q.predicates = append(_q.predicates, pred)
 }
@@ -6953,7 +8483,7 @@ type NodeFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *NodeFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[39].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[51].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -7078,7 +8608,7 @@ type NodeAgentFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *NodeAgentFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[40].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[52].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -7218,7 +8748,7 @@ type NodeConfigVersionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *NodeConfigVersionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[41].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[53].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -7323,7 +8853,7 @@ type NodeESKeyFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *NodeESKeyFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[42].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[54].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -7408,7 +8938,7 @@ type NodeIPFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *NodeIPFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[43].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[55].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -7488,7 +9018,7 @@ type NodeLifecycleOperationFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *NodeLifecycleOperationFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[44].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[56].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -7623,7 +9153,7 @@ type NodeTaskFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *NodeTaskFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[45].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[57].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -7703,7 +9233,7 @@ type NotificationChannelFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *NotificationChannelFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[46].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[58].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -7843,7 +9373,7 @@ type NotificationDeliveryFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *NotificationDeliveryFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[47].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[59].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -7968,7 +9498,7 @@ type NotificationRuleFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *NotificationRuleFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[48].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[60].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -8063,7 +9593,7 @@ type NotificationSubscriptionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *NotificationSubscriptionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[49].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[61].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -8148,7 +9678,7 @@ type NotificationTaskFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *NotificationTaskFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[50].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[62].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -8233,7 +9763,7 @@ type OperationAuditLogFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *OperationAuditLogFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[51].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[63].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -8368,7 +9898,7 @@ type OrgUnitFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *OrgUnitFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[52].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[64].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -8606,7 +10136,7 @@ type OutboxFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *OutboxFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[53].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[65].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -8716,7 +10246,7 @@ type PermissionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PermissionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[54].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[66].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -8811,7 +10341,7 @@ type PermissionApiFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PermissionApiFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[55].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[67].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -8891,7 +10421,7 @@ type PermissionAuditLogFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PermissionAuditLogFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[56].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[68].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -9006,7 +10536,7 @@ type PermissionGroupFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PermissionGroupFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[57].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[69].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -9139,7 +10669,7 @@ type PermissionMenuFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PermissionMenuFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[58].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[70].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -9219,7 +10749,7 @@ type PermissionPolicyFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PermissionPolicyFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[59].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[71].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -9324,7 +10854,7 @@ type PlanFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PlanFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[60].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[72].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -9466,7 +10996,7 @@ type PlanModuleFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PlanModuleFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[61].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[73].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -9555,7 +11085,7 @@ type PlanQuotaFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PlanQuotaFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[62].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[74].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -9649,7 +11179,7 @@ type PolicyEvaluationLogFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PolicyEvaluationLogFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[63].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[75].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -9769,7 +11299,7 @@ type PositionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PositionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[64].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[76].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -9924,7 +11454,7 @@ type ResourceLimitFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *ResourceLimitFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[65].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[77].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -9999,7 +11529,7 @@ type RoleFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *RoleFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[66].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[78].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -10119,7 +11649,7 @@ type RoleFieldPermissionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *RoleFieldPermissionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[67].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[79].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -10209,7 +11739,7 @@ type RoleMetadataFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *RoleMetadataFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[68].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[80].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -10329,7 +11859,7 @@ type RoleOrgUnitFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *RoleOrgUnitFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[69].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[81].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -10414,7 +11944,7 @@ type RolePermissionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *RolePermissionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[70].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[82].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -10514,7 +12044,7 @@ type RootDomainFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *RootDomainFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[71].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[83].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -10608,7 +12138,7 @@ type ScopedSettingFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *ScopedSettingFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[72].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[84].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -10688,7 +12218,7 @@ type SecretRotationFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *SecretRotationFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[73].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[85].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -10783,7 +12313,7 @@ type SysConfigFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *SysConfigFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[74].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[86].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -10878,7 +12408,7 @@ type SystemTaskFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *SystemTaskFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[75].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[87].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -11012,7 +12542,7 @@ type TelemetryDocumentFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TelemetryDocumentFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[76].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[88].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -11077,7 +12607,7 @@ type TenantFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TenantFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[77].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[89].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -11231,7 +12761,7 @@ type UpgradeBatchFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UpgradeBatchFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[78].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[90].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -11351,7 +12881,7 @@ type UpgradeTargetFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UpgradeTargetFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[79].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[91].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -11466,7 +12996,7 @@ type UserFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[80].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[92].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -11626,7 +13156,7 @@ type UserCredentialFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserCredentialFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[81].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[93].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -11766,7 +13296,7 @@ type UserGroupFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserGroupFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[82].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[94].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -11836,7 +13366,7 @@ type UserMfaFactorFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserMfaFactorFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[83].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[95].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -11926,7 +13456,7 @@ type UserOrgUnitFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserOrgUnitFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[84].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[96].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -12051,7 +13581,7 @@ type UserPositionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserPositionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[85].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[97].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -12171,7 +13701,7 @@ type UserRoleFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserRoleFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[86].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[98].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})

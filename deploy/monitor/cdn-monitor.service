@@ -1,0 +1,23 @@
+[Unit]
+Description=CDN-Go independent monitor point
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+UMask=0077
+ExecStart=/opt/cdn-go/monitor/bin/cdn-monitor run --config /opt/cdn-go/monitor/conf/monitor.yaml
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+CapabilityBoundingSet=CAP_NET_RAW
+AmbientCapabilities=CAP_NET_RAW
+ProtectSystem=strict
+ReadWritePaths=/opt/cdn-go/monitor/state
+ProtectHome=true
+PrivateTmp=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

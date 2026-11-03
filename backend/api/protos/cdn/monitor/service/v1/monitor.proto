@@ -1,0 +1,102 @@
+syntax = "proto3";
+package cdn.monitor.service.v1;
+
+import "google/api/httpbody.proto";
+import "google/protobuf/timestamp.proto";
+import "redact/v1/redact.proto";
+
+// Independent machine identities; these messages never accept a portal identity.
+service MonitorControlService {
+  rpc Register(RegisterRequest) returns (RegisterResponse) {}
+  rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse) {}
+  rpc Targets(TargetsRequest) returns (TargetsResponse) {}
+  rpc Results(ResultsRequest) returns (ResultsResponse) {}
+  rpc Installation(InstallationRequest) returns (InstallationResponse) {}
+  rpc Artifact(ArtifactRequest) returns (google.api.HttpBody) {}
+}
+message RuntimeParameters {
+  uint32 heartbeat_interval_seconds = 1 [json_name = "heartbeat_interval_seconds"];
+  uint32 poll_interval_seconds = 2 [json_name = "poll_interval_seconds"];
+  uint32 request_timeout_ms = 3 [json_name = "request_timeout_ms"];
+  uint32 concurrency = 4;
+}
+message RegisterRequest {
+  string install_token = 1 [(redact.value).string = "", json_name = "install_token"];
+  string installation_id = 2 [json_name = "installation_id"];
+  string registration_request_id = 3 [json_name = "registration_request_id"];
+  bytes credential = 4 [(redact.value).bytes = ""];
+  string hostname = 5;
+  string os = 6;
+  string arch = 7;
+  string monitor_version = 8 [json_name = "monitor_version"];
+  repeated string capabilities = 9;
+}
+message RegisterResponse {
+  uint64 point_id = 1 [json_name = "point_id"];
+  RuntimeParameters runtime = 2;
+  google.protobuf.Timestamp server_time = 3 [json_name = "server_time"];
+}
+message HeartbeatRequest {
+  string monitor_version = 1 [json_name = "monitor_version"];
+  repeated string capabilities = 2;
+}
+message HeartbeatResponse {
+  google.protobuf.Timestamp server_time = 1 [json_name = "server_time"];
+  RuntimeParameters runtime = 2;
+}
+message TargetsRequest {}
+message Assignment {
+  uint64 target_id = 1 [json_name = "target_id"];
+  uint64 round_id = 2 [json_name = "round_id"];
+  uint64 target_version = 3 [json_name = "target_version"];
+  uint64 policy_version = 4 [json_name = "policy_version"];
+  uint64 assignment_version = 5 [json_name = "assignment_version"];
+  string ip = 6;
+  string protocol = 7;
+  uint32 port = 8;
+  string path = 9;
+  string host = 10;
+  uint32 expected_status = 11 [json_name = "expected_status"];
+  uint32 timeout_ms = 12 [json_name = "timeout_ms"];
+  google.protobuf.Timestamp deadline = 13;
+}
+message TargetsResponse {
+  repeated Assignment assignments = 1;
+  google.protobuf.Timestamp server_time = 2 [json_name = "server_time"];
+}
+message ProbeResult {
+  uint64 target_id = 1 [json_name = "target_id"];
+  uint64 round_id = 2 [json_name = "round_id"];
+  uint64 target_version = 3 [json_name = "target_version"];
+  uint64 policy_version = 4 [json_name = "policy_version"];
+  uint64 assignment_version = 5 [json_name = "assignment_version"];
+  bool success = 6;
+  uint64 latency_ms = 7 [json_name = "latency_ms"];
+  google.protobuf.Timestamp checked_at = 8 [json_name = "checked_at"];
+  // Stable non-sensitive codes only; never persist remote bodies, credentials or URLs.
+  string error_code = 9 [json_name = "error_code"];
+}
+message ResultsRequest { repeated ProbeResult results = 1; }
+message ResultReceipt {
+  uint64 target_id = 1 [json_name = "target_id"];
+  uint64 round_id = 2 [json_name = "round_id"];
+  // ACCEPTED / DUPLICATE / LATE / INVALIDATED. Conflicting duplicates reject the batch.
+  string status = 3;
+}
+message ResultsResponse {
+  // Deterministic binary ResultsRequest SHA-256, returned only after the PG commit.
+  string sha256 = 1;
+  repeated ResultReceipt receipts = 2;
+}
+message InstallationRequest {}
+message InstallationResponse {
+  string version = 1;
+  string manifest_sha256 = 2 [json_name = "manifest_sha256"];
+  string name = 3;
+  string sha256 = 4;
+  uint64 size = 5;
+  bytes manifest = 6;
+  string signature = 7;
+  RuntimeParameters runtime = 8;
+}
+message ArtifactRequest { string name = 1; }

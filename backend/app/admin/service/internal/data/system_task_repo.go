@@ -4,6 +4,7 @@ import (
 	pb "cdn-go/api/gen/go/cdn/service/v1"
 	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/monitordnsfence"
 	"cdn-go/app/admin/service/internal/data/ent/nodeagent"
 	"cdn-go/app/admin/service/internal/data/ent/nodetask"
 	"cdn-go/app/admin/service/internal/data/ent/outbox"
@@ -116,6 +117,19 @@ func (r *SystemRepo) claimTask(ctx context.Context, now time.Time, kinds []strin
 			meta, e := tx.SystemTask.Get(ctx, row.ID)
 			if e != nil {
 				return e
+			}
+			monitorWait, e := r.monitorTaskWaitReason(ctx, tx.Client(), row)
+			if e != nil {
+				return e
+			}
+			if monitorWait != "" && meta.CancelRequestedAt == nil {
+				if e = r.waitForLicense(ctx, tx, meta, now); e != nil {
+					return e
+				}
+				if e = tx.Outbox.UpdateOneID(row.ID).SetStatus(outbox.StatusRETRY).ClearLeaseUntil().SetLastError(monitorWait).SetNextAttemptAt(now.Add(5 * time.Second)).AddRevision(1).Exec(ctx); e != nil {
+					return e
+				}
+				continue
 			}
 			writable, recovery, e := r.taskWritable(ctx, tx.Client(), row)
 			if e != nil {
@@ -254,7 +268,27 @@ func (r *SystemRepo) finishTaskTx(ctx context.Context, tx *ent.Tx, job *biz.Task
 		return finishTaskState(ctx, tx, row, now, "CANCELLED", cancelReason)
 	}
 	var deferred *biz.TaskDeferred
-	if (row.Type == biz.NodeLifecycleTask || row.Type == biz.NodeUpgradeTask || row.Type == biz.DNSRecordTaskType) && errors.As(runErr, &deferred) {
+	if (row.Type == biz.NodeLifecycleTask || row.Type == biz.NodeUpgradeTask || row.Type == biz.DNSRecordTaskType || row.Type == biz.MonitorConvergeTask) && errors.As(runErr, &deferred) {
+		// U-063: only registered monitor work may suspend its failure window at the evidence/gate fence.
+		if (row.Type == biz.DNSRecordTaskType || row.Type == biz.MonitorConvergeTask) && (deferred.Reason == "MONITOR_SWITCH_DISABLED" || deferred.Reason == "MONITOR_EVIDENCE_WAIT") {
+			owned := row.Type == biz.MonitorConvergeTask
+			if !owned {
+				owned, err = tx.MonitorDNSFence.Query().Where(monitordnsfence.OutboxIDEQ(row.ID)).Exist(ctx)
+				if err != nil {
+					return err
+				}
+			}
+			if owned {
+				if err = r.waitForLicense(ctx, tx, meta, now); err != nil {
+					return err
+				}
+				attempts := row.Attempts
+				if attempts > 0 {
+					attempts--
+				}
+				return tx.Outbox.UpdateOneID(row.ID).SetAttempts(attempts).SetStatus(outbox.StatusRETRY).ClearLeaseUntil().SetLastError(deferred.Reason).SetNextAttemptAt(now.Add(5 * time.Second)).AddRevision(1).Exec(ctx)
+			}
+		}
 		// U-021 dependency waits do not create failures or reset a prior real failure deadline.
 		if row.FirstFailedAt != nil && taskRetryExpired(now, row.FirstFailedAt, meta) {
 			return r.failTaskTx(ctx, tx, row, meta, now)
@@ -301,8 +335,11 @@ func (r *SystemRepo) finishTaskTx(ctx context.Context, tx *ent.Tx, job *biz.Task
 	if row.Type == biz.NodeLifecycleTask {
 		reason = "NODE_LIFECYCLE_FAILED"
 	}
-	if row.Type == biz.TelemetryTask {
+	if row.Type == biz.TelemetryTask || row.Type == biz.MonitorProjectionTask {
 		reason = "ES_PROJECTION_FAILED"
+	}
+	if row.Type == biz.MonitorConvergeTask {
+		reason = "MONITOR_CONVERGE_FAILED"
 	}
 	if row.Type == biz.ESFirewallTask {
 		reason = "ES_FIREWALL_SYNC_FAILED"
@@ -333,8 +370,11 @@ func (r *SystemRepo) failTaskTx(ctx context.Context, tx *ent.Tx, row *ent.Outbox
 	if row.Type == biz.NodeLifecycleTask {
 		reason = "NODE_LIFECYCLE_RETRY_DEADLINE"
 	}
-	if row.Type == biz.TelemetryTask {
+	if row.Type == biz.TelemetryTask || row.Type == biz.MonitorProjectionTask {
 		reason = "ES_PROJECTION_RETRY_DEADLINE"
+	}
+	if row.Type == biz.MonitorConvergeTask {
+		reason = "MONITOR_CONVERGE_RETRY_DEADLINE"
 	}
 	if row.Type == biz.ESFirewallTask {
 		reason = "ES_FIREWALL_RETRY_DEADLINE"

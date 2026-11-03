@@ -4234,6 +4234,766 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/admin/v1/monitor-bandwidth/{nodeId}:
+        get:
+            tags:
+                - MonitorBandwidthService
+            operationId: MonitorBandwidthService_Get
+            parameters:
+                - name: nodeId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MonitorBandwidth'
+        put:
+            tags:
+                - MonitorBandwidthService
+            operationId: MonitorBandwidthService_Update
+            parameters:
+                - name: nodeId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateMonitorBandwidthRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MonitorBandwidth'
+    /api/admin/v1/monitor-groups:
+        get:
+            tags:
+                - MonitorGroupService
+            operationId: MonitorGroupService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListMonitorGroupsResponse'
+        post:
+            tags:
+                - MonitorGroupService
+            operationId: MonitorGroupService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateMonitorGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MonitorGroup'
+    /api/admin/v1/monitor-groups/{id}:
+        get:
+            tags:
+                - MonitorGroupService
+            operationId: MonitorGroupService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MonitorGroup'
+        put:
+            tags:
+                - MonitorGroupService
+            operationId: MonitorGroupService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateMonitorGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MonitorGroup'
+        delete:
+            tags:
+                - MonitorGroupService
+            operationId: MonitorGroupService_Delete
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: revision
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/admin/v1/monitor-points:
+        get:
+            tags:
+                - MonitorPointService
+            operationId: MonitorPointService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListMonitorPointsResponse'
+        post:
+            tags:
+                - MonitorPointService
+            operationId: MonitorPointService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateMonitorPointRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MonitorPoint'
+    /api/admin/v1/monitor-points/{id}:
+        get:
+            tags:
+                - MonitorPointService
+            operationId: MonitorPointService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MonitorPoint'
+        put:
+            tags:
+                - MonitorPointService
+            operationId: MonitorPointService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateMonitorPointRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MonitorPoint'
+        delete:
+            tags:
+                - MonitorPointService
+            operationId: MonitorPointService_Delete
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: revision
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/admin/v1/monitor-points/{id}/installation:
+        get:
+            tags:
+                - MonitorPointService
+            operationId: MonitorPointService_PreviewInstallation
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MonitorInstallation'
+        post:
+            tags:
+                - MonitorPointService
+            operationId: MonitorPointService_Installation
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/IssueMonitorInstallationRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MonitorInstallation'
+    /api/admin/v1/monitor-policies:
+        get:
+            tags:
+                - MonitorPolicyService
+            operationId: MonitorPolicyService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListMonitorPoliciesResponse'
+        post:
+            tags:
+                - MonitorPolicyService
+            operationId: MonitorPolicyService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateMonitorPolicyRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MonitorPolicy'
+    /api/admin/v1/monitor-policies/{id}:
+        get:
+            tags:
+                - MonitorPolicyService
+            operationId: MonitorPolicyService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MonitorPolicy'
+        put:
+            tags:
+                - MonitorPolicyService
+            operationId: MonitorPolicyService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateMonitorPolicyRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MonitorPolicy'
+        delete:
+            tags:
+                - MonitorPolicyService
+            operationId: MonitorPolicyService_Delete
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: revision
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/admin/v1/monitor-settings:
+        get:
+            tags:
+                - MonitorSettingsService
+            operationId: MonitorSettingsService_Get
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MonitorSettings'
+        put:
+            tags:
+                - MonitorSettingsService
+            operationId: MonitorSettingsService_Update
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateMonitorSettingsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MonitorSettings'
+    /api/admin/v1/monitor-switch-logs:
+        get:
+            tags:
+                - MonitorSwitchLogService
+            operationId: MonitorSwitchLogService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListMonitorSwitchLogsResponse'
+    /api/admin/v1/monitor-switch-logs/{id}:
+        get:
+            tags:
+                - MonitorSwitchLogService
+            operationId: MonitorSwitchLogService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MonitorSwitchLog'
+    /api/admin/v1/monitor-targets:
+        get:
+            tags:
+                - MonitorTargetService
+            operationId: MonitorTargetService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListMonitorTargetsResponse'
+    /api/admin/v1/monitor-targets/{id}:
+        get:
+            tags:
+                - MonitorTargetService
+            operationId: MonitorTargetService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MonitorTarget'
     /api/admin/v1/node-monitor:
         get:
             tags:
@@ -9837,6 +10597,21 @@ components:
                 data:
                     $ref: '#/components/schemas/Menu'
             description: 创建菜单 - 请求
+        CreateMonitorGroupRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/MonitorGroup'
+        CreateMonitorPointRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/MonitorPoint'
+        CreateMonitorPolicyRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/MonitorPolicy'
         CreateNodeUpgradeRequest:
             type: object
             properties:
@@ -11178,6 +11953,18 @@ components:
                     description: M3-10 delivers the executable installer; this response only contains parameters.
                 reason:
                     type: string
+        IssueMonitorInstallationRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: string
+                version:
+                    type: string
+                validForSeconds:
+                    type: integer
+                    format: uint32
         IssueTokenRequest:
             type: object
             properties:
@@ -11664,6 +12451,51 @@ components:
                 total:
                     type: string
             description: 查询菜单列表 - 回应
+        ListMonitorGroupsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MonitorGroup'
+                total:
+                    type: string
+        ListMonitorPointsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MonitorPoint'
+                total:
+                    type: string
+        ListMonitorPoliciesResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MonitorPolicy'
+                total:
+                    type: string
+        ListMonitorSwitchLogsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MonitorSwitchLog'
+                total:
+                    type: string
+        ListMonitorTargetsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MonitorTarget'
+                total:
+                    type: string
         ListNodeMonitorResponse:
             type: object
             properties:
@@ -12579,6 +13411,345 @@ components:
                 meta:
                     $ref: '#/components/schemas/MenuMeta'
             description: 路由项
+        MonitorBandwidth:
+            type: object
+            properties:
+                nodeId:
+                    type: string
+                consecutiveThreshold:
+                    type: integer
+                    format: uint32
+                revision:
+                    type: string
+                limitBps:
+                    type: string
+                consecutiveExceeded:
+                    type: integer
+                    format: uint32
+                consecutiveRecovered:
+                    type: integer
+                    format: uint32
+                paused:
+                    type: boolean
+                state:
+                    type: string
+                sampledTxBps:
+                    type: number
+                    format: double
+                sampledAt:
+                    type: string
+                    format: date-time
+        MonitorGroup:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                minimumValidPoints:
+                    type: integer
+                    format: uint32
+                failureRatio:
+                    type: number
+                    format: double
+                revision:
+                    type: string
+                validPoints:
+                    type: integer
+                    format: uint32
+                pointCount:
+                    type: integer
+                    format: uint32
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        MonitorGroupEvidence:
+            type: object
+            properties:
+                groupId:
+                    type: string
+                name:
+                    type: string
+                minimumValidPoints:
+                    type: integer
+                    format: uint32
+                validPoints:
+                    type: integer
+                    format: uint32
+                receivedResults:
+                    type: integer
+                    format: uint32
+                failedResults:
+                    type: integer
+                    format: uint32
+                failureRatio:
+                    type: number
+                    format: double
+        MonitorInstallation:
+            type: object
+            properties:
+                point:
+                    $ref: '#/components/schemas/MonitorPoint'
+                installToken:
+                    type: string
+                expiresAt:
+                    type: string
+                    format: date-time
+                ready:
+                    type: boolean
+                blockedReasons:
+                    type: array
+                    items:
+                        type: string
+                command:
+                    type: string
+                version:
+                    type: string
+                communicationUrl:
+                    type: string
+                caSha256:
+                    type: string
+                availableVersions:
+                    type: array
+                    items:
+                        type: string
+        MonitorNotificationRule:
+            type: object
+            properties:
+                event:
+                    type: string
+                adminIds:
+                    type: array
+                    items:
+                        type: string
+                email:
+                    type: boolean
+                sms:
+                    type: boolean
+                subject:
+                    type: string
+                content:
+                    type: string
+                smsTemplateId:
+                    type: string
+        MonitorPoint:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                regionLabel:
+                    type: string
+                enabled:
+                    type: boolean
+                groupIds:
+                    type: array
+                    items:
+                        type: string
+                heartbeatIntervalSeconds:
+                    type: integer
+                    format: uint32
+                pollIntervalSeconds:
+                    type: integer
+                    format: uint32
+                requestTimeoutMs:
+                    type: integer
+                    format: uint32
+                concurrency:
+                    type: integer
+                    format: uint32
+                revision:
+                    type: string
+                registered:
+                    type: boolean
+                valid:
+                    type: boolean
+                monitorVersion:
+                    type: string
+                hostname:
+                    type: string
+                os:
+                    type: string
+                arch:
+                    type: string
+                capabilities:
+                    type: array
+                    items:
+                        type: string
+                lastHeartbeatAt:
+                    type: string
+                    format: date-time
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        MonitorPolicy:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                scope:
+                    type: string
+                    description: GLOBAL / AREA / NODE / IP. IP nodeIpId=0 is the main IP.
+                areaId:
+                    type: string
+                nodeId:
+                    type: string
+                nodeIpId:
+                    type: string
+                enabled:
+                    type: boolean
+                protocol:
+                    type: string
+                port:
+                    type: integer
+                    format: uint32
+                path:
+                    type: string
+                host:
+                    type: string
+                expectedStatus:
+                    type: integer
+                    format: uint32
+                timeoutMs:
+                    type: integer
+                    format: uint32
+                intervalSeconds:
+                    type: integer
+                    format: uint32
+                consecutiveThreshold:
+                    type: integer
+                    format: uint32
+                action:
+                    type: string
+                groupIds:
+                    type: array
+                    items:
+                        type: string
+                revision:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        MonitorSettings:
+            type: object
+            properties:
+                dnsAutoSwitchEnabled:
+                    type: boolean
+                notifications:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MonitorNotificationRule'
+                revision:
+                    type: string
+                enabledAt:
+                    type: string
+                    format: date-time
+        MonitorSwitchLog:
+            type: object
+            properties:
+                id:
+                    type: string
+                targetId:
+                    type: string
+                nodeId:
+                    type: string
+                nodeIpId:
+                    type: string
+                ip:
+                    type: string
+                event:
+                    type: string
+                pauseReasons:
+                    type: array
+                    items:
+                        type: string
+                desiredPaused:
+                    type: boolean
+                dnsStatus:
+                    type: string
+                errorCode:
+                    type: string
+                lineGroupIds:
+                    type: array
+                    items:
+                        type: string
+                dnsTaskIds:
+                    type: array
+                    items:
+                        type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        MonitorTarget:
+            type: object
+            properties:
+                id:
+                    type: string
+                nodeId:
+                    type: string
+                nodeIpId:
+                    type: string
+                ip:
+                    type: string
+                policyId:
+                    type: string
+                state:
+                    type: string
+                consecutiveFailures:
+                    type: integer
+                    format: uint32
+                consecutiveSuccesses:
+                    type: integer
+                    format: uint32
+                pauseReasons:
+                    type: array
+                    items:
+                        type: string
+                desiredPaused:
+                    type: boolean
+                appliedPaused:
+                    type: boolean
+                pending:
+                    type: boolean
+                dnsStatus:
+                    type: string
+                lastError:
+                    type: string
+                revision:
+                    type: string
+                policyVersion:
+                    type: string
+                assignmentVersion:
+                    type: string
+                roundId:
+                    type: string
+                deadline:
+                    type: string
+                    format: date-time
+                judgedAt:
+                    type: string
+                    format: date-time
+                groups:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MonitorGroupEvidence'
+                nodeName:
+                    type: string
         Node:
             type: object
             properties:
@@ -14969,6 +16140,64 @@ components:
                     type: boolean
                     description: 如果设置为true的时候，资源不存在则会新增(插入)，并且在这种情况下`updateMask`字段将会被忽略。
             description: 更新菜单 - 请求
+        UpdateMonitorBandwidthRequest:
+            type: object
+            properties:
+                nodeId:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/MonitorBandwidth'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
+        UpdateMonitorGroupRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/MonitorGroup'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
+        UpdateMonitorPointRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/MonitorPoint'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
+        UpdateMonitorPolicyRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/MonitorPolicy'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
+        UpdateMonitorSettingsRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/MonitorSettings'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
         UpdateNodeIPRequest:
             type: object
             properties:
@@ -15691,6 +16920,13 @@ tags:
          管理侧 RPC（GetMFAStatus/ListEnrolledMethods/StartEnrollMethod/ConfirmEnrollMethod/
          DisableMFA/RevokeMFADevice）需登录态，走正常 auth+authz 中间件，不加 security:{}。
          登录挑战侧 RPC（VerifyMFAChallenge）免鉴权，加 security:{} 并加入 rest_server 白名单。
+    - name: MonitorBandwidthService
+    - name: MonitorGroupService
+    - name: MonitorPointService
+    - name: MonitorPolicyService
+    - name: MonitorSettingsService
+    - name: MonitorSwitchLogService
+    - name: MonitorTargetService
     - name: NodeMonitorService
     - name: NodeService
     - name: NodeUpgradeService

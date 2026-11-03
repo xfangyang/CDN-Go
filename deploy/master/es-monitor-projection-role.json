@@ -1,0 +1,10 @@
+{
+  "cluster": [],
+  "indices": [
+    {
+      "names": [".ds-cdn-monitor-result-*"],
+      "privileges": ["index", "read", "view_index_metadata"],
+      "allow_restricted_indices": false
+    }
+  ]
+}

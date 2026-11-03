@@ -208,6 +208,15 @@ func exactDNSRecord(ctx context.Context, p dnsprovider.Provider, z dnsprovider.Z
 	return &rows[0], nil
 }
 func (r *DNSRepo) prepareDNSWrite(ctx context.Context, c *ent.Client, s *ent.DNSRecordState, p dnsprovider.Provider, z dnsprovider.Zone, want dnsprovider.Record, operation string, jobID uint64) error {
+	if r.MonitorGuard != nil {
+		task, err := c.DNSRecordTask.Query().Where(dnsrecordtask.OutboxIDEQ(jobID)).Only(ctx)
+		if err != nil {
+			return err
+		}
+		if err = r.MonitorGuard(ctx, c, task); err != nil {
+			return err
+		}
+	}
 	if approved, err := r.prepareReconcileWrite(ctx, c, s, p, z, want, jobID); approved || err != nil {
 		return err
 	}
@@ -470,6 +479,9 @@ func (r *DNSRepo) readbackDNS(ctx context.Context, job *biz.TaskJob, t *ent.DNSR
 			return e
 		}
 		if s.ReadbackGeneration == s.DesiredGeneration {
+			if r.MonitorReadback != nil {
+				return r.MonitorReadback(ctx, tx, t)
+			}
 			return nil
 		}
 		if s.IntentGeneration == 0 {
@@ -517,6 +529,9 @@ func (r *DNSRepo) readbackDNS(ctx context.Context, job *biz.TaskJob, t *ent.DNSR
 		}
 		if generation != s.DesiredGeneration {
 			observedError = &biz.TaskDeferred{Reason: "DNS_PRIOR_EFFECT_CONFIRMED", Delay: time.Second}
+		}
+		if generation == s.DesiredGeneration && r.MonitorReadback != nil {
+			return r.MonitorReadback(ctx, tx, t)
 		}
 		return nil
 	})

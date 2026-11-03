@@ -1,0 +1,97 @@
+syntax = "proto3";
+package cdn.admin.service.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "pagination/v1/pagination.proto";
+import "cdn/service/v1/monitor.proto";
+
+service MonitorPointService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListMonitorPointsResponse) {
+    option (google.api.http) = { get: "/api/admin/v1/monitor-points" };
+  }
+  rpc Get(cdn.service.v1.GetMonitorPointRequest) returns (cdn.service.v1.MonitorPoint) {
+    option (google.api.http) = { get: "/api/admin/v1/monitor-points/{id}" };
+  }
+  rpc Create(cdn.service.v1.CreateMonitorPointRequest) returns (cdn.service.v1.MonitorPoint) {
+    option (google.api.http) = { post: "/api/admin/v1/monitor-points" body: "*" };
+  }
+  rpc Update(cdn.service.v1.UpdateMonitorPointRequest) returns (cdn.service.v1.MonitorPoint) {
+    option (google.api.http) = { put: "/api/admin/v1/monitor-points/{id}" body: "*" };
+  }
+  rpc Delete(cdn.service.v1.DeleteMonitorPointRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = { delete: "/api/admin/v1/monitor-points/{id}" };
+  }
+  rpc Installation(cdn.service.v1.IssueMonitorInstallationRequest) returns (cdn.service.v1.MonitorInstallation) {
+    option (google.api.http) = { post: "/api/admin/v1/monitor-points/{id}/installation" body: "*" };
+  }
+  rpc PreviewInstallation(cdn.service.v1.GetMonitorPointRequest) returns (cdn.service.v1.MonitorInstallation) {
+    option (google.api.http) = { get: "/api/admin/v1/monitor-points/{id}/installation" };
+  }
+}
+service MonitorGroupService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListMonitorGroupsResponse) {
+    option (google.api.http) = { get: "/api/admin/v1/monitor-groups" };
+  }
+  rpc Get(cdn.service.v1.GetMonitorGroupRequest) returns (cdn.service.v1.MonitorGroup) {
+    option (google.api.http) = { get: "/api/admin/v1/monitor-groups/{id}" };
+  }
+  rpc Create(cdn.service.v1.CreateMonitorGroupRequest) returns (cdn.service.v1.MonitorGroup) {
+    option (google.api.http) = { post: "/api/admin/v1/monitor-groups" body: "*" };
+  }
+  rpc Update(cdn.service.v1.UpdateMonitorGroupRequest) returns (cdn.service.v1.MonitorGroup) {
+    option (google.api.http) = { put: "/api/admin/v1/monitor-groups/{id}" body: "*" };
+  }
+  rpc Delete(cdn.service.v1.DeleteMonitorGroupRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = { delete: "/api/admin/v1/monitor-groups/{id}" };
+  }
+}
+service MonitorPolicyService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListMonitorPoliciesResponse) {
+    option (google.api.http) = { get: "/api/admin/v1/monitor-policies" };
+  }
+  rpc Get(cdn.service.v1.GetMonitorPolicyRequest) returns (cdn.service.v1.MonitorPolicy) {
+    option (google.api.http) = { get: "/api/admin/v1/monitor-policies/{id}" };
+  }
+  rpc Create(cdn.service.v1.CreateMonitorPolicyRequest) returns (cdn.service.v1.MonitorPolicy) {
+    option (google.api.http) = { post: "/api/admin/v1/monitor-policies" body: "*" };
+  }
+  rpc Update(cdn.service.v1.UpdateMonitorPolicyRequest) returns (cdn.service.v1.MonitorPolicy) {
+    option (google.api.http) = { put: "/api/admin/v1/monitor-policies/{id}" body: "*" };
+  }
+  rpc Delete(cdn.service.v1.DeleteMonitorPolicyRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = { delete: "/api/admin/v1/monitor-policies/{id}" };
+  }
+}
+service MonitorTargetService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListMonitorTargetsResponse) {
+    option (google.api.http) = { get: "/api/admin/v1/monitor-targets" };
+  }
+  rpc Get(cdn.service.v1.GetMonitorTargetRequest) returns (cdn.service.v1.MonitorTarget) {
+    option (google.api.http) = { get: "/api/admin/v1/monitor-targets/{id}" };
+  }
+}
+service MonitorSwitchLogService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListMonitorSwitchLogsResponse) {
+    option (google.api.http) = { get: "/api/admin/v1/monitor-switch-logs" };
+  }
+  rpc Get(cdn.service.v1.GetMonitorSwitchLogRequest) returns (cdn.service.v1.MonitorSwitchLog) {
+    option (google.api.http) = { get: "/api/admin/v1/monitor-switch-logs/{id}" };
+  }
+}
+service MonitorSettingsService {
+  rpc Get(google.protobuf.Empty) returns (cdn.service.v1.MonitorSettings) {
+    option (google.api.http) = { get: "/api/admin/v1/monitor-settings" };
+  }
+  rpc Update(cdn.service.v1.UpdateMonitorSettingsRequest) returns (cdn.service.v1.MonitorSettings) {
+    option (google.api.http) = { put: "/api/admin/v1/monitor-settings" body: "*" };
+  }
+}
+service MonitorBandwidthService {
+  rpc Get(cdn.service.v1.GetMonitorBandwidthRequest) returns (cdn.service.v1.MonitorBandwidth) {
+    option (google.api.http) = { get: "/api/admin/v1/monitor-bandwidth/{node_id}" };
+  }
+  rpc Update(cdn.service.v1.UpdateMonitorBandwidthRequest) returns (cdn.service.v1.MonitorBandwidth) {
+    option (google.api.http) = { put: "/api/admin/v1/monitor-bandwidth/{node_id}" body: "*" };
+  }
+}

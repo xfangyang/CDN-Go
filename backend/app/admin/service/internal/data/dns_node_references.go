@@ -12,8 +12,9 @@ import (
 // DNSNodeReferences understands the four real DNS tables. Membership and monitor
 // integration is added by M4-03/05; unknown populated tables still fail closed.
 type DNSNodeReferences struct {
-	DNS   *DNSRepo
-	Lines *LineGroupRepo
+	DNS      *DNSRepo
+	Lines    *LineGroupRepo
+	Monitors *MonitorRepo
 }
 
 func (r *DNSNodeReferences) unknown(ctx context.Context, c *ent.Client) error {
@@ -33,6 +34,9 @@ func (r *DNSNodeReferences) unknown(ctx context.Context, c *ent.Client) error {
 			return e
 		}
 		if r.Lines != nil && slices.Contains([]string{"cdn_line_group", "cdn_line_member"}, name) {
+			continue
+		}
+		if r.Monitors != nil && slices.Contains(monitorKnownTables, name) {
 			continue
 		}
 		if strings.HasPrefix(name, "cdn_line_") || strings.HasPrefix(name, "cdn_monitor_") || strings.HasPrefix(name, "cdn_dns_") && !slices.Contains([]string{"cdn_dns_account", "cdn_dns_record_state", "cdn_dns_record_task"}, name) {
@@ -176,12 +180,22 @@ func (r *DNSNodeReferences) RestoreDNS(ctx context.Context, id uint64, n *ent.No
 	return r.Withdraw(ctx, id, n, ips, m)
 }
 func (r *DNSNodeReferences) DeleteMonitorTargets(ctx context.Context, c *ent.Client, id uint64) error {
+	if r.Monitors != nil {
+		if e := r.Monitors.deleteNodeTargets(ctx, c, id); e != nil {
+			return e
+		}
+	}
 	if r.Lines != nil {
 		return r.deleteLineMembers(ctx, c, id)
 	}
 	return r.unknown(ctx, c)
 }
 func (r *DNSNodeReferences) CheckAreaDeletion(ctx context.Context, c *ent.Client, id uint64) error {
+	if r.Monitors != nil {
+		if e := r.Monitors.checkAreaDeletion(ctx, c, id); e != nil {
+			return e
+		}
+	}
 	if r.Lines != nil {
 		return r.checkLineAreaDeletion(ctx, c, id)
 	}
@@ -200,7 +214,10 @@ func (r *DNSNodeReferences) CheckIPDeletion(ctx context.Context, c *ent.Client, 
 	}
 	return nil
 }
-func (r *DNSNodeReferences) DeleteIPMonitorTargets(ctx context.Context, c *ent.Client, _ *ent.NodeIP) error {
+func (r *DNSNodeReferences) DeleteIPMonitorTargets(ctx context.Context, c *ent.Client, ip *ent.NodeIP) error {
+	if r.Monitors != nil {
+		return r.Monitors.deleteIPTargets(ctx, c, ip)
+	}
 	return r.unknown(ctx, c)
 }
 

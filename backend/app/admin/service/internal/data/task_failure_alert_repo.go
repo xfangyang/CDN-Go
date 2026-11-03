@@ -19,7 +19,7 @@ func (r *SystemRepo) queueTaskFailureAlert(ctx context.Context, tx *ent.Tx, id u
 	if err != nil {
 		return err
 	}
-	if job.Type == biz.TelemetryTask {
+	if job.Type == biz.TelemetryTask || job.Type == biz.MonitorProjectionTask {
 		ctx = context.WithValue(ctx, telemetryFailureAlertKey{}, id)
 	}
 	key := fmt.Sprintf("task-failed:%d", id)

@@ -49,8 +49,10 @@ func (s unboundLineReferences) DeletionUsed(ctx context.Context, c *ent.Client, 
 func (unboundLineReferences) KnownTables() []string { return nil }
 
 type LineGroupRepo struct {
-	DNS        *DNSRepo
-	References LineReferenceSource
+	DNS                 *DNSRepo
+	References          LineReferenceSource
+	MonitorAvailability func(context.Context, *ent.Client, uint64, uint64) (bool, error)
+	Monitors            *MonitorRepo
 }
 
 func NewLineGroupRepo(dns *DNSRepo) *LineGroupRepo {
@@ -137,7 +139,7 @@ func resolveLineIP(ctx context.Context, c *ent.Client, nodeID, ipID uint64, oper
 }
 
 func (r *LineGroupRepo) Members(ctx context.Context, c *ent.Client, id, operationID uint64) ([]biz.LineMember, error) {
-	if e := (&DNSNodeReferences{DNS: r.DNS, Lines: r}).unknown(ctx, c); e != nil {
+	if e := (&DNSNodeReferences{DNS: r.DNS, Lines: r, Monitors: r.Monitors}).unknown(ctx, c); e != nil {
 		return nil, e
 	}
 	rows, e := c.LineMember.Query().Where(linemember.LineGroupIDEQ(id)).Order(linemember.ByID()).All(ctx)
@@ -149,6 +151,12 @@ func (r *LineGroupRepo) Members(ctx context.Context, c *ent.Client, id, operatio
 		ip, available, e := resolveLineIP(ctx, c, m.NodeID, m.NodeIPID, operationID)
 		if e != nil {
 			return nil, e
+		}
+		if available && r.MonitorAvailability != nil {
+			available, e = r.MonitorAvailability(ctx, c, m.NodeID, m.NodeIPID)
+			if e != nil {
+				return nil, e
+			}
 		}
 		if ip != m.IPSnapshot {
 			return nil, biz.LineError("MEMBER_CONFLICT")
@@ -423,6 +431,12 @@ func (r *LineGroupRepo) resolveInputs(ctx context.Context, c *ent.Client, inputs
 		m.IP, m.Available, e = resolveLineIP(ctx, c, m.NodeID, m.NodeIPID, 0)
 		if e != nil {
 			return nil, e
+		}
+		if m.Available && r.MonitorAvailability != nil {
+			m.Available, e = r.MonitorAvailability(ctx, c, m.NodeID, m.NodeIPID)
+			if e != nil {
+				return nil, e
+			}
 		}
 		result = append(result, m)
 	}

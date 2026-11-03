@@ -25,6 +25,7 @@ type AgentVersions interface {
 	DesiredVersion(context.Context, uint64) (uint64, error)
 }
 type NodeAgentRepo struct {
+	Monitors *MonitorRepo
 	Store    *NodeRepo
 	Secrets  biz.SecretStore
 	Catalog  *nodeartifacts.Catalog
@@ -209,6 +210,11 @@ func (r *NodeAgentRepo) HeartbeatAgent(ctx context.Context, id uint64, req *pb.H
 	}
 	ctx = biz.WithAgentIngest(ctx)
 	return r.transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
+		if r.Monitors != nil && r.Store.driver == "postgres" {
+			if _, e := tx.Client().ExecContext(ctx, "SELECT pg_advisory_xact_lock($1)", int64(493921436752901)); e != nil {
+				return e
+			}
+		}
 		a, err := r.active(ctx, tx.Client(), id, true)
 		if err != nil {
 			return err
@@ -218,7 +224,12 @@ func (r *NodeAgentRepo) HeartbeatAgent(ctx context.Context, id uint64, req *pb.H
 			return err
 		}
 		if r.Metrics != nil {
-			return r.Metrics.HeartbeatTx(ctx, tx, id, req, now)
+			if err = r.Metrics.HeartbeatTx(ctx, tx, id, req, now); err != nil {
+				return err
+			}
+		}
+		if r.Monitors != nil {
+			return r.Monitors.BandwidthTx(ctx, tx, id, req)
 		}
 		return nil
 	})

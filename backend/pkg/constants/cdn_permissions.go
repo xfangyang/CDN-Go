@@ -24,7 +24,7 @@ func MasterPermissionClasses() map[string]PermissionClass {
 			"mfa:view", "mfa:create", "mfa:delete", "route:view", "perm-code:view", "initial-context:view", "dict:view",
 		},
 		PermissionBusinessRead: {
-			"cdn:dns:view",
+			"cdn:dns:view", "cdn:monitor:view",
 			"cdn:line:view",
 			"cdn:area:view", "cdn:node:view", "cdn:config:view",
 			"cdn:task:view",
@@ -34,7 +34,7 @@ func MasterPermissionClasses() map[string]PermissionClass {
 			"internal-message:view", "notification-delivery:view", "redi-cache-monitor:view", "server-monitor:view",
 		},
 		PermissionBusinessWrite: {
-			"cdn:dns:manage",
+			"cdn:dns:manage", "cdn:monitor:manage",
 			"cdn:line:manage",
 			"cdn:area:manage", "cdn:node:manage", "cdn:node:install", "cdn:config:manage",
 			"cdn:task:cancel",

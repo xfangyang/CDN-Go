@@ -123,6 +123,42 @@ type MembershipRole func(*sql.Selector)
 // Menu is the predicate function for menu builders.
 type Menu func(*sql.Selector)
 
+// MonitorBandwidthState is the predicate function for monitorbandwidthstate builders.
+type MonitorBandwidthState func(*sql.Selector)
+
+// MonitorDNSFence is the predicate function for monitordnsfence builders.
+type MonitorDNSFence func(*sql.Selector)
+
+// MonitorGroup is the predicate function for monitorgroup builders.
+type MonitorGroup func(*sql.Selector)
+
+// MonitorInstallToken is the predicate function for monitorinstalltoken builders.
+type MonitorInstallToken func(*sql.Selector)
+
+// MonitorPoint is the predicate function for monitorpoint builders.
+type MonitorPoint func(*sql.Selector)
+
+// MonitorPointGroup is the predicate function for monitorpointgroup builders.
+type MonitorPointGroup func(*sql.Selector)
+
+// MonitorPolicy is the predicate function for monitorpolicy builders.
+type MonitorPolicy func(*sql.Selector)
+
+// MonitorResult is the predicate function for monitorresult builders.
+type MonitorResult func(*sql.Selector)
+
+// MonitorRound is the predicate function for monitorround builders.
+type MonitorRound func(*sql.Selector)
+
+// MonitorSetting is the predicate function for monitorsetting builders.
+type MonitorSetting func(*sql.Selector)
+
+// MonitorSwitchLog is the predicate function for monitorswitchlog builders.
+type MonitorSwitchLog func(*sql.Selector)
+
+// MonitorTarget is the predicate function for monitortarget builders.
+type MonitorTarget func(*sql.Selector)
+
 // Node is the predicate function for node builders.
 type Node func(*sql.Selector)
 

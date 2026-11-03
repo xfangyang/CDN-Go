@@ -234,6 +234,20 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	dnsRecords := service.NewDNSRecordService(dnsRepo)
 	dnsReconcile := service.NewDNSReconcileService(dnsRepo)
 	lineGroups := service.NewLineGroupService(dnsReferences.Lines)
+	monitorRepo, err := configuredMonitor(ctx, nodeRepo, systemRepo, dnsReferences)
+	if err != nil {
+		rollback()
+		return nil, nil, err
+	}
+	monitorControl := configuredMonitorControl(ctx, monitorRepo, infra)
+	monitorPoints := service.NewMonitorPointService(monitorRepo)
+	monitorGroups := service.NewMonitorGroupService(monitorRepo)
+	monitorPolicies := service.NewMonitorPolicyService(monitorRepo)
+	monitorTargets := service.NewMonitorTargetService(monitorRepo)
+	monitorSwitchLogs := service.NewMonitorSwitchLogService(monitorRepo)
+	monitorSettings := service.NewMonitorSettingsService(monitorRepo)
+	monitorBandwidth := service.NewMonitorBandwidthService(monitorRepo)
+
 	nodeConfigs, err := configuredNodeConfigRepo(nodeRepo, systemRepo)
 	if err != nil {
 		rollback()
@@ -263,6 +277,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		return nil, nil, err
 	}
 	agentService.ESKeys = nodeKeys
+	agentService.Runtime.(*data.NodeAgentRepo).Monitors = monitorRepo
 	nodeUpgrades := data.NewNodeUpgradeRepo(nodeRepo, systemRepo, nodeCatalog)
 	nodeUpgrades.InitialArtifacts = agentService.Artifacts
 	agentService.Upgrades = nodeUpgrades
@@ -369,7 +384,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		notificationRuleService,
 		accessKeyService,
 		configService,
-		server.AccountServices{AdminPortal: service.NewCdnAdminPortalService(userRepo, roleRepo, portalRepo), UserPortal: service.NewUserPortalService(userRepo, roleRepo, portalRepo), License: service.NewMasterLicenseService(licenseUsecase), UserLicense: service.NewUserLicenseModeService(licenseRepo), Initial: initialPasswordService, Authentication: userAuthService, Account: userAccountService, Customers: customerService, Groups: groupService, DNSAccounts: dnsAccounts, RootDomains: rootDomains, DNSRecords: dnsRecords, DNSReconcile: dnsReconcile, LineGroups: lineGroups, Areas: areaService, Nodes: nodeService, NodeMonitor: nodeMonitorService, ConfigPublication: configPublishService, ScopedSettings: scopedSettingService, NodeUpgrades: nodeUpgradeService, InstallTokens: installService, Settings: settingService, Registration: registrationService, System: systemServices},
+		server.AccountServices{AdminPortal: service.NewCdnAdminPortalService(userRepo, roleRepo, portalRepo), UserPortal: service.NewUserPortalService(userRepo, roleRepo, portalRepo), License: service.NewMasterLicenseService(licenseUsecase), UserLicense: service.NewUserLicenseModeService(licenseRepo), Initial: initialPasswordService, Authentication: userAuthService, Account: userAccountService, Customers: customerService, Groups: groupService, DNSAccounts: dnsAccounts, RootDomains: rootDomains, DNSRecords: dnsRecords, DNSReconcile: dnsReconcile, LineGroups: lineGroups, MonitorPoint: monitorPoints, MonitorGroup: monitorGroups, MonitorPolicy: monitorPolicies, MonitorTarget: monitorTargets, MonitorSwitchLog: monitorSwitchLogs, MonitorSettings: monitorSettings, MonitorBandwidth: monitorBandwidth, Areas: areaService, Nodes: nodeService, NodeMonitor: nodeMonitorService, ConfigPublication: configPublishService, ScopedSettings: scopedSettingService, NodeUpgrades: nodeUpgradeService, InstallTokens: installService, Settings: settingService, Registration: registrationService, System: systemServices},
 	)
 	if err != nil {
 		rollback()
@@ -409,7 +424,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		rollback()
 		return nil, nil, err
 	}
-	masterHTTP, err := server.NewMasterHTTPServers(ctx, restServer.Handler, endpoints, agentService)
+	masterHTTP, err := server.NewMasterHTTPServersWithMonitor(ctx, restServer.Handler, endpoints, agentService, monitorControl)
 	if err != nil {
 		rollback()
 		return nil, nil, err
@@ -431,6 +446,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	}
 	service.ApplyLicenseGuard(licenseRepo,
 		dnsAccounts, rootDomains, dnsRecords, dnsReconcile, lineGroups,
+		monitorPoints, monitorGroups, monitorPolicies, monitorTargets, monitorSwitchLogs, monitorSettings, monitorBandwidth,
 		notificationService,
 		customerService,
 		groupService,

@@ -1,0 +1,212 @@
+M4-05 targeted checks and original commands — PASS
+Date: 2026-11-03. Source base: de74d127339595518f83e261f85370b86560f02c.
+Commands are raw commands, without the local command wrapper.
+Full logs and source/binary receipts: dist/validation/M4-05/.
+The final retained group is frontend/admin/vue-vben/.cache/review/M4-05-final/.
+All joint and retained-data checks passed. UI_SUCCESS (0600) was atomically
+written after stopping all owned resources; PENDING was removed.
+
+Scope:
+  Monitor control-plane resources, independent machine identity/protocol,
+  persistent rounds and counters, host-TX callback, desired/applied DNS fencing,
+  reliable notifications, ES projection, program/installer and management UI.
+  Direct existing callers include Agent heartbeat, node/IP lifecycle, line members,
+  DNS/task guards, explicit RBAC routes and the appended monitor secret inventory.
+  Existing common wire/crypto/generation/migration mechanisms are not replaced.
+  New resource-specific messages, tables and permissions alone do not trigger a
+  full repository regression under master-plan 6.7. The applicable direct old
+  cases are explicitly included. M4 milestone/live-provider acceptance remains.
+
+Detailed core commands/results:
+  docs/validation/M4-05-control-plane-checks.txt
+  docs/validation/M4-05-control-plane.md
+  core-final-results.json binds the actual nonempty test names and logs.
+  data-affected-final.log: 141 Test/subtest passes, no skipped case.
+  http-service-final.log: 223 Test/subtest passes across service/server/cmd.
+  direct-small-packages-final.log: 139 Test/subtest passes.
+  biz-freeze-final.log: whole biz package 86.5%, 142 Test/subtest passes;
+  the subsequent equivalent tagged switch has its own R-MON-03 race regression.
+  readback-receipt-final.log: four final applied-pause/withdrawal/readback cases.
+
+Program, wire, installer, raw Linux ICMP and secret inventory commands:
+  docs/validation/M4-05-monitor-checks.txt
+  docs/validation/M4-05-monitor-secrets.md
+  Existing program, seven installer and four runner cases passed.
+  Linux IPv4 and IPv6 raw ICMP passed in the locked image with NET_RAW only.
+  These are local process/temporary-filesystem evidence, not systemd VM certification.
+
+Resource-specific ES writer:
+  go -C backend test -race -count=1 -cover ./pkg/esx
+  go -C backend vet ./pkg/esx
+  (cd backend && golangci-lint run ./pkg/esx)
+  PASS after final writer repair: es-upsert-unit-final.log (whole pkg/esx 63.1%),
+  es-upsert-vet-final.log, es-upsert-and-tail-lint-final.log (0 issues).
+  python3 -m unittest discover -s scripts/tests -p 'test_m405_monitor*.py' -v
+  PASS: test-helpers-final.log, 11 tests (role ownership, process ownership and
+  snapshot-only evidence/stop without probing an unavailable former host address,
+  completed-checkpoint gating and retained root-reference adapter presence).
+  The private monitor template/ILM/backing-index API does not change existing
+  telemetry streams or Filebeat key privileges. Actual TLS projection/readback
+  is verified separately against the retained UI history, not mocked as complete.
+
+Independent candidate (HEAD plus M405, original M310 edits excluded):
+  ./scripts/check-generated.sh
+  (cd backend/api && buf lint)
+  ./scripts/check-api-breaking.sh
+  ./scripts/generate-migration.sh --service admin --check
+  PASS: candidate-generated-consistency.log, candidate-proto-lint.log,
+  candidate-api-breaking.log, candidate-migration-check.log.
+  GIT_DIR references the original read-only history and GIT_WORK_TREE the candidate.
+  The unchanged breaking baseline is used. Ent/admin migration only is affected.
+  308 generation-input hashes are checked again after each production freeze;
+  no source proto/schema changed during the later UI/counter corrections.
+
+Actual production portals and binaries (executed inside the isolated candidate):
+  ./scripts/build.sh --prepare-web
+  go -C backend build -tags=development,m405_review -trimpath \
+    -ldflags "-X cdn-go/pkg/licenseclient.VerificationKey=$M405_LICENSE_PUBLIC_KEY" \
+    -o "$M405_FINAL/ui/run/cdn-master" ./app/admin/service/cmd/server
+  go -C backend build -tags=development -trimpath \
+    -o "$M405_FINAL/ui/run/cdn-license" ./app/license/service/cmd/server
+  CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go -C backend build -tags=production \
+    -trimpath -o "$M405_LOGS/cdn-master-linux" ./app/admin/service/cmd/server
+  M405_LICENSE_PUBLIC_KEY is the public key derived from this group's retained
+  TEST ONLY signing key, not a real deployment credential or the issuer private key.
+  The native helper records that exact key selection; never initialize a new identity
+  to reuse this dataset. Fixed Go/Node/pnpm/tools and writable caches are used.
+  PASS: original candidate-portals-controls-final.log and final
+  candidate-builds-es-upsert-final.log; final-binary-receipt.json v5 binds 2,658 inputs.
+  All three dist/embed portal trees match byte for byte; UI manifest is 0ee8f4a5... .
+  Both precision/reopen corrections are included. After the old temporary candidate
+  was externally removed, candidate-restoration-final.json proves exact generation
+  and public portal restoration; only the final ES writer changed from v4.
+
+New real-process E2E static analysis:
+  (cd backend && golangci-lint run --build-tags=integration,m405_review ./tools/e2e/...)
+  PASS: candidate-e2e-ingress-lint.log, 0 issues.
+  Test checkpoints preserve completed protocols, installation restart, routing
+  and bandwidth stages. Final success marker refuses to replay a completed scenario.
+
+Real browser:
+  Commands, exact per-stage selection and the explicit continuation are in
+  docs/validation/M4-05-ui.md.
+  Six logical scenarios passed across retained runs; singleUninterruptedRun=false.
+  Successful write groups were not replayed. Failed isolated CRUD objects were
+  removed only after exact ownership/reference/revision checks and a 404 readback.
+
+Joint process evidence (passed across checkpoints, not replayed):
+  CDN_M405_SOURCE_ROOT="$M405_SOURCE" CDN_M405_FINAL_DIR="$M405_FINAL" \
+    go -C "$M405_SOURCE/backend" test -tags=integration,m405_review -p 1 \
+    -count=1 -v ./tools/e2e -run '^TestM405LiveMonitorProcessesAndDNS$'
+  Two actual Linux programs, four protocols, original-identity restart,
+  failure/closed-gate/reopen DNS readback, controlled signed Agent TX and duplicate
+  sample/equal-limit recovery. Controlled frames are not physical-host measurements.
+  PASS: live-monitor-joint-final.log (completed protocols/restart and first DNS phases),
+  live-monitor-joint-resume-final.log (reopen/TX/equality phases; then ES drain failed),
+  live-monitor-projection-tail-final.log (final pending projection tail only, 0.80s).
+  live-monitor-success.json exists; all 85 MONITOR_PROJECT and 4 ES_PROJECT succeeded.
+  The tail branch never resumes producers or repeats successful business effects.
+
+Actual immutable ES API proof on original committed PG rows (passed once):
+  CDN_M405_ES_READBACK_DEPENDENCIES="$M405_FINAL/ui-dependencies.json" \
+    go -C backend test -tags=integration,m405_review -p 1 -count=1 -v ./pkg/esx \
+    -run '^TestM405MonitorImmutableESProjection$'
+  CDN_M405_ES_READBACK_DEPENDENCIES="$M405_FINAL/ui-dependencies.json" \
+    go -C backend test -tags=integration,m405_review -p 1 -count=1 -v ./pkg/esx \
+    -run '^TestM405MonitorOriginalIndexFirstWriteAfterRollover$'
+  PASS: es-immutable-live-final.log (0.30s), es-original-index-first-write-final.log
+  (0.10s). Original IDs1/2 only, read-only PG; no added synthetic row, no index/ID
+  change, replay/conflict/four concurrency/rollover unchanged; first write after
+  rollover still uses old persisted index. Success markers forbid rerunning these.
+  Repair-access changed only the known owned master role after exact identity/scope
+  checks: es-role-upsert-repair-final.log; Filebeat permissions unchanged.
+
+Final same-volume read-only checks (passed):
+  python3 scripts/tests/m405_monitor_runtime.py stop --without-probes
+  python3 scripts/tests/m405_monitor_runtime.py serve --without-task --without-probes
+  CDN_M405_REUSE_STAGE=capture pnpm exec playwright test --config=playwright.m405.config.ts
+  python3 scripts/tests/m405_monitor_runtime.py stop --without-probes
+  python3 scripts/tests/m405_monitor_runtime.py stop-stores
+  python3 scripts/tests/m405_monitor_runtime.py renew-trust --without-probes
+  python3 scripts/tests/m405_monitor_runtime.py start-stores
+  python3 scripts/tests/m405_monitor_runtime.py serve --without-task --without-probes
+  CDN_M405_REUSE_STAGE=verify pnpm exec playwright test --config=playwright.m405.config.ts
+  CDN_M405_DEPENDENCIES="$M405_FINAL/dependencies.json" \
+    CDN_M405_SECRET_POSTGRES_DSN_FILE="$M405_FINAL/secret-postgres-dsn.txt" \
+    go -C "$M405_SOURCE/backend" test -tags=integration,m405_review -p 1 -count=1 -v \
+    ./app/admin/service/internal/data -run '^TestM405Retained(PostgresReuse|MonitorSecrets)$'
+  CDN_M405_ES_READBACK_DEPENDENCIES="$M405_FINAL/ui-dependencies.json" \
+    go -C "$M405_SOURCE/backend" test -tags=integration,m405_review -p 1 -count=1 -v \
+    ./pkg/esx -run '^TestM405MonitorRetainedElasticsearchReadback$'
+  python3 scripts/tests/m405_monitor_runtime.py stop --without-probes
+  python3 scripts/tests/m405_monitor_runtime.py stop-stores
+  Browser commands run in frontend/admin/vue-vben; other commands at repository root.
+  Do not rerun prepare, migrations, seed, rotation or passed creation scenarios.
+
+Iteration limits and failures:
+  Missing strict ES CA keyUsage, missing embedded portals, candidate dependency/stub
+  paths and a full build disk were repaired before acceptance; original failures
+  are retained, not relabeled as passes. Failed empty fixtures were cleaned by
+  exact runId/table/ownership receipts; prior passing histories were unchanged.
+  Docker's remapped loopback ports were refreshed only after original container,
+  volume, CA and same-credential TLS validation, with no reinitialization.
+  Prior-day large compiler-cache archives were reclaimed separately from datasets.
+  The nanosecond/PG-microsecond identity proof is a separate read-only check;
+  final precision unit/PG, reopen unit/PG and all direct regressions passed;
+  details in the control-plane checks. Final retained-data audit passed (105 exact monitor results).
+
+Not run or not replaced by local evidence:
+  Full make check/check-full, live DNS-provider writes/deletes, real systemd VM
+  certification, M310 dual-real-VM acceptance, and unrelated node/Filebeat/ES matrices.
+  M310 remains deferred/unchecked with its original uncommitted candidate preserved.
+
+Final DNS effect audit correction (still unfinished):
+  Old RECOVERED/BANDWIDTH/BANDWIDTH_RECOVERED logs were NO_DNS_TARGET, not actual
+  provider readback. Target desired/applied flags and old joint success receipt
+  do not alone prove those external effects. Original protocol/restart evidence,
+  85 exact ES facts and first same-volume PG/secret read-only PASS remain valid.
+  Missing CDN_M405_REFERENCE_FILE in retained review environment was repaired
+  for original API/task/migrate services only; same binding/account/data remain.
+  go -C backend test -tags=integration,m405_review -p 1 -count=1 -v ./tools/e2e \
+    -run '^TestM405RetainedReviewEnvironment$'
+  PASS: retained-reference-environment-unit-final.log (one isolated fixture case).
+  Supplemental original-point signed controlled results and strict native DNS
+  effect/readback assertions passed; never label these as physical probes.
+  No effect replay/reset, prepare, seed or real-provider operation is authorized by
+  the supplement. New full effect receipt and refreshed UI/ES reuse passed, recorded below.
+
+Final strict native DNS supplemental run (passed across checkpoints):
+  CDN_M405_FINAL_DIR="$M405_FINAL" go -C "$M405_SOURCE/backend" test \
+    -tags=integration,m405_review -p 1 -count=1 -timeout=15m -v ./tools/e2e \
+    -run '^TestM405SupplementalNativeDNSEffects$'
+  PASS: native-dns-effects-resume2-final.log, 25.00s.
+  Exact final test source: 8579016bfc1d8a20005e245299cb29def637db876d7d1dc057a2e95908d84576.
+  Earlier failed assertions/transport guard logs remain historical, not passes.
+  Original baseline backup create (log36/task134) was acknowledged read-only,
+  never replayed. Original enabled PRIMARY/BACKUP members were not changed.
+  Closed gate: no native write/effect delta. Each of availability recovery,
+  bandwidth withdrawal and bandwidth recovery: exactly create+1/delete+1/W+2,
+  both node-specific states advance one generation; exact successful task set,
+  monitor fences, complete applied object and independent production-adapter GET.
+  Final selected primary A only; counters C5/U0/D4/W9. Original85 immutable rows,
+  point identities/ciphertexts, member digest and old receipts match their hashes.
+  Added20 controlled results are explicitly separate from physical probe evidence.
+  ui/dns-effects-success.json schema2 exists and forbids replay.
+
+Final read-only reuse results:
+  ui-reuse-capture-effects-final.log: 1/1,14.4s; eight final safe screenshots QA.
+  ui-reuse-verify-final.log: 1/1,14.6s; all stableAPI/native/probe facts equal.
+  Final checkpoint dd39c3beadc088c0c0302bd059d4f5b74aedd7b4cdef558dd5578b69b96fa041.
+  retained-es-after-effects-readonly-final.log:105 full PG→original ES GET facts,
+  across2 backing indices and search total105,0.35s; no writer/seed/refresh invoked.
+  retained-pg-and-secrets-readonly-final.log:11 corePG cases plus secret audit pass,
+  after first same-volume cycle. Supplement only added UI facts; these unchanged
+  DBs did not require repeated business tests. No unchecked test was called passed.
+  final-projection-counts.log:105 MONITOR_PROJECT+8 ES_PROJECT all SUCCEEDED.
+  final-stopped-inventory.json:5 original containers stopped,4 volumes/15 DBs kept,
+  loopback7832-7836 closed. No oldhost alias/firewall or node/container ID changed.
+  Final TESTONLY leaves renewed with originalCA/key/SAN; no identity rotation.
+  Final source generation/binary/asset bindings and scope exclusion receipts kept.
+  ui-historical-capture-prune.json:only16 old PNGs+2 old checkpoint copies removed;
+  final8 PNGs/current checkpoint and all logs/hashes/receipts preserved.
+  git diff --check and local-link checks passed before selective candidate staging.

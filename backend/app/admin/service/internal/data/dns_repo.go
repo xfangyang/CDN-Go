@@ -32,12 +32,14 @@ type DNSReferenceChecks interface {
 }
 
 type DNSRepo struct {
-	Nodes         *NodeRepo
-	System        *SystemRepo
-	Secrets       biz.SecretStore
-	BuildProvider func(dnsprovider.Config) (dnsprovider.Provider, error)
-	References    []DNSReferenceChecks
-	LineGuard     func(context.Context, *ent.Client, *ent.DNSRecordTask) error
+	Nodes           *NodeRepo
+	System          *SystemRepo
+	Secrets         biz.SecretStore
+	BuildProvider   func(dnsprovider.Config) (dnsprovider.Provider, error)
+	References      []DNSReferenceChecks
+	LineGuard       func(context.Context, *ent.Client, *ent.DNSRecordTask) error
+	MonitorGuard    func(context.Context, *ent.Client, *ent.DNSRecordTask) error
+	MonitorReadback func(context.Context, *ent.Tx, *ent.DNSRecordTask) error
 }
 
 func NewDNSRepo(nodes *NodeRepo, system *SystemRepo, secrets biz.SecretStore) *DNSRepo {

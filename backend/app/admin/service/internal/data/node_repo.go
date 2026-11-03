@@ -358,6 +358,15 @@ func (r *NodeRepo) Update(ctx context.Context, req *pb.UpdateNodeRequest) (resul
 			return e
 		}
 		result = nodeBaseDTO(n)
+		for _, check := range r.References {
+			if changed, ok := check.(interface {
+				NodeChangedTx(context.Context, *ent.Tx, *ent.Node) error
+			}); ok {
+				if e = changed.NodeChangedTx(ctx, tx, n); e != nil {
+					return e
+				}
+			}
+		}
 		return r.fillNodeDetails(ctx, tx.Client(), []*pb.Node{result})
 	})
 	return result, err

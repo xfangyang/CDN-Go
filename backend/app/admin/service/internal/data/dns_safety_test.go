@@ -218,7 +218,14 @@ func TestM402ReadOnlyAndSecretRotation(t *testing.T) {
 	require.Error(t, rotation.ValidateStoredSecrets(f.ctx, r.Secrets))
 	require.NoError(t, rotation.ValidateStoredSecrets(f.ctx, newKeys))
 
-	scope := masterSecretScopes[len(masterSecretScopes)-1]
+	var scope secretScope
+	for _, candidate := range masterSecretScopes {
+		if candidate.name == "dns_account" {
+			scope = candidate
+			break
+		}
+	}
+	require.Equal(t, "dns_account", scope.name, "DNS credential scope must remain in the rotation inventory")
 	records, e := readSecretBatch(context.Background(), r.Nodes.client, scope, 0, 10)
 	require.NoError(t, e)
 	require.Len(t, records, 1)

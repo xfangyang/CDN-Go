@@ -2051,6 +2051,1000 @@ export type cdnservicev1_GetCustomerMessageRequest = {
   id: string | undefined;
 };
 
+export interface MonitorPointService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListMonitorPointsResponse>;
+  Get(
+    request: cdnservicev1_GetMonitorPointRequest,
+  ): Promise<cdnservicev1_MonitorPoint>;
+  Create(
+    request: cdnservicev1_CreateMonitorPointRequest,
+  ): Promise<cdnservicev1_MonitorPoint>;
+  Update(
+    request: cdnservicev1_UpdateMonitorPointRequest,
+  ): Promise<cdnservicev1_MonitorPoint>;
+  Delete(
+    request: cdnservicev1_DeleteMonitorPointRequest,
+  ): Promise<wellKnownEmpty>;
+  Installation(
+    request: cdnservicev1_IssueMonitorInstallationRequest,
+  ): Promise<cdnservicev1_MonitorInstallation>;
+  PreviewInstallation(
+    request: cdnservicev1_GetMonitorPointRequest,
+  ): Promise<cdnservicev1_MonitorInstallation>;
+}
+
+export function createMonitorPointServiceClient(
+  transport: ClientTransport,
+): MonitorPointService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/monitor-points`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MonitorPointService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListMonitorPointsResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/monitor-points/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'MonitorPointService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_MonitorPoint>;
+    },
+    Create(request) {
+      const path = `/api/admin/v1/monitor-points`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'MonitorPointService',
+        method: 'Create',
+      }) as Promise<cdnservicev1_MonitorPoint>;
+    },
+    Update(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/monitor-points/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'MonitorPointService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_MonitorPoint>;
+    },
+    Delete(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/monitor-points/${request.id}`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.revision) {
+        queryParams.push(
+          `revision=${encodeURIComponent(request.revision.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'DELETE', body, {
+        service: 'MonitorPointService',
+        method: 'Delete',
+      }) as Promise<wellKnownEmpty>;
+    },
+    Installation(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/monitor-points/${request.id}/installation`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'MonitorPointService',
+        method: 'Installation',
+      }) as Promise<cdnservicev1_MonitorInstallation>;
+    },
+    PreviewInstallation(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/monitor-points/${request.id}/installation`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'MonitorPointService',
+        method: 'PreviewInstallation',
+      }) as Promise<cdnservicev1_MonitorInstallation>;
+    },
+  };
+}
+export type cdnservicev1_ListMonitorPointsResponse = {
+  items: cdnservicev1_MonitorPoint[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_MonitorPoint = {
+  arch: string | undefined;
+  capabilities: string[] | undefined;
+  concurrency?: number;
+  createdAt: undefined | wellKnownTimestamp;
+  enabled?: boolean;
+  groupIds: string[] | undefined;
+  heartbeatIntervalSeconds?: number;
+  hostname: string | undefined;
+  id: string | undefined;
+  lastHeartbeatAt: undefined | wellKnownTimestamp;
+  monitorVersion: string | undefined;
+  name?: string;
+  os: string | undefined;
+  pollIntervalSeconds?: number;
+  regionLabel?: string;
+  registered: boolean | undefined;
+  requestTimeoutMs?: number;
+  revision: string | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+  valid: boolean | undefined;
+};
+
+export type cdnservicev1_GetMonitorPointRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_CreateMonitorPointRequest = {
+  data: cdnservicev1_MonitorPoint | undefined;
+};
+
+export type cdnservicev1_UpdateMonitorPointRequest = {
+  data: cdnservicev1_MonitorPoint | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+export type cdnservicev1_DeleteMonitorPointRequest = {
+  id: string | undefined;
+  revision: string | undefined;
+};
+
+export type cdnservicev1_IssueMonitorInstallationRequest = {
+  id: string | undefined;
+  revision: string | undefined;
+  validForSeconds: number | undefined;
+  version: string | undefined;
+};
+
+export type cdnservicev1_MonitorInstallation = {
+  availableVersions: string[] | undefined;
+  blockedReasons: string[] | undefined;
+  caSha256: string | undefined;
+  command: string | undefined;
+  communicationUrl: string | undefined;
+  expiresAt: undefined | wellKnownTimestamp;
+  installToken: string | undefined;
+  point: cdnservicev1_MonitorPoint | undefined;
+  ready: boolean | undefined;
+  version: string | undefined;
+};
+
+export interface MonitorGroupService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListMonitorGroupsResponse>;
+  Get(
+    request: cdnservicev1_GetMonitorGroupRequest,
+  ): Promise<cdnservicev1_MonitorGroup>;
+  Create(
+    request: cdnservicev1_CreateMonitorGroupRequest,
+  ): Promise<cdnservicev1_MonitorGroup>;
+  Update(
+    request: cdnservicev1_UpdateMonitorGroupRequest,
+  ): Promise<cdnservicev1_MonitorGroup>;
+  Delete(
+    request: cdnservicev1_DeleteMonitorGroupRequest,
+  ): Promise<wellKnownEmpty>;
+}
+
+export function createMonitorGroupServiceClient(
+  transport: ClientTransport,
+): MonitorGroupService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/monitor-groups`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MonitorGroupService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListMonitorGroupsResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/monitor-groups/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'MonitorGroupService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_MonitorGroup>;
+    },
+    Create(request) {
+      const path = `/api/admin/v1/monitor-groups`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'MonitorGroupService',
+        method: 'Create',
+      }) as Promise<cdnservicev1_MonitorGroup>;
+    },
+    Update(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/monitor-groups/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'MonitorGroupService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_MonitorGroup>;
+    },
+    Delete(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/monitor-groups/${request.id}`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.revision) {
+        queryParams.push(
+          `revision=${encodeURIComponent(request.revision.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'DELETE', body, {
+        service: 'MonitorGroupService',
+        method: 'Delete',
+      }) as Promise<wellKnownEmpty>;
+    },
+  };
+}
+export type cdnservicev1_ListMonitorGroupsResponse = {
+  items: cdnservicev1_MonitorGroup[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_MonitorGroup = {
+  createdAt: undefined | wellKnownTimestamp;
+  failureRatio?: number;
+  id: string | undefined;
+  minimumValidPoints?: number;
+  name?: string;
+  pointCount: number | undefined;
+  revision: string | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+  validPoints: number | undefined;
+};
+
+export type cdnservicev1_GetMonitorGroupRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_CreateMonitorGroupRequest = {
+  data: cdnservicev1_MonitorGroup | undefined;
+};
+
+export type cdnservicev1_UpdateMonitorGroupRequest = {
+  data: cdnservicev1_MonitorGroup | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+export type cdnservicev1_DeleteMonitorGroupRequest = {
+  id: string | undefined;
+  revision: string | undefined;
+};
+
+export interface MonitorPolicyService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListMonitorPoliciesResponse>;
+  Get(
+    request: cdnservicev1_GetMonitorPolicyRequest,
+  ): Promise<cdnservicev1_MonitorPolicy>;
+  Create(
+    request: cdnservicev1_CreateMonitorPolicyRequest,
+  ): Promise<cdnservicev1_MonitorPolicy>;
+  Update(
+    request: cdnservicev1_UpdateMonitorPolicyRequest,
+  ): Promise<cdnservicev1_MonitorPolicy>;
+  Delete(
+    request: cdnservicev1_DeleteMonitorPolicyRequest,
+  ): Promise<wellKnownEmpty>;
+}
+
+export function createMonitorPolicyServiceClient(
+  transport: ClientTransport,
+): MonitorPolicyService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/monitor-policies`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MonitorPolicyService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListMonitorPoliciesResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/monitor-policies/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'MonitorPolicyService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_MonitorPolicy>;
+    },
+    Create(request) {
+      const path = `/api/admin/v1/monitor-policies`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'MonitorPolicyService',
+        method: 'Create',
+      }) as Promise<cdnservicev1_MonitorPolicy>;
+    },
+    Update(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/monitor-policies/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'MonitorPolicyService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_MonitorPolicy>;
+    },
+    Delete(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/monitor-policies/${request.id}`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.revision) {
+        queryParams.push(
+          `revision=${encodeURIComponent(request.revision.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'DELETE', body, {
+        service: 'MonitorPolicyService',
+        method: 'Delete',
+      }) as Promise<wellKnownEmpty>;
+    },
+  };
+}
+export type cdnservicev1_ListMonitorPoliciesResponse = {
+  items: cdnservicev1_MonitorPolicy[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_MonitorPolicy = {
+  action?: string;
+  areaId?: string;
+  consecutiveThreshold?: number;
+  createdAt: undefined | wellKnownTimestamp;
+  enabled?: boolean;
+  expectedStatus?: number;
+  groupIds: string[] | undefined;
+  host?: string;
+  id: string | undefined;
+  intervalSeconds?: number;
+  name?: string;
+  nodeId?: string;
+  nodeIpId?: string;
+  path?: string;
+  port?: number;
+  protocol?: string;
+  revision: string | undefined;
+  // GLOBAL / AREA / NODE / IP. IP nodeIpId=0 is the main IP.
+  scope?: string;
+  timeoutMs?: number;
+  updatedAt: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_GetMonitorPolicyRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_CreateMonitorPolicyRequest = {
+  data: cdnservicev1_MonitorPolicy | undefined;
+};
+
+export type cdnservicev1_UpdateMonitorPolicyRequest = {
+  data: cdnservicev1_MonitorPolicy | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+export type cdnservicev1_DeleteMonitorPolicyRequest = {
+  id: string | undefined;
+  revision: string | undefined;
+};
+
+export interface MonitorTargetService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListMonitorTargetsResponse>;
+  Get(
+    request: cdnservicev1_GetMonitorTargetRequest,
+  ): Promise<cdnservicev1_MonitorTarget>;
+}
+
+export function createMonitorTargetServiceClient(
+  transport: ClientTransport,
+): MonitorTargetService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/monitor-targets`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MonitorTargetService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListMonitorTargetsResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/monitor-targets/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'MonitorTargetService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_MonitorTarget>;
+    },
+  };
+}
+export type cdnservicev1_ListMonitorTargetsResponse = {
+  items: cdnservicev1_MonitorTarget[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_MonitorTarget = {
+  appliedPaused: boolean | undefined;
+  assignmentVersion: string | undefined;
+  consecutiveFailures: number | undefined;
+  consecutiveSuccesses: number | undefined;
+  deadline: undefined | wellKnownTimestamp;
+  desiredPaused: boolean | undefined;
+  dnsStatus: string | undefined;
+  groups: cdnservicev1_MonitorGroupEvidence[] | undefined;
+  id: string | undefined;
+  ip: string | undefined;
+  judgedAt: undefined | wellKnownTimestamp;
+  lastError: string | undefined;
+  nodeId: string | undefined;
+  nodeIpId: string | undefined;
+  nodeName: string | undefined;
+  pauseReasons: string[] | undefined;
+  pending: boolean | undefined;
+  policyId: string | undefined;
+  policyVersion: string | undefined;
+  revision: string | undefined;
+  roundId: string | undefined;
+  state: string | undefined;
+};
+
+export type cdnservicev1_MonitorGroupEvidence = {
+  failedResults: number | undefined;
+  failureRatio: number | undefined;
+  groupId: string | undefined;
+  minimumValidPoints: number | undefined;
+  name: string | undefined;
+  receivedResults: number | undefined;
+  validPoints: number | undefined;
+};
+
+export type cdnservicev1_GetMonitorTargetRequest = {
+  id: string | undefined;
+};
+
+export interface MonitorSwitchLogService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListMonitorSwitchLogsResponse>;
+  Get(
+    request: cdnservicev1_GetMonitorSwitchLogRequest,
+  ): Promise<cdnservicev1_MonitorSwitchLog>;
+}
+
+export function createMonitorSwitchLogServiceClient(
+  transport: ClientTransport,
+): MonitorSwitchLogService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/monitor-switch-logs`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MonitorSwitchLogService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListMonitorSwitchLogsResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/monitor-switch-logs/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'MonitorSwitchLogService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_MonitorSwitchLog>;
+    },
+  };
+}
+export type cdnservicev1_ListMonitorSwitchLogsResponse = {
+  items: cdnservicev1_MonitorSwitchLog[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_MonitorSwitchLog = {
+  createdAt: undefined | wellKnownTimestamp;
+  desiredPaused: boolean | undefined;
+  dnsStatus: string | undefined;
+  dnsTaskIds: string[] | undefined;
+  errorCode: string | undefined;
+  event: string | undefined;
+  id: string | undefined;
+  ip: string | undefined;
+  lineGroupIds: string[] | undefined;
+  nodeId: string | undefined;
+  nodeIpId: string | undefined;
+  pauseReasons: string[] | undefined;
+  targetId: string | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_GetMonitorSwitchLogRequest = {
+  id: string | undefined;
+};
+
+export interface MonitorSettingsService {
+  Get(
+    request: wellKnownEmpty,
+  ): Promise<cdnservicev1_MonitorSettings>;
+  Update(
+    request: cdnservicev1_UpdateMonitorSettingsRequest,
+  ): Promise<cdnservicev1_MonitorSettings>;
+}
+
+export function createMonitorSettingsServiceClient(
+  transport: ClientTransport,
+): MonitorSettingsService {
+  return {
+    Get(_request) {
+      const path = `/api/admin/v1/monitor-settings`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'MonitorSettingsService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_MonitorSettings>;
+    },
+    Update(request) {
+      const path = `/api/admin/v1/monitor-settings`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'PUT', body, {
+        service: 'MonitorSettingsService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_MonitorSettings>;
+    },
+  };
+}
+export type cdnservicev1_MonitorSettings = {
+  dnsAutoSwitchEnabled?: boolean;
+  enabledAt: undefined | wellKnownTimestamp;
+  notifications: cdnservicev1_MonitorNotificationRule[] | undefined;
+  revision: string | undefined;
+};
+
+export type cdnservicev1_MonitorNotificationRule = {
+  adminIds: string[] | undefined;
+  content: string | undefined;
+  email: boolean | undefined;
+  event: string | undefined;
+  sms: boolean | undefined;
+  smsTemplateId: string | undefined;
+  subject: string | undefined;
+};
+
+export type cdnservicev1_UpdateMonitorSettingsRequest = {
+  data: cdnservicev1_MonitorSettings | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+export interface MonitorBandwidthService {
+  Get(
+    request: cdnservicev1_GetMonitorBandwidthRequest,
+  ): Promise<cdnservicev1_MonitorBandwidth>;
+  Update(
+    request: cdnservicev1_UpdateMonitorBandwidthRequest,
+  ): Promise<cdnservicev1_MonitorBandwidth>;
+}
+
+export function createMonitorBandwidthServiceClient(
+  transport: ClientTransport,
+): MonitorBandwidthService {
+  return {
+    Get(request) {
+      if (request.nodeId === undefined || request.nodeId === null) {
+        throw new Error('missing required field request.node_id');
+      }
+      const path = `/api/admin/v1/monitor-bandwidth/${request.nodeId}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'MonitorBandwidthService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_MonitorBandwidth>;
+    },
+    Update(request) {
+      if (request.nodeId === undefined || request.nodeId === null) {
+        throw new Error('missing required field request.node_id');
+      }
+      const path = `/api/admin/v1/monitor-bandwidth/${request.nodeId}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["nodeId"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'MonitorBandwidthService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_MonitorBandwidth>;
+    },
+  };
+}
+export type cdnservicev1_GetMonitorBandwidthRequest = {
+  nodeId: string | undefined;
+};
+
+export type cdnservicev1_MonitorBandwidth = {
+  consecutiveExceeded: number | undefined;
+  consecutiveRecovered: number | undefined;
+  consecutiveThreshold?: number;
+  limitBps: string | undefined;
+  nodeId: string | undefined;
+  paused: boolean | undefined;
+  revision: string | undefined;
+  sampledAt: undefined | wellKnownTimestamp;
+  sampledTxBps?: number;
+  state: string | undefined;
+};
+
+export type cdnservicev1_UpdateMonitorBandwidthRequest = {
+  data: cdnservicev1_MonitorBandwidth | undefined;
+  nodeId: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
 export interface NodeService {
   Action(
     request: cdnservicev1_ActionNodeRequest,
@@ -3618,6 +4612,13 @@ export class ApiClient {
   private _installTokenService?: InstallTokenService;
   private _lineGroupService?: LineGroupService;
   private _masterLicenseService?: MasterLicenseService;
+  private _monitorBandwidthService?: MonitorBandwidthService;
+  private _monitorGroupService?: MonitorGroupService;
+  private _monitorPointService?: MonitorPointService;
+  private _monitorPolicyService?: MonitorPolicyService;
+  private _monitorSettingsService?: MonitorSettingsService;
+  private _monitorSwitchLogService?: MonitorSwitchLogService;
+  private _monitorTargetService?: MonitorTargetService;
   private _nodeMonitorService?: NodeMonitorService;
   private _nodeService?: NodeService;
   private _nodeUpgradeService?: NodeUpgradeService;
@@ -3686,6 +4687,34 @@ export class ApiClient {
 
   get masterLicenseService(): MasterLicenseService {
     return this._masterLicenseService ??= createMasterLicenseServiceClient(this._transport);
+  }
+
+  get monitorBandwidthService(): MonitorBandwidthService {
+    return this._monitorBandwidthService ??= createMonitorBandwidthServiceClient(this._transport);
+  }
+
+  get monitorGroupService(): MonitorGroupService {
+    return this._monitorGroupService ??= createMonitorGroupServiceClient(this._transport);
+  }
+
+  get monitorPointService(): MonitorPointService {
+    return this._monitorPointService ??= createMonitorPointServiceClient(this._transport);
+  }
+
+  get monitorPolicyService(): MonitorPolicyService {
+    return this._monitorPolicyService ??= createMonitorPolicyServiceClient(this._transport);
+  }
+
+  get monitorSettingsService(): MonitorSettingsService {
+    return this._monitorSettingsService ??= createMonitorSettingsServiceClient(this._transport);
+  }
+
+  get monitorSwitchLogService(): MonitorSwitchLogService {
+    return this._monitorSwitchLogService ??= createMonitorSwitchLogServiceClient(this._transport);
+  }
+
+  get monitorTargetService(): MonitorTargetService {
+    return this._monitorTargetService ??= createMonitorTargetServiceClient(this._transport);
   }
 
   get nodeMonitorService(): NodeMonitorService {

@@ -1047,6 +1047,294 @@ func (f MenuMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) 
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.MenuMutation", m)
 }
 
+// The MonitorBandwidthStateQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type MonitorBandwidthStateQueryRuleFunc func(context.Context, *ent.MonitorBandwidthStateQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f MonitorBandwidthStateQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.MonitorBandwidthStateQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.MonitorBandwidthStateQuery", q)
+}
+
+// The MonitorBandwidthStateMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type MonitorBandwidthStateMutationRuleFunc func(context.Context, *ent.MonitorBandwidthStateMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f MonitorBandwidthStateMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.MonitorBandwidthStateMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.MonitorBandwidthStateMutation", m)
+}
+
+// The MonitorDNSFenceQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type MonitorDNSFenceQueryRuleFunc func(context.Context, *ent.MonitorDNSFenceQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f MonitorDNSFenceQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.MonitorDNSFenceQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.MonitorDNSFenceQuery", q)
+}
+
+// The MonitorDNSFenceMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type MonitorDNSFenceMutationRuleFunc func(context.Context, *ent.MonitorDNSFenceMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f MonitorDNSFenceMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.MonitorDNSFenceMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.MonitorDNSFenceMutation", m)
+}
+
+// The MonitorGroupQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type MonitorGroupQueryRuleFunc func(context.Context, *ent.MonitorGroupQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f MonitorGroupQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.MonitorGroupQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.MonitorGroupQuery", q)
+}
+
+// The MonitorGroupMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type MonitorGroupMutationRuleFunc func(context.Context, *ent.MonitorGroupMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f MonitorGroupMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.MonitorGroupMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.MonitorGroupMutation", m)
+}
+
+// The MonitorInstallTokenQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type MonitorInstallTokenQueryRuleFunc func(context.Context, *ent.MonitorInstallTokenQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f MonitorInstallTokenQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.MonitorInstallTokenQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.MonitorInstallTokenQuery", q)
+}
+
+// The MonitorInstallTokenMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type MonitorInstallTokenMutationRuleFunc func(context.Context, *ent.MonitorInstallTokenMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f MonitorInstallTokenMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.MonitorInstallTokenMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.MonitorInstallTokenMutation", m)
+}
+
+// The MonitorPointQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type MonitorPointQueryRuleFunc func(context.Context, *ent.MonitorPointQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f MonitorPointQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.MonitorPointQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.MonitorPointQuery", q)
+}
+
+// The MonitorPointMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type MonitorPointMutationRuleFunc func(context.Context, *ent.MonitorPointMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f MonitorPointMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.MonitorPointMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.MonitorPointMutation", m)
+}
+
+// The MonitorPointGroupQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type MonitorPointGroupQueryRuleFunc func(context.Context, *ent.MonitorPointGroupQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f MonitorPointGroupQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.MonitorPointGroupQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.MonitorPointGroupQuery", q)
+}
+
+// The MonitorPointGroupMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type MonitorPointGroupMutationRuleFunc func(context.Context, *ent.MonitorPointGroupMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f MonitorPointGroupMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.MonitorPointGroupMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.MonitorPointGroupMutation", m)
+}
+
+// The MonitorPolicyQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type MonitorPolicyQueryRuleFunc func(context.Context, *ent.MonitorPolicyQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f MonitorPolicyQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.MonitorPolicyQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.MonitorPolicyQuery", q)
+}
+
+// The MonitorPolicyMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type MonitorPolicyMutationRuleFunc func(context.Context, *ent.MonitorPolicyMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f MonitorPolicyMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.MonitorPolicyMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.MonitorPolicyMutation", m)
+}
+
+// The MonitorResultQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type MonitorResultQueryRuleFunc func(context.Context, *ent.MonitorResultQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f MonitorResultQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.MonitorResultQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.MonitorResultQuery", q)
+}
+
+// The MonitorResultMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type MonitorResultMutationRuleFunc func(context.Context, *ent.MonitorResultMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f MonitorResultMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.MonitorResultMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.MonitorResultMutation", m)
+}
+
+// The MonitorRoundQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type MonitorRoundQueryRuleFunc func(context.Context, *ent.MonitorRoundQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f MonitorRoundQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.MonitorRoundQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.MonitorRoundQuery", q)
+}
+
+// The MonitorRoundMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type MonitorRoundMutationRuleFunc func(context.Context, *ent.MonitorRoundMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f MonitorRoundMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.MonitorRoundMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.MonitorRoundMutation", m)
+}
+
+// The MonitorSettingQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type MonitorSettingQueryRuleFunc func(context.Context, *ent.MonitorSettingQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f MonitorSettingQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.MonitorSettingQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.MonitorSettingQuery", q)
+}
+
+// The MonitorSettingMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type MonitorSettingMutationRuleFunc func(context.Context, *ent.MonitorSettingMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f MonitorSettingMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.MonitorSettingMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.MonitorSettingMutation", m)
+}
+
+// The MonitorSwitchLogQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type MonitorSwitchLogQueryRuleFunc func(context.Context, *ent.MonitorSwitchLogQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f MonitorSwitchLogQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.MonitorSwitchLogQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.MonitorSwitchLogQuery", q)
+}
+
+// The MonitorSwitchLogMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type MonitorSwitchLogMutationRuleFunc func(context.Context, *ent.MonitorSwitchLogMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f MonitorSwitchLogMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.MonitorSwitchLogMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.MonitorSwitchLogMutation", m)
+}
+
+// The MonitorTargetQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type MonitorTargetQueryRuleFunc func(context.Context, *ent.MonitorTargetQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f MonitorTargetQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.MonitorTargetQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.MonitorTargetQuery", q)
+}
+
+// The MonitorTargetMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type MonitorTargetMutationRuleFunc func(context.Context, *ent.MonitorTargetMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f MonitorTargetMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.MonitorTargetMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.MonitorTargetMutation", m)
+}
+
 // The NodeQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type NodeQueryRuleFunc func(context.Context, *ent.NodeQuery) error
@@ -2312,6 +2600,30 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.MenuQuery:
 		return q.Filter(), nil
+	case *ent.MonitorBandwidthStateQuery:
+		return q.Filter(), nil
+	case *ent.MonitorDNSFenceQuery:
+		return q.Filter(), nil
+	case *ent.MonitorGroupQuery:
+		return q.Filter(), nil
+	case *ent.MonitorInstallTokenQuery:
+		return q.Filter(), nil
+	case *ent.MonitorPointQuery:
+		return q.Filter(), nil
+	case *ent.MonitorPointGroupQuery:
+		return q.Filter(), nil
+	case *ent.MonitorPolicyQuery:
+		return q.Filter(), nil
+	case *ent.MonitorResultQuery:
+		return q.Filter(), nil
+	case *ent.MonitorRoundQuery:
+		return q.Filter(), nil
+	case *ent.MonitorSettingQuery:
+		return q.Filter(), nil
+	case *ent.MonitorSwitchLogQuery:
+		return q.Filter(), nil
+	case *ent.MonitorTargetQuery:
+		return q.Filter(), nil
 	case *ent.NodeQuery:
 		return q.Filter(), nil
 	case *ent.NodeAgentQuery:
@@ -2492,6 +2804,30 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.MembershipRoleMutation:
 		return m.Filter(), nil
 	case *ent.MenuMutation:
+		return m.Filter(), nil
+	case *ent.MonitorBandwidthStateMutation:
+		return m.Filter(), nil
+	case *ent.MonitorDNSFenceMutation:
+		return m.Filter(), nil
+	case *ent.MonitorGroupMutation:
+		return m.Filter(), nil
+	case *ent.MonitorInstallTokenMutation:
+		return m.Filter(), nil
+	case *ent.MonitorPointMutation:
+		return m.Filter(), nil
+	case *ent.MonitorPointGroupMutation:
+		return m.Filter(), nil
+	case *ent.MonitorPolicyMutation:
+		return m.Filter(), nil
+	case *ent.MonitorResultMutation:
+		return m.Filter(), nil
+	case *ent.MonitorRoundMutation:
+		return m.Filter(), nil
+	case *ent.MonitorSettingMutation:
+		return m.Filter(), nil
+	case *ent.MonitorSwitchLogMutation:
+		return m.Filter(), nil
+	case *ent.MonitorTargetMutation:
 		return m.Filter(), nil
 	case *ent.NodeMutation:
 		return m.Filter(), nil

@@ -342,7 +342,7 @@ func (r *LineGroupRepo) GuardTask(ctx context.Context, c *ent.Client, t *ent.DNS
 	if _, own := managedLineGroup(s.RecordKey); !own || string(t.Operation) != "UPSERT" {
 		return nil
 	}
-	if e = (&DNSNodeReferences{DNS: r.DNS, Lines: r}).unknown(ctx, c); e != nil {
+	if e = (&DNSNodeReferences{DNS: r.DNS, Lines: r, Monitors: r.Monitors}).unknown(ctx, c); e != nil {
 		return e
 	}
 	for _, id := range t.NodeIds {
@@ -449,6 +449,11 @@ func (r *DNSNodeReferences) checkLineIPDeletion(ctx context.Context, c *ent.Clie
 var _ NodeLifecycleDNSTransactions = (*DNSNodeReferences)(nil)
 
 func (r *DNSNodeReferences) NodeIPChangedTx(ctx context.Context, tx *ent.Tx, ip *ent.NodeIP) error {
+	if r.Monitors != nil {
+		if e := r.Monitors.syncTargetsTx(ctx, tx); e != nil {
+			return e
+		}
+	}
 	if r.Lines == nil {
 		return r.unknown(ctx, tx.Client())
 	}

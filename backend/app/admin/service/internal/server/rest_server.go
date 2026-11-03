@@ -339,6 +339,14 @@ func registerAdminRoutes(srv *http.Server, services RestServices) {
 	cdnAdminV1.RegisterRootDomainServiceHTTPServer(srv, services.accounts.RootDomains)
 	cdnAdminV1.RegisterDNSRecordServiceHTTPServer(srv, services.accounts.DNSRecords)
 	cdnAdminV1.RegisterDNSReconcileServiceHTTPServer(srv, services.accounts.DNSReconcile)
+	cdnAdminV1.RegisterMonitorPointServiceHTTPServer(srv, services.accounts.MonitorPoint)
+	cdnAdminV1.RegisterMonitorGroupServiceHTTPServer(srv, services.accounts.MonitorGroup)
+	cdnAdminV1.RegisterMonitorPolicyServiceHTTPServer(srv, services.accounts.MonitorPolicy)
+	cdnAdminV1.RegisterMonitorTargetServiceHTTPServer(srv, services.accounts.MonitorTarget)
+	cdnAdminV1.RegisterMonitorSwitchLogServiceHTTPServer(srv, services.accounts.MonitorSwitchLog)
+	cdnAdminV1.RegisterMonitorSettingsServiceHTTPServer(srv, services.accounts.MonitorSettings)
+	cdnAdminV1.RegisterMonitorBandwidthServiceHTTPServer(srv, services.accounts.MonitorBandwidth)
+
 	cdnAdminV1.RegisterLineGroupServiceHTTPServer(srv, services.accounts.LineGroups)
 	cdnAdminV1.RegisterNodeServiceHTTPServer(srv, services.accounts.Nodes)
 	cdnAdminV1.RegisterNodeMonitorServiceHTTPServer(srv, services.accounts.NodeMonitor)
@@ -360,6 +368,14 @@ func registerAdminRoutes(srv *http.Server, services RestServices) {
 
 // AccountServices keeps the user BFF separate while sharing the master process. / 双门户只共享内核。
 type AccountServices struct {
+	MonitorPoint     *service.MonitorPointService
+	MonitorGroup     *service.MonitorGroupService
+	MonitorPolicy    *service.MonitorPolicyService
+	MonitorTarget    *service.MonitorTargetService
+	MonitorSwitchLog *service.MonitorSwitchLogService
+	MonitorSettings  *service.MonitorSettingsService
+	MonitorBandwidth *service.MonitorBandwidthService
+
 	DNSAccounts       *service.DNSAccountService
 	RootDomains       *service.RootDomainService
 	DNSRecords        *service.DNSRecordService

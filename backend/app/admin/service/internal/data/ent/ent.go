@@ -42,6 +42,18 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/membershipposition"
 	"cdn-go/app/admin/service/internal/data/ent/membershiprole"
 	"cdn-go/app/admin/service/internal/data/ent/menu"
+	"cdn-go/app/admin/service/internal/data/ent/monitorbandwidthstate"
+	"cdn-go/app/admin/service/internal/data/ent/monitordnsfence"
+	"cdn-go/app/admin/service/internal/data/ent/monitorgroup"
+	"cdn-go/app/admin/service/internal/data/ent/monitorinstalltoken"
+	"cdn-go/app/admin/service/internal/data/ent/monitorpoint"
+	"cdn-go/app/admin/service/internal/data/ent/monitorpointgroup"
+	"cdn-go/app/admin/service/internal/data/ent/monitorpolicy"
+	"cdn-go/app/admin/service/internal/data/ent/monitorresult"
+	"cdn-go/app/admin/service/internal/data/ent/monitorround"
+	"cdn-go/app/admin/service/internal/data/ent/monitorsetting"
+	"cdn-go/app/admin/service/internal/data/ent/monitorswitchlog"
+	"cdn-go/app/admin/service/internal/data/ent/monitortarget"
 	"cdn-go/app/admin/service/internal/data/ent/node"
 	"cdn-go/app/admin/service/internal/data/ent/nodeagent"
 	"cdn-go/app/admin/service/internal/data/ent/nodeconfigversion"
@@ -198,6 +210,18 @@ func checkColumn(t, c string) error {
 			membershipposition.Table:       membershipposition.ValidColumn,
 			membershiprole.Table:           membershiprole.ValidColumn,
 			menu.Table:                     menu.ValidColumn,
+			monitorbandwidthstate.Table:    monitorbandwidthstate.ValidColumn,
+			monitordnsfence.Table:          monitordnsfence.ValidColumn,
+			monitorgroup.Table:             monitorgroup.ValidColumn,
+			monitorinstalltoken.Table:      monitorinstalltoken.ValidColumn,
+			monitorpoint.Table:             monitorpoint.ValidColumn,
+			monitorpointgroup.Table:        monitorpointgroup.ValidColumn,
+			monitorpolicy.Table:            monitorpolicy.ValidColumn,
+			monitorresult.Table:            monitorresult.ValidColumn,
+			monitorround.Table:             monitorround.ValidColumn,
+			monitorsetting.Table:           monitorsetting.ValidColumn,
+			monitorswitchlog.Table:         monitorswitchlog.ValidColumn,
+			monitortarget.Table:            monitortarget.ValidColumn,
 			node.Table:                     node.ValidColumn,
 			nodeagent.Table:                nodeagent.ValidColumn,
 			nodeconfigversion.Table:        nodeconfigversion.ValidColumn,

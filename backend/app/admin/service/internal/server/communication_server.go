@@ -26,13 +26,19 @@ import (
 func CommunicationRoutes() (http.Handler, []routepolicy.Endpoint, error) {
 	return communicationRoutes(nil, false)
 }
-func communicationRoutes(agent *service.AgentService, insecure bool) (http.Handler, []routepolicy.Endpoint, error) {
+func communicationRoutes(agent *service.AgentService, insecure bool, monitors ...*service.MonitorControlService) (http.Handler, []routepolicy.Endpoint, error) {
 	router := mux.NewRouter()
 	router.SkipClean(true)
 	router.NotFoundHandler = http.NotFoundHandler()
 	router.MethodNotAllowedHandler = http.NotFoundHandler()
 	if agent != nil {
 		mountAgentRoutes(router, agent, insecure)
+	}
+	if len(monitors) > 1 {
+		return nil, nil, fmt.Errorf("only one monitor service is allowed")
+	}
+	if len(monitors) == 1 && monitors[0] != nil {
+		mountMonitorRoutes(router, monitors[0], insecure)
 	}
 	inventory := routepolicy.NewHTTPRoutes()
 	handler := inventory.Capture(router)
@@ -43,6 +49,9 @@ func communicationRoutes(agent *service.AgentService, insecure bool) (http.Handl
 	declarations := []routepolicy.Route{}
 	if agent != nil {
 		declarations = AgentRoutes()
+	}
+	if len(monitors) == 1 && monitors[0] != nil {
+		declarations = append(declarations, MonitorRoutes()...)
 	}
 	registry, err := routepolicy.New(declarations)
 	if err != nil {

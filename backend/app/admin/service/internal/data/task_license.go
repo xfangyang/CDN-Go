@@ -62,7 +62,7 @@ func taskRetryExpired(now time.Time, first *time.Time, meta *ent.SystemTask) boo
 	return biz.TaskDeadlineReached(now.Add(-time.Duration(meta.LicenseWaitNanoseconds)), first)
 }
 func (r *SystemRepo) taskWritable(ctx context.Context, c *ent.Client, row *ent.Outbox) (bool, bool, error) {
-	if row.Type == biz.TelemetryTask {
+	if row.Type == biz.TelemetryTask || row.Type == biz.MonitorProjectionTask {
 		return true, false, nil
 	} // §14.2: metric/usage ingestion continues in read-only mode.
 	recovery, err := r.taskRecovery(ctx, c, row)

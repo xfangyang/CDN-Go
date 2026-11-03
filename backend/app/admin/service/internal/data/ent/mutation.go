@@ -46,6 +46,18 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/membershipposition"
 	"cdn-go/app/admin/service/internal/data/ent/membershiprole"
 	"cdn-go/app/admin/service/internal/data/ent/menu"
+	"cdn-go/app/admin/service/internal/data/ent/monitorbandwidthstate"
+	"cdn-go/app/admin/service/internal/data/ent/monitordnsfence"
+	"cdn-go/app/admin/service/internal/data/ent/monitorgroup"
+	"cdn-go/app/admin/service/internal/data/ent/monitorinstalltoken"
+	"cdn-go/app/admin/service/internal/data/ent/monitorpoint"
+	"cdn-go/app/admin/service/internal/data/ent/monitorpointgroup"
+	"cdn-go/app/admin/service/internal/data/ent/monitorpolicy"
+	"cdn-go/app/admin/service/internal/data/ent/monitorresult"
+	"cdn-go/app/admin/service/internal/data/ent/monitorround"
+	"cdn-go/app/admin/service/internal/data/ent/monitorsetting"
+	"cdn-go/app/admin/service/internal/data/ent/monitorswitchlog"
+	"cdn-go/app/admin/service/internal/data/ent/monitortarget"
 	"cdn-go/app/admin/service/internal/data/ent/node"
 	"cdn-go/app/admin/service/internal/data/ent/nodeagent"
 	"cdn-go/app/admin/service/internal/data/ent/nodeconfigversion"
@@ -155,6 +167,18 @@ const (
 	TypeMembershipPosition       = "MembershipPosition"
 	TypeMembershipRole           = "MembershipRole"
 	TypeMenu                     = "Menu"
+	TypeMonitorBandwidthState    = "MonitorBandwidthState"
+	TypeMonitorDNSFence          = "MonitorDNSFence"
+	TypeMonitorGroup             = "MonitorGroup"
+	TypeMonitorInstallToken      = "MonitorInstallToken"
+	TypeMonitorPoint             = "MonitorPoint"
+	TypeMonitorPointGroup        = "MonitorPointGroup"
+	TypeMonitorPolicy            = "MonitorPolicy"
+	TypeMonitorResult            = "MonitorResult"
+	TypeMonitorRound             = "MonitorRound"
+	TypeMonitorSetting           = "MonitorSetting"
+	TypeMonitorSwitchLog         = "MonitorSwitchLog"
+	TypeMonitorTarget            = "MonitorTarget"
 	TypeNode                     = "Node"
 	TypeNodeAgent                = "NodeAgent"
 	TypeNodeConfigVersion        = "NodeConfigVersion"
@@ -50243,6 +50267,13729 @@ func (m *MenuMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown Menu edge %s", name)
+}
+
+// MonitorBandwidthStateMutation represents an operation that mutates the MonitorBandwidthState nodes in the graph.
+type MonitorBandwidthStateMutation struct {
+	config
+	op                       Op
+	typ                      string
+	id                       *uint64
+	created_at               *time.Time
+	updated_at               *time.Time
+	node_id                  *uint64
+	addnode_id               *int64
+	consecutive_threshold    *uint32
+	addconsecutive_threshold *int32
+	revision                 *uint64
+	addrevision              *int64
+	consecutive_exceeded     *uint32
+	addconsecutive_exceeded  *int32
+	consecutive_recovered    *uint32
+	addconsecutive_recovered *int32
+	paused                   *bool
+	state                    *string
+	boot_id                  *string
+	sampled_at               *time.Time
+	sampled_tx_bps           *float64
+	addsampled_tx_bps        *float64
+	sample_digest            *string
+	qualified_at             *time.Time
+	clearedFields            map[string]struct{}
+	done                     bool
+	oldValue                 func(context.Context) (*MonitorBandwidthState, error)
+	predicates               []predicate.MonitorBandwidthState
+}
+
+var _ ent.Mutation = (*MonitorBandwidthStateMutation)(nil)
+
+// monitorbandwidthstateOption allows management of the mutation configuration using functional options.
+type monitorbandwidthstateOption func(*MonitorBandwidthStateMutation)
+
+// newMonitorBandwidthStateMutation creates new mutation for the MonitorBandwidthState entity.
+func newMonitorBandwidthStateMutation(c config, op Op, opts ...monitorbandwidthstateOption) *MonitorBandwidthStateMutation {
+	m := &MonitorBandwidthStateMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeMonitorBandwidthState,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withMonitorBandwidthStateID sets the ID field of the mutation.
+func withMonitorBandwidthStateID(id uint64) monitorbandwidthstateOption {
+	return func(m *MonitorBandwidthStateMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *MonitorBandwidthState
+		)
+		m.oldValue = func(ctx context.Context) (*MonitorBandwidthState, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().MonitorBandwidthState.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withMonitorBandwidthState sets the old MonitorBandwidthState of the mutation.
+func withMonitorBandwidthState(node *MonitorBandwidthState) monitorbandwidthstateOption {
+	return func(m *MonitorBandwidthStateMutation) {
+		m.oldValue = func(context.Context) (*MonitorBandwidthState, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m MonitorBandwidthStateMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m MonitorBandwidthStateMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of MonitorBandwidthState entities.
+func (m *MonitorBandwidthStateMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *MonitorBandwidthStateMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *MonitorBandwidthStateMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().MonitorBandwidthState.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *MonitorBandwidthStateMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *MonitorBandwidthStateMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the MonitorBandwidthState entity.
+// If the MonitorBandwidthState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorBandwidthStateMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *MonitorBandwidthStateMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *MonitorBandwidthStateMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *MonitorBandwidthStateMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the MonitorBandwidthState entity.
+// If the MonitorBandwidthState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorBandwidthStateMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *MonitorBandwidthStateMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetNodeID sets the "node_id" field.
+func (m *MonitorBandwidthStateMutation) SetNodeID(u uint64) {
+	m.node_id = &u
+	m.addnode_id = nil
+}
+
+// NodeID returns the value of the "node_id" field in the mutation.
+func (m *MonitorBandwidthStateMutation) NodeID() (r uint64, exists bool) {
+	v := m.node_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNodeID returns the old "node_id" field's value of the MonitorBandwidthState entity.
+// If the MonitorBandwidthState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorBandwidthStateMutation) OldNodeID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNodeID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNodeID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNodeID: %w", err)
+	}
+	return oldValue.NodeID, nil
+}
+
+// AddNodeID adds u to the "node_id" field.
+func (m *MonitorBandwidthStateMutation) AddNodeID(u int64) {
+	if m.addnode_id != nil {
+		*m.addnode_id += u
+	} else {
+		m.addnode_id = &u
+	}
+}
+
+// AddedNodeID returns the value that was added to the "node_id" field in this mutation.
+func (m *MonitorBandwidthStateMutation) AddedNodeID() (r int64, exists bool) {
+	v := m.addnode_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetNodeID resets all changes to the "node_id" field.
+func (m *MonitorBandwidthStateMutation) ResetNodeID() {
+	m.node_id = nil
+	m.addnode_id = nil
+}
+
+// SetConsecutiveThreshold sets the "consecutive_threshold" field.
+func (m *MonitorBandwidthStateMutation) SetConsecutiveThreshold(u uint32) {
+	m.consecutive_threshold = &u
+	m.addconsecutive_threshold = nil
+}
+
+// ConsecutiveThreshold returns the value of the "consecutive_threshold" field in the mutation.
+func (m *MonitorBandwidthStateMutation) ConsecutiveThreshold() (r uint32, exists bool) {
+	v := m.consecutive_threshold
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConsecutiveThreshold returns the old "consecutive_threshold" field's value of the MonitorBandwidthState entity.
+// If the MonitorBandwidthState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorBandwidthStateMutation) OldConsecutiveThreshold(ctx context.Context) (v *uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConsecutiveThreshold is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConsecutiveThreshold requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConsecutiveThreshold: %w", err)
+	}
+	return oldValue.ConsecutiveThreshold, nil
+}
+
+// AddConsecutiveThreshold adds u to the "consecutive_threshold" field.
+func (m *MonitorBandwidthStateMutation) AddConsecutiveThreshold(u int32) {
+	if m.addconsecutive_threshold != nil {
+		*m.addconsecutive_threshold += u
+	} else {
+		m.addconsecutive_threshold = &u
+	}
+}
+
+// AddedConsecutiveThreshold returns the value that was added to the "consecutive_threshold" field in this mutation.
+func (m *MonitorBandwidthStateMutation) AddedConsecutiveThreshold() (r int32, exists bool) {
+	v := m.addconsecutive_threshold
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearConsecutiveThreshold clears the value of the "consecutive_threshold" field.
+func (m *MonitorBandwidthStateMutation) ClearConsecutiveThreshold() {
+	m.consecutive_threshold = nil
+	m.addconsecutive_threshold = nil
+	m.clearedFields[monitorbandwidthstate.FieldConsecutiveThreshold] = struct{}{}
+}
+
+// ConsecutiveThresholdCleared returns if the "consecutive_threshold" field was cleared in this mutation.
+func (m *MonitorBandwidthStateMutation) ConsecutiveThresholdCleared() bool {
+	_, ok := m.clearedFields[monitorbandwidthstate.FieldConsecutiveThreshold]
+	return ok
+}
+
+// ResetConsecutiveThreshold resets all changes to the "consecutive_threshold" field.
+func (m *MonitorBandwidthStateMutation) ResetConsecutiveThreshold() {
+	m.consecutive_threshold = nil
+	m.addconsecutive_threshold = nil
+	delete(m.clearedFields, monitorbandwidthstate.FieldConsecutiveThreshold)
+}
+
+// SetRevision sets the "revision" field.
+func (m *MonitorBandwidthStateMutation) SetRevision(u uint64) {
+	m.revision = &u
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *MonitorBandwidthStateMutation) Revision() (r uint64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the MonitorBandwidthState entity.
+// If the MonitorBandwidthState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorBandwidthStateMutation) OldRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds u to the "revision" field.
+func (m *MonitorBandwidthStateMutation) AddRevision(u int64) {
+	if m.addrevision != nil {
+		*m.addrevision += u
+	} else {
+		m.addrevision = &u
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *MonitorBandwidthStateMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *MonitorBandwidthStateMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// SetConsecutiveExceeded sets the "consecutive_exceeded" field.
+func (m *MonitorBandwidthStateMutation) SetConsecutiveExceeded(u uint32) {
+	m.consecutive_exceeded = &u
+	m.addconsecutive_exceeded = nil
+}
+
+// ConsecutiveExceeded returns the value of the "consecutive_exceeded" field in the mutation.
+func (m *MonitorBandwidthStateMutation) ConsecutiveExceeded() (r uint32, exists bool) {
+	v := m.consecutive_exceeded
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConsecutiveExceeded returns the old "consecutive_exceeded" field's value of the MonitorBandwidthState entity.
+// If the MonitorBandwidthState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorBandwidthStateMutation) OldConsecutiveExceeded(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConsecutiveExceeded is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConsecutiveExceeded requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConsecutiveExceeded: %w", err)
+	}
+	return oldValue.ConsecutiveExceeded, nil
+}
+
+// AddConsecutiveExceeded adds u to the "consecutive_exceeded" field.
+func (m *MonitorBandwidthStateMutation) AddConsecutiveExceeded(u int32) {
+	if m.addconsecutive_exceeded != nil {
+		*m.addconsecutive_exceeded += u
+	} else {
+		m.addconsecutive_exceeded = &u
+	}
+}
+
+// AddedConsecutiveExceeded returns the value that was added to the "consecutive_exceeded" field in this mutation.
+func (m *MonitorBandwidthStateMutation) AddedConsecutiveExceeded() (r int32, exists bool) {
+	v := m.addconsecutive_exceeded
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetConsecutiveExceeded resets all changes to the "consecutive_exceeded" field.
+func (m *MonitorBandwidthStateMutation) ResetConsecutiveExceeded() {
+	m.consecutive_exceeded = nil
+	m.addconsecutive_exceeded = nil
+}
+
+// SetConsecutiveRecovered sets the "consecutive_recovered" field.
+func (m *MonitorBandwidthStateMutation) SetConsecutiveRecovered(u uint32) {
+	m.consecutive_recovered = &u
+	m.addconsecutive_recovered = nil
+}
+
+// ConsecutiveRecovered returns the value of the "consecutive_recovered" field in the mutation.
+func (m *MonitorBandwidthStateMutation) ConsecutiveRecovered() (r uint32, exists bool) {
+	v := m.consecutive_recovered
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConsecutiveRecovered returns the old "consecutive_recovered" field's value of the MonitorBandwidthState entity.
+// If the MonitorBandwidthState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorBandwidthStateMutation) OldConsecutiveRecovered(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConsecutiveRecovered is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConsecutiveRecovered requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConsecutiveRecovered: %w", err)
+	}
+	return oldValue.ConsecutiveRecovered, nil
+}
+
+// AddConsecutiveRecovered adds u to the "consecutive_recovered" field.
+func (m *MonitorBandwidthStateMutation) AddConsecutiveRecovered(u int32) {
+	if m.addconsecutive_recovered != nil {
+		*m.addconsecutive_recovered += u
+	} else {
+		m.addconsecutive_recovered = &u
+	}
+}
+
+// AddedConsecutiveRecovered returns the value that was added to the "consecutive_recovered" field in this mutation.
+func (m *MonitorBandwidthStateMutation) AddedConsecutiveRecovered() (r int32, exists bool) {
+	v := m.addconsecutive_recovered
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetConsecutiveRecovered resets all changes to the "consecutive_recovered" field.
+func (m *MonitorBandwidthStateMutation) ResetConsecutiveRecovered() {
+	m.consecutive_recovered = nil
+	m.addconsecutive_recovered = nil
+}
+
+// SetPaused sets the "paused" field.
+func (m *MonitorBandwidthStateMutation) SetPaused(b bool) {
+	m.paused = &b
+}
+
+// Paused returns the value of the "paused" field in the mutation.
+func (m *MonitorBandwidthStateMutation) Paused() (r bool, exists bool) {
+	v := m.paused
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPaused returns the old "paused" field's value of the MonitorBandwidthState entity.
+// If the MonitorBandwidthState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorBandwidthStateMutation) OldPaused(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPaused is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPaused requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPaused: %w", err)
+	}
+	return oldValue.Paused, nil
+}
+
+// ResetPaused resets all changes to the "paused" field.
+func (m *MonitorBandwidthStateMutation) ResetPaused() {
+	m.paused = nil
+}
+
+// SetState sets the "state" field.
+func (m *MonitorBandwidthStateMutation) SetState(s string) {
+	m.state = &s
+}
+
+// State returns the value of the "state" field in the mutation.
+func (m *MonitorBandwidthStateMutation) State() (r string, exists bool) {
+	v := m.state
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldState returns the old "state" field's value of the MonitorBandwidthState entity.
+// If the MonitorBandwidthState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorBandwidthStateMutation) OldState(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldState is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldState: %w", err)
+	}
+	return oldValue.State, nil
+}
+
+// ResetState resets all changes to the "state" field.
+func (m *MonitorBandwidthStateMutation) ResetState() {
+	m.state = nil
+}
+
+// SetBootID sets the "boot_id" field.
+func (m *MonitorBandwidthStateMutation) SetBootID(s string) {
+	m.boot_id = &s
+}
+
+// BootID returns the value of the "boot_id" field in the mutation.
+func (m *MonitorBandwidthStateMutation) BootID() (r string, exists bool) {
+	v := m.boot_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBootID returns the old "boot_id" field's value of the MonitorBandwidthState entity.
+// If the MonitorBandwidthState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorBandwidthStateMutation) OldBootID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBootID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBootID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBootID: %w", err)
+	}
+	return oldValue.BootID, nil
+}
+
+// ResetBootID resets all changes to the "boot_id" field.
+func (m *MonitorBandwidthStateMutation) ResetBootID() {
+	m.boot_id = nil
+}
+
+// SetSampledAt sets the "sampled_at" field.
+func (m *MonitorBandwidthStateMutation) SetSampledAt(t time.Time) {
+	m.sampled_at = &t
+}
+
+// SampledAt returns the value of the "sampled_at" field in the mutation.
+func (m *MonitorBandwidthStateMutation) SampledAt() (r time.Time, exists bool) {
+	v := m.sampled_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSampledAt returns the old "sampled_at" field's value of the MonitorBandwidthState entity.
+// If the MonitorBandwidthState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorBandwidthStateMutation) OldSampledAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSampledAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSampledAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSampledAt: %w", err)
+	}
+	return oldValue.SampledAt, nil
+}
+
+// ClearSampledAt clears the value of the "sampled_at" field.
+func (m *MonitorBandwidthStateMutation) ClearSampledAt() {
+	m.sampled_at = nil
+	m.clearedFields[monitorbandwidthstate.FieldSampledAt] = struct{}{}
+}
+
+// SampledAtCleared returns if the "sampled_at" field was cleared in this mutation.
+func (m *MonitorBandwidthStateMutation) SampledAtCleared() bool {
+	_, ok := m.clearedFields[monitorbandwidthstate.FieldSampledAt]
+	return ok
+}
+
+// ResetSampledAt resets all changes to the "sampled_at" field.
+func (m *MonitorBandwidthStateMutation) ResetSampledAt() {
+	m.sampled_at = nil
+	delete(m.clearedFields, monitorbandwidthstate.FieldSampledAt)
+}
+
+// SetSampledTxBps sets the "sampled_tx_bps" field.
+func (m *MonitorBandwidthStateMutation) SetSampledTxBps(f float64) {
+	m.sampled_tx_bps = &f
+	m.addsampled_tx_bps = nil
+}
+
+// SampledTxBps returns the value of the "sampled_tx_bps" field in the mutation.
+func (m *MonitorBandwidthStateMutation) SampledTxBps() (r float64, exists bool) {
+	v := m.sampled_tx_bps
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSampledTxBps returns the old "sampled_tx_bps" field's value of the MonitorBandwidthState entity.
+// If the MonitorBandwidthState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorBandwidthStateMutation) OldSampledTxBps(ctx context.Context) (v *float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSampledTxBps is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSampledTxBps requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSampledTxBps: %w", err)
+	}
+	return oldValue.SampledTxBps, nil
+}
+
+// AddSampledTxBps adds f to the "sampled_tx_bps" field.
+func (m *MonitorBandwidthStateMutation) AddSampledTxBps(f float64) {
+	if m.addsampled_tx_bps != nil {
+		*m.addsampled_tx_bps += f
+	} else {
+		m.addsampled_tx_bps = &f
+	}
+}
+
+// AddedSampledTxBps returns the value that was added to the "sampled_tx_bps" field in this mutation.
+func (m *MonitorBandwidthStateMutation) AddedSampledTxBps() (r float64, exists bool) {
+	v := m.addsampled_tx_bps
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSampledTxBps clears the value of the "sampled_tx_bps" field.
+func (m *MonitorBandwidthStateMutation) ClearSampledTxBps() {
+	m.sampled_tx_bps = nil
+	m.addsampled_tx_bps = nil
+	m.clearedFields[monitorbandwidthstate.FieldSampledTxBps] = struct{}{}
+}
+
+// SampledTxBpsCleared returns if the "sampled_tx_bps" field was cleared in this mutation.
+func (m *MonitorBandwidthStateMutation) SampledTxBpsCleared() bool {
+	_, ok := m.clearedFields[monitorbandwidthstate.FieldSampledTxBps]
+	return ok
+}
+
+// ResetSampledTxBps resets all changes to the "sampled_tx_bps" field.
+func (m *MonitorBandwidthStateMutation) ResetSampledTxBps() {
+	m.sampled_tx_bps = nil
+	m.addsampled_tx_bps = nil
+	delete(m.clearedFields, monitorbandwidthstate.FieldSampledTxBps)
+}
+
+// SetSampleDigest sets the "sample_digest" field.
+func (m *MonitorBandwidthStateMutation) SetSampleDigest(s string) {
+	m.sample_digest = &s
+}
+
+// SampleDigest returns the value of the "sample_digest" field in the mutation.
+func (m *MonitorBandwidthStateMutation) SampleDigest() (r string, exists bool) {
+	v := m.sample_digest
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSampleDigest returns the old "sample_digest" field's value of the MonitorBandwidthState entity.
+// If the MonitorBandwidthState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorBandwidthStateMutation) OldSampleDigest(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSampleDigest is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSampleDigest requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSampleDigest: %w", err)
+	}
+	return oldValue.SampleDigest, nil
+}
+
+// ResetSampleDigest resets all changes to the "sample_digest" field.
+func (m *MonitorBandwidthStateMutation) ResetSampleDigest() {
+	m.sample_digest = nil
+}
+
+// SetQualifiedAt sets the "qualified_at" field.
+func (m *MonitorBandwidthStateMutation) SetQualifiedAt(t time.Time) {
+	m.qualified_at = &t
+}
+
+// QualifiedAt returns the value of the "qualified_at" field in the mutation.
+func (m *MonitorBandwidthStateMutation) QualifiedAt() (r time.Time, exists bool) {
+	v := m.qualified_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldQualifiedAt returns the old "qualified_at" field's value of the MonitorBandwidthState entity.
+// If the MonitorBandwidthState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorBandwidthStateMutation) OldQualifiedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldQualifiedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldQualifiedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldQualifiedAt: %w", err)
+	}
+	return oldValue.QualifiedAt, nil
+}
+
+// ClearQualifiedAt clears the value of the "qualified_at" field.
+func (m *MonitorBandwidthStateMutation) ClearQualifiedAt() {
+	m.qualified_at = nil
+	m.clearedFields[monitorbandwidthstate.FieldQualifiedAt] = struct{}{}
+}
+
+// QualifiedAtCleared returns if the "qualified_at" field was cleared in this mutation.
+func (m *MonitorBandwidthStateMutation) QualifiedAtCleared() bool {
+	_, ok := m.clearedFields[monitorbandwidthstate.FieldQualifiedAt]
+	return ok
+}
+
+// ResetQualifiedAt resets all changes to the "qualified_at" field.
+func (m *MonitorBandwidthStateMutation) ResetQualifiedAt() {
+	m.qualified_at = nil
+	delete(m.clearedFields, monitorbandwidthstate.FieldQualifiedAt)
+}
+
+// Where appends a list predicates to the MonitorBandwidthStateMutation builder.
+func (m *MonitorBandwidthStateMutation) Where(ps ...predicate.MonitorBandwidthState) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the MonitorBandwidthStateMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *MonitorBandwidthStateMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MonitorBandwidthState, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *MonitorBandwidthStateMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *MonitorBandwidthStateMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (MonitorBandwidthState).
+func (m *MonitorBandwidthStateMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *MonitorBandwidthStateMutation) Fields() []string {
+	fields := make([]string, 0, 14)
+	if m.created_at != nil {
+		fields = append(fields, monitorbandwidthstate.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, monitorbandwidthstate.FieldUpdatedAt)
+	}
+	if m.node_id != nil {
+		fields = append(fields, monitorbandwidthstate.FieldNodeID)
+	}
+	if m.consecutive_threshold != nil {
+		fields = append(fields, monitorbandwidthstate.FieldConsecutiveThreshold)
+	}
+	if m.revision != nil {
+		fields = append(fields, monitorbandwidthstate.FieldRevision)
+	}
+	if m.consecutive_exceeded != nil {
+		fields = append(fields, monitorbandwidthstate.FieldConsecutiveExceeded)
+	}
+	if m.consecutive_recovered != nil {
+		fields = append(fields, monitorbandwidthstate.FieldConsecutiveRecovered)
+	}
+	if m.paused != nil {
+		fields = append(fields, monitorbandwidthstate.FieldPaused)
+	}
+	if m.state != nil {
+		fields = append(fields, monitorbandwidthstate.FieldState)
+	}
+	if m.boot_id != nil {
+		fields = append(fields, monitorbandwidthstate.FieldBootID)
+	}
+	if m.sampled_at != nil {
+		fields = append(fields, monitorbandwidthstate.FieldSampledAt)
+	}
+	if m.sampled_tx_bps != nil {
+		fields = append(fields, monitorbandwidthstate.FieldSampledTxBps)
+	}
+	if m.sample_digest != nil {
+		fields = append(fields, monitorbandwidthstate.FieldSampleDigest)
+	}
+	if m.qualified_at != nil {
+		fields = append(fields, monitorbandwidthstate.FieldQualifiedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *MonitorBandwidthStateMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case monitorbandwidthstate.FieldCreatedAt:
+		return m.CreatedAt()
+	case monitorbandwidthstate.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case monitorbandwidthstate.FieldNodeID:
+		return m.NodeID()
+	case monitorbandwidthstate.FieldConsecutiveThreshold:
+		return m.ConsecutiveThreshold()
+	case monitorbandwidthstate.FieldRevision:
+		return m.Revision()
+	case monitorbandwidthstate.FieldConsecutiveExceeded:
+		return m.ConsecutiveExceeded()
+	case monitorbandwidthstate.FieldConsecutiveRecovered:
+		return m.ConsecutiveRecovered()
+	case monitorbandwidthstate.FieldPaused:
+		return m.Paused()
+	case monitorbandwidthstate.FieldState:
+		return m.State()
+	case monitorbandwidthstate.FieldBootID:
+		return m.BootID()
+	case monitorbandwidthstate.FieldSampledAt:
+		return m.SampledAt()
+	case monitorbandwidthstate.FieldSampledTxBps:
+		return m.SampledTxBps()
+	case monitorbandwidthstate.FieldSampleDigest:
+		return m.SampleDigest()
+	case monitorbandwidthstate.FieldQualifiedAt:
+		return m.QualifiedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *MonitorBandwidthStateMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case monitorbandwidthstate.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case monitorbandwidthstate.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case monitorbandwidthstate.FieldNodeID:
+		return m.OldNodeID(ctx)
+	case monitorbandwidthstate.FieldConsecutiveThreshold:
+		return m.OldConsecutiveThreshold(ctx)
+	case monitorbandwidthstate.FieldRevision:
+		return m.OldRevision(ctx)
+	case monitorbandwidthstate.FieldConsecutiveExceeded:
+		return m.OldConsecutiveExceeded(ctx)
+	case monitorbandwidthstate.FieldConsecutiveRecovered:
+		return m.OldConsecutiveRecovered(ctx)
+	case monitorbandwidthstate.FieldPaused:
+		return m.OldPaused(ctx)
+	case monitorbandwidthstate.FieldState:
+		return m.OldState(ctx)
+	case monitorbandwidthstate.FieldBootID:
+		return m.OldBootID(ctx)
+	case monitorbandwidthstate.FieldSampledAt:
+		return m.OldSampledAt(ctx)
+	case monitorbandwidthstate.FieldSampledTxBps:
+		return m.OldSampledTxBps(ctx)
+	case monitorbandwidthstate.FieldSampleDigest:
+		return m.OldSampleDigest(ctx)
+	case monitorbandwidthstate.FieldQualifiedAt:
+		return m.OldQualifiedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown MonitorBandwidthState field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorBandwidthStateMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case monitorbandwidthstate.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case monitorbandwidthstate.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case monitorbandwidthstate.FieldNodeID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNodeID(v)
+		return nil
+	case monitorbandwidthstate.FieldConsecutiveThreshold:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConsecutiveThreshold(v)
+		return nil
+	case monitorbandwidthstate.FieldRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	case monitorbandwidthstate.FieldConsecutiveExceeded:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConsecutiveExceeded(v)
+		return nil
+	case monitorbandwidthstate.FieldConsecutiveRecovered:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConsecutiveRecovered(v)
+		return nil
+	case monitorbandwidthstate.FieldPaused:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPaused(v)
+		return nil
+	case monitorbandwidthstate.FieldState:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetState(v)
+		return nil
+	case monitorbandwidthstate.FieldBootID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBootID(v)
+		return nil
+	case monitorbandwidthstate.FieldSampledAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSampledAt(v)
+		return nil
+	case monitorbandwidthstate.FieldSampledTxBps:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSampledTxBps(v)
+		return nil
+	case monitorbandwidthstate.FieldSampleDigest:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSampleDigest(v)
+		return nil
+	case monitorbandwidthstate.FieldQualifiedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetQualifiedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorBandwidthState field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *MonitorBandwidthStateMutation) AddedFields() []string {
+	var fields []string
+	if m.addnode_id != nil {
+		fields = append(fields, monitorbandwidthstate.FieldNodeID)
+	}
+	if m.addconsecutive_threshold != nil {
+		fields = append(fields, monitorbandwidthstate.FieldConsecutiveThreshold)
+	}
+	if m.addrevision != nil {
+		fields = append(fields, monitorbandwidthstate.FieldRevision)
+	}
+	if m.addconsecutive_exceeded != nil {
+		fields = append(fields, monitorbandwidthstate.FieldConsecutiveExceeded)
+	}
+	if m.addconsecutive_recovered != nil {
+		fields = append(fields, monitorbandwidthstate.FieldConsecutiveRecovered)
+	}
+	if m.addsampled_tx_bps != nil {
+		fields = append(fields, monitorbandwidthstate.FieldSampledTxBps)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *MonitorBandwidthStateMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case monitorbandwidthstate.FieldNodeID:
+		return m.AddedNodeID()
+	case monitorbandwidthstate.FieldConsecutiveThreshold:
+		return m.AddedConsecutiveThreshold()
+	case monitorbandwidthstate.FieldRevision:
+		return m.AddedRevision()
+	case monitorbandwidthstate.FieldConsecutiveExceeded:
+		return m.AddedConsecutiveExceeded()
+	case monitorbandwidthstate.FieldConsecutiveRecovered:
+		return m.AddedConsecutiveRecovered()
+	case monitorbandwidthstate.FieldSampledTxBps:
+		return m.AddedSampledTxBps()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorBandwidthStateMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case monitorbandwidthstate.FieldNodeID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddNodeID(v)
+		return nil
+	case monitorbandwidthstate.FieldConsecutiveThreshold:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddConsecutiveThreshold(v)
+		return nil
+	case monitorbandwidthstate.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	case monitorbandwidthstate.FieldConsecutiveExceeded:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddConsecutiveExceeded(v)
+		return nil
+	case monitorbandwidthstate.FieldConsecutiveRecovered:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddConsecutiveRecovered(v)
+		return nil
+	case monitorbandwidthstate.FieldSampledTxBps:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSampledTxBps(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorBandwidthState numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *MonitorBandwidthStateMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(monitorbandwidthstate.FieldConsecutiveThreshold) {
+		fields = append(fields, monitorbandwidthstate.FieldConsecutiveThreshold)
+	}
+	if m.FieldCleared(monitorbandwidthstate.FieldSampledAt) {
+		fields = append(fields, monitorbandwidthstate.FieldSampledAt)
+	}
+	if m.FieldCleared(monitorbandwidthstate.FieldSampledTxBps) {
+		fields = append(fields, monitorbandwidthstate.FieldSampledTxBps)
+	}
+	if m.FieldCleared(monitorbandwidthstate.FieldQualifiedAt) {
+		fields = append(fields, monitorbandwidthstate.FieldQualifiedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *MonitorBandwidthStateMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *MonitorBandwidthStateMutation) ClearField(name string) error {
+	switch name {
+	case monitorbandwidthstate.FieldConsecutiveThreshold:
+		m.ClearConsecutiveThreshold()
+		return nil
+	case monitorbandwidthstate.FieldSampledAt:
+		m.ClearSampledAt()
+		return nil
+	case monitorbandwidthstate.FieldSampledTxBps:
+		m.ClearSampledTxBps()
+		return nil
+	case monitorbandwidthstate.FieldQualifiedAt:
+		m.ClearQualifiedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorBandwidthState nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *MonitorBandwidthStateMutation) ResetField(name string) error {
+	switch name {
+	case monitorbandwidthstate.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case monitorbandwidthstate.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case monitorbandwidthstate.FieldNodeID:
+		m.ResetNodeID()
+		return nil
+	case monitorbandwidthstate.FieldConsecutiveThreshold:
+		m.ResetConsecutiveThreshold()
+		return nil
+	case monitorbandwidthstate.FieldRevision:
+		m.ResetRevision()
+		return nil
+	case monitorbandwidthstate.FieldConsecutiveExceeded:
+		m.ResetConsecutiveExceeded()
+		return nil
+	case monitorbandwidthstate.FieldConsecutiveRecovered:
+		m.ResetConsecutiveRecovered()
+		return nil
+	case monitorbandwidthstate.FieldPaused:
+		m.ResetPaused()
+		return nil
+	case monitorbandwidthstate.FieldState:
+		m.ResetState()
+		return nil
+	case monitorbandwidthstate.FieldBootID:
+		m.ResetBootID()
+		return nil
+	case monitorbandwidthstate.FieldSampledAt:
+		m.ResetSampledAt()
+		return nil
+	case monitorbandwidthstate.FieldSampledTxBps:
+		m.ResetSampledTxBps()
+		return nil
+	case monitorbandwidthstate.FieldSampleDigest:
+		m.ResetSampleDigest()
+		return nil
+	case monitorbandwidthstate.FieldQualifiedAt:
+		m.ResetQualifiedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorBandwidthState field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *MonitorBandwidthStateMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *MonitorBandwidthStateMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *MonitorBandwidthStateMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *MonitorBandwidthStateMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *MonitorBandwidthStateMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *MonitorBandwidthStateMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *MonitorBandwidthStateMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown MonitorBandwidthState unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *MonitorBandwidthStateMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown MonitorBandwidthState edge %s", name)
+}
+
+// MonitorDNSFenceMutation represents an operation that mutates the MonitorDNSFence nodes in the graph.
+type MonitorDNSFenceMutation struct {
+	config
+	op                       Op
+	typ                      string
+	id                       *uint64
+	created_at               *time.Time
+	updated_at               *time.Time
+	outbox_id                *uint64
+	addoutbox_id             *int64
+	configuration_version    *uint64
+	addconfiguration_version *int64
+	gate_revision            *uint64
+	addgate_revision         *int64
+	targets_json             *json.RawMessage
+	appendtargets_json       json.RawMessage
+	clearedFields            map[string]struct{}
+	done                     bool
+	oldValue                 func(context.Context) (*MonitorDNSFence, error)
+	predicates               []predicate.MonitorDNSFence
+}
+
+var _ ent.Mutation = (*MonitorDNSFenceMutation)(nil)
+
+// monitordnsfenceOption allows management of the mutation configuration using functional options.
+type monitordnsfenceOption func(*MonitorDNSFenceMutation)
+
+// newMonitorDNSFenceMutation creates new mutation for the MonitorDNSFence entity.
+func newMonitorDNSFenceMutation(c config, op Op, opts ...monitordnsfenceOption) *MonitorDNSFenceMutation {
+	m := &MonitorDNSFenceMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeMonitorDNSFence,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withMonitorDNSFenceID sets the ID field of the mutation.
+func withMonitorDNSFenceID(id uint64) monitordnsfenceOption {
+	return func(m *MonitorDNSFenceMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *MonitorDNSFence
+		)
+		m.oldValue = func(ctx context.Context) (*MonitorDNSFence, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().MonitorDNSFence.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withMonitorDNSFence sets the old MonitorDNSFence of the mutation.
+func withMonitorDNSFence(node *MonitorDNSFence) monitordnsfenceOption {
+	return func(m *MonitorDNSFenceMutation) {
+		m.oldValue = func(context.Context) (*MonitorDNSFence, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m MonitorDNSFenceMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m MonitorDNSFenceMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of MonitorDNSFence entities.
+func (m *MonitorDNSFenceMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *MonitorDNSFenceMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *MonitorDNSFenceMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().MonitorDNSFence.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *MonitorDNSFenceMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *MonitorDNSFenceMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the MonitorDNSFence entity.
+// If the MonitorDNSFence object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorDNSFenceMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *MonitorDNSFenceMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *MonitorDNSFenceMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *MonitorDNSFenceMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the MonitorDNSFence entity.
+// If the MonitorDNSFence object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorDNSFenceMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *MonitorDNSFenceMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetOutboxID sets the "outbox_id" field.
+func (m *MonitorDNSFenceMutation) SetOutboxID(u uint64) {
+	m.outbox_id = &u
+	m.addoutbox_id = nil
+}
+
+// OutboxID returns the value of the "outbox_id" field in the mutation.
+func (m *MonitorDNSFenceMutation) OutboxID() (r uint64, exists bool) {
+	v := m.outbox_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOutboxID returns the old "outbox_id" field's value of the MonitorDNSFence entity.
+// If the MonitorDNSFence object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorDNSFenceMutation) OldOutboxID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOutboxID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOutboxID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOutboxID: %w", err)
+	}
+	return oldValue.OutboxID, nil
+}
+
+// AddOutboxID adds u to the "outbox_id" field.
+func (m *MonitorDNSFenceMutation) AddOutboxID(u int64) {
+	if m.addoutbox_id != nil {
+		*m.addoutbox_id += u
+	} else {
+		m.addoutbox_id = &u
+	}
+}
+
+// AddedOutboxID returns the value that was added to the "outbox_id" field in this mutation.
+func (m *MonitorDNSFenceMutation) AddedOutboxID() (r int64, exists bool) {
+	v := m.addoutbox_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetOutboxID resets all changes to the "outbox_id" field.
+func (m *MonitorDNSFenceMutation) ResetOutboxID() {
+	m.outbox_id = nil
+	m.addoutbox_id = nil
+}
+
+// SetConfigurationVersion sets the "configuration_version" field.
+func (m *MonitorDNSFenceMutation) SetConfigurationVersion(u uint64) {
+	m.configuration_version = &u
+	m.addconfiguration_version = nil
+}
+
+// ConfigurationVersion returns the value of the "configuration_version" field in the mutation.
+func (m *MonitorDNSFenceMutation) ConfigurationVersion() (r uint64, exists bool) {
+	v := m.configuration_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConfigurationVersion returns the old "configuration_version" field's value of the MonitorDNSFence entity.
+// If the MonitorDNSFence object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorDNSFenceMutation) OldConfigurationVersion(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConfigurationVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConfigurationVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConfigurationVersion: %w", err)
+	}
+	return oldValue.ConfigurationVersion, nil
+}
+
+// AddConfigurationVersion adds u to the "configuration_version" field.
+func (m *MonitorDNSFenceMutation) AddConfigurationVersion(u int64) {
+	if m.addconfiguration_version != nil {
+		*m.addconfiguration_version += u
+	} else {
+		m.addconfiguration_version = &u
+	}
+}
+
+// AddedConfigurationVersion returns the value that was added to the "configuration_version" field in this mutation.
+func (m *MonitorDNSFenceMutation) AddedConfigurationVersion() (r int64, exists bool) {
+	v := m.addconfiguration_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetConfigurationVersion resets all changes to the "configuration_version" field.
+func (m *MonitorDNSFenceMutation) ResetConfigurationVersion() {
+	m.configuration_version = nil
+	m.addconfiguration_version = nil
+}
+
+// SetGateRevision sets the "gate_revision" field.
+func (m *MonitorDNSFenceMutation) SetGateRevision(u uint64) {
+	m.gate_revision = &u
+	m.addgate_revision = nil
+}
+
+// GateRevision returns the value of the "gate_revision" field in the mutation.
+func (m *MonitorDNSFenceMutation) GateRevision() (r uint64, exists bool) {
+	v := m.gate_revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGateRevision returns the old "gate_revision" field's value of the MonitorDNSFence entity.
+// If the MonitorDNSFence object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorDNSFenceMutation) OldGateRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGateRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGateRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGateRevision: %w", err)
+	}
+	return oldValue.GateRevision, nil
+}
+
+// AddGateRevision adds u to the "gate_revision" field.
+func (m *MonitorDNSFenceMutation) AddGateRevision(u int64) {
+	if m.addgate_revision != nil {
+		*m.addgate_revision += u
+	} else {
+		m.addgate_revision = &u
+	}
+}
+
+// AddedGateRevision returns the value that was added to the "gate_revision" field in this mutation.
+func (m *MonitorDNSFenceMutation) AddedGateRevision() (r int64, exists bool) {
+	v := m.addgate_revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetGateRevision resets all changes to the "gate_revision" field.
+func (m *MonitorDNSFenceMutation) ResetGateRevision() {
+	m.gate_revision = nil
+	m.addgate_revision = nil
+}
+
+// SetTargetsJSON sets the "targets_json" field.
+func (m *MonitorDNSFenceMutation) SetTargetsJSON(jm json.RawMessage) {
+	m.targets_json = &jm
+	m.appendtargets_json = nil
+}
+
+// TargetsJSON returns the value of the "targets_json" field in the mutation.
+func (m *MonitorDNSFenceMutation) TargetsJSON() (r json.RawMessage, exists bool) {
+	v := m.targets_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTargetsJSON returns the old "targets_json" field's value of the MonitorDNSFence entity.
+// If the MonitorDNSFence object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorDNSFenceMutation) OldTargetsJSON(ctx context.Context) (v json.RawMessage, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTargetsJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTargetsJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTargetsJSON: %w", err)
+	}
+	return oldValue.TargetsJSON, nil
+}
+
+// AppendTargetsJSON adds jm to the "targets_json" field.
+func (m *MonitorDNSFenceMutation) AppendTargetsJSON(jm json.RawMessage) {
+	m.appendtargets_json = append(m.appendtargets_json, jm...)
+}
+
+// AppendedTargetsJSON returns the list of values that were appended to the "targets_json" field in this mutation.
+func (m *MonitorDNSFenceMutation) AppendedTargetsJSON() (json.RawMessage, bool) {
+	if len(m.appendtargets_json) == 0 {
+		return nil, false
+	}
+	return m.appendtargets_json, true
+}
+
+// ResetTargetsJSON resets all changes to the "targets_json" field.
+func (m *MonitorDNSFenceMutation) ResetTargetsJSON() {
+	m.targets_json = nil
+	m.appendtargets_json = nil
+}
+
+// Where appends a list predicates to the MonitorDNSFenceMutation builder.
+func (m *MonitorDNSFenceMutation) Where(ps ...predicate.MonitorDNSFence) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the MonitorDNSFenceMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *MonitorDNSFenceMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MonitorDNSFence, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *MonitorDNSFenceMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *MonitorDNSFenceMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (MonitorDNSFence).
+func (m *MonitorDNSFenceMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *MonitorDNSFenceMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.created_at != nil {
+		fields = append(fields, monitordnsfence.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, monitordnsfence.FieldUpdatedAt)
+	}
+	if m.outbox_id != nil {
+		fields = append(fields, monitordnsfence.FieldOutboxID)
+	}
+	if m.configuration_version != nil {
+		fields = append(fields, monitordnsfence.FieldConfigurationVersion)
+	}
+	if m.gate_revision != nil {
+		fields = append(fields, monitordnsfence.FieldGateRevision)
+	}
+	if m.targets_json != nil {
+		fields = append(fields, monitordnsfence.FieldTargetsJSON)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *MonitorDNSFenceMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case monitordnsfence.FieldCreatedAt:
+		return m.CreatedAt()
+	case monitordnsfence.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case monitordnsfence.FieldOutboxID:
+		return m.OutboxID()
+	case monitordnsfence.FieldConfigurationVersion:
+		return m.ConfigurationVersion()
+	case monitordnsfence.FieldGateRevision:
+		return m.GateRevision()
+	case monitordnsfence.FieldTargetsJSON:
+		return m.TargetsJSON()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *MonitorDNSFenceMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case monitordnsfence.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case monitordnsfence.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case monitordnsfence.FieldOutboxID:
+		return m.OldOutboxID(ctx)
+	case monitordnsfence.FieldConfigurationVersion:
+		return m.OldConfigurationVersion(ctx)
+	case monitordnsfence.FieldGateRevision:
+		return m.OldGateRevision(ctx)
+	case monitordnsfence.FieldTargetsJSON:
+		return m.OldTargetsJSON(ctx)
+	}
+	return nil, fmt.Errorf("unknown MonitorDNSFence field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorDNSFenceMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case monitordnsfence.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case monitordnsfence.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case monitordnsfence.FieldOutboxID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOutboxID(v)
+		return nil
+	case monitordnsfence.FieldConfigurationVersion:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConfigurationVersion(v)
+		return nil
+	case monitordnsfence.FieldGateRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGateRevision(v)
+		return nil
+	case monitordnsfence.FieldTargetsJSON:
+		v, ok := value.(json.RawMessage)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTargetsJSON(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorDNSFence field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *MonitorDNSFenceMutation) AddedFields() []string {
+	var fields []string
+	if m.addoutbox_id != nil {
+		fields = append(fields, monitordnsfence.FieldOutboxID)
+	}
+	if m.addconfiguration_version != nil {
+		fields = append(fields, monitordnsfence.FieldConfigurationVersion)
+	}
+	if m.addgate_revision != nil {
+		fields = append(fields, monitordnsfence.FieldGateRevision)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *MonitorDNSFenceMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case monitordnsfence.FieldOutboxID:
+		return m.AddedOutboxID()
+	case monitordnsfence.FieldConfigurationVersion:
+		return m.AddedConfigurationVersion()
+	case monitordnsfence.FieldGateRevision:
+		return m.AddedGateRevision()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorDNSFenceMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case monitordnsfence.FieldOutboxID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddOutboxID(v)
+		return nil
+	case monitordnsfence.FieldConfigurationVersion:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddConfigurationVersion(v)
+		return nil
+	case monitordnsfence.FieldGateRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddGateRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorDNSFence numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *MonitorDNSFenceMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *MonitorDNSFenceMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *MonitorDNSFenceMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown MonitorDNSFence nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *MonitorDNSFenceMutation) ResetField(name string) error {
+	switch name {
+	case monitordnsfence.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case monitordnsfence.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case monitordnsfence.FieldOutboxID:
+		m.ResetOutboxID()
+		return nil
+	case monitordnsfence.FieldConfigurationVersion:
+		m.ResetConfigurationVersion()
+		return nil
+	case monitordnsfence.FieldGateRevision:
+		m.ResetGateRevision()
+		return nil
+	case monitordnsfence.FieldTargetsJSON:
+		m.ResetTargetsJSON()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorDNSFence field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *MonitorDNSFenceMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *MonitorDNSFenceMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *MonitorDNSFenceMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *MonitorDNSFenceMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *MonitorDNSFenceMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *MonitorDNSFenceMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *MonitorDNSFenceMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown MonitorDNSFence unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *MonitorDNSFenceMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown MonitorDNSFence edge %s", name)
+}
+
+// MonitorGroupMutation represents an operation that mutates the MonitorGroup nodes in the graph.
+type MonitorGroupMutation struct {
+	config
+	op                      Op
+	typ                     string
+	id                      *uint64
+	created_at              *time.Time
+	updated_at              *time.Time
+	name                    *string
+	minimum_valid_points    *uint32
+	addminimum_valid_points *int32
+	failure_ratio           *float64
+	addfailure_ratio        *float64
+	revision                *uint64
+	addrevision             *int64
+	clearedFields           map[string]struct{}
+	done                    bool
+	oldValue                func(context.Context) (*MonitorGroup, error)
+	predicates              []predicate.MonitorGroup
+}
+
+var _ ent.Mutation = (*MonitorGroupMutation)(nil)
+
+// monitorgroupOption allows management of the mutation configuration using functional options.
+type monitorgroupOption func(*MonitorGroupMutation)
+
+// newMonitorGroupMutation creates new mutation for the MonitorGroup entity.
+func newMonitorGroupMutation(c config, op Op, opts ...monitorgroupOption) *MonitorGroupMutation {
+	m := &MonitorGroupMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeMonitorGroup,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withMonitorGroupID sets the ID field of the mutation.
+func withMonitorGroupID(id uint64) monitorgroupOption {
+	return func(m *MonitorGroupMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *MonitorGroup
+		)
+		m.oldValue = func(ctx context.Context) (*MonitorGroup, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().MonitorGroup.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withMonitorGroup sets the old MonitorGroup of the mutation.
+func withMonitorGroup(node *MonitorGroup) monitorgroupOption {
+	return func(m *MonitorGroupMutation) {
+		m.oldValue = func(context.Context) (*MonitorGroup, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m MonitorGroupMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m MonitorGroupMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of MonitorGroup entities.
+func (m *MonitorGroupMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *MonitorGroupMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *MonitorGroupMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().MonitorGroup.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *MonitorGroupMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *MonitorGroupMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the MonitorGroup entity.
+// If the MonitorGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorGroupMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *MonitorGroupMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *MonitorGroupMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *MonitorGroupMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the MonitorGroup entity.
+// If the MonitorGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorGroupMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *MonitorGroupMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetName sets the "name" field.
+func (m *MonitorGroupMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *MonitorGroupMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the MonitorGroup entity.
+// If the MonitorGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorGroupMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *MonitorGroupMutation) ResetName() {
+	m.name = nil
+}
+
+// SetMinimumValidPoints sets the "minimum_valid_points" field.
+func (m *MonitorGroupMutation) SetMinimumValidPoints(u uint32) {
+	m.minimum_valid_points = &u
+	m.addminimum_valid_points = nil
+}
+
+// MinimumValidPoints returns the value of the "minimum_valid_points" field in the mutation.
+func (m *MonitorGroupMutation) MinimumValidPoints() (r uint32, exists bool) {
+	v := m.minimum_valid_points
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMinimumValidPoints returns the old "minimum_valid_points" field's value of the MonitorGroup entity.
+// If the MonitorGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorGroupMutation) OldMinimumValidPoints(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMinimumValidPoints is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMinimumValidPoints requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMinimumValidPoints: %w", err)
+	}
+	return oldValue.MinimumValidPoints, nil
+}
+
+// AddMinimumValidPoints adds u to the "minimum_valid_points" field.
+func (m *MonitorGroupMutation) AddMinimumValidPoints(u int32) {
+	if m.addminimum_valid_points != nil {
+		*m.addminimum_valid_points += u
+	} else {
+		m.addminimum_valid_points = &u
+	}
+}
+
+// AddedMinimumValidPoints returns the value that was added to the "minimum_valid_points" field in this mutation.
+func (m *MonitorGroupMutation) AddedMinimumValidPoints() (r int32, exists bool) {
+	v := m.addminimum_valid_points
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetMinimumValidPoints resets all changes to the "minimum_valid_points" field.
+func (m *MonitorGroupMutation) ResetMinimumValidPoints() {
+	m.minimum_valid_points = nil
+	m.addminimum_valid_points = nil
+}
+
+// SetFailureRatio sets the "failure_ratio" field.
+func (m *MonitorGroupMutation) SetFailureRatio(f float64) {
+	m.failure_ratio = &f
+	m.addfailure_ratio = nil
+}
+
+// FailureRatio returns the value of the "failure_ratio" field in the mutation.
+func (m *MonitorGroupMutation) FailureRatio() (r float64, exists bool) {
+	v := m.failure_ratio
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFailureRatio returns the old "failure_ratio" field's value of the MonitorGroup entity.
+// If the MonitorGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorGroupMutation) OldFailureRatio(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFailureRatio is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFailureRatio requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFailureRatio: %w", err)
+	}
+	return oldValue.FailureRatio, nil
+}
+
+// AddFailureRatio adds f to the "failure_ratio" field.
+func (m *MonitorGroupMutation) AddFailureRatio(f float64) {
+	if m.addfailure_ratio != nil {
+		*m.addfailure_ratio += f
+	} else {
+		m.addfailure_ratio = &f
+	}
+}
+
+// AddedFailureRatio returns the value that was added to the "failure_ratio" field in this mutation.
+func (m *MonitorGroupMutation) AddedFailureRatio() (r float64, exists bool) {
+	v := m.addfailure_ratio
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetFailureRatio resets all changes to the "failure_ratio" field.
+func (m *MonitorGroupMutation) ResetFailureRatio() {
+	m.failure_ratio = nil
+	m.addfailure_ratio = nil
+}
+
+// SetRevision sets the "revision" field.
+func (m *MonitorGroupMutation) SetRevision(u uint64) {
+	m.revision = &u
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *MonitorGroupMutation) Revision() (r uint64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the MonitorGroup entity.
+// If the MonitorGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorGroupMutation) OldRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds u to the "revision" field.
+func (m *MonitorGroupMutation) AddRevision(u int64) {
+	if m.addrevision != nil {
+		*m.addrevision += u
+	} else {
+		m.addrevision = &u
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *MonitorGroupMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *MonitorGroupMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// Where appends a list predicates to the MonitorGroupMutation builder.
+func (m *MonitorGroupMutation) Where(ps ...predicate.MonitorGroup) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the MonitorGroupMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *MonitorGroupMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MonitorGroup, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *MonitorGroupMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *MonitorGroupMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (MonitorGroup).
+func (m *MonitorGroupMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *MonitorGroupMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.created_at != nil {
+		fields = append(fields, monitorgroup.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, monitorgroup.FieldUpdatedAt)
+	}
+	if m.name != nil {
+		fields = append(fields, monitorgroup.FieldName)
+	}
+	if m.minimum_valid_points != nil {
+		fields = append(fields, monitorgroup.FieldMinimumValidPoints)
+	}
+	if m.failure_ratio != nil {
+		fields = append(fields, monitorgroup.FieldFailureRatio)
+	}
+	if m.revision != nil {
+		fields = append(fields, monitorgroup.FieldRevision)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *MonitorGroupMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case monitorgroup.FieldCreatedAt:
+		return m.CreatedAt()
+	case monitorgroup.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case monitorgroup.FieldName:
+		return m.Name()
+	case monitorgroup.FieldMinimumValidPoints:
+		return m.MinimumValidPoints()
+	case monitorgroup.FieldFailureRatio:
+		return m.FailureRatio()
+	case monitorgroup.FieldRevision:
+		return m.Revision()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *MonitorGroupMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case monitorgroup.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case monitorgroup.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case monitorgroup.FieldName:
+		return m.OldName(ctx)
+	case monitorgroup.FieldMinimumValidPoints:
+		return m.OldMinimumValidPoints(ctx)
+	case monitorgroup.FieldFailureRatio:
+		return m.OldFailureRatio(ctx)
+	case monitorgroup.FieldRevision:
+		return m.OldRevision(ctx)
+	}
+	return nil, fmt.Errorf("unknown MonitorGroup field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorGroupMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case monitorgroup.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case monitorgroup.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case monitorgroup.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case monitorgroup.FieldMinimumValidPoints:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMinimumValidPoints(v)
+		return nil
+	case monitorgroup.FieldFailureRatio:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFailureRatio(v)
+		return nil
+	case monitorgroup.FieldRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorGroup field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *MonitorGroupMutation) AddedFields() []string {
+	var fields []string
+	if m.addminimum_valid_points != nil {
+		fields = append(fields, monitorgroup.FieldMinimumValidPoints)
+	}
+	if m.addfailure_ratio != nil {
+		fields = append(fields, monitorgroup.FieldFailureRatio)
+	}
+	if m.addrevision != nil {
+		fields = append(fields, monitorgroup.FieldRevision)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *MonitorGroupMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case monitorgroup.FieldMinimumValidPoints:
+		return m.AddedMinimumValidPoints()
+	case monitorgroup.FieldFailureRatio:
+		return m.AddedFailureRatio()
+	case monitorgroup.FieldRevision:
+		return m.AddedRevision()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorGroupMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case monitorgroup.FieldMinimumValidPoints:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMinimumValidPoints(v)
+		return nil
+	case monitorgroup.FieldFailureRatio:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddFailureRatio(v)
+		return nil
+	case monitorgroup.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorGroup numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *MonitorGroupMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *MonitorGroupMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *MonitorGroupMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown MonitorGroup nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *MonitorGroupMutation) ResetField(name string) error {
+	switch name {
+	case monitorgroup.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case monitorgroup.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case monitorgroup.FieldName:
+		m.ResetName()
+		return nil
+	case monitorgroup.FieldMinimumValidPoints:
+		m.ResetMinimumValidPoints()
+		return nil
+	case monitorgroup.FieldFailureRatio:
+		m.ResetFailureRatio()
+		return nil
+	case monitorgroup.FieldRevision:
+		m.ResetRevision()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorGroup field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *MonitorGroupMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *MonitorGroupMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *MonitorGroupMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *MonitorGroupMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *MonitorGroupMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *MonitorGroupMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *MonitorGroupMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown MonitorGroup unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *MonitorGroupMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown MonitorGroup edge %s", name)
+}
+
+// MonitorInstallTokenMutation represents an operation that mutates the MonitorInstallToken nodes in the graph.
+type MonitorInstallTokenMutation struct {
+	config
+	op                 Op
+	typ                string
+	id                 *uint64
+	created_at         *time.Time
+	updated_at         *time.Time
+	point_id           *uint64
+	addpoint_id        *int64
+	token_hash         *string
+	expires_at         *time.Time
+	consumed_at        *time.Time
+	binding_json       *json.RawMessage
+	appendbinding_json json.RawMessage
+	clearedFields      map[string]struct{}
+	done               bool
+	oldValue           func(context.Context) (*MonitorInstallToken, error)
+	predicates         []predicate.MonitorInstallToken
+}
+
+var _ ent.Mutation = (*MonitorInstallTokenMutation)(nil)
+
+// monitorinstalltokenOption allows management of the mutation configuration using functional options.
+type monitorinstalltokenOption func(*MonitorInstallTokenMutation)
+
+// newMonitorInstallTokenMutation creates new mutation for the MonitorInstallToken entity.
+func newMonitorInstallTokenMutation(c config, op Op, opts ...monitorinstalltokenOption) *MonitorInstallTokenMutation {
+	m := &MonitorInstallTokenMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeMonitorInstallToken,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withMonitorInstallTokenID sets the ID field of the mutation.
+func withMonitorInstallTokenID(id uint64) monitorinstalltokenOption {
+	return func(m *MonitorInstallTokenMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *MonitorInstallToken
+		)
+		m.oldValue = func(ctx context.Context) (*MonitorInstallToken, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().MonitorInstallToken.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withMonitorInstallToken sets the old MonitorInstallToken of the mutation.
+func withMonitorInstallToken(node *MonitorInstallToken) monitorinstalltokenOption {
+	return func(m *MonitorInstallTokenMutation) {
+		m.oldValue = func(context.Context) (*MonitorInstallToken, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m MonitorInstallTokenMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m MonitorInstallTokenMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of MonitorInstallToken entities.
+func (m *MonitorInstallTokenMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *MonitorInstallTokenMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *MonitorInstallTokenMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().MonitorInstallToken.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *MonitorInstallTokenMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *MonitorInstallTokenMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the MonitorInstallToken entity.
+// If the MonitorInstallToken object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorInstallTokenMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *MonitorInstallTokenMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *MonitorInstallTokenMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *MonitorInstallTokenMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the MonitorInstallToken entity.
+// If the MonitorInstallToken object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorInstallTokenMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *MonitorInstallTokenMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetPointID sets the "point_id" field.
+func (m *MonitorInstallTokenMutation) SetPointID(u uint64) {
+	m.point_id = &u
+	m.addpoint_id = nil
+}
+
+// PointID returns the value of the "point_id" field in the mutation.
+func (m *MonitorInstallTokenMutation) PointID() (r uint64, exists bool) {
+	v := m.point_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPointID returns the old "point_id" field's value of the MonitorInstallToken entity.
+// If the MonitorInstallToken object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorInstallTokenMutation) OldPointID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPointID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPointID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPointID: %w", err)
+	}
+	return oldValue.PointID, nil
+}
+
+// AddPointID adds u to the "point_id" field.
+func (m *MonitorInstallTokenMutation) AddPointID(u int64) {
+	if m.addpoint_id != nil {
+		*m.addpoint_id += u
+	} else {
+		m.addpoint_id = &u
+	}
+}
+
+// AddedPointID returns the value that was added to the "point_id" field in this mutation.
+func (m *MonitorInstallTokenMutation) AddedPointID() (r int64, exists bool) {
+	v := m.addpoint_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPointID resets all changes to the "point_id" field.
+func (m *MonitorInstallTokenMutation) ResetPointID() {
+	m.point_id = nil
+	m.addpoint_id = nil
+}
+
+// SetTokenHash sets the "token_hash" field.
+func (m *MonitorInstallTokenMutation) SetTokenHash(s string) {
+	m.token_hash = &s
+}
+
+// TokenHash returns the value of the "token_hash" field in the mutation.
+func (m *MonitorInstallTokenMutation) TokenHash() (r string, exists bool) {
+	v := m.token_hash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTokenHash returns the old "token_hash" field's value of the MonitorInstallToken entity.
+// If the MonitorInstallToken object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorInstallTokenMutation) OldTokenHash(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTokenHash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTokenHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTokenHash: %w", err)
+	}
+	return oldValue.TokenHash, nil
+}
+
+// ResetTokenHash resets all changes to the "token_hash" field.
+func (m *MonitorInstallTokenMutation) ResetTokenHash() {
+	m.token_hash = nil
+}
+
+// SetExpiresAt sets the "expires_at" field.
+func (m *MonitorInstallTokenMutation) SetExpiresAt(t time.Time) {
+	m.expires_at = &t
+}
+
+// ExpiresAt returns the value of the "expires_at" field in the mutation.
+func (m *MonitorInstallTokenMutation) ExpiresAt() (r time.Time, exists bool) {
+	v := m.expires_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExpiresAt returns the old "expires_at" field's value of the MonitorInstallToken entity.
+// If the MonitorInstallToken object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorInstallTokenMutation) OldExpiresAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExpiresAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExpiresAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpiresAt: %w", err)
+	}
+	return oldValue.ExpiresAt, nil
+}
+
+// ResetExpiresAt resets all changes to the "expires_at" field.
+func (m *MonitorInstallTokenMutation) ResetExpiresAt() {
+	m.expires_at = nil
+}
+
+// SetConsumedAt sets the "consumed_at" field.
+func (m *MonitorInstallTokenMutation) SetConsumedAt(t time.Time) {
+	m.consumed_at = &t
+}
+
+// ConsumedAt returns the value of the "consumed_at" field in the mutation.
+func (m *MonitorInstallTokenMutation) ConsumedAt() (r time.Time, exists bool) {
+	v := m.consumed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConsumedAt returns the old "consumed_at" field's value of the MonitorInstallToken entity.
+// If the MonitorInstallToken object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorInstallTokenMutation) OldConsumedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConsumedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConsumedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConsumedAt: %w", err)
+	}
+	return oldValue.ConsumedAt, nil
+}
+
+// ClearConsumedAt clears the value of the "consumed_at" field.
+func (m *MonitorInstallTokenMutation) ClearConsumedAt() {
+	m.consumed_at = nil
+	m.clearedFields[monitorinstalltoken.FieldConsumedAt] = struct{}{}
+}
+
+// ConsumedAtCleared returns if the "consumed_at" field was cleared in this mutation.
+func (m *MonitorInstallTokenMutation) ConsumedAtCleared() bool {
+	_, ok := m.clearedFields[monitorinstalltoken.FieldConsumedAt]
+	return ok
+}
+
+// ResetConsumedAt resets all changes to the "consumed_at" field.
+func (m *MonitorInstallTokenMutation) ResetConsumedAt() {
+	m.consumed_at = nil
+	delete(m.clearedFields, monitorinstalltoken.FieldConsumedAt)
+}
+
+// SetBindingJSON sets the "binding_json" field.
+func (m *MonitorInstallTokenMutation) SetBindingJSON(jm json.RawMessage) {
+	m.binding_json = &jm
+	m.appendbinding_json = nil
+}
+
+// BindingJSON returns the value of the "binding_json" field in the mutation.
+func (m *MonitorInstallTokenMutation) BindingJSON() (r json.RawMessage, exists bool) {
+	v := m.binding_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBindingJSON returns the old "binding_json" field's value of the MonitorInstallToken entity.
+// If the MonitorInstallToken object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorInstallTokenMutation) OldBindingJSON(ctx context.Context) (v json.RawMessage, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBindingJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBindingJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBindingJSON: %w", err)
+	}
+	return oldValue.BindingJSON, nil
+}
+
+// AppendBindingJSON adds jm to the "binding_json" field.
+func (m *MonitorInstallTokenMutation) AppendBindingJSON(jm json.RawMessage) {
+	m.appendbinding_json = append(m.appendbinding_json, jm...)
+}
+
+// AppendedBindingJSON returns the list of values that were appended to the "binding_json" field in this mutation.
+func (m *MonitorInstallTokenMutation) AppendedBindingJSON() (json.RawMessage, bool) {
+	if len(m.appendbinding_json) == 0 {
+		return nil, false
+	}
+	return m.appendbinding_json, true
+}
+
+// ResetBindingJSON resets all changes to the "binding_json" field.
+func (m *MonitorInstallTokenMutation) ResetBindingJSON() {
+	m.binding_json = nil
+	m.appendbinding_json = nil
+}
+
+// Where appends a list predicates to the MonitorInstallTokenMutation builder.
+func (m *MonitorInstallTokenMutation) Where(ps ...predicate.MonitorInstallToken) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the MonitorInstallTokenMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *MonitorInstallTokenMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MonitorInstallToken, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *MonitorInstallTokenMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *MonitorInstallTokenMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (MonitorInstallToken).
+func (m *MonitorInstallTokenMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *MonitorInstallTokenMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.created_at != nil {
+		fields = append(fields, monitorinstalltoken.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, monitorinstalltoken.FieldUpdatedAt)
+	}
+	if m.point_id != nil {
+		fields = append(fields, monitorinstalltoken.FieldPointID)
+	}
+	if m.token_hash != nil {
+		fields = append(fields, monitorinstalltoken.FieldTokenHash)
+	}
+	if m.expires_at != nil {
+		fields = append(fields, monitorinstalltoken.FieldExpiresAt)
+	}
+	if m.consumed_at != nil {
+		fields = append(fields, monitorinstalltoken.FieldConsumedAt)
+	}
+	if m.binding_json != nil {
+		fields = append(fields, monitorinstalltoken.FieldBindingJSON)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *MonitorInstallTokenMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case monitorinstalltoken.FieldCreatedAt:
+		return m.CreatedAt()
+	case monitorinstalltoken.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case monitorinstalltoken.FieldPointID:
+		return m.PointID()
+	case monitorinstalltoken.FieldTokenHash:
+		return m.TokenHash()
+	case monitorinstalltoken.FieldExpiresAt:
+		return m.ExpiresAt()
+	case monitorinstalltoken.FieldConsumedAt:
+		return m.ConsumedAt()
+	case monitorinstalltoken.FieldBindingJSON:
+		return m.BindingJSON()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *MonitorInstallTokenMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case monitorinstalltoken.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case monitorinstalltoken.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case monitorinstalltoken.FieldPointID:
+		return m.OldPointID(ctx)
+	case monitorinstalltoken.FieldTokenHash:
+		return m.OldTokenHash(ctx)
+	case monitorinstalltoken.FieldExpiresAt:
+		return m.OldExpiresAt(ctx)
+	case monitorinstalltoken.FieldConsumedAt:
+		return m.OldConsumedAt(ctx)
+	case monitorinstalltoken.FieldBindingJSON:
+		return m.OldBindingJSON(ctx)
+	}
+	return nil, fmt.Errorf("unknown MonitorInstallToken field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorInstallTokenMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case monitorinstalltoken.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case monitorinstalltoken.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case monitorinstalltoken.FieldPointID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPointID(v)
+		return nil
+	case monitorinstalltoken.FieldTokenHash:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTokenHash(v)
+		return nil
+	case monitorinstalltoken.FieldExpiresAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExpiresAt(v)
+		return nil
+	case monitorinstalltoken.FieldConsumedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConsumedAt(v)
+		return nil
+	case monitorinstalltoken.FieldBindingJSON:
+		v, ok := value.(json.RawMessage)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBindingJSON(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorInstallToken field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *MonitorInstallTokenMutation) AddedFields() []string {
+	var fields []string
+	if m.addpoint_id != nil {
+		fields = append(fields, monitorinstalltoken.FieldPointID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *MonitorInstallTokenMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case monitorinstalltoken.FieldPointID:
+		return m.AddedPointID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorInstallTokenMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case monitorinstalltoken.FieldPointID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPointID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorInstallToken numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *MonitorInstallTokenMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(monitorinstalltoken.FieldConsumedAt) {
+		fields = append(fields, monitorinstalltoken.FieldConsumedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *MonitorInstallTokenMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *MonitorInstallTokenMutation) ClearField(name string) error {
+	switch name {
+	case monitorinstalltoken.FieldConsumedAt:
+		m.ClearConsumedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorInstallToken nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *MonitorInstallTokenMutation) ResetField(name string) error {
+	switch name {
+	case monitorinstalltoken.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case monitorinstalltoken.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case monitorinstalltoken.FieldPointID:
+		m.ResetPointID()
+		return nil
+	case monitorinstalltoken.FieldTokenHash:
+		m.ResetTokenHash()
+		return nil
+	case monitorinstalltoken.FieldExpiresAt:
+		m.ResetExpiresAt()
+		return nil
+	case monitorinstalltoken.FieldConsumedAt:
+		m.ResetConsumedAt()
+		return nil
+	case monitorinstalltoken.FieldBindingJSON:
+		m.ResetBindingJSON()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorInstallToken field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *MonitorInstallTokenMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *MonitorInstallTokenMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *MonitorInstallTokenMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *MonitorInstallTokenMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *MonitorInstallTokenMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *MonitorInstallTokenMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *MonitorInstallTokenMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown MonitorInstallToken unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *MonitorInstallTokenMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown MonitorInstallToken edge %s", name)
+}
+
+// MonitorPointMutation represents an operation that mutates the MonitorPoint nodes in the graph.
+type MonitorPointMutation struct {
+	config
+	op                            Op
+	typ                           string
+	id                            *uint64
+	created_at                    *time.Time
+	updated_at                    *time.Time
+	name                          *string
+	region_label                  *string
+	enabled                       *bool
+	revision                      *uint64
+	addrevision                   *int64
+	heartbeat_interval_seconds    *uint32
+	addheartbeat_interval_seconds *int32
+	poll_interval_seconds         *uint32
+	addpoll_interval_seconds      *int32
+	request_timeout_ms            *uint32
+	addrequest_timeout_ms         *int32
+	concurrency                   *uint32
+	addconcurrency                *int32
+	installation_id               *string
+	registration_request_id       *string
+	credential_hash               *string
+	credential_ciphertext         *string
+	monitor_version               *string
+	hostname                      *string
+	os                            *string
+	arch                          *string
+	capabilities                  *[]string
+	appendcapabilities            []string
+	last_heartbeat_at             *time.Time
+	deleted_at                    *time.Time
+	clearedFields                 map[string]struct{}
+	done                          bool
+	oldValue                      func(context.Context) (*MonitorPoint, error)
+	predicates                    []predicate.MonitorPoint
+}
+
+var _ ent.Mutation = (*MonitorPointMutation)(nil)
+
+// monitorpointOption allows management of the mutation configuration using functional options.
+type monitorpointOption func(*MonitorPointMutation)
+
+// newMonitorPointMutation creates new mutation for the MonitorPoint entity.
+func newMonitorPointMutation(c config, op Op, opts ...monitorpointOption) *MonitorPointMutation {
+	m := &MonitorPointMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeMonitorPoint,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withMonitorPointID sets the ID field of the mutation.
+func withMonitorPointID(id uint64) monitorpointOption {
+	return func(m *MonitorPointMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *MonitorPoint
+		)
+		m.oldValue = func(ctx context.Context) (*MonitorPoint, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().MonitorPoint.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withMonitorPoint sets the old MonitorPoint of the mutation.
+func withMonitorPoint(node *MonitorPoint) monitorpointOption {
+	return func(m *MonitorPointMutation) {
+		m.oldValue = func(context.Context) (*MonitorPoint, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m MonitorPointMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m MonitorPointMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of MonitorPoint entities.
+func (m *MonitorPointMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *MonitorPointMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *MonitorPointMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().MonitorPoint.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *MonitorPointMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *MonitorPointMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the MonitorPoint entity.
+// If the MonitorPoint object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPointMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *MonitorPointMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *MonitorPointMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *MonitorPointMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the MonitorPoint entity.
+// If the MonitorPoint object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPointMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *MonitorPointMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetName sets the "name" field.
+func (m *MonitorPointMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *MonitorPointMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the MonitorPoint entity.
+// If the MonitorPoint object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPointMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *MonitorPointMutation) ResetName() {
+	m.name = nil
+}
+
+// SetRegionLabel sets the "region_label" field.
+func (m *MonitorPointMutation) SetRegionLabel(s string) {
+	m.region_label = &s
+}
+
+// RegionLabel returns the value of the "region_label" field in the mutation.
+func (m *MonitorPointMutation) RegionLabel() (r string, exists bool) {
+	v := m.region_label
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRegionLabel returns the old "region_label" field's value of the MonitorPoint entity.
+// If the MonitorPoint object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPointMutation) OldRegionLabel(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRegionLabel is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRegionLabel requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRegionLabel: %w", err)
+	}
+	return oldValue.RegionLabel, nil
+}
+
+// ResetRegionLabel resets all changes to the "region_label" field.
+func (m *MonitorPointMutation) ResetRegionLabel() {
+	m.region_label = nil
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *MonitorPointMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *MonitorPointMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the MonitorPoint entity.
+// If the MonitorPoint object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPointMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *MonitorPointMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// SetRevision sets the "revision" field.
+func (m *MonitorPointMutation) SetRevision(u uint64) {
+	m.revision = &u
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *MonitorPointMutation) Revision() (r uint64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the MonitorPoint entity.
+// If the MonitorPoint object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPointMutation) OldRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds u to the "revision" field.
+func (m *MonitorPointMutation) AddRevision(u int64) {
+	if m.addrevision != nil {
+		*m.addrevision += u
+	} else {
+		m.addrevision = &u
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *MonitorPointMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *MonitorPointMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// SetHeartbeatIntervalSeconds sets the "heartbeat_interval_seconds" field.
+func (m *MonitorPointMutation) SetHeartbeatIntervalSeconds(u uint32) {
+	m.heartbeat_interval_seconds = &u
+	m.addheartbeat_interval_seconds = nil
+}
+
+// HeartbeatIntervalSeconds returns the value of the "heartbeat_interval_seconds" field in the mutation.
+func (m *MonitorPointMutation) HeartbeatIntervalSeconds() (r uint32, exists bool) {
+	v := m.heartbeat_interval_seconds
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHeartbeatIntervalSeconds returns the old "heartbeat_interval_seconds" field's value of the MonitorPoint entity.
+// If the MonitorPoint object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPointMutation) OldHeartbeatIntervalSeconds(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHeartbeatIntervalSeconds is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHeartbeatIntervalSeconds requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHeartbeatIntervalSeconds: %w", err)
+	}
+	return oldValue.HeartbeatIntervalSeconds, nil
+}
+
+// AddHeartbeatIntervalSeconds adds u to the "heartbeat_interval_seconds" field.
+func (m *MonitorPointMutation) AddHeartbeatIntervalSeconds(u int32) {
+	if m.addheartbeat_interval_seconds != nil {
+		*m.addheartbeat_interval_seconds += u
+	} else {
+		m.addheartbeat_interval_seconds = &u
+	}
+}
+
+// AddedHeartbeatIntervalSeconds returns the value that was added to the "heartbeat_interval_seconds" field in this mutation.
+func (m *MonitorPointMutation) AddedHeartbeatIntervalSeconds() (r int32, exists bool) {
+	v := m.addheartbeat_interval_seconds
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetHeartbeatIntervalSeconds resets all changes to the "heartbeat_interval_seconds" field.
+func (m *MonitorPointMutation) ResetHeartbeatIntervalSeconds() {
+	m.heartbeat_interval_seconds = nil
+	m.addheartbeat_interval_seconds = nil
+}
+
+// SetPollIntervalSeconds sets the "poll_interval_seconds" field.
+func (m *MonitorPointMutation) SetPollIntervalSeconds(u uint32) {
+	m.poll_interval_seconds = &u
+	m.addpoll_interval_seconds = nil
+}
+
+// PollIntervalSeconds returns the value of the "poll_interval_seconds" field in the mutation.
+func (m *MonitorPointMutation) PollIntervalSeconds() (r uint32, exists bool) {
+	v := m.poll_interval_seconds
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPollIntervalSeconds returns the old "poll_interval_seconds" field's value of the MonitorPoint entity.
+// If the MonitorPoint object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPointMutation) OldPollIntervalSeconds(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPollIntervalSeconds is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPollIntervalSeconds requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPollIntervalSeconds: %w", err)
+	}
+	return oldValue.PollIntervalSeconds, nil
+}
+
+// AddPollIntervalSeconds adds u to the "poll_interval_seconds" field.
+func (m *MonitorPointMutation) AddPollIntervalSeconds(u int32) {
+	if m.addpoll_interval_seconds != nil {
+		*m.addpoll_interval_seconds += u
+	} else {
+		m.addpoll_interval_seconds = &u
+	}
+}
+
+// AddedPollIntervalSeconds returns the value that was added to the "poll_interval_seconds" field in this mutation.
+func (m *MonitorPointMutation) AddedPollIntervalSeconds() (r int32, exists bool) {
+	v := m.addpoll_interval_seconds
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPollIntervalSeconds resets all changes to the "poll_interval_seconds" field.
+func (m *MonitorPointMutation) ResetPollIntervalSeconds() {
+	m.poll_interval_seconds = nil
+	m.addpoll_interval_seconds = nil
+}
+
+// SetRequestTimeoutMs sets the "request_timeout_ms" field.
+func (m *MonitorPointMutation) SetRequestTimeoutMs(u uint32) {
+	m.request_timeout_ms = &u
+	m.addrequest_timeout_ms = nil
+}
+
+// RequestTimeoutMs returns the value of the "request_timeout_ms" field in the mutation.
+func (m *MonitorPointMutation) RequestTimeoutMs() (r uint32, exists bool) {
+	v := m.request_timeout_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRequestTimeoutMs returns the old "request_timeout_ms" field's value of the MonitorPoint entity.
+// If the MonitorPoint object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPointMutation) OldRequestTimeoutMs(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRequestTimeoutMs is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRequestTimeoutMs requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRequestTimeoutMs: %w", err)
+	}
+	return oldValue.RequestTimeoutMs, nil
+}
+
+// AddRequestTimeoutMs adds u to the "request_timeout_ms" field.
+func (m *MonitorPointMutation) AddRequestTimeoutMs(u int32) {
+	if m.addrequest_timeout_ms != nil {
+		*m.addrequest_timeout_ms += u
+	} else {
+		m.addrequest_timeout_ms = &u
+	}
+}
+
+// AddedRequestTimeoutMs returns the value that was added to the "request_timeout_ms" field in this mutation.
+func (m *MonitorPointMutation) AddedRequestTimeoutMs() (r int32, exists bool) {
+	v := m.addrequest_timeout_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRequestTimeoutMs resets all changes to the "request_timeout_ms" field.
+func (m *MonitorPointMutation) ResetRequestTimeoutMs() {
+	m.request_timeout_ms = nil
+	m.addrequest_timeout_ms = nil
+}
+
+// SetConcurrency sets the "concurrency" field.
+func (m *MonitorPointMutation) SetConcurrency(u uint32) {
+	m.concurrency = &u
+	m.addconcurrency = nil
+}
+
+// Concurrency returns the value of the "concurrency" field in the mutation.
+func (m *MonitorPointMutation) Concurrency() (r uint32, exists bool) {
+	v := m.concurrency
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConcurrency returns the old "concurrency" field's value of the MonitorPoint entity.
+// If the MonitorPoint object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPointMutation) OldConcurrency(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConcurrency is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConcurrency requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConcurrency: %w", err)
+	}
+	return oldValue.Concurrency, nil
+}
+
+// AddConcurrency adds u to the "concurrency" field.
+func (m *MonitorPointMutation) AddConcurrency(u int32) {
+	if m.addconcurrency != nil {
+		*m.addconcurrency += u
+	} else {
+		m.addconcurrency = &u
+	}
+}
+
+// AddedConcurrency returns the value that was added to the "concurrency" field in this mutation.
+func (m *MonitorPointMutation) AddedConcurrency() (r int32, exists bool) {
+	v := m.addconcurrency
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetConcurrency resets all changes to the "concurrency" field.
+func (m *MonitorPointMutation) ResetConcurrency() {
+	m.concurrency = nil
+	m.addconcurrency = nil
+}
+
+// SetInstallationID sets the "installation_id" field.
+func (m *MonitorPointMutation) SetInstallationID(s string) {
+	m.installation_id = &s
+}
+
+// InstallationID returns the value of the "installation_id" field in the mutation.
+func (m *MonitorPointMutation) InstallationID() (r string, exists bool) {
+	v := m.installation_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInstallationID returns the old "installation_id" field's value of the MonitorPoint entity.
+// If the MonitorPoint object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPointMutation) OldInstallationID(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInstallationID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInstallationID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInstallationID: %w", err)
+	}
+	return oldValue.InstallationID, nil
+}
+
+// ClearInstallationID clears the value of the "installation_id" field.
+func (m *MonitorPointMutation) ClearInstallationID() {
+	m.installation_id = nil
+	m.clearedFields[monitorpoint.FieldInstallationID] = struct{}{}
+}
+
+// InstallationIDCleared returns if the "installation_id" field was cleared in this mutation.
+func (m *MonitorPointMutation) InstallationIDCleared() bool {
+	_, ok := m.clearedFields[monitorpoint.FieldInstallationID]
+	return ok
+}
+
+// ResetInstallationID resets all changes to the "installation_id" field.
+func (m *MonitorPointMutation) ResetInstallationID() {
+	m.installation_id = nil
+	delete(m.clearedFields, monitorpoint.FieldInstallationID)
+}
+
+// SetRegistrationRequestID sets the "registration_request_id" field.
+func (m *MonitorPointMutation) SetRegistrationRequestID(s string) {
+	m.registration_request_id = &s
+}
+
+// RegistrationRequestID returns the value of the "registration_request_id" field in the mutation.
+func (m *MonitorPointMutation) RegistrationRequestID() (r string, exists bool) {
+	v := m.registration_request_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRegistrationRequestID returns the old "registration_request_id" field's value of the MonitorPoint entity.
+// If the MonitorPoint object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPointMutation) OldRegistrationRequestID(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRegistrationRequestID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRegistrationRequestID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRegistrationRequestID: %w", err)
+	}
+	return oldValue.RegistrationRequestID, nil
+}
+
+// ClearRegistrationRequestID clears the value of the "registration_request_id" field.
+func (m *MonitorPointMutation) ClearRegistrationRequestID() {
+	m.registration_request_id = nil
+	m.clearedFields[monitorpoint.FieldRegistrationRequestID] = struct{}{}
+}
+
+// RegistrationRequestIDCleared returns if the "registration_request_id" field was cleared in this mutation.
+func (m *MonitorPointMutation) RegistrationRequestIDCleared() bool {
+	_, ok := m.clearedFields[monitorpoint.FieldRegistrationRequestID]
+	return ok
+}
+
+// ResetRegistrationRequestID resets all changes to the "registration_request_id" field.
+func (m *MonitorPointMutation) ResetRegistrationRequestID() {
+	m.registration_request_id = nil
+	delete(m.clearedFields, monitorpoint.FieldRegistrationRequestID)
+}
+
+// SetCredentialHash sets the "credential_hash" field.
+func (m *MonitorPointMutation) SetCredentialHash(s string) {
+	m.credential_hash = &s
+}
+
+// CredentialHash returns the value of the "credential_hash" field in the mutation.
+func (m *MonitorPointMutation) CredentialHash() (r string, exists bool) {
+	v := m.credential_hash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCredentialHash returns the old "credential_hash" field's value of the MonitorPoint entity.
+// If the MonitorPoint object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPointMutation) OldCredentialHash(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCredentialHash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCredentialHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCredentialHash: %w", err)
+	}
+	return oldValue.CredentialHash, nil
+}
+
+// ClearCredentialHash clears the value of the "credential_hash" field.
+func (m *MonitorPointMutation) ClearCredentialHash() {
+	m.credential_hash = nil
+	m.clearedFields[monitorpoint.FieldCredentialHash] = struct{}{}
+}
+
+// CredentialHashCleared returns if the "credential_hash" field was cleared in this mutation.
+func (m *MonitorPointMutation) CredentialHashCleared() bool {
+	_, ok := m.clearedFields[monitorpoint.FieldCredentialHash]
+	return ok
+}
+
+// ResetCredentialHash resets all changes to the "credential_hash" field.
+func (m *MonitorPointMutation) ResetCredentialHash() {
+	m.credential_hash = nil
+	delete(m.clearedFields, monitorpoint.FieldCredentialHash)
+}
+
+// SetCredentialCiphertext sets the "credential_ciphertext" field.
+func (m *MonitorPointMutation) SetCredentialCiphertext(s string) {
+	m.credential_ciphertext = &s
+}
+
+// CredentialCiphertext returns the value of the "credential_ciphertext" field in the mutation.
+func (m *MonitorPointMutation) CredentialCiphertext() (r string, exists bool) {
+	v := m.credential_ciphertext
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCredentialCiphertext returns the old "credential_ciphertext" field's value of the MonitorPoint entity.
+// If the MonitorPoint object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPointMutation) OldCredentialCiphertext(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCredentialCiphertext is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCredentialCiphertext requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCredentialCiphertext: %w", err)
+	}
+	return oldValue.CredentialCiphertext, nil
+}
+
+// ClearCredentialCiphertext clears the value of the "credential_ciphertext" field.
+func (m *MonitorPointMutation) ClearCredentialCiphertext() {
+	m.credential_ciphertext = nil
+	m.clearedFields[monitorpoint.FieldCredentialCiphertext] = struct{}{}
+}
+
+// CredentialCiphertextCleared returns if the "credential_ciphertext" field was cleared in this mutation.
+func (m *MonitorPointMutation) CredentialCiphertextCleared() bool {
+	_, ok := m.clearedFields[monitorpoint.FieldCredentialCiphertext]
+	return ok
+}
+
+// ResetCredentialCiphertext resets all changes to the "credential_ciphertext" field.
+func (m *MonitorPointMutation) ResetCredentialCiphertext() {
+	m.credential_ciphertext = nil
+	delete(m.clearedFields, monitorpoint.FieldCredentialCiphertext)
+}
+
+// SetMonitorVersion sets the "monitor_version" field.
+func (m *MonitorPointMutation) SetMonitorVersion(s string) {
+	m.monitor_version = &s
+}
+
+// MonitorVersion returns the value of the "monitor_version" field in the mutation.
+func (m *MonitorPointMutation) MonitorVersion() (r string, exists bool) {
+	v := m.monitor_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMonitorVersion returns the old "monitor_version" field's value of the MonitorPoint entity.
+// If the MonitorPoint object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPointMutation) OldMonitorVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMonitorVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMonitorVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMonitorVersion: %w", err)
+	}
+	return oldValue.MonitorVersion, nil
+}
+
+// ResetMonitorVersion resets all changes to the "monitor_version" field.
+func (m *MonitorPointMutation) ResetMonitorVersion() {
+	m.monitor_version = nil
+}
+
+// SetHostname sets the "hostname" field.
+func (m *MonitorPointMutation) SetHostname(s string) {
+	m.hostname = &s
+}
+
+// Hostname returns the value of the "hostname" field in the mutation.
+func (m *MonitorPointMutation) Hostname() (r string, exists bool) {
+	v := m.hostname
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHostname returns the old "hostname" field's value of the MonitorPoint entity.
+// If the MonitorPoint object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPointMutation) OldHostname(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHostname is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHostname requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHostname: %w", err)
+	}
+	return oldValue.Hostname, nil
+}
+
+// ResetHostname resets all changes to the "hostname" field.
+func (m *MonitorPointMutation) ResetHostname() {
+	m.hostname = nil
+}
+
+// SetOs sets the "os" field.
+func (m *MonitorPointMutation) SetOs(s string) {
+	m.os = &s
+}
+
+// Os returns the value of the "os" field in the mutation.
+func (m *MonitorPointMutation) Os() (r string, exists bool) {
+	v := m.os
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOs returns the old "os" field's value of the MonitorPoint entity.
+// If the MonitorPoint object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPointMutation) OldOs(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOs is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOs requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOs: %w", err)
+	}
+	return oldValue.Os, nil
+}
+
+// ResetOs resets all changes to the "os" field.
+func (m *MonitorPointMutation) ResetOs() {
+	m.os = nil
+}
+
+// SetArch sets the "arch" field.
+func (m *MonitorPointMutation) SetArch(s string) {
+	m.arch = &s
+}
+
+// Arch returns the value of the "arch" field in the mutation.
+func (m *MonitorPointMutation) Arch() (r string, exists bool) {
+	v := m.arch
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldArch returns the old "arch" field's value of the MonitorPoint entity.
+// If the MonitorPoint object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPointMutation) OldArch(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldArch is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldArch requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldArch: %w", err)
+	}
+	return oldValue.Arch, nil
+}
+
+// ResetArch resets all changes to the "arch" field.
+func (m *MonitorPointMutation) ResetArch() {
+	m.arch = nil
+}
+
+// SetCapabilities sets the "capabilities" field.
+func (m *MonitorPointMutation) SetCapabilities(s []string) {
+	m.capabilities = &s
+	m.appendcapabilities = nil
+}
+
+// Capabilities returns the value of the "capabilities" field in the mutation.
+func (m *MonitorPointMutation) Capabilities() (r []string, exists bool) {
+	v := m.capabilities
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCapabilities returns the old "capabilities" field's value of the MonitorPoint entity.
+// If the MonitorPoint object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPointMutation) OldCapabilities(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCapabilities is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCapabilities requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCapabilities: %w", err)
+	}
+	return oldValue.Capabilities, nil
+}
+
+// AppendCapabilities adds s to the "capabilities" field.
+func (m *MonitorPointMutation) AppendCapabilities(s []string) {
+	m.appendcapabilities = append(m.appendcapabilities, s...)
+}
+
+// AppendedCapabilities returns the list of values that were appended to the "capabilities" field in this mutation.
+func (m *MonitorPointMutation) AppendedCapabilities() ([]string, bool) {
+	if len(m.appendcapabilities) == 0 {
+		return nil, false
+	}
+	return m.appendcapabilities, true
+}
+
+// ClearCapabilities clears the value of the "capabilities" field.
+func (m *MonitorPointMutation) ClearCapabilities() {
+	m.capabilities = nil
+	m.appendcapabilities = nil
+	m.clearedFields[monitorpoint.FieldCapabilities] = struct{}{}
+}
+
+// CapabilitiesCleared returns if the "capabilities" field was cleared in this mutation.
+func (m *MonitorPointMutation) CapabilitiesCleared() bool {
+	_, ok := m.clearedFields[monitorpoint.FieldCapabilities]
+	return ok
+}
+
+// ResetCapabilities resets all changes to the "capabilities" field.
+func (m *MonitorPointMutation) ResetCapabilities() {
+	m.capabilities = nil
+	m.appendcapabilities = nil
+	delete(m.clearedFields, monitorpoint.FieldCapabilities)
+}
+
+// SetLastHeartbeatAt sets the "last_heartbeat_at" field.
+func (m *MonitorPointMutation) SetLastHeartbeatAt(t time.Time) {
+	m.last_heartbeat_at = &t
+}
+
+// LastHeartbeatAt returns the value of the "last_heartbeat_at" field in the mutation.
+func (m *MonitorPointMutation) LastHeartbeatAt() (r time.Time, exists bool) {
+	v := m.last_heartbeat_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastHeartbeatAt returns the old "last_heartbeat_at" field's value of the MonitorPoint entity.
+// If the MonitorPoint object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPointMutation) OldLastHeartbeatAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastHeartbeatAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastHeartbeatAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastHeartbeatAt: %w", err)
+	}
+	return oldValue.LastHeartbeatAt, nil
+}
+
+// ClearLastHeartbeatAt clears the value of the "last_heartbeat_at" field.
+func (m *MonitorPointMutation) ClearLastHeartbeatAt() {
+	m.last_heartbeat_at = nil
+	m.clearedFields[monitorpoint.FieldLastHeartbeatAt] = struct{}{}
+}
+
+// LastHeartbeatAtCleared returns if the "last_heartbeat_at" field was cleared in this mutation.
+func (m *MonitorPointMutation) LastHeartbeatAtCleared() bool {
+	_, ok := m.clearedFields[monitorpoint.FieldLastHeartbeatAt]
+	return ok
+}
+
+// ResetLastHeartbeatAt resets all changes to the "last_heartbeat_at" field.
+func (m *MonitorPointMutation) ResetLastHeartbeatAt() {
+	m.last_heartbeat_at = nil
+	delete(m.clearedFields, monitorpoint.FieldLastHeartbeatAt)
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (m *MonitorPointMutation) SetDeletedAt(t time.Time) {
+	m.deleted_at = &t
+}
+
+// DeletedAt returns the value of the "deleted_at" field in the mutation.
+func (m *MonitorPointMutation) DeletedAt() (r time.Time, exists bool) {
+	v := m.deleted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedAt returns the old "deleted_at" field's value of the MonitorPoint entity.
+// If the MonitorPoint object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPointMutation) OldDeletedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
+	}
+	return oldValue.DeletedAt, nil
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (m *MonitorPointMutation) ClearDeletedAt() {
+	m.deleted_at = nil
+	m.clearedFields[monitorpoint.FieldDeletedAt] = struct{}{}
+}
+
+// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
+func (m *MonitorPointMutation) DeletedAtCleared() bool {
+	_, ok := m.clearedFields[monitorpoint.FieldDeletedAt]
+	return ok
+}
+
+// ResetDeletedAt resets all changes to the "deleted_at" field.
+func (m *MonitorPointMutation) ResetDeletedAt() {
+	m.deleted_at = nil
+	delete(m.clearedFields, monitorpoint.FieldDeletedAt)
+}
+
+// Where appends a list predicates to the MonitorPointMutation builder.
+func (m *MonitorPointMutation) Where(ps ...predicate.MonitorPoint) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the MonitorPointMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *MonitorPointMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MonitorPoint, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *MonitorPointMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *MonitorPointMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (MonitorPoint).
+func (m *MonitorPointMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *MonitorPointMutation) Fields() []string {
+	fields := make([]string, 0, 21)
+	if m.created_at != nil {
+		fields = append(fields, monitorpoint.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, monitorpoint.FieldUpdatedAt)
+	}
+	if m.name != nil {
+		fields = append(fields, monitorpoint.FieldName)
+	}
+	if m.region_label != nil {
+		fields = append(fields, monitorpoint.FieldRegionLabel)
+	}
+	if m.enabled != nil {
+		fields = append(fields, monitorpoint.FieldEnabled)
+	}
+	if m.revision != nil {
+		fields = append(fields, monitorpoint.FieldRevision)
+	}
+	if m.heartbeat_interval_seconds != nil {
+		fields = append(fields, monitorpoint.FieldHeartbeatIntervalSeconds)
+	}
+	if m.poll_interval_seconds != nil {
+		fields = append(fields, monitorpoint.FieldPollIntervalSeconds)
+	}
+	if m.request_timeout_ms != nil {
+		fields = append(fields, monitorpoint.FieldRequestTimeoutMs)
+	}
+	if m.concurrency != nil {
+		fields = append(fields, monitorpoint.FieldConcurrency)
+	}
+	if m.installation_id != nil {
+		fields = append(fields, monitorpoint.FieldInstallationID)
+	}
+	if m.registration_request_id != nil {
+		fields = append(fields, monitorpoint.FieldRegistrationRequestID)
+	}
+	if m.credential_hash != nil {
+		fields = append(fields, monitorpoint.FieldCredentialHash)
+	}
+	if m.credential_ciphertext != nil {
+		fields = append(fields, monitorpoint.FieldCredentialCiphertext)
+	}
+	if m.monitor_version != nil {
+		fields = append(fields, monitorpoint.FieldMonitorVersion)
+	}
+	if m.hostname != nil {
+		fields = append(fields, monitorpoint.FieldHostname)
+	}
+	if m.os != nil {
+		fields = append(fields, monitorpoint.FieldOs)
+	}
+	if m.arch != nil {
+		fields = append(fields, monitorpoint.FieldArch)
+	}
+	if m.capabilities != nil {
+		fields = append(fields, monitorpoint.FieldCapabilities)
+	}
+	if m.last_heartbeat_at != nil {
+		fields = append(fields, monitorpoint.FieldLastHeartbeatAt)
+	}
+	if m.deleted_at != nil {
+		fields = append(fields, monitorpoint.FieldDeletedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *MonitorPointMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case monitorpoint.FieldCreatedAt:
+		return m.CreatedAt()
+	case monitorpoint.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case monitorpoint.FieldName:
+		return m.Name()
+	case monitorpoint.FieldRegionLabel:
+		return m.RegionLabel()
+	case monitorpoint.FieldEnabled:
+		return m.Enabled()
+	case monitorpoint.FieldRevision:
+		return m.Revision()
+	case monitorpoint.FieldHeartbeatIntervalSeconds:
+		return m.HeartbeatIntervalSeconds()
+	case monitorpoint.FieldPollIntervalSeconds:
+		return m.PollIntervalSeconds()
+	case monitorpoint.FieldRequestTimeoutMs:
+		return m.RequestTimeoutMs()
+	case monitorpoint.FieldConcurrency:
+		return m.Concurrency()
+	case monitorpoint.FieldInstallationID:
+		return m.InstallationID()
+	case monitorpoint.FieldRegistrationRequestID:
+		return m.RegistrationRequestID()
+	case monitorpoint.FieldCredentialHash:
+		return m.CredentialHash()
+	case monitorpoint.FieldCredentialCiphertext:
+		return m.CredentialCiphertext()
+	case monitorpoint.FieldMonitorVersion:
+		return m.MonitorVersion()
+	case monitorpoint.FieldHostname:
+		return m.Hostname()
+	case monitorpoint.FieldOs:
+		return m.Os()
+	case monitorpoint.FieldArch:
+		return m.Arch()
+	case monitorpoint.FieldCapabilities:
+		return m.Capabilities()
+	case monitorpoint.FieldLastHeartbeatAt:
+		return m.LastHeartbeatAt()
+	case monitorpoint.FieldDeletedAt:
+		return m.DeletedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *MonitorPointMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case monitorpoint.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case monitorpoint.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case monitorpoint.FieldName:
+		return m.OldName(ctx)
+	case monitorpoint.FieldRegionLabel:
+		return m.OldRegionLabel(ctx)
+	case monitorpoint.FieldEnabled:
+		return m.OldEnabled(ctx)
+	case monitorpoint.FieldRevision:
+		return m.OldRevision(ctx)
+	case monitorpoint.FieldHeartbeatIntervalSeconds:
+		return m.OldHeartbeatIntervalSeconds(ctx)
+	case monitorpoint.FieldPollIntervalSeconds:
+		return m.OldPollIntervalSeconds(ctx)
+	case monitorpoint.FieldRequestTimeoutMs:
+		return m.OldRequestTimeoutMs(ctx)
+	case monitorpoint.FieldConcurrency:
+		return m.OldConcurrency(ctx)
+	case monitorpoint.FieldInstallationID:
+		return m.OldInstallationID(ctx)
+	case monitorpoint.FieldRegistrationRequestID:
+		return m.OldRegistrationRequestID(ctx)
+	case monitorpoint.FieldCredentialHash:
+		return m.OldCredentialHash(ctx)
+	case monitorpoint.FieldCredentialCiphertext:
+		return m.OldCredentialCiphertext(ctx)
+	case monitorpoint.FieldMonitorVersion:
+		return m.OldMonitorVersion(ctx)
+	case monitorpoint.FieldHostname:
+		return m.OldHostname(ctx)
+	case monitorpoint.FieldOs:
+		return m.OldOs(ctx)
+	case monitorpoint.FieldArch:
+		return m.OldArch(ctx)
+	case monitorpoint.FieldCapabilities:
+		return m.OldCapabilities(ctx)
+	case monitorpoint.FieldLastHeartbeatAt:
+		return m.OldLastHeartbeatAt(ctx)
+	case monitorpoint.FieldDeletedAt:
+		return m.OldDeletedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown MonitorPoint field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorPointMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case monitorpoint.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case monitorpoint.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case monitorpoint.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case monitorpoint.FieldRegionLabel:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRegionLabel(v)
+		return nil
+	case monitorpoint.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	case monitorpoint.FieldRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	case monitorpoint.FieldHeartbeatIntervalSeconds:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHeartbeatIntervalSeconds(v)
+		return nil
+	case monitorpoint.FieldPollIntervalSeconds:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPollIntervalSeconds(v)
+		return nil
+	case monitorpoint.FieldRequestTimeoutMs:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRequestTimeoutMs(v)
+		return nil
+	case monitorpoint.FieldConcurrency:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConcurrency(v)
+		return nil
+	case monitorpoint.FieldInstallationID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInstallationID(v)
+		return nil
+	case monitorpoint.FieldRegistrationRequestID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRegistrationRequestID(v)
+		return nil
+	case monitorpoint.FieldCredentialHash:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCredentialHash(v)
+		return nil
+	case monitorpoint.FieldCredentialCiphertext:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCredentialCiphertext(v)
+		return nil
+	case monitorpoint.FieldMonitorVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMonitorVersion(v)
+		return nil
+	case monitorpoint.FieldHostname:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHostname(v)
+		return nil
+	case monitorpoint.FieldOs:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOs(v)
+		return nil
+	case monitorpoint.FieldArch:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetArch(v)
+		return nil
+	case monitorpoint.FieldCapabilities:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCapabilities(v)
+		return nil
+	case monitorpoint.FieldLastHeartbeatAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastHeartbeatAt(v)
+		return nil
+	case monitorpoint.FieldDeletedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorPoint field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *MonitorPointMutation) AddedFields() []string {
+	var fields []string
+	if m.addrevision != nil {
+		fields = append(fields, monitorpoint.FieldRevision)
+	}
+	if m.addheartbeat_interval_seconds != nil {
+		fields = append(fields, monitorpoint.FieldHeartbeatIntervalSeconds)
+	}
+	if m.addpoll_interval_seconds != nil {
+		fields = append(fields, monitorpoint.FieldPollIntervalSeconds)
+	}
+	if m.addrequest_timeout_ms != nil {
+		fields = append(fields, monitorpoint.FieldRequestTimeoutMs)
+	}
+	if m.addconcurrency != nil {
+		fields = append(fields, monitorpoint.FieldConcurrency)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *MonitorPointMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case monitorpoint.FieldRevision:
+		return m.AddedRevision()
+	case monitorpoint.FieldHeartbeatIntervalSeconds:
+		return m.AddedHeartbeatIntervalSeconds()
+	case monitorpoint.FieldPollIntervalSeconds:
+		return m.AddedPollIntervalSeconds()
+	case monitorpoint.FieldRequestTimeoutMs:
+		return m.AddedRequestTimeoutMs()
+	case monitorpoint.FieldConcurrency:
+		return m.AddedConcurrency()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorPointMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case monitorpoint.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	case monitorpoint.FieldHeartbeatIntervalSeconds:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddHeartbeatIntervalSeconds(v)
+		return nil
+	case monitorpoint.FieldPollIntervalSeconds:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPollIntervalSeconds(v)
+		return nil
+	case monitorpoint.FieldRequestTimeoutMs:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRequestTimeoutMs(v)
+		return nil
+	case monitorpoint.FieldConcurrency:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddConcurrency(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorPoint numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *MonitorPointMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(monitorpoint.FieldInstallationID) {
+		fields = append(fields, monitorpoint.FieldInstallationID)
+	}
+	if m.FieldCleared(monitorpoint.FieldRegistrationRequestID) {
+		fields = append(fields, monitorpoint.FieldRegistrationRequestID)
+	}
+	if m.FieldCleared(monitorpoint.FieldCredentialHash) {
+		fields = append(fields, monitorpoint.FieldCredentialHash)
+	}
+	if m.FieldCleared(monitorpoint.FieldCredentialCiphertext) {
+		fields = append(fields, monitorpoint.FieldCredentialCiphertext)
+	}
+	if m.FieldCleared(monitorpoint.FieldCapabilities) {
+		fields = append(fields, monitorpoint.FieldCapabilities)
+	}
+	if m.FieldCleared(monitorpoint.FieldLastHeartbeatAt) {
+		fields = append(fields, monitorpoint.FieldLastHeartbeatAt)
+	}
+	if m.FieldCleared(monitorpoint.FieldDeletedAt) {
+		fields = append(fields, monitorpoint.FieldDeletedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *MonitorPointMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *MonitorPointMutation) ClearField(name string) error {
+	switch name {
+	case monitorpoint.FieldInstallationID:
+		m.ClearInstallationID()
+		return nil
+	case monitorpoint.FieldRegistrationRequestID:
+		m.ClearRegistrationRequestID()
+		return nil
+	case monitorpoint.FieldCredentialHash:
+		m.ClearCredentialHash()
+		return nil
+	case monitorpoint.FieldCredentialCiphertext:
+		m.ClearCredentialCiphertext()
+		return nil
+	case monitorpoint.FieldCapabilities:
+		m.ClearCapabilities()
+		return nil
+	case monitorpoint.FieldLastHeartbeatAt:
+		m.ClearLastHeartbeatAt()
+		return nil
+	case monitorpoint.FieldDeletedAt:
+		m.ClearDeletedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorPoint nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *MonitorPointMutation) ResetField(name string) error {
+	switch name {
+	case monitorpoint.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case monitorpoint.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case monitorpoint.FieldName:
+		m.ResetName()
+		return nil
+	case monitorpoint.FieldRegionLabel:
+		m.ResetRegionLabel()
+		return nil
+	case monitorpoint.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	case monitorpoint.FieldRevision:
+		m.ResetRevision()
+		return nil
+	case monitorpoint.FieldHeartbeatIntervalSeconds:
+		m.ResetHeartbeatIntervalSeconds()
+		return nil
+	case monitorpoint.FieldPollIntervalSeconds:
+		m.ResetPollIntervalSeconds()
+		return nil
+	case monitorpoint.FieldRequestTimeoutMs:
+		m.ResetRequestTimeoutMs()
+		return nil
+	case monitorpoint.FieldConcurrency:
+		m.ResetConcurrency()
+		return nil
+	case monitorpoint.FieldInstallationID:
+		m.ResetInstallationID()
+		return nil
+	case monitorpoint.FieldRegistrationRequestID:
+		m.ResetRegistrationRequestID()
+		return nil
+	case monitorpoint.FieldCredentialHash:
+		m.ResetCredentialHash()
+		return nil
+	case monitorpoint.FieldCredentialCiphertext:
+		m.ResetCredentialCiphertext()
+		return nil
+	case monitorpoint.FieldMonitorVersion:
+		m.ResetMonitorVersion()
+		return nil
+	case monitorpoint.FieldHostname:
+		m.ResetHostname()
+		return nil
+	case monitorpoint.FieldOs:
+		m.ResetOs()
+		return nil
+	case monitorpoint.FieldArch:
+		m.ResetArch()
+		return nil
+	case monitorpoint.FieldCapabilities:
+		m.ResetCapabilities()
+		return nil
+	case monitorpoint.FieldLastHeartbeatAt:
+		m.ResetLastHeartbeatAt()
+		return nil
+	case monitorpoint.FieldDeletedAt:
+		m.ResetDeletedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorPoint field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *MonitorPointMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *MonitorPointMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *MonitorPointMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *MonitorPointMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *MonitorPointMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *MonitorPointMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *MonitorPointMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown MonitorPoint unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *MonitorPointMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown MonitorPoint edge %s", name)
+}
+
+// MonitorPointGroupMutation represents an operation that mutates the MonitorPointGroup nodes in the graph.
+type MonitorPointGroupMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *uint64
+	created_at    *time.Time
+	updated_at    *time.Time
+	point_id      *uint64
+	addpoint_id   *int64
+	group_id      *uint64
+	addgroup_id   *int64
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*MonitorPointGroup, error)
+	predicates    []predicate.MonitorPointGroup
+}
+
+var _ ent.Mutation = (*MonitorPointGroupMutation)(nil)
+
+// monitorpointgroupOption allows management of the mutation configuration using functional options.
+type monitorpointgroupOption func(*MonitorPointGroupMutation)
+
+// newMonitorPointGroupMutation creates new mutation for the MonitorPointGroup entity.
+func newMonitorPointGroupMutation(c config, op Op, opts ...monitorpointgroupOption) *MonitorPointGroupMutation {
+	m := &MonitorPointGroupMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeMonitorPointGroup,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withMonitorPointGroupID sets the ID field of the mutation.
+func withMonitorPointGroupID(id uint64) monitorpointgroupOption {
+	return func(m *MonitorPointGroupMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *MonitorPointGroup
+		)
+		m.oldValue = func(ctx context.Context) (*MonitorPointGroup, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().MonitorPointGroup.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withMonitorPointGroup sets the old MonitorPointGroup of the mutation.
+func withMonitorPointGroup(node *MonitorPointGroup) monitorpointgroupOption {
+	return func(m *MonitorPointGroupMutation) {
+		m.oldValue = func(context.Context) (*MonitorPointGroup, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m MonitorPointGroupMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m MonitorPointGroupMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of MonitorPointGroup entities.
+func (m *MonitorPointGroupMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *MonitorPointGroupMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *MonitorPointGroupMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().MonitorPointGroup.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *MonitorPointGroupMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *MonitorPointGroupMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the MonitorPointGroup entity.
+// If the MonitorPointGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPointGroupMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *MonitorPointGroupMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *MonitorPointGroupMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *MonitorPointGroupMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the MonitorPointGroup entity.
+// If the MonitorPointGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPointGroupMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *MonitorPointGroupMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetPointID sets the "point_id" field.
+func (m *MonitorPointGroupMutation) SetPointID(u uint64) {
+	m.point_id = &u
+	m.addpoint_id = nil
+}
+
+// PointID returns the value of the "point_id" field in the mutation.
+func (m *MonitorPointGroupMutation) PointID() (r uint64, exists bool) {
+	v := m.point_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPointID returns the old "point_id" field's value of the MonitorPointGroup entity.
+// If the MonitorPointGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPointGroupMutation) OldPointID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPointID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPointID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPointID: %w", err)
+	}
+	return oldValue.PointID, nil
+}
+
+// AddPointID adds u to the "point_id" field.
+func (m *MonitorPointGroupMutation) AddPointID(u int64) {
+	if m.addpoint_id != nil {
+		*m.addpoint_id += u
+	} else {
+		m.addpoint_id = &u
+	}
+}
+
+// AddedPointID returns the value that was added to the "point_id" field in this mutation.
+func (m *MonitorPointGroupMutation) AddedPointID() (r int64, exists bool) {
+	v := m.addpoint_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPointID resets all changes to the "point_id" field.
+func (m *MonitorPointGroupMutation) ResetPointID() {
+	m.point_id = nil
+	m.addpoint_id = nil
+}
+
+// SetGroupID sets the "group_id" field.
+func (m *MonitorPointGroupMutation) SetGroupID(u uint64) {
+	m.group_id = &u
+	m.addgroup_id = nil
+}
+
+// GroupID returns the value of the "group_id" field in the mutation.
+func (m *MonitorPointGroupMutation) GroupID() (r uint64, exists bool) {
+	v := m.group_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGroupID returns the old "group_id" field's value of the MonitorPointGroup entity.
+// If the MonitorPointGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPointGroupMutation) OldGroupID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGroupID: %w", err)
+	}
+	return oldValue.GroupID, nil
+}
+
+// AddGroupID adds u to the "group_id" field.
+func (m *MonitorPointGroupMutation) AddGroupID(u int64) {
+	if m.addgroup_id != nil {
+		*m.addgroup_id += u
+	} else {
+		m.addgroup_id = &u
+	}
+}
+
+// AddedGroupID returns the value that was added to the "group_id" field in this mutation.
+func (m *MonitorPointGroupMutation) AddedGroupID() (r int64, exists bool) {
+	v := m.addgroup_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetGroupID resets all changes to the "group_id" field.
+func (m *MonitorPointGroupMutation) ResetGroupID() {
+	m.group_id = nil
+	m.addgroup_id = nil
+}
+
+// Where appends a list predicates to the MonitorPointGroupMutation builder.
+func (m *MonitorPointGroupMutation) Where(ps ...predicate.MonitorPointGroup) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the MonitorPointGroupMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *MonitorPointGroupMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MonitorPointGroup, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *MonitorPointGroupMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *MonitorPointGroupMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (MonitorPointGroup).
+func (m *MonitorPointGroupMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *MonitorPointGroupMutation) Fields() []string {
+	fields := make([]string, 0, 4)
+	if m.created_at != nil {
+		fields = append(fields, monitorpointgroup.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, monitorpointgroup.FieldUpdatedAt)
+	}
+	if m.point_id != nil {
+		fields = append(fields, monitorpointgroup.FieldPointID)
+	}
+	if m.group_id != nil {
+		fields = append(fields, monitorpointgroup.FieldGroupID)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *MonitorPointGroupMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case monitorpointgroup.FieldCreatedAt:
+		return m.CreatedAt()
+	case monitorpointgroup.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case monitorpointgroup.FieldPointID:
+		return m.PointID()
+	case monitorpointgroup.FieldGroupID:
+		return m.GroupID()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *MonitorPointGroupMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case monitorpointgroup.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case monitorpointgroup.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case monitorpointgroup.FieldPointID:
+		return m.OldPointID(ctx)
+	case monitorpointgroup.FieldGroupID:
+		return m.OldGroupID(ctx)
+	}
+	return nil, fmt.Errorf("unknown MonitorPointGroup field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorPointGroupMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case monitorpointgroup.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case monitorpointgroup.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case monitorpointgroup.FieldPointID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPointID(v)
+		return nil
+	case monitorpointgroup.FieldGroupID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGroupID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorPointGroup field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *MonitorPointGroupMutation) AddedFields() []string {
+	var fields []string
+	if m.addpoint_id != nil {
+		fields = append(fields, monitorpointgroup.FieldPointID)
+	}
+	if m.addgroup_id != nil {
+		fields = append(fields, monitorpointgroup.FieldGroupID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *MonitorPointGroupMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case monitorpointgroup.FieldPointID:
+		return m.AddedPointID()
+	case monitorpointgroup.FieldGroupID:
+		return m.AddedGroupID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorPointGroupMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case monitorpointgroup.FieldPointID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPointID(v)
+		return nil
+	case monitorpointgroup.FieldGroupID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddGroupID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorPointGroup numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *MonitorPointGroupMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *MonitorPointGroupMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *MonitorPointGroupMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown MonitorPointGroup nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *MonitorPointGroupMutation) ResetField(name string) error {
+	switch name {
+	case monitorpointgroup.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case monitorpointgroup.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case monitorpointgroup.FieldPointID:
+		m.ResetPointID()
+		return nil
+	case monitorpointgroup.FieldGroupID:
+		m.ResetGroupID()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorPointGroup field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *MonitorPointGroupMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *MonitorPointGroupMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *MonitorPointGroupMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *MonitorPointGroupMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *MonitorPointGroupMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *MonitorPointGroupMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *MonitorPointGroupMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown MonitorPointGroup unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *MonitorPointGroupMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown MonitorPointGroup edge %s", name)
+}
+
+// MonitorPolicyMutation represents an operation that mutates the MonitorPolicy nodes in the graph.
+type MonitorPolicyMutation struct {
+	config
+	op                       Op
+	typ                      string
+	id                       *uint64
+	created_at               *time.Time
+	updated_at               *time.Time
+	name                     *string
+	scope                    *string
+	area_id                  *uint64
+	addarea_id               *int64
+	node_id                  *uint64
+	addnode_id               *int64
+	node_ip_id               *uint64
+	addnode_ip_id            *int64
+	enabled                  *bool
+	revision                 *uint64
+	addrevision              *int64
+	protocol                 *string
+	port                     *uint32
+	addport                  *int32
+	_path                    *string
+	host                     *string
+	expected_status          *uint32
+	addexpected_status       *int32
+	timeout_ms               *uint32
+	addtimeout_ms            *int32
+	interval_seconds         *uint32
+	addinterval_seconds      *int32
+	consecutive_threshold    *uint32
+	addconsecutive_threshold *int32
+	action                   *string
+	group_ids                *[]uint64
+	appendgroup_ids          []uint64
+	deleted_at               *time.Time
+	clearedFields            map[string]struct{}
+	done                     bool
+	oldValue                 func(context.Context) (*MonitorPolicy, error)
+	predicates               []predicate.MonitorPolicy
+}
+
+var _ ent.Mutation = (*MonitorPolicyMutation)(nil)
+
+// monitorpolicyOption allows management of the mutation configuration using functional options.
+type monitorpolicyOption func(*MonitorPolicyMutation)
+
+// newMonitorPolicyMutation creates new mutation for the MonitorPolicy entity.
+func newMonitorPolicyMutation(c config, op Op, opts ...monitorpolicyOption) *MonitorPolicyMutation {
+	m := &MonitorPolicyMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeMonitorPolicy,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withMonitorPolicyID sets the ID field of the mutation.
+func withMonitorPolicyID(id uint64) monitorpolicyOption {
+	return func(m *MonitorPolicyMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *MonitorPolicy
+		)
+		m.oldValue = func(ctx context.Context) (*MonitorPolicy, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().MonitorPolicy.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withMonitorPolicy sets the old MonitorPolicy of the mutation.
+func withMonitorPolicy(node *MonitorPolicy) monitorpolicyOption {
+	return func(m *MonitorPolicyMutation) {
+		m.oldValue = func(context.Context) (*MonitorPolicy, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m MonitorPolicyMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m MonitorPolicyMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of MonitorPolicy entities.
+func (m *MonitorPolicyMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *MonitorPolicyMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *MonitorPolicyMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().MonitorPolicy.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *MonitorPolicyMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *MonitorPolicyMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the MonitorPolicy entity.
+// If the MonitorPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPolicyMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *MonitorPolicyMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *MonitorPolicyMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *MonitorPolicyMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the MonitorPolicy entity.
+// If the MonitorPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPolicyMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *MonitorPolicyMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetName sets the "name" field.
+func (m *MonitorPolicyMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *MonitorPolicyMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the MonitorPolicy entity.
+// If the MonitorPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPolicyMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *MonitorPolicyMutation) ResetName() {
+	m.name = nil
+}
+
+// SetScope sets the "scope" field.
+func (m *MonitorPolicyMutation) SetScope(s string) {
+	m.scope = &s
+}
+
+// Scope returns the value of the "scope" field in the mutation.
+func (m *MonitorPolicyMutation) Scope() (r string, exists bool) {
+	v := m.scope
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldScope returns the old "scope" field's value of the MonitorPolicy entity.
+// If the MonitorPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPolicyMutation) OldScope(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldScope is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldScope requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldScope: %w", err)
+	}
+	return oldValue.Scope, nil
+}
+
+// ResetScope resets all changes to the "scope" field.
+func (m *MonitorPolicyMutation) ResetScope() {
+	m.scope = nil
+}
+
+// SetAreaID sets the "area_id" field.
+func (m *MonitorPolicyMutation) SetAreaID(u uint64) {
+	m.area_id = &u
+	m.addarea_id = nil
+}
+
+// AreaID returns the value of the "area_id" field in the mutation.
+func (m *MonitorPolicyMutation) AreaID() (r uint64, exists bool) {
+	v := m.area_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAreaID returns the old "area_id" field's value of the MonitorPolicy entity.
+// If the MonitorPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPolicyMutation) OldAreaID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAreaID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAreaID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAreaID: %w", err)
+	}
+	return oldValue.AreaID, nil
+}
+
+// AddAreaID adds u to the "area_id" field.
+func (m *MonitorPolicyMutation) AddAreaID(u int64) {
+	if m.addarea_id != nil {
+		*m.addarea_id += u
+	} else {
+		m.addarea_id = &u
+	}
+}
+
+// AddedAreaID returns the value that was added to the "area_id" field in this mutation.
+func (m *MonitorPolicyMutation) AddedAreaID() (r int64, exists bool) {
+	v := m.addarea_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAreaID resets all changes to the "area_id" field.
+func (m *MonitorPolicyMutation) ResetAreaID() {
+	m.area_id = nil
+	m.addarea_id = nil
+}
+
+// SetNodeID sets the "node_id" field.
+func (m *MonitorPolicyMutation) SetNodeID(u uint64) {
+	m.node_id = &u
+	m.addnode_id = nil
+}
+
+// NodeID returns the value of the "node_id" field in the mutation.
+func (m *MonitorPolicyMutation) NodeID() (r uint64, exists bool) {
+	v := m.node_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNodeID returns the old "node_id" field's value of the MonitorPolicy entity.
+// If the MonitorPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPolicyMutation) OldNodeID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNodeID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNodeID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNodeID: %w", err)
+	}
+	return oldValue.NodeID, nil
+}
+
+// AddNodeID adds u to the "node_id" field.
+func (m *MonitorPolicyMutation) AddNodeID(u int64) {
+	if m.addnode_id != nil {
+		*m.addnode_id += u
+	} else {
+		m.addnode_id = &u
+	}
+}
+
+// AddedNodeID returns the value that was added to the "node_id" field in this mutation.
+func (m *MonitorPolicyMutation) AddedNodeID() (r int64, exists bool) {
+	v := m.addnode_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetNodeID resets all changes to the "node_id" field.
+func (m *MonitorPolicyMutation) ResetNodeID() {
+	m.node_id = nil
+	m.addnode_id = nil
+}
+
+// SetNodeIPID sets the "node_ip_id" field.
+func (m *MonitorPolicyMutation) SetNodeIPID(u uint64) {
+	m.node_ip_id = &u
+	m.addnode_ip_id = nil
+}
+
+// NodeIPID returns the value of the "node_ip_id" field in the mutation.
+func (m *MonitorPolicyMutation) NodeIPID() (r uint64, exists bool) {
+	v := m.node_ip_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNodeIPID returns the old "node_ip_id" field's value of the MonitorPolicy entity.
+// If the MonitorPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPolicyMutation) OldNodeIPID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNodeIPID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNodeIPID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNodeIPID: %w", err)
+	}
+	return oldValue.NodeIPID, nil
+}
+
+// AddNodeIPID adds u to the "node_ip_id" field.
+func (m *MonitorPolicyMutation) AddNodeIPID(u int64) {
+	if m.addnode_ip_id != nil {
+		*m.addnode_ip_id += u
+	} else {
+		m.addnode_ip_id = &u
+	}
+}
+
+// AddedNodeIPID returns the value that was added to the "node_ip_id" field in this mutation.
+func (m *MonitorPolicyMutation) AddedNodeIPID() (r int64, exists bool) {
+	v := m.addnode_ip_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetNodeIPID resets all changes to the "node_ip_id" field.
+func (m *MonitorPolicyMutation) ResetNodeIPID() {
+	m.node_ip_id = nil
+	m.addnode_ip_id = nil
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *MonitorPolicyMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *MonitorPolicyMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the MonitorPolicy entity.
+// If the MonitorPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPolicyMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *MonitorPolicyMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// SetRevision sets the "revision" field.
+func (m *MonitorPolicyMutation) SetRevision(u uint64) {
+	m.revision = &u
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *MonitorPolicyMutation) Revision() (r uint64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the MonitorPolicy entity.
+// If the MonitorPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPolicyMutation) OldRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds u to the "revision" field.
+func (m *MonitorPolicyMutation) AddRevision(u int64) {
+	if m.addrevision != nil {
+		*m.addrevision += u
+	} else {
+		m.addrevision = &u
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *MonitorPolicyMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *MonitorPolicyMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// SetProtocol sets the "protocol" field.
+func (m *MonitorPolicyMutation) SetProtocol(s string) {
+	m.protocol = &s
+}
+
+// Protocol returns the value of the "protocol" field in the mutation.
+func (m *MonitorPolicyMutation) Protocol() (r string, exists bool) {
+	v := m.protocol
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProtocol returns the old "protocol" field's value of the MonitorPolicy entity.
+// If the MonitorPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPolicyMutation) OldProtocol(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProtocol is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProtocol requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProtocol: %w", err)
+	}
+	return oldValue.Protocol, nil
+}
+
+// ResetProtocol resets all changes to the "protocol" field.
+func (m *MonitorPolicyMutation) ResetProtocol() {
+	m.protocol = nil
+}
+
+// SetPort sets the "port" field.
+func (m *MonitorPolicyMutation) SetPort(u uint32) {
+	m.port = &u
+	m.addport = nil
+}
+
+// Port returns the value of the "port" field in the mutation.
+func (m *MonitorPolicyMutation) Port() (r uint32, exists bool) {
+	v := m.port
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPort returns the old "port" field's value of the MonitorPolicy entity.
+// If the MonitorPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPolicyMutation) OldPort(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPort is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPort requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPort: %w", err)
+	}
+	return oldValue.Port, nil
+}
+
+// AddPort adds u to the "port" field.
+func (m *MonitorPolicyMutation) AddPort(u int32) {
+	if m.addport != nil {
+		*m.addport += u
+	} else {
+		m.addport = &u
+	}
+}
+
+// AddedPort returns the value that was added to the "port" field in this mutation.
+func (m *MonitorPolicyMutation) AddedPort() (r int32, exists bool) {
+	v := m.addport
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPort resets all changes to the "port" field.
+func (m *MonitorPolicyMutation) ResetPort() {
+	m.port = nil
+	m.addport = nil
+}
+
+// SetPath sets the "path" field.
+func (m *MonitorPolicyMutation) SetPath(s string) {
+	m._path = &s
+}
+
+// Path returns the value of the "path" field in the mutation.
+func (m *MonitorPolicyMutation) Path() (r string, exists bool) {
+	v := m._path
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPath returns the old "path" field's value of the MonitorPolicy entity.
+// If the MonitorPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPolicyMutation) OldPath(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPath is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPath requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPath: %w", err)
+	}
+	return oldValue.Path, nil
+}
+
+// ResetPath resets all changes to the "path" field.
+func (m *MonitorPolicyMutation) ResetPath() {
+	m._path = nil
+}
+
+// SetHost sets the "host" field.
+func (m *MonitorPolicyMutation) SetHost(s string) {
+	m.host = &s
+}
+
+// Host returns the value of the "host" field in the mutation.
+func (m *MonitorPolicyMutation) Host() (r string, exists bool) {
+	v := m.host
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHost returns the old "host" field's value of the MonitorPolicy entity.
+// If the MonitorPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPolicyMutation) OldHost(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHost is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHost requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHost: %w", err)
+	}
+	return oldValue.Host, nil
+}
+
+// ResetHost resets all changes to the "host" field.
+func (m *MonitorPolicyMutation) ResetHost() {
+	m.host = nil
+}
+
+// SetExpectedStatus sets the "expected_status" field.
+func (m *MonitorPolicyMutation) SetExpectedStatus(u uint32) {
+	m.expected_status = &u
+	m.addexpected_status = nil
+}
+
+// ExpectedStatus returns the value of the "expected_status" field in the mutation.
+func (m *MonitorPolicyMutation) ExpectedStatus() (r uint32, exists bool) {
+	v := m.expected_status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExpectedStatus returns the old "expected_status" field's value of the MonitorPolicy entity.
+// If the MonitorPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPolicyMutation) OldExpectedStatus(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExpectedStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExpectedStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpectedStatus: %w", err)
+	}
+	return oldValue.ExpectedStatus, nil
+}
+
+// AddExpectedStatus adds u to the "expected_status" field.
+func (m *MonitorPolicyMutation) AddExpectedStatus(u int32) {
+	if m.addexpected_status != nil {
+		*m.addexpected_status += u
+	} else {
+		m.addexpected_status = &u
+	}
+}
+
+// AddedExpectedStatus returns the value that was added to the "expected_status" field in this mutation.
+func (m *MonitorPolicyMutation) AddedExpectedStatus() (r int32, exists bool) {
+	v := m.addexpected_status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetExpectedStatus resets all changes to the "expected_status" field.
+func (m *MonitorPolicyMutation) ResetExpectedStatus() {
+	m.expected_status = nil
+	m.addexpected_status = nil
+}
+
+// SetTimeoutMs sets the "timeout_ms" field.
+func (m *MonitorPolicyMutation) SetTimeoutMs(u uint32) {
+	m.timeout_ms = &u
+	m.addtimeout_ms = nil
+}
+
+// TimeoutMs returns the value of the "timeout_ms" field in the mutation.
+func (m *MonitorPolicyMutation) TimeoutMs() (r uint32, exists bool) {
+	v := m.timeout_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTimeoutMs returns the old "timeout_ms" field's value of the MonitorPolicy entity.
+// If the MonitorPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPolicyMutation) OldTimeoutMs(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTimeoutMs is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTimeoutMs requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTimeoutMs: %w", err)
+	}
+	return oldValue.TimeoutMs, nil
+}
+
+// AddTimeoutMs adds u to the "timeout_ms" field.
+func (m *MonitorPolicyMutation) AddTimeoutMs(u int32) {
+	if m.addtimeout_ms != nil {
+		*m.addtimeout_ms += u
+	} else {
+		m.addtimeout_ms = &u
+	}
+}
+
+// AddedTimeoutMs returns the value that was added to the "timeout_ms" field in this mutation.
+func (m *MonitorPolicyMutation) AddedTimeoutMs() (r int32, exists bool) {
+	v := m.addtimeout_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTimeoutMs resets all changes to the "timeout_ms" field.
+func (m *MonitorPolicyMutation) ResetTimeoutMs() {
+	m.timeout_ms = nil
+	m.addtimeout_ms = nil
+}
+
+// SetIntervalSeconds sets the "interval_seconds" field.
+func (m *MonitorPolicyMutation) SetIntervalSeconds(u uint32) {
+	m.interval_seconds = &u
+	m.addinterval_seconds = nil
+}
+
+// IntervalSeconds returns the value of the "interval_seconds" field in the mutation.
+func (m *MonitorPolicyMutation) IntervalSeconds() (r uint32, exists bool) {
+	v := m.interval_seconds
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntervalSeconds returns the old "interval_seconds" field's value of the MonitorPolicy entity.
+// If the MonitorPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPolicyMutation) OldIntervalSeconds(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntervalSeconds is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntervalSeconds requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntervalSeconds: %w", err)
+	}
+	return oldValue.IntervalSeconds, nil
+}
+
+// AddIntervalSeconds adds u to the "interval_seconds" field.
+func (m *MonitorPolicyMutation) AddIntervalSeconds(u int32) {
+	if m.addinterval_seconds != nil {
+		*m.addinterval_seconds += u
+	} else {
+		m.addinterval_seconds = &u
+	}
+}
+
+// AddedIntervalSeconds returns the value that was added to the "interval_seconds" field in this mutation.
+func (m *MonitorPolicyMutation) AddedIntervalSeconds() (r int32, exists bool) {
+	v := m.addinterval_seconds
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetIntervalSeconds resets all changes to the "interval_seconds" field.
+func (m *MonitorPolicyMutation) ResetIntervalSeconds() {
+	m.interval_seconds = nil
+	m.addinterval_seconds = nil
+}
+
+// SetConsecutiveThreshold sets the "consecutive_threshold" field.
+func (m *MonitorPolicyMutation) SetConsecutiveThreshold(u uint32) {
+	m.consecutive_threshold = &u
+	m.addconsecutive_threshold = nil
+}
+
+// ConsecutiveThreshold returns the value of the "consecutive_threshold" field in the mutation.
+func (m *MonitorPolicyMutation) ConsecutiveThreshold() (r uint32, exists bool) {
+	v := m.consecutive_threshold
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConsecutiveThreshold returns the old "consecutive_threshold" field's value of the MonitorPolicy entity.
+// If the MonitorPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPolicyMutation) OldConsecutiveThreshold(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConsecutiveThreshold is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConsecutiveThreshold requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConsecutiveThreshold: %w", err)
+	}
+	return oldValue.ConsecutiveThreshold, nil
+}
+
+// AddConsecutiveThreshold adds u to the "consecutive_threshold" field.
+func (m *MonitorPolicyMutation) AddConsecutiveThreshold(u int32) {
+	if m.addconsecutive_threshold != nil {
+		*m.addconsecutive_threshold += u
+	} else {
+		m.addconsecutive_threshold = &u
+	}
+}
+
+// AddedConsecutiveThreshold returns the value that was added to the "consecutive_threshold" field in this mutation.
+func (m *MonitorPolicyMutation) AddedConsecutiveThreshold() (r int32, exists bool) {
+	v := m.addconsecutive_threshold
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetConsecutiveThreshold resets all changes to the "consecutive_threshold" field.
+func (m *MonitorPolicyMutation) ResetConsecutiveThreshold() {
+	m.consecutive_threshold = nil
+	m.addconsecutive_threshold = nil
+}
+
+// SetAction sets the "action" field.
+func (m *MonitorPolicyMutation) SetAction(s string) {
+	m.action = &s
+}
+
+// Action returns the value of the "action" field in the mutation.
+func (m *MonitorPolicyMutation) Action() (r string, exists bool) {
+	v := m.action
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAction returns the old "action" field's value of the MonitorPolicy entity.
+// If the MonitorPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPolicyMutation) OldAction(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAction is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAction requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAction: %w", err)
+	}
+	return oldValue.Action, nil
+}
+
+// ResetAction resets all changes to the "action" field.
+func (m *MonitorPolicyMutation) ResetAction() {
+	m.action = nil
+}
+
+// SetGroupIds sets the "group_ids" field.
+func (m *MonitorPolicyMutation) SetGroupIds(u []uint64) {
+	m.group_ids = &u
+	m.appendgroup_ids = nil
+}
+
+// GroupIds returns the value of the "group_ids" field in the mutation.
+func (m *MonitorPolicyMutation) GroupIds() (r []uint64, exists bool) {
+	v := m.group_ids
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGroupIds returns the old "group_ids" field's value of the MonitorPolicy entity.
+// If the MonitorPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPolicyMutation) OldGroupIds(ctx context.Context) (v []uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGroupIds is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGroupIds requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGroupIds: %w", err)
+	}
+	return oldValue.GroupIds, nil
+}
+
+// AppendGroupIds adds u to the "group_ids" field.
+func (m *MonitorPolicyMutation) AppendGroupIds(u []uint64) {
+	m.appendgroup_ids = append(m.appendgroup_ids, u...)
+}
+
+// AppendedGroupIds returns the list of values that were appended to the "group_ids" field in this mutation.
+func (m *MonitorPolicyMutation) AppendedGroupIds() ([]uint64, bool) {
+	if len(m.appendgroup_ids) == 0 {
+		return nil, false
+	}
+	return m.appendgroup_ids, true
+}
+
+// ResetGroupIds resets all changes to the "group_ids" field.
+func (m *MonitorPolicyMutation) ResetGroupIds() {
+	m.group_ids = nil
+	m.appendgroup_ids = nil
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (m *MonitorPolicyMutation) SetDeletedAt(t time.Time) {
+	m.deleted_at = &t
+}
+
+// DeletedAt returns the value of the "deleted_at" field in the mutation.
+func (m *MonitorPolicyMutation) DeletedAt() (r time.Time, exists bool) {
+	v := m.deleted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedAt returns the old "deleted_at" field's value of the MonitorPolicy entity.
+// If the MonitorPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorPolicyMutation) OldDeletedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
+	}
+	return oldValue.DeletedAt, nil
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (m *MonitorPolicyMutation) ClearDeletedAt() {
+	m.deleted_at = nil
+	m.clearedFields[monitorpolicy.FieldDeletedAt] = struct{}{}
+}
+
+// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
+func (m *MonitorPolicyMutation) DeletedAtCleared() bool {
+	_, ok := m.clearedFields[monitorpolicy.FieldDeletedAt]
+	return ok
+}
+
+// ResetDeletedAt resets all changes to the "deleted_at" field.
+func (m *MonitorPolicyMutation) ResetDeletedAt() {
+	m.deleted_at = nil
+	delete(m.clearedFields, monitorpolicy.FieldDeletedAt)
+}
+
+// Where appends a list predicates to the MonitorPolicyMutation builder.
+func (m *MonitorPolicyMutation) Where(ps ...predicate.MonitorPolicy) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the MonitorPolicyMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *MonitorPolicyMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MonitorPolicy, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *MonitorPolicyMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *MonitorPolicyMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (MonitorPolicy).
+func (m *MonitorPolicyMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *MonitorPolicyMutation) Fields() []string {
+	fields := make([]string, 0, 20)
+	if m.created_at != nil {
+		fields = append(fields, monitorpolicy.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, monitorpolicy.FieldUpdatedAt)
+	}
+	if m.name != nil {
+		fields = append(fields, monitorpolicy.FieldName)
+	}
+	if m.scope != nil {
+		fields = append(fields, monitorpolicy.FieldScope)
+	}
+	if m.area_id != nil {
+		fields = append(fields, monitorpolicy.FieldAreaID)
+	}
+	if m.node_id != nil {
+		fields = append(fields, monitorpolicy.FieldNodeID)
+	}
+	if m.node_ip_id != nil {
+		fields = append(fields, monitorpolicy.FieldNodeIPID)
+	}
+	if m.enabled != nil {
+		fields = append(fields, monitorpolicy.FieldEnabled)
+	}
+	if m.revision != nil {
+		fields = append(fields, monitorpolicy.FieldRevision)
+	}
+	if m.protocol != nil {
+		fields = append(fields, monitorpolicy.FieldProtocol)
+	}
+	if m.port != nil {
+		fields = append(fields, monitorpolicy.FieldPort)
+	}
+	if m._path != nil {
+		fields = append(fields, monitorpolicy.FieldPath)
+	}
+	if m.host != nil {
+		fields = append(fields, monitorpolicy.FieldHost)
+	}
+	if m.expected_status != nil {
+		fields = append(fields, monitorpolicy.FieldExpectedStatus)
+	}
+	if m.timeout_ms != nil {
+		fields = append(fields, monitorpolicy.FieldTimeoutMs)
+	}
+	if m.interval_seconds != nil {
+		fields = append(fields, monitorpolicy.FieldIntervalSeconds)
+	}
+	if m.consecutive_threshold != nil {
+		fields = append(fields, monitorpolicy.FieldConsecutiveThreshold)
+	}
+	if m.action != nil {
+		fields = append(fields, monitorpolicy.FieldAction)
+	}
+	if m.group_ids != nil {
+		fields = append(fields, monitorpolicy.FieldGroupIds)
+	}
+	if m.deleted_at != nil {
+		fields = append(fields, monitorpolicy.FieldDeletedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *MonitorPolicyMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case monitorpolicy.FieldCreatedAt:
+		return m.CreatedAt()
+	case monitorpolicy.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case monitorpolicy.FieldName:
+		return m.Name()
+	case monitorpolicy.FieldScope:
+		return m.Scope()
+	case monitorpolicy.FieldAreaID:
+		return m.AreaID()
+	case monitorpolicy.FieldNodeID:
+		return m.NodeID()
+	case monitorpolicy.FieldNodeIPID:
+		return m.NodeIPID()
+	case monitorpolicy.FieldEnabled:
+		return m.Enabled()
+	case monitorpolicy.FieldRevision:
+		return m.Revision()
+	case monitorpolicy.FieldProtocol:
+		return m.Protocol()
+	case monitorpolicy.FieldPort:
+		return m.Port()
+	case monitorpolicy.FieldPath:
+		return m.Path()
+	case monitorpolicy.FieldHost:
+		return m.Host()
+	case monitorpolicy.FieldExpectedStatus:
+		return m.ExpectedStatus()
+	case monitorpolicy.FieldTimeoutMs:
+		return m.TimeoutMs()
+	case monitorpolicy.FieldIntervalSeconds:
+		return m.IntervalSeconds()
+	case monitorpolicy.FieldConsecutiveThreshold:
+		return m.ConsecutiveThreshold()
+	case monitorpolicy.FieldAction:
+		return m.Action()
+	case monitorpolicy.FieldGroupIds:
+		return m.GroupIds()
+	case monitorpolicy.FieldDeletedAt:
+		return m.DeletedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *MonitorPolicyMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case monitorpolicy.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case monitorpolicy.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case monitorpolicy.FieldName:
+		return m.OldName(ctx)
+	case monitorpolicy.FieldScope:
+		return m.OldScope(ctx)
+	case monitorpolicy.FieldAreaID:
+		return m.OldAreaID(ctx)
+	case monitorpolicy.FieldNodeID:
+		return m.OldNodeID(ctx)
+	case monitorpolicy.FieldNodeIPID:
+		return m.OldNodeIPID(ctx)
+	case monitorpolicy.FieldEnabled:
+		return m.OldEnabled(ctx)
+	case monitorpolicy.FieldRevision:
+		return m.OldRevision(ctx)
+	case monitorpolicy.FieldProtocol:
+		return m.OldProtocol(ctx)
+	case monitorpolicy.FieldPort:
+		return m.OldPort(ctx)
+	case monitorpolicy.FieldPath:
+		return m.OldPath(ctx)
+	case monitorpolicy.FieldHost:
+		return m.OldHost(ctx)
+	case monitorpolicy.FieldExpectedStatus:
+		return m.OldExpectedStatus(ctx)
+	case monitorpolicy.FieldTimeoutMs:
+		return m.OldTimeoutMs(ctx)
+	case monitorpolicy.FieldIntervalSeconds:
+		return m.OldIntervalSeconds(ctx)
+	case monitorpolicy.FieldConsecutiveThreshold:
+		return m.OldConsecutiveThreshold(ctx)
+	case monitorpolicy.FieldAction:
+		return m.OldAction(ctx)
+	case monitorpolicy.FieldGroupIds:
+		return m.OldGroupIds(ctx)
+	case monitorpolicy.FieldDeletedAt:
+		return m.OldDeletedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown MonitorPolicy field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorPolicyMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case monitorpolicy.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case monitorpolicy.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case monitorpolicy.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case monitorpolicy.FieldScope:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetScope(v)
+		return nil
+	case monitorpolicy.FieldAreaID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAreaID(v)
+		return nil
+	case monitorpolicy.FieldNodeID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNodeID(v)
+		return nil
+	case monitorpolicy.FieldNodeIPID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNodeIPID(v)
+		return nil
+	case monitorpolicy.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	case monitorpolicy.FieldRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	case monitorpolicy.FieldProtocol:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProtocol(v)
+		return nil
+	case monitorpolicy.FieldPort:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPort(v)
+		return nil
+	case monitorpolicy.FieldPath:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPath(v)
+		return nil
+	case monitorpolicy.FieldHost:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHost(v)
+		return nil
+	case monitorpolicy.FieldExpectedStatus:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExpectedStatus(v)
+		return nil
+	case monitorpolicy.FieldTimeoutMs:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTimeoutMs(v)
+		return nil
+	case monitorpolicy.FieldIntervalSeconds:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntervalSeconds(v)
+		return nil
+	case monitorpolicy.FieldConsecutiveThreshold:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConsecutiveThreshold(v)
+		return nil
+	case monitorpolicy.FieldAction:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAction(v)
+		return nil
+	case monitorpolicy.FieldGroupIds:
+		v, ok := value.([]uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGroupIds(v)
+		return nil
+	case monitorpolicy.FieldDeletedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorPolicy field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *MonitorPolicyMutation) AddedFields() []string {
+	var fields []string
+	if m.addarea_id != nil {
+		fields = append(fields, monitorpolicy.FieldAreaID)
+	}
+	if m.addnode_id != nil {
+		fields = append(fields, monitorpolicy.FieldNodeID)
+	}
+	if m.addnode_ip_id != nil {
+		fields = append(fields, monitorpolicy.FieldNodeIPID)
+	}
+	if m.addrevision != nil {
+		fields = append(fields, monitorpolicy.FieldRevision)
+	}
+	if m.addport != nil {
+		fields = append(fields, monitorpolicy.FieldPort)
+	}
+	if m.addexpected_status != nil {
+		fields = append(fields, monitorpolicy.FieldExpectedStatus)
+	}
+	if m.addtimeout_ms != nil {
+		fields = append(fields, monitorpolicy.FieldTimeoutMs)
+	}
+	if m.addinterval_seconds != nil {
+		fields = append(fields, monitorpolicy.FieldIntervalSeconds)
+	}
+	if m.addconsecutive_threshold != nil {
+		fields = append(fields, monitorpolicy.FieldConsecutiveThreshold)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *MonitorPolicyMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case monitorpolicy.FieldAreaID:
+		return m.AddedAreaID()
+	case monitorpolicy.FieldNodeID:
+		return m.AddedNodeID()
+	case monitorpolicy.FieldNodeIPID:
+		return m.AddedNodeIPID()
+	case monitorpolicy.FieldRevision:
+		return m.AddedRevision()
+	case monitorpolicy.FieldPort:
+		return m.AddedPort()
+	case monitorpolicy.FieldExpectedStatus:
+		return m.AddedExpectedStatus()
+	case monitorpolicy.FieldTimeoutMs:
+		return m.AddedTimeoutMs()
+	case monitorpolicy.FieldIntervalSeconds:
+		return m.AddedIntervalSeconds()
+	case monitorpolicy.FieldConsecutiveThreshold:
+		return m.AddedConsecutiveThreshold()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorPolicyMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case monitorpolicy.FieldAreaID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAreaID(v)
+		return nil
+	case monitorpolicy.FieldNodeID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddNodeID(v)
+		return nil
+	case monitorpolicy.FieldNodeIPID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddNodeIPID(v)
+		return nil
+	case monitorpolicy.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	case monitorpolicy.FieldPort:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPort(v)
+		return nil
+	case monitorpolicy.FieldExpectedStatus:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddExpectedStatus(v)
+		return nil
+	case monitorpolicy.FieldTimeoutMs:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTimeoutMs(v)
+		return nil
+	case monitorpolicy.FieldIntervalSeconds:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddIntervalSeconds(v)
+		return nil
+	case monitorpolicy.FieldConsecutiveThreshold:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddConsecutiveThreshold(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorPolicy numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *MonitorPolicyMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(monitorpolicy.FieldDeletedAt) {
+		fields = append(fields, monitorpolicy.FieldDeletedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *MonitorPolicyMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *MonitorPolicyMutation) ClearField(name string) error {
+	switch name {
+	case monitorpolicy.FieldDeletedAt:
+		m.ClearDeletedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorPolicy nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *MonitorPolicyMutation) ResetField(name string) error {
+	switch name {
+	case monitorpolicy.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case monitorpolicy.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case monitorpolicy.FieldName:
+		m.ResetName()
+		return nil
+	case monitorpolicy.FieldScope:
+		m.ResetScope()
+		return nil
+	case monitorpolicy.FieldAreaID:
+		m.ResetAreaID()
+		return nil
+	case monitorpolicy.FieldNodeID:
+		m.ResetNodeID()
+		return nil
+	case monitorpolicy.FieldNodeIPID:
+		m.ResetNodeIPID()
+		return nil
+	case monitorpolicy.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	case monitorpolicy.FieldRevision:
+		m.ResetRevision()
+		return nil
+	case monitorpolicy.FieldProtocol:
+		m.ResetProtocol()
+		return nil
+	case monitorpolicy.FieldPort:
+		m.ResetPort()
+		return nil
+	case monitorpolicy.FieldPath:
+		m.ResetPath()
+		return nil
+	case monitorpolicy.FieldHost:
+		m.ResetHost()
+		return nil
+	case monitorpolicy.FieldExpectedStatus:
+		m.ResetExpectedStatus()
+		return nil
+	case monitorpolicy.FieldTimeoutMs:
+		m.ResetTimeoutMs()
+		return nil
+	case monitorpolicy.FieldIntervalSeconds:
+		m.ResetIntervalSeconds()
+		return nil
+	case monitorpolicy.FieldConsecutiveThreshold:
+		m.ResetConsecutiveThreshold()
+		return nil
+	case monitorpolicy.FieldAction:
+		m.ResetAction()
+		return nil
+	case monitorpolicy.FieldGroupIds:
+		m.ResetGroupIds()
+		return nil
+	case monitorpolicy.FieldDeletedAt:
+		m.ResetDeletedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorPolicy field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *MonitorPolicyMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *MonitorPolicyMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *MonitorPolicyMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *MonitorPolicyMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *MonitorPolicyMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *MonitorPolicyMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *MonitorPolicyMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown MonitorPolicy unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *MonitorPolicyMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown MonitorPolicy edge %s", name)
+}
+
+// MonitorResultMutation represents an operation that mutates the MonitorResult nodes in the graph.
+type MonitorResultMutation struct {
+	config
+	op                Op
+	typ               string
+	id                *uint64
+	created_at        *time.Time
+	updated_at        *time.Time
+	round_id          *uint64
+	addround_id       *int64
+	target_id         *uint64
+	addtarget_id      *int64
+	point_id          *uint64
+	addpoint_id       *int64
+	sha256            *string
+	result_json       *json.RawMessage
+	appendresult_json json.RawMessage
+	received_at       *time.Time
+	receipt           *string
+	es_index          *string
+	clearedFields     map[string]struct{}
+	done              bool
+	oldValue          func(context.Context) (*MonitorResult, error)
+	predicates        []predicate.MonitorResult
+}
+
+var _ ent.Mutation = (*MonitorResultMutation)(nil)
+
+// monitorresultOption allows management of the mutation configuration using functional options.
+type monitorresultOption func(*MonitorResultMutation)
+
+// newMonitorResultMutation creates new mutation for the MonitorResult entity.
+func newMonitorResultMutation(c config, op Op, opts ...monitorresultOption) *MonitorResultMutation {
+	m := &MonitorResultMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeMonitorResult,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withMonitorResultID sets the ID field of the mutation.
+func withMonitorResultID(id uint64) monitorresultOption {
+	return func(m *MonitorResultMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *MonitorResult
+		)
+		m.oldValue = func(ctx context.Context) (*MonitorResult, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().MonitorResult.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withMonitorResult sets the old MonitorResult of the mutation.
+func withMonitorResult(node *MonitorResult) monitorresultOption {
+	return func(m *MonitorResultMutation) {
+		m.oldValue = func(context.Context) (*MonitorResult, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m MonitorResultMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m MonitorResultMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of MonitorResult entities.
+func (m *MonitorResultMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *MonitorResultMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *MonitorResultMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().MonitorResult.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *MonitorResultMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *MonitorResultMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the MonitorResult entity.
+// If the MonitorResult object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorResultMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *MonitorResultMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *MonitorResultMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *MonitorResultMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the MonitorResult entity.
+// If the MonitorResult object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorResultMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *MonitorResultMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetRoundID sets the "round_id" field.
+func (m *MonitorResultMutation) SetRoundID(u uint64) {
+	m.round_id = &u
+	m.addround_id = nil
+}
+
+// RoundID returns the value of the "round_id" field in the mutation.
+func (m *MonitorResultMutation) RoundID() (r uint64, exists bool) {
+	v := m.round_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRoundID returns the old "round_id" field's value of the MonitorResult entity.
+// If the MonitorResult object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorResultMutation) OldRoundID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRoundID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRoundID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRoundID: %w", err)
+	}
+	return oldValue.RoundID, nil
+}
+
+// AddRoundID adds u to the "round_id" field.
+func (m *MonitorResultMutation) AddRoundID(u int64) {
+	if m.addround_id != nil {
+		*m.addround_id += u
+	} else {
+		m.addround_id = &u
+	}
+}
+
+// AddedRoundID returns the value that was added to the "round_id" field in this mutation.
+func (m *MonitorResultMutation) AddedRoundID() (r int64, exists bool) {
+	v := m.addround_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRoundID resets all changes to the "round_id" field.
+func (m *MonitorResultMutation) ResetRoundID() {
+	m.round_id = nil
+	m.addround_id = nil
+}
+
+// SetTargetID sets the "target_id" field.
+func (m *MonitorResultMutation) SetTargetID(u uint64) {
+	m.target_id = &u
+	m.addtarget_id = nil
+}
+
+// TargetID returns the value of the "target_id" field in the mutation.
+func (m *MonitorResultMutation) TargetID() (r uint64, exists bool) {
+	v := m.target_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTargetID returns the old "target_id" field's value of the MonitorResult entity.
+// If the MonitorResult object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorResultMutation) OldTargetID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTargetID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTargetID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTargetID: %w", err)
+	}
+	return oldValue.TargetID, nil
+}
+
+// AddTargetID adds u to the "target_id" field.
+func (m *MonitorResultMutation) AddTargetID(u int64) {
+	if m.addtarget_id != nil {
+		*m.addtarget_id += u
+	} else {
+		m.addtarget_id = &u
+	}
+}
+
+// AddedTargetID returns the value that was added to the "target_id" field in this mutation.
+func (m *MonitorResultMutation) AddedTargetID() (r int64, exists bool) {
+	v := m.addtarget_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTargetID resets all changes to the "target_id" field.
+func (m *MonitorResultMutation) ResetTargetID() {
+	m.target_id = nil
+	m.addtarget_id = nil
+}
+
+// SetPointID sets the "point_id" field.
+func (m *MonitorResultMutation) SetPointID(u uint64) {
+	m.point_id = &u
+	m.addpoint_id = nil
+}
+
+// PointID returns the value of the "point_id" field in the mutation.
+func (m *MonitorResultMutation) PointID() (r uint64, exists bool) {
+	v := m.point_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPointID returns the old "point_id" field's value of the MonitorResult entity.
+// If the MonitorResult object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorResultMutation) OldPointID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPointID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPointID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPointID: %w", err)
+	}
+	return oldValue.PointID, nil
+}
+
+// AddPointID adds u to the "point_id" field.
+func (m *MonitorResultMutation) AddPointID(u int64) {
+	if m.addpoint_id != nil {
+		*m.addpoint_id += u
+	} else {
+		m.addpoint_id = &u
+	}
+}
+
+// AddedPointID returns the value that was added to the "point_id" field in this mutation.
+func (m *MonitorResultMutation) AddedPointID() (r int64, exists bool) {
+	v := m.addpoint_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPointID resets all changes to the "point_id" field.
+func (m *MonitorResultMutation) ResetPointID() {
+	m.point_id = nil
+	m.addpoint_id = nil
+}
+
+// SetSha256 sets the "sha256" field.
+func (m *MonitorResultMutation) SetSha256(s string) {
+	m.sha256 = &s
+}
+
+// Sha256 returns the value of the "sha256" field in the mutation.
+func (m *MonitorResultMutation) Sha256() (r string, exists bool) {
+	v := m.sha256
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSha256 returns the old "sha256" field's value of the MonitorResult entity.
+// If the MonitorResult object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorResultMutation) OldSha256(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSha256 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSha256 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSha256: %w", err)
+	}
+	return oldValue.Sha256, nil
+}
+
+// ResetSha256 resets all changes to the "sha256" field.
+func (m *MonitorResultMutation) ResetSha256() {
+	m.sha256 = nil
+}
+
+// SetResultJSON sets the "result_json" field.
+func (m *MonitorResultMutation) SetResultJSON(jm json.RawMessage) {
+	m.result_json = &jm
+	m.appendresult_json = nil
+}
+
+// ResultJSON returns the value of the "result_json" field in the mutation.
+func (m *MonitorResultMutation) ResultJSON() (r json.RawMessage, exists bool) {
+	v := m.result_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldResultJSON returns the old "result_json" field's value of the MonitorResult entity.
+// If the MonitorResult object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorResultMutation) OldResultJSON(ctx context.Context) (v json.RawMessage, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldResultJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldResultJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldResultJSON: %w", err)
+	}
+	return oldValue.ResultJSON, nil
+}
+
+// AppendResultJSON adds jm to the "result_json" field.
+func (m *MonitorResultMutation) AppendResultJSON(jm json.RawMessage) {
+	m.appendresult_json = append(m.appendresult_json, jm...)
+}
+
+// AppendedResultJSON returns the list of values that were appended to the "result_json" field in this mutation.
+func (m *MonitorResultMutation) AppendedResultJSON() (json.RawMessage, bool) {
+	if len(m.appendresult_json) == 0 {
+		return nil, false
+	}
+	return m.appendresult_json, true
+}
+
+// ResetResultJSON resets all changes to the "result_json" field.
+func (m *MonitorResultMutation) ResetResultJSON() {
+	m.result_json = nil
+	m.appendresult_json = nil
+}
+
+// SetReceivedAt sets the "received_at" field.
+func (m *MonitorResultMutation) SetReceivedAt(t time.Time) {
+	m.received_at = &t
+}
+
+// ReceivedAt returns the value of the "received_at" field in the mutation.
+func (m *MonitorResultMutation) ReceivedAt() (r time.Time, exists bool) {
+	v := m.received_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReceivedAt returns the old "received_at" field's value of the MonitorResult entity.
+// If the MonitorResult object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorResultMutation) OldReceivedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReceivedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReceivedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReceivedAt: %w", err)
+	}
+	return oldValue.ReceivedAt, nil
+}
+
+// ResetReceivedAt resets all changes to the "received_at" field.
+func (m *MonitorResultMutation) ResetReceivedAt() {
+	m.received_at = nil
+}
+
+// SetReceipt sets the "receipt" field.
+func (m *MonitorResultMutation) SetReceipt(s string) {
+	m.receipt = &s
+}
+
+// Receipt returns the value of the "receipt" field in the mutation.
+func (m *MonitorResultMutation) Receipt() (r string, exists bool) {
+	v := m.receipt
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReceipt returns the old "receipt" field's value of the MonitorResult entity.
+// If the MonitorResult object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorResultMutation) OldReceipt(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReceipt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReceipt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReceipt: %w", err)
+	}
+	return oldValue.Receipt, nil
+}
+
+// ResetReceipt resets all changes to the "receipt" field.
+func (m *MonitorResultMutation) ResetReceipt() {
+	m.receipt = nil
+}
+
+// SetEsIndex sets the "es_index" field.
+func (m *MonitorResultMutation) SetEsIndex(s string) {
+	m.es_index = &s
+}
+
+// EsIndex returns the value of the "es_index" field in the mutation.
+func (m *MonitorResultMutation) EsIndex() (r string, exists bool) {
+	v := m.es_index
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEsIndex returns the old "es_index" field's value of the MonitorResult entity.
+// If the MonitorResult object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorResultMutation) OldEsIndex(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEsIndex is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEsIndex requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEsIndex: %w", err)
+	}
+	return oldValue.EsIndex, nil
+}
+
+// ResetEsIndex resets all changes to the "es_index" field.
+func (m *MonitorResultMutation) ResetEsIndex() {
+	m.es_index = nil
+}
+
+// Where appends a list predicates to the MonitorResultMutation builder.
+func (m *MonitorResultMutation) Where(ps ...predicate.MonitorResult) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the MonitorResultMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *MonitorResultMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MonitorResult, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *MonitorResultMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *MonitorResultMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (MonitorResult).
+func (m *MonitorResultMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *MonitorResultMutation) Fields() []string {
+	fields := make([]string, 0, 10)
+	if m.created_at != nil {
+		fields = append(fields, monitorresult.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, monitorresult.FieldUpdatedAt)
+	}
+	if m.round_id != nil {
+		fields = append(fields, monitorresult.FieldRoundID)
+	}
+	if m.target_id != nil {
+		fields = append(fields, monitorresult.FieldTargetID)
+	}
+	if m.point_id != nil {
+		fields = append(fields, monitorresult.FieldPointID)
+	}
+	if m.sha256 != nil {
+		fields = append(fields, monitorresult.FieldSha256)
+	}
+	if m.result_json != nil {
+		fields = append(fields, monitorresult.FieldResultJSON)
+	}
+	if m.received_at != nil {
+		fields = append(fields, monitorresult.FieldReceivedAt)
+	}
+	if m.receipt != nil {
+		fields = append(fields, monitorresult.FieldReceipt)
+	}
+	if m.es_index != nil {
+		fields = append(fields, monitorresult.FieldEsIndex)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *MonitorResultMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case monitorresult.FieldCreatedAt:
+		return m.CreatedAt()
+	case monitorresult.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case monitorresult.FieldRoundID:
+		return m.RoundID()
+	case monitorresult.FieldTargetID:
+		return m.TargetID()
+	case monitorresult.FieldPointID:
+		return m.PointID()
+	case monitorresult.FieldSha256:
+		return m.Sha256()
+	case monitorresult.FieldResultJSON:
+		return m.ResultJSON()
+	case monitorresult.FieldReceivedAt:
+		return m.ReceivedAt()
+	case monitorresult.FieldReceipt:
+		return m.Receipt()
+	case monitorresult.FieldEsIndex:
+		return m.EsIndex()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *MonitorResultMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case monitorresult.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case monitorresult.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case monitorresult.FieldRoundID:
+		return m.OldRoundID(ctx)
+	case monitorresult.FieldTargetID:
+		return m.OldTargetID(ctx)
+	case monitorresult.FieldPointID:
+		return m.OldPointID(ctx)
+	case monitorresult.FieldSha256:
+		return m.OldSha256(ctx)
+	case monitorresult.FieldResultJSON:
+		return m.OldResultJSON(ctx)
+	case monitorresult.FieldReceivedAt:
+		return m.OldReceivedAt(ctx)
+	case monitorresult.FieldReceipt:
+		return m.OldReceipt(ctx)
+	case monitorresult.FieldEsIndex:
+		return m.OldEsIndex(ctx)
+	}
+	return nil, fmt.Errorf("unknown MonitorResult field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorResultMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case monitorresult.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case monitorresult.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case monitorresult.FieldRoundID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRoundID(v)
+		return nil
+	case monitorresult.FieldTargetID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTargetID(v)
+		return nil
+	case monitorresult.FieldPointID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPointID(v)
+		return nil
+	case monitorresult.FieldSha256:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSha256(v)
+		return nil
+	case monitorresult.FieldResultJSON:
+		v, ok := value.(json.RawMessage)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetResultJSON(v)
+		return nil
+	case monitorresult.FieldReceivedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReceivedAt(v)
+		return nil
+	case monitorresult.FieldReceipt:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReceipt(v)
+		return nil
+	case monitorresult.FieldEsIndex:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEsIndex(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorResult field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *MonitorResultMutation) AddedFields() []string {
+	var fields []string
+	if m.addround_id != nil {
+		fields = append(fields, monitorresult.FieldRoundID)
+	}
+	if m.addtarget_id != nil {
+		fields = append(fields, monitorresult.FieldTargetID)
+	}
+	if m.addpoint_id != nil {
+		fields = append(fields, monitorresult.FieldPointID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *MonitorResultMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case monitorresult.FieldRoundID:
+		return m.AddedRoundID()
+	case monitorresult.FieldTargetID:
+		return m.AddedTargetID()
+	case monitorresult.FieldPointID:
+		return m.AddedPointID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorResultMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case monitorresult.FieldRoundID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRoundID(v)
+		return nil
+	case monitorresult.FieldTargetID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTargetID(v)
+		return nil
+	case monitorresult.FieldPointID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPointID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorResult numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *MonitorResultMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *MonitorResultMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *MonitorResultMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown MonitorResult nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *MonitorResultMutation) ResetField(name string) error {
+	switch name {
+	case monitorresult.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case monitorresult.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case monitorresult.FieldRoundID:
+		m.ResetRoundID()
+		return nil
+	case monitorresult.FieldTargetID:
+		m.ResetTargetID()
+		return nil
+	case monitorresult.FieldPointID:
+		m.ResetPointID()
+		return nil
+	case monitorresult.FieldSha256:
+		m.ResetSha256()
+		return nil
+	case monitorresult.FieldResultJSON:
+		m.ResetResultJSON()
+		return nil
+	case monitorresult.FieldReceivedAt:
+		m.ResetReceivedAt()
+		return nil
+	case monitorresult.FieldReceipt:
+		m.ResetReceipt()
+		return nil
+	case monitorresult.FieldEsIndex:
+		m.ResetEsIndex()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorResult field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *MonitorResultMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *MonitorResultMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *MonitorResultMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *MonitorResultMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *MonitorResultMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *MonitorResultMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *MonitorResultMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown MonitorResult unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *MonitorResultMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown MonitorResult edge %s", name)
+}
+
+// MonitorRoundMutation represents an operation that mutates the MonitorRound nodes in the graph.
+type MonitorRoundMutation struct {
+	config
+	op                    Op
+	typ                   string
+	id                    *uint64
+	created_at            *time.Time
+	updated_at            *time.Time
+	target_id             *uint64
+	addtarget_id          *int64
+	target_version        *uint64
+	addtarget_version     *int64
+	policy_version        *uint64
+	addpolicy_version     *int64
+	assignment_version    *uint64
+	addassignment_version *int64
+	slot_start            *time.Time
+	deadline              *time.Time
+	snapshot_json         *json.RawMessage
+	appendsnapshot_json   json.RawMessage
+	settled_at            *time.Time
+	status                *string
+	evidence_json         *json.RawMessage
+	appendevidence_json   json.RawMessage
+	clearedFields         map[string]struct{}
+	done                  bool
+	oldValue              func(context.Context) (*MonitorRound, error)
+	predicates            []predicate.MonitorRound
+}
+
+var _ ent.Mutation = (*MonitorRoundMutation)(nil)
+
+// monitorroundOption allows management of the mutation configuration using functional options.
+type monitorroundOption func(*MonitorRoundMutation)
+
+// newMonitorRoundMutation creates new mutation for the MonitorRound entity.
+func newMonitorRoundMutation(c config, op Op, opts ...monitorroundOption) *MonitorRoundMutation {
+	m := &MonitorRoundMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeMonitorRound,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withMonitorRoundID sets the ID field of the mutation.
+func withMonitorRoundID(id uint64) monitorroundOption {
+	return func(m *MonitorRoundMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *MonitorRound
+		)
+		m.oldValue = func(ctx context.Context) (*MonitorRound, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().MonitorRound.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withMonitorRound sets the old MonitorRound of the mutation.
+func withMonitorRound(node *MonitorRound) monitorroundOption {
+	return func(m *MonitorRoundMutation) {
+		m.oldValue = func(context.Context) (*MonitorRound, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m MonitorRoundMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m MonitorRoundMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of MonitorRound entities.
+func (m *MonitorRoundMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *MonitorRoundMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *MonitorRoundMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().MonitorRound.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *MonitorRoundMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *MonitorRoundMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the MonitorRound entity.
+// If the MonitorRound object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorRoundMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *MonitorRoundMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *MonitorRoundMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *MonitorRoundMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the MonitorRound entity.
+// If the MonitorRound object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorRoundMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *MonitorRoundMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetTargetID sets the "target_id" field.
+func (m *MonitorRoundMutation) SetTargetID(u uint64) {
+	m.target_id = &u
+	m.addtarget_id = nil
+}
+
+// TargetID returns the value of the "target_id" field in the mutation.
+func (m *MonitorRoundMutation) TargetID() (r uint64, exists bool) {
+	v := m.target_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTargetID returns the old "target_id" field's value of the MonitorRound entity.
+// If the MonitorRound object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorRoundMutation) OldTargetID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTargetID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTargetID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTargetID: %w", err)
+	}
+	return oldValue.TargetID, nil
+}
+
+// AddTargetID adds u to the "target_id" field.
+func (m *MonitorRoundMutation) AddTargetID(u int64) {
+	if m.addtarget_id != nil {
+		*m.addtarget_id += u
+	} else {
+		m.addtarget_id = &u
+	}
+}
+
+// AddedTargetID returns the value that was added to the "target_id" field in this mutation.
+func (m *MonitorRoundMutation) AddedTargetID() (r int64, exists bool) {
+	v := m.addtarget_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTargetID resets all changes to the "target_id" field.
+func (m *MonitorRoundMutation) ResetTargetID() {
+	m.target_id = nil
+	m.addtarget_id = nil
+}
+
+// SetTargetVersion sets the "target_version" field.
+func (m *MonitorRoundMutation) SetTargetVersion(u uint64) {
+	m.target_version = &u
+	m.addtarget_version = nil
+}
+
+// TargetVersion returns the value of the "target_version" field in the mutation.
+func (m *MonitorRoundMutation) TargetVersion() (r uint64, exists bool) {
+	v := m.target_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTargetVersion returns the old "target_version" field's value of the MonitorRound entity.
+// If the MonitorRound object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorRoundMutation) OldTargetVersion(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTargetVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTargetVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTargetVersion: %w", err)
+	}
+	return oldValue.TargetVersion, nil
+}
+
+// AddTargetVersion adds u to the "target_version" field.
+func (m *MonitorRoundMutation) AddTargetVersion(u int64) {
+	if m.addtarget_version != nil {
+		*m.addtarget_version += u
+	} else {
+		m.addtarget_version = &u
+	}
+}
+
+// AddedTargetVersion returns the value that was added to the "target_version" field in this mutation.
+func (m *MonitorRoundMutation) AddedTargetVersion() (r int64, exists bool) {
+	v := m.addtarget_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTargetVersion resets all changes to the "target_version" field.
+func (m *MonitorRoundMutation) ResetTargetVersion() {
+	m.target_version = nil
+	m.addtarget_version = nil
+}
+
+// SetPolicyVersion sets the "policy_version" field.
+func (m *MonitorRoundMutation) SetPolicyVersion(u uint64) {
+	m.policy_version = &u
+	m.addpolicy_version = nil
+}
+
+// PolicyVersion returns the value of the "policy_version" field in the mutation.
+func (m *MonitorRoundMutation) PolicyVersion() (r uint64, exists bool) {
+	v := m.policy_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPolicyVersion returns the old "policy_version" field's value of the MonitorRound entity.
+// If the MonitorRound object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorRoundMutation) OldPolicyVersion(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPolicyVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPolicyVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPolicyVersion: %w", err)
+	}
+	return oldValue.PolicyVersion, nil
+}
+
+// AddPolicyVersion adds u to the "policy_version" field.
+func (m *MonitorRoundMutation) AddPolicyVersion(u int64) {
+	if m.addpolicy_version != nil {
+		*m.addpolicy_version += u
+	} else {
+		m.addpolicy_version = &u
+	}
+}
+
+// AddedPolicyVersion returns the value that was added to the "policy_version" field in this mutation.
+func (m *MonitorRoundMutation) AddedPolicyVersion() (r int64, exists bool) {
+	v := m.addpolicy_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPolicyVersion resets all changes to the "policy_version" field.
+func (m *MonitorRoundMutation) ResetPolicyVersion() {
+	m.policy_version = nil
+	m.addpolicy_version = nil
+}
+
+// SetAssignmentVersion sets the "assignment_version" field.
+func (m *MonitorRoundMutation) SetAssignmentVersion(u uint64) {
+	m.assignment_version = &u
+	m.addassignment_version = nil
+}
+
+// AssignmentVersion returns the value of the "assignment_version" field in the mutation.
+func (m *MonitorRoundMutation) AssignmentVersion() (r uint64, exists bool) {
+	v := m.assignment_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAssignmentVersion returns the old "assignment_version" field's value of the MonitorRound entity.
+// If the MonitorRound object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorRoundMutation) OldAssignmentVersion(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAssignmentVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAssignmentVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAssignmentVersion: %w", err)
+	}
+	return oldValue.AssignmentVersion, nil
+}
+
+// AddAssignmentVersion adds u to the "assignment_version" field.
+func (m *MonitorRoundMutation) AddAssignmentVersion(u int64) {
+	if m.addassignment_version != nil {
+		*m.addassignment_version += u
+	} else {
+		m.addassignment_version = &u
+	}
+}
+
+// AddedAssignmentVersion returns the value that was added to the "assignment_version" field in this mutation.
+func (m *MonitorRoundMutation) AddedAssignmentVersion() (r int64, exists bool) {
+	v := m.addassignment_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAssignmentVersion resets all changes to the "assignment_version" field.
+func (m *MonitorRoundMutation) ResetAssignmentVersion() {
+	m.assignment_version = nil
+	m.addassignment_version = nil
+}
+
+// SetSlotStart sets the "slot_start" field.
+func (m *MonitorRoundMutation) SetSlotStart(t time.Time) {
+	m.slot_start = &t
+}
+
+// SlotStart returns the value of the "slot_start" field in the mutation.
+func (m *MonitorRoundMutation) SlotStart() (r time.Time, exists bool) {
+	v := m.slot_start
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSlotStart returns the old "slot_start" field's value of the MonitorRound entity.
+// If the MonitorRound object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorRoundMutation) OldSlotStart(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSlotStart is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSlotStart requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSlotStart: %w", err)
+	}
+	return oldValue.SlotStart, nil
+}
+
+// ResetSlotStart resets all changes to the "slot_start" field.
+func (m *MonitorRoundMutation) ResetSlotStart() {
+	m.slot_start = nil
+}
+
+// SetDeadline sets the "deadline" field.
+func (m *MonitorRoundMutation) SetDeadline(t time.Time) {
+	m.deadline = &t
+}
+
+// Deadline returns the value of the "deadline" field in the mutation.
+func (m *MonitorRoundMutation) Deadline() (r time.Time, exists bool) {
+	v := m.deadline
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeadline returns the old "deadline" field's value of the MonitorRound entity.
+// If the MonitorRound object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorRoundMutation) OldDeadline(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeadline is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeadline requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeadline: %w", err)
+	}
+	return oldValue.Deadline, nil
+}
+
+// ResetDeadline resets all changes to the "deadline" field.
+func (m *MonitorRoundMutation) ResetDeadline() {
+	m.deadline = nil
+}
+
+// SetSnapshotJSON sets the "snapshot_json" field.
+func (m *MonitorRoundMutation) SetSnapshotJSON(jm json.RawMessage) {
+	m.snapshot_json = &jm
+	m.appendsnapshot_json = nil
+}
+
+// SnapshotJSON returns the value of the "snapshot_json" field in the mutation.
+func (m *MonitorRoundMutation) SnapshotJSON() (r json.RawMessage, exists bool) {
+	v := m.snapshot_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSnapshotJSON returns the old "snapshot_json" field's value of the MonitorRound entity.
+// If the MonitorRound object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorRoundMutation) OldSnapshotJSON(ctx context.Context) (v json.RawMessage, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSnapshotJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSnapshotJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSnapshotJSON: %w", err)
+	}
+	return oldValue.SnapshotJSON, nil
+}
+
+// AppendSnapshotJSON adds jm to the "snapshot_json" field.
+func (m *MonitorRoundMutation) AppendSnapshotJSON(jm json.RawMessage) {
+	m.appendsnapshot_json = append(m.appendsnapshot_json, jm...)
+}
+
+// AppendedSnapshotJSON returns the list of values that were appended to the "snapshot_json" field in this mutation.
+func (m *MonitorRoundMutation) AppendedSnapshotJSON() (json.RawMessage, bool) {
+	if len(m.appendsnapshot_json) == 0 {
+		return nil, false
+	}
+	return m.appendsnapshot_json, true
+}
+
+// ResetSnapshotJSON resets all changes to the "snapshot_json" field.
+func (m *MonitorRoundMutation) ResetSnapshotJSON() {
+	m.snapshot_json = nil
+	m.appendsnapshot_json = nil
+}
+
+// SetSettledAt sets the "settled_at" field.
+func (m *MonitorRoundMutation) SetSettledAt(t time.Time) {
+	m.settled_at = &t
+}
+
+// SettledAt returns the value of the "settled_at" field in the mutation.
+func (m *MonitorRoundMutation) SettledAt() (r time.Time, exists bool) {
+	v := m.settled_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSettledAt returns the old "settled_at" field's value of the MonitorRound entity.
+// If the MonitorRound object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorRoundMutation) OldSettledAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSettledAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSettledAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSettledAt: %w", err)
+	}
+	return oldValue.SettledAt, nil
+}
+
+// ClearSettledAt clears the value of the "settled_at" field.
+func (m *MonitorRoundMutation) ClearSettledAt() {
+	m.settled_at = nil
+	m.clearedFields[monitorround.FieldSettledAt] = struct{}{}
+}
+
+// SettledAtCleared returns if the "settled_at" field was cleared in this mutation.
+func (m *MonitorRoundMutation) SettledAtCleared() bool {
+	_, ok := m.clearedFields[monitorround.FieldSettledAt]
+	return ok
+}
+
+// ResetSettledAt resets all changes to the "settled_at" field.
+func (m *MonitorRoundMutation) ResetSettledAt() {
+	m.settled_at = nil
+	delete(m.clearedFields, monitorround.FieldSettledAt)
+}
+
+// SetStatus sets the "status" field.
+func (m *MonitorRoundMutation) SetStatus(s string) {
+	m.status = &s
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *MonitorRoundMutation) Status() (r string, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the MonitorRound entity.
+// If the MonitorRound object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorRoundMutation) OldStatus(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *MonitorRoundMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetEvidenceJSON sets the "evidence_json" field.
+func (m *MonitorRoundMutation) SetEvidenceJSON(jm json.RawMessage) {
+	m.evidence_json = &jm
+	m.appendevidence_json = nil
+}
+
+// EvidenceJSON returns the value of the "evidence_json" field in the mutation.
+func (m *MonitorRoundMutation) EvidenceJSON() (r json.RawMessage, exists bool) {
+	v := m.evidence_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEvidenceJSON returns the old "evidence_json" field's value of the MonitorRound entity.
+// If the MonitorRound object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorRoundMutation) OldEvidenceJSON(ctx context.Context) (v json.RawMessage, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEvidenceJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEvidenceJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEvidenceJSON: %w", err)
+	}
+	return oldValue.EvidenceJSON, nil
+}
+
+// AppendEvidenceJSON adds jm to the "evidence_json" field.
+func (m *MonitorRoundMutation) AppendEvidenceJSON(jm json.RawMessage) {
+	m.appendevidence_json = append(m.appendevidence_json, jm...)
+}
+
+// AppendedEvidenceJSON returns the list of values that were appended to the "evidence_json" field in this mutation.
+func (m *MonitorRoundMutation) AppendedEvidenceJSON() (json.RawMessage, bool) {
+	if len(m.appendevidence_json) == 0 {
+		return nil, false
+	}
+	return m.appendevidence_json, true
+}
+
+// ClearEvidenceJSON clears the value of the "evidence_json" field.
+func (m *MonitorRoundMutation) ClearEvidenceJSON() {
+	m.evidence_json = nil
+	m.appendevidence_json = nil
+	m.clearedFields[monitorround.FieldEvidenceJSON] = struct{}{}
+}
+
+// EvidenceJSONCleared returns if the "evidence_json" field was cleared in this mutation.
+func (m *MonitorRoundMutation) EvidenceJSONCleared() bool {
+	_, ok := m.clearedFields[monitorround.FieldEvidenceJSON]
+	return ok
+}
+
+// ResetEvidenceJSON resets all changes to the "evidence_json" field.
+func (m *MonitorRoundMutation) ResetEvidenceJSON() {
+	m.evidence_json = nil
+	m.appendevidence_json = nil
+	delete(m.clearedFields, monitorround.FieldEvidenceJSON)
+}
+
+// Where appends a list predicates to the MonitorRoundMutation builder.
+func (m *MonitorRoundMutation) Where(ps ...predicate.MonitorRound) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the MonitorRoundMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *MonitorRoundMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MonitorRound, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *MonitorRoundMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *MonitorRoundMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (MonitorRound).
+func (m *MonitorRoundMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *MonitorRoundMutation) Fields() []string {
+	fields := make([]string, 0, 12)
+	if m.created_at != nil {
+		fields = append(fields, monitorround.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, monitorround.FieldUpdatedAt)
+	}
+	if m.target_id != nil {
+		fields = append(fields, monitorround.FieldTargetID)
+	}
+	if m.target_version != nil {
+		fields = append(fields, monitorround.FieldTargetVersion)
+	}
+	if m.policy_version != nil {
+		fields = append(fields, monitorround.FieldPolicyVersion)
+	}
+	if m.assignment_version != nil {
+		fields = append(fields, monitorround.FieldAssignmentVersion)
+	}
+	if m.slot_start != nil {
+		fields = append(fields, monitorround.FieldSlotStart)
+	}
+	if m.deadline != nil {
+		fields = append(fields, monitorround.FieldDeadline)
+	}
+	if m.snapshot_json != nil {
+		fields = append(fields, monitorround.FieldSnapshotJSON)
+	}
+	if m.settled_at != nil {
+		fields = append(fields, monitorround.FieldSettledAt)
+	}
+	if m.status != nil {
+		fields = append(fields, monitorround.FieldStatus)
+	}
+	if m.evidence_json != nil {
+		fields = append(fields, monitorround.FieldEvidenceJSON)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *MonitorRoundMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case monitorround.FieldCreatedAt:
+		return m.CreatedAt()
+	case monitorround.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case monitorround.FieldTargetID:
+		return m.TargetID()
+	case monitorround.FieldTargetVersion:
+		return m.TargetVersion()
+	case monitorround.FieldPolicyVersion:
+		return m.PolicyVersion()
+	case monitorround.FieldAssignmentVersion:
+		return m.AssignmentVersion()
+	case monitorround.FieldSlotStart:
+		return m.SlotStart()
+	case monitorround.FieldDeadline:
+		return m.Deadline()
+	case monitorround.FieldSnapshotJSON:
+		return m.SnapshotJSON()
+	case monitorround.FieldSettledAt:
+		return m.SettledAt()
+	case monitorround.FieldStatus:
+		return m.Status()
+	case monitorround.FieldEvidenceJSON:
+		return m.EvidenceJSON()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *MonitorRoundMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case monitorround.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case monitorround.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case monitorround.FieldTargetID:
+		return m.OldTargetID(ctx)
+	case monitorround.FieldTargetVersion:
+		return m.OldTargetVersion(ctx)
+	case monitorround.FieldPolicyVersion:
+		return m.OldPolicyVersion(ctx)
+	case monitorround.FieldAssignmentVersion:
+		return m.OldAssignmentVersion(ctx)
+	case monitorround.FieldSlotStart:
+		return m.OldSlotStart(ctx)
+	case monitorround.FieldDeadline:
+		return m.OldDeadline(ctx)
+	case monitorround.FieldSnapshotJSON:
+		return m.OldSnapshotJSON(ctx)
+	case monitorround.FieldSettledAt:
+		return m.OldSettledAt(ctx)
+	case monitorround.FieldStatus:
+		return m.OldStatus(ctx)
+	case monitorround.FieldEvidenceJSON:
+		return m.OldEvidenceJSON(ctx)
+	}
+	return nil, fmt.Errorf("unknown MonitorRound field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorRoundMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case monitorround.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case monitorround.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case monitorround.FieldTargetID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTargetID(v)
+		return nil
+	case monitorround.FieldTargetVersion:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTargetVersion(v)
+		return nil
+	case monitorround.FieldPolicyVersion:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPolicyVersion(v)
+		return nil
+	case monitorround.FieldAssignmentVersion:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAssignmentVersion(v)
+		return nil
+	case monitorround.FieldSlotStart:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSlotStart(v)
+		return nil
+	case monitorround.FieldDeadline:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeadline(v)
+		return nil
+	case monitorround.FieldSnapshotJSON:
+		v, ok := value.(json.RawMessage)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSnapshotJSON(v)
+		return nil
+	case monitorround.FieldSettledAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSettledAt(v)
+		return nil
+	case monitorround.FieldStatus:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case monitorround.FieldEvidenceJSON:
+		v, ok := value.(json.RawMessage)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEvidenceJSON(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorRound field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *MonitorRoundMutation) AddedFields() []string {
+	var fields []string
+	if m.addtarget_id != nil {
+		fields = append(fields, monitorround.FieldTargetID)
+	}
+	if m.addtarget_version != nil {
+		fields = append(fields, monitorround.FieldTargetVersion)
+	}
+	if m.addpolicy_version != nil {
+		fields = append(fields, monitorround.FieldPolicyVersion)
+	}
+	if m.addassignment_version != nil {
+		fields = append(fields, monitorround.FieldAssignmentVersion)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *MonitorRoundMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case monitorround.FieldTargetID:
+		return m.AddedTargetID()
+	case monitorround.FieldTargetVersion:
+		return m.AddedTargetVersion()
+	case monitorround.FieldPolicyVersion:
+		return m.AddedPolicyVersion()
+	case monitorround.FieldAssignmentVersion:
+		return m.AddedAssignmentVersion()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorRoundMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case monitorround.FieldTargetID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTargetID(v)
+		return nil
+	case monitorround.FieldTargetVersion:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTargetVersion(v)
+		return nil
+	case monitorround.FieldPolicyVersion:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPolicyVersion(v)
+		return nil
+	case monitorround.FieldAssignmentVersion:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAssignmentVersion(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorRound numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *MonitorRoundMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(monitorround.FieldSettledAt) {
+		fields = append(fields, monitorround.FieldSettledAt)
+	}
+	if m.FieldCleared(monitorround.FieldEvidenceJSON) {
+		fields = append(fields, monitorround.FieldEvidenceJSON)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *MonitorRoundMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *MonitorRoundMutation) ClearField(name string) error {
+	switch name {
+	case monitorround.FieldSettledAt:
+		m.ClearSettledAt()
+		return nil
+	case monitorround.FieldEvidenceJSON:
+		m.ClearEvidenceJSON()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorRound nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *MonitorRoundMutation) ResetField(name string) error {
+	switch name {
+	case monitorround.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case monitorround.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case monitorround.FieldTargetID:
+		m.ResetTargetID()
+		return nil
+	case monitorround.FieldTargetVersion:
+		m.ResetTargetVersion()
+		return nil
+	case monitorround.FieldPolicyVersion:
+		m.ResetPolicyVersion()
+		return nil
+	case monitorround.FieldAssignmentVersion:
+		m.ResetAssignmentVersion()
+		return nil
+	case monitorround.FieldSlotStart:
+		m.ResetSlotStart()
+		return nil
+	case monitorround.FieldDeadline:
+		m.ResetDeadline()
+		return nil
+	case monitorround.FieldSnapshotJSON:
+		m.ResetSnapshotJSON()
+		return nil
+	case monitorround.FieldSettledAt:
+		m.ResetSettledAt()
+		return nil
+	case monitorround.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case monitorround.FieldEvidenceJSON:
+		m.ResetEvidenceJSON()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorRound field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *MonitorRoundMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *MonitorRoundMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *MonitorRoundMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *MonitorRoundMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *MonitorRoundMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *MonitorRoundMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *MonitorRoundMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown MonitorRound unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *MonitorRoundMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown MonitorRound edge %s", name)
+}
+
+// MonitorSettingMutation represents an operation that mutates the MonitorSetting nodes in the graph.
+type MonitorSettingMutation struct {
+	config
+	op                       Op
+	typ                      string
+	id                       *uint64
+	created_at               *time.Time
+	updated_at               *time.Time
+	dns_auto_switch_enabled  *bool
+	revision                 *uint64
+	addrevision              *int64
+	configuration_version    *uint64
+	addconfiguration_version *int64
+	enabled_at               *time.Time
+	notifications_json       *json.RawMessage
+	appendnotifications_json json.RawMessage
+	clearedFields            map[string]struct{}
+	done                     bool
+	oldValue                 func(context.Context) (*MonitorSetting, error)
+	predicates               []predicate.MonitorSetting
+}
+
+var _ ent.Mutation = (*MonitorSettingMutation)(nil)
+
+// monitorsettingOption allows management of the mutation configuration using functional options.
+type monitorsettingOption func(*MonitorSettingMutation)
+
+// newMonitorSettingMutation creates new mutation for the MonitorSetting entity.
+func newMonitorSettingMutation(c config, op Op, opts ...monitorsettingOption) *MonitorSettingMutation {
+	m := &MonitorSettingMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeMonitorSetting,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withMonitorSettingID sets the ID field of the mutation.
+func withMonitorSettingID(id uint64) monitorsettingOption {
+	return func(m *MonitorSettingMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *MonitorSetting
+		)
+		m.oldValue = func(ctx context.Context) (*MonitorSetting, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().MonitorSetting.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withMonitorSetting sets the old MonitorSetting of the mutation.
+func withMonitorSetting(node *MonitorSetting) monitorsettingOption {
+	return func(m *MonitorSettingMutation) {
+		m.oldValue = func(context.Context) (*MonitorSetting, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m MonitorSettingMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m MonitorSettingMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of MonitorSetting entities.
+func (m *MonitorSettingMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *MonitorSettingMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *MonitorSettingMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().MonitorSetting.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *MonitorSettingMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *MonitorSettingMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the MonitorSetting entity.
+// If the MonitorSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSettingMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *MonitorSettingMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *MonitorSettingMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *MonitorSettingMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the MonitorSetting entity.
+// If the MonitorSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSettingMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *MonitorSettingMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetDNSAutoSwitchEnabled sets the "dns_auto_switch_enabled" field.
+func (m *MonitorSettingMutation) SetDNSAutoSwitchEnabled(b bool) {
+	m.dns_auto_switch_enabled = &b
+}
+
+// DNSAutoSwitchEnabled returns the value of the "dns_auto_switch_enabled" field in the mutation.
+func (m *MonitorSettingMutation) DNSAutoSwitchEnabled() (r bool, exists bool) {
+	v := m.dns_auto_switch_enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDNSAutoSwitchEnabled returns the old "dns_auto_switch_enabled" field's value of the MonitorSetting entity.
+// If the MonitorSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSettingMutation) OldDNSAutoSwitchEnabled(ctx context.Context) (v *bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDNSAutoSwitchEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDNSAutoSwitchEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDNSAutoSwitchEnabled: %w", err)
+	}
+	return oldValue.DNSAutoSwitchEnabled, nil
+}
+
+// ClearDNSAutoSwitchEnabled clears the value of the "dns_auto_switch_enabled" field.
+func (m *MonitorSettingMutation) ClearDNSAutoSwitchEnabled() {
+	m.dns_auto_switch_enabled = nil
+	m.clearedFields[monitorsetting.FieldDNSAutoSwitchEnabled] = struct{}{}
+}
+
+// DNSAutoSwitchEnabledCleared returns if the "dns_auto_switch_enabled" field was cleared in this mutation.
+func (m *MonitorSettingMutation) DNSAutoSwitchEnabledCleared() bool {
+	_, ok := m.clearedFields[monitorsetting.FieldDNSAutoSwitchEnabled]
+	return ok
+}
+
+// ResetDNSAutoSwitchEnabled resets all changes to the "dns_auto_switch_enabled" field.
+func (m *MonitorSettingMutation) ResetDNSAutoSwitchEnabled() {
+	m.dns_auto_switch_enabled = nil
+	delete(m.clearedFields, monitorsetting.FieldDNSAutoSwitchEnabled)
+}
+
+// SetRevision sets the "revision" field.
+func (m *MonitorSettingMutation) SetRevision(u uint64) {
+	m.revision = &u
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *MonitorSettingMutation) Revision() (r uint64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the MonitorSetting entity.
+// If the MonitorSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSettingMutation) OldRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds u to the "revision" field.
+func (m *MonitorSettingMutation) AddRevision(u int64) {
+	if m.addrevision != nil {
+		*m.addrevision += u
+	} else {
+		m.addrevision = &u
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *MonitorSettingMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *MonitorSettingMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// SetConfigurationVersion sets the "configuration_version" field.
+func (m *MonitorSettingMutation) SetConfigurationVersion(u uint64) {
+	m.configuration_version = &u
+	m.addconfiguration_version = nil
+}
+
+// ConfigurationVersion returns the value of the "configuration_version" field in the mutation.
+func (m *MonitorSettingMutation) ConfigurationVersion() (r uint64, exists bool) {
+	v := m.configuration_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConfigurationVersion returns the old "configuration_version" field's value of the MonitorSetting entity.
+// If the MonitorSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSettingMutation) OldConfigurationVersion(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConfigurationVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConfigurationVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConfigurationVersion: %w", err)
+	}
+	return oldValue.ConfigurationVersion, nil
+}
+
+// AddConfigurationVersion adds u to the "configuration_version" field.
+func (m *MonitorSettingMutation) AddConfigurationVersion(u int64) {
+	if m.addconfiguration_version != nil {
+		*m.addconfiguration_version += u
+	} else {
+		m.addconfiguration_version = &u
+	}
+}
+
+// AddedConfigurationVersion returns the value that was added to the "configuration_version" field in this mutation.
+func (m *MonitorSettingMutation) AddedConfigurationVersion() (r int64, exists bool) {
+	v := m.addconfiguration_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetConfigurationVersion resets all changes to the "configuration_version" field.
+func (m *MonitorSettingMutation) ResetConfigurationVersion() {
+	m.configuration_version = nil
+	m.addconfiguration_version = nil
+}
+
+// SetEnabledAt sets the "enabled_at" field.
+func (m *MonitorSettingMutation) SetEnabledAt(t time.Time) {
+	m.enabled_at = &t
+}
+
+// EnabledAt returns the value of the "enabled_at" field in the mutation.
+func (m *MonitorSettingMutation) EnabledAt() (r time.Time, exists bool) {
+	v := m.enabled_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabledAt returns the old "enabled_at" field's value of the MonitorSetting entity.
+// If the MonitorSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSettingMutation) OldEnabledAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabledAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabledAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabledAt: %w", err)
+	}
+	return oldValue.EnabledAt, nil
+}
+
+// ClearEnabledAt clears the value of the "enabled_at" field.
+func (m *MonitorSettingMutation) ClearEnabledAt() {
+	m.enabled_at = nil
+	m.clearedFields[monitorsetting.FieldEnabledAt] = struct{}{}
+}
+
+// EnabledAtCleared returns if the "enabled_at" field was cleared in this mutation.
+func (m *MonitorSettingMutation) EnabledAtCleared() bool {
+	_, ok := m.clearedFields[monitorsetting.FieldEnabledAt]
+	return ok
+}
+
+// ResetEnabledAt resets all changes to the "enabled_at" field.
+func (m *MonitorSettingMutation) ResetEnabledAt() {
+	m.enabled_at = nil
+	delete(m.clearedFields, monitorsetting.FieldEnabledAt)
+}
+
+// SetNotificationsJSON sets the "notifications_json" field.
+func (m *MonitorSettingMutation) SetNotificationsJSON(jm json.RawMessage) {
+	m.notifications_json = &jm
+	m.appendnotifications_json = nil
+}
+
+// NotificationsJSON returns the value of the "notifications_json" field in the mutation.
+func (m *MonitorSettingMutation) NotificationsJSON() (r json.RawMessage, exists bool) {
+	v := m.notifications_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNotificationsJSON returns the old "notifications_json" field's value of the MonitorSetting entity.
+// If the MonitorSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSettingMutation) OldNotificationsJSON(ctx context.Context) (v json.RawMessage, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNotificationsJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNotificationsJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNotificationsJSON: %w", err)
+	}
+	return oldValue.NotificationsJSON, nil
+}
+
+// AppendNotificationsJSON adds jm to the "notifications_json" field.
+func (m *MonitorSettingMutation) AppendNotificationsJSON(jm json.RawMessage) {
+	m.appendnotifications_json = append(m.appendnotifications_json, jm...)
+}
+
+// AppendedNotificationsJSON returns the list of values that were appended to the "notifications_json" field in this mutation.
+func (m *MonitorSettingMutation) AppendedNotificationsJSON() (json.RawMessage, bool) {
+	if len(m.appendnotifications_json) == 0 {
+		return nil, false
+	}
+	return m.appendnotifications_json, true
+}
+
+// ClearNotificationsJSON clears the value of the "notifications_json" field.
+func (m *MonitorSettingMutation) ClearNotificationsJSON() {
+	m.notifications_json = nil
+	m.appendnotifications_json = nil
+	m.clearedFields[monitorsetting.FieldNotificationsJSON] = struct{}{}
+}
+
+// NotificationsJSONCleared returns if the "notifications_json" field was cleared in this mutation.
+func (m *MonitorSettingMutation) NotificationsJSONCleared() bool {
+	_, ok := m.clearedFields[monitorsetting.FieldNotificationsJSON]
+	return ok
+}
+
+// ResetNotificationsJSON resets all changes to the "notifications_json" field.
+func (m *MonitorSettingMutation) ResetNotificationsJSON() {
+	m.notifications_json = nil
+	m.appendnotifications_json = nil
+	delete(m.clearedFields, monitorsetting.FieldNotificationsJSON)
+}
+
+// Where appends a list predicates to the MonitorSettingMutation builder.
+func (m *MonitorSettingMutation) Where(ps ...predicate.MonitorSetting) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the MonitorSettingMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *MonitorSettingMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MonitorSetting, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *MonitorSettingMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *MonitorSettingMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (MonitorSetting).
+func (m *MonitorSettingMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *MonitorSettingMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.created_at != nil {
+		fields = append(fields, monitorsetting.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, monitorsetting.FieldUpdatedAt)
+	}
+	if m.dns_auto_switch_enabled != nil {
+		fields = append(fields, monitorsetting.FieldDNSAutoSwitchEnabled)
+	}
+	if m.revision != nil {
+		fields = append(fields, monitorsetting.FieldRevision)
+	}
+	if m.configuration_version != nil {
+		fields = append(fields, monitorsetting.FieldConfigurationVersion)
+	}
+	if m.enabled_at != nil {
+		fields = append(fields, monitorsetting.FieldEnabledAt)
+	}
+	if m.notifications_json != nil {
+		fields = append(fields, monitorsetting.FieldNotificationsJSON)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *MonitorSettingMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case monitorsetting.FieldCreatedAt:
+		return m.CreatedAt()
+	case monitorsetting.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case monitorsetting.FieldDNSAutoSwitchEnabled:
+		return m.DNSAutoSwitchEnabled()
+	case monitorsetting.FieldRevision:
+		return m.Revision()
+	case monitorsetting.FieldConfigurationVersion:
+		return m.ConfigurationVersion()
+	case monitorsetting.FieldEnabledAt:
+		return m.EnabledAt()
+	case monitorsetting.FieldNotificationsJSON:
+		return m.NotificationsJSON()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *MonitorSettingMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case monitorsetting.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case monitorsetting.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case monitorsetting.FieldDNSAutoSwitchEnabled:
+		return m.OldDNSAutoSwitchEnabled(ctx)
+	case monitorsetting.FieldRevision:
+		return m.OldRevision(ctx)
+	case monitorsetting.FieldConfigurationVersion:
+		return m.OldConfigurationVersion(ctx)
+	case monitorsetting.FieldEnabledAt:
+		return m.OldEnabledAt(ctx)
+	case monitorsetting.FieldNotificationsJSON:
+		return m.OldNotificationsJSON(ctx)
+	}
+	return nil, fmt.Errorf("unknown MonitorSetting field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorSettingMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case monitorsetting.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case monitorsetting.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case monitorsetting.FieldDNSAutoSwitchEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDNSAutoSwitchEnabled(v)
+		return nil
+	case monitorsetting.FieldRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	case monitorsetting.FieldConfigurationVersion:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConfigurationVersion(v)
+		return nil
+	case monitorsetting.FieldEnabledAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabledAt(v)
+		return nil
+	case monitorsetting.FieldNotificationsJSON:
+		v, ok := value.(json.RawMessage)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNotificationsJSON(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorSetting field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *MonitorSettingMutation) AddedFields() []string {
+	var fields []string
+	if m.addrevision != nil {
+		fields = append(fields, monitorsetting.FieldRevision)
+	}
+	if m.addconfiguration_version != nil {
+		fields = append(fields, monitorsetting.FieldConfigurationVersion)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *MonitorSettingMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case monitorsetting.FieldRevision:
+		return m.AddedRevision()
+	case monitorsetting.FieldConfigurationVersion:
+		return m.AddedConfigurationVersion()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorSettingMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case monitorsetting.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	case monitorsetting.FieldConfigurationVersion:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddConfigurationVersion(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorSetting numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *MonitorSettingMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(monitorsetting.FieldDNSAutoSwitchEnabled) {
+		fields = append(fields, monitorsetting.FieldDNSAutoSwitchEnabled)
+	}
+	if m.FieldCleared(monitorsetting.FieldEnabledAt) {
+		fields = append(fields, monitorsetting.FieldEnabledAt)
+	}
+	if m.FieldCleared(monitorsetting.FieldNotificationsJSON) {
+		fields = append(fields, monitorsetting.FieldNotificationsJSON)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *MonitorSettingMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *MonitorSettingMutation) ClearField(name string) error {
+	switch name {
+	case monitorsetting.FieldDNSAutoSwitchEnabled:
+		m.ClearDNSAutoSwitchEnabled()
+		return nil
+	case monitorsetting.FieldEnabledAt:
+		m.ClearEnabledAt()
+		return nil
+	case monitorsetting.FieldNotificationsJSON:
+		m.ClearNotificationsJSON()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorSetting nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *MonitorSettingMutation) ResetField(name string) error {
+	switch name {
+	case monitorsetting.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case monitorsetting.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case monitorsetting.FieldDNSAutoSwitchEnabled:
+		m.ResetDNSAutoSwitchEnabled()
+		return nil
+	case monitorsetting.FieldRevision:
+		m.ResetRevision()
+		return nil
+	case monitorsetting.FieldConfigurationVersion:
+		m.ResetConfigurationVersion()
+		return nil
+	case monitorsetting.FieldEnabledAt:
+		m.ResetEnabledAt()
+		return nil
+	case monitorsetting.FieldNotificationsJSON:
+		m.ResetNotificationsJSON()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorSetting field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *MonitorSettingMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *MonitorSettingMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *MonitorSettingMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *MonitorSettingMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *MonitorSettingMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *MonitorSettingMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *MonitorSettingMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown MonitorSetting unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *MonitorSettingMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown MonitorSetting edge %s", name)
+}
+
+// MonitorSwitchLogMutation represents an operation that mutates the MonitorSwitchLog nodes in the graph.
+type MonitorSwitchLogMutation struct {
+	config
+	op                       Op
+	typ                      string
+	id                       *uint64
+	created_at               *time.Time
+	updated_at               *time.Time
+	target_id                *uint64
+	addtarget_id             *int64
+	node_id                  *uint64
+	addnode_id               *int64
+	node_ip_id               *uint64
+	addnode_ip_id            *int64
+	ip                       *string
+	event                    *string
+	pause_reasons            *[]string
+	appendpause_reasons      []string
+	desired_paused           *bool
+	dns_status               *string
+	error_code               *string
+	line_group_ids           *[]uint64
+	appendline_group_ids     []uint64
+	dns_task_ids             *[]uint64
+	appenddns_task_ids       []uint64
+	configuration_version    *uint64
+	addconfiguration_version *int64
+	target_revision          *uint64
+	addtarget_revision       *int64
+	outbox_id                *uint64
+	addoutbox_id             *int64
+	clearedFields            map[string]struct{}
+	done                     bool
+	oldValue                 func(context.Context) (*MonitorSwitchLog, error)
+	predicates               []predicate.MonitorSwitchLog
+}
+
+var _ ent.Mutation = (*MonitorSwitchLogMutation)(nil)
+
+// monitorswitchlogOption allows management of the mutation configuration using functional options.
+type monitorswitchlogOption func(*MonitorSwitchLogMutation)
+
+// newMonitorSwitchLogMutation creates new mutation for the MonitorSwitchLog entity.
+func newMonitorSwitchLogMutation(c config, op Op, opts ...monitorswitchlogOption) *MonitorSwitchLogMutation {
+	m := &MonitorSwitchLogMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeMonitorSwitchLog,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withMonitorSwitchLogID sets the ID field of the mutation.
+func withMonitorSwitchLogID(id uint64) monitorswitchlogOption {
+	return func(m *MonitorSwitchLogMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *MonitorSwitchLog
+		)
+		m.oldValue = func(ctx context.Context) (*MonitorSwitchLog, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().MonitorSwitchLog.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withMonitorSwitchLog sets the old MonitorSwitchLog of the mutation.
+func withMonitorSwitchLog(node *MonitorSwitchLog) monitorswitchlogOption {
+	return func(m *MonitorSwitchLogMutation) {
+		m.oldValue = func(context.Context) (*MonitorSwitchLog, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m MonitorSwitchLogMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m MonitorSwitchLogMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of MonitorSwitchLog entities.
+func (m *MonitorSwitchLogMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *MonitorSwitchLogMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *MonitorSwitchLogMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().MonitorSwitchLog.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *MonitorSwitchLogMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *MonitorSwitchLogMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the MonitorSwitchLog entity.
+// If the MonitorSwitchLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSwitchLogMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *MonitorSwitchLogMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *MonitorSwitchLogMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *MonitorSwitchLogMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the MonitorSwitchLog entity.
+// If the MonitorSwitchLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSwitchLogMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *MonitorSwitchLogMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetTargetID sets the "target_id" field.
+func (m *MonitorSwitchLogMutation) SetTargetID(u uint64) {
+	m.target_id = &u
+	m.addtarget_id = nil
+}
+
+// TargetID returns the value of the "target_id" field in the mutation.
+func (m *MonitorSwitchLogMutation) TargetID() (r uint64, exists bool) {
+	v := m.target_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTargetID returns the old "target_id" field's value of the MonitorSwitchLog entity.
+// If the MonitorSwitchLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSwitchLogMutation) OldTargetID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTargetID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTargetID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTargetID: %w", err)
+	}
+	return oldValue.TargetID, nil
+}
+
+// AddTargetID adds u to the "target_id" field.
+func (m *MonitorSwitchLogMutation) AddTargetID(u int64) {
+	if m.addtarget_id != nil {
+		*m.addtarget_id += u
+	} else {
+		m.addtarget_id = &u
+	}
+}
+
+// AddedTargetID returns the value that was added to the "target_id" field in this mutation.
+func (m *MonitorSwitchLogMutation) AddedTargetID() (r int64, exists bool) {
+	v := m.addtarget_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTargetID resets all changes to the "target_id" field.
+func (m *MonitorSwitchLogMutation) ResetTargetID() {
+	m.target_id = nil
+	m.addtarget_id = nil
+}
+
+// SetNodeID sets the "node_id" field.
+func (m *MonitorSwitchLogMutation) SetNodeID(u uint64) {
+	m.node_id = &u
+	m.addnode_id = nil
+}
+
+// NodeID returns the value of the "node_id" field in the mutation.
+func (m *MonitorSwitchLogMutation) NodeID() (r uint64, exists bool) {
+	v := m.node_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNodeID returns the old "node_id" field's value of the MonitorSwitchLog entity.
+// If the MonitorSwitchLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSwitchLogMutation) OldNodeID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNodeID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNodeID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNodeID: %w", err)
+	}
+	return oldValue.NodeID, nil
+}
+
+// AddNodeID adds u to the "node_id" field.
+func (m *MonitorSwitchLogMutation) AddNodeID(u int64) {
+	if m.addnode_id != nil {
+		*m.addnode_id += u
+	} else {
+		m.addnode_id = &u
+	}
+}
+
+// AddedNodeID returns the value that was added to the "node_id" field in this mutation.
+func (m *MonitorSwitchLogMutation) AddedNodeID() (r int64, exists bool) {
+	v := m.addnode_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetNodeID resets all changes to the "node_id" field.
+func (m *MonitorSwitchLogMutation) ResetNodeID() {
+	m.node_id = nil
+	m.addnode_id = nil
+}
+
+// SetNodeIPID sets the "node_ip_id" field.
+func (m *MonitorSwitchLogMutation) SetNodeIPID(u uint64) {
+	m.node_ip_id = &u
+	m.addnode_ip_id = nil
+}
+
+// NodeIPID returns the value of the "node_ip_id" field in the mutation.
+func (m *MonitorSwitchLogMutation) NodeIPID() (r uint64, exists bool) {
+	v := m.node_ip_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNodeIPID returns the old "node_ip_id" field's value of the MonitorSwitchLog entity.
+// If the MonitorSwitchLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSwitchLogMutation) OldNodeIPID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNodeIPID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNodeIPID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNodeIPID: %w", err)
+	}
+	return oldValue.NodeIPID, nil
+}
+
+// AddNodeIPID adds u to the "node_ip_id" field.
+func (m *MonitorSwitchLogMutation) AddNodeIPID(u int64) {
+	if m.addnode_ip_id != nil {
+		*m.addnode_ip_id += u
+	} else {
+		m.addnode_ip_id = &u
+	}
+}
+
+// AddedNodeIPID returns the value that was added to the "node_ip_id" field in this mutation.
+func (m *MonitorSwitchLogMutation) AddedNodeIPID() (r int64, exists bool) {
+	v := m.addnode_ip_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetNodeIPID resets all changes to the "node_ip_id" field.
+func (m *MonitorSwitchLogMutation) ResetNodeIPID() {
+	m.node_ip_id = nil
+	m.addnode_ip_id = nil
+}
+
+// SetIP sets the "ip" field.
+func (m *MonitorSwitchLogMutation) SetIP(s string) {
+	m.ip = &s
+}
+
+// IP returns the value of the "ip" field in the mutation.
+func (m *MonitorSwitchLogMutation) IP() (r string, exists bool) {
+	v := m.ip
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIP returns the old "ip" field's value of the MonitorSwitchLog entity.
+// If the MonitorSwitchLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSwitchLogMutation) OldIP(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIP is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIP requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIP: %w", err)
+	}
+	return oldValue.IP, nil
+}
+
+// ResetIP resets all changes to the "ip" field.
+func (m *MonitorSwitchLogMutation) ResetIP() {
+	m.ip = nil
+}
+
+// SetEvent sets the "event" field.
+func (m *MonitorSwitchLogMutation) SetEvent(s string) {
+	m.event = &s
+}
+
+// Event returns the value of the "event" field in the mutation.
+func (m *MonitorSwitchLogMutation) Event() (r string, exists bool) {
+	v := m.event
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEvent returns the old "event" field's value of the MonitorSwitchLog entity.
+// If the MonitorSwitchLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSwitchLogMutation) OldEvent(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEvent is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEvent requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEvent: %w", err)
+	}
+	return oldValue.Event, nil
+}
+
+// ResetEvent resets all changes to the "event" field.
+func (m *MonitorSwitchLogMutation) ResetEvent() {
+	m.event = nil
+}
+
+// SetPauseReasons sets the "pause_reasons" field.
+func (m *MonitorSwitchLogMutation) SetPauseReasons(s []string) {
+	m.pause_reasons = &s
+	m.appendpause_reasons = nil
+}
+
+// PauseReasons returns the value of the "pause_reasons" field in the mutation.
+func (m *MonitorSwitchLogMutation) PauseReasons() (r []string, exists bool) {
+	v := m.pause_reasons
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPauseReasons returns the old "pause_reasons" field's value of the MonitorSwitchLog entity.
+// If the MonitorSwitchLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSwitchLogMutation) OldPauseReasons(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPauseReasons is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPauseReasons requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPauseReasons: %w", err)
+	}
+	return oldValue.PauseReasons, nil
+}
+
+// AppendPauseReasons adds s to the "pause_reasons" field.
+func (m *MonitorSwitchLogMutation) AppendPauseReasons(s []string) {
+	m.appendpause_reasons = append(m.appendpause_reasons, s...)
+}
+
+// AppendedPauseReasons returns the list of values that were appended to the "pause_reasons" field in this mutation.
+func (m *MonitorSwitchLogMutation) AppendedPauseReasons() ([]string, bool) {
+	if len(m.appendpause_reasons) == 0 {
+		return nil, false
+	}
+	return m.appendpause_reasons, true
+}
+
+// ResetPauseReasons resets all changes to the "pause_reasons" field.
+func (m *MonitorSwitchLogMutation) ResetPauseReasons() {
+	m.pause_reasons = nil
+	m.appendpause_reasons = nil
+}
+
+// SetDesiredPaused sets the "desired_paused" field.
+func (m *MonitorSwitchLogMutation) SetDesiredPaused(b bool) {
+	m.desired_paused = &b
+}
+
+// DesiredPaused returns the value of the "desired_paused" field in the mutation.
+func (m *MonitorSwitchLogMutation) DesiredPaused() (r bool, exists bool) {
+	v := m.desired_paused
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDesiredPaused returns the old "desired_paused" field's value of the MonitorSwitchLog entity.
+// If the MonitorSwitchLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSwitchLogMutation) OldDesiredPaused(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDesiredPaused is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDesiredPaused requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDesiredPaused: %w", err)
+	}
+	return oldValue.DesiredPaused, nil
+}
+
+// ResetDesiredPaused resets all changes to the "desired_paused" field.
+func (m *MonitorSwitchLogMutation) ResetDesiredPaused() {
+	m.desired_paused = nil
+}
+
+// SetDNSStatus sets the "dns_status" field.
+func (m *MonitorSwitchLogMutation) SetDNSStatus(s string) {
+	m.dns_status = &s
+}
+
+// DNSStatus returns the value of the "dns_status" field in the mutation.
+func (m *MonitorSwitchLogMutation) DNSStatus() (r string, exists bool) {
+	v := m.dns_status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDNSStatus returns the old "dns_status" field's value of the MonitorSwitchLog entity.
+// If the MonitorSwitchLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSwitchLogMutation) OldDNSStatus(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDNSStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDNSStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDNSStatus: %w", err)
+	}
+	return oldValue.DNSStatus, nil
+}
+
+// ResetDNSStatus resets all changes to the "dns_status" field.
+func (m *MonitorSwitchLogMutation) ResetDNSStatus() {
+	m.dns_status = nil
+}
+
+// SetErrorCode sets the "error_code" field.
+func (m *MonitorSwitchLogMutation) SetErrorCode(s string) {
+	m.error_code = &s
+}
+
+// ErrorCode returns the value of the "error_code" field in the mutation.
+func (m *MonitorSwitchLogMutation) ErrorCode() (r string, exists bool) {
+	v := m.error_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldErrorCode returns the old "error_code" field's value of the MonitorSwitchLog entity.
+// If the MonitorSwitchLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSwitchLogMutation) OldErrorCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldErrorCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldErrorCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldErrorCode: %w", err)
+	}
+	return oldValue.ErrorCode, nil
+}
+
+// ResetErrorCode resets all changes to the "error_code" field.
+func (m *MonitorSwitchLogMutation) ResetErrorCode() {
+	m.error_code = nil
+}
+
+// SetLineGroupIds sets the "line_group_ids" field.
+func (m *MonitorSwitchLogMutation) SetLineGroupIds(u []uint64) {
+	m.line_group_ids = &u
+	m.appendline_group_ids = nil
+}
+
+// LineGroupIds returns the value of the "line_group_ids" field in the mutation.
+func (m *MonitorSwitchLogMutation) LineGroupIds() (r []uint64, exists bool) {
+	v := m.line_group_ids
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLineGroupIds returns the old "line_group_ids" field's value of the MonitorSwitchLog entity.
+// If the MonitorSwitchLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSwitchLogMutation) OldLineGroupIds(ctx context.Context) (v []uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLineGroupIds is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLineGroupIds requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLineGroupIds: %w", err)
+	}
+	return oldValue.LineGroupIds, nil
+}
+
+// AppendLineGroupIds adds u to the "line_group_ids" field.
+func (m *MonitorSwitchLogMutation) AppendLineGroupIds(u []uint64) {
+	m.appendline_group_ids = append(m.appendline_group_ids, u...)
+}
+
+// AppendedLineGroupIds returns the list of values that were appended to the "line_group_ids" field in this mutation.
+func (m *MonitorSwitchLogMutation) AppendedLineGroupIds() ([]uint64, bool) {
+	if len(m.appendline_group_ids) == 0 {
+		return nil, false
+	}
+	return m.appendline_group_ids, true
+}
+
+// ClearLineGroupIds clears the value of the "line_group_ids" field.
+func (m *MonitorSwitchLogMutation) ClearLineGroupIds() {
+	m.line_group_ids = nil
+	m.appendline_group_ids = nil
+	m.clearedFields[monitorswitchlog.FieldLineGroupIds] = struct{}{}
+}
+
+// LineGroupIdsCleared returns if the "line_group_ids" field was cleared in this mutation.
+func (m *MonitorSwitchLogMutation) LineGroupIdsCleared() bool {
+	_, ok := m.clearedFields[monitorswitchlog.FieldLineGroupIds]
+	return ok
+}
+
+// ResetLineGroupIds resets all changes to the "line_group_ids" field.
+func (m *MonitorSwitchLogMutation) ResetLineGroupIds() {
+	m.line_group_ids = nil
+	m.appendline_group_ids = nil
+	delete(m.clearedFields, monitorswitchlog.FieldLineGroupIds)
+}
+
+// SetDNSTaskIds sets the "dns_task_ids" field.
+func (m *MonitorSwitchLogMutation) SetDNSTaskIds(u []uint64) {
+	m.dns_task_ids = &u
+	m.appenddns_task_ids = nil
+}
+
+// DNSTaskIds returns the value of the "dns_task_ids" field in the mutation.
+func (m *MonitorSwitchLogMutation) DNSTaskIds() (r []uint64, exists bool) {
+	v := m.dns_task_ids
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDNSTaskIds returns the old "dns_task_ids" field's value of the MonitorSwitchLog entity.
+// If the MonitorSwitchLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSwitchLogMutation) OldDNSTaskIds(ctx context.Context) (v []uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDNSTaskIds is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDNSTaskIds requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDNSTaskIds: %w", err)
+	}
+	return oldValue.DNSTaskIds, nil
+}
+
+// AppendDNSTaskIds adds u to the "dns_task_ids" field.
+func (m *MonitorSwitchLogMutation) AppendDNSTaskIds(u []uint64) {
+	m.appenddns_task_ids = append(m.appenddns_task_ids, u...)
+}
+
+// AppendedDNSTaskIds returns the list of values that were appended to the "dns_task_ids" field in this mutation.
+func (m *MonitorSwitchLogMutation) AppendedDNSTaskIds() ([]uint64, bool) {
+	if len(m.appenddns_task_ids) == 0 {
+		return nil, false
+	}
+	return m.appenddns_task_ids, true
+}
+
+// ClearDNSTaskIds clears the value of the "dns_task_ids" field.
+func (m *MonitorSwitchLogMutation) ClearDNSTaskIds() {
+	m.dns_task_ids = nil
+	m.appenddns_task_ids = nil
+	m.clearedFields[monitorswitchlog.FieldDNSTaskIds] = struct{}{}
+}
+
+// DNSTaskIdsCleared returns if the "dns_task_ids" field was cleared in this mutation.
+func (m *MonitorSwitchLogMutation) DNSTaskIdsCleared() bool {
+	_, ok := m.clearedFields[monitorswitchlog.FieldDNSTaskIds]
+	return ok
+}
+
+// ResetDNSTaskIds resets all changes to the "dns_task_ids" field.
+func (m *MonitorSwitchLogMutation) ResetDNSTaskIds() {
+	m.dns_task_ids = nil
+	m.appenddns_task_ids = nil
+	delete(m.clearedFields, monitorswitchlog.FieldDNSTaskIds)
+}
+
+// SetConfigurationVersion sets the "configuration_version" field.
+func (m *MonitorSwitchLogMutation) SetConfigurationVersion(u uint64) {
+	m.configuration_version = &u
+	m.addconfiguration_version = nil
+}
+
+// ConfigurationVersion returns the value of the "configuration_version" field in the mutation.
+func (m *MonitorSwitchLogMutation) ConfigurationVersion() (r uint64, exists bool) {
+	v := m.configuration_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConfigurationVersion returns the old "configuration_version" field's value of the MonitorSwitchLog entity.
+// If the MonitorSwitchLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSwitchLogMutation) OldConfigurationVersion(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConfigurationVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConfigurationVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConfigurationVersion: %w", err)
+	}
+	return oldValue.ConfigurationVersion, nil
+}
+
+// AddConfigurationVersion adds u to the "configuration_version" field.
+func (m *MonitorSwitchLogMutation) AddConfigurationVersion(u int64) {
+	if m.addconfiguration_version != nil {
+		*m.addconfiguration_version += u
+	} else {
+		m.addconfiguration_version = &u
+	}
+}
+
+// AddedConfigurationVersion returns the value that was added to the "configuration_version" field in this mutation.
+func (m *MonitorSwitchLogMutation) AddedConfigurationVersion() (r int64, exists bool) {
+	v := m.addconfiguration_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetConfigurationVersion resets all changes to the "configuration_version" field.
+func (m *MonitorSwitchLogMutation) ResetConfigurationVersion() {
+	m.configuration_version = nil
+	m.addconfiguration_version = nil
+}
+
+// SetTargetRevision sets the "target_revision" field.
+func (m *MonitorSwitchLogMutation) SetTargetRevision(u uint64) {
+	m.target_revision = &u
+	m.addtarget_revision = nil
+}
+
+// TargetRevision returns the value of the "target_revision" field in the mutation.
+func (m *MonitorSwitchLogMutation) TargetRevision() (r uint64, exists bool) {
+	v := m.target_revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTargetRevision returns the old "target_revision" field's value of the MonitorSwitchLog entity.
+// If the MonitorSwitchLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSwitchLogMutation) OldTargetRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTargetRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTargetRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTargetRevision: %w", err)
+	}
+	return oldValue.TargetRevision, nil
+}
+
+// AddTargetRevision adds u to the "target_revision" field.
+func (m *MonitorSwitchLogMutation) AddTargetRevision(u int64) {
+	if m.addtarget_revision != nil {
+		*m.addtarget_revision += u
+	} else {
+		m.addtarget_revision = &u
+	}
+}
+
+// AddedTargetRevision returns the value that was added to the "target_revision" field in this mutation.
+func (m *MonitorSwitchLogMutation) AddedTargetRevision() (r int64, exists bool) {
+	v := m.addtarget_revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTargetRevision resets all changes to the "target_revision" field.
+func (m *MonitorSwitchLogMutation) ResetTargetRevision() {
+	m.target_revision = nil
+	m.addtarget_revision = nil
+}
+
+// SetOutboxID sets the "outbox_id" field.
+func (m *MonitorSwitchLogMutation) SetOutboxID(u uint64) {
+	m.outbox_id = &u
+	m.addoutbox_id = nil
+}
+
+// OutboxID returns the value of the "outbox_id" field in the mutation.
+func (m *MonitorSwitchLogMutation) OutboxID() (r uint64, exists bool) {
+	v := m.outbox_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOutboxID returns the old "outbox_id" field's value of the MonitorSwitchLog entity.
+// If the MonitorSwitchLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSwitchLogMutation) OldOutboxID(ctx context.Context) (v *uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOutboxID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOutboxID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOutboxID: %w", err)
+	}
+	return oldValue.OutboxID, nil
+}
+
+// AddOutboxID adds u to the "outbox_id" field.
+func (m *MonitorSwitchLogMutation) AddOutboxID(u int64) {
+	if m.addoutbox_id != nil {
+		*m.addoutbox_id += u
+	} else {
+		m.addoutbox_id = &u
+	}
+}
+
+// AddedOutboxID returns the value that was added to the "outbox_id" field in this mutation.
+func (m *MonitorSwitchLogMutation) AddedOutboxID() (r int64, exists bool) {
+	v := m.addoutbox_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearOutboxID clears the value of the "outbox_id" field.
+func (m *MonitorSwitchLogMutation) ClearOutboxID() {
+	m.outbox_id = nil
+	m.addoutbox_id = nil
+	m.clearedFields[monitorswitchlog.FieldOutboxID] = struct{}{}
+}
+
+// OutboxIDCleared returns if the "outbox_id" field was cleared in this mutation.
+func (m *MonitorSwitchLogMutation) OutboxIDCleared() bool {
+	_, ok := m.clearedFields[monitorswitchlog.FieldOutboxID]
+	return ok
+}
+
+// ResetOutboxID resets all changes to the "outbox_id" field.
+func (m *MonitorSwitchLogMutation) ResetOutboxID() {
+	m.outbox_id = nil
+	m.addoutbox_id = nil
+	delete(m.clearedFields, monitorswitchlog.FieldOutboxID)
+}
+
+// Where appends a list predicates to the MonitorSwitchLogMutation builder.
+func (m *MonitorSwitchLogMutation) Where(ps ...predicate.MonitorSwitchLog) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the MonitorSwitchLogMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *MonitorSwitchLogMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MonitorSwitchLog, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *MonitorSwitchLogMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *MonitorSwitchLogMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (MonitorSwitchLog).
+func (m *MonitorSwitchLogMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *MonitorSwitchLogMutation) Fields() []string {
+	fields := make([]string, 0, 16)
+	if m.created_at != nil {
+		fields = append(fields, monitorswitchlog.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, monitorswitchlog.FieldUpdatedAt)
+	}
+	if m.target_id != nil {
+		fields = append(fields, monitorswitchlog.FieldTargetID)
+	}
+	if m.node_id != nil {
+		fields = append(fields, monitorswitchlog.FieldNodeID)
+	}
+	if m.node_ip_id != nil {
+		fields = append(fields, monitorswitchlog.FieldNodeIPID)
+	}
+	if m.ip != nil {
+		fields = append(fields, monitorswitchlog.FieldIP)
+	}
+	if m.event != nil {
+		fields = append(fields, monitorswitchlog.FieldEvent)
+	}
+	if m.pause_reasons != nil {
+		fields = append(fields, monitorswitchlog.FieldPauseReasons)
+	}
+	if m.desired_paused != nil {
+		fields = append(fields, monitorswitchlog.FieldDesiredPaused)
+	}
+	if m.dns_status != nil {
+		fields = append(fields, monitorswitchlog.FieldDNSStatus)
+	}
+	if m.error_code != nil {
+		fields = append(fields, monitorswitchlog.FieldErrorCode)
+	}
+	if m.line_group_ids != nil {
+		fields = append(fields, monitorswitchlog.FieldLineGroupIds)
+	}
+	if m.dns_task_ids != nil {
+		fields = append(fields, monitorswitchlog.FieldDNSTaskIds)
+	}
+	if m.configuration_version != nil {
+		fields = append(fields, monitorswitchlog.FieldConfigurationVersion)
+	}
+	if m.target_revision != nil {
+		fields = append(fields, monitorswitchlog.FieldTargetRevision)
+	}
+	if m.outbox_id != nil {
+		fields = append(fields, monitorswitchlog.FieldOutboxID)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *MonitorSwitchLogMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case monitorswitchlog.FieldCreatedAt:
+		return m.CreatedAt()
+	case monitorswitchlog.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case monitorswitchlog.FieldTargetID:
+		return m.TargetID()
+	case monitorswitchlog.FieldNodeID:
+		return m.NodeID()
+	case monitorswitchlog.FieldNodeIPID:
+		return m.NodeIPID()
+	case monitorswitchlog.FieldIP:
+		return m.IP()
+	case monitorswitchlog.FieldEvent:
+		return m.Event()
+	case monitorswitchlog.FieldPauseReasons:
+		return m.PauseReasons()
+	case monitorswitchlog.FieldDesiredPaused:
+		return m.DesiredPaused()
+	case monitorswitchlog.FieldDNSStatus:
+		return m.DNSStatus()
+	case monitorswitchlog.FieldErrorCode:
+		return m.ErrorCode()
+	case monitorswitchlog.FieldLineGroupIds:
+		return m.LineGroupIds()
+	case monitorswitchlog.FieldDNSTaskIds:
+		return m.DNSTaskIds()
+	case monitorswitchlog.FieldConfigurationVersion:
+		return m.ConfigurationVersion()
+	case monitorswitchlog.FieldTargetRevision:
+		return m.TargetRevision()
+	case monitorswitchlog.FieldOutboxID:
+		return m.OutboxID()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *MonitorSwitchLogMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case monitorswitchlog.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case monitorswitchlog.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case monitorswitchlog.FieldTargetID:
+		return m.OldTargetID(ctx)
+	case monitorswitchlog.FieldNodeID:
+		return m.OldNodeID(ctx)
+	case monitorswitchlog.FieldNodeIPID:
+		return m.OldNodeIPID(ctx)
+	case monitorswitchlog.FieldIP:
+		return m.OldIP(ctx)
+	case monitorswitchlog.FieldEvent:
+		return m.OldEvent(ctx)
+	case monitorswitchlog.FieldPauseReasons:
+		return m.OldPauseReasons(ctx)
+	case monitorswitchlog.FieldDesiredPaused:
+		return m.OldDesiredPaused(ctx)
+	case monitorswitchlog.FieldDNSStatus:
+		return m.OldDNSStatus(ctx)
+	case monitorswitchlog.FieldErrorCode:
+		return m.OldErrorCode(ctx)
+	case monitorswitchlog.FieldLineGroupIds:
+		return m.OldLineGroupIds(ctx)
+	case monitorswitchlog.FieldDNSTaskIds:
+		return m.OldDNSTaskIds(ctx)
+	case monitorswitchlog.FieldConfigurationVersion:
+		return m.OldConfigurationVersion(ctx)
+	case monitorswitchlog.FieldTargetRevision:
+		return m.OldTargetRevision(ctx)
+	case monitorswitchlog.FieldOutboxID:
+		return m.OldOutboxID(ctx)
+	}
+	return nil, fmt.Errorf("unknown MonitorSwitchLog field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorSwitchLogMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case monitorswitchlog.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case monitorswitchlog.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case monitorswitchlog.FieldTargetID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTargetID(v)
+		return nil
+	case monitorswitchlog.FieldNodeID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNodeID(v)
+		return nil
+	case monitorswitchlog.FieldNodeIPID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNodeIPID(v)
+		return nil
+	case monitorswitchlog.FieldIP:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIP(v)
+		return nil
+	case monitorswitchlog.FieldEvent:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEvent(v)
+		return nil
+	case monitorswitchlog.FieldPauseReasons:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPauseReasons(v)
+		return nil
+	case monitorswitchlog.FieldDesiredPaused:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDesiredPaused(v)
+		return nil
+	case monitorswitchlog.FieldDNSStatus:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDNSStatus(v)
+		return nil
+	case monitorswitchlog.FieldErrorCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetErrorCode(v)
+		return nil
+	case monitorswitchlog.FieldLineGroupIds:
+		v, ok := value.([]uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLineGroupIds(v)
+		return nil
+	case monitorswitchlog.FieldDNSTaskIds:
+		v, ok := value.([]uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDNSTaskIds(v)
+		return nil
+	case monitorswitchlog.FieldConfigurationVersion:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConfigurationVersion(v)
+		return nil
+	case monitorswitchlog.FieldTargetRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTargetRevision(v)
+		return nil
+	case monitorswitchlog.FieldOutboxID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOutboxID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorSwitchLog field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *MonitorSwitchLogMutation) AddedFields() []string {
+	var fields []string
+	if m.addtarget_id != nil {
+		fields = append(fields, monitorswitchlog.FieldTargetID)
+	}
+	if m.addnode_id != nil {
+		fields = append(fields, monitorswitchlog.FieldNodeID)
+	}
+	if m.addnode_ip_id != nil {
+		fields = append(fields, monitorswitchlog.FieldNodeIPID)
+	}
+	if m.addconfiguration_version != nil {
+		fields = append(fields, monitorswitchlog.FieldConfigurationVersion)
+	}
+	if m.addtarget_revision != nil {
+		fields = append(fields, monitorswitchlog.FieldTargetRevision)
+	}
+	if m.addoutbox_id != nil {
+		fields = append(fields, monitorswitchlog.FieldOutboxID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *MonitorSwitchLogMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case monitorswitchlog.FieldTargetID:
+		return m.AddedTargetID()
+	case monitorswitchlog.FieldNodeID:
+		return m.AddedNodeID()
+	case monitorswitchlog.FieldNodeIPID:
+		return m.AddedNodeIPID()
+	case monitorswitchlog.FieldConfigurationVersion:
+		return m.AddedConfigurationVersion()
+	case monitorswitchlog.FieldTargetRevision:
+		return m.AddedTargetRevision()
+	case monitorswitchlog.FieldOutboxID:
+		return m.AddedOutboxID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorSwitchLogMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case monitorswitchlog.FieldTargetID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTargetID(v)
+		return nil
+	case monitorswitchlog.FieldNodeID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddNodeID(v)
+		return nil
+	case monitorswitchlog.FieldNodeIPID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddNodeIPID(v)
+		return nil
+	case monitorswitchlog.FieldConfigurationVersion:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddConfigurationVersion(v)
+		return nil
+	case monitorswitchlog.FieldTargetRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTargetRevision(v)
+		return nil
+	case monitorswitchlog.FieldOutboxID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddOutboxID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorSwitchLog numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *MonitorSwitchLogMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(monitorswitchlog.FieldLineGroupIds) {
+		fields = append(fields, monitorswitchlog.FieldLineGroupIds)
+	}
+	if m.FieldCleared(monitorswitchlog.FieldDNSTaskIds) {
+		fields = append(fields, monitorswitchlog.FieldDNSTaskIds)
+	}
+	if m.FieldCleared(monitorswitchlog.FieldOutboxID) {
+		fields = append(fields, monitorswitchlog.FieldOutboxID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *MonitorSwitchLogMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *MonitorSwitchLogMutation) ClearField(name string) error {
+	switch name {
+	case monitorswitchlog.FieldLineGroupIds:
+		m.ClearLineGroupIds()
+		return nil
+	case monitorswitchlog.FieldDNSTaskIds:
+		m.ClearDNSTaskIds()
+		return nil
+	case monitorswitchlog.FieldOutboxID:
+		m.ClearOutboxID()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorSwitchLog nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *MonitorSwitchLogMutation) ResetField(name string) error {
+	switch name {
+	case monitorswitchlog.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case monitorswitchlog.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case monitorswitchlog.FieldTargetID:
+		m.ResetTargetID()
+		return nil
+	case monitorswitchlog.FieldNodeID:
+		m.ResetNodeID()
+		return nil
+	case monitorswitchlog.FieldNodeIPID:
+		m.ResetNodeIPID()
+		return nil
+	case monitorswitchlog.FieldIP:
+		m.ResetIP()
+		return nil
+	case monitorswitchlog.FieldEvent:
+		m.ResetEvent()
+		return nil
+	case monitorswitchlog.FieldPauseReasons:
+		m.ResetPauseReasons()
+		return nil
+	case monitorswitchlog.FieldDesiredPaused:
+		m.ResetDesiredPaused()
+		return nil
+	case monitorswitchlog.FieldDNSStatus:
+		m.ResetDNSStatus()
+		return nil
+	case monitorswitchlog.FieldErrorCode:
+		m.ResetErrorCode()
+		return nil
+	case monitorswitchlog.FieldLineGroupIds:
+		m.ResetLineGroupIds()
+		return nil
+	case monitorswitchlog.FieldDNSTaskIds:
+		m.ResetDNSTaskIds()
+		return nil
+	case monitorswitchlog.FieldConfigurationVersion:
+		m.ResetConfigurationVersion()
+		return nil
+	case monitorswitchlog.FieldTargetRevision:
+		m.ResetTargetRevision()
+		return nil
+	case monitorswitchlog.FieldOutboxID:
+		m.ResetOutboxID()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorSwitchLog field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *MonitorSwitchLogMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *MonitorSwitchLogMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *MonitorSwitchLogMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *MonitorSwitchLogMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *MonitorSwitchLogMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *MonitorSwitchLogMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *MonitorSwitchLogMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown MonitorSwitchLog unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *MonitorSwitchLogMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown MonitorSwitchLog edge %s", name)
+}
+
+// MonitorTargetMutation represents an operation that mutates the MonitorTarget nodes in the graph.
+type MonitorTargetMutation struct {
+	config
+	op                       Op
+	typ                      string
+	id                       *uint64
+	created_at               *time.Time
+	updated_at               *time.Time
+	node_id                  *uint64
+	addnode_id               *int64
+	node_ip_id               *uint64
+	addnode_ip_id            *int64
+	ip                       *string
+	policy_id                *uint64
+	addpolicy_id             *int64
+	policy_version           *uint64
+	addpolicy_version        *int64
+	assignment_version       *uint64
+	addassignment_version    *int64
+	revision                 *uint64
+	addrevision              *int64
+	state                    *string
+	consecutive_failures     *uint32
+	addconsecutive_failures  *int32
+	consecutive_successes    *uint32
+	addconsecutive_successes *int32
+	availability_paused      *bool
+	bandwidth_paused         *bool
+	applied_paused           *bool
+	pending                  *bool
+	dns_status               *string
+	last_error               *string
+	last_round_id            *uint64
+	addlast_round_id         *int64
+	judged_at                *time.Time
+	qualified_at             *time.Time
+	withdrawn                *bool
+	bandwidth_revoked        *bool
+	deleted_at               *time.Time
+	clearedFields            map[string]struct{}
+	done                     bool
+	oldValue                 func(context.Context) (*MonitorTarget, error)
+	predicates               []predicate.MonitorTarget
+}
+
+var _ ent.Mutation = (*MonitorTargetMutation)(nil)
+
+// monitortargetOption allows management of the mutation configuration using functional options.
+type monitortargetOption func(*MonitorTargetMutation)
+
+// newMonitorTargetMutation creates new mutation for the MonitorTarget entity.
+func newMonitorTargetMutation(c config, op Op, opts ...monitortargetOption) *MonitorTargetMutation {
+	m := &MonitorTargetMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeMonitorTarget,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withMonitorTargetID sets the ID field of the mutation.
+func withMonitorTargetID(id uint64) monitortargetOption {
+	return func(m *MonitorTargetMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *MonitorTarget
+		)
+		m.oldValue = func(ctx context.Context) (*MonitorTarget, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().MonitorTarget.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withMonitorTarget sets the old MonitorTarget of the mutation.
+func withMonitorTarget(node *MonitorTarget) monitortargetOption {
+	return func(m *MonitorTargetMutation) {
+		m.oldValue = func(context.Context) (*MonitorTarget, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m MonitorTargetMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m MonitorTargetMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of MonitorTarget entities.
+func (m *MonitorTargetMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *MonitorTargetMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *MonitorTargetMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().MonitorTarget.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *MonitorTargetMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *MonitorTargetMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the MonitorTarget entity.
+// If the MonitorTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorTargetMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *MonitorTargetMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *MonitorTargetMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *MonitorTargetMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the MonitorTarget entity.
+// If the MonitorTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorTargetMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *MonitorTargetMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetNodeID sets the "node_id" field.
+func (m *MonitorTargetMutation) SetNodeID(u uint64) {
+	m.node_id = &u
+	m.addnode_id = nil
+}
+
+// NodeID returns the value of the "node_id" field in the mutation.
+func (m *MonitorTargetMutation) NodeID() (r uint64, exists bool) {
+	v := m.node_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNodeID returns the old "node_id" field's value of the MonitorTarget entity.
+// If the MonitorTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorTargetMutation) OldNodeID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNodeID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNodeID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNodeID: %w", err)
+	}
+	return oldValue.NodeID, nil
+}
+
+// AddNodeID adds u to the "node_id" field.
+func (m *MonitorTargetMutation) AddNodeID(u int64) {
+	if m.addnode_id != nil {
+		*m.addnode_id += u
+	} else {
+		m.addnode_id = &u
+	}
+}
+
+// AddedNodeID returns the value that was added to the "node_id" field in this mutation.
+func (m *MonitorTargetMutation) AddedNodeID() (r int64, exists bool) {
+	v := m.addnode_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetNodeID resets all changes to the "node_id" field.
+func (m *MonitorTargetMutation) ResetNodeID() {
+	m.node_id = nil
+	m.addnode_id = nil
+}
+
+// SetNodeIPID sets the "node_ip_id" field.
+func (m *MonitorTargetMutation) SetNodeIPID(u uint64) {
+	m.node_ip_id = &u
+	m.addnode_ip_id = nil
+}
+
+// NodeIPID returns the value of the "node_ip_id" field in the mutation.
+func (m *MonitorTargetMutation) NodeIPID() (r uint64, exists bool) {
+	v := m.node_ip_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNodeIPID returns the old "node_ip_id" field's value of the MonitorTarget entity.
+// If the MonitorTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorTargetMutation) OldNodeIPID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNodeIPID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNodeIPID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNodeIPID: %w", err)
+	}
+	return oldValue.NodeIPID, nil
+}
+
+// AddNodeIPID adds u to the "node_ip_id" field.
+func (m *MonitorTargetMutation) AddNodeIPID(u int64) {
+	if m.addnode_ip_id != nil {
+		*m.addnode_ip_id += u
+	} else {
+		m.addnode_ip_id = &u
+	}
+}
+
+// AddedNodeIPID returns the value that was added to the "node_ip_id" field in this mutation.
+func (m *MonitorTargetMutation) AddedNodeIPID() (r int64, exists bool) {
+	v := m.addnode_ip_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetNodeIPID resets all changes to the "node_ip_id" field.
+func (m *MonitorTargetMutation) ResetNodeIPID() {
+	m.node_ip_id = nil
+	m.addnode_ip_id = nil
+}
+
+// SetIP sets the "ip" field.
+func (m *MonitorTargetMutation) SetIP(s string) {
+	m.ip = &s
+}
+
+// IP returns the value of the "ip" field in the mutation.
+func (m *MonitorTargetMutation) IP() (r string, exists bool) {
+	v := m.ip
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIP returns the old "ip" field's value of the MonitorTarget entity.
+// If the MonitorTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorTargetMutation) OldIP(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIP is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIP requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIP: %w", err)
+	}
+	return oldValue.IP, nil
+}
+
+// ResetIP resets all changes to the "ip" field.
+func (m *MonitorTargetMutation) ResetIP() {
+	m.ip = nil
+}
+
+// SetPolicyID sets the "policy_id" field.
+func (m *MonitorTargetMutation) SetPolicyID(u uint64) {
+	m.policy_id = &u
+	m.addpolicy_id = nil
+}
+
+// PolicyID returns the value of the "policy_id" field in the mutation.
+func (m *MonitorTargetMutation) PolicyID() (r uint64, exists bool) {
+	v := m.policy_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPolicyID returns the old "policy_id" field's value of the MonitorTarget entity.
+// If the MonitorTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorTargetMutation) OldPolicyID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPolicyID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPolicyID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPolicyID: %w", err)
+	}
+	return oldValue.PolicyID, nil
+}
+
+// AddPolicyID adds u to the "policy_id" field.
+func (m *MonitorTargetMutation) AddPolicyID(u int64) {
+	if m.addpolicy_id != nil {
+		*m.addpolicy_id += u
+	} else {
+		m.addpolicy_id = &u
+	}
+}
+
+// AddedPolicyID returns the value that was added to the "policy_id" field in this mutation.
+func (m *MonitorTargetMutation) AddedPolicyID() (r int64, exists bool) {
+	v := m.addpolicy_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPolicyID resets all changes to the "policy_id" field.
+func (m *MonitorTargetMutation) ResetPolicyID() {
+	m.policy_id = nil
+	m.addpolicy_id = nil
+}
+
+// SetPolicyVersion sets the "policy_version" field.
+func (m *MonitorTargetMutation) SetPolicyVersion(u uint64) {
+	m.policy_version = &u
+	m.addpolicy_version = nil
+}
+
+// PolicyVersion returns the value of the "policy_version" field in the mutation.
+func (m *MonitorTargetMutation) PolicyVersion() (r uint64, exists bool) {
+	v := m.policy_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPolicyVersion returns the old "policy_version" field's value of the MonitorTarget entity.
+// If the MonitorTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorTargetMutation) OldPolicyVersion(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPolicyVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPolicyVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPolicyVersion: %w", err)
+	}
+	return oldValue.PolicyVersion, nil
+}
+
+// AddPolicyVersion adds u to the "policy_version" field.
+func (m *MonitorTargetMutation) AddPolicyVersion(u int64) {
+	if m.addpolicy_version != nil {
+		*m.addpolicy_version += u
+	} else {
+		m.addpolicy_version = &u
+	}
+}
+
+// AddedPolicyVersion returns the value that was added to the "policy_version" field in this mutation.
+func (m *MonitorTargetMutation) AddedPolicyVersion() (r int64, exists bool) {
+	v := m.addpolicy_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPolicyVersion resets all changes to the "policy_version" field.
+func (m *MonitorTargetMutation) ResetPolicyVersion() {
+	m.policy_version = nil
+	m.addpolicy_version = nil
+}
+
+// SetAssignmentVersion sets the "assignment_version" field.
+func (m *MonitorTargetMutation) SetAssignmentVersion(u uint64) {
+	m.assignment_version = &u
+	m.addassignment_version = nil
+}
+
+// AssignmentVersion returns the value of the "assignment_version" field in the mutation.
+func (m *MonitorTargetMutation) AssignmentVersion() (r uint64, exists bool) {
+	v := m.assignment_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAssignmentVersion returns the old "assignment_version" field's value of the MonitorTarget entity.
+// If the MonitorTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorTargetMutation) OldAssignmentVersion(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAssignmentVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAssignmentVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAssignmentVersion: %w", err)
+	}
+	return oldValue.AssignmentVersion, nil
+}
+
+// AddAssignmentVersion adds u to the "assignment_version" field.
+func (m *MonitorTargetMutation) AddAssignmentVersion(u int64) {
+	if m.addassignment_version != nil {
+		*m.addassignment_version += u
+	} else {
+		m.addassignment_version = &u
+	}
+}
+
+// AddedAssignmentVersion returns the value that was added to the "assignment_version" field in this mutation.
+func (m *MonitorTargetMutation) AddedAssignmentVersion() (r int64, exists bool) {
+	v := m.addassignment_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAssignmentVersion resets all changes to the "assignment_version" field.
+func (m *MonitorTargetMutation) ResetAssignmentVersion() {
+	m.assignment_version = nil
+	m.addassignment_version = nil
+}
+
+// SetRevision sets the "revision" field.
+func (m *MonitorTargetMutation) SetRevision(u uint64) {
+	m.revision = &u
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *MonitorTargetMutation) Revision() (r uint64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the MonitorTarget entity.
+// If the MonitorTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorTargetMutation) OldRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds u to the "revision" field.
+func (m *MonitorTargetMutation) AddRevision(u int64) {
+	if m.addrevision != nil {
+		*m.addrevision += u
+	} else {
+		m.addrevision = &u
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *MonitorTargetMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *MonitorTargetMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// SetState sets the "state" field.
+func (m *MonitorTargetMutation) SetState(s string) {
+	m.state = &s
+}
+
+// State returns the value of the "state" field in the mutation.
+func (m *MonitorTargetMutation) State() (r string, exists bool) {
+	v := m.state
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldState returns the old "state" field's value of the MonitorTarget entity.
+// If the MonitorTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorTargetMutation) OldState(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldState is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldState: %w", err)
+	}
+	return oldValue.State, nil
+}
+
+// ResetState resets all changes to the "state" field.
+func (m *MonitorTargetMutation) ResetState() {
+	m.state = nil
+}
+
+// SetConsecutiveFailures sets the "consecutive_failures" field.
+func (m *MonitorTargetMutation) SetConsecutiveFailures(u uint32) {
+	m.consecutive_failures = &u
+	m.addconsecutive_failures = nil
+}
+
+// ConsecutiveFailures returns the value of the "consecutive_failures" field in the mutation.
+func (m *MonitorTargetMutation) ConsecutiveFailures() (r uint32, exists bool) {
+	v := m.consecutive_failures
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConsecutiveFailures returns the old "consecutive_failures" field's value of the MonitorTarget entity.
+// If the MonitorTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorTargetMutation) OldConsecutiveFailures(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConsecutiveFailures is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConsecutiveFailures requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConsecutiveFailures: %w", err)
+	}
+	return oldValue.ConsecutiveFailures, nil
+}
+
+// AddConsecutiveFailures adds u to the "consecutive_failures" field.
+func (m *MonitorTargetMutation) AddConsecutiveFailures(u int32) {
+	if m.addconsecutive_failures != nil {
+		*m.addconsecutive_failures += u
+	} else {
+		m.addconsecutive_failures = &u
+	}
+}
+
+// AddedConsecutiveFailures returns the value that was added to the "consecutive_failures" field in this mutation.
+func (m *MonitorTargetMutation) AddedConsecutiveFailures() (r int32, exists bool) {
+	v := m.addconsecutive_failures
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetConsecutiveFailures resets all changes to the "consecutive_failures" field.
+func (m *MonitorTargetMutation) ResetConsecutiveFailures() {
+	m.consecutive_failures = nil
+	m.addconsecutive_failures = nil
+}
+
+// SetConsecutiveSuccesses sets the "consecutive_successes" field.
+func (m *MonitorTargetMutation) SetConsecutiveSuccesses(u uint32) {
+	m.consecutive_successes = &u
+	m.addconsecutive_successes = nil
+}
+
+// ConsecutiveSuccesses returns the value of the "consecutive_successes" field in the mutation.
+func (m *MonitorTargetMutation) ConsecutiveSuccesses() (r uint32, exists bool) {
+	v := m.consecutive_successes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConsecutiveSuccesses returns the old "consecutive_successes" field's value of the MonitorTarget entity.
+// If the MonitorTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorTargetMutation) OldConsecutiveSuccesses(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConsecutiveSuccesses is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConsecutiveSuccesses requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConsecutiveSuccesses: %w", err)
+	}
+	return oldValue.ConsecutiveSuccesses, nil
+}
+
+// AddConsecutiveSuccesses adds u to the "consecutive_successes" field.
+func (m *MonitorTargetMutation) AddConsecutiveSuccesses(u int32) {
+	if m.addconsecutive_successes != nil {
+		*m.addconsecutive_successes += u
+	} else {
+		m.addconsecutive_successes = &u
+	}
+}
+
+// AddedConsecutiveSuccesses returns the value that was added to the "consecutive_successes" field in this mutation.
+func (m *MonitorTargetMutation) AddedConsecutiveSuccesses() (r int32, exists bool) {
+	v := m.addconsecutive_successes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetConsecutiveSuccesses resets all changes to the "consecutive_successes" field.
+func (m *MonitorTargetMutation) ResetConsecutiveSuccesses() {
+	m.consecutive_successes = nil
+	m.addconsecutive_successes = nil
+}
+
+// SetAvailabilityPaused sets the "availability_paused" field.
+func (m *MonitorTargetMutation) SetAvailabilityPaused(b bool) {
+	m.availability_paused = &b
+}
+
+// AvailabilityPaused returns the value of the "availability_paused" field in the mutation.
+func (m *MonitorTargetMutation) AvailabilityPaused() (r bool, exists bool) {
+	v := m.availability_paused
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAvailabilityPaused returns the old "availability_paused" field's value of the MonitorTarget entity.
+// If the MonitorTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorTargetMutation) OldAvailabilityPaused(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAvailabilityPaused is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAvailabilityPaused requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAvailabilityPaused: %w", err)
+	}
+	return oldValue.AvailabilityPaused, nil
+}
+
+// ResetAvailabilityPaused resets all changes to the "availability_paused" field.
+func (m *MonitorTargetMutation) ResetAvailabilityPaused() {
+	m.availability_paused = nil
+}
+
+// SetBandwidthPaused sets the "bandwidth_paused" field.
+func (m *MonitorTargetMutation) SetBandwidthPaused(b bool) {
+	m.bandwidth_paused = &b
+}
+
+// BandwidthPaused returns the value of the "bandwidth_paused" field in the mutation.
+func (m *MonitorTargetMutation) BandwidthPaused() (r bool, exists bool) {
+	v := m.bandwidth_paused
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBandwidthPaused returns the old "bandwidth_paused" field's value of the MonitorTarget entity.
+// If the MonitorTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorTargetMutation) OldBandwidthPaused(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBandwidthPaused is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBandwidthPaused requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBandwidthPaused: %w", err)
+	}
+	return oldValue.BandwidthPaused, nil
+}
+
+// ResetBandwidthPaused resets all changes to the "bandwidth_paused" field.
+func (m *MonitorTargetMutation) ResetBandwidthPaused() {
+	m.bandwidth_paused = nil
+}
+
+// SetAppliedPaused sets the "applied_paused" field.
+func (m *MonitorTargetMutation) SetAppliedPaused(b bool) {
+	m.applied_paused = &b
+}
+
+// AppliedPaused returns the value of the "applied_paused" field in the mutation.
+func (m *MonitorTargetMutation) AppliedPaused() (r bool, exists bool) {
+	v := m.applied_paused
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAppliedPaused returns the old "applied_paused" field's value of the MonitorTarget entity.
+// If the MonitorTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorTargetMutation) OldAppliedPaused(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAppliedPaused is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAppliedPaused requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAppliedPaused: %w", err)
+	}
+	return oldValue.AppliedPaused, nil
+}
+
+// ResetAppliedPaused resets all changes to the "applied_paused" field.
+func (m *MonitorTargetMutation) ResetAppliedPaused() {
+	m.applied_paused = nil
+}
+
+// SetPending sets the "pending" field.
+func (m *MonitorTargetMutation) SetPending(b bool) {
+	m.pending = &b
+}
+
+// Pending returns the value of the "pending" field in the mutation.
+func (m *MonitorTargetMutation) Pending() (r bool, exists bool) {
+	v := m.pending
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPending returns the old "pending" field's value of the MonitorTarget entity.
+// If the MonitorTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorTargetMutation) OldPending(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPending is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPending requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPending: %w", err)
+	}
+	return oldValue.Pending, nil
+}
+
+// ResetPending resets all changes to the "pending" field.
+func (m *MonitorTargetMutation) ResetPending() {
+	m.pending = nil
+}
+
+// SetDNSStatus sets the "dns_status" field.
+func (m *MonitorTargetMutation) SetDNSStatus(s string) {
+	m.dns_status = &s
+}
+
+// DNSStatus returns the value of the "dns_status" field in the mutation.
+func (m *MonitorTargetMutation) DNSStatus() (r string, exists bool) {
+	v := m.dns_status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDNSStatus returns the old "dns_status" field's value of the MonitorTarget entity.
+// If the MonitorTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorTargetMutation) OldDNSStatus(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDNSStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDNSStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDNSStatus: %w", err)
+	}
+	return oldValue.DNSStatus, nil
+}
+
+// ResetDNSStatus resets all changes to the "dns_status" field.
+func (m *MonitorTargetMutation) ResetDNSStatus() {
+	m.dns_status = nil
+}
+
+// SetLastError sets the "last_error" field.
+func (m *MonitorTargetMutation) SetLastError(s string) {
+	m.last_error = &s
+}
+
+// LastError returns the value of the "last_error" field in the mutation.
+func (m *MonitorTargetMutation) LastError() (r string, exists bool) {
+	v := m.last_error
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastError returns the old "last_error" field's value of the MonitorTarget entity.
+// If the MonitorTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorTargetMutation) OldLastError(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastError is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastError requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastError: %w", err)
+	}
+	return oldValue.LastError, nil
+}
+
+// ResetLastError resets all changes to the "last_error" field.
+func (m *MonitorTargetMutation) ResetLastError() {
+	m.last_error = nil
+}
+
+// SetLastRoundID sets the "last_round_id" field.
+func (m *MonitorTargetMutation) SetLastRoundID(u uint64) {
+	m.last_round_id = &u
+	m.addlast_round_id = nil
+}
+
+// LastRoundID returns the value of the "last_round_id" field in the mutation.
+func (m *MonitorTargetMutation) LastRoundID() (r uint64, exists bool) {
+	v := m.last_round_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastRoundID returns the old "last_round_id" field's value of the MonitorTarget entity.
+// If the MonitorTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorTargetMutation) OldLastRoundID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastRoundID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastRoundID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastRoundID: %w", err)
+	}
+	return oldValue.LastRoundID, nil
+}
+
+// AddLastRoundID adds u to the "last_round_id" field.
+func (m *MonitorTargetMutation) AddLastRoundID(u int64) {
+	if m.addlast_round_id != nil {
+		*m.addlast_round_id += u
+	} else {
+		m.addlast_round_id = &u
+	}
+}
+
+// AddedLastRoundID returns the value that was added to the "last_round_id" field in this mutation.
+func (m *MonitorTargetMutation) AddedLastRoundID() (r int64, exists bool) {
+	v := m.addlast_round_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLastRoundID resets all changes to the "last_round_id" field.
+func (m *MonitorTargetMutation) ResetLastRoundID() {
+	m.last_round_id = nil
+	m.addlast_round_id = nil
+}
+
+// SetJudgedAt sets the "judged_at" field.
+func (m *MonitorTargetMutation) SetJudgedAt(t time.Time) {
+	m.judged_at = &t
+}
+
+// JudgedAt returns the value of the "judged_at" field in the mutation.
+func (m *MonitorTargetMutation) JudgedAt() (r time.Time, exists bool) {
+	v := m.judged_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldJudgedAt returns the old "judged_at" field's value of the MonitorTarget entity.
+// If the MonitorTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorTargetMutation) OldJudgedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldJudgedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldJudgedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldJudgedAt: %w", err)
+	}
+	return oldValue.JudgedAt, nil
+}
+
+// ClearJudgedAt clears the value of the "judged_at" field.
+func (m *MonitorTargetMutation) ClearJudgedAt() {
+	m.judged_at = nil
+	m.clearedFields[monitortarget.FieldJudgedAt] = struct{}{}
+}
+
+// JudgedAtCleared returns if the "judged_at" field was cleared in this mutation.
+func (m *MonitorTargetMutation) JudgedAtCleared() bool {
+	_, ok := m.clearedFields[monitortarget.FieldJudgedAt]
+	return ok
+}
+
+// ResetJudgedAt resets all changes to the "judged_at" field.
+func (m *MonitorTargetMutation) ResetJudgedAt() {
+	m.judged_at = nil
+	delete(m.clearedFields, monitortarget.FieldJudgedAt)
+}
+
+// SetQualifiedAt sets the "qualified_at" field.
+func (m *MonitorTargetMutation) SetQualifiedAt(t time.Time) {
+	m.qualified_at = &t
+}
+
+// QualifiedAt returns the value of the "qualified_at" field in the mutation.
+func (m *MonitorTargetMutation) QualifiedAt() (r time.Time, exists bool) {
+	v := m.qualified_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldQualifiedAt returns the old "qualified_at" field's value of the MonitorTarget entity.
+// If the MonitorTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorTargetMutation) OldQualifiedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldQualifiedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldQualifiedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldQualifiedAt: %w", err)
+	}
+	return oldValue.QualifiedAt, nil
+}
+
+// ClearQualifiedAt clears the value of the "qualified_at" field.
+func (m *MonitorTargetMutation) ClearQualifiedAt() {
+	m.qualified_at = nil
+	m.clearedFields[monitortarget.FieldQualifiedAt] = struct{}{}
+}
+
+// QualifiedAtCleared returns if the "qualified_at" field was cleared in this mutation.
+func (m *MonitorTargetMutation) QualifiedAtCleared() bool {
+	_, ok := m.clearedFields[monitortarget.FieldQualifiedAt]
+	return ok
+}
+
+// ResetQualifiedAt resets all changes to the "qualified_at" field.
+func (m *MonitorTargetMutation) ResetQualifiedAt() {
+	m.qualified_at = nil
+	delete(m.clearedFields, monitortarget.FieldQualifiedAt)
+}
+
+// SetWithdrawn sets the "withdrawn" field.
+func (m *MonitorTargetMutation) SetWithdrawn(b bool) {
+	m.withdrawn = &b
+}
+
+// Withdrawn returns the value of the "withdrawn" field in the mutation.
+func (m *MonitorTargetMutation) Withdrawn() (r bool, exists bool) {
+	v := m.withdrawn
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWithdrawn returns the old "withdrawn" field's value of the MonitorTarget entity.
+// If the MonitorTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorTargetMutation) OldWithdrawn(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWithdrawn is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWithdrawn requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWithdrawn: %w", err)
+	}
+	return oldValue.Withdrawn, nil
+}
+
+// ResetWithdrawn resets all changes to the "withdrawn" field.
+func (m *MonitorTargetMutation) ResetWithdrawn() {
+	m.withdrawn = nil
+}
+
+// SetBandwidthRevoked sets the "bandwidth_revoked" field.
+func (m *MonitorTargetMutation) SetBandwidthRevoked(b bool) {
+	m.bandwidth_revoked = &b
+}
+
+// BandwidthRevoked returns the value of the "bandwidth_revoked" field in the mutation.
+func (m *MonitorTargetMutation) BandwidthRevoked() (r bool, exists bool) {
+	v := m.bandwidth_revoked
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBandwidthRevoked returns the old "bandwidth_revoked" field's value of the MonitorTarget entity.
+// If the MonitorTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorTargetMutation) OldBandwidthRevoked(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBandwidthRevoked is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBandwidthRevoked requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBandwidthRevoked: %w", err)
+	}
+	return oldValue.BandwidthRevoked, nil
+}
+
+// ResetBandwidthRevoked resets all changes to the "bandwidth_revoked" field.
+func (m *MonitorTargetMutation) ResetBandwidthRevoked() {
+	m.bandwidth_revoked = nil
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (m *MonitorTargetMutation) SetDeletedAt(t time.Time) {
+	m.deleted_at = &t
+}
+
+// DeletedAt returns the value of the "deleted_at" field in the mutation.
+func (m *MonitorTargetMutation) DeletedAt() (r time.Time, exists bool) {
+	v := m.deleted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedAt returns the old "deleted_at" field's value of the MonitorTarget entity.
+// If the MonitorTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorTargetMutation) OldDeletedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
+	}
+	return oldValue.DeletedAt, nil
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (m *MonitorTargetMutation) ClearDeletedAt() {
+	m.deleted_at = nil
+	m.clearedFields[monitortarget.FieldDeletedAt] = struct{}{}
+}
+
+// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
+func (m *MonitorTargetMutation) DeletedAtCleared() bool {
+	_, ok := m.clearedFields[monitortarget.FieldDeletedAt]
+	return ok
+}
+
+// ResetDeletedAt resets all changes to the "deleted_at" field.
+func (m *MonitorTargetMutation) ResetDeletedAt() {
+	m.deleted_at = nil
+	delete(m.clearedFields, monitortarget.FieldDeletedAt)
+}
+
+// Where appends a list predicates to the MonitorTargetMutation builder.
+func (m *MonitorTargetMutation) Where(ps ...predicate.MonitorTarget) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the MonitorTargetMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *MonitorTargetMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MonitorTarget, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *MonitorTargetMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *MonitorTargetMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (MonitorTarget).
+func (m *MonitorTargetMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *MonitorTargetMutation) Fields() []string {
+	fields := make([]string, 0, 24)
+	if m.created_at != nil {
+		fields = append(fields, monitortarget.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, monitortarget.FieldUpdatedAt)
+	}
+	if m.node_id != nil {
+		fields = append(fields, monitortarget.FieldNodeID)
+	}
+	if m.node_ip_id != nil {
+		fields = append(fields, monitortarget.FieldNodeIPID)
+	}
+	if m.ip != nil {
+		fields = append(fields, monitortarget.FieldIP)
+	}
+	if m.policy_id != nil {
+		fields = append(fields, monitortarget.FieldPolicyID)
+	}
+	if m.policy_version != nil {
+		fields = append(fields, monitortarget.FieldPolicyVersion)
+	}
+	if m.assignment_version != nil {
+		fields = append(fields, monitortarget.FieldAssignmentVersion)
+	}
+	if m.revision != nil {
+		fields = append(fields, monitortarget.FieldRevision)
+	}
+	if m.state != nil {
+		fields = append(fields, monitortarget.FieldState)
+	}
+	if m.consecutive_failures != nil {
+		fields = append(fields, monitortarget.FieldConsecutiveFailures)
+	}
+	if m.consecutive_successes != nil {
+		fields = append(fields, monitortarget.FieldConsecutiveSuccesses)
+	}
+	if m.availability_paused != nil {
+		fields = append(fields, monitortarget.FieldAvailabilityPaused)
+	}
+	if m.bandwidth_paused != nil {
+		fields = append(fields, monitortarget.FieldBandwidthPaused)
+	}
+	if m.applied_paused != nil {
+		fields = append(fields, monitortarget.FieldAppliedPaused)
+	}
+	if m.pending != nil {
+		fields = append(fields, monitortarget.FieldPending)
+	}
+	if m.dns_status != nil {
+		fields = append(fields, monitortarget.FieldDNSStatus)
+	}
+	if m.last_error != nil {
+		fields = append(fields, monitortarget.FieldLastError)
+	}
+	if m.last_round_id != nil {
+		fields = append(fields, monitortarget.FieldLastRoundID)
+	}
+	if m.judged_at != nil {
+		fields = append(fields, monitortarget.FieldJudgedAt)
+	}
+	if m.qualified_at != nil {
+		fields = append(fields, monitortarget.FieldQualifiedAt)
+	}
+	if m.withdrawn != nil {
+		fields = append(fields, monitortarget.FieldWithdrawn)
+	}
+	if m.bandwidth_revoked != nil {
+		fields = append(fields, monitortarget.FieldBandwidthRevoked)
+	}
+	if m.deleted_at != nil {
+		fields = append(fields, monitortarget.FieldDeletedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *MonitorTargetMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case monitortarget.FieldCreatedAt:
+		return m.CreatedAt()
+	case monitortarget.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case monitortarget.FieldNodeID:
+		return m.NodeID()
+	case monitortarget.FieldNodeIPID:
+		return m.NodeIPID()
+	case monitortarget.FieldIP:
+		return m.IP()
+	case monitortarget.FieldPolicyID:
+		return m.PolicyID()
+	case monitortarget.FieldPolicyVersion:
+		return m.PolicyVersion()
+	case monitortarget.FieldAssignmentVersion:
+		return m.AssignmentVersion()
+	case monitortarget.FieldRevision:
+		return m.Revision()
+	case monitortarget.FieldState:
+		return m.State()
+	case monitortarget.FieldConsecutiveFailures:
+		return m.ConsecutiveFailures()
+	case monitortarget.FieldConsecutiveSuccesses:
+		return m.ConsecutiveSuccesses()
+	case monitortarget.FieldAvailabilityPaused:
+		return m.AvailabilityPaused()
+	case monitortarget.FieldBandwidthPaused:
+		return m.BandwidthPaused()
+	case monitortarget.FieldAppliedPaused:
+		return m.AppliedPaused()
+	case monitortarget.FieldPending:
+		return m.Pending()
+	case monitortarget.FieldDNSStatus:
+		return m.DNSStatus()
+	case monitortarget.FieldLastError:
+		return m.LastError()
+	case monitortarget.FieldLastRoundID:
+		return m.LastRoundID()
+	case monitortarget.FieldJudgedAt:
+		return m.JudgedAt()
+	case monitortarget.FieldQualifiedAt:
+		return m.QualifiedAt()
+	case monitortarget.FieldWithdrawn:
+		return m.Withdrawn()
+	case monitortarget.FieldBandwidthRevoked:
+		return m.BandwidthRevoked()
+	case monitortarget.FieldDeletedAt:
+		return m.DeletedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *MonitorTargetMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case monitortarget.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case monitortarget.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case monitortarget.FieldNodeID:
+		return m.OldNodeID(ctx)
+	case monitortarget.FieldNodeIPID:
+		return m.OldNodeIPID(ctx)
+	case monitortarget.FieldIP:
+		return m.OldIP(ctx)
+	case monitortarget.FieldPolicyID:
+		return m.OldPolicyID(ctx)
+	case monitortarget.FieldPolicyVersion:
+		return m.OldPolicyVersion(ctx)
+	case monitortarget.FieldAssignmentVersion:
+		return m.OldAssignmentVersion(ctx)
+	case monitortarget.FieldRevision:
+		return m.OldRevision(ctx)
+	case monitortarget.FieldState:
+		return m.OldState(ctx)
+	case monitortarget.FieldConsecutiveFailures:
+		return m.OldConsecutiveFailures(ctx)
+	case monitortarget.FieldConsecutiveSuccesses:
+		return m.OldConsecutiveSuccesses(ctx)
+	case monitortarget.FieldAvailabilityPaused:
+		return m.OldAvailabilityPaused(ctx)
+	case monitortarget.FieldBandwidthPaused:
+		return m.OldBandwidthPaused(ctx)
+	case monitortarget.FieldAppliedPaused:
+		return m.OldAppliedPaused(ctx)
+	case monitortarget.FieldPending:
+		return m.OldPending(ctx)
+	case monitortarget.FieldDNSStatus:
+		return m.OldDNSStatus(ctx)
+	case monitortarget.FieldLastError:
+		return m.OldLastError(ctx)
+	case monitortarget.FieldLastRoundID:
+		return m.OldLastRoundID(ctx)
+	case monitortarget.FieldJudgedAt:
+		return m.OldJudgedAt(ctx)
+	case monitortarget.FieldQualifiedAt:
+		return m.OldQualifiedAt(ctx)
+	case monitortarget.FieldWithdrawn:
+		return m.OldWithdrawn(ctx)
+	case monitortarget.FieldBandwidthRevoked:
+		return m.OldBandwidthRevoked(ctx)
+	case monitortarget.FieldDeletedAt:
+		return m.OldDeletedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown MonitorTarget field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorTargetMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case monitortarget.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case monitortarget.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case monitortarget.FieldNodeID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNodeID(v)
+		return nil
+	case monitortarget.FieldNodeIPID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNodeIPID(v)
+		return nil
+	case monitortarget.FieldIP:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIP(v)
+		return nil
+	case monitortarget.FieldPolicyID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPolicyID(v)
+		return nil
+	case monitortarget.FieldPolicyVersion:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPolicyVersion(v)
+		return nil
+	case monitortarget.FieldAssignmentVersion:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAssignmentVersion(v)
+		return nil
+	case monitortarget.FieldRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	case monitortarget.FieldState:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetState(v)
+		return nil
+	case monitortarget.FieldConsecutiveFailures:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConsecutiveFailures(v)
+		return nil
+	case monitortarget.FieldConsecutiveSuccesses:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConsecutiveSuccesses(v)
+		return nil
+	case monitortarget.FieldAvailabilityPaused:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAvailabilityPaused(v)
+		return nil
+	case monitortarget.FieldBandwidthPaused:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBandwidthPaused(v)
+		return nil
+	case monitortarget.FieldAppliedPaused:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAppliedPaused(v)
+		return nil
+	case monitortarget.FieldPending:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPending(v)
+		return nil
+	case monitortarget.FieldDNSStatus:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDNSStatus(v)
+		return nil
+	case monitortarget.FieldLastError:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastError(v)
+		return nil
+	case monitortarget.FieldLastRoundID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastRoundID(v)
+		return nil
+	case monitortarget.FieldJudgedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetJudgedAt(v)
+		return nil
+	case monitortarget.FieldQualifiedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetQualifiedAt(v)
+		return nil
+	case monitortarget.FieldWithdrawn:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWithdrawn(v)
+		return nil
+	case monitortarget.FieldBandwidthRevoked:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBandwidthRevoked(v)
+		return nil
+	case monitortarget.FieldDeletedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorTarget field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *MonitorTargetMutation) AddedFields() []string {
+	var fields []string
+	if m.addnode_id != nil {
+		fields = append(fields, monitortarget.FieldNodeID)
+	}
+	if m.addnode_ip_id != nil {
+		fields = append(fields, monitortarget.FieldNodeIPID)
+	}
+	if m.addpolicy_id != nil {
+		fields = append(fields, monitortarget.FieldPolicyID)
+	}
+	if m.addpolicy_version != nil {
+		fields = append(fields, monitortarget.FieldPolicyVersion)
+	}
+	if m.addassignment_version != nil {
+		fields = append(fields, monitortarget.FieldAssignmentVersion)
+	}
+	if m.addrevision != nil {
+		fields = append(fields, monitortarget.FieldRevision)
+	}
+	if m.addconsecutive_failures != nil {
+		fields = append(fields, monitortarget.FieldConsecutiveFailures)
+	}
+	if m.addconsecutive_successes != nil {
+		fields = append(fields, monitortarget.FieldConsecutiveSuccesses)
+	}
+	if m.addlast_round_id != nil {
+		fields = append(fields, monitortarget.FieldLastRoundID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *MonitorTargetMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case monitortarget.FieldNodeID:
+		return m.AddedNodeID()
+	case monitortarget.FieldNodeIPID:
+		return m.AddedNodeIPID()
+	case monitortarget.FieldPolicyID:
+		return m.AddedPolicyID()
+	case monitortarget.FieldPolicyVersion:
+		return m.AddedPolicyVersion()
+	case monitortarget.FieldAssignmentVersion:
+		return m.AddedAssignmentVersion()
+	case monitortarget.FieldRevision:
+		return m.AddedRevision()
+	case monitortarget.FieldConsecutiveFailures:
+		return m.AddedConsecutiveFailures()
+	case monitortarget.FieldConsecutiveSuccesses:
+		return m.AddedConsecutiveSuccesses()
+	case monitortarget.FieldLastRoundID:
+		return m.AddedLastRoundID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorTargetMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case monitortarget.FieldNodeID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddNodeID(v)
+		return nil
+	case monitortarget.FieldNodeIPID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddNodeIPID(v)
+		return nil
+	case monitortarget.FieldPolicyID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPolicyID(v)
+		return nil
+	case monitortarget.FieldPolicyVersion:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPolicyVersion(v)
+		return nil
+	case monitortarget.FieldAssignmentVersion:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAssignmentVersion(v)
+		return nil
+	case monitortarget.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	case monitortarget.FieldConsecutiveFailures:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddConsecutiveFailures(v)
+		return nil
+	case monitortarget.FieldConsecutiveSuccesses:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddConsecutiveSuccesses(v)
+		return nil
+	case monitortarget.FieldLastRoundID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLastRoundID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorTarget numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *MonitorTargetMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(monitortarget.FieldJudgedAt) {
+		fields = append(fields, monitortarget.FieldJudgedAt)
+	}
+	if m.FieldCleared(monitortarget.FieldQualifiedAt) {
+		fields = append(fields, monitortarget.FieldQualifiedAt)
+	}
+	if m.FieldCleared(monitortarget.FieldDeletedAt) {
+		fields = append(fields, monitortarget.FieldDeletedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *MonitorTargetMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *MonitorTargetMutation) ClearField(name string) error {
+	switch name {
+	case monitortarget.FieldJudgedAt:
+		m.ClearJudgedAt()
+		return nil
+	case monitortarget.FieldQualifiedAt:
+		m.ClearQualifiedAt()
+		return nil
+	case monitortarget.FieldDeletedAt:
+		m.ClearDeletedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorTarget nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *MonitorTargetMutation) ResetField(name string) error {
+	switch name {
+	case monitortarget.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case monitortarget.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case monitortarget.FieldNodeID:
+		m.ResetNodeID()
+		return nil
+	case monitortarget.FieldNodeIPID:
+		m.ResetNodeIPID()
+		return nil
+	case monitortarget.FieldIP:
+		m.ResetIP()
+		return nil
+	case monitortarget.FieldPolicyID:
+		m.ResetPolicyID()
+		return nil
+	case monitortarget.FieldPolicyVersion:
+		m.ResetPolicyVersion()
+		return nil
+	case monitortarget.FieldAssignmentVersion:
+		m.ResetAssignmentVersion()
+		return nil
+	case monitortarget.FieldRevision:
+		m.ResetRevision()
+		return nil
+	case monitortarget.FieldState:
+		m.ResetState()
+		return nil
+	case monitortarget.FieldConsecutiveFailures:
+		m.ResetConsecutiveFailures()
+		return nil
+	case monitortarget.FieldConsecutiveSuccesses:
+		m.ResetConsecutiveSuccesses()
+		return nil
+	case monitortarget.FieldAvailabilityPaused:
+		m.ResetAvailabilityPaused()
+		return nil
+	case monitortarget.FieldBandwidthPaused:
+		m.ResetBandwidthPaused()
+		return nil
+	case monitortarget.FieldAppliedPaused:
+		m.ResetAppliedPaused()
+		return nil
+	case monitortarget.FieldPending:
+		m.ResetPending()
+		return nil
+	case monitortarget.FieldDNSStatus:
+		m.ResetDNSStatus()
+		return nil
+	case monitortarget.FieldLastError:
+		m.ResetLastError()
+		return nil
+	case monitortarget.FieldLastRoundID:
+		m.ResetLastRoundID()
+		return nil
+	case monitortarget.FieldJudgedAt:
+		m.ResetJudgedAt()
+		return nil
+	case monitortarget.FieldQualifiedAt:
+		m.ResetQualifiedAt()
+		return nil
+	case monitortarget.FieldWithdrawn:
+		m.ResetWithdrawn()
+		return nil
+	case monitortarget.FieldBandwidthRevoked:
+		m.ResetBandwidthRevoked()
+		return nil
+	case monitortarget.FieldDeletedAt:
+		m.ResetDeletedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorTarget field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *MonitorTargetMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *MonitorTargetMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *MonitorTargetMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *MonitorTargetMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *MonitorTargetMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *MonitorTargetMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *MonitorTargetMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown MonitorTarget unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *MonitorTargetMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown MonitorTarget edge %s", name)
 }
 
 // NodeMutation represents an operation that mutates the Node nodes in the graph.

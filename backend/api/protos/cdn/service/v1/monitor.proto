@@ -1,0 +1,220 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+import "redact/v1/redact.proto";
+
+service MonitorPointService {
+  rpc List(pagination.PagingRequest) returns (ListMonitorPointsResponse) {}
+  rpc Get(GetMonitorPointRequest) returns (MonitorPoint) {}
+  rpc Create(CreateMonitorPointRequest) returns (MonitorPoint) {}
+  rpc Update(UpdateMonitorPointRequest) returns (MonitorPoint) {}
+  rpc Delete(DeleteMonitorPointRequest) returns (google.protobuf.Empty) {}
+  rpc PreviewInstallation(GetMonitorPointRequest) returns (MonitorInstallation) {}
+  rpc Installation(IssueMonitorInstallationRequest) returns (MonitorInstallation) {}
+}
+service MonitorGroupService {
+  rpc List(pagination.PagingRequest) returns (ListMonitorGroupsResponse) {}
+  rpc Get(GetMonitorGroupRequest) returns (MonitorGroup) {}
+  rpc Create(CreateMonitorGroupRequest) returns (MonitorGroup) {}
+  rpc Update(UpdateMonitorGroupRequest) returns (MonitorGroup) {}
+  rpc Delete(DeleteMonitorGroupRequest) returns (google.protobuf.Empty) {}
+}
+service MonitorPolicyService {
+  rpc List(pagination.PagingRequest) returns (ListMonitorPoliciesResponse) {}
+  rpc Get(GetMonitorPolicyRequest) returns (MonitorPolicy) {}
+  rpc Create(CreateMonitorPolicyRequest) returns (MonitorPolicy) {}
+  rpc Update(UpdateMonitorPolicyRequest) returns (MonitorPolicy) {}
+  rpc Delete(DeleteMonitorPolicyRequest) returns (google.protobuf.Empty) {}
+}
+service MonitorTargetService {
+  rpc List(pagination.PagingRequest) returns (ListMonitorTargetsResponse) {}
+  rpc Get(GetMonitorTargetRequest) returns (MonitorTarget) {}
+}
+service MonitorSwitchLogService {
+  rpc List(pagination.PagingRequest) returns (ListMonitorSwitchLogsResponse) {}
+  rpc Get(GetMonitorSwitchLogRequest) returns (MonitorSwitchLog) {}
+}
+service MonitorSettingsService {
+  rpc Get(google.protobuf.Empty) returns (MonitorSettings) {}
+  rpc Update(UpdateMonitorSettingsRequest) returns (MonitorSettings) {}
+}
+service MonitorBandwidthService {
+  rpc Get(GetMonitorBandwidthRequest) returns (MonitorBandwidth) {}
+  rpc Update(UpdateMonitorBandwidthRequest) returns (MonitorBandwidth) {}
+}
+message MonitorPoint {
+  uint64 id = 1;
+  optional string name = 2;
+  optional string region_label = 3 [json_name = "regionLabel"];
+  optional bool enabled = 4;
+  repeated uint64 group_ids = 5 [json_name = "groupIds"];
+  optional uint32 heartbeat_interval_seconds = 6 [json_name = "heartbeatIntervalSeconds"];
+  optional uint32 poll_interval_seconds = 7 [json_name = "pollIntervalSeconds"];
+  optional uint32 request_timeout_ms = 8 [json_name = "requestTimeoutMs"];
+  optional uint32 concurrency = 9;
+  uint64 revision = 10;
+  bool registered = 11;
+  bool valid = 12;
+  string monitor_version = 13 [json_name = "monitorVersion"];
+  string hostname = 14;
+  string os = 15;
+  string arch = 16;
+  repeated string capabilities = 17;
+  google.protobuf.Timestamp last_heartbeat_at = 18 [json_name = "lastHeartbeatAt"];
+  google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
+  google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+message ListMonitorPointsResponse { repeated MonitorPoint items = 1; uint64 total = 2; }
+message GetMonitorPointRequest { uint64 id = 1; }
+message CreateMonitorPointRequest { MonitorPoint data = 1; }
+message UpdateMonitorPointRequest { uint64 id = 1; MonitorPoint data = 2; google.protobuf.FieldMask update_mask = 3 [json_name = "updateMask"]; uint64 revision = 4; }
+message DeleteMonitorPointRequest { uint64 id = 1; uint64 revision = 2; }
+message IssueMonitorInstallationRequest {
+  uint64 id = 1;
+  uint64 revision = 2;
+  string version = 3;
+  uint32 valid_for_seconds = 4 [json_name = "validForSeconds"];
+}
+message MonitorInstallation {
+  MonitorPoint point = 1;
+  string install_token = 2 [json_name = "installToken", (redact.value).string = ""];
+  google.protobuf.Timestamp expires_at = 3 [json_name = "expiresAt"];
+  bool ready = 4;
+  repeated string blocked_reasons = 5 [json_name = "blockedReasons"];
+  string command = 6;
+  string version = 7;
+  string communication_url = 8 [json_name = "communicationUrl"];
+  string ca_sha256 = 9 [json_name = "caSha256"];
+  repeated string available_versions = 10 [json_name = "availableVersions"];
+}
+message MonitorGroup {
+  uint64 id = 1;
+  optional string name = 2;
+  optional uint32 minimum_valid_points = 3 [json_name = "minimumValidPoints"];
+  optional double failure_ratio = 4 [json_name = "failureRatio"];
+  uint64 revision = 5;
+  uint32 valid_points = 6 [json_name = "validPoints"];
+  uint32 point_count = 7 [json_name = "pointCount"];
+  google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
+  google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+message ListMonitorGroupsResponse { repeated MonitorGroup items = 1; uint64 total = 2; }
+message GetMonitorGroupRequest { uint64 id = 1; }
+message CreateMonitorGroupRequest { MonitorGroup data = 1; }
+message UpdateMonitorGroupRequest { uint64 id = 1; MonitorGroup data = 2; google.protobuf.FieldMask update_mask = 3 [json_name = "updateMask"]; uint64 revision = 4; }
+message DeleteMonitorGroupRequest { uint64 id = 1; uint64 revision = 2; }
+message MonitorPolicy {
+  uint64 id = 1;
+  optional string name = 2;
+  // GLOBAL / AREA / NODE / IP. IP nodeIpId=0 is the main IP.
+  optional string scope = 3;
+  optional uint64 area_id = 4 [json_name = "areaId"];
+  optional uint64 node_id = 5 [json_name = "nodeId"];
+  optional uint64 node_ip_id = 6 [json_name = "nodeIpId"];
+  optional bool enabled = 7;
+  optional string protocol = 8;
+  optional uint32 port = 9;
+  optional string path = 10;
+  optional string host = 11;
+  optional uint32 expected_status = 12 [json_name = "expectedStatus"];
+  optional uint32 timeout_ms = 13 [json_name = "timeoutMs"];
+  optional uint32 interval_seconds = 14 [json_name = "intervalSeconds"];
+  optional uint32 consecutive_threshold = 15 [json_name = "consecutiveThreshold"];
+  optional string action = 16;
+  repeated uint64 group_ids = 17 [json_name = "groupIds"];
+  uint64 revision = 18;
+  google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
+  google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+message ListMonitorPoliciesResponse { repeated MonitorPolicy items = 1; uint64 total = 2; }
+message GetMonitorPolicyRequest { uint64 id = 1; }
+message CreateMonitorPolicyRequest { MonitorPolicy data = 1; }
+message UpdateMonitorPolicyRequest { uint64 id = 1; MonitorPolicy data = 2; google.protobuf.FieldMask update_mask = 3 [json_name = "updateMask"]; uint64 revision = 4; }
+message DeleteMonitorPolicyRequest { uint64 id = 1; uint64 revision = 2; }
+message MonitorGroupEvidence {
+  uint64 group_id = 1 [json_name = "groupId"];
+  string name = 2;
+  uint32 minimum_valid_points = 3 [json_name = "minimumValidPoints"];
+  uint32 valid_points = 4 [json_name = "validPoints"];
+  uint32 received_results = 5 [json_name = "receivedResults"];
+  uint32 failed_results = 6 [json_name = "failedResults"];
+  double failure_ratio = 7 [json_name = "failureRatio"];
+}
+message MonitorTarget {
+  uint64 id = 1;
+  uint64 node_id = 2 [json_name = "nodeId"];
+  uint64 node_ip_id = 3 [json_name = "nodeIpId"];
+  string ip = 4;
+  uint64 policy_id = 5 [json_name = "policyId"];
+  string state = 6;
+  uint32 consecutive_failures = 7 [json_name = "consecutiveFailures"];
+  uint32 consecutive_successes = 8 [json_name = "consecutiveSuccesses"];
+  repeated string pause_reasons = 9 [json_name = "pauseReasons"];
+  bool desired_paused = 10 [json_name = "desiredPaused"];
+  bool applied_paused = 11 [json_name = "appliedPaused"];
+  bool pending = 12;
+  string dns_status = 13 [json_name = "dnsStatus"];
+  string last_error = 14 [json_name = "lastError"];
+  uint64 revision = 15;
+  uint64 policy_version = 16 [json_name = "policyVersion"];
+  uint64 assignment_version = 17 [json_name = "assignmentVersion"];
+  uint64 round_id = 18 [json_name = "roundId"];
+  google.protobuf.Timestamp deadline = 19;
+  google.protobuf.Timestamp judged_at = 20 [json_name = "judgedAt"];
+  repeated MonitorGroupEvidence groups = 21;
+  string node_name = 22 [json_name = "nodeName"];
+}
+message ListMonitorTargetsResponse { repeated MonitorTarget items = 1; uint64 total = 2; }
+message GetMonitorTargetRequest { uint64 id = 1; }
+message MonitorNotificationRule {
+  string event = 1;
+  repeated uint64 admin_ids = 2 [json_name = "adminIds"];
+  bool email = 3;
+  bool sms = 4;
+  string subject = 5;
+  string content = 6;
+  string sms_template_id = 7 [json_name = "smsTemplateId"];
+}
+message MonitorSettings {
+  optional bool dns_auto_switch_enabled = 1 [json_name = "dnsAutoSwitchEnabled"];
+  repeated MonitorNotificationRule notifications = 2;
+  uint64 revision = 3;
+  google.protobuf.Timestamp enabled_at = 4 [json_name = "enabledAt"];
+}
+message UpdateMonitorSettingsRequest { MonitorSettings data = 1; google.protobuf.FieldMask update_mask = 2 [json_name = "updateMask"]; uint64 revision = 3; }
+message MonitorBandwidth {
+  uint64 node_id = 1 [json_name = "nodeId"];
+  optional uint32 consecutive_threshold = 2 [json_name = "consecutiveThreshold"];
+  uint64 revision = 3;
+  uint64 limit_bps = 4 [json_name = "limitBps"];
+  uint32 consecutive_exceeded = 5 [json_name = "consecutiveExceeded"];
+  uint32 consecutive_recovered = 6 [json_name = "consecutiveRecovered"];
+  bool paused = 7;
+  string state = 8;
+  optional double sampled_tx_bps = 9 [json_name = "sampledTxBps"];
+  google.protobuf.Timestamp sampled_at = 10 [json_name = "sampledAt"];
+}
+message GetMonitorBandwidthRequest { uint64 node_id = 1 [json_name = "nodeId"]; }
+message UpdateMonitorBandwidthRequest { uint64 node_id = 1 [json_name = "nodeId"]; MonitorBandwidth data = 2; google.protobuf.FieldMask update_mask = 3 [json_name = "updateMask"]; uint64 revision = 4; }
+message MonitorSwitchLog {
+  uint64 id = 1;
+  uint64 target_id = 2 [json_name = "targetId"];
+  uint64 node_id = 3 [json_name = "nodeId"];
+  uint64 node_ip_id = 4 [json_name = "nodeIpId"];
+  string ip = 5;
+  string event = 6;
+  repeated string pause_reasons = 7 [json_name = "pauseReasons"];
+  bool desired_paused = 8 [json_name = "desiredPaused"];
+  string dns_status = 9 [json_name = "dnsStatus"];
+  string error_code = 10 [json_name = "errorCode"];
+  repeated uint64 line_group_ids = 11 [json_name = "lineGroupIds"];
+  repeated uint64 dns_task_ids = 12 [json_name = "dnsTaskIds"];
+  google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
+  google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+message ListMonitorSwitchLogsResponse { repeated MonitorSwitchLog items = 1; uint64 total = 2; }
+message GetMonitorSwitchLogRequest { uint64 id = 1; }

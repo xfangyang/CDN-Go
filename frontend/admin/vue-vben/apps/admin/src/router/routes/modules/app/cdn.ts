@@ -20,6 +20,7 @@ const routes: RouteRecordRaw[] = [
         'cdn:dns:view',
         'cdn:line:view',
         'cdn:node:view',
+        'cdn:monitor:view',
         'cdn:user-group:view',
         'cdn:settings:manage',
         'cdn:config:view',
@@ -31,6 +32,77 @@ const routes: RouteRecordRaw[] = [
       ],
     },
     children: [
+      {
+        path: 'monitor/points',
+        name: 'CdnMonitorPoints',
+        component: () => import('#/views/app/cdn/monitor/points/index.vue'),
+        meta: {
+          title: $t('monitor.points'),
+          icon: 'lucide:radio-tower',
+          authority: ['cdn:monitor:view'],
+        },
+      },
+      {
+        path: 'monitor/groups',
+        name: 'CdnMonitorGroups',
+        component: () => import('#/views/app/cdn/monitor/groups/index.vue'),
+        meta: {
+          title: $t('monitor.groups'),
+          icon: 'lucide:group',
+          authority: ['cdn:monitor:view'],
+        },
+      },
+      {
+        path: 'monitor/policies',
+        name: 'CdnMonitorPolicies',
+        component: () => import('#/views/app/cdn/monitor/policies/index.vue'),
+        meta: {
+          title: $t('monitor.policies'),
+          icon: 'lucide:list-checks',
+          authority: ['cdn:monitor:view'],
+        },
+      },
+      {
+        path: 'monitor/targets',
+        name: 'CdnMonitorTargets',
+        component: () => import('#/views/app/cdn/monitor/targets/index.vue'),
+        meta: {
+          title: $t('monitor.targets'),
+          icon: 'lucide:activity',
+          authority: ['cdn:monitor:view'],
+        },
+      },
+      {
+        path: 'monitor/switch-logs',
+        name: 'CdnMonitorSwitchLogs',
+        component: () =>
+          import('#/views/app/cdn/monitor/switch-logs/index.vue'),
+        meta: {
+          title: $t('monitor.switchLogs'),
+          icon: 'lucide:history',
+          authority: ['cdn:monitor:view'],
+        },
+      },
+      {
+        path: 'monitor/settings',
+        name: 'CdnMonitorSettings',
+        component: () => import('#/views/app/cdn/monitor/settings/index.vue'),
+        meta: {
+          title: $t('monitor.settings'),
+          icon: 'lucide:settings',
+          authority: ['cdn:monitor:view'],
+        },
+      },
+      {
+        path: 'monitor/bandwidth',
+        name: 'CdnMonitorBandwidth',
+        component: () => import('#/views/app/cdn/monitor/bandwidth/index.vue'),
+        meta: {
+          title: $t('monitor.bandwidth'),
+          icon: 'lucide:gauge',
+          authority: ['cdn:monitor:view'],
+        },
+      },
       {
         path: 'line-groups',
         name: 'CdnLineGroups',

@@ -43,6 +43,7 @@ export * from './master-system';
 export * from './menu';
 // MFA 相关
 export * from './mfa';
+export * from './monitor';
 
 export * from './node';
 export * from './node-lifecycle';

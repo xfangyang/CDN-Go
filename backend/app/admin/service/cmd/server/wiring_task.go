@@ -55,6 +55,15 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	deliveryRegistry.Register("EMAIL", notification.NewEmail(customerRepo))
 	nodes := data.NewNodeRepo(entClient.Client(), ctx.GetConfig().GetData().GetDatabase().GetDriver(), licenseRepo)
 	dnsRepo, dnsReferences := configuredDNS(nodes, systemRepo, infra.secrets)
+	monitorRepo, err := configuredMonitor(ctx, nodes, systemRepo, dnsReferences)
+	if err != nil {
+		cleanup()
+		return nil, nil, err
+	}
+	monitorRepo.DeliverNotice = func(runCtx context.Context, intent data.MonitorNoticePayload) error {
+		return deliveryRegistry.Send(runCtx, biz.NotificationSnapshot{Channel: intent.Channel, Target: intent.Target, Title: intent.Title, Content: intent.Content})
+	}
+
 	configs, err := configuredNodeConfigRepo(nodes, systemRepo)
 	if err != nil {
 		cleanup()
@@ -78,6 +87,20 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	closePrevious := cleanup
 	cleanup = func() { esClient.Close(); closePrevious() }
 	metrics := &data.NodeMetricRepo{System: systemRepo, Writer: esClient}
+	monitorRepo.Writer = esClient
+	if err = runner.Registry.Register(biz.MonitorConvergeTask, monitorRepo.ExecuteConvergence); err != nil {
+		cleanup()
+		return nil, nil, err
+	}
+	if err = runner.Registry.Register(biz.MonitorProjectionTask, monitorRepo.ExecuteProjection); err != nil {
+		cleanup()
+		return nil, nil, err
+	}
+	if err = runner.Registry.Register(biz.MonitorNoticeTask, monitorRepo.ExecuteNotice); err != nil {
+		cleanup()
+		return nil, nil, err
+	}
+
 	if err = runner.Registry.Register(biz.TelemetryTask, metrics.Execute); err != nil {
 		cleanup()
 		return nil, nil, err
@@ -108,6 +131,9 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	mailTasks := masterTask.NewMailTasks(customerRepo)
 	mailTasks.License = &masterTask.LicenseTasks{Usecase: licenseUsecase, Report: func(err error) { ctx.NewLoggerHelper("task/license").Errorf(ctx.Context(), "license check: %v", err) }}
 	dispatch := func(runCtx context.Context, kind string, payload *struct{}) error {
+		if e := monitorRepo.Sweep(runCtx); e != nil {
+			return e
+		}
 		if e := upgrades.Reconcile(runCtx); e != nil && !biz.IsLicenseReadOnly(e) {
 			return e
 		}

@@ -43,6 +43,18 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/membershipposition"
 	"cdn-go/app/admin/service/internal/data/ent/membershiprole"
 	"cdn-go/app/admin/service/internal/data/ent/menu"
+	"cdn-go/app/admin/service/internal/data/ent/monitorbandwidthstate"
+	"cdn-go/app/admin/service/internal/data/ent/monitordnsfence"
+	"cdn-go/app/admin/service/internal/data/ent/monitorgroup"
+	"cdn-go/app/admin/service/internal/data/ent/monitorinstalltoken"
+	"cdn-go/app/admin/service/internal/data/ent/monitorpoint"
+	"cdn-go/app/admin/service/internal/data/ent/monitorpointgroup"
+	"cdn-go/app/admin/service/internal/data/ent/monitorpolicy"
+	"cdn-go/app/admin/service/internal/data/ent/monitorresult"
+	"cdn-go/app/admin/service/internal/data/ent/monitorround"
+	"cdn-go/app/admin/service/internal/data/ent/monitorsetting"
+	"cdn-go/app/admin/service/internal/data/ent/monitorswitchlog"
+	"cdn-go/app/admin/service/internal/data/ent/monitortarget"
 	"cdn-go/app/admin/service/internal/data/ent/node"
 	"cdn-go/app/admin/service/internal/data/ent/nodeagent"
 	"cdn-go/app/admin/service/internal/data/ent/nodeconfigversion"
@@ -1691,6 +1703,642 @@ func init() {
 	menuDescID := menuMixinFields0[0].Descriptor()
 	// menu.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	menu.IDValidator = menuDescID.Validators[0].(func(uint32) error)
+	monitorbandwidthstateMixin := schema.MonitorBandwidthState{}.Mixin()
+	monitorbandwidthstateMixinFields0 := monitorbandwidthstateMixin[0].Fields()
+	_ = monitorbandwidthstateMixinFields0
+	monitorbandwidthstateMixinFields1 := monitorbandwidthstateMixin[1].Fields()
+	_ = monitorbandwidthstateMixinFields1
+	monitorbandwidthstateFields := schema.MonitorBandwidthState{}.Fields()
+	_ = monitorbandwidthstateFields
+	// monitorbandwidthstateDescCreatedAt is the schema descriptor for created_at field.
+	monitorbandwidthstateDescCreatedAt := monitorbandwidthstateMixinFields1[0].Descriptor()
+	// monitorbandwidthstate.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitorbandwidthstate.DefaultCreatedAt = monitorbandwidthstateDescCreatedAt.Default.(func() time.Time)
+	// monitorbandwidthstateDescUpdatedAt is the schema descriptor for updated_at field.
+	monitorbandwidthstateDescUpdatedAt := monitorbandwidthstateMixinFields1[1].Descriptor()
+	// monitorbandwidthstate.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	monitorbandwidthstate.DefaultUpdatedAt = monitorbandwidthstateDescUpdatedAt.Default.(func() time.Time)
+	// monitorbandwidthstate.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	monitorbandwidthstate.UpdateDefaultUpdatedAt = monitorbandwidthstateDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// monitorbandwidthstateDescNodeID is the schema descriptor for node_id field.
+	monitorbandwidthstateDescNodeID := monitorbandwidthstateFields[0].Descriptor()
+	// monitorbandwidthstate.NodeIDValidator is a validator for the "node_id" field. It is called by the builders before save.
+	monitorbandwidthstate.NodeIDValidator = monitorbandwidthstateDescNodeID.Validators[0].(func(uint64) error)
+	// monitorbandwidthstateDescRevision is the schema descriptor for revision field.
+	monitorbandwidthstateDescRevision := monitorbandwidthstateFields[2].Descriptor()
+	// monitorbandwidthstate.DefaultRevision holds the default value on creation for the revision field.
+	monitorbandwidthstate.DefaultRevision = monitorbandwidthstateDescRevision.Default.(uint64)
+	// monitorbandwidthstateDescConsecutiveExceeded is the schema descriptor for consecutive_exceeded field.
+	monitorbandwidthstateDescConsecutiveExceeded := monitorbandwidthstateFields[3].Descriptor()
+	// monitorbandwidthstate.DefaultConsecutiveExceeded holds the default value on creation for the consecutive_exceeded field.
+	monitorbandwidthstate.DefaultConsecutiveExceeded = monitorbandwidthstateDescConsecutiveExceeded.Default.(uint32)
+	// monitorbandwidthstateDescConsecutiveRecovered is the schema descriptor for consecutive_recovered field.
+	monitorbandwidthstateDescConsecutiveRecovered := monitorbandwidthstateFields[4].Descriptor()
+	// monitorbandwidthstate.DefaultConsecutiveRecovered holds the default value on creation for the consecutive_recovered field.
+	monitorbandwidthstate.DefaultConsecutiveRecovered = monitorbandwidthstateDescConsecutiveRecovered.Default.(uint32)
+	// monitorbandwidthstateDescPaused is the schema descriptor for paused field.
+	monitorbandwidthstateDescPaused := monitorbandwidthstateFields[5].Descriptor()
+	// monitorbandwidthstate.DefaultPaused holds the default value on creation for the paused field.
+	monitorbandwidthstate.DefaultPaused = monitorbandwidthstateDescPaused.Default.(bool)
+	// monitorbandwidthstateDescState is the schema descriptor for state field.
+	monitorbandwidthstateDescState := monitorbandwidthstateFields[6].Descriptor()
+	// monitorbandwidthstate.DefaultState holds the default value on creation for the state field.
+	monitorbandwidthstate.DefaultState = monitorbandwidthstateDescState.Default.(string)
+	// monitorbandwidthstateDescBootID is the schema descriptor for boot_id field.
+	monitorbandwidthstateDescBootID := monitorbandwidthstateFields[7].Descriptor()
+	// monitorbandwidthstate.DefaultBootID holds the default value on creation for the boot_id field.
+	monitorbandwidthstate.DefaultBootID = monitorbandwidthstateDescBootID.Default.(string)
+	// monitorbandwidthstateDescSampleDigest is the schema descriptor for sample_digest field.
+	monitorbandwidthstateDescSampleDigest := monitorbandwidthstateFields[10].Descriptor()
+	// monitorbandwidthstate.DefaultSampleDigest holds the default value on creation for the sample_digest field.
+	monitorbandwidthstate.DefaultSampleDigest = monitorbandwidthstateDescSampleDigest.Default.(string)
+	// monitorbandwidthstateDescID is the schema descriptor for id field.
+	monitorbandwidthstateDescID := monitorbandwidthstateMixinFields0[0].Descriptor()
+	// monitorbandwidthstate.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitorbandwidthstate.IDValidator = monitorbandwidthstateDescID.Validators[0].(func(uint64) error)
+	monitordnsfenceMixin := schema.MonitorDNSFence{}.Mixin()
+	monitordnsfenceMixinFields0 := monitordnsfenceMixin[0].Fields()
+	_ = monitordnsfenceMixinFields0
+	monitordnsfenceMixinFields1 := monitordnsfenceMixin[1].Fields()
+	_ = monitordnsfenceMixinFields1
+	monitordnsfenceFields := schema.MonitorDNSFence{}.Fields()
+	_ = monitordnsfenceFields
+	// monitordnsfenceDescCreatedAt is the schema descriptor for created_at field.
+	monitordnsfenceDescCreatedAt := monitordnsfenceMixinFields1[0].Descriptor()
+	// monitordnsfence.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitordnsfence.DefaultCreatedAt = monitordnsfenceDescCreatedAt.Default.(func() time.Time)
+	// monitordnsfenceDescUpdatedAt is the schema descriptor for updated_at field.
+	monitordnsfenceDescUpdatedAt := monitordnsfenceMixinFields1[1].Descriptor()
+	// monitordnsfence.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	monitordnsfence.DefaultUpdatedAt = monitordnsfenceDescUpdatedAt.Default.(func() time.Time)
+	// monitordnsfence.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	monitordnsfence.UpdateDefaultUpdatedAt = monitordnsfenceDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// monitordnsfenceDescOutboxID is the schema descriptor for outbox_id field.
+	monitordnsfenceDescOutboxID := monitordnsfenceFields[0].Descriptor()
+	// monitordnsfence.OutboxIDValidator is a validator for the "outbox_id" field. It is called by the builders before save.
+	monitordnsfence.OutboxIDValidator = monitordnsfenceDescOutboxID.Validators[0].(func(uint64) error)
+	// monitordnsfenceDescConfigurationVersion is the schema descriptor for configuration_version field.
+	monitordnsfenceDescConfigurationVersion := monitordnsfenceFields[1].Descriptor()
+	// monitordnsfence.ConfigurationVersionValidator is a validator for the "configuration_version" field. It is called by the builders before save.
+	monitordnsfence.ConfigurationVersionValidator = monitordnsfenceDescConfigurationVersion.Validators[0].(func(uint64) error)
+	// monitordnsfenceDescGateRevision is the schema descriptor for gate_revision field.
+	monitordnsfenceDescGateRevision := monitordnsfenceFields[2].Descriptor()
+	// monitordnsfence.GateRevisionValidator is a validator for the "gate_revision" field. It is called by the builders before save.
+	monitordnsfence.GateRevisionValidator = monitordnsfenceDescGateRevision.Validators[0].(func(uint64) error)
+	// monitordnsfenceDescID is the schema descriptor for id field.
+	monitordnsfenceDescID := monitordnsfenceMixinFields0[0].Descriptor()
+	// monitordnsfence.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitordnsfence.IDValidator = monitordnsfenceDescID.Validators[0].(func(uint64) error)
+	monitorgroupMixin := schema.MonitorGroup{}.Mixin()
+	monitorgroupMixinFields0 := monitorgroupMixin[0].Fields()
+	_ = monitorgroupMixinFields0
+	monitorgroupMixinFields1 := monitorgroupMixin[1].Fields()
+	_ = monitorgroupMixinFields1
+	monitorgroupFields := schema.MonitorGroup{}.Fields()
+	_ = monitorgroupFields
+	// monitorgroupDescCreatedAt is the schema descriptor for created_at field.
+	monitorgroupDescCreatedAt := monitorgroupMixinFields1[0].Descriptor()
+	// monitorgroup.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitorgroup.DefaultCreatedAt = monitorgroupDescCreatedAt.Default.(func() time.Time)
+	// monitorgroupDescUpdatedAt is the schema descriptor for updated_at field.
+	monitorgroupDescUpdatedAt := monitorgroupMixinFields1[1].Descriptor()
+	// monitorgroup.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	monitorgroup.DefaultUpdatedAt = monitorgroupDescUpdatedAt.Default.(func() time.Time)
+	// monitorgroup.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	monitorgroup.UpdateDefaultUpdatedAt = monitorgroupDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// monitorgroupDescName is the schema descriptor for name field.
+	monitorgroupDescName := monitorgroupFields[0].Descriptor()
+	// monitorgroup.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	monitorgroup.NameValidator = func() func(string) error {
+		validators := monitorgroupDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// monitorgroupDescMinimumValidPoints is the schema descriptor for minimum_valid_points field.
+	monitorgroupDescMinimumValidPoints := monitorgroupFields[1].Descriptor()
+	// monitorgroup.MinimumValidPointsValidator is a validator for the "minimum_valid_points" field. It is called by the builders before save.
+	monitorgroup.MinimumValidPointsValidator = monitorgroupDescMinimumValidPoints.Validators[0].(func(uint32) error)
+	// monitorgroupDescFailureRatio is the schema descriptor for failure_ratio field.
+	monitorgroupDescFailureRatio := monitorgroupFields[2].Descriptor()
+	// monitorgroup.FailureRatioValidator is a validator for the "failure_ratio" field. It is called by the builders before save.
+	monitorgroup.FailureRatioValidator = func() func(float64) error {
+		validators := monitorgroupDescFailureRatio.Validators
+		fns := [...]func(float64) error{
+			validators[0].(func(float64) error),
+			validators[1].(func(float64) error),
+		}
+		return func(failure_ratio float64) error {
+			for _, fn := range fns {
+				if err := fn(failure_ratio); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// monitorgroupDescRevision is the schema descriptor for revision field.
+	monitorgroupDescRevision := monitorgroupFields[3].Descriptor()
+	// monitorgroup.DefaultRevision holds the default value on creation for the revision field.
+	monitorgroup.DefaultRevision = monitorgroupDescRevision.Default.(uint64)
+	// monitorgroupDescID is the schema descriptor for id field.
+	monitorgroupDescID := monitorgroupMixinFields0[0].Descriptor()
+	// monitorgroup.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitorgroup.IDValidator = monitorgroupDescID.Validators[0].(func(uint64) error)
+	monitorinstalltokenMixin := schema.MonitorInstallToken{}.Mixin()
+	monitorinstalltokenMixinFields0 := monitorinstalltokenMixin[0].Fields()
+	_ = monitorinstalltokenMixinFields0
+	monitorinstalltokenMixinFields1 := monitorinstalltokenMixin[1].Fields()
+	_ = monitorinstalltokenMixinFields1
+	monitorinstalltokenFields := schema.MonitorInstallToken{}.Fields()
+	_ = monitorinstalltokenFields
+	// monitorinstalltokenDescCreatedAt is the schema descriptor for created_at field.
+	monitorinstalltokenDescCreatedAt := monitorinstalltokenMixinFields1[0].Descriptor()
+	// monitorinstalltoken.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitorinstalltoken.DefaultCreatedAt = monitorinstalltokenDescCreatedAt.Default.(func() time.Time)
+	// monitorinstalltokenDescUpdatedAt is the schema descriptor for updated_at field.
+	monitorinstalltokenDescUpdatedAt := monitorinstalltokenMixinFields1[1].Descriptor()
+	// monitorinstalltoken.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	monitorinstalltoken.DefaultUpdatedAt = monitorinstalltokenDescUpdatedAt.Default.(func() time.Time)
+	// monitorinstalltoken.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	monitorinstalltoken.UpdateDefaultUpdatedAt = monitorinstalltokenDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// monitorinstalltokenDescPointID is the schema descriptor for point_id field.
+	monitorinstalltokenDescPointID := monitorinstalltokenFields[0].Descriptor()
+	// monitorinstalltoken.PointIDValidator is a validator for the "point_id" field. It is called by the builders before save.
+	monitorinstalltoken.PointIDValidator = monitorinstalltokenDescPointID.Validators[0].(func(uint64) error)
+	// monitorinstalltokenDescTokenHash is the schema descriptor for token_hash field.
+	monitorinstalltokenDescTokenHash := monitorinstalltokenFields[1].Descriptor()
+	// monitorinstalltoken.TokenHashValidator is a validator for the "token_hash" field. It is called by the builders before save.
+	monitorinstalltoken.TokenHashValidator = monitorinstalltokenDescTokenHash.Validators[0].(func(string) error)
+	// monitorinstalltokenDescID is the schema descriptor for id field.
+	monitorinstalltokenDescID := monitorinstalltokenMixinFields0[0].Descriptor()
+	// monitorinstalltoken.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitorinstalltoken.IDValidator = monitorinstalltokenDescID.Validators[0].(func(uint64) error)
+	monitorpointMixin := schema.MonitorPoint{}.Mixin()
+	monitorpointMixinFields0 := monitorpointMixin[0].Fields()
+	_ = monitorpointMixinFields0
+	monitorpointMixinFields1 := monitorpointMixin[1].Fields()
+	_ = monitorpointMixinFields1
+	monitorpointFields := schema.MonitorPoint{}.Fields()
+	_ = monitorpointFields
+	// monitorpointDescCreatedAt is the schema descriptor for created_at field.
+	monitorpointDescCreatedAt := monitorpointMixinFields1[0].Descriptor()
+	// monitorpoint.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitorpoint.DefaultCreatedAt = monitorpointDescCreatedAt.Default.(func() time.Time)
+	// monitorpointDescUpdatedAt is the schema descriptor for updated_at field.
+	monitorpointDescUpdatedAt := monitorpointMixinFields1[1].Descriptor()
+	// monitorpoint.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	monitorpoint.DefaultUpdatedAt = monitorpointDescUpdatedAt.Default.(func() time.Time)
+	// monitorpoint.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	monitorpoint.UpdateDefaultUpdatedAt = monitorpointDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// monitorpointDescName is the schema descriptor for name field.
+	monitorpointDescName := monitorpointFields[0].Descriptor()
+	// monitorpoint.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	monitorpoint.NameValidator = func() func(string) error {
+		validators := monitorpointDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// monitorpointDescRegionLabel is the schema descriptor for region_label field.
+	monitorpointDescRegionLabel := monitorpointFields[1].Descriptor()
+	// monitorpoint.DefaultRegionLabel holds the default value on creation for the region_label field.
+	monitorpoint.DefaultRegionLabel = monitorpointDescRegionLabel.Default.(string)
+	// monitorpointDescRevision is the schema descriptor for revision field.
+	monitorpointDescRevision := monitorpointFields[3].Descriptor()
+	// monitorpoint.DefaultRevision holds the default value on creation for the revision field.
+	monitorpoint.DefaultRevision = monitorpointDescRevision.Default.(uint64)
+	// monitorpointDescHeartbeatIntervalSeconds is the schema descriptor for heartbeat_interval_seconds field.
+	monitorpointDescHeartbeatIntervalSeconds := monitorpointFields[4].Descriptor()
+	// monitorpoint.HeartbeatIntervalSecondsValidator is a validator for the "heartbeat_interval_seconds" field. It is called by the builders before save.
+	monitorpoint.HeartbeatIntervalSecondsValidator = monitorpointDescHeartbeatIntervalSeconds.Validators[0].(func(uint32) error)
+	// monitorpointDescPollIntervalSeconds is the schema descriptor for poll_interval_seconds field.
+	monitorpointDescPollIntervalSeconds := monitorpointFields[5].Descriptor()
+	// monitorpoint.PollIntervalSecondsValidator is a validator for the "poll_interval_seconds" field. It is called by the builders before save.
+	monitorpoint.PollIntervalSecondsValidator = monitorpointDescPollIntervalSeconds.Validators[0].(func(uint32) error)
+	// monitorpointDescRequestTimeoutMs is the schema descriptor for request_timeout_ms field.
+	monitorpointDescRequestTimeoutMs := monitorpointFields[6].Descriptor()
+	// monitorpoint.RequestTimeoutMsValidator is a validator for the "request_timeout_ms" field. It is called by the builders before save.
+	monitorpoint.RequestTimeoutMsValidator = monitorpointDescRequestTimeoutMs.Validators[0].(func(uint32) error)
+	// monitorpointDescConcurrency is the schema descriptor for concurrency field.
+	monitorpointDescConcurrency := monitorpointFields[7].Descriptor()
+	// monitorpoint.ConcurrencyValidator is a validator for the "concurrency" field. It is called by the builders before save.
+	monitorpoint.ConcurrencyValidator = monitorpointDescConcurrency.Validators[0].(func(uint32) error)
+	// monitorpointDescMonitorVersion is the schema descriptor for monitor_version field.
+	monitorpointDescMonitorVersion := monitorpointFields[12].Descriptor()
+	// monitorpoint.DefaultMonitorVersion holds the default value on creation for the monitor_version field.
+	monitorpoint.DefaultMonitorVersion = monitorpointDescMonitorVersion.Default.(string)
+	// monitorpointDescHostname is the schema descriptor for hostname field.
+	monitorpointDescHostname := monitorpointFields[13].Descriptor()
+	// monitorpoint.DefaultHostname holds the default value on creation for the hostname field.
+	monitorpoint.DefaultHostname = monitorpointDescHostname.Default.(string)
+	// monitorpointDescOs is the schema descriptor for os field.
+	monitorpointDescOs := monitorpointFields[14].Descriptor()
+	// monitorpoint.DefaultOs holds the default value on creation for the os field.
+	monitorpoint.DefaultOs = monitorpointDescOs.Default.(string)
+	// monitorpointDescArch is the schema descriptor for arch field.
+	monitorpointDescArch := monitorpointFields[15].Descriptor()
+	// monitorpoint.DefaultArch holds the default value on creation for the arch field.
+	monitorpoint.DefaultArch = monitorpointDescArch.Default.(string)
+	// monitorpointDescID is the schema descriptor for id field.
+	monitorpointDescID := monitorpointMixinFields0[0].Descriptor()
+	// monitorpoint.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitorpoint.IDValidator = monitorpointDescID.Validators[0].(func(uint64) error)
+	monitorpointgroupMixin := schema.MonitorPointGroup{}.Mixin()
+	monitorpointgroupMixinFields0 := monitorpointgroupMixin[0].Fields()
+	_ = monitorpointgroupMixinFields0
+	monitorpointgroupMixinFields1 := monitorpointgroupMixin[1].Fields()
+	_ = monitorpointgroupMixinFields1
+	monitorpointgroupFields := schema.MonitorPointGroup{}.Fields()
+	_ = monitorpointgroupFields
+	// monitorpointgroupDescCreatedAt is the schema descriptor for created_at field.
+	monitorpointgroupDescCreatedAt := monitorpointgroupMixinFields1[0].Descriptor()
+	// monitorpointgroup.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitorpointgroup.DefaultCreatedAt = monitorpointgroupDescCreatedAt.Default.(func() time.Time)
+	// monitorpointgroupDescUpdatedAt is the schema descriptor for updated_at field.
+	monitorpointgroupDescUpdatedAt := monitorpointgroupMixinFields1[1].Descriptor()
+	// monitorpointgroup.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	monitorpointgroup.DefaultUpdatedAt = monitorpointgroupDescUpdatedAt.Default.(func() time.Time)
+	// monitorpointgroup.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	monitorpointgroup.UpdateDefaultUpdatedAt = monitorpointgroupDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// monitorpointgroupDescPointID is the schema descriptor for point_id field.
+	monitorpointgroupDescPointID := monitorpointgroupFields[0].Descriptor()
+	// monitorpointgroup.PointIDValidator is a validator for the "point_id" field. It is called by the builders before save.
+	monitorpointgroup.PointIDValidator = monitorpointgroupDescPointID.Validators[0].(func(uint64) error)
+	// monitorpointgroupDescGroupID is the schema descriptor for group_id field.
+	monitorpointgroupDescGroupID := monitorpointgroupFields[1].Descriptor()
+	// monitorpointgroup.GroupIDValidator is a validator for the "group_id" field. It is called by the builders before save.
+	monitorpointgroup.GroupIDValidator = monitorpointgroupDescGroupID.Validators[0].(func(uint64) error)
+	// monitorpointgroupDescID is the schema descriptor for id field.
+	monitorpointgroupDescID := monitorpointgroupMixinFields0[0].Descriptor()
+	// monitorpointgroup.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitorpointgroup.IDValidator = monitorpointgroupDescID.Validators[0].(func(uint64) error)
+	monitorpolicyMixin := schema.MonitorPolicy{}.Mixin()
+	monitorpolicyMixinFields0 := monitorpolicyMixin[0].Fields()
+	_ = monitorpolicyMixinFields0
+	monitorpolicyMixinFields1 := monitorpolicyMixin[1].Fields()
+	_ = monitorpolicyMixinFields1
+	monitorpolicyFields := schema.MonitorPolicy{}.Fields()
+	_ = monitorpolicyFields
+	// monitorpolicyDescCreatedAt is the schema descriptor for created_at field.
+	monitorpolicyDescCreatedAt := monitorpolicyMixinFields1[0].Descriptor()
+	// monitorpolicy.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitorpolicy.DefaultCreatedAt = monitorpolicyDescCreatedAt.Default.(func() time.Time)
+	// monitorpolicyDescUpdatedAt is the schema descriptor for updated_at field.
+	monitorpolicyDescUpdatedAt := monitorpolicyMixinFields1[1].Descriptor()
+	// monitorpolicy.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	monitorpolicy.DefaultUpdatedAt = monitorpolicyDescUpdatedAt.Default.(func() time.Time)
+	// monitorpolicy.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	monitorpolicy.UpdateDefaultUpdatedAt = monitorpolicyDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// monitorpolicyDescName is the schema descriptor for name field.
+	monitorpolicyDescName := monitorpolicyFields[0].Descriptor()
+	// monitorpolicy.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	monitorpolicy.NameValidator = func() func(string) error {
+		validators := monitorpolicyDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// monitorpolicyDescScope is the schema descriptor for scope field.
+	monitorpolicyDescScope := monitorpolicyFields[1].Descriptor()
+	// monitorpolicy.ScopeValidator is a validator for the "scope" field. It is called by the builders before save.
+	monitorpolicy.ScopeValidator = monitorpolicyDescScope.Validators[0].(func(string) error)
+	// monitorpolicyDescAreaID is the schema descriptor for area_id field.
+	monitorpolicyDescAreaID := monitorpolicyFields[2].Descriptor()
+	// monitorpolicy.DefaultAreaID holds the default value on creation for the area_id field.
+	monitorpolicy.DefaultAreaID = monitorpolicyDescAreaID.Default.(uint64)
+	// monitorpolicyDescNodeID is the schema descriptor for node_id field.
+	monitorpolicyDescNodeID := monitorpolicyFields[3].Descriptor()
+	// monitorpolicy.DefaultNodeID holds the default value on creation for the node_id field.
+	monitorpolicy.DefaultNodeID = monitorpolicyDescNodeID.Default.(uint64)
+	// monitorpolicyDescNodeIPID is the schema descriptor for node_ip_id field.
+	monitorpolicyDescNodeIPID := monitorpolicyFields[4].Descriptor()
+	// monitorpolicy.DefaultNodeIPID holds the default value on creation for the node_ip_id field.
+	monitorpolicy.DefaultNodeIPID = monitorpolicyDescNodeIPID.Default.(uint64)
+	// monitorpolicyDescRevision is the schema descriptor for revision field.
+	monitorpolicyDescRevision := monitorpolicyFields[6].Descriptor()
+	// monitorpolicy.DefaultRevision holds the default value on creation for the revision field.
+	monitorpolicy.DefaultRevision = monitorpolicyDescRevision.Default.(uint64)
+	// monitorpolicyDescProtocol is the schema descriptor for protocol field.
+	monitorpolicyDescProtocol := monitorpolicyFields[7].Descriptor()
+	// monitorpolicy.ProtocolValidator is a validator for the "protocol" field. It is called by the builders before save.
+	monitorpolicy.ProtocolValidator = monitorpolicyDescProtocol.Validators[0].(func(string) error)
+	// monitorpolicyDescTimeoutMs is the schema descriptor for timeout_ms field.
+	monitorpolicyDescTimeoutMs := monitorpolicyFields[12].Descriptor()
+	// monitorpolicy.TimeoutMsValidator is a validator for the "timeout_ms" field. It is called by the builders before save.
+	monitorpolicy.TimeoutMsValidator = monitorpolicyDescTimeoutMs.Validators[0].(func(uint32) error)
+	// monitorpolicyDescIntervalSeconds is the schema descriptor for interval_seconds field.
+	monitorpolicyDescIntervalSeconds := monitorpolicyFields[13].Descriptor()
+	// monitorpolicy.IntervalSecondsValidator is a validator for the "interval_seconds" field. It is called by the builders before save.
+	monitorpolicy.IntervalSecondsValidator = monitorpolicyDescIntervalSeconds.Validators[0].(func(uint32) error)
+	// monitorpolicyDescConsecutiveThreshold is the schema descriptor for consecutive_threshold field.
+	monitorpolicyDescConsecutiveThreshold := monitorpolicyFields[14].Descriptor()
+	// monitorpolicy.ConsecutiveThresholdValidator is a validator for the "consecutive_threshold" field. It is called by the builders before save.
+	monitorpolicy.ConsecutiveThresholdValidator = monitorpolicyDescConsecutiveThreshold.Validators[0].(func(uint32) error)
+	// monitorpolicyDescAction is the schema descriptor for action field.
+	monitorpolicyDescAction := monitorpolicyFields[15].Descriptor()
+	// monitorpolicy.ActionValidator is a validator for the "action" field. It is called by the builders before save.
+	monitorpolicy.ActionValidator = monitorpolicyDescAction.Validators[0].(func(string) error)
+	// monitorpolicyDescID is the schema descriptor for id field.
+	monitorpolicyDescID := monitorpolicyMixinFields0[0].Descriptor()
+	// monitorpolicy.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitorpolicy.IDValidator = monitorpolicyDescID.Validators[0].(func(uint64) error)
+	monitorresultMixin := schema.MonitorResult{}.Mixin()
+	monitorresultMixinFields0 := monitorresultMixin[0].Fields()
+	_ = monitorresultMixinFields0
+	monitorresultMixinFields1 := monitorresultMixin[1].Fields()
+	_ = monitorresultMixinFields1
+	monitorresultFields := schema.MonitorResult{}.Fields()
+	_ = monitorresultFields
+	// monitorresultDescCreatedAt is the schema descriptor for created_at field.
+	monitorresultDescCreatedAt := monitorresultMixinFields1[0].Descriptor()
+	// monitorresult.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitorresult.DefaultCreatedAt = monitorresultDescCreatedAt.Default.(func() time.Time)
+	// monitorresultDescUpdatedAt is the schema descriptor for updated_at field.
+	monitorresultDescUpdatedAt := monitorresultMixinFields1[1].Descriptor()
+	// monitorresult.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	monitorresult.DefaultUpdatedAt = monitorresultDescUpdatedAt.Default.(func() time.Time)
+	// monitorresult.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	monitorresult.UpdateDefaultUpdatedAt = monitorresultDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// monitorresultDescRoundID is the schema descriptor for round_id field.
+	monitorresultDescRoundID := monitorresultFields[0].Descriptor()
+	// monitorresult.RoundIDValidator is a validator for the "round_id" field. It is called by the builders before save.
+	monitorresult.RoundIDValidator = monitorresultDescRoundID.Validators[0].(func(uint64) error)
+	// monitorresultDescTargetID is the schema descriptor for target_id field.
+	monitorresultDescTargetID := monitorresultFields[1].Descriptor()
+	// monitorresult.TargetIDValidator is a validator for the "target_id" field. It is called by the builders before save.
+	monitorresult.TargetIDValidator = monitorresultDescTargetID.Validators[0].(func(uint64) error)
+	// monitorresultDescPointID is the schema descriptor for point_id field.
+	monitorresultDescPointID := monitorresultFields[2].Descriptor()
+	// monitorresult.PointIDValidator is a validator for the "point_id" field. It is called by the builders before save.
+	monitorresult.PointIDValidator = monitorresultDescPointID.Validators[0].(func(uint64) error)
+	// monitorresultDescSha256 is the schema descriptor for sha256 field.
+	monitorresultDescSha256 := monitorresultFields[3].Descriptor()
+	// monitorresult.Sha256Validator is a validator for the "sha256" field. It is called by the builders before save.
+	monitorresult.Sha256Validator = monitorresultDescSha256.Validators[0].(func(string) error)
+	// monitorresultDescReceipt is the schema descriptor for receipt field.
+	monitorresultDescReceipt := monitorresultFields[6].Descriptor()
+	// monitorresult.ReceiptValidator is a validator for the "receipt" field. It is called by the builders before save.
+	monitorresult.ReceiptValidator = monitorresultDescReceipt.Validators[0].(func(string) error)
+	// monitorresultDescEsIndex is the schema descriptor for es_index field.
+	monitorresultDescEsIndex := monitorresultFields[7].Descriptor()
+	// monitorresult.DefaultEsIndex holds the default value on creation for the es_index field.
+	monitorresult.DefaultEsIndex = monitorresultDescEsIndex.Default.(string)
+	// monitorresultDescID is the schema descriptor for id field.
+	monitorresultDescID := monitorresultMixinFields0[0].Descriptor()
+	// monitorresult.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitorresult.IDValidator = monitorresultDescID.Validators[0].(func(uint64) error)
+	monitorroundMixin := schema.MonitorRound{}.Mixin()
+	monitorroundMixinFields0 := monitorroundMixin[0].Fields()
+	_ = monitorroundMixinFields0
+	monitorroundMixinFields1 := monitorroundMixin[1].Fields()
+	_ = monitorroundMixinFields1
+	monitorroundFields := schema.MonitorRound{}.Fields()
+	_ = monitorroundFields
+	// monitorroundDescCreatedAt is the schema descriptor for created_at field.
+	monitorroundDescCreatedAt := monitorroundMixinFields1[0].Descriptor()
+	// monitorround.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitorround.DefaultCreatedAt = monitorroundDescCreatedAt.Default.(func() time.Time)
+	// monitorroundDescUpdatedAt is the schema descriptor for updated_at field.
+	monitorroundDescUpdatedAt := monitorroundMixinFields1[1].Descriptor()
+	// monitorround.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	monitorround.DefaultUpdatedAt = monitorroundDescUpdatedAt.Default.(func() time.Time)
+	// monitorround.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	monitorround.UpdateDefaultUpdatedAt = monitorroundDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// monitorroundDescTargetID is the schema descriptor for target_id field.
+	monitorroundDescTargetID := monitorroundFields[0].Descriptor()
+	// monitorround.TargetIDValidator is a validator for the "target_id" field. It is called by the builders before save.
+	monitorround.TargetIDValidator = monitorroundDescTargetID.Validators[0].(func(uint64) error)
+	// monitorroundDescTargetVersion is the schema descriptor for target_version field.
+	monitorroundDescTargetVersion := monitorroundFields[1].Descriptor()
+	// monitorround.TargetVersionValidator is a validator for the "target_version" field. It is called by the builders before save.
+	monitorround.TargetVersionValidator = monitorroundDescTargetVersion.Validators[0].(func(uint64) error)
+	// monitorroundDescPolicyVersion is the schema descriptor for policy_version field.
+	monitorroundDescPolicyVersion := monitorroundFields[2].Descriptor()
+	// monitorround.PolicyVersionValidator is a validator for the "policy_version" field. It is called by the builders before save.
+	monitorround.PolicyVersionValidator = monitorroundDescPolicyVersion.Validators[0].(func(uint64) error)
+	// monitorroundDescAssignmentVersion is the schema descriptor for assignment_version field.
+	monitorroundDescAssignmentVersion := monitorroundFields[3].Descriptor()
+	// monitorround.AssignmentVersionValidator is a validator for the "assignment_version" field. It is called by the builders before save.
+	monitorround.AssignmentVersionValidator = monitorroundDescAssignmentVersion.Validators[0].(func(uint64) error)
+	// monitorroundDescStatus is the schema descriptor for status field.
+	monitorroundDescStatus := monitorroundFields[8].Descriptor()
+	// monitorround.DefaultStatus holds the default value on creation for the status field.
+	monitorround.DefaultStatus = monitorroundDescStatus.Default.(string)
+	// monitorroundDescID is the schema descriptor for id field.
+	monitorroundDescID := monitorroundMixinFields0[0].Descriptor()
+	// monitorround.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitorround.IDValidator = monitorroundDescID.Validators[0].(func(uint64) error)
+	monitorsettingMixin := schema.MonitorSetting{}.Mixin()
+	monitorsettingMixinFields0 := monitorsettingMixin[0].Fields()
+	_ = monitorsettingMixinFields0
+	monitorsettingMixinFields1 := monitorsettingMixin[1].Fields()
+	_ = monitorsettingMixinFields1
+	monitorsettingFields := schema.MonitorSetting{}.Fields()
+	_ = monitorsettingFields
+	// monitorsettingDescCreatedAt is the schema descriptor for created_at field.
+	monitorsettingDescCreatedAt := monitorsettingMixinFields1[0].Descriptor()
+	// monitorsetting.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitorsetting.DefaultCreatedAt = monitorsettingDescCreatedAt.Default.(func() time.Time)
+	// monitorsettingDescUpdatedAt is the schema descriptor for updated_at field.
+	monitorsettingDescUpdatedAt := monitorsettingMixinFields1[1].Descriptor()
+	// monitorsetting.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	monitorsetting.DefaultUpdatedAt = monitorsettingDescUpdatedAt.Default.(func() time.Time)
+	// monitorsetting.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	monitorsetting.UpdateDefaultUpdatedAt = monitorsettingDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// monitorsettingDescRevision is the schema descriptor for revision field.
+	monitorsettingDescRevision := monitorsettingFields[1].Descriptor()
+	// monitorsetting.DefaultRevision holds the default value on creation for the revision field.
+	monitorsetting.DefaultRevision = monitorsettingDescRevision.Default.(uint64)
+	// monitorsettingDescConfigurationVersion is the schema descriptor for configuration_version field.
+	monitorsettingDescConfigurationVersion := monitorsettingFields[2].Descriptor()
+	// monitorsetting.DefaultConfigurationVersion holds the default value on creation for the configuration_version field.
+	monitorsetting.DefaultConfigurationVersion = monitorsettingDescConfigurationVersion.Default.(uint64)
+	// monitorsettingDescID is the schema descriptor for id field.
+	monitorsettingDescID := monitorsettingMixinFields0[0].Descriptor()
+	// monitorsetting.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitorsetting.IDValidator = monitorsettingDescID.Validators[0].(func(uint64) error)
+	monitorswitchlogMixin := schema.MonitorSwitchLog{}.Mixin()
+	monitorswitchlogMixinFields0 := monitorswitchlogMixin[0].Fields()
+	_ = monitorswitchlogMixinFields0
+	monitorswitchlogMixinFields1 := monitorswitchlogMixin[1].Fields()
+	_ = monitorswitchlogMixinFields1
+	monitorswitchlogFields := schema.MonitorSwitchLog{}.Fields()
+	_ = monitorswitchlogFields
+	// monitorswitchlogDescCreatedAt is the schema descriptor for created_at field.
+	monitorswitchlogDescCreatedAt := monitorswitchlogMixinFields1[0].Descriptor()
+	// monitorswitchlog.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitorswitchlog.DefaultCreatedAt = monitorswitchlogDescCreatedAt.Default.(func() time.Time)
+	// monitorswitchlogDescUpdatedAt is the schema descriptor for updated_at field.
+	monitorswitchlogDescUpdatedAt := monitorswitchlogMixinFields1[1].Descriptor()
+	// monitorswitchlog.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	monitorswitchlog.DefaultUpdatedAt = monitorswitchlogDescUpdatedAt.Default.(func() time.Time)
+	// monitorswitchlog.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	monitorswitchlog.UpdateDefaultUpdatedAt = monitorswitchlogDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// monitorswitchlogDescTargetID is the schema descriptor for target_id field.
+	monitorswitchlogDescTargetID := monitorswitchlogFields[0].Descriptor()
+	// monitorswitchlog.TargetIDValidator is a validator for the "target_id" field. It is called by the builders before save.
+	monitorswitchlog.TargetIDValidator = monitorswitchlogDescTargetID.Validators[0].(func(uint64) error)
+	// monitorswitchlogDescNodeID is the schema descriptor for node_id field.
+	monitorswitchlogDescNodeID := monitorswitchlogFields[1].Descriptor()
+	// monitorswitchlog.NodeIDValidator is a validator for the "node_id" field. It is called by the builders before save.
+	monitorswitchlog.NodeIDValidator = monitorswitchlogDescNodeID.Validators[0].(func(uint64) error)
+	// monitorswitchlogDescNodeIPID is the schema descriptor for node_ip_id field.
+	monitorswitchlogDescNodeIPID := monitorswitchlogFields[2].Descriptor()
+	// monitorswitchlog.DefaultNodeIPID holds the default value on creation for the node_ip_id field.
+	monitorswitchlog.DefaultNodeIPID = monitorswitchlogDescNodeIPID.Default.(uint64)
+	// monitorswitchlogDescIP is the schema descriptor for ip field.
+	monitorswitchlogDescIP := monitorswitchlogFields[3].Descriptor()
+	// monitorswitchlog.IPValidator is a validator for the "ip" field. It is called by the builders before save.
+	monitorswitchlog.IPValidator = monitorswitchlogDescIP.Validators[0].(func(string) error)
+	// monitorswitchlogDescEvent is the schema descriptor for event field.
+	monitorswitchlogDescEvent := monitorswitchlogFields[4].Descriptor()
+	// monitorswitchlog.EventValidator is a validator for the "event" field. It is called by the builders before save.
+	monitorswitchlog.EventValidator = monitorswitchlogDescEvent.Validators[0].(func(string) error)
+	// monitorswitchlogDescDNSStatus is the schema descriptor for dns_status field.
+	monitorswitchlogDescDNSStatus := monitorswitchlogFields[7].Descriptor()
+	// monitorswitchlog.DefaultDNSStatus holds the default value on creation for the dns_status field.
+	monitorswitchlog.DefaultDNSStatus = monitorswitchlogDescDNSStatus.Default.(string)
+	// monitorswitchlogDescErrorCode is the schema descriptor for error_code field.
+	monitorswitchlogDescErrorCode := monitorswitchlogFields[8].Descriptor()
+	// monitorswitchlog.DefaultErrorCode holds the default value on creation for the error_code field.
+	monitorswitchlog.DefaultErrorCode = monitorswitchlogDescErrorCode.Default.(string)
+	// monitorswitchlogDescConfigurationVersion is the schema descriptor for configuration_version field.
+	monitorswitchlogDescConfigurationVersion := monitorswitchlogFields[11].Descriptor()
+	// monitorswitchlog.ConfigurationVersionValidator is a validator for the "configuration_version" field. It is called by the builders before save.
+	monitorswitchlog.ConfigurationVersionValidator = monitorswitchlogDescConfigurationVersion.Validators[0].(func(uint64) error)
+	// monitorswitchlogDescTargetRevision is the schema descriptor for target_revision field.
+	monitorswitchlogDescTargetRevision := monitorswitchlogFields[12].Descriptor()
+	// monitorswitchlog.TargetRevisionValidator is a validator for the "target_revision" field. It is called by the builders before save.
+	monitorswitchlog.TargetRevisionValidator = monitorswitchlogDescTargetRevision.Validators[0].(func(uint64) error)
+	// monitorswitchlogDescID is the schema descriptor for id field.
+	monitorswitchlogDescID := monitorswitchlogMixinFields0[0].Descriptor()
+	// monitorswitchlog.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitorswitchlog.IDValidator = monitorswitchlogDescID.Validators[0].(func(uint64) error)
+	monitortargetMixin := schema.MonitorTarget{}.Mixin()
+	monitortargetMixinFields0 := monitortargetMixin[0].Fields()
+	_ = monitortargetMixinFields0
+	monitortargetMixinFields1 := monitortargetMixin[1].Fields()
+	_ = monitortargetMixinFields1
+	monitortargetFields := schema.MonitorTarget{}.Fields()
+	_ = monitortargetFields
+	// monitortargetDescCreatedAt is the schema descriptor for created_at field.
+	monitortargetDescCreatedAt := monitortargetMixinFields1[0].Descriptor()
+	// monitortarget.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitortarget.DefaultCreatedAt = monitortargetDescCreatedAt.Default.(func() time.Time)
+	// monitortargetDescUpdatedAt is the schema descriptor for updated_at field.
+	monitortargetDescUpdatedAt := monitortargetMixinFields1[1].Descriptor()
+	// monitortarget.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	monitortarget.DefaultUpdatedAt = monitortargetDescUpdatedAt.Default.(func() time.Time)
+	// monitortarget.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	monitortarget.UpdateDefaultUpdatedAt = monitortargetDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// monitortargetDescNodeID is the schema descriptor for node_id field.
+	monitortargetDescNodeID := monitortargetFields[0].Descriptor()
+	// monitortarget.NodeIDValidator is a validator for the "node_id" field. It is called by the builders before save.
+	monitortarget.NodeIDValidator = monitortargetDescNodeID.Validators[0].(func(uint64) error)
+	// monitortargetDescNodeIPID is the schema descriptor for node_ip_id field.
+	monitortargetDescNodeIPID := monitortargetFields[1].Descriptor()
+	// monitortarget.DefaultNodeIPID holds the default value on creation for the node_ip_id field.
+	monitortarget.DefaultNodeIPID = monitortargetDescNodeIPID.Default.(uint64)
+	// monitortargetDescIP is the schema descriptor for ip field.
+	monitortargetDescIP := monitortargetFields[2].Descriptor()
+	// monitortarget.IPValidator is a validator for the "ip" field. It is called by the builders before save.
+	monitortarget.IPValidator = monitortargetDescIP.Validators[0].(func(string) error)
+	// monitortargetDescPolicyID is the schema descriptor for policy_id field.
+	monitortargetDescPolicyID := monitortargetFields[3].Descriptor()
+	// monitortarget.DefaultPolicyID holds the default value on creation for the policy_id field.
+	monitortarget.DefaultPolicyID = monitortargetDescPolicyID.Default.(uint64)
+	// monitortargetDescPolicyVersion is the schema descriptor for policy_version field.
+	monitortargetDescPolicyVersion := monitortargetFields[4].Descriptor()
+	// monitortarget.DefaultPolicyVersion holds the default value on creation for the policy_version field.
+	monitortarget.DefaultPolicyVersion = monitortargetDescPolicyVersion.Default.(uint64)
+	// monitortargetDescAssignmentVersion is the schema descriptor for assignment_version field.
+	monitortargetDescAssignmentVersion := monitortargetFields[5].Descriptor()
+	// monitortarget.DefaultAssignmentVersion holds the default value on creation for the assignment_version field.
+	monitortarget.DefaultAssignmentVersion = monitortargetDescAssignmentVersion.Default.(uint64)
+	// monitortargetDescRevision is the schema descriptor for revision field.
+	monitortargetDescRevision := monitortargetFields[6].Descriptor()
+	// monitortarget.DefaultRevision holds the default value on creation for the revision field.
+	monitortarget.DefaultRevision = monitortargetDescRevision.Default.(uint64)
+	// monitortargetDescState is the schema descriptor for state field.
+	monitortargetDescState := monitortargetFields[7].Descriptor()
+	// monitortarget.DefaultState holds the default value on creation for the state field.
+	monitortarget.DefaultState = monitortargetDescState.Default.(string)
+	// monitortargetDescConsecutiveFailures is the schema descriptor for consecutive_failures field.
+	monitortargetDescConsecutiveFailures := monitortargetFields[8].Descriptor()
+	// monitortarget.DefaultConsecutiveFailures holds the default value on creation for the consecutive_failures field.
+	monitortarget.DefaultConsecutiveFailures = monitortargetDescConsecutiveFailures.Default.(uint32)
+	// monitortargetDescConsecutiveSuccesses is the schema descriptor for consecutive_successes field.
+	monitortargetDescConsecutiveSuccesses := monitortargetFields[9].Descriptor()
+	// monitortarget.DefaultConsecutiveSuccesses holds the default value on creation for the consecutive_successes field.
+	monitortarget.DefaultConsecutiveSuccesses = monitortargetDescConsecutiveSuccesses.Default.(uint32)
+	// monitortargetDescAvailabilityPaused is the schema descriptor for availability_paused field.
+	monitortargetDescAvailabilityPaused := monitortargetFields[10].Descriptor()
+	// monitortarget.DefaultAvailabilityPaused holds the default value on creation for the availability_paused field.
+	monitortarget.DefaultAvailabilityPaused = monitortargetDescAvailabilityPaused.Default.(bool)
+	// monitortargetDescBandwidthPaused is the schema descriptor for bandwidth_paused field.
+	monitortargetDescBandwidthPaused := monitortargetFields[11].Descriptor()
+	// monitortarget.DefaultBandwidthPaused holds the default value on creation for the bandwidth_paused field.
+	monitortarget.DefaultBandwidthPaused = monitortargetDescBandwidthPaused.Default.(bool)
+	// monitortargetDescAppliedPaused is the schema descriptor for applied_paused field.
+	monitortargetDescAppliedPaused := monitortargetFields[12].Descriptor()
+	// monitortarget.DefaultAppliedPaused holds the default value on creation for the applied_paused field.
+	monitortarget.DefaultAppliedPaused = monitortargetDescAppliedPaused.Default.(bool)
+	// monitortargetDescPending is the schema descriptor for pending field.
+	monitortargetDescPending := monitortargetFields[13].Descriptor()
+	// monitortarget.DefaultPending holds the default value on creation for the pending field.
+	monitortarget.DefaultPending = monitortargetDescPending.Default.(bool)
+	// monitortargetDescDNSStatus is the schema descriptor for dns_status field.
+	monitortargetDescDNSStatus := monitortargetFields[14].Descriptor()
+	// monitortarget.DefaultDNSStatus holds the default value on creation for the dns_status field.
+	monitortarget.DefaultDNSStatus = monitortargetDescDNSStatus.Default.(string)
+	// monitortargetDescLastError is the schema descriptor for last_error field.
+	monitortargetDescLastError := monitortargetFields[15].Descriptor()
+	// monitortarget.DefaultLastError holds the default value on creation for the last_error field.
+	monitortarget.DefaultLastError = monitortargetDescLastError.Default.(string)
+	// monitortargetDescLastRoundID is the schema descriptor for last_round_id field.
+	monitortargetDescLastRoundID := monitortargetFields[16].Descriptor()
+	// monitortarget.DefaultLastRoundID holds the default value on creation for the last_round_id field.
+	monitortarget.DefaultLastRoundID = monitortargetDescLastRoundID.Default.(uint64)
+	// monitortargetDescWithdrawn is the schema descriptor for withdrawn field.
+	monitortargetDescWithdrawn := monitortargetFields[19].Descriptor()
+	// monitortarget.DefaultWithdrawn holds the default value on creation for the withdrawn field.
+	monitortarget.DefaultWithdrawn = monitortargetDescWithdrawn.Default.(bool)
+	// monitortargetDescBandwidthRevoked is the schema descriptor for bandwidth_revoked field.
+	monitortargetDescBandwidthRevoked := monitortargetFields[20].Descriptor()
+	// monitortarget.DefaultBandwidthRevoked holds the default value on creation for the bandwidth_revoked field.
+	monitortarget.DefaultBandwidthRevoked = monitortargetDescBandwidthRevoked.Default.(bool)
+	// monitortargetDescID is the schema descriptor for id field.
+	monitortargetDescID := monitortargetMixinFields0[0].Descriptor()
+	// monitortarget.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitortarget.IDValidator = monitortargetDescID.Validators[0].(func(uint64) error)
 	nodeMixin := schema.Node{}.Mixin()
 	nodeMixinFields0 := nodeMixin[0].Fields()
 	_ = nodeMixinFields0

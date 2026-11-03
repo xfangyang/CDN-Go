@@ -92,6 +92,30 @@ type Tx struct {
 	MembershipRole *MembershipRoleClient
 	// Menu is the client for interacting with the Menu builders.
 	Menu *MenuClient
+	// MonitorBandwidthState is the client for interacting with the MonitorBandwidthState builders.
+	MonitorBandwidthState *MonitorBandwidthStateClient
+	// MonitorDNSFence is the client for interacting with the MonitorDNSFence builders.
+	MonitorDNSFence *MonitorDNSFenceClient
+	// MonitorGroup is the client for interacting with the MonitorGroup builders.
+	MonitorGroup *MonitorGroupClient
+	// MonitorInstallToken is the client for interacting with the MonitorInstallToken builders.
+	MonitorInstallToken *MonitorInstallTokenClient
+	// MonitorPoint is the client for interacting with the MonitorPoint builders.
+	MonitorPoint *MonitorPointClient
+	// MonitorPointGroup is the client for interacting with the MonitorPointGroup builders.
+	MonitorPointGroup *MonitorPointGroupClient
+	// MonitorPolicy is the client for interacting with the MonitorPolicy builders.
+	MonitorPolicy *MonitorPolicyClient
+	// MonitorResult is the client for interacting with the MonitorResult builders.
+	MonitorResult *MonitorResultClient
+	// MonitorRound is the client for interacting with the MonitorRound builders.
+	MonitorRound *MonitorRoundClient
+	// MonitorSetting is the client for interacting with the MonitorSetting builders.
+	MonitorSetting *MonitorSettingClient
+	// MonitorSwitchLog is the client for interacting with the MonitorSwitchLog builders.
+	MonitorSwitchLog *MonitorSwitchLogClient
+	// MonitorTarget is the client for interacting with the MonitorTarget builders.
+	MonitorTarget *MonitorTargetClient
 	// Node is the client for interacting with the Node builders.
 	Node *NodeClient
 	// NodeAgent is the client for interacting with the NodeAgent builders.
@@ -358,6 +382,18 @@ func (tx *Tx) init() {
 	tx.MembershipPosition = NewMembershipPositionClient(tx.config)
 	tx.MembershipRole = NewMembershipRoleClient(tx.config)
 	tx.Menu = NewMenuClient(tx.config)
+	tx.MonitorBandwidthState = NewMonitorBandwidthStateClient(tx.config)
+	tx.MonitorDNSFence = NewMonitorDNSFenceClient(tx.config)
+	tx.MonitorGroup = NewMonitorGroupClient(tx.config)
+	tx.MonitorInstallToken = NewMonitorInstallTokenClient(tx.config)
+	tx.MonitorPoint = NewMonitorPointClient(tx.config)
+	tx.MonitorPointGroup = NewMonitorPointGroupClient(tx.config)
+	tx.MonitorPolicy = NewMonitorPolicyClient(tx.config)
+	tx.MonitorResult = NewMonitorResultClient(tx.config)
+	tx.MonitorRound = NewMonitorRoundClient(tx.config)
+	tx.MonitorSetting = NewMonitorSettingClient(tx.config)
+	tx.MonitorSwitchLog = NewMonitorSwitchLogClient(tx.config)
+	tx.MonitorTarget = NewMonitorTargetClient(tx.config)
 	tx.Node = NewNodeClient(tx.config)
 	tx.NodeAgent = NewNodeAgentClient(tx.config)
 	tx.NodeConfigVersion = NewNodeConfigVersionClient(tx.config)

@@ -476,6 +476,150 @@ func (f MenuFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error)
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MenuMutation", m)
 }
 
+// The MonitorBandwidthStateFunc type is an adapter to allow the use of ordinary
+// function as MonitorBandwidthState mutator.
+type MonitorBandwidthStateFunc func(context.Context, *ent.MonitorBandwidthStateMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MonitorBandwidthStateFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MonitorBandwidthStateMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorBandwidthStateMutation", m)
+}
+
+// The MonitorDNSFenceFunc type is an adapter to allow the use of ordinary
+// function as MonitorDNSFence mutator.
+type MonitorDNSFenceFunc func(context.Context, *ent.MonitorDNSFenceMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MonitorDNSFenceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MonitorDNSFenceMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorDNSFenceMutation", m)
+}
+
+// The MonitorGroupFunc type is an adapter to allow the use of ordinary
+// function as MonitorGroup mutator.
+type MonitorGroupFunc func(context.Context, *ent.MonitorGroupMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MonitorGroupFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MonitorGroupMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorGroupMutation", m)
+}
+
+// The MonitorInstallTokenFunc type is an adapter to allow the use of ordinary
+// function as MonitorInstallToken mutator.
+type MonitorInstallTokenFunc func(context.Context, *ent.MonitorInstallTokenMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MonitorInstallTokenFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MonitorInstallTokenMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorInstallTokenMutation", m)
+}
+
+// The MonitorPointFunc type is an adapter to allow the use of ordinary
+// function as MonitorPoint mutator.
+type MonitorPointFunc func(context.Context, *ent.MonitorPointMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MonitorPointFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MonitorPointMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorPointMutation", m)
+}
+
+// The MonitorPointGroupFunc type is an adapter to allow the use of ordinary
+// function as MonitorPointGroup mutator.
+type MonitorPointGroupFunc func(context.Context, *ent.MonitorPointGroupMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MonitorPointGroupFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MonitorPointGroupMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorPointGroupMutation", m)
+}
+
+// The MonitorPolicyFunc type is an adapter to allow the use of ordinary
+// function as MonitorPolicy mutator.
+type MonitorPolicyFunc func(context.Context, *ent.MonitorPolicyMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MonitorPolicyFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MonitorPolicyMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorPolicyMutation", m)
+}
+
+// The MonitorResultFunc type is an adapter to allow the use of ordinary
+// function as MonitorResult mutator.
+type MonitorResultFunc func(context.Context, *ent.MonitorResultMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MonitorResultFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MonitorResultMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorResultMutation", m)
+}
+
+// The MonitorRoundFunc type is an adapter to allow the use of ordinary
+// function as MonitorRound mutator.
+type MonitorRoundFunc func(context.Context, *ent.MonitorRoundMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MonitorRoundFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MonitorRoundMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorRoundMutation", m)
+}
+
+// The MonitorSettingFunc type is an adapter to allow the use of ordinary
+// function as MonitorSetting mutator.
+type MonitorSettingFunc func(context.Context, *ent.MonitorSettingMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MonitorSettingFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MonitorSettingMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorSettingMutation", m)
+}
+
+// The MonitorSwitchLogFunc type is an adapter to allow the use of ordinary
+// function as MonitorSwitchLog mutator.
+type MonitorSwitchLogFunc func(context.Context, *ent.MonitorSwitchLogMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MonitorSwitchLogFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MonitorSwitchLogMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorSwitchLogMutation", m)
+}
+
+// The MonitorTargetFunc type is an adapter to allow the use of ordinary
+// function as MonitorTarget mutator.
+type MonitorTargetFunc func(context.Context, *ent.MonitorTargetMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MonitorTargetFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MonitorTargetMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorTargetMutation", m)
+}
+
 // The NodeFunc type is an adapter to allow the use of ordinary
 // function as Node mutator.
 type NodeFunc func(context.Context, *ent.NodeMutation) (ent.Value, error)

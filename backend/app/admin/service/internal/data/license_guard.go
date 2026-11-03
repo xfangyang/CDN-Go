@@ -25,6 +25,9 @@ func (r *LicenseRuntimeRepo) InstallWriteGuard() {
 	})
 }
 func licenseMutationExempt(ctx context.Context, m ent.Mutation) bool {
+	if monitorMutationExempt(ctx, m) {
+		return true
+	}
 	if telemetryFailureAlertExempt(ctx, m) {
 		return true
 	}

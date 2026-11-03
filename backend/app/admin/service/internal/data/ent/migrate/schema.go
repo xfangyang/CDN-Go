@@ -2014,6 +2014,345 @@ var (
 			},
 		},
 	}
+	// CdnMonitorBandwidthColumns holds the columns for the "cdn_monitor_bandwidth" table.
+	CdnMonitorBandwidthColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "node_id", Type: field.TypeUint64, Unique: true},
+		{Name: "consecutive_threshold", Type: field.TypeUint32, Nullable: true},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+		{Name: "consecutive_exceeded", Type: field.TypeUint32, Default: 0},
+		{Name: "consecutive_recovered", Type: field.TypeUint32, Default: 0},
+		{Name: "paused", Type: field.TypeBool, Default: false},
+		{Name: "state", Type: field.TypeString, Default: "UNCONFIGURED"},
+		{Name: "boot_id", Type: field.TypeString, Default: ""},
+		{Name: "sampled_at", Type: field.TypeTime, Nullable: true},
+		{Name: "sampled_tx_bps", Type: field.TypeFloat64, Nullable: true},
+		{Name: "sample_digest", Type: field.TypeString, Default: ""},
+		{Name: "qualified_at", Type: field.TypeTime, Nullable: true},
+	}
+	// CdnMonitorBandwidthTable holds the schema information for the "cdn_monitor_bandwidth" table.
+	CdnMonitorBandwidthTable = &schema.Table{
+		Name:       "cdn_monitor_bandwidth",
+		Columns:    CdnMonitorBandwidthColumns,
+		PrimaryKey: []*schema.Column{CdnMonitorBandwidthColumns[0]},
+	}
+	// CdnMonitorDNSFenceColumns holds the columns for the "cdn_monitor_dns_fence" table.
+	CdnMonitorDNSFenceColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "outbox_id", Type: field.TypeUint64, Unique: true},
+		{Name: "configuration_version", Type: field.TypeUint64},
+		{Name: "gate_revision", Type: field.TypeUint64},
+		{Name: "targets_json", Type: field.TypeJSON},
+	}
+	// CdnMonitorDNSFenceTable holds the schema information for the "cdn_monitor_dns_fence" table.
+	CdnMonitorDNSFenceTable = &schema.Table{
+		Name:       "cdn_monitor_dns_fence",
+		Columns:    CdnMonitorDNSFenceColumns,
+		PrimaryKey: []*schema.Column{CdnMonitorDNSFenceColumns[0]},
+	}
+	// CdnMonitorGroupColumns holds the columns for the "cdn_monitor_group" table.
+	CdnMonitorGroupColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "name", Type: field.TypeString, Size: 128},
+		{Name: "minimum_valid_points", Type: field.TypeUint32},
+		{Name: "failure_ratio", Type: field.TypeFloat64},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+	}
+	// CdnMonitorGroupTable holds the schema information for the "cdn_monitor_group" table.
+	CdnMonitorGroupTable = &schema.Table{
+		Name:       "cdn_monitor_group",
+		Columns:    CdnMonitorGroupColumns,
+		PrimaryKey: []*schema.Column{CdnMonitorGroupColumns[0]},
+	}
+	// CdnMonitorInstallTokenColumns holds the columns for the "cdn_monitor_install_token" table.
+	CdnMonitorInstallTokenColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "point_id", Type: field.TypeUint64},
+		{Name: "token_hash", Type: field.TypeString, Unique: true},
+		{Name: "expires_at", Type: field.TypeTime},
+		{Name: "consumed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "binding_json", Type: field.TypeJSON},
+	}
+	// CdnMonitorInstallTokenTable holds the schema information for the "cdn_monitor_install_token" table.
+	CdnMonitorInstallTokenTable = &schema.Table{
+		Name:       "cdn_monitor_install_token",
+		Columns:    CdnMonitorInstallTokenColumns,
+		PrimaryKey: []*schema.Column{CdnMonitorInstallTokenColumns[0]},
+	}
+	// CdnMonitorPointColumns holds the columns for the "cdn_monitor_point" table.
+	CdnMonitorPointColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "name", Type: field.TypeString, Size: 128},
+		{Name: "region_label", Type: field.TypeString, Default: ""},
+		{Name: "enabled", Type: field.TypeBool},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+		{Name: "heartbeat_interval_seconds", Type: field.TypeUint32},
+		{Name: "poll_interval_seconds", Type: field.TypeUint32},
+		{Name: "request_timeout_ms", Type: field.TypeUint32},
+		{Name: "concurrency", Type: field.TypeUint32},
+		{Name: "installation_id", Type: field.TypeString, Unique: true, Nullable: true},
+		{Name: "registration_request_id", Type: field.TypeString, Unique: true, Nullable: true},
+		{Name: "credential_hash", Type: field.TypeString, Nullable: true},
+		{Name: "credential_ciphertext", Type: field.TypeString, Nullable: true, Size: 2147483647},
+		{Name: "monitor_version", Type: field.TypeString, Default: ""},
+		{Name: "hostname", Type: field.TypeString, Default: ""},
+		{Name: "os", Type: field.TypeString, Default: ""},
+		{Name: "arch", Type: field.TypeString, Default: ""},
+		{Name: "capabilities", Type: field.TypeJSON, Nullable: true},
+		{Name: "last_heartbeat_at", Type: field.TypeTime, Nullable: true},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
+	}
+	// CdnMonitorPointTable holds the schema information for the "cdn_monitor_point" table.
+	CdnMonitorPointTable = &schema.Table{
+		Name:       "cdn_monitor_point",
+		Columns:    CdnMonitorPointColumns,
+		PrimaryKey: []*schema.Column{CdnMonitorPointColumns[0]},
+	}
+	// CdnMonitorPointGroupColumns holds the columns for the "cdn_monitor_point_group" table.
+	CdnMonitorPointGroupColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "point_id", Type: field.TypeUint64},
+		{Name: "group_id", Type: field.TypeUint64},
+	}
+	// CdnMonitorPointGroupTable holds the schema information for the "cdn_monitor_point_group" table.
+	CdnMonitorPointGroupTable = &schema.Table{
+		Name:       "cdn_monitor_point_group",
+		Columns:    CdnMonitorPointGroupColumns,
+		PrimaryKey: []*schema.Column{CdnMonitorPointGroupColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "monitorpointgroup_point_id_group_id",
+				Unique:  true,
+				Columns: []*schema.Column{CdnMonitorPointGroupColumns[3], CdnMonitorPointGroupColumns[4]},
+			},
+			{
+				Name:    "monitorpointgroup_group_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnMonitorPointGroupColumns[4]},
+			},
+		},
+	}
+	// CdnMonitorPolicyColumns holds the columns for the "cdn_monitor_policy" table.
+	CdnMonitorPolicyColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "name", Type: field.TypeString, Size: 128},
+		{Name: "scope", Type: field.TypeString},
+		{Name: "area_id", Type: field.TypeUint64, Default: 0},
+		{Name: "node_id", Type: field.TypeUint64, Default: 0},
+		{Name: "node_ip_id", Type: field.TypeUint64, Default: 0},
+		{Name: "enabled", Type: field.TypeBool},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+		{Name: "protocol", Type: field.TypeString},
+		{Name: "port", Type: field.TypeUint32},
+		{Name: "path", Type: field.TypeString},
+		{Name: "host", Type: field.TypeString},
+		{Name: "expected_status", Type: field.TypeUint32},
+		{Name: "timeout_ms", Type: field.TypeUint32},
+		{Name: "interval_seconds", Type: field.TypeUint32},
+		{Name: "consecutive_threshold", Type: field.TypeUint32},
+		{Name: "action", Type: field.TypeString},
+		{Name: "group_ids", Type: field.TypeJSON},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
+	}
+	// CdnMonitorPolicyTable holds the schema information for the "cdn_monitor_policy" table.
+	CdnMonitorPolicyTable = &schema.Table{
+		Name:       "cdn_monitor_policy",
+		Columns:    CdnMonitorPolicyColumns,
+		PrimaryKey: []*schema.Column{CdnMonitorPolicyColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "monitorpolicy_scope_area_id_node_id_node_ip_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnMonitorPolicyColumns[4], CdnMonitorPolicyColumns[5], CdnMonitorPolicyColumns[6], CdnMonitorPolicyColumns[7]},
+			},
+			{
+				Name:    "monitorpolicy_node_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnMonitorPolicyColumns[6]},
+			},
+		},
+	}
+	// CdnMonitorResultColumns holds the columns for the "cdn_monitor_result" table.
+	CdnMonitorResultColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "round_id", Type: field.TypeUint64},
+		{Name: "target_id", Type: field.TypeUint64},
+		{Name: "point_id", Type: field.TypeUint64},
+		{Name: "sha256", Type: field.TypeString},
+		{Name: "result_json", Type: field.TypeJSON},
+		{Name: "received_at", Type: field.TypeTime},
+		{Name: "receipt", Type: field.TypeString},
+		{Name: "es_index", Type: field.TypeString, Default: ""},
+	}
+	// CdnMonitorResultTable holds the schema information for the "cdn_monitor_result" table.
+	CdnMonitorResultTable = &schema.Table{
+		Name:       "cdn_monitor_result",
+		Columns:    CdnMonitorResultColumns,
+		PrimaryKey: []*schema.Column{CdnMonitorResultColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "monitorresult_round_id_point_id",
+				Unique:  true,
+				Columns: []*schema.Column{CdnMonitorResultColumns[3], CdnMonitorResultColumns[5]},
+			},
+			{
+				Name:    "monitorresult_target_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnMonitorResultColumns[4]},
+			},
+		},
+	}
+	// CdnMonitorRoundColumns holds the columns for the "cdn_monitor_round" table.
+	CdnMonitorRoundColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "target_id", Type: field.TypeUint64},
+		{Name: "target_version", Type: field.TypeUint64},
+		{Name: "policy_version", Type: field.TypeUint64},
+		{Name: "assignment_version", Type: field.TypeUint64},
+		{Name: "slot_start", Type: field.TypeTime},
+		{Name: "deadline", Type: field.TypeTime},
+		{Name: "snapshot_json", Type: field.TypeJSON},
+		{Name: "settled_at", Type: field.TypeTime, Nullable: true},
+		{Name: "status", Type: field.TypeString, Default: "OPEN"},
+		{Name: "evidence_json", Type: field.TypeJSON, Nullable: true},
+	}
+	// CdnMonitorRoundTable holds the schema information for the "cdn_monitor_round" table.
+	CdnMonitorRoundTable = &schema.Table{
+		Name:       "cdn_monitor_round",
+		Columns:    CdnMonitorRoundColumns,
+		PrimaryKey: []*schema.Column{CdnMonitorRoundColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "monitorround_target_id_assignment_version_slot_start",
+				Unique:  true,
+				Columns: []*schema.Column{CdnMonitorRoundColumns[3], CdnMonitorRoundColumns[6], CdnMonitorRoundColumns[7]},
+			},
+			{
+				Name:    "monitorround_deadline_status",
+				Unique:  false,
+				Columns: []*schema.Column{CdnMonitorRoundColumns[8], CdnMonitorRoundColumns[11]},
+			},
+		},
+	}
+	// CdnMonitorSettingColumns holds the columns for the "cdn_monitor_setting" table.
+	CdnMonitorSettingColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "dns_auto_switch_enabled", Type: field.TypeBool, Nullable: true},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+		{Name: "configuration_version", Type: field.TypeUint64, Default: 1},
+		{Name: "enabled_at", Type: field.TypeTime, Nullable: true},
+		{Name: "notifications_json", Type: field.TypeJSON, Nullable: true},
+	}
+	// CdnMonitorSettingTable holds the schema information for the "cdn_monitor_setting" table.
+	CdnMonitorSettingTable = &schema.Table{
+		Name:       "cdn_monitor_setting",
+		Columns:    CdnMonitorSettingColumns,
+		PrimaryKey: []*schema.Column{CdnMonitorSettingColumns[0]},
+	}
+	// CdnMonitorSwitchLogColumns holds the columns for the "cdn_monitor_switch_log" table.
+	CdnMonitorSwitchLogColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "target_id", Type: field.TypeUint64},
+		{Name: "node_id", Type: field.TypeUint64},
+		{Name: "node_ip_id", Type: field.TypeUint64, Default: 0},
+		{Name: "ip", Type: field.TypeString},
+		{Name: "event", Type: field.TypeString},
+		{Name: "pause_reasons", Type: field.TypeJSON},
+		{Name: "desired_paused", Type: field.TypeBool},
+		{Name: "dns_status", Type: field.TypeString, Default: "PENDING"},
+		{Name: "error_code", Type: field.TypeString, Default: ""},
+		{Name: "line_group_ids", Type: field.TypeJSON, Nullable: true},
+		{Name: "dns_task_ids", Type: field.TypeJSON, Nullable: true},
+		{Name: "configuration_version", Type: field.TypeUint64},
+		{Name: "target_revision", Type: field.TypeUint64},
+		{Name: "outbox_id", Type: field.TypeUint64, Nullable: true},
+	}
+	// CdnMonitorSwitchLogTable holds the schema information for the "cdn_monitor_switch_log" table.
+	CdnMonitorSwitchLogTable = &schema.Table{
+		Name:       "cdn_monitor_switch_log",
+		Columns:    CdnMonitorSwitchLogColumns,
+		PrimaryKey: []*schema.Column{CdnMonitorSwitchLogColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "monitorswitchlog_target_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnMonitorSwitchLogColumns[3]},
+			},
+			{
+				Name:    "monitorswitchlog_outbox_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnMonitorSwitchLogColumns[16]},
+			},
+		},
+	}
+	// CdnMonitorTargetColumns holds the columns for the "cdn_monitor_target" table.
+	CdnMonitorTargetColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "node_id", Type: field.TypeUint64},
+		{Name: "node_ip_id", Type: field.TypeUint64, Default: 0},
+		{Name: "ip", Type: field.TypeString},
+		{Name: "policy_id", Type: field.TypeUint64, Default: 0},
+		{Name: "policy_version", Type: field.TypeUint64, Default: 0},
+		{Name: "assignment_version", Type: field.TypeUint64, Default: 0},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+		{Name: "state", Type: field.TypeString, Default: "WAITING"},
+		{Name: "consecutive_failures", Type: field.TypeUint32, Default: 0},
+		{Name: "consecutive_successes", Type: field.TypeUint32, Default: 0},
+		{Name: "availability_paused", Type: field.TypeBool, Default: false},
+		{Name: "bandwidth_paused", Type: field.TypeBool, Default: false},
+		{Name: "applied_paused", Type: field.TypeBool, Default: false},
+		{Name: "pending", Type: field.TypeBool, Default: false},
+		{Name: "dns_status", Type: field.TypeString, Default: "WAITING"},
+		{Name: "last_error", Type: field.TypeString, Default: ""},
+		{Name: "last_round_id", Type: field.TypeUint64, Default: 0},
+		{Name: "judged_at", Type: field.TypeTime, Nullable: true},
+		{Name: "qualified_at", Type: field.TypeTime, Nullable: true},
+		{Name: "withdrawn", Type: field.TypeBool, Default: false},
+		{Name: "bandwidth_revoked", Type: field.TypeBool, Default: false},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
+	}
+	// CdnMonitorTargetTable holds the schema information for the "cdn_monitor_target" table.
+	CdnMonitorTargetTable = &schema.Table{
+		Name:       "cdn_monitor_target",
+		Columns:    CdnMonitorTargetColumns,
+		PrimaryKey: []*schema.Column{CdnMonitorTargetColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "monitortarget_node_id_node_ip_id",
+				Unique:  true,
+				Columns: []*schema.Column{CdnMonitorTargetColumns[3], CdnMonitorTargetColumns[4]},
+			},
+			{
+				Name:    "monitortarget_policy_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnMonitorTargetColumns[6]},
+			},
+		},
+	}
 	// CdnNodeColumns holds the columns for the "cdn_node" table.
 	CdnNodeColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
@@ -4465,6 +4804,18 @@ var (
 		SysMembershipPositionsTable,
 		SysMembershipRolesTable,
 		SysMenusTable,
+		CdnMonitorBandwidthTable,
+		CdnMonitorDNSFenceTable,
+		CdnMonitorGroupTable,
+		CdnMonitorInstallTokenTable,
+		CdnMonitorPointTable,
+		CdnMonitorPointGroupTable,
+		CdnMonitorPolicyTable,
+		CdnMonitorResultTable,
+		CdnMonitorRoundTable,
+		CdnMonitorSettingTable,
+		CdnMonitorSwitchLogTable,
+		CdnMonitorTargetTable,
 		CdnNodeTable,
 		CdnNodeAgentTable,
 		CdnNodeConfigVersionTable,
@@ -4721,6 +5072,42 @@ func init() {
 		Table:     "sys_menus",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
+	}
+	CdnMonitorBandwidthTable.Annotation = &entsql.Annotation{
+		Table: "cdn_monitor_bandwidth",
+	}
+	CdnMonitorDNSFenceTable.Annotation = &entsql.Annotation{
+		Table: "cdn_monitor_dns_fence",
+	}
+	CdnMonitorGroupTable.Annotation = &entsql.Annotation{
+		Table: "cdn_monitor_group",
+	}
+	CdnMonitorInstallTokenTable.Annotation = &entsql.Annotation{
+		Table: "cdn_monitor_install_token",
+	}
+	CdnMonitorPointTable.Annotation = &entsql.Annotation{
+		Table: "cdn_monitor_point",
+	}
+	CdnMonitorPointGroupTable.Annotation = &entsql.Annotation{
+		Table: "cdn_monitor_point_group",
+	}
+	CdnMonitorPolicyTable.Annotation = &entsql.Annotation{
+		Table: "cdn_monitor_policy",
+	}
+	CdnMonitorResultTable.Annotation = &entsql.Annotation{
+		Table: "cdn_monitor_result",
+	}
+	CdnMonitorRoundTable.Annotation = &entsql.Annotation{
+		Table: "cdn_monitor_round",
+	}
+	CdnMonitorSettingTable.Annotation = &entsql.Annotation{
+		Table: "cdn_monitor_setting",
+	}
+	CdnMonitorSwitchLogTable.Annotation = &entsql.Annotation{
+		Table: "cdn_monitor_switch_log",
+	}
+	CdnMonitorTargetTable.Annotation = &entsql.Annotation{
+		Table: "cdn_monitor_target",
 	}
 	CdnNodeTable.Annotation = &entsql.Annotation{
 		Table: "cdn_node",
