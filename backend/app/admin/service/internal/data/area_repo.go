@@ -20,7 +20,7 @@ type AreaRepo struct{ store *NodeRepo }
 
 func NewAreaRepo(store *NodeRepo) *AreaRepo { return &AreaRepo{store: store} }
 func areaDTO(a *ent.Area) *pb.Area {
-	return &pb.Area{Id: a.ID, Name: &a.Name, Enabled: &a.Enabled, L2ProbePort: &a.L2ProbePort, Sort: &a.Sort, Revision: a.Revision, CreatedAt: timestamppb.New(a.CreatedAt), UpdatedAt: timestamppb.New(a.UpdatedAt)}
+	return &pb.Area{Id: a.ID, Name: &a.Name, Enabled: &a.Enabled, L2ProbePort: &a.L2ProbePort, IsOverseas: &a.IsOverseas, Sort: &a.Sort, Revision: a.Revision, CreatedAt: timestamppb.New(a.CreatedAt), UpdatedAt: timestamppb.New(a.UpdatedAt)}
 }
 func (r *AreaRepo) Get(ctx context.Context, id uint64) (*pb.Area, error) {
 	if !biz.ValidNodeID(id) {
@@ -36,7 +36,7 @@ func (r *AreaRepo) Get(ctx context.Context, id uint64) (*pb.Area, error) {
 	return areaDTO(row), nil
 }
 func (r *AreaRepo) List(ctx context.Context, req *paging.PagingRequest) (*pb.ListAreasResponse, error) {
-	fields := []string{"id", "name", "enabled", "l2_probe_port", "sort", "created_at", "updated_at"}
+	fields := []string{"id", "name", "enabled", "l2_probe_port", "is_overseas", "sort", "created_at", "updated_at"}
 	checked, err := listquery.Prepare(req, listquery.Policy{FilterFields: fields, SortFields: fields, UnsignedFields: map[string]int{"id": 64, "l2_probe_port": 32, "sort": 32}}, listquery.Scope{Portal: "admin"})
 	if err != nil {
 		return nil, err
@@ -75,7 +75,7 @@ func (r *AreaRepo) Create(ctx context.Context, req *pb.CreateAreaRequest) (resul
 		return nil, err
 	}
 	err = r.store.transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
-		row, e := tx.Area.Create().SetName(d.GetName()).SetEnabled(d.GetEnabled()).SetL2ProbePort(d.GetL2ProbePort()).SetSort(d.GetSort()).Save(ctx)
+		row, e := tx.Area.Create().SetName(d.GetName()).SetEnabled(d.GetEnabled()).SetL2ProbePort(d.GetL2ProbePort()).SetIsOverseas(d.GetIsOverseas()).SetSort(d.GetSort()).Save(ctx)
 		if e == nil {
 			result = areaDTO(row)
 		}
@@ -87,7 +87,7 @@ func (r *AreaRepo) Update(ctx context.Context, req *pb.UpdateAreaRequest) (resul
 	if req == nil || req.Data == nil || !biz.ValidNodeID(req.Id) || req.Data.Id != 0 || req.Data.Revision != 0 || req.Data.CreatedAt != nil || req.Data.UpdatedAt != nil {
 		return nil, biz.NodeError("INVALID_REQUEST")
 	}
-	fields, err := biz.NodeUpdateFields(req.GetUpdateMask().GetPaths(), "name", "enabled", "l2_probe_port", "sort")
+	fields, err := biz.NodeUpdateFields(req.GetUpdateMask().GetPaths(), "name", "enabled", "l2_probe_port", "is_overseas", "sort")
 	if err != nil {
 		return nil, err
 	}
@@ -107,7 +107,7 @@ func (r *AreaRepo) Update(ctx context.Context, req *pb.UpdateAreaRequest) (resul
 		if e = biz.ValidateArea(d); e != nil {
 			return e
 		}
-		row, e = tx.Area.UpdateOne(row).SetName(d.GetName()).SetEnabled(d.GetEnabled()).SetL2ProbePort(d.GetL2ProbePort()).SetSort(d.GetSort()).AddRevision(1).Save(ctx)
+		row, e = tx.Area.UpdateOne(row).SetName(d.GetName()).SetEnabled(d.GetEnabled()).SetL2ProbePort(d.GetL2ProbePort()).SetIsOverseas(d.GetIsOverseas()).SetSort(d.GetSort()).AddRevision(1).Save(ctx)
 		if e != nil {
 			return e
 		}
@@ -116,6 +116,9 @@ func (r *AreaRepo) Update(ctx context.Context, req *pb.UpdateAreaRequest) (resul
 			return e
 		}
 		if e = RecordConfigChangeTx(ctx, tx, "area", row.ID, "AREA_UPDATED", ids, r.store.Now()); e != nil {
+			return e
+		}
+		if e = recordL2InventoryChangeTx(ctx, tx, "area", row.ID, "L2_AREA_UPDATED", r.store.Now()); e != nil {
 			return e
 		}
 		result = areaDTO(row)
@@ -131,6 +134,9 @@ func (r *AreaRepo) Delete(ctx context.Context, id uint64) error {
 		if _, e := tx.Area.Get(ctx, id); ent.IsNotFound(e) {
 			return biz.NodeError("NOT_FOUND")
 		} else if e != nil {
+			return e
+		}
+		if e := protectL2AreaDeletion(ctx, tx.Client(), id); e != nil {
 			return e
 		}
 		used, e := tx.Node.Query().Where(node.AreaIDEQ(id), node.DeletedAtIsNil()).Exist(ctx)

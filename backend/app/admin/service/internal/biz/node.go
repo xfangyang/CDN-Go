@@ -2,6 +2,7 @@ package biz
 
 import (
 	pb "cdn-go/api/gen/go/cdn/service/v1"
+	"cdn-go/pkg/l2policy"
 	"math"
 	"net/netip"
 	"strings"
@@ -44,6 +45,11 @@ func ValidateNode(d *pb.Node) error {
 
 	name := strings.TrimSpace(d.GetName())
 	d.Name = &name
+	labels, err := l2policy.NormalizeLabels(d.Labels)
+	if err != nil {
+		return NodeError("INVALID_LABELS")
+	}
+	d.Labels = labels
 	return nil
 }
 func CheckNodeEditableInput(d *pb.Node) error {

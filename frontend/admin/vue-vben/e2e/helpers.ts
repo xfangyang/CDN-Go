@@ -6,10 +6,11 @@ import { promisify } from 'node:util';
 
 import { expect } from '@playwright/test';
 
-interface Runtime {
+export interface Runtime {
   apiURL: string;
   binaryDirectory: string;
   captchaPrefix: string;
+  dnsRuntime?: string;
   licenseURL: string;
   masterActivationCode: string;
   masterCAFile: string;
@@ -21,6 +22,8 @@ interface Runtime {
   password: string;
   postgresContainer: string;
   redisContainer: string;
+  runId?: string;
+  scopedMonitorRuntime?: string;
   smtpFile: string;
   sseURL: string;
   userCaptchaPrefix: string;
@@ -29,13 +32,10 @@ interface Runtime {
 
 const execute = promisify(execFile);
 
-export async function readRuntime(): Promise<Runtime> {
-  const runtime = JSON.parse(
-    await readFile(
-      new URL('../.cache/m0-02/runtime.json', import.meta.url),
-      'utf8',
-    ),
-  ) as Runtime;
+export async function readRuntime(
+  path: string | URL = new URL('../.cache/m0-02/runtime.json', import.meta.url),
+): Promise<Runtime> {
+  const runtime = JSON.parse(await readFile(path, 'utf8')) as Runtime;
   for (const endpoint of [runtime.apiURL, runtime.sseURL, runtime.licenseURL]) {
     if (
       !['[::1]', '127.0.0.1', 'localhost'].includes(new URL(endpoint).hostname)

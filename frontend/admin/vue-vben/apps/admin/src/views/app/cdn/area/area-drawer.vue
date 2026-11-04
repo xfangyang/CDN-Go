@@ -33,6 +33,13 @@ const [Form, form] = useVbenForm({
       componentProps: { 'data-testid': 'area-enabled' },
     },
     {
+      fieldName: 'isOverseas',
+      component: 'Switch',
+      label: $t('l2.isOverseas'),
+      defaultValue: false,
+      componentProps: { 'data-testid': 'area-is-overseas' },
+    },
+    {
       fieldName: 'l2ProbePort',
       component: 'InputNumber',
       label: $t('nodes.probePort'),
@@ -76,10 +83,11 @@ async function load() {
         ? {
             name: original.value.name,
             enabled: original.value.enabled,
+            isOverseas: original.value.isOverseas ?? false,
             l2ProbePort: original.value.l2ProbePort,
             sort: original.value.sort,
           }
-        : { enabled: true, l2ProbePort: 80, sort: 0 },
+        : { enabled: true, isOverseas: false, l2ProbePort: 80, sort: 0 },
     );
     drawer.setState({ showConfirmButton: true });
   } catch (error_) {
@@ -98,7 +106,7 @@ async function save() {
     if (original.value?.id && original.value.revision) {
       const row = original.value;
       const changed = Object.fromEntries(
-        ['name', 'enabled', 'l2ProbePort', 'sort']
+        ['name', 'enabled', 'isOverseas', 'l2ProbePort', 'sort']
           .filter((key) => values[key] !== row[key as keyof CdnArea])
           .map((key) => [key, values[key]]),
       );

@@ -1,0 +1,48 @@
+syntax = "proto3";
+package cdn.admin.service.v1;
+
+import "cdn/service/v1/l2.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "pagination/v1/pagination.proto";
+
+service L2ConfigService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListL2ConfigsResponse) {
+    option (google.api.http) = {get: "/api/admin/v1/l2-configs"};
+  }
+  rpc Get(cdn.service.v1.GetL2ConfigRequest) returns (cdn.service.v1.L2Config) {
+    option (google.api.http) = {get: "/api/admin/v1/l2-configs/{id}"};
+  }
+  rpc Create(cdn.service.v1.CreateL2ConfigRequest) returns (cdn.service.v1.L2Config) {
+    option (google.api.http) = {post: "/api/admin/v1/l2-configs" body: "*"};
+  }
+  rpc Update(cdn.service.v1.UpdateL2ConfigRequest) returns (cdn.service.v1.L2Config) {
+    option (google.api.http) = {put: "/api/admin/v1/l2-configs/{id}" body: "*"};
+  }
+  rpc Delete(cdn.service.v1.DeleteL2ConfigRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {delete: "/api/admin/v1/l2-configs/{id}"};
+  }
+  rpc Configuration(cdn.service.v1.GetL2ConfigRequest) returns (cdn.service.v1.L2Configuration) {
+    option (google.api.http) = {get: "/api/admin/v1/l2-configs/{id}/configuration"};
+  }
+  rpc SaveMembers(cdn.service.v1.SaveL2MembersRequest) returns (cdn.service.v1.L2Configuration) {
+    option (google.api.http) = {put: "/api/admin/v1/l2-configs/{id}/members" body: "*"};
+  }
+}
+service L2ConditionService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListL2ConditionsResponse) {
+    option (google.api.http) = {get: "/api/admin/v1/l2-conditions"};
+  }
+  rpc Get(cdn.service.v1.GetL2ConditionRequest) returns (cdn.service.v1.L2Condition) {
+    option (google.api.http) = {get: "/api/admin/v1/l2-conditions/{id}"};
+  }
+  rpc Create(cdn.service.v1.CreateL2ConditionRequest) returns (cdn.service.v1.L2Condition) {
+    option (google.api.http) = {post: "/api/admin/v1/l2-conditions" body: "*"};
+  }
+  rpc Update(cdn.service.v1.UpdateL2ConditionRequest) returns (cdn.service.v1.L2Condition) {
+    option (google.api.http) = {put: "/api/admin/v1/l2-conditions/{id}" body: "*"};
+  }
+  rpc Delete(cdn.service.v1.DeleteL2ConditionRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {delete: "/api/admin/v1/l2-conditions/{id}"};
+  }
+}

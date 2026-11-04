@@ -34,6 +34,18 @@ func NewRouteRegistry(ssePath string) (*routepolicy.Registry, error) {
 
 func accountRoutePolicies() []routepolicy.Route {
 	return []routepolicy.Route{
+		{Method: "GET", Path: "/api/admin/v1/l2-configs", Operation: cdnAdminV1.OperationL2ConfigServiceList, Permission: "cdn:l2:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
+		{Method: "GET", Path: "/api/admin/v1/l2-configs/{id}", Operation: cdnAdminV1.OperationL2ConfigServiceGet, Permission: "cdn:l2:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
+		{Method: "GET", Path: "/api/admin/v1/l2-configs/{id}/configuration", Operation: cdnAdminV1.OperationL2ConfigServiceConfiguration, Permission: "cdn:l2:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
+		{Method: "POST", Path: "/api/admin/v1/l2-configs", Operation: cdnAdminV1.OperationL2ConfigServiceCreate, Permission: "cdn:l2:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseBusiness},
+		{Method: "PUT", Path: "/api/admin/v1/l2-configs/{id}", Operation: cdnAdminV1.OperationL2ConfigServiceUpdate, Permission: "cdn:l2:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseBusiness},
+		{Method: "DELETE", Path: "/api/admin/v1/l2-configs/{id}", Operation: cdnAdminV1.OperationL2ConfigServiceDelete, Permission: "cdn:l2:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseBusiness},
+		{Method: "PUT", Path: "/api/admin/v1/l2-configs/{id}/members", Operation: cdnAdminV1.OperationL2ConfigServiceSaveMembers, Permission: "cdn:l2:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseBusiness},
+		{Method: "GET", Path: "/api/admin/v1/l2-conditions", Operation: cdnAdminV1.OperationL2ConditionServiceList, Permission: "cdn:l2:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
+		{Method: "GET", Path: "/api/admin/v1/l2-conditions/{id}", Operation: cdnAdminV1.OperationL2ConditionServiceGet, Permission: "cdn:l2:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
+		{Method: "POST", Path: "/api/admin/v1/l2-conditions", Operation: cdnAdminV1.OperationL2ConditionServiceCreate, Permission: "cdn:l2:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseBusiness},
+		{Method: "PUT", Path: "/api/admin/v1/l2-conditions/{id}", Operation: cdnAdminV1.OperationL2ConditionServiceUpdate, Permission: "cdn:l2:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseBusiness},
+		{Method: "DELETE", Path: "/api/admin/v1/l2-conditions/{id}", Operation: cdnAdminV1.OperationL2ConditionServiceDelete, Permission: "cdn:l2:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseBusiness},
 		{Method: "GET", Path: "/api/admin/v1/monitor-points", Operation: cdnAdminV1.OperationMonitorPointServiceList, Permission: "cdn:monitor:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
 		{Method: "GET", Path: "/api/admin/v1/monitor-points/{id}", Operation: cdnAdminV1.OperationMonitorPointServiceGet, Permission: "cdn:monitor:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
 		{Method: "POST", Path: "/api/admin/v1/monitor-points", Operation: cdnAdminV1.OperationMonitorPointServiceCreate, Permission: "cdn:monitor:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseBusiness},

@@ -1,24 +1,24 @@
 import { readFile } from 'node:fs/promises';
-import process from 'node:process';
 
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 
-import { login } from './m2-helpers';
+import {
+  loginScopedMonitor as login,
+  readBrowserDependency,
+  scopedMonitorTest as test,
+} from './browser-dependencies';
 
 test.use({
-  baseURL: process.env.E2E_BASE_URL || 'https://localhost:7795/',
   screenshot: 'off',
   trace: 'off',
   video: 'off',
 });
 const endpoint = '/api/admin/v1/node-monitor';
 async function fixture() {
-  return JSON.parse(
-    await readFile(
-      new URL('../.cache/review/M3-11-final/monitor.json', import.meta.url),
-      'utf8',
-    ),
-  );
+  const runtime = await readBrowserDependency('scoped-monitor');
+  if (!runtime.monitorManifest)
+    throw new Error('Missing current monitor manifest');
+  return JSON.parse(await readFile(runtime.monitorManifest, 'utf8'));
 }
 function localTime(raw: string) {
   const d = new Date(raw);
@@ -27,7 +27,7 @@ function localTime(raw: string) {
 }
 test('M3-11 R-STAT-01/03/07/09 actual ES range, latest revisions and browser chart', async ({
   page,
-}) => {
+}, testInfo) => {
   const pageErrors: string[] = [];
   page.on('pageerror', (e) => pageErrors.push(e.name));
   const session = await login(page, 'admin', 'admin');
@@ -125,7 +125,7 @@ test('M3-11 R-STAT-01/03/07/09 actual ES range, latest revisions and browser cha
   expect(pageErrors).toEqual([]);
   await page
     .getByRole('dialog')
-    .screenshot({ path: '.cache/review/M3-11-final/monitor-chart.png' });
+    .screenshot({ path: testInfo.outputPath('monitor-chart.png') });
 });
 test('M3-11 loading, empty and timeout retry never become zero curves', async ({
   page,

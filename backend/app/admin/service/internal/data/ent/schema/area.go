@@ -21,6 +21,7 @@ func (Area) Fields() []ent.Field {
 		field.String("name").NotEmpty().MaxLen(100),
 		field.Bool("enabled").Default(true),
 		field.Uint32("l2_probe_port").Default(80),
+		field.Bool("is_overseas").Default(false),
 		field.Uint32("sort").Default(0),
 		field.Uint64("revision").Default(1),
 	}

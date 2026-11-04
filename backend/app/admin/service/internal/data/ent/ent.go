@@ -30,6 +30,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/internalmessage"
 	"cdn-go/app/admin/service/internal/data/ent/internalmessagecategory"
 	"cdn-go/app/admin/service/internal/data/ent/internalmessagerecipient"
+	"cdn-go/app/admin/service/internal/data/ent/l2condition"
+	"cdn-go/app/admin/service/internal/data/ent/l2config"
+	"cdn-go/app/admin/service/internal/data/ent/l2member"
 	"cdn-go/app/admin/service/internal/data/ent/language"
 	"cdn-go/app/admin/service/internal/data/ent/licenseevent"
 	"cdn-go/app/admin/service/internal/data/ent/licenseruntime"
@@ -198,6 +201,9 @@ func checkColumn(t, c string) error {
 			internalmessage.Table:          internalmessage.ValidColumn,
 			internalmessagecategory.Table:  internalmessagecategory.ValidColumn,
 			internalmessagerecipient.Table: internalmessagerecipient.ValidColumn,
+			l2condition.Table:              l2condition.ValidColumn,
+			l2config.Table:                 l2config.ValidColumn,
+			l2member.Table:                 l2member.ValidColumn,
 			language.Table:                 language.ValidColumn,
 			licenseevent.Table:             licenseevent.ValidColumn,
 			licenseruntime.Table:           licenseruntime.ValidColumn,

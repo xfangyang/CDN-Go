@@ -134,6 +134,10 @@ func (m *Area) validate(all bool) error {
 		// no validation rules for Sort
 	}
 
+	if m.IsOverseas != nil {
+		// no validation rules for IsOverseas
+	}
+
 	if len(errors) > 0 {
 		return AreaMultiError(errors)
 	}

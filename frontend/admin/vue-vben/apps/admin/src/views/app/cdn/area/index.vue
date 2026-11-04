@@ -49,6 +49,11 @@ const gridOptions: VxeGridProps<CdnArea> = {
       title: $t('nodes.enabled'),
       slots: { default: 'enabled' },
     },
+    {
+      field: 'isOverseas',
+      title: $t('l2.isOverseas'),
+      slots: { default: 'isOverseas' },
+    },
     { field: 'l2ProbePort', title: $t('nodes.probePort') },
     { field: 'sort', title: $t('nodes.sort') },
     {
@@ -121,6 +126,11 @@ async function deleteRow(row: CdnArea) {
       <template #enabled="{ row }">
         <a-tag>
           {{ row.enabled ? $t('nodes.yes') : $t('nodes.no') }}
+        </a-tag>
+      </template>
+      <template #isOverseas="{ row }">
+        <a-tag>
+          {{ row.isOverseas ? $t('nodes.yes') : $t('nodes.no') }}
         </a-tag>
       </template>
       <template #action="{ row }">

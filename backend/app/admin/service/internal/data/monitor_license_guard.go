@@ -31,7 +31,11 @@ func monitorMutationExempt(ctx context.Context, m ent.Mutation) bool {
 		if m.Op() != ent.OpCreate {
 			return false
 		}
-		if v, ok := m.Field("id"); !ok || v != uint64(1) {
+		identity, ok := m.(interface{ ID() (uint64, bool) })
+		if !ok {
+			return false
+		}
+		if id, set := identity.ID(); !set || id != 1 {
 			return false
 		}
 		return monitorMutationFields(m, []string{"id", "revision", "configuration_version", "created_at", "updated_at"}, false)

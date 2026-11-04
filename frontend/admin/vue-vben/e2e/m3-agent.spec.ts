@@ -158,7 +158,9 @@ test('M3-02 real registration and heartbeats drive the management online/offline
     expect(loaded.status()).toBe(200);
   };
   await refresh();
-  const online = page.getByTestId(`node-online-${nodeId}`);
+  const online = page
+    .locator(`.vxe-table--main-wrapper tr[rowid="${nodeId}"]`)
+    .getByTestId(`node-online-${nodeId}`);
   await expect(online).toHaveText('是');
   // Observe the actual 60-second rule through HTTP and the rendered page, without altering DB timestamps.
   await new Promise((resolve) => setTimeout(resolve, 61_000));

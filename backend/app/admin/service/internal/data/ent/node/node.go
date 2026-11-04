@@ -42,6 +42,8 @@ const (
 	FieldSort = "sort"
 	// FieldRemark holds the string denoting the remark field in the database.
 	FieldRemark = "remark"
+	// FieldLabels holds the string denoting the labels field in the database.
+	FieldLabels = "labels"
 	// FieldRevision holds the string denoting the revision field in the database.
 	FieldRevision = "revision"
 	// FieldLifecycleOperationID holds the string denoting the lifecycle_operation_id field in the database.
@@ -69,6 +71,7 @@ var Columns = []string{
 	FieldLogDir,
 	FieldSort,
 	FieldRemark,
+	FieldLabels,
 	FieldRevision,
 	FieldLifecycleOperationID,
 	FieldDeletedAt,
@@ -105,6 +108,8 @@ var (
 	DefaultSort uint32
 	// DefaultRemark holds the default value on creation for the "remark" field.
 	DefaultRemark string
+	// DefaultLabels holds the default value on creation for the "labels" field.
+	DefaultLabels []string
 	// DefaultRevision holds the default value on creation for the "revision" field.
 	DefaultRevision uint64
 	// DefaultLifecycleOperationID holds the default value on creation for the "lifecycle_operation_id" field.

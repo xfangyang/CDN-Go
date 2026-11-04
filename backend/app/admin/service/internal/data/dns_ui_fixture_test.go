@@ -23,13 +23,16 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-type m402LoopbackTransport struct{}
+type m402LoopbackTransport struct{ target *url.URL }
 
-func (m402LoopbackTransport) RoundTrip(r *http.Request) (*http.Response, error) {
+func (t m402LoopbackTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 	copy := r.Clone(r.Context())
 	u := *r.URL
-	u.Host = "127.0.0.1:7807"
-	u.Scheme = "http"
+	if t.target == nil {
+		u.Host, u.Scheme = "127.0.0.1:7807", "http"
+	} else {
+		u.Host, u.Scheme = t.target.Host, t.target.Scheme
+	}
 	copy.URL = &u
 	copy.Host = u.Host
 	return http.DefaultTransport.RoundTrip(copy)
@@ -42,17 +45,24 @@ func TestM402SeedBrowserDesired(t *testing.T) {
 	require.NotEmpty(t, file)
 	raw, e := os.ReadFile(file)
 	require.NoError(t, e)
-	var config struct {
-		DSN     string `json:"dsn"`
-		KeyFile string `json:"keyFile"`
-	}
+	var config m402BrowserDependencies
 	require.NoError(t, json.Unmarshal(raw, &config))
 	clear(raw)
 	u, e := url.Parse(config.DSN)
 	require.NoError(t, e)
 	require.Equal(t, "127.0.0.1", u.Hostname())
-	require.Equal(t, "/cdn_go_m402", u.Path)
-	require.Contains(t, filepath.ToSlash(config.KeyFile), "/.cache/review/M4-02-final/ui/")
+	if config.OwnerFile == "" {
+		require.Empty(t, config.StubURL, "legacy review keeps its fixed loopback protocol endpoint")
+		require.Equal(t, "/cdn_go_m402", u.Path)
+		require.Contains(t, filepath.ToSlash(config.KeyFile), "/.cache/review/M4-02-final/ui/")
+	} else {
+		require.NoError(t, validateM402DailyBrowserDependencies(config, inspectM402BrowserContainer))
+	}
+	var target *url.URL
+	if config.StubURL != "" {
+		target, e = url.Parse(config.StubURL)
+		require.NoError(t, e)
+	}
 	keys, e := crypto.LoadKeyringFile(config.KeyFile)
 	require.NoError(t, e)
 	db, e := sql.Open("pgx", config.DSN)
@@ -68,7 +78,7 @@ func TestM402SeedBrowserDesired(t *testing.T) {
 	r.BuildProvider = func(c dnsprovider.Config) (dnsprovider.Provider, error) {
 		require.Equal(t, "cloudflare", c.Provider)
 		require.Contains(t, c.Credentials["api_token"], "FAKE_M402_")
-		c.HTTPClient = &http.Client{Transport: m402LoopbackTransport{}}
+		c.HTTPClient = &http.Client{Transport: m402LoopbackTransport{target: target}}
 		return dnsprovider.New(c)
 	}
 	require.Zero(t, c.DNSRecordState.Query().CountX(ctx), "seed only a new candidate; successful data is reused read only")

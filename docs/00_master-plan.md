@@ -492,16 +492,16 @@ M2 计划 Q6（U-024，2026-10-18 项目所有者确认）：M2 不新增公告�
 
 ### 8.2 区域、节点与线路
 
-- `cdn_area`：`name`、`enabled`、`l2_probe_port`（默认 80）、`sort`。
-- `cdn_node`：`name`、`area_id`、`main_ip`、`type`（`L1`、`L2`）、`status`（`PENDING_INIT`、`ENABLED`、`DISABLED`、`DELETING`）、`bandwidth_limit_bps`（0 表示不限）、`monthly_traffic_limit_bytes`、`cache_dir`、`cache_max_size`、`log_dir`、`sort`、`remark`、`deleted_at`。主 IP 由 Agent 配置显式提供，注册时校验并保存，不由接口顺序、连接来源或转发头推断；采集的其他 IP 不自动成为附加 IP（U-040，见 §10.3）。删除完成后设置 `deleted_at`，不物理删除；删除进行中仍占授权名额，版本/任务/用量/审计历史保留（U-033）。
+- `cdn_area`：`name`、`enabled`、`l2_probe_port`（默认 80）、`is_overseas`（默认 false，表示未标记海外，由管理员显式维护）、`sort`。
+- `cdn_node`：`name`、`area_id`、`main_ip`、`type`（`L1`、`L2`）、`status`（`PENDING_INIT`、`ENABLED`、`DISABLED`、`DELETING`）、`bandwidth_limit_bps`（0 表示不限）、`monthly_traffic_limit_bytes`、`cache_dir`、`cache_max_size`、`log_dir`、`sort`、`remark`、`labels`（管理员维护的字符串集合，默认空，去首尾空白并去重，匹配区分大小写）、`deleted_at`。主 IP 由 Agent 配置显式提供，注册时校验并保存，不由接口顺序、连接来源或转发头推断；采集的其他 IP 不自动成为附加 IP（U-040，见 §10.3）。删除完成后设置 `deleted_at`，不物理删除；删除进行中仍占授权名额，版本/任务/用量/审计历史保留（U-033）。
 - `cdn_node_ip`：附加 IP。`node_id`、`ip`、`enabled`、`sort`、`remark`。同一节点内唯一，且不能等于主 IP。
 - `cdn_node_agent`：`node_id`、`installation_id`（唯一）、`registration_request_id`（唯一）、`credential_hash`、加密的节点 HMAC 验签密钥及吊销时间、`agent_version`、`openresty_version`、`capabilities`（字符串数组）、`supported_schema_versions`、采集 IP、最近已应用版本报告及指标、`os`、`arch`、`last_heartbeat_at`、`online`、`es_api_key_id`。验签密钥按 §6.3 加密并绑定节点/用途 AAD，纳入启动校验、两钥解密和轮换，不保存明文（U-030）；未知旧 schema 支持保持未报告，不凭空回填。在线状态按最后心跳的 60 秒边界计算，已应用报告不能替代配置发布状态。
 - `cdn_install_token`：`token_hash`、`area_id`、`expires_at`、`consumed_at`、`consumed_node_id`，并记录签发时绑定的发行版本、节点制品签名清单摘要及所需文件白名单。白名单由主控按 §14.5 的可信本地目录和组件映射生成，不接受签发请求自带清单、公钥或任意文件名（U-039）。主控仅保存令牌哈希；安装意图/令牌不预建计数节点、不占节点名额，注册事务才创建待初始化节点。原令牌仅在签发时的安装参数中展示，查询不回显；待注册 Agent 本地加密保存的例外见 §10.3（U-031/U-033/U-038）。
 - `cdn_line_group`：`name`、`area_id`、`resolve_label`（12 位小写字母数字，全局唯一，创建后不可改）、`l2_config_id`、`sort`、`remark`。
 - `cdn_line_member`：`line_group_id`、`node_id`、`node_ip_id`（为空表示主 IP）、`ip_snapshot`、`dns_line`（内部线路代码，第 12.3 节）、`role`（`PRIMARY`、`BACKUP`）、`backup_default`（布尔）、`weight`（1 到 100）、`enabled`。唯一键：`(line_group_id, dns_line, node_id, node_ip_id)`。
 - `cdn_l2_config`：`name`、`area_id`、`mode`（`CACHE_ONLY`、`GLOBAL`）、`load_method`（`ROUND_ROBIN`、`URL_HASH`）。
-- `cdn_l2_member`：`l2_config_id`、`node_id`（必须是 L2 类型）、`weight`、`condition_id`（可空）。
-- `cdn_l2_condition`：`name`、`builtin`（内置“海外节点”）、`expression_json`（按 L1 节点的区域或标签匹配）。
+- `cdn_l2_member`：`l2_config_id`、`node_id`（必须是 L2 类型）、`weight`（默认 1，范围 1～100）、`condition_id`（可空，空即无条件）。同一节点经多个条件匹配时去重，权重冲突拒绝。
+- `cdn_l2_condition`：`name`、`builtin`（内置“海外节点”，只读且不可删除）、`expression_json`（版本 1 的封闭 JSON DSL：L1 area_id 相等/集合包含、is_overseas 布尔相等、labels 包含任一/全部及 all/any 组合）。空条件和未知字段/操作拒绝，禁止任意 Lua，不从名称、地理库或采集 IP 推断条件。
 - `cdn_node_config_state`：`node_id`、`desired_version`、`applied_version`、`status`（`SYNCED`、`PENDING`、`APPLYING`、`FAILED`）、`last_error`、`updated_at`。
 - `cdn_node_config_version`：`node_id`、`version`（每节点递增）、`blob_sha256`、`schema_version`、`created_at`。每个节点保留最近 20 个版本作为常规历史窗口，另保留窗口外仍被当前期望、已应用及未完成应用/回退流程引用的版本，允许总数临时超过 20（U-041，2026-10-21 所有者确认方案 1）。引用解除后在后续清理中收敛；只删除窗口外且无受保护引用的版本，blob 仅在不再被任何保留版本引用时回收。正常构建不因保护旧版本而阻塞。
 - `cdn_config_blob`：`sha256`（主键）、`size`、`content`（gzip 后的 JSON）。相同内容只存一份。
@@ -684,6 +684,12 @@ Agent 在线升级版本准入（U-046，2026-10-22 项目所有者确认方案 
   - R-L2-02：响应头 `X-Cache-Status` 标明命中层级，例如 `HIT from L2:8, MISS from L1:7`；`Via` 记录经过的节点，例如 `L1:7, L2:8`。
   - R-L2-03：L1 连接 L2 使用该 L2 节点的主 IP。四层转发不支持 L2。
 
+U-065 已确认整套方案 1（2026-11-03）：
+
+- 条件只读取管理员显式维护的区域海外标记和节点标签，表达式遵守 §8.2 的版本化字段/操作白名单。先求所有匹配的有条件成员，有匹配时只使用这组；无匹配才使用无条件成员。之后过滤不可用节点并按权重选择；已选条件池全不可用直接回源，不跨池退无条件成员。同一节点去重、权重冲突拒绝，引用变更经事务/revision 校验且不自动删除关联配置。
+- URL_HASH 的身份由原请求协议、规范 Host、实际网站入口端口、原始 path+query 组成；不解码转义、不重排参数，不随缓存“忽略 URL 参数”改变。相同候选池/权重及 URL 在不同 L1/worker 上选择一致；具体算法为独立函数并有固定向量，候选变化后不承诺仍映射到旧节点。
+- CACHE_ONLY 复用请求缓存决策：GET/HEAD、命中首个正向缓存规则且未触发请求侧不缓存条件时，代理请求可选 L2；L1 本地 HIT 直接返回。响应后发现不可缓存不追溯改变已发生的选路。GLOBAL 对所有需要代理且已通过原有权限/安全判断的网站请求选择 L2。M4 只交付两层运行时必需的严格源站/缓存子契约和受控 fixture，M5/M6 接正式套餐/网站资源，生产无网站仍下发真实空集合，不把测试 TTL/缓存键变为隐式默认。
+
 ### 9.5 DNS 配置
 
 - **DNS 账号**：服务商、名称、凭据（只写）、TTL、启用；“测试连接”调用服务商只读接口验证凭据。
@@ -836,6 +842,7 @@ Agent 在线升级版本准入（U-046，2026-10-22 项目所有者确认方案 
    - 有效期：数字加单位（分钟、小时、天）。
    - 开关：忽略 URL 参数、强制缓存（忽略源站 Cache-Control 和 Expires）、分片回源（1 MB 分片）、忽略 Vary。
    - 不缓存条件：请求 URI、不带参数的 URI、IP、协议、请求参数、域名、自定义变量；匹配值支持正则。
+   - 与 L2 共用请求缓存资格及本地 HIT 决策，按已确认 U-065 / §9.4 执行；不得维护另一套仅靠 URL 命中且忽略不缓存条件的 L2 分支。
 5. **CC 防护**：见第 9.12 节。
 6. **WAF 防护**：见第 9.14 节。
 7. **高级设置**：
@@ -1393,6 +1400,10 @@ U-043 的最低三类字典及 HTTP/Stream 独立命名、容量、失败处理�
 
 L1 节点为开启 L2 的网站生成 upstream，成员为可用的 L2 节点（按权重和条件选择）。回源时带 `X-CDN-L1: <节点ID>` 头；L2 节点只接受来自本 CDN 节点 IP 的 L2 请求（按节点 IP 列表做白名单），否则返回 403。L2 按网站的源站配置回源。探测见 R-L2-01。
 
+内部 HTTP 契约（U-065，2026-11-03 所有者确认方案 1）：L1→L2 连接该 L2 的主 IP，使用原网站入口协议、端口及原 Host/SNI；区域 l2_probe_port 只用于 TCP 探测。最终源站的协议、端口、固定 Host 只由实际连接源站的一层应用；L2 不再转 L2。HTTPS 沿用受信 TLS 校验，不以关闭证书验证兜底。
+
+L2 根据真实 TCP 对端校验主控下发的启用 L1 节点显式主 IP/启用附加 IP，并核对 X-CDN-L1 的节点 ID 对应关系；采集 IP、XFF、访客头不能作为授权来源。L1 覆盖生成内部身份头，最终源站不接收该内部身份头。访客/源站伪造的 X-Cache-Status/Via 不作为 CDN 事实，响应按本次实际 L1/L2 及 HIT/MISS 重建层级；L1 本地 HIT 只记录本次 L1，不沿用缓存对象的旧 L2 路径。
+
 ### 10.12 监控点程序
 
 `cdn-monitor` 从旧项目 `cdn-ip-monitor` 拷贝改造：注册（安装令牌）、心跳、`GET /monitor/v1/targets`、`POST /monitor/v1/results`（批量）；认证方式与节点相同。
@@ -1823,7 +1834,7 @@ M0-11 分两步：M0-11A 只写脚本和准备文档；M0-11B 在项目所有者
 - [x] M4-03 线路分组、成员、DNS 线路、主备、备用默认解析、权重（R-LINE-01 到 R-LINE-06）。
 - [x] M4-04 记录核对、补齐、孤儿删除、DNS 错误页（R-DNS-02 到 R-DNS-04）。
 - [x] M4-05 监控点程序与协议；监控组、策略、目标、判定、DNS 动作、切换日志、通知（R-MON-01 到 R-MON-06）。
-- [ ] M4-06 L2 配置、成员、条件，L1 回源 L2 与探测（R-L2-01 到 R-L2-03）。
+- [x] M4-06 L2 配置、成员、条件，L1 回源 L2 与探测（R-L2-01 到 R-L2-03）。
 
 验收：用阿里云或 Cloudflare 的测试域名完成线路 A 记录的发布、摘除、恢复，每一步都有读回确认；监控点不足时不改 DNS。
 
@@ -1832,6 +1843,10 @@ M0-11 分两步：M0-11A 只写脚本和准备文档；M0-11B 在项目所有者
 2026-11-02 M4-04 交付：四类只读核对、完整对象/目标/代次摘要确认、缺失精确补齐、仅已归属对象漂移覆盖、逐孤儿精确删除与回读、错误页及可靠重试完成；外来同名对象只冲突，不接管。已知不确定删除的只读后继保留旧终态，实际写入前的零效果意图按自身任务/CAS 清理，不抹真实不确定效果；补齐同名外来混合、并发审批、取消/许可/租约及跨代竞态。八组真实 PG/升级回滚及同卷只读复用、独立 M4 候选、完整 biz 89.8%、前端 9/9、浏览器 6/6 与续期/停启只读复用、生成/Buf/迁移/静态/类型/门户和 Linux 构建通过，见[验证](validation/M4-04.md)、[命令](validation/M4-04-checks.txt)、[最终数据](validation/M4-04-dataset.md)、[浏览器](validation/M4-04-ui.md)。只保留最终通过 UI 和八组 PG 数据，服务/存储已停止；0019→0020 的正确唯一约束保持，Ent 模型已显式对齐，无 DROP 迁移。独立提交本项后按已授权批次继续 M4-05/06，遇新歧义仍记录并停止。真实 DNS 总体验收未执行，M3-10 暂缓及原未提交候选/历史通过组保持。
 
 2026-11-03 M4-05 交付：独立监控程序/身份与安装修复/普通卸载、监控组/策略/目标、持久轮次、精确纳秒 TX 收据、双暂停原因、总开关守卫、通知/outbox、ES 不可变投影和管理页完成。普通卸载保留数据、repair 原身份，本项无 monitor purge。完整 biz 86.5%、本项及直接调用旧例、十一组 PG/secret、四协议双 Linux 进程和身份重启通过；实际 DNS 主备效果以原身份受控签名结果/Agent TX 在本地原生协议夹具严格补验，不冒充新物理探测。105 条结果跨两 backing 全文只读一致，105 个监控与8个遥测投影任务成功；六个浏览器逻辑组分段通过，最终8图/只读检查点、原卷续期/停启复验通过。原5容器/服务停止、4卷和15库保留，UI_SUCCESS 仅在检查完成后生成；原85条事实、身份和成员摘要保持。生成/Buf/迁移/静态/类型/门户与 native/Linux 构建通过；仅 ES writer 相对 core v4 发生最终生产差异，测试引用环境、主备断言及精确 GET 白名单已纠正。见[验证](validation/M4-05.md)、[命令](validation/M4-05-checks.txt)、[数据](validation/M4-05-dataset.md)、[UI](validation/M4-05-ui.md)。未运行真实服务商、系统认证矩阵或全仓回归，原因和边界如实登记；M3-10 原候选及历史通过数据保持。
+
+2026-11-03 M4-06 前置状态：M4-05 已独立提交 `502b1a0`。按已确认批次继续只读核查时发现[U-065](UNKNOWN.md#u-065-m4-06-l2-条件缓存选路与内部-http-协议的边界)，条件/URL 身份/缓存资格及内部 hop 与头信任待确认；提案未作为总体产品规则生效。此为确认前历史停点。2026-11-03 所有者已整体采用 U-065 方案 1，现已先同步 §8.2/§9.4/§9.9/§10.11 与计划并继续 M4-06；完成前仍未勾选、不作完成提交。M4-05 通过数据保持停机、M3-10 双真 VM 继续暂缓。
+
+2026-11-04 M4-06 完成交付：U-065 已落实为严格共享配置、L2 控制面/管理页及 Agent/OpenResty 两层回源与探测。本项/直接链路、真实两层运行时和共享契约完整工程门禁各阶段通过；原 121 条浏览器用例按 14+106+1 分段通过，原通过组只读复验、八张最终截图及停机归属检查通过。所有者已明确授权恢复夹具误写的 Git 元数据，原分支/空索引/工作区状态及 5,384 个文件哈希核对一致；组合候选验证后合入，仅将 M4-06 独立候选内容纳入本次提交，保留 M3-10 未提交内容。本项已勾选，单独提交后停止等待审查；[验证记录](validation/M4-06.md)、[计划](plans/M4.md)、[最终数据](validation/M4-06-dataset.md)。真实 DNS/M4 总体验收未执行；M3-10 双真实 VM 继续暂缓、未勾选且不作完成提交。
 
 ### M5 套餐与财务
 
@@ -2053,3 +2068,4 @@ M4 执行计划于 2026-10-24 获项目所有者确认；M4-01 启动后的以�
 | U-062 | 确认覆盖仅限已有明确原生 ID 归属的托管对象漂移，绑定完整对象摘要/代次/目标并重查；外来同名对象只显示冲突，不认领或覆盖 | §9.5 |
 | U-063 | 主控持久轮次/有效结果门槛与版本结算，真实 TX 节点级独立带宽阈值，期望/应用分离、总开关/配置撤销受守卫收敛，不重放中间效果 | §6.5、§8.3、§9.6、§10.12 |
 | U-064 | 监控点普通卸载保留身份/配置/可信材料/pending 与清单，repair 复用原身份且不接受新令牌，本项不提供 purge；卸载不改变服务端或 DNS | §10.12、§15.3 |
+| U-065 | L2 显式条件与有条件池优先、原 URL 加权哈希、共享缓存资格、网站入口 hop/真实来源校验及当次层级头 | §8.2、§9.4、§9.9、§10.11、§16 M4 |

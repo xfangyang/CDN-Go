@@ -261,6 +261,7 @@ var (
 		{Name: "name", Type: field.TypeString, Size: 100},
 		{Name: "enabled", Type: field.TypeBool, Default: true},
 		{Name: "l2_probe_port", Type: field.TypeUint32, Default: 80},
+		{Name: "is_overseas", Type: field.TypeBool, Default: false},
 		{Name: "sort", Type: field.TypeUint32, Default: 0},
 		{Name: "revision", Type: field.TypeUint64, Default: 1},
 	}
@@ -1215,6 +1216,103 @@ var (
 				Name:    "uq_internal_msg_recipient_message_recipient",
 				Unique:  true,
 				Columns: []*schema.Column{InternalMessageRecipientsColumns[5], InternalMessageRecipientsColumns[6]},
+			},
+		},
+	}
+	// CdnL2ConditionColumns holds the columns for the "cdn_l2_condition" table.
+	CdnL2ConditionColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "name", Type: field.TypeString, Size: 128},
+		{Name: "builtin", Type: field.TypeBool, Default: false},
+		{Name: "builtin_key", Type: field.TypeString, Unique: true, Nullable: true},
+		{Name: "expression_json", Type: field.TypeString, Size: 2147483647},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+	}
+	// CdnL2ConditionTable holds the schema information for the "cdn_l2_condition" table.
+	CdnL2ConditionTable = &schema.Table{
+		Name:       "cdn_l2_condition",
+		Columns:    CdnL2ConditionColumns,
+		PrimaryKey: []*schema.Column{CdnL2ConditionColumns[0]},
+	}
+	// CdnL2ConfigColumns holds the columns for the "cdn_l2_config" table.
+	CdnL2ConfigColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "name", Type: field.TypeString, Size: 128},
+		{Name: "mode", Type: field.TypeEnum, Enums: []string{"CACHE_ONLY", "GLOBAL"}},
+		{Name: "load_method", Type: field.TypeEnum, Enums: []string{"ROUND_ROBIN", "URL_HASH"}},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+		{Name: "area_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+	}
+	// CdnL2ConfigTable holds the schema information for the "cdn_l2_config" table.
+	CdnL2ConfigTable = &schema.Table{
+		Name:       "cdn_l2_config",
+		Columns:    CdnL2ConfigColumns,
+		PrimaryKey: []*schema.Column{CdnL2ConfigColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cdn_l2_config_cdn_area_area",
+				Columns:    []*schema.Column{CdnL2ConfigColumns[7]},
+				RefColumns: []*schema.Column{CdnAreaColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "l2config_area_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnL2ConfigColumns[7]},
+			},
+		},
+	}
+	// CdnL2MemberColumns holds the columns for the "cdn_l2_member" table.
+	CdnL2MemberColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "weight", Type: field.TypeUint32, Default: 1},
+		{Name: "condition_id", Type: field.TypeUint64, Default: 0},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+		{Name: "l2_config_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "node_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+	}
+	// CdnL2MemberTable holds the schema information for the "cdn_l2_member" table.
+	CdnL2MemberTable = &schema.Table{
+		Name:       "cdn_l2_member",
+		Columns:    CdnL2MemberColumns,
+		PrimaryKey: []*schema.Column{CdnL2MemberColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cdn_l2_member_cdn_l2_config_config",
+				Columns:    []*schema.Column{CdnL2MemberColumns[6]},
+				RefColumns: []*schema.Column{CdnL2ConfigColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "cdn_l2_member_cdn_node_node",
+				Columns:    []*schema.Column{CdnL2MemberColumns[7]},
+				RefColumns: []*schema.Column{CdnNodeColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "l2member_l2_config_id_node_id_condition_id",
+				Unique:  true,
+				Columns: []*schema.Column{CdnL2MemberColumns[6], CdnL2MemberColumns[7], CdnL2MemberColumns[4]},
+			},
+			{
+				Name:    "l2member_node_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnL2MemberColumns[7]},
+			},
+			{
+				Name:    "l2member_condition_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnL2MemberColumns[4]},
 			},
 		},
 	}
@@ -2370,6 +2468,7 @@ var (
 		{Name: "log_dir", Type: field.TypeString, Nullable: true},
 		{Name: "sort", Type: field.TypeUint32, Default: 0},
 		{Name: "remark", Type: field.TypeString, Default: ""},
+		{Name: "labels", Type: field.TypeJSON, Default: "[]"},
 		{Name: "revision", Type: field.TypeUint64, Default: 1},
 		{Name: "lifecycle_operation_id", Type: field.TypeUint64, Default: 0},
 		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
@@ -2393,7 +2492,7 @@ var (
 			{
 				Name:    "node_status_deleted_at",
 				Unique:  false,
-				Columns: []*schema.Column{CdnNodeColumns[7], CdnNodeColumns[17]},
+				Columns: []*schema.Column{CdnNodeColumns[7], CdnNodeColumns[18]},
 			},
 		},
 	}
@@ -4792,6 +4891,9 @@ var (
 		InternalMessagesTable,
 		InternalMessageCategoriesTable,
 		InternalMessageRecipientsTable,
+		CdnL2ConditionTable,
+		CdnL2ConfigTable,
+		CdnL2MemberTable,
 		SysLanguagesTable,
 		CdnLicenseEventTable,
 		CdnLicenseRuntimeTable,
@@ -5005,6 +5107,28 @@ func init() {
 		Table:     "internal_message_recipients",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
+	}
+	CdnL2ConditionTable.Annotation = &entsql.Annotation{
+		Table: "cdn_l2_condition",
+	}
+	CdnL2ConditionTable.Annotation.Checks = map[string]string{
+		"cdn_l2_condition_revision_positive": "revision > 0",
+	}
+	CdnL2ConfigTable.ForeignKeys[0].RefTable = CdnAreaTable
+	CdnL2ConfigTable.Annotation = &entsql.Annotation{
+		Table: "cdn_l2_config",
+	}
+	CdnL2ConfigTable.Annotation.Checks = map[string]string{
+		"cdn_l2_config_revision_positive": "revision > 0",
+	}
+	CdnL2MemberTable.ForeignKeys[0].RefTable = CdnL2ConfigTable
+	CdnL2MemberTable.ForeignKeys[1].RefTable = CdnNodeTable
+	CdnL2MemberTable.Annotation = &entsql.Annotation{
+		Table: "cdn_l2_member",
+	}
+	CdnL2MemberTable.Annotation.Checks = map[string]string{
+		"cdn_l2_member_revision_positive": "revision > 0",
+		"cdn_l2_member_weight_range":      "weight >= 1 AND weight <= 100",
 	}
 	SysLanguagesTable.Annotation = &entsql.Annotation{
 		Table:     "sys_languages",

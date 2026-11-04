@@ -1,0 +1,111 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+
+service L2ConfigService {
+  rpc List(pagination.PagingRequest) returns (ListL2ConfigsResponse) {}
+  rpc Get(GetL2ConfigRequest) returns (L2Config) {}
+  rpc Create(CreateL2ConfigRequest) returns (L2Config) {}
+  rpc Update(UpdateL2ConfigRequest) returns (L2Config) {}
+  rpc Delete(DeleteL2ConfigRequest) returns (google.protobuf.Empty) {}
+  rpc Configuration(GetL2ConfigRequest) returns (L2Configuration) {}
+  rpc SaveMembers(SaveL2MembersRequest) returns (L2Configuration) {}
+}
+service L2ConditionService {
+  rpc List(pagination.PagingRequest) returns (ListL2ConditionsResponse) {}
+  rpc Get(GetL2ConditionRequest) returns (L2Condition) {}
+  rpc Create(CreateL2ConditionRequest) returns (L2Condition) {}
+  rpc Update(UpdateL2ConditionRequest) returns (L2Condition) {}
+  rpc Delete(DeleteL2ConditionRequest) returns (google.protobuf.Empty) {}
+}
+
+enum L2Mode {
+  L2_MODE_UNSPECIFIED = 0;
+  L2_MODE_CACHE_ONLY = 1;
+  L2_MODE_GLOBAL = 2;
+}
+enum L2LoadMethod {
+  L2_LOAD_METHOD_UNSPECIFIED = 0;
+  L2_LOAD_METHOD_ROUND_ROBIN = 1;
+  L2_LOAD_METHOD_URL_HASH = 2;
+}
+message L2Config {
+  uint64 id = 1;
+  optional string name = 2;
+  optional uint64 area_id = 3 [json_name = "areaId"];
+  optional L2Mode mode = 4;
+  optional L2LoadMethod load_method = 5 [json_name = "loadMethod"];
+  uint64 revision = 6;
+  uint64 member_count = 7 [json_name = "memberCount"];
+  uint64 line_group_count = 8 [json_name = "lineGroupCount"];
+  google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
+  google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+message ListL2ConfigsResponse { repeated L2Config items = 1; uint64 total = 2; }
+message GetL2ConfigRequest { uint64 id = 1; }
+message CreateL2ConfigRequest { L2Config data = 1; }
+message UpdateL2ConfigRequest {
+  uint64 id = 1;
+  L2Config data = 2;
+  google.protobuf.FieldMask update_mask = 3 [json_name = "updateMask"];
+  uint64 revision = 4;
+}
+message DeleteL2ConfigRequest { uint64 id = 1; uint64 revision = 2; }
+
+// No condition ID denotes the unconditional pool. / U-065：0 表示无条件。
+message L2MemberInput {
+  uint64 node_id = 1 [json_name = "nodeId"];
+  optional uint32 weight = 2;
+  uint64 condition_id = 3 [json_name = "conditionId"];
+}
+message L2Member {
+  uint64 id = 1;
+  L2MemberInput configuration = 2;
+  string main_ip = 3 [json_name = "mainIp"];
+  string node_name = 4 [json_name = "nodeName"];
+  bool available = 5;
+  uint64 revision = 6;
+}
+message L2Candidate {
+  uint64 node_id = 1 [json_name = "nodeId"];
+  string main_ip = 2 [json_name = "mainIp"];
+  string node_name = 3 [json_name = "nodeName"];
+  uint64 area_id = 4 [json_name = "areaId"];
+  bool available = 5;
+}
+message L2Configuration {
+  L2Config config = 1;
+  repeated L2Member members = 2;
+  repeated L2Candidate candidates = 3;
+  repeated L2Condition conditions = 4;
+}
+message SaveL2MembersRequest {
+  uint64 id = 1;
+  uint64 revision = 2;
+  repeated L2MemberInput members = 3;
+}
+message L2Condition {
+  uint64 id = 1;
+  optional string name = 2;
+  bool builtin = 3;
+  // Strict, versioned JSON; arbitrary Lua and unknown fields are rejected.
+  optional string expression_json = 4 [json_name = "expressionJson"];
+  uint64 revision = 5;
+  uint64 member_count = 6 [json_name = "memberCount"];
+  google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
+  google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+message ListL2ConditionsResponse { repeated L2Condition items = 1; uint64 total = 2; }
+message GetL2ConditionRequest { uint64 id = 1; }
+message CreateL2ConditionRequest { L2Condition data = 1; }
+message UpdateL2ConditionRequest {
+  uint64 id = 1;
+  L2Condition data = 2;
+  google.protobuf.FieldMask update_mask = 3 [json_name = "updateMask"];
+  uint64 revision = 4;
+}
+message DeleteL2ConditionRequest { uint64 id = 1; uint64 revision = 2; }

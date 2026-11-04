@@ -38,6 +38,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/internalmessage"
 	"cdn-go/app/admin/service/internal/data/ent/internalmessagecategory"
 	"cdn-go/app/admin/service/internal/data/ent/internalmessagerecipient"
+	"cdn-go/app/admin/service/internal/data/ent/l2condition"
+	"cdn-go/app/admin/service/internal/data/ent/l2config"
+	"cdn-go/app/admin/service/internal/data/ent/l2member"
 	"cdn-go/app/admin/service/internal/data/ent/language"
 	"cdn-go/app/admin/service/internal/data/ent/licenseevent"
 	"cdn-go/app/admin/service/internal/data/ent/licenseruntime"
@@ -178,6 +181,12 @@ type Client struct {
 	InternalMessageCategory *InternalMessageCategoryClient
 	// InternalMessageRecipient is the client for interacting with the InternalMessageRecipient builders.
 	InternalMessageRecipient *InternalMessageRecipientClient
+	// L2Condition is the client for interacting with the L2Condition builders.
+	L2Condition *L2ConditionClient
+	// L2Config is the client for interacting with the L2Config builders.
+	L2Config *L2ConfigClient
+	// L2Member is the client for interacting with the L2Member builders.
+	L2Member *L2MemberClient
 	// Language is the client for interacting with the Language builders.
 	Language *LanguageClient
 	// LicenseEvent is the client for interacting with the LicenseEvent builders.
@@ -360,6 +369,9 @@ func (c *Client) init() {
 	c.InternalMessage = NewInternalMessageClient(c.config)
 	c.InternalMessageCategory = NewInternalMessageCategoryClient(c.config)
 	c.InternalMessageRecipient = NewInternalMessageRecipientClient(c.config)
+	c.L2Condition = NewL2ConditionClient(c.config)
+	c.L2Config = NewL2ConfigClient(c.config)
+	c.L2Member = NewL2MemberClient(c.config)
 	c.Language = NewLanguageClient(c.config)
 	c.LicenseEvent = NewLicenseEventClient(c.config)
 	c.LicenseRuntime = NewLicenseRuntimeClient(c.config)
@@ -551,6 +563,9 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		InternalMessage:          NewInternalMessageClient(cfg),
 		InternalMessageCategory:  NewInternalMessageCategoryClient(cfg),
 		InternalMessageRecipient: NewInternalMessageRecipientClient(cfg),
+		L2Condition:              NewL2ConditionClient(cfg),
+		L2Config:                 NewL2ConfigClient(cfg),
+		L2Member:                 NewL2MemberClient(cfg),
 		Language:                 NewLanguageClient(cfg),
 		LicenseEvent:             NewLicenseEventClient(cfg),
 		LicenseRuntime:           NewLicenseRuntimeClient(cfg),
@@ -669,6 +684,9 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		InternalMessage:          NewInternalMessageClient(cfg),
 		InternalMessageCategory:  NewInternalMessageCategoryClient(cfg),
 		InternalMessageRecipient: NewInternalMessageRecipientClient(cfg),
+		L2Condition:              NewL2ConditionClient(cfg),
+		L2Config:                 NewL2ConfigClient(cfg),
+		L2Member:                 NewL2MemberClient(cfg),
 		Language:                 NewLanguageClient(cfg),
 		LicenseEvent:             NewLicenseEventClient(cfg),
 		LicenseRuntime:           NewLicenseRuntimeClient(cfg),
@@ -776,23 +794,23 @@ func (c *Client) Use(hooks ...Hook) {
 		c.DNSRecordTask, c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n,
 		c.DictType, c.EmailVerification, c.File, c.IdempotencyRecord, c.InstallToken,
 		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
-		c.Language, c.LicenseEvent, c.LicenseRuntime, c.LineGroup, c.LineMember,
-		c.LoginAuditLog, c.LoginPolicy, c.Membership, c.MembershipOrgUnit,
-		c.MembershipPosition, c.MembershipRole, c.Menu, c.MonitorBandwidthState,
-		c.MonitorDNSFence, c.MonitorGroup, c.MonitorInstallToken, c.MonitorPoint,
-		c.MonitorPointGroup, c.MonitorPolicy, c.MonitorResult, c.MonitorRound,
-		c.MonitorSetting, c.MonitorSwitchLog, c.MonitorTarget, c.Node, c.NodeAgent,
-		c.NodeConfigVersion, c.NodeESKey, c.NodeIP, c.NodeLifecycleOperation,
-		c.NodeTask, c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
-		c.NotificationSubscription, c.NotificationTask, c.OperationAuditLog, c.OrgUnit,
-		c.Outbox, c.Permission, c.PermissionApi, c.PermissionAuditLog,
-		c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule,
-		c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.ResourceLimit, c.Role,
-		c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit, c.RolePermission,
-		c.RootDomain, c.ScopedSetting, c.SecretRotation, c.SysConfig, c.SystemTask,
-		c.TelemetryDocument, c.Tenant, c.UpgradeBatch, c.UpgradeTarget, c.User,
-		c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition,
-		c.UserRole,
+		c.L2Condition, c.L2Config, c.L2Member, c.Language, c.LicenseEvent,
+		c.LicenseRuntime, c.LineGroup, c.LineMember, c.LoginAuditLog, c.LoginPolicy,
+		c.Membership, c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole,
+		c.Menu, c.MonitorBandwidthState, c.MonitorDNSFence, c.MonitorGroup,
+		c.MonitorInstallToken, c.MonitorPoint, c.MonitorPointGroup, c.MonitorPolicy,
+		c.MonitorResult, c.MonitorRound, c.MonitorSetting, c.MonitorSwitchLog,
+		c.MonitorTarget, c.Node, c.NodeAgent, c.NodeConfigVersion, c.NodeESKey,
+		c.NodeIP, c.NodeLifecycleOperation, c.NodeTask, c.NotificationChannel,
+		c.NotificationDelivery, c.NotificationRule, c.NotificationSubscription,
+		c.NotificationTask, c.OperationAuditLog, c.OrgUnit, c.Outbox, c.Permission,
+		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
+		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
+		c.Position, c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata,
+		c.RoleOrgUnit, c.RolePermission, c.RootDomain, c.ScopedSetting,
+		c.SecretRotation, c.SysConfig, c.SystemTask, c.TelemetryDocument, c.Tenant,
+		c.UpgradeBatch, c.UpgradeTarget, c.User, c.UserCredential, c.UserGroup,
+		c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
 	} {
 		n.Use(hooks...)
 	}
@@ -808,23 +826,23 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.DNSRecordTask, c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n,
 		c.DictType, c.EmailVerification, c.File, c.IdempotencyRecord, c.InstallToken,
 		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
-		c.Language, c.LicenseEvent, c.LicenseRuntime, c.LineGroup, c.LineMember,
-		c.LoginAuditLog, c.LoginPolicy, c.Membership, c.MembershipOrgUnit,
-		c.MembershipPosition, c.MembershipRole, c.Menu, c.MonitorBandwidthState,
-		c.MonitorDNSFence, c.MonitorGroup, c.MonitorInstallToken, c.MonitorPoint,
-		c.MonitorPointGroup, c.MonitorPolicy, c.MonitorResult, c.MonitorRound,
-		c.MonitorSetting, c.MonitorSwitchLog, c.MonitorTarget, c.Node, c.NodeAgent,
-		c.NodeConfigVersion, c.NodeESKey, c.NodeIP, c.NodeLifecycleOperation,
-		c.NodeTask, c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
-		c.NotificationSubscription, c.NotificationTask, c.OperationAuditLog, c.OrgUnit,
-		c.Outbox, c.Permission, c.PermissionApi, c.PermissionAuditLog,
-		c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule,
-		c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.ResourceLimit, c.Role,
-		c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit, c.RolePermission,
-		c.RootDomain, c.ScopedSetting, c.SecretRotation, c.SysConfig, c.SystemTask,
-		c.TelemetryDocument, c.Tenant, c.UpgradeBatch, c.UpgradeTarget, c.User,
-		c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition,
-		c.UserRole,
+		c.L2Condition, c.L2Config, c.L2Member, c.Language, c.LicenseEvent,
+		c.LicenseRuntime, c.LineGroup, c.LineMember, c.LoginAuditLog, c.LoginPolicy,
+		c.Membership, c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole,
+		c.Menu, c.MonitorBandwidthState, c.MonitorDNSFence, c.MonitorGroup,
+		c.MonitorInstallToken, c.MonitorPoint, c.MonitorPointGroup, c.MonitorPolicy,
+		c.MonitorResult, c.MonitorRound, c.MonitorSetting, c.MonitorSwitchLog,
+		c.MonitorTarget, c.Node, c.NodeAgent, c.NodeConfigVersion, c.NodeESKey,
+		c.NodeIP, c.NodeLifecycleOperation, c.NodeTask, c.NotificationChannel,
+		c.NotificationDelivery, c.NotificationRule, c.NotificationSubscription,
+		c.NotificationTask, c.OperationAuditLog, c.OrgUnit, c.Outbox, c.Permission,
+		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
+		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
+		c.Position, c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata,
+		c.RoleOrgUnit, c.RolePermission, c.RootDomain, c.ScopedSetting,
+		c.SecretRotation, c.SysConfig, c.SystemTask, c.TelemetryDocument, c.Tenant,
+		c.UpgradeBatch, c.UpgradeTarget, c.User, c.UserCredential, c.UserGroup,
+		c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -887,6 +905,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.InternalMessageCategory.mutate(ctx, m)
 	case *InternalMessageRecipientMutation:
 		return c.InternalMessageRecipient.mutate(ctx, m)
+	case *L2ConditionMutation:
+		return c.L2Condition.mutate(ctx, m)
+	case *L2ConfigMutation:
+		return c.L2Config.mutate(ctx, m)
+	case *L2MemberMutation:
+		return c.L2Member.mutate(ctx, m)
 	case *LanguageMutation:
 		return c.Language.mutate(ctx, m)
 	case *LicenseEventMutation:
@@ -4746,6 +4770,453 @@ func (c *InternalMessageRecipientClient) mutate(ctx context.Context, m *Internal
 		return (&InternalMessageRecipientDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown InternalMessageRecipient mutation op: %q", m.Op())
+	}
+}
+
+// L2ConditionClient is a client for the L2Condition schema.
+type L2ConditionClient struct {
+	config
+}
+
+// NewL2ConditionClient returns a client for the L2Condition from the given config.
+func NewL2ConditionClient(c config) *L2ConditionClient {
+	return &L2ConditionClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `l2condition.Hooks(f(g(h())))`.
+func (c *L2ConditionClient) Use(hooks ...Hook) {
+	c.hooks.L2Condition = append(c.hooks.L2Condition, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `l2condition.Intercept(f(g(h())))`.
+func (c *L2ConditionClient) Intercept(interceptors ...Interceptor) {
+	c.inters.L2Condition = append(c.inters.L2Condition, interceptors...)
+}
+
+// Create returns a builder for creating a L2Condition entity.
+func (c *L2ConditionClient) Create() *L2ConditionCreate {
+	mutation := newL2ConditionMutation(c.config, OpCreate)
+	return &L2ConditionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of L2Condition entities.
+func (c *L2ConditionClient) CreateBulk(builders ...*L2ConditionCreate) *L2ConditionCreateBulk {
+	return &L2ConditionCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *L2ConditionClient) MapCreateBulk(slice any, setFunc func(*L2ConditionCreate, int)) *L2ConditionCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &L2ConditionCreateBulk{err: fmt.Errorf("calling to L2ConditionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*L2ConditionCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &L2ConditionCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for L2Condition.
+func (c *L2ConditionClient) Update() *L2ConditionUpdate {
+	mutation := newL2ConditionMutation(c.config, OpUpdate)
+	return &L2ConditionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *L2ConditionClient) UpdateOne(_m *L2Condition) *L2ConditionUpdateOne {
+	mutation := newL2ConditionMutation(c.config, OpUpdateOne, withL2Condition(_m))
+	return &L2ConditionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *L2ConditionClient) UpdateOneID(id uint64) *L2ConditionUpdateOne {
+	mutation := newL2ConditionMutation(c.config, OpUpdateOne, withL2ConditionID(id))
+	return &L2ConditionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for L2Condition.
+func (c *L2ConditionClient) Delete() *L2ConditionDelete {
+	mutation := newL2ConditionMutation(c.config, OpDelete)
+	return &L2ConditionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *L2ConditionClient) DeleteOne(_m *L2Condition) *L2ConditionDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *L2ConditionClient) DeleteOneID(id uint64) *L2ConditionDeleteOne {
+	builder := c.Delete().Where(l2condition.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &L2ConditionDeleteOne{builder}
+}
+
+// Query returns a query builder for L2Condition.
+func (c *L2ConditionClient) Query() *L2ConditionQuery {
+	return &L2ConditionQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeL2Condition},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a L2Condition entity by its id.
+func (c *L2ConditionClient) Get(ctx context.Context, id uint64) (*L2Condition, error) {
+	return c.Query().Where(l2condition.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *L2ConditionClient) GetX(ctx context.Context, id uint64) *L2Condition {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *L2ConditionClient) Hooks() []Hook {
+	return c.hooks.L2Condition
+}
+
+// Interceptors returns the client interceptors.
+func (c *L2ConditionClient) Interceptors() []Interceptor {
+	return c.inters.L2Condition
+}
+
+func (c *L2ConditionClient) mutate(ctx context.Context, m *L2ConditionMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&L2ConditionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&L2ConditionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&L2ConditionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&L2ConditionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown L2Condition mutation op: %q", m.Op())
+	}
+}
+
+// L2ConfigClient is a client for the L2Config schema.
+type L2ConfigClient struct {
+	config
+}
+
+// NewL2ConfigClient returns a client for the L2Config from the given config.
+func NewL2ConfigClient(c config) *L2ConfigClient {
+	return &L2ConfigClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `l2config.Hooks(f(g(h())))`.
+func (c *L2ConfigClient) Use(hooks ...Hook) {
+	c.hooks.L2Config = append(c.hooks.L2Config, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `l2config.Intercept(f(g(h())))`.
+func (c *L2ConfigClient) Intercept(interceptors ...Interceptor) {
+	c.inters.L2Config = append(c.inters.L2Config, interceptors...)
+}
+
+// Create returns a builder for creating a L2Config entity.
+func (c *L2ConfigClient) Create() *L2ConfigCreate {
+	mutation := newL2ConfigMutation(c.config, OpCreate)
+	return &L2ConfigCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of L2Config entities.
+func (c *L2ConfigClient) CreateBulk(builders ...*L2ConfigCreate) *L2ConfigCreateBulk {
+	return &L2ConfigCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *L2ConfigClient) MapCreateBulk(slice any, setFunc func(*L2ConfigCreate, int)) *L2ConfigCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &L2ConfigCreateBulk{err: fmt.Errorf("calling to L2ConfigClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*L2ConfigCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &L2ConfigCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for L2Config.
+func (c *L2ConfigClient) Update() *L2ConfigUpdate {
+	mutation := newL2ConfigMutation(c.config, OpUpdate)
+	return &L2ConfigUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *L2ConfigClient) UpdateOne(_m *L2Config) *L2ConfigUpdateOne {
+	mutation := newL2ConfigMutation(c.config, OpUpdateOne, withL2Config(_m))
+	return &L2ConfigUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *L2ConfigClient) UpdateOneID(id uint64) *L2ConfigUpdateOne {
+	mutation := newL2ConfigMutation(c.config, OpUpdateOne, withL2ConfigID(id))
+	return &L2ConfigUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for L2Config.
+func (c *L2ConfigClient) Delete() *L2ConfigDelete {
+	mutation := newL2ConfigMutation(c.config, OpDelete)
+	return &L2ConfigDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *L2ConfigClient) DeleteOne(_m *L2Config) *L2ConfigDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *L2ConfigClient) DeleteOneID(id uint64) *L2ConfigDeleteOne {
+	builder := c.Delete().Where(l2config.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &L2ConfigDeleteOne{builder}
+}
+
+// Query returns a query builder for L2Config.
+func (c *L2ConfigClient) Query() *L2ConfigQuery {
+	return &L2ConfigQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeL2Config},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a L2Config entity by its id.
+func (c *L2ConfigClient) Get(ctx context.Context, id uint64) (*L2Config, error) {
+	return c.Query().Where(l2config.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *L2ConfigClient) GetX(ctx context.Context, id uint64) *L2Config {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryArea queries the area edge of a L2Config.
+func (c *L2ConfigClient) QueryArea(_m *L2Config) *AreaQuery {
+	query := (&AreaClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(l2config.Table, l2config.FieldID, id),
+			sqlgraph.To(area.Table, area.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, l2config.AreaTable, l2config.AreaColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *L2ConfigClient) Hooks() []Hook {
+	return c.hooks.L2Config
+}
+
+// Interceptors returns the client interceptors.
+func (c *L2ConfigClient) Interceptors() []Interceptor {
+	return c.inters.L2Config
+}
+
+func (c *L2ConfigClient) mutate(ctx context.Context, m *L2ConfigMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&L2ConfigCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&L2ConfigUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&L2ConfigUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&L2ConfigDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown L2Config mutation op: %q", m.Op())
+	}
+}
+
+// L2MemberClient is a client for the L2Member schema.
+type L2MemberClient struct {
+	config
+}
+
+// NewL2MemberClient returns a client for the L2Member from the given config.
+func NewL2MemberClient(c config) *L2MemberClient {
+	return &L2MemberClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `l2member.Hooks(f(g(h())))`.
+func (c *L2MemberClient) Use(hooks ...Hook) {
+	c.hooks.L2Member = append(c.hooks.L2Member, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `l2member.Intercept(f(g(h())))`.
+func (c *L2MemberClient) Intercept(interceptors ...Interceptor) {
+	c.inters.L2Member = append(c.inters.L2Member, interceptors...)
+}
+
+// Create returns a builder for creating a L2Member entity.
+func (c *L2MemberClient) Create() *L2MemberCreate {
+	mutation := newL2MemberMutation(c.config, OpCreate)
+	return &L2MemberCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of L2Member entities.
+func (c *L2MemberClient) CreateBulk(builders ...*L2MemberCreate) *L2MemberCreateBulk {
+	return &L2MemberCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *L2MemberClient) MapCreateBulk(slice any, setFunc func(*L2MemberCreate, int)) *L2MemberCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &L2MemberCreateBulk{err: fmt.Errorf("calling to L2MemberClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*L2MemberCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &L2MemberCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for L2Member.
+func (c *L2MemberClient) Update() *L2MemberUpdate {
+	mutation := newL2MemberMutation(c.config, OpUpdate)
+	return &L2MemberUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *L2MemberClient) UpdateOne(_m *L2Member) *L2MemberUpdateOne {
+	mutation := newL2MemberMutation(c.config, OpUpdateOne, withL2Member(_m))
+	return &L2MemberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *L2MemberClient) UpdateOneID(id uint64) *L2MemberUpdateOne {
+	mutation := newL2MemberMutation(c.config, OpUpdateOne, withL2MemberID(id))
+	return &L2MemberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for L2Member.
+func (c *L2MemberClient) Delete() *L2MemberDelete {
+	mutation := newL2MemberMutation(c.config, OpDelete)
+	return &L2MemberDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *L2MemberClient) DeleteOne(_m *L2Member) *L2MemberDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *L2MemberClient) DeleteOneID(id uint64) *L2MemberDeleteOne {
+	builder := c.Delete().Where(l2member.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &L2MemberDeleteOne{builder}
+}
+
+// Query returns a query builder for L2Member.
+func (c *L2MemberClient) Query() *L2MemberQuery {
+	return &L2MemberQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeL2Member},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a L2Member entity by its id.
+func (c *L2MemberClient) Get(ctx context.Context, id uint64) (*L2Member, error) {
+	return c.Query().Where(l2member.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *L2MemberClient) GetX(ctx context.Context, id uint64) *L2Member {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryConfig queries the config edge of a L2Member.
+func (c *L2MemberClient) QueryConfig(_m *L2Member) *L2ConfigQuery {
+	query := (&L2ConfigClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(l2member.Table, l2member.FieldID, id),
+			sqlgraph.To(l2config.Table, l2config.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, l2member.ConfigTable, l2member.ConfigColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryNode queries the node edge of a L2Member.
+func (c *L2MemberClient) QueryNode(_m *L2Member) *NodeQuery {
+	query := (&NodeClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(l2member.Table, l2member.FieldID, id),
+			sqlgraph.To(node.Table, node.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, l2member.NodeTable, l2member.NodeColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *L2MemberClient) Hooks() []Hook {
+	return c.hooks.L2Member
+}
+
+// Interceptors returns the client interceptors.
+func (c *L2MemberClient) Interceptors() []Interceptor {
+	return c.inters.L2Member
+}
+
+func (c *L2MemberClient) mutate(ctx context.Context, m *L2MemberMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&L2MemberCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&L2MemberUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&L2MemberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&L2MemberDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown L2Member mutation op: %q", m.Op())
 	}
 }
 
@@ -14627,16 +15098,16 @@ type (
 		DNSReconcileAction, DNSRecordState, DNSRecordTask, DataAccessAuditLog,
 		DictEntry, DictEntryI18n, DictType, EmailVerification, File, IdempotencyRecord,
 		InstallToken, InternalMessage, InternalMessageCategory,
-		InternalMessageRecipient, Language, LicenseEvent, LicenseRuntime, LineGroup,
-		LineMember, LoginAuditLog, LoginPolicy, Membership, MembershipOrgUnit,
-		MembershipPosition, MembershipRole, Menu, MonitorBandwidthState,
-		MonitorDNSFence, MonitorGroup, MonitorInstallToken, MonitorPoint,
-		MonitorPointGroup, MonitorPolicy, MonitorResult, MonitorRound, MonitorSetting,
-		MonitorSwitchLog, MonitorTarget, Node, NodeAgent, NodeConfigVersion, NodeESKey,
-		NodeIP, NodeLifecycleOperation, NodeTask, NotificationChannel,
-		NotificationDelivery, NotificationRule, NotificationSubscription,
-		NotificationTask, OperationAuditLog, OrgUnit, Outbox, Permission,
-		PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
+		InternalMessageRecipient, L2Condition, L2Config, L2Member, Language,
+		LicenseEvent, LicenseRuntime, LineGroup, LineMember, LoginAuditLog,
+		LoginPolicy, Membership, MembershipOrgUnit, MembershipPosition, MembershipRole,
+		Menu, MonitorBandwidthState, MonitorDNSFence, MonitorGroup,
+		MonitorInstallToken, MonitorPoint, MonitorPointGroup, MonitorPolicy,
+		MonitorResult, MonitorRound, MonitorSetting, MonitorSwitchLog, MonitorTarget,
+		Node, NodeAgent, NodeConfigVersion, NodeESKey, NodeIP, NodeLifecycleOperation,
+		NodeTask, NotificationChannel, NotificationDelivery, NotificationRule,
+		NotificationSubscription, NotificationTask, OperationAuditLog, OrgUnit, Outbox,
+		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
 		ResourceLimit, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
 		RolePermission, RootDomain, ScopedSetting, SecretRotation, SysConfig,
@@ -14650,16 +15121,16 @@ type (
 		DNSReconcileAction, DNSRecordState, DNSRecordTask, DataAccessAuditLog,
 		DictEntry, DictEntryI18n, DictType, EmailVerification, File, IdempotencyRecord,
 		InstallToken, InternalMessage, InternalMessageCategory,
-		InternalMessageRecipient, Language, LicenseEvent, LicenseRuntime, LineGroup,
-		LineMember, LoginAuditLog, LoginPolicy, Membership, MembershipOrgUnit,
-		MembershipPosition, MembershipRole, Menu, MonitorBandwidthState,
-		MonitorDNSFence, MonitorGroup, MonitorInstallToken, MonitorPoint,
-		MonitorPointGroup, MonitorPolicy, MonitorResult, MonitorRound, MonitorSetting,
-		MonitorSwitchLog, MonitorTarget, Node, NodeAgent, NodeConfigVersion, NodeESKey,
-		NodeIP, NodeLifecycleOperation, NodeTask, NotificationChannel,
-		NotificationDelivery, NotificationRule, NotificationSubscription,
-		NotificationTask, OperationAuditLog, OrgUnit, Outbox, Permission,
-		PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
+		InternalMessageRecipient, L2Condition, L2Config, L2Member, Language,
+		LicenseEvent, LicenseRuntime, LineGroup, LineMember, LoginAuditLog,
+		LoginPolicy, Membership, MembershipOrgUnit, MembershipPosition, MembershipRole,
+		Menu, MonitorBandwidthState, MonitorDNSFence, MonitorGroup,
+		MonitorInstallToken, MonitorPoint, MonitorPointGroup, MonitorPolicy,
+		MonitorResult, MonitorRound, MonitorSetting, MonitorSwitchLog, MonitorTarget,
+		Node, NodeAgent, NodeConfigVersion, NodeESKey, NodeIP, NodeLifecycleOperation,
+		NodeTask, NotificationChannel, NotificationDelivery, NotificationRule,
+		NotificationSubscription, NotificationTask, OperationAuditLog, OrgUnit, Outbox,
+		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
 		ResourceLimit, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
 		RolePermission, RootDomain, ScopedSetting, SecretRotation, SysConfig,

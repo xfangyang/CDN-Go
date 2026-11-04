@@ -202,6 +202,12 @@ func (_c *NodeCreate) SetNillableRemark(v *string) *NodeCreate {
 	return _c
 }
 
+// SetLabels sets the "labels" field.
+func (_c *NodeCreate) SetLabels(v []string) *NodeCreate {
+	_c.mutation.SetLabels(v)
+	return _c
+}
+
 // SetRevision sets the "revision" field.
 func (_c *NodeCreate) SetRevision(v uint64) *NodeCreate {
 	_c.mutation.SetRevision(v)
@@ -313,6 +319,10 @@ func (_c *NodeCreate) defaults() {
 		v := node.DefaultRemark
 		_c.mutation.SetRemark(v)
 	}
+	if _, ok := _c.mutation.Labels(); !ok {
+		v := node.DefaultLabels
+		_c.mutation.SetLabels(v)
+	}
 	if _, ok := _c.mutation.Revision(); !ok {
 		v := node.DefaultRevision
 		_c.mutation.SetRevision(v)
@@ -376,6 +386,9 @@ func (_c *NodeCreate) check() error {
 	}
 	if _, ok := _c.mutation.Remark(); !ok {
 		return &ValidationError{Name: "remark", err: errors.New(`ent: missing required field "Node.remark"`)}
+	}
+	if _, ok := _c.mutation.Labels(); !ok {
+		return &ValidationError{Name: "labels", err: errors.New(`ent: missing required field "Node.labels"`)}
 	}
 	if _, ok := _c.mutation.Revision(); !ok {
 		return &ValidationError{Name: "revision", err: errors.New(`ent: missing required field "Node.revision"`)}
@@ -476,6 +489,10 @@ func (_c *NodeCreate) createSpec() (*Node, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Remark(); ok {
 		_spec.SetField(node.FieldRemark, field.TypeString, value)
 		_node.Remark = value
+	}
+	if value, ok := _c.mutation.Labels(); ok {
+		_spec.SetField(node.FieldLabels, field.TypeJSON, value)
+		_node.Labels = value
 	}
 	if value, ok := _c.mutation.Revision(); ok {
 		_spec.SetField(node.FieldRevision, field.TypeUint64, value)
@@ -754,6 +771,18 @@ func (u *NodeUpsert) SetRemark(v string) *NodeUpsert {
 // UpdateRemark sets the "remark" field to the value that was provided on create.
 func (u *NodeUpsert) UpdateRemark() *NodeUpsert {
 	u.SetExcluded(node.FieldRemark)
+	return u
+}
+
+// SetLabels sets the "labels" field.
+func (u *NodeUpsert) SetLabels(v []string) *NodeUpsert {
+	u.Set(node.FieldLabels, v)
+	return u
+}
+
+// UpdateLabels sets the "labels" field to the value that was provided on create.
+func (u *NodeUpsert) UpdateLabels() *NodeUpsert {
+	u.SetExcluded(node.FieldLabels)
 	return u
 }
 
@@ -1111,6 +1140,20 @@ func (u *NodeUpsertOne) SetRemark(v string) *NodeUpsertOne {
 func (u *NodeUpsertOne) UpdateRemark() *NodeUpsertOne {
 	return u.Update(func(s *NodeUpsert) {
 		s.UpdateRemark()
+	})
+}
+
+// SetLabels sets the "labels" field.
+func (u *NodeUpsertOne) SetLabels(v []string) *NodeUpsertOne {
+	return u.Update(func(s *NodeUpsert) {
+		s.SetLabels(v)
+	})
+}
+
+// UpdateLabels sets the "labels" field to the value that was provided on create.
+func (u *NodeUpsertOne) UpdateLabels() *NodeUpsertOne {
+	return u.Update(func(s *NodeUpsert) {
+		s.UpdateLabels()
 	})
 }
 
@@ -1643,6 +1686,20 @@ func (u *NodeUpsertBulk) SetRemark(v string) *NodeUpsertBulk {
 func (u *NodeUpsertBulk) UpdateRemark() *NodeUpsertBulk {
 	return u.Update(func(s *NodeUpsert) {
 		s.UpdateRemark()
+	})
+}
+
+// SetLabels sets the "labels" field.
+func (u *NodeUpsertBulk) SetLabels(v []string) *NodeUpsertBulk {
+	return u.Update(func(s *NodeUpsert) {
+		s.SetLabels(v)
+	})
+}
+
+// UpdateLabels sets the "labels" field to the value that was provided on create.
+func (u *NodeUpsertBulk) UpdateLabels() *NodeUpsertBulk {
+	return u.Update(func(s *NodeUpsert) {
+		s.UpdateLabels()
 	})
 }
 

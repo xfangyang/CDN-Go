@@ -55,5 +55,5 @@ else
   status=$?
   if [ "$status" -ne 3 ]; then exit "$status"; fi
 fi
-printf '六系统矩阵、运行包构建、ES/Filebeat：未运行（需 make check-full）。\n'
+printf '六系统安装/运行包与 ES/Filebeat 的完整扩展矩阵：未运行（需 make check-full）。\n'
 printf 'make check: 全部通过。\n'

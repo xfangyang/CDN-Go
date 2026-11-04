@@ -53,22 +53,25 @@ type child struct {
 }
 
 type fixture struct {
-	masterTLS                                 testtls.Material
-	masterRedirectURL, masterCommunicationURL string
-	masterDomainAdminURL, masterDomainUserURL string
-	licenseDSN                                string
-	masterLicenseKey                          ed25519.PrivateKey
-	masterSecrets                             *keycrypto.Keyring
-	licenseRoots                              *x509.CertPool
-	masterActivationCode                      string
-	root, temp, runID, lock, runtime          string
-	binaryDir                                 string
-	masterInitialFile                         string
-	containers                                []string
-	preserveDatabases                         bool
-	reviewServices                            map[string]reviewService
-	children                                  []*child
-	smtp                                      *testsmtp.Server
+	masterTLS                                  testtls.Material
+	masterRedirectURL, masterCommunicationURL  string
+	masterDomainAdminURL, masterDomainUserURL  string
+	licenseDSN                                 string
+	masterLicenseKey                           ed25519.PrivateKey
+	masterSecrets                              *keycrypto.Keyring
+	licenseRoots                               *x509.CertPool
+	masterActivationCode                       string
+	root, temp, runID, lock, runtime           string
+	binaryDir                                  string
+	databaseName, licenseCenter, jwtSigningKey string
+	browserDependencies                        *browserDependencyRuntime
+	dependencyFixtures                         []*fixture
+	masterInitialFile                          string
+	containers                                 []string
+	preserveDatabases                          bool
+	reviewServices                             map[string]reviewService
+	children                                   []*child
+	smtp                                       *testsmtp.Server
 }
 
 type dependencies struct {
@@ -93,6 +96,9 @@ func main() {
 }
 
 func run(ctx context.Context, root, buildDir string) (err error) {
+	if _, err := browserSuites(os.Getenv("CDN_E2E_BROWSER_SUITES")); err != nil {
+		return err
+	}
 	// This directory contains only the helper executable created by start.sh.
 	if err = os.RemoveAll(buildDir); err != nil {
 		return fmt.Errorf("remove loaded helper executable: %w", err)
@@ -141,6 +147,10 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 		f.preserveDatabases = true
 	}
 	f.temp, err = os.MkdirTemp(stateParent, "cdn-go-e2e-")
+	if err != nil {
+		return err
+	}
+	f.temp, err = filepath.EvalSymlinks(f.temp)
 	if err != nil {
 		return err
 	}
@@ -230,6 +240,9 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 	if err = f.startProductionProcesses(ctx, deps, backendEnv); err != nil {
 		return err
 	}
+	if err = f.prepareBrowserDependencies(ctx); err != nil {
+		return err
+	}
 	key, err := output(ctx, "docker", "exec", deps.redis, "redis-cli", "--scan", "--pattern", "*:captcha:"+captchaID)
 	if err != nil {
 		return err
@@ -254,6 +267,9 @@ func run(ctx context.Context, root, buildDir string) (err error) {
 		"masterCommunicationURL": f.masterCommunicationURL,
 		"masterDomainAdminURL":   f.masterDomainAdminURL,
 		"masterDomainUserURL":    f.masterDomainUserURL,
+		"runId":                  f.runID,
+		"scopedMonitorRuntime":   f.browserDependencies.ScopedMonitorRuntime,
+		"dnsRuntime":             f.browserDependencies.DNSRuntime,
 	})
 	if err != nil {
 		return err
@@ -613,18 +629,25 @@ func waitFrontend(ctx context.Context, process *child, url string, roots ...*x50
 
 // M0-05：先完成显式迁移，再启动 Redis 和应用。 / Migrate before starting Redis or the application.
 func (f *fixture) prepareDependencies(ctx context.Context, apiBinary string, backendEnv []string) (dependencies, error) {
+	database := f.databaseName
+	if database == "" {
+		database = "cdn_go_e2e"
+	}
+	if !validBrowserDatabase(database) {
+		return dependencies{}, errors.New("invalid isolated browser database name")
+	}
 	fmt.Println("E2E: starting isolated PostgreSQL 17")
 	pgStorage := []string{"--tmpfs", "/var/lib/postgresql/data:rw,size=512m"}
 	if f.preserveDatabases {
 		pgStorage = []string{"--mount", "type=volume,source=cdn-go-e2e-" + f.runID + "-postgres-data,target=/var/lib/postgresql/data"}
 	}
 	postgres, err := f.container(ctx, "postgres", "5432", "postgres:17.11-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24",
-		append(pgStorage, "-e", "POSTGRES_DB=cdn_go_e2e", "-e", "POSTGRES_USER=e2e", "-e", "POSTGRES_PASSWORD="+fakeDatabasePassword), nil)
+		append(pgStorage, "-e", "POSTGRES_DB="+database, "-e", "POSTGRES_USER=e2e", "-e", "POSTGRES_PASSWORD="+fakeDatabasePassword), nil)
 	if err != nil {
 		return dependencies{}, err
 	}
 	if err = waitFor(ctx, time.Minute, func() error {
-		_, e := output(ctx, "docker", "exec", postgres, "pg_isready", "-U", "e2e", "-d", "cdn_go_e2e")
+		_, e := output(ctx, "docker", "exec", postgres, "pg_isready", "-h", "127.0.0.1", "-U", "e2e", "-d", database)
 		return e
 	}); err != nil {
 		return dependencies{}, fmt.Errorf("PostgreSQL readiness: %w", err)
@@ -635,7 +658,7 @@ func (f *fixture) prepareDependencies(ctx context.Context, apiBinary string, bac
 	}
 	deps := dependencies{
 		configDir: filepath.Join(f.temp, "configs"),
-		dsn:       "postgres://e2e:" + fakeDatabasePassword + "@" + pgAddress + "/cdn_go_e2e?sslmode=disable",
+		dsn:       "postgres://e2e:" + fakeDatabasePassword + "@" + pgAddress + "/" + database + "?sslmode=disable",
 	}
 	// Redis 尚未创建；端口 0 不能提供 Redis 服务。 / Redis does not exist yet, and port zero cannot serve Redis.
 	if err = f.writeConfig(deps.configDir, deps.dsn, "127.0.0.1:0"); err != nil {
@@ -721,8 +744,12 @@ func (f *fixture) writeMasterConfig(dir, dsn, redisAddress, restAddress, sseAddr
 	if err := os.MkdirAll(storage, 0700); err != nil {
 		return err
 	}
+	jwtSigningKey := f.jwtSigningKey
+	if jwtSigningKey == "" {
+		jwtSigningKey = fakeSigningKey
+	}
 	config := fmt.Sprintf(`license:
-  center_url: https://127.0.0.1:7790
+  center_url: %q
   timeout_seconds: 5
 server:
   rest:
@@ -780,7 +807,7 @@ logger:
   type: std
 storage:
   root_dir: %q
-`, restAddress, sseAddress, redisAddress, dsn, redisAddress, fakeSigningKey, storage)
+`, f.licenseCenterURL(), restAddress, sseAddress, redisAddress, dsn, redisAddress, jwtSigningKey, storage)
 	adminDomain, userDomain := "localhost", "localhost"
 	if len(domains) == 2 {
 		adminDomain, userDomain = domains[0], domains[1]
@@ -836,6 +863,9 @@ func (f *fixture) container(ctx context.Context, kind, port, image string, optio
 	name := "cdn-go-e2e-" + f.runID + "-" + kind
 	// Record before creation: even interruption of docker create is cleaned up.
 	f.containers = append(f.containers, name)
+	if err := f.refreshBrowserOwner(); err != nil {
+		return "", err
+	}
 	args := []string{"create", "--name", name, "--label", "cdn-go.e2e.run=" + f.runID, "-p", "127.0.0.1::" + port}
 	args = append(args, options...)
 	args = append(args, image)
@@ -929,11 +959,21 @@ func (f *fixture) start(name, dir string, env []string, command string, args ...
 			fmt.Fprintf(os.Stderr, "read %s output: %v\n", name, err)
 		}
 	}()
+	if err := f.refreshBrowserOwner(); err != nil {
+		return nil, err
+	}
 	return p, nil
 }
 
 func (f *fixture) cleanup() error {
 	var errs []error
+	ownerValid := true
+	if f.databaseName != "" {
+		if err := f.refreshBrowserOwner(); err != nil {
+			errs = append(errs, err)
+			ownerValid = false
+		}
+	}
 	var wait sync.WaitGroup
 	processErrors := make(chan error, len(f.children))
 	for _, p := range f.children {
@@ -949,6 +989,12 @@ func (f *fixture) cleanup() error {
 	close(processErrors)
 	for err := range processErrors {
 		errs = append(errs, err)
+	}
+	for _, dependency := range f.dependencyFixtures {
+		if err := dependency.cleanup(); err != nil {
+			errs = append(errs, err)
+			ownerValid = false
+		}
 	}
 	if f.smtp != nil {
 		if err := f.smtp.Close(); err != nil {
@@ -971,12 +1017,18 @@ func (f *fixture) cleanup() error {
 			if _, err = output(ctx, "docker", "rm", "-f", "-v", name); err != nil {
 				errs = append(errs, err)
 			}
+		} else if err == nil && f.databaseName != "" {
+			errs = append(errs, errors.New("browser dependency cleanup refused a foreign container label"))
+			ownerValid = false
 		} else if err != nil && !strings.Contains(err.Error(), "No such") {
 			errs = append(errs, err)
 		}
 		cancel()
 	}
 	for _, path := range []string{f.runtime, f.temp, f.lock} {
+		if path == f.temp && !ownerValid {
+			continue
+		}
 		if path == f.temp && f.preserveDatabases {
 			continue
 		}

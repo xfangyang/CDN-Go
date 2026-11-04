@@ -533,6 +533,7 @@ export type cdnservicev1_Area = {
   createdAt: undefined | wellKnownTimestamp;
   enabled?: boolean;
   id: string | undefined;
+  isOverseas?: boolean;
   l2ProbePort?: number;
   name?: string;
   revision: string | undefined;
@@ -1571,6 +1572,446 @@ export type cdnservicev1_IssueInstallTokenResponse = {
   installationReady: boolean | undefined;
   reason: string | undefined;
   token: string | undefined;
+};
+
+export interface L2ConfigService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListL2ConfigsResponse>;
+  Get(
+    request: cdnservicev1_GetL2ConfigRequest,
+  ): Promise<cdnservicev1_L2Config>;
+  Create(
+    request: cdnservicev1_CreateL2ConfigRequest,
+  ): Promise<cdnservicev1_L2Config>;
+  Update(
+    request: cdnservicev1_UpdateL2ConfigRequest,
+  ): Promise<cdnservicev1_L2Config>;
+  Delete(
+    request: cdnservicev1_DeleteL2ConfigRequest,
+  ): Promise<wellKnownEmpty>;
+  Configuration(
+    request: cdnservicev1_GetL2ConfigRequest,
+  ): Promise<cdnservicev1_L2Configuration>;
+  SaveMembers(
+    request: cdnservicev1_SaveL2MembersRequest,
+  ): Promise<cdnservicev1_L2Configuration>;
+}
+
+export function createL2ConfigServiceClient(
+  transport: ClientTransport,
+): L2ConfigService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/l2-configs`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'L2ConfigService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListL2ConfigsResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/l2-configs/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'L2ConfigService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_L2Config>;
+    },
+    Create(request) {
+      const path = `/api/admin/v1/l2-configs`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'L2ConfigService',
+        method: 'Create',
+      }) as Promise<cdnservicev1_L2Config>;
+    },
+    Update(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/l2-configs/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'L2ConfigService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_L2Config>;
+    },
+    Delete(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/l2-configs/${request.id}`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.revision) {
+        queryParams.push(
+          `revision=${encodeURIComponent(request.revision.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'DELETE', body, {
+        service: 'L2ConfigService',
+        method: 'Delete',
+      }) as Promise<wellKnownEmpty>;
+    },
+    Configuration(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/l2-configs/${request.id}/configuration`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'L2ConfigService',
+        method: 'Configuration',
+      }) as Promise<cdnservicev1_L2Configuration>;
+    },
+    SaveMembers(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/l2-configs/${request.id}/members`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'L2ConfigService',
+        method: 'SaveMembers',
+      }) as Promise<cdnservicev1_L2Configuration>;
+    },
+  };
+}
+export type cdnservicev1_ListL2ConfigsResponse = {
+  items: cdnservicev1_L2Config[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_L2Config = {
+  areaId?: string;
+  createdAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  lineGroupCount: string | undefined;
+  loadMethod?: cdnservicev1_L2LoadMethod;
+  memberCount: string | undefined;
+  mode?: cdnservicev1_L2Mode;
+  name?: string;
+  revision: string | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_L2Mode =
+  | 'L2_MODE_CACHE_ONLY'
+  | 'L2_MODE_GLOBAL'
+  | 'L2_MODE_UNSPECIFIED';
+export type cdnservicev1_L2LoadMethod =
+  | 'L2_LOAD_METHOD_ROUND_ROBIN'
+  | 'L2_LOAD_METHOD_UNSPECIFIED'
+  | 'L2_LOAD_METHOD_URL_HASH';
+export type cdnservicev1_GetL2ConfigRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_CreateL2ConfigRequest = {
+  data: cdnservicev1_L2Config | undefined;
+};
+
+export type cdnservicev1_UpdateL2ConfigRequest = {
+  data: cdnservicev1_L2Config | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+export type cdnservicev1_DeleteL2ConfigRequest = {
+  id: string | undefined;
+  revision: string | undefined;
+};
+
+export type cdnservicev1_L2Configuration = {
+  candidates: cdnservicev1_L2Candidate[] | undefined;
+  conditions: cdnservicev1_L2Condition[] | undefined;
+  config: cdnservicev1_L2Config | undefined;
+  members: cdnservicev1_L2Member[] | undefined;
+};
+
+export type cdnservicev1_L2Member = {
+  available: boolean | undefined;
+  configuration: cdnservicev1_L2MemberInput | undefined;
+  id: string | undefined;
+  mainIp: string | undefined;
+  nodeName: string | undefined;
+  revision: string | undefined;
+};
+
+// No condition ID denotes the unconditional pool. / U-065：0 表示无条件。
+export type cdnservicev1_L2MemberInput = {
+  conditionId: string | undefined;
+  nodeId: string | undefined;
+  weight?: number;
+};
+
+export type cdnservicev1_L2Candidate = {
+  areaId: string | undefined;
+  available: boolean | undefined;
+  mainIp: string | undefined;
+  nodeId: string | undefined;
+  nodeName: string | undefined;
+};
+
+export type cdnservicev1_L2Condition = {
+  builtin: boolean | undefined;
+  createdAt: undefined | wellKnownTimestamp;
+  // Strict, versioned JSON; arbitrary Lua and unknown fields are rejected.
+  expressionJson?: string;
+  id: string | undefined;
+  memberCount: string | undefined;
+  name?: string;
+  revision: string | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_SaveL2MembersRequest = {
+  id: string | undefined;
+  members: cdnservicev1_L2MemberInput[] | undefined;
+  revision: string | undefined;
+};
+
+export interface L2ConditionService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListL2ConditionsResponse>;
+  Get(
+    request: cdnservicev1_GetL2ConditionRequest,
+  ): Promise<cdnservicev1_L2Condition>;
+  Create(
+    request: cdnservicev1_CreateL2ConditionRequest,
+  ): Promise<cdnservicev1_L2Condition>;
+  Update(
+    request: cdnservicev1_UpdateL2ConditionRequest,
+  ): Promise<cdnservicev1_L2Condition>;
+  Delete(
+    request: cdnservicev1_DeleteL2ConditionRequest,
+  ): Promise<wellKnownEmpty>;
+}
+
+export function createL2ConditionServiceClient(
+  transport: ClientTransport,
+): L2ConditionService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/l2-conditions`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'L2ConditionService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListL2ConditionsResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/l2-conditions/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'L2ConditionService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_L2Condition>;
+    },
+    Create(request) {
+      const path = `/api/admin/v1/l2-conditions`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'L2ConditionService',
+        method: 'Create',
+      }) as Promise<cdnservicev1_L2Condition>;
+    },
+    Update(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/l2-conditions/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'L2ConditionService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_L2Condition>;
+    },
+    Delete(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/l2-conditions/${request.id}`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.revision) {
+        queryParams.push(
+          `revision=${encodeURIComponent(request.revision.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'DELETE', body, {
+        service: 'L2ConditionService',
+        method: 'Delete',
+      }) as Promise<wellKnownEmpty>;
+    },
+  };
+}
+export type cdnservicev1_ListL2ConditionsResponse = {
+  items: cdnservicev1_L2Condition[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_GetL2ConditionRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_CreateL2ConditionRequest = {
+  data: cdnservicev1_L2Condition | undefined;
+};
+
+export type cdnservicev1_UpdateL2ConditionRequest = {
+  data: cdnservicev1_L2Condition | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+export type cdnservicev1_DeleteL2ConditionRequest = {
+  id: string | undefined;
+  revision: string | undefined;
 };
 
 export interface MasterLicenseService {
@@ -3334,6 +3775,7 @@ export type cdnservicev1_Node = {
   cacheMaxSize?: string;
   createdAt: undefined | wellKnownTimestamp;
   id: string | undefined;
+  labels: string[] | undefined;
   lastHeartbeatAt: undefined | wellKnownTimestamp;
   logDir?: string;
   mainIp: string | undefined;
@@ -4610,6 +5052,8 @@ export class ApiClient {
   private _dNSReconcileService?: DNSReconcileService;
   private _dNSRecordService?: DNSRecordService;
   private _installTokenService?: InstallTokenService;
+  private _l2ConditionService?: L2ConditionService;
+  private _l2ConfigService?: L2ConfigService;
   private _lineGroupService?: LineGroupService;
   private _masterLicenseService?: MasterLicenseService;
   private _monitorBandwidthService?: MonitorBandwidthService;
@@ -4679,6 +5123,14 @@ export class ApiClient {
 
   get installTokenService(): InstallTokenService {
     return this._installTokenService ??= createInstallTokenServiceClient(this._transport);
+  }
+
+  get l2ConditionService(): L2ConditionService {
+    return this._l2ConditionService ??= createL2ConditionServiceClient(this._transport);
+  }
+
+  get l2ConfigService(): L2ConfigService {
+    return this._l2ConfigService ??= createL2ConfigServiceClient(this._transport);
   }
 
   get lineGroupService(): LineGroupService {

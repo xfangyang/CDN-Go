@@ -31,6 +31,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/internalmessage"
 	"cdn-go/app/admin/service/internal/data/ent/internalmessagecategory"
 	"cdn-go/app/admin/service/internal/data/ent/internalmessagerecipient"
+	"cdn-go/app/admin/service/internal/data/ent/l2condition"
+	"cdn-go/app/admin/service/internal/data/ent/l2config"
+	"cdn-go/app/admin/service/internal/data/ent/l2member"
 	"cdn-go/app/admin/service/internal/data/ent/language"
 	"cdn-go/app/admin/service/internal/data/ent/licenseevent"
 	"cdn-go/app/admin/service/internal/data/ent/licenseruntime"
@@ -321,12 +324,16 @@ func init() {
 	areaDescL2ProbePort := areaFields[2].Descriptor()
 	// area.DefaultL2ProbePort holds the default value on creation for the l2_probe_port field.
 	area.DefaultL2ProbePort = areaDescL2ProbePort.Default.(uint32)
+	// areaDescIsOverseas is the schema descriptor for is_overseas field.
+	areaDescIsOverseas := areaFields[3].Descriptor()
+	// area.DefaultIsOverseas holds the default value on creation for the is_overseas field.
+	area.DefaultIsOverseas = areaDescIsOverseas.Default.(bool)
 	// areaDescSort is the schema descriptor for sort field.
-	areaDescSort := areaFields[3].Descriptor()
+	areaDescSort := areaFields[4].Descriptor()
 	// area.DefaultSort holds the default value on creation for the sort field.
 	area.DefaultSort = areaDescSort.Default.(uint32)
 	// areaDescRevision is the schema descriptor for revision field.
-	areaDescRevision := areaFields[4].Descriptor()
+	areaDescRevision := areaFields[5].Descriptor()
 	// area.DefaultRevision holds the default value on creation for the revision field.
 	area.DefaultRevision = areaDescRevision.Default.(uint64)
 	// areaDescID is the schema descriptor for id field.
@@ -1243,6 +1250,161 @@ func init() {
 	internalmessagerecipientDescID := internalmessagerecipientMixinFields0[0].Descriptor()
 	// internalmessagerecipient.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	internalmessagerecipient.IDValidator = internalmessagerecipientDescID.Validators[0].(func(uint32) error)
+	l2conditionMixin := schema.L2Condition{}.Mixin()
+	l2conditionMixinFields0 := l2conditionMixin[0].Fields()
+	_ = l2conditionMixinFields0
+	l2conditionMixinFields1 := l2conditionMixin[1].Fields()
+	_ = l2conditionMixinFields1
+	l2conditionFields := schema.L2Condition{}.Fields()
+	_ = l2conditionFields
+	// l2conditionDescCreatedAt is the schema descriptor for created_at field.
+	l2conditionDescCreatedAt := l2conditionMixinFields1[0].Descriptor()
+	// l2condition.DefaultCreatedAt holds the default value on creation for the created_at field.
+	l2condition.DefaultCreatedAt = l2conditionDescCreatedAt.Default.(func() time.Time)
+	// l2conditionDescUpdatedAt is the schema descriptor for updated_at field.
+	l2conditionDescUpdatedAt := l2conditionMixinFields1[1].Descriptor()
+	// l2condition.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	l2condition.DefaultUpdatedAt = l2conditionDescUpdatedAt.Default.(func() time.Time)
+	// l2condition.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	l2condition.UpdateDefaultUpdatedAt = l2conditionDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// l2conditionDescName is the schema descriptor for name field.
+	l2conditionDescName := l2conditionFields[0].Descriptor()
+	// l2condition.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	l2condition.NameValidator = func() func(string) error {
+		validators := l2conditionDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// l2conditionDescBuiltin is the schema descriptor for builtin field.
+	l2conditionDescBuiltin := l2conditionFields[1].Descriptor()
+	// l2condition.DefaultBuiltin holds the default value on creation for the builtin field.
+	l2condition.DefaultBuiltin = l2conditionDescBuiltin.Default.(bool)
+	// l2conditionDescExpressionJSON is the schema descriptor for expression_json field.
+	l2conditionDescExpressionJSON := l2conditionFields[3].Descriptor()
+	// l2condition.ExpressionJSONValidator is a validator for the "expression_json" field. It is called by the builders before save.
+	l2condition.ExpressionJSONValidator = l2conditionDescExpressionJSON.Validators[0].(func(string) error)
+	// l2conditionDescRevision is the schema descriptor for revision field.
+	l2conditionDescRevision := l2conditionFields[4].Descriptor()
+	// l2condition.DefaultRevision holds the default value on creation for the revision field.
+	l2condition.DefaultRevision = l2conditionDescRevision.Default.(uint64)
+	// l2conditionDescID is the schema descriptor for id field.
+	l2conditionDescID := l2conditionMixinFields0[0].Descriptor()
+	// l2condition.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	l2condition.IDValidator = l2conditionDescID.Validators[0].(func(uint64) error)
+	l2configMixin := schema.L2Config{}.Mixin()
+	l2configMixinFields0 := l2configMixin[0].Fields()
+	_ = l2configMixinFields0
+	l2configMixinFields1 := l2configMixin[1].Fields()
+	_ = l2configMixinFields1
+	l2configFields := schema.L2Config{}.Fields()
+	_ = l2configFields
+	// l2configDescCreatedAt is the schema descriptor for created_at field.
+	l2configDescCreatedAt := l2configMixinFields1[0].Descriptor()
+	// l2config.DefaultCreatedAt holds the default value on creation for the created_at field.
+	l2config.DefaultCreatedAt = l2configDescCreatedAt.Default.(func() time.Time)
+	// l2configDescUpdatedAt is the schema descriptor for updated_at field.
+	l2configDescUpdatedAt := l2configMixinFields1[1].Descriptor()
+	// l2config.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	l2config.DefaultUpdatedAt = l2configDescUpdatedAt.Default.(func() time.Time)
+	// l2config.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	l2config.UpdateDefaultUpdatedAt = l2configDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// l2configDescName is the schema descriptor for name field.
+	l2configDescName := l2configFields[0].Descriptor()
+	// l2config.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	l2config.NameValidator = func() func(string) error {
+		validators := l2configDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// l2configDescAreaID is the schema descriptor for area_id field.
+	l2configDescAreaID := l2configFields[1].Descriptor()
+	// l2config.AreaIDValidator is a validator for the "area_id" field. It is called by the builders before save.
+	l2config.AreaIDValidator = l2configDescAreaID.Validators[0].(func(uint64) error)
+	// l2configDescRevision is the schema descriptor for revision field.
+	l2configDescRevision := l2configFields[4].Descriptor()
+	// l2config.DefaultRevision holds the default value on creation for the revision field.
+	l2config.DefaultRevision = l2configDescRevision.Default.(uint64)
+	// l2configDescID is the schema descriptor for id field.
+	l2configDescID := l2configMixinFields0[0].Descriptor()
+	// l2config.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	l2config.IDValidator = l2configDescID.Validators[0].(func(uint64) error)
+	l2memberMixin := schema.L2Member{}.Mixin()
+	l2memberMixinFields0 := l2memberMixin[0].Fields()
+	_ = l2memberMixinFields0
+	l2memberMixinFields1 := l2memberMixin[1].Fields()
+	_ = l2memberMixinFields1
+	l2memberFields := schema.L2Member{}.Fields()
+	_ = l2memberFields
+	// l2memberDescCreatedAt is the schema descriptor for created_at field.
+	l2memberDescCreatedAt := l2memberMixinFields1[0].Descriptor()
+	// l2member.DefaultCreatedAt holds the default value on creation for the created_at field.
+	l2member.DefaultCreatedAt = l2memberDescCreatedAt.Default.(func() time.Time)
+	// l2memberDescUpdatedAt is the schema descriptor for updated_at field.
+	l2memberDescUpdatedAt := l2memberMixinFields1[1].Descriptor()
+	// l2member.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	l2member.DefaultUpdatedAt = l2memberDescUpdatedAt.Default.(func() time.Time)
+	// l2member.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	l2member.UpdateDefaultUpdatedAt = l2memberDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// l2memberDescL2ConfigID is the schema descriptor for l2_config_id field.
+	l2memberDescL2ConfigID := l2memberFields[0].Descriptor()
+	// l2member.L2ConfigIDValidator is a validator for the "l2_config_id" field. It is called by the builders before save.
+	l2member.L2ConfigIDValidator = l2memberDescL2ConfigID.Validators[0].(func(uint64) error)
+	// l2memberDescNodeID is the schema descriptor for node_id field.
+	l2memberDescNodeID := l2memberFields[1].Descriptor()
+	// l2member.NodeIDValidator is a validator for the "node_id" field. It is called by the builders before save.
+	l2member.NodeIDValidator = l2memberDescNodeID.Validators[0].(func(uint64) error)
+	// l2memberDescWeight is the schema descriptor for weight field.
+	l2memberDescWeight := l2memberFields[2].Descriptor()
+	// l2member.DefaultWeight holds the default value on creation for the weight field.
+	l2member.DefaultWeight = l2memberDescWeight.Default.(uint32)
+	// l2member.WeightValidator is a validator for the "weight" field. It is called by the builders before save.
+	l2member.WeightValidator = func() func(uint32) error {
+		validators := l2memberDescWeight.Validators
+		fns := [...]func(uint32) error{
+			validators[0].(func(uint32) error),
+			validators[1].(func(uint32) error),
+		}
+		return func(weight uint32) error {
+			for _, fn := range fns {
+				if err := fn(weight); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// l2memberDescConditionID is the schema descriptor for condition_id field.
+	l2memberDescConditionID := l2memberFields[3].Descriptor()
+	// l2member.DefaultConditionID holds the default value on creation for the condition_id field.
+	l2member.DefaultConditionID = l2memberDescConditionID.Default.(uint64)
+	// l2memberDescRevision is the schema descriptor for revision field.
+	l2memberDescRevision := l2memberFields[4].Descriptor()
+	// l2member.DefaultRevision holds the default value on creation for the revision field.
+	l2member.DefaultRevision = l2memberDescRevision.Default.(uint64)
+	// l2memberDescID is the schema descriptor for id field.
+	l2memberDescID := l2memberMixinFields0[0].Descriptor()
+	// l2member.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	l2member.IDValidator = l2memberDescID.Validators[0].(func(uint64) error)
 	languageMixin := schema.Language{}.Mixin()
 	languageMixinFields0 := languageMixin[0].Fields()
 	_ = languageMixinFields0
@@ -2396,12 +2558,16 @@ func init() {
 	nodeDescRemark := nodeFields[11].Descriptor()
 	// node.DefaultRemark holds the default value on creation for the remark field.
 	node.DefaultRemark = nodeDescRemark.Default.(string)
+	// nodeDescLabels is the schema descriptor for labels field.
+	nodeDescLabels := nodeFields[12].Descriptor()
+	// node.DefaultLabels holds the default value on creation for the labels field.
+	node.DefaultLabels = nodeDescLabels.Default.([]string)
 	// nodeDescRevision is the schema descriptor for revision field.
-	nodeDescRevision := nodeFields[12].Descriptor()
+	nodeDescRevision := nodeFields[13].Descriptor()
 	// node.DefaultRevision holds the default value on creation for the revision field.
 	node.DefaultRevision = nodeDescRevision.Default.(uint64)
 	// nodeDescLifecycleOperationID is the schema descriptor for lifecycle_operation_id field.
-	nodeDescLifecycleOperationID := nodeFields[13].Descriptor()
+	nodeDescLifecycleOperationID := nodeFields[14].Descriptor()
 	// node.DefaultLifecycleOperationID holds the default value on creation for the lifecycle_operation_id field.
 	node.DefaultLifecycleOperationID = nodeDescLifecycleOperationID.Default.(uint64)
 	// nodeDescID is the schema descriptor for id field.

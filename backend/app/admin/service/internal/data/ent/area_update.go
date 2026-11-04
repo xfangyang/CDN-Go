@@ -84,6 +84,20 @@ func (_u *AreaUpdate) AddL2ProbePort(v int32) *AreaUpdate {
 	return _u
 }
 
+// SetIsOverseas sets the "is_overseas" field.
+func (_u *AreaUpdate) SetIsOverseas(v bool) *AreaUpdate {
+	_u.mutation.SetIsOverseas(v)
+	return _u
+}
+
+// SetNillableIsOverseas sets the "is_overseas" field if the given value is not nil.
+func (_u *AreaUpdate) SetNillableIsOverseas(v *bool) *AreaUpdate {
+	if v != nil {
+		_u.SetIsOverseas(*v)
+	}
+	return _u
+}
+
 // SetSort sets the "sort" field.
 func (_u *AreaUpdate) SetSort(v uint32) *AreaUpdate {
 	_u.mutation.ResetSort()
@@ -210,6 +224,9 @@ func (_u *AreaUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.AddedL2ProbePort(); ok {
 		_spec.AddField(area.FieldL2ProbePort, field.TypeUint32, value)
 	}
+	if value, ok := _u.mutation.IsOverseas(); ok {
+		_spec.SetField(area.FieldIsOverseas, field.TypeBool, value)
+	}
 	if value, ok := _u.mutation.Sort(); ok {
 		_spec.SetField(area.FieldSort, field.TypeUint32, value)
 	}
@@ -296,6 +313,20 @@ func (_u *AreaUpdateOne) SetNillableL2ProbePort(v *uint32) *AreaUpdateOne {
 // AddL2ProbePort adds value to the "l2_probe_port" field.
 func (_u *AreaUpdateOne) AddL2ProbePort(v int32) *AreaUpdateOne {
 	_u.mutation.AddL2ProbePort(v)
+	return _u
+}
+
+// SetIsOverseas sets the "is_overseas" field.
+func (_u *AreaUpdateOne) SetIsOverseas(v bool) *AreaUpdateOne {
+	_u.mutation.SetIsOverseas(v)
+	return _u
+}
+
+// SetNillableIsOverseas sets the "is_overseas" field if the given value is not nil.
+func (_u *AreaUpdateOne) SetNillableIsOverseas(v *bool) *AreaUpdateOne {
+	if v != nil {
+		_u.SetIsOverseas(*v)
+	}
 	return _u
 }
 
@@ -454,6 +485,9 @@ func (_u *AreaUpdateOne) sqlSave(ctx context.Context) (_node *Area, err error) {
 	}
 	if value, ok := _u.mutation.AddedL2ProbePort(); ok {
 		_spec.AddField(area.FieldL2ProbePort, field.TypeUint32, value)
+	}
+	if value, ok := _u.mutation.IsOverseas(); ok {
+		_spec.SetField(area.FieldIsOverseas, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.Sort(); ok {
 		_spec.SetField(area.FieldSort, field.TypeUint32, value)

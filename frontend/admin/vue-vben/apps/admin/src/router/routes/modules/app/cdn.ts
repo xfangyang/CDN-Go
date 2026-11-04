@@ -19,6 +19,7 @@ const routes: RouteRecordRaw[] = [
         'cdn:area:view',
         'cdn:dns:view',
         'cdn:line:view',
+        'cdn:l2:view',
         'cdn:node:view',
         'cdn:monitor:view',
         'cdn:user-group:view',
@@ -32,6 +33,16 @@ const routes: RouteRecordRaw[] = [
       ],
     },
     children: [
+      {
+        path: 'l2',
+        name: 'CdnL2',
+        component: () => import('#/views/app/cdn/l2/index.vue'),
+        meta: {
+          title: $t('l2.title'),
+          icon: 'lucide:layers',
+          authority: ['cdn:l2:view'],
+        },
+      },
       {
         path: 'monitor/points',
         name: 'CdnMonitorPoints',

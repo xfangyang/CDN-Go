@@ -30,15 +30,20 @@ local function hostname(value)
     return name:sub(1, 1) ~= '.' and name:sub(-1) ~= '.'
 end
 function M.validate(value)
-    assert(type(value) == 'table' and value.schema_version == 1 and type(value.node) == 'table'
+    assert(type(value) == 'table' and (value.schema_version == 1 or value.schema_version == 2)
+        and type(value.node) == 'table'
         and id(value.node.id), 'POLICY_INVALID')
     for _, name in ipairs({ 'sites', 'streams', 'error_pages' }) do
         assert(type(value[name]) == 'table', 'POLICY_COLLECTION_INVALID')
     end
     local ids, domains, listens = {}, {}, {}
     for _, site in ipairs(value.sites) do
-        keys(site, { id = true, user_id = true, user_package_id = true, hosts = true,
-            http_ports = true, https_ports = true, disable_reasons = true, log_options = true })
+        local allowed = { id = true, user_id = true, user_package_id = true, hosts = true,
+            http_ports = true, https_ports = true, disable_reasons = true, log_options = true }
+        if value.schema_version == 2 then
+            allowed.origin, allowed.cache, allowed.l2_config_id, allowed.certificate_id = true, true, true, true
+        end
+        keys(site, allowed)
         assert(id(site.id) and id(site.user_id) and id(site.user_package_id)
             and not ids[site.id], 'POLICY_ID_INVALID')
         ids[site.id] = true
@@ -97,6 +102,7 @@ function M.validate(value)
             listens[key] = true
         end
     end
+    if value.schema_version == 2 then require('cdn.l2_schema').validate(value, id, hostname) end
     return value
 end
 function M.load(path, version, digest, page)
@@ -104,6 +110,9 @@ function M.load(path, version, digest, page)
     local raw = assert(file:read('*a'))
     assert(file:close())
     local value = M.validate(assert(json.decode(raw)))
+    if value.schema_version == 2 then
+        require('cdn.l2').configure(value, assert(path:match('^(.*)/[^/]+$')) .. '/l2-runtime.json', version, digest)
+    end
     local directory = assert(page:match('^(.*)/[^/]+$'))
     local pages = require('cdn.error_page').load(directory, value.error_pages)
     local current = assert(json.encode({ version = version, digest = digest, config = value }))

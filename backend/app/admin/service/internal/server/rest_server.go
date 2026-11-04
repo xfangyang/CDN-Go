@@ -348,6 +348,8 @@ func registerAdminRoutes(srv *http.Server, services RestServices) {
 	cdnAdminV1.RegisterMonitorBandwidthServiceHTTPServer(srv, services.accounts.MonitorBandwidth)
 
 	cdnAdminV1.RegisterLineGroupServiceHTTPServer(srv, services.accounts.LineGroups)
+	cdnAdminV1.RegisterL2ConfigServiceHTTPServer(srv, services.accounts.L2Configs)
+	cdnAdminV1.RegisterL2ConditionServiceHTTPServer(srv, services.accounts.L2Conditions)
 	cdnAdminV1.RegisterNodeServiceHTTPServer(srv, services.accounts.Nodes)
 	cdnAdminV1.RegisterNodeMonitorServiceHTTPServer(srv, services.accounts.NodeMonitor)
 	cdnAdminV1.RegisterConfigPublishServiceHTTPServer(srv, services.accounts.ConfigPublication)
@@ -381,6 +383,8 @@ type AccountServices struct {
 	DNSRecords        *service.DNSRecordService
 	DNSReconcile      *service.DNSReconcileService
 	LineGroups        *service.LineGroupService
+	L2Configs         *service.L2ConfigService
+	L2Conditions      *service.L2ConditionService
 	AdminPortal       *service.CdnAdminPortalService
 	UserPortal        *service.UserPortalService
 	License           *service.MasterLicenseService

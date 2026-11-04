@@ -10,6 +10,7 @@ import { notification } from 'ant-design-vue';
 import { useVbenForm } from '#/adapter/form';
 import {
   fetchCdnAreas,
+  fetchL2Configs,
   fetchLineGroup,
   PaginationQuery,
   useCreateLineGroup,
@@ -82,12 +83,23 @@ async function load() {
         },
         {
           fieldName: 'l2ConfigId',
-          component: 'Select',
+          component: 'ApiSelect',
           label: $t('lines.l2'),
           defaultValue: '0',
           componentProps: {
-            disabled: true,
-            options: [{ value: '0', label: $t('lines.noL2') }],
+            api: () => fetchL2Configs(new PaginationQuery({ orderBy: ['id'] })),
+            afterFetch: (response: {
+              items?: { id?: string; name?: string }[];
+            }) => [
+              { value: '0', label: $t('lines.noL2') },
+              ...(response.items || []).map((item) => ({
+                value: item.id,
+                label: `${item.name} (${item.id})`,
+              })),
+            ],
+            showSearch: true,
+            optionFilterProp: 'label',
+            'data-testid': 'line-l2',
           },
         },
         {
@@ -127,6 +139,7 @@ async function save() {
     const data: Record<string, unknown> = {
       name: values.name,
       areaId: values.areaId,
+      l2ConfigId: values.l2ConfigId || '0',
       sort: values.sort || 0,
       remark: values.remark || '',
     };

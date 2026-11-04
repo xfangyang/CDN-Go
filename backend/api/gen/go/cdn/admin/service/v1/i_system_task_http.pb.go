@@ -33,12 +33,12 @@ type CdnSystemTaskServiceHTTPServer interface {
 
 func RegisterCdnSystemTaskServiceHTTPServer(s *http.Server, srv CdnSystemTaskServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/system-tasks", _CdnSystemTaskService_List19_HTTP_Handler(srv))
-	r.GET("/api/admin/v1/system-tasks/{id}", _CdnSystemTaskService_Get22_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/system-tasks", _CdnSystemTaskService_List21_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/system-tasks/{id}", _CdnSystemTaskService_Get24_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/system-tasks/{id}/cancel", _CdnSystemTaskService_Cancel0_HTTP_Handler(srv))
 }
 
-func _CdnSystemTaskService_List19_HTTP_Handler(srv CdnSystemTaskServiceHTTPServer) func(ctx http.Context) error {
+func _CdnSystemTaskService_List21_HTTP_Handler(srv CdnSystemTaskServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -57,7 +57,7 @@ func _CdnSystemTaskService_List19_HTTP_Handler(srv CdnSystemTaskServiceHTTPServe
 	}
 }
 
-func _CdnSystemTaskService_Get22_HTTP_Handler(srv CdnSystemTaskServiceHTTPServer) func(ctx http.Context) error {
+func _CdnSystemTaskService_Get24_HTTP_Handler(srv CdnSystemTaskServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.GetSystemTaskRequest
 		if err := ctx.BindQuery(&in); err != nil {

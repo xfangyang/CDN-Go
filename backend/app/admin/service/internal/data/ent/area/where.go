@@ -79,6 +79,11 @@ func L2ProbePort(v uint32) predicate.Area {
 	return predicate.Area(sql.FieldEQ(FieldL2ProbePort, v))
 }
 
+// IsOverseas applies equality check predicate on the "is_overseas" field. It's identical to IsOverseasEQ.
+func IsOverseas(v bool) predicate.Area {
+	return predicate.Area(sql.FieldEQ(FieldIsOverseas, v))
+}
+
 // Sort applies equality check predicate on the "sort" field. It's identical to SortEQ.
 func Sort(v uint32) predicate.Area {
 	return predicate.Area(sql.FieldEQ(FieldSort, v))
@@ -282,6 +287,16 @@ func L2ProbePortLT(v uint32) predicate.Area {
 // L2ProbePortLTE applies the LTE predicate on the "l2_probe_port" field.
 func L2ProbePortLTE(v uint32) predicate.Area {
 	return predicate.Area(sql.FieldLTE(FieldL2ProbePort, v))
+}
+
+// IsOverseasEQ applies the EQ predicate on the "is_overseas" field.
+func IsOverseasEQ(v bool) predicate.Area {
+	return predicate.Area(sql.FieldEQ(FieldIsOverseas, v))
+}
+
+// IsOverseasNEQ applies the NEQ predicate on the "is_overseas" field.
+func IsOverseasNEQ(v bool) predicate.Area {
+	return predicate.Area(sql.FieldNEQ(FieldIsOverseas, v))
 }
 
 // SortEQ applies the EQ predicate on the "sort" field.

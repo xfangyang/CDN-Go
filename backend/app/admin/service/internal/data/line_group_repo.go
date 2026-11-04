@@ -324,8 +324,8 @@ func (r *LineGroupRepo) Create(ctx context.Context, req *pb.CreateLineGroupReque
 		if e := requireNodeArea(ctx, tx.Client(), d.GetAreaId(), true); e != nil {
 			return e
 		}
-		if d.GetL2ConfigId() != 0 {
-			return biz.LineError("L2_NOT_AVAILABLE")
+		if e := requireL2Config(ctx, tx.Client(), d.GetL2ConfigId()); e != nil {
+			return e
 		}
 		used, e := tx.LineGroup.Query().Where(linegroup.ResolveLabelEQ(label)).Exist(ctx)
 		if e != nil {
@@ -334,7 +334,7 @@ func (r *LineGroupRepo) Create(ctx context.Context, req *pb.CreateLineGroupReque
 		if used {
 			return biz.LineError("LABEL_EXISTS")
 		}
-		row, e := tx.LineGroup.Create().SetName(strings.TrimSpace(d.GetName())).SetAreaID(d.GetAreaId()).SetResolveLabel(label).SetSort(d.GetSort()).SetRemark(d.GetRemark()).Save(ctx)
+		row, e := tx.LineGroup.Create().SetName(strings.TrimSpace(d.GetName())).SetAreaID(d.GetAreaId()).SetResolveLabel(label).SetL2ConfigID(d.GetL2ConfigId()).SetSort(d.GetSort()).SetRemark(d.GetRemark()).Save(ctx)
 		if e != nil {
 			return e
 		}
@@ -374,8 +374,8 @@ func (r *LineGroupRepo) Update(ctx context.Context, req *pb.UpdateLineGroupReque
 		if e = requireNodeArea(ctx, tx.Client(), merged.GetAreaId(), true); e != nil {
 			return e
 		}
-		if merged.GetL2ConfigId() != 0 {
-			return biz.LineError("L2_NOT_AVAILABLE")
+		if e = requireL2Config(ctx, tx.Client(), merged.GetL2ConfigId()); e != nil {
+			return e
 		}
 		members, e := r.Members(ctx, tx.Client(), row.ID, 0)
 		if e != nil {
@@ -398,6 +398,11 @@ func (r *LineGroupRepo) Update(ctx context.Context, req *pb.UpdateLineGroupReque
 		row, e = tx.LineGroup.UpdateOne(row).SetName(strings.TrimSpace(merged.GetName())).SetAreaID(merged.GetAreaId()).SetL2ConfigID(merged.GetL2ConfigId()).SetSort(merged.GetSort()).SetRemark(merged.GetRemark()).AddRevision(1).Save(ctx)
 		if e != nil {
 			return e
+		}
+		if previousL2 != row.L2ConfigID {
+			if e = recordL2InventoryChangeTx(ctx, tx, "line_group", row.ID, "L2_LINE_UPDATED", r.DNS.Nodes.Now()); e != nil {
+				return e
+			}
 		}
 		result = lineGroupDTO(row, members, targets)
 		return nil

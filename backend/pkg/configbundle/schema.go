@@ -12,17 +12,20 @@ import (
 )
 
 const SchemaVersion uint32 = 1
+const L2SchemaVersion uint32 = 2
+const L2Capability = "l2-routing-v1"
 
 var ErrInvalid = errors.New("invalid configuration bundle")
 var ErrCapability = errors.New("configuration capability unsupported")
 
 // Node contains only the authoritative service addresses, never sampled NIC metadata. / U-040。
 type Node struct {
-	ID     string   `json:"id"`
-	Type   string   `json:"type"`
-	AreaID string   `json:"area_id"`
-	Name   string   `json:"name"`
-	IPs    []string `json:"ips"`
+	ID       string        `json:"id"`
+	Type     string        `json:"type"`
+	AreaID   string        `json:"area_id"`
+	Name     string        `json:"name"`
+	IPs      []string      `json:"ips"`
+	L2Policy *L2NodePolicy `json:"l2_policy,omitempty"`
 }
 type Keys struct {
 	Day      string `json:"day"`
@@ -44,7 +47,7 @@ type Bundle struct {
 	CC            map[string]json.RawMessage `json:"cc"`
 	ACL           []json.RawMessage          `json:"acl"`
 	WAFLibraries  []json.RawMessage          `json:"waf_libraries"`
-	L2            *json.RawMessage           `json:"l2"`
+	L2            *L2Snapshot                `json:"l2"`
 	Keys          Keys                       `json:"keys"`
 	Digests       map[string]string          `json:"digests"`
 }
@@ -61,7 +64,7 @@ func validID(s string) bool {
 	return e == nil && n > 0 && strconv.FormatUint(n, 10) == s
 }
 func (b Bundle) Validate() error {
-	if b.SchemaVersion != SchemaVersion || !validID(b.Node.ID) || !validID(b.Node.AreaID) || (b.Node.Type != "L1" && b.Node.Type != "L2") || len(b.Node.IPs) == 0 {
+	if (b.SchemaVersion != SchemaVersion && b.SchemaVersion != L2SchemaVersion) || !validID(b.Node.ID) || !validID(b.Node.AreaID) || (b.Node.Type != "L1" && b.Node.Type != "L2") || len(b.Node.IPs) == 0 {
 		return ErrInvalid
 	}
 	seen := map[string]bool{}
@@ -91,10 +94,16 @@ func (b Bundle) Validate() error {
 	if _, err := nginxsetting.Resolve(b.Nginx); err != nil {
 		return ErrInvalid
 	}
-	if b.Nginx == nil || b.Firewall == nil || len(b.Firewall) != 0 || b.ErrorPages == nil || ValidateErrorPages(b.ErrorPages) != nil || b.Sites == nil || len(b.Sites) != 0 || b.Streams == nil || len(b.Streams) != 0 || b.Certificates == nil || len(b.Certificates) != 0 || b.CC == nil || len(b.CC) != 0 || b.ACL == nil || len(b.ACL) != 0 || b.WAFLibraries == nil || len(b.WAFLibraries) != 0 || b.L2 != nil {
+	if b.Nginx == nil || b.Firewall == nil || len(b.Firewall) != 0 || b.ErrorPages == nil || ValidateErrorPages(b.ErrorPages) != nil || b.Sites == nil || b.Streams == nil || len(b.Streams) != 0 || b.Certificates == nil || b.CC == nil || len(b.CC) != 0 || b.ACL == nil || len(b.ACL) != 0 || b.WAFLibraries == nil || len(b.WAFLibraries) != 0 {
 		return ErrInvalid
 	}
-	return nil
+	if b.SchemaVersion == SchemaVersion {
+		if len(b.Sites) != 0 || len(b.Certificates) != 0 || b.L2 != nil || b.Node.L2Policy != nil {
+			return ErrInvalid
+		}
+		return nil
+	}
+	return b.validateL2()
 }
 
 // CheckCapabilities is shared with future real policy snapshot providers. / R-CC-07 拒绝而非静默忽略。

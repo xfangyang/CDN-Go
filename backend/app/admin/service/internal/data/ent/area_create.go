@@ -84,6 +84,20 @@ func (_c *AreaCreate) SetNillableL2ProbePort(v *uint32) *AreaCreate {
 	return _c
 }
 
+// SetIsOverseas sets the "is_overseas" field.
+func (_c *AreaCreate) SetIsOverseas(v bool) *AreaCreate {
+	_c.mutation.SetIsOverseas(v)
+	return _c
+}
+
+// SetNillableIsOverseas sets the "is_overseas" field if the given value is not nil.
+func (_c *AreaCreate) SetNillableIsOverseas(v *bool) *AreaCreate {
+	if v != nil {
+		_c.SetIsOverseas(*v)
+	}
+	return _c
+}
+
 // SetSort sets the "sort" field.
 func (_c *AreaCreate) SetSort(v uint32) *AreaCreate {
 	_c.mutation.SetSort(v)
@@ -169,6 +183,10 @@ func (_c *AreaCreate) defaults() {
 		v := area.DefaultL2ProbePort
 		_c.mutation.SetL2ProbePort(v)
 	}
+	if _, ok := _c.mutation.IsOverseas(); !ok {
+		v := area.DefaultIsOverseas
+		_c.mutation.SetIsOverseas(v)
+	}
 	if _, ok := _c.mutation.Sort(); !ok {
 		v := area.DefaultSort
 		_c.mutation.SetSort(v)
@@ -200,6 +218,9 @@ func (_c *AreaCreate) check() error {
 	}
 	if _, ok := _c.mutation.L2ProbePort(); !ok {
 		return &ValidationError{Name: "l2_probe_port", err: errors.New(`ent: missing required field "Area.l2_probe_port"`)}
+	}
+	if _, ok := _c.mutation.IsOverseas(); !ok {
+		return &ValidationError{Name: "is_overseas", err: errors.New(`ent: missing required field "Area.is_overseas"`)}
 	}
 	if _, ok := _c.mutation.Sort(); !ok {
 		return &ValidationError{Name: "sort", err: errors.New(`ent: missing required field "Area.sort"`)}
@@ -264,6 +285,10 @@ func (_c *AreaCreate) createSpec() (*Area, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.L2ProbePort(); ok {
 		_spec.SetField(area.FieldL2ProbePort, field.TypeUint32, value)
 		_node.L2ProbePort = value
+	}
+	if value, ok := _c.mutation.IsOverseas(); ok {
+		_spec.SetField(area.FieldIsOverseas, field.TypeBool, value)
+		_node.IsOverseas = value
 	}
 	if value, ok := _c.mutation.Sort(); ok {
 		_spec.SetField(area.FieldSort, field.TypeUint32, value)
@@ -376,6 +401,18 @@ func (u *AreaUpsert) UpdateL2ProbePort() *AreaUpsert {
 // AddL2ProbePort adds v to the "l2_probe_port" field.
 func (u *AreaUpsert) AddL2ProbePort(v uint32) *AreaUpsert {
 	u.Add(area.FieldL2ProbePort, v)
+	return u
+}
+
+// SetIsOverseas sets the "is_overseas" field.
+func (u *AreaUpsert) SetIsOverseas(v bool) *AreaUpsert {
+	u.Set(area.FieldIsOverseas, v)
+	return u
+}
+
+// UpdateIsOverseas sets the "is_overseas" field to the value that was provided on create.
+func (u *AreaUpsert) UpdateIsOverseas() *AreaUpsert {
+	u.SetExcluded(area.FieldIsOverseas)
 	return u
 }
 
@@ -526,6 +563,20 @@ func (u *AreaUpsertOne) AddL2ProbePort(v uint32) *AreaUpsertOne {
 func (u *AreaUpsertOne) UpdateL2ProbePort() *AreaUpsertOne {
 	return u.Update(func(s *AreaUpsert) {
 		s.UpdateL2ProbePort()
+	})
+}
+
+// SetIsOverseas sets the "is_overseas" field.
+func (u *AreaUpsertOne) SetIsOverseas(v bool) *AreaUpsertOne {
+	return u.Update(func(s *AreaUpsert) {
+		s.SetIsOverseas(v)
+	})
+}
+
+// UpdateIsOverseas sets the "is_overseas" field to the value that was provided on create.
+func (u *AreaUpsertOne) UpdateIsOverseas() *AreaUpsertOne {
+	return u.Update(func(s *AreaUpsert) {
+		s.UpdateIsOverseas()
 	})
 }
 
@@ -848,6 +899,20 @@ func (u *AreaUpsertBulk) AddL2ProbePort(v uint32) *AreaUpsertBulk {
 func (u *AreaUpsertBulk) UpdateL2ProbePort() *AreaUpsertBulk {
 	return u.Update(func(s *AreaUpsert) {
 		s.UpdateL2ProbePort()
+	})
+}
+
+// SetIsOverseas sets the "is_overseas" field.
+func (u *AreaUpsertBulk) SetIsOverseas(v bool) *AreaUpsertBulk {
+	return u.Update(func(s *AreaUpsert) {
+		s.SetIsOverseas(v)
+	})
+}
+
+// UpdateIsOverseas sets the "is_overseas" field to the value that was provided on create.
+func (u *AreaUpsertBulk) UpdateIsOverseas() *AreaUpsertBulk {
+	return u.Update(func(s *AreaUpsert) {
+		s.UpdateIsOverseas()
 	})
 }
 

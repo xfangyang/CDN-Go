@@ -290,6 +290,16 @@ func (r *NodeLifecycleRepo) Start(ctx context.Context, in biz.NodeLifecycleInput
 				}
 			}
 		}
+		if in.Action == biz.NodeDelete || in.Action == biz.NodeReplace {
+			if e = protectL2NodeDeletion(ctx, tx.Client(), subject.ID); e != nil {
+				return e
+			}
+		}
+		if in.Action == biz.NodeInitialize || in.Action == biz.NodeReplace {
+			if e = protectL2NodeType(ctx, tx.Client(), n.ID, in.Type); e != nil {
+				return e
+			}
+		}
 		snapshot, e := r.capture(ctx, tx.Client(), subject)
 		if e != nil {
 			return e
@@ -334,6 +344,9 @@ func (r *NodeLifecycleRepo) Start(ctx context.Context, in biz.NodeLifecycleInput
 			if e = tx.Node.UpdateOne(subject).SetLifecycleOperationID(op.ID).SetStatus(node.StatusDELETING).AddRevision(1).Exec(ctx); e != nil {
 				return e
 			}
+		}
+		if e = recordL2InventoryChangeTx(ctx, tx, "node", n.ID, "L2_NODE_LIFECYCLE_STARTED", r.Nodes.Now()); e != nil {
+			return e
 		}
 		if in.Action == biz.NodeDisable || in.Action == biz.NodeDelete || in.Action == biz.NodeReplace {
 			if e = r.cancelNodeTasks(ctx, tx, subject.ID); e != nil {
@@ -605,6 +618,9 @@ func (r *NodeLifecycleRepo) Execute(ctx context.Context, job *biz.TaskJob) (err 
 				if op.Action == nodelifecycleoperation.ActionREPLACE {
 					subject = op.SourceNodeID
 				}
+				if e := protectL2NodeDeletion(ctx, tx.Client(), subject); e != nil {
+					return e
+				}
 				if r.References != nil {
 					if e := r.References.DeleteMonitorTargets(ctx, tx.Client(), subject); e != nil {
 						return e
@@ -634,7 +650,10 @@ func (r *NodeLifecycleRepo) Execute(ctx context.Context, job *biz.TaskJob) (err 
 						return e
 					}
 				}
-				return tx.NodeLifecycleOperation.UpdateOne(op).SetStage("DONE").SetStatus(nodelifecycleoperation.StatusDONE).SetCompletedAt(r.Nodes.Now()).SetLastError("").AddRevision(1).Exec(ctx)
+				if e := tx.NodeLifecycleOperation.UpdateOne(op).SetStage("DONE").SetStatus(nodelifecycleoperation.StatusDONE).SetCompletedAt(r.Nodes.Now()).SetLastError("").AddRevision(1).Exec(ctx); e != nil {
+					return e
+				}
+				return recordL2InventoryChangeTx(ctx, tx, "node", op.NodeID, "L2_NODE_LIFECYCLE_COMPLETED", r.Nodes.Now())
 			})
 		default:
 			return biz.LifecycleError("INVALID_STATE")

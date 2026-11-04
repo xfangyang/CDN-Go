@@ -1,0 +1,248 @@
+package configbundle
+
+import (
+	"crypto/tls"
+	"crypto/x509"
+	"encoding/json"
+	"net"
+	"net/netip"
+	"strconv"
+	"strings"
+
+	"cdn-go/pkg/l2policy"
+)
+
+// L2NodePolicy is schema-2-only authoritative metadata. nil preserves the v1
+// canonical bytes. TrustedL1 never contains sampled NIC or forwarding metadata.
+type L2NodePolicy struct {
+	Context      l2policy.Context `json:"context"`
+	TrustedL1    []L1Peer         `json:"trusted_l1"`
+	TrustedCAPEM string           `json:"trusted_ca_pem"`
+}
+type L1Peer struct {
+	ID  string   `json:"id"`
+	IPs []string `json:"ips"`
+}
+type L2Snapshot struct {
+	Configs []L2Config `json:"configs"`
+	Nodes   []L2Node   `json:"nodes"`
+}
+type L2Config struct {
+	ID         string            `json:"id"`
+	Mode       string            `json:"mode"`
+	LoadMethod string            `json:"load_method"`
+	Members    []l2policy.Member `json:"members"`
+}
+type L2Node struct {
+	ID        string `json:"id"`
+	MainIP    string `json:"main_ip"`
+	ProbePort int    `json:"probe_port"`
+	// Available is control-plane eligibility, not the local TCP probe result.
+	// Unavailable members remain in the condition pool. / U-065.
+	Available bool `json:"available"`
+}
+
+// HTTPSitePolicy is the M4 runtime minimum, not the full M6 site CRUD model.
+// Every origin/cache value is explicit; there is no test TTL or cache default.
+type HTTPSitePolicy struct {
+	SitePolicy
+	Origin        OriginPolicy `json:"origin"`
+	Cache         CachePolicy  `json:"cache"`
+	L2ConfigID    string       `json:"l2_config_id"`
+	CertificateID string       `json:"certificate_id"`
+}
+type OriginPolicy struct {
+	Address   string `json:"address"`
+	Protocol  string `json:"protocol"`
+	HTTPPort  int    `json:"http_port"`
+	HTTPSPort int    `json:"https_port"`
+	HostMode  string `json:"host_mode"`
+	FixedHost string `json:"fixed_host"`
+}
+type CertificatePolicy struct {
+	ID             string `json:"id"`
+	CertificatePEM string `json:"certificate_pem"`
+	PrivateKeyPEM  string `json:"private_key_pem"`
+}
+
+func validAddress(address string) bool {
+	if ip, err := netip.ParseAddr(address); err == nil {
+		return ip.Is4() && ip.IsGlobalUnicast() && !ip.IsLoopback() && !ip.IsLinkLocalUnicast() && ip.String() == address
+	}
+	return validHost(address) && !strings.HasPrefix(address, "*.")
+}
+
+func (v OriginPolicy) Validate() error {
+	if !validAddress(v.Address) || v.HTTPPort < 1 || v.HTTPPort > 65535 || v.HTTPSPort < 1 || v.HTTPSPort > 65535 {
+		return ErrInvalid
+	}
+	switch v.Protocol {
+	case "HTTP", "HTTPS", "FOLLOW_SCHEME", "FOLLOW_SCHEME_PORT":
+	default:
+		return ErrInvalid
+	}
+	switch v.HostMode {
+	case "REQUEST_HOST", "REQUEST_HOST_PORT":
+		if v.FixedHost != "" {
+			return ErrInvalid
+		}
+	case "FIXED":
+		host, err := l2policy.CanonicalHost(v.FixedHost)
+		if err != nil || !validAddress(host) || strings.ToLower(v.FixedHost) != v.FixedHost || strings.HasSuffix(v.FixedHost, ".") {
+			return ErrInvalid
+		}
+	default:
+		return ErrInvalid
+	}
+	return nil
+}
+
+func ParseV2Site(raw []byte) (HTTPSitePolicy, error) {
+	var out HTTPSitePolicy
+	if l2policy.StrictJSON(raw, &out) != nil || out.Origin.Validate() != nil || out.Cache.Validate() != nil || (out.L2ConfigID != "" && !validID(out.L2ConfigID)) || (out.CertificateID != "" && !validID(out.CertificateID)) {
+		return HTTPSitePolicy{}, ErrInvalid
+	}
+	// Reuse all existing routing/log constraints without relaxing ParseSite.
+	base, err := json.Marshal(out.SitePolicy)
+	if err != nil {
+		return HTTPSitePolicy{}, err
+	}
+	if _, err = ParseSite(base); err != nil {
+		return HTTPSitePolicy{}, ErrInvalid
+	}
+	if (len(out.HTTPSPorts) > 0) != (out.CertificateID != "") {
+		return HTTPSitePolicy{}, ErrInvalid
+	}
+	return out, nil
+}
+
+func ParseCertificate(raw []byte) (CertificatePolicy, error) {
+	var out CertificatePolicy
+	if l2policy.StrictJSON(raw, &out) != nil || !validID(out.ID) || out.CertificatePEM == "" || out.PrivateKeyPEM == "" {
+		return CertificatePolicy{}, ErrInvalid
+	}
+	if _, err := tls.X509KeyPair([]byte(out.CertificatePEM), []byte(out.PrivateKeyPEM)); err != nil {
+		return CertificatePolicy{}, ErrInvalid
+	}
+	return out, nil
+}
+
+func (v L2Snapshot) Validate() error {
+	if v.Configs == nil || v.Nodes == nil {
+		return ErrInvalid
+	}
+	nodes, ips := map[string]bool{}, map[string]bool{}
+	for _, node := range v.Nodes {
+		ip, err := netip.ParseAddr(node.MainIP)
+		if !validID(node.ID) || nodes[node.ID] || err != nil || !ip.Is4() || !ip.IsGlobalUnicast() || ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.String() != node.MainIP || ips[node.MainIP] || node.ProbePort < 1 || node.ProbePort > 65535 {
+			return ErrInvalid
+		}
+		nodes[node.ID], ips[node.MainIP] = true, true
+	}
+	configs := map[string]bool{}
+	for _, config := range v.Configs {
+		if !validID(config.ID) || configs[config.ID] || config.Members == nil || l2policy.ValidateMembers(config.Members) != nil || (config.Mode != "CACHE_ONLY" && config.Mode != "GLOBAL") || (config.LoadMethod != "ROUND_ROBIN" && config.LoadMethod != "URL_HASH") {
+			return ErrInvalid
+		}
+		configs[config.ID] = true
+		for _, member := range config.Members {
+			if !nodes[member.NodeID] {
+				return ErrInvalid
+			}
+		}
+	}
+	return nil
+}
+
+func (b Bundle) validateL2() error {
+	p := b.Node.L2Policy
+	if p == nil || p.Context.Validate() != nil || p.Context.AreaID != b.Node.AreaID || p.TrustedL1 == nil || (b.Node.Type == "L1" && len(p.TrustedL1) > 0) || (b.Node.Type == "L2" && b.L2 != nil) {
+		return ErrInvalid
+	}
+	if b.L2 != nil && b.L2.Validate() != nil {
+		return ErrInvalid
+	}
+	if p.TrustedCAPEM != "" {
+		pool := x509.NewCertPool()
+		if !pool.AppendCertsFromPEM([]byte(p.TrustedCAPEM)) {
+			return ErrInvalid
+		}
+	}
+	seenPeers, seenIPs := map[string]bool{}, map[string]bool{}
+	for _, peer := range p.TrustedL1 {
+		if !validID(peer.ID) || seenPeers[peer.ID] || len(peer.IPs) == 0 {
+			return ErrInvalid
+		}
+		seenPeers[peer.ID] = true
+		for _, address := range peer.IPs {
+			ip, err := netip.ParseAddr(address)
+			if err != nil || !ip.Is4() || !ip.IsGlobalUnicast() || ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.String() != address || seenIPs[address] {
+				return ErrInvalid
+			}
+			seenIPs[address] = true
+		}
+	}
+	certificates := map[string]CertificatePolicy{}
+	for _, raw := range b.Certificates {
+		certificate, err := ParseCertificate(raw)
+		if err != nil {
+			return ErrInvalid
+		}
+		if _, ok := certificates[certificate.ID]; ok {
+			return ErrInvalid
+		}
+		certificates[certificate.ID] = certificate
+	}
+	seenSites, listens := map[string]bool{}, map[string]bool{}
+	for _, raw := range b.Sites {
+		site, err := ParseV2Site(raw)
+		if err != nil || seenSites[site.ID] {
+			return ErrInvalid
+		}
+		seenSites[site.ID] = true
+		if site.CertificateID != "" {
+			if _, ok := certificates[site.CertificateID]; !ok {
+				return ErrInvalid
+			}
+		}
+		if site.L2ConfigID != "" {
+			if b.Node.Type != "L1" || b.L2 == nil {
+				return ErrInvalid
+			}
+			found := false
+			for _, config := range b.L2.Configs {
+				if config.ID == site.L2ConfigID {
+					found = true
+					break
+				}
+			}
+			if !found {
+				return ErrInvalid
+			}
+		}
+		if p.TrustedCAPEM == "" && (site.Origin.Protocol == "HTTPS" || len(site.HTTPSPorts) > 0 && (site.L2ConfigID != "" || site.Origin.Protocol == "FOLLOW_SCHEME" || site.Origin.Protocol == "FOLLOW_SCHEME_PORT")) {
+			return ErrInvalid
+		}
+		for _, ports := range [][]int{site.HTTPPorts, site.HTTPSPorts} {
+			for _, port := range ports {
+				for _, host := range site.Hosts {
+					key := net.JoinHostPort(host, strconv.Itoa(port))
+					if listens[key] {
+						return ErrInvalid
+					}
+					listens[key] = true
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// RequiredCapabilities must accompany schema negotiation; schema support alone
+// cannot authorize a consumer to ignore L2 instructions. / U-065, R-CC-07.
+func RequiredCapabilities(b Bundle) []string {
+	if b.SchemaVersion == L2SchemaVersion {
+		return []string{L2Capability}
+	}
+	return []string{}
+}

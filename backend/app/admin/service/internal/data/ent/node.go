@@ -4,6 +4,7 @@ package ent
 
 import (
 	"cdn-go/app/admin/service/internal/data/ent/node"
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -45,6 +46,8 @@ type Node struct {
 	Sort uint32 `json:"sort,omitempty"`
 	// Remark holds the value of the "remark" field.
 	Remark string `json:"remark,omitempty"`
+	// Labels holds the value of the "labels" field.
+	Labels []string `json:"labels,omitempty"`
 	// Revision holds the value of the "revision" field.
 	Revision uint64 `json:"revision,omitempty"`
 	// LifecycleOperationID holds the value of the "lifecycle_operation_id" field.
@@ -59,6 +62,8 @@ func (*Node) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case node.FieldLabels:
+			values[i] = new([]byte)
 		case node.FieldID, node.FieldAreaID, node.FieldBandwidthLimitBps, node.FieldMonthlyTrafficLimitBytes, node.FieldCacheMaxSize, node.FieldSort, node.FieldRevision, node.FieldLifecycleOperationID:
 			values[i] = new(sql.NullInt64)
 		case node.FieldName, node.FieldMainIP, node.FieldType, node.FieldStatus, node.FieldCacheDir, node.FieldLogDir, node.FieldRemark:
@@ -175,6 +180,14 @@ func (_m *Node) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Remark = value.String
 			}
+		case node.FieldLabels:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field labels", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.Labels); err != nil {
+					return fmt.Errorf("unmarshal field labels: %w", err)
+				}
+			}
 		case node.FieldRevision:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field revision", values[i])
@@ -281,6 +294,9 @@ func (_m *Node) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("remark=")
 	builder.WriteString(_m.Remark)
+	builder.WriteString(", ")
+	builder.WriteString("labels=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Labels))
 	builder.WriteString(", ")
 	builder.WriteString("revision=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Revision))

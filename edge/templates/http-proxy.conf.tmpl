@@ -1,0 +1,46 @@
+# M4-06/U-065: only the layer connecting the final origin uses these addresses/ports.
+{{range .Origins}}upstream cdn_origin_{{$.Site.ID}}_{{.Port}} { server {{.Address}}; }
+{{end}}upstream cdn_l2_{{.Site.ID}} {
+    server 127.0.0.1:1;
+    balancer_by_lua_block { require('cdn.proxy').balance() }
+}
+server {
+    set $cdn_cache_key "";
+    set $cdn_cache_bypass 1;
+    {{range .HTTPAddresses}}listen {{.}};
+    {{end}}{{range .HTTPSAddresses}}listen {{.}} ssl;
+    {{end}}server_name {{range .Site.Hosts}}{{.}} {{end}};
+    {{if .Site.CertificateID}}ssl_certificate '{{.Directory}}/conf/certs/{{.Site.CertificateID}}.pem';
+    ssl_certificate_key '{{.Directory}}/conf/certs/{{.Site.CertificateID}}.key';
+    ssl_protocols TLSv1.2 TLSv1.3;
+    {{end}}location / { rewrite_by_lua_block { require('cdn.proxy').dispatch() } }
+    {{range .Locations}}location @cdn_site_{{$.Site.ID}}_{{.Index}} {
+        include '{{$.Directory}}/conf/hooks/http-access.conf';
+        {{if .Index}}proxy_cache cdn_cache;
+        proxy_cache_key $cdn_cache_key;
+        proxy_cache_valid 200 {{.TTL}}s;
+        proxy_cache_bypass $cdn_cache_bypass;
+        proxy_no_cache $cdn_cache_bypass;
+        {{else}}proxy_cache off;
+        {{end}}proxy_set_header Host $cdn_proxy_host;
+        proxy_set_header X-CDN-L1 $cdn_l1_identity;
+        proxy_set_header X-CDN-Client-IP $cdn_client_ip;
+        proxy_set_header X-CDN-Request-Method $cdn_request_method;
+        proxy_set_header X-CDN-Cache-Bypass $cdn_hop_cache_bypass;
+        proxy_set_header X-Cache-Status "";
+        proxy_set_header Via "";
+        proxy_hide_header X-CDN-L1;
+        proxy_hide_header X-CDN-Client-IP;
+        proxy_hide_header X-CDN-Request-Method;
+        proxy_hide_header X-CDN-Cache-Bypass;
+        proxy_hide_header X-Cache-Status;
+        proxy_hide_header Via;
+        proxy_ssl_server_name on;
+        proxy_ssl_name $cdn_proxy_sni;
+        {{if $.TrustedCA}}proxy_ssl_verify on;
+        proxy_ssl_trusted_certificate '{{$.TrustedCA}}';
+        proxy_ssl_verify_depth 8;
+        {{end}}proxy_pass $cdn_proxy_scheme://$cdn_proxy_target;
+    }
+    {{end}}
+}

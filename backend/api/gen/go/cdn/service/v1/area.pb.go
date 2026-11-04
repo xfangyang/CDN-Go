@@ -33,6 +33,7 @@ type Area struct {
 	L2ProbePort   *uint32                `protobuf:"varint,4,opt,name=l2_probe_port,json=l2ProbePort,proto3,oneof" json:"l2_probe_port,omitempty"`
 	Sort          *uint32                `protobuf:"varint,5,opt,name=sort,proto3,oneof" json:"sort,omitempty"`
 	Revision      uint64                 `protobuf:"varint,6,opt,name=revision,proto3" json:"revision,omitempty"`
+	IsOverseas    *bool                  `protobuf:"varint,7,opt,name=is_overseas,json=isOverseas,proto3,oneof" json:"is_overseas,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,200,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,201,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -109,6 +110,13 @@ func (x *Area) GetRevision() uint64 {
 		return x.Revision
 	}
 	return 0
+}
+
+func (x *Area) GetIsOverseas() bool {
+	if x != nil && x.IsOverseas != nil {
+		return *x.IsOverseas
+	}
+	return false
 }
 
 func (x *Area) GetCreatedAt() *timestamppb.Timestamp {
@@ -337,14 +345,16 @@ var File_cdn_service_v1_area_proto protoreflect.FileDescriptor
 
 const file_cdn_service_v1_area_proto_rawDesc = "" +
 	"\n" +
-	"\x19cdn/service/v1/area.proto\x12\x0ecdn.service.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1epagination/v1/pagination.proto\"\xd4\x02\n" +
+	"\x19cdn/service/v1/area.proto\x12\x0ecdn.service.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1epagination/v1/pagination.proto\"\x8a\x03\n" +
 	"\x04Area\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x17\n" +
 	"\x04name\x18\x02 \x01(\tH\x00R\x04name\x88\x01\x01\x12\x1d\n" +
 	"\aenabled\x18\x03 \x01(\bH\x01R\aenabled\x88\x01\x01\x12'\n" +
 	"\rl2_probe_port\x18\x04 \x01(\rH\x02R\vl2ProbePort\x88\x01\x01\x12\x17\n" +
 	"\x04sort\x18\x05 \x01(\rH\x03R\x04sort\x88\x01\x01\x12\x1a\n" +
-	"\brevision\x18\x06 \x01(\x04R\brevision\x12:\n" +
+	"\brevision\x18\x06 \x01(\x04R\brevision\x12$\n" +
+	"\vis_overseas\x18\a \x01(\bH\x04R\n" +
+	"isOverseas\x88\x01\x01\x12:\n" +
 	"\n" +
 	"created_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12:\n" +
 	"\n" +
@@ -353,7 +363,8 @@ const file_cdn_service_v1_area_proto_rawDesc = "" +
 	"\n" +
 	"\b_enabledB\x10\n" +
 	"\x0e_l2_probe_portB\a\n" +
-	"\x05_sort\"U\n" +
+	"\x05_sortB\x0e\n" +
+	"\f_is_overseas\"U\n" +
 	"\x11ListAreasResponse\x12*\n" +
 	"\x05items\x18\x01 \x03(\v2\x14.cdn.service.v1.AreaR\x05items\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x04R\x05total\" \n" +

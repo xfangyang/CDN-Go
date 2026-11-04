@@ -39,6 +39,7 @@ func TestM301PostgresUpgradeFromM208PreservesData(t *testing.T) {
 		previous[entry.Name()] = &fstest.MapFile{Data: raw}
 		files = append(files, atlas.NewLocalFile(entry.Name(), raw))
 	}
+	require.Len(t, files, 8, "retain the exact M2-08 historical migration prefix")
 	hashes, err := atlas.NewHashFile(files)
 	require.NoError(t, err)
 	raw, err := hashes.MarshalText()
@@ -57,9 +58,7 @@ func TestM301PostgresUpgradeFromM208PreservesData(t *testing.T) {
 	var revision int64
 	require.NoError(t, db.QueryRowContext(ctx, `SELECT revision FROM cdn_user_group WHERE name='TEST ONLY M301 retained old data'`).Scan(&revision))
 	require.Equal(t, int64(9), revision)
-	var count int
-	require.NoError(t, db.QueryRowContext(ctx, `SELECT count(*) FROM cdn_schema_migrations`).Scan(&count))
-	require.Equal(t, 10, count)
+	assertCurrentMasterMigrationHistory(t, ctx, db)
 	_, err = db.ExecContext(ctx, `INSERT INTO cdn_area(name,enabled,l2_probe_port,sort,revision,created_at,updated_at) VALUES('TEST ONLY invalid port',true,65536,0,1,now(),now())`)
 	require.Error(t, err)
 	var columnType string

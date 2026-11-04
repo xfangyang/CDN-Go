@@ -209,6 +209,7 @@ type Node struct {
 	LastHeartbeatAt          *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=last_heartbeat_at,json=lastHeartbeatAt,proto3" json:"last_heartbeat_at,omitempty"`
 	AgentVersion             string                 `protobuf:"bytes,18,opt,name=agent_version,json=agentVersion,proto3" json:"agent_version,omitempty"`
 	OpenrestyVersion         string                 `protobuf:"bytes,19,opt,name=openresty_version,json=openrestyVersion,proto3" json:"openresty_version,omitempty"`
+	Labels                   []string               `protobuf:"bytes,20,rep,name=labels,proto3" json:"labels,omitempty"`
 	CreatedAt                *timestamppb.Timestamp `protobuf:"bytes,200,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt                *timestamppb.Timestamp `protobuf:"bytes,201,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	unknownFields            protoimpl.UnknownFields
@@ -376,6 +377,13 @@ func (x *Node) GetOpenrestyVersion() string {
 		return x.OpenrestyVersion
 	}
 	return ""
+}
+
+func (x *Node) GetLabels() []string {
+	if x != nil {
+		return x.Labels
+	}
+	return nil
 }
 
 func (x *Node) GetCreatedAt() *timestamppb.Timestamp {
@@ -940,7 +948,7 @@ var File_cdn_service_v1_node_proto protoreflect.FileDescriptor
 
 const file_cdn_service_v1_node_proto_rawDesc = "" +
 	"\n" +
-	"\x19cdn/service/v1/node.proto\x12\x0ecdn.service.v1\x1a\x1ccdn/service/v1/node_ip.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1epagination/v1/pagination.proto\"\x83\b\n" +
+	"\x19cdn/service/v1/node.proto\x12\x0ecdn.service.v1\x1a\x1ccdn/service/v1/node_ip.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1epagination/v1/pagination.proto\"\x9b\b\n" +
 	"\x04Node\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x17\n" +
 	"\x04name\x18\x02 \x01(\tH\x00R\x04name\x88\x01\x01\x12\x1c\n" +
@@ -961,7 +969,8 @@ const file_cdn_service_v1_node_proto_rawDesc = "" +
 	"\x06online\x18\x10 \x01(\bR\x06online\x12F\n" +
 	"\x11last_heartbeat_at\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampR\x0flastHeartbeatAt\x12#\n" +
 	"\ragent_version\x18\x12 \x01(\tR\fagentVersion\x12+\n" +
-	"\x11openresty_version\x18\x13 \x01(\tR\x10openrestyVersion\x12:\n" +
+	"\x11openresty_version\x18\x13 \x01(\tR\x10openrestyVersion\x12\x16\n" +
+	"\x06labels\x18\x14 \x03(\tR\x06labels\x12:\n" +
 	"\n" +
 	"created_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12:\n" +
 	"\n" +

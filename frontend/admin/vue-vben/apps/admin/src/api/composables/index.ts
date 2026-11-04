@@ -32,6 +32,8 @@ export * from './file-transfer';
 
 // 内部消息
 export * from './internal-message';
+export * from './l2';
+export * from './l2-policy';
 export * from './language';
 export * from './license';
 export * from './line-group';

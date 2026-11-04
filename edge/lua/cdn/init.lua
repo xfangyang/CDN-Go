@@ -6,6 +6,13 @@ function M.load(path, version, digest, page)
     require('cdn.logger')
     require('cdn.metering')
     require('cdn.metering_rpc')
+    require('cdn.cache')
+    require('cdn.l2_select')
+    require('cdn.l2')
+    require('cdn.proxy')
 end
-function M.worker() require('cdn.metering').start() end
+function M.worker()
+    require('cdn.metering').start()
+    require('cdn.l2').start()
+end
 return M

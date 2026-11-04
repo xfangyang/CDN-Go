@@ -1,0 +1,168 @@
+M4-06 control-plane directed checks and original commands
+Report date: 2026-11-04. Checks executed from 2026-11-03 onward.
+Status: directed checks below passed after documented corrections.
+The shared-contract complete make check is still root-owned and in progress;
+this file does not record that gate or M4-06 task completion as passed.
+
+Working directory for the historical commands below:
+  /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate/backend
+Main project directory for log/data paths:
+  /Users/ifangyang/develop/CDN-Go
+Raw commands contain no local command wrapper. Toolchain/cache environment
+values are preserved so these exact directed runs can be identified.
+
+Scope and selection:
+  Master-plan 6.7/8.2/9.4/10.11/17.1; R-L2-01..03, R-LIC-05,
+  R-AUTH-06 and confirmed U-037/U-065.
+  L2 resources, explicit area/node metadata, real references and revisions,
+  inventory/lifecycle callbacks, config snapshot/build/retry capabilities,
+  service/HTTP/wiring/permissions, and actual PostgreSQL migrations/constraints.
+  Direct old data cases include M301/M303/M307/M309/M403/M405, not merely M406.
+  This change crosses shared configuration semantics and triggers full make
+  check under master-plan 6.7. Root owns that later gate and runtime/UI/build
+  reports. Directed results below do not substitute for it.
+
+1. Whole biz package race and coverage (no TestM406 filter)
+env GOCACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-03/go-cache GOFLAGS=-p=2 /usr/local/go/bin/go test -race -count=1 -cover ./app/admin/service/internal/biz
+  PASS, exit 0. Whole package 86.6% of statements, package time 2.910s.
+  Full log: dist/validation/M4-06/backend-biz-cover.log.
+
+2. Data directed race, including affected existing callers
+env GOCACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-03/go-cache GOFLAGS=-p=2 /usr/local/go/bin/go test -race ./app/admin/service/internal/data -run 'TestM406|TestM301|TestM303|TestM307|TestM309|TestM403|TestM405' -count=1
+  PASS, exit 0, package time 81.988s.
+  Full log: dist/validation/M4-06/backend-data-direct-race.log.
+
+3. Final added unknown-site and actual-schema/capability publication cases
+env GOCACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-03/go-cache GOFLAGS=-p=2 /usr/local/go/bin/go test -race ./app/admin/service/internal/data -run '^TestM406(FutureSiteReferencesFailClosed|TypedPublicationUsesActualSchemaAndCapability)$' -count=1 -v
+  PASS, both named tests, exit 0, package time 4.385s.
+  Unknown nonempty site tables fail closed rather than guessing references.
+  Old Agent schema/capability rejection has no speculative retry event;
+  actual schema-2 content builds/downloads and a schema-2-only consumer is valid.
+  No production site/certificate fixture was introduced.
+  Full log: dist/validation/M4-06/backend-data-final-additions.log.
+
+4. First execution of six fresh PostgreSQL cases (historical command)
+env GOCACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-03/go-cache GOFLAGS=-p=2 CDN_M406_DEPENDENCIES=/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M4-06-final/dependencies.json /usr/local/go/bin/go test -tags integration,m406_review ./app/admin/service/internal/data -run '^TestM406Postgres' -count=1 -v
+  PASS, exit 0, package time 5.701s.
+  TestM406PostgresDomains: crud, snapshot, atomic all PASS.
+  TestM406PostgresConcurrentRevision: one of two same-revision saves wins;
+    real PG uniqueness and weight 0/101 checks reject invalid writes.
+  TestM406PostgresConcurrentReferences: condition, line, type, delete all PASS;
+    the new reference or the conflicting destructive change wins, never both.
+  TestM406PostgresUpgrade0021: prior bigint area/node retained, new overseas
+    flag false, labels empty, immutable builtin seeding idempotent.
+  The command creates each case DB once and writes its final receipt using
+  exclusive creation. It is not the command for reusing the passed datasets.
+  Full log: dist/validation/M4-06/backend-pg.log.
+
+5. First read-only reuse of the same six passed databases
+env GOCACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-03/go-cache GOFLAGS=-p=2 CDN_M406_DEPENDENCIES=/Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M4-06-final/dependencies.json /usr/local/go/bin/go test -tags integration,m406_review ./app/admin/service/internal/data -run '^TestM406RetainedPostgresReuse$' -count=1 -v
+  PASS, six named case databases, exit 0, package time 1.867s.
+  Reads only: no migrations, seeds, fixture recreation or business replay.
+  Compares all 104 tables' count/SHA256 against each original receipt.
+  Full log: dist/validation/M4-06/backend-pg-reuse.log.
+
+6. Root-owned same-volume stop/start and read-only reuse
+  Test entry: TestM406RetainedPostgresReuse, integration,m406_review tags.
+  Reproducible test command is the read-only command in item 5; the root task
+  owns infrastructure stop/start commands and current connection metadata.
+  Actual root log: dist/validation/M4-06/pg-retained-after-restart.log.
+  PASS for crud/snapshot/atomic/concurrent/references/upgrade, package 1.795s.
+  Original receipts were read and compared, not regenerated or overwritten.
+
+7. Direct service, HTTP, handwritten wiring and permission packages
+env GOCACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-03/go-cache GOFLAGS=-p=2 /usr/local/go/bin/go test ./app/admin/service/internal/service ./app/admin/service/internal/server ./app/admin/service/cmd/server ./pkg/constants
+  First aggregate invocation exit 1, retained in the original log.
+  service PASS 13.235s, cmd/server PASS 1.747s, constants PASS 0.424s.
+  server's only failure was the old M405 monitor test's fixed 19-route count
+  versus 17 actual routes; the withheld M310 two Agent installation routes
+  were not imported into this independent candidate to satisfy a magic count.
+  Full original log: dist/validation/M4-06/backend-services-http.log.
+
+8. Corrected old HTTP case and entire server package
+env GOCACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-03/go-cache GOFLAGS=-p=2 /usr/local/go/bin/go test ./app/admin/service/internal/server -run '^TestM405MonitorCommunicationIdentityNonceAndReadOnlyObservation$' -count=1 -v
+  PASS, exit 0, package time 2.441s.
+  Full log: dist/validation/M4-06/backend-http-monitor-fix.log.
+env GOCACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-03/go-cache GOFLAGS=-p=2 /usr/local/go/bin/go test ./app/admin/service/internal/server
+  PASS, exit 0, package time 2.992s.
+  Full log: dist/validation/M4-06/backend-http-final.log.
+  Corrected total is len(AgentRoutes())+7, plus fixed ElementsMatch of the
+  seven actual monitor method/path endpoints. Existing Agent route tests and
+  all monitor identity, nonce, malformed request and read-only assertions stay.
+
+9. Static checks for six affected backend packages
+env GOCACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-03/go-cache GOFLAGS=-p=2 /usr/local/go/bin/go vet ./app/admin/service/internal/biz ./app/admin/service/internal/data ./app/admin/service/internal/service ./app/admin/service/internal/server ./app/admin/service/cmd/server ./pkg/constants
+  PASS, exit 0. Full log: dist/validation/M4-06/backend-vet.log (empty on success).
+env GOCACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-03/go-cache GOLANGCI_LINT_CACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/lint-cache GOFLAGS=-p=2 /Users/ifangyang/develop/CDN-Go/bin/golangci-lint run --config .golangci.yml --max-issues-per-linter=0 --max-same-issues=0 --build-tags=integration,m406_review ./app/admin/service/internal/biz ./app/admin/service/internal/data ./app/admin/service/internal/service ./app/admin/service/internal/server ./app/admin/service/cmd/server ./pkg/constants
+  PASS, exit 0, 0 issues.
+  Full log: dist/validation/M4-06/backend-lint-final.log.
+  Earlier local invocation omitted the established integration tag, so an old
+  integration-only caller's helper appeared unused; its default user cache was
+  also not writable. Final invocation uses the expected tags and writable cache.
+  No lint ignore, old-helper removal or checker relaxation was added.
+  Original failed static invocation (exit 1, backend-lint.log):
+env GOCACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-03/go-cache GOFLAGS=-p=2 /Users/ifangyang/develop/CDN-Go/bin/golangci-lint run --config .golangci.yml --max-issues-per-linter=0 --max-same-issues=0 ./app/admin/service/internal/biz ./app/admin/service/internal/data ./app/admin/service/internal/service ./app/admin/service/internal/server ./app/admin/service/cmd/server ./pkg/constants
+
+Migration correction and evidence:
+  Initial generated ADD COLUMN labels jsonb NOT NULL had no SQL default;
+  Ent's Go-only default does not backfill existing node rows during migration.
+  Source schema changed to:
+    field.JSON("labels", []string{}).Default([]string{}).Annotations(entsql.Default("[]"))
+  Root regenerated Ent and 0022 from this source; no generated/SQL hand editing.
+  Final 0022_l2.sql contains:
+    ALTER TABLE "cdn_node" ADD COLUMN "labels" jsonb NOT NULL DEFAULT '[]';
+    ALTER TABLE "cdn_area" ADD COLUMN "is_overseas" boolean NOT NULL DEFAULT false;
+  Six fresh PG cases and the dedicated 0021 upgrade passed after regeneration.
+  No retained M405 database was migrated as a trial.
+
+Rule-to-test mapping:
+  U-065 modes/DSL/weights: TestM406U065L2ValidationAndWeights.
+  U-065 explicit case-sensitive labels: TestM406U065LabelsExplicitCaseSensitive.
+  Real reference/region/type/revision/cross-area invariants:
+    TestM406U065CRUDReferencesAndRevisions and PostgresDomains/crud.
+  R-L2-01 condition pool before availability, actual target-area probe port;
+  R-L2-03 main IP / explicit trusted L1 sources:
+    TestM406U065SnapshotInventoryAndConditionalPool and PostgresDomains/snapshot.
+  U-037 real empty collections/schema1: TestM406EmptyInventoryKeepsSchemaV1.
+  Atomic membership/revision/config outbox:
+    TestM406AtomicMemberOutbox and PostgresDomains/atomic.
+  Actual schema/capability, retry/build/download:
+    TestM406TypedPublicationUsesActualSchemaAndCapability.
+  Unknown future site shape: TestM406FutureSiteReferencesFailClosed.
+  PG concurrent revision/unique/range: TestM406PostgresConcurrentRevision.
+  PG condition/line/type/delete references: TestM406PostgresConcurrentReferences.
+  Upgrade and SQL defaults: TestM406PostgresUpgrade0021.
+  Exact retained six-database reuse: TestM406RetainedPostgresReuse.
+  R-LIC-05: existing TestM206DirectServiceWrites_R_LIC_05 includes both L2 services.
+  R-AUTH-06: existing TestRoutePolicy_R_AUTH_06_ActualAdminRoutes.
+  Actual TCP probing, three-fail/three-success recovery and R-L2-02 response
+  header facts remain Agent/OpenResty evidence owned by the main report.
+
+Precise retained PostgreSQL databases and original receipts:
+  Directory: frontend/admin/vue-vben/.cache/review/M4-06-final/
+  Dependency descriptor: dependencies.json; base database cdn_go_m406_tests.
+  DSN/password contents are never printed here.
+  cdn_go_m406_crud        -> pg-crud.json        (104 tables)
+  cdn_go_m406_snapshot    -> pg-snapshot.json    (104 tables)
+  cdn_go_m406_atomic      -> pg-atomic.json      (104 tables)
+  cdn_go_m406_concurrent  -> pg-concurrent.json  (104 tables)
+  cdn_go_m406_references  -> pg-references.json  (104 tables)
+  cdn_go_m406_upgrade     -> pg-upgrade.json     (104 tables)
+  Receipt file SHA256 (read only on 2026-11-04; originals not rewritten):
+    pg-crud.json        e983e1822a433713641b1e7b74c039a19a26b7ea30492a6360f0509a14a97235
+    pg-snapshot.json    018df6d1ece62c7ec8cef3114b4646a3dae7c89cce21834f513b1f907b941cc1
+    pg-atomic.json      bacf65e6399aa6a1bae6d70446b039b3178962e99662879d4de9d475f4c385c1
+    pg-concurrent.json  6154ff239e9251ea0755551bd45e83f21be3697050f73c2c94fc94ef728d710f
+    pg-references.json  a035279686c48cc4a2ae5d559c43294ff7a991cf86d7b1220c6cdd9b3c1fa50a
+    pg-upgrade.json     34e313e3d31625e593d07261366ffd99c6601334e7fae8202df9729acc65cc60
+  Each JSON contains every final table's count and canonical row-set SHA256.
+  Passing business writes are not replayed; reusing data runs only item 5.
+  UI/license databases, container/volume receipts, final shutdown and root
+  complete gates are recorded by the root report, not duplicated here.
+
+Documentation-only collection on 2026-11-04:
+  Read existing logs/source/receipts; create only this checks file and its
+  M4-06-control-plane.md companion. No source, generated asset, database,
+  receipt, old M310 candidate or old M405 dataset was changed. No Git command
+  was executed for this document-only handoff. Root owns final diff checking.
+  Content/link/receipt metadata checks run locally without business requests.

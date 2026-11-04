@@ -1,0 +1,187 @@
+-- M4-06: Lua rejects unknown runtime fields as strictly as the signed Go consumer.
+local json = require('cjson.safe')
+local M = {}
+local function keys(value, allowed)
+    assert(type(value) == 'table', 'L2_POLICY_OBJECT_INVALID')
+    for key in pairs(value) do assert(allowed[key], 'L2_POLICY_FIELD_UNKNOWN') end
+end
+local function integer(value, maximum)
+    return type(value) == 'number' and value % 1 == 0 and value >= 1 and value <= maximum
+end
+local function present(value) return value ~= nil and value ~= json.null end
+local function strings(values, valid)
+    assert(type(values) == 'table', 'L2_POLICY_STRINGS_INVALID')
+    local seen = {}
+    for _, value in ipairs(values) do
+        assert(type(value) == 'string' and not seen[value] and valid(value), 'L2_POLICY_STRING_INVALID')
+        seen[value] = true
+    end
+end
+local function label(value)
+    return value ~= '' and not value:find('^%s') and not value:find('%s$') and not value:find('[%z\1-\31\127]')
+end
+local function address(value)
+    if type(value) ~= 'string' or value:find('..', 1, true)
+        or value:sub(1, 1) == '.' or value:sub(-1) == '.' then return false end
+    local n, first = 0
+    for part in value:gmatch('[^.]+') do
+        if not part:match('^%d+$') or tonumber(part) > 255 or tostring(tonumber(part)) ~= part then return false end
+        n, first = n + 1, first or tonumber(part)
+    end
+    return n == 4 and first > 0 and first ~= 127 and first < 224 and value:sub(1, 8) ~= '169.254.'
+end
+local function endpoint(value, hostname)
+    return address(value) or type(value) == 'string' and value:sub(1, 2) ~= '*.' and hostname(value)
+end
+
+local function condition(value, id, depth)
+    assert(depth <= 16, 'L2_CONDITION_DEPTH')
+    keys(value, { area_id = true, is_overseas = true, labels = true, all = true, any = true })
+    local count = 0
+    for name, item in pairs(value) do
+        count = count + 1
+        if name == 'area_id' then
+            keys(item, { eq = true, ['in'] = true })
+            assert((item.eq == nil) ~= (item['in'] == nil), 'L2_CONDITION_AREA')
+            if item.eq then assert(id(item.eq), 'L2_CONDITION_AREA') end
+            if item['in'] then assert(#item['in'] > 0); strings(item['in'], id) end
+        elseif name == 'is_overseas' then assert(type(item) == 'boolean', 'L2_CONDITION_OVERSEAS')
+        elseif name == 'labels' then
+            keys(item, { all = true, any = true })
+            assert((item.all == nil) ~= (item.any == nil), 'L2_CONDITION_LABELS')
+            local values = item.all or item.any
+            assert(type(values) == 'table' and #values > 0, 'L2_CONDITION_LABELS')
+            strings(values, label)
+        else
+            assert(type(item) == 'table' and #item > 0, 'L2_CONDITION_COMBINATION')
+            for _, child in ipairs(item) do condition(child, id, depth + 1) end
+        end
+    end
+    assert(count == 1, 'L2_CONDITION_UNION')
+end
+
+local function cache(value)
+    keys(value, { rules = true })
+    assert(type(value.rules) == 'table', 'CACHE_RULES_INVALID')
+    local variables = { request_method = true, request_uri = true, uri = true, host = true,
+        scheme = true, remote_addr = true, http_user_agent = true, http_referer = true,
+        http_cookie = true, http_authorization = true }
+    for _, rule in ipairs(value.rules) do
+        keys(rule, { scope = true, value = true, ttl_seconds = true, ignore_query = true, bypass = true })
+        assert(integer(rule.ttl_seconds, 4294967295) and type(rule.ignore_query) == 'boolean'
+            and type(rule.value) == 'string' and type(rule.bypass) == 'table', 'CACHE_RULE_INVALID')
+        if rule.scope == 'ALL' or rule.scope == 'HOME' then assert(rule.value == '', 'CACHE_VALUE_INVALID')
+        elseif rule.scope == 'PATH' or rule.scope == 'DIRECTORY' then
+            assert(rule.value:sub(1, 1) == '/' and not rule.value:find('[?%z\r\n#]'), 'CACHE_VALUE_INVALID')
+            if rule.scope == 'DIRECTORY' then assert(rule.value:sub(-1) == '/', 'CACHE_VALUE_INVALID') end
+        elseif rule.scope == 'SUFFIX' then
+            assert(#rule.value > 1 and rule.value:sub(1, 1) == '.'
+                and not rule.value:find('[/\\?\r\n\t #]'), 'CACHE_VALUE_INVALID')
+        else error('CACHE_SCOPE_INVALID') end
+        for _, bypass in ipairs(rule.bypass) do
+            keys(bypass, { field = true, name = true, pattern = true })
+            assert(type(bypass.name) == 'string' and type(bypass.pattern) == 'string'
+                and bypass.pattern ~= '' and not bypass.pattern:find('[^ -~]')
+                and not bypass.pattern:find('(?', 1, true), 'CACHE_PATTERN_INVALID')
+            for escaped in bypass.pattern:gmatch('\\(.)') do
+                assert(('\\.^$*+?{}[]()|/-'):find(escaped, 1, true), 'CACHE_PATTERN_INVALID')
+            end
+            local _, _, err = ngx.re.find('', bypass.pattern, 'jou')
+            assert(not err, 'CACHE_PATTERN_INVALID')
+            if bypass.field == 'ARG' then assert(bypass.name:match('^[A-Za-z0-9_.-]+$'), 'CACHE_ARG_INVALID')
+            elseif bypass.field == 'VARIABLE' then assert(variables[bypass.name], 'CACHE_VARIABLE_INVALID')
+            else
+                assert(({ REQUEST_URI = true, URI = true, IP = true, PROTOCOL = true,
+                    HOST = true })[bypass.field] and bypass.name == '', 'CACHE_BYPASS_INVALID')
+            end
+        end
+    end
+end
+
+function M.validate(value, id, hostname)
+    assert(value.node.type == 'L1' or value.node.type == 'L2', 'L2_NODE_TYPE_INVALID')
+    local node = value.node.l2_policy
+    keys(node, { context = true, trusted_l1 = true, trusted_ca_pem = true })
+    keys(node.context, { area_id = true, is_overseas = true, labels = true })
+    assert(id(node.context.area_id) and node.context.area_id == value.node.area_id
+        and type(node.context.is_overseas) == 'boolean' and type(node.trusted_ca_pem) == 'string'
+        and type(node.trusted_l1) == 'table', 'L2_NODE_POLICY_INVALID')
+    strings(node.context.labels, label)
+    local peer_ids, ips = {}, {}
+    for _, peer in ipairs(node.trusted_l1) do
+        keys(peer, { id = true, ips = true })
+        assert(id(peer.id) and not peer_ids[peer.id] and type(peer.ips) == 'table' and #peer.ips > 0,
+            'L2_TRUSTED_PEER_INVALID')
+        peer_ids[peer.id] = true
+        strings(peer.ips, function(ip)
+            if not address(ip) or ips[ip] then return false end
+            ips[ip] = true
+            return true
+        end)
+    end
+    assert(value.node.type ~= 'L1' or #node.trusted_l1 == 0, 'L2_TRUSTED_PEER_INVALID')
+    assert(#value.streams == 0, 'L2_STREAM_UNSUPPORTED')
+    local configs, nodes, certs = {}, {}, {}
+    if present(value.l2) then
+        assert(value.node.type == 'L1', 'L2_RECURSIVE_ROUTING')
+        keys(value.l2, { configs = true, nodes = true })
+        assert(type(value.l2.configs) == 'table' and type(value.l2.nodes) == 'table', 'L2_SNAPSHOT_INVALID')
+        for _, member in ipairs(value.l2.nodes) do
+            keys(member, { id = true, main_ip = true, probe_port = true, available = true })
+            assert(id(member.id) and not nodes[member.id] and address(member.main_ip)
+                and integer(member.probe_port, 65535) and type(member.available) == 'boolean', 'L2_NODE_INVALID')
+            nodes[member.id] = true
+        end
+        for _, config in ipairs(value.l2.configs) do
+            keys(config, { id = true, mode = true, load_method = true, members = true })
+            assert(id(config.id) and not configs[config.id] and (config.mode == 'GLOBAL' or config.mode == 'CACHE_ONLY')
+                and (config.load_method == 'ROUND_ROBIN' or config.load_method == 'URL_HASH')
+                and type(config.members) == 'table', 'L2_CONFIG_INVALID')
+            configs[config.id] = true
+            local weights = {}
+            for _, member in ipairs(config.members) do
+                keys(member, { node_id = true, weight = true, condition = true })
+                assert(nodes[member.node_id] and integer(member.weight, 100)
+                    and (not weights[member.node_id] or weights[member.node_id] == member.weight), 'L2_MEMBER_INVALID')
+                weights[member.node_id] = member.weight
+                if present(member.condition) then
+                    keys(member.condition, { version = true, match = true })
+                    assert(member.condition.version == 1, 'L2_CONDITION_VERSION')
+                    condition(member.condition.match, id, 0)
+                end
+            end
+        end
+    end
+    assert(type(value.certificates) == 'table', 'L2_CERTIFICATES_INVALID')
+    for _, cert in ipairs(value.certificates) do
+        keys(cert, { id = true, certificate_pem = true, private_key_pem = true })
+        assert(id(cert.id) and not certs[cert.id] and type(cert.certificate_pem) == 'string'
+            and cert.certificate_pem ~= '' and type(cert.private_key_pem) == 'string'
+            and cert.private_key_pem ~= '', 'L2_CERTIFICATE_INVALID')
+        certs[cert.id] = true
+    end
+    for _, site in ipairs(value.sites) do
+        keys(site.origin, { address = true, protocol = true, http_port = true, https_port = true,
+            host_mode = true, fixed_host = true })
+        local origin = site.origin
+        assert(endpoint(origin.address, hostname) and integer(origin.http_port, 65535)
+            and integer(origin.https_port, 65535) and ({ HTTP = true, HTTPS = true,
+                FOLLOW_SCHEME = true, FOLLOW_SCHEME_PORT = true })[origin.protocol], 'ORIGIN_INVALID')
+        assert(type(origin.fixed_host) == 'string', 'ORIGIN_HOST_INVALID')
+        if origin.host_mode == 'FIXED' then
+            assert(endpoint(origin.fixed_host:gsub(':%d+$', ''), hostname), 'ORIGIN_HOST_INVALID')
+        else
+            assert((origin.host_mode == 'REQUEST_HOST' or origin.host_mode == 'REQUEST_HOST_PORT')
+                and origin.fixed_host == '', 'ORIGIN_HOST_INVALID')
+        end
+        cache(site.cache)
+        assert(type(site.l2_config_id) == 'string' and (site.l2_config_id == '' or configs[site.l2_config_id]),
+            'SITE_L2_REFERENCE_INVALID')
+        assert(type(site.certificate_id) == 'string' and (#site.https_ports > 0) == (site.certificate_id ~= '')
+            and (site.certificate_id == '' or certs[site.certificate_id]), 'SITE_CERTIFICATE_INVALID')
+        assert(node.trusted_ca_pem ~= '' or origin.protocol ~= 'HTTPS' and (#site.https_ports == 0
+            or site.l2_config_id == '' and origin.protocol ~= 'FOLLOW_SCHEME'
+            and origin.protocol ~= 'FOLLOW_SCHEME_PORT'), 'TLS_TRUST_REQUIRED')
+    end
+end
+return M

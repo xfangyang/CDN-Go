@@ -332,6 +332,42 @@ func (f InternalMessageRecipientFunc) Mutate(ctx context.Context, m ent.Mutation
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.InternalMessageRecipientMutation", m)
 }
 
+// The L2ConditionFunc type is an adapter to allow the use of ordinary
+// function as L2Condition mutator.
+type L2ConditionFunc func(context.Context, *ent.L2ConditionMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f L2ConditionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.L2ConditionMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.L2ConditionMutation", m)
+}
+
+// The L2ConfigFunc type is an adapter to allow the use of ordinary
+// function as L2Config mutator.
+type L2ConfigFunc func(context.Context, *ent.L2ConfigMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f L2ConfigFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.L2ConfigMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.L2ConfigMutation", m)
+}
+
+// The L2MemberFunc type is an adapter to allow the use of ordinary
+// function as L2Member mutator.
+type L2MemberFunc func(context.Context, *ent.L2MemberMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f L2MemberFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.L2MemberMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.L2MemberMutation", m)
+}
+
 // The LanguageFunc type is an adapter to allow the use of ordinary
 // function as Language mutator.
 type LanguageFunc func(context.Context, *ent.LanguageMutation) (ent.Value, error)

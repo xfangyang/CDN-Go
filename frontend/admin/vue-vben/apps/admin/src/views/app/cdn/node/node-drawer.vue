@@ -9,7 +9,9 @@ import { useVbenForm } from '#/adapter/form';
 import {
   fetchCdnAreas,
   fetchCdnNode,
+  filterL2LabelOption,
   nodeTypeOptions,
+  normalizeNodeLabels,
   PaginationQuery,
   useUpdateCdnNode,
 } from '#/api';
@@ -31,6 +33,7 @@ const keys = [
   'logDir',
   'sort',
   'remark',
+  'labels',
 ];
 const [Form, form] = useVbenForm({
   showDefaultActions: false,
@@ -98,6 +101,17 @@ const [Form, form] = useVbenForm({
       componentProps: { min: 0, max: 4_294_967_295, precision: 0 },
     },
     {
+      fieldName: 'labels',
+      component: 'Select',
+      label: $t('l2.nodeLabels'),
+      componentProps: {
+        mode: 'tags',
+        filterOption: filterL2LabelOption,
+        placeholder: $t('l2.nodeLabelsHint'),
+        'data-testid': 'node-labels',
+      },
+    },
+    {
       fieldName: 'remark',
       component: 'Textarea',
       label: $t('cdn.remark'),
@@ -141,12 +155,23 @@ async function save() {
     const values = await form.getValues();
     const changed: Record<string, any> = {};
     for (const key of keys) {
-      let value = values[key];
+      let value =
+        key === 'labels'
+          ? normalizeNodeLabels(values.labels || [])
+          : values[key];
       if (
         ['cacheMaxSize', 'monthlyTrafficLimitBytes'].includes(key) &&
         value === ''
       )
         value = undefined;
+      if (key === 'labels') {
+        if (
+          JSON.stringify(value) !==
+          JSON.stringify(normalizeNodeLabels(original.value.labels || []))
+        )
+          changed.labels = value;
+        continue;
+      }
       if (
         String(value ?? '') !==
         String(original.value[key as keyof CdnNode] ?? '')

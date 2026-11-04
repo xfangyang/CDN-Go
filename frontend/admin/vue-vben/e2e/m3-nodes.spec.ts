@@ -81,10 +81,56 @@ test('M3-01 area CRUD preserves defaults and requires real reference checks', as
 });
 test('M3-01 node edit and additional IPv4 use bigint strings and explicit FieldMasks', async ({
   page,
-}) => {
+}, testInfo) => {
+  // M4-06: all pending-node actions must remain reachable at the standard width.
+  await page.setViewportSize({ height: 720, width: 1280 });
   const session = await login(page, 'admin', 'admin');
   await page.goto('/admin/#/cdn/nodes');
-  await expect(page.getByTestId('node-initialize').first()).toBeVisible();
+  await expect(
+    page.locator(
+      `.vxe-table--fixed-right-wrapper tr[rowid="${nodeId}"] [data-testid="node-initialize"]`,
+    ),
+  ).toBeVisible();
+  const actions = page.locator(
+    `.vxe-table--fixed-right-wrapper tr[rowid="${nodeId}"] button:enabled`,
+  );
+  await expect(actions).toHaveCount(8);
+  const geometry = [];
+  for (const action of await actions.all()) {
+    await expect(action).toBeVisible();
+    await action.click({ trial: true });
+    const point = await action.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      const cell = element.closest('td')?.getBoundingClientRect();
+      const x = box.left + box.width / 2;
+      const y = box.top + box.height / 2;
+      const hit = document.elementFromPoint(x, y);
+      return {
+        hitsAction: hit === element || (hit ? element.contains(hit) : false),
+        insideCell: Boolean(
+          cell &&
+          x >= cell.left &&
+          x < cell.right &&
+          y >= cell.top &&
+          y < cell.bottom,
+        ),
+        insideViewport: x >= 0 && x < innerWidth && y >= 0 && y < innerHeight,
+        testId: element.dataset.testid,
+        x,
+        y,
+      };
+    });
+    geometry.push(point);
+    expect(point).toMatchObject({
+      hitsAction: true,
+      insideCell: true,
+      insideViewport: true,
+    });
+  }
+  await testInfo.attach('node-actions-1280', {
+    body: JSON.stringify(geometry, null, 2),
+    contentType: 'application/json',
+  });
   const nodeDetail = page.waitForResponse(
     (r) =>
       new URL(r.url()).pathname === `/api/admin/v1/nodes/${nodeId}` &&

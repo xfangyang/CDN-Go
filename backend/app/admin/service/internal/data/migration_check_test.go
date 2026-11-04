@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net"
 	"net/netip"
+	"slices"
 	"testing"
 	"time"
 
@@ -21,6 +22,7 @@ import (
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
+	entmigrate "cdn-go/app/admin/service/internal/data/ent/migrate"
 	"cdn-go/app/admin/service/internal/data/enttest"
 	"cdn-go/app/admin/service/migrations"
 	"cdn-go/pkg/migrate"
@@ -75,6 +77,22 @@ func migrationStartupPostgres(t *testing.T) (*sql.DB, string) {
 	return db, dsn
 }
 
+func migrationStartupTableNames(t *testing.T, ctx context.Context, db *sql.DB) []string {
+	t.Helper()
+	rows, err := db.QueryContext(ctx, "SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename <> 'cdn_schema_migrations' ORDER BY tablename")
+	require.NoError(t, err)
+	defer rows.Close()
+	names := []string{}
+	for rows.Next() {
+		var name string
+		require.NoError(t, rows.Scan(&name))
+		names = append(names, name)
+	}
+	require.NoError(t, rows.Err())
+	require.NoError(t, rows.Close())
+	return names
+}
+
 // M0-05：启动只读检查必须先于建表或播种；迁移与历史篡改影响真实 Ent 入口。 / Read-only startup checks precede schema creation or seeding and gate the real Ent constructor.
 func TestM005NewEntClientMigrationCheck(t *testing.T) {
 	db, dsn := migrationStartupPostgres(t)
@@ -101,8 +119,19 @@ func TestM005NewEntClientMigrationCheck(t *testing.T) {
 	require.NotNil(t, client)
 	require.NotNil(t, cleanup)
 	t.Cleanup(cleanup)
+	// The independent Ent model includes the composite usage-table extension.
+	// Compare every name, so a missing table cannot be hidden by an unrelated extra table.
+	expectedTableNames := make([]string, 0, len(entmigrate.Tables))
+	for _, table := range entmigrate.Tables {
+		expectedTableNames = append(expectedTableNames, table.Name)
+	}
+	require.NotEmpty(t, expectedTableNames)
+	slices.Sort(expectedTableNames)
+	installedTableNames := migrationStartupTableNames(t, ctx, db)
+	require.Equal(t, expectedTableNames, installedTableNames, "committed migrations must install exactly the complete current Ent schema")
 	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename <> 'cdn_schema_migrations'").Scan(&tables))
-	require.Equal(t, 73, tables, "M3-03 adds four configuration publication tables after M3-02")
+	require.Equal(t, len(expectedTableNames), tables, "every current modeled table must be installed exactly once")
+	t.Logf("Current Ent schema and migrated PostgreSQL table names match exactly: %d tables", tables)
 	var nodeTables int
 	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename IN ('cdn_area','cdn_node','cdn_node_ip','cdn_node_agent','cdn_install_token')").Scan(&nodeTables))
 	require.Equal(t, 5, nodeTables, "M3-01 inventory schemas must be installed by committed migrations")
@@ -156,4 +185,5 @@ func TestM005NewEntClientMigrationCheck(t *testing.T) {
 	require.Nil(t, rejectedCleanup)
 	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename <> 'cdn_schema_migrations'").Scan(&tables))
 	require.Equal(t, installedTables, tables, "rejecting a tampered manifest must not change installed tables")
+	require.Equal(t, installedTableNames, migrationStartupTableNames(t, ctx, db), "rejecting a tampered manifest must not change the installed table-name set")
 }

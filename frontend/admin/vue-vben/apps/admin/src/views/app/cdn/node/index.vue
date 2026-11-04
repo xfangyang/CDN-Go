@@ -65,6 +65,12 @@ const gridOptions: VxeGridProps<CdnNode> = {
     { field: 'id', title: $t('cdn.id'), width: 150 },
     { field: 'name', title: $t('cdn.name'), minWidth: 150 },
     { field: 'mainIp', title: $t('nodes.mainIp'), minWidth: 150 },
+    {
+      field: 'labels',
+      title: $t('l2.nodeLabels'),
+      minWidth: 160,
+      slots: { default: 'labels' },
+    },
     { field: 'areaId', title: $t('nodes.areaId'), width: 120 },
     {
       field: 'type',
@@ -88,6 +94,8 @@ const gridOptions: VxeGridProps<CdnNode> = {
       title: $t('cdn.actions'),
       fixed: 'right',
       width: 530,
+      // Pending nodes have more actions; wrap them instead of clipping links.
+      showOverflow: false,
       slots: { default: 'action' },
     },
   ],
@@ -229,6 +237,11 @@ function editIPs(row: CdnNode) {
           {{ row.type?.replace('NODE_TYPE_', '') || $t('nodes.unset') }}
         </a-tag>
       </template>
+      <template #labels="{ row }">
+        <a-typography-text :title="(row.labels || []).join(', ')">
+          {{ (row.labels || []).join(', ') }}
+        </a-typography-text>
+      </template>
       <template #status="{ row }">
         <a-tag :color="nodeStatusColor(row.status)">
           {{ nodeStatusName(row.status) }}
@@ -240,112 +253,114 @@ function editIPs(row: CdnNode) {
         </a-tag>
       </template>
       <template #action="{ row }">
-        <a-button
-          type="link"
-          data-testid="node-upgrade-progress"
-          @click="
-            upgradeStatus.setData({ nodeId: row.id });
-            upgradeStatus.open();
-          "
-        >
-          {{ $t('upgrade.progress') }}
-        </a-button>
-        <a-button
-          type="link"
-          data-testid="node-operation"
-          @click="showProgress(row.id)"
-        >
-          {{ $t('lifecycle.progress') }}
-        </a-button>
-        <a-button
-          v-if="row.status === 'NODE_STATUS_PENDING_INIT'"
-          v-access:code="['cdn:node:manage']"
-          type="link"
-          data-testid="node-initialize"
-          @click="openAction(row, 'NODE_ACTION_INITIALIZE')"
-        >
-          {{ $t('lifecycle.actionINITIALIZE') }}
-        </a-button>
-        <a-button
-          v-if="row.status === 'NODE_STATUS_PENDING_INIT'"
-          v-access:code="['cdn:node:manage']"
-          type="link"
-          data-testid="node-replace"
-          @click="openAction(row, 'NODE_ACTION_REPLACE')"
-        >
-          {{ $t('lifecycle.actionREPLACE') }}
-        </a-button>
-        <a-popconfirm
-          v-if="row.status === 'NODE_STATUS_DISABLED'"
-          :title="$t('lifecycle.confirmENABLE')"
-          @confirm="runAction(row, 'NODE_ACTION_ENABLE')"
-        >
+        <a-space class="w-full" :size="0" wrap>
           <a-button
+            type="link"
+            data-testid="node-upgrade-progress"
+            @click="
+              upgradeStatus.setData({ nodeId: row.id });
+              upgradeStatus.open();
+            "
+          >
+            {{ $t('upgrade.progress') }}
+          </a-button>
+          <a-button
+            type="link"
+            data-testid="node-operation"
+            @click="showProgress(row.id)"
+          >
+            {{ $t('lifecycle.progress') }}
+          </a-button>
+          <a-button
+            v-if="row.status === 'NODE_STATUS_PENDING_INIT'"
             v-access:code="['cdn:node:manage']"
             type="link"
-            :loading="actionRequest.isPending.value"
-            data-testid="node-enable"
+            data-testid="node-initialize"
+            @click="openAction(row, 'NODE_ACTION_INITIALIZE')"
           >
-            {{ nodeActionName('NODE_ACTION_ENABLE') }}
+            {{ $t('lifecycle.actionINITIALIZE') }}
           </a-button>
-        </a-popconfirm>
-        <a-popconfirm
-          v-if="row.status === 'NODE_STATUS_ENABLED'"
-          :title="$t('lifecycle.confirmDISABLE')"
-          @confirm="runAction(row, 'NODE_ACTION_DISABLE')"
-        >
           <a-button
+            v-if="row.status === 'NODE_STATUS_PENDING_INIT'"
             v-access:code="['cdn:node:manage']"
             type="link"
-            :loading="actionRequest.isPending.value"
-            data-testid="node-disable"
+            data-testid="node-replace"
+            @click="openAction(row, 'NODE_ACTION_REPLACE')"
           >
-            {{ nodeActionName('NODE_ACTION_DISABLE') }}
+            {{ $t('lifecycle.actionREPLACE') }}
           </a-button>
-        </a-popconfirm>
-        <a-popconfirm
-          v-if="row.status !== 'NODE_STATUS_DELETING'"
-          :title="$t('lifecycle.confirmDELETE')"
-          @confirm="runAction(row, 'NODE_ACTION_DELETE')"
-        >
+          <a-popconfirm
+            v-if="row.status === 'NODE_STATUS_DISABLED'"
+            :title="$t('lifecycle.confirmENABLE')"
+            @confirm="runAction(row, 'NODE_ACTION_ENABLE')"
+          >
+            <a-button
+              v-access:code="['cdn:node:manage']"
+              type="link"
+              :loading="actionRequest.isPending.value"
+              data-testid="node-enable"
+            >
+              {{ nodeActionName('NODE_ACTION_ENABLE') }}
+            </a-button>
+          </a-popconfirm>
+          <a-popconfirm
+            v-if="row.status === 'NODE_STATUS_ENABLED'"
+            :title="$t('lifecycle.confirmDISABLE')"
+            @confirm="runAction(row, 'NODE_ACTION_DISABLE')"
+          >
+            <a-button
+              v-access:code="['cdn:node:manage']"
+              type="link"
+              :loading="actionRequest.isPending.value"
+              data-testid="node-disable"
+            >
+              {{ nodeActionName('NODE_ACTION_DISABLE') }}
+            </a-button>
+          </a-popconfirm>
+          <a-popconfirm
+            v-if="row.status !== 'NODE_STATUS_DELETING'"
+            :title="$t('lifecycle.confirmDELETE')"
+            @confirm="runAction(row, 'NODE_ACTION_DELETE')"
+          >
+            <a-button
+              v-access:code="['cdn:node:manage']"
+              type="link"
+              danger
+              :loading="actionRequest.isPending.value"
+              data-testid="node-delete"
+            >
+              {{ nodeActionName('NODE_ACTION_DELETE') }}
+            </a-button>
+          </a-popconfirm>
+          <a-button
+            type="link"
+            :data-testid="`node-publication-${row.id}`"
+            @click="
+              publication.setData({ nodeId: row.id });
+              publication.open();
+            "
+          >
+            {{ $t('publish.title') }}
+          </a-button>
           <a-button
             v-access:code="['cdn:node:manage']"
+            :disabled="row.status === 'NODE_STATUS_DELETING'"
             type="link"
-            danger
-            :loading="actionRequest.isPending.value"
-            data-testid="node-delete"
-          >
-            {{ nodeActionName('NODE_ACTION_DELETE') }}
-          </a-button>
-        </a-popconfirm>
-        <a-button
-          type="link"
-          :data-testid="`node-publication-${row.id}`"
-          @click="
-            publication.setData({ nodeId: row.id });
-            publication.open();
-          "
-        >
-          {{ $t('publish.title') }}
-        </a-button>
-        <a-button
-          v-access:code="['cdn:node:manage']"
-          :disabled="row.status === 'NODE_STATUS_DELETING'"
-          type="link"
-          :icon="h(LucideFilePenLine)"
-          :aria-label="$t('cdn.edit')"
-          data-testid="node-edit"
-          @click="edit(row)"
-        />
-        <a-button
-          v-access:code="['cdn:node:manage']"
-          :disabled="row.status === 'NODE_STATUS_DELETING'"
-          type="link"
-          :icon="h(LucideFilePenLine)"
-          :aria-label="$t('nodes.additionalIPs')"
-          data-testid="node-ips"
-          @click="editIPs(row)"
-        />
+            :icon="h(LucideFilePenLine)"
+            :aria-label="$t('cdn.edit')"
+            data-testid="node-edit"
+            @click="edit(row)"
+          />
+          <a-button
+            v-access:code="['cdn:node:manage']"
+            :disabled="row.status === 'NODE_STATUS_DELETING'"
+            type="link"
+            :icon="h(LucideFilePenLine)"
+            :aria-label="$t('nodes.additionalIPs')"
+            data-testid="node-ips"
+            @click="editIPs(row)"
+          />
+        </a-space>
       </template>
     </Grid>
     <EditDrawer />

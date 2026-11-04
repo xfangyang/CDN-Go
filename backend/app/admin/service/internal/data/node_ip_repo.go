@@ -42,6 +42,9 @@ func (r *NodeRepo) AddIPs(ctx context.Context, req *pb.AddNodeIPsRequest) (resul
 		if e = RecordConfigChangeTx(ctx, tx, "node", n.ID, "NODE_IP_CHANGED", []uint64{n.ID}, r.Now()); e != nil {
 			return e
 		}
+		if e = recordL2InventoryChangeTx(ctx, tx, "node", n.ID, "L2_NODE_IP_CHANGED", r.Now()); e != nil {
+			return e
+		}
 		result = nodeBaseDTO(n)
 		return r.fillNodeDetails(ctx, tx.Client(), []*pb.Node{result})
 	})
@@ -109,6 +112,9 @@ func (r *NodeRepo) UpdateIP(ctx context.Context, req *pb.UpdateNodeIPRequest) (r
 		if e = RecordConfigChangeTx(ctx, tx, "node", n.ID, "NODE_IP_CHANGED", []uint64{n.ID}, r.Now()); e != nil {
 			return e
 		}
+		if e = recordL2InventoryChangeTx(ctx, tx, "node", n.ID, "L2_NODE_IP_CHANGED", r.Now()); e != nil {
+			return e
+		}
 		result = nodeBaseDTO(n)
 		return r.fillNodeDetails(ctx, tx.Client(), []*pb.Node{result})
 	})
@@ -149,6 +155,9 @@ func (r *NodeRepo) DeleteIP(ctx context.Context, req *pb.DeleteNodeIPRequest) er
 		if e = tx.Node.UpdateOne(n).AddRevision(1).Exec(ctx); e != nil {
 			return e
 		}
-		return RecordConfigChangeTx(ctx, tx, "node", n.ID, "NODE_IP_REMOVED", []uint64{n.ID}, r.Now())
+		if e = RecordConfigChangeTx(ctx, tx, "node", n.ID, "NODE_IP_REMOVED", []uint64{n.ID}, r.Now()); e != nil {
+			return e
+		}
+		return recordL2InventoryChangeTx(ctx, tx, "node", n.ID, "L2_NODE_IP_REMOVED", r.Now())
 	})
 }

@@ -45,7 +45,23 @@ func TestM405MonitorCommunicationIdentityNonceAndReadOnlyObservation(t *testing.
 	s := &service.MonitorControlService{Repo: repo, Nonces: &data.MonitorNonceCache{Client: cache}, Now: time.Now}
 	h, routes, e := communicationRoutes(agent.service, false, s)
 	require.NoError(t, e)
-	require.Len(t, routes, 19)
+	// Monitor completeness stays independent of the separately tested Agent surface.
+	require.Len(t, routes, len(AgentRoutes())+7)
+	monitorEndpoints := []routepolicy.Endpoint{}
+	for _, endpoint := range routes {
+		if strings.HasPrefix(endpoint.Path, "/monitor/") {
+			monitorEndpoints = append(monitorEndpoints, endpoint)
+		}
+	}
+	require.ElementsMatch(t, []routepolicy.Endpoint{
+		{Method: "GET", Path: "/monitor/install.sh"},
+		{Method: "POST", Path: "/monitor/v1/register"},
+		{Method: "POST", Path: "/monitor/v1/heartbeat"},
+		{Method: "GET", Path: "/monitor/v1/targets"},
+		{Method: "POST", Path: "/monitor/v1/results"},
+		{Method: "GET", Path: "/monitor/v1/installation"},
+		{Method: "GET", Path: "/monitor/v1/artifacts/{name}"},
+	}, monitorEndpoints)
 	makeRegister := func(name string) (uint64, *wire.RegisterRequest, []byte) {
 		point, e := repo.CreatePoint(t.Context(), &pb.CreateMonitorPointRequest{Data: &pb.MonitorPoint{Name: &name, Enabled: trans.Ptr(true), HeartbeatIntervalSeconds: trans.Ptr(uint32(15)), PollIntervalSeconds: trans.Ptr(uint32(1)), RequestTimeoutMs: trans.Ptr(uint32(5000)), Concurrency: trans.Ptr(uint32(4))}})
 		require.NoError(t, e)

@@ -34,6 +34,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/internalmessage"
 	"cdn-go/app/admin/service/internal/data/ent/internalmessagecategory"
 	"cdn-go/app/admin/service/internal/data/ent/internalmessagerecipient"
+	"cdn-go/app/admin/service/internal/data/ent/l2condition"
+	"cdn-go/app/admin/service/internal/data/ent/l2config"
+	"cdn-go/app/admin/service/internal/data/ent/l2member"
 	"cdn-go/app/admin/service/internal/data/ent/language"
 	"cdn-go/app/admin/service/internal/data/ent/licenseevent"
 	"cdn-go/app/admin/service/internal/data/ent/licenseruntime"
@@ -155,6 +158,9 @@ const (
 	TypeInternalMessage          = "InternalMessage"
 	TypeInternalMessageCategory  = "InternalMessageCategory"
 	TypeInternalMessageRecipient = "InternalMessageRecipient"
+	TypeL2Condition              = "L2Condition"
+	TypeL2Config                 = "L2Config"
+	TypeL2Member                 = "L2Member"
 	TypeLanguage                 = "Language"
 	TypeLicenseEvent             = "LicenseEvent"
 	TypeLicenseRuntime           = "LicenseRuntime"
@@ -7002,6 +7008,7 @@ type AreaMutation struct {
 	enabled          *bool
 	l2_probe_port    *uint32
 	addl2_probe_port *int32
+	is_overseas      *bool
 	sort             *uint32
 	addsort          *int32
 	revision         *uint64
@@ -7316,6 +7323,42 @@ func (m *AreaMutation) ResetL2ProbePort() {
 	m.addl2_probe_port = nil
 }
 
+// SetIsOverseas sets the "is_overseas" field.
+func (m *AreaMutation) SetIsOverseas(b bool) {
+	m.is_overseas = &b
+}
+
+// IsOverseas returns the value of the "is_overseas" field in the mutation.
+func (m *AreaMutation) IsOverseas() (r bool, exists bool) {
+	v := m.is_overseas
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsOverseas returns the old "is_overseas" field's value of the Area entity.
+// If the Area object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AreaMutation) OldIsOverseas(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsOverseas is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsOverseas requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsOverseas: %w", err)
+	}
+	return oldValue.IsOverseas, nil
+}
+
+// ResetIsOverseas resets all changes to the "is_overseas" field.
+func (m *AreaMutation) ResetIsOverseas() {
+	m.is_overseas = nil
+}
+
 // SetSort sets the "sort" field.
 func (m *AreaMutation) SetSort(u uint32) {
 	m.sort = &u
@@ -7462,7 +7505,7 @@ func (m *AreaMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AreaMutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 8)
 	if m.created_at != nil {
 		fields = append(fields, area.FieldCreatedAt)
 	}
@@ -7477,6 +7520,9 @@ func (m *AreaMutation) Fields() []string {
 	}
 	if m.l2_probe_port != nil {
 		fields = append(fields, area.FieldL2ProbePort)
+	}
+	if m.is_overseas != nil {
+		fields = append(fields, area.FieldIsOverseas)
 	}
 	if m.sort != nil {
 		fields = append(fields, area.FieldSort)
@@ -7502,6 +7548,8 @@ func (m *AreaMutation) Field(name string) (ent.Value, bool) {
 		return m.Enabled()
 	case area.FieldL2ProbePort:
 		return m.L2ProbePort()
+	case area.FieldIsOverseas:
+		return m.IsOverseas()
 	case area.FieldSort:
 		return m.Sort()
 	case area.FieldRevision:
@@ -7525,6 +7573,8 @@ func (m *AreaMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldEnabled(ctx)
 	case area.FieldL2ProbePort:
 		return m.OldL2ProbePort(ctx)
+	case area.FieldIsOverseas:
+		return m.OldIsOverseas(ctx)
 	case area.FieldSort:
 		return m.OldSort(ctx)
 	case area.FieldRevision:
@@ -7572,6 +7622,13 @@ func (m *AreaMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetL2ProbePort(v)
+		return nil
+	case area.FieldIsOverseas:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsOverseas(v)
 		return nil
 	case area.FieldSort:
 		v, ok := value.(uint32)
@@ -7689,6 +7746,9 @@ func (m *AreaMutation) ResetField(name string) error {
 		return nil
 	case area.FieldL2ProbePort:
 		m.ResetL2ProbePort()
+		return nil
+	case area.FieldIsOverseas:
+		m.ResetIsOverseas()
 		return nil
 	case area.FieldSort:
 		m.ResetSort()
@@ -33291,6 +33351,2337 @@ func (m *InternalMessageRecipientMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *InternalMessageRecipientMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown InternalMessageRecipient edge %s", name)
+}
+
+// L2ConditionMutation represents an operation that mutates the L2Condition nodes in the graph.
+type L2ConditionMutation struct {
+	config
+	op              Op
+	typ             string
+	id              *uint64
+	created_at      *time.Time
+	updated_at      *time.Time
+	name            *string
+	builtin         *bool
+	builtin_key     *string
+	expression_json *string
+	revision        *uint64
+	addrevision     *int64
+	clearedFields   map[string]struct{}
+	done            bool
+	oldValue        func(context.Context) (*L2Condition, error)
+	predicates      []predicate.L2Condition
+}
+
+var _ ent.Mutation = (*L2ConditionMutation)(nil)
+
+// l2conditionOption allows management of the mutation configuration using functional options.
+type l2conditionOption func(*L2ConditionMutation)
+
+// newL2ConditionMutation creates new mutation for the L2Condition entity.
+func newL2ConditionMutation(c config, op Op, opts ...l2conditionOption) *L2ConditionMutation {
+	m := &L2ConditionMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeL2Condition,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withL2ConditionID sets the ID field of the mutation.
+func withL2ConditionID(id uint64) l2conditionOption {
+	return func(m *L2ConditionMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *L2Condition
+		)
+		m.oldValue = func(ctx context.Context) (*L2Condition, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().L2Condition.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withL2Condition sets the old L2Condition of the mutation.
+func withL2Condition(node *L2Condition) l2conditionOption {
+	return func(m *L2ConditionMutation) {
+		m.oldValue = func(context.Context) (*L2Condition, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m L2ConditionMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m L2ConditionMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of L2Condition entities.
+func (m *L2ConditionMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *L2ConditionMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *L2ConditionMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().L2Condition.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *L2ConditionMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *L2ConditionMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the L2Condition entity.
+// If the L2Condition object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *L2ConditionMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *L2ConditionMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *L2ConditionMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *L2ConditionMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the L2Condition entity.
+// If the L2Condition object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *L2ConditionMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *L2ConditionMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetName sets the "name" field.
+func (m *L2ConditionMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *L2ConditionMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the L2Condition entity.
+// If the L2Condition object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *L2ConditionMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *L2ConditionMutation) ResetName() {
+	m.name = nil
+}
+
+// SetBuiltin sets the "builtin" field.
+func (m *L2ConditionMutation) SetBuiltin(b bool) {
+	m.builtin = &b
+}
+
+// Builtin returns the value of the "builtin" field in the mutation.
+func (m *L2ConditionMutation) Builtin() (r bool, exists bool) {
+	v := m.builtin
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBuiltin returns the old "builtin" field's value of the L2Condition entity.
+// If the L2Condition object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *L2ConditionMutation) OldBuiltin(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBuiltin is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBuiltin requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBuiltin: %w", err)
+	}
+	return oldValue.Builtin, nil
+}
+
+// ResetBuiltin resets all changes to the "builtin" field.
+func (m *L2ConditionMutation) ResetBuiltin() {
+	m.builtin = nil
+}
+
+// SetBuiltinKey sets the "builtin_key" field.
+func (m *L2ConditionMutation) SetBuiltinKey(s string) {
+	m.builtin_key = &s
+}
+
+// BuiltinKey returns the value of the "builtin_key" field in the mutation.
+func (m *L2ConditionMutation) BuiltinKey() (r string, exists bool) {
+	v := m.builtin_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBuiltinKey returns the old "builtin_key" field's value of the L2Condition entity.
+// If the L2Condition object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *L2ConditionMutation) OldBuiltinKey(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBuiltinKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBuiltinKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBuiltinKey: %w", err)
+	}
+	return oldValue.BuiltinKey, nil
+}
+
+// ClearBuiltinKey clears the value of the "builtin_key" field.
+func (m *L2ConditionMutation) ClearBuiltinKey() {
+	m.builtin_key = nil
+	m.clearedFields[l2condition.FieldBuiltinKey] = struct{}{}
+}
+
+// BuiltinKeyCleared returns if the "builtin_key" field was cleared in this mutation.
+func (m *L2ConditionMutation) BuiltinKeyCleared() bool {
+	_, ok := m.clearedFields[l2condition.FieldBuiltinKey]
+	return ok
+}
+
+// ResetBuiltinKey resets all changes to the "builtin_key" field.
+func (m *L2ConditionMutation) ResetBuiltinKey() {
+	m.builtin_key = nil
+	delete(m.clearedFields, l2condition.FieldBuiltinKey)
+}
+
+// SetExpressionJSON sets the "expression_json" field.
+func (m *L2ConditionMutation) SetExpressionJSON(s string) {
+	m.expression_json = &s
+}
+
+// ExpressionJSON returns the value of the "expression_json" field in the mutation.
+func (m *L2ConditionMutation) ExpressionJSON() (r string, exists bool) {
+	v := m.expression_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExpressionJSON returns the old "expression_json" field's value of the L2Condition entity.
+// If the L2Condition object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *L2ConditionMutation) OldExpressionJSON(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExpressionJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExpressionJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpressionJSON: %w", err)
+	}
+	return oldValue.ExpressionJSON, nil
+}
+
+// ResetExpressionJSON resets all changes to the "expression_json" field.
+func (m *L2ConditionMutation) ResetExpressionJSON() {
+	m.expression_json = nil
+}
+
+// SetRevision sets the "revision" field.
+func (m *L2ConditionMutation) SetRevision(u uint64) {
+	m.revision = &u
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *L2ConditionMutation) Revision() (r uint64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the L2Condition entity.
+// If the L2Condition object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *L2ConditionMutation) OldRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds u to the "revision" field.
+func (m *L2ConditionMutation) AddRevision(u int64) {
+	if m.addrevision != nil {
+		*m.addrevision += u
+	} else {
+		m.addrevision = &u
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *L2ConditionMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *L2ConditionMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// Where appends a list predicates to the L2ConditionMutation builder.
+func (m *L2ConditionMutation) Where(ps ...predicate.L2Condition) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the L2ConditionMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *L2ConditionMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.L2Condition, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *L2ConditionMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *L2ConditionMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (L2Condition).
+func (m *L2ConditionMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *L2ConditionMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.created_at != nil {
+		fields = append(fields, l2condition.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, l2condition.FieldUpdatedAt)
+	}
+	if m.name != nil {
+		fields = append(fields, l2condition.FieldName)
+	}
+	if m.builtin != nil {
+		fields = append(fields, l2condition.FieldBuiltin)
+	}
+	if m.builtin_key != nil {
+		fields = append(fields, l2condition.FieldBuiltinKey)
+	}
+	if m.expression_json != nil {
+		fields = append(fields, l2condition.FieldExpressionJSON)
+	}
+	if m.revision != nil {
+		fields = append(fields, l2condition.FieldRevision)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *L2ConditionMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case l2condition.FieldCreatedAt:
+		return m.CreatedAt()
+	case l2condition.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case l2condition.FieldName:
+		return m.Name()
+	case l2condition.FieldBuiltin:
+		return m.Builtin()
+	case l2condition.FieldBuiltinKey:
+		return m.BuiltinKey()
+	case l2condition.FieldExpressionJSON:
+		return m.ExpressionJSON()
+	case l2condition.FieldRevision:
+		return m.Revision()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *L2ConditionMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case l2condition.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case l2condition.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case l2condition.FieldName:
+		return m.OldName(ctx)
+	case l2condition.FieldBuiltin:
+		return m.OldBuiltin(ctx)
+	case l2condition.FieldBuiltinKey:
+		return m.OldBuiltinKey(ctx)
+	case l2condition.FieldExpressionJSON:
+		return m.OldExpressionJSON(ctx)
+	case l2condition.FieldRevision:
+		return m.OldRevision(ctx)
+	}
+	return nil, fmt.Errorf("unknown L2Condition field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *L2ConditionMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case l2condition.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case l2condition.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case l2condition.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case l2condition.FieldBuiltin:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBuiltin(v)
+		return nil
+	case l2condition.FieldBuiltinKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBuiltinKey(v)
+		return nil
+	case l2condition.FieldExpressionJSON:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExpressionJSON(v)
+		return nil
+	case l2condition.FieldRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown L2Condition field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *L2ConditionMutation) AddedFields() []string {
+	var fields []string
+	if m.addrevision != nil {
+		fields = append(fields, l2condition.FieldRevision)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *L2ConditionMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case l2condition.FieldRevision:
+		return m.AddedRevision()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *L2ConditionMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case l2condition.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown L2Condition numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *L2ConditionMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(l2condition.FieldBuiltinKey) {
+		fields = append(fields, l2condition.FieldBuiltinKey)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *L2ConditionMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *L2ConditionMutation) ClearField(name string) error {
+	switch name {
+	case l2condition.FieldBuiltinKey:
+		m.ClearBuiltinKey()
+		return nil
+	}
+	return fmt.Errorf("unknown L2Condition nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *L2ConditionMutation) ResetField(name string) error {
+	switch name {
+	case l2condition.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case l2condition.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case l2condition.FieldName:
+		m.ResetName()
+		return nil
+	case l2condition.FieldBuiltin:
+		m.ResetBuiltin()
+		return nil
+	case l2condition.FieldBuiltinKey:
+		m.ResetBuiltinKey()
+		return nil
+	case l2condition.FieldExpressionJSON:
+		m.ResetExpressionJSON()
+		return nil
+	case l2condition.FieldRevision:
+		m.ResetRevision()
+		return nil
+	}
+	return fmt.Errorf("unknown L2Condition field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *L2ConditionMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *L2ConditionMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *L2ConditionMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *L2ConditionMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *L2ConditionMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *L2ConditionMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *L2ConditionMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown L2Condition unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *L2ConditionMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown L2Condition edge %s", name)
+}
+
+// L2ConfigMutation represents an operation that mutates the L2Config nodes in the graph.
+type L2ConfigMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *uint64
+	created_at    *time.Time
+	updated_at    *time.Time
+	name          *string
+	mode          *l2config.Mode
+	load_method   *l2config.LoadMethod
+	revision      *uint64
+	addrevision   *int64
+	clearedFields map[string]struct{}
+	area          *uint64
+	clearedarea   bool
+	done          bool
+	oldValue      func(context.Context) (*L2Config, error)
+	predicates    []predicate.L2Config
+}
+
+var _ ent.Mutation = (*L2ConfigMutation)(nil)
+
+// l2configOption allows management of the mutation configuration using functional options.
+type l2configOption func(*L2ConfigMutation)
+
+// newL2ConfigMutation creates new mutation for the L2Config entity.
+func newL2ConfigMutation(c config, op Op, opts ...l2configOption) *L2ConfigMutation {
+	m := &L2ConfigMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeL2Config,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withL2ConfigID sets the ID field of the mutation.
+func withL2ConfigID(id uint64) l2configOption {
+	return func(m *L2ConfigMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *L2Config
+		)
+		m.oldValue = func(ctx context.Context) (*L2Config, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().L2Config.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withL2Config sets the old L2Config of the mutation.
+func withL2Config(node *L2Config) l2configOption {
+	return func(m *L2ConfigMutation) {
+		m.oldValue = func(context.Context) (*L2Config, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m L2ConfigMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m L2ConfigMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of L2Config entities.
+func (m *L2ConfigMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *L2ConfigMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *L2ConfigMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().L2Config.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *L2ConfigMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *L2ConfigMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the L2Config entity.
+// If the L2Config object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *L2ConfigMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *L2ConfigMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *L2ConfigMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *L2ConfigMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the L2Config entity.
+// If the L2Config object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *L2ConfigMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *L2ConfigMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetName sets the "name" field.
+func (m *L2ConfigMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *L2ConfigMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the L2Config entity.
+// If the L2Config object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *L2ConfigMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *L2ConfigMutation) ResetName() {
+	m.name = nil
+}
+
+// SetAreaID sets the "area_id" field.
+func (m *L2ConfigMutation) SetAreaID(u uint64) {
+	m.area = &u
+}
+
+// AreaID returns the value of the "area_id" field in the mutation.
+func (m *L2ConfigMutation) AreaID() (r uint64, exists bool) {
+	v := m.area
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAreaID returns the old "area_id" field's value of the L2Config entity.
+// If the L2Config object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *L2ConfigMutation) OldAreaID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAreaID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAreaID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAreaID: %w", err)
+	}
+	return oldValue.AreaID, nil
+}
+
+// ResetAreaID resets all changes to the "area_id" field.
+func (m *L2ConfigMutation) ResetAreaID() {
+	m.area = nil
+}
+
+// SetMode sets the "mode" field.
+func (m *L2ConfigMutation) SetMode(l l2config.Mode) {
+	m.mode = &l
+}
+
+// Mode returns the value of the "mode" field in the mutation.
+func (m *L2ConfigMutation) Mode() (r l2config.Mode, exists bool) {
+	v := m.mode
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMode returns the old "mode" field's value of the L2Config entity.
+// If the L2Config object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *L2ConfigMutation) OldMode(ctx context.Context) (v l2config.Mode, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMode: %w", err)
+	}
+	return oldValue.Mode, nil
+}
+
+// ResetMode resets all changes to the "mode" field.
+func (m *L2ConfigMutation) ResetMode() {
+	m.mode = nil
+}
+
+// SetLoadMethod sets the "load_method" field.
+func (m *L2ConfigMutation) SetLoadMethod(lm l2config.LoadMethod) {
+	m.load_method = &lm
+}
+
+// LoadMethod returns the value of the "load_method" field in the mutation.
+func (m *L2ConfigMutation) LoadMethod() (r l2config.LoadMethod, exists bool) {
+	v := m.load_method
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLoadMethod returns the old "load_method" field's value of the L2Config entity.
+// If the L2Config object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *L2ConfigMutation) OldLoadMethod(ctx context.Context) (v l2config.LoadMethod, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLoadMethod is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLoadMethod requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLoadMethod: %w", err)
+	}
+	return oldValue.LoadMethod, nil
+}
+
+// ResetLoadMethod resets all changes to the "load_method" field.
+func (m *L2ConfigMutation) ResetLoadMethod() {
+	m.load_method = nil
+}
+
+// SetRevision sets the "revision" field.
+func (m *L2ConfigMutation) SetRevision(u uint64) {
+	m.revision = &u
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *L2ConfigMutation) Revision() (r uint64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the L2Config entity.
+// If the L2Config object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *L2ConfigMutation) OldRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds u to the "revision" field.
+func (m *L2ConfigMutation) AddRevision(u int64) {
+	if m.addrevision != nil {
+		*m.addrevision += u
+	} else {
+		m.addrevision = &u
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *L2ConfigMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *L2ConfigMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// ClearArea clears the "area" edge to the Area entity.
+func (m *L2ConfigMutation) ClearArea() {
+	m.clearedarea = true
+	m.clearedFields[l2config.FieldAreaID] = struct{}{}
+}
+
+// AreaCleared reports if the "area" edge to the Area entity was cleared.
+func (m *L2ConfigMutation) AreaCleared() bool {
+	return m.clearedarea
+}
+
+// AreaIDs returns the "area" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AreaID instead. It exists only for internal usage by the builders.
+func (m *L2ConfigMutation) AreaIDs() (ids []uint64) {
+	if id := m.area; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetArea resets all changes to the "area" edge.
+func (m *L2ConfigMutation) ResetArea() {
+	m.area = nil
+	m.clearedarea = false
+}
+
+// Where appends a list predicates to the L2ConfigMutation builder.
+func (m *L2ConfigMutation) Where(ps ...predicate.L2Config) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the L2ConfigMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *L2ConfigMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.L2Config, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *L2ConfigMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *L2ConfigMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (L2Config).
+func (m *L2ConfigMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *L2ConfigMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.created_at != nil {
+		fields = append(fields, l2config.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, l2config.FieldUpdatedAt)
+	}
+	if m.name != nil {
+		fields = append(fields, l2config.FieldName)
+	}
+	if m.area != nil {
+		fields = append(fields, l2config.FieldAreaID)
+	}
+	if m.mode != nil {
+		fields = append(fields, l2config.FieldMode)
+	}
+	if m.load_method != nil {
+		fields = append(fields, l2config.FieldLoadMethod)
+	}
+	if m.revision != nil {
+		fields = append(fields, l2config.FieldRevision)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *L2ConfigMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case l2config.FieldCreatedAt:
+		return m.CreatedAt()
+	case l2config.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case l2config.FieldName:
+		return m.Name()
+	case l2config.FieldAreaID:
+		return m.AreaID()
+	case l2config.FieldMode:
+		return m.Mode()
+	case l2config.FieldLoadMethod:
+		return m.LoadMethod()
+	case l2config.FieldRevision:
+		return m.Revision()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *L2ConfigMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case l2config.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case l2config.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case l2config.FieldName:
+		return m.OldName(ctx)
+	case l2config.FieldAreaID:
+		return m.OldAreaID(ctx)
+	case l2config.FieldMode:
+		return m.OldMode(ctx)
+	case l2config.FieldLoadMethod:
+		return m.OldLoadMethod(ctx)
+	case l2config.FieldRevision:
+		return m.OldRevision(ctx)
+	}
+	return nil, fmt.Errorf("unknown L2Config field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *L2ConfigMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case l2config.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case l2config.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case l2config.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case l2config.FieldAreaID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAreaID(v)
+		return nil
+	case l2config.FieldMode:
+		v, ok := value.(l2config.Mode)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMode(v)
+		return nil
+	case l2config.FieldLoadMethod:
+		v, ok := value.(l2config.LoadMethod)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLoadMethod(v)
+		return nil
+	case l2config.FieldRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown L2Config field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *L2ConfigMutation) AddedFields() []string {
+	var fields []string
+	if m.addrevision != nil {
+		fields = append(fields, l2config.FieldRevision)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *L2ConfigMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case l2config.FieldRevision:
+		return m.AddedRevision()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *L2ConfigMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case l2config.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown L2Config numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *L2ConfigMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *L2ConfigMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *L2ConfigMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown L2Config nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *L2ConfigMutation) ResetField(name string) error {
+	switch name {
+	case l2config.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case l2config.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case l2config.FieldName:
+		m.ResetName()
+		return nil
+	case l2config.FieldAreaID:
+		m.ResetAreaID()
+		return nil
+	case l2config.FieldMode:
+		m.ResetMode()
+		return nil
+	case l2config.FieldLoadMethod:
+		m.ResetLoadMethod()
+		return nil
+	case l2config.FieldRevision:
+		m.ResetRevision()
+		return nil
+	}
+	return fmt.Errorf("unknown L2Config field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *L2ConfigMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.area != nil {
+		edges = append(edges, l2config.EdgeArea)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *L2ConfigMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case l2config.EdgeArea:
+		if id := m.area; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *L2ConfigMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *L2ConfigMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *L2ConfigMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedarea {
+		edges = append(edges, l2config.EdgeArea)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *L2ConfigMutation) EdgeCleared(name string) bool {
+	switch name {
+	case l2config.EdgeArea:
+		return m.clearedarea
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *L2ConfigMutation) ClearEdge(name string) error {
+	switch name {
+	case l2config.EdgeArea:
+		m.ClearArea()
+		return nil
+	}
+	return fmt.Errorf("unknown L2Config unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *L2ConfigMutation) ResetEdge(name string) error {
+	switch name {
+	case l2config.EdgeArea:
+		m.ResetArea()
+		return nil
+	}
+	return fmt.Errorf("unknown L2Config edge %s", name)
+}
+
+// L2MemberMutation represents an operation that mutates the L2Member nodes in the graph.
+type L2MemberMutation struct {
+	config
+	op              Op
+	typ             string
+	id              *uint64
+	created_at      *time.Time
+	updated_at      *time.Time
+	weight          *uint32
+	addweight       *int32
+	condition_id    *uint64
+	addcondition_id *int64
+	revision        *uint64
+	addrevision     *int64
+	clearedFields   map[string]struct{}
+	_config         *uint64
+	cleared_config  bool
+	node            *uint64
+	clearednode     bool
+	done            bool
+	oldValue        func(context.Context) (*L2Member, error)
+	predicates      []predicate.L2Member
+}
+
+var _ ent.Mutation = (*L2MemberMutation)(nil)
+
+// l2memberOption allows management of the mutation configuration using functional options.
+type l2memberOption func(*L2MemberMutation)
+
+// newL2MemberMutation creates new mutation for the L2Member entity.
+func newL2MemberMutation(c config, op Op, opts ...l2memberOption) *L2MemberMutation {
+	m := &L2MemberMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeL2Member,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withL2MemberID sets the ID field of the mutation.
+func withL2MemberID(id uint64) l2memberOption {
+	return func(m *L2MemberMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *L2Member
+		)
+		m.oldValue = func(ctx context.Context) (*L2Member, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().L2Member.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withL2Member sets the old L2Member of the mutation.
+func withL2Member(node *L2Member) l2memberOption {
+	return func(m *L2MemberMutation) {
+		m.oldValue = func(context.Context) (*L2Member, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m L2MemberMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m L2MemberMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of L2Member entities.
+func (m *L2MemberMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *L2MemberMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *L2MemberMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().L2Member.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *L2MemberMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *L2MemberMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the L2Member entity.
+// If the L2Member object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *L2MemberMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *L2MemberMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *L2MemberMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *L2MemberMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the L2Member entity.
+// If the L2Member object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *L2MemberMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *L2MemberMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetL2ConfigID sets the "l2_config_id" field.
+func (m *L2MemberMutation) SetL2ConfigID(u uint64) {
+	m._config = &u
+}
+
+// L2ConfigID returns the value of the "l2_config_id" field in the mutation.
+func (m *L2MemberMutation) L2ConfigID() (r uint64, exists bool) {
+	v := m._config
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldL2ConfigID returns the old "l2_config_id" field's value of the L2Member entity.
+// If the L2Member object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *L2MemberMutation) OldL2ConfigID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldL2ConfigID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldL2ConfigID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldL2ConfigID: %w", err)
+	}
+	return oldValue.L2ConfigID, nil
+}
+
+// ResetL2ConfigID resets all changes to the "l2_config_id" field.
+func (m *L2MemberMutation) ResetL2ConfigID() {
+	m._config = nil
+}
+
+// SetNodeID sets the "node_id" field.
+func (m *L2MemberMutation) SetNodeID(u uint64) {
+	m.node = &u
+}
+
+// NodeID returns the value of the "node_id" field in the mutation.
+func (m *L2MemberMutation) NodeID() (r uint64, exists bool) {
+	v := m.node
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNodeID returns the old "node_id" field's value of the L2Member entity.
+// If the L2Member object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *L2MemberMutation) OldNodeID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNodeID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNodeID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNodeID: %w", err)
+	}
+	return oldValue.NodeID, nil
+}
+
+// ResetNodeID resets all changes to the "node_id" field.
+func (m *L2MemberMutation) ResetNodeID() {
+	m.node = nil
+}
+
+// SetWeight sets the "weight" field.
+func (m *L2MemberMutation) SetWeight(u uint32) {
+	m.weight = &u
+	m.addweight = nil
+}
+
+// Weight returns the value of the "weight" field in the mutation.
+func (m *L2MemberMutation) Weight() (r uint32, exists bool) {
+	v := m.weight
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWeight returns the old "weight" field's value of the L2Member entity.
+// If the L2Member object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *L2MemberMutation) OldWeight(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWeight is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWeight requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWeight: %w", err)
+	}
+	return oldValue.Weight, nil
+}
+
+// AddWeight adds u to the "weight" field.
+func (m *L2MemberMutation) AddWeight(u int32) {
+	if m.addweight != nil {
+		*m.addweight += u
+	} else {
+		m.addweight = &u
+	}
+}
+
+// AddedWeight returns the value that was added to the "weight" field in this mutation.
+func (m *L2MemberMutation) AddedWeight() (r int32, exists bool) {
+	v := m.addweight
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetWeight resets all changes to the "weight" field.
+func (m *L2MemberMutation) ResetWeight() {
+	m.weight = nil
+	m.addweight = nil
+}
+
+// SetConditionID sets the "condition_id" field.
+func (m *L2MemberMutation) SetConditionID(u uint64) {
+	m.condition_id = &u
+	m.addcondition_id = nil
+}
+
+// ConditionID returns the value of the "condition_id" field in the mutation.
+func (m *L2MemberMutation) ConditionID() (r uint64, exists bool) {
+	v := m.condition_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConditionID returns the old "condition_id" field's value of the L2Member entity.
+// If the L2Member object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *L2MemberMutation) OldConditionID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConditionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConditionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConditionID: %w", err)
+	}
+	return oldValue.ConditionID, nil
+}
+
+// AddConditionID adds u to the "condition_id" field.
+func (m *L2MemberMutation) AddConditionID(u int64) {
+	if m.addcondition_id != nil {
+		*m.addcondition_id += u
+	} else {
+		m.addcondition_id = &u
+	}
+}
+
+// AddedConditionID returns the value that was added to the "condition_id" field in this mutation.
+func (m *L2MemberMutation) AddedConditionID() (r int64, exists bool) {
+	v := m.addcondition_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetConditionID resets all changes to the "condition_id" field.
+func (m *L2MemberMutation) ResetConditionID() {
+	m.condition_id = nil
+	m.addcondition_id = nil
+}
+
+// SetRevision sets the "revision" field.
+func (m *L2MemberMutation) SetRevision(u uint64) {
+	m.revision = &u
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *L2MemberMutation) Revision() (r uint64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the L2Member entity.
+// If the L2Member object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *L2MemberMutation) OldRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds u to the "revision" field.
+func (m *L2MemberMutation) AddRevision(u int64) {
+	if m.addrevision != nil {
+		*m.addrevision += u
+	} else {
+		m.addrevision = &u
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *L2MemberMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *L2MemberMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// SetConfigID sets the "config" edge to the L2Config entity by id.
+func (m *L2MemberMutation) SetConfigID(id uint64) {
+	m._config = &id
+}
+
+// ClearConfig clears the "config" edge to the L2Config entity.
+func (m *L2MemberMutation) ClearConfig() {
+	m.cleared_config = true
+	m.clearedFields[l2member.FieldL2ConfigID] = struct{}{}
+}
+
+// ConfigCleared reports if the "config" edge to the L2Config entity was cleared.
+func (m *L2MemberMutation) ConfigCleared() bool {
+	return m.cleared_config
+}
+
+// ConfigID returns the "config" edge ID in the mutation.
+func (m *L2MemberMutation) ConfigID() (id uint64, exists bool) {
+	if m._config != nil {
+		return *m._config, true
+	}
+	return
+}
+
+// ConfigIDs returns the "config" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ConfigID instead. It exists only for internal usage by the builders.
+func (m *L2MemberMutation) ConfigIDs() (ids []uint64) {
+	if id := m._config; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetConfig resets all changes to the "config" edge.
+func (m *L2MemberMutation) ResetConfig() {
+	m._config = nil
+	m.cleared_config = false
+}
+
+// ClearNode clears the "node" edge to the Node entity.
+func (m *L2MemberMutation) ClearNode() {
+	m.clearednode = true
+	m.clearedFields[l2member.FieldNodeID] = struct{}{}
+}
+
+// NodeCleared reports if the "node" edge to the Node entity was cleared.
+func (m *L2MemberMutation) NodeCleared() bool {
+	return m.clearednode
+}
+
+// NodeIDs returns the "node" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// NodeID instead. It exists only for internal usage by the builders.
+func (m *L2MemberMutation) NodeIDs() (ids []uint64) {
+	if id := m.node; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetNode resets all changes to the "node" edge.
+func (m *L2MemberMutation) ResetNode() {
+	m.node = nil
+	m.clearednode = false
+}
+
+// Where appends a list predicates to the L2MemberMutation builder.
+func (m *L2MemberMutation) Where(ps ...predicate.L2Member) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the L2MemberMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *L2MemberMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.L2Member, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *L2MemberMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *L2MemberMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (L2Member).
+func (m *L2MemberMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *L2MemberMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.created_at != nil {
+		fields = append(fields, l2member.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, l2member.FieldUpdatedAt)
+	}
+	if m._config != nil {
+		fields = append(fields, l2member.FieldL2ConfigID)
+	}
+	if m.node != nil {
+		fields = append(fields, l2member.FieldNodeID)
+	}
+	if m.weight != nil {
+		fields = append(fields, l2member.FieldWeight)
+	}
+	if m.condition_id != nil {
+		fields = append(fields, l2member.FieldConditionID)
+	}
+	if m.revision != nil {
+		fields = append(fields, l2member.FieldRevision)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *L2MemberMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case l2member.FieldCreatedAt:
+		return m.CreatedAt()
+	case l2member.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case l2member.FieldL2ConfigID:
+		return m.L2ConfigID()
+	case l2member.FieldNodeID:
+		return m.NodeID()
+	case l2member.FieldWeight:
+		return m.Weight()
+	case l2member.FieldConditionID:
+		return m.ConditionID()
+	case l2member.FieldRevision:
+		return m.Revision()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *L2MemberMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case l2member.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case l2member.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case l2member.FieldL2ConfigID:
+		return m.OldL2ConfigID(ctx)
+	case l2member.FieldNodeID:
+		return m.OldNodeID(ctx)
+	case l2member.FieldWeight:
+		return m.OldWeight(ctx)
+	case l2member.FieldConditionID:
+		return m.OldConditionID(ctx)
+	case l2member.FieldRevision:
+		return m.OldRevision(ctx)
+	}
+	return nil, fmt.Errorf("unknown L2Member field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *L2MemberMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case l2member.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case l2member.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case l2member.FieldL2ConfigID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetL2ConfigID(v)
+		return nil
+	case l2member.FieldNodeID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNodeID(v)
+		return nil
+	case l2member.FieldWeight:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWeight(v)
+		return nil
+	case l2member.FieldConditionID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConditionID(v)
+		return nil
+	case l2member.FieldRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown L2Member field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *L2MemberMutation) AddedFields() []string {
+	var fields []string
+	if m.addweight != nil {
+		fields = append(fields, l2member.FieldWeight)
+	}
+	if m.addcondition_id != nil {
+		fields = append(fields, l2member.FieldConditionID)
+	}
+	if m.addrevision != nil {
+		fields = append(fields, l2member.FieldRevision)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *L2MemberMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case l2member.FieldWeight:
+		return m.AddedWeight()
+	case l2member.FieldConditionID:
+		return m.AddedConditionID()
+	case l2member.FieldRevision:
+		return m.AddedRevision()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *L2MemberMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case l2member.FieldWeight:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddWeight(v)
+		return nil
+	case l2member.FieldConditionID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddConditionID(v)
+		return nil
+	case l2member.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown L2Member numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *L2MemberMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *L2MemberMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *L2MemberMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown L2Member nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *L2MemberMutation) ResetField(name string) error {
+	switch name {
+	case l2member.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case l2member.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case l2member.FieldL2ConfigID:
+		m.ResetL2ConfigID()
+		return nil
+	case l2member.FieldNodeID:
+		m.ResetNodeID()
+		return nil
+	case l2member.FieldWeight:
+		m.ResetWeight()
+		return nil
+	case l2member.FieldConditionID:
+		m.ResetConditionID()
+		return nil
+	case l2member.FieldRevision:
+		m.ResetRevision()
+		return nil
+	}
+	return fmt.Errorf("unknown L2Member field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *L2MemberMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m._config != nil {
+		edges = append(edges, l2member.EdgeConfig)
+	}
+	if m.node != nil {
+		edges = append(edges, l2member.EdgeNode)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *L2MemberMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case l2member.EdgeConfig:
+		if id := m._config; id != nil {
+			return []ent.Value{*id}
+		}
+	case l2member.EdgeNode:
+		if id := m.node; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *L2MemberMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *L2MemberMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *L2MemberMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.cleared_config {
+		edges = append(edges, l2member.EdgeConfig)
+	}
+	if m.clearednode {
+		edges = append(edges, l2member.EdgeNode)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *L2MemberMutation) EdgeCleared(name string) bool {
+	switch name {
+	case l2member.EdgeConfig:
+		return m.cleared_config
+	case l2member.EdgeNode:
+		return m.clearednode
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *L2MemberMutation) ClearEdge(name string) error {
+	switch name {
+	case l2member.EdgeConfig:
+		m.ClearConfig()
+		return nil
+	case l2member.EdgeNode:
+		m.ClearNode()
+		return nil
+	}
+	return fmt.Errorf("unknown L2Member unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *L2MemberMutation) ResetEdge(name string) error {
+	switch name {
+	case l2member.EdgeConfig:
+		m.ResetConfig()
+		return nil
+	case l2member.EdgeNode:
+		m.ResetNode()
+		return nil
+	}
+	return fmt.Errorf("unknown L2Member edge %s", name)
 }
 
 // LanguageMutation represents an operation that mutates the Language nodes in the graph.
@@ -64017,6 +66408,8 @@ type NodeMutation struct {
 	sort                           *uint32
 	addsort                        *int32
 	remark                         *string
+	labels                         *[]string
+	appendlabels                   []string
 	revision                       *uint64
 	addrevision                    *int64
 	lifecycle_operation_id         *uint64
@@ -64803,6 +67196,57 @@ func (m *NodeMutation) ResetRemark() {
 	m.remark = nil
 }
 
+// SetLabels sets the "labels" field.
+func (m *NodeMutation) SetLabels(s []string) {
+	m.labels = &s
+	m.appendlabels = nil
+}
+
+// Labels returns the value of the "labels" field in the mutation.
+func (m *NodeMutation) Labels() (r []string, exists bool) {
+	v := m.labels
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLabels returns the old "labels" field's value of the Node entity.
+// If the Node object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NodeMutation) OldLabels(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLabels is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLabels requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLabels: %w", err)
+	}
+	return oldValue.Labels, nil
+}
+
+// AppendLabels adds s to the "labels" field.
+func (m *NodeMutation) AppendLabels(s []string) {
+	m.appendlabels = append(m.appendlabels, s...)
+}
+
+// AppendedLabels returns the list of values that were appended to the "labels" field in this mutation.
+func (m *NodeMutation) AppendedLabels() ([]string, bool) {
+	if len(m.appendlabels) == 0 {
+		return nil, false
+	}
+	return m.appendlabels, true
+}
+
+// ResetLabels resets all changes to the "labels" field.
+func (m *NodeMutation) ResetLabels() {
+	m.labels = nil
+	m.appendlabels = nil
+}
+
 // SetRevision sets the "revision" field.
 func (m *NodeMutation) SetRevision(u uint64) {
 	m.revision = &u
@@ -64998,7 +67442,7 @@ func (m *NodeMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *NodeMutation) Fields() []string {
-	fields := make([]string, 0, 17)
+	fields := make([]string, 0, 18)
 	if m.created_at != nil {
 		fields = append(fields, node.FieldCreatedAt)
 	}
@@ -65040,6 +67484,9 @@ func (m *NodeMutation) Fields() []string {
 	}
 	if m.remark != nil {
 		fields = append(fields, node.FieldRemark)
+	}
+	if m.labels != nil {
+		fields = append(fields, node.FieldLabels)
 	}
 	if m.revision != nil {
 		fields = append(fields, node.FieldRevision)
@@ -65086,6 +67533,8 @@ func (m *NodeMutation) Field(name string) (ent.Value, bool) {
 		return m.Sort()
 	case node.FieldRemark:
 		return m.Remark()
+	case node.FieldLabels:
+		return m.Labels()
 	case node.FieldRevision:
 		return m.Revision()
 	case node.FieldLifecycleOperationID:
@@ -65129,6 +67578,8 @@ func (m *NodeMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldSort(ctx)
 	case node.FieldRemark:
 		return m.OldRemark(ctx)
+	case node.FieldLabels:
+		return m.OldLabels(ctx)
 	case node.FieldRevision:
 		return m.OldRevision(ctx)
 	case node.FieldLifecycleOperationID:
@@ -65241,6 +67692,13 @@ func (m *NodeMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetRemark(v)
+		return nil
+	case node.FieldLabels:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLabels(v)
 		return nil
 	case node.FieldRevision:
 		v, ok := value.(uint64)
@@ -65479,6 +67937,9 @@ func (m *NodeMutation) ResetField(name string) error {
 		return nil
 	case node.FieldRemark:
 		m.ResetRemark()
+		return nil
+	case node.FieldLabels:
+		m.ResetLabels()
 		return nil
 	case node.FieldRevision:
 		m.ResetRevision()

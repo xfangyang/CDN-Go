@@ -5,7 +5,7 @@ from threading import Thread, Lock
 from urllib.parse import urlsplit, parse_qs
 
 
-def start(path):
+def start(path, port=7807):
     lock = Lock()
 
     class Handler(BaseHTTPRequestHandler):
@@ -13,6 +13,11 @@ def start(path):
             pass  # Authorization and request bodies never enter logs.
 
         def dispatch(self):
+            if self.command == 'GET' and self.path == '/healthz':
+                self.send_response(200)
+                self.send_header('Content-Length', '0')
+                self.end_headers()
+                return
             if not self.headers.get('Authorization', '').startswith('Bearer FAKE_M402_'):
                 self.send_error(403)
                 return
@@ -63,6 +68,57 @@ def start(path):
 
         do_GET = do_POST = do_PATCH = do_DELETE = dispatch
 
-    server = ThreadingHTTPServer(('127.0.0.1', 7807), Handler)
+    server = ThreadingHTTPServer(('127.0.0.1', port), Handler)
     Thread(target=server.serve_forever, daemon=True).start()
     return server
+
+
+def owned_state(path, run_id):
+    """The daily gate must never point this writer at a retained review group."""
+    import re
+    from pathlib import Path
+
+    path = Path(path)
+    if (not re.fullmatch(r'[a-f0-9]{24}', run_id) or not path.is_absolute()
+            or path.name != 'native-dns.json' or path.is_symlink()
+            or path.parent.is_symlink()):
+        raise ValueError('DNS fixture owner path mismatch')
+    owner_file = path.parent / 'fixture-owner.json'
+    if owner_file.is_symlink() or owner_file.stat().st_mode & 0o777 != 0o600:
+        raise ValueError('DNS fixture owner file is unsafe')
+    owner = json.loads(owner_file.read_text())
+    if (owner.get('runId') != run_id or owner.get('suite') != 'dns'
+            or owner.get('database') != 'cdn_go_e2e_dns'
+            or owner.get('directory') != str(path.parent)
+            or path.parent.name != 'browser-dns-' + run_id
+            or not re.fullmatch(r'[a-f0-9]{24}', owner.get('parentRunId', ''))
+            or any(not name.startswith('cdn-go-e2e-' + run_id + '-')
+                   for name in owner.get('containers', []))):
+        raise ValueError('DNS fixture namespace mismatch')
+    if path.stat().st_mode & 0o777 != 0o600:
+        raise ValueError('DNS fixture state file is unsafe')
+    return path
+
+
+if __name__ == '__main__':
+    import argparse
+    import signal
+    from threading import Event
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--state', required=True)
+    parser.add_argument('--port', type=int, required=True)
+    parser.add_argument('--owner-run-id', required=True)
+    options = parser.parse_args()
+    if not 1 <= options.port <= 65535:
+        parser.error('loopback port must be explicit')
+    state_file = owned_state(options.state, options.owner_run_id)
+    server = start(state_file, options.port)
+    stopped = Event()
+    signal.signal(signal.SIGTERM, lambda *_: stopped.set())
+    signal.signal(signal.SIGINT, lambda *_: stopped.set())
+    try:
+        stopped.wait()
+    finally:
+        server.shutdown()
+        server.server_close()

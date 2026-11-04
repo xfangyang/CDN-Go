@@ -68,6 +68,12 @@ type Tx struct {
 	InternalMessageCategory *InternalMessageCategoryClient
 	// InternalMessageRecipient is the client for interacting with the InternalMessageRecipient builders.
 	InternalMessageRecipient *InternalMessageRecipientClient
+	// L2Condition is the client for interacting with the L2Condition builders.
+	L2Condition *L2ConditionClient
+	// L2Config is the client for interacting with the L2Config builders.
+	L2Config *L2ConfigClient
+	// L2Member is the client for interacting with the L2Member builders.
+	L2Member *L2MemberClient
 	// Language is the client for interacting with the Language builders.
 	Language *LanguageClient
 	// LicenseEvent is the client for interacting with the LicenseEvent builders.
@@ -370,6 +376,9 @@ func (tx *Tx) init() {
 	tx.InternalMessage = NewInternalMessageClient(tx.config)
 	tx.InternalMessageCategory = NewInternalMessageCategoryClient(tx.config)
 	tx.InternalMessageRecipient = NewInternalMessageRecipientClient(tx.config)
+	tx.L2Condition = NewL2ConditionClient(tx.config)
+	tx.L2Config = NewL2ConfigClient(tx.config)
+	tx.L2Member = NewL2MemberClient(tx.config)
 	tx.Language = NewLanguageClient(tx.config)
 	tx.LicenseEvent = NewLicenseEventClient(tx.config)
 	tx.LicenseRuntime = NewLicenseRuntimeClient(tx.config)

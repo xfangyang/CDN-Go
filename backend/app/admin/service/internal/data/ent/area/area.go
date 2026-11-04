@@ -23,6 +23,8 @@ const (
 	FieldEnabled = "enabled"
 	// FieldL2ProbePort holds the string denoting the l2_probe_port field in the database.
 	FieldL2ProbePort = "l2_probe_port"
+	// FieldIsOverseas holds the string denoting the is_overseas field in the database.
+	FieldIsOverseas = "is_overseas"
 	// FieldSort holds the string denoting the sort field in the database.
 	FieldSort = "sort"
 	// FieldRevision holds the string denoting the revision field in the database.
@@ -39,6 +41,7 @@ var Columns = []string{
 	FieldName,
 	FieldEnabled,
 	FieldL2ProbePort,
+	FieldIsOverseas,
 	FieldSort,
 	FieldRevision,
 }
@@ -66,6 +69,8 @@ var (
 	DefaultEnabled bool
 	// DefaultL2ProbePort holds the default value on creation for the "l2_probe_port" field.
 	DefaultL2ProbePort uint32
+	// DefaultIsOverseas holds the default value on creation for the "is_overseas" field.
+	DefaultIsOverseas bool
 	// DefaultSort holds the default value on creation for the "sort" field.
 	DefaultSort uint32
 	// DefaultRevision holds the default value on creation for the "revision" field.
@@ -105,6 +110,11 @@ func ByEnabled(opts ...sql.OrderTermOption) OrderOption {
 // ByL2ProbePort orders the results by the l2_probe_port field.
 func ByL2ProbePort(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldL2ProbePort, opts...).ToFunc()
+}
+
+// ByIsOverseas orders the results by the is_overseas field.
+func ByIsOverseas(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldIsOverseas, opts...).ToFunc()
 }
 
 // BySort orders the results by the sort field.

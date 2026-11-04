@@ -106,7 +106,7 @@ func (f *fixture) activateMasterFixture(ctx context.Context, masterDSN, licenseD
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.TLSClientConfig = &tls.Config{RootCAs: f.licenseRoots, MinVersion: tls.VersionTLS12}
 	defer transport.CloseIdleConnections()
-	remote, err := licenseclient.New("https://127.0.0.1:7790", 5*time.Second, f.masterLicenseKey.Public().(ed25519.PublicKey), transport, false)
+	remote, err := licenseclient.New(f.licenseCenterURL(), 5*time.Second, f.masterLicenseKey.Public().(ed25519.PublicKey), transport, false)
 	if err != nil {
 		return err
 	}

@@ -39,11 +39,13 @@ http {
     lua_shared_dict cdn_policy {{.Settings.PolicyBytes}};
     lua_shared_dict cdn_metering {{.Settings.MeteringBytes}};
     lua_shared_dict cdn_conn {{.Settings.ConnectionBytes}};
+    {{if .L2Enabled}}lua_shared_dict cdn_l2 1m;
+    {{end}}
     init_by_lua_block {
         require('cdn.init').load('{{.Directory}}/policy/config.json', '{{.Version}}', '{{.SHA256}}', '{{.Directory}}/pages/domain-not-configured.html')
     }
     init_worker_by_lua_block { require('cdn.init').worker() }
-    header_filter_by_lua_block { require('cdn.logger').headers() }
+    header_filter_by_lua_block { require('cdn.proxy').headers(); require('cdn.logger').headers() }
     log_by_lua_block { require('cdn.metering').log() }
     server {
         listen unix:{{.EdgeRoot}}/run/mh.sock;

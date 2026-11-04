@@ -1,0 +1,321 @@
+M4-06 aggregate engineering-check record
+Date: 2026-11-03 to 2026-11-04
+Product base: 502b1a09007b849d7c56c65753b86b5b5b04e271
+Source candidate: dist/validation/M4-06/candidate
+Status: directed business checks PASS; all complete-gate stages PASS by documented continuations.
+Owner explicitly authorized main Git recovery on 2026-11-04. Recovery passed; M4-06 completion is recorded for the independent feature commit. M3-10 remains deferred/unticked.
+
+Scope:
+  Confirmed U-065, R-L2-01..03, strict schema/capabilities/signing/publication,
+  L2 resources/references, area/node metadata, Agent render/apply and native
+  OpenResty/Lua, actual administration pages and retained-data reuse.
+  Shared configuration semantics cross master/Agent/Lua, so master-plan 6.7
+  triggers the complete make check. M3-10 real VM remains deferred.
+
+Execution policy:
+  Raw commands below contain no machine-local command wrapper. Full outputs
+  are under dist/validation/M4-06/, not copied into this committed report.
+  Successful unchanged stages are reused. A failure is corrected and its
+  failed/affected stage rerun; this is a resumed complete gate, not a single
+  uninterrupted make check exit 0. Original failed logs remain intact.
+  No successful M4-06 business-write group is recreated or replayed.
+
+Toolchain:
+  Final gate: existing Go 1.26.4, Node 24.12.0, pnpm 11.18.0, repository-pinned
+  generation/lint tools and runtime/test images. No dependency/lock upgrade.
+  GOFLAGS=-p=2; GOCACHE=dist/validation/M4-03/go-cache (absolute in execution).
+  GOLANGCI_LINT_CACHE=dist/validation/M4-06/lint-cache (absolute in execution).
+  Relocated frontend uses process-only pnpm_config_verify_deps_before_run=warn
+  after an independent audit of 41 workspaces, 407 dependency edges and 43
+  unchanged lock/config/manifest hashes. No install/purge was performed.
+  frontend-deps-audit-receipt.json records the detailed audit.
+  Initial default Go/pnpm selections failed version checks; not counted PASS.
+  Early frontend-directed commands used Node24/pnpm10 against the same pinned
+  installed graph. Final directed/type/build/reuse checks used fixed pnpm11;
+  the UI checks report preserves the distinction.
+
+Directed checks (PASS):
+  See M4-06-control-plane-checks.txt for exact backend/PG commands and mapping.
+  Whole biz race coverage 86.6%; affected old M301/M303/M307/M309/M403/M405
+  data callers included. Six original PG cases pass, then only read-only reuse.
+  See M4-06-ui-checks.txt for exact frontend commands, seven logical browser
+  groups passing in segments, final read-only verify and eight final images.
+  See agent/internal/integration/l2-fixture/README.md for native runtime
+  commands, 11 checkpoints, original containers and final read-only reuse.
+
+  go -C backend test -race -cover ./pkg/configbundle ./pkg/l2policy
+    PASS: 88.6% / 86.7%; contract-race-cover.log.
+  go -C backend vet ./pkg/configbundle ./pkg/l2policy
+    PASS: contract-vet.log.
+  golangci-lint run --config .golangci.yml ./pkg/configbundle ./pkg/l2policy
+    From backend; PASS 0 issues: contract-lint.log.
+  go -C agent test ./internal/render ./internal/apply ./internal/client
+    PASS; subsequent touched render/fixture cases passed again after changes.
+  python3 scripts/tests/m406_l2_edge_runtime.py reuse --work "$CDN_M406_FINAL_DIR/edge"
+    PASS after ordered readiness, no business writes or environment version
+    advancement in final reuse; runtime-edge-reuse-ordered-final.log.
+  python3 -m unittest discover -s scripts/tests -p test_m406_l2_runtime.py -v
+    PASS five ownership/lifecycle guard cases, without touching retained data.
+
+Complete gate, already passed stages:
+  ./scripts/check-versions.sh
+  python3 -m unittest discover -s scripts/tests -v
+  python3 scripts/check-test-images.py
+  ./scripts/check-license-install.sh --fixtures
+  make build
+    PASS: make-check-final-toolchain.log (tool versions, 25 script tests,
+    locked image checks, install fixtures and actual portal/Linux builds).
+  ./scripts/check-build.sh
+  go -C backend build ./...
+  go -C backend vet ./...
+  go -C agent build ./...
+  go -C agent vet ./...
+  golangci-lint run --config .golangci.yml --max-issues-per-linter=0 --max-same-issues=0 --build-tags=integration,agent_integration
+    Lint from backend; PASS 0 issues. Build/vet/lint evidence:
+    make-check-resume-build.log. Agent close-error correction and affected
+    build/vet/lint rerun: make-check-resume-agent.log and fixture final logs.
+  go -C backend test ./...
+  go -C agent test -race -cover ./...
+  python3 edge/build/runtime.py
+    PASS: make-check-resume-tests.log before the later integration failure.
+    Runtime is freshly built from locked inputs; native ELF matches the
+    original directed-test package, verified in runtime-native-parity.json.
+
+Integration corrections and partial pass:
+  ./scripts/check-integration.sh
+    Executes each backend/Agent package with -tags=integration -p 1 -count=1.
+    Resumed by exact package list from go list, with each already completed
+    package preserved. Full original and continuation commands are in logs.
+  go -C backend test -tags=integration -p 1 -count=1 ./app/admin/service/cmd/server
+    PASS 18.668s: backend-cmd-server-integration-manifest.log.
+    Three old migration tests asserted obsolete history counts. They now
+    compare ordered migration positions/names/Atlas checksums for all 22
+    current files, while retaining fixed old prefixes and data assertions.
+    Affected integration-tag vet/lint PASS, 0 issues.
+  go -C backend test -tags=integration -p 1 -count=1 ./app/admin/service/internal/data
+    Original attempt failed only TestM005NewEntClientMigrationCheck, whose
+    obsolete expected business-table count was 73 versus actual 103.
+    Corrected to compare every real PG business-table name with the complete
+    independent Ent model (103 business tables, 104 including history).
+    go -C backend test -tags=integration -p 1 -count=1 -run ^TestM005NewEntClientMigrationCheck$ -v ./app/admin/service/internal/data
+    PASS 2.880s; backend-migration-startup-table-set.log.
+    go -C backend vet -tags=integration ./app/admin/service/internal/data
+    PASS; backend-migration-startup-table-set-vet.log.
+    golangci-lint run --config .golangci.yml --max-issues-per-linter=0 --max-same-issues=0 --build-tags=integration ./app/admin/service/internal/data
+    From backend; PASS 0 issues; backend-migration-startup-table-set-lint.log.
+    All other cases in that package completed without a reported failure.
+  Remaining integration: backend packages after data passed until the sole
+    tools/e2e license case timeout. Other tools/e2e tests completed. Remaining
+    backend tools and ALL Agent integration packages PASS in
+    make-check-integration-after-e2e.log, exit 0. Real Linux upgrade/recovery
+    wrapper passed in 348.458s.
+    The failed cross-process license case was diagnosed and repaired below.
+
+Later complete-gate stages (PASS):
+  docker compose --env-file deploy/dev/.env.example -f deploy/dev/compose.yaml config --quiet
+  make migrate-check
+  buf lint
+    From backend/api for buf lint.
+  ./scripts/check-api-breaking.sh
+    PASS all four; make-check-static-contracts.log. Both admin and license
+    migration histories match current Ent schemas. API breaking checks use
+    the committed M1 baseline and independently rooted candidate Git.
+  pnpm --dir frontend/admin/vue-vben run lint
+  pnpm --dir frontend/admin/vue-vben run check:type
+  pnpm --dir frontend/admin/vue-vben test
+    PASS all three; make-check-frontend-static.log, exit 0. Complete frontend
+    unit results: 70 files / 423 tests. Fixed Node24.12.0/pnpm11.18.0.
+  ./scripts/check-generated.sh
+    PASS exit 0; make-check-generated.log. Complete regenerated Go/Ent/TS/
+    OpenAPI/Agent assets match current candidate, including untracked sources.
+  ./scripts/check-edge.sh --if-changed
+  python3 edge/build/runtime.py --cached-only
+    PASS exit 0; make-check-final-lua-cache.log. Lua 37 successes, zero
+    failures/errors/pending; luacheck 28 files, zero warnings/errors. Locked
+    runtime input cache verified: 3a64feb55bfa3cff7dcba40e7734099d22e6209db50fe8a69b8da5a6b2d2bf01.
+  pnpm --dir frontend/admin/vue-vben exec playwright test
+    First complete attempt: 106 PASS / 15 FAIL, exit 1, 121 total, 10.0m;
+    make-check-playwright.log. Fourteen old dedicated monitor/settings/DNS
+    cases used unstarted hard-coded review URLs, and one node action click
+    was intercepted by a table cell. Failures remain recorded; no complete
+    browser PASS is claimed. Isolated fixture/lifecycle and node diagnostics
+    are being corrected without skips or historical passed-data replay.
+
+Read-only observation bug found by the complete gate (fixed/PASS):
+  MonitorSettingMutation.Field("id") does not expose the primary key. A fresh
+  database entering READ_ONLY before the first monitor Sweep could not create
+  the fixed internal observation row, so dispatch returned before persisting
+  ordinary task LICENSE_READ_ONLY waits. Correct access is checked ID(), with
+  strict ID=1, private observation scope, create-only and field whitelist.
+  No policy exception was widened and no migration/proto changed.
+  go -C backend test ./app/admin/service/internal/data -run '^TestM406FreshMonitorObservationPreservesLicenseTaskWait_R_LIC_05$' -count=1 -v
+    Historical pre-fix red; see evidence log below.
+  go -C backend test -race ./app/admin/service/internal/data -run 'TestM406FreshMonitorObservationPreservesLicenseTaskWait_R_LIC_05|TestM405LicenseReadOnlyObservationScope|TestM206' -count=1 -v
+    Full process/cache environments and outputs are recorded in
+    backend-license-observation-results.json.
+    New fresh-setting regression first reproduced the original failure.
+    Fixed new/old observation matrix and all data M206: 11 top-level tests,
+    PASS 15.775s; backend-fresh-monitor-license-direct-race.log.
+  go -C backend test -race ./app/admin/service/internal/data -run '^TestM405GateWaitHasNoAttemptOrFailureWindow$' -count=1 -v
+    Existing M405 gate wait race PASS 3.144s;
+    backend-monitor-gate-wait-direct-race.log.
+  go -C backend test -tags=integration -p 1 -count=1 -run ^TestM206RuntimeLicenseCrossProcess_R_LIC_03_05$ -v ./tools/e2e
+    PASS complete original case 65.374s, backend-license-cross-process-final.log.
+    Original 20s wait, PENDING/LICENSE_READ_ONLY/zero attempts, restart-free
+    recovery, message effects, generation=3, unbind denial and secret-safety
+    assertions remain. EventuallyWithT adds actual-state diagnostics only.
+    All temporary API/license/worker/PG/Redis cleaned before PASS.
+  go -C backend vet -tags=integration ./app/admin/service/internal/data ./tools/e2e
+    PASS; backend-license-observation-vet-final.log.
+  golangci-lint run --config .golangci.yml --max-issues-per-linter=0 --max-same-issues=0 --build-tags=integration ./app/admin/service/internal/data ./tools/e2e
+    From backend; PASS 0 issues; backend-license-observation-lint.log.
+  go -C backend test ./app/admin/service/internal/data
+    PASS whole affected default-tag data package after production correction,
+    20.365s; backend-data-after-observation-fix.log.
+
+Verification-environment failures (preserved, not product-spec ambiguities):
+  Locked PostgreSQL amd64 content layer missing: pulled same exact digest,
+    isolated read-only/no-network startup restored. No database modified.
+  Three fixture Close returns: propagated and fixture unit/vet/lint passed.
+  Migrategen temporary-Git test inherited externally supplied GIT_DIR and
+    GIT_WORK_TREE and wrote one accidental test history commit to main.
+    All 5,384 protected worktree hashes match the original baseline. Metadata
+    backup and guarded repair were prepared; automatic approval initially rejected
+    the protected-main ref/index/config restoration. Owner explicitly approved
+    on 2026-11-04; branch/index/core.worktree and exact original status restored.
+    All protected source hashes still match. Candidate now has independent .git and
+    no inherited Git-directory overrides; history test passes there.
+  Native fixture socket paths and reconstructed old GC history are reported
+    explicitly in M4-06.md and M4-06-dataset.md; no passed business replay.
+
+Not run / not claimed:
+  make check-full, six-OS install/runtime matrix, real provider DNS writes,
+  M3-10 double-real-VM acceptance, M5 entitlement and M6 real site/certificate
+  acceptance. No locked native patch/runtime dependency was changed.
+  Main-worktree integration and independent commit are recorded in the final
+  audit below; deferred external acceptance is not claimed by this task.
+
+Composite compatibility (PASS; no main-worktree mutation):
+  A separate composite source tree combines the 5,384 protected original
+  main files, M4-06 candidate and eight prepared non-generated merges.
+  OpenAPI/TS mixed artifacts were regenerated normally, never hand-merged.
+  Generation from composite/backend:
+    gow api
+    go run ./tools/edgeassets
+    PASS exit 0; composite-generate.log.
+  From composite root:
+    go -C backend build ./...
+    go -C agent build ./...
+    go -C backend test ./app/admin/service/internal/data ./app/admin/service/internal/service ./app/admin/service/internal/server ./app/admin/service/cmd/server
+    go -C agent test ./internal/render ./internal/apply ./internal/config ./internal/state ./internal/upgrade
+    PASS exit 0; composite-direct-checks.log. Backend packages 19.256s,
+    12.616s, 3.223s, 1.750s; Agent packages 3.036s, 22.713s, 0.391s,
+    1.076s, 3.675s. Covers existing M3-10 install/purge/shared consumers,
+    not deferred real-VM acceptance or completion.
+  Composite frontend check:type PASS four tasks, no cache, 12.462s;
+    directed 9 files / 25 tests include M310 node installation and shared
+    M406/line/node/portal APIs. Independent 407-edge dependency audit PASS.
+    Exact frontend commands/results in composite/dist/validation/frontend-compat/.
+  The independent composite uses its own codex validation Git metadata.
+  Main ref/index/config repair subsequently passed after explicit owner authorization.
+
+Final complete browser coverage (all original 121 cases, segmented PASS):
+  Initial make-check-playwright.log:106PASS/15FAIL remains unchanged history.
+  CDN_E2E_BROWSER_SUITES=all pnpm --dir frontend/admin/vue-vben exec playwright test --project=master-auth m3-scoped-settings.spec.ts m3-node-monitor.spec.ts m4-dns.spec.ts
+    Final specialized14/14PASS,4.0m,exit0; backend-browser-target-14.log.
+    New owned dependencies/identity/lifecycle and actual raw commands:
+    M4-06-browser-infrastructure.md and M4-06-browser-infrastructure-checks.txt.
+    Real monitoring TLS ES runs; the full ES/Filebeat matrix does not.
+  CDN_E2E_BROWSER_SUITES=all pnpm --dir frontend/admin/vue-vben exec playwright test --grep-invert 'M3-09 |M3-11 |M4-02 '
+    make-check-playwright-normal-107.log:106PASS/1FAIL,8.0m,exit1.
+    The sole failure was old m3-agent node-online locator strict matching two
+    Vxe copies after operation-column layout correction. No API behavior failed.
+  E2E_REUSE_SERVER=0 CDN_E2E_BROWSER_SUITES=none pnpm exec playwright test --config .cache/m406-node-diagnostic/agent.config.ts m3-agent.spec.ts:56
+    From candidate/frontend/admin/vue-vben. Final failed whole case PASS1/1,
+    case1.1m/fixture1.7m. Original registration/nonce/heartbeat and literal61000ms
+    online->offline->online assertions retained. Only locator is constrained to
+    the real main-wrapper row/node ID, no nth/force/mock responses.
+    composite/dist/validation/frontend-compat/agent-online-regression.log and
+    agent-online-regression-receipt.json retain commands and source SHA.
+    That fixture used none because this single case has no specialized dependency;
+    missing specialized runtime in none remains an explicit test failure.
+    Candidate/composite test SHA:
+    fb984215dae67a917d0a61bd76d18de1441cd285ffe0195a0bd391db67aeae79.
+  Final coverage is14+106+1=121PASS, not a single uninterrupted121/121 run.
+    backend-browser-case-partition.json confirms complete mutual14/107 partition;
+    normal107 comprises60/19/9/3/3/9/4 by the original seven projects.
+    Only the failed singleton reran after its test-only selector correction.
+    All owned fresh fixture resources/ports/runtime/lock cleaned.
+
+Final affected-package checks after new infrastructure:
+  go -C backend test ./tools/e2e
+    Candidate PASS2.234s: backend-e2e-all-unit-after-infra.log, including existing
+    cleanup/review-retention callers beyond the new task-prefix guard selection.
+    Composite PASS3.114s: composite-e2e-unit-after-infra.log.
+  python3 -m unittest discover -s scripts/tests -v
+    PASS26tests: scripts-all-unit-after-infra.log.
+  sh -n scripts/check.sh
+    PASS. Only final summary wording changed: actual monitoring ES is exercised,
+    while six-OS/runtime and complete ES/Filebeat expanded matrices are unrun.
+  After-layout original retained UI read-only verify PASS1/1,12.8s/13.2s,
+    zero business writes,19protected hashes match,all original stores stopped.
+    frontend-reuse-after-layout.log; ui-layout-before.json/ui-layout-after.json.
+    Facts/verify JSON hashes remain unchanged. Final8PNG QA passed; onlyfinal06
+    changed. New image-manifest SHA:
+    f7f8b16682c28b8df23e43eb82b7971e6bf91b85d2c2c4ba65e6cb413deafc49.
+
+Completion boundary:
+  All required engineering command families and affected corrections now pass
+  on the isolated candidate, by preserved phase results/continuations. No source
+  with a failed or unexecuted required check is claimed passing. No single
+  final make check exit0 invocation is fabricated.
+  M3-10 realVM remains deferred. Main ref/index/config were restored only after
+  explicit authorization. Feature integration/staging preserve M3-10 worktree changes.
+
+Final metadata/document/data audits:
+  git diff --check
+    Candidate and composite affected tracked files PASS. Every105 new files
+    also checked with git diff --no-index --check /dev/null <file> (no-index
+    ordinary difference exit1 without diagnostics is expected, no whitespace
+    errors were found).42 validation/spec local links resolve.
+    final-document-checks.json records that historical scope and then-unticked tasks.
+    Completion documentation is checked separately at final integration.
+  Main original5384 source hashes match; all203 feature files match candidate /
+    prepared composite merge, including normal regenerated mixed OpenAPI/TS.
+    composite-final-source-audit.json. Product source stays frozen; main recovery
+    and feature integration occur only after explicit owner authorization.
+  OriginalM4062stores+5nativecontainers exited, no running E2E containers,
+    all14fixednormal/UIports closed, normal runtime/locks absent.
+    final-retained-edge-stopped.json / final-shutdown-audit.json.
+  UI_SUCCESS initially written business-only(taskComplete=false), PENDING removed.
+    Task completion/commit metadata are updated only after the real independent commit.
+    Original business facts, keys and final dataset persist for read-only reuse.
+
+Final authorized recovery and integration audit (2026-11-04):
+  python3 dist/validation/M4-06/git-history-test-recovery/repair-main.py
+    Restored refs/heads/main via CAS from the unique accidental test commit to
+    502b1a09007b849d7c56c65753b86b5b5b04e271, restored original empty index and
+    unset test-only core.worktree. No working-tree source write. First final-status
+    guard identified only a new .pnpm-store cache; preserved its two entries under
+    dist/validation/M4-06/pnpm-run-store, then exact original git status and all
+    5384 protected file hashes PASS. receipt-restored.json records the correction.
+  python3 dist/validation/M4-06/prepare-merge-manifest.py
+    Refreshed read-only manifest after completion-doc edits. Product/test/script
+    sources remain byte-identical to the passing freeze; generated mixed files
+    come from normal composite generation. No passed business dataset is replayed.
+  git diff --check
+  git diff --cached --check
+    Final working-tree/completion-doc and staged-feature whitespace checks PASS.
+    Local validation/spec links and M4-06 checked/M3-10 unchecked states checked.
+  Integration/staging audit:
+    Copy only prepared feature paths from the already tested composite, preserving
+    nonfeature source and M3-10 edits. Stage only standalone candidate blobs against
+    parent502b1a, not whole mixed working-tree files. Verify staged tree hashes/modes
+    match the candidate feature manifest, then commit M4-06 independently.
+    Receipts: final-integration-audit.json, final-staged-feature-audit.json,
+    final-commit-audit.json. These are local validation artifacts, not datasets.
+  Final retained data:
+    Keep original final passing dataset and eight final PNGs; no business writes,
+    identity renewal, database initialization, service start or test replay in this
+    recovery/integration phase. Update UI_SUCCESS task metadata only after commit.
+    All original services/containers remain stopped. M3-10 stays deferred/unticked.

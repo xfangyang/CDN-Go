@@ -46,6 +46,7 @@ func TestM302PostgresUpgradePreservesM301AgentIdentityAndCiphertext(t *testing.T
 		prior[entry.Name()] = &fstest.MapFile{Data: raw}
 		files = append(files, atlas.NewLocalFile(entry.Name(), raw))
 	}
+	require.Len(t, files, 9, "retain the exact M3-01 historical migration prefix")
 	hashes, err := atlas.NewHashFile(files)
 	require.NoError(t, err)
 	raw, err := hashes.MarshalText()
@@ -83,7 +84,5 @@ func TestM302PostgresUpgradePreservesM301AgentIdentityAndCiphertext(t *testing.T
 	require.Nil(t, row.Metrics)
 	require.Zero(t, row.ReportedAppliedVersion)
 	require.NoError(t, data.NewSecretRotationRepo(client, nil, "postgres").ValidateStoredSecrets(ctx, keys))
-	var count int
-	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM cdn_schema_migrations").Scan(&count))
-	require.Equal(t, 11, count)
+	assertCurrentMasterMigrationHistory(t, ctx, db)
 }

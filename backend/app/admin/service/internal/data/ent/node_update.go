@@ -12,6 +12,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 )
 
@@ -268,6 +269,18 @@ func (_u *NodeUpdate) SetNillableRemark(v *string) *NodeUpdate {
 	return _u
 }
 
+// SetLabels sets the "labels" field.
+func (_u *NodeUpdate) SetLabels(v []string) *NodeUpdate {
+	_u.mutation.SetLabels(v)
+	return _u
+}
+
+// AppendLabels appends value to the "labels" field.
+func (_u *NodeUpdate) AppendLabels(v []string) *NodeUpdate {
+	_u.mutation.AppendLabels(v)
+	return _u
+}
+
 // SetRevision sets the "revision" field.
 func (_u *NodeUpdate) SetRevision(v uint64) *NodeUpdate {
 	_u.mutation.ResetRevision()
@@ -487,6 +500,14 @@ func (_u *NodeUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.Remark(); ok {
 		_spec.SetField(node.FieldRemark, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Labels(); ok {
+		_spec.SetField(node.FieldLabels, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedLabels(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, node.FieldLabels, value)
+		})
 	}
 	if value, ok := _u.mutation.Revision(); ok {
 		_spec.SetField(node.FieldRevision, field.TypeUint64, value)
@@ -767,6 +788,18 @@ func (_u *NodeUpdateOne) SetNillableRemark(v *string) *NodeUpdateOne {
 	return _u
 }
 
+// SetLabels sets the "labels" field.
+func (_u *NodeUpdateOne) SetLabels(v []string) *NodeUpdateOne {
+	_u.mutation.SetLabels(v)
+	return _u
+}
+
+// AppendLabels appends value to the "labels" field.
+func (_u *NodeUpdateOne) AppendLabels(v []string) *NodeUpdateOne {
+	_u.mutation.AppendLabels(v)
+	return _u
+}
+
 // SetRevision sets the "revision" field.
 func (_u *NodeUpdateOne) SetRevision(v uint64) *NodeUpdateOne {
 	_u.mutation.ResetRevision()
@@ -1016,6 +1049,14 @@ func (_u *NodeUpdateOne) sqlSave(ctx context.Context) (_node *Node, err error) {
 	}
 	if value, ok := _u.mutation.Remark(); ok {
 		_spec.SetField(node.FieldRemark, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Labels(); ok {
+		_spec.SetField(node.FieldLabels, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedLabels(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, node.FieldLabels, value)
+		})
 	}
 	if value, ok := _u.mutation.Revision(); ok {
 		_spec.SetField(node.FieldRevision, field.TypeUint64, value)

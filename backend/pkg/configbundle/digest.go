@@ -46,6 +46,34 @@ func canonicalNginx(b Bundle) (Bundle, error) {
 		b.Nginx = maps.Clone(b.Nginx)
 		b.Nginx["lua_shared_dicts"] = normalized
 	}
+	// Schema 2 canonicalizes only validated typed policies. Historical schema 1
+	// remains byte-identical and never accepts a nonempty future collection.
+	if b.SchemaVersion == L2SchemaVersion {
+		b.Sites = append([]json.RawMessage{}, b.Sites...)
+		for i, raw := range b.Sites {
+			policy, err := ParseV2Site(raw)
+			if err != nil {
+				return b, err
+			}
+			normalized, err := json.Marshal(policy)
+			if err != nil {
+				return b, err
+			}
+			b.Sites[i] = normalized
+		}
+		b.Certificates = append([]json.RawMessage{}, b.Certificates...)
+		for i, raw := range b.Certificates {
+			certificate, err := ParseCertificate(raw)
+			if err != nil {
+				return b, err
+			}
+			normalized, err := json.Marshal(certificate)
+			if err != nil {
+				return b, err
+			}
+			b.Certificates[i] = normalized
+		}
+	}
 	return b, nil
 }
 

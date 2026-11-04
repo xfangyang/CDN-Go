@@ -1,0 +1,103 @@
+-- M4-06/U-065: entry and final-origin hops are deliberately separate.
+local policy = require('cdn.policy')
+local cache = require('cdn.cache')
+local select = require('cdn.l2_select')
+local l2 = require('cdn.l2')
+local M = {}
+
+function M.request()
+    local request, node = cache.request(), policy.value.node
+    if node.type == 'L2' then
+        local peer = ngx.var.realip_remote_addr or ngx.var.remote_addr
+        local headers = ngx.req.get_headers()
+        if not select.authorized(node.l2_policy.trusted_l1, peer, headers['x-cdn-l1']) then return nil end
+        local client = select.canonical_ip(headers['x-cdn-client-ip'])
+        if not client then return nil end
+        local method, bypass = headers['x-cdn-request-method'], headers['x-cdn-cache-bypass']
+        if type(method) ~= 'string' or not method:match("^[!#$%%&'*+%.%^_`|~%w%-]+$")
+            or (bypass ~= '0' and bypass ~= '1') then return nil end
+        request.ip, request.variables.remote_addr = client, client
+        request.method, request.variables.request_method = method, method
+        request.inherited_bypass = bypass == '1'
+    end
+    return request
+end
+
+function M.decision(site, request)
+    if request.inherited_bypass then return nil end
+    return cache.current(site.cache, request)
+end
+
+function M.dispatch()
+    local site = require('cdn.router').resolve()
+    if not site then return require('cdn.router').reject() end
+    local request = M.request()
+    if not request then return require('cdn.error_page').respond('403') end
+    local decision = M.decision(site, request)
+    return ngx.exec('@cdn_site_' .. site.id .. '_' .. (decision and decision.index or 0))
+end
+
+function M.access(site)
+    if policy.value.schema_version ~= 2 then return end
+    local request, node = M.request(), policy.value.node
+    if not request then return require('cdn.error_page').respond('403') end
+    request.raw_host, request.sni = ngx.var.http_host, ngx.var.ssl_server_name
+    ngx.req.clear_header('X-CDN-L1')
+    ngx.req.clear_header('X-CDN-Client-IP')
+    ngx.req.clear_header('X-CDN-Request-Method')
+    ngx.req.clear_header('X-CDN-Cache-Bypass')
+    ngx.req.clear_header('X-Cache-Status')
+    ngx.req.clear_header('Via')
+    local decision = M.decision(site, request)
+    ngx.var.cdn_cache_bypass = decision and '0' or '1'
+    ngx.var.cdn_cache_key = decision and cache.key(site.id, decision, request) or ''
+    local hop, planned
+    if node.type == 'L1' and site.l2_config_id ~= '' then
+        local config = assert(l2.configs[site.l2_config_id])
+        if config.mode == 'GLOBAL' or decision then
+            local pool = l2.pool(config, ngx.shared.cdn_l2)
+            if #pool > 0 then
+                -- Only balancer_by_lua runs for a real upstream request. Local native HITs
+                -- must not consume an RR position or claim an L2 hop. / U-065.
+                hop = select.hop(l2.nodes[pool[1].node_id], request)
+                hop.target, hop.node_id, planned = 'cdn_l2_' .. site.id, nil, true
+                ngx.ctx.cdn_l2_config, ngx.ctx.cdn_l2_pool = site.l2_config_id, pool
+                ngx.ctx.cdn_l2_request = request
+            end
+        end
+    end
+    if not hop then hop = select.origin(site, request) end
+    ngx.ctx.cdn_l2_selected = hop.node_id
+    ngx.ctx.cdn_proxy_allowed = true
+    ngx.var.cdn_proxy_scheme, ngx.var.cdn_proxy_target = hop.scheme, hop.target
+    ngx.var.cdn_proxy_host, ngx.var.cdn_proxy_sni = hop.host, hop.sni
+    ngx.var.cdn_l1_identity = planned and node.id or ''
+    ngx.var.cdn_client_ip = planned and request.ip or ''
+    ngx.var.cdn_request_method = planned and request.method or ''
+    ngx.var.cdn_hop_cache_bypass = planned and (decision and '0' or '1') or ''
+end
+
+function M.balance()
+    local ctx = ngx.ctx
+    local target = assert(l2.choose(ctx.cdn_l2_config, ctx.cdn_l2_request, ctx.cdn_l2_pool))
+    local ok, err = require('ngx.balancer').set_current_peer(target.main_ip, ctx.cdn_l2_request.port)
+    assert(ok, err)
+    ctx.cdn_l2_selected = target.id
+end
+
+function M.headers()
+    if not policy.value or policy.value.schema_version ~= 2 then return end
+    ngx.header['X-CDN-L1'] = nil
+    ngx.header['X-CDN-Client-IP'] = nil
+    ngx.header['X-CDN-Request-Method'] = nil
+    ngx.header['X-CDN-Cache-Bypass'] = nil
+    ngx.header['X-Cache-Status'], ngx.header['Via'] = nil, nil
+    ngx.var.cdn_l2_node_id = ''
+    if not ngx.ctx.cdn_proxy_allowed then return end
+    local selected = ngx.ctx.cdn_l2_selected
+    local cache_status, via = select.headers(policy.value.node.type, policy.value.node.id,
+        ngx.var.upstream_cache_status, selected, ngx.var.upstream_http_x_cache_status)
+    ngx.header['X-Cache-Status'], ngx.header['Via'] = cache_status, via
+    if selected and via:find(', L2:', 1, true) then ngx.var.cdn_l2_node_id = selected end
+end
+return M

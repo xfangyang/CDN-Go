@@ -58,6 +58,7 @@ function M.access()
         local page = ({ PACKAGE_EXPIRED = 'package_expired', TRAFFIC_EXHAUSTED = 'traffic_exhausted' })[reason]
         return require('cdn.error_page').respond(page or 'site_locked')
     end
+    return require('cdn.proxy').access(site)
 end
 function M.stream()
     local port, protocol = tonumber(ngx.var.server_port), ngx.var.protocol

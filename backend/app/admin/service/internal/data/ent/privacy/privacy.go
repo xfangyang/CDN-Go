@@ -759,6 +759,78 @@ func (f InternalMessageRecipientMutationRuleFunc) EvalMutation(ctx context.Conte
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.InternalMessageRecipientMutation", m)
 }
 
+// The L2ConditionQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type L2ConditionQueryRuleFunc func(context.Context, *ent.L2ConditionQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f L2ConditionQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.L2ConditionQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.L2ConditionQuery", q)
+}
+
+// The L2ConditionMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type L2ConditionMutationRuleFunc func(context.Context, *ent.L2ConditionMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f L2ConditionMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.L2ConditionMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.L2ConditionMutation", m)
+}
+
+// The L2ConfigQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type L2ConfigQueryRuleFunc func(context.Context, *ent.L2ConfigQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f L2ConfigQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.L2ConfigQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.L2ConfigQuery", q)
+}
+
+// The L2ConfigMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type L2ConfigMutationRuleFunc func(context.Context, *ent.L2ConfigMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f L2ConfigMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.L2ConfigMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.L2ConfigMutation", m)
+}
+
+// The L2MemberQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type L2MemberQueryRuleFunc func(context.Context, *ent.L2MemberQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f L2MemberQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.L2MemberQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.L2MemberQuery", q)
+}
+
+// The L2MemberMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type L2MemberMutationRuleFunc func(context.Context, *ent.L2MemberMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f L2MemberMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.L2MemberMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.L2MemberMutation", m)
+}
+
 // The LanguageQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type LanguageQueryRuleFunc func(context.Context, *ent.LanguageQuery) error
@@ -2576,6 +2648,12 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.InternalMessageRecipientQuery:
 		return q.Filter(), nil
+	case *ent.L2ConditionQuery:
+		return q.Filter(), nil
+	case *ent.L2ConfigQuery:
+		return q.Filter(), nil
+	case *ent.L2MemberQuery:
+		return q.Filter(), nil
 	case *ent.LanguageQuery:
 		return q.Filter(), nil
 	case *ent.LicenseEventQuery:
@@ -2780,6 +2858,12 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.InternalMessageCategoryMutation:
 		return m.Filter(), nil
 	case *ent.InternalMessageRecipientMutation:
+		return m.Filter(), nil
+	case *ent.L2ConditionMutation:
+		return m.Filter(), nil
+	case *ent.L2ConfigMutation:
+		return m.Filter(), nil
+	case *ent.L2MemberMutation:
 		return m.Filter(), nil
 	case *ent.LanguageMutation:
 		return m.Filter(), nil

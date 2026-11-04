@@ -18,6 +18,7 @@ message Area {
   optional uint32 l2_probe_port = 4 [json_name = "l2ProbePort"];
   optional uint32 sort = 5;
   uint64 revision = 6;
+  optional bool is_overseas = 7 [json_name = "isOverseas"];
   google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
   google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
 }

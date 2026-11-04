@@ -1,13 +1,13 @@
 import type { Page } from '@playwright/test';
 
-import process from 'node:process';
+import { expect } from '@playwright/test';
 
-import { expect, test } from '@playwright/test';
-
-import { login } from './m2-helpers';
+import {
+  loginScopedMonitor as login,
+  scopedMonitorTest as test,
+} from './browser-dependencies';
 
 test.use({
-  baseURL: process.env.E2E_BASE_URL || 'https://localhost:7795/',
   screenshot: 'off',
   trace: 'off',
   video: 'off',

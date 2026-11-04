@@ -6,15 +6,18 @@ import { promisify } from 'node:util';
 
 import { expect } from '@playwright/test';
 
-import { readRuntime } from './helpers';
+import { readRuntime, type Runtime } from './helpers';
 
 const execute = promisify(execFile);
 export async function responseStatus(pending: Promise<APIResponse>) {
   const response = await pending;
   return response.status();
 }
-async function captchaAnswer(id: string, portal: 'admin' | 'user') {
-  const runtime = await readRuntime();
+async function captchaAnswer(
+  id: string,
+  portal: 'admin' | 'user',
+  runtime: Runtime,
+) {
   const { stdout } = await execute('docker', [
     'exec',
     runtime.redisContainer,
@@ -32,8 +35,9 @@ export async function login(
   username: string,
   password?: string,
   status = 200,
+  suppliedRuntime?: Runtime,
 ) {
-  const runtime = await readRuntime();
+  const runtime = suppliedRuntime ?? (await readRuntime());
   // Finish unloading a previous login attempt before observing the new CAPTCHA.
   // Otherwise its in-flight refresh response can belong to the old document.
   await page.goto('about:blank');
@@ -43,7 +47,7 @@ export async function login(
   await page.goto(portal === 'user' ? '/auth/login' : '/admin/#/auth/login');
   const loadedCaptcha = await captchaResponse;
   const captcha = await loadedCaptcha.json();
-  const answer = await captchaAnswer(captcha.captchaId, portal);
+  const answer = await captchaAnswer(captcha.captchaId, portal, runtime);
   if (portal === 'user') {
     await page.getByTestId('user-username').fill(username);
     await page.getByTestId('user-password').fill(password ?? runtime.password);

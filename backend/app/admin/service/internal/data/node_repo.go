@@ -139,7 +139,7 @@ func mergeNodeFields(dst, src proto.Message, fields map[string]bool) {
 	}
 }
 func nodeBaseDTO(n *ent.Node) *pb.Node {
-	d := &pb.Node{Id: n.ID, Name: &n.Name, AreaId: &n.AreaID, MainIp: n.MainIP, Status: pb.NodeStatus(pb.NodeStatus_value["NODE_STATUS_"+string(n.Status)]), BandwidthLimitBps: &n.BandwidthLimitBps, MonthlyTrafficLimitBytes: n.MonthlyTrafficLimitBytes, CacheDir: n.CacheDir, CacheMaxSize: n.CacheMaxSize, LogDir: n.LogDir, Sort: &n.Sort, Remark: &n.Remark, Revision: n.Revision, AdditionalIps: []*pb.NodeIP{}, CreatedAt: timestamppb.New(n.CreatedAt), UpdatedAt: timestamppb.New(n.UpdatedAt)}
+	d := &pb.Node{Id: n.ID, Name: &n.Name, AreaId: &n.AreaID, MainIp: n.MainIP, Status: pb.NodeStatus(pb.NodeStatus_value["NODE_STATUS_"+string(n.Status)]), BandwidthLimitBps: &n.BandwidthLimitBps, MonthlyTrafficLimitBytes: n.MonthlyTrafficLimitBytes, CacheDir: n.CacheDir, CacheMaxSize: n.CacheMaxSize, LogDir: n.LogDir, Sort: &n.Sort, Remark: &n.Remark, Labels: append([]string{}, n.Labels...), Revision: n.Revision, AdditionalIps: []*pb.NodeIP{}, CreatedAt: timestamppb.New(n.CreatedAt), UpdatedAt: timestamppb.New(n.UpdatedAt)}
 	if n.Type != nil {
 		d.Type = trans.Ptr(pb.NodeType(pb.NodeType_value["NODE_TYPE_"+string(*n.Type)]))
 	}
@@ -293,7 +293,7 @@ func (r *NodeRepo) Update(ctx context.Context, req *pb.UpdateNodeRequest) (resul
 	if err = biz.CheckNodeEditableInput(req.Data); err != nil {
 		return nil, err
 	}
-	fields, err := biz.NodeUpdateFields(req.GetUpdateMask().GetPaths(), "name", "area_id", "type", "bandwidth_limit_bps", "monthly_traffic_limit_bytes", "cache_dir", "cache_max_size", "log_dir", "sort", "remark")
+	fields, err := biz.NodeUpdateFields(req.GetUpdateMask().GetPaths(), "name", "area_id", "type", "bandwidth_limit_bps", "monthly_traffic_limit_bytes", "cache_dir", "cache_max_size", "log_dir", "sort", "remark", "labels")
 	if err != nil {
 		return nil, err
 	}
@@ -310,12 +310,15 @@ func (r *NodeRepo) Update(ctx context.Context, req *pb.UpdateNodeRequest) (resul
 		if e = biz.ValidateNode(d); e != nil {
 			return e
 		}
+		if e = protectL2NodeType(ctx, tx.Client(), n.ID, strings.TrimPrefix(d.GetType().String(), "NODE_TYPE_")); e != nil {
+			return e
+		}
 		if fields["area_id"] {
 			if e = requireNodeArea(ctx, tx.Client(), d.GetAreaId(), true); e != nil {
 				return e
 			}
 		}
-		u := tx.Node.UpdateOne(n).SetName(d.GetName()).SetAreaID(d.GetAreaId()).SetBandwidthLimitBps(d.GetBandwidthLimitBps()).SetSort(d.GetSort()).SetRemark(d.GetRemark()).AddRevision(1)
+		u := tx.Node.UpdateOne(n).SetName(d.GetName()).SetAreaID(d.GetAreaId()).SetBandwidthLimitBps(d.GetBandwidthLimitBps()).SetSort(d.GetSort()).SetRemark(d.GetRemark()).SetLabels(d.Labels).AddRevision(1)
 		if d.Type == nil {
 			if n.Status != node.StatusPENDING_INIT {
 				return biz.NodeError("INVALID_TYPE")
@@ -355,6 +358,9 @@ func (r *NodeRepo) Update(ctx context.Context, req *pb.UpdateNodeRequest) (resul
 			return e
 		}
 		if e = RecordConfigChangeTx(ctx, tx, "node", n.ID, "NODE_UPDATED", []uint64{n.ID}, r.Now()); e != nil {
+			return e
+		}
+		if e = recordL2InventoryChangeTx(ctx, tx, "node", n.ID, "L2_NODE_UPDATED", r.Now()); e != nil {
 			return e
 		}
 		result = nodeBaseDTO(n)

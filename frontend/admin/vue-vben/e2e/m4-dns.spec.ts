@@ -1,73 +1,43 @@
-import type { APIResponse, Page } from '@playwright/test';
+import type {
+  APIResponse,
+  Response as BrowserResponse,
+  Page,
+} from '@playwright/test';
 
 import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import process from 'node:process';
 import { promisify } from 'node:util';
 
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 
-import { login } from './m2-helpers';
+import {
+  loginDNS as login,
+  readBrowserDependency,
+  dnsTest as test,
+} from './browser-dependencies';
 
 const execute = promisify(execFile);
-async function status(pending: Promise<APIResponse>) {
+async function status(pending: Promise<APIResponse | BrowserResponse>) {
   const response = await pending;
   return response.status();
 }
-async function body(pending: Promise<APIResponse>) {
+async function body(pending: Promise<APIResponse | BrowserResponse>) {
   const response = await pending;
   return response.json();
 }
+async function nativeState() {
+  const runtime = await readBrowserDependency('dns');
+  if (!runtime.nativeDNSFile)
+    throw new Error('Missing current native DNS state');
+  return JSON.parse(await readFile(runtime.nativeDNSFile, 'utf8'));
+}
 test.use({
-  baseURL: process.env.E2E_BASE_URL || 'https://localhost:7804/',
   screenshot: 'off',
   trace: 'off',
   video: 'off',
 });
 
-test('M4-02 retained UI reuse keeps all original readback generations and native effects', async ({
-  page,
-}) => {
-  await login(page, 'admin', 'admin');
-  const loaded = page.waitForResponse(
-    (r) => new URL(r.url()).pathname === '/api/admin/v1/dns-records',
-  );
-  await page.goto('/admin/#/cdn/dns/records');
-  const responseBody = await body(loaded);
-  const rows = responseBody.items;
-  expect(rows).toHaveLength(3);
-  for (const row of rows) {
-    expect(row.desiredGeneration).toBe(row.readbackGeneration);
-    expect(row.taskStatus).toBe('SUCCEEDED');
-  }
-  await expect(page.getByTestId('dns-ownership-open')).toHaveCount(0);
-  await page
-    .getByRole('textbox', { exact: true, name: '完整记录名' })
-    .fill('unknown.example.test');
-  await page.getByRole('button', { name: /查\s*询/ }).click();
-  const row = page.locator('.vxe-table--main-wrapper .vxe-body--row');
-  await expect(row).toHaveCount(1);
-  await expect(row).toContainText('已回读确认');
-  await expect(row).toContainText('SUCCEEDED');
-  await page
-    .locator('.vxe-table--main-wrapper .vxe-table--body-wrapper')
-    .evaluate((element) => {
-      element.scrollLeft = element.scrollWidth;
-    });
-  const native = JSON.parse(
-    await readFile(
-      new URL('../.cache/review/M4-02-final/native-dns.json', import.meta.url),
-      'utf8',
-    ),
-  );
-  expect(native.creates).toBe(3);
-  expect(native.updates).toBe(0);
-  expect(native.deletes).toBe(0);
-  await page.screenshot({
-    fullPage: true,
-    path: '.cache/review/M4-02-final/dns-readback.png',
-  });
-});
 async function save(page: Page, path: string, method = 'POST', status = 200) {
   const pending = page.waitForResponse(
     (r) =>
@@ -85,7 +55,8 @@ async function save(page: Page, path: string, method = 'POST', status = 200) {
 
 test('M4-02 real identity, encrypted account CRUD, exact zone, worker readback and U-057 ownership', async ({
   page,
-}) => {
+}, testInfo) => {
+  const runtime = await readBrowserDependency('dns');
   test.setTimeout(180_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.name));
@@ -178,10 +149,10 @@ test('M4-02 real identity, encrypted account CRUD, exact zone, worker readback a
       './app/admin/service/internal/data',
     ],
     {
-      cwd: process.env.CDN_M402_REPOSITORY,
+      cwd: runtime.repository,
       env: {
         ...process.env,
-        CDN_M402_UI_DEPENDENCIES: process.env.CDN_M402_UI_DEPENDENCIES,
+        CDN_M402_UI_DEPENDENCIES: runtime.dnsDependencies,
       },
       maxBuffer: 1024 * 1024,
     },
@@ -208,12 +179,7 @@ test('M4-02 real identity, encrypted account CRUD, exact zone, worker readback a
     .filter({ visible: true })
     .first()
     .click();
-  const native = JSON.parse(
-    await readFile(
-      new URL('../.cache/review/M4-02-final/native-dns.json', import.meta.url),
-      'utf8',
-    ),
-  );
+  const native = await nativeState();
   const record = Object.values(native.records).find(
     (r: any) => r.name === 'unknown.example.test',
   ) as { id: string };
@@ -223,12 +189,7 @@ test('M4-02 real identity, encrypted account CRUD, exact zone, worker readback a
   await expect(page.getByTestId('dns-ownership-object')).toContainText(
     '当前完整原生对象',
   );
-  const before = JSON.parse(
-    await readFile(
-      new URL('../.cache/review/M4-02-final/native-dns.json', import.meta.url),
-      'utf8',
-    ),
-  );
+  const before = await nativeState();
   await page.getByTestId('dns-ownership-confirm').check();
   await expect(page.getByTestId('dns-ownership-confirm')).toBeChecked();
   const confirmed = page.waitForResponse(
@@ -260,12 +221,7 @@ test('M4-02 real identity, encrypted account CRUD, exact zone, worker readback a
       { timeout: 90_000 },
     )
     .toBe(true);
-  const after = JSON.parse(
-    await readFile(
-      new URL('../.cache/review/M4-02-final/native-dns.json', import.meta.url),
-      'utf8',
-    ),
-  );
+  const after = await nativeState();
   expect(after.creates).toBe(3);
   expect(after.updates).toBe(before.updates);
   expect(after.deletes).toBe(0);
@@ -282,7 +238,48 @@ test('M4-02 real identity, encrypted account CRUD, exact zone, worker readback a
   expect(errors).toEqual([]);
   await page.screenshot({
     fullPage: true,
-    path: '.cache/review/M4-02-final/dns-readback.png',
+    path: testInfo.outputPath('dns-readback.png'),
+  });
+});
+
+// In the default gate the real workflow above produces this run's original state.
+// This second pass reads those exact objects/counters; it never imports historical data.
+test('M4-02 retained UI reuse keeps all original readback generations and native effects', async ({
+  page,
+}, testInfo) => {
+  await login(page, 'admin', 'admin');
+  const loaded = page.waitForResponse(
+    (r) => new URL(r.url()).pathname === '/api/admin/v1/dns-records',
+  );
+  await page.goto('/admin/#/cdn/dns/records');
+  const responseBody = await body(loaded);
+  const rows = responseBody.items;
+  expect(rows).toHaveLength(3);
+  for (const row of rows) {
+    expect(row.desiredGeneration).toBe(row.readbackGeneration);
+    expect(row.taskStatus).toBe('SUCCEEDED');
+  }
+  await expect(page.getByTestId('dns-ownership-open')).toHaveCount(0);
+  await page
+    .getByRole('textbox', { exact: true, name: '完整记录名' })
+    .fill('unknown.example.test');
+  await page.getByRole('button', { name: /查\s*询/ }).click();
+  const row = page.locator('.vxe-table--main-wrapper .vxe-body--row');
+  await expect(row).toHaveCount(1);
+  await expect(row).toContainText('已回读确认');
+  await expect(row).toContainText('SUCCEEDED');
+  await page
+    .locator('.vxe-table--main-wrapper .vxe-table--body-wrapper')
+    .evaluate((element) => {
+      element.scrollLeft = element.scrollWidth;
+    });
+  const native = await nativeState();
+  expect(native.creates).toBe(3);
+  expect(native.updates).toBe(0);
+  expect(native.deletes).toBe(0);
+  await page.screenshot({
+    fullPage: true,
+    path: testInfo.outputPath('dns-readback.png'),
   });
 });
 

@@ -54,7 +54,13 @@ func (r *NodeConfigRepo) snapshot(ctx context.Context, tx *ent.Tx, n *ent.Node, 
 			return configbundle.Bundle{}, nil, e
 		}
 	}
-	ips, e := tx.NodeIP.Query().Where(nodeip.NodeIDEQ(n.ID), nodeip.EnabledEQ(true)).Order(nodeip.ByIP()).All(ctx)
+	return r.snapshotInputs(ctx, tx.Client(), n, keys)
+}
+
+// snapshotInputs is read-only and shared by publication and retry capability checks.
+// It never rotates keys or persists a speculative configuration. / M4-06。
+func (r *NodeConfigRepo) snapshotInputs(ctx context.Context, c *ent.Client, n *ent.Node, keys configbundle.Keys) (configbundle.Bundle, []string, error) {
+	ips, e := c.NodeIP.Query().Where(nodeip.NodeIDEQ(n.ID), nodeip.EnabledEQ(true)).Order(nodeip.ByIP()).All(ctx)
 	if e != nil {
 		return configbundle.Bundle{}, nil, e
 	}
@@ -67,11 +73,14 @@ func (r *NodeConfigRepo) snapshot(ctx context.Context, tx *ent.Tx, n *ent.Node, 
 	b := configbundle.Empty(configbundle.Node{ID: strconv.FormatUint(n.ID, 10), Type: string(*n.Type), AreaID: strconv.FormatUint(n.AreaID, 10), Name: n.Name, IPs: addresses}, keys)
 	required := []string{}
 	for _, source := range r.Sources {
-		caps, e := source.Snapshot(ctx, tx.Client(), &b)
+		caps, e := source.Snapshot(ctx, c, &b)
 		if e != nil {
 			return b, nil, e
 		}
 		required = append(required, caps...)
 	}
+	required = append(required, configbundle.RequiredCapabilities(b)...)
+	slices.Sort(required)
+	required = slices.Compact(required)
 	return b, required, nil
 }

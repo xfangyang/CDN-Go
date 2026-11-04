@@ -48,6 +48,7 @@ message Node {
   google.protobuf.Timestamp last_heartbeat_at = 17 [json_name = "lastHeartbeatAt"];
   string agent_version = 18 [json_name = "agentVersion"];
   string openresty_version = 19 [json_name = "openrestyVersion"];
+  repeated string labels = 20;
   google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
   google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
 }

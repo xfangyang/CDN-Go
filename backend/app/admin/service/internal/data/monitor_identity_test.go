@@ -67,6 +67,76 @@ func runM405Identity(t *testing.T, c *ent.Client, driver string) {
 func TestM405LicenseReadOnlyObservationScope(t *testing.T) {
 	runM405Guard(t, enttest.NewEntClientForTest(t).Client(), "sqlite3")
 }
+
+// R-LIC-05/U-063: the first read-only sweep must not prevent ordinary tasks
+// from persisting their license wait, and must not authorize monitor settings.
+func TestM406FreshMonitorObservationPreservesLicenseTaskWait_R_LIC_05(t *testing.T) {
+	c := enttest.NewEntClientForTest(t).Client()
+	customers := m202Repository(t, c, "sqlite3")
+	license, key := m206Runtime(t, customers)
+	system := NewSystemRepo(customers)
+	id := m205Task(t, system, "FAKE_M406_fresh_monitor_license_wait", biz.TaskOptions{})
+	nodes := NewNodeRepo(c, "sqlite3", license)
+	nodes.Now = customers.Now
+	monitor := NewMonitorRepo(nodes, system, nil)
+	license.InstallWriteGuard()
+	ctx := t.Context()
+	require.Zero(t, c.MonitorSetting.Query().CountX(ctx))
+	require.True(t, biz.IsLicenseReadOnly(c.MonitorSetting.Create().SetID(1).Exec(ctx)), "ordinary callers cannot seed settings while read-only")
+	for _, tc := range []struct {
+		name  string
+		write func(context.Context, *ent.Client) error
+	}{
+		{"different ID", func(ctx context.Context, c *ent.Client) error {
+			return c.MonitorSetting.Create().SetID(2).Exec(ctx)
+		}},
+		{"DNS gate", func(ctx context.Context, c *ent.Client) error {
+			return c.MonitorSetting.Create().SetID(1).SetDNSAutoSwitchEnabled(true).Exec(ctx)
+		}},
+		{"notifications", func(ctx context.Context, c *ent.Client) error {
+			return c.MonitorSetting.Create().SetID(1).SetNotificationsJSON(json.RawMessage(`[]`)).Exec(ctx)
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			err := monitor.observe(ctx, func(ctx context.Context, tx *ent.Tx) error { return tc.write(ctx, tx.Client()) })
+			require.True(t, biz.IsLicenseReadOnly(err))
+			require.Zero(t, c.MonitorSetting.Query().CountX(ctx))
+		})
+	}
+	require.NoError(t, monitor.Sweep(ctx), "the private observation path may seed only the fixed metadata row")
+	require.NoError(t, monitor.Sweep(ctx), "the default observation row is idempotent")
+	setting := c.MonitorSetting.GetX(ctx, 1)
+	require.Equal(t, 1, c.MonitorSetting.Query().CountX(ctx))
+	require.Equal(t, uint64(1), setting.Revision)
+	require.Equal(t, uint64(1), setting.ConfigurationVersion)
+	require.Nil(t, setting.DNSAutoSwitchEnabled)
+	require.Nil(t, setting.EnabledAt)
+	require.Empty(t, setting.NotificationsJSON)
+	require.True(t, biz.IsLicenseReadOnly(monitor.observe(ctx, func(ctx context.Context, tx *ent.Tx) error {
+		return tx.MonitorSetting.UpdateOneID(1).SetDNSAutoSwitchEnabled(true).Exec(ctx)
+	})))
+	require.Zero(t, c.DNSRecordState.Query().CountX(ctx))
+	require.Zero(t, c.DNSRecordTask.Query().CountX(ctx))
+	require.Equal(t, 1, c.Outbox.Query().CountX(ctx), "sweeping an empty inventory must not queue a DNS or monitor action")
+	job, err := system.ClaimTask(ctx, customers.Now(), nil)
+	require.NoError(t, err)
+	require.Nil(t, job)
+	waiting := c.Outbox.GetX(ctx, id)
+	require.Equal(t, outbox.StatusPENDING, waiting.Status)
+	require.Equal(t, "LICENSE_READ_ONLY", waiting.LastError)
+	require.Zero(t, waiting.Attempts)
+	require.Nil(t, waiting.FirstFailedAt)
+	require.NotNil(t, c.SystemTask.GetX(ctx, id).LicenseWaitStartedAt)
+	m206Activate(t, license, key)
+	job, err = system.ClaimTask(ctx, customers.Now(), nil)
+	require.NoError(t, err)
+	require.NotNil(t, job)
+	require.Equal(t, id, job.ID)
+	require.NoError(t, system.FinishTask(ctx, job, customers.Now(), nil, ""))
+	require.Equal(t, outbox.StatusSUCCEEDED, c.Outbox.GetX(ctx, id).Status)
+	require.Nil(t, c.SystemTask.GetX(ctx, id).LicenseWaitStartedAt)
+}
+
 func runM405Guard(t *testing.T, c *ent.Client, driver string) {
 	f := newM405(t, c, driver)
 	license, key := m206Runtime(t, f.repo.System.CustomerRepo)

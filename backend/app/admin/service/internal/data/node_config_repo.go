@@ -36,7 +36,7 @@ type NodeConfigRepo struct {
 }
 
 func NewNodeConfigRepo(store *NodeRepo, system *SystemRepo, signer ed25519.PrivateKey) *NodeConfigRepo {
-	return &NodeConfigRepo{Store: store, System: system, Signer: signer, Sources: []ConfigSnapshotSource{ScopedSnapshot{}}}
+	return &NodeConfigRepo{Store: store, System: system, Signer: signer, Sources: []ConfigSnapshotSource{ScopedSnapshot{}, L2SnapshotSource{}}}
 }
 func configStateRow(ctx context.Context, c *ent.Client, id uint64, locked bool) (*ent.ConfigState, error) {
 	q := c.ConfigState.Query().Where(configstate.NodeIDEQ(id))
@@ -106,7 +106,11 @@ func (r *NodeConfigRepo) RetryPublication(ctx context.Context, id uint64) error 
 		if e != nil {
 			return e
 		}
-		if configbundle.CheckCapabilities(configbundle.SchemaVersion, nil, a.Capabilities, a.SupportedSchemaVersions) != nil {
+		b, required, e := r.snapshotInputs(ctx, tx.Client(), n, configbundle.Keys{})
+		if e != nil {
+			return e
+		}
+		if configbundle.CheckCapabilities(b.SchemaVersion, required, a.Capabilities, a.SupportedSchemaVersions) != nil {
 			return biz.ConfigError("CAPABILITY_UNSUPPORTED")
 		}
 		return RecordConfigChangeTx(ctx, tx, "node", n.ID, "RETRY", []uint64{n.ID}, r.Store.Now())

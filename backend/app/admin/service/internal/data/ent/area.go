@@ -27,6 +27,8 @@ type Area struct {
 	Enabled bool `json:"enabled,omitempty"`
 	// L2ProbePort holds the value of the "l2_probe_port" field.
 	L2ProbePort uint32 `json:"l2_probe_port,omitempty"`
+	// IsOverseas holds the value of the "is_overseas" field.
+	IsOverseas bool `json:"is_overseas,omitempty"`
 	// Sort holds the value of the "sort" field.
 	Sort uint32 `json:"sort,omitempty"`
 	// Revision holds the value of the "revision" field.
@@ -39,7 +41,7 @@ func (*Area) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case area.FieldEnabled:
+		case area.FieldEnabled, area.FieldIsOverseas:
 			values[i] = new(sql.NullBool)
 		case area.FieldID, area.FieldL2ProbePort, area.FieldSort, area.FieldRevision:
 			values[i] = new(sql.NullInt64)
@@ -97,6 +99,12 @@ func (_m *Area) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field l2_probe_port", values[i])
 			} else if value.Valid {
 				_m.L2ProbePort = uint32(value.Int64)
+			}
+		case area.FieldIsOverseas:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field is_overseas", values[i])
+			} else if value.Valid {
+				_m.IsOverseas = value.Bool
 			}
 		case area.FieldSort:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -160,6 +168,9 @@ func (_m *Area) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("l2_probe_port=")
 	builder.WriteString(fmt.Sprintf("%v", _m.L2ProbePort))
+	builder.WriteString(", ")
+	builder.WriteString("is_overseas=")
+	builder.WriteString(fmt.Sprintf("%v", _m.IsOverseas))
 	builder.WriteString(", ")
 	builder.WriteString("sort=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Sort))

@@ -46,6 +46,7 @@ func TestM303PostgresUpgradeFromM302PreservesIdentityAndRotationCursor(t *testin
 		prior[entry.Name()] = &fstest.MapFile{Data: raw}
 		files = append(files, atlas.NewLocalFile(entry.Name(), raw))
 	}
+	require.Len(t, files, 10, "retain the exact M3-02 historical migration prefix")
 	hashes, err := atlas.NewHashFile(files)
 	require.NoError(t, err)
 	raw, err := hashes.MarshalText()
@@ -94,7 +95,5 @@ func TestM303PostgresUpgradeFromM302PreservesIdentityAndRotationCursor(t *testin
 	require.Zero(t, client.ConfigState.Query().CountX(ctx))
 	require.Zero(t, client.NodeConfigVersion.Query().CountX(ctx))
 	require.Zero(t, client.ChangeOutbox.Query().CountX(ctx))
-	var count int
-	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM cdn_schema_migrations").Scan(&count))
-	require.Equal(t, 11, count)
+	assertCurrentMasterMigrationHistory(t, ctx, db)
 }

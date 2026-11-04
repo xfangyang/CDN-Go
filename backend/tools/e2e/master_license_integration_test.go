@@ -10,6 +10,7 @@ import (
 	"github.com/hibiken/asynq"
 	"github.com/jackc/pgx/v5"
 	"github.com/redis/go-redis/v9"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"net/http"
 	"path/filepath"
@@ -93,12 +94,15 @@ func TestM206RuntimeLicenseCrossProcess_R_LIC_03_05(t *testing.T) {
 	require.Equal(t, 403, code)
 	worker, err = f.start("M2-06 resumed worker", f.binaryDir, env, binary, args...)
 	require.NoError(t, err)
-	require.Eventually(t, func() bool {
+	require.EventuallyWithT(t, func(check *assert.CollectT) {
 		runtimeRequireAlive(t, worker)
 		var state, last string
 		var attempts int
 		err := db.QueryRow(ctx, "SELECT status,last_error,attempts FROM cdn_outbox WHERE id=$1", outboxID).Scan(&state, &last, &attempts)
-		return err == nil && state == "PENDING" && last == "LICENSE_READ_ONLY" && attempts == 0
+		require.NoError(check, err)
+		require.Equal(check, "PENDING", state)
+		require.Equal(check, "LICENSE_READ_ONLY", last)
+		require.Zero(check, attempts)
 	}, 20*time.Second, 100*time.Millisecond)
 	require.Zero(t, runtimeRecipientCount(t, ctx, db, message))
 	_, err = center.Exec(ctx, "UPDATE lic_licenses SET status='ACTIVE' WHERE id=$1", status.LicenseID)

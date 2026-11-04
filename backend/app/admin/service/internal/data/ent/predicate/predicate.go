@@ -87,6 +87,15 @@ type InternalMessageCategory func(*sql.Selector)
 // InternalMessageRecipient is the predicate function for internalmessagerecipient builders.
 type InternalMessageRecipient func(*sql.Selector)
 
+// L2Condition is the predicate function for l2condition builders.
+type L2Condition func(*sql.Selector)
+
+// L2Config is the predicate function for l2config builders.
+type L2Config func(*sql.Selector)
+
+// L2Member is the predicate function for l2member builders.
+type L2Member func(*sql.Selector)
+
 // Language is the predicate function for language builders.
 type Language func(*sql.Selector)
 

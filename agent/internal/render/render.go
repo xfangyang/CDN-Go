@@ -39,6 +39,7 @@ type templateData struct {
 	HTTPVariables, StreamVariables                                                                      []string
 	LogFormats                                                                                          []logFormat
 	StreamLog                                                                                           string
+	L2Enabled                                                                                           bool
 }
 
 var accountName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_.-]*\$?$`)
@@ -68,6 +69,7 @@ func (r Renderer) Render(dir string, b configbundle.Bundle, m configbundle.Metad
 		}
 	}
 	data := templateData{Directory: dir, EdgeRoot: r.EdgeRoot, RuntimeHome: r.RuntimeHome, Version: strconv.FormatUint(m.Version, 10), SHA256: m.SHA256, HTTPListen: httpListen, HTTPSListen: httpsListen, Settings: s}
+	data.L2Enabled = b.SchemaVersion == configbundle.L2SchemaVersion
 	data.HTTPVariables, data.StreamVariables, data.LogFormats, data.StreamLog = logging()
 	if os.Geteuid() == 0 {
 		u, e := user.Lookup("nobody")
@@ -123,6 +125,9 @@ func (r Renderer) Render(dir string, b configbundle.Bundle, m configbundle.Metad
 		if err = state.AtomicWrite(filepath.Join(dir, name), []byte(value)); err != nil {
 			return Plan{}, err
 		}
+	}
+	if err = r.renderL2(dir, b, data); err != nil {
+		return Plan{}, err
 	}
 	raw, err := json.Marshal(b)
 	if err != nil {

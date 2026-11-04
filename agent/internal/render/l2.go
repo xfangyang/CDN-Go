@@ -1,0 +1,159 @@
+package render
+
+import (
+	"bytes"
+	"cdn-go/agent/internal/assets"
+	"cdn-go/agent/internal/state"
+	"cdn-go/pkg/configbundle"
+	"cdn-go/pkg/l2policy"
+	"encoding/json"
+	"fmt"
+	"net"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"text/template"
+)
+
+// The signed bundle remains unchanged. This local derived policy resolves the
+// condition pool once with the shared Go implementation before local TCP health.
+// 已选条件池不会因为健康过滤为空而回退无条件池。 / U-065.
+type l2RuntimeConfig struct {
+	ID         string               `json:"id"`
+	Mode       string               `json:"mode"`
+	LoadMethod string               `json:"load_method"`
+	Candidates []l2policy.Candidate `json:"candidates"`
+}
+type l2RuntimePolicy struct {
+	SchemaVersion int                   `json:"schema_version"`
+	NodeID        string                `json:"node_id"`
+	Configs       []l2RuntimeConfig     `json:"configs"`
+	Nodes         []configbundle.L2Node `json:"nodes"`
+}
+type originUpstream struct {
+	Port    int
+	Address string
+}
+type proxyLocation struct {
+	Index int
+	TTL   uint32
+}
+type httpSiteData struct {
+	Directory, TrustedCA          string
+	HTTPAddresses, HTTPSAddresses []string
+	Site                          configbundle.HTTPSitePolicy
+	Origins                       []originUpstream
+	Locations                     []proxyLocation
+}
+
+func (r Renderer) renderL2(dir string, b configbundle.Bundle, data templateData) error {
+	if b.SchemaVersion != configbundle.L2SchemaVersion {
+		return nil
+	}
+	derived := l2RuntimePolicy{SchemaVersion: 1, NodeID: b.Node.ID,
+		Configs: []l2RuntimeConfig{}, Nodes: []configbundle.L2Node{}}
+	if b.L2 != nil {
+		derived.Nodes = b.L2.Nodes
+		for _, config := range b.L2.Configs {
+			pool, err := l2policy.Candidates(config.Members, b.Node.L2Policy.Context)
+			if err != nil {
+				return err
+			}
+			derived.Configs = append(derived.Configs, l2RuntimeConfig{ID: config.ID,
+				Mode: config.Mode, LoadMethod: config.LoadMethod, Candidates: pool})
+		}
+	}
+	raw, err := json.Marshal(derived)
+	if err != nil {
+		return err
+	}
+	if err = state.AtomicWrite(filepath.Join(dir, "policy/l2-runtime.json"), raw); err != nil {
+		return err
+	}
+	trustedCA := ""
+	if b.Node.L2Policy.TrustedCAPEM != "" {
+		trustedCA = filepath.Join(dir, "conf/certs/trusted-ca.pem")
+		if err = state.AtomicWrite(trustedCA, []byte(b.Node.L2Policy.TrustedCAPEM)); err != nil {
+			return err
+		}
+	}
+	for _, raw := range b.Certificates {
+		certificate, e := configbundle.ParseCertificate(raw)
+		if e != nil {
+			return e
+		}
+		for name, value := range map[string]string{
+			certificate.ID + ".pem": certificate.CertificatePEM,
+			certificate.ID + ".key": certificate.PrivateKeyPEM,
+		} {
+			if e = state.AtomicWrite(filepath.Join(dir, "conf/certs", name), []byte(value)); e != nil {
+				return e
+			}
+		}
+	}
+	parsed, err := template.New("http-proxy").Option("missingkey=error").Parse(assets.Files["templates/http-proxy.conf.tmpl"])
+	if err != nil {
+		return err
+	}
+	httpIP, _, err := net.SplitHostPort(data.HTTPListen)
+	if err != nil {
+		return err
+	}
+	httpsIP, httpsDefaultPort, err := net.SplitHostPort(data.HTTPSListen)
+	if err != nil {
+		return err
+	}
+	rejectPorts := map[int]bool{}
+	for _, raw := range b.Sites {
+		site, e := configbundle.ParseV2Site(raw)
+		if e != nil {
+			return e
+		}
+		value := httpSiteData{Directory: dir, Site: site,
+			TrustedCA: trustedCA, Origins: []originUpstream{}, Locations: []proxyLocation{{}}}
+		for _, port := range site.HTTPPorts {
+			value.HTTPAddresses = append(value.HTTPAddresses, net.JoinHostPort(httpIP, strconv.Itoa(port)))
+		}
+		for _, port := range site.HTTPSPorts {
+			value.HTTPSAddresses = append(value.HTTPSAddresses, net.JoinHostPort(httpsIP, strconv.Itoa(port)))
+			if strconv.Itoa(port) != httpsDefaultPort {
+				rejectPorts[port] = true
+			}
+		}
+		ports := []int{site.Origin.HTTPPort, site.Origin.HTTPSPort}
+		if site.Origin.Protocol == "FOLLOW_SCHEME_PORT" {
+			ports = append(ports, site.HTTPPorts...)
+			ports = append(ports, site.HTTPSPorts...)
+		}
+		slices.Sort(ports)
+		for _, port := range slices.Compact(ports) {
+			value.Origins = append(value.Origins, originUpstream{Port: port,
+				Address: net.JoinHostPort(site.Origin.Address, strconv.Itoa(port))})
+		}
+		for i, rule := range site.Cache.Rules {
+			value.Locations = append(value.Locations, proxyLocation{Index: i + 1, TTL: rule.TTLSeconds})
+		}
+		var out bytes.Buffer
+		if e = parsed.Execute(&out, value); e != nil {
+			return e
+		}
+		if e = state.AtomicWrite(filepath.Join(dir, "conf/sites/"+site.ID+".conf"), out.Bytes()); e != nil {
+			return e
+		}
+	}
+	ports := make([]int, 0, len(rejectPorts))
+	for port := range rejectPorts {
+		ports = append(ports, port)
+	}
+	slices.Sort(ports)
+	if len(ports) > 0 {
+		var out bytes.Buffer
+		for _, port := range ports {
+			fmt.Fprintf(&out, "server { listen %s ssl default_server; server_name _; ssl_reject_handshake on; }\n", net.JoinHostPort(httpsIP, strconv.Itoa(port)))
+		}
+		if err = state.AtomicWrite(filepath.Join(dir, "conf/sites/000-default-https.conf"), out.Bytes()); err != nil {
+			return err
+		}
+	}
+	return nil
+}

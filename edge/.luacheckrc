@@ -20,3 +20,6 @@ for _, module in ipairs({ "init", "error_page", "metering", "logger", "redact" }
 end
 
 files["lua/cdn/metering_rpc.lua"] = { globals = { "ngx" } }
+for _, module in ipairs({ "cache", "l2", "l2_schema", "proxy" }) do
+    files["lua/cdn/" .. module .. ".lua"] = { globals = { "ngx" } }
+end

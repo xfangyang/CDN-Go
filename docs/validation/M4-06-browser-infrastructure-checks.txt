@@ -1,0 +1,268 @@
+M4-06 browser infrastructure — actual commands and evidence
+文档整理日期：2026-11-04。仅文档整理；本次没有重跑测试、改源码或启动服务。
+记录范围：默认门禁旧14条专用用例的依赖准备与对应守卫/静态检查。
+实际B结果：14/14 PASS，4.0m，exit 0。完整默认collection为121条/30文件。
+107条实际执行与整个make check的完成结果由root另行登记，本文不记录为通过。
+最终17手写源aggregate SHA256: 29f4391dc07724e7a9c0ca567f364408dbe09d16ca2f5d21a3be9e72efb30b53
+逐文件摘要与composite逐字节一致性：/Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-infrastructure-source-freeze.json
+完整结果原件：/Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-infrastructure-results.json
+
+命令说明：以下16项从最终结果原件逐字复制实际raw_command，保留真实工作目录、
+环境、-run选择器、重定向和日志。命令没有本机包装器。日志为原本机审查路径；
+不是建议复用历史通过数据的脚本。已删除的临时连接文件只用于历史实际记录。
+pnpm既有依赖状态warning原样保留，不代表通过结果被过滤。
+
+1. Final fixture initialization, identity, TLS, ownership and parent/child cleanup guards
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate
+Actual command:
+env PATH=/usr/local/go/bin:/Users/ifangyang/develop/CDN-Go/bin:/usr/local/bin:/usr/bin:/bin GOCACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-03/go-cache GOFLAGS=-p=2 go -C backend test -race -count=1 -run '^(TestBrowserDependency|TestM00[578]|TestM105Managed)' ./tools/e2e > /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-fixture-guards-parent-cleanup-final.log 2>&1
+Actual result: PASS 1.419s; includes all directly affected existing M005/M007/M008/M105 guards
+Full log: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-fixture-guards-parent-cleanup-final.log
+Log SHA256: 660feaf19bcdde52ddd2179696b3bba6f9b7e70c7d6fbbc2b6805491c46eb404
+
+2. Fresh DNS producer namespace guard
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate
+Actual command:
+env PATH=/usr/local/go/bin:/Users/ifangyang/develop/CDN-Go/bin:/usr/local/bin:/usr/bin:/bin GOCACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-03/go-cache GOFLAGS=-p=2 go -C backend test -race -tags=integration,m402_review -count=1 -run '^TestM402DailyBrowserDependencyOwnership$' ./app/admin/service/internal/data > /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-dns-guards.log 2>&1
+Actual result: PASS 2.378s; no live business database writes
+Full log: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-dns-guards.log
+Log SHA256: 2c737039bd500f3af0eab7541aa4fc2dfda912a832939a298547c408673c8556
+
+3. DNS native stub owner guard
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate
+Actual command:
+python3 -m unittest discover -s scripts/tests -p test_m402_dns_stub.py -v > /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-dns-python-guards.log 2>&1
+Actual result: PASS 1 test with current/foreign namespace, path, mode and symlink checks
+Full log: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-dns-python-guards.log
+Log SHA256: 4830263dd451019c617f8d67b82f2e76b396f5802cde09fbf3cf94e970f62a71
+
+4. Browser dependency policy
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate/frontend/admin/vue-vben
+Actual command:
+env pnpm_config_verify_deps_before_run=warn pnpm exec vitest run scripts/browser-dependency-policy.test.ts > /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-policy-unit.log 2>&1
+Actual result: PASS 3 tests; current none-mode cannot fall back to a legacy group
+Full log: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-policy-unit.log
+Log SHA256: cb69bd1d9c2355b48870b2aeb6eedb3316a41b56f317a6728a7912514905fd70
+
+5. Directly affected data/tools vet
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate
+Actual command:
+env PATH=/usr/local/go/bin:/Users/ifangyang/develop/CDN-Go/bin:/usr/local/bin:/usr/bin:/bin GOCACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-03/go-cache GOFLAGS=-p=2 go -C backend vet -tags=integration,m402_review ./tools/e2e ./app/admin/service/internal/data > /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-fixture-vet-final.log 2>&1
+Actual result: PASS before final tools-only additions; data source subsequently unchanged
+Full log: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-fixture-vet-final.log
+Log SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+
+6. Final tools vet
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate
+Actual command:
+env PATH=/usr/local/go/bin:/Users/ifangyang/develop/CDN-Go/bin:/usr/local/bin:/usr/bin:/bin GOCACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-03/go-cache GOFLAGS=-p=2 go -C backend vet -tags=integration,m402_review ./tools/e2e > /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-fixture-vet-parent-cleanup-final.log 2>&1
+Actual result: PASS after final cleanup propagation
+Full log: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-fixture-vet-parent-cleanup-final.log
+Log SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+
+7. Directly affected data/tools lint
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate/backend
+Actual command:
+env PATH=/usr/local/go/bin:/Users/ifangyang/develop/CDN-Go/bin:/usr/local/bin:/usr/bin:/bin GOCACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-03/go-cache GOFLAGS=-p=2 GOLANGCI_LINT_CACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/lint-cache golangci-lint run --config .golangci.yml --max-issues-per-linter=0 --max-same-issues=0 --build-tags=integration,m402_review ./tools/e2e/... ./app/admin/service/internal/data/... > /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-fixture-lint-final.log 2>&1
+Actual result: PASS 0 issues before tools-only additions; data source subsequently unchanged
+Full log: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-fixture-lint-final.log
+Log SHA256: e92606b0bf483111dff0a120c315ea165821348f31365020e2468a0059095c47
+
+8. Final tools lint
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate/backend
+Actual command:
+env PATH=/usr/local/go/bin:/Users/ifangyang/develop/CDN-Go/bin:/usr/local/bin:/usr/bin:/bin GOCACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-03/go-cache GOFLAGS=-p=2 GOLANGCI_LINT_CACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/lint-cache golangci-lint run --config .golangci.yml --max-issues-per-linter=0 --max-same-issues=0 --build-tags=integration,m402_review ./tools/e2e/... > /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-fixture-lint-parent-cleanup-final.log 2>&1
+Actual result: PASS 0 issues after final cleanup propagation
+Full log: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-fixture-lint-parent-cleanup-final.log
+Log SHA256: e92606b0bf483111dff0a120c315ea165821348f31365020e2468a0059095c47
+
+9. E2E TypeScript
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate/frontend/admin/vue-vben
+Actual command:
+env pnpm_config_verify_deps_before_run=warn pnpm exec tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --types node --skipLibCheck e2e/browser-dependency-policy.ts e2e/browser-dependencies.ts e2e/helpers.ts e2e/m2-helpers.ts e2e/m3-node-monitor.spec.ts e2e/m3-scoped-settings.spec.ts e2e/m4-dns.spec.ts scripts/browser-dependency-policy.test.ts > /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-frontend-type-final.log 2>&1
+Actual result: PASS; browser Response and APIResponse helper types both checked
+Full log: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-frontend-type-final.log
+Log SHA256: f08a2ea84b4a730286b5da0cac3c4fe94727d7f3bc8e3799b5b1f550a8ec2b9b
+
+10. E2E ESLint
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate/frontend/admin/vue-vben
+Actual command:
+env pnpm_config_verify_deps_before_run=warn pnpm exec eslint --fix --max-warnings 0 e2e/browser-dependency-policy.ts e2e/browser-dependencies.ts e2e/helpers.ts e2e/m2-helpers.ts e2e/m3-node-monitor.spec.ts e2e/m3-scoped-settings.spec.ts e2e/m4-dns.spec.ts scripts/browser-dependency-policy.test.ts > /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-frontend-lint-passed.log 2>&1
+Actual result: PASS; pnpm existing dependency-warning retained
+Full log: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-frontend-lint-passed.log
+Log SHA256: f08a2ea84b4a730286b5da0cac3c4fe94727d7f3bc8e3799b5b1f550a8ec2b9b
+
+11. Final E2E format
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate/frontend/admin/vue-vben
+Actual command:
+env pnpm_config_verify_deps_before_run=warn pnpm exec prettier --check e2e/browser-dependency-policy.ts e2e/browser-dependencies.ts e2e/helpers.ts e2e/m2-helpers.ts e2e/m3-node-monitor.spec.ts e2e/m3-scoped-settings.spec.ts e2e/m4-dns.spec.ts scripts/browser-dependency-policy.test.ts > /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-frontend-format-check-final.log 2>&1
+Actual result: PASS all 8 files
+Full log: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-frontend-format-check-final.log
+Log SHA256: f6a1377a4adbb2595221961a18f9e5831f92f4c45d7f4ba8671768497d5f0005
+
+12. Full default case collection
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate/frontend/admin/vue-vben
+Actual command:
+env pnpm_config_verify_deps_before_run=warn pnpm exec playwright test --list > /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-collection.log 2>&1
+Actual result: PASS 121 tests in 30 files; no skip/removal
+Full log: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-collection.log
+Log SHA256: 10eca04a0727747b73e49d706e39a51f5fa75eb1399873a5b3343c823ed43770
+
+13. 14-case collection
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate/frontend/admin/vue-vben
+Actual command:
+env pnpm_config_verify_deps_before_run=warn pnpm exec playwright test --list --project=master-auth m3-scoped-settings.spec.ts m3-node-monitor.spec.ts m4-dns.spec.ts > /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-target-14-list.log 2>&1
+Actual result: PASS 14; all master-auth
+Full log: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-target-14-list.log
+Log SHA256: a29b4de9168bac4f5ba715c4e5cb4e3b277f694d66ff9fd8e471cb3dc0dca36b
+
+14. 107-case complementary collection
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate/frontend/admin/vue-vben
+Actual command:
+env pnpm_config_verify_deps_before_run=warn pnpm exec playwright test --list --grep-invert 'M3-09 |M3-11 |M4-02 ' > /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-remaining-107-list.log 2>&1
+Actual result: PASS 107; disjoint complete partition of 121
+Full log: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-remaining-107-list.log
+Log SHA256: a8d9c486b4af1d7220d0509459acabbc7fd40396869a01c9c8216a0eb8ee112e
+
+15. 14 real dedicated browser cases and current-run cleanup audit
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate
+Actual command:
+env PATH=/usr/local/go/bin:/Users/ifangyang/develop/CDN-Go/bin:/Users/ifangyang/.nvm/versions/node/v20.19.4/bin:/usr/local/bin:/usr/bin:/bin GOCACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-03/go-cache GOFLAGS=-p=2 GOLANGCI_LINT_CACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/lint-cache pnpm_config_verify_deps_before_run=warn CDN_E2E_BROWSER_SUITES=all python3 /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/browser-target-evidence.py > /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-target-runner.log 2>&1
+Actual result: PASS exit0; Playwright 14 passed (4.0m); require_escalated used for macOS Chromium Mach port access
+Full log: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-target-runner.log
+Log SHA256: 99c02018e9a6fb53cc492d80ceffd9c90942d7126d6dda23f621d621966f03ba
+
+16. Read-only DNS native-state observer
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate
+Actual command:
+python3 /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/browser-dns-observer.py > /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-dns-effects-observer.log 2>&1
+Actual result: PASS; attached after three creations; one final native snapshot observed; source removed by cleanup
+Full log: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-dns-effects-observer.log
+Log SHA256: f4e28c3ef0b126a642c43f51a0b5d4a2c4df732ba0ee8d6b54735a280db1dbcb
+
+17. B14内部实际调用的原M3-11 producer（真实TLS ES）
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate
+Actual environment: {"CDN_M311_REVIEW_DIR": "/private/var/folders/89/c78tc1k510g6nq0l7fhh13_h0000gn/T/cdn-go-e2e-3850334128/browser-scoped-monitor-30d00126cc1131ecf725d0f0"}
+Actual command:
+go -C backend test -tags=integration -count=1 -run '^TestM311RealPostgresAndES$' ./app/admin/service/internal/data
+Actual result: PASS; required before runtime publication; temporary inputs cleaned
+Log/evidence: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-target-14.log; /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-target-evidence.json
+该临时producer日志在成功cleanup后删除；其通过是runtime发布的必要条件。
+该生产器沿用全部真实修订/合并/峰值/离线/空样本断言；不把受控样本生产冒称历史数据复用。
+
+18. B14实际DNS页面主链路调用的内部producer
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate
+Actual environment: {"CDN_M402_UI_DEPENDENCIES": "/private/var/folders/89/c78tc1k510g6nq0l7fhh13_h0000gn/T/cdn-go-e2e-3850334128/browser-dns-ada0b2c350b268ce8f49c14b/dns-dependencies.json"}
+Actual command:
+go -C backend test -tags=integration,m402_review -count=1 -run '^TestM402SeedBrowserDesired$' ./app/admin/service/internal/data
+Actual result: PASS inside real browser case; zero initial DNS-state assertion retained; temporary inputs cleaned
+Log/evidence: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-target-14.log; /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-dns-effects-observed.json
+此helper只入队当前组内部desired state；真实task进程完成本地原生协议效果。
+后续同轮只读case验证刚产生的原对象/代次/成功状态/创建3更新0删除0，没有重放历史业务。
+
+重要失败历史（保留，不作通过记录）
+-----------------------------------
+以下harness失败轮的实际外层命令使用同一脚本路径，但脚本/infra在迭代中发生过记录内修复。
+重定向原目标名后来归档为下面的文件名；不将最终脚本字节冒称每个旧失败版本。
+
+F1 PATH缺失；未启动进程/测试
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate
+Actual command:
+env PATH=/usr/local/go/bin:/Users/ifangyang/develop/CDN-Go/bin:/usr/local/bin:/usr/bin:/bin GOCACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-03/go-cache GOFLAGS=-p=2 GOLANGCI_LINT_CACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/lint-cache pnpm_config_verify_deps_before_run=warn CDN_E2E_BROWSER_SUITES=all python3 /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/browser-target-evidence.py > /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-target-runner.log 2>&1
+Archived failure log: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-target-runner-missing-node-path.log
+
+F2 /var与/private路径单测失败
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate
+Actual command:
+env PATH=/usr/local/go/bin:/Users/ifangyang/develop/CDN-Go/bin:/usr/local/bin:/usr/bin:/bin GOCACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-03/go-cache GOFLAGS=-p=2 go -C backend test -race -count=1 -run '^(TestBrowserDependency|TestM00[578]|TestM105Managed)' ./tools/e2e > /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-fixture-guards-final.log 2>&1
+Archived failure log: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-fixture-guards-final.log
+
+F3 首次fresh ES缺TSDS；浏览器未开始、DNS组未创建
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate
+Actual command:
+env PATH=/usr/local/go/bin:/Users/ifangyang/develop/CDN-Go/bin:/Users/ifangyang/.nvm/versions/node/v20.19.4/bin:/usr/local/bin:/usr/bin:/bin GOCACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-03/go-cache GOFLAGS=-p=2 GOLANGCI_LINT_CACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/lint-cache pnpm_config_verify_deps_before_run=warn CDN_E2E_BROWSER_SUITES=all python3 /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/browser-target-evidence.py > /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-target-runner.log 2>&1
+Archived failure log: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-target-14-startup-producer-before-diagnostics.log
+
+F4 保留诊断的fresh ES重试；ES_BULK_IDENTITY_INVALID
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate
+Actual command:
+env PATH=/usr/local/go/bin:/Users/ifangyang/develop/CDN-Go/bin:/Users/ifangyang/.nvm/versions/node/v20.19.4/bin:/usr/local/bin:/usr/bin:/bin GOCACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-03/go-cache GOFLAGS=-p=2 GOLANGCI_LINT_CACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/lint-cache pnpm_config_verify_deps_before_run=warn CDN_E2E_BROWSER_SUITES=all python3 /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/browser-target-evidence.py > /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-target-runner.log 2>&1
+Archived failure log: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-target-14-startup-missing-tsds.log
+
+F5 普通sandbox中的Chromium Mach权限；14次launch均在页面创建前失败
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate
+Actual command:
+env PATH=/usr/local/go/bin:/Users/ifangyang/develop/CDN-Go/bin:/Users/ifangyang/.nvm/versions/node/v20.19.4/bin:/usr/local/bin:/usr/bin:/bin GOCACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-03/go-cache GOFLAGS=-p=2 GOLANGCI_LINT_CACHE=/Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/lint-cache pnpm_config_verify_deps_before_run=warn CDN_E2E_BROWSER_SUITES=all python3 /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/browser-target-evidence.py > /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-target-runner.log 2>&1
+Archived failure log: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-target-14-sandbox-chromium-denied.log
+
+F3/F4原因：旧M3-11 producer假定已有M3-06 TSDS，但fresh ES只准备了TLS/账号。
+首条bulk自动创建普通index，原身份断言拒绝并报ES_BULK_IDENTITY_INVALID。
+修复：在fresh准备中执行现有esx.Ensure，成功才发布连接清单；失败退出/取消/发布失败均有守卫。
+没有删除普通index后在同组静默重建；原失败组归属cleanup后另开fresh组。
+F3第一次临时producer日志随原cleanup删除，仅webserver原失败可用；F4完整诊断保留于：
+/Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate/frontend/admin/vue-vben/.cache/m0-02/fixture-failures/c1af02ddabfc0d6ca188cbf7/monitor-seed.log
+F5实际工具权限为默认sandbox。最终第15项实际相同shell命令使用require_escalated，
+原因仅为macOS Chromium Mach端口；没有更改TLS或浏览器启动参数。
+F5的harness原ps审计同样被sandbox拒绝；随后以本机只读执行补足进程/容器/卷清理核验，
+结果写回当时的失败轮收据后归档。该次harness原PermissionError日志保留于：
+/Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-target-runner-sandbox-chromium-denied.log
+F5新组资源清理原证据：/Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-target-evidence-sandbox-chromium-denied.json
+其他TS/lint失败的完整实际命令、工作目录与日志列于后面的F6..F8。
+类型修复只补齐APIResponse/浏览器Response联合；lint修复空解构/await成员读取/import排序，原断言保留。
+
+F6 直接E2E类型检查失败：原helper只接受APIResponse
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate/frontend/admin/vue-vben
+Actual command:
+env pnpm_config_verify_deps_before_run=warn pnpm exec tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --types node --skipLibCheck e2e/browser-dependency-policy.ts e2e/browser-dependencies.ts e2e/helpers.ts e2e/m2-helpers.ts e2e/m3-node-monitor.spec.ts e2e/m3-scoped-settings.spec.ts e2e/m4-dns.spec.ts scripts/browser-dependency-policy.test.ts > /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-frontend-type.log 2>&1
+Failure log: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-frontend-type.log
+
+F7 新helper lint失败：空解构与await成员读取
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate/frontend/admin/vue-vben
+Actual command:
+env pnpm_config_verify_deps_before_run=warn pnpm exec eslint --fix --max-warnings 0 e2e/browser-dependency-policy.ts e2e/browser-dependencies.ts e2e/helpers.ts e2e/m2-helpers.ts e2e/m3-node-monitor.spec.ts e2e/m3-scoped-settings.spec.ts e2e/m4-dns.spec.ts scripts/browser-dependency-policy.test.ts > /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-frontend-lint.log 2>&1
+Failure log: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-frontend-lint.log
+
+F8 alias import排序lint失败
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate/frontend/admin/vue-vben
+Actual command:
+env pnpm_config_verify_deps_before_run=warn pnpm exec eslint --max-warnings 0 e2e/browser-dependency-policy.ts e2e/browser-dependencies.ts e2e/helpers.ts e2e/m2-helpers.ts e2e/m3-node-monitor.spec.ts e2e/m3-scoped-settings.spec.ts e2e/m4-dns.spec.ts scripts/browser-dependency-policy.test.ts > /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-frontend-lint-final-2.log 2>&1
+Failure log: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-frontend-lint-final-2.log
+
+模式/兼容/隔离约束
+------------------
+默认unset或显式all准备两组；未知值在建锁/构建/服务之前失败。
+none只用于明确只选通用m3-nodes的定向诊断；没有减少collection。当前runId缺专用指针必须失败。
+显式旧review兼容条件：没有当前runId、E2E_REUSE_SERVER=1及HTTPS回环E2E_BASE_URL。
+旧M402库/key路径守卫保留，旧stub.start(path)默认7807保留；新CLI校验本轮owner。
+每组从空库独立迁移/初始化/激活，PG/Redis/授权中心和绑定隔离，未从历史通过组克隆。
+普通交付binary不含新回环factory；只有development,m402_review额外测试binary包含。
+没有启动/修改/重放历史通过组，没有接触M4-06-final，没有Git写入。
+
+真实资源归属与cleanup
+---------------------
+Parent runId: 3b47910039daaf9645c9d907
+Scoped-monitor runId: 30d00126cc1131ecf725d0f0; cdn_go_e2e_scoped_monitor + 独立容器内cdn_go_e2e_license
+DNS runId: ada0b2c350b268ce8f49c14b; cdn_go_e2e_dns + 独立容器内cdn_go_e2e_license
+两个授权库同名但位于不同PG，独立部署UUID/激活/HMAC/keyring/JWT/config签名/Redis。
+专用资源：5容器、2匿名卷、6进程全部核验移除/退出；专用目录、runtime、run.lock已删除。
+标签查询成功且无剩余；7788..7794、15666..15668共10标准端口无监听。
+准确完整名、卷ID、PID和逐项布尔检查：/Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-target-evidence.json
+最终cleanup摘要：/Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-cleanup-final.json
+原生效果快照：/Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-dns-effects-observed.json
+观察器附着时3创建已完成，仅一个最终快照；不宣称连续观察全部创建过程。
+父子拒清理：子拒外来标签/owner时，父temp也保留收据；B通过后只补该失败分支。
+该更正后第1/6/8项race/vet/lint实际复验通过，没有重放已通过DNS业务。
+
+14/107分段及未运行项
+-------------------
+Actual B selector: --project=master-auth m3-scoped-settings.spec.ts m3-node-monitor.spec.ts m4-dns.spec.ts
+B14为master-auth全部14条；6监控+4分层配置+4 DNS，实际PASS 4.0m。
+第12..14项仅collection；逐项互斥且完整证明：/Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/backend-browser-case-partition.json
+根任务C107续验入口（本子任务没有执行，不作为历史通过命令）：
+Working directory: /Users/ifangyang/develop/CDN-Go/dist/validation/M4-06/candidate
+CDN_E2E_BROWSER_SUITES=all pnpm --dir frontend/admin/vue-vben exec playwright test --grep-invert 'M3-09 |M3-11 |M4-02 '
+Collection counts: master-auth60 + license-seller19 + admin9 + user3 + license3 + embedded-admin9 + embedded-portals4 = 107.
+107实际结果由根任务独立登记；本文件不声称单次121/121 exit0或整个make check通过。
+实际运行的ES是本轮真实TLS ES9.5.4/TSDS/M311 producer/监控浏览器链路。
+尚未登记运行的是完整ES/Filebeat及六系统扩展矩阵（check-full）。
+本次仅文档：未执行上列命令、未重新测试、未改冻结源/数据/生成/服务/主计划进度或UI文档。
