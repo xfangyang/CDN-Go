@@ -16,7 +16,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
-func dnsViewMask(value proto.Message, mask *fieldmaskpb.FieldMask) {
+func applyDTOFieldMask(value proto.Message, mask *fieldmaskpb.FieldMask) {
 	if mask == nil || len(mask.Paths) == 0 {
 		return
 	}
@@ -83,7 +83,7 @@ func (r *DNSRepo) ListAccounts(ctx context.Context, req *paging.PagingRequest) (
 		if e != nil {
 			return nil, e
 		}
-		dnsViewMask(row, mask)
+		applyDTOFieldMask(row, mask)
 		out.Items = append(out.Items, row)
 	}
 	return out, nil
@@ -111,7 +111,7 @@ func (r *DNSRepo) ListRoots(ctx context.Context, req *paging.PagingRequest) (*pb
 		if e != nil {
 			return nil, e
 		}
-		dnsViewMask(row, mask)
+		applyDTOFieldMask(row, mask)
 		out.Items = append(out.Items, row)
 	}
 	return out, nil
@@ -139,7 +139,7 @@ func (r *DNSRepo) ListRecords(ctx context.Context, req *paging.PagingRequest) (*
 		if e != nil {
 			return nil, e
 		}
-		dnsViewMask(row, mask)
+		applyDTOFieldMask(row, mask)
 		out.Items = append(out.Items, row)
 	}
 	return out, nil

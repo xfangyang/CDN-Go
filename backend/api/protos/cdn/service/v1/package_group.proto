@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+package cdn.service.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+
+service PackageGroupService {
+  rpc List(pagination.PagingRequest) returns (ListPackageGroupsResponse) {}
+  rpc Get(GetPackageGroupRequest) returns (PackageGroup) {}
+  rpc Create(CreatePackageGroupRequest) returns (PackageGroup) {}
+  rpc Update(UpdatePackageGroupRequest) returns (PackageGroup) {}
+  rpc Delete(DeletePackageGroupRequest) returns (google.protobuf.Empty) {}
+}
+
+message PackageGroup {
+  uint64 id = 1;
+  optional string name = 2;
+  optional uint32 sort = 3;
+  optional bool visible = 4;
+  uint64 revision = 5;
+  google.protobuf.Timestamp created_at = 200;
+  google.protobuf.Timestamp updated_at = 201;
+}
+
+message ListPackageGroupsResponse {
+  repeated PackageGroup items = 1;
+  uint64 total = 2;
+}
+
+message GetPackageGroupRequest {
+  uint64 id = 1;
+}
+
+message CreatePackageGroupRequest {
+  PackageGroup data = 1;
+}
+
+message UpdatePackageGroupRequest {
+  uint64 id = 1;
+  PackageGroup data = 2;
+  google.protobuf.FieldMask update_mask = 3;
+  uint64 revision = 4;
+}
+
+message DeletePackageGroupRequest {
+  uint64 id = 1;
+  uint64 revision = 2;
+  bool confirmed = 3;
+}

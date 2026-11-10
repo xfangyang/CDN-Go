@@ -31,6 +31,9 @@ func (s *m403References) Roots(context.Context, *ent.Client, uint64) ([]uint64, 
 func (s *m403References) DeletionUsed(context.Context, *ent.Client, uint64) (bool, error) {
 	return s.used, nil
 }
+func (r *m403References) PublishingRoots(ctx context.Context, c *ent.Client, lineID uint64) ([]uint64, error) {
+	return r.Roots(ctx, c, lineID)
+}
 func (*m403References) KnownTables() []string { return nil }
 
 type m403Provider struct{ *m402AccountProvider }

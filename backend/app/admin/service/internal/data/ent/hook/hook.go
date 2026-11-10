@@ -836,6 +836,42 @@ func (f OutboxFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, erro
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OutboxMutation", m)
 }
 
+// The PackageGroupFunc type is an adapter to allow the use of ordinary
+// function as PackageGroup mutator.
+type PackageGroupFunc func(context.Context, *ent.PackageGroupMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PackageGroupFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PackageGroupMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PackageGroupMutation", m)
+}
+
+// The PackagePlanFunc type is an adapter to allow the use of ordinary
+// function as PackagePlan mutator.
+type PackagePlanFunc func(context.Context, *ent.PackagePlanMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PackagePlanFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PackagePlanMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PackagePlanMutation", m)
+}
+
+// The PackagePlanAssignmentFunc type is an adapter to allow the use of ordinary
+// function as PackagePlanAssignment mutator.
+type PackagePlanAssignmentFunc func(context.Context, *ent.PackagePlanAssignmentMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PackagePlanAssignmentFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PackagePlanAssignmentMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PackagePlanAssignmentMutation", m)
+}
+
 // The PermissionFunc type is an adapter to allow the use of ordinary
 // function as Permission mutator.
 type PermissionFunc func(context.Context, *ent.PermissionMutation) (ent.Value, error)

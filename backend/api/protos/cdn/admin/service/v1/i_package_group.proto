@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package cdn.admin.service.v1;
+
+import "cdn/service/v1/package_group.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "pagination/v1/pagination.proto";
+
+service PackageGroupService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListPackageGroupsResponse) {
+    option (google.api.http) = {
+      get: "/api/admin/v1/package-groups"
+    };
+  }
+  rpc Get(cdn.service.v1.GetPackageGroupRequest) returns (cdn.service.v1.PackageGroup) {
+    option (google.api.http) = {
+      get: "/api/admin/v1/package-groups/{id}"
+    };
+  }
+  rpc Create(cdn.service.v1.CreatePackageGroupRequest) returns (cdn.service.v1.PackageGroup) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/package-groups"
+      body: "*"
+    };
+  }
+  rpc Update(cdn.service.v1.UpdatePackageGroupRequest) returns (cdn.service.v1.PackageGroup) {
+    option (google.api.http) = {
+      put: "/api/admin/v1/package-groups/{id}"
+      body: "*"
+    };
+  }
+  rpc Delete(cdn.service.v1.DeletePackageGroupRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/api/admin/v1/package-groups/{id}"
+    };
+  }
+}

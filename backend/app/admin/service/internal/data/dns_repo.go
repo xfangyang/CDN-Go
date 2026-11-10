@@ -609,6 +609,9 @@ func checkDNSFutureReferences(ctx context.Context, c *ent.Client, driver string,
 			_ = rows.Close()
 			return e
 		}
+		if slices.Contains(known, name) {
+			continue
+		}
 		if strings.HasPrefix(name, "cdn_line_") || strings.HasPrefix(name, "cdn_package_") || strings.HasPrefix(name, "cdn_user_package") || strings.HasPrefix(name, "cdn_dns_") && !slices.Contains([]string{"cdn_dns_account", "cdn_dns_record_state", "cdn_dns_record_task"}, name) {
 			names = append(names, name)
 		}
@@ -634,7 +637,7 @@ func checkDNSFutureReferences(ctx context.Context, c *ent.Client, driver string,
 		if e != nil {
 			return e
 		}
-		if count > 0 && !slices.Contains(known, name) {
+		if count > 0 {
 			return biz.DNSError("REFERENCE_ADAPTER_REQUIRED")
 		}
 	}

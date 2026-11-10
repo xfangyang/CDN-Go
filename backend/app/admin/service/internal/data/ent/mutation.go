@@ -76,6 +76,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/operationauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/orgunit"
 	"cdn-go/app/admin/service/internal/data/ent/outbox"
+	"cdn-go/app/admin/service/internal/data/ent/packagegroup"
+	"cdn-go/app/admin/service/internal/data/ent/packageplan"
+	"cdn-go/app/admin/service/internal/data/ent/packageplanassignment"
 	"cdn-go/app/admin/service/internal/data/ent/permission"
 	"cdn-go/app/admin/service/internal/data/ent/permissionapi"
 	"cdn-go/app/admin/service/internal/data/ent/permissionauditlog"
@@ -110,6 +113,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/userorgunit"
 	"cdn-go/app/admin/service/internal/data/ent/userposition"
 	"cdn-go/app/admin/service/internal/data/ent/userrole"
+	"cdn-go/pkg/money"
 	"cdn-go/pkg/nodeartifacts"
 	"context"
 	"encoding/json"
@@ -200,6 +204,9 @@ const (
 	TypeOperationAuditLog        = "OperationAuditLog"
 	TypeOrgUnit                  = "OrgUnit"
 	TypeOutbox                   = "Outbox"
+	TypePackageGroup             = "PackageGroup"
+	TypePackagePlan              = "PackagePlan"
+	TypePackagePlanAssignment    = "PackagePlanAssignment"
 	TypePermission               = "Permission"
 	TypePermissionApi            = "PermissionApi"
 	TypePermissionAuditLog       = "PermissionAuditLog"
@@ -87746,6 +87753,3840 @@ func (m *OutboxMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *OutboxMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Outbox edge %s", name)
+}
+
+// PackageGroupMutation represents an operation that mutates the PackageGroup nodes in the graph.
+type PackageGroupMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *uint64
+	created_at    *time.Time
+	updated_at    *time.Time
+	name          *string
+	sort          *uint32
+	addsort       *int32
+	visible       *bool
+	revision      *uint64
+	addrevision   *int64
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*PackageGroup, error)
+	predicates    []predicate.PackageGroup
+}
+
+var _ ent.Mutation = (*PackageGroupMutation)(nil)
+
+// packagegroupOption allows management of the mutation configuration using functional options.
+type packagegroupOption func(*PackageGroupMutation)
+
+// newPackageGroupMutation creates new mutation for the PackageGroup entity.
+func newPackageGroupMutation(c config, op Op, opts ...packagegroupOption) *PackageGroupMutation {
+	m := &PackageGroupMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePackageGroup,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPackageGroupID sets the ID field of the mutation.
+func withPackageGroupID(id uint64) packagegroupOption {
+	return func(m *PackageGroupMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PackageGroup
+		)
+		m.oldValue = func(ctx context.Context) (*PackageGroup, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PackageGroup.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPackageGroup sets the old PackageGroup of the mutation.
+func withPackageGroup(node *PackageGroup) packagegroupOption {
+	return func(m *PackageGroupMutation) {
+		m.oldValue = func(context.Context) (*PackageGroup, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PackageGroupMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PackageGroupMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PackageGroup entities.
+func (m *PackageGroupMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PackageGroupMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PackageGroupMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PackageGroup.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *PackageGroupMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *PackageGroupMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the PackageGroup entity.
+// If the PackageGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageGroupMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *PackageGroupMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *PackageGroupMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *PackageGroupMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the PackageGroup entity.
+// If the PackageGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageGroupMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *PackageGroupMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetName sets the "name" field.
+func (m *PackageGroupMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *PackageGroupMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the PackageGroup entity.
+// If the PackageGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageGroupMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *PackageGroupMutation) ResetName() {
+	m.name = nil
+}
+
+// SetSort sets the "sort" field.
+func (m *PackageGroupMutation) SetSort(u uint32) {
+	m.sort = &u
+	m.addsort = nil
+}
+
+// Sort returns the value of the "sort" field in the mutation.
+func (m *PackageGroupMutation) Sort() (r uint32, exists bool) {
+	v := m.sort
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSort returns the old "sort" field's value of the PackageGroup entity.
+// If the PackageGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageGroupMutation) OldSort(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSort is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSort requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSort: %w", err)
+	}
+	return oldValue.Sort, nil
+}
+
+// AddSort adds u to the "sort" field.
+func (m *PackageGroupMutation) AddSort(u int32) {
+	if m.addsort != nil {
+		*m.addsort += u
+	} else {
+		m.addsort = &u
+	}
+}
+
+// AddedSort returns the value that was added to the "sort" field in this mutation.
+func (m *PackageGroupMutation) AddedSort() (r int32, exists bool) {
+	v := m.addsort
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSort resets all changes to the "sort" field.
+func (m *PackageGroupMutation) ResetSort() {
+	m.sort = nil
+	m.addsort = nil
+}
+
+// SetVisible sets the "visible" field.
+func (m *PackageGroupMutation) SetVisible(b bool) {
+	m.visible = &b
+}
+
+// Visible returns the value of the "visible" field in the mutation.
+func (m *PackageGroupMutation) Visible() (r bool, exists bool) {
+	v := m.visible
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldVisible returns the old "visible" field's value of the PackageGroup entity.
+// If the PackageGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageGroupMutation) OldVisible(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldVisible is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldVisible requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVisible: %w", err)
+	}
+	return oldValue.Visible, nil
+}
+
+// ResetVisible resets all changes to the "visible" field.
+func (m *PackageGroupMutation) ResetVisible() {
+	m.visible = nil
+}
+
+// SetRevision sets the "revision" field.
+func (m *PackageGroupMutation) SetRevision(u uint64) {
+	m.revision = &u
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *PackageGroupMutation) Revision() (r uint64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the PackageGroup entity.
+// If the PackageGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageGroupMutation) OldRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds u to the "revision" field.
+func (m *PackageGroupMutation) AddRevision(u int64) {
+	if m.addrevision != nil {
+		*m.addrevision += u
+	} else {
+		m.addrevision = &u
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *PackageGroupMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *PackageGroupMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// Where appends a list predicates to the PackageGroupMutation builder.
+func (m *PackageGroupMutation) Where(ps ...predicate.PackageGroup) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PackageGroupMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PackageGroupMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PackageGroup, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PackageGroupMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PackageGroupMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PackageGroup).
+func (m *PackageGroupMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PackageGroupMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.created_at != nil {
+		fields = append(fields, packagegroup.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, packagegroup.FieldUpdatedAt)
+	}
+	if m.name != nil {
+		fields = append(fields, packagegroup.FieldName)
+	}
+	if m.sort != nil {
+		fields = append(fields, packagegroup.FieldSort)
+	}
+	if m.visible != nil {
+		fields = append(fields, packagegroup.FieldVisible)
+	}
+	if m.revision != nil {
+		fields = append(fields, packagegroup.FieldRevision)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PackageGroupMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case packagegroup.FieldCreatedAt:
+		return m.CreatedAt()
+	case packagegroup.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case packagegroup.FieldName:
+		return m.Name()
+	case packagegroup.FieldSort:
+		return m.Sort()
+	case packagegroup.FieldVisible:
+		return m.Visible()
+	case packagegroup.FieldRevision:
+		return m.Revision()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PackageGroupMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case packagegroup.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case packagegroup.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case packagegroup.FieldName:
+		return m.OldName(ctx)
+	case packagegroup.FieldSort:
+		return m.OldSort(ctx)
+	case packagegroup.FieldVisible:
+		return m.OldVisible(ctx)
+	case packagegroup.FieldRevision:
+		return m.OldRevision(ctx)
+	}
+	return nil, fmt.Errorf("unknown PackageGroup field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PackageGroupMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case packagegroup.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case packagegroup.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case packagegroup.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case packagegroup.FieldSort:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSort(v)
+		return nil
+	case packagegroup.FieldVisible:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetVisible(v)
+		return nil
+	case packagegroup.FieldRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PackageGroup field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PackageGroupMutation) AddedFields() []string {
+	var fields []string
+	if m.addsort != nil {
+		fields = append(fields, packagegroup.FieldSort)
+	}
+	if m.addrevision != nil {
+		fields = append(fields, packagegroup.FieldRevision)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PackageGroupMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case packagegroup.FieldSort:
+		return m.AddedSort()
+	case packagegroup.FieldRevision:
+		return m.AddedRevision()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PackageGroupMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case packagegroup.FieldSort:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSort(v)
+		return nil
+	case packagegroup.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PackageGroup numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PackageGroupMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PackageGroupMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PackageGroupMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown PackageGroup nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PackageGroupMutation) ResetField(name string) error {
+	switch name {
+	case packagegroup.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case packagegroup.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case packagegroup.FieldName:
+		m.ResetName()
+		return nil
+	case packagegroup.FieldSort:
+		m.ResetSort()
+		return nil
+	case packagegroup.FieldVisible:
+		m.ResetVisible()
+		return nil
+	case packagegroup.FieldRevision:
+		m.ResetRevision()
+		return nil
+	}
+	return fmt.Errorf("unknown PackageGroup field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PackageGroupMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PackageGroupMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PackageGroupMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PackageGroupMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PackageGroupMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PackageGroupMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PackageGroupMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PackageGroup unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PackageGroupMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PackageGroup edge %s", name)
+}
+
+// PackagePlanMutation represents an operation that mutates the PackagePlan nodes in the graph.
+type PackagePlanMutation struct {
+	config
+	op                       Op
+	typ                      string
+	id                       *uint64
+	created_at               *time.Time
+	updated_at               *time.Time
+	name                     *string
+	description              *string
+	sale_scope               *packageplan.SaleScope
+	enabled                  *bool
+	sort                     *uint32
+	addsort                  *int32
+	traffic_quota_bytes      *int64
+	addtraffic_quota_bytes   *int64
+	bandwidth_limit_bps      *int64
+	addbandwidth_limit_bps   *int64
+	connection_limit         *uint32
+	addconnection_limit      *int32
+	domain_limit             *uint32
+	adddomain_limit          *int32
+	root_domain_limit        *uint32
+	addroot_domain_limit     *int32
+	nonstd_port_limit        *uint32
+	addnonstd_port_limit     *int32
+	stream_port_limit        *uint32
+	addstream_port_limit     *int32
+	cert_limit               *uint32
+	addcert_limit            *int32
+	custom_cc_allowed        *bool
+	websocket                *bool
+	http3                    *bool
+	waf                      *bool
+	l2                       *bool
+	price_month              *money.Amount
+	price_quarter            *money.Amount
+	price_year               *money.Amount
+	revision                 *uint64
+	addrevision              *int64
+	clearedFields            map[string]struct{}
+	group                    *uint64
+	clearedgroup             bool
+	area                     *uint64
+	clearedarea              bool
+	line_group               *uint64
+	clearedline_group        bool
+	backup_line_group        *uint64
+	clearedbackup_line_group bool
+	root_domain              *uint64
+	clearedroot_domain       bool
+	assignments              map[uint64]struct{}
+	removedassignments       map[uint64]struct{}
+	clearedassignments       bool
+	done                     bool
+	oldValue                 func(context.Context) (*PackagePlan, error)
+	predicates               []predicate.PackagePlan
+}
+
+var _ ent.Mutation = (*PackagePlanMutation)(nil)
+
+// packageplanOption allows management of the mutation configuration using functional options.
+type packageplanOption func(*PackagePlanMutation)
+
+// newPackagePlanMutation creates new mutation for the PackagePlan entity.
+func newPackagePlanMutation(c config, op Op, opts ...packageplanOption) *PackagePlanMutation {
+	m := &PackagePlanMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePackagePlan,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPackagePlanID sets the ID field of the mutation.
+func withPackagePlanID(id uint64) packageplanOption {
+	return func(m *PackagePlanMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PackagePlan
+		)
+		m.oldValue = func(ctx context.Context) (*PackagePlan, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PackagePlan.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPackagePlan sets the old PackagePlan of the mutation.
+func withPackagePlan(node *PackagePlan) packageplanOption {
+	return func(m *PackagePlanMutation) {
+		m.oldValue = func(context.Context) (*PackagePlan, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PackagePlanMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PackagePlanMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PackagePlan entities.
+func (m *PackagePlanMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PackagePlanMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PackagePlanMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PackagePlan.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *PackagePlanMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *PackagePlanMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *PackagePlanMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *PackagePlanMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *PackagePlanMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *PackagePlanMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetName sets the "name" field.
+func (m *PackagePlanMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *PackagePlanMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *PackagePlanMutation) ResetName() {
+	m.name = nil
+}
+
+// SetDescription sets the "description" field.
+func (m *PackagePlanMutation) SetDescription(s string) {
+	m.description = &s
+}
+
+// Description returns the value of the "description" field in the mutation.
+func (m *PackagePlanMutation) Description() (r string, exists bool) {
+	v := m.description
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDescription returns the old "description" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldDescription(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDescription is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDescription requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDescription: %w", err)
+	}
+	return oldValue.Description, nil
+}
+
+// ResetDescription resets all changes to the "description" field.
+func (m *PackagePlanMutation) ResetDescription() {
+	m.description = nil
+}
+
+// SetGroupID sets the "group_id" field.
+func (m *PackagePlanMutation) SetGroupID(u uint64) {
+	m.group = &u
+}
+
+// GroupID returns the value of the "group_id" field in the mutation.
+func (m *PackagePlanMutation) GroupID() (r uint64, exists bool) {
+	v := m.group
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGroupID returns the old "group_id" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldGroupID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGroupID: %w", err)
+	}
+	return oldValue.GroupID, nil
+}
+
+// ResetGroupID resets all changes to the "group_id" field.
+func (m *PackagePlanMutation) ResetGroupID() {
+	m.group = nil
+}
+
+// SetAreaID sets the "area_id" field.
+func (m *PackagePlanMutation) SetAreaID(u uint64) {
+	m.area = &u
+}
+
+// AreaID returns the value of the "area_id" field in the mutation.
+func (m *PackagePlanMutation) AreaID() (r uint64, exists bool) {
+	v := m.area
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAreaID returns the old "area_id" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldAreaID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAreaID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAreaID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAreaID: %w", err)
+	}
+	return oldValue.AreaID, nil
+}
+
+// ResetAreaID resets all changes to the "area_id" field.
+func (m *PackagePlanMutation) ResetAreaID() {
+	m.area = nil
+}
+
+// SetSaleScope sets the "sale_scope" field.
+func (m *PackagePlanMutation) SetSaleScope(ps packageplan.SaleScope) {
+	m.sale_scope = &ps
+}
+
+// SaleScope returns the value of the "sale_scope" field in the mutation.
+func (m *PackagePlanMutation) SaleScope() (r packageplan.SaleScope, exists bool) {
+	v := m.sale_scope
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSaleScope returns the old "sale_scope" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldSaleScope(ctx context.Context) (v packageplan.SaleScope, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSaleScope is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSaleScope requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSaleScope: %w", err)
+	}
+	return oldValue.SaleScope, nil
+}
+
+// ResetSaleScope resets all changes to the "sale_scope" field.
+func (m *PackagePlanMutation) ResetSaleScope() {
+	m.sale_scope = nil
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *PackagePlanMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *PackagePlanMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *PackagePlanMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// SetSort sets the "sort" field.
+func (m *PackagePlanMutation) SetSort(u uint32) {
+	m.sort = &u
+	m.addsort = nil
+}
+
+// Sort returns the value of the "sort" field in the mutation.
+func (m *PackagePlanMutation) Sort() (r uint32, exists bool) {
+	v := m.sort
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSort returns the old "sort" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldSort(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSort is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSort requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSort: %w", err)
+	}
+	return oldValue.Sort, nil
+}
+
+// AddSort adds u to the "sort" field.
+func (m *PackagePlanMutation) AddSort(u int32) {
+	if m.addsort != nil {
+		*m.addsort += u
+	} else {
+		m.addsort = &u
+	}
+}
+
+// AddedSort returns the value that was added to the "sort" field in this mutation.
+func (m *PackagePlanMutation) AddedSort() (r int32, exists bool) {
+	v := m.addsort
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSort resets all changes to the "sort" field.
+func (m *PackagePlanMutation) ResetSort() {
+	m.sort = nil
+	m.addsort = nil
+}
+
+// SetLineGroupID sets the "line_group_id" field.
+func (m *PackagePlanMutation) SetLineGroupID(u uint64) {
+	m.line_group = &u
+}
+
+// LineGroupID returns the value of the "line_group_id" field in the mutation.
+func (m *PackagePlanMutation) LineGroupID() (r uint64, exists bool) {
+	v := m.line_group
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLineGroupID returns the old "line_group_id" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldLineGroupID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLineGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLineGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLineGroupID: %w", err)
+	}
+	return oldValue.LineGroupID, nil
+}
+
+// ResetLineGroupID resets all changes to the "line_group_id" field.
+func (m *PackagePlanMutation) ResetLineGroupID() {
+	m.line_group = nil
+}
+
+// SetBackupLineGroupID sets the "backup_line_group_id" field.
+func (m *PackagePlanMutation) SetBackupLineGroupID(u uint64) {
+	m.backup_line_group = &u
+}
+
+// BackupLineGroupID returns the value of the "backup_line_group_id" field in the mutation.
+func (m *PackagePlanMutation) BackupLineGroupID() (r uint64, exists bool) {
+	v := m.backup_line_group
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBackupLineGroupID returns the old "backup_line_group_id" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldBackupLineGroupID(ctx context.Context) (v *uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBackupLineGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBackupLineGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBackupLineGroupID: %w", err)
+	}
+	return oldValue.BackupLineGroupID, nil
+}
+
+// ClearBackupLineGroupID clears the value of the "backup_line_group_id" field.
+func (m *PackagePlanMutation) ClearBackupLineGroupID() {
+	m.backup_line_group = nil
+	m.clearedFields[packageplan.FieldBackupLineGroupID] = struct{}{}
+}
+
+// BackupLineGroupIDCleared returns if the "backup_line_group_id" field was cleared in this mutation.
+func (m *PackagePlanMutation) BackupLineGroupIDCleared() bool {
+	_, ok := m.clearedFields[packageplan.FieldBackupLineGroupID]
+	return ok
+}
+
+// ResetBackupLineGroupID resets all changes to the "backup_line_group_id" field.
+func (m *PackagePlanMutation) ResetBackupLineGroupID() {
+	m.backup_line_group = nil
+	delete(m.clearedFields, packageplan.FieldBackupLineGroupID)
+}
+
+// SetRootDomainID sets the "root_domain_id" field.
+func (m *PackagePlanMutation) SetRootDomainID(u uint64) {
+	m.root_domain = &u
+}
+
+// RootDomainID returns the value of the "root_domain_id" field in the mutation.
+func (m *PackagePlanMutation) RootDomainID() (r uint64, exists bool) {
+	v := m.root_domain
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRootDomainID returns the old "root_domain_id" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldRootDomainID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRootDomainID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRootDomainID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRootDomainID: %w", err)
+	}
+	return oldValue.RootDomainID, nil
+}
+
+// ResetRootDomainID resets all changes to the "root_domain_id" field.
+func (m *PackagePlanMutation) ResetRootDomainID() {
+	m.root_domain = nil
+}
+
+// SetTrafficQuotaBytes sets the "traffic_quota_bytes" field.
+func (m *PackagePlanMutation) SetTrafficQuotaBytes(i int64) {
+	m.traffic_quota_bytes = &i
+	m.addtraffic_quota_bytes = nil
+}
+
+// TrafficQuotaBytes returns the value of the "traffic_quota_bytes" field in the mutation.
+func (m *PackagePlanMutation) TrafficQuotaBytes() (r int64, exists bool) {
+	v := m.traffic_quota_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTrafficQuotaBytes returns the old "traffic_quota_bytes" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldTrafficQuotaBytes(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTrafficQuotaBytes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTrafficQuotaBytes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTrafficQuotaBytes: %w", err)
+	}
+	return oldValue.TrafficQuotaBytes, nil
+}
+
+// AddTrafficQuotaBytes adds i to the "traffic_quota_bytes" field.
+func (m *PackagePlanMutation) AddTrafficQuotaBytes(i int64) {
+	if m.addtraffic_quota_bytes != nil {
+		*m.addtraffic_quota_bytes += i
+	} else {
+		m.addtraffic_quota_bytes = &i
+	}
+}
+
+// AddedTrafficQuotaBytes returns the value that was added to the "traffic_quota_bytes" field in this mutation.
+func (m *PackagePlanMutation) AddedTrafficQuotaBytes() (r int64, exists bool) {
+	v := m.addtraffic_quota_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTrafficQuotaBytes resets all changes to the "traffic_quota_bytes" field.
+func (m *PackagePlanMutation) ResetTrafficQuotaBytes() {
+	m.traffic_quota_bytes = nil
+	m.addtraffic_quota_bytes = nil
+}
+
+// SetBandwidthLimitBps sets the "bandwidth_limit_bps" field.
+func (m *PackagePlanMutation) SetBandwidthLimitBps(i int64) {
+	m.bandwidth_limit_bps = &i
+	m.addbandwidth_limit_bps = nil
+}
+
+// BandwidthLimitBps returns the value of the "bandwidth_limit_bps" field in the mutation.
+func (m *PackagePlanMutation) BandwidthLimitBps() (r int64, exists bool) {
+	v := m.bandwidth_limit_bps
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBandwidthLimitBps returns the old "bandwidth_limit_bps" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldBandwidthLimitBps(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBandwidthLimitBps is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBandwidthLimitBps requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBandwidthLimitBps: %w", err)
+	}
+	return oldValue.BandwidthLimitBps, nil
+}
+
+// AddBandwidthLimitBps adds i to the "bandwidth_limit_bps" field.
+func (m *PackagePlanMutation) AddBandwidthLimitBps(i int64) {
+	if m.addbandwidth_limit_bps != nil {
+		*m.addbandwidth_limit_bps += i
+	} else {
+		m.addbandwidth_limit_bps = &i
+	}
+}
+
+// AddedBandwidthLimitBps returns the value that was added to the "bandwidth_limit_bps" field in this mutation.
+func (m *PackagePlanMutation) AddedBandwidthLimitBps() (r int64, exists bool) {
+	v := m.addbandwidth_limit_bps
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetBandwidthLimitBps resets all changes to the "bandwidth_limit_bps" field.
+func (m *PackagePlanMutation) ResetBandwidthLimitBps() {
+	m.bandwidth_limit_bps = nil
+	m.addbandwidth_limit_bps = nil
+}
+
+// SetConnectionLimit sets the "connection_limit" field.
+func (m *PackagePlanMutation) SetConnectionLimit(u uint32) {
+	m.connection_limit = &u
+	m.addconnection_limit = nil
+}
+
+// ConnectionLimit returns the value of the "connection_limit" field in the mutation.
+func (m *PackagePlanMutation) ConnectionLimit() (r uint32, exists bool) {
+	v := m.connection_limit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConnectionLimit returns the old "connection_limit" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldConnectionLimit(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConnectionLimit is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConnectionLimit requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConnectionLimit: %w", err)
+	}
+	return oldValue.ConnectionLimit, nil
+}
+
+// AddConnectionLimit adds u to the "connection_limit" field.
+func (m *PackagePlanMutation) AddConnectionLimit(u int32) {
+	if m.addconnection_limit != nil {
+		*m.addconnection_limit += u
+	} else {
+		m.addconnection_limit = &u
+	}
+}
+
+// AddedConnectionLimit returns the value that was added to the "connection_limit" field in this mutation.
+func (m *PackagePlanMutation) AddedConnectionLimit() (r int32, exists bool) {
+	v := m.addconnection_limit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetConnectionLimit resets all changes to the "connection_limit" field.
+func (m *PackagePlanMutation) ResetConnectionLimit() {
+	m.connection_limit = nil
+	m.addconnection_limit = nil
+}
+
+// SetDomainLimit sets the "domain_limit" field.
+func (m *PackagePlanMutation) SetDomainLimit(u uint32) {
+	m.domain_limit = &u
+	m.adddomain_limit = nil
+}
+
+// DomainLimit returns the value of the "domain_limit" field in the mutation.
+func (m *PackagePlanMutation) DomainLimit() (r uint32, exists bool) {
+	v := m.domain_limit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDomainLimit returns the old "domain_limit" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldDomainLimit(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDomainLimit is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDomainLimit requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDomainLimit: %w", err)
+	}
+	return oldValue.DomainLimit, nil
+}
+
+// AddDomainLimit adds u to the "domain_limit" field.
+func (m *PackagePlanMutation) AddDomainLimit(u int32) {
+	if m.adddomain_limit != nil {
+		*m.adddomain_limit += u
+	} else {
+		m.adddomain_limit = &u
+	}
+}
+
+// AddedDomainLimit returns the value that was added to the "domain_limit" field in this mutation.
+func (m *PackagePlanMutation) AddedDomainLimit() (r int32, exists bool) {
+	v := m.adddomain_limit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDomainLimit resets all changes to the "domain_limit" field.
+func (m *PackagePlanMutation) ResetDomainLimit() {
+	m.domain_limit = nil
+	m.adddomain_limit = nil
+}
+
+// SetRootDomainLimit sets the "root_domain_limit" field.
+func (m *PackagePlanMutation) SetRootDomainLimit(u uint32) {
+	m.root_domain_limit = &u
+	m.addroot_domain_limit = nil
+}
+
+// RootDomainLimit returns the value of the "root_domain_limit" field in the mutation.
+func (m *PackagePlanMutation) RootDomainLimit() (r uint32, exists bool) {
+	v := m.root_domain_limit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRootDomainLimit returns the old "root_domain_limit" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldRootDomainLimit(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRootDomainLimit is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRootDomainLimit requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRootDomainLimit: %w", err)
+	}
+	return oldValue.RootDomainLimit, nil
+}
+
+// AddRootDomainLimit adds u to the "root_domain_limit" field.
+func (m *PackagePlanMutation) AddRootDomainLimit(u int32) {
+	if m.addroot_domain_limit != nil {
+		*m.addroot_domain_limit += u
+	} else {
+		m.addroot_domain_limit = &u
+	}
+}
+
+// AddedRootDomainLimit returns the value that was added to the "root_domain_limit" field in this mutation.
+func (m *PackagePlanMutation) AddedRootDomainLimit() (r int32, exists bool) {
+	v := m.addroot_domain_limit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRootDomainLimit resets all changes to the "root_domain_limit" field.
+func (m *PackagePlanMutation) ResetRootDomainLimit() {
+	m.root_domain_limit = nil
+	m.addroot_domain_limit = nil
+}
+
+// SetNonstdPortLimit sets the "nonstd_port_limit" field.
+func (m *PackagePlanMutation) SetNonstdPortLimit(u uint32) {
+	m.nonstd_port_limit = &u
+	m.addnonstd_port_limit = nil
+}
+
+// NonstdPortLimit returns the value of the "nonstd_port_limit" field in the mutation.
+func (m *PackagePlanMutation) NonstdPortLimit() (r uint32, exists bool) {
+	v := m.nonstd_port_limit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNonstdPortLimit returns the old "nonstd_port_limit" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldNonstdPortLimit(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNonstdPortLimit is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNonstdPortLimit requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNonstdPortLimit: %w", err)
+	}
+	return oldValue.NonstdPortLimit, nil
+}
+
+// AddNonstdPortLimit adds u to the "nonstd_port_limit" field.
+func (m *PackagePlanMutation) AddNonstdPortLimit(u int32) {
+	if m.addnonstd_port_limit != nil {
+		*m.addnonstd_port_limit += u
+	} else {
+		m.addnonstd_port_limit = &u
+	}
+}
+
+// AddedNonstdPortLimit returns the value that was added to the "nonstd_port_limit" field in this mutation.
+func (m *PackagePlanMutation) AddedNonstdPortLimit() (r int32, exists bool) {
+	v := m.addnonstd_port_limit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetNonstdPortLimit resets all changes to the "nonstd_port_limit" field.
+func (m *PackagePlanMutation) ResetNonstdPortLimit() {
+	m.nonstd_port_limit = nil
+	m.addnonstd_port_limit = nil
+}
+
+// SetStreamPortLimit sets the "stream_port_limit" field.
+func (m *PackagePlanMutation) SetStreamPortLimit(u uint32) {
+	m.stream_port_limit = &u
+	m.addstream_port_limit = nil
+}
+
+// StreamPortLimit returns the value of the "stream_port_limit" field in the mutation.
+func (m *PackagePlanMutation) StreamPortLimit() (r uint32, exists bool) {
+	v := m.stream_port_limit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStreamPortLimit returns the old "stream_port_limit" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldStreamPortLimit(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStreamPortLimit is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStreamPortLimit requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStreamPortLimit: %w", err)
+	}
+	return oldValue.StreamPortLimit, nil
+}
+
+// AddStreamPortLimit adds u to the "stream_port_limit" field.
+func (m *PackagePlanMutation) AddStreamPortLimit(u int32) {
+	if m.addstream_port_limit != nil {
+		*m.addstream_port_limit += u
+	} else {
+		m.addstream_port_limit = &u
+	}
+}
+
+// AddedStreamPortLimit returns the value that was added to the "stream_port_limit" field in this mutation.
+func (m *PackagePlanMutation) AddedStreamPortLimit() (r int32, exists bool) {
+	v := m.addstream_port_limit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetStreamPortLimit resets all changes to the "stream_port_limit" field.
+func (m *PackagePlanMutation) ResetStreamPortLimit() {
+	m.stream_port_limit = nil
+	m.addstream_port_limit = nil
+}
+
+// SetCertLimit sets the "cert_limit" field.
+func (m *PackagePlanMutation) SetCertLimit(u uint32) {
+	m.cert_limit = &u
+	m.addcert_limit = nil
+}
+
+// CertLimit returns the value of the "cert_limit" field in the mutation.
+func (m *PackagePlanMutation) CertLimit() (r uint32, exists bool) {
+	v := m.cert_limit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCertLimit returns the old "cert_limit" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldCertLimit(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCertLimit is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCertLimit requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCertLimit: %w", err)
+	}
+	return oldValue.CertLimit, nil
+}
+
+// AddCertLimit adds u to the "cert_limit" field.
+func (m *PackagePlanMutation) AddCertLimit(u int32) {
+	if m.addcert_limit != nil {
+		*m.addcert_limit += u
+	} else {
+		m.addcert_limit = &u
+	}
+}
+
+// AddedCertLimit returns the value that was added to the "cert_limit" field in this mutation.
+func (m *PackagePlanMutation) AddedCertLimit() (r int32, exists bool) {
+	v := m.addcert_limit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCertLimit resets all changes to the "cert_limit" field.
+func (m *PackagePlanMutation) ResetCertLimit() {
+	m.cert_limit = nil
+	m.addcert_limit = nil
+}
+
+// SetCustomCcAllowed sets the "custom_cc_allowed" field.
+func (m *PackagePlanMutation) SetCustomCcAllowed(b bool) {
+	m.custom_cc_allowed = &b
+}
+
+// CustomCcAllowed returns the value of the "custom_cc_allowed" field in the mutation.
+func (m *PackagePlanMutation) CustomCcAllowed() (r bool, exists bool) {
+	v := m.custom_cc_allowed
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCustomCcAllowed returns the old "custom_cc_allowed" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldCustomCcAllowed(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCustomCcAllowed is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCustomCcAllowed requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCustomCcAllowed: %w", err)
+	}
+	return oldValue.CustomCcAllowed, nil
+}
+
+// ResetCustomCcAllowed resets all changes to the "custom_cc_allowed" field.
+func (m *PackagePlanMutation) ResetCustomCcAllowed() {
+	m.custom_cc_allowed = nil
+}
+
+// SetWebsocket sets the "websocket" field.
+func (m *PackagePlanMutation) SetWebsocket(b bool) {
+	m.websocket = &b
+}
+
+// Websocket returns the value of the "websocket" field in the mutation.
+func (m *PackagePlanMutation) Websocket() (r bool, exists bool) {
+	v := m.websocket
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWebsocket returns the old "websocket" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldWebsocket(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWebsocket is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWebsocket requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWebsocket: %w", err)
+	}
+	return oldValue.Websocket, nil
+}
+
+// ResetWebsocket resets all changes to the "websocket" field.
+func (m *PackagePlanMutation) ResetWebsocket() {
+	m.websocket = nil
+}
+
+// SetHttp3 sets the "http3" field.
+func (m *PackagePlanMutation) SetHttp3(b bool) {
+	m.http3 = &b
+}
+
+// Http3 returns the value of the "http3" field in the mutation.
+func (m *PackagePlanMutation) Http3() (r bool, exists bool) {
+	v := m.http3
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHttp3 returns the old "http3" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldHttp3(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHttp3 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHttp3 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHttp3: %w", err)
+	}
+	return oldValue.Http3, nil
+}
+
+// ResetHttp3 resets all changes to the "http3" field.
+func (m *PackagePlanMutation) ResetHttp3() {
+	m.http3 = nil
+}
+
+// SetWaf sets the "waf" field.
+func (m *PackagePlanMutation) SetWaf(b bool) {
+	m.waf = &b
+}
+
+// Waf returns the value of the "waf" field in the mutation.
+func (m *PackagePlanMutation) Waf() (r bool, exists bool) {
+	v := m.waf
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWaf returns the old "waf" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldWaf(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWaf is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWaf requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWaf: %w", err)
+	}
+	return oldValue.Waf, nil
+}
+
+// ResetWaf resets all changes to the "waf" field.
+func (m *PackagePlanMutation) ResetWaf() {
+	m.waf = nil
+}
+
+// SetL2 sets the "l2" field.
+func (m *PackagePlanMutation) SetL2(b bool) {
+	m.l2 = &b
+}
+
+// L2 returns the value of the "l2" field in the mutation.
+func (m *PackagePlanMutation) L2() (r bool, exists bool) {
+	v := m.l2
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldL2 returns the old "l2" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldL2(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldL2 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldL2 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldL2: %w", err)
+	}
+	return oldValue.L2, nil
+}
+
+// ResetL2 resets all changes to the "l2" field.
+func (m *PackagePlanMutation) ResetL2() {
+	m.l2 = nil
+}
+
+// SetPriceMonth sets the "price_month" field.
+func (m *PackagePlanMutation) SetPriceMonth(value money.Amount) {
+	m.price_month = &value
+}
+
+// PriceMonth returns the value of the "price_month" field in the mutation.
+func (m *PackagePlanMutation) PriceMonth() (r money.Amount, exists bool) {
+	v := m.price_month
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPriceMonth returns the old "price_month" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldPriceMonth(ctx context.Context) (v *money.Amount, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPriceMonth is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPriceMonth requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPriceMonth: %w", err)
+	}
+	return oldValue.PriceMonth, nil
+}
+
+// ClearPriceMonth clears the value of the "price_month" field.
+func (m *PackagePlanMutation) ClearPriceMonth() {
+	m.price_month = nil
+	m.clearedFields[packageplan.FieldPriceMonth] = struct{}{}
+}
+
+// PriceMonthCleared returns if the "price_month" field was cleared in this mutation.
+func (m *PackagePlanMutation) PriceMonthCleared() bool {
+	_, ok := m.clearedFields[packageplan.FieldPriceMonth]
+	return ok
+}
+
+// ResetPriceMonth resets all changes to the "price_month" field.
+func (m *PackagePlanMutation) ResetPriceMonth() {
+	m.price_month = nil
+	delete(m.clearedFields, packageplan.FieldPriceMonth)
+}
+
+// SetPriceQuarter sets the "price_quarter" field.
+func (m *PackagePlanMutation) SetPriceQuarter(value money.Amount) {
+	m.price_quarter = &value
+}
+
+// PriceQuarter returns the value of the "price_quarter" field in the mutation.
+func (m *PackagePlanMutation) PriceQuarter() (r money.Amount, exists bool) {
+	v := m.price_quarter
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPriceQuarter returns the old "price_quarter" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldPriceQuarter(ctx context.Context) (v *money.Amount, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPriceQuarter is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPriceQuarter requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPriceQuarter: %w", err)
+	}
+	return oldValue.PriceQuarter, nil
+}
+
+// ClearPriceQuarter clears the value of the "price_quarter" field.
+func (m *PackagePlanMutation) ClearPriceQuarter() {
+	m.price_quarter = nil
+	m.clearedFields[packageplan.FieldPriceQuarter] = struct{}{}
+}
+
+// PriceQuarterCleared returns if the "price_quarter" field was cleared in this mutation.
+func (m *PackagePlanMutation) PriceQuarterCleared() bool {
+	_, ok := m.clearedFields[packageplan.FieldPriceQuarter]
+	return ok
+}
+
+// ResetPriceQuarter resets all changes to the "price_quarter" field.
+func (m *PackagePlanMutation) ResetPriceQuarter() {
+	m.price_quarter = nil
+	delete(m.clearedFields, packageplan.FieldPriceQuarter)
+}
+
+// SetPriceYear sets the "price_year" field.
+func (m *PackagePlanMutation) SetPriceYear(value money.Amount) {
+	m.price_year = &value
+}
+
+// PriceYear returns the value of the "price_year" field in the mutation.
+func (m *PackagePlanMutation) PriceYear() (r money.Amount, exists bool) {
+	v := m.price_year
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPriceYear returns the old "price_year" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldPriceYear(ctx context.Context) (v *money.Amount, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPriceYear is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPriceYear requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPriceYear: %w", err)
+	}
+	return oldValue.PriceYear, nil
+}
+
+// ClearPriceYear clears the value of the "price_year" field.
+func (m *PackagePlanMutation) ClearPriceYear() {
+	m.price_year = nil
+	m.clearedFields[packageplan.FieldPriceYear] = struct{}{}
+}
+
+// PriceYearCleared returns if the "price_year" field was cleared in this mutation.
+func (m *PackagePlanMutation) PriceYearCleared() bool {
+	_, ok := m.clearedFields[packageplan.FieldPriceYear]
+	return ok
+}
+
+// ResetPriceYear resets all changes to the "price_year" field.
+func (m *PackagePlanMutation) ResetPriceYear() {
+	m.price_year = nil
+	delete(m.clearedFields, packageplan.FieldPriceYear)
+}
+
+// SetRevision sets the "revision" field.
+func (m *PackagePlanMutation) SetRevision(u uint64) {
+	m.revision = &u
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *PackagePlanMutation) Revision() (r uint64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds u to the "revision" field.
+func (m *PackagePlanMutation) AddRevision(u int64) {
+	if m.addrevision != nil {
+		*m.addrevision += u
+	} else {
+		m.addrevision = &u
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *PackagePlanMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *PackagePlanMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// ClearGroup clears the "group" edge to the PackageGroup entity.
+func (m *PackagePlanMutation) ClearGroup() {
+	m.clearedgroup = true
+	m.clearedFields[packageplan.FieldGroupID] = struct{}{}
+}
+
+// GroupCleared reports if the "group" edge to the PackageGroup entity was cleared.
+func (m *PackagePlanMutation) GroupCleared() bool {
+	return m.clearedgroup
+}
+
+// GroupIDs returns the "group" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// GroupID instead. It exists only for internal usage by the builders.
+func (m *PackagePlanMutation) GroupIDs() (ids []uint64) {
+	if id := m.group; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetGroup resets all changes to the "group" edge.
+func (m *PackagePlanMutation) ResetGroup() {
+	m.group = nil
+	m.clearedgroup = false
+}
+
+// ClearArea clears the "area" edge to the Area entity.
+func (m *PackagePlanMutation) ClearArea() {
+	m.clearedarea = true
+	m.clearedFields[packageplan.FieldAreaID] = struct{}{}
+}
+
+// AreaCleared reports if the "area" edge to the Area entity was cleared.
+func (m *PackagePlanMutation) AreaCleared() bool {
+	return m.clearedarea
+}
+
+// AreaIDs returns the "area" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AreaID instead. It exists only for internal usage by the builders.
+func (m *PackagePlanMutation) AreaIDs() (ids []uint64) {
+	if id := m.area; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetArea resets all changes to the "area" edge.
+func (m *PackagePlanMutation) ResetArea() {
+	m.area = nil
+	m.clearedarea = false
+}
+
+// ClearLineGroup clears the "line_group" edge to the LineGroup entity.
+func (m *PackagePlanMutation) ClearLineGroup() {
+	m.clearedline_group = true
+	m.clearedFields[packageplan.FieldLineGroupID] = struct{}{}
+}
+
+// LineGroupCleared reports if the "line_group" edge to the LineGroup entity was cleared.
+func (m *PackagePlanMutation) LineGroupCleared() bool {
+	return m.clearedline_group
+}
+
+// LineGroupIDs returns the "line_group" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// LineGroupID instead. It exists only for internal usage by the builders.
+func (m *PackagePlanMutation) LineGroupIDs() (ids []uint64) {
+	if id := m.line_group; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetLineGroup resets all changes to the "line_group" edge.
+func (m *PackagePlanMutation) ResetLineGroup() {
+	m.line_group = nil
+	m.clearedline_group = false
+}
+
+// ClearBackupLineGroup clears the "backup_line_group" edge to the LineGroup entity.
+func (m *PackagePlanMutation) ClearBackupLineGroup() {
+	m.clearedbackup_line_group = true
+	m.clearedFields[packageplan.FieldBackupLineGroupID] = struct{}{}
+}
+
+// BackupLineGroupCleared reports if the "backup_line_group" edge to the LineGroup entity was cleared.
+func (m *PackagePlanMutation) BackupLineGroupCleared() bool {
+	return m.BackupLineGroupIDCleared() || m.clearedbackup_line_group
+}
+
+// BackupLineGroupIDs returns the "backup_line_group" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// BackupLineGroupID instead. It exists only for internal usage by the builders.
+func (m *PackagePlanMutation) BackupLineGroupIDs() (ids []uint64) {
+	if id := m.backup_line_group; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetBackupLineGroup resets all changes to the "backup_line_group" edge.
+func (m *PackagePlanMutation) ResetBackupLineGroup() {
+	m.backup_line_group = nil
+	m.clearedbackup_line_group = false
+}
+
+// ClearRootDomain clears the "root_domain" edge to the RootDomain entity.
+func (m *PackagePlanMutation) ClearRootDomain() {
+	m.clearedroot_domain = true
+	m.clearedFields[packageplan.FieldRootDomainID] = struct{}{}
+}
+
+// RootDomainCleared reports if the "root_domain" edge to the RootDomain entity was cleared.
+func (m *PackagePlanMutation) RootDomainCleared() bool {
+	return m.clearedroot_domain
+}
+
+// RootDomainIDs returns the "root_domain" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// RootDomainID instead. It exists only for internal usage by the builders.
+func (m *PackagePlanMutation) RootDomainIDs() (ids []uint64) {
+	if id := m.root_domain; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetRootDomain resets all changes to the "root_domain" edge.
+func (m *PackagePlanMutation) ResetRootDomain() {
+	m.root_domain = nil
+	m.clearedroot_domain = false
+}
+
+// AddAssignmentIDs adds the "assignments" edge to the PackagePlanAssignment entity by ids.
+func (m *PackagePlanMutation) AddAssignmentIDs(ids ...uint64) {
+	if m.assignments == nil {
+		m.assignments = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		m.assignments[ids[i]] = struct{}{}
+	}
+}
+
+// ClearAssignments clears the "assignments" edge to the PackagePlanAssignment entity.
+func (m *PackagePlanMutation) ClearAssignments() {
+	m.clearedassignments = true
+}
+
+// AssignmentsCleared reports if the "assignments" edge to the PackagePlanAssignment entity was cleared.
+func (m *PackagePlanMutation) AssignmentsCleared() bool {
+	return m.clearedassignments
+}
+
+// RemoveAssignmentIDs removes the "assignments" edge to the PackagePlanAssignment entity by IDs.
+func (m *PackagePlanMutation) RemoveAssignmentIDs(ids ...uint64) {
+	if m.removedassignments == nil {
+		m.removedassignments = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		delete(m.assignments, ids[i])
+		m.removedassignments[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedAssignments returns the removed IDs of the "assignments" edge to the PackagePlanAssignment entity.
+func (m *PackagePlanMutation) RemovedAssignmentsIDs() (ids []uint64) {
+	for id := range m.removedassignments {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// AssignmentsIDs returns the "assignments" edge IDs in the mutation.
+func (m *PackagePlanMutation) AssignmentsIDs() (ids []uint64) {
+	for id := range m.assignments {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetAssignments resets all changes to the "assignments" edge.
+func (m *PackagePlanMutation) ResetAssignments() {
+	m.assignments = nil
+	m.clearedassignments = false
+	m.removedassignments = nil
+}
+
+// Where appends a list predicates to the PackagePlanMutation builder.
+func (m *PackagePlanMutation) Where(ps ...predicate.PackagePlan) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PackagePlanMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PackagePlanMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PackagePlan, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PackagePlanMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PackagePlanMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PackagePlan).
+func (m *PackagePlanMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PackagePlanMutation) Fields() []string {
+	fields := make([]string, 0, 29)
+	if m.created_at != nil {
+		fields = append(fields, packageplan.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, packageplan.FieldUpdatedAt)
+	}
+	if m.name != nil {
+		fields = append(fields, packageplan.FieldName)
+	}
+	if m.description != nil {
+		fields = append(fields, packageplan.FieldDescription)
+	}
+	if m.group != nil {
+		fields = append(fields, packageplan.FieldGroupID)
+	}
+	if m.area != nil {
+		fields = append(fields, packageplan.FieldAreaID)
+	}
+	if m.sale_scope != nil {
+		fields = append(fields, packageplan.FieldSaleScope)
+	}
+	if m.enabled != nil {
+		fields = append(fields, packageplan.FieldEnabled)
+	}
+	if m.sort != nil {
+		fields = append(fields, packageplan.FieldSort)
+	}
+	if m.line_group != nil {
+		fields = append(fields, packageplan.FieldLineGroupID)
+	}
+	if m.backup_line_group != nil {
+		fields = append(fields, packageplan.FieldBackupLineGroupID)
+	}
+	if m.root_domain != nil {
+		fields = append(fields, packageplan.FieldRootDomainID)
+	}
+	if m.traffic_quota_bytes != nil {
+		fields = append(fields, packageplan.FieldTrafficQuotaBytes)
+	}
+	if m.bandwidth_limit_bps != nil {
+		fields = append(fields, packageplan.FieldBandwidthLimitBps)
+	}
+	if m.connection_limit != nil {
+		fields = append(fields, packageplan.FieldConnectionLimit)
+	}
+	if m.domain_limit != nil {
+		fields = append(fields, packageplan.FieldDomainLimit)
+	}
+	if m.root_domain_limit != nil {
+		fields = append(fields, packageplan.FieldRootDomainLimit)
+	}
+	if m.nonstd_port_limit != nil {
+		fields = append(fields, packageplan.FieldNonstdPortLimit)
+	}
+	if m.stream_port_limit != nil {
+		fields = append(fields, packageplan.FieldStreamPortLimit)
+	}
+	if m.cert_limit != nil {
+		fields = append(fields, packageplan.FieldCertLimit)
+	}
+	if m.custom_cc_allowed != nil {
+		fields = append(fields, packageplan.FieldCustomCcAllowed)
+	}
+	if m.websocket != nil {
+		fields = append(fields, packageplan.FieldWebsocket)
+	}
+	if m.http3 != nil {
+		fields = append(fields, packageplan.FieldHttp3)
+	}
+	if m.waf != nil {
+		fields = append(fields, packageplan.FieldWaf)
+	}
+	if m.l2 != nil {
+		fields = append(fields, packageplan.FieldL2)
+	}
+	if m.price_month != nil {
+		fields = append(fields, packageplan.FieldPriceMonth)
+	}
+	if m.price_quarter != nil {
+		fields = append(fields, packageplan.FieldPriceQuarter)
+	}
+	if m.price_year != nil {
+		fields = append(fields, packageplan.FieldPriceYear)
+	}
+	if m.revision != nil {
+		fields = append(fields, packageplan.FieldRevision)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PackagePlanMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case packageplan.FieldCreatedAt:
+		return m.CreatedAt()
+	case packageplan.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case packageplan.FieldName:
+		return m.Name()
+	case packageplan.FieldDescription:
+		return m.Description()
+	case packageplan.FieldGroupID:
+		return m.GroupID()
+	case packageplan.FieldAreaID:
+		return m.AreaID()
+	case packageplan.FieldSaleScope:
+		return m.SaleScope()
+	case packageplan.FieldEnabled:
+		return m.Enabled()
+	case packageplan.FieldSort:
+		return m.Sort()
+	case packageplan.FieldLineGroupID:
+		return m.LineGroupID()
+	case packageplan.FieldBackupLineGroupID:
+		return m.BackupLineGroupID()
+	case packageplan.FieldRootDomainID:
+		return m.RootDomainID()
+	case packageplan.FieldTrafficQuotaBytes:
+		return m.TrafficQuotaBytes()
+	case packageplan.FieldBandwidthLimitBps:
+		return m.BandwidthLimitBps()
+	case packageplan.FieldConnectionLimit:
+		return m.ConnectionLimit()
+	case packageplan.FieldDomainLimit:
+		return m.DomainLimit()
+	case packageplan.FieldRootDomainLimit:
+		return m.RootDomainLimit()
+	case packageplan.FieldNonstdPortLimit:
+		return m.NonstdPortLimit()
+	case packageplan.FieldStreamPortLimit:
+		return m.StreamPortLimit()
+	case packageplan.FieldCertLimit:
+		return m.CertLimit()
+	case packageplan.FieldCustomCcAllowed:
+		return m.CustomCcAllowed()
+	case packageplan.FieldWebsocket:
+		return m.Websocket()
+	case packageplan.FieldHttp3:
+		return m.Http3()
+	case packageplan.FieldWaf:
+		return m.Waf()
+	case packageplan.FieldL2:
+		return m.L2()
+	case packageplan.FieldPriceMonth:
+		return m.PriceMonth()
+	case packageplan.FieldPriceQuarter:
+		return m.PriceQuarter()
+	case packageplan.FieldPriceYear:
+		return m.PriceYear()
+	case packageplan.FieldRevision:
+		return m.Revision()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PackagePlanMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case packageplan.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case packageplan.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case packageplan.FieldName:
+		return m.OldName(ctx)
+	case packageplan.FieldDescription:
+		return m.OldDescription(ctx)
+	case packageplan.FieldGroupID:
+		return m.OldGroupID(ctx)
+	case packageplan.FieldAreaID:
+		return m.OldAreaID(ctx)
+	case packageplan.FieldSaleScope:
+		return m.OldSaleScope(ctx)
+	case packageplan.FieldEnabled:
+		return m.OldEnabled(ctx)
+	case packageplan.FieldSort:
+		return m.OldSort(ctx)
+	case packageplan.FieldLineGroupID:
+		return m.OldLineGroupID(ctx)
+	case packageplan.FieldBackupLineGroupID:
+		return m.OldBackupLineGroupID(ctx)
+	case packageplan.FieldRootDomainID:
+		return m.OldRootDomainID(ctx)
+	case packageplan.FieldTrafficQuotaBytes:
+		return m.OldTrafficQuotaBytes(ctx)
+	case packageplan.FieldBandwidthLimitBps:
+		return m.OldBandwidthLimitBps(ctx)
+	case packageplan.FieldConnectionLimit:
+		return m.OldConnectionLimit(ctx)
+	case packageplan.FieldDomainLimit:
+		return m.OldDomainLimit(ctx)
+	case packageplan.FieldRootDomainLimit:
+		return m.OldRootDomainLimit(ctx)
+	case packageplan.FieldNonstdPortLimit:
+		return m.OldNonstdPortLimit(ctx)
+	case packageplan.FieldStreamPortLimit:
+		return m.OldStreamPortLimit(ctx)
+	case packageplan.FieldCertLimit:
+		return m.OldCertLimit(ctx)
+	case packageplan.FieldCustomCcAllowed:
+		return m.OldCustomCcAllowed(ctx)
+	case packageplan.FieldWebsocket:
+		return m.OldWebsocket(ctx)
+	case packageplan.FieldHttp3:
+		return m.OldHttp3(ctx)
+	case packageplan.FieldWaf:
+		return m.OldWaf(ctx)
+	case packageplan.FieldL2:
+		return m.OldL2(ctx)
+	case packageplan.FieldPriceMonth:
+		return m.OldPriceMonth(ctx)
+	case packageplan.FieldPriceQuarter:
+		return m.OldPriceQuarter(ctx)
+	case packageplan.FieldPriceYear:
+		return m.OldPriceYear(ctx)
+	case packageplan.FieldRevision:
+		return m.OldRevision(ctx)
+	}
+	return nil, fmt.Errorf("unknown PackagePlan field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PackagePlanMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case packageplan.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case packageplan.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case packageplan.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case packageplan.FieldDescription:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDescription(v)
+		return nil
+	case packageplan.FieldGroupID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGroupID(v)
+		return nil
+	case packageplan.FieldAreaID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAreaID(v)
+		return nil
+	case packageplan.FieldSaleScope:
+		v, ok := value.(packageplan.SaleScope)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSaleScope(v)
+		return nil
+	case packageplan.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	case packageplan.FieldSort:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSort(v)
+		return nil
+	case packageplan.FieldLineGroupID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLineGroupID(v)
+		return nil
+	case packageplan.FieldBackupLineGroupID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBackupLineGroupID(v)
+		return nil
+	case packageplan.FieldRootDomainID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRootDomainID(v)
+		return nil
+	case packageplan.FieldTrafficQuotaBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTrafficQuotaBytes(v)
+		return nil
+	case packageplan.FieldBandwidthLimitBps:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBandwidthLimitBps(v)
+		return nil
+	case packageplan.FieldConnectionLimit:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConnectionLimit(v)
+		return nil
+	case packageplan.FieldDomainLimit:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDomainLimit(v)
+		return nil
+	case packageplan.FieldRootDomainLimit:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRootDomainLimit(v)
+		return nil
+	case packageplan.FieldNonstdPortLimit:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNonstdPortLimit(v)
+		return nil
+	case packageplan.FieldStreamPortLimit:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStreamPortLimit(v)
+		return nil
+	case packageplan.FieldCertLimit:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCertLimit(v)
+		return nil
+	case packageplan.FieldCustomCcAllowed:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCustomCcAllowed(v)
+		return nil
+	case packageplan.FieldWebsocket:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWebsocket(v)
+		return nil
+	case packageplan.FieldHttp3:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHttp3(v)
+		return nil
+	case packageplan.FieldWaf:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWaf(v)
+		return nil
+	case packageplan.FieldL2:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetL2(v)
+		return nil
+	case packageplan.FieldPriceMonth:
+		v, ok := value.(money.Amount)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPriceMonth(v)
+		return nil
+	case packageplan.FieldPriceQuarter:
+		v, ok := value.(money.Amount)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPriceQuarter(v)
+		return nil
+	case packageplan.FieldPriceYear:
+		v, ok := value.(money.Amount)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPriceYear(v)
+		return nil
+	case packageplan.FieldRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PackagePlan field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PackagePlanMutation) AddedFields() []string {
+	var fields []string
+	if m.addsort != nil {
+		fields = append(fields, packageplan.FieldSort)
+	}
+	if m.addtraffic_quota_bytes != nil {
+		fields = append(fields, packageplan.FieldTrafficQuotaBytes)
+	}
+	if m.addbandwidth_limit_bps != nil {
+		fields = append(fields, packageplan.FieldBandwidthLimitBps)
+	}
+	if m.addconnection_limit != nil {
+		fields = append(fields, packageplan.FieldConnectionLimit)
+	}
+	if m.adddomain_limit != nil {
+		fields = append(fields, packageplan.FieldDomainLimit)
+	}
+	if m.addroot_domain_limit != nil {
+		fields = append(fields, packageplan.FieldRootDomainLimit)
+	}
+	if m.addnonstd_port_limit != nil {
+		fields = append(fields, packageplan.FieldNonstdPortLimit)
+	}
+	if m.addstream_port_limit != nil {
+		fields = append(fields, packageplan.FieldStreamPortLimit)
+	}
+	if m.addcert_limit != nil {
+		fields = append(fields, packageplan.FieldCertLimit)
+	}
+	if m.addrevision != nil {
+		fields = append(fields, packageplan.FieldRevision)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PackagePlanMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case packageplan.FieldSort:
+		return m.AddedSort()
+	case packageplan.FieldTrafficQuotaBytes:
+		return m.AddedTrafficQuotaBytes()
+	case packageplan.FieldBandwidthLimitBps:
+		return m.AddedBandwidthLimitBps()
+	case packageplan.FieldConnectionLimit:
+		return m.AddedConnectionLimit()
+	case packageplan.FieldDomainLimit:
+		return m.AddedDomainLimit()
+	case packageplan.FieldRootDomainLimit:
+		return m.AddedRootDomainLimit()
+	case packageplan.FieldNonstdPortLimit:
+		return m.AddedNonstdPortLimit()
+	case packageplan.FieldStreamPortLimit:
+		return m.AddedStreamPortLimit()
+	case packageplan.FieldCertLimit:
+		return m.AddedCertLimit()
+	case packageplan.FieldRevision:
+		return m.AddedRevision()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PackagePlanMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case packageplan.FieldSort:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSort(v)
+		return nil
+	case packageplan.FieldTrafficQuotaBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTrafficQuotaBytes(v)
+		return nil
+	case packageplan.FieldBandwidthLimitBps:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddBandwidthLimitBps(v)
+		return nil
+	case packageplan.FieldConnectionLimit:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddConnectionLimit(v)
+		return nil
+	case packageplan.FieldDomainLimit:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDomainLimit(v)
+		return nil
+	case packageplan.FieldRootDomainLimit:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRootDomainLimit(v)
+		return nil
+	case packageplan.FieldNonstdPortLimit:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddNonstdPortLimit(v)
+		return nil
+	case packageplan.FieldStreamPortLimit:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddStreamPortLimit(v)
+		return nil
+	case packageplan.FieldCertLimit:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCertLimit(v)
+		return nil
+	case packageplan.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PackagePlan numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PackagePlanMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(packageplan.FieldBackupLineGroupID) {
+		fields = append(fields, packageplan.FieldBackupLineGroupID)
+	}
+	if m.FieldCleared(packageplan.FieldPriceMonth) {
+		fields = append(fields, packageplan.FieldPriceMonth)
+	}
+	if m.FieldCleared(packageplan.FieldPriceQuarter) {
+		fields = append(fields, packageplan.FieldPriceQuarter)
+	}
+	if m.FieldCleared(packageplan.FieldPriceYear) {
+		fields = append(fields, packageplan.FieldPriceYear)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PackagePlanMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PackagePlanMutation) ClearField(name string) error {
+	switch name {
+	case packageplan.FieldBackupLineGroupID:
+		m.ClearBackupLineGroupID()
+		return nil
+	case packageplan.FieldPriceMonth:
+		m.ClearPriceMonth()
+		return nil
+	case packageplan.FieldPriceQuarter:
+		m.ClearPriceQuarter()
+		return nil
+	case packageplan.FieldPriceYear:
+		m.ClearPriceYear()
+		return nil
+	}
+	return fmt.Errorf("unknown PackagePlan nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PackagePlanMutation) ResetField(name string) error {
+	switch name {
+	case packageplan.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case packageplan.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case packageplan.FieldName:
+		m.ResetName()
+		return nil
+	case packageplan.FieldDescription:
+		m.ResetDescription()
+		return nil
+	case packageplan.FieldGroupID:
+		m.ResetGroupID()
+		return nil
+	case packageplan.FieldAreaID:
+		m.ResetAreaID()
+		return nil
+	case packageplan.FieldSaleScope:
+		m.ResetSaleScope()
+		return nil
+	case packageplan.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	case packageplan.FieldSort:
+		m.ResetSort()
+		return nil
+	case packageplan.FieldLineGroupID:
+		m.ResetLineGroupID()
+		return nil
+	case packageplan.FieldBackupLineGroupID:
+		m.ResetBackupLineGroupID()
+		return nil
+	case packageplan.FieldRootDomainID:
+		m.ResetRootDomainID()
+		return nil
+	case packageplan.FieldTrafficQuotaBytes:
+		m.ResetTrafficQuotaBytes()
+		return nil
+	case packageplan.FieldBandwidthLimitBps:
+		m.ResetBandwidthLimitBps()
+		return nil
+	case packageplan.FieldConnectionLimit:
+		m.ResetConnectionLimit()
+		return nil
+	case packageplan.FieldDomainLimit:
+		m.ResetDomainLimit()
+		return nil
+	case packageplan.FieldRootDomainLimit:
+		m.ResetRootDomainLimit()
+		return nil
+	case packageplan.FieldNonstdPortLimit:
+		m.ResetNonstdPortLimit()
+		return nil
+	case packageplan.FieldStreamPortLimit:
+		m.ResetStreamPortLimit()
+		return nil
+	case packageplan.FieldCertLimit:
+		m.ResetCertLimit()
+		return nil
+	case packageplan.FieldCustomCcAllowed:
+		m.ResetCustomCcAllowed()
+		return nil
+	case packageplan.FieldWebsocket:
+		m.ResetWebsocket()
+		return nil
+	case packageplan.FieldHttp3:
+		m.ResetHttp3()
+		return nil
+	case packageplan.FieldWaf:
+		m.ResetWaf()
+		return nil
+	case packageplan.FieldL2:
+		m.ResetL2()
+		return nil
+	case packageplan.FieldPriceMonth:
+		m.ResetPriceMonth()
+		return nil
+	case packageplan.FieldPriceQuarter:
+		m.ResetPriceQuarter()
+		return nil
+	case packageplan.FieldPriceYear:
+		m.ResetPriceYear()
+		return nil
+	case packageplan.FieldRevision:
+		m.ResetRevision()
+		return nil
+	}
+	return fmt.Errorf("unknown PackagePlan field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PackagePlanMutation) AddedEdges() []string {
+	edges := make([]string, 0, 6)
+	if m.group != nil {
+		edges = append(edges, packageplan.EdgeGroup)
+	}
+	if m.area != nil {
+		edges = append(edges, packageplan.EdgeArea)
+	}
+	if m.line_group != nil {
+		edges = append(edges, packageplan.EdgeLineGroup)
+	}
+	if m.backup_line_group != nil {
+		edges = append(edges, packageplan.EdgeBackupLineGroup)
+	}
+	if m.root_domain != nil {
+		edges = append(edges, packageplan.EdgeRootDomain)
+	}
+	if m.assignments != nil {
+		edges = append(edges, packageplan.EdgeAssignments)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PackagePlanMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case packageplan.EdgeGroup:
+		if id := m.group; id != nil {
+			return []ent.Value{*id}
+		}
+	case packageplan.EdgeArea:
+		if id := m.area; id != nil {
+			return []ent.Value{*id}
+		}
+	case packageplan.EdgeLineGroup:
+		if id := m.line_group; id != nil {
+			return []ent.Value{*id}
+		}
+	case packageplan.EdgeBackupLineGroup:
+		if id := m.backup_line_group; id != nil {
+			return []ent.Value{*id}
+		}
+	case packageplan.EdgeRootDomain:
+		if id := m.root_domain; id != nil {
+			return []ent.Value{*id}
+		}
+	case packageplan.EdgeAssignments:
+		ids := make([]ent.Value, 0, len(m.assignments))
+		for id := range m.assignments {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PackagePlanMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 6)
+	if m.removedassignments != nil {
+		edges = append(edges, packageplan.EdgeAssignments)
+	}
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PackagePlanMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case packageplan.EdgeAssignments:
+		ids := make([]ent.Value, 0, len(m.removedassignments))
+		for id := range m.removedassignments {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PackagePlanMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 6)
+	if m.clearedgroup {
+		edges = append(edges, packageplan.EdgeGroup)
+	}
+	if m.clearedarea {
+		edges = append(edges, packageplan.EdgeArea)
+	}
+	if m.clearedline_group {
+		edges = append(edges, packageplan.EdgeLineGroup)
+	}
+	if m.clearedbackup_line_group {
+		edges = append(edges, packageplan.EdgeBackupLineGroup)
+	}
+	if m.clearedroot_domain {
+		edges = append(edges, packageplan.EdgeRootDomain)
+	}
+	if m.clearedassignments {
+		edges = append(edges, packageplan.EdgeAssignments)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PackagePlanMutation) EdgeCleared(name string) bool {
+	switch name {
+	case packageplan.EdgeGroup:
+		return m.clearedgroup
+	case packageplan.EdgeArea:
+		return m.clearedarea
+	case packageplan.EdgeLineGroup:
+		return m.clearedline_group
+	case packageplan.EdgeBackupLineGroup:
+		return m.clearedbackup_line_group
+	case packageplan.EdgeRootDomain:
+		return m.clearedroot_domain
+	case packageplan.EdgeAssignments:
+		return m.clearedassignments
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PackagePlanMutation) ClearEdge(name string) error {
+	switch name {
+	case packageplan.EdgeGroup:
+		m.ClearGroup()
+		return nil
+	case packageplan.EdgeArea:
+		m.ClearArea()
+		return nil
+	case packageplan.EdgeLineGroup:
+		m.ClearLineGroup()
+		return nil
+	case packageplan.EdgeBackupLineGroup:
+		m.ClearBackupLineGroup()
+		return nil
+	case packageplan.EdgeRootDomain:
+		m.ClearRootDomain()
+		return nil
+	}
+	return fmt.Errorf("unknown PackagePlan unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PackagePlanMutation) ResetEdge(name string) error {
+	switch name {
+	case packageplan.EdgeGroup:
+		m.ResetGroup()
+		return nil
+	case packageplan.EdgeArea:
+		m.ResetArea()
+		return nil
+	case packageplan.EdgeLineGroup:
+		m.ResetLineGroup()
+		return nil
+	case packageplan.EdgeBackupLineGroup:
+		m.ResetBackupLineGroup()
+		return nil
+	case packageplan.EdgeRootDomain:
+		m.ResetRootDomain()
+		return nil
+	case packageplan.EdgeAssignments:
+		m.ResetAssignments()
+		return nil
+	}
+	return fmt.Errorf("unknown PackagePlan edge %s", name)
+}
+
+// PackagePlanAssignmentMutation represents an operation that mutates the PackagePlanAssignment nodes in the graph.
+type PackagePlanAssignmentMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *uint64
+	created_at    *time.Time
+	updated_at    *time.Time
+	user_id       *uint64
+	adduser_id    *int64
+	clearedFields map[string]struct{}
+	plan          *uint64
+	clearedplan   bool
+	done          bool
+	oldValue      func(context.Context) (*PackagePlanAssignment, error)
+	predicates    []predicate.PackagePlanAssignment
+}
+
+var _ ent.Mutation = (*PackagePlanAssignmentMutation)(nil)
+
+// packageplanassignmentOption allows management of the mutation configuration using functional options.
+type packageplanassignmentOption func(*PackagePlanAssignmentMutation)
+
+// newPackagePlanAssignmentMutation creates new mutation for the PackagePlanAssignment entity.
+func newPackagePlanAssignmentMutation(c config, op Op, opts ...packageplanassignmentOption) *PackagePlanAssignmentMutation {
+	m := &PackagePlanAssignmentMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePackagePlanAssignment,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPackagePlanAssignmentID sets the ID field of the mutation.
+func withPackagePlanAssignmentID(id uint64) packageplanassignmentOption {
+	return func(m *PackagePlanAssignmentMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PackagePlanAssignment
+		)
+		m.oldValue = func(ctx context.Context) (*PackagePlanAssignment, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PackagePlanAssignment.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPackagePlanAssignment sets the old PackagePlanAssignment of the mutation.
+func withPackagePlanAssignment(node *PackagePlanAssignment) packageplanassignmentOption {
+	return func(m *PackagePlanAssignmentMutation) {
+		m.oldValue = func(context.Context) (*PackagePlanAssignment, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PackagePlanAssignmentMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PackagePlanAssignmentMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PackagePlanAssignment entities.
+func (m *PackagePlanAssignmentMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PackagePlanAssignmentMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PackagePlanAssignmentMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PackagePlanAssignment.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *PackagePlanAssignmentMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *PackagePlanAssignmentMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the PackagePlanAssignment entity.
+// If the PackagePlanAssignment object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanAssignmentMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *PackagePlanAssignmentMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *PackagePlanAssignmentMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *PackagePlanAssignmentMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the PackagePlanAssignment entity.
+// If the PackagePlanAssignment object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanAssignmentMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *PackagePlanAssignmentMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetPlanID sets the "plan_id" field.
+func (m *PackagePlanAssignmentMutation) SetPlanID(u uint64) {
+	m.plan = &u
+}
+
+// PlanID returns the value of the "plan_id" field in the mutation.
+func (m *PackagePlanAssignmentMutation) PlanID() (r uint64, exists bool) {
+	v := m.plan
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPlanID returns the old "plan_id" field's value of the PackagePlanAssignment entity.
+// If the PackagePlanAssignment object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanAssignmentMutation) OldPlanID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPlanID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPlanID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPlanID: %w", err)
+	}
+	return oldValue.PlanID, nil
+}
+
+// ResetPlanID resets all changes to the "plan_id" field.
+func (m *PackagePlanAssignmentMutation) ResetPlanID() {
+	m.plan = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *PackagePlanAssignmentMutation) SetUserID(u uint64) {
+	m.user_id = &u
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *PackagePlanAssignmentMutation) UserID() (r uint64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the PackagePlanAssignment entity.
+// If the PackagePlanAssignment object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanAssignmentMutation) OldUserID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds u to the "user_id" field.
+func (m *PackagePlanAssignmentMutation) AddUserID(u int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += u
+	} else {
+		m.adduser_id = &u
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *PackagePlanAssignmentMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *PackagePlanAssignmentMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+}
+
+// ClearPlan clears the "plan" edge to the PackagePlan entity.
+func (m *PackagePlanAssignmentMutation) ClearPlan() {
+	m.clearedplan = true
+	m.clearedFields[packageplanassignment.FieldPlanID] = struct{}{}
+}
+
+// PlanCleared reports if the "plan" edge to the PackagePlan entity was cleared.
+func (m *PackagePlanAssignmentMutation) PlanCleared() bool {
+	return m.clearedplan
+}
+
+// PlanIDs returns the "plan" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// PlanID instead. It exists only for internal usage by the builders.
+func (m *PackagePlanAssignmentMutation) PlanIDs() (ids []uint64) {
+	if id := m.plan; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetPlan resets all changes to the "plan" edge.
+func (m *PackagePlanAssignmentMutation) ResetPlan() {
+	m.plan = nil
+	m.clearedplan = false
+}
+
+// Where appends a list predicates to the PackagePlanAssignmentMutation builder.
+func (m *PackagePlanAssignmentMutation) Where(ps ...predicate.PackagePlanAssignment) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PackagePlanAssignmentMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PackagePlanAssignmentMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PackagePlanAssignment, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PackagePlanAssignmentMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PackagePlanAssignmentMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PackagePlanAssignment).
+func (m *PackagePlanAssignmentMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PackagePlanAssignmentMutation) Fields() []string {
+	fields := make([]string, 0, 4)
+	if m.created_at != nil {
+		fields = append(fields, packageplanassignment.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, packageplanassignment.FieldUpdatedAt)
+	}
+	if m.plan != nil {
+		fields = append(fields, packageplanassignment.FieldPlanID)
+	}
+	if m.user_id != nil {
+		fields = append(fields, packageplanassignment.FieldUserID)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PackagePlanAssignmentMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case packageplanassignment.FieldCreatedAt:
+		return m.CreatedAt()
+	case packageplanassignment.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case packageplanassignment.FieldPlanID:
+		return m.PlanID()
+	case packageplanassignment.FieldUserID:
+		return m.UserID()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PackagePlanAssignmentMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case packageplanassignment.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case packageplanassignment.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case packageplanassignment.FieldPlanID:
+		return m.OldPlanID(ctx)
+	case packageplanassignment.FieldUserID:
+		return m.OldUserID(ctx)
+	}
+	return nil, fmt.Errorf("unknown PackagePlanAssignment field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PackagePlanAssignmentMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case packageplanassignment.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case packageplanassignment.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case packageplanassignment.FieldPlanID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPlanID(v)
+		return nil
+	case packageplanassignment.FieldUserID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PackagePlanAssignment field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PackagePlanAssignmentMutation) AddedFields() []string {
+	var fields []string
+	if m.adduser_id != nil {
+		fields = append(fields, packageplanassignment.FieldUserID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PackagePlanAssignmentMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case packageplanassignment.FieldUserID:
+		return m.AddedUserID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PackagePlanAssignmentMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case packageplanassignment.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PackagePlanAssignment numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PackagePlanAssignmentMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PackagePlanAssignmentMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PackagePlanAssignmentMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown PackagePlanAssignment nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PackagePlanAssignmentMutation) ResetField(name string) error {
+	switch name {
+	case packageplanassignment.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case packageplanassignment.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case packageplanassignment.FieldPlanID:
+		m.ResetPlanID()
+		return nil
+	case packageplanassignment.FieldUserID:
+		m.ResetUserID()
+		return nil
+	}
+	return fmt.Errorf("unknown PackagePlanAssignment field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PackagePlanAssignmentMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.plan != nil {
+		edges = append(edges, packageplanassignment.EdgePlan)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PackagePlanAssignmentMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case packageplanassignment.EdgePlan:
+		if id := m.plan; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PackagePlanAssignmentMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PackagePlanAssignmentMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PackagePlanAssignmentMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedplan {
+		edges = append(edges, packageplanassignment.EdgePlan)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PackagePlanAssignmentMutation) EdgeCleared(name string) bool {
+	switch name {
+	case packageplanassignment.EdgePlan:
+		return m.clearedplan
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PackagePlanAssignmentMutation) ClearEdge(name string) error {
+	switch name {
+	case packageplanassignment.EdgePlan:
+		m.ClearPlan()
+		return nil
+	}
+	return fmt.Errorf("unknown PackagePlanAssignment unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PackagePlanAssignmentMutation) ResetEdge(name string) error {
+	switch name {
+	case packageplanassignment.EdgePlan:
+		m.ResetPlan()
+		return nil
+	}
+	return fmt.Errorf("unknown PackagePlanAssignment edge %s", name)
 }
 
 // PermissionMutation represents an operation that mutates the Permission nodes in the graph.

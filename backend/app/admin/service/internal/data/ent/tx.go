@@ -152,6 +152,12 @@ type Tx struct {
 	OrgUnit *OrgUnitClient
 	// Outbox is the client for interacting with the Outbox builders.
 	Outbox *OutboxClient
+	// PackageGroup is the client for interacting with the PackageGroup builders.
+	PackageGroup *PackageGroupClient
+	// PackagePlan is the client for interacting with the PackagePlan builders.
+	PackagePlan *PackagePlanClient
+	// PackagePlanAssignment is the client for interacting with the PackagePlanAssignment builders.
+	PackagePlanAssignment *PackagePlanAssignmentClient
 	// Permission is the client for interacting with the Permission builders.
 	Permission *PermissionClient
 	// PermissionApi is the client for interacting with the PermissionApi builders.
@@ -418,6 +424,9 @@ func (tx *Tx) init() {
 	tx.OperationAuditLog = NewOperationAuditLogClient(tx.config)
 	tx.OrgUnit = NewOrgUnitClient(tx.config)
 	tx.Outbox = NewOutboxClient(tx.config)
+	tx.PackageGroup = NewPackageGroupClient(tx.config)
+	tx.PackagePlan = NewPackagePlanClient(tx.config)
+	tx.PackagePlanAssignment = NewPackagePlanAssignmentClient(tx.config)
 	tx.Permission = NewPermissionClient(tx.config)
 	tx.PermissionApi = NewPermissionApiClient(tx.config)
 	tx.PermissionAuditLog = NewPermissionAuditLogClient(tx.config)

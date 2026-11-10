@@ -62,6 +62,8 @@ func TestM206DirectServiceWrites_R_LIC_05(t *testing.T) {
 		{&ScopedSettingService{}, []string{"Update"}},
 		{&L2ConfigService{}, []string{"Create", "Update", "Delete", "SaveMembers"}},
 		{&L2ConditionService{}, []string{"Create", "Update", "Delete"}},
+		{&PackageGroupService{}, []string{"Create", "Update", "Delete"}},
+		{&PackagePlanService{}, []string{"Create", "Update", "Enable", "Disable", "GrantAssignment", "RevokeAssignment"}},
 		{&RoleService{}, []string{"Create", "Update", "Delete"}},
 		{&PermissionService{}, []string{"Create", "Update", "Delete", "SyncPermissions"}},
 		{&ApiService{}, []string{"Create", "Update", "Delete", "SyncApis"}},

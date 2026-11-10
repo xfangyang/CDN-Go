@@ -95,16 +95,13 @@ export async function fetchSystemOwners(search: string) {
     paging: { page: 1, pageSize: 20 },
   }).toRawParams();
   const conditions = ['username', 'nickname', 'email', 'mobile'].map(
-    (field) => ({ field, op: 'CONTAINS', value: search }),
+    (field) => ({ [`${field}__contains`]: search }),
   );
-  if (/^[1-9]\d*$/.test(search))
-    conditions.push({ field: 'user_id', op: 'EQ', value: search });
-  const request = search
-    ? { ...base, filterExpr: { type: 'OR', conditions } }
-    : base;
-  const result = await cdnApiClient.customerService.List(
-    request as Parameters<typeof cdnApiClient.customerService.List>[0],
-  );
+  if (/^[1-9]\d*$/.test(search)) conditions.push({ user_id: search });
+  const result = await cdnApiClient.customerService.List({
+    ...base,
+    query: search ? JSON.stringify({ $or: conditions }) : undefined,
+  });
   return (result.items || []).map((row) => ({
     value: row.userId || '',
     label: `${row.userId} · ${row.username || row.nickname || row.email || ''}`,

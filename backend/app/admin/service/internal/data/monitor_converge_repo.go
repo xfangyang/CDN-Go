@@ -326,15 +326,11 @@ func (r *MonitorRepo) ExecuteConvergence(ctx context.Context, job *biz.TaskJob) 
 			if e != nil {
 				return e
 			}
-			targets, e := r.Lines.groupTargets(planCtx, tx.Client(), id)
+			states, publishes, e := r.Lines.ReconcileTx(planCtx, tx, g, members, nil)
 			if e != nil {
 				return e
 			}
-			hasDNSTarget = hasDNSTarget || len(targets) > 0
-			states, e := r.Lines.ReconcileTx(planCtx, tx, g, members, targets)
-			if e != nil {
-				return e
-			}
+			hasDNSTarget = hasDNSTarget || publishes
 			for _, state := range states {
 				if state.ReadbackGeneration == state.DesiredGeneration {
 					continue

@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package cdn.admin.service.v1;
+
+import "cdn/service/v1/package_plan.proto";
+import "google/api/annotations.proto";
+import "pagination/v1/pagination.proto";
+
+service PackagePlanService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListPackagePlansResponse) {
+    option (google.api.http) = {
+      get: "/api/admin/v1/package-plans"
+    };
+  }
+  rpc Get(cdn.service.v1.GetPackagePlanRequest) returns (cdn.service.v1.PackagePlan) {
+    option (google.api.http) = {
+      get: "/api/admin/v1/package-plans/{id}"
+    };
+  }
+  rpc Create(cdn.service.v1.CreatePackagePlanRequest) returns (cdn.service.v1.PackagePlan) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/package-plans"
+      body: "*"
+    };
+  }
+  rpc Update(cdn.service.v1.UpdatePackagePlanRequest) returns (cdn.service.v1.PackagePlan) {
+    option (google.api.http) = {
+      put: "/api/admin/v1/package-plans/{id}"
+      body: "*"
+    };
+  }
+  rpc Enable(cdn.service.v1.ChangePackagePlanStatusRequest) returns (cdn.service.v1.PackagePlan) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/package-plans/{id}/enable"
+      body: "*"
+    };
+  }
+  rpc Disable(cdn.service.v1.ChangePackagePlanStatusRequest) returns (cdn.service.v1.PackagePlan) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/package-plans/{id}/disable"
+      body: "*"
+    };
+  }
+  rpc ListAssignments(pagination.PagingRequest) returns (cdn.service.v1.ListPackagePlanAssignmentsResponse) {
+    option (google.api.http) = {
+      get: "/api/admin/v1/package-plan-assignments"
+    };
+  }
+  rpc GrantAssignment(cdn.service.v1.ChangePackagePlanAssignmentRequest) returns (cdn.service.v1.PackagePlan) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/package-plans/{id}/grant-assignment"
+      body: "*"
+    };
+  }
+  rpc RevokeAssignment(cdn.service.v1.ChangePackagePlanAssignmentRequest) returns (cdn.service.v1.PackagePlan) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/package-plans/{id}/revoke-assignment"
+      body: "*"
+    };
+  }
+}

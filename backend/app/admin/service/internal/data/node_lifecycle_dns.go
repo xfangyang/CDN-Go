@@ -322,7 +322,7 @@ func (r *DNSNodeReferences) PrepareDNSTx(ctx context.Context, tx *ent.Tx, op *en
 		if e != nil {
 			return false, e
 		}
-		current, e := r.Lines.ReconcileTx(ctx, tx, g, members, targets)
+		current, _, e := r.Lines.ReconcileTx(ctx, tx, g, members, targets)
 		if e != nil {
 			return false, e
 		}
@@ -479,7 +479,7 @@ func (r *DNSNodeReferences) NodeIPChangedTx(ctx context.Context, tx *ent.Tx, ip 
 		if e != nil {
 			return e
 		}
-		if _, e = r.Lines.ReconcileTx(ctx, tx, g, members, targets); e != nil {
+		if _, _, e = r.Lines.ReconcileTx(ctx, tx, g, members, targets); e != nil {
 			return e
 		}
 	}

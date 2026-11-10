@@ -29,7 +29,10 @@ import (
 // LineReferenceSource is installed by actual package producers, under the inventory fence.
 // Tests may supply explicit roots; production never creates demonstration bindings. / U-058。
 type LineReferenceSource interface {
+	// Roots includes protection and validation references (U-058, U-066).
 	Roots(context.Context, *ent.Client, uint64) ([]uint64, error)
+	// PublishingRoots is the subset that actually requires native records.
+	PublishingRoots(context.Context, *ent.Client, uint64) ([]uint64, error)
 	DeletionUsed(context.Context, *ent.Client, uint64) (bool, error)
 	KnownTables() []string
 }
@@ -45,6 +48,9 @@ func (s unboundLineReferences) Roots(ctx context.Context, c *ent.Client, _ uint6
 func (s unboundLineReferences) DeletionUsed(ctx context.Context, c *ent.Client, id uint64) (bool, error) {
 	_, e := s.Roots(ctx, c, id)
 	return false, e
+}
+func (s unboundLineReferences) PublishingRoots(ctx context.Context, c *ent.Client, id uint64) ([]uint64, error) {
+	return s.Roots(ctx, c, id)
 }
 func (unboundLineReferences) KnownTables() []string { return nil }
 
@@ -530,7 +536,7 @@ func (r *LineGroupRepo) SaveMembers(ctx context.Context, req *pb.SaveLineMembers
 		if e = tx.LineGroup.UpdateOne(group).AddRevision(1).Exec(ctx); e != nil {
 			return e
 		}
-		if _, e = r.ReconcileTx(ctx, tx, group, after, targets); e != nil {
+		if _, _, e = r.ReconcileTx(ctx, tx, group, after, targets); e != nil {
 			return e
 		}
 		ids = unionDNSIDs(nil, ids)
@@ -605,21 +611,57 @@ func (r *LineGroupRepo) Configuration(ctx context.Context, id uint64) (*pb.LineC
 	return r.configuration(appViewer.NewSystemViewerContext(ctx), r.DNS.Nodes.client, id)
 }
 
-// ReconcileTx stores complete native expectations and withdrawals in the same membership transaction.
-func (r *LineGroupRepo) ReconcileTx(ctx context.Context, tx *ent.Tx, g *ent.LineGroup, members []biz.LineMember, targets []biz.LineTarget) ([]*ent.DNSRecordState, error) {
-	desired, e := biz.LineDNSDesired(g.ID, g.ResolveLabel, members, targets)
+func (r *LineGroupRepo) publishingTargets(ctx context.Context, c *ent.Client, id uint64, checked []biz.LineTarget) ([]biz.LineTarget, error) {
+	if r.References == nil {
+		return nil, biz.LineError("REFERENCE_UNAVAILABLE")
+	}
+	roots, e := r.References.PublishingRoots(ctx, c, id)
 	if e != nil {
 		return nil, e
 	}
+	if checked == nil {
+		return r.Targets(ctx, c, roots)
+	}
+	byRoot := make(map[uint64]biz.LineTarget, len(checked))
+	for _, target := range checked {
+		byRoot[target.RootDomainID] = target
+	}
+	publishing := make([]biz.LineTarget, 0, len(roots))
+	for _, root := range unionDNSIDs(nil, roots) {
+		target, ok := byRoot[root]
+		if !ok {
+			return nil, biz.LineError("REFERENCE_UNAVAILABLE")
+		}
+		publishing = append(publishing, target)
+	}
+	return publishing, nil
+}
+
+// ReconcileTx stores expectations and withdrawals for publishable roots. Membership
+// changes pass all validation targets, while monitor recomputations need only publishable roots.
+func (r *LineGroupRepo) ReconcileTx(ctx context.Context, tx *ent.Tx, g *ent.LineGroup, members []biz.LineMember, targets []biz.LineTarget) ([]*ent.DNSRecordState, bool, error) {
+	for _, target := range targets {
+		if e := biz.ValidateLineTarget(members, target); e != nil {
+			return nil, false, e
+		}
+	}
+	publishing, e := r.publishingTargets(ctx, tx.Client(), g.ID, targets)
+	if e != nil {
+		return nil, false, e
+	}
+	desired, e := biz.LineDNSDesired(g.ID, g.ResolveLabel, members, publishing)
+	if e != nil {
+		return nil, false, e
+	}
 	states, e := tx.DNSRecordState.Query().Where(dnsrecordstate.RecordKeyHasPrefix("line:" + strconv.FormatUint(g.ID, 10) + ":")).All(ctx)
 	if e != nil {
-		return nil, e
+		return nil, false, e
 	}
 	for _, s := range states {
 		owner, own := managedLineGroup(s.RecordKey)
 		var record dnsprovider.Record
 		if !own || owner != g.ID || string(s.Kind) != "LINE_A" || json.Unmarshal(s.DesiredJSON, &record) != nil || record.Type != "A" || len(record.Values) != 1 {
-			return nil, biz.DNSError("FOREIGN_RECORD")
+			return nil, false, biz.DNSError("FOREIGN_RECORD")
 		}
 	}
 	want := map[string]bool{}
@@ -628,7 +670,7 @@ func (r *LineGroupRepo) ReconcileTx(ctx context.Context, tx *ent.Tx, g *ent.Line
 		want[d.Key] = true
 		s, e := r.DNS.EnqueueTx(ctx, tx, d)
 		if e != nil {
-			return nil, e
+			return nil, false, e
 		}
 		result = append(result, s)
 	}
@@ -643,18 +685,18 @@ func (r *LineGroupRepo) ReconcileTx(ctx context.Context, tx *ent.Tx, g *ent.Line
 		}
 		var record dnsprovider.Record
 		if e = json.Unmarshal(s.DesiredJSON, &record); e != nil {
-			return nil, e
+			return nil, false, e
 		}
 		d := biz.DNSDesired{Key: s.RecordKey, Kind: "LINE_A", Operation: "DELETE", RootDomainID: s.RootDomainID, Record: record}
 		// Reference IDs in a withdrawal retain the owning node until confirmed deletion.
 		d.NodeIDs, d.NodeIPIDs = s.NodeIds, s.NodeIPIds
 		updated, e := r.DNS.EnqueueTx(ctx, tx, d)
 		if e != nil {
-			return nil, e
+			return nil, false, e
 		}
 		result = append(result, updated)
 	}
-	return result, nil
+	return result, len(publishing) != 0, nil
 }
 
 func (r *LineGroupRepo) Delete(ctx context.Context, id, revision uint64) error {
@@ -693,7 +735,7 @@ func (r *LineGroupRepo) Delete(ctx context.Context, id, revision uint64) error {
 		if e = r.protectChanges(ctx, tx.Client(), members, nil); e != nil {
 			return e
 		}
-		if _, e = r.ReconcileTx(ctx, tx, g, nil, nil); e != nil {
+		if _, _, e = r.ReconcileTx(ctx, tx, g, nil, nil); e != nil {
 			return e
 		}
 		if _, e = tx.LineMember.Delete().Where(linemember.LineGroupIDEQ(id)).Exec(ctx); e != nil {

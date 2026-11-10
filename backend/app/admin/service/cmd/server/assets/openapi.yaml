@@ -6786,6 +6786,471 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/AdminPortalOverview'
+    /api/admin/v1/package-groups:
+        get:
+            tags:
+                - PackageGroupService
+            operationId: PackageGroupService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListPackageGroupsResponse'
+        post:
+            tags:
+                - PackageGroupService
+            operationId: PackageGroupService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreatePackageGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PackageGroup'
+    /api/admin/v1/package-groups/{id}:
+        get:
+            tags:
+                - PackageGroupService
+            operationId: PackageGroupService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PackageGroup'
+        put:
+            tags:
+                - PackageGroupService
+            operationId: PackageGroupService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdatePackageGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PackageGroup'
+        delete:
+            tags:
+                - PackageGroupService
+            operationId: PackageGroupService_Delete
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: revision
+                  in: query
+                  schema:
+                    type: string
+                - name: confirmed
+                  in: query
+                  schema:
+                    type: boolean
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/admin/v1/package-plan-assignments:
+        get:
+            tags:
+                - PackagePlanService
+            operationId: PackagePlanService_ListAssignments
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListPackagePlanAssignmentsResponse'
+    /api/admin/v1/package-plans:
+        get:
+            tags:
+                - PackagePlanService
+            operationId: PackagePlanService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListPackagePlansResponse'
+        post:
+            tags:
+                - PackagePlanService
+            operationId: PackagePlanService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreatePackagePlanRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PackagePlan'
+    /api/admin/v1/package-plans/{id}:
+        get:
+            tags:
+                - PackagePlanService
+            operationId: PackagePlanService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PackagePlan'
+        put:
+            tags:
+                - PackagePlanService
+            operationId: PackagePlanService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdatePackagePlanRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PackagePlan'
+    /api/admin/v1/package-plans/{id}/disable:
+        post:
+            tags:
+                - PackagePlanService
+            operationId: PackagePlanService_Disable
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ChangePackagePlanStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PackagePlan'
+    /api/admin/v1/package-plans/{id}/enable:
+        post:
+            tags:
+                - PackagePlanService
+            operationId: PackagePlanService_Enable
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ChangePackagePlanStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PackagePlan'
+    /api/admin/v1/package-plans/{id}/grant-assignment:
+        post:
+            tags:
+                - PackagePlanService
+            operationId: PackagePlanService_GrantAssignment
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ChangePackagePlanAssignmentRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PackagePlan'
+    /api/admin/v1/package-plans/{id}/revoke-assignment:
+        post:
+            tags:
+                - PackagePlanService
+            operationId: PackagePlanService_RevokeAssignment
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ChangePackagePlanAssignmentRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PackagePlan'
     /api/admin/v1/perm-codes:
         get:
             tags:
@@ -10010,6 +10475,101 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/UserPortalOverview'
+    /api/user/v1/package-catalog:
+        get:
+            tags:
+                - PackageCatalogService
+            operationId: PackageCatalogService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListPackageOffersResponse'
+    /api/user/v1/package-catalog/{id}:
+        get:
+            tags:
+                - PackageCatalogService
+            operationId: PackageCatalogService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PackageOffer'
     /api/user/v1/portal/navigation:
         get:
             tags:
@@ -10695,6 +11255,22 @@ components:
                     type: string
                     format: date-time
             description: State and retry fields are read from the transactional outbox, never a second state machine.
+        ChangePackagePlanAssignmentRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                revision:
+                    type: string
+        ChangePackagePlanStatusRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: string
         ChangePasswordRequest:
             type: object
             properties:
@@ -11007,6 +11583,16 @@ components:
                 data:
                     $ref: '#/components/schemas/OrgUnit'
             description: 创建组织单元 - 请求
+        CreatePackageGroupRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/PackageGroup'
+        CreatePackagePlanRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/PackagePlan'
         CreatePermissionGroupRequest:
             type: object
             properties:
@@ -13107,6 +13693,42 @@ components:
                 total:
                     type: string
             description: 获取组织单元列表 - 答复
+        ListPackageGroupsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/PackageGroup'
+                total:
+                    type: string
+        ListPackageOffersResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/PackageOffer'
+                total:
+                    type: string
+        ListPackagePlanAssignmentsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/PackagePlanAssignment'
+                total:
+                    type: string
+        ListPackagePlansResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/PackagePlan'
+                total:
+                    type: string
         ListPermissionAuditLogResponse:
             type: object
             properties:
@@ -15059,6 +15681,167 @@ components:
                     description: 删除时间
                     format: date-time
             description: 组织单元
+        PackageGroup:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                sort:
+                    type: integer
+                    format: uint32
+                visible:
+                    type: boolean
+                revision:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        PackageOffer:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                description:
+                    type: string
+                groupId:
+                    type: string
+                groupName:
+                    type: string
+                trafficQuotaBytes:
+                    type: string
+                bandwidthLimitBps:
+                    type: string
+                connectionLimit:
+                    type: integer
+                    format: uint32
+                domainLimit:
+                    type: integer
+                    format: uint32
+                rootDomainLimit:
+                    type: integer
+                    format: uint32
+                nonstdPortLimit:
+                    type: integer
+                    format: uint32
+                streamPortLimit:
+                    type: integer
+                    format: uint32
+                certLimit:
+                    type: integer
+                    format: uint32
+                customCcAllowed:
+                    type: boolean
+                websocket:
+                    type: boolean
+                http3:
+                    type: boolean
+                waf:
+                    type: boolean
+                l2:
+                    type: boolean
+                priceMonth:
+                    type: string
+                priceQuarter:
+                    type: string
+                priceYear:
+                    type: string
+            description: PackageOffer exposes catalog fields only / 用户目录只暴露商品字段。
+        PackagePlan:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                description:
+                    type: string
+                groupId:
+                    type: string
+                areaId:
+                    type: string
+                saleScope:
+                    enum:
+                        - PACKAGE_SALE_SCOPE_UNSPECIFIED
+                        - PACKAGE_SALE_SCOPE_PUBLIC
+                        - PACKAGE_SALE_SCOPE_ASSIGNED
+                    type: string
+                    format: enum
+                enabled:
+                    type: boolean
+                sort:
+                    type: integer
+                    format: uint32
+                lineGroupId:
+                    type: string
+                backupLineGroupId:
+                    type: string
+                rootDomainId:
+                    type: string
+                trafficQuotaBytes:
+                    type: string
+                bandwidthLimitBps:
+                    type: string
+                connectionLimit:
+                    type: integer
+                    format: uint32
+                domainLimit:
+                    type: integer
+                    format: uint32
+                rootDomainLimit:
+                    type: integer
+                    format: uint32
+                nonstdPortLimit:
+                    type: integer
+                    format: uint32
+                streamPortLimit:
+                    type: integer
+                    format: uint32
+                certLimit:
+                    type: integer
+                    format: uint32
+                customCcAllowed:
+                    type: boolean
+                websocket:
+                    type: boolean
+                http3:
+                    type: boolean
+                waf:
+                    type: boolean
+                l2:
+                    type: boolean
+                priceMonth:
+                    type: string
+                priceQuarter:
+                    type: string
+                priceYear:
+                    type: string
+                revision:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        PackagePlanAssignment:
+            type: object
+            properties:
+                id:
+                    type: string
+                planId:
+                    type: string
+                userId:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
         Permission:
             type: object
             properties:
@@ -16822,6 +17605,30 @@ components:
                     type: boolean
                     description: 如果设置为true的时候，资源不存在则会新增(插入)，并且在这种情况下`updateMask`字段将会被忽略。
             description: 更新组织单元 - 请求
+        UpdatePackageGroupRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/PackageGroup'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
+        UpdatePackagePlanRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/PackagePlan'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
         UpdatePermissionGroupRequest:
             type: object
             properties:
@@ -17482,6 +18289,9 @@ tags:
       description: 操作审计日志管理服务
     - name: OrgUnitService
       description: 组织单元服务
+    - name: PackageCatalogService
+    - name: PackageGroupService
+    - name: PackagePlanService
     - name: PermissionAuditLogService
       description: 权限变更审计日志服务
     - name: PermissionGroupService

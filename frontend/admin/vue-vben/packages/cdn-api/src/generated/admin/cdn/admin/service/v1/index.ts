@@ -4329,6 +4329,528 @@ export type cdnservicev1_PortalTaskCounts = {
   running: string | undefined;
 };
 
+export interface PackageGroupService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListPackageGroupsResponse>;
+  Get(
+    request: cdnservicev1_GetPackageGroupRequest,
+  ): Promise<cdnservicev1_PackageGroup>;
+  Create(
+    request: cdnservicev1_CreatePackageGroupRequest,
+  ): Promise<cdnservicev1_PackageGroup>;
+  Update(
+    request: cdnservicev1_UpdatePackageGroupRequest,
+  ): Promise<cdnservicev1_PackageGroup>;
+  Delete(
+    request: cdnservicev1_DeletePackageGroupRequest,
+  ): Promise<wellKnownEmpty>;
+}
+
+export function createPackageGroupServiceClient(
+  transport: ClientTransport,
+): PackageGroupService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/package-groups`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'PackageGroupService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListPackageGroupsResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/package-groups/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'PackageGroupService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_PackageGroup>;
+    },
+    Create(request) {
+      const path = `/api/admin/v1/package-groups`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'PackageGroupService',
+        method: 'Create',
+      }) as Promise<cdnservicev1_PackageGroup>;
+    },
+    Update(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/package-groups/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'PackageGroupService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_PackageGroup>;
+    },
+    Delete(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/package-groups/${request.id}`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.revision) {
+        queryParams.push(
+          `revision=${encodeURIComponent(request.revision.toString())}`,
+        );
+      }
+      if (request.confirmed) {
+        queryParams.push(
+          `confirmed=${encodeURIComponent(request.confirmed.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'DELETE', body, {
+        service: 'PackageGroupService',
+        method: 'Delete',
+      }) as Promise<wellKnownEmpty>;
+    },
+  };
+}
+export type cdnservicev1_ListPackageGroupsResponse = {
+  items: cdnservicev1_PackageGroup[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_PackageGroup = {
+  createdAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  name?: string;
+  revision: string | undefined;
+  sort?: number;
+  updatedAt: undefined | wellKnownTimestamp;
+  visible?: boolean;
+};
+
+export type cdnservicev1_GetPackageGroupRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_CreatePackageGroupRequest = {
+  data: cdnservicev1_PackageGroup | undefined;
+};
+
+export type cdnservicev1_UpdatePackageGroupRequest = {
+  data: cdnservicev1_PackageGroup | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+export type cdnservicev1_DeletePackageGroupRequest = {
+  confirmed: boolean | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+};
+
+export interface PackagePlanService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListPackagePlansResponse>;
+  Get(
+    request: cdnservicev1_GetPackagePlanRequest,
+  ): Promise<cdnservicev1_PackagePlan>;
+  Create(
+    request: cdnservicev1_CreatePackagePlanRequest,
+  ): Promise<cdnservicev1_PackagePlan>;
+  Update(
+    request: cdnservicev1_UpdatePackagePlanRequest,
+  ): Promise<cdnservicev1_PackagePlan>;
+  Enable(
+    request: cdnservicev1_ChangePackagePlanStatusRequest,
+  ): Promise<cdnservicev1_PackagePlan>;
+  Disable(
+    request: cdnservicev1_ChangePackagePlanStatusRequest,
+  ): Promise<cdnservicev1_PackagePlan>;
+  ListAssignments(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListPackagePlanAssignmentsResponse>;
+  GrantAssignment(
+    request: cdnservicev1_ChangePackagePlanAssignmentRequest,
+  ): Promise<cdnservicev1_PackagePlan>;
+  RevokeAssignment(
+    request: cdnservicev1_ChangePackagePlanAssignmentRequest,
+  ): Promise<cdnservicev1_PackagePlan>;
+}
+
+export function createPackagePlanServiceClient(
+  transport: ClientTransport,
+): PackagePlanService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/package-plans`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'PackagePlanService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListPackagePlansResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/package-plans/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'PackagePlanService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_PackagePlan>;
+    },
+    Create(request) {
+      const path = `/api/admin/v1/package-plans`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'PackagePlanService',
+        method: 'Create',
+      }) as Promise<cdnservicev1_PackagePlan>;
+    },
+    Update(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/package-plans/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'PackagePlanService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_PackagePlan>;
+    },
+    Enable(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/package-plans/${request.id}/enable`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'PackagePlanService',
+        method: 'Enable',
+      }) as Promise<cdnservicev1_PackagePlan>;
+    },
+    Disable(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/package-plans/${request.id}/disable`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'PackagePlanService',
+        method: 'Disable',
+      }) as Promise<cdnservicev1_PackagePlan>;
+    },
+    ListAssignments(request) {
+      const path = `/api/admin/v1/package-plan-assignments`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'PackagePlanService',
+        method: 'ListAssignments',
+      }) as Promise<cdnservicev1_ListPackagePlanAssignmentsResponse>;
+    },
+    GrantAssignment(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/package-plans/${request.id}/grant-assignment`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'PackagePlanService',
+        method: 'GrantAssignment',
+      }) as Promise<cdnservicev1_PackagePlan>;
+    },
+    RevokeAssignment(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/package-plans/${request.id}/revoke-assignment`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'PackagePlanService',
+        method: 'RevokeAssignment',
+      }) as Promise<cdnservicev1_PackagePlan>;
+    },
+  };
+}
+export type cdnservicev1_ListPackagePlansResponse = {
+  items: cdnservicev1_PackagePlan[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_PackagePlan = {
+  areaId?: string;
+  backupLineGroupId?: string;
+  bandwidthLimitBps?: string;
+  certLimit?: number;
+  connectionLimit?: number;
+  createdAt: undefined | wellKnownTimestamp;
+  customCcAllowed?: boolean;
+  description?: string;
+  domainLimit?: number;
+  enabled?: boolean;
+  groupId?: string;
+  http3?: boolean;
+  id: string | undefined;
+  l2?: boolean;
+  lineGroupId?: string;
+  name?: string;
+  nonstdPortLimit?: number;
+  priceMonth?: string;
+  priceQuarter?: string;
+  priceYear?: string;
+  revision: string | undefined;
+  rootDomainId?: string;
+  rootDomainLimit?: number;
+  saleScope?: cdnservicev1_PackageSaleScope;
+  sort?: number;
+  streamPortLimit?: number;
+  trafficQuotaBytes?: string;
+  updatedAt: undefined | wellKnownTimestamp;
+  waf?: boolean;
+  websocket?: boolean;
+};
+
+export type cdnservicev1_PackageSaleScope =
+  | 'PACKAGE_SALE_SCOPE_ASSIGNED'
+  | 'PACKAGE_SALE_SCOPE_PUBLIC'
+  | 'PACKAGE_SALE_SCOPE_UNSPECIFIED';
+export type cdnservicev1_GetPackagePlanRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_CreatePackagePlanRequest = {
+  data: cdnservicev1_PackagePlan | undefined;
+};
+
+export type cdnservicev1_UpdatePackagePlanRequest = {
+  data: cdnservicev1_PackagePlan | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+export type cdnservicev1_ChangePackagePlanStatusRequest = {
+  id: string | undefined;
+  revision: string | undefined;
+};
+
+export type cdnservicev1_ListPackagePlanAssignmentsResponse = {
+  items: cdnservicev1_PackagePlanAssignment[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_PackagePlanAssignment = {
+  createdAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  planId: string | undefined;
+  userId: string | undefined;
+};
+
+export type cdnservicev1_ChangePackagePlanAssignmentRequest = {
+  id: string | undefined;
+  revision: string | undefined;
+  userId: string | undefined;
+};
+
 export interface RootDomainService {
   List(
     request: pagination_PagingRequest,
@@ -5067,6 +5589,8 @@ export class ApiClient {
   private _nodeService?: NodeService;
   private _nodeUpgradeService?: NodeUpgradeService;
   private _notificationTaskService?: NotificationTaskService;
+  private _packageGroupService?: PackageGroupService;
+  private _packagePlanService?: PackagePlanService;
   private _rootDomainService?: RootDomainService;
   private _scopedSettingService?: ScopedSettingService;
   private _settingService?: SettingService;
@@ -5183,6 +5707,14 @@ export class ApiClient {
 
   get notificationTaskService(): NotificationTaskService {
     return this._notificationTaskService ??= createNotificationTaskServiceClient(this._transport);
+  }
+
+  get packageGroupService(): PackageGroupService {
+    return this._packageGroupService ??= createPackageGroupServiceClient(this._transport);
+  }
+
+  get packagePlanService(): PackagePlanService {
+    return this._packagePlanService ??= createPackagePlanServiceClient(this._transport);
   }
 
   get rootDomainService(): RootDomainService {

@@ -1,0 +1,136 @@
+syntax = "proto3";
+
+package cdn.service.v1;
+
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+
+service PackagePlanService {
+  rpc List(pagination.PagingRequest) returns (ListPackagePlansResponse) {}
+  rpc Get(GetPackagePlanRequest) returns (PackagePlan) {}
+  rpc Create(CreatePackagePlanRequest) returns (PackagePlan) {}
+  rpc Update(UpdatePackagePlanRequest) returns (PackagePlan) {}
+  rpc Enable(ChangePackagePlanStatusRequest) returns (PackagePlan) {}
+  rpc Disable(ChangePackagePlanStatusRequest) returns (PackagePlan) {}
+  rpc ListAssignments(pagination.PagingRequest) returns (ListPackagePlanAssignmentsResponse) {}
+  rpc GrantAssignment(ChangePackagePlanAssignmentRequest) returns (PackagePlan) {}
+  rpc RevokeAssignment(ChangePackagePlanAssignmentRequest) returns (PackagePlan) {}
+}
+
+service PackageCatalogService {
+  rpc List(pagination.PagingRequest) returns (ListPackageOffersResponse) {}
+  rpc Get(GetPackagePlanRequest) returns (PackageOffer) {}
+}
+
+enum PackageSaleScope {
+  PACKAGE_SALE_SCOPE_UNSPECIFIED = 0;
+  PACKAGE_SALE_SCOPE_PUBLIC = 1;
+  PACKAGE_SALE_SCOPE_ASSIGNED = 2;
+}
+
+message PackagePlan {
+  uint64 id = 1;
+  optional string name = 2;
+  optional string description = 3;
+  optional uint64 group_id = 4;
+  optional uint64 area_id = 5;
+  optional PackageSaleScope sale_scope = 6;
+  optional bool enabled = 7;
+  optional uint32 sort = 8;
+  optional uint64 line_group_id = 9;
+  optional uint64 backup_line_group_id = 10;
+  optional uint64 root_domain_id = 11;
+  optional int64 traffic_quota_bytes = 12;
+  optional int64 bandwidth_limit_bps = 13;
+  optional uint32 connection_limit = 14;
+  optional uint32 domain_limit = 15;
+  optional uint32 root_domain_limit = 16;
+  optional uint32 nonstd_port_limit = 17;
+  optional uint32 stream_port_limit = 18;
+  optional uint32 cert_limit = 19;
+  optional bool custom_cc_allowed = 20;
+  optional bool websocket = 21;
+  optional bool http3 = 22;
+  optional bool waf = 23;
+  optional bool l2 = 24;
+  optional string price_month = 25;
+  optional string price_quarter = 26;
+  optional string price_year = 27;
+  uint64 revision = 28;
+  google.protobuf.Timestamp created_at = 200;
+  google.protobuf.Timestamp updated_at = 201;
+}
+
+message PackagePlanAssignment {
+  uint64 id = 1;
+  uint64 plan_id = 2;
+  uint64 user_id = 3;
+  google.protobuf.Timestamp created_at = 200;
+}
+
+// PackageOffer exposes catalog fields only / 用户目录只暴露商品字段。
+message PackageOffer {
+  uint64 id = 1;
+  string name = 2;
+  string description = 3;
+  uint64 group_id = 4;
+  string group_name = 5;
+  int64 traffic_quota_bytes = 6;
+  int64 bandwidth_limit_bps = 7;
+  uint32 connection_limit = 8;
+  uint32 domain_limit = 9;
+  uint32 root_domain_limit = 10;
+  uint32 nonstd_port_limit = 11;
+  uint32 stream_port_limit = 12;
+  uint32 cert_limit = 13;
+  bool custom_cc_allowed = 14;
+  bool websocket = 15;
+  bool http3 = 16;
+  bool waf = 17;
+  bool l2 = 18;
+  optional string price_month = 19;
+  optional string price_quarter = 20;
+  optional string price_year = 21;
+}
+
+message ListPackagePlansResponse {
+  repeated PackagePlan items = 1;
+  uint64 total = 2;
+}
+
+message ListPackagePlanAssignmentsResponse {
+  repeated PackagePlanAssignment items = 1;
+  uint64 total = 2;
+}
+
+message ListPackageOffersResponse {
+  repeated PackageOffer items = 1;
+  uint64 total = 2;
+}
+
+message GetPackagePlanRequest {
+  uint64 id = 1;
+}
+
+message CreatePackagePlanRequest {
+  PackagePlan data = 1;
+}
+
+message UpdatePackagePlanRequest {
+  uint64 id = 1;
+  PackagePlan data = 2;
+  google.protobuf.FieldMask update_mask = 3;
+  uint64 revision = 4;
+}
+
+message ChangePackagePlanStatusRequest {
+  uint64 id = 1;
+  uint64 revision = 2;
+}
+
+message ChangePackagePlanAssignmentRequest {
+  uint64 id = 1;
+  uint64 user_id = 2;
+  uint64 revision = 3;
+}

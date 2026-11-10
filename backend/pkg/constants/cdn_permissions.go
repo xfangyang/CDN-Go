@@ -25,7 +25,7 @@ func MasterPermissionClasses() map[string]PermissionClass {
 		},
 		PermissionBusinessRead: {
 			"cdn:dns:view", "cdn:monitor:view",
-			"cdn:line:view", "cdn:l2:view",
+			"cdn:line:view", "cdn:l2:view", "cdn:package:view",
 			"cdn:area:view", "cdn:node:view", "cdn:config:view",
 			"cdn:task:view",
 			"cdn:announcement:view", "cdn:message:view", "cdn:notification:view",
@@ -35,7 +35,7 @@ func MasterPermissionClasses() map[string]PermissionClass {
 		},
 		PermissionBusinessWrite: {
 			"cdn:dns:manage", "cdn:monitor:manage",
-			"cdn:line:manage", "cdn:l2:manage",
+			"cdn:line:manage", "cdn:l2:manage", "cdn:package:manage",
 			"cdn:area:manage", "cdn:node:manage", "cdn:node:install", "cdn:config:manage",
 			"cdn:task:cancel",
 			"cdn:announcement:manage",
@@ -60,7 +60,7 @@ func MasterPermissionClasses() map[string]PermissionClass {
 			// These old points also bind global sessions; do not grant them as self-service. / 不能借本人会话入口授予全局控制。
 			"online-session:view", "online-session:create",
 		},
-		PermissionCustomer: {"cdn:portal:view", "cdn:my-log:view", "cdn:account:view", "cdn:account:security", "cdn:my-announcement:view", "cdn:my-message:view", "cdn:my-message:read", "cdn:my-subscription:view", "cdn:my-subscription:manage"},
+		PermissionCustomer: {"cdn:portal:view", "cdn:my-log:view", "cdn:account:view", "cdn:account:security", "cdn:my-announcement:view", "cdn:my-message:view", "cdn:my-message:read", "cdn:my-subscription:view", "cdn:my-subscription:manage", "cdn:my-package-catalog:view"},
 	}
 	result := make(map[string]PermissionClass)
 	for class, codes := range groups {

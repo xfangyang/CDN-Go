@@ -1124,6 +1124,134 @@ export type cdnservicev1_UpdateNotificationSubscriptionRequest = {
   updateMask: undefined | wellKnownFieldMask;
 };
 
+export interface PackageCatalogService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListPackageOffersResponse>;
+  Get(
+    request: cdnservicev1_GetPackagePlanRequest,
+  ): Promise<cdnservicev1_PackageOffer>;
+}
+
+export function createPackageCatalogServiceClient(
+  transport: ClientTransport,
+): PackageCatalogService {
+  return {
+    List(request) {
+      const path = `/api/user/v1/package-catalog`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'PackageCatalogService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListPackageOffersResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/package-catalog/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'PackageCatalogService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_PackageOffer>;
+    },
+  };
+}
+export type cdnservicev1_ListPackageOffersResponse = {
+  items: cdnservicev1_PackageOffer[] | undefined;
+  total: string | undefined;
+};
+
+// PackageOffer exposes catalog fields only / 用户目录只暴露商品字段。
+export type cdnservicev1_PackageOffer = {
+  bandwidthLimitBps: string | undefined;
+  certLimit: number | undefined;
+  connectionLimit: number | undefined;
+  customCcAllowed: boolean | undefined;
+  description: string | undefined;
+  domainLimit: number | undefined;
+  groupId: string | undefined;
+  groupName: string | undefined;
+  http3: boolean | undefined;
+  id: string | undefined;
+  l2: boolean | undefined;
+  name: string | undefined;
+  nonstdPortLimit: number | undefined;
+  priceMonth?: string;
+  priceQuarter?: string;
+  priceYear?: string;
+  rootDomainLimit: number | undefined;
+  streamPortLimit: number | undefined;
+  trafficQuotaBytes: string | undefined;
+  waf: boolean | undefined;
+  websocket: boolean | undefined;
+};
+
+export type cdnservicev1_GetPackagePlanRequest = {
+  id: string | undefined;
+};
+
 export interface UserPortalService {
   GetOverview(
     request: wellKnownEmpty,
@@ -1322,6 +1450,7 @@ export class ApiClient {
   private _customerMessageService?: CustomerMessageService;
   private _licenseModeService?: LicenseModeService;
   private _notificationSubscriptionService?: NotificationSubscriptionService;
+  private _packageCatalogService?: PackageCatalogService;
   private _registrationService?: RegistrationService;
   private readonly _transport: ClientTransport;
   private _userAccountService?: UserAccountService;
@@ -1350,6 +1479,10 @@ export class ApiClient {
 
   get notificationSubscriptionService(): NotificationSubscriptionService {
     return this._notificationSubscriptionService ??= createNotificationSubscriptionServiceClient(this._transport);
+  }
+
+  get packageCatalogService(): PackageCatalogService {
+    return this._packageCatalogService ??= createPackageCatalogServiceClient(this._transport);
   }
 
   get registrationService(): RegistrationService {

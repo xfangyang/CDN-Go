@@ -68,6 +68,9 @@ func (s m405UIReferences) Roots(_ context.Context, _ *ent.Client, id uint64) ([]
 func (s m405UIReferences) DeletionUsed(_ context.Context, _ *ent.Client, id uint64) (bool, error) {
 	return id == s.groupID, nil
 }
+func (r m405UIReferences) PublishingRoots(ctx context.Context, c *ent.Client, lineID uint64) ([]uint64, error) {
+	return r.Roots(ctx, c, lineID)
+}
 func (m405UIReferences) KnownTables() []string { return nil }
 
 // Fresh M405 inventory only. Actual DNS effects go through the native Cloudflare adapter at the owned loopback fixture.

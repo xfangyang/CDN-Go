@@ -19,6 +19,7 @@ const OperationSSEPreflight = "/admin.service.v1.InternalMessageService/Subscrib
 func NewRouteRegistry(ssePath string) (*routepolicy.Registry, error) {
 	routes := append(adminRoutePolicies(), webRoutePolicies()...)
 	routes = append(routes, accountRoutePolicies()...)
+	routes = append(routes, packageCatalogRoutePolicies()...)
 	routes = append(routes, systemRoutePolicies()...)
 	if ssePath != "" {
 		routes = append(routes, routepolicy.Route{

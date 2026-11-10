@@ -80,6 +80,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/operationauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/orgunit"
 	"cdn-go/app/admin/service/internal/data/ent/outbox"
+	"cdn-go/app/admin/service/internal/data/ent/packagegroup"
+	"cdn-go/app/admin/service/internal/data/ent/packageplan"
+	"cdn-go/app/admin/service/internal/data/ent/packageplanassignment"
 	"cdn-go/app/admin/service/internal/data/ent/permission"
 	"cdn-go/app/admin/service/internal/data/ent/permissionapi"
 	"cdn-go/app/admin/service/internal/data/ent/permissionauditlog"
@@ -265,6 +268,12 @@ type Client struct {
 	OrgUnit *OrgUnitClient
 	// Outbox is the client for interacting with the Outbox builders.
 	Outbox *OutboxClient
+	// PackageGroup is the client for interacting with the PackageGroup builders.
+	PackageGroup *PackageGroupClient
+	// PackagePlan is the client for interacting with the PackagePlan builders.
+	PackagePlan *PackagePlanClient
+	// PackagePlanAssignment is the client for interacting with the PackagePlanAssignment builders.
+	PackagePlanAssignment *PackagePlanAssignmentClient
 	// Permission is the client for interacting with the Permission builders.
 	Permission *PermissionClient
 	// PermissionApi is the client for interacting with the PermissionApi builders.
@@ -411,6 +420,9 @@ func (c *Client) init() {
 	c.OperationAuditLog = NewOperationAuditLogClient(c.config)
 	c.OrgUnit = NewOrgUnitClient(c.config)
 	c.Outbox = NewOutboxClient(c.config)
+	c.PackageGroup = NewPackageGroupClient(c.config)
+	c.PackagePlan = NewPackagePlanClient(c.config)
+	c.PackagePlanAssignment = NewPackagePlanAssignmentClient(c.config)
 	c.Permission = NewPermissionClient(c.config)
 	c.PermissionApi = NewPermissionApiClient(c.config)
 	c.PermissionAuditLog = NewPermissionAuditLogClient(c.config)
@@ -605,6 +617,9 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		OperationAuditLog:        NewOperationAuditLogClient(cfg),
 		OrgUnit:                  NewOrgUnitClient(cfg),
 		Outbox:                   NewOutboxClient(cfg),
+		PackageGroup:             NewPackageGroupClient(cfg),
+		PackagePlan:              NewPackagePlanClient(cfg),
+		PackagePlanAssignment:    NewPackagePlanAssignmentClient(cfg),
 		Permission:               NewPermissionClient(cfg),
 		PermissionApi:            NewPermissionApiClient(cfg),
 		PermissionAuditLog:       NewPermissionAuditLogClient(cfg),
@@ -726,6 +741,9 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		OperationAuditLog:        NewOperationAuditLogClient(cfg),
 		OrgUnit:                  NewOrgUnitClient(cfg),
 		Outbox:                   NewOutboxClient(cfg),
+		PackageGroup:             NewPackageGroupClient(cfg),
+		PackagePlan:              NewPackagePlanClient(cfg),
+		PackagePlanAssignment:    NewPackagePlanAssignmentClient(cfg),
 		Permission:               NewPermissionClient(cfg),
 		PermissionApi:            NewPermissionApiClient(cfg),
 		PermissionAuditLog:       NewPermissionAuditLogClient(cfg),
@@ -803,14 +821,15 @@ func (c *Client) Use(hooks ...Hook) {
 		c.MonitorTarget, c.Node, c.NodeAgent, c.NodeConfigVersion, c.NodeESKey,
 		c.NodeIP, c.NodeLifecycleOperation, c.NodeTask, c.NotificationChannel,
 		c.NotificationDelivery, c.NotificationRule, c.NotificationSubscription,
-		c.NotificationTask, c.OperationAuditLog, c.OrgUnit, c.Outbox, c.Permission,
-		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
-		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
-		c.Position, c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata,
-		c.RoleOrgUnit, c.RolePermission, c.RootDomain, c.ScopedSetting,
-		c.SecretRotation, c.SysConfig, c.SystemTask, c.TelemetryDocument, c.Tenant,
-		c.UpgradeBatch, c.UpgradeTarget, c.User, c.UserCredential, c.UserGroup,
-		c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
+		c.NotificationTask, c.OperationAuditLog, c.OrgUnit, c.Outbox, c.PackageGroup,
+		c.PackagePlan, c.PackagePlanAssignment, c.Permission, c.PermissionApi,
+		c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy,
+		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position,
+		c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
+		c.RolePermission, c.RootDomain, c.ScopedSetting, c.SecretRotation, c.SysConfig,
+		c.SystemTask, c.TelemetryDocument, c.Tenant, c.UpgradeBatch, c.UpgradeTarget,
+		c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit,
+		c.UserPosition, c.UserRole,
 	} {
 		n.Use(hooks...)
 	}
@@ -835,14 +854,15 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.MonitorTarget, c.Node, c.NodeAgent, c.NodeConfigVersion, c.NodeESKey,
 		c.NodeIP, c.NodeLifecycleOperation, c.NodeTask, c.NotificationChannel,
 		c.NotificationDelivery, c.NotificationRule, c.NotificationSubscription,
-		c.NotificationTask, c.OperationAuditLog, c.OrgUnit, c.Outbox, c.Permission,
-		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
-		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
-		c.Position, c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata,
-		c.RoleOrgUnit, c.RolePermission, c.RootDomain, c.ScopedSetting,
-		c.SecretRotation, c.SysConfig, c.SystemTask, c.TelemetryDocument, c.Tenant,
-		c.UpgradeBatch, c.UpgradeTarget, c.User, c.UserCredential, c.UserGroup,
-		c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
+		c.NotificationTask, c.OperationAuditLog, c.OrgUnit, c.Outbox, c.PackageGroup,
+		c.PackagePlan, c.PackagePlanAssignment, c.Permission, c.PermissionApi,
+		c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy,
+		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position,
+		c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
+		c.RolePermission, c.RootDomain, c.ScopedSetting, c.SecretRotation, c.SysConfig,
+		c.SystemTask, c.TelemetryDocument, c.Tenant, c.UpgradeBatch, c.UpgradeTarget,
+		c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit,
+		c.UserPosition, c.UserRole,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -989,6 +1009,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.OrgUnit.mutate(ctx, m)
 	case *OutboxMutation:
 		return c.Outbox.mutate(ctx, m)
+	case *PackageGroupMutation:
+		return c.PackageGroup.mutate(ctx, m)
+	case *PackagePlanMutation:
+		return c.PackagePlan.mutate(ctx, m)
+	case *PackagePlanAssignmentMutation:
+		return c.PackagePlanAssignment.mutate(ctx, m)
 	case *PermissionMutation:
 		return c.Permission.mutate(ctx, m)
 	case *PermissionApiMutation:
@@ -10527,6 +10553,517 @@ func (c *OutboxClient) mutate(ctx context.Context, m *OutboxMutation) (Value, er
 	}
 }
 
+// PackageGroupClient is a client for the PackageGroup schema.
+type PackageGroupClient struct {
+	config
+}
+
+// NewPackageGroupClient returns a client for the PackageGroup from the given config.
+func NewPackageGroupClient(c config) *PackageGroupClient {
+	return &PackageGroupClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `packagegroup.Hooks(f(g(h())))`.
+func (c *PackageGroupClient) Use(hooks ...Hook) {
+	c.hooks.PackageGroup = append(c.hooks.PackageGroup, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `packagegroup.Intercept(f(g(h())))`.
+func (c *PackageGroupClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PackageGroup = append(c.inters.PackageGroup, interceptors...)
+}
+
+// Create returns a builder for creating a PackageGroup entity.
+func (c *PackageGroupClient) Create() *PackageGroupCreate {
+	mutation := newPackageGroupMutation(c.config, OpCreate)
+	return &PackageGroupCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PackageGroup entities.
+func (c *PackageGroupClient) CreateBulk(builders ...*PackageGroupCreate) *PackageGroupCreateBulk {
+	return &PackageGroupCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PackageGroupClient) MapCreateBulk(slice any, setFunc func(*PackageGroupCreate, int)) *PackageGroupCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PackageGroupCreateBulk{err: fmt.Errorf("calling to PackageGroupClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PackageGroupCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PackageGroupCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PackageGroup.
+func (c *PackageGroupClient) Update() *PackageGroupUpdate {
+	mutation := newPackageGroupMutation(c.config, OpUpdate)
+	return &PackageGroupUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PackageGroupClient) UpdateOne(_m *PackageGroup) *PackageGroupUpdateOne {
+	mutation := newPackageGroupMutation(c.config, OpUpdateOne, withPackageGroup(_m))
+	return &PackageGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PackageGroupClient) UpdateOneID(id uint64) *PackageGroupUpdateOne {
+	mutation := newPackageGroupMutation(c.config, OpUpdateOne, withPackageGroupID(id))
+	return &PackageGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PackageGroup.
+func (c *PackageGroupClient) Delete() *PackageGroupDelete {
+	mutation := newPackageGroupMutation(c.config, OpDelete)
+	return &PackageGroupDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PackageGroupClient) DeleteOne(_m *PackageGroup) *PackageGroupDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PackageGroupClient) DeleteOneID(id uint64) *PackageGroupDeleteOne {
+	builder := c.Delete().Where(packagegroup.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PackageGroupDeleteOne{builder}
+}
+
+// Query returns a query builder for PackageGroup.
+func (c *PackageGroupClient) Query() *PackageGroupQuery {
+	return &PackageGroupQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePackageGroup},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PackageGroup entity by its id.
+func (c *PackageGroupClient) Get(ctx context.Context, id uint64) (*PackageGroup, error) {
+	return c.Query().Where(packagegroup.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PackageGroupClient) GetX(ctx context.Context, id uint64) *PackageGroup {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PackageGroupClient) Hooks() []Hook {
+	return c.hooks.PackageGroup
+}
+
+// Interceptors returns the client interceptors.
+func (c *PackageGroupClient) Interceptors() []Interceptor {
+	return c.inters.PackageGroup
+}
+
+func (c *PackageGroupClient) mutate(ctx context.Context, m *PackageGroupMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PackageGroupCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PackageGroupUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PackageGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PackageGroupDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PackageGroup mutation op: %q", m.Op())
+	}
+}
+
+// PackagePlanClient is a client for the PackagePlan schema.
+type PackagePlanClient struct {
+	config
+}
+
+// NewPackagePlanClient returns a client for the PackagePlan from the given config.
+func NewPackagePlanClient(c config) *PackagePlanClient {
+	return &PackagePlanClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `packageplan.Hooks(f(g(h())))`.
+func (c *PackagePlanClient) Use(hooks ...Hook) {
+	c.hooks.PackagePlan = append(c.hooks.PackagePlan, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `packageplan.Intercept(f(g(h())))`.
+func (c *PackagePlanClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PackagePlan = append(c.inters.PackagePlan, interceptors...)
+}
+
+// Create returns a builder for creating a PackagePlan entity.
+func (c *PackagePlanClient) Create() *PackagePlanCreate {
+	mutation := newPackagePlanMutation(c.config, OpCreate)
+	return &PackagePlanCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PackagePlan entities.
+func (c *PackagePlanClient) CreateBulk(builders ...*PackagePlanCreate) *PackagePlanCreateBulk {
+	return &PackagePlanCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PackagePlanClient) MapCreateBulk(slice any, setFunc func(*PackagePlanCreate, int)) *PackagePlanCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PackagePlanCreateBulk{err: fmt.Errorf("calling to PackagePlanClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PackagePlanCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PackagePlanCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PackagePlan.
+func (c *PackagePlanClient) Update() *PackagePlanUpdate {
+	mutation := newPackagePlanMutation(c.config, OpUpdate)
+	return &PackagePlanUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PackagePlanClient) UpdateOne(_m *PackagePlan) *PackagePlanUpdateOne {
+	mutation := newPackagePlanMutation(c.config, OpUpdateOne, withPackagePlan(_m))
+	return &PackagePlanUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PackagePlanClient) UpdateOneID(id uint64) *PackagePlanUpdateOne {
+	mutation := newPackagePlanMutation(c.config, OpUpdateOne, withPackagePlanID(id))
+	return &PackagePlanUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PackagePlan.
+func (c *PackagePlanClient) Delete() *PackagePlanDelete {
+	mutation := newPackagePlanMutation(c.config, OpDelete)
+	return &PackagePlanDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PackagePlanClient) DeleteOne(_m *PackagePlan) *PackagePlanDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PackagePlanClient) DeleteOneID(id uint64) *PackagePlanDeleteOne {
+	builder := c.Delete().Where(packageplan.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PackagePlanDeleteOne{builder}
+}
+
+// Query returns a query builder for PackagePlan.
+func (c *PackagePlanClient) Query() *PackagePlanQuery {
+	return &PackagePlanQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePackagePlan},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PackagePlan entity by its id.
+func (c *PackagePlanClient) Get(ctx context.Context, id uint64) (*PackagePlan, error) {
+	return c.Query().Where(packageplan.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PackagePlanClient) GetX(ctx context.Context, id uint64) *PackagePlan {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryGroup queries the group edge of a PackagePlan.
+func (c *PackagePlanClient) QueryGroup(_m *PackagePlan) *PackageGroupQuery {
+	query := (&PackageGroupClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(packageplan.Table, packageplan.FieldID, id),
+			sqlgraph.To(packagegroup.Table, packagegroup.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, packageplan.GroupTable, packageplan.GroupColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryArea queries the area edge of a PackagePlan.
+func (c *PackagePlanClient) QueryArea(_m *PackagePlan) *AreaQuery {
+	query := (&AreaClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(packageplan.Table, packageplan.FieldID, id),
+			sqlgraph.To(area.Table, area.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, packageplan.AreaTable, packageplan.AreaColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryLineGroup queries the line_group edge of a PackagePlan.
+func (c *PackagePlanClient) QueryLineGroup(_m *PackagePlan) *LineGroupQuery {
+	query := (&LineGroupClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(packageplan.Table, packageplan.FieldID, id),
+			sqlgraph.To(linegroup.Table, linegroup.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, packageplan.LineGroupTable, packageplan.LineGroupColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryBackupLineGroup queries the backup_line_group edge of a PackagePlan.
+func (c *PackagePlanClient) QueryBackupLineGroup(_m *PackagePlan) *LineGroupQuery {
+	query := (&LineGroupClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(packageplan.Table, packageplan.FieldID, id),
+			sqlgraph.To(linegroup.Table, linegroup.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, packageplan.BackupLineGroupTable, packageplan.BackupLineGroupColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryRootDomain queries the root_domain edge of a PackagePlan.
+func (c *PackagePlanClient) QueryRootDomain(_m *PackagePlan) *RootDomainQuery {
+	query := (&RootDomainClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(packageplan.Table, packageplan.FieldID, id),
+			sqlgraph.To(rootdomain.Table, rootdomain.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, packageplan.RootDomainTable, packageplan.RootDomainColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAssignments queries the assignments edge of a PackagePlan.
+func (c *PackagePlanClient) QueryAssignments(_m *PackagePlan) *PackagePlanAssignmentQuery {
+	query := (&PackagePlanAssignmentClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(packageplan.Table, packageplan.FieldID, id),
+			sqlgraph.To(packageplanassignment.Table, packageplanassignment.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, packageplan.AssignmentsTable, packageplan.AssignmentsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *PackagePlanClient) Hooks() []Hook {
+	return c.hooks.PackagePlan
+}
+
+// Interceptors returns the client interceptors.
+func (c *PackagePlanClient) Interceptors() []Interceptor {
+	return c.inters.PackagePlan
+}
+
+func (c *PackagePlanClient) mutate(ctx context.Context, m *PackagePlanMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PackagePlanCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PackagePlanUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PackagePlanUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PackagePlanDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PackagePlan mutation op: %q", m.Op())
+	}
+}
+
+// PackagePlanAssignmentClient is a client for the PackagePlanAssignment schema.
+type PackagePlanAssignmentClient struct {
+	config
+}
+
+// NewPackagePlanAssignmentClient returns a client for the PackagePlanAssignment from the given config.
+func NewPackagePlanAssignmentClient(c config) *PackagePlanAssignmentClient {
+	return &PackagePlanAssignmentClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `packageplanassignment.Hooks(f(g(h())))`.
+func (c *PackagePlanAssignmentClient) Use(hooks ...Hook) {
+	c.hooks.PackagePlanAssignment = append(c.hooks.PackagePlanAssignment, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `packageplanassignment.Intercept(f(g(h())))`.
+func (c *PackagePlanAssignmentClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PackagePlanAssignment = append(c.inters.PackagePlanAssignment, interceptors...)
+}
+
+// Create returns a builder for creating a PackagePlanAssignment entity.
+func (c *PackagePlanAssignmentClient) Create() *PackagePlanAssignmentCreate {
+	mutation := newPackagePlanAssignmentMutation(c.config, OpCreate)
+	return &PackagePlanAssignmentCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PackagePlanAssignment entities.
+func (c *PackagePlanAssignmentClient) CreateBulk(builders ...*PackagePlanAssignmentCreate) *PackagePlanAssignmentCreateBulk {
+	return &PackagePlanAssignmentCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PackagePlanAssignmentClient) MapCreateBulk(slice any, setFunc func(*PackagePlanAssignmentCreate, int)) *PackagePlanAssignmentCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PackagePlanAssignmentCreateBulk{err: fmt.Errorf("calling to PackagePlanAssignmentClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PackagePlanAssignmentCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PackagePlanAssignmentCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PackagePlanAssignment.
+func (c *PackagePlanAssignmentClient) Update() *PackagePlanAssignmentUpdate {
+	mutation := newPackagePlanAssignmentMutation(c.config, OpUpdate)
+	return &PackagePlanAssignmentUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PackagePlanAssignmentClient) UpdateOne(_m *PackagePlanAssignment) *PackagePlanAssignmentUpdateOne {
+	mutation := newPackagePlanAssignmentMutation(c.config, OpUpdateOne, withPackagePlanAssignment(_m))
+	return &PackagePlanAssignmentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PackagePlanAssignmentClient) UpdateOneID(id uint64) *PackagePlanAssignmentUpdateOne {
+	mutation := newPackagePlanAssignmentMutation(c.config, OpUpdateOne, withPackagePlanAssignmentID(id))
+	return &PackagePlanAssignmentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PackagePlanAssignment.
+func (c *PackagePlanAssignmentClient) Delete() *PackagePlanAssignmentDelete {
+	mutation := newPackagePlanAssignmentMutation(c.config, OpDelete)
+	return &PackagePlanAssignmentDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PackagePlanAssignmentClient) DeleteOne(_m *PackagePlanAssignment) *PackagePlanAssignmentDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PackagePlanAssignmentClient) DeleteOneID(id uint64) *PackagePlanAssignmentDeleteOne {
+	builder := c.Delete().Where(packageplanassignment.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PackagePlanAssignmentDeleteOne{builder}
+}
+
+// Query returns a query builder for PackagePlanAssignment.
+func (c *PackagePlanAssignmentClient) Query() *PackagePlanAssignmentQuery {
+	return &PackagePlanAssignmentQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePackagePlanAssignment},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PackagePlanAssignment entity by its id.
+func (c *PackagePlanAssignmentClient) Get(ctx context.Context, id uint64) (*PackagePlanAssignment, error) {
+	return c.Query().Where(packageplanassignment.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PackagePlanAssignmentClient) GetX(ctx context.Context, id uint64) *PackagePlanAssignment {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryPlan queries the plan edge of a PackagePlanAssignment.
+func (c *PackagePlanAssignmentClient) QueryPlan(_m *PackagePlanAssignment) *PackagePlanQuery {
+	query := (&PackagePlanClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(packageplanassignment.Table, packageplanassignment.FieldID, id),
+			sqlgraph.To(packageplan.Table, packageplan.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, packageplanassignment.PlanTable, packageplanassignment.PlanColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *PackagePlanAssignmentClient) Hooks() []Hook {
+	return c.hooks.PackagePlanAssignment
+}
+
+// Interceptors returns the client interceptors.
+func (c *PackagePlanAssignmentClient) Interceptors() []Interceptor {
+	return c.inters.PackagePlanAssignment
+}
+
+func (c *PackagePlanAssignmentClient) mutate(ctx context.Context, m *PackagePlanAssignmentMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PackagePlanAssignmentCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PackagePlanAssignmentUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PackagePlanAssignmentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PackagePlanAssignmentDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PackagePlanAssignment mutation op: %q", m.Op())
+	}
+}
+
 // PermissionClient is a client for the Permission schema.
 type PermissionClient struct {
 	config
@@ -15107,13 +15644,13 @@ type (
 		Node, NodeAgent, NodeConfigVersion, NodeESKey, NodeIP, NodeLifecycleOperation,
 		NodeTask, NotificationChannel, NotificationDelivery, NotificationRule,
 		NotificationSubscription, NotificationTask, OperationAuditLog, OrgUnit, Outbox,
-		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
-		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
-		ResourceLimit, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
-		RolePermission, RootDomain, ScopedSetting, SecretRotation, SysConfig,
-		SystemTask, TelemetryDocument, Tenant, UpgradeBatch, UpgradeTarget, User,
-		UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPosition,
-		UserRole []ent.Hook
+		PackageGroup, PackagePlan, PackagePlanAssignment, Permission, PermissionApi,
+		PermissionAuditLog, PermissionGroup, PermissionMenu, PermissionPolicy, Plan,
+		PlanModule, PlanQuota, PolicyEvaluationLog, Position, ResourceLimit, Role,
+		RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission, RootDomain,
+		ScopedSetting, SecretRotation, SysConfig, SystemTask, TelemetryDocument,
+		Tenant, UpgradeBatch, UpgradeTarget, User, UserCredential, UserGroup,
+		UserMfaFactor, UserOrgUnit, UserPosition, UserRole []ent.Hook
 	}
 	inters struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, CDNMessage,
@@ -15130,13 +15667,13 @@ type (
 		Node, NodeAgent, NodeConfigVersion, NodeESKey, NodeIP, NodeLifecycleOperation,
 		NodeTask, NotificationChannel, NotificationDelivery, NotificationRule,
 		NotificationSubscription, NotificationTask, OperationAuditLog, OrgUnit, Outbox,
-		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
-		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
-		ResourceLimit, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
-		RolePermission, RootDomain, ScopedSetting, SecretRotation, SysConfig,
-		SystemTask, TelemetryDocument, Tenant, UpgradeBatch, UpgradeTarget, User,
-		UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPosition,
-		UserRole []ent.Interceptor
+		PackageGroup, PackagePlan, PackagePlanAssignment, Permission, PermissionApi,
+		PermissionAuditLog, PermissionGroup, PermissionMenu, PermissionPolicy, Plan,
+		PlanModule, PlanQuota, PolicyEvaluationLog, Position, ResourceLimit, Role,
+		RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission, RootDomain,
+		ScopedSetting, SecretRotation, SysConfig, SystemTask, TelemetryDocument,
+		Tenant, UpgradeBatch, UpgradeTarget, User, UserCredential, UserGroup,
+		UserMfaFactor, UserOrgUnit, UserPosition, UserRole []ent.Interceptor
 	}
 )
 

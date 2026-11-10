@@ -3150,6 +3150,154 @@ var (
 			},
 		},
 	}
+	// CdnPackageGroupColumns holds the columns for the "cdn_package_group" table.
+	CdnPackageGroupColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "name", Type: field.TypeString, Size: 128},
+		{Name: "sort", Type: field.TypeUint32, Default: 0},
+		{Name: "visible", Type: field.TypeBool, Default: true},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+	}
+	// CdnPackageGroupTable holds the schema information for the "cdn_package_group" table.
+	CdnPackageGroupTable = &schema.Table{
+		Name:       "cdn_package_group",
+		Columns:    CdnPackageGroupColumns,
+		PrimaryKey: []*schema.Column{CdnPackageGroupColumns[0]},
+	}
+	// CdnPackagePlanColumns holds the columns for the "cdn_package_plan" table.
+	CdnPackagePlanColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "name", Type: field.TypeString, Size: 128},
+		{Name: "description", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "sale_scope", Type: field.TypeEnum, Enums: []string{"PUBLIC", "ASSIGNED"}},
+		{Name: "enabled", Type: field.TypeBool, Default: false},
+		{Name: "sort", Type: field.TypeUint32, Default: 0},
+		{Name: "traffic_quota_bytes", Type: field.TypeInt64, Default: 0},
+		{Name: "bandwidth_limit_bps", Type: field.TypeInt64, Default: 0},
+		{Name: "connection_limit", Type: field.TypeUint32, Default: 0},
+		{Name: "domain_limit", Type: field.TypeUint32, Default: 0},
+		{Name: "root_domain_limit", Type: field.TypeUint32, Default: 0},
+		{Name: "nonstd_port_limit", Type: field.TypeUint32, Default: 0},
+		{Name: "stream_port_limit", Type: field.TypeUint32, Default: 0},
+		{Name: "cert_limit", Type: field.TypeUint32, Default: 0},
+		{Name: "custom_cc_allowed", Type: field.TypeBool, Default: false},
+		{Name: "websocket", Type: field.TypeBool, Default: false},
+		{Name: "http3", Type: field.TypeBool, Default: false},
+		{Name: "waf", Type: field.TypeBool, Default: false},
+		{Name: "l2", Type: field.TypeBool, Default: false},
+		{Name: "price_month", Type: field.TypeOther, Nullable: true, SchemaType: map[string]string{"postgres": "numeric(20,6)", "sqlite3": "text"}},
+		{Name: "price_quarter", Type: field.TypeOther, Nullable: true, SchemaType: map[string]string{"postgres": "numeric(20,6)", "sqlite3": "text"}},
+		{Name: "price_year", Type: field.TypeOther, Nullable: true, SchemaType: map[string]string{"postgres": "numeric(20,6)", "sqlite3": "text"}},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+		{Name: "group_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "area_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "line_group_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "backup_line_group_id", Type: field.TypeUint64, Nullable: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "root_domain_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+	}
+	// CdnPackagePlanTable holds the schema information for the "cdn_package_plan" table.
+	CdnPackagePlanTable = &schema.Table{
+		Name:       "cdn_package_plan",
+		Columns:    CdnPackagePlanColumns,
+		PrimaryKey: []*schema.Column{CdnPackagePlanColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cdn_package_plan_cdn_package_group_group",
+				Columns:    []*schema.Column{CdnPackagePlanColumns[25]},
+				RefColumns: []*schema.Column{CdnPackageGroupColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "cdn_package_plan_cdn_area_area",
+				Columns:    []*schema.Column{CdnPackagePlanColumns[26]},
+				RefColumns: []*schema.Column{CdnAreaColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "cdn_package_plan_cdn_line_group_line_group",
+				Columns:    []*schema.Column{CdnPackagePlanColumns[27]},
+				RefColumns: []*schema.Column{CdnLineGroupColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "cdn_package_plan_cdn_line_group_backup_line_group",
+				Columns:    []*schema.Column{CdnPackagePlanColumns[28]},
+				RefColumns: []*schema.Column{CdnLineGroupColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "cdn_package_plan_cdn_root_domain_root_domain",
+				Columns:    []*schema.Column{CdnPackagePlanColumns[29]},
+				RefColumns: []*schema.Column{CdnRootDomainColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "packageplan_group_id_enabled_sort",
+				Unique:  false,
+				Columns: []*schema.Column{CdnPackagePlanColumns[25], CdnPackagePlanColumns[6], CdnPackagePlanColumns[7]},
+			},
+			{
+				Name:    "packageplan_area_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnPackagePlanColumns[26]},
+			},
+			{
+				Name:    "packageplan_line_group_id_root_domain_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnPackagePlanColumns[27], CdnPackagePlanColumns[29]},
+			},
+			{
+				Name:    "packageplan_backup_line_group_id_root_domain_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnPackagePlanColumns[28], CdnPackagePlanColumns[29]},
+			},
+			{
+				Name:    "packageplan_root_domain_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnPackagePlanColumns[29]},
+			},
+		},
+	}
+	// CdnPackagePlanAssignmentColumns holds the columns for the "cdn_package_plan_assignment" table.
+	CdnPackagePlanAssignmentColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_id", Type: field.TypeUint64},
+		{Name: "plan_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+	}
+	// CdnPackagePlanAssignmentTable holds the schema information for the "cdn_package_plan_assignment" table.
+	CdnPackagePlanAssignmentTable = &schema.Table{
+		Name:       "cdn_package_plan_assignment",
+		Columns:    CdnPackagePlanAssignmentColumns,
+		PrimaryKey: []*schema.Column{CdnPackagePlanAssignmentColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cdn_package_plan_assignment_cdn_package_plan_assignments",
+				Columns:    []*schema.Column{CdnPackagePlanAssignmentColumns[4]},
+				RefColumns: []*schema.Column{CdnPackagePlanColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "packageplanassignment_plan_id_user_id",
+				Unique:  true,
+				Columns: []*schema.Column{CdnPackagePlanAssignmentColumns[4], CdnPackagePlanAssignmentColumns[3]},
+			},
+			{
+				Name:    "packageplanassignment_user_id_plan_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnPackagePlanAssignmentColumns[3], CdnPackagePlanAssignmentColumns[4]},
+			},
+		},
+	}
 	// SysPermissionsColumns holds the columns for the "sys_permissions" table.
 	SysPermissionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
@@ -4933,6 +5081,9 @@ var (
 		SysOperationAuditLogsTable,
 		SysOrgUnitsTable,
 		CdnOutboxTable,
+		CdnPackageGroupTable,
+		CdnPackagePlanTable,
+		CdnPackagePlanAssignmentTable,
 		SysPermissionsTable,
 		SysPermissionApisTable,
 		SysPermissionAuditLogsTable,
@@ -5304,6 +5455,30 @@ func init() {
 	}
 	CdnOutboxTable.Annotation.Checks = map[string]string{
 		"cdn_outbox_attempts_nonnegative": "attempts >= 0",
+	}
+	CdnPackageGroupTable.Annotation = &entsql.Annotation{
+		Table: "cdn_package_group",
+	}
+	CdnPackageGroupTable.Annotation.Checks = map[string]string{
+		"cdn_package_group_revision_positive": "revision > 0",
+	}
+	CdnPackagePlanTable.ForeignKeys[0].RefTable = CdnPackageGroupTable
+	CdnPackagePlanTable.ForeignKeys[1].RefTable = CdnAreaTable
+	CdnPackagePlanTable.ForeignKeys[2].RefTable = CdnLineGroupTable
+	CdnPackagePlanTable.ForeignKeys[3].RefTable = CdnLineGroupTable
+	CdnPackagePlanTable.ForeignKeys[4].RefTable = CdnRootDomainTable
+	CdnPackagePlanTable.Annotation = &entsql.Annotation{
+		Table: "cdn_package_plan",
+	}
+	CdnPackagePlanTable.Annotation.Checks = map[string]string{
+		"cdn_package_plan_prices_nonnegative": "price_month >= 0 AND price_quarter >= 0 AND price_year >= 0",
+		"cdn_package_plan_quotas_nonnegative": "traffic_quota_bytes >= 0 AND bandwidth_limit_bps >= 0 AND connection_limit >= 0 AND domain_limit >= 0 AND root_domain_limit >= 0 AND nonstd_port_limit >= 0 AND stream_port_limit >= 0 AND cert_limit >= 0",
+		"cdn_package_plan_revision_positive":  "revision > 0",
+		"cdn_package_plan_sale_scope":         "sale_scope IN ('PUBLIC', 'ASSIGNED')",
+	}
+	CdnPackagePlanAssignmentTable.ForeignKeys[0].RefTable = CdnPackagePlanTable
+	CdnPackagePlanAssignmentTable.Annotation = &entsql.Annotation{
+		Table: "cdn_package_plan_assignment",
 	}
 	SysPermissionsTable.Annotation = &entsql.Annotation{
 		Table:     "sys_permissions",

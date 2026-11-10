@@ -68,6 +68,9 @@ func (s m405FixtureReferences) DeletionUsed(ctx context.Context, c *ent.Client, 
 	roots, e := s.Roots(ctx, c, id)
 	return len(roots) > 0, e
 }
+func (r m405FixtureReferences) PublishingRoots(ctx context.Context, c *ent.Client, lineID uint64) ([]uint64, error) {
+	return r.Roots(ctx, c, lineID)
+}
 func (m405FixtureReferences) KnownTables() []string { return nil }
 func configureMonitorFixtureReferences(lines *data.LineGroupRepo) {
 	if path := os.Getenv("CDN_M405_REFERENCE_FILE"); path != "" {

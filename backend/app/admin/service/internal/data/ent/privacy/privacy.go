@@ -1767,6 +1767,78 @@ func (f OutboxMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.OutboxMutation", m)
 }
 
+// The PackageGroupQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type PackageGroupQueryRuleFunc func(context.Context, *ent.PackageGroupQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f PackageGroupQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PackageGroupQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.PackageGroupQuery", q)
+}
+
+// The PackageGroupMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type PackageGroupMutationRuleFunc func(context.Context, *ent.PackageGroupMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f PackageGroupMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.PackageGroupMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.PackageGroupMutation", m)
+}
+
+// The PackagePlanQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type PackagePlanQueryRuleFunc func(context.Context, *ent.PackagePlanQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f PackagePlanQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PackagePlanQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.PackagePlanQuery", q)
+}
+
+// The PackagePlanMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type PackagePlanMutationRuleFunc func(context.Context, *ent.PackagePlanMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f PackagePlanMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.PackagePlanMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.PackagePlanMutation", m)
+}
+
+// The PackagePlanAssignmentQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type PackagePlanAssignmentQueryRuleFunc func(context.Context, *ent.PackagePlanAssignmentQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f PackagePlanAssignmentQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PackagePlanAssignmentQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.PackagePlanAssignmentQuery", q)
+}
+
+// The PackagePlanAssignmentMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type PackagePlanAssignmentMutationRuleFunc func(context.Context, *ent.PackagePlanAssignmentMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f PackagePlanAssignmentMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.PackagePlanAssignmentMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.PackagePlanAssignmentMutation", m)
+}
+
 // The PermissionQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type PermissionQueryRuleFunc func(context.Context, *ent.PermissionQuery) error
@@ -2732,6 +2804,12 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.OutboxQuery:
 		return q.Filter(), nil
+	case *ent.PackageGroupQuery:
+		return q.Filter(), nil
+	case *ent.PackagePlanQuery:
+		return q.Filter(), nil
+	case *ent.PackagePlanAssignmentQuery:
+		return q.Filter(), nil
 	case *ent.PermissionQuery:
 		return q.Filter(), nil
 	case *ent.PermissionApiQuery:
@@ -2942,6 +3020,12 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.OrgUnitMutation:
 		return m.Filter(), nil
 	case *ent.OutboxMutation:
+		return m.Filter(), nil
+	case *ent.PackageGroupMutation:
+		return m.Filter(), nil
+	case *ent.PackagePlanMutation:
+		return m.Filter(), nil
+	case *ent.PackagePlanAssignmentMutation:
 		return m.Filter(), nil
 	case *ent.PermissionMutation:
 		return m.Filter(), nil

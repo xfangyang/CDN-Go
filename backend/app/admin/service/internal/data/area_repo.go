@@ -6,6 +6,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent"
 	"cdn-go/app/admin/service/internal/data/ent/installtoken"
 	"cdn-go/app/admin/service/internal/data/ent/node"
+	"cdn-go/app/admin/service/internal/data/ent/packageplan"
 	"cdn-go/app/admin/service/internal/data/ent/predicate"
 	"cdn-go/pkg/listquery"
 	"context"
@@ -138,6 +139,13 @@ func (r *AreaRepo) Delete(ctx context.Context, id uint64) error {
 		}
 		if e := protectL2AreaDeletion(ctx, tx.Client(), id); e != nil {
 			return e
+		}
+		usedByPlan, e := tx.PackagePlan.Query().Where(packageplan.AreaIDEQ(id)).Exist(ctx)
+		if e != nil {
+			return e
+		}
+		if usedByPlan {
+			return biz.NodeError("AREA_IN_USE")
 		}
 		used, e := tx.Node.Query().Where(node.AreaIDEQ(id), node.DeletedAtIsNil()).Exist(ctx)
 		if e != nil {

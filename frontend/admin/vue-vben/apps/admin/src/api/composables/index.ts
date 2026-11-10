@@ -66,6 +66,7 @@ export * from './operation-audit-log';
 // 组织人员管理 (OPM)
 export * from './org-unit';
 export * from './overview';
+export * from './package-plan';
 // 权限管理
 export * from './permission';
 export * from './permission-audit-log';
