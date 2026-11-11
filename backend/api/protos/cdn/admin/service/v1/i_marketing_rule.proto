@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package cdn.admin.service.v1;
+
+import "cdn/service/v1/marketing_rule.proto";
+import "google/api/annotations.proto";
+import "pagination/v1/pagination.proto";
+
+service MarketingRuleService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListMarketingRulesResponse) {
+    option (google.api.http) = {
+      get: "/api/admin/v1/marketing-rules"
+    };
+  }
+  rpc Get(cdn.service.v1.GetMarketingRuleRequest) returns (cdn.service.v1.MarketingRule) {
+    option (google.api.http) = {
+      get: "/api/admin/v1/marketing-rules/{id}"
+    };
+  }
+  rpc Create(cdn.service.v1.CreateMarketingRuleRequest) returns (cdn.service.v1.MarketingRule) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/marketing-rules"
+      body: "*"
+    };
+  }
+  rpc Update(cdn.service.v1.UpdateMarketingRuleRequest) returns (cdn.service.v1.MarketingRule) {
+    option (google.api.http) = {
+      put: "/api/admin/v1/marketing-rules/{id}"
+      body: "*"
+    };
+  }
+  rpc Enable(cdn.service.v1.ChangeMarketingRuleStatusRequest) returns (cdn.service.v1.MarketingRule) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/marketing-rules/{id}/enable"
+      body: "*"
+    };
+  }
+  rpc Disable(cdn.service.v1.ChangeMarketingRuleStatusRequest) returns (cdn.service.v1.MarketingRule) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/marketing-rules/{id}/disable"
+      body: "*"
+    };
+  }
+}

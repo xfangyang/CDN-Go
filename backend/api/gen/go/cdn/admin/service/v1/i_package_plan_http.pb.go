@@ -45,18 +45,18 @@ type PackagePlanServiceHTTPServer interface {
 
 func RegisterPackagePlanServiceHTTPServer(s *http.Server, srv PackagePlanServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/package-plans", _PackagePlanService_List21_HTTP_Handler(srv))
-	r.GET("/api/admin/v1/package-plans/{id}", _PackagePlanService_Get23_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/package-plans", _PackagePlanService_Create12_HTTP_Handler(srv))
-	r.PUT("/api/admin/v1/package-plans/{id}", _PackagePlanService_Update14_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/package-plans/{id}/enable", _PackagePlanService_Enable0_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/package-plans/{id}/disable", _PackagePlanService_Disable0_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/package-plans", _PackagePlanService_List23_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/package-plans/{id}", _PackagePlanService_Get25_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/package-plans", _PackagePlanService_Create14_HTTP_Handler(srv))
+	r.PUT("/api/admin/v1/package-plans/{id}", _PackagePlanService_Update16_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/package-plans/{id}/enable", _PackagePlanService_Enable2_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/package-plans/{id}/disable", _PackagePlanService_Disable2_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/package-plan-assignments", _PackagePlanService_ListAssignments0_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/package-plans/{id}/grant-assignment", _PackagePlanService_GrantAssignment0_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/package-plans/{id}/revoke-assignment", _PackagePlanService_RevokeAssignment0_HTTP_Handler(srv))
 }
 
-func _PackagePlanService_List21_HTTP_Handler(srv PackagePlanServiceHTTPServer) func(ctx http.Context) error {
+func _PackagePlanService_List23_HTTP_Handler(srv PackagePlanServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -75,7 +75,7 @@ func _PackagePlanService_List21_HTTP_Handler(srv PackagePlanServiceHTTPServer) f
 	}
 }
 
-func _PackagePlanService_Get23_HTTP_Handler(srv PackagePlanServiceHTTPServer) func(ctx http.Context) error {
+func _PackagePlanService_Get25_HTTP_Handler(srv PackagePlanServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.GetPackagePlanRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -97,7 +97,7 @@ func _PackagePlanService_Get23_HTTP_Handler(srv PackagePlanServiceHTTPServer) fu
 	}
 }
 
-func _PackagePlanService_Create12_HTTP_Handler(srv PackagePlanServiceHTTPServer) func(ctx http.Context) error {
+func _PackagePlanService_Create14_HTTP_Handler(srv PackagePlanServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.CreatePackagePlanRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -119,7 +119,7 @@ func _PackagePlanService_Create12_HTTP_Handler(srv PackagePlanServiceHTTPServer)
 	}
 }
 
-func _PackagePlanService_Update14_HTTP_Handler(srv PackagePlanServiceHTTPServer) func(ctx http.Context) error {
+func _PackagePlanService_Update16_HTTP_Handler(srv PackagePlanServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.UpdatePackagePlanRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -144,7 +144,7 @@ func _PackagePlanService_Update14_HTTP_Handler(srv PackagePlanServiceHTTPServer)
 	}
 }
 
-func _PackagePlanService_Enable0_HTTP_Handler(srv PackagePlanServiceHTTPServer) func(ctx http.Context) error {
+func _PackagePlanService_Enable2_HTTP_Handler(srv PackagePlanServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.ChangePackagePlanStatusRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -169,7 +169,7 @@ func _PackagePlanService_Enable0_HTTP_Handler(srv PackagePlanServiceHTTPServer) 
 	}
 }
 
-func _PackagePlanService_Disable0_HTTP_Handler(srv PackagePlanServiceHTTPServer) func(ctx http.Context) error {
+func _PackagePlanService_Disable2_HTTP_Handler(srv PackagePlanServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.ChangePackagePlanStatusRequest
 		if err := ctx.Bind(&in); err != nil {

@@ -22,6 +22,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/changeoutbox"
 	"cdn-go/app/admin/service/internal/data/ent/configblob"
 	"cdn-go/app/admin/service/internal/data/ent/configstate"
+	"cdn-go/app/admin/service/internal/data/ent/coupon"
+	"cdn-go/app/admin/service/internal/data/ent/couponusage"
 	"cdn-go/app/admin/service/internal/data/ent/customerprofile"
 	"cdn-go/app/admin/service/internal/data/ent/dataaccessauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/dictentry"
@@ -48,6 +50,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/linemember"
 	"cdn-go/app/admin/service/internal/data/ent/loginauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/loginpolicy"
+	"cdn-go/app/admin/service/internal/data/ent/marketingrule"
 	"cdn-go/app/admin/service/internal/data/ent/membership"
 	"cdn-go/app/admin/service/internal/data/ent/membershiporgunit"
 	"cdn-go/app/admin/service/internal/data/ent/membershipposition"
@@ -157,6 +160,10 @@ type Client struct {
 	ConfigBlob *ConfigBlobClient
 	// ConfigState is the client for interacting with the ConfigState builders.
 	ConfigState *ConfigStateClient
+	// Coupon is the client for interacting with the Coupon builders.
+	Coupon *CouponClient
+	// CouponUsage is the client for interacting with the CouponUsage builders.
+	CouponUsage *CouponUsageClient
 	// CustomerProfile is the client for interacting with the CustomerProfile builders.
 	CustomerProfile *CustomerProfileClient
 	// DNSAccount is the client for interacting with the DNSAccount builders.
@@ -209,6 +216,8 @@ type Client struct {
 	LoginAuditLog *LoginAuditLogClient
 	// LoginPolicy is the client for interacting with the LoginPolicy builders.
 	LoginPolicy *LoginPolicyClient
+	// MarketingRule is the client for interacting with the MarketingRule builders.
+	MarketingRule *MarketingRuleClient
 	// Membership is the client for interacting with the Membership builders.
 	Membership *MembershipClient
 	// MembershipOrgUnit is the client for interacting with the MembershipOrgUnit builders.
@@ -377,6 +386,8 @@ func (c *Client) init() {
 	c.ChangeOutbox = NewChangeOutboxClient(c.config)
 	c.ConfigBlob = NewConfigBlobClient(c.config)
 	c.ConfigState = NewConfigStateClient(c.config)
+	c.Coupon = NewCouponClient(c.config)
+	c.CouponUsage = NewCouponUsageClient(c.config)
 	c.CustomerProfile = NewCustomerProfileClient(c.config)
 	c.DNSAccount = NewDNSAccountClient(c.config)
 	c.DNSReconcileAction = NewDNSReconcileActionClient(c.config)
@@ -403,6 +414,7 @@ func (c *Client) init() {
 	c.LineMember = NewLineMemberClient(c.config)
 	c.LoginAuditLog = NewLoginAuditLogClient(c.config)
 	c.LoginPolicy = NewLoginPolicyClient(c.config)
+	c.MarketingRule = NewMarketingRuleClient(c.config)
 	c.Membership = NewMembershipClient(c.config)
 	c.MembershipOrgUnit = NewMembershipOrgUnitClient(c.config)
 	c.MembershipPosition = NewMembershipPositionClient(c.config)
@@ -579,6 +591,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ChangeOutbox:             NewChangeOutboxClient(cfg),
 		ConfigBlob:               NewConfigBlobClient(cfg),
 		ConfigState:              NewConfigStateClient(cfg),
+		Coupon:                   NewCouponClient(cfg),
+		CouponUsage:              NewCouponUsageClient(cfg),
 		CustomerProfile:          NewCustomerProfileClient(cfg),
 		DNSAccount:               NewDNSAccountClient(cfg),
 		DNSReconcileAction:       NewDNSReconcileActionClient(cfg),
@@ -605,6 +619,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		LineMember:               NewLineMemberClient(cfg),
 		LoginAuditLog:            NewLoginAuditLogClient(cfg),
 		LoginPolicy:              NewLoginPolicyClient(cfg),
+		MarketingRule:            NewMarketingRuleClient(cfg),
 		Membership:               NewMembershipClient(cfg),
 		MembershipOrgUnit:        NewMembershipOrgUnitClient(cfg),
 		MembershipPosition:       NewMembershipPositionClient(cfg),
@@ -708,6 +723,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ChangeOutbox:             NewChangeOutboxClient(cfg),
 		ConfigBlob:               NewConfigBlobClient(cfg),
 		ConfigState:              NewConfigStateClient(cfg),
+		Coupon:                   NewCouponClient(cfg),
+		CouponUsage:              NewCouponUsageClient(cfg),
 		CustomerProfile:          NewCustomerProfileClient(cfg),
 		DNSAccount:               NewDNSAccountClient(cfg),
 		DNSReconcileAction:       NewDNSReconcileActionClient(cfg),
@@ -734,6 +751,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		LineMember:               NewLineMemberClient(cfg),
 		LoginAuditLog:            NewLoginAuditLogClient(cfg),
 		LoginPolicy:              NewLoginPolicyClient(cfg),
+		MarketingRule:            NewMarketingRuleClient(cfg),
 		Membership:               NewMembershipClient(cfg),
 		MembershipOrgUnit:        NewMembershipOrgUnitClient(cfg),
 		MembershipPosition:       NewMembershipPositionClient(cfg),
@@ -838,29 +856,29 @@ func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.AccessKey, c.AccountSecurity, c.Announcement, c.Api, c.ApiAuditLog, c.Area,
 		c.CDNMessage, c.CDNSetting, c.ChangeOutbox, c.ConfigBlob, c.ConfigState,
-		c.CustomerProfile, c.DNSAccount, c.DNSReconcileAction, c.DNSRecordState,
-		c.DNSRecordTask, c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n,
-		c.DictType, c.EmailVerification, c.File, c.IdempotencyRecord, c.InstallToken,
-		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
-		c.L2Condition, c.L2Config, c.L2Member, c.Language, c.LicenseEvent,
-		c.LicenseRuntime, c.LineGroup, c.LineMember, c.LoginAuditLog, c.LoginPolicy,
-		c.Membership, c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole,
-		c.Menu, c.MonitorBandwidthState, c.MonitorDNSFence, c.MonitorGroup,
-		c.MonitorInstallToken, c.MonitorPoint, c.MonitorPointGroup, c.MonitorPolicy,
-		c.MonitorResult, c.MonitorRound, c.MonitorSetting, c.MonitorSwitchLog,
-		c.MonitorTarget, c.Node, c.NodeAgent, c.NodeConfigVersion, c.NodeESKey,
-		c.NodeIP, c.NodeLifecycleOperation, c.NodeTask, c.NotificationChannel,
-		c.NotificationDelivery, c.NotificationRule, c.NotificationSubscription,
-		c.NotificationTask, c.OperationAuditLog, c.OrgUnit, c.Outbox, c.PackageGroup,
-		c.PackagePlan, c.PackagePlanAssignment, c.Permission, c.PermissionApi,
-		c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy,
-		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position,
-		c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
-		c.RolePermission, c.RootDomain, c.ScopedSetting, c.SecretRotation, c.SysConfig,
-		c.SystemTask, c.TelemetryDocument, c.Tenant, c.TrafficPack, c.UpgradeBatch,
-		c.UpgradePack, c.UpgradeTarget, c.User, c.UserCredential, c.UserGroup,
-		c.UserMfaFactor, c.UserOrgUnit, c.UserPackage, c.UserPosition, c.UserRole,
-		c.UserTrafficPack, c.UserUpgradePack,
+		c.Coupon, c.CouponUsage, c.CustomerProfile, c.DNSAccount, c.DNSReconcileAction,
+		c.DNSRecordState, c.DNSRecordTask, c.DataAccessAuditLog, c.DictEntry,
+		c.DictEntryI18n, c.DictType, c.EmailVerification, c.File, c.IdempotencyRecord,
+		c.InstallToken, c.InternalMessage, c.InternalMessageCategory,
+		c.InternalMessageRecipient, c.L2Condition, c.L2Config, c.L2Member, c.Language,
+		c.LicenseEvent, c.LicenseRuntime, c.LineGroup, c.LineMember, c.LoginAuditLog,
+		c.LoginPolicy, c.MarketingRule, c.Membership, c.MembershipOrgUnit,
+		c.MembershipPosition, c.MembershipRole, c.Menu, c.MonitorBandwidthState,
+		c.MonitorDNSFence, c.MonitorGroup, c.MonitorInstallToken, c.MonitorPoint,
+		c.MonitorPointGroup, c.MonitorPolicy, c.MonitorResult, c.MonitorRound,
+		c.MonitorSetting, c.MonitorSwitchLog, c.MonitorTarget, c.Node, c.NodeAgent,
+		c.NodeConfigVersion, c.NodeESKey, c.NodeIP, c.NodeLifecycleOperation,
+		c.NodeTask, c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
+		c.NotificationSubscription, c.NotificationTask, c.OperationAuditLog, c.OrgUnit,
+		c.Outbox, c.PackageGroup, c.PackagePlan, c.PackagePlanAssignment, c.Permission,
+		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
+		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
+		c.Position, c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata,
+		c.RoleOrgUnit, c.RolePermission, c.RootDomain, c.ScopedSetting,
+		c.SecretRotation, c.SysConfig, c.SystemTask, c.TelemetryDocument, c.Tenant,
+		c.TrafficPack, c.UpgradeBatch, c.UpgradePack, c.UpgradeTarget, c.User,
+		c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPackage,
+		c.UserPosition, c.UserRole, c.UserTrafficPack, c.UserUpgradePack,
 	} {
 		n.Use(hooks...)
 	}
@@ -872,29 +890,29 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.AccessKey, c.AccountSecurity, c.Announcement, c.Api, c.ApiAuditLog, c.Area,
 		c.CDNMessage, c.CDNSetting, c.ChangeOutbox, c.ConfigBlob, c.ConfigState,
-		c.CustomerProfile, c.DNSAccount, c.DNSReconcileAction, c.DNSRecordState,
-		c.DNSRecordTask, c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n,
-		c.DictType, c.EmailVerification, c.File, c.IdempotencyRecord, c.InstallToken,
-		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
-		c.L2Condition, c.L2Config, c.L2Member, c.Language, c.LicenseEvent,
-		c.LicenseRuntime, c.LineGroup, c.LineMember, c.LoginAuditLog, c.LoginPolicy,
-		c.Membership, c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole,
-		c.Menu, c.MonitorBandwidthState, c.MonitorDNSFence, c.MonitorGroup,
-		c.MonitorInstallToken, c.MonitorPoint, c.MonitorPointGroup, c.MonitorPolicy,
-		c.MonitorResult, c.MonitorRound, c.MonitorSetting, c.MonitorSwitchLog,
-		c.MonitorTarget, c.Node, c.NodeAgent, c.NodeConfigVersion, c.NodeESKey,
-		c.NodeIP, c.NodeLifecycleOperation, c.NodeTask, c.NotificationChannel,
-		c.NotificationDelivery, c.NotificationRule, c.NotificationSubscription,
-		c.NotificationTask, c.OperationAuditLog, c.OrgUnit, c.Outbox, c.PackageGroup,
-		c.PackagePlan, c.PackagePlanAssignment, c.Permission, c.PermissionApi,
-		c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy,
-		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position,
-		c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
-		c.RolePermission, c.RootDomain, c.ScopedSetting, c.SecretRotation, c.SysConfig,
-		c.SystemTask, c.TelemetryDocument, c.Tenant, c.TrafficPack, c.UpgradeBatch,
-		c.UpgradePack, c.UpgradeTarget, c.User, c.UserCredential, c.UserGroup,
-		c.UserMfaFactor, c.UserOrgUnit, c.UserPackage, c.UserPosition, c.UserRole,
-		c.UserTrafficPack, c.UserUpgradePack,
+		c.Coupon, c.CouponUsage, c.CustomerProfile, c.DNSAccount, c.DNSReconcileAction,
+		c.DNSRecordState, c.DNSRecordTask, c.DataAccessAuditLog, c.DictEntry,
+		c.DictEntryI18n, c.DictType, c.EmailVerification, c.File, c.IdempotencyRecord,
+		c.InstallToken, c.InternalMessage, c.InternalMessageCategory,
+		c.InternalMessageRecipient, c.L2Condition, c.L2Config, c.L2Member, c.Language,
+		c.LicenseEvent, c.LicenseRuntime, c.LineGroup, c.LineMember, c.LoginAuditLog,
+		c.LoginPolicy, c.MarketingRule, c.Membership, c.MembershipOrgUnit,
+		c.MembershipPosition, c.MembershipRole, c.Menu, c.MonitorBandwidthState,
+		c.MonitorDNSFence, c.MonitorGroup, c.MonitorInstallToken, c.MonitorPoint,
+		c.MonitorPointGroup, c.MonitorPolicy, c.MonitorResult, c.MonitorRound,
+		c.MonitorSetting, c.MonitorSwitchLog, c.MonitorTarget, c.Node, c.NodeAgent,
+		c.NodeConfigVersion, c.NodeESKey, c.NodeIP, c.NodeLifecycleOperation,
+		c.NodeTask, c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
+		c.NotificationSubscription, c.NotificationTask, c.OperationAuditLog, c.OrgUnit,
+		c.Outbox, c.PackageGroup, c.PackagePlan, c.PackagePlanAssignment, c.Permission,
+		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
+		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
+		c.Position, c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata,
+		c.RoleOrgUnit, c.RolePermission, c.RootDomain, c.ScopedSetting,
+		c.SecretRotation, c.SysConfig, c.SystemTask, c.TelemetryDocument, c.Tenant,
+		c.TrafficPack, c.UpgradeBatch, c.UpgradePack, c.UpgradeTarget, c.User,
+		c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPackage,
+		c.UserPosition, c.UserRole, c.UserTrafficPack, c.UserUpgradePack,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -925,6 +943,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.ConfigBlob.mutate(ctx, m)
 	case *ConfigStateMutation:
 		return c.ConfigState.mutate(ctx, m)
+	case *CouponMutation:
+		return c.Coupon.mutate(ctx, m)
+	case *CouponUsageMutation:
+		return c.CouponUsage.mutate(ctx, m)
 	case *CustomerProfileMutation:
 		return c.CustomerProfile.mutate(ctx, m)
 	case *DNSAccountMutation:
@@ -977,6 +999,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.LoginAuditLog.mutate(ctx, m)
 	case *LoginPolicyMutation:
 		return c.LoginPolicy.mutate(ctx, m)
+	case *MarketingRuleMutation:
+		return c.MarketingRule.mutate(ctx, m)
 	case *MembershipMutation:
 		return c.Membership.mutate(ctx, m)
 	case *MembershipOrgUnitMutation:
@@ -2590,6 +2614,288 @@ func (c *ConfigStateClient) mutate(ctx context.Context, m *ConfigStateMutation) 
 		return (&ConfigStateDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown ConfigState mutation op: %q", m.Op())
+	}
+}
+
+// CouponClient is a client for the Coupon schema.
+type CouponClient struct {
+	config
+}
+
+// NewCouponClient returns a client for the Coupon from the given config.
+func NewCouponClient(c config) *CouponClient {
+	return &CouponClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `coupon.Hooks(f(g(h())))`.
+func (c *CouponClient) Use(hooks ...Hook) {
+	c.hooks.Coupon = append(c.hooks.Coupon, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `coupon.Intercept(f(g(h())))`.
+func (c *CouponClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Coupon = append(c.inters.Coupon, interceptors...)
+}
+
+// Create returns a builder for creating a Coupon entity.
+func (c *CouponClient) Create() *CouponCreate {
+	mutation := newCouponMutation(c.config, OpCreate)
+	return &CouponCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Coupon entities.
+func (c *CouponClient) CreateBulk(builders ...*CouponCreate) *CouponCreateBulk {
+	return &CouponCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *CouponClient) MapCreateBulk(slice any, setFunc func(*CouponCreate, int)) *CouponCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &CouponCreateBulk{err: fmt.Errorf("calling to CouponClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*CouponCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &CouponCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Coupon.
+func (c *CouponClient) Update() *CouponUpdate {
+	mutation := newCouponMutation(c.config, OpUpdate)
+	return &CouponUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *CouponClient) UpdateOne(_m *Coupon) *CouponUpdateOne {
+	mutation := newCouponMutation(c.config, OpUpdateOne, withCoupon(_m))
+	return &CouponUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *CouponClient) UpdateOneID(id uint64) *CouponUpdateOne {
+	mutation := newCouponMutation(c.config, OpUpdateOne, withCouponID(id))
+	return &CouponUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Coupon.
+func (c *CouponClient) Delete() *CouponDelete {
+	mutation := newCouponMutation(c.config, OpDelete)
+	return &CouponDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *CouponClient) DeleteOne(_m *Coupon) *CouponDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *CouponClient) DeleteOneID(id uint64) *CouponDeleteOne {
+	builder := c.Delete().Where(coupon.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &CouponDeleteOne{builder}
+}
+
+// Query returns a query builder for Coupon.
+func (c *CouponClient) Query() *CouponQuery {
+	return &CouponQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeCoupon},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Coupon entity by its id.
+func (c *CouponClient) Get(ctx context.Context, id uint64) (*Coupon, error) {
+	return c.Query().Where(coupon.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *CouponClient) GetX(ctx context.Context, id uint64) *Coupon {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *CouponClient) Hooks() []Hook {
+	return c.hooks.Coupon
+}
+
+// Interceptors returns the client interceptors.
+func (c *CouponClient) Interceptors() []Interceptor {
+	return c.inters.Coupon
+}
+
+func (c *CouponClient) mutate(ctx context.Context, m *CouponMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&CouponCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&CouponUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&CouponUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&CouponDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Coupon mutation op: %q", m.Op())
+	}
+}
+
+// CouponUsageClient is a client for the CouponUsage schema.
+type CouponUsageClient struct {
+	config
+}
+
+// NewCouponUsageClient returns a client for the CouponUsage from the given config.
+func NewCouponUsageClient(c config) *CouponUsageClient {
+	return &CouponUsageClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `couponusage.Hooks(f(g(h())))`.
+func (c *CouponUsageClient) Use(hooks ...Hook) {
+	c.hooks.CouponUsage = append(c.hooks.CouponUsage, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `couponusage.Intercept(f(g(h())))`.
+func (c *CouponUsageClient) Intercept(interceptors ...Interceptor) {
+	c.inters.CouponUsage = append(c.inters.CouponUsage, interceptors...)
+}
+
+// Create returns a builder for creating a CouponUsage entity.
+func (c *CouponUsageClient) Create() *CouponUsageCreate {
+	mutation := newCouponUsageMutation(c.config, OpCreate)
+	return &CouponUsageCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of CouponUsage entities.
+func (c *CouponUsageClient) CreateBulk(builders ...*CouponUsageCreate) *CouponUsageCreateBulk {
+	return &CouponUsageCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *CouponUsageClient) MapCreateBulk(slice any, setFunc func(*CouponUsageCreate, int)) *CouponUsageCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &CouponUsageCreateBulk{err: fmt.Errorf("calling to CouponUsageClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*CouponUsageCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &CouponUsageCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for CouponUsage.
+func (c *CouponUsageClient) Update() *CouponUsageUpdate {
+	mutation := newCouponUsageMutation(c.config, OpUpdate)
+	return &CouponUsageUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *CouponUsageClient) UpdateOne(_m *CouponUsage) *CouponUsageUpdateOne {
+	mutation := newCouponUsageMutation(c.config, OpUpdateOne, withCouponUsage(_m))
+	return &CouponUsageUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *CouponUsageClient) UpdateOneID(id uint64) *CouponUsageUpdateOne {
+	mutation := newCouponUsageMutation(c.config, OpUpdateOne, withCouponUsageID(id))
+	return &CouponUsageUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for CouponUsage.
+func (c *CouponUsageClient) Delete() *CouponUsageDelete {
+	mutation := newCouponUsageMutation(c.config, OpDelete)
+	return &CouponUsageDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *CouponUsageClient) DeleteOne(_m *CouponUsage) *CouponUsageDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *CouponUsageClient) DeleteOneID(id uint64) *CouponUsageDeleteOne {
+	builder := c.Delete().Where(couponusage.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &CouponUsageDeleteOne{builder}
+}
+
+// Query returns a query builder for CouponUsage.
+func (c *CouponUsageClient) Query() *CouponUsageQuery {
+	return &CouponUsageQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeCouponUsage},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a CouponUsage entity by its id.
+func (c *CouponUsageClient) Get(ctx context.Context, id uint64) (*CouponUsage, error) {
+	return c.Query().Where(couponusage.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *CouponUsageClient) GetX(ctx context.Context, id uint64) *CouponUsage {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryCoupon queries the coupon edge of a CouponUsage.
+func (c *CouponUsageClient) QueryCoupon(_m *CouponUsage) *CouponQuery {
+	query := (&CouponClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(couponusage.Table, couponusage.FieldID, id),
+			sqlgraph.To(coupon.Table, coupon.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, couponusage.CouponTable, couponusage.CouponColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *CouponUsageClient) Hooks() []Hook {
+	return c.hooks.CouponUsage
+}
+
+// Interceptors returns the client interceptors.
+func (c *CouponUsageClient) Interceptors() []Interceptor {
+	return c.inters.CouponUsage
+}
+
+func (c *CouponUsageClient) mutate(ctx context.Context, m *CouponUsageMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&CouponUsageCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&CouponUsageUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&CouponUsageUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&CouponUsageDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown CouponUsage mutation op: %q", m.Op())
 	}
 }
 
@@ -6266,6 +6572,139 @@ func (c *LoginPolicyClient) mutate(ctx context.Context, m *LoginPolicyMutation) 
 		return (&LoginPolicyDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown LoginPolicy mutation op: %q", m.Op())
+	}
+}
+
+// MarketingRuleClient is a client for the MarketingRule schema.
+type MarketingRuleClient struct {
+	config
+}
+
+// NewMarketingRuleClient returns a client for the MarketingRule from the given config.
+func NewMarketingRuleClient(c config) *MarketingRuleClient {
+	return &MarketingRuleClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `marketingrule.Hooks(f(g(h())))`.
+func (c *MarketingRuleClient) Use(hooks ...Hook) {
+	c.hooks.MarketingRule = append(c.hooks.MarketingRule, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `marketingrule.Intercept(f(g(h())))`.
+func (c *MarketingRuleClient) Intercept(interceptors ...Interceptor) {
+	c.inters.MarketingRule = append(c.inters.MarketingRule, interceptors...)
+}
+
+// Create returns a builder for creating a MarketingRule entity.
+func (c *MarketingRuleClient) Create() *MarketingRuleCreate {
+	mutation := newMarketingRuleMutation(c.config, OpCreate)
+	return &MarketingRuleCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of MarketingRule entities.
+func (c *MarketingRuleClient) CreateBulk(builders ...*MarketingRuleCreate) *MarketingRuleCreateBulk {
+	return &MarketingRuleCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *MarketingRuleClient) MapCreateBulk(slice any, setFunc func(*MarketingRuleCreate, int)) *MarketingRuleCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &MarketingRuleCreateBulk{err: fmt.Errorf("calling to MarketingRuleClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*MarketingRuleCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &MarketingRuleCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for MarketingRule.
+func (c *MarketingRuleClient) Update() *MarketingRuleUpdate {
+	mutation := newMarketingRuleMutation(c.config, OpUpdate)
+	return &MarketingRuleUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *MarketingRuleClient) UpdateOne(_m *MarketingRule) *MarketingRuleUpdateOne {
+	mutation := newMarketingRuleMutation(c.config, OpUpdateOne, withMarketingRule(_m))
+	return &MarketingRuleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *MarketingRuleClient) UpdateOneID(id uint64) *MarketingRuleUpdateOne {
+	mutation := newMarketingRuleMutation(c.config, OpUpdateOne, withMarketingRuleID(id))
+	return &MarketingRuleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for MarketingRule.
+func (c *MarketingRuleClient) Delete() *MarketingRuleDelete {
+	mutation := newMarketingRuleMutation(c.config, OpDelete)
+	return &MarketingRuleDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *MarketingRuleClient) DeleteOne(_m *MarketingRule) *MarketingRuleDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *MarketingRuleClient) DeleteOneID(id uint64) *MarketingRuleDeleteOne {
+	builder := c.Delete().Where(marketingrule.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &MarketingRuleDeleteOne{builder}
+}
+
+// Query returns a query builder for MarketingRule.
+func (c *MarketingRuleClient) Query() *MarketingRuleQuery {
+	return &MarketingRuleQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeMarketingRule},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a MarketingRule entity by its id.
+func (c *MarketingRuleClient) Get(ctx context.Context, id uint64) (*MarketingRule, error) {
+	return c.Query().Where(marketingrule.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *MarketingRuleClient) GetX(ctx context.Context, id uint64) *MarketingRule {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *MarketingRuleClient) Hooks() []Hook {
+	return c.hooks.MarketingRule
+}
+
+// Interceptors returns the client interceptors.
+func (c *MarketingRuleClient) Interceptors() []Interceptor {
+	return c.inters.MarketingRule
+}
+
+func (c *MarketingRuleClient) mutate(ctx context.Context, m *MarketingRuleMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&MarketingRuleCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&MarketingRuleUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&MarketingRuleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&MarketingRuleDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown MarketingRule mutation op: %q", m.Op())
 	}
 }
 
@@ -16482,20 +16921,21 @@ func (c *UserUpgradePackClient) mutate(ctx context.Context, m *UserUpgradePackMu
 type (
 	hooks struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, CDNMessage,
-		CDNSetting, ChangeOutbox, ConfigBlob, ConfigState, CustomerProfile, DNSAccount,
-		DNSReconcileAction, DNSRecordState, DNSRecordTask, DataAccessAuditLog,
-		DictEntry, DictEntryI18n, DictType, EmailVerification, File, IdempotencyRecord,
-		InstallToken, InternalMessage, InternalMessageCategory,
-		InternalMessageRecipient, L2Condition, L2Config, L2Member, Language,
-		LicenseEvent, LicenseRuntime, LineGroup, LineMember, LoginAuditLog,
-		LoginPolicy, Membership, MembershipOrgUnit, MembershipPosition, MembershipRole,
-		Menu, MonitorBandwidthState, MonitorDNSFence, MonitorGroup,
-		MonitorInstallToken, MonitorPoint, MonitorPointGroup, MonitorPolicy,
-		MonitorResult, MonitorRound, MonitorSetting, MonitorSwitchLog, MonitorTarget,
-		Node, NodeAgent, NodeConfigVersion, NodeESKey, NodeIP, NodeLifecycleOperation,
-		NodeTask, NotificationChannel, NotificationDelivery, NotificationRule,
-		NotificationSubscription, NotificationTask, OperationAuditLog, OrgUnit, Outbox,
-		PackageGroup, PackagePlan, PackagePlanAssignment, Permission, PermissionApi,
+		CDNSetting, ChangeOutbox, ConfigBlob, ConfigState, Coupon, CouponUsage,
+		CustomerProfile, DNSAccount, DNSReconcileAction, DNSRecordState, DNSRecordTask,
+		DataAccessAuditLog, DictEntry, DictEntryI18n, DictType, EmailVerification,
+		File, IdempotencyRecord, InstallToken, InternalMessage,
+		InternalMessageCategory, InternalMessageRecipient, L2Condition, L2Config,
+		L2Member, Language, LicenseEvent, LicenseRuntime, LineGroup, LineMember,
+		LoginAuditLog, LoginPolicy, MarketingRule, Membership, MembershipOrgUnit,
+		MembershipPosition, MembershipRole, Menu, MonitorBandwidthState,
+		MonitorDNSFence, MonitorGroup, MonitorInstallToken, MonitorPoint,
+		MonitorPointGroup, MonitorPolicy, MonitorResult, MonitorRound, MonitorSetting,
+		MonitorSwitchLog, MonitorTarget, Node, NodeAgent, NodeConfigVersion, NodeESKey,
+		NodeIP, NodeLifecycleOperation, NodeTask, NotificationChannel,
+		NotificationDelivery, NotificationRule, NotificationSubscription,
+		NotificationTask, OperationAuditLog, OrgUnit, Outbox, PackageGroup,
+		PackagePlan, PackagePlanAssignment, Permission, PermissionApi,
 		PermissionAuditLog, PermissionGroup, PermissionMenu, PermissionPolicy, Plan,
 		PlanModule, PlanQuota, PolicyEvaluationLog, Position, ResourceLimit, Role,
 		RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission, RootDomain,
@@ -16506,20 +16946,21 @@ type (
 	}
 	inters struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, CDNMessage,
-		CDNSetting, ChangeOutbox, ConfigBlob, ConfigState, CustomerProfile, DNSAccount,
-		DNSReconcileAction, DNSRecordState, DNSRecordTask, DataAccessAuditLog,
-		DictEntry, DictEntryI18n, DictType, EmailVerification, File, IdempotencyRecord,
-		InstallToken, InternalMessage, InternalMessageCategory,
-		InternalMessageRecipient, L2Condition, L2Config, L2Member, Language,
-		LicenseEvent, LicenseRuntime, LineGroup, LineMember, LoginAuditLog,
-		LoginPolicy, Membership, MembershipOrgUnit, MembershipPosition, MembershipRole,
-		Menu, MonitorBandwidthState, MonitorDNSFence, MonitorGroup,
-		MonitorInstallToken, MonitorPoint, MonitorPointGroup, MonitorPolicy,
-		MonitorResult, MonitorRound, MonitorSetting, MonitorSwitchLog, MonitorTarget,
-		Node, NodeAgent, NodeConfigVersion, NodeESKey, NodeIP, NodeLifecycleOperation,
-		NodeTask, NotificationChannel, NotificationDelivery, NotificationRule,
-		NotificationSubscription, NotificationTask, OperationAuditLog, OrgUnit, Outbox,
-		PackageGroup, PackagePlan, PackagePlanAssignment, Permission, PermissionApi,
+		CDNSetting, ChangeOutbox, ConfigBlob, ConfigState, Coupon, CouponUsage,
+		CustomerProfile, DNSAccount, DNSReconcileAction, DNSRecordState, DNSRecordTask,
+		DataAccessAuditLog, DictEntry, DictEntryI18n, DictType, EmailVerification,
+		File, IdempotencyRecord, InstallToken, InternalMessage,
+		InternalMessageCategory, InternalMessageRecipient, L2Condition, L2Config,
+		L2Member, Language, LicenseEvent, LicenseRuntime, LineGroup, LineMember,
+		LoginAuditLog, LoginPolicy, MarketingRule, Membership, MembershipOrgUnit,
+		MembershipPosition, MembershipRole, Menu, MonitorBandwidthState,
+		MonitorDNSFence, MonitorGroup, MonitorInstallToken, MonitorPoint,
+		MonitorPointGroup, MonitorPolicy, MonitorResult, MonitorRound, MonitorSetting,
+		MonitorSwitchLog, MonitorTarget, Node, NodeAgent, NodeConfigVersion, NodeESKey,
+		NodeIP, NodeLifecycleOperation, NodeTask, NotificationChannel,
+		NotificationDelivery, NotificationRule, NotificationSubscription,
+		NotificationTask, OperationAuditLog, OrgUnit, Outbox, PackageGroup,
+		PackagePlan, PackagePlanAssignment, Permission, PermissionApi,
 		PermissionAuditLog, PermissionGroup, PermissionMenu, PermissionPolicy, Plan,
 		PlanModule, PlanQuota, PolicyEvaluationLog, Position, ResourceLimit, Role,
 		RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission, RootDomain,

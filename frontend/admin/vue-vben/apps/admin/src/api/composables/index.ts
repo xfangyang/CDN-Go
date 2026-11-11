@@ -40,17 +40,19 @@ export * from './line-group';
 // 日志审计
 export * from './login-audit-log';
 export * from './login-policy';
+export * from './marketing';
 export * from './master-system';
 // 系统管理
 export * from './menu';
 // MFA 相关
 export * from './mfa';
-export * from './monitor';
 
+export * from './monitor';
 export * from './node';
 export * from './node-lifecycle';
 export * from './node-monitor';
 export * from './node-upgrade';
+
 // 通知渠道
 export * from './notification-channel';
 
@@ -59,7 +61,6 @@ export * from './notification-delivery';
 
 // 通知路由规则（事件 → 渠道 + 派发方式）
 export * from './notification-rule';
-
 // 在线会话
 export * from './online-session';
 export * from './operation-audit-log';

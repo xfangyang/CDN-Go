@@ -14,6 +14,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/changeoutbox"
 	"cdn-go/app/admin/service/internal/data/ent/configblob"
 	"cdn-go/app/admin/service/internal/data/ent/configstate"
+	"cdn-go/app/admin/service/internal/data/ent/coupon"
+	"cdn-go/app/admin/service/internal/data/ent/couponusage"
 	"cdn-go/app/admin/service/internal/data/ent/customerprofile"
 	"cdn-go/app/admin/service/internal/data/ent/dataaccessauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/dictentry"
@@ -40,6 +42,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/linemember"
 	"cdn-go/app/admin/service/internal/data/ent/loginauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/loginpolicy"
+	"cdn-go/app/admin/service/internal/data/ent/marketingrule"
 	"cdn-go/app/admin/service/internal/data/ent/membership"
 	"cdn-go/app/admin/service/internal/data/ent/membershiporgunit"
 	"cdn-go/app/admin/service/internal/data/ent/membershipposition"
@@ -193,6 +196,8 @@ func checkColumn(t, c string) error {
 			changeoutbox.Table:             changeoutbox.ValidColumn,
 			configblob.Table:               configblob.ValidColumn,
 			configstate.Table:              configstate.ValidColumn,
+			coupon.Table:                   coupon.ValidColumn,
+			couponusage.Table:              couponusage.ValidColumn,
 			customerprofile.Table:          customerprofile.ValidColumn,
 			dnsaccount.Table:               dnsaccount.ValidColumn,
 			dnsreconcileaction.Table:       dnsreconcileaction.ValidColumn,
@@ -219,6 +224,7 @@ func checkColumn(t, c string) error {
 			linemember.Table:               linemember.ValidColumn,
 			loginauditlog.Table:            loginauditlog.ValidColumn,
 			loginpolicy.Table:              loginpolicy.ValidColumn,
+			marketingrule.Table:            marketingrule.ValidColumn,
 			membership.Table:               membership.ValidColumn,
 			membershiporgunit.Table:        membershiporgunit.ValidColumn,
 			membershipposition.Table:       membershipposition.ValidColumn,

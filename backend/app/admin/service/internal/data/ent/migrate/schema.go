@@ -392,6 +392,65 @@ var (
 		Columns:    CdnNodeConfigStateColumns,
 		PrimaryKey: []*schema.Column{CdnNodeConfigStateColumns[0]},
 	}
+	// CdnCouponColumns holds the columns for the "cdn_coupon" table.
+	CdnCouponColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "code", Type: field.TypeString, Unique: true, Size: 128},
+		{Name: "discount_type", Type: field.TypeEnum, Enums: []string{"PERCENT", "AMOUNT"}},
+		{Name: "discount_value", Type: field.TypeOther, SchemaType: map[string]string{"postgres": "numeric(20,6)", "sqlite3": "text"}},
+		{Name: "min_amount", Type: field.TypeOther, SchemaType: map[string]string{"postgres": "numeric(20,6)", "sqlite3": "text"}},
+		{Name: "total_limit", Type: field.TypeUint64, Default: 0},
+		{Name: "per_user_limit", Type: field.TypeUint64, Default: 0},
+		{Name: "categories", Type: field.TypeJSON},
+		{Name: "plan_ids", Type: field.TypeJSON},
+		{Name: "starts_at", Type: field.TypeTime},
+		{Name: "ends_at", Type: field.TypeTime},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+	}
+	// CdnCouponTable holds the schema information for the "cdn_coupon" table.
+	CdnCouponTable = &schema.Table{
+		Name:       "cdn_coupon",
+		Columns:    CdnCouponColumns,
+		PrimaryKey: []*schema.Column{CdnCouponColumns[0]},
+	}
+	// CdnCouponUsageColumns holds the columns for the "cdn_coupon_usage" table.
+	CdnCouponUsageColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_id", Type: field.TypeUint64},
+		{Name: "order_id", Type: field.TypeUint64, Unique: true},
+		{Name: "coupon_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+	}
+	// CdnCouponUsageTable holds the schema information for the "cdn_coupon_usage" table.
+	CdnCouponUsageTable = &schema.Table{
+		Name:       "cdn_coupon_usage",
+		Columns:    CdnCouponUsageColumns,
+		PrimaryKey: []*schema.Column{CdnCouponUsageColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cdn_coupon_usage_cdn_coupon_coupon",
+				Columns:    []*schema.Column{CdnCouponUsageColumns[5]},
+				RefColumns: []*schema.Column{CdnCouponColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "couponusage_coupon_id_user_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnCouponUsageColumns[5], CdnCouponUsageColumns[3], CdnCouponUsageColumns[0]},
+			},
+			{
+				Name:    "couponusage_user_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnCouponUsageColumns[3], CdnCouponUsageColumns[0]},
+			},
+		},
+	}
 	// CdnCustomerProfileColumns holds the columns for the "cdn_customer_profile" table.
 	CdnCustomerProfileColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
@@ -1631,6 +1690,36 @@ var (
 				Name:    "idx_sys_login_policy_tenant_value",
 				Unique:  false,
 				Columns: []*schema.Column{SysLoginPoliciesColumns[7], SysLoginPoliciesColumns[9]},
+			},
+		},
+	}
+	// CdnMarketingRuleColumns holds the columns for the "cdn_marketing_rule" table.
+	CdnMarketingRuleColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "name", Type: field.TypeString, Size: 128},
+		{Name: "user_group_ids", Type: field.TypeJSON},
+		{Name: "category", Type: field.TypeEnum, Enums: []string{"NEW", "RENEW", "UPGRADE_PACK", "TRAFFIC_PACK"}},
+		{Name: "discount_type", Type: field.TypeEnum, Enums: []string{"PERCENT", "AMOUNT"}},
+		{Name: "discount_value", Type: field.TypeOther, SchemaType: map[string]string{"postgres": "numeric(20,6)", "sqlite3": "text"}},
+		{Name: "duration", Type: field.TypeEnum, Nullable: true, Enums: []string{"MONTH", "QUARTER", "YEAR"}},
+		{Name: "starts_at", Type: field.TypeTime},
+		{Name: "ends_at", Type: field.TypeTime},
+		{Name: "priority", Type: field.TypeInt32, Default: 0},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+	}
+	// CdnMarketingRuleTable holds the schema information for the "cdn_marketing_rule" table.
+	CdnMarketingRuleTable = &schema.Table{
+		Name:       "cdn_marketing_rule",
+		Columns:    CdnMarketingRuleColumns,
+		PrimaryKey: []*schema.Column{CdnMarketingRuleColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "marketingrule_category_enabled_priority_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnMarketingRuleColumns[5], CdnMarketingRuleColumns[12], CdnMarketingRuleColumns[11], CdnMarketingRuleColumns[0]},
 			},
 		},
 	}
@@ -5261,6 +5350,8 @@ var (
 		CdnChangeOutboxTable,
 		CdnConfigBlobTable,
 		CdnNodeConfigStateTable,
+		CdnCouponTable,
+		CdnCouponUsageTable,
 		CdnCustomerProfileTable,
 		CdnDNSAccountTable,
 		CdnDNSReconcileActionTable,
@@ -5287,6 +5378,7 @@ var (
 		CdnLineMemberTable,
 		SysLoginAuditLogsTable,
 		SysLoginPoliciesTable,
+		CdnMarketingRuleTable,
 		SysMembershipsTable,
 		SysMembershipOrgUnitsTable,
 		SysMembershipPositionsTable,
@@ -5412,6 +5504,23 @@ func init() {
 	}
 	CdnNodeConfigStateTable.Annotation = &entsql.Annotation{
 		Table: "cdn_node_config_state",
+	}
+	CdnCouponTable.Annotation = &entsql.Annotation{
+		Table: "cdn_coupon",
+	}
+	CdnCouponTable.Annotation.Checks = map[string]string{
+		"cdn_coupon_code":     "length(code) > 0 AND trim(code) = code",
+		"cdn_coupon_discount": "discount_type IN ('PERCENT', 'AMOUNT') AND discount_value >= 0 AND discount_value <> 'NaN' AND (discount_type <> 'PERCENT' OR CAST(discount_value AS NUMERIC) BETWEEN 1 AND 100)",
+		"cdn_coupon_limits":   "total_limit >= 0 AND per_user_limit >= 0 AND min_amount >= 0 AND min_amount <> 'NaN'",
+		"cdn_coupon_revision": "revision > 0",
+		"cdn_coupon_window":   "starts_at < ends_at",
+	}
+	CdnCouponUsageTable.ForeignKeys[0].RefTable = CdnCouponTable
+	CdnCouponUsageTable.Annotation = &entsql.Annotation{
+		Table: "cdn_coupon_usage",
+	}
+	CdnCouponUsageTable.Annotation.Checks = map[string]string{
+		"cdn_coupon_usage_identity": "user_id > 0 AND user_id <= 4294967295 AND order_id > 0",
 	}
 	CdnCustomerProfileTable.Annotation = &entsql.Annotation{
 		Table: "cdn_customer_profile",
@@ -5564,6 +5673,16 @@ func init() {
 		Table:     "sys_login_policies",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
+	}
+	CdnMarketingRuleTable.Annotation = &entsql.Annotation{
+		Table: "cdn_marketing_rule",
+	}
+	CdnMarketingRuleTable.Annotation.Checks = map[string]string{
+		"cdn_marketing_rule_category": "category IN ('NEW', 'RENEW', 'UPGRADE_PACK', 'TRAFFIC_PACK')",
+		"cdn_marketing_rule_discount": "discount_type IN ('PERCENT', 'AMOUNT') AND discount_value >= 0 AND discount_value <> 'NaN' AND (discount_type <> 'PERCENT' OR CAST(discount_value AS NUMERIC) BETWEEN 1 AND 100)",
+		"cdn_marketing_rule_duration": "duration IS NULL OR (category IN ('NEW', 'RENEW') AND duration IN ('MONTH', 'QUARTER', 'YEAR'))",
+		"cdn_marketing_rule_revision": "revision > 0",
+		"cdn_marketing_rule_window":   "starts_at < ends_at",
 	}
 	SysMembershipsTable.Annotation = &entsql.Annotation{
 		Table:     "sys_memberships",

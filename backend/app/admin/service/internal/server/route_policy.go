@@ -21,6 +21,7 @@ func NewRouteRegistry(ssePath string) (*routepolicy.Registry, error) {
 	routes = append(routes, accountRoutePolicies()...)
 	routes = append(routes, packageCatalogRoutePolicies()...)
 	routes = append(routes, packageEntitlementsRoutePolicies()...)
+	routes = append(routes, packageMarketingRoutePolicies()...)
 	routes = append(routes, userPackageRoutePolicies()...)
 	routes = append(routes, systemRoutePolicies()...)
 	if ssePath != "" {

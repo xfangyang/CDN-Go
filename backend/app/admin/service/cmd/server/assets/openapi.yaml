@@ -984,6 +984,266 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/admin/v1/coupon-usages:
+        get:
+            tags:
+                - CouponService
+            operationId: CouponService_ListUsages
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListCouponUsagesResponse'
+    /api/admin/v1/coupons:
+        get:
+            tags:
+                - CouponService
+            operationId: CouponService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListCouponsResponse'
+        post:
+            tags:
+                - CouponService
+            operationId: CouponService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateCouponRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Coupon'
+    /api/admin/v1/coupons/{id}:
+        get:
+            tags:
+                - CouponService
+            operationId: CouponService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Coupon'
+        put:
+            tags:
+                - CouponService
+            operationId: CouponService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateCouponRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Coupon'
+    /api/admin/v1/coupons/{id}/disable:
+        post:
+            tags:
+                - CouponService
+            operationId: CouponService_Disable
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ChangeCouponStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Coupon'
+    /api/admin/v1/coupons/{id}/enable:
+        post:
+            tags:
+                - CouponService
+            operationId: CouponService_Enable
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ChangeCouponStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Coupon'
     /api/admin/v1/customer-messages:
         get:
             tags:
@@ -4157,6 +4417,189 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/admin/v1/marketing-rules:
+        get:
+            tags:
+                - MarketingRuleService
+            operationId: MarketingRuleService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListMarketingRulesResponse'
+        post:
+            tags:
+                - MarketingRuleService
+            operationId: MarketingRuleService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateMarketingRuleRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MarketingRule'
+    /api/admin/v1/marketing-rules/{id}:
+        get:
+            tags:
+                - MarketingRuleService
+            operationId: MarketingRuleService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MarketingRule'
+        put:
+            tags:
+                - MarketingRuleService
+            operationId: MarketingRuleService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateMarketingRuleRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MarketingRule'
+    /api/admin/v1/marketing-rules/{id}/disable:
+        post:
+            tags:
+                - MarketingRuleService
+            operationId: MarketingRuleService_Disable
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ChangeMarketingRuleStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MarketingRule'
+    /api/admin/v1/marketing-rules/{id}/enable:
+        post:
+            tags:
+                - MarketingRuleService
+            operationId: MarketingRuleService_Enable
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ChangeMarketingRuleStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MarketingRule'
     /api/admin/v1/me:
         get:
             tags:
@@ -12062,6 +12505,20 @@ components:
                     type: string
                     format: date-time
             description: State and retry fields are read from the transactional outbox, never a second state machine.
+        ChangeCouponStatusRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: string
+        ChangeMarketingRuleStatusRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: string
         ChangePackagePlanAssignmentRequest:
             type: object
             properties:
@@ -12258,6 +12715,75 @@ components:
                     type: boolean
                 credentialId:
                     type: string
+        Coupon:
+            type: object
+            properties:
+                id:
+                    type: string
+                code:
+                    type: string
+                discountType:
+                    enum:
+                        - MARKETING_DISCOUNT_TYPE_UNSPECIFIED
+                        - MARKETING_DISCOUNT_TYPE_PERCENT
+                        - MARKETING_DISCOUNT_TYPE_AMOUNT
+                    type: string
+                    format: enum
+                discountValue:
+                    type: string
+                minAmount:
+                    type: string
+                totalLimit:
+                    type: string
+                perUserLimit:
+                    type: string
+                categories:
+                    type: array
+                    items:
+                        enum:
+                            - MARKETING_CATEGORY_UNSPECIFIED
+                            - MARKETING_CATEGORY_NEW
+                            - MARKETING_CATEGORY_RENEW
+                            - MARKETING_CATEGORY_UPGRADE_PACK
+                            - MARKETING_CATEGORY_TRAFFIC_PACK
+                        type: string
+                        format: enum
+                planIds:
+                    type: array
+                    items:
+                        type: string
+                startsAt:
+                    type: string
+                    format: date-time
+                endsAt:
+                    type: string
+                    format: date-time
+                enabled:
+                    type: boolean
+                revision:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        CouponUsage:
+            type: object
+            properties:
+                id:
+                    type: string
+                couponId:
+                    type: string
+                userId:
+                    type: string
+                orderId:
+                    type: string
+                code:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
         CreateAccessKeyRequest:
             type: object
             properties:
@@ -12294,6 +12820,11 @@ components:
                 data:
                     $ref: '#/components/schemas/Config'
             description: 创建系统参数 - 请求
+        CreateCouponRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/Coupon'
         CreateCustomerRequest:
             type: object
             properties:
@@ -12357,6 +12888,11 @@ components:
                 data:
                     $ref: '#/components/schemas/LoginPolicy'
             description: 创建登录策略 - 请求
+        CreateMarketingRuleRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/MarketingRule'
         CreateMenuRequest:
             type: object
             properties:
@@ -14173,6 +14709,24 @@ components:
                 total:
                     type: string
             description: 查询系统参数列表 - 回应
+        ListCouponUsagesResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/CouponUsage'
+                total:
+                    type: string
+        ListCouponsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Coupon'
+                total:
+                    type: string
         ListCustomerMessagesResponse:
             type: object
             properties:
@@ -14367,6 +14921,15 @@ components:
                 total:
                     type: string
             description: 查询登录策略列表 - 回应
+        ListMarketingRulesResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/MarketingRule'
+                total:
+                    type: string
         ListMenuResponse:
             type: object
             properties:
@@ -15134,6 +15697,63 @@ components:
                     type: string
                     description: 新的消息状态
                     format: enum
+        MarketingRule:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                userGroupIds:
+                    type: array
+                    items:
+                        type: string
+                category:
+                    enum:
+                        - MARKETING_CATEGORY_UNSPECIFIED
+                        - MARKETING_CATEGORY_NEW
+                        - MARKETING_CATEGORY_RENEW
+                        - MARKETING_CATEGORY_UPGRADE_PACK
+                        - MARKETING_CATEGORY_TRAFFIC_PACK
+                    type: string
+                    format: enum
+                discountType:
+                    enum:
+                        - MARKETING_DISCOUNT_TYPE_UNSPECIFIED
+                        - MARKETING_DISCOUNT_TYPE_PERCENT
+                        - MARKETING_DISCOUNT_TYPE_AMOUNT
+                    type: string
+                    format: enum
+                discountValue:
+                    type: string
+                    description: For PERCENT, 80 means the customer pays 80% of the current price.
+                duration:
+                    enum:
+                        - PACKAGE_BILLING_PERIOD_UNSPECIFIED
+                        - PACKAGE_BILLING_PERIOD_MONTH
+                        - PACKAGE_BILLING_PERIOD_QUARTER
+                        - PACKAGE_BILLING_PERIOD_YEAR
+                    type: string
+                    format: enum
+                startsAt:
+                    type: string
+                    format: date-time
+                endsAt:
+                    type: string
+                    format: date-time
+                priority:
+                    type: integer
+                    format: int32
+                enabled:
+                    type: boolean
+                revision:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
         MasterAccount:
             type: object
             properties:
@@ -18178,6 +18798,18 @@ components:
                     type: boolean
                     description: 如果设置为true的时候，资源不存在则会新增(插入)，并且在这种情况下`updateMask`字段将会被忽略。
             description: 更新系统参数 - 请求
+        UpdateCouponRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/Coupon'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
         UpdateCustomerRequest:
             type: object
             properties:
@@ -18364,6 +18996,18 @@ components:
                     $ref: '#/components/schemas/MailSetting'
                 password:
                     type: string
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
+        UpdateMarketingRuleRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/MarketingRule'
                 updateMask:
                     type: string
                     format: field-mask
@@ -19369,6 +20013,7 @@ tags:
     - name: ConfigPublishService
     - name: ConfigService
       description: 系统参数管理服务
+    - name: CouponService
     - name: CustomerMessageService
     - name: CustomerMessageService
     - name: CustomerService
@@ -19404,6 +20049,7 @@ tags:
       description: 登录审计日志管理服务
     - name: LoginPolicyService
       description: 登录策略管理服务
+    - name: MarketingRuleService
     - name: MasterLicenseService
     - name: MenuService
       description: 后台菜单管理服务

@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package cdn.service.v1;
+
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+
+service MarketingRuleService {
+  rpc List(pagination.PagingRequest) returns (ListMarketingRulesResponse) {}
+  rpc Get(GetMarketingRuleRequest) returns (MarketingRule) {}
+  rpc Create(CreateMarketingRuleRequest) returns (MarketingRule) {}
+  rpc Update(UpdateMarketingRuleRequest) returns (MarketingRule) {}
+  rpc Enable(ChangeMarketingRuleStatusRequest) returns (MarketingRule) {}
+  rpc Disable(ChangeMarketingRuleStatusRequest) returns (MarketingRule) {}
+}
+
+enum MarketingCategory {
+  MARKETING_CATEGORY_UNSPECIFIED = 0;
+  MARKETING_CATEGORY_NEW = 1;
+  MARKETING_CATEGORY_RENEW = 2;
+  MARKETING_CATEGORY_UPGRADE_PACK = 3;
+  MARKETING_CATEGORY_TRAFFIC_PACK = 4;
+}
+
+enum MarketingDiscountType {
+  MARKETING_DISCOUNT_TYPE_UNSPECIFIED = 0;
+  MARKETING_DISCOUNT_TYPE_PERCENT = 1;
+  MARKETING_DISCOUNT_TYPE_AMOUNT = 2;
+}
+
+enum PackageBillingPeriod {
+  PACKAGE_BILLING_PERIOD_UNSPECIFIED = 0;
+  PACKAGE_BILLING_PERIOD_MONTH = 1;
+  PACKAGE_BILLING_PERIOD_QUARTER = 2;
+  PACKAGE_BILLING_PERIOD_YEAR = 3;
+}
+
+message MarketingRule {
+  uint64 id = 1;
+  string name = 2;
+  repeated uint64 user_group_ids = 3;
+  MarketingCategory category = 4;
+  MarketingDiscountType discount_type = 5;
+  // For PERCENT, 80 means the customer pays 80% of the current price.
+  string discount_value = 6;
+  PackageBillingPeriod duration = 7;
+  google.protobuf.Timestamp starts_at = 8;
+  google.protobuf.Timestamp ends_at = 9;
+  int32 priority = 10;
+  optional bool enabled = 11;
+  uint64 revision = 12;
+  google.protobuf.Timestamp created_at = 200;
+  google.protobuf.Timestamp updated_at = 201;
+}
+
+message ListMarketingRulesResponse {
+  repeated MarketingRule items = 1;
+  uint64 total = 2;
+}
+
+message GetMarketingRuleRequest {
+  uint64 id = 1;
+}
+
+message CreateMarketingRuleRequest {
+  MarketingRule data = 1;
+}
+
+message UpdateMarketingRuleRequest {
+  uint64 id = 1;
+  MarketingRule data = 2;
+  google.protobuf.FieldMask update_mask = 3;
+  uint64 revision = 4;
+}
+
+message ChangeMarketingRuleStatusRequest {
+  uint64 id = 1;
+  uint64 revision = 2;
+}

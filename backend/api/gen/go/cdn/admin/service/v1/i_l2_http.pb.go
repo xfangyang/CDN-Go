@@ -42,16 +42,16 @@ type L2ConfigServiceHTTPServer interface {
 
 func RegisterL2ConfigServiceHTTPServer(s *http.Server, srv L2ConfigServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/l2-configs", _L2ConfigService_List7_HTTP_Handler(srv))
-	r.GET("/api/admin/v1/l2-configs/{id}", _L2ConfigService_Get7_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/l2-configs", _L2ConfigService_Create4_HTTP_Handler(srv))
-	r.PUT("/api/admin/v1/l2-configs/{id}", _L2ConfigService_Update4_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/l2-configs", _L2ConfigService_List8_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/l2-configs/{id}", _L2ConfigService_Get8_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/l2-configs", _L2ConfigService_Create5_HTTP_Handler(srv))
+	r.PUT("/api/admin/v1/l2-configs/{id}", _L2ConfigService_Update5_HTTP_Handler(srv))
 	r.DELETE("/api/admin/v1/l2-configs/{id}", _L2ConfigService_Delete2_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/l2-configs/{id}/configuration", _L2ConfigService_Configuration0_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/l2-configs/{id}/members", _L2ConfigService_SaveMembers0_HTTP_Handler(srv))
 }
 
-func _L2ConfigService_List7_HTTP_Handler(srv L2ConfigServiceHTTPServer) func(ctx http.Context) error {
+func _L2ConfigService_List8_HTTP_Handler(srv L2ConfigServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -70,7 +70,7 @@ func _L2ConfigService_List7_HTTP_Handler(srv L2ConfigServiceHTTPServer) func(ctx
 	}
 }
 
-func _L2ConfigService_Get7_HTTP_Handler(srv L2ConfigServiceHTTPServer) func(ctx http.Context) error {
+func _L2ConfigService_Get8_HTTP_Handler(srv L2ConfigServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.GetL2ConfigRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -92,7 +92,7 @@ func _L2ConfigService_Get7_HTTP_Handler(srv L2ConfigServiceHTTPServer) func(ctx 
 	}
 }
 
-func _L2ConfigService_Create4_HTTP_Handler(srv L2ConfigServiceHTTPServer) func(ctx http.Context) error {
+func _L2ConfigService_Create5_HTTP_Handler(srv L2ConfigServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.CreateL2ConfigRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -114,7 +114,7 @@ func _L2ConfigService_Create4_HTTP_Handler(srv L2ConfigServiceHTTPServer) func(c
 	}
 }
 
-func _L2ConfigService_Update4_HTTP_Handler(srv L2ConfigServiceHTTPServer) func(ctx http.Context) error {
+func _L2ConfigService_Update5_HTTP_Handler(srv L2ConfigServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.UpdateL2ConfigRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -333,14 +333,14 @@ type L2ConditionServiceHTTPServer interface {
 
 func RegisterL2ConditionServiceHTTPServer(s *http.Server, srv L2ConditionServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/l2-conditions", _L2ConditionService_List8_HTTP_Handler(srv))
-	r.GET("/api/admin/v1/l2-conditions/{id}", _L2ConditionService_Get8_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/l2-conditions", _L2ConditionService_Create5_HTTP_Handler(srv))
-	r.PUT("/api/admin/v1/l2-conditions/{id}", _L2ConditionService_Update5_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/l2-conditions", _L2ConditionService_List9_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/l2-conditions/{id}", _L2ConditionService_Get9_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/l2-conditions", _L2ConditionService_Create6_HTTP_Handler(srv))
+	r.PUT("/api/admin/v1/l2-conditions/{id}", _L2ConditionService_Update6_HTTP_Handler(srv))
 	r.DELETE("/api/admin/v1/l2-conditions/{id}", _L2ConditionService_Delete3_HTTP_Handler(srv))
 }
 
-func _L2ConditionService_List8_HTTP_Handler(srv L2ConditionServiceHTTPServer) func(ctx http.Context) error {
+func _L2ConditionService_List9_HTTP_Handler(srv L2ConditionServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -359,7 +359,7 @@ func _L2ConditionService_List8_HTTP_Handler(srv L2ConditionServiceHTTPServer) fu
 	}
 }
 
-func _L2ConditionService_Get8_HTTP_Handler(srv L2ConditionServiceHTTPServer) func(ctx http.Context) error {
+func _L2ConditionService_Get9_HTTP_Handler(srv L2ConditionServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.GetL2ConditionRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -381,7 +381,7 @@ func _L2ConditionService_Get8_HTTP_Handler(srv L2ConditionServiceHTTPServer) fun
 	}
 }
 
-func _L2ConditionService_Create5_HTTP_Handler(srv L2ConditionServiceHTTPServer) func(ctx http.Context) error {
+func _L2ConditionService_Create6_HTTP_Handler(srv L2ConditionServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.CreateL2ConditionRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -403,7 +403,7 @@ func _L2ConditionService_Create5_HTTP_Handler(srv L2ConditionServiceHTTPServer) 
 	}
 }
 
-func _L2ConditionService_Update5_HTTP_Handler(srv L2ConditionServiceHTTPServer) func(ctx http.Context) error {
+func _L2ConditionService_Update6_HTTP_Handler(srv L2ConditionServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.UpdateL2ConditionRequest
 		if err := ctx.Bind(&in); err != nil {

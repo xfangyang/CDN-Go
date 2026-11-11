@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package cdn.service.v1;
+
+import "cdn/service/v1/marketing_rule.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+
+service CouponService {
+  rpc List(pagination.PagingRequest) returns (ListCouponsResponse) {}
+  rpc Get(GetCouponRequest) returns (Coupon) {}
+  rpc Create(CreateCouponRequest) returns (Coupon) {}
+  rpc Update(UpdateCouponRequest) returns (Coupon) {}
+  rpc Enable(ChangeCouponStatusRequest) returns (Coupon) {}
+  rpc Disable(ChangeCouponStatusRequest) returns (Coupon) {}
+  rpc ListUsages(pagination.PagingRequest) returns (ListCouponUsagesResponse) {}
+}
+
+message Coupon {
+  uint64 id = 1;
+  string code = 2;
+  MarketingDiscountType discount_type = 3;
+  string discount_value = 4;
+  string min_amount = 5;
+  uint64 total_limit = 6;
+  uint64 per_user_limit = 7;
+  repeated MarketingCategory categories = 8;
+  repeated uint64 plan_ids = 9;
+  google.protobuf.Timestamp starts_at = 10;
+  google.protobuf.Timestamp ends_at = 11;
+  optional bool enabled = 12;
+  uint64 revision = 13;
+  google.protobuf.Timestamp created_at = 200;
+  google.protobuf.Timestamp updated_at = 201;
+}
+
+message CouponUsage {
+  uint64 id = 1;
+  uint64 coupon_id = 2;
+  uint64 user_id = 3;
+  uint64 order_id = 4;
+  string code = 5;
+  google.protobuf.Timestamp created_at = 200;
+}
+
+message ListCouponsResponse {
+  repeated Coupon items = 1;
+  uint64 total = 2;
+}
+
+message ListCouponUsagesResponse {
+  repeated CouponUsage items = 1;
+  uint64 total = 2;
+}
+
+message GetCouponRequest {
+  uint64 id = 1;
+}
+
+message CreateCouponRequest {
+  Coupon data = 1;
+}
+
+message UpdateCouponRequest {
+  uint64 id = 1;
+  Coupon data = 2;
+  google.protobuf.FieldMask update_mask = 3;
+  uint64 revision = 4;
+}
+
+message ChangeCouponStatusRequest {
+  uint64 id = 1;
+  uint64 revision = 2;
+}

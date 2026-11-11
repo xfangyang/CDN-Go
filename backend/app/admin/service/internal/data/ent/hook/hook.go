@@ -140,6 +140,30 @@ func (f ConfigStateFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value,
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ConfigStateMutation", m)
 }
 
+// The CouponFunc type is an adapter to allow the use of ordinary
+// function as Coupon mutator.
+type CouponFunc func(context.Context, *ent.CouponMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f CouponFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.CouponMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CouponMutation", m)
+}
+
+// The CouponUsageFunc type is an adapter to allow the use of ordinary
+// function as CouponUsage mutator.
+type CouponUsageFunc func(context.Context, *ent.CouponUsageMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f CouponUsageFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.CouponUsageMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CouponUsageMutation", m)
+}
+
 // The CustomerProfileFunc type is an adapter to allow the use of ordinary
 // function as CustomerProfile mutator.
 type CustomerProfileFunc func(context.Context, *ent.CustomerProfileMutation) (ent.Value, error)
@@ -450,6 +474,18 @@ func (f LoginPolicyFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value,
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.LoginPolicyMutation", m)
+}
+
+// The MarketingRuleFunc type is an adapter to allow the use of ordinary
+// function as MarketingRule mutator.
+type MarketingRuleFunc func(context.Context, *ent.MarketingRuleMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MarketingRuleFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MarketingRuleMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MarketingRuleMutation", m)
 }
 
 // The MembershipFunc type is an adapter to allow the use of ordinary

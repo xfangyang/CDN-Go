@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package cdn.service.v1;
+
+import "errors/errors.proto";
+
+enum PackageMarketingErrorReason {
+  option (errors.default_code) = 500;
+  PACKAGE_MARKETING_ERROR_REASON_UNSPECIFIED = 0;
+  PACKAGE_MARKETING_ERROR_REASON_INVALID_REQUEST = 1 [(errors.code) = 400];
+  PACKAGE_MARKETING_ERROR_REASON_NOT_FOUND = 2 [(errors.code) = 404];
+  PACKAGE_MARKETING_ERROR_REASON_CONFLICT_REVISION = 3 [(errors.code) = 409];
+  PACKAGE_MARKETING_ERROR_REASON_COUPON_UNAVAILABLE = 4 [(errors.code) = 409];
+  PACKAGE_MARKETING_ERROR_REASON_COUPON_LIMIT_REACHED = 5 [(errors.code) = 409];
+  PACKAGE_MARKETING_ERROR_REASON_COUPON_MIN_AMOUNT = 6 [(errors.code) = 409];
+  PACKAGE_MARKETING_ERROR_REASON_COUPON_CODE_CONFLICT = 7 [(errors.code) = 409];
+  PACKAGE_MARKETING_ERROR_REASON_COUPON_CODE_LOCKED = 8 [(errors.code) = 409];
+}

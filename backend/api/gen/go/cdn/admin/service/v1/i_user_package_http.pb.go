@@ -37,14 +37,14 @@ type UserPackageServiceHTTPServer interface {
 
 func RegisterUserPackageServiceHTTPServer(s *http.Server, srv UserPackageServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/user-packages", _UserPackageService_List27_HTTP_Handler(srv))
-	r.GET("/api/admin/v1/user-packages/{id}", _UserPackageService_Get30_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/user-packages/{id}/enable", _UserPackageService_Enable3_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/user-packages/{id}/disable", _UserPackageService_Disable3_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/user-packages", _UserPackageService_List29_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/user-packages/{id}", _UserPackageService_Get32_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/user-packages/{id}/enable", _UserPackageService_Enable5_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/user-packages/{id}/disable", _UserPackageService_Disable5_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/user-packages/{id}/sync", _UserPackageService_Sync0_HTTP_Handler(srv))
 }
 
-func _UserPackageService_List27_HTTP_Handler(srv UserPackageServiceHTTPServer) func(ctx http.Context) error {
+func _UserPackageService_List29_HTTP_Handler(srv UserPackageServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -63,7 +63,7 @@ func _UserPackageService_List27_HTTP_Handler(srv UserPackageServiceHTTPServer) f
 	}
 }
 
-func _UserPackageService_Get30_HTTP_Handler(srv UserPackageServiceHTTPServer) func(ctx http.Context) error {
+func _UserPackageService_Get32_HTTP_Handler(srv UserPackageServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.GetUserPackageRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -85,7 +85,7 @@ func _UserPackageService_Get30_HTTP_Handler(srv UserPackageServiceHTTPServer) fu
 	}
 }
 
-func _UserPackageService_Enable3_HTTP_Handler(srv UserPackageServiceHTTPServer) func(ctx http.Context) error {
+func _UserPackageService_Enable5_HTTP_Handler(srv UserPackageServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.ChangeUserPackageStatusRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -110,7 +110,7 @@ func _UserPackageService_Enable3_HTTP_Handler(srv UserPackageServiceHTTPServer) 
 	}
 }
 
-func _UserPackageService_Disable3_HTTP_Handler(srv UserPackageServiceHTTPServer) func(ctx http.Context) error {
+func _UserPackageService_Disable5_HTTP_Handler(srv UserPackageServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.ChangeUserPackageStatusRequest
 		if err := ctx.Bind(&in); err != nil {

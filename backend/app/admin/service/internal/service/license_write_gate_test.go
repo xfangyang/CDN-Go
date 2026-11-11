@@ -65,6 +65,8 @@ func TestM206DirectServiceWrites_R_LIC_05(t *testing.T) {
 		{&PackageGroupService{}, []string{"Create", "Update", "Delete"}},
 		{&UserPackageService{}, []string{"Enable", "Disable", "Sync"}},
 		{&PackagePlanService{}, []string{"Create", "Update", "Enable", "Disable", "GrantAssignment", "RevokeAssignment"}},
+		{&MarketingRuleService{}, []string{"Create", "Update", "Enable", "Disable"}},
+		{&CouponService{}, []string{"Create", "Update", "Enable", "Disable"}},
 		{&RoleService{}, []string{"Create", "Update", "Delete"}},
 		{&PermissionService{}, []string{"Create", "Update", "Delete", "SyncPermissions"}},
 		{&ApiService{}, []string{"Create", "Update", "Delete", "SyncApis"}},

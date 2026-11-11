@@ -617,6 +617,297 @@ export type cdnservicev1_RetryConfigPublishRequest = {
   nodeId: string | undefined;
 };
 
+export interface CouponService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListCouponsResponse>;
+  Get(
+    request: cdnservicev1_GetCouponRequest,
+  ): Promise<cdnservicev1_Coupon>;
+  Create(
+    request: cdnservicev1_CreateCouponRequest,
+  ): Promise<cdnservicev1_Coupon>;
+  Update(
+    request: cdnservicev1_UpdateCouponRequest,
+  ): Promise<cdnservicev1_Coupon>;
+  Enable(
+    request: cdnservicev1_ChangeCouponStatusRequest,
+  ): Promise<cdnservicev1_Coupon>;
+  Disable(
+    request: cdnservicev1_ChangeCouponStatusRequest,
+  ): Promise<cdnservicev1_Coupon>;
+  ListUsages(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListCouponUsagesResponse>;
+}
+
+export function createCouponServiceClient(
+  transport: ClientTransport,
+): CouponService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/coupons`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'CouponService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListCouponsResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/coupons/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'CouponService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_Coupon>;
+    },
+    Create(request) {
+      const path = `/api/admin/v1/coupons`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'CouponService',
+        method: 'Create',
+      }) as Promise<cdnservicev1_Coupon>;
+    },
+    Update(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/coupons/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'CouponService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_Coupon>;
+    },
+    Enable(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/coupons/${request.id}/enable`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'CouponService',
+        method: 'Enable',
+      }) as Promise<cdnservicev1_Coupon>;
+    },
+    Disable(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/coupons/${request.id}/disable`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'CouponService',
+        method: 'Disable',
+      }) as Promise<cdnservicev1_Coupon>;
+    },
+    ListUsages(request) {
+      const path = `/api/admin/v1/coupon-usages`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'CouponService',
+        method: 'ListUsages',
+      }) as Promise<cdnservicev1_ListCouponUsagesResponse>;
+    },
+  };
+}
+export type cdnservicev1_ListCouponsResponse = {
+  items: cdnservicev1_Coupon[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_Coupon = {
+  categories: cdnservicev1_MarketingCategory[] | undefined;
+  code: string | undefined;
+  createdAt: undefined | wellKnownTimestamp;
+  discountType: cdnservicev1_MarketingDiscountType | undefined;
+  discountValue: string | undefined;
+  enabled?: boolean;
+  endsAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  minAmount: string | undefined;
+  perUserLimit: string | undefined;
+  planIds: string[] | undefined;
+  revision: string | undefined;
+  startsAt: undefined | wellKnownTimestamp;
+  totalLimit: string | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_MarketingDiscountType =
+  | 'MARKETING_DISCOUNT_TYPE_AMOUNT'
+  | 'MARKETING_DISCOUNT_TYPE_PERCENT'
+  | 'MARKETING_DISCOUNT_TYPE_UNSPECIFIED';
+export type cdnservicev1_MarketingCategory =
+  | 'MARKETING_CATEGORY_NEW'
+  | 'MARKETING_CATEGORY_RENEW'
+  | 'MARKETING_CATEGORY_TRAFFIC_PACK'
+  | 'MARKETING_CATEGORY_UNSPECIFIED'
+  | 'MARKETING_CATEGORY_UPGRADE_PACK';
+export type cdnservicev1_GetCouponRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_CreateCouponRequest = {
+  data: cdnservicev1_Coupon | undefined;
+};
+
+export type cdnservicev1_UpdateCouponRequest = {
+  data: cdnservicev1_Coupon | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+export type cdnservicev1_ChangeCouponStatusRequest = {
+  id: string | undefined;
+  revision: string | undefined;
+};
+
+export type cdnservicev1_ListCouponUsagesResponse = {
+  items: cdnservicev1_CouponUsage[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_CouponUsage = {
+  code: string | undefined;
+  couponId: string | undefined;
+  createdAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  orderId: string | undefined;
+  userId: string | undefined;
+};
+
 export interface CustomerService {
   List(
     request: pagination_PagingRequest,
@@ -2373,6 +2664,207 @@ export type cdnservicev1_LineTargetCapability = {
 export type cdnservicev1_SaveLineMembersRequest = {
   id: string | undefined;
   members: cdnservicev1_LineMemberInput[] | undefined;
+  revision: string | undefined;
+};
+
+export interface MarketingRuleService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListMarketingRulesResponse>;
+  Get(
+    request: cdnservicev1_GetMarketingRuleRequest,
+  ): Promise<cdnservicev1_MarketingRule>;
+  Create(
+    request: cdnservicev1_CreateMarketingRuleRequest,
+  ): Promise<cdnservicev1_MarketingRule>;
+  Update(
+    request: cdnservicev1_UpdateMarketingRuleRequest,
+  ): Promise<cdnservicev1_MarketingRule>;
+  Enable(
+    request: cdnservicev1_ChangeMarketingRuleStatusRequest,
+  ): Promise<cdnservicev1_MarketingRule>;
+  Disable(
+    request: cdnservicev1_ChangeMarketingRuleStatusRequest,
+  ): Promise<cdnservicev1_MarketingRule>;
+}
+
+export function createMarketingRuleServiceClient(
+  transport: ClientTransport,
+): MarketingRuleService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/marketing-rules`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MarketingRuleService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListMarketingRulesResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/marketing-rules/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'MarketingRuleService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_MarketingRule>;
+    },
+    Create(request) {
+      const path = `/api/admin/v1/marketing-rules`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'MarketingRuleService',
+        method: 'Create',
+      }) as Promise<cdnservicev1_MarketingRule>;
+    },
+    Update(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/marketing-rules/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'MarketingRuleService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_MarketingRule>;
+    },
+    Enable(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/marketing-rules/${request.id}/enable`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'MarketingRuleService',
+        method: 'Enable',
+      }) as Promise<cdnservicev1_MarketingRule>;
+    },
+    Disable(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/marketing-rules/${request.id}/disable`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'MarketingRuleService',
+        method: 'Disable',
+      }) as Promise<cdnservicev1_MarketingRule>;
+    },
+  };
+}
+export type cdnservicev1_ListMarketingRulesResponse = {
+  items: cdnservicev1_MarketingRule[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_MarketingRule = {
+  category: cdnservicev1_MarketingCategory | undefined;
+  createdAt: undefined | wellKnownTimestamp;
+  discountType: cdnservicev1_MarketingDiscountType | undefined;
+  // For PERCENT, 80 means the customer pays 80% of the current price.
+  discountValue: string | undefined;
+  duration: cdnservicev1_PackageBillingPeriod | undefined;
+  enabled?: boolean;
+  endsAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  name: string | undefined;
+  priority: number | undefined;
+  revision: string | undefined;
+  startsAt: undefined | wellKnownTimestamp;
+  updatedAt: undefined | wellKnownTimestamp;
+  userGroupIds: string[] | undefined;
+};
+
+export type cdnservicev1_PackageBillingPeriod =
+  | 'PACKAGE_BILLING_PERIOD_MONTH'
+  | 'PACKAGE_BILLING_PERIOD_QUARTER'
+  | 'PACKAGE_BILLING_PERIOD_UNSPECIFIED'
+  | 'PACKAGE_BILLING_PERIOD_YEAR';
+export type cdnservicev1_GetMarketingRuleRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_CreateMarketingRuleRequest = {
+  data: cdnservicev1_MarketingRule | undefined;
+};
+
+export type cdnservicev1_UpdateMarketingRuleRequest = {
+  data: cdnservicev1_MarketingRule | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+export type cdnservicev1_ChangeMarketingRuleStatusRequest = {
+  id: string | undefined;
   revision: string | undefined;
 };
 
@@ -6371,6 +6863,7 @@ export class ApiClient {
   private _cdnAdminPortalService?: CdnAdminPortalService;
   private _cdnSystemTaskService?: CdnSystemTaskService;
   private _configPublishService?: ConfigPublishService;
+  private _couponService?: CouponService;
   private _customerMessageService?: CustomerMessageService;
   private _customerService?: CustomerService;
   private _dNSAccountService?: DNSAccountService;
@@ -6380,6 +6873,7 @@ export class ApiClient {
   private _l2ConditionService?: L2ConditionService;
   private _l2ConfigService?: L2ConfigService;
   private _lineGroupService?: LineGroupService;
+  private _marketingRuleService?: MarketingRuleService;
   private _masterLicenseService?: MasterLicenseService;
   private _monitorBandwidthService?: MonitorBandwidthService;
   private _monitorGroupService?: MonitorGroupService;
@@ -6431,6 +6925,10 @@ export class ApiClient {
     return this._configPublishService ??= createConfigPublishServiceClient(this._transport);
   }
 
+  get couponService(): CouponService {
+    return this._couponService ??= createCouponServiceClient(this._transport);
+  }
+
   get customerMessageService(): CustomerMessageService {
     return this._customerMessageService ??= createCustomerMessageServiceClient(this._transport);
   }
@@ -6465,6 +6963,10 @@ export class ApiClient {
 
   get lineGroupService(): LineGroupService {
     return this._lineGroupService ??= createLineGroupServiceClient(this._transport);
+  }
+
+  get marketingRuleService(): MarketingRuleService {
+    return this._marketingRuleService ??= createMarketingRuleServiceClient(this._transport);
   }
 
   get masterLicenseService(): MasterLicenseService {

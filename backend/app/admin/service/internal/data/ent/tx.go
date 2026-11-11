@@ -36,6 +36,10 @@ type Tx struct {
 	ConfigBlob *ConfigBlobClient
 	// ConfigState is the client for interacting with the ConfigState builders.
 	ConfigState *ConfigStateClient
+	// Coupon is the client for interacting with the Coupon builders.
+	Coupon *CouponClient
+	// CouponUsage is the client for interacting with the CouponUsage builders.
+	CouponUsage *CouponUsageClient
 	// CustomerProfile is the client for interacting with the CustomerProfile builders.
 	CustomerProfile *CustomerProfileClient
 	// DNSAccount is the client for interacting with the DNSAccount builders.
@@ -88,6 +92,8 @@ type Tx struct {
 	LoginAuditLog *LoginAuditLogClient
 	// LoginPolicy is the client for interacting with the LoginPolicy builders.
 	LoginPolicy *LoginPolicyClient
+	// MarketingRule is the client for interacting with the MarketingRule builders.
+	MarketingRule *MarketingRuleClient
 	// Membership is the client for interacting with the Membership builders.
 	Membership *MembershipClient
 	// MembershipOrgUnit is the client for interacting with the MembershipOrgUnit builders.
@@ -376,6 +382,8 @@ func (tx *Tx) init() {
 	tx.ChangeOutbox = NewChangeOutboxClient(tx.config)
 	tx.ConfigBlob = NewConfigBlobClient(tx.config)
 	tx.ConfigState = NewConfigStateClient(tx.config)
+	tx.Coupon = NewCouponClient(tx.config)
+	tx.CouponUsage = NewCouponUsageClient(tx.config)
 	tx.CustomerProfile = NewCustomerProfileClient(tx.config)
 	tx.DNSAccount = NewDNSAccountClient(tx.config)
 	tx.DNSReconcileAction = NewDNSReconcileActionClient(tx.config)
@@ -402,6 +410,7 @@ func (tx *Tx) init() {
 	tx.LineMember = NewLineMemberClient(tx.config)
 	tx.LoginAuditLog = NewLoginAuditLogClient(tx.config)
 	tx.LoginPolicy = NewLoginPolicyClient(tx.config)
+	tx.MarketingRule = NewMarketingRuleClient(tx.config)
 	tx.Membership = NewMembershipClient(tx.config)
 	tx.MembershipOrgUnit = NewMembershipOrgUnitClient(tx.config)
 	tx.MembershipPosition = NewMembershipPositionClient(tx.config)

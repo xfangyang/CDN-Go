@@ -39,6 +39,12 @@ type ConfigBlob func(*sql.Selector)
 // ConfigState is the predicate function for configstate builders.
 type ConfigState func(*sql.Selector)
 
+// Coupon is the predicate function for coupon builders.
+type Coupon func(*sql.Selector)
+
+// CouponUsage is the predicate function for couponusage builders.
+type CouponUsage func(*sql.Selector)
+
 // CustomerProfile is the predicate function for customerprofile builders.
 type CustomerProfile func(*sql.Selector)
 
@@ -116,6 +122,9 @@ type LoginAuditLog func(*sql.Selector)
 
 // LoginPolicy is the predicate function for loginpolicy builders.
 type LoginPolicy func(*sql.Selector)
+
+// MarketingRule is the predicate function for marketingrule builders.
+type MarketingRule func(*sql.Selector)
 
 // Membership is the predicate function for membership builders.
 type Membership func(*sql.Selector)

@@ -76,6 +76,16 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
+        path: 'marketing',
+        name: 'CdnPackageMarketing',
+        component: () => import('#/views/app/cdn/marketing/index.vue'),
+        meta: {
+          title: $t('marketing.title'),
+          icon: 'lucide:ticket-percent',
+          authority: ['cdn:package:view'],
+        },
+      },
+      {
         path: 'l2',
         name: 'CdnL2',
         component: () => import('#/views/app/cdn/l2/index.vue'),

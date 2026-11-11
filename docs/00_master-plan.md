@@ -550,8 +550,8 @@ M2 计划 Q6（U-024，2026-10-18 项目所有者确认）：M2 不新增公告�
 - `cdn_user_package_term`：计费期，用于套餐变更时折算剩余价值。`user_package_id`、`order_id`、`source`（`NEW`、`RENEW`、`CHANGE`、`ADMIN`）、`starts_at`、`ends_at`、`amount`（该期计入的金额）、`closed_at`（被套餐变更提前结束的时间）。
 - `cdn_package_change`：套餐变更记录。`user_package_id`、`order_id`、`from_plan_id`、`to_plan_id`、`remaining_value`、`new_cost`、`charged_amount`、`refunded_amount`、`waived`（管理员免收差价）、`line_changed`、`status`（`PUBLISHING`、`SWITCHING_DNS`、`DRAINING`、`COMPLETED`、`FAILED`）、`operator_id`、`last_error`。
 - `cdn_user_upgrade_pack`、`cdn_user_traffic_pack`：已售升级包和流量包，固定归属用户和一个已售套餐，保留购买时的权益及目录关联。升级包使用所属套餐的有效期，流量包保存自己的剩余流量、购买和到期时间（U-069）。
-- `cdn_marketing_rule`：`name`、`user_group_ids`、`category`（`NEW`、`RENEW`、`UPGRADE_PACK`、`TRAFFIC_PACK`）、`discount_type`（`PERCENT`、`AMOUNT`）、`discount_value`、`duration`（可空，限定周期）、`starts_at`、`ends_at`、`priority`、`enabled`。
-- `cdn_coupon`：`code`（唯一）、`discount_type`、`discount_value`、`min_amount`、`total_limit`、`per_user_limit`、`categories`、`plan_ids`、`starts_at`、`ends_at`、`enabled`。
+- `cdn_marketing_rule`：`name`、`user_group_ids`（空表示不限定用户组）、`category`（`NEW`、`RENEW`、`UPGRADE_PACK`、`TRAFFIC_PACK`）、`discount_type`（`PERCENT`、`AMOUNT`）、`discount_value`、`duration`（可空，仅新购及续费可限定套餐计费周期）、`starts_at`、`ends_at`、`priority`、`enabled`（U-072）。
+- `cdn_coupon`：`code`（去除首尾空白、大小写等价、规范化后全局唯一，已有使用记录后不可更改）、`discount_type`、`discount_value`、`min_amount`、`total_limit`、`per_user_limit`、`categories`（空表示四种购买类别均可用）、`plan_ids`（空表示不限定套餐方案）、`starts_at`、`ends_at`、`enabled`（U-071、U-072）。
 - `cdn_coupon_usage`：`coupon_id`、`user_id`、`order_id`。
 
 ### 8.6 财务
@@ -781,6 +781,9 @@ U-065 已确认整套方案 1（2026-11-03）：
 - R-PKG-14：升级包一次性付费，有效期跟随所属用户套餐的到期时间；类型为 `CUSTOM_CC` 时让该用户套餐获得自定义 CC 规则权限。
   - U-069。升级包在所属套餐过期空档无效，同一套餐实例续费后随之恢复并延长。购买新的套餐实例不继承旧实例的升级包。升级包、流量包目录可新增、编辑、启停，通过停用下架，保留历史目录和已售记录。目录编辑或下架只影响后续购买。
 - R-PKG-15：价格计算顺序：原价 → 适用的营销折扣（同一订单只取优先级最高的一条）→ 优惠码（在折后价上计算，每单最多一个）→ 实付价，最低为 0。新购和续费都会新增一条计费期，金额为实付价；管理员分配的计费期金额为 0。
+  - U-071（2026-11-11，所有者确认方案 1）。同优先级的适用营销规则取 ID 较大的一条。`PERCENT` 取 1～100，`PERCENT=80` 表示应付当前价格的 80%，`AMOUNT` 表示从当前价格减去固定金额。以精确十进制计算，每级折后应付额先限制在零与本级原价之间，再四舍五入到六位小数。折扣额用该级前后价格差保存。优惠码门槛用营销后应付额比较，等于门槛可用。显式填写的优惠码无效、不适用或已耗尽时，报价和下单均拒绝。
+  - 折扣规则和优惠码的有效期含起点、不含终点。优惠码去除首尾空白，大小写等价，总上限及每人上限均以 0 表示不限。下单在同一账务事务中重新核对报价、资格和使用上限，失败不留下用券记录。折扣规则和优惠码通过启停下架，保留目录对象与使用历史。优惠码已有使用记录后不可改码，其余编辑仅影响后续报价和下单，已成交订单保留成交快照。
+  - U-072（2026-11-11，所有者确认方案 1）。折扣规则的用户组列表为空时适用于全部用户组，优惠码类别为空时适用于新购、续费、升级包和流量包。非空范围只匹配所选项目。管理端明确展示「全部用户组」或「全部购买类别」。
 
 **套餐变更（升级和降级）**，项目所有者 2026-10-03 确认需要支持：
 
@@ -1863,7 +1866,7 @@ M0-11 分两步：M0-11A 只写脚本和准备文档；M0-11B 在项目所有者
 - [x] M5-01 套餐分组、套餐方案、专属分配（R-PKG-01、R-PKG-04）。
 - [x] M5-02 用户套餐、快照、套餐 CNAME 生命周期（R-PKG-02、R-PKG-03、R-PKG-06）。（2026-11-11 完成并通过审查，[验证记录](validation/M5-02.md)）
 - [x] M5-03 升级包、流量包（R-PKG-09、R-PKG-14、U-069）。（2026-11-11 完成，[验证记录](validation/M5-03.md)）
-- [ ] M5-04 营销规则、优惠码与价格计算（R-PKG-15）。
+- [x] M5-04 营销规则、优惠码与价格计算（R-PKG-15）。（2026-11-11 完成，[验证记录](validation/M5-04.md)）
 - [ ] M5-05 钱包、USDT 充值、审核、余额流水、订单（R-FIN-01 到 R-FIN-06、R-FIN-08）。
 - [ ] M5-06 余额购买、续费、管理员分配（R-PKG-05、R-FIN-04、R-FIN-05）。
 - [ ] M5-07 用量汇总、额度判断、停服与恢复（R-PKG-07、R-PKG-08、R-PKG-10）；连接数上限（R-PKG-11）。

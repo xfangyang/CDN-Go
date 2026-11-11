@@ -375,6 +375,54 @@ func (f ConfigStateMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mut
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.ConfigStateMutation", m)
 }
 
+// The CouponQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type CouponQueryRuleFunc func(context.Context, *ent.CouponQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f CouponQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.CouponQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.CouponQuery", q)
+}
+
+// The CouponMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type CouponMutationRuleFunc func(context.Context, *ent.CouponMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f CouponMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.CouponMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.CouponMutation", m)
+}
+
+// The CouponUsageQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type CouponUsageQueryRuleFunc func(context.Context, *ent.CouponUsageQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f CouponUsageQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.CouponUsageQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.CouponUsageQuery", q)
+}
+
+// The CouponUsageMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type CouponUsageMutationRuleFunc func(context.Context, *ent.CouponUsageMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f CouponUsageMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.CouponUsageMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.CouponUsageMutation", m)
+}
+
 // The CustomerProfileQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type CustomerProfileQueryRuleFunc func(context.Context, *ent.CustomerProfileQuery) error
@@ -997,6 +1045,30 @@ func (f LoginPolicyMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mut
 		return f(ctx, m)
 	}
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.LoginPolicyMutation", m)
+}
+
+// The MarketingRuleQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type MarketingRuleQueryRuleFunc func(context.Context, *ent.MarketingRuleQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f MarketingRuleQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.MarketingRuleQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.MarketingRuleQuery", q)
+}
+
+// The MarketingRuleMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type MarketingRuleMutationRuleFunc func(context.Context, *ent.MarketingRuleMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f MarketingRuleMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.MarketingRuleMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.MarketingRuleMutation", m)
 }
 
 // The MembershipQueryRuleFunc type is an adapter to allow the use of ordinary
@@ -2808,6 +2880,10 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.ConfigStateQuery:
 		return q.Filter(), nil
+	case *ent.CouponQuery:
+		return q.Filter(), nil
+	case *ent.CouponUsageQuery:
+		return q.Filter(), nil
 	case *ent.CustomerProfileQuery:
 		return q.Filter(), nil
 	case *ent.DNSAccountQuery:
@@ -2859,6 +2935,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 	case *ent.LoginAuditLogQuery:
 		return q.Filter(), nil
 	case *ent.LoginPolicyQuery:
+		return q.Filter(), nil
+	case *ent.MarketingRuleQuery:
 		return q.Filter(), nil
 	case *ent.MembershipQuery:
 		return q.Filter(), nil
@@ -3035,6 +3113,10 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 		return m.Filter(), nil
 	case *ent.ConfigStateMutation:
 		return m.Filter(), nil
+	case *ent.CouponMutation:
+		return m.Filter(), nil
+	case *ent.CouponUsageMutation:
+		return m.Filter(), nil
 	case *ent.CustomerProfileMutation:
 		return m.Filter(), nil
 	case *ent.DNSAccountMutation:
@@ -3086,6 +3168,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.LoginAuditLogMutation:
 		return m.Filter(), nil
 	case *ent.LoginPolicyMutation:
+		return m.Filter(), nil
+	case *ent.MarketingRuleMutation:
 		return m.Filter(), nil
 	case *ent.MembershipMutation:
 		return m.Filter(), nil

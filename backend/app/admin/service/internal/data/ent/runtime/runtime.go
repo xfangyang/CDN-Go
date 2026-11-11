@@ -15,6 +15,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/changeoutbox"
 	"cdn-go/app/admin/service/internal/data/ent/configblob"
 	"cdn-go/app/admin/service/internal/data/ent/configstate"
+	"cdn-go/app/admin/service/internal/data/ent/coupon"
+	"cdn-go/app/admin/service/internal/data/ent/couponusage"
 	"cdn-go/app/admin/service/internal/data/ent/customerprofile"
 	"cdn-go/app/admin/service/internal/data/ent/dataaccessauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/dictentry"
@@ -41,6 +43,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/linemember"
 	"cdn-go/app/admin/service/internal/data/ent/loginauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/loginpolicy"
+	"cdn-go/app/admin/service/internal/data/ent/marketingrule"
 	"cdn-go/app/admin/service/internal/data/ent/membership"
 	"cdn-go/app/admin/service/internal/data/ent/membershiporgunit"
 	"cdn-go/app/admin/service/internal/data/ent/membershipposition"
@@ -521,6 +524,104 @@ func init() {
 	configstateDescID := configstateMixinFields0[0].Descriptor()
 	// configstate.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	configstate.IDValidator = configstateDescID.Validators[0].(func(uint64) error)
+	couponMixin := schema.Coupon{}.Mixin()
+	couponMixinFields0 := couponMixin[0].Fields()
+	_ = couponMixinFields0
+	couponMixinFields1 := couponMixin[1].Fields()
+	_ = couponMixinFields1
+	couponFields := schema.Coupon{}.Fields()
+	_ = couponFields
+	// couponDescCreatedAt is the schema descriptor for created_at field.
+	couponDescCreatedAt := couponMixinFields1[0].Descriptor()
+	// coupon.DefaultCreatedAt holds the default value on creation for the created_at field.
+	coupon.DefaultCreatedAt = couponDescCreatedAt.Default.(func() time.Time)
+	// couponDescUpdatedAt is the schema descriptor for updated_at field.
+	couponDescUpdatedAt := couponMixinFields1[1].Descriptor()
+	// coupon.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	coupon.DefaultUpdatedAt = couponDescUpdatedAt.Default.(func() time.Time)
+	// coupon.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	coupon.UpdateDefaultUpdatedAt = couponDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// couponDescCode is the schema descriptor for code field.
+	couponDescCode := couponFields[0].Descriptor()
+	// coupon.CodeValidator is a validator for the "code" field. It is called by the builders before save.
+	coupon.CodeValidator = func() func(string) error {
+		validators := couponDescCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(code string) error {
+			for _, fn := range fns {
+				if err := fn(code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// couponDescTotalLimit is the schema descriptor for total_limit field.
+	couponDescTotalLimit := couponFields[4].Descriptor()
+	// coupon.DefaultTotalLimit holds the default value on creation for the total_limit field.
+	coupon.DefaultTotalLimit = couponDescTotalLimit.Default.(uint64)
+	// couponDescPerUserLimit is the schema descriptor for per_user_limit field.
+	couponDescPerUserLimit := couponFields[5].Descriptor()
+	// coupon.DefaultPerUserLimit holds the default value on creation for the per_user_limit field.
+	coupon.DefaultPerUserLimit = couponDescPerUserLimit.Default.(uint64)
+	// couponDescCategories is the schema descriptor for categories field.
+	couponDescCategories := couponFields[6].Descriptor()
+	// coupon.DefaultCategories holds the default value on creation for the categories field.
+	coupon.DefaultCategories = couponDescCategories.Default.([]string)
+	// couponDescPlanIds is the schema descriptor for plan_ids field.
+	couponDescPlanIds := couponFields[7].Descriptor()
+	// coupon.DefaultPlanIds holds the default value on creation for the plan_ids field.
+	coupon.DefaultPlanIds = couponDescPlanIds.Default.([]uint64)
+	// couponDescEnabled is the schema descriptor for enabled field.
+	couponDescEnabled := couponFields[10].Descriptor()
+	// coupon.DefaultEnabled holds the default value on creation for the enabled field.
+	coupon.DefaultEnabled = couponDescEnabled.Default.(bool)
+	// couponDescRevision is the schema descriptor for revision field.
+	couponDescRevision := couponFields[11].Descriptor()
+	// coupon.DefaultRevision holds the default value on creation for the revision field.
+	coupon.DefaultRevision = couponDescRevision.Default.(uint64)
+	// coupon.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
+	coupon.RevisionValidator = couponDescRevision.Validators[0].(func(uint64) error)
+	// couponDescID is the schema descriptor for id field.
+	couponDescID := couponMixinFields0[0].Descriptor()
+	// coupon.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	coupon.IDValidator = couponDescID.Validators[0].(func(uint64) error)
+	couponusageMixin := schema.CouponUsage{}.Mixin()
+	couponusageMixinFields0 := couponusageMixin[0].Fields()
+	_ = couponusageMixinFields0
+	couponusageMixinFields1 := couponusageMixin[1].Fields()
+	_ = couponusageMixinFields1
+	couponusageFields := schema.CouponUsage{}.Fields()
+	_ = couponusageFields
+	// couponusageDescCreatedAt is the schema descriptor for created_at field.
+	couponusageDescCreatedAt := couponusageMixinFields1[0].Descriptor()
+	// couponusage.DefaultCreatedAt holds the default value on creation for the created_at field.
+	couponusage.DefaultCreatedAt = couponusageDescCreatedAt.Default.(func() time.Time)
+	// couponusageDescUpdatedAt is the schema descriptor for updated_at field.
+	couponusageDescUpdatedAt := couponusageMixinFields1[1].Descriptor()
+	// couponusage.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	couponusage.DefaultUpdatedAt = couponusageDescUpdatedAt.Default.(func() time.Time)
+	// couponusage.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	couponusage.UpdateDefaultUpdatedAt = couponusageDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// couponusageDescCouponID is the schema descriptor for coupon_id field.
+	couponusageDescCouponID := couponusageFields[0].Descriptor()
+	// couponusage.CouponIDValidator is a validator for the "coupon_id" field. It is called by the builders before save.
+	couponusage.CouponIDValidator = couponusageDescCouponID.Validators[0].(func(uint64) error)
+	// couponusageDescUserID is the schema descriptor for user_id field.
+	couponusageDescUserID := couponusageFields[1].Descriptor()
+	// couponusage.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	couponusage.UserIDValidator = couponusageDescUserID.Validators[0].(func(uint64) error)
+	// couponusageDescOrderID is the schema descriptor for order_id field.
+	couponusageDescOrderID := couponusageFields[2].Descriptor()
+	// couponusage.OrderIDValidator is a validator for the "order_id" field. It is called by the builders before save.
+	couponusage.OrderIDValidator = couponusageDescOrderID.Validators[0].(func(uint64) error)
+	// couponusageDescID is the schema descriptor for id field.
+	couponusageDescID := couponusageMixinFields0[0].Descriptor()
+	// couponusage.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	couponusage.IDValidator = couponusageDescID.Validators[0].(func(uint64) error)
 	customerprofileMixin := schema.CustomerProfile{}.Mixin()
 	customerprofileMixinFields0 := customerprofileMixin[0].Fields()
 	_ = customerprofileMixinFields0
@@ -1743,6 +1844,63 @@ func init() {
 	loginpolicyDescID := loginpolicyMixinFields0[0].Descriptor()
 	// loginpolicy.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	loginpolicy.IDValidator = loginpolicyDescID.Validators[0].(func(uint32) error)
+	marketingruleMixin := schema.MarketingRule{}.Mixin()
+	marketingruleMixinFields0 := marketingruleMixin[0].Fields()
+	_ = marketingruleMixinFields0
+	marketingruleMixinFields1 := marketingruleMixin[1].Fields()
+	_ = marketingruleMixinFields1
+	marketingruleFields := schema.MarketingRule{}.Fields()
+	_ = marketingruleFields
+	// marketingruleDescCreatedAt is the schema descriptor for created_at field.
+	marketingruleDescCreatedAt := marketingruleMixinFields1[0].Descriptor()
+	// marketingrule.DefaultCreatedAt holds the default value on creation for the created_at field.
+	marketingrule.DefaultCreatedAt = marketingruleDescCreatedAt.Default.(func() time.Time)
+	// marketingruleDescUpdatedAt is the schema descriptor for updated_at field.
+	marketingruleDescUpdatedAt := marketingruleMixinFields1[1].Descriptor()
+	// marketingrule.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	marketingrule.DefaultUpdatedAt = marketingruleDescUpdatedAt.Default.(func() time.Time)
+	// marketingrule.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	marketingrule.UpdateDefaultUpdatedAt = marketingruleDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// marketingruleDescName is the schema descriptor for name field.
+	marketingruleDescName := marketingruleFields[0].Descriptor()
+	// marketingrule.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	marketingrule.NameValidator = func() func(string) error {
+		validators := marketingruleDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// marketingruleDescUserGroupIds is the schema descriptor for user_group_ids field.
+	marketingruleDescUserGroupIds := marketingruleFields[1].Descriptor()
+	// marketingrule.DefaultUserGroupIds holds the default value on creation for the user_group_ids field.
+	marketingrule.DefaultUserGroupIds = marketingruleDescUserGroupIds.Default.([]uint64)
+	// marketingruleDescPriority is the schema descriptor for priority field.
+	marketingruleDescPriority := marketingruleFields[8].Descriptor()
+	// marketingrule.DefaultPriority holds the default value on creation for the priority field.
+	marketingrule.DefaultPriority = marketingruleDescPriority.Default.(int32)
+	// marketingruleDescEnabled is the schema descriptor for enabled field.
+	marketingruleDescEnabled := marketingruleFields[9].Descriptor()
+	// marketingrule.DefaultEnabled holds the default value on creation for the enabled field.
+	marketingrule.DefaultEnabled = marketingruleDescEnabled.Default.(bool)
+	// marketingruleDescRevision is the schema descriptor for revision field.
+	marketingruleDescRevision := marketingruleFields[10].Descriptor()
+	// marketingrule.DefaultRevision holds the default value on creation for the revision field.
+	marketingrule.DefaultRevision = marketingruleDescRevision.Default.(uint64)
+	// marketingrule.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
+	marketingrule.RevisionValidator = marketingruleDescRevision.Validators[0].(func(uint64) error)
+	// marketingruleDescID is the schema descriptor for id field.
+	marketingruleDescID := marketingruleMixinFields0[0].Descriptor()
+	// marketingrule.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	marketingrule.IDValidator = marketingruleDescID.Validators[0].(func(uint64) error)
 	membershipMixin := schema.Membership{}.Mixin()
 	membership.Policy = privacy.NewPolicies(membershipMixin[3], schema.Membership{})
 	membership.Hooks[0] = func(next ent.Mutator) ent.Mutator {

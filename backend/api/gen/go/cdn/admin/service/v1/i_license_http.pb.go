@@ -33,12 +33,12 @@ type MasterLicenseServiceHTTPServer interface {
 
 func RegisterMasterLicenseServiceHTTPServer(s *http.Server, srv MasterLicenseServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/license-runtime", _MasterLicenseService_Get9_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/license-runtime", _MasterLicenseService_Get10_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/license-runtime/activate", _MasterLicenseService_Activate0_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/license-runtime/check", _MasterLicenseService_Check0_HTTP_Handler(srv))
 }
 
-func _MasterLicenseService_Get9_HTTP_Handler(srv MasterLicenseServiceHTTPServer) func(ctx http.Context) error {
+func _MasterLicenseService_Get10_HTTP_Handler(srv MasterLicenseServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in emptypb.Empty
 		if err := ctx.BindQuery(&in); err != nil {

@@ -30,11 +30,11 @@ type ScopedSettingServiceHTTPServer interface {
 
 func RegisterScopedSettingServiceHTTPServer(s *http.Server, srv ScopedSettingServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/scoped-settings/{category}/{scope}/{scope_id}", _ScopedSettingService_Get25_HTTP_Handler(srv))
-	r.PUT("/api/admin/v1/scoped-settings/{category}/{scope}/{scope_id}", _ScopedSettingService_Update16_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/scoped-settings/{category}/{scope}/{scope_id}", _ScopedSettingService_Get27_HTTP_Handler(srv))
+	r.PUT("/api/admin/v1/scoped-settings/{category}/{scope}/{scope_id}", _ScopedSettingService_Update18_HTTP_Handler(srv))
 }
 
-func _ScopedSettingService_Get25_HTTP_Handler(srv ScopedSettingServiceHTTPServer) func(ctx http.Context) error {
+func _ScopedSettingService_Get27_HTTP_Handler(srv ScopedSettingServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.GetScopedSettingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -56,7 +56,7 @@ func _ScopedSettingService_Get25_HTTP_Handler(srv ScopedSettingServiceHTTPServer
 	}
 }
 
-func _ScopedSettingService_Update16_HTTP_Handler(srv ScopedSettingServiceHTTPServer) func(ctx http.Context) error {
+func _ScopedSettingService_Update18_HTTP_Handler(srv ScopedSettingServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.UpdateScopedSettingRequest
 		if err := ctx.Bind(&in); err != nil {
