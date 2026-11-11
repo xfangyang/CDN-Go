@@ -13,6 +13,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   dnsFailureActionName,
   dnsFailureCanRetry,
+  dnsManagedReadback,
   fetchDNSFailures,
   PaginationQuery,
   useMasterLicense,
@@ -105,6 +106,28 @@ const [Grid, grid] = useVbenVxeGrid({
     ],
   },
 });
+function retryLabels(row: CdnDNSFailure) {
+  if (dnsManagedReadback(row)) {
+    return {
+      confirm: 'dns.errors.confirmVerifyManaged',
+      detail: 'dns.errors.verifyManagedQueuedTask',
+      success: 'dns.errors.verifyManagedQueued',
+    };
+  }
+  if (row.recoveryOnly) {
+    return {
+      confirm: 'dns.errors.confirmVerifyDelete',
+      detail: 'dns.errors.verifyQueuedTask',
+      success: 'dns.errors.verifyQueued',
+    };
+  }
+  return {
+    confirm: 'dns.errors.confirmRetry',
+    detail: 'dns.reconcile.queuedTask',
+    success: 'dns.errors.retryQueued',
+  };
+}
+
 async function retryFailure(row: CdnDNSFailure) {
   if (
     !editable.value ||
@@ -118,16 +141,10 @@ async function retryFailure(row: CdnDNSFailure) {
       id: row.task.id,
       revision: row.task.revision,
     });
+    const labels = retryLabels(row);
     notification.success({
-      message: $t(
-        row.recoveryOnly ? 'dns.errors.verifyQueued' : 'dns.errors.retryQueued',
-      ),
-      description: $t(
-        row.recoveryOnly
-          ? 'dns.errors.verifyQueuedTask'
-          : 'dns.reconcile.queuedTask',
-        { id: task.id },
-      ),
+      description: $t(labels.detail, { id: task.id }),
+      message: $t(labels.success),
     });
     await grid.reload();
   } catch (error_) {
@@ -175,13 +192,7 @@ async function retryFailure(row: CdnDNSFailure) {
       <template #action="{ row }">
         <a-popconfirm
           v-if="editable && dnsFailureCanRetry(row)"
-          :title="
-            $t(
-              row.recoveryOnly
-                ? 'dns.errors.confirmVerifyDelete'
-                : 'dns.errors.confirmRetry',
-            )
-          "
+          :title="$t(retryLabels(row).confirm)"
           :cancel-text="$t('ui.button.cancel')"
           :ok-text="$t('ui.button.ok')"
           @confirm="retryFailure(row)"

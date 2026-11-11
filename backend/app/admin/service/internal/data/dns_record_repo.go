@@ -323,6 +323,9 @@ func (r *DNSRepo) Execute(ctx context.Context, job *biz.TaskJob) error {
 				}
 			}
 		}
+		if e = r.checkPackageCNAMEWrite(ctx, tx.Client(), s, want, string(t.Operation), nil); e != nil {
+			return e
+		}
 		// No ID and no unresolved intent proves this system never created an object,
 		// or already confirmed its deletion. Superseding an unexecuted creation must
 		// not issue a DELETE against an unknown/foreign object. / M4-03。
@@ -389,6 +392,10 @@ func (r *DNSRepo) Execute(ctx context.Context, job *biz.TaskJob) error {
 				effectErr = e
 				return tx.DNSRecordState.UpdateOneID(s.ID).SetIntentGeneration(0).SetIntentOperation("").ClearIntentJSON().Exec(ctx)
 			}
+			if e = r.checkPackageCNAMEWrite(effectCtx, tx.Client(), s, want, string(t.Operation), p); e != nil {
+				effectErr = e
+				return tx.DNSRecordState.UpdateOneID(s.ID).SetIntentGeneration(0).SetIntentOperation("").ClearIntentJSON().Exec(ctx)
+			}
 			// Current credentials are constructed again inside the effect fence (U-056).
 			if t.Operation == dnsrecordtask.OperationDELETE {
 				actual, e := exactDNSRecord(effectCtx, p, dnsTarget(t), s.ProviderRecordID)
@@ -400,6 +407,10 @@ func (r *DNSRepo) Execute(ctx context.Context, job *biz.TaskJob) error {
 					effectErr = p.DeleteRecord(effectCtx, dnsTarget(t), s.ProviderRecordID)
 				}
 			} else {
+				if _, _, _, e = r.guardDNSJob(ctx, tx.Client(), job, t); e != nil {
+					effectErr = e
+					return tx.DNSRecordState.UpdateOneID(s.ID).SetIntentGeneration(0).SetIntentOperation("").ClearIntentJSON().Exec(ctx)
+				}
 				want.ID = s.ProviderRecordID
 				attempted = true
 				result, e := p.UpsertRecord(effectCtx, dnsTarget(t), want)

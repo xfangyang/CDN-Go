@@ -10,7 +10,7 @@ const TaskLease = time.Minute
 // NodeTaskOutboxType is claimed only by the authenticated owning Agent. / 不由主控 worker 执行。
 const NodeTaskOutboxType = "NODE_TASK"
 
-var TaskTypes = []string{DNSRecordTaskType, "MAIL", "CDN_NOTIFICATION", "INTERNAL_FANOUT", "LEGACY_NOTIFICATION", ConfigBuildTask, TelemetryTask, NodeLifecycleTask, ESFirewallTask, NodeUpgradeTask, MonitorConvergeTask, MonitorNoticeTask, MonitorProjectionTask}
+var TaskTypes = []string{DNSRecordTaskType, "MAIL", "CDN_NOTIFICATION", "INTERNAL_FANOUT", "LEGACY_NOTIFICATION", ConfigBuildTask, TelemetryTask, NodeLifecycleTask, ESFirewallTask, NodeUpgradeTask, MonitorConvergeTask, MonitorNoticeTask, MonitorProjectionTask, PackageDNSJob}
 
 type TaskOptions struct {
 	Name, ResourceType, ResourceID string

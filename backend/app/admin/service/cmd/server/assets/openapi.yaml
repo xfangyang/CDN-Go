@@ -9515,6 +9515,173 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/UserGroup'
+    /api/admin/v1/user-packages:
+        get:
+            tags:
+                - UserPackageService
+            operationId: UserPackageService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListAdminUserPackagesResponse'
+    /api/admin/v1/user-packages/{id}:
+        get:
+            tags:
+                - UserPackageService
+            operationId: UserPackageService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AdminUserPackage'
+    /api/admin/v1/user-packages/{id}/disable:
+        post:
+            tags:
+                - UserPackageService
+            operationId: UserPackageService_Disable
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ChangeUserPackageStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AdminUserPackage'
+    /api/admin/v1/user-packages/{id}/enable:
+        post:
+            tags:
+                - UserPackageService
+            operationId: UserPackageService_Enable
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ChangeUserPackageStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AdminUserPackage'
+    /api/admin/v1/user-packages/{id}/sync:
+        post:
+            tags:
+                - UserPackageService
+            operationId: UserPackageService_Sync
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SyncUserPackageRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AdminUserPackage'
     /api/admin/v1/users:
         get:
             tags:
@@ -10657,6 +10824,101 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/user/v1/user-packages:
+        get:
+            tags:
+                - MyUserPackageService
+            operationId: MyUserPackageService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListUserPackagesResponse'
+    /api/user/v1/user-packages/{id}:
+        get:
+            tags:
+                - MyUserPackageService
+            operationId: MyUserPackageService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UserPackage'
 components:
     schemas:
         AccessKey:
@@ -10817,6 +11079,31 @@ components:
                 generatedAt:
                     type: string
                     format: date-time
+        AdminUserPackage:
+            type: object
+            properties:
+                package:
+                    $ref: '#/components/schemas/UserPackage'
+                userId:
+                    type: string
+                lineGroupId:
+                    type: string
+                backupLineGroupId:
+                    type: string
+                rootDomainId:
+                    type: string
+                rootDomain:
+                    type: string
+                dnsAccountId:
+                    type: string
+                lineFqdn:
+                    type: string
+                revision:
+                    type: string
+                adminStopNote:
+                    type: string
+                lastDnsError:
+                    type: string
         Api:
             type: object
             properties:
@@ -11281,6 +11568,15 @@ components:
                     type: string
                     description: 新密码
             description: 修改用户密码（需要验证旧密码） - 请求
+        ChangeUserPackageStatusRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: string
+                note:
+                    type: string
         CleanupTenantDataRequest:
             type: object
             properties:
@@ -13276,6 +13572,15 @@ components:
                         $ref: '#/components/schemas/AccountLog'
                 total:
                     type: string
+        ListAdminUserPackagesResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/AdminUserPackage'
+                total:
+                    type: string
         ListAnnouncementsResponse:
             type: object
             properties:
@@ -13883,6 +14188,15 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/InternalMessageRecipient'
+                total:
+                    type: string
+        ListUserPackagesResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/UserPackage'
                 total:
                     type: string
         ListUserResponse:
@@ -16954,6 +17268,16 @@ components:
                     type: string
                     description: 同步模式，缺省为 REPLACE（兼容旧客户端）
                     format: enum
+        SyncUserPackageRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: string
+                updateMask:
+                    type: string
+                    format: field-mask
         SystemSetting:
             type: object
             properties:
@@ -18088,6 +18412,106 @@ components:
                 updatedAt:
                     type: string
                     format: date-time
+        UserPackage:
+            type: object
+            properties:
+                id:
+                    type: string
+                planId:
+                    type: string
+                name:
+                    type: string
+                snapshot:
+                    $ref: '#/components/schemas/UserPackageSnapshot'
+                cnameFqdn:
+                    type: string
+                startedAt:
+                    type: string
+                    format: date-time
+                expiresAt:
+                    type: string
+                    format: date-time
+                cnameDeleteAfter:
+                    type: string
+                    format: date-time
+                status:
+                    enum:
+                        - USER_PACKAGE_STATUS_UNSPECIFIED
+                        - USER_PACKAGE_STATUS_ACTIVE
+                        - USER_PACKAGE_STATUS_EXPIRED
+                        - USER_PACKAGE_STATUS_DISABLED
+                        - USER_PACKAGE_STATUS_DELETED
+                    type: string
+                    format: enum
+                disableReasons:
+                    type: array
+                    items:
+                        enum:
+                            - USER_PACKAGE_DISABLE_REASON_UNSPECIFIED
+                            - USER_PACKAGE_DISABLE_REASON_ADMIN
+                            - USER_PACKAGE_DISABLE_REASON_EXPIRED
+                            - USER_PACKAGE_DISABLE_REASON_TRAFFIC_EXHAUSTED
+                            - USER_PACKAGE_DISABLE_REASON_ARREARS
+                        type: string
+                        format: enum
+                stopOnExhausted:
+                    type: boolean
+                usedBytes:
+                    type: string
+                dnsStatus:
+                    enum:
+                        - USER_PACKAGE_DNS_STATUS_UNSPECIFIED
+                        - USER_PACKAGE_DNS_STATUS_PENDING
+                        - USER_PACKAGE_DNS_STATUS_READY
+                        - USER_PACKAGE_DNS_STATUS_RETAINED
+                        - USER_PACKAGE_DNS_STATUS_CLEANUP_PENDING
+                        - USER_PACKAGE_DNS_STATUS_REMOVED
+                    type: string
+                    format: enum
+                currentMonthStart:
+                    type: string
+                    format: date-time
+        UserPackageSnapshot:
+            type: object
+            properties:
+                trafficQuotaBytes:
+                    type: string
+                bandwidthLimitBps:
+                    type: string
+                connectionLimit:
+                    type: integer
+                    format: uint32
+                domainLimit:
+                    type: integer
+                    format: uint32
+                rootDomainLimit:
+                    type: integer
+                    format: uint32
+                nonstdPortLimit:
+                    type: integer
+                    format: uint32
+                streamPortLimit:
+                    type: integer
+                    format: uint32
+                certLimit:
+                    type: integer
+                    format: uint32
+                customCcAllowed:
+                    type: boolean
+                websocket:
+                    type: boolean
+                http3:
+                    type: boolean
+                waf:
+                    type: boolean
+                l2:
+                    type: boolean
+                priceMonth:
+                    type: string
+                priceQuarter:
+                    type: string
+                priceYear:
+                    type: string
         UserPortalNavigation:
             type: object
             properties:
@@ -18266,6 +18690,7 @@ tags:
     - name: MonitorSettingsService
     - name: MonitorSwitchLogService
     - name: MonitorTargetService
+    - name: MyUserPackageService
     - name: NodeMonitorService
     - name: NodeService
     - name: NodeUpgradeService
@@ -18323,6 +18748,7 @@ tags:
     - name: UserAccountService
     - name: UserAuthService
     - name: UserGroupService
+    - name: UserPackageService
     - name: UserPortalService
     - name: UserProfileService
       description: 用户个人资料服务

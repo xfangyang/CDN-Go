@@ -114,6 +114,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/usergroup"
 	"cdn-go/app/admin/service/internal/data/ent/usermfafactor"
 	"cdn-go/app/admin/service/internal/data/ent/userorgunit"
+	"cdn-go/app/admin/service/internal/data/ent/userpackage"
 	"cdn-go/app/admin/service/internal/data/ent/userposition"
 	"cdn-go/app/admin/service/internal/data/ent/userrole"
 
@@ -336,6 +337,8 @@ type Client struct {
 	UserMfaFactor *UserMfaFactorClient
 	// UserOrgUnit is the client for interacting with the UserOrgUnit builders.
 	UserOrgUnit *UserOrgUnitClient
+	// UserPackage is the client for interacting with the UserPackage builders.
+	UserPackage *UserPackageClient
 	// UserPosition is the client for interacting with the UserPosition builders.
 	UserPosition *UserPositionClient
 	// UserRole is the client for interacting with the UserRole builders.
@@ -454,6 +457,7 @@ func (c *Client) init() {
 	c.UserGroup = NewUserGroupClient(c.config)
 	c.UserMfaFactor = NewUserMfaFactorClient(c.config)
 	c.UserOrgUnit = NewUserOrgUnitClient(c.config)
+	c.UserPackage = NewUserPackageClient(c.config)
 	c.UserPosition = NewUserPositionClient(c.config)
 	c.UserRole = NewUserRoleClient(c.config)
 }
@@ -651,6 +655,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		UserGroup:                NewUserGroupClient(cfg),
 		UserMfaFactor:            NewUserMfaFactorClient(cfg),
 		UserOrgUnit:              NewUserOrgUnitClient(cfg),
+		UserPackage:              NewUserPackageClient(cfg),
 		UserPosition:             NewUserPositionClient(cfg),
 		UserRole:                 NewUserRoleClient(cfg),
 	}, nil
@@ -775,6 +780,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		UserGroup:                NewUserGroupClient(cfg),
 		UserMfaFactor:            NewUserMfaFactorClient(cfg),
 		UserOrgUnit:              NewUserOrgUnitClient(cfg),
+		UserPackage:              NewUserPackageClient(cfg),
 		UserPosition:             NewUserPositionClient(cfg),
 		UserRole:                 NewUserRoleClient(cfg),
 	}, nil
@@ -829,7 +835,7 @@ func (c *Client) Use(hooks ...Hook) {
 		c.RolePermission, c.RootDomain, c.ScopedSetting, c.SecretRotation, c.SysConfig,
 		c.SystemTask, c.TelemetryDocument, c.Tenant, c.UpgradeBatch, c.UpgradeTarget,
 		c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit,
-		c.UserPosition, c.UserRole,
+		c.UserPackage, c.UserPosition, c.UserRole,
 	} {
 		n.Use(hooks...)
 	}
@@ -862,7 +868,7 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.RolePermission, c.RootDomain, c.ScopedSetting, c.SecretRotation, c.SysConfig,
 		c.SystemTask, c.TelemetryDocument, c.Tenant, c.UpgradeBatch, c.UpgradeTarget,
 		c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit,
-		c.UserPosition, c.UserRole,
+		c.UserPackage, c.UserPosition, c.UserRole,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1077,6 +1083,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.UserMfaFactor.mutate(ctx, m)
 	case *UserOrgUnitMutation:
 		return c.UserOrgUnit.mutate(ctx, m)
+	case *UserPackageMutation:
+		return c.UserPackage.mutate(ctx, m)
 	case *UserPositionMutation:
 		return c.UserPosition.mutate(ctx, m)
 	case *UserRoleMutation:
@@ -15359,6 +15367,219 @@ func (c *UserOrgUnitClient) mutate(ctx context.Context, m *UserOrgUnitMutation) 
 	}
 }
 
+// UserPackageClient is a client for the UserPackage schema.
+type UserPackageClient struct {
+	config
+}
+
+// NewUserPackageClient returns a client for the UserPackage from the given config.
+func NewUserPackageClient(c config) *UserPackageClient {
+	return &UserPackageClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `userpackage.Hooks(f(g(h())))`.
+func (c *UserPackageClient) Use(hooks ...Hook) {
+	c.hooks.UserPackage = append(c.hooks.UserPackage, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `userpackage.Intercept(f(g(h())))`.
+func (c *UserPackageClient) Intercept(interceptors ...Interceptor) {
+	c.inters.UserPackage = append(c.inters.UserPackage, interceptors...)
+}
+
+// Create returns a builder for creating a UserPackage entity.
+func (c *UserPackageClient) Create() *UserPackageCreate {
+	mutation := newUserPackageMutation(c.config, OpCreate)
+	return &UserPackageCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of UserPackage entities.
+func (c *UserPackageClient) CreateBulk(builders ...*UserPackageCreate) *UserPackageCreateBulk {
+	return &UserPackageCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *UserPackageClient) MapCreateBulk(slice any, setFunc func(*UserPackageCreate, int)) *UserPackageCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &UserPackageCreateBulk{err: fmt.Errorf("calling to UserPackageClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*UserPackageCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &UserPackageCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for UserPackage.
+func (c *UserPackageClient) Update() *UserPackageUpdate {
+	mutation := newUserPackageMutation(c.config, OpUpdate)
+	return &UserPackageUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *UserPackageClient) UpdateOne(_m *UserPackage) *UserPackageUpdateOne {
+	mutation := newUserPackageMutation(c.config, OpUpdateOne, withUserPackage(_m))
+	return &UserPackageUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *UserPackageClient) UpdateOneID(id uint64) *UserPackageUpdateOne {
+	mutation := newUserPackageMutation(c.config, OpUpdateOne, withUserPackageID(id))
+	return &UserPackageUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for UserPackage.
+func (c *UserPackageClient) Delete() *UserPackageDelete {
+	mutation := newUserPackageMutation(c.config, OpDelete)
+	return &UserPackageDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *UserPackageClient) DeleteOne(_m *UserPackage) *UserPackageDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *UserPackageClient) DeleteOneID(id uint64) *UserPackageDeleteOne {
+	builder := c.Delete().Where(userpackage.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &UserPackageDeleteOne{builder}
+}
+
+// Query returns a query builder for UserPackage.
+func (c *UserPackageClient) Query() *UserPackageQuery {
+	return &UserPackageQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeUserPackage},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a UserPackage entity by its id.
+func (c *UserPackageClient) Get(ctx context.Context, id uint64) (*UserPackage, error) {
+	return c.Query().Where(userpackage.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *UserPackageClient) GetX(ctx context.Context, id uint64) *UserPackage {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryPlan queries the plan edge of a UserPackage.
+func (c *UserPackageClient) QueryPlan(_m *UserPackage) *PackagePlanQuery {
+	query := (&PackagePlanClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(userpackage.Table, userpackage.FieldID, id),
+			sqlgraph.To(packageplan.Table, packageplan.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, userpackage.PlanTable, userpackage.PlanColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryLineGroup queries the line_group edge of a UserPackage.
+func (c *UserPackageClient) QueryLineGroup(_m *UserPackage) *LineGroupQuery {
+	query := (&LineGroupClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(userpackage.Table, userpackage.FieldID, id),
+			sqlgraph.To(linegroup.Table, linegroup.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, userpackage.LineGroupTable, userpackage.LineGroupColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryBackupLineGroup queries the backup_line_group edge of a UserPackage.
+func (c *UserPackageClient) QueryBackupLineGroup(_m *UserPackage) *LineGroupQuery {
+	query := (&LineGroupClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(userpackage.Table, userpackage.FieldID, id),
+			sqlgraph.To(linegroup.Table, linegroup.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, userpackage.BackupLineGroupTable, userpackage.BackupLineGroupColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryRoot queries the root edge of a UserPackage.
+func (c *UserPackageClient) QueryRoot(_m *UserPackage) *RootDomainQuery {
+	query := (&RootDomainClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(userpackage.Table, userpackage.FieldID, id),
+			sqlgraph.To(rootdomain.Table, rootdomain.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, userpackage.RootTable, userpackage.RootColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryDNSAccount queries the dns_account edge of a UserPackage.
+func (c *UserPackageClient) QueryDNSAccount(_m *UserPackage) *DNSAccountQuery {
+	query := (&DNSAccountClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(userpackage.Table, userpackage.FieldID, id),
+			sqlgraph.To(dnsaccount.Table, dnsaccount.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, userpackage.DNSAccountTable, userpackage.DNSAccountColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *UserPackageClient) Hooks() []Hook {
+	return c.hooks.UserPackage
+}
+
+// Interceptors returns the client interceptors.
+func (c *UserPackageClient) Interceptors() []Interceptor {
+	return c.inters.UserPackage
+}
+
+func (c *UserPackageClient) mutate(ctx context.Context, m *UserPackageMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&UserPackageCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&UserPackageUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&UserPackageUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&UserPackageDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown UserPackage mutation op: %q", m.Op())
+	}
+}
+
 // UserPositionClient is a client for the UserPosition schema.
 type UserPositionClient struct {
 	config
@@ -15650,7 +15871,7 @@ type (
 		RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission, RootDomain,
 		ScopedSetting, SecretRotation, SysConfig, SystemTask, TelemetryDocument,
 		Tenant, UpgradeBatch, UpgradeTarget, User, UserCredential, UserGroup,
-		UserMfaFactor, UserOrgUnit, UserPosition, UserRole []ent.Hook
+		UserMfaFactor, UserOrgUnit, UserPackage, UserPosition, UserRole []ent.Hook
 	}
 	inters struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, CDNMessage,
@@ -15673,7 +15894,8 @@ type (
 		RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission, RootDomain,
 		ScopedSetting, SecretRotation, SysConfig, SystemTask, TelemetryDocument,
 		Tenant, UpgradeBatch, UpgradeTarget, User, UserCredential, UserGroup,
-		UserMfaFactor, UserOrgUnit, UserPosition, UserRole []ent.Interceptor
+		UserMfaFactor, UserOrgUnit, UserPackage, UserPosition,
+		UserRole []ent.Interceptor
 	}
 )
 

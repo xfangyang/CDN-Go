@@ -1444,11 +1444,170 @@ export type cdnservicev1_BindCustomerEmailRequest = {
   email: string | undefined;
 };
 
+export interface MyUserPackageService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListUserPackagesResponse>;
+  Get(
+    request: cdnservicev1_GetUserPackageRequest,
+  ): Promise<cdnservicev1_UserPackage>;
+}
+
+export function createMyUserPackageServiceClient(
+  transport: ClientTransport,
+): MyUserPackageService {
+  return {
+    List(request) {
+      const path = `/api/user/v1/user-packages`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MyUserPackageService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListUserPackagesResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/user-packages/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'MyUserPackageService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_UserPackage>;
+    },
+  };
+}
+export type cdnservicev1_ListUserPackagesResponse = {
+  items: cdnservicev1_UserPackage[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_UserPackage = {
+  cnameDeleteAfter: undefined | wellKnownTimestamp;
+  cnameFqdn: string | undefined;
+  currentMonthStart: undefined | wellKnownTimestamp;
+  disableReasons: cdnservicev1_UserPackageDisableReason[] | undefined;
+  dnsStatus: cdnservicev1_UserPackageDNSStatus | undefined;
+  expiresAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  name: string | undefined;
+  planId: string | undefined;
+  snapshot: cdnservicev1_UserPackageSnapshot | undefined;
+  startedAt: undefined | wellKnownTimestamp;
+  status: cdnservicev1_UserPackageStatus | undefined;
+  stopOnExhausted: boolean | undefined;
+  usedBytes: string | undefined;
+};
+
+export type cdnservicev1_UserPackageSnapshot = {
+  bandwidthLimitBps: string | undefined;
+  certLimit: number | undefined;
+  connectionLimit: number | undefined;
+  customCcAllowed: boolean | undefined;
+  domainLimit: number | undefined;
+  http3: boolean | undefined;
+  l2: boolean | undefined;
+  nonstdPortLimit: number | undefined;
+  priceMonth?: string;
+  priceQuarter?: string;
+  priceYear?: string;
+  rootDomainLimit: number | undefined;
+  streamPortLimit: number | undefined;
+  trafficQuotaBytes: string | undefined;
+  waf: boolean | undefined;
+  websocket: boolean | undefined;
+};
+
+export type cdnservicev1_UserPackageStatus =
+  | 'USER_PACKAGE_STATUS_ACTIVE'
+  | 'USER_PACKAGE_STATUS_DELETED'
+  | 'USER_PACKAGE_STATUS_DISABLED'
+  | 'USER_PACKAGE_STATUS_EXPIRED'
+  | 'USER_PACKAGE_STATUS_UNSPECIFIED';
+export type cdnservicev1_UserPackageDisableReason =
+  | 'USER_PACKAGE_DISABLE_REASON_ADMIN'
+  | 'USER_PACKAGE_DISABLE_REASON_ARREARS'
+  | 'USER_PACKAGE_DISABLE_REASON_EXPIRED'
+  | 'USER_PACKAGE_DISABLE_REASON_TRAFFIC_EXHAUSTED'
+  | 'USER_PACKAGE_DISABLE_REASON_UNSPECIFIED';
+export type cdnservicev1_UserPackageDNSStatus =
+  | 'USER_PACKAGE_DNS_STATUS_CLEANUP_PENDING'
+  | 'USER_PACKAGE_DNS_STATUS_PENDING'
+  | 'USER_PACKAGE_DNS_STATUS_READY'
+  | 'USER_PACKAGE_DNS_STATUS_REMOVED'
+  | 'USER_PACKAGE_DNS_STATUS_RETAINED'
+  | 'USER_PACKAGE_DNS_STATUS_UNSPECIFIED';
+export type cdnservicev1_GetUserPackageRequest = {
+  id: string | undefined;
+};
+
 export class ApiClient {
   private _accountLogService?: AccountLogService;
   private _announcementService?: AnnouncementService;
   private _customerMessageService?: CustomerMessageService;
   private _licenseModeService?: LicenseModeService;
+  private _myUserPackageService?: MyUserPackageService;
   private _notificationSubscriptionService?: NotificationSubscriptionService;
   private _packageCatalogService?: PackageCatalogService;
   private _registrationService?: RegistrationService;
@@ -1475,6 +1634,10 @@ export class ApiClient {
 
   get licenseModeService(): LicenseModeService {
     return this._licenseModeService ??= createLicenseModeServiceClient(this._transport);
+  }
+
+  get myUserPackageService(): MyUserPackageService {
+    return this._myUserPackageService ??= createMyUserPackageServiceClient(this._transport);
   }
 
   get notificationSubscriptionService(): NotificationSubscriptionService {

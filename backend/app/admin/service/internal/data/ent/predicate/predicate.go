@@ -315,6 +315,9 @@ type UserMfaFactor func(*sql.Selector)
 // UserOrgUnit is the predicate function for userorgunit builders.
 type UserOrgUnit func(*sql.Selector)
 
+// UserPackage is the predicate function for userpackage builders.
+type UserPackage func(*sql.Selector)
+
 // UserPosition is the predicate function for userposition builders.
 type UserPosition func(*sql.Selector)
 

@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package cdn.admin.service.v1;
+
+import "cdn/service/v1/user_package.proto";
+import "google/api/annotations.proto";
+import "pagination/v1/pagination.proto";
+
+service UserPackageService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListAdminUserPackagesResponse) {
+    option (google.api.http) = {
+      get: "/api/admin/v1/user-packages"
+    };
+  }
+  rpc Get(cdn.service.v1.GetUserPackageRequest) returns (cdn.service.v1.AdminUserPackage) {
+    option (google.api.http) = {
+      get: "/api/admin/v1/user-packages/{id}"
+    };
+  }
+  rpc Enable(cdn.service.v1.ChangeUserPackageStatusRequest) returns (cdn.service.v1.AdminUserPackage) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/user-packages/{id}/enable"
+      body: "*"
+    };
+  }
+  rpc Disable(cdn.service.v1.ChangeUserPackageStatusRequest) returns (cdn.service.v1.AdminUserPackage) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/user-packages/{id}/disable"
+      body: "*"
+    };
+  }
+  rpc Sync(cdn.service.v1.SyncUserPackageRequest) returns (cdn.service.v1.AdminUserPackage) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/user-packages/{id}/sync"
+      body: "*"
+    };
+  }
+}

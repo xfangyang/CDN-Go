@@ -82,6 +82,14 @@ func NewAsynqServer(ctx *bootstrap.Context, taskService *service.SystemTaskServi
 				return nil, err
 			}
 		}
+		if expiry := mailTasks[0].PackageExpiry; expiry != nil {
+			if err = asynqServer.RegisterSubscriberWithCtx(srv, masterTask.PackageExpiryType, expiry); err != nil {
+				return nil, err
+			}
+			if _, err = srv.NewPeriodicTask("@every 1m", masterTask.PackageExpiryType, &struct{}{}, asynq.Unique(time.Minute), asynq.Timeout(45*time.Second), asynq.MaxRetry(0)); err != nil {
+				return nil, err
+			}
+		}
 		if mailTasks[0].SystemDispatch != nil {
 			if err = asynqServer.RegisterSubscriberWithCtx(srv, masterTask.SystemDispatchType, mailTasks[0].SystemDispatch); err != nil {
 				return nil, err

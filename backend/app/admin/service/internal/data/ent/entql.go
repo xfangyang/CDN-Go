@@ -107,6 +107,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/usergroup"
 	"cdn-go/app/admin/service/internal/data/ent/usermfafactor"
 	"cdn-go/app/admin/service/internal/data/ent/userorgunit"
+	"cdn-go/app/admin/service/internal/data/ent/userpackage"
 	"cdn-go/app/admin/service/internal/data/ent/userposition"
 	"cdn-go/app/admin/service/internal/data/ent/userrole"
 
@@ -118,7 +119,7 @@ import (
 
 // schemaGraph holds a representation of ent/schema at runtime.
 var schemaGraph = func() *sqlgraph.Schema {
-	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 105)}
+	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 106)}
 	graph.Nodes[0] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   accesskey.Table,
@@ -2790,6 +2791,47 @@ var schemaGraph = func() *sqlgraph.Schema {
 	}
 	graph.Nodes[103] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
+			Table:   userpackage.Table,
+			Columns: userpackage.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: userpackage.FieldID,
+			},
+		},
+		Type: "UserPackage",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			userpackage.FieldCreatedAt:         {Type: field.TypeTime, Column: userpackage.FieldCreatedAt},
+			userpackage.FieldUpdatedAt:         {Type: field.TypeTime, Column: userpackage.FieldUpdatedAt},
+			userpackage.FieldUserID:            {Type: field.TypeUint64, Column: userpackage.FieldUserID},
+			userpackage.FieldPlanID:            {Type: field.TypeUint64, Column: userpackage.FieldPlanID},
+			userpackage.FieldName:              {Type: field.TypeString, Column: userpackage.FieldName},
+			userpackage.FieldPlanSnapshotJSON:  {Type: field.TypeJSON, Column: userpackage.FieldPlanSnapshotJSON},
+			userpackage.FieldLineGroupID:       {Type: field.TypeUint64, Column: userpackage.FieldLineGroupID},
+			userpackage.FieldBackupLineGroupID: {Type: field.TypeUint64, Column: userpackage.FieldBackupLineGroupID},
+			userpackage.FieldRootDomainID:      {Type: field.TypeUint64, Column: userpackage.FieldRootDomainID},
+			userpackage.FieldRootDomain:        {Type: field.TypeString, Column: userpackage.FieldRootDomain},
+			userpackage.FieldDNSAccountID:      {Type: field.TypeUint64, Column: userpackage.FieldDNSAccountID},
+			userpackage.FieldCnameLabel:        {Type: field.TypeString, Column: userpackage.FieldCnameLabel},
+			userpackage.FieldCnameFqdn:         {Type: field.TypeString, Column: userpackage.FieldCnameFqdn},
+			userpackage.FieldLineFqdn:          {Type: field.TypeString, Column: userpackage.FieldLineFqdn},
+			userpackage.FieldStartedAt:         {Type: field.TypeTime, Column: userpackage.FieldStartedAt},
+			userpackage.FieldExpiresAt:         {Type: field.TypeTime, Column: userpackage.FieldExpiresAt},
+			userpackage.FieldCnameDeleteAfter:  {Type: field.TypeTime, Column: userpackage.FieldCnameDeleteAfter},
+			userpackage.FieldStatus:            {Type: field.TypeEnum, Column: userpackage.FieldStatus},
+			userpackage.FieldDisableReasons:    {Type: field.TypeJSON, Column: userpackage.FieldDisableReasons},
+			userpackage.FieldAdminStopNote:     {Type: field.TypeString, Column: userpackage.FieldAdminStopNote},
+			userpackage.FieldAdminActionsJSON:  {Type: field.TypeJSON, Column: userpackage.FieldAdminActionsJSON},
+			userpackage.FieldStopOnExhausted:   {Type: field.TypeBool, Column: userpackage.FieldStopOnExhausted},
+			userpackage.FieldUsedBytes:         {Type: field.TypeInt64, Column: userpackage.FieldUsedBytes},
+			userpackage.FieldCurrentMonthStart: {Type: field.TypeTime, Column: userpackage.FieldCurrentMonthStart},
+			userpackage.FieldExtraQuotaJSON:    {Type: field.TypeJSON, Column: userpackage.FieldExtraQuotaJSON},
+			userpackage.FieldRevision:          {Type: field.TypeUint64, Column: userpackage.FieldRevision},
+			userpackage.FieldDNSEpoch:          {Type: field.TypeUint64, Column: userpackage.FieldDNSEpoch},
+			userpackage.FieldCnameEpoch:        {Type: field.TypeUint64, Column: userpackage.FieldCnameEpoch},
+		},
+	}
+	graph.Nodes[104] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userposition.Table,
 			Columns: userposition.Columns,
 			ID: &sqlgraph.FieldSpec{
@@ -2817,7 +2859,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userposition.FieldStatus:     {Type: field.TypeEnum, Column: userposition.FieldStatus},
 		},
 	}
-	graph.Nodes[104] = &sqlgraph.Node{
+	graph.Nodes[105] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userrole.Table,
 			Columns: userrole.Columns,
@@ -3252,6 +3294,66 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"Tenant",
 		"Plan",
+	)
+	graph.MustAddE(
+		"plan",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   userpackage.PlanTable,
+			Columns: []string{userpackage.PlanColumn},
+			Bidi:    false,
+		},
+		"UserPackage",
+		"PackagePlan",
+	)
+	graph.MustAddE(
+		"line_group",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   userpackage.LineGroupTable,
+			Columns: []string{userpackage.LineGroupColumn},
+			Bidi:    false,
+		},
+		"UserPackage",
+		"LineGroup",
+	)
+	graph.MustAddE(
+		"backup_line_group",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   userpackage.BackupLineGroupTable,
+			Columns: []string{userpackage.BackupLineGroupColumn},
+			Bidi:    false,
+		},
+		"UserPackage",
+		"LineGroup",
+	)
+	graph.MustAddE(
+		"root",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   userpackage.RootTable,
+			Columns: []string{userpackage.RootColumn},
+			Bidi:    false,
+		},
+		"UserPackage",
+		"RootDomain",
+	)
+	graph.MustAddE(
+		"dns_account",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   userpackage.DNSAccountTable,
+			Columns: []string{userpackage.DNSAccountColumn},
+			Bidi:    false,
+		},
+		"UserPackage",
+		"DNSAccount",
 	)
 	return graph
 }()
@@ -14509,6 +14611,256 @@ func (f *UserOrgUnitFilter) WhereStatus(p entql.StringP) {
 }
 
 // addPredicate implements the predicateAdder interface.
+func (_q *UserPackageQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the UserPackageQuery builder.
+func (_q *UserPackageQuery) Filter() *UserPackageFilter {
+	return &UserPackageFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *UserPackageMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the UserPackageMutation builder.
+func (m *UserPackageMutation) Filter() *UserPackageFilter {
+	return &UserPackageFilter{config: m.config, predicateAdder: m}
+}
+
+// UserPackageFilter provides a generic filtering capability at runtime for UserPackageQuery.
+type UserPackageFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *UserPackageFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[103].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *UserPackageFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(userpackage.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *UserPackageFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(userpackage.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *UserPackageFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(userpackage.FieldUpdatedAt))
+}
+
+// WhereUserID applies the entql uint64 predicate on the user_id field.
+func (f *UserPackageFilter) WhereUserID(p entql.Uint64P) {
+	f.Where(p.Field(userpackage.FieldUserID))
+}
+
+// WherePlanID applies the entql uint64 predicate on the plan_id field.
+func (f *UserPackageFilter) WherePlanID(p entql.Uint64P) {
+	f.Where(p.Field(userpackage.FieldPlanID))
+}
+
+// WhereName applies the entql string predicate on the name field.
+func (f *UserPackageFilter) WhereName(p entql.StringP) {
+	f.Where(p.Field(userpackage.FieldName))
+}
+
+// WherePlanSnapshotJSON applies the entql json.RawMessage predicate on the plan_snapshot_json field.
+func (f *UserPackageFilter) WherePlanSnapshotJSON(p entql.BytesP) {
+	f.Where(p.Field(userpackage.FieldPlanSnapshotJSON))
+}
+
+// WhereLineGroupID applies the entql uint64 predicate on the line_group_id field.
+func (f *UserPackageFilter) WhereLineGroupID(p entql.Uint64P) {
+	f.Where(p.Field(userpackage.FieldLineGroupID))
+}
+
+// WhereBackupLineGroupID applies the entql uint64 predicate on the backup_line_group_id field.
+func (f *UserPackageFilter) WhereBackupLineGroupID(p entql.Uint64P) {
+	f.Where(p.Field(userpackage.FieldBackupLineGroupID))
+}
+
+// WhereRootDomainID applies the entql uint64 predicate on the root_domain_id field.
+func (f *UserPackageFilter) WhereRootDomainID(p entql.Uint64P) {
+	f.Where(p.Field(userpackage.FieldRootDomainID))
+}
+
+// WhereRootDomain applies the entql string predicate on the root_domain field.
+func (f *UserPackageFilter) WhereRootDomain(p entql.StringP) {
+	f.Where(p.Field(userpackage.FieldRootDomain))
+}
+
+// WhereDNSAccountID applies the entql uint64 predicate on the dns_account_id field.
+func (f *UserPackageFilter) WhereDNSAccountID(p entql.Uint64P) {
+	f.Where(p.Field(userpackage.FieldDNSAccountID))
+}
+
+// WhereCnameLabel applies the entql string predicate on the cname_label field.
+func (f *UserPackageFilter) WhereCnameLabel(p entql.StringP) {
+	f.Where(p.Field(userpackage.FieldCnameLabel))
+}
+
+// WhereCnameFqdn applies the entql string predicate on the cname_fqdn field.
+func (f *UserPackageFilter) WhereCnameFqdn(p entql.StringP) {
+	f.Where(p.Field(userpackage.FieldCnameFqdn))
+}
+
+// WhereLineFqdn applies the entql string predicate on the line_fqdn field.
+func (f *UserPackageFilter) WhereLineFqdn(p entql.StringP) {
+	f.Where(p.Field(userpackage.FieldLineFqdn))
+}
+
+// WhereStartedAt applies the entql time.Time predicate on the started_at field.
+func (f *UserPackageFilter) WhereStartedAt(p entql.TimeP) {
+	f.Where(p.Field(userpackage.FieldStartedAt))
+}
+
+// WhereExpiresAt applies the entql time.Time predicate on the expires_at field.
+func (f *UserPackageFilter) WhereExpiresAt(p entql.TimeP) {
+	f.Where(p.Field(userpackage.FieldExpiresAt))
+}
+
+// WhereCnameDeleteAfter applies the entql time.Time predicate on the cname_delete_after field.
+func (f *UserPackageFilter) WhereCnameDeleteAfter(p entql.TimeP) {
+	f.Where(p.Field(userpackage.FieldCnameDeleteAfter))
+}
+
+// WhereStatus applies the entql string predicate on the status field.
+func (f *UserPackageFilter) WhereStatus(p entql.StringP) {
+	f.Where(p.Field(userpackage.FieldStatus))
+}
+
+// WhereDisableReasons applies the entql json.RawMessage predicate on the disable_reasons field.
+func (f *UserPackageFilter) WhereDisableReasons(p entql.BytesP) {
+	f.Where(p.Field(userpackage.FieldDisableReasons))
+}
+
+// WhereAdminStopNote applies the entql string predicate on the admin_stop_note field.
+func (f *UserPackageFilter) WhereAdminStopNote(p entql.StringP) {
+	f.Where(p.Field(userpackage.FieldAdminStopNote))
+}
+
+// WhereAdminActionsJSON applies the entql json.RawMessage predicate on the admin_actions_json field.
+func (f *UserPackageFilter) WhereAdminActionsJSON(p entql.BytesP) {
+	f.Where(p.Field(userpackage.FieldAdminActionsJSON))
+}
+
+// WhereStopOnExhausted applies the entql bool predicate on the stop_on_exhausted field.
+func (f *UserPackageFilter) WhereStopOnExhausted(p entql.BoolP) {
+	f.Where(p.Field(userpackage.FieldStopOnExhausted))
+}
+
+// WhereUsedBytes applies the entql int64 predicate on the used_bytes field.
+func (f *UserPackageFilter) WhereUsedBytes(p entql.Int64P) {
+	f.Where(p.Field(userpackage.FieldUsedBytes))
+}
+
+// WhereCurrentMonthStart applies the entql time.Time predicate on the current_month_start field.
+func (f *UserPackageFilter) WhereCurrentMonthStart(p entql.TimeP) {
+	f.Where(p.Field(userpackage.FieldCurrentMonthStart))
+}
+
+// WhereExtraQuotaJSON applies the entql json.RawMessage predicate on the extra_quota_json field.
+func (f *UserPackageFilter) WhereExtraQuotaJSON(p entql.BytesP) {
+	f.Where(p.Field(userpackage.FieldExtraQuotaJSON))
+}
+
+// WhereRevision applies the entql uint64 predicate on the revision field.
+func (f *UserPackageFilter) WhereRevision(p entql.Uint64P) {
+	f.Where(p.Field(userpackage.FieldRevision))
+}
+
+// WhereDNSEpoch applies the entql uint64 predicate on the dns_epoch field.
+func (f *UserPackageFilter) WhereDNSEpoch(p entql.Uint64P) {
+	f.Where(p.Field(userpackage.FieldDNSEpoch))
+}
+
+// WhereCnameEpoch applies the entql uint64 predicate on the cname_epoch field.
+func (f *UserPackageFilter) WhereCnameEpoch(p entql.Uint64P) {
+	f.Where(p.Field(userpackage.FieldCnameEpoch))
+}
+
+// WhereHasPlan applies a predicate to check if query has an edge plan.
+func (f *UserPackageFilter) WhereHasPlan() {
+	f.Where(entql.HasEdge("plan"))
+}
+
+// WhereHasPlanWith applies a predicate to check if query has an edge plan with a given conditions (other predicates).
+func (f *UserPackageFilter) WhereHasPlanWith(preds ...predicate.PackagePlan) {
+	f.Where(entql.HasEdgeWith("plan", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasLineGroup applies a predicate to check if query has an edge line_group.
+func (f *UserPackageFilter) WhereHasLineGroup() {
+	f.Where(entql.HasEdge("line_group"))
+}
+
+// WhereHasLineGroupWith applies a predicate to check if query has an edge line_group with a given conditions (other predicates).
+func (f *UserPackageFilter) WhereHasLineGroupWith(preds ...predicate.LineGroup) {
+	f.Where(entql.HasEdgeWith("line_group", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasBackupLineGroup applies a predicate to check if query has an edge backup_line_group.
+func (f *UserPackageFilter) WhereHasBackupLineGroup() {
+	f.Where(entql.HasEdge("backup_line_group"))
+}
+
+// WhereHasBackupLineGroupWith applies a predicate to check if query has an edge backup_line_group with a given conditions (other predicates).
+func (f *UserPackageFilter) WhereHasBackupLineGroupWith(preds ...predicate.LineGroup) {
+	f.Where(entql.HasEdgeWith("backup_line_group", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasRoot applies a predicate to check if query has an edge root.
+func (f *UserPackageFilter) WhereHasRoot() {
+	f.Where(entql.HasEdge("root"))
+}
+
+// WhereHasRootWith applies a predicate to check if query has an edge root with a given conditions (other predicates).
+func (f *UserPackageFilter) WhereHasRootWith(preds ...predicate.RootDomain) {
+	f.Where(entql.HasEdgeWith("root", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasDNSAccount applies a predicate to check if query has an edge dns_account.
+func (f *UserPackageFilter) WhereHasDNSAccount() {
+	f.Where(entql.HasEdge("dns_account"))
+}
+
+// WhereHasDNSAccountWith applies a predicate to check if query has an edge dns_account with a given conditions (other predicates).
+func (f *UserPackageFilter) WhereHasDNSAccountWith(preds ...predicate.DNSAccount) {
+	f.Where(entql.HasEdgeWith("dns_account", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// addPredicate implements the predicateAdder interface.
 func (_q *UserPositionQuery) addPredicate(pred func(s *sql.Selector)) {
 	_q.predicates = append(_q.predicates, pred)
 }
@@ -14537,7 +14889,7 @@ type UserPositionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserPositionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[103].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[104].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -14657,7 +15009,7 @@ type UserRoleFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserRoleFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[104].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[105].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})

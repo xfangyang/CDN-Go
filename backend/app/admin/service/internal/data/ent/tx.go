@@ -220,6 +220,8 @@ type Tx struct {
 	UserMfaFactor *UserMfaFactorClient
 	// UserOrgUnit is the client for interacting with the UserOrgUnit builders.
 	UserOrgUnit *UserOrgUnitClient
+	// UserPackage is the client for interacting with the UserPackage builders.
+	UserPackage *UserPackageClient
 	// UserPosition is the client for interacting with the UserPosition builders.
 	UserPosition *UserPositionClient
 	// UserRole is the client for interacting with the UserRole builders.
@@ -458,6 +460,7 @@ func (tx *Tx) init() {
 	tx.UserGroup = NewUserGroupClient(tx.config)
 	tx.UserMfaFactor = NewUserMfaFactorClient(tx.config)
 	tx.UserOrgUnit = NewUserOrgUnitClient(tx.config)
+	tx.UserPackage = NewUserPackageClient(tx.config)
 	tx.UserPosition = NewUserPositionClient(tx.config)
 	tx.UserRole = NewUserRoleClient(tx.config)
 }

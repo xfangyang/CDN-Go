@@ -121,6 +121,10 @@
     "confirmVerifyDelete": "只读查询原固定区域中这个原生 ID 的删除结果，不会再次发送删除，也不重新授权删除或认领对象。已取消任务保持已取消；需要时创建独立后继核验任务。确认入队核验？",
     "verifyQueued": "删除结果核验已入队，等待只读回读",
     "verifyQueuedTask": "核验任务 {id} 只读取原固定目标的删除结果，不再次发送删除。原已取消任务的历史状态保持。请刷新检查实际回读。",
+    "verifyManaged": "核验记录结果（只读）",
+    "confirmVerifyManaged": "按原区域和原生归属核验已可能发生的效果。套餐生命周期仍会阻止当前不可执行的写入。确认入队？",
+    "verifyManagedQueued": "记录核验已入队",
+    "verifyManagedQueuedTask": "核验任务 {id} 使用原固定目标。请刷新查看实际回读。",
     "verifyFailed": "核验入队未被接受，请刷新并检查原任务状态。"
   }
 }

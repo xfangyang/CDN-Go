@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package cdn.user.service.v1;
+
+import "cdn/service/v1/user_package.proto";
+import "google/api/annotations.proto";
+import "pagination/v1/pagination.proto";
+
+service MyUserPackageService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListUserPackagesResponse) {
+    option (google.api.http) = {
+      get: "/api/user/v1/user-packages"
+    };
+  }
+  rpc Get(cdn.service.v1.GetUserPackageRequest) returns (cdn.service.v1.UserPackage) {
+    option (google.api.http) = {
+      get: "/api/user/v1/user-packages/{id}"
+    };
+  }
+}

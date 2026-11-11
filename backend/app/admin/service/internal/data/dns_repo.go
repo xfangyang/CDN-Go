@@ -40,6 +40,7 @@ type DNSRepo struct {
 	LineGuard       func(context.Context, *ent.Client, *ent.DNSRecordTask) error
 	MonitorGuard    func(context.Context, *ent.Client, *ent.DNSRecordTask) error
 	MonitorReadback func(context.Context, *ent.Tx, *ent.DNSRecordTask) error
+	PackageDNS      *UserPackageRepo
 }
 
 func NewDNSRepo(nodes *NodeRepo, system *SystemRepo, secrets biz.SecretStore) *DNSRepo {

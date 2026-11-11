@@ -1,0 +1,121 @@
+syntax = "proto3";
+
+package cdn.service.v1;
+
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+
+service UserPackageService {
+  rpc List(pagination.PagingRequest) returns (ListAdminUserPackagesResponse) {}
+  rpc Get(GetUserPackageRequest) returns (AdminUserPackage) {}
+  rpc Enable(ChangeUserPackageStatusRequest) returns (AdminUserPackage) {}
+  rpc Disable(ChangeUserPackageStatusRequest) returns (AdminUserPackage) {}
+  rpc Sync(SyncUserPackageRequest) returns (AdminUserPackage) {}
+}
+
+service MyUserPackageService {
+  rpc List(pagination.PagingRequest) returns (ListUserPackagesResponse) {}
+  rpc Get(GetUserPackageRequest) returns (UserPackage) {}
+}
+
+enum UserPackageStatus {
+  USER_PACKAGE_STATUS_UNSPECIFIED = 0;
+  USER_PACKAGE_STATUS_ACTIVE = 1;
+  USER_PACKAGE_STATUS_EXPIRED = 2;
+  USER_PACKAGE_STATUS_DISABLED = 3;
+  USER_PACKAGE_STATUS_DELETED = 4;
+}
+
+enum UserPackageDNSStatus {
+  USER_PACKAGE_DNS_STATUS_UNSPECIFIED = 0;
+  USER_PACKAGE_DNS_STATUS_PENDING = 1;
+  USER_PACKAGE_DNS_STATUS_READY = 2;
+  USER_PACKAGE_DNS_STATUS_RETAINED = 3;
+  USER_PACKAGE_DNS_STATUS_CLEANUP_PENDING = 4;
+  USER_PACKAGE_DNS_STATUS_REMOVED = 5;
+}
+
+enum UserPackageDisableReason {
+  USER_PACKAGE_DISABLE_REASON_UNSPECIFIED = 0;
+  USER_PACKAGE_DISABLE_REASON_ADMIN = 1;
+  USER_PACKAGE_DISABLE_REASON_EXPIRED = 2;
+  USER_PACKAGE_DISABLE_REASON_TRAFFIC_EXHAUSTED = 3;
+  USER_PACKAGE_DISABLE_REASON_ARREARS = 4;
+}
+
+message UserPackageSnapshot {
+  int64 traffic_quota_bytes = 1;
+  int64 bandwidth_limit_bps = 2;
+  uint32 connection_limit = 3;
+  uint32 domain_limit = 4;
+  uint32 root_domain_limit = 5;
+  uint32 nonstd_port_limit = 6;
+  uint32 stream_port_limit = 7;
+  uint32 cert_limit = 8;
+  bool custom_cc_allowed = 9;
+  bool websocket = 10;
+  bool http3 = 11;
+  bool waf = 12;
+  bool l2 = 13;
+  optional string price_month = 14;
+  optional string price_quarter = 15;
+  optional string price_year = 16;
+}
+
+message UserPackage {
+  uint64 id = 1;
+  uint64 plan_id = 2;
+  string name = 3;
+  UserPackageSnapshot snapshot = 4;
+  string cname_fqdn = 5;
+  google.protobuf.Timestamp started_at = 6;
+  google.protobuf.Timestamp expires_at = 7;
+  google.protobuf.Timestamp cname_delete_after = 8;
+  UserPackageStatus status = 9;
+  repeated UserPackageDisableReason disable_reasons = 10;
+  bool stop_on_exhausted = 11;
+  int64 used_bytes = 12;
+  UserPackageDNSStatus dns_status = 13;
+  google.protobuf.Timestamp current_month_start = 14;
+}
+
+message AdminUserPackage {
+  UserPackage package = 1;
+  uint64 user_id = 2;
+  uint64 line_group_id = 3;
+  optional uint64 backup_line_group_id = 4;
+  uint64 root_domain_id = 5;
+  string root_domain = 6;
+  uint64 dns_account_id = 7;
+  string line_fqdn = 8;
+  uint64 revision = 9;
+  string admin_stop_note = 10;
+  string last_dns_error = 11;
+}
+
+message ListUserPackagesResponse {
+  repeated UserPackage items = 1;
+  uint64 total = 2;
+}
+
+message ListAdminUserPackagesResponse {
+  repeated AdminUserPackage items = 1;
+  uint64 total = 2;
+}
+
+message GetUserPackageRequest {
+  uint64 id = 1;
+}
+
+message ChangeUserPackageStatusRequest {
+  uint64 id = 1;
+  uint64 revision = 2;
+  string note = 3;
+}
+
+message SyncUserPackageRequest {
+  uint64 id = 1;
+  uint64 revision = 2;
+  google.protobuf.FieldMask update_mask = 3;
+}

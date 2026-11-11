@@ -37,6 +37,7 @@ export default defineConfig({
         '**/m3-node-monitor.spec.ts',
         '**/m4-dns.spec.ts',
         '**/m5-package-catalog.spec.ts',
+        '**/m5-user-package.spec.ts',
       ],
       use: {
         ...devices['Desktop Chrome'],

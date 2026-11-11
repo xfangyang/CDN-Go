@@ -4843,6 +4843,103 @@ var (
 			},
 		},
 	}
+	// CdnUserPackageColumns holds the columns for the "cdn_user_package" table.
+	CdnUserPackageColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_id", Type: field.TypeUint64},
+		{Name: "name", Type: field.TypeString, Size: 128},
+		{Name: "plan_snapshot_json", Type: field.TypeJSON},
+		{Name: "root_domain", Type: field.TypeString, Size: 253},
+		{Name: "cname_label", Type: field.TypeString, Unique: true, Size: 12},
+		{Name: "cname_fqdn", Type: field.TypeString, Unique: true, Size: 253},
+		{Name: "line_fqdn", Type: field.TypeString, Size: 253},
+		{Name: "started_at", Type: field.TypeTime},
+		{Name: "expires_at", Type: field.TypeTime},
+		{Name: "cname_delete_after", Type: field.TypeTime},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"ACTIVE", "EXPIRED", "DISABLED", "DELETED"}, Default: "ACTIVE"},
+		{Name: "disable_reasons", Type: field.TypeJSON},
+		{Name: "admin_stop_note", Type: field.TypeString, Size: 512, Default: ""},
+		{Name: "admin_actions_json", Type: field.TypeJSON},
+		{Name: "stop_on_exhausted", Type: field.TypeBool, Default: true},
+		{Name: "used_bytes", Type: field.TypeInt64, Default: 0},
+		{Name: "current_month_start", Type: field.TypeTime},
+		{Name: "extra_quota_json", Type: field.TypeJSON},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+		{Name: "dns_epoch", Type: field.TypeUint64, Default: 1},
+		{Name: "cname_epoch", Type: field.TypeUint64, Default: 0},
+		{Name: "plan_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "line_group_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "backup_line_group_id", Type: field.TypeUint64, Nullable: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "root_domain_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "dns_account_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+	}
+	// CdnUserPackageTable holds the schema information for the "cdn_user_package" table.
+	CdnUserPackageTable = &schema.Table{
+		Name:       "cdn_user_package",
+		Columns:    CdnUserPackageColumns,
+		PrimaryKey: []*schema.Column{CdnUserPackageColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cdn_user_package_cdn_package_plan_plan",
+				Columns:    []*schema.Column{CdnUserPackageColumns[24]},
+				RefColumns: []*schema.Column{CdnPackagePlanColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "cdn_user_package_cdn_line_group_line_group",
+				Columns:    []*schema.Column{CdnUserPackageColumns[25]},
+				RefColumns: []*schema.Column{CdnLineGroupColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "cdn_user_package_cdn_line_group_backup_line_group",
+				Columns:    []*schema.Column{CdnUserPackageColumns[26]},
+				RefColumns: []*schema.Column{CdnLineGroupColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "cdn_user_package_cdn_root_domain_root",
+				Columns:    []*schema.Column{CdnUserPackageColumns[27]},
+				RefColumns: []*schema.Column{CdnRootDomainColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "cdn_user_package_cdn_dns_account_dns_account",
+				Columns:    []*schema.Column{CdnUserPackageColumns[28]},
+				RefColumns: []*schema.Column{CdnDNSAccountColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "userpackage_user_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnUserPackageColumns[3], CdnUserPackageColumns[0]},
+			},
+			{
+				Name:    "userpackage_status_expires_at",
+				Unique:  false,
+				Columns: []*schema.Column{CdnUserPackageColumns[13], CdnUserPackageColumns[11]},
+			},
+			{
+				Name:    "userpackage_line_group_id_root_domain_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnUserPackageColumns[25], CdnUserPackageColumns[27]},
+			},
+			{
+				Name:    "userpackage_backup_line_group_id_root_domain_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnUserPackageColumns[26], CdnUserPackageColumns[27]},
+			},
+			{
+				Name:    "userpackage_root_domain_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnUserPackageColumns[27]},
+			},
+		},
+	}
 	// SysUserPositionsColumns holds the columns for the "sys_user_positions" table.
 	SysUserPositionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
@@ -5115,6 +5212,7 @@ var (
 		CdnUserGroupTable,
 		SysUserMfaFactorsTable,
 		SysUserOrgUnitsTable,
+		CdnUserPackageTable,
 		SysUserPositionsTable,
 		SysUserRolesTable,
 	}
@@ -5656,6 +5754,19 @@ func init() {
 		Table:     "sys_user_org_units",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
+	}
+	CdnUserPackageTable.ForeignKeys[0].RefTable = CdnPackagePlanTable
+	CdnUserPackageTable.ForeignKeys[1].RefTable = CdnLineGroupTable
+	CdnUserPackageTable.ForeignKeys[2].RefTable = CdnLineGroupTable
+	CdnUserPackageTable.ForeignKeys[3].RefTable = CdnRootDomainTable
+	CdnUserPackageTable.ForeignKeys[4].RefTable = CdnDNSAccountTable
+	CdnUserPackageTable.Annotation = &entsql.Annotation{
+		Table: "cdn_user_package",
+	}
+	CdnUserPackageTable.Annotation.Checks = map[string]string{
+		"cdn_user_package_revision_positive": "revision > 0 AND dns_epoch > 0 AND cname_epoch >= 0 AND cname_epoch <= dns_epoch",
+		"cdn_user_package_time_order":        "expires_at > started_at AND cname_delete_after > expires_at",
+		"cdn_user_package_used_nonnegative":  "used_bytes >= 0",
 	}
 	SysUserPositionsTable.Annotation = &entsql.Annotation{
 		Table:     "sys_user_positions",

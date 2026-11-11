@@ -5561,6 +5561,238 @@ export type cdnservicev1_SetDefaultUserGroupRequest = {
   revision: string | undefined;
 };
 
+export interface UserPackageService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListAdminUserPackagesResponse>;
+  Get(
+    request: cdnservicev1_GetUserPackageRequest,
+  ): Promise<cdnservicev1_AdminUserPackage>;
+  Enable(
+    request: cdnservicev1_ChangeUserPackageStatusRequest,
+  ): Promise<cdnservicev1_AdminUserPackage>;
+  Disable(
+    request: cdnservicev1_ChangeUserPackageStatusRequest,
+  ): Promise<cdnservicev1_AdminUserPackage>;
+  Sync(
+    request: cdnservicev1_SyncUserPackageRequest,
+  ): Promise<cdnservicev1_AdminUserPackage>;
+}
+
+export function createUserPackageServiceClient(
+  transport: ClientTransport,
+): UserPackageService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/user-packages`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'UserPackageService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListAdminUserPackagesResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/user-packages/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'UserPackageService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_AdminUserPackage>;
+    },
+    Enable(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/user-packages/${request.id}/enable`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'UserPackageService',
+        method: 'Enable',
+      }) as Promise<cdnservicev1_AdminUserPackage>;
+    },
+    Disable(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/user-packages/${request.id}/disable`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'UserPackageService',
+        method: 'Disable',
+      }) as Promise<cdnservicev1_AdminUserPackage>;
+    },
+    Sync(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/user-packages/${request.id}/sync`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'UserPackageService',
+        method: 'Sync',
+      }) as Promise<cdnservicev1_AdminUserPackage>;
+    },
+  };
+}
+export type cdnservicev1_ListAdminUserPackagesResponse = {
+  items: cdnservicev1_AdminUserPackage[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_AdminUserPackage = {
+  adminStopNote: string | undefined;
+  backupLineGroupId?: string;
+  dnsAccountId: string | undefined;
+  lastDnsError: string | undefined;
+  lineFqdn: string | undefined;
+  lineGroupId: string | undefined;
+  package: cdnservicev1_UserPackage | undefined;
+  revision: string | undefined;
+  rootDomain: string | undefined;
+  rootDomainId: string | undefined;
+  userId: string | undefined;
+};
+
+export type cdnservicev1_UserPackage = {
+  cnameDeleteAfter: undefined | wellKnownTimestamp;
+  cnameFqdn: string | undefined;
+  currentMonthStart: undefined | wellKnownTimestamp;
+  disableReasons: cdnservicev1_UserPackageDisableReason[] | undefined;
+  dnsStatus: cdnservicev1_UserPackageDNSStatus | undefined;
+  expiresAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  name: string | undefined;
+  planId: string | undefined;
+  snapshot: cdnservicev1_UserPackageSnapshot | undefined;
+  startedAt: undefined | wellKnownTimestamp;
+  status: cdnservicev1_UserPackageStatus | undefined;
+  stopOnExhausted: boolean | undefined;
+  usedBytes: string | undefined;
+};
+
+export type cdnservicev1_UserPackageSnapshot = {
+  bandwidthLimitBps: string | undefined;
+  certLimit: number | undefined;
+  connectionLimit: number | undefined;
+  customCcAllowed: boolean | undefined;
+  domainLimit: number | undefined;
+  http3: boolean | undefined;
+  l2: boolean | undefined;
+  nonstdPortLimit: number | undefined;
+  priceMonth?: string;
+  priceQuarter?: string;
+  priceYear?: string;
+  rootDomainLimit: number | undefined;
+  streamPortLimit: number | undefined;
+  trafficQuotaBytes: string | undefined;
+  waf: boolean | undefined;
+  websocket: boolean | undefined;
+};
+
+export type cdnservicev1_UserPackageStatus =
+  | 'USER_PACKAGE_STATUS_ACTIVE'
+  | 'USER_PACKAGE_STATUS_DELETED'
+  | 'USER_PACKAGE_STATUS_DISABLED'
+  | 'USER_PACKAGE_STATUS_EXPIRED'
+  | 'USER_PACKAGE_STATUS_UNSPECIFIED';
+export type cdnservicev1_UserPackageDisableReason =
+  | 'USER_PACKAGE_DISABLE_REASON_ADMIN'
+  | 'USER_PACKAGE_DISABLE_REASON_ARREARS'
+  | 'USER_PACKAGE_DISABLE_REASON_EXPIRED'
+  | 'USER_PACKAGE_DISABLE_REASON_TRAFFIC_EXHAUSTED'
+  | 'USER_PACKAGE_DISABLE_REASON_UNSPECIFIED';
+export type cdnservicev1_UserPackageDNSStatus =
+  | 'USER_PACKAGE_DNS_STATUS_CLEANUP_PENDING'
+  | 'USER_PACKAGE_DNS_STATUS_PENDING'
+  | 'USER_PACKAGE_DNS_STATUS_READY'
+  | 'USER_PACKAGE_DNS_STATUS_REMOVED'
+  | 'USER_PACKAGE_DNS_STATUS_RETAINED'
+  | 'USER_PACKAGE_DNS_STATUS_UNSPECIFIED';
+export type cdnservicev1_GetUserPackageRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_ChangeUserPackageStatusRequest = {
+  id: string | undefined;
+  note: string | undefined;
+  revision: string | undefined;
+};
+
+export type cdnservicev1_SyncUserPackageRequest = {
+  id: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
 export class ApiClient {
   private _accountSecurityService?: AccountSecurityService;
   private _announcementService?: AnnouncementService;
@@ -5596,6 +5828,7 @@ export class ApiClient {
   private _settingService?: SettingService;
   private readonly _transport: ClientTransport;
   private _userGroupService?: UserGroupService;
+  private _userPackageService?: UserPackageService;
 
   constructor(transport: ClientTransport) {
     this._transport = transport;
@@ -5731,6 +5964,10 @@ export class ApiClient {
 
   get userGroupService(): UserGroupService {
     return this._userGroupService ??= createUserGroupServiceClient(this._transport);
+  }
+
+  get userPackageService(): UserPackageService {
+    return this._userPackageService ??= createUserPackageServiceClient(this._transport);
   }
 }
 

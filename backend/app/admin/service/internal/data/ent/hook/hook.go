@@ -1244,6 +1244,18 @@ func (f UserOrgUnitFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value,
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UserOrgUnitMutation", m)
 }
 
+// The UserPackageFunc type is an adapter to allow the use of ordinary
+// function as UserPackage mutator.
+type UserPackageFunc func(context.Context, *ent.UserPackageMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f UserPackageFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.UserPackageMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UserPackageMutation", m)
+}
+
 // The UserPositionFunc type is an adapter to allow the use of ordinary
 // function as UserPosition mutator.
 type UserPositionFunc func(context.Context, *ent.UserPositionMutation) (ent.Value, error)

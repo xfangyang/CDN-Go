@@ -16,6 +16,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/dnsrecordstate"
 	"cdn-go/app/admin/service/internal/data/ent/dnsrecordtask"
 	"cdn-go/app/admin/service/internal/data/ent/outbox"
+	"cdn-go/app/admin/service/internal/data/ent/userpackage"
 	"cdn-go/pkg/dnsprovider"
 	appViewer "cdn-go/pkg/entgo/viewer"
 	"cdn-go/pkg/listquery"
@@ -71,6 +72,13 @@ func (r *DNSRepo) reconcileRows(ctx context.Context, c *ent.Client, rootID uint6
 	}
 	result := []dnsReconcileRow{}
 	referenced := map[string]bool{}
+	names, err := c.UserPackage.Query().Where(userpackage.RootDomainIDEQ(rootID)).Select(userpackage.FieldCnameFqdn).Strings(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for _, name := range names {
+		referenced[name] = true
+	}
 	ownedByName := map[string][]string{}
 	for _, s := range states {
 		if s.ProviderRecordID != "" {
@@ -145,6 +153,17 @@ func (r *DNSRepo) reconcileRows(ctx context.Context, c *ent.Client, rootID uint6
 		referenced[s.Fqdn] = true
 		if err = appendRow("state:"+strconv.FormatUint(s.ID, 10), snap); err != nil {
 			return nil, err
+		}
+		item := result[len(result)-1].item
+		if item.AllowedAction == "ADD" || item.AllowedAction == "UPDATE" {
+			blocked, err := packageCNAMEAdmission(r.checkPackageCNAMEWrite(ctx, c, s, want, "UPSERT", nil))
+			if err != nil {
+				return nil, err
+			}
+			if blocked != "" {
+				item.AllowedAction = ""
+				item.BlockedReason = blocked
+			}
 		}
 	}
 	slices.SortFunc(actual, func(a, b dnsprovider.Record) int { return strings.Compare(a.Name+"\x00"+a.ID, b.Name+"\x00"+b.ID) })
@@ -231,6 +250,11 @@ func (r *DNSRepo) ApplyReconcile(ctx context.Context, q *pb.ApplyDNSReconcileReq
 			s, e := tx.DNSRecordState.Get(ctx, snap.StateID)
 			if e != nil {
 				return e
+			}
+			if blocked, e := packageCNAMEAdmission(r.checkPackageCNAMEWrite(ctx, tx.Client(), s, snap.Desired, "UPSERT", nil)); e != nil {
+				return e
+			} else if blocked != "" {
+				return kerrors.Conflict(blocked, "套餐解析当前不允许写入")
 			}
 			last, e := tx.DNSRecordTask.Query().Where(dnsrecordtask.OutboxIDEQ(s.TaskID)).Only(ctx)
 			if e != nil {

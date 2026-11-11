@@ -12,9 +12,11 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/dnsreconcileaction"
 	"cdn-go/app/admin/service/internal/data/ent/dnsrecordtask"
 	"cdn-go/app/admin/service/internal/data/ent/outbox"
+	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/pkg/dnsprovider"
 	appViewer "cdn-go/pkg/entgo/viewer"
 	"cdn-go/pkg/listquery"
+	kerrors "github.com/go-kratos/kratos/v2/errors"
 	paging "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 )
 
@@ -34,19 +36,27 @@ func (r *DNSRepo) ListDNSFailures(ctx context.Context, q *paging.PagingRequest) 
 		ids = append(ids, strconv.FormatUint(a.OutboxID, 10))
 	}
 	statuses := &paging.FilterExpr{Type: paging.ExprType_OR, Groups: []*paging.FilterExpr{{Type: paging.ExprType_AND, Conditions: []*paging.FilterCondition{{Field: "status", Op: paging.Operator_IN, Values: []string{"FAILED", "RETRY"}}}}, {Type: paging.ExprType_AND, Conditions: []*paging.FilterCondition{{Field: "status", Op: paging.Operator_EQ, ValueOneof: &paging.FilterCondition_Value{Value: "CANCELLED"}}, {Field: "id", Op: paging.Operator_IN, Values: ids}}}}}
-	expr := &paging.FilterExpr{Type: paging.ExprType_AND, Conditions: []*paging.FilterCondition{{Field: "type", Op: paging.Operator_EQ, ValueOneof: &paging.FilterCondition_Value{Value: biz.DNSRecordTaskType}}}, Groups: []*paging.FilterExpr{statuses}}
+	expr := &paging.FilterExpr{Type: paging.ExprType_AND, Groups: []*paging.FilterExpr{statuses}}
 	if checked.GetFilterExpr() != nil && (len(checked.GetFilterExpr().Conditions) > 0 || len(checked.GetFilterExpr().Groups) > 0) {
 		expr.Groups = append(expr.Groups, checked.GetFilterExpr())
 	}
 	checked.FilteringType = &paging.PagingRequest_FilterExpr{FilterExpr: expr}
 	ctx = appViewer.NewSystemViewerContext(ctx)
-	tasks, e := r.System.ListSystemTasks(ctx, checked)
+	tasks, e := r.System.listSystemTasks(ctx, checked, systemtask.Or(systemtask.TypeEQ(biz.DNSRecordTaskType),
+		systemtask.And(systemtask.TypeEQ(biz.PackageDNSJob), systemtask.HasOutboxWith(outbox.FirstFailedAtNotNil()))))
 	if e != nil {
 		return nil, e
 	}
 	result := &pb.ListDNSFailuresResponse{Items: []*pb.DNSFailure{}, Total: tasks.Total}
 	for _, job := range tasks.Items {
 		d := &pb.DNSFailure{Task: job}
+		if job.Type == biz.PackageDNSJob {
+			if e := r.describePackageDNSFailure(ctx, d); e != nil {
+				return nil, e
+			}
+			result.Items = append(result.Items, d)
+			continue
+		}
 		t, e := r.Nodes.client.DNSRecordTask.Query().Where(dnsrecordtask.OutboxIDEQ(job.Id)).Only(ctx)
 		if e == nil {
 			s, e := r.Nodes.client.DNSRecordState.Get(ctx, t.StateID)
@@ -61,6 +71,23 @@ func (r *DNSRepo) ListDNSFailures(ctx context.Context, q *paging.PagingRequest) 
 			d.ReadbackGeneration = s.ReadbackGeneration
 			d.RecordError = s.LastError
 			d.Retryable = s.DesiredGeneration == t.Generation && s.TaskID == job.Id && s.ReadbackGeneration != s.DesiredGeneration
+			if d.Retryable && s.Kind == "PACKAGE_CNAME" {
+				var want dnsprovider.Record
+				if e = json.Unmarshal(s.DesiredJSON, &want); e != nil {
+					return nil, e
+				}
+				blocked, e := packageCNAMEAdmission(r.checkPackageCNAMEWrite(ctx, r.Nodes.client, s, want, string(s.Operation), nil))
+				if e != nil {
+					return nil, e
+				}
+				if blocked != "" {
+					d.Retryable = s.IntentGeneration != 0
+					d.RecoveryOnly = d.Retryable
+					if d.RecordError == "" {
+						d.RecordError = blocked
+					}
+				}
+			}
 		} else if ent.IsNotFound(e) {
 			a, e := r.Nodes.client.DNSReconcileAction.Query().Where(dnsreconcileaction.OutboxIDEQ(job.Id)).Only(ctx)
 			if e != nil {
@@ -95,6 +122,10 @@ func (r *DNSRepo) RetryDNSFailure(ctx context.Context, q *pb.RetryDNSFailureRequ
 		if e != nil {
 			return e
 		}
+		if o.Type == biz.PackageDNSJob {
+			next, e = r.retryPackageDNSFailureTx(ctx, tx, o, q.Revision)
+			return e
+		}
 		if o.Type != biz.DNSRecordTaskType || o.Revision != q.Revision || !slices.Contains([]outbox.Status{outbox.StatusRETRY, outbox.StatusFAILED, outbox.StatusCANCELLED}, o.Status) {
 			return biz.DNSError("CONFLICT_REVISION")
 		}
@@ -113,6 +144,17 @@ func (r *DNSRepo) RetryDNSFailure(ctx context.Context, q *pb.RetryDNSFailureRequ
 			}
 			if s.TaskID != o.ID || s.DesiredGeneration != t.Generation {
 				return biz.DNSError("TARGET_CHANGED")
+			}
+			if s.Kind == "PACKAGE_CNAME" && s.IntentGeneration == 0 {
+				var want dnsprovider.Record
+				if e = json.Unmarshal(s.DesiredJSON, &want); e != nil {
+					return e
+				}
+				if blocked, e := packageCNAMEAdmission(r.checkPackageCNAMEWrite(ctx, tx.Client(), s, want, string(s.Operation), nil)); e != nil {
+					return e
+				} else if blocked != "" {
+					return kerrors.Conflict(blocked, "套餐解析当前不允许写入")
+				}
 			}
 		}
 		a, e := tx.DNSReconcileAction.Query().Where(dnsreconcileaction.OutboxIDEQ(o.ID)).Only(ctx)

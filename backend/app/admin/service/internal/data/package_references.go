@@ -5,9 +5,10 @@ import (
 
 	"cdn-go/app/admin/service/internal/data/ent"
 	"cdn-go/app/admin/service/internal/data/ent/packageplan"
+	"cdn-go/app/admin/service/internal/data/ent/userpackage"
 )
 
-// PackageLineReferences provides the real M5-01 protection and validation inputs.
+// PackageLineReferences keeps protection, validation and publication scopes separate.
 type PackageLineReferences struct{ dns *DNSRepo }
 
 func NewPackageLineReferences(dns *DNSRepo) *PackageLineReferences {
@@ -22,13 +23,25 @@ func (r *PackageLineReferences) Roots(ctx context.Context, c *ent.Client, lineID
 	err := c.PackagePlan.Query().Where(packageplan.Or(
 		packageplan.LineGroupIDEQ(lineID), packageplan.BackupLineGroupIDEQ(lineID),
 	)).Select(packageplan.FieldRootDomainID).Scan(ctx, &roots)
-	return roots, err
+	if err != nil {
+		return nil, err
+	}
+	var sold []uint64
+	err = c.UserPackage.Query().Where(userpackage.Or(userpackage.LineGroupIDEQ(lineID), userpackage.BackupLineGroupIDEQ(lineID))).
+		Select(userpackage.FieldRootDomainID).Scan(ctx, &sold)
+	return unionDNSIDs(roots, sold), err
 }
 
-func (r *PackageLineReferences) PublishingRoots(ctx context.Context, c *ent.Client, _ uint64) ([]uint64, error) {
-	// U-066: plans alone provide no publishable roots. A later snapshot
-	// producer must supply targets before its first snapshot becomes active.
-	return nil, r.checkKnownReferences(ctx, c)
+func (r *PackageLineReferences) PublishingRoots(ctx context.Context, c *ent.Client, lineID uint64) ([]uint64, error) {
+	if err := r.checkKnownReferences(ctx, c); err != nil {
+		return nil, err
+	}
+	// U-066/R-PKG-06: real primary bindings publish, including expired snapshots.
+	// A plan or a backup binding alone is a protection/validation reference.
+	var roots []uint64
+	err := c.UserPackage.Query().Where(userpackage.LineGroupIDEQ(lineID), userpackage.StatusNEQ(userpackage.StatusDELETED)).
+		Select(userpackage.FieldRootDomainID).Scan(ctx, &roots)
+	return unionDNSIDs(nil, roots), err
 }
 
 func (r *PackageLineReferences) DeletionUsed(ctx context.Context, c *ent.Client, lineID uint64) (bool, error) {
@@ -37,7 +50,7 @@ func (r *PackageLineReferences) DeletionUsed(ctx context.Context, c *ent.Client,
 }
 
 func (*PackageLineReferences) KnownTables() []string {
-	return []string{"cdn_package_group", "cdn_package_plan", "cdn_package_plan_assignment"}
+	return []string{"cdn_package_group", "cdn_package_plan", "cdn_package_plan_assignment", "cdn_user_package"}
 }
 
 func (r *PackageLineReferences) checkKnownReferences(ctx context.Context, c *ent.Client) error {

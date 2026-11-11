@@ -2583,6 +2583,30 @@ func (f UserOrgUnitMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mut
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.UserOrgUnitMutation", m)
 }
 
+// The UserPackageQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type UserPackageQueryRuleFunc func(context.Context, *ent.UserPackageQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f UserPackageQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.UserPackageQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.UserPackageQuery", q)
+}
+
+// The UserPackageMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type UserPackageMutationRuleFunc func(context.Context, *ent.UserPackageMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f UserPackageMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.UserPackageMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.UserPackageMutation", m)
+}
+
 // The UserPositionQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type UserPositionQueryRuleFunc func(context.Context, *ent.UserPositionQuery) error
@@ -2872,6 +2896,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.UserOrgUnitQuery:
 		return q.Filter(), nil
+	case *ent.UserPackageQuery:
+		return q.Filter(), nil
 	case *ent.UserPositionQuery:
 		return q.Filter(), nil
 	case *ent.UserRoleQuery:
@@ -3088,6 +3114,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.UserMfaFactorMutation:
 		return m.Filter(), nil
 	case *ent.UserOrgUnitMutation:
+		return m.Filter(), nil
+	case *ent.UserPackageMutation:
 		return m.Filter(), nil
 	case *ent.UserPositionMutation:
 		return m.Filter(), nil

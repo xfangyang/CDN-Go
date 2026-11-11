@@ -1,0 +1,44 @@
+{
+  "title": "已售套餐",
+  "confirm": "确认",
+  "detail": "详情",
+  "disable": "停用套餐",
+  "enable": "解除人工停用",
+  "sync": "同步数据",
+  "planId": "方案 ID",
+  "startedAt": "开通时间",
+  "expiresAt": "到期时间",
+  "cleanupAt": "CNAME 清理时间",
+  "usedBytes": "本月已用流量（字节）",
+  "lineFqdn": "主线路域名",
+  "dnsStatus": "解析状态",
+  "note": "停用说明",
+  "noteRequired": "请填写停用说明。",
+  "fieldsRequired": "请至少选择一项额度或功能。",
+  "snapshot": "购买快照",
+  "disableHint": "确认后使用本套餐的网站和转发将被停用。CNAME 保留原发布与到期安排。",
+  "enableHint": "确认后解除本套餐的人工停用。到期、额度耗尽、欠费以及资源自身的锁定仍然有效。",
+  "syncHint": "将基础方案当前的所选额度和功能同步到此套餐。快照价格、到期时间、线路和 CNAME 保留。",
+  "status": {
+    "active": "正常",
+    "expired": "已到期",
+    "disabled": "已停用",
+    "deleted": "已删除",
+    "unspecified": "未知"
+  },
+  "dns": {
+    "pending": "解析中",
+    "ready": "已确认",
+    "retained": "宽限期",
+    "cleanup_pending": "等待清理",
+    "removed": "无已发布记录",
+    "unspecified": "未知"
+  },
+  "reason": {
+    "admin": "人工停用",
+    "expired": "套餐到期",
+    "traffic_exhausted": "流量耗尽",
+    "arrears": "欠费",
+    "unspecified": "未知"
+  }
+}

@@ -123,7 +123,11 @@ export function dnsFailureCanRetry(row: CdnDNSFailure) {
       (row.task?.status === 'CANCELLED' && row.recoveryOnly === true))
   );
 }
+export function dnsManagedReadback(row: CdnDNSFailure) {
+  return row.recoveryOnly && ['DELETE', 'UPSERT'].includes(row.operation || '');
+}
 export function dnsFailureActionName(row: CdnDNSFailure) {
+  if (dnsManagedReadback(row)) return i18n.global.t('dns.errors.verifyManaged');
   return i18n.global.t(
     row.recoveryOnly ? 'dns.errors.verifyDelete' : 'cdn.retry',
   );

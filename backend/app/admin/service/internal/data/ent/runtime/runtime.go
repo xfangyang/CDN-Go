@@ -108,9 +108,11 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/usergroup"
 	"cdn-go/app/admin/service/internal/data/ent/usermfafactor"
 	"cdn-go/app/admin/service/internal/data/ent/userorgunit"
+	"cdn-go/app/admin/service/internal/data/ent/userpackage"
 	"cdn-go/app/admin/service/internal/data/ent/userposition"
 	"cdn-go/app/admin/service/internal/data/ent/userrole"
 	"context"
+	"encoding/json"
 	"time"
 
 	"entgo.io/ent"
@@ -4398,6 +4400,185 @@ func init() {
 	userorgunitDescID := userorgunitMixinFields0[0].Descriptor()
 	// userorgunit.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	userorgunit.IDValidator = userorgunitDescID.Validators[0].(func(uint32) error)
+	userpackageMixin := schema.UserPackage{}.Mixin()
+	userpackageMixinFields0 := userpackageMixin[0].Fields()
+	_ = userpackageMixinFields0
+	userpackageMixinFields1 := userpackageMixin[1].Fields()
+	_ = userpackageMixinFields1
+	userpackageFields := schema.UserPackage{}.Fields()
+	_ = userpackageFields
+	// userpackageDescCreatedAt is the schema descriptor for created_at field.
+	userpackageDescCreatedAt := userpackageMixinFields1[0].Descriptor()
+	// userpackage.DefaultCreatedAt holds the default value on creation for the created_at field.
+	userpackage.DefaultCreatedAt = userpackageDescCreatedAt.Default.(func() time.Time)
+	// userpackageDescUpdatedAt is the schema descriptor for updated_at field.
+	userpackageDescUpdatedAt := userpackageMixinFields1[1].Descriptor()
+	// userpackage.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	userpackage.DefaultUpdatedAt = userpackageDescUpdatedAt.Default.(func() time.Time)
+	// userpackage.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	userpackage.UpdateDefaultUpdatedAt = userpackageDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// userpackageDescUserID is the schema descriptor for user_id field.
+	userpackageDescUserID := userpackageFields[0].Descriptor()
+	// userpackage.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	userpackage.UserIDValidator = userpackageDescUserID.Validators[0].(func(uint64) error)
+	// userpackageDescPlanID is the schema descriptor for plan_id field.
+	userpackageDescPlanID := userpackageFields[1].Descriptor()
+	// userpackage.PlanIDValidator is a validator for the "plan_id" field. It is called by the builders before save.
+	userpackage.PlanIDValidator = userpackageDescPlanID.Validators[0].(func(uint64) error)
+	// userpackageDescName is the schema descriptor for name field.
+	userpackageDescName := userpackageFields[2].Descriptor()
+	// userpackage.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	userpackage.NameValidator = func() func(string) error {
+		validators := userpackageDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// userpackageDescLineGroupID is the schema descriptor for line_group_id field.
+	userpackageDescLineGroupID := userpackageFields[4].Descriptor()
+	// userpackage.LineGroupIDValidator is a validator for the "line_group_id" field. It is called by the builders before save.
+	userpackage.LineGroupIDValidator = userpackageDescLineGroupID.Validators[0].(func(uint64) error)
+	// userpackageDescBackupLineGroupID is the schema descriptor for backup_line_group_id field.
+	userpackageDescBackupLineGroupID := userpackageFields[5].Descriptor()
+	// userpackage.BackupLineGroupIDValidator is a validator for the "backup_line_group_id" field. It is called by the builders before save.
+	userpackage.BackupLineGroupIDValidator = userpackageDescBackupLineGroupID.Validators[0].(func(uint64) error)
+	// userpackageDescRootDomainID is the schema descriptor for root_domain_id field.
+	userpackageDescRootDomainID := userpackageFields[6].Descriptor()
+	// userpackage.RootDomainIDValidator is a validator for the "root_domain_id" field. It is called by the builders before save.
+	userpackage.RootDomainIDValidator = userpackageDescRootDomainID.Validators[0].(func(uint64) error)
+	// userpackageDescRootDomain is the schema descriptor for root_domain field.
+	userpackageDescRootDomain := userpackageFields[7].Descriptor()
+	// userpackage.RootDomainValidator is a validator for the "root_domain" field. It is called by the builders before save.
+	userpackage.RootDomainValidator = func() func(string) error {
+		validators := userpackageDescRootDomain.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(root_domain string) error {
+			for _, fn := range fns {
+				if err := fn(root_domain); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// userpackageDescDNSAccountID is the schema descriptor for dns_account_id field.
+	userpackageDescDNSAccountID := userpackageFields[8].Descriptor()
+	// userpackage.DNSAccountIDValidator is a validator for the "dns_account_id" field. It is called by the builders before save.
+	userpackage.DNSAccountIDValidator = userpackageDescDNSAccountID.Validators[0].(func(uint64) error)
+	// userpackageDescCnameLabel is the schema descriptor for cname_label field.
+	userpackageDescCnameLabel := userpackageFields[9].Descriptor()
+	// userpackage.CnameLabelValidator is a validator for the "cname_label" field. It is called by the builders before save.
+	userpackage.CnameLabelValidator = func() func(string) error {
+		validators := userpackageDescCnameLabel.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(cname_label string) error {
+			for _, fn := range fns {
+				if err := fn(cname_label); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// userpackageDescCnameFqdn is the schema descriptor for cname_fqdn field.
+	userpackageDescCnameFqdn := userpackageFields[10].Descriptor()
+	// userpackage.CnameFqdnValidator is a validator for the "cname_fqdn" field. It is called by the builders before save.
+	userpackage.CnameFqdnValidator = func() func(string) error {
+		validators := userpackageDescCnameFqdn.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(cname_fqdn string) error {
+			for _, fn := range fns {
+				if err := fn(cname_fqdn); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// userpackageDescLineFqdn is the schema descriptor for line_fqdn field.
+	userpackageDescLineFqdn := userpackageFields[11].Descriptor()
+	// userpackage.LineFqdnValidator is a validator for the "line_fqdn" field. It is called by the builders before save.
+	userpackage.LineFqdnValidator = func() func(string) error {
+		validators := userpackageDescLineFqdn.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(line_fqdn string) error {
+			for _, fn := range fns {
+				if err := fn(line_fqdn); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// userpackageDescDisableReasons is the schema descriptor for disable_reasons field.
+	userpackageDescDisableReasons := userpackageFields[16].Descriptor()
+	// userpackage.DefaultDisableReasons holds the default value on creation for the disable_reasons field.
+	userpackage.DefaultDisableReasons = userpackageDescDisableReasons.Default.([]string)
+	// userpackageDescAdminStopNote is the schema descriptor for admin_stop_note field.
+	userpackageDescAdminStopNote := userpackageFields[17].Descriptor()
+	// userpackage.DefaultAdminStopNote holds the default value on creation for the admin_stop_note field.
+	userpackage.DefaultAdminStopNote = userpackageDescAdminStopNote.Default.(string)
+	// userpackage.AdminStopNoteValidator is a validator for the "admin_stop_note" field. It is called by the builders before save.
+	userpackage.AdminStopNoteValidator = userpackageDescAdminStopNote.Validators[0].(func(string) error)
+	// userpackageDescAdminActionsJSON is the schema descriptor for admin_actions_json field.
+	userpackageDescAdminActionsJSON := userpackageFields[18].Descriptor()
+	// userpackage.DefaultAdminActionsJSON holds the default value on creation for the admin_actions_json field.
+	userpackage.DefaultAdminActionsJSON = userpackageDescAdminActionsJSON.Default.(json.RawMessage)
+	// userpackageDescStopOnExhausted is the schema descriptor for stop_on_exhausted field.
+	userpackageDescStopOnExhausted := userpackageFields[19].Descriptor()
+	// userpackage.DefaultStopOnExhausted holds the default value on creation for the stop_on_exhausted field.
+	userpackage.DefaultStopOnExhausted = userpackageDescStopOnExhausted.Default.(bool)
+	// userpackageDescUsedBytes is the schema descriptor for used_bytes field.
+	userpackageDescUsedBytes := userpackageFields[20].Descriptor()
+	// userpackage.DefaultUsedBytes holds the default value on creation for the used_bytes field.
+	userpackage.DefaultUsedBytes = userpackageDescUsedBytes.Default.(int64)
+	// userpackage.UsedBytesValidator is a validator for the "used_bytes" field. It is called by the builders before save.
+	userpackage.UsedBytesValidator = userpackageDescUsedBytes.Validators[0].(func(int64) error)
+	// userpackageDescExtraQuotaJSON is the schema descriptor for extra_quota_json field.
+	userpackageDescExtraQuotaJSON := userpackageFields[22].Descriptor()
+	// userpackage.DefaultExtraQuotaJSON holds the default value on creation for the extra_quota_json field.
+	userpackage.DefaultExtraQuotaJSON = userpackageDescExtraQuotaJSON.Default.(json.RawMessage)
+	// userpackageDescRevision is the schema descriptor for revision field.
+	userpackageDescRevision := userpackageFields[23].Descriptor()
+	// userpackage.DefaultRevision holds the default value on creation for the revision field.
+	userpackage.DefaultRevision = userpackageDescRevision.Default.(uint64)
+	// userpackage.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
+	userpackage.RevisionValidator = userpackageDescRevision.Validators[0].(func(uint64) error)
+	// userpackageDescDNSEpoch is the schema descriptor for dns_epoch field.
+	userpackageDescDNSEpoch := userpackageFields[24].Descriptor()
+	// userpackage.DefaultDNSEpoch holds the default value on creation for the dns_epoch field.
+	userpackage.DefaultDNSEpoch = userpackageDescDNSEpoch.Default.(uint64)
+	// userpackage.DNSEpochValidator is a validator for the "dns_epoch" field. It is called by the builders before save.
+	userpackage.DNSEpochValidator = userpackageDescDNSEpoch.Validators[0].(func(uint64) error)
+	// userpackageDescCnameEpoch is the schema descriptor for cname_epoch field.
+	userpackageDescCnameEpoch := userpackageFields[25].Descriptor()
+	// userpackage.DefaultCnameEpoch holds the default value on creation for the cname_epoch field.
+	userpackage.DefaultCnameEpoch = userpackageDescCnameEpoch.Default.(uint64)
+	// userpackageDescID is the schema descriptor for id field.
+	userpackageDescID := userpackageMixinFields0[0].Descriptor()
+	// userpackage.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	userpackage.IDValidator = userpackageDescID.Validators[0].(func(uint64) error)
 	userpositionMixin := schema.UserPosition{}.Mixin()
 	userposition.Policy = privacy.NewPolicies(userpositionMixin[3], schema.UserPosition{})
 	userposition.Hooks[0] = func(next ent.Mutator) ent.Mutator {

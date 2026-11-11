@@ -268,7 +268,7 @@ func (r *SystemRepo) finishTaskTx(ctx context.Context, tx *ent.Tx, job *biz.Task
 		return finishTaskState(ctx, tx, row, now, "CANCELLED", cancelReason)
 	}
 	var deferred *biz.TaskDeferred
-	if (row.Type == biz.NodeLifecycleTask || row.Type == biz.NodeUpgradeTask || row.Type == biz.DNSRecordTaskType || row.Type == biz.MonitorConvergeTask) && errors.As(runErr, &deferred) {
+	if (row.Type == biz.NodeLifecycleTask || row.Type == biz.NodeUpgradeTask || row.Type == biz.DNSRecordTaskType || row.Type == biz.MonitorConvergeTask || row.Type == biz.PackageDNSJob) && errors.As(runErr, &deferred) {
 		// U-063: only registered monitor work may suspend its failure window at the evidence/gate fence.
 		if (row.Type == biz.DNSRecordTaskType || row.Type == biz.MonitorConvergeTask) && (deferred.Reason == "MONITOR_SWITCH_DISABLED" || deferred.Reason == "MONITOR_EVIDENCE_WAIT") {
 			owned := row.Type == biz.MonitorConvergeTask
@@ -332,6 +332,9 @@ func (r *SystemRepo) finishTaskTx(ctx context.Context, tx *ent.Tx, job *biz.Task
 	if row.Type == biz.DNSRecordTaskType {
 		reason = "DNS_RECORD_FAILED"
 	}
+	if row.Type == biz.PackageDNSJob {
+		reason = "PACKAGE_DNS_FAILED"
+	}
 	if row.Type == biz.NodeLifecycleTask {
 		reason = "NODE_LIFECYCLE_FAILED"
 	}
@@ -366,6 +369,9 @@ func (r *SystemRepo) failTaskTx(ctx context.Context, tx *ent.Tx, row *ent.Outbox
 	reason := "NOTIFICATION_RETRY_DEADLINE"
 	if row.Type == biz.DNSRecordTaskType {
 		reason = "DNS_RECORD_RETRY_DEADLINE"
+	}
+	if row.Type == biz.PackageDNSJob {
+		reason = "PACKAGE_DNS_RETRY_DEADLINE"
 	}
 	if row.Type == biz.NodeLifecycleTask {
 		reason = "NODE_LIFECYCLE_RETRY_DEADLINE"
@@ -465,6 +471,10 @@ func (r *SystemRepo) GetSystemTask(ctx context.Context, id uint64) (*pb.CdnSyste
 	return systemTaskDTO(meta, row, r.Now()), nil
 }
 func (r *SystemRepo) ListSystemTasks(ctx context.Context, req *paging.PagingRequest) (*pb.ListSystemTasksResponse, error) {
+	return r.listSystemTasks(ctx, req)
+}
+
+func (r *SystemRepo) listSystemTasks(ctx context.Context, req *paging.PagingRequest, scope ...predicate.SystemTask) (*pb.ListSystemTasksResponse, error) {
 	fields := []string{"id", "name", "type", "resource_type", "resource_id", "priority", "status", "created_at"}
 	checked, err := listquery.Prepare(req, listquery.Policy{FilterFields: fields, SortFields: []string{"id", "priority", "created_at"}, UnsignedFields: map[string]int{"id": 64}}, listquery.Scope{Portal: "admin"})
 	if err != nil {
@@ -493,7 +503,7 @@ func (r *SystemRepo) ListSystemTasks(ctx context.Context, req *paging.PagingRequ
 		return nil, err
 	}
 	repo := crud.NewRepository[ent.SystemTaskQuery, ent.SystemTaskSelect, ent.SystemTaskCreate, ent.SystemTaskCreateBulk, ent.SystemTaskUpdate, ent.SystemTaskUpdateOne, ent.SystemTaskDelete, predicate.SystemTask, pb.CdnSystemTask, ent.SystemTask](systemMapper[pb.CdnSystemTask, ent.SystemTask]())
-	q := r.client.SystemTask.Query().Order(ent.Desc(systemtask.FieldPriority), ent.Asc(systemtask.FieldID))
+	q := r.client.SystemTask.Query().Where(scope...).Order(ent.Desc(systemtask.FieldPriority), ent.Asc(systemtask.FieldID))
 	ret, err := repo.ListWithPaging(ctx, q, q.Clone(), checked)
 	if err != nil {
 		return nil, err

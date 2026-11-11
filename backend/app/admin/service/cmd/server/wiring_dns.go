@@ -16,6 +16,7 @@ func configuredDNS(nodes *data.NodeRepo, system *data.SystemRepo, secrets biz.Se
 	lines.References = data.NewPackageLineReferences(repo)
 	repo.References = append(repo.References, lines)
 	repo.LineGuard = lines.GuardTask
+	repo.PackageDNS = data.NewUserPackageRepo(repo, lines)
 	refs := &data.DNSNodeReferences{DNS: repo, Lines: lines}
 	nodes.References = append(nodes.References, refs)
 	return repo, refs

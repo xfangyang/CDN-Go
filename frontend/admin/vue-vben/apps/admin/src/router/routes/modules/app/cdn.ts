@@ -21,6 +21,7 @@ const routes: RouteRecordRaw[] = [
         'cdn:line:view',
         'cdn:l2:view',
         'cdn:package:view',
+        'cdn:user-package:view',
         'cdn:node:view',
         'cdn:monitor:view',
         'cdn:user-group:view',
@@ -42,6 +43,16 @@ const routes: RouteRecordRaw[] = [
           title: $t('packages.title'),
           icon: 'lucide:package',
           authority: ['cdn:package:view'],
+        },
+      },
+      {
+        path: 'user-packages',
+        name: 'CdnUserPackages',
+        component: () => import('#/views/app/cdn/user-package/index.vue'),
+        meta: {
+          title: $t('soldPackages.title'),
+          icon: 'lucide:package-check',
+          authority: ['cdn:user-package:view'],
         },
       },
       {

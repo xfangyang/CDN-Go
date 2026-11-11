@@ -111,6 +111,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/usergroup"
 	"cdn-go/app/admin/service/internal/data/ent/usermfafactor"
 	"cdn-go/app/admin/service/internal/data/ent/userorgunit"
+	"cdn-go/app/admin/service/internal/data/ent/userpackage"
 	"cdn-go/app/admin/service/internal/data/ent/userposition"
 	"cdn-go/app/admin/service/internal/data/ent/userrole"
 	"cdn-go/pkg/money"
@@ -238,6 +239,7 @@ const (
 	TypeUserGroup                = "UserGroup"
 	TypeUserMfaFactor            = "UserMfaFactor"
 	TypeUserOrgUnit              = "UserOrgUnit"
+	TypeUserPackage              = "UserPackage"
 	TypeUserPosition             = "UserPosition"
 	TypeUserRole                 = "UserRole"
 )
@@ -131656,6 +131658,2301 @@ func (m *UserOrgUnitMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *UserOrgUnitMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown UserOrgUnit edge %s", name)
+}
+
+// UserPackageMutation represents an operation that mutates the UserPackage nodes in the graph.
+type UserPackageMutation struct {
+	config
+	op                       Op
+	typ                      string
+	id                       *uint64
+	created_at               *time.Time
+	updated_at               *time.Time
+	user_id                  *uint64
+	adduser_id               *int64
+	name                     *string
+	plan_snapshot_json       *json.RawMessage
+	appendplan_snapshot_json json.RawMessage
+	root_domain              *string
+	cname_label              *string
+	cname_fqdn               *string
+	line_fqdn                *string
+	started_at               *time.Time
+	expires_at               *time.Time
+	cname_delete_after       *time.Time
+	status                   *userpackage.Status
+	disable_reasons          *[]string
+	appenddisable_reasons    []string
+	admin_stop_note          *string
+	admin_actions_json       *json.RawMessage
+	appendadmin_actions_json json.RawMessage
+	stop_on_exhausted        *bool
+	used_bytes               *int64
+	addused_bytes            *int64
+	current_month_start      *time.Time
+	extra_quota_json         *json.RawMessage
+	appendextra_quota_json   json.RawMessage
+	revision                 *uint64
+	addrevision              *int64
+	dns_epoch                *uint64
+	adddns_epoch             *int64
+	cname_epoch              *uint64
+	addcname_epoch           *int64
+	clearedFields            map[string]struct{}
+	plan                     *uint64
+	clearedplan              bool
+	line_group               *uint64
+	clearedline_group        bool
+	backup_line_group        *uint64
+	clearedbackup_line_group bool
+	root                     *uint64
+	clearedroot              bool
+	dns_account              *uint64
+	cleareddns_account       bool
+	done                     bool
+	oldValue                 func(context.Context) (*UserPackage, error)
+	predicates               []predicate.UserPackage
+}
+
+var _ ent.Mutation = (*UserPackageMutation)(nil)
+
+// userpackageOption allows management of the mutation configuration using functional options.
+type userpackageOption func(*UserPackageMutation)
+
+// newUserPackageMutation creates new mutation for the UserPackage entity.
+func newUserPackageMutation(c config, op Op, opts ...userpackageOption) *UserPackageMutation {
+	m := &UserPackageMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeUserPackage,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withUserPackageID sets the ID field of the mutation.
+func withUserPackageID(id uint64) userpackageOption {
+	return func(m *UserPackageMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *UserPackage
+		)
+		m.oldValue = func(ctx context.Context) (*UserPackage, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().UserPackage.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withUserPackage sets the old UserPackage of the mutation.
+func withUserPackage(node *UserPackage) userpackageOption {
+	return func(m *UserPackageMutation) {
+		m.oldValue = func(context.Context) (*UserPackage, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m UserPackageMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m UserPackageMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of UserPackage entities.
+func (m *UserPackageMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *UserPackageMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *UserPackageMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().UserPackage.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *UserPackageMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *UserPackageMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *UserPackageMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *UserPackageMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *UserPackageMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *UserPackageMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *UserPackageMutation) SetUserID(u uint64) {
+	m.user_id = &u
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *UserPackageMutation) UserID() (r uint64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldUserID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds u to the "user_id" field.
+func (m *UserPackageMutation) AddUserID(u int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += u
+	} else {
+		m.adduser_id = &u
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *UserPackageMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *UserPackageMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+}
+
+// SetPlanID sets the "plan_id" field.
+func (m *UserPackageMutation) SetPlanID(u uint64) {
+	m.plan = &u
+}
+
+// PlanID returns the value of the "plan_id" field in the mutation.
+func (m *UserPackageMutation) PlanID() (r uint64, exists bool) {
+	v := m.plan
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPlanID returns the old "plan_id" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldPlanID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPlanID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPlanID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPlanID: %w", err)
+	}
+	return oldValue.PlanID, nil
+}
+
+// ResetPlanID resets all changes to the "plan_id" field.
+func (m *UserPackageMutation) ResetPlanID() {
+	m.plan = nil
+}
+
+// SetName sets the "name" field.
+func (m *UserPackageMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *UserPackageMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *UserPackageMutation) ResetName() {
+	m.name = nil
+}
+
+// SetPlanSnapshotJSON sets the "plan_snapshot_json" field.
+func (m *UserPackageMutation) SetPlanSnapshotJSON(jm json.RawMessage) {
+	m.plan_snapshot_json = &jm
+	m.appendplan_snapshot_json = nil
+}
+
+// PlanSnapshotJSON returns the value of the "plan_snapshot_json" field in the mutation.
+func (m *UserPackageMutation) PlanSnapshotJSON() (r json.RawMessage, exists bool) {
+	v := m.plan_snapshot_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPlanSnapshotJSON returns the old "plan_snapshot_json" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldPlanSnapshotJSON(ctx context.Context) (v json.RawMessage, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPlanSnapshotJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPlanSnapshotJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPlanSnapshotJSON: %w", err)
+	}
+	return oldValue.PlanSnapshotJSON, nil
+}
+
+// AppendPlanSnapshotJSON adds jm to the "plan_snapshot_json" field.
+func (m *UserPackageMutation) AppendPlanSnapshotJSON(jm json.RawMessage) {
+	m.appendplan_snapshot_json = append(m.appendplan_snapshot_json, jm...)
+}
+
+// AppendedPlanSnapshotJSON returns the list of values that were appended to the "plan_snapshot_json" field in this mutation.
+func (m *UserPackageMutation) AppendedPlanSnapshotJSON() (json.RawMessage, bool) {
+	if len(m.appendplan_snapshot_json) == 0 {
+		return nil, false
+	}
+	return m.appendplan_snapshot_json, true
+}
+
+// ResetPlanSnapshotJSON resets all changes to the "plan_snapshot_json" field.
+func (m *UserPackageMutation) ResetPlanSnapshotJSON() {
+	m.plan_snapshot_json = nil
+	m.appendplan_snapshot_json = nil
+}
+
+// SetLineGroupID sets the "line_group_id" field.
+func (m *UserPackageMutation) SetLineGroupID(u uint64) {
+	m.line_group = &u
+}
+
+// LineGroupID returns the value of the "line_group_id" field in the mutation.
+func (m *UserPackageMutation) LineGroupID() (r uint64, exists bool) {
+	v := m.line_group
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLineGroupID returns the old "line_group_id" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldLineGroupID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLineGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLineGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLineGroupID: %w", err)
+	}
+	return oldValue.LineGroupID, nil
+}
+
+// ResetLineGroupID resets all changes to the "line_group_id" field.
+func (m *UserPackageMutation) ResetLineGroupID() {
+	m.line_group = nil
+}
+
+// SetBackupLineGroupID sets the "backup_line_group_id" field.
+func (m *UserPackageMutation) SetBackupLineGroupID(u uint64) {
+	m.backup_line_group = &u
+}
+
+// BackupLineGroupID returns the value of the "backup_line_group_id" field in the mutation.
+func (m *UserPackageMutation) BackupLineGroupID() (r uint64, exists bool) {
+	v := m.backup_line_group
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBackupLineGroupID returns the old "backup_line_group_id" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldBackupLineGroupID(ctx context.Context) (v *uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBackupLineGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBackupLineGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBackupLineGroupID: %w", err)
+	}
+	return oldValue.BackupLineGroupID, nil
+}
+
+// ClearBackupLineGroupID clears the value of the "backup_line_group_id" field.
+func (m *UserPackageMutation) ClearBackupLineGroupID() {
+	m.backup_line_group = nil
+	m.clearedFields[userpackage.FieldBackupLineGroupID] = struct{}{}
+}
+
+// BackupLineGroupIDCleared returns if the "backup_line_group_id" field was cleared in this mutation.
+func (m *UserPackageMutation) BackupLineGroupIDCleared() bool {
+	_, ok := m.clearedFields[userpackage.FieldBackupLineGroupID]
+	return ok
+}
+
+// ResetBackupLineGroupID resets all changes to the "backup_line_group_id" field.
+func (m *UserPackageMutation) ResetBackupLineGroupID() {
+	m.backup_line_group = nil
+	delete(m.clearedFields, userpackage.FieldBackupLineGroupID)
+}
+
+// SetRootDomainID sets the "root_domain_id" field.
+func (m *UserPackageMutation) SetRootDomainID(u uint64) {
+	m.root = &u
+}
+
+// RootDomainID returns the value of the "root_domain_id" field in the mutation.
+func (m *UserPackageMutation) RootDomainID() (r uint64, exists bool) {
+	v := m.root
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRootDomainID returns the old "root_domain_id" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldRootDomainID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRootDomainID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRootDomainID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRootDomainID: %w", err)
+	}
+	return oldValue.RootDomainID, nil
+}
+
+// ResetRootDomainID resets all changes to the "root_domain_id" field.
+func (m *UserPackageMutation) ResetRootDomainID() {
+	m.root = nil
+}
+
+// SetRootDomain sets the "root_domain" field.
+func (m *UserPackageMutation) SetRootDomain(s string) {
+	m.root_domain = &s
+}
+
+// RootDomain returns the value of the "root_domain" field in the mutation.
+func (m *UserPackageMutation) RootDomain() (r string, exists bool) {
+	v := m.root_domain
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRootDomain returns the old "root_domain" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldRootDomain(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRootDomain is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRootDomain requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRootDomain: %w", err)
+	}
+	return oldValue.RootDomain, nil
+}
+
+// ResetRootDomain resets all changes to the "root_domain" field.
+func (m *UserPackageMutation) ResetRootDomain() {
+	m.root_domain = nil
+}
+
+// SetDNSAccountID sets the "dns_account_id" field.
+func (m *UserPackageMutation) SetDNSAccountID(u uint64) {
+	m.dns_account = &u
+}
+
+// DNSAccountID returns the value of the "dns_account_id" field in the mutation.
+func (m *UserPackageMutation) DNSAccountID() (r uint64, exists bool) {
+	v := m.dns_account
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDNSAccountID returns the old "dns_account_id" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldDNSAccountID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDNSAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDNSAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDNSAccountID: %w", err)
+	}
+	return oldValue.DNSAccountID, nil
+}
+
+// ResetDNSAccountID resets all changes to the "dns_account_id" field.
+func (m *UserPackageMutation) ResetDNSAccountID() {
+	m.dns_account = nil
+}
+
+// SetCnameLabel sets the "cname_label" field.
+func (m *UserPackageMutation) SetCnameLabel(s string) {
+	m.cname_label = &s
+}
+
+// CnameLabel returns the value of the "cname_label" field in the mutation.
+func (m *UserPackageMutation) CnameLabel() (r string, exists bool) {
+	v := m.cname_label
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCnameLabel returns the old "cname_label" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldCnameLabel(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCnameLabel is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCnameLabel requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCnameLabel: %w", err)
+	}
+	return oldValue.CnameLabel, nil
+}
+
+// ResetCnameLabel resets all changes to the "cname_label" field.
+func (m *UserPackageMutation) ResetCnameLabel() {
+	m.cname_label = nil
+}
+
+// SetCnameFqdn sets the "cname_fqdn" field.
+func (m *UserPackageMutation) SetCnameFqdn(s string) {
+	m.cname_fqdn = &s
+}
+
+// CnameFqdn returns the value of the "cname_fqdn" field in the mutation.
+func (m *UserPackageMutation) CnameFqdn() (r string, exists bool) {
+	v := m.cname_fqdn
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCnameFqdn returns the old "cname_fqdn" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldCnameFqdn(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCnameFqdn is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCnameFqdn requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCnameFqdn: %w", err)
+	}
+	return oldValue.CnameFqdn, nil
+}
+
+// ResetCnameFqdn resets all changes to the "cname_fqdn" field.
+func (m *UserPackageMutation) ResetCnameFqdn() {
+	m.cname_fqdn = nil
+}
+
+// SetLineFqdn sets the "line_fqdn" field.
+func (m *UserPackageMutation) SetLineFqdn(s string) {
+	m.line_fqdn = &s
+}
+
+// LineFqdn returns the value of the "line_fqdn" field in the mutation.
+func (m *UserPackageMutation) LineFqdn() (r string, exists bool) {
+	v := m.line_fqdn
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLineFqdn returns the old "line_fqdn" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldLineFqdn(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLineFqdn is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLineFqdn requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLineFqdn: %w", err)
+	}
+	return oldValue.LineFqdn, nil
+}
+
+// ResetLineFqdn resets all changes to the "line_fqdn" field.
+func (m *UserPackageMutation) ResetLineFqdn() {
+	m.line_fqdn = nil
+}
+
+// SetStartedAt sets the "started_at" field.
+func (m *UserPackageMutation) SetStartedAt(t time.Time) {
+	m.started_at = &t
+}
+
+// StartedAt returns the value of the "started_at" field in the mutation.
+func (m *UserPackageMutation) StartedAt() (r time.Time, exists bool) {
+	v := m.started_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStartedAt returns the old "started_at" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldStartedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStartedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStartedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartedAt: %w", err)
+	}
+	return oldValue.StartedAt, nil
+}
+
+// ResetStartedAt resets all changes to the "started_at" field.
+func (m *UserPackageMutation) ResetStartedAt() {
+	m.started_at = nil
+}
+
+// SetExpiresAt sets the "expires_at" field.
+func (m *UserPackageMutation) SetExpiresAt(t time.Time) {
+	m.expires_at = &t
+}
+
+// ExpiresAt returns the value of the "expires_at" field in the mutation.
+func (m *UserPackageMutation) ExpiresAt() (r time.Time, exists bool) {
+	v := m.expires_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExpiresAt returns the old "expires_at" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldExpiresAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExpiresAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExpiresAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpiresAt: %w", err)
+	}
+	return oldValue.ExpiresAt, nil
+}
+
+// ResetExpiresAt resets all changes to the "expires_at" field.
+func (m *UserPackageMutation) ResetExpiresAt() {
+	m.expires_at = nil
+}
+
+// SetCnameDeleteAfter sets the "cname_delete_after" field.
+func (m *UserPackageMutation) SetCnameDeleteAfter(t time.Time) {
+	m.cname_delete_after = &t
+}
+
+// CnameDeleteAfter returns the value of the "cname_delete_after" field in the mutation.
+func (m *UserPackageMutation) CnameDeleteAfter() (r time.Time, exists bool) {
+	v := m.cname_delete_after
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCnameDeleteAfter returns the old "cname_delete_after" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldCnameDeleteAfter(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCnameDeleteAfter is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCnameDeleteAfter requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCnameDeleteAfter: %w", err)
+	}
+	return oldValue.CnameDeleteAfter, nil
+}
+
+// ResetCnameDeleteAfter resets all changes to the "cname_delete_after" field.
+func (m *UserPackageMutation) ResetCnameDeleteAfter() {
+	m.cname_delete_after = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *UserPackageMutation) SetStatus(u userpackage.Status) {
+	m.status = &u
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *UserPackageMutation) Status() (r userpackage.Status, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldStatus(ctx context.Context) (v userpackage.Status, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *UserPackageMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetDisableReasons sets the "disable_reasons" field.
+func (m *UserPackageMutation) SetDisableReasons(s []string) {
+	m.disable_reasons = &s
+	m.appenddisable_reasons = nil
+}
+
+// DisableReasons returns the value of the "disable_reasons" field in the mutation.
+func (m *UserPackageMutation) DisableReasons() (r []string, exists bool) {
+	v := m.disable_reasons
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDisableReasons returns the old "disable_reasons" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldDisableReasons(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDisableReasons is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDisableReasons requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDisableReasons: %w", err)
+	}
+	return oldValue.DisableReasons, nil
+}
+
+// AppendDisableReasons adds s to the "disable_reasons" field.
+func (m *UserPackageMutation) AppendDisableReasons(s []string) {
+	m.appenddisable_reasons = append(m.appenddisable_reasons, s...)
+}
+
+// AppendedDisableReasons returns the list of values that were appended to the "disable_reasons" field in this mutation.
+func (m *UserPackageMutation) AppendedDisableReasons() ([]string, bool) {
+	if len(m.appenddisable_reasons) == 0 {
+		return nil, false
+	}
+	return m.appenddisable_reasons, true
+}
+
+// ResetDisableReasons resets all changes to the "disable_reasons" field.
+func (m *UserPackageMutation) ResetDisableReasons() {
+	m.disable_reasons = nil
+	m.appenddisable_reasons = nil
+}
+
+// SetAdminStopNote sets the "admin_stop_note" field.
+func (m *UserPackageMutation) SetAdminStopNote(s string) {
+	m.admin_stop_note = &s
+}
+
+// AdminStopNote returns the value of the "admin_stop_note" field in the mutation.
+func (m *UserPackageMutation) AdminStopNote() (r string, exists bool) {
+	v := m.admin_stop_note
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAdminStopNote returns the old "admin_stop_note" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldAdminStopNote(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAdminStopNote is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAdminStopNote requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAdminStopNote: %w", err)
+	}
+	return oldValue.AdminStopNote, nil
+}
+
+// ResetAdminStopNote resets all changes to the "admin_stop_note" field.
+func (m *UserPackageMutation) ResetAdminStopNote() {
+	m.admin_stop_note = nil
+}
+
+// SetAdminActionsJSON sets the "admin_actions_json" field.
+func (m *UserPackageMutation) SetAdminActionsJSON(jm json.RawMessage) {
+	m.admin_actions_json = &jm
+	m.appendadmin_actions_json = nil
+}
+
+// AdminActionsJSON returns the value of the "admin_actions_json" field in the mutation.
+func (m *UserPackageMutation) AdminActionsJSON() (r json.RawMessage, exists bool) {
+	v := m.admin_actions_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAdminActionsJSON returns the old "admin_actions_json" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldAdminActionsJSON(ctx context.Context) (v json.RawMessage, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAdminActionsJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAdminActionsJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAdminActionsJSON: %w", err)
+	}
+	return oldValue.AdminActionsJSON, nil
+}
+
+// AppendAdminActionsJSON adds jm to the "admin_actions_json" field.
+func (m *UserPackageMutation) AppendAdminActionsJSON(jm json.RawMessage) {
+	m.appendadmin_actions_json = append(m.appendadmin_actions_json, jm...)
+}
+
+// AppendedAdminActionsJSON returns the list of values that were appended to the "admin_actions_json" field in this mutation.
+func (m *UserPackageMutation) AppendedAdminActionsJSON() (json.RawMessage, bool) {
+	if len(m.appendadmin_actions_json) == 0 {
+		return nil, false
+	}
+	return m.appendadmin_actions_json, true
+}
+
+// ResetAdminActionsJSON resets all changes to the "admin_actions_json" field.
+func (m *UserPackageMutation) ResetAdminActionsJSON() {
+	m.admin_actions_json = nil
+	m.appendadmin_actions_json = nil
+}
+
+// SetStopOnExhausted sets the "stop_on_exhausted" field.
+func (m *UserPackageMutation) SetStopOnExhausted(b bool) {
+	m.stop_on_exhausted = &b
+}
+
+// StopOnExhausted returns the value of the "stop_on_exhausted" field in the mutation.
+func (m *UserPackageMutation) StopOnExhausted() (r bool, exists bool) {
+	v := m.stop_on_exhausted
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStopOnExhausted returns the old "stop_on_exhausted" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldStopOnExhausted(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStopOnExhausted is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStopOnExhausted requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStopOnExhausted: %w", err)
+	}
+	return oldValue.StopOnExhausted, nil
+}
+
+// ResetStopOnExhausted resets all changes to the "stop_on_exhausted" field.
+func (m *UserPackageMutation) ResetStopOnExhausted() {
+	m.stop_on_exhausted = nil
+}
+
+// SetUsedBytes sets the "used_bytes" field.
+func (m *UserPackageMutation) SetUsedBytes(i int64) {
+	m.used_bytes = &i
+	m.addused_bytes = nil
+}
+
+// UsedBytes returns the value of the "used_bytes" field in the mutation.
+func (m *UserPackageMutation) UsedBytes() (r int64, exists bool) {
+	v := m.used_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUsedBytes returns the old "used_bytes" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldUsedBytes(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUsedBytes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUsedBytes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUsedBytes: %w", err)
+	}
+	return oldValue.UsedBytes, nil
+}
+
+// AddUsedBytes adds i to the "used_bytes" field.
+func (m *UserPackageMutation) AddUsedBytes(i int64) {
+	if m.addused_bytes != nil {
+		*m.addused_bytes += i
+	} else {
+		m.addused_bytes = &i
+	}
+}
+
+// AddedUsedBytes returns the value that was added to the "used_bytes" field in this mutation.
+func (m *UserPackageMutation) AddedUsedBytes() (r int64, exists bool) {
+	v := m.addused_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUsedBytes resets all changes to the "used_bytes" field.
+func (m *UserPackageMutation) ResetUsedBytes() {
+	m.used_bytes = nil
+	m.addused_bytes = nil
+}
+
+// SetCurrentMonthStart sets the "current_month_start" field.
+func (m *UserPackageMutation) SetCurrentMonthStart(t time.Time) {
+	m.current_month_start = &t
+}
+
+// CurrentMonthStart returns the value of the "current_month_start" field in the mutation.
+func (m *UserPackageMutation) CurrentMonthStart() (r time.Time, exists bool) {
+	v := m.current_month_start
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCurrentMonthStart returns the old "current_month_start" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldCurrentMonthStart(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCurrentMonthStart is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCurrentMonthStart requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCurrentMonthStart: %w", err)
+	}
+	return oldValue.CurrentMonthStart, nil
+}
+
+// ResetCurrentMonthStart resets all changes to the "current_month_start" field.
+func (m *UserPackageMutation) ResetCurrentMonthStart() {
+	m.current_month_start = nil
+}
+
+// SetExtraQuotaJSON sets the "extra_quota_json" field.
+func (m *UserPackageMutation) SetExtraQuotaJSON(jm json.RawMessage) {
+	m.extra_quota_json = &jm
+	m.appendextra_quota_json = nil
+}
+
+// ExtraQuotaJSON returns the value of the "extra_quota_json" field in the mutation.
+func (m *UserPackageMutation) ExtraQuotaJSON() (r json.RawMessage, exists bool) {
+	v := m.extra_quota_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExtraQuotaJSON returns the old "extra_quota_json" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldExtraQuotaJSON(ctx context.Context) (v json.RawMessage, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExtraQuotaJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExtraQuotaJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExtraQuotaJSON: %w", err)
+	}
+	return oldValue.ExtraQuotaJSON, nil
+}
+
+// AppendExtraQuotaJSON adds jm to the "extra_quota_json" field.
+func (m *UserPackageMutation) AppendExtraQuotaJSON(jm json.RawMessage) {
+	m.appendextra_quota_json = append(m.appendextra_quota_json, jm...)
+}
+
+// AppendedExtraQuotaJSON returns the list of values that were appended to the "extra_quota_json" field in this mutation.
+func (m *UserPackageMutation) AppendedExtraQuotaJSON() (json.RawMessage, bool) {
+	if len(m.appendextra_quota_json) == 0 {
+		return nil, false
+	}
+	return m.appendextra_quota_json, true
+}
+
+// ResetExtraQuotaJSON resets all changes to the "extra_quota_json" field.
+func (m *UserPackageMutation) ResetExtraQuotaJSON() {
+	m.extra_quota_json = nil
+	m.appendextra_quota_json = nil
+}
+
+// SetRevision sets the "revision" field.
+func (m *UserPackageMutation) SetRevision(u uint64) {
+	m.revision = &u
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *UserPackageMutation) Revision() (r uint64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds u to the "revision" field.
+func (m *UserPackageMutation) AddRevision(u int64) {
+	if m.addrevision != nil {
+		*m.addrevision += u
+	} else {
+		m.addrevision = &u
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *UserPackageMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *UserPackageMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// SetDNSEpoch sets the "dns_epoch" field.
+func (m *UserPackageMutation) SetDNSEpoch(u uint64) {
+	m.dns_epoch = &u
+	m.adddns_epoch = nil
+}
+
+// DNSEpoch returns the value of the "dns_epoch" field in the mutation.
+func (m *UserPackageMutation) DNSEpoch() (r uint64, exists bool) {
+	v := m.dns_epoch
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDNSEpoch returns the old "dns_epoch" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldDNSEpoch(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDNSEpoch is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDNSEpoch requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDNSEpoch: %w", err)
+	}
+	return oldValue.DNSEpoch, nil
+}
+
+// AddDNSEpoch adds u to the "dns_epoch" field.
+func (m *UserPackageMutation) AddDNSEpoch(u int64) {
+	if m.adddns_epoch != nil {
+		*m.adddns_epoch += u
+	} else {
+		m.adddns_epoch = &u
+	}
+}
+
+// AddedDNSEpoch returns the value that was added to the "dns_epoch" field in this mutation.
+func (m *UserPackageMutation) AddedDNSEpoch() (r int64, exists bool) {
+	v := m.adddns_epoch
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDNSEpoch resets all changes to the "dns_epoch" field.
+func (m *UserPackageMutation) ResetDNSEpoch() {
+	m.dns_epoch = nil
+	m.adddns_epoch = nil
+}
+
+// SetCnameEpoch sets the "cname_epoch" field.
+func (m *UserPackageMutation) SetCnameEpoch(u uint64) {
+	m.cname_epoch = &u
+	m.addcname_epoch = nil
+}
+
+// CnameEpoch returns the value of the "cname_epoch" field in the mutation.
+func (m *UserPackageMutation) CnameEpoch() (r uint64, exists bool) {
+	v := m.cname_epoch
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCnameEpoch returns the old "cname_epoch" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldCnameEpoch(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCnameEpoch is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCnameEpoch requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCnameEpoch: %w", err)
+	}
+	return oldValue.CnameEpoch, nil
+}
+
+// AddCnameEpoch adds u to the "cname_epoch" field.
+func (m *UserPackageMutation) AddCnameEpoch(u int64) {
+	if m.addcname_epoch != nil {
+		*m.addcname_epoch += u
+	} else {
+		m.addcname_epoch = &u
+	}
+}
+
+// AddedCnameEpoch returns the value that was added to the "cname_epoch" field in this mutation.
+func (m *UserPackageMutation) AddedCnameEpoch() (r int64, exists bool) {
+	v := m.addcname_epoch
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCnameEpoch resets all changes to the "cname_epoch" field.
+func (m *UserPackageMutation) ResetCnameEpoch() {
+	m.cname_epoch = nil
+	m.addcname_epoch = nil
+}
+
+// ClearPlan clears the "plan" edge to the PackagePlan entity.
+func (m *UserPackageMutation) ClearPlan() {
+	m.clearedplan = true
+	m.clearedFields[userpackage.FieldPlanID] = struct{}{}
+}
+
+// PlanCleared reports if the "plan" edge to the PackagePlan entity was cleared.
+func (m *UserPackageMutation) PlanCleared() bool {
+	return m.clearedplan
+}
+
+// PlanIDs returns the "plan" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// PlanID instead. It exists only for internal usage by the builders.
+func (m *UserPackageMutation) PlanIDs() (ids []uint64) {
+	if id := m.plan; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetPlan resets all changes to the "plan" edge.
+func (m *UserPackageMutation) ResetPlan() {
+	m.plan = nil
+	m.clearedplan = false
+}
+
+// ClearLineGroup clears the "line_group" edge to the LineGroup entity.
+func (m *UserPackageMutation) ClearLineGroup() {
+	m.clearedline_group = true
+	m.clearedFields[userpackage.FieldLineGroupID] = struct{}{}
+}
+
+// LineGroupCleared reports if the "line_group" edge to the LineGroup entity was cleared.
+func (m *UserPackageMutation) LineGroupCleared() bool {
+	return m.clearedline_group
+}
+
+// LineGroupIDs returns the "line_group" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// LineGroupID instead. It exists only for internal usage by the builders.
+func (m *UserPackageMutation) LineGroupIDs() (ids []uint64) {
+	if id := m.line_group; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetLineGroup resets all changes to the "line_group" edge.
+func (m *UserPackageMutation) ResetLineGroup() {
+	m.line_group = nil
+	m.clearedline_group = false
+}
+
+// ClearBackupLineGroup clears the "backup_line_group" edge to the LineGroup entity.
+func (m *UserPackageMutation) ClearBackupLineGroup() {
+	m.clearedbackup_line_group = true
+	m.clearedFields[userpackage.FieldBackupLineGroupID] = struct{}{}
+}
+
+// BackupLineGroupCleared reports if the "backup_line_group" edge to the LineGroup entity was cleared.
+func (m *UserPackageMutation) BackupLineGroupCleared() bool {
+	return m.BackupLineGroupIDCleared() || m.clearedbackup_line_group
+}
+
+// BackupLineGroupIDs returns the "backup_line_group" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// BackupLineGroupID instead. It exists only for internal usage by the builders.
+func (m *UserPackageMutation) BackupLineGroupIDs() (ids []uint64) {
+	if id := m.backup_line_group; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetBackupLineGroup resets all changes to the "backup_line_group" edge.
+func (m *UserPackageMutation) ResetBackupLineGroup() {
+	m.backup_line_group = nil
+	m.clearedbackup_line_group = false
+}
+
+// SetRootID sets the "root" edge to the RootDomain entity by id.
+func (m *UserPackageMutation) SetRootID(id uint64) {
+	m.root = &id
+}
+
+// ClearRoot clears the "root" edge to the RootDomain entity.
+func (m *UserPackageMutation) ClearRoot() {
+	m.clearedroot = true
+	m.clearedFields[userpackage.FieldRootDomainID] = struct{}{}
+}
+
+// RootCleared reports if the "root" edge to the RootDomain entity was cleared.
+func (m *UserPackageMutation) RootCleared() bool {
+	return m.clearedroot
+}
+
+// RootID returns the "root" edge ID in the mutation.
+func (m *UserPackageMutation) RootID() (id uint64, exists bool) {
+	if m.root != nil {
+		return *m.root, true
+	}
+	return
+}
+
+// RootIDs returns the "root" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// RootID instead. It exists only for internal usage by the builders.
+func (m *UserPackageMutation) RootIDs() (ids []uint64) {
+	if id := m.root; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetRoot resets all changes to the "root" edge.
+func (m *UserPackageMutation) ResetRoot() {
+	m.root = nil
+	m.clearedroot = false
+}
+
+// ClearDNSAccount clears the "dns_account" edge to the DNSAccount entity.
+func (m *UserPackageMutation) ClearDNSAccount() {
+	m.cleareddns_account = true
+	m.clearedFields[userpackage.FieldDNSAccountID] = struct{}{}
+}
+
+// DNSAccountCleared reports if the "dns_account" edge to the DNSAccount entity was cleared.
+func (m *UserPackageMutation) DNSAccountCleared() bool {
+	return m.cleareddns_account
+}
+
+// DNSAccountIDs returns the "dns_account" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// DNSAccountID instead. It exists only for internal usage by the builders.
+func (m *UserPackageMutation) DNSAccountIDs() (ids []uint64) {
+	if id := m.dns_account; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetDNSAccount resets all changes to the "dns_account" edge.
+func (m *UserPackageMutation) ResetDNSAccount() {
+	m.dns_account = nil
+	m.cleareddns_account = false
+}
+
+// Where appends a list predicates to the UserPackageMutation builder.
+func (m *UserPackageMutation) Where(ps ...predicate.UserPackage) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the UserPackageMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *UserPackageMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.UserPackage, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *UserPackageMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *UserPackageMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (UserPackage).
+func (m *UserPackageMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *UserPackageMutation) Fields() []string {
+	fields := make([]string, 0, 28)
+	if m.created_at != nil {
+		fields = append(fields, userpackage.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, userpackage.FieldUpdatedAt)
+	}
+	if m.user_id != nil {
+		fields = append(fields, userpackage.FieldUserID)
+	}
+	if m.plan != nil {
+		fields = append(fields, userpackage.FieldPlanID)
+	}
+	if m.name != nil {
+		fields = append(fields, userpackage.FieldName)
+	}
+	if m.plan_snapshot_json != nil {
+		fields = append(fields, userpackage.FieldPlanSnapshotJSON)
+	}
+	if m.line_group != nil {
+		fields = append(fields, userpackage.FieldLineGroupID)
+	}
+	if m.backup_line_group != nil {
+		fields = append(fields, userpackage.FieldBackupLineGroupID)
+	}
+	if m.root != nil {
+		fields = append(fields, userpackage.FieldRootDomainID)
+	}
+	if m.root_domain != nil {
+		fields = append(fields, userpackage.FieldRootDomain)
+	}
+	if m.dns_account != nil {
+		fields = append(fields, userpackage.FieldDNSAccountID)
+	}
+	if m.cname_label != nil {
+		fields = append(fields, userpackage.FieldCnameLabel)
+	}
+	if m.cname_fqdn != nil {
+		fields = append(fields, userpackage.FieldCnameFqdn)
+	}
+	if m.line_fqdn != nil {
+		fields = append(fields, userpackage.FieldLineFqdn)
+	}
+	if m.started_at != nil {
+		fields = append(fields, userpackage.FieldStartedAt)
+	}
+	if m.expires_at != nil {
+		fields = append(fields, userpackage.FieldExpiresAt)
+	}
+	if m.cname_delete_after != nil {
+		fields = append(fields, userpackage.FieldCnameDeleteAfter)
+	}
+	if m.status != nil {
+		fields = append(fields, userpackage.FieldStatus)
+	}
+	if m.disable_reasons != nil {
+		fields = append(fields, userpackage.FieldDisableReasons)
+	}
+	if m.admin_stop_note != nil {
+		fields = append(fields, userpackage.FieldAdminStopNote)
+	}
+	if m.admin_actions_json != nil {
+		fields = append(fields, userpackage.FieldAdminActionsJSON)
+	}
+	if m.stop_on_exhausted != nil {
+		fields = append(fields, userpackage.FieldStopOnExhausted)
+	}
+	if m.used_bytes != nil {
+		fields = append(fields, userpackage.FieldUsedBytes)
+	}
+	if m.current_month_start != nil {
+		fields = append(fields, userpackage.FieldCurrentMonthStart)
+	}
+	if m.extra_quota_json != nil {
+		fields = append(fields, userpackage.FieldExtraQuotaJSON)
+	}
+	if m.revision != nil {
+		fields = append(fields, userpackage.FieldRevision)
+	}
+	if m.dns_epoch != nil {
+		fields = append(fields, userpackage.FieldDNSEpoch)
+	}
+	if m.cname_epoch != nil {
+		fields = append(fields, userpackage.FieldCnameEpoch)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *UserPackageMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case userpackage.FieldCreatedAt:
+		return m.CreatedAt()
+	case userpackage.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case userpackage.FieldUserID:
+		return m.UserID()
+	case userpackage.FieldPlanID:
+		return m.PlanID()
+	case userpackage.FieldName:
+		return m.Name()
+	case userpackage.FieldPlanSnapshotJSON:
+		return m.PlanSnapshotJSON()
+	case userpackage.FieldLineGroupID:
+		return m.LineGroupID()
+	case userpackage.FieldBackupLineGroupID:
+		return m.BackupLineGroupID()
+	case userpackage.FieldRootDomainID:
+		return m.RootDomainID()
+	case userpackage.FieldRootDomain:
+		return m.RootDomain()
+	case userpackage.FieldDNSAccountID:
+		return m.DNSAccountID()
+	case userpackage.FieldCnameLabel:
+		return m.CnameLabel()
+	case userpackage.FieldCnameFqdn:
+		return m.CnameFqdn()
+	case userpackage.FieldLineFqdn:
+		return m.LineFqdn()
+	case userpackage.FieldStartedAt:
+		return m.StartedAt()
+	case userpackage.FieldExpiresAt:
+		return m.ExpiresAt()
+	case userpackage.FieldCnameDeleteAfter:
+		return m.CnameDeleteAfter()
+	case userpackage.FieldStatus:
+		return m.Status()
+	case userpackage.FieldDisableReasons:
+		return m.DisableReasons()
+	case userpackage.FieldAdminStopNote:
+		return m.AdminStopNote()
+	case userpackage.FieldAdminActionsJSON:
+		return m.AdminActionsJSON()
+	case userpackage.FieldStopOnExhausted:
+		return m.StopOnExhausted()
+	case userpackage.FieldUsedBytes:
+		return m.UsedBytes()
+	case userpackage.FieldCurrentMonthStart:
+		return m.CurrentMonthStart()
+	case userpackage.FieldExtraQuotaJSON:
+		return m.ExtraQuotaJSON()
+	case userpackage.FieldRevision:
+		return m.Revision()
+	case userpackage.FieldDNSEpoch:
+		return m.DNSEpoch()
+	case userpackage.FieldCnameEpoch:
+		return m.CnameEpoch()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *UserPackageMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case userpackage.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case userpackage.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case userpackage.FieldUserID:
+		return m.OldUserID(ctx)
+	case userpackage.FieldPlanID:
+		return m.OldPlanID(ctx)
+	case userpackage.FieldName:
+		return m.OldName(ctx)
+	case userpackage.FieldPlanSnapshotJSON:
+		return m.OldPlanSnapshotJSON(ctx)
+	case userpackage.FieldLineGroupID:
+		return m.OldLineGroupID(ctx)
+	case userpackage.FieldBackupLineGroupID:
+		return m.OldBackupLineGroupID(ctx)
+	case userpackage.FieldRootDomainID:
+		return m.OldRootDomainID(ctx)
+	case userpackage.FieldRootDomain:
+		return m.OldRootDomain(ctx)
+	case userpackage.FieldDNSAccountID:
+		return m.OldDNSAccountID(ctx)
+	case userpackage.FieldCnameLabel:
+		return m.OldCnameLabel(ctx)
+	case userpackage.FieldCnameFqdn:
+		return m.OldCnameFqdn(ctx)
+	case userpackage.FieldLineFqdn:
+		return m.OldLineFqdn(ctx)
+	case userpackage.FieldStartedAt:
+		return m.OldStartedAt(ctx)
+	case userpackage.FieldExpiresAt:
+		return m.OldExpiresAt(ctx)
+	case userpackage.FieldCnameDeleteAfter:
+		return m.OldCnameDeleteAfter(ctx)
+	case userpackage.FieldStatus:
+		return m.OldStatus(ctx)
+	case userpackage.FieldDisableReasons:
+		return m.OldDisableReasons(ctx)
+	case userpackage.FieldAdminStopNote:
+		return m.OldAdminStopNote(ctx)
+	case userpackage.FieldAdminActionsJSON:
+		return m.OldAdminActionsJSON(ctx)
+	case userpackage.FieldStopOnExhausted:
+		return m.OldStopOnExhausted(ctx)
+	case userpackage.FieldUsedBytes:
+		return m.OldUsedBytes(ctx)
+	case userpackage.FieldCurrentMonthStart:
+		return m.OldCurrentMonthStart(ctx)
+	case userpackage.FieldExtraQuotaJSON:
+		return m.OldExtraQuotaJSON(ctx)
+	case userpackage.FieldRevision:
+		return m.OldRevision(ctx)
+	case userpackage.FieldDNSEpoch:
+		return m.OldDNSEpoch(ctx)
+	case userpackage.FieldCnameEpoch:
+		return m.OldCnameEpoch(ctx)
+	}
+	return nil, fmt.Errorf("unknown UserPackage field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *UserPackageMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case userpackage.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case userpackage.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case userpackage.FieldUserID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case userpackage.FieldPlanID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPlanID(v)
+		return nil
+	case userpackage.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case userpackage.FieldPlanSnapshotJSON:
+		v, ok := value.(json.RawMessage)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPlanSnapshotJSON(v)
+		return nil
+	case userpackage.FieldLineGroupID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLineGroupID(v)
+		return nil
+	case userpackage.FieldBackupLineGroupID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBackupLineGroupID(v)
+		return nil
+	case userpackage.FieldRootDomainID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRootDomainID(v)
+		return nil
+	case userpackage.FieldRootDomain:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRootDomain(v)
+		return nil
+	case userpackage.FieldDNSAccountID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDNSAccountID(v)
+		return nil
+	case userpackage.FieldCnameLabel:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCnameLabel(v)
+		return nil
+	case userpackage.FieldCnameFqdn:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCnameFqdn(v)
+		return nil
+	case userpackage.FieldLineFqdn:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLineFqdn(v)
+		return nil
+	case userpackage.FieldStartedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStartedAt(v)
+		return nil
+	case userpackage.FieldExpiresAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExpiresAt(v)
+		return nil
+	case userpackage.FieldCnameDeleteAfter:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCnameDeleteAfter(v)
+		return nil
+	case userpackage.FieldStatus:
+		v, ok := value.(userpackage.Status)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case userpackage.FieldDisableReasons:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDisableReasons(v)
+		return nil
+	case userpackage.FieldAdminStopNote:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAdminStopNote(v)
+		return nil
+	case userpackage.FieldAdminActionsJSON:
+		v, ok := value.(json.RawMessage)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAdminActionsJSON(v)
+		return nil
+	case userpackage.FieldStopOnExhausted:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStopOnExhausted(v)
+		return nil
+	case userpackage.FieldUsedBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUsedBytes(v)
+		return nil
+	case userpackage.FieldCurrentMonthStart:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCurrentMonthStart(v)
+		return nil
+	case userpackage.FieldExtraQuotaJSON:
+		v, ok := value.(json.RawMessage)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExtraQuotaJSON(v)
+		return nil
+	case userpackage.FieldRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	case userpackage.FieldDNSEpoch:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDNSEpoch(v)
+		return nil
+	case userpackage.FieldCnameEpoch:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCnameEpoch(v)
+		return nil
+	}
+	return fmt.Errorf("unknown UserPackage field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *UserPackageMutation) AddedFields() []string {
+	var fields []string
+	if m.adduser_id != nil {
+		fields = append(fields, userpackage.FieldUserID)
+	}
+	if m.addused_bytes != nil {
+		fields = append(fields, userpackage.FieldUsedBytes)
+	}
+	if m.addrevision != nil {
+		fields = append(fields, userpackage.FieldRevision)
+	}
+	if m.adddns_epoch != nil {
+		fields = append(fields, userpackage.FieldDNSEpoch)
+	}
+	if m.addcname_epoch != nil {
+		fields = append(fields, userpackage.FieldCnameEpoch)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *UserPackageMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case userpackage.FieldUserID:
+		return m.AddedUserID()
+	case userpackage.FieldUsedBytes:
+		return m.AddedUsedBytes()
+	case userpackage.FieldRevision:
+		return m.AddedRevision()
+	case userpackage.FieldDNSEpoch:
+		return m.AddedDNSEpoch()
+	case userpackage.FieldCnameEpoch:
+		return m.AddedCnameEpoch()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *UserPackageMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case userpackage.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	case userpackage.FieldUsedBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUsedBytes(v)
+		return nil
+	case userpackage.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	case userpackage.FieldDNSEpoch:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDNSEpoch(v)
+		return nil
+	case userpackage.FieldCnameEpoch:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCnameEpoch(v)
+		return nil
+	}
+	return fmt.Errorf("unknown UserPackage numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *UserPackageMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(userpackage.FieldBackupLineGroupID) {
+		fields = append(fields, userpackage.FieldBackupLineGroupID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *UserPackageMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *UserPackageMutation) ClearField(name string) error {
+	switch name {
+	case userpackage.FieldBackupLineGroupID:
+		m.ClearBackupLineGroupID()
+		return nil
+	}
+	return fmt.Errorf("unknown UserPackage nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *UserPackageMutation) ResetField(name string) error {
+	switch name {
+	case userpackage.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case userpackage.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case userpackage.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case userpackage.FieldPlanID:
+		m.ResetPlanID()
+		return nil
+	case userpackage.FieldName:
+		m.ResetName()
+		return nil
+	case userpackage.FieldPlanSnapshotJSON:
+		m.ResetPlanSnapshotJSON()
+		return nil
+	case userpackage.FieldLineGroupID:
+		m.ResetLineGroupID()
+		return nil
+	case userpackage.FieldBackupLineGroupID:
+		m.ResetBackupLineGroupID()
+		return nil
+	case userpackage.FieldRootDomainID:
+		m.ResetRootDomainID()
+		return nil
+	case userpackage.FieldRootDomain:
+		m.ResetRootDomain()
+		return nil
+	case userpackage.FieldDNSAccountID:
+		m.ResetDNSAccountID()
+		return nil
+	case userpackage.FieldCnameLabel:
+		m.ResetCnameLabel()
+		return nil
+	case userpackage.FieldCnameFqdn:
+		m.ResetCnameFqdn()
+		return nil
+	case userpackage.FieldLineFqdn:
+		m.ResetLineFqdn()
+		return nil
+	case userpackage.FieldStartedAt:
+		m.ResetStartedAt()
+		return nil
+	case userpackage.FieldExpiresAt:
+		m.ResetExpiresAt()
+		return nil
+	case userpackage.FieldCnameDeleteAfter:
+		m.ResetCnameDeleteAfter()
+		return nil
+	case userpackage.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case userpackage.FieldDisableReasons:
+		m.ResetDisableReasons()
+		return nil
+	case userpackage.FieldAdminStopNote:
+		m.ResetAdminStopNote()
+		return nil
+	case userpackage.FieldAdminActionsJSON:
+		m.ResetAdminActionsJSON()
+		return nil
+	case userpackage.FieldStopOnExhausted:
+		m.ResetStopOnExhausted()
+		return nil
+	case userpackage.FieldUsedBytes:
+		m.ResetUsedBytes()
+		return nil
+	case userpackage.FieldCurrentMonthStart:
+		m.ResetCurrentMonthStart()
+		return nil
+	case userpackage.FieldExtraQuotaJSON:
+		m.ResetExtraQuotaJSON()
+		return nil
+	case userpackage.FieldRevision:
+		m.ResetRevision()
+		return nil
+	case userpackage.FieldDNSEpoch:
+		m.ResetDNSEpoch()
+		return nil
+	case userpackage.FieldCnameEpoch:
+		m.ResetCnameEpoch()
+		return nil
+	}
+	return fmt.Errorf("unknown UserPackage field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *UserPackageMutation) AddedEdges() []string {
+	edges := make([]string, 0, 5)
+	if m.plan != nil {
+		edges = append(edges, userpackage.EdgePlan)
+	}
+	if m.line_group != nil {
+		edges = append(edges, userpackage.EdgeLineGroup)
+	}
+	if m.backup_line_group != nil {
+		edges = append(edges, userpackage.EdgeBackupLineGroup)
+	}
+	if m.root != nil {
+		edges = append(edges, userpackage.EdgeRoot)
+	}
+	if m.dns_account != nil {
+		edges = append(edges, userpackage.EdgeDNSAccount)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *UserPackageMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case userpackage.EdgePlan:
+		if id := m.plan; id != nil {
+			return []ent.Value{*id}
+		}
+	case userpackage.EdgeLineGroup:
+		if id := m.line_group; id != nil {
+			return []ent.Value{*id}
+		}
+	case userpackage.EdgeBackupLineGroup:
+		if id := m.backup_line_group; id != nil {
+			return []ent.Value{*id}
+		}
+	case userpackage.EdgeRoot:
+		if id := m.root; id != nil {
+			return []ent.Value{*id}
+		}
+	case userpackage.EdgeDNSAccount:
+		if id := m.dns_account; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *UserPackageMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 5)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *UserPackageMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *UserPackageMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 5)
+	if m.clearedplan {
+		edges = append(edges, userpackage.EdgePlan)
+	}
+	if m.clearedline_group {
+		edges = append(edges, userpackage.EdgeLineGroup)
+	}
+	if m.clearedbackup_line_group {
+		edges = append(edges, userpackage.EdgeBackupLineGroup)
+	}
+	if m.clearedroot {
+		edges = append(edges, userpackage.EdgeRoot)
+	}
+	if m.cleareddns_account {
+		edges = append(edges, userpackage.EdgeDNSAccount)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *UserPackageMutation) EdgeCleared(name string) bool {
+	switch name {
+	case userpackage.EdgePlan:
+		return m.clearedplan
+	case userpackage.EdgeLineGroup:
+		return m.clearedline_group
+	case userpackage.EdgeBackupLineGroup:
+		return m.clearedbackup_line_group
+	case userpackage.EdgeRoot:
+		return m.clearedroot
+	case userpackage.EdgeDNSAccount:
+		return m.cleareddns_account
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *UserPackageMutation) ClearEdge(name string) error {
+	switch name {
+	case userpackage.EdgePlan:
+		m.ClearPlan()
+		return nil
+	case userpackage.EdgeLineGroup:
+		m.ClearLineGroup()
+		return nil
+	case userpackage.EdgeBackupLineGroup:
+		m.ClearBackupLineGroup()
+		return nil
+	case userpackage.EdgeRoot:
+		m.ClearRoot()
+		return nil
+	case userpackage.EdgeDNSAccount:
+		m.ClearDNSAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown UserPackage unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *UserPackageMutation) ResetEdge(name string) error {
+	switch name {
+	case userpackage.EdgePlan:
+		m.ResetPlan()
+		return nil
+	case userpackage.EdgeLineGroup:
+		m.ResetLineGroup()
+		return nil
+	case userpackage.EdgeBackupLineGroup:
+		m.ResetBackupLineGroup()
+		return nil
+	case userpackage.EdgeRoot:
+		m.ResetRoot()
+		return nil
+	case userpackage.EdgeDNSAccount:
+		m.ResetDNSAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown UserPackage edge %s", name)
 }
 
 // UserPositionMutation represents an operation that mutates the UserPosition nodes in the graph.

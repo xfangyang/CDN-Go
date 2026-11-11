@@ -16,6 +16,7 @@ type MailTasks struct {
 	Send            func(context.Context, mailer.SmtpConfig, []string, string, string) error
 	SystemDispatch  func(context.Context, string, *struct{}) error
 	UnifiedDispatch func(context.Context, string, *struct{}) error
+	PackageExpiry   func(context.Context, string, *struct{}) error
 }
 
 func NewMailTasks(repo biz.MasterMailRepository) *MailTasks {

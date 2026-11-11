@@ -16,6 +16,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/node"
 	"cdn-go/app/admin/service/internal/data/ent/nodeip"
 	"cdn-go/app/admin/service/internal/data/ent/predicate"
+	"cdn-go/app/admin/service/internal/data/ent/userpackage"
 	"cdn-go/pkg/dnsprovider"
 	appViewer "cdn-go/pkg/entgo/viewer"
 	"cdn-go/pkg/listquery"
@@ -337,6 +338,12 @@ func (r *LineGroupRepo) Create(ctx context.Context, req *pb.CreateLineGroupReque
 		if e != nil {
 			return e
 		}
+		if !used && r.DNS.PackageDNS != nil {
+			used, e = tx.UserPackage.Query().Where(userpackage.CnameLabelEQ(label)).Exist(ctx)
+			if e != nil {
+				return e
+			}
+		}
 		if used {
 			return biz.LineError("LABEL_EXISTS")
 		}
@@ -649,19 +656,29 @@ func (r *LineGroupRepo) ReconcileTx(ctx context.Context, tx *ent.Tx, g *ent.Line
 	if e != nil {
 		return nil, false, e
 	}
+	states, e := r.reconcilePublishingTx(ctx, tx, g, members, publishing, 0)
+	return states, len(publishing) != 0, e
+}
+
+// A sold package can converge its one already validated root independently.
+func (r *LineGroupRepo) reconcilePublishingTx(ctx context.Context, tx *ent.Tx, g *ent.LineGroup, members []biz.LineMember, publishing []biz.LineTarget, rootID uint64) ([]*ent.DNSRecordState, error) {
 	desired, e := biz.LineDNSDesired(g.ID, g.ResolveLabel, members, publishing)
 	if e != nil {
-		return nil, false, e
+		return nil, e
 	}
-	states, e := tx.DNSRecordState.Query().Where(dnsrecordstate.RecordKeyHasPrefix("line:" + strconv.FormatUint(g.ID, 10) + ":")).All(ctx)
+	query := tx.DNSRecordState.Query().Where(dnsrecordstate.RecordKeyHasPrefix("line:" + strconv.FormatUint(g.ID, 10) + ":"))
+	if rootID != 0 {
+		query.Where(dnsrecordstate.RootDomainIDEQ(rootID))
+	}
+	states, e := query.All(ctx)
 	if e != nil {
-		return nil, false, e
+		return nil, e
 	}
 	for _, s := range states {
 		owner, own := managedLineGroup(s.RecordKey)
 		var record dnsprovider.Record
 		if !own || owner != g.ID || string(s.Kind) != "LINE_A" || json.Unmarshal(s.DesiredJSON, &record) != nil || record.Type != "A" || len(record.Values) != 1 {
-			return nil, false, biz.DNSError("FOREIGN_RECORD")
+			return nil, biz.DNSError("FOREIGN_RECORD")
 		}
 	}
 	want := map[string]bool{}
@@ -670,7 +687,7 @@ func (r *LineGroupRepo) ReconcileTx(ctx context.Context, tx *ent.Tx, g *ent.Line
 		want[d.Key] = true
 		s, e := r.DNS.EnqueueTx(ctx, tx, d)
 		if e != nil {
-			return nil, false, e
+			return nil, e
 		}
 		result = append(result, s)
 	}
@@ -685,18 +702,18 @@ func (r *LineGroupRepo) ReconcileTx(ctx context.Context, tx *ent.Tx, g *ent.Line
 		}
 		var record dnsprovider.Record
 		if e = json.Unmarshal(s.DesiredJSON, &record); e != nil {
-			return nil, false, e
+			return nil, e
 		}
 		d := biz.DNSDesired{Key: s.RecordKey, Kind: "LINE_A", Operation: "DELETE", RootDomainID: s.RootDomainID, Record: record}
 		// Reference IDs in a withdrawal retain the owning node until confirmed deletion.
 		d.NodeIDs, d.NodeIPIDs = s.NodeIds, s.NodeIPIds
 		updated, e := r.DNS.EnqueueTx(ctx, tx, d)
 		if e != nil {
-			return nil, false, e
+			return nil, e
 		}
 		result = append(result, updated)
 	}
-	return result, len(publishing) != 0, nil
+	return result, nil
 }
 
 func (r *LineGroupRepo) Delete(ctx context.Context, id, revision uint64) error {

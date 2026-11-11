@@ -1,0 +1,44 @@
+{
+  "title": "Sold packages",
+  "confirm": "Confirm",
+  "detail": "Details",
+  "disable": "Disable package",
+  "enable": "Clear admin stop",
+  "sync": "Sync snapshot",
+  "planId": "Plan ID",
+  "startedAt": "Opened at",
+  "expiresAt": "Expires at",
+  "cleanupAt": "CNAME cleanup at",
+  "usedBytes": "Traffic used this month (bytes)",
+  "lineFqdn": "Primary line domain",
+  "dnsStatus": "DNS status",
+  "note": "Stop note",
+  "noteRequired": "Enter a stop note.",
+  "fieldsRequired": "Select at least one quota or feature.",
+  "snapshot": "Purchase snapshot",
+  "disableHint": "This stops sites and streams that use the package. The CNAME follows its original publication and expiry schedule.",
+  "enableHint": "This clears the package's admin stop. Expiry, exhausted quotas, arrears, and resource locks still apply.",
+  "syncHint": "Copy the selected quotas and features from the current plan to this package. Its price, expiry, lines, and CNAME are preserved.",
+  "status": {
+    "active": "Active",
+    "expired": "Expired",
+    "disabled": "Disabled",
+    "deleted": "Deleted",
+    "unspecified": "Unknown"
+  },
+  "dns": {
+    "pending": "Resolving",
+    "ready": "Confirmed",
+    "retained": "Grace period",
+    "cleanup_pending": "Awaiting cleanup",
+    "removed": "No published record",
+    "unspecified": "Unknown"
+  },
+  "reason": {
+    "admin": "Admin stop",
+    "expired": "Package expired",
+    "traffic_exhausted": "Traffic exhausted",
+    "arrears": "Arrears",
+    "unspecified": "Unknown"
+  }
+}

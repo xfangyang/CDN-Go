@@ -75,6 +75,10 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		cleanup()
 		return nil, nil, err
 	}
+	if err = runner.Registry.Register(biz.PackageDNSJob, dnsRepo.PackageDNS.ExecuteDNS); err != nil {
+		cleanup()
+		return nil, nil, err
+	}
 	if err = runner.Registry.Register(biz.DNSRecordTaskType, dnsRepo.Execute); err != nil {
 		cleanup()
 		return nil, nil, err
@@ -148,6 +152,7 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		}
 		return runner.Dispatch(runCtx, kind, payload)
 	}
+	mailTasks.PackageExpiry = masterTask.NewPackageExpiryTask(dnsRepo.PackageDNS)
 	mailTasks.SystemDispatch = dispatch
 	mailTasks.UnifiedDispatch = dispatch
 	worker, err := server.NewAsynqServer(ctx, systemTasks, messages, notifications, mailTasks)

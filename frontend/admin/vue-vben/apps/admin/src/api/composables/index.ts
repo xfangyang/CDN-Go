@@ -91,5 +91,7 @@ export * from './system-task';
 // 用户相关
 export * from './user';
 
+export * from './user-package';
+
 // 用户个人资料
 export * from './user-profile';

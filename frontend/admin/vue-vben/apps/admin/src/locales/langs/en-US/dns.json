@@ -121,6 +121,10 @@
     "confirmVerifyDelete": "Only reads the deletion result for this native ID in its fixed zone. No deletion is sent again, and this does not renew deletion authorization or claim ownership. Cancelled tasks remain cancelled; a separate verification successor is created when needed. Queue verification?",
     "verifyQueued": "Deletion verification queued, awaiting read-only readback",
     "verifyQueuedTask": "Verification task {id} only reads the original fixed target's deletion result and never sends another deletion. The cancelled task's historical state is retained. Refresh to check actual readback.",
+    "verifyManaged": "Verify record result (read only)",
+    "confirmVerifyManaged": "Check the possible effect in its original zone and native ownership. The package lifecycle still blocks writes that are currently ineligible. Queue verification?",
+    "verifyManagedQueued": "Record verification queued",
+    "verifyManagedQueuedTask": "Verification task {id} uses the original target. Refresh to see the readback.",
     "verifyFailed": "Verification was not queued. Refresh and check the original task state."
   }
 }
