@@ -17,6 +17,7 @@ const execute = promisify(execFile);
 const admin = '/api/admin/v1/user-packages';
 const owned = '/api/user/v1/user-packages';
 const soldPage = '/admin/#/cdn/user-packages';
+const fixtureFilter = { name__contains: 'FAKE M502 ' };
 
 type Sold = {
   package: {
@@ -90,6 +91,18 @@ test('M5-02 sold package snapshot, ownership and operations', async ({
   const loadError = page.getByTestId('sold-package-load-error');
   await expect(loadError).toBeVisible();
   await page.unroute(`**${admin}*`);
+  await page.route(
+    (url) => url.pathname === admin,
+    (route) => {
+      const url = new URL(route.request().url());
+      const query = JSON.parse(url.searchParams.get('query') || '{}');
+      url.searchParams.set(
+        'query',
+        JSON.stringify({ ...query, ...fixtureFilter }),
+      );
+      return route.continue({ url: url.toString() });
+    },
+  );
   let release = () => {};
   const hold = new Promise<void>((resolve) => {
     release = resolve;
@@ -98,7 +111,7 @@ test('M5-02 sold package snapshot, ownership and operations', async ({
     `**${admin}*`,
     async (route) => {
       await hold;
-      await route.continue();
+      await route.fallback();
     },
     { times: 1 },
   );
@@ -152,7 +165,10 @@ test('M5-02 sold package snapshot, ownership and operations', async ({
   await expect
     .poll(
       async () => {
-        const response = await page.request.get(admin, { headers });
+        const response = await page.request.get(admin, {
+          headers,
+          params: { query: JSON.stringify(fixtureFilter) },
+        });
         expect(response.status()).toBe(200);
         const result = await response.json();
         all = result.items ?? [];

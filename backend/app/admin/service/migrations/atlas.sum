@@ -1,4 +1,4 @@
-h1:pHnbLCyOpc4PtkjfyNpRBzW+7ltfJhuFPbvDmcliRG0=
+h1:FoAfg+hd+CLSIeb4QXIJMAfo78tlYX7xGxce3vT1vFE=
 0001_initial.sql h1:9A4TtrgVC4ZSkyVrQbc9i6MQdH4e9BQx66wZSuOIcYw=
 0002_m2_01_identity.sql h1:q/s4aa6yedJv5wtw0Q+5LJ3cQXdeO+mUkrQOiXJ9OoE=
 0003_m2_02_customers.sql h1:GnkexTPPU+1QRDwcWE12HetZLdNtaMqPp2BWrjwT5kg=
@@ -26,3 +26,4 @@ h1:pHnbLCyOpc4PtkjfyNpRBzW+7ltfJhuFPbvDmcliRG0=
 0025_package_entitlements.sql h1:tl6IstUGCxPkgJWhkBVHVSkC82twGhpIS6Vi1iOPO2E=
 0026_package_marketing.sql h1:bbftWfNtzkHfjw+XhMJ/JpdRLdLoMyX/GLysMOkNVwU=
 0027_finance.sql h1:+7PHgPqNpKB92a4k+8zwagvlsf7g8waRmn6KxD+jThE=
+0028_user_package_term.sql h1:JuFoNr+Ppg7fKYR8PYitz4RMsUVGXJMGUjwW+nIMhws=

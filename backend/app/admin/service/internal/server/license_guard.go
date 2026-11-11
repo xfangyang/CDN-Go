@@ -20,7 +20,8 @@ func LicenseMiddleware(registry *routepolicy.Registry, checker biz.LicenseChecke
 			}
 			if route.License == routepolicy.LicenseBusiness {
 				var err error
-				if supportsPreflight && idempotencyHeader.Key(ctx) != "" && financeWriteChecksLicenseInTransaction(route.Operation) {
+				checksWriteInTransaction := financeWriteChecksLicenseInTransaction(route.Operation) || packagePurchaseWriteChecksLicenseInTransaction(route.Operation)
+				if supportsPreflight && idempotencyHeader.Key(ctx) != "" && checksWriteInTransaction {
 					err = preflight.CheckWritePreflight(ctx)
 				} else {
 					err = biz.GuardBusiness(ctx, checker)

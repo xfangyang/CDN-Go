@@ -178,12 +178,14 @@ func browserSuites(value string) ([]string, error) {
 	switch value {
 	case "", "all":
 		return []string{"scoped-monitor", "dns"}, nil
+	case "dns":
+		return []string{"dns"}, nil
 	case "none":
 		// A caller selecting only generic specs may avoid unused services. Dedicated specs
 		// fail on their missing runtime; this never changes default gate test collection.
 		return nil, nil
 	default:
-		return nil, errors.New("CDN_E2E_BROWSER_SUITES must be all or none")
+		return nil, errors.New("CDN_E2E_BROWSER_SUITES must be all, dns, or none")
 	}
 }
 

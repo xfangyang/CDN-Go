@@ -195,6 +195,7 @@ var DefaultPermissions = []*permissionV1.Permission{
 	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("查看本人财务"), Code: trans.Ptr("cdn:my-finance:view"), Status: trans.Ptr(permissionV1.Permission_ON)},
 	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("管理本人充值"), Code: trans.Ptr("cdn:my-finance:manage"), Status: trans.Ptr(permissionV1.Permission_ON)},
 	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("查看自己的套餐"), Code: trans.Ptr("cdn:my-user-package:view"), Status: trans.Ptr(permissionV1.Permission_ON)},
+	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("购买和续费自己的套餐"), Code: trans.Ptr("cdn:my-user-package:purchase"), Status: trans.Ptr(permissionV1.Permission_ON)},
 	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("查询 L2"), Code: trans.Ptr("cdn:l2:view"), Status: trans.Ptr(permissionV1.Permission_ON)},
 	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("管理 L2"), Code: trans.Ptr("cdn:l2:manage"), Status: trans.Ptr(permissionV1.Permission_ON)},
 	{GroupId: trans.Ptr(uint32(2)), Name: trans.Ptr("管理 DNS"), Code: trans.Ptr("cdn:dns:manage"), Status: trans.Ptr(permissionV1.Permission_ON)},

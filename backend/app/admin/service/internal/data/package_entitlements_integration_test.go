@@ -474,6 +474,10 @@ func TestM503PostgresConcurrentDebit(t *testing.T) {
 	product := m503Traffic(t, r, ctx, "FAKE M503 concurrent", 60, 1)
 	sold, err := m503GrantTraffic(r, ctx, 2101, pkg.ID, product.Id, 71)
 	require.NoError(t, err)
+	// Use plain PostgreSQL transactions here. The DNS fixture's commit hook
+	// tracks call order for single-threaded tests.
+	db := f.boundary.Driver.(*entsql.Driver).DB()
+	client := ent.NewClient(ent.Driver(entsql.OpenDB(dialect.Postgres, db)))
 	input := PackageTrafficCharge{UserID: 2101, UserPackageID: pkg.ID, OccurredAt: f.dns.now,
 		MonthlyQuota: 10, MonthlyUsed: 10, UsageBytes: 40}
 
@@ -486,7 +490,7 @@ func TestM503PostgresConcurrentDebit(t *testing.T) {
 	for range 2 {
 		go func() {
 			<-start
-			tx, err := f.c.Tx(ctx)
+			tx, err := client.Tx(ctx)
 			if err != nil {
 				results <- outcome{err: err}
 				return

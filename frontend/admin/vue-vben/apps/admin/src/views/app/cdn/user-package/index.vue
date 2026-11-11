@@ -13,6 +13,7 @@ import { fetchUserPackages, PaginationQuery } from '#/api';
 import { $t } from '#/locales';
 import { safeCdnRequestError } from '#/utils/request-error';
 
+import AssignDrawer from './assign-drawer.vue';
 import { packageDNSStatus, packageStatus } from './display';
 import PackageDrawer from './package-drawer.vue';
 
@@ -100,7 +101,10 @@ const [Grid, grid] = useVbenVxeGrid({
         component: 'Input',
         fieldName: 'planId',
         label: $t('soldPackages.planId'),
-        componentProps: { inputmode: 'numeric' },
+        componentProps: {
+          inputmode: 'numeric',
+          'data-testid': 'sold-package-plan-filter',
+        },
       },
       { component: 'Input', fieldName: 'cnameFqdn', label: 'CNAME' },
     ],
@@ -108,6 +112,9 @@ const [Grid, grid] = useVbenVxeGrid({
 });
 const [Drawer, drawer] = useVbenDrawer({
   connectedComponent: PackageDrawer,
+});
+const [Assign, assign] = useVbenDrawer({
+  connectedComponent: AssignDrawer,
 });
 
 function open(row: Row, mode: SoldPackageMode) {
@@ -136,6 +143,16 @@ function adminDisabled(row: Row) {
       </template>
     </a-alert>
     <Grid data-testid="sold-package-grid">
+      <template #toolbar-tools>
+        <a-button
+          v-access:code="['cdn:user-package:manage']"
+          data-testid="package-assign-open"
+          type="primary"
+          @click="assign.open()"
+        >
+          {{ $t('package-purchase.assign') }}
+        </a-button>
+      </template>
       <template #status="{ row }">
         <a-tag
           :color="
@@ -192,5 +209,6 @@ function adminDisabled(row: Row) {
       </template>
     </Grid>
     <Drawer @saved="grid.reload()" />
+    <Assign @saved="grid.reload()" />
   </Page>
 </template>

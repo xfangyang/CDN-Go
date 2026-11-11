@@ -5,7 +5,9 @@ import type { CdnAdminUserPackage } from '#/api';
 
 import { computed, ref } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { useVbenDrawer } from '@vben/common-ui';
+import { formatDateTime } from '@vben/utils';
 
 import { Checkbox, CheckboxGroup, notification } from 'ant-design-vue';
 
@@ -24,11 +26,21 @@ import {
   snapshotFields,
   snapshotPrices,
 } from './display';
+import PackageExtension from './package-extension.vue';
 
 const emit = defineEmits<{ saved: [] }>();
+const { hasAccessByCodes } = useAccess();
 const mode = ref<SoldPackageMode>('detail');
 const item = ref<CdnAdminUserPackage>();
 const package_ = computed(() => item.value?.package);
+const canExtend = computed(
+  () =>
+    mode.value === 'detail' &&
+    !!item.value?.revision &&
+    package_.value?.status !== 'USER_PACKAGE_STATUS_DELETED' &&
+    hasAccessByCodes(['cdn:user-package:manage']),
+);
+const extending = ref(false);
 const note = ref('');
 const fields = ref<string[]>([]);
 const loadError = ref('');
@@ -39,6 +51,7 @@ let serial = 0;
 let selected = '';
 
 const [Drawer, drawer] = useVbenDrawer({
+  onBeforeClose: () => !extending.value,
   onConfirm: save,
   onOpenChange(open) {
     if (!open) {
@@ -57,6 +70,11 @@ const [Drawer, drawer] = useVbenDrawer({
     void load();
   },
 });
+
+function applyExtension(record: CdnAdminUserPackage) {
+  item.value = record;
+  emit('saved');
+}
 
 async function load() {
   const request = ++serial;
@@ -162,7 +180,9 @@ async function save() {
           </a-tag>
         </a-descriptions-item>
         <a-descriptions-item :label="$t('soldPackages.expiresAt')">
-          {{ package_.expiresAt }}
+          <time v-if="package_.expiresAt" :datetime="package_.expiresAt">
+            {{ formatDateTime(package_.expiresAt) }}
+          </time>
         </a-descriptions-item>
         <a-descriptions-item label="CNAME">
           <code>{{ package_.cnameFqdn }}</code>
@@ -180,6 +200,13 @@ async function save() {
           {{ item.adminStopNote }}
         </a-descriptions-item>
       </a-descriptions>
+      <PackageExtension
+        v-if="canExtend"
+        :record="item"
+        @extended="applyExtension"
+        @reload="load()"
+        @saving="extending = $event"
+      />
       <template v-if="mode === 'detail'">
         <a-descriptions class="my-4" bordered size="small" :column="1">
           <a-descriptions-item :label="$t('packages.lineGroupId')">

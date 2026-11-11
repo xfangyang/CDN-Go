@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package cdn.user.service.v1;
+
+import "cdn/service/v1/package_purchase.proto";
+import "google/api/annotations.proto";
+
+service MyPackagePurchaseService {
+  rpc Quote(cdn.service.v1.PackagePurchaseSelection) returns (cdn.service.v1.PackagePurchaseQuote) {
+    option (google.api.http) = {
+      post: "/api/user/v1/package-purchases/quote"
+      body: "*"
+    };
+  }
+  rpc Checkout(cdn.service.v1.ConfirmPackagePurchaseRequest) returns (cdn.service.v1.PackagePurchaseResult) {
+    option (google.api.http) = {
+      post: "/api/user/v1/package-purchases/checkout"
+      body: "*"
+    };
+  }
+}

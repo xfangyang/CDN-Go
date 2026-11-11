@@ -115,6 +115,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/usermfafactor"
 	"cdn-go/app/admin/service/internal/data/ent/userorgunit"
 	"cdn-go/app/admin/service/internal/data/ent/userpackage"
+	"cdn-go/app/admin/service/internal/data/ent/userpackageterm"
 	"cdn-go/app/admin/service/internal/data/ent/userposition"
 	"cdn-go/app/admin/service/internal/data/ent/userrole"
 	"cdn-go/app/admin/service/internal/data/ent/usertrafficpack"
@@ -300,6 +301,7 @@ func checkColumn(t, c string) error {
 			usermfafactor.Table:            usermfafactor.ValidColumn,
 			userorgunit.Table:              userorgunit.ValidColumn,
 			userpackage.Table:              userpackage.ValidColumn,
+			userpackageterm.Table:          userpackageterm.ValidColumn,
 			userposition.Table:             userposition.ValidColumn,
 			userrole.Table:                 userrole.ValidColumn,
 			usertrafficpack.Table:          usertrafficpack.ValidColumn,

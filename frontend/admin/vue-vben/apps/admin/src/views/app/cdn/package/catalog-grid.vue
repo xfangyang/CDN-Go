@@ -2,8 +2,9 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { CdnPackageGroup, CdnPackagePlan } from '#/api';
 
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { useVbenDrawer } from '@vben/common-ui';
 
 import { notification } from 'ant-design-vue';
@@ -19,12 +20,17 @@ import {
 import { $t } from '#/locales';
 import { safeCdnRequestError } from '#/utils/request-error';
 
+import AssignDrawer from '../user-package/assign-drawer.vue';
 import AssignmentDrawer from './assignment-drawer.vue';
 import PackageEditor from './package-editor.vue';
 
 const props = defineProps<{ kind: 'groups' | 'plans' }>();
 type Row = CdnPackageGroup | CdnPackagePlan;
 const isGroup = props.kind === 'groups';
+const { hasAccessByCodes } = useAccess();
+const canManageCatalog = computed(() =>
+  hasAccessByCodes(['cdn:package:manage']),
+);
 const queryError = ref('');
 const actionError = ref('');
 const busy = ref(false);
@@ -85,7 +91,7 @@ const gridOptions: VxeGridProps<Row> = {
       field: 'action',
       title: $t('cdn.actions'),
       fixed: 'right',
-      width: isGroup ? 195 : 335,
+      width: isGroup ? 195 : 450,
       showOverflow: false,
       slots: { default: 'action' },
     },
@@ -109,6 +115,9 @@ const [Assignments, assignments] = useVbenDrawer({
     if (!open) void grid.reload();
   },
 });
+const [Purchase, purchase] = useVbenDrawer({
+  connectedComponent: AssignDrawer,
+});
 
 function openEditor(row?: Row) {
   actionError.value = '';
@@ -119,6 +128,10 @@ function openAssignments(row: Row) {
   actionError.value = '';
   assignments.setData({ id: row.id });
   assignments.open();
+}
+function openPurchase(plan: CdnPackagePlan) {
+  purchase.setData({ plan });
+  purchase.open();
 }
 async function change(row: Row, enabled?: boolean) {
   if (busy.value || !row.id || !row.revision) return;
@@ -208,63 +221,75 @@ async function change(row: Row, enabled?: boolean) {
       }}
     </template>
     <template #action="{ row }">
-      <a-space v-access:code="['cdn:package:manage']" wrap>
-        <a-button
-          type="link"
-          data-testid="package-edit"
-          @click="openEditor(row)"
-        >
-          {{ $t('cdn.edit') }}
-        </a-button>
-        <template v-if="!isGroup">
+      <a-space wrap>
+        <template v-if="canManageCatalog">
           <a-button
             type="link"
-            data-testid="package-assignments"
-            @click="openAssignments(row)"
+            data-testid="package-edit"
+            @click="openEditor(row)"
           >
-            {{ $t('packages.assignments') }}
+            {{ $t('cdn.edit') }}
           </a-button>
+          <template v-if="!isGroup">
+            <a-button
+              type="link"
+              data-testid="package-assignments"
+              @click="openAssignments(row)"
+            >
+              {{ $t('packages.assignments') }}
+            </a-button>
+            <a-popconfirm
+              v-if="row.enabled"
+              :title="$t('packages.disableConfirm')"
+              @confirm="change(row, false)"
+            >
+              <a-button
+                danger
+                type="link"
+                :disabled="busy"
+                data-testid="package-disable"
+              >
+                {{ $t('cdn.disable') }}
+              </a-button>
+            </a-popconfirm>
+            <a-button
+              v-else
+              type="link"
+              :disabled="busy"
+              data-testid="package-enable"
+              @click="change(row, true)"
+            >
+              {{ $t('cdn.enable') }}
+            </a-button>
+          </template>
           <a-popconfirm
-            v-if="row.enabled"
-            :title="$t('packages.disableConfirm')"
-            @confirm="change(row, false)"
+            v-else
+            :title="$t('packages.deleteConfirm')"
+            @confirm="change(row)"
           >
             <a-button
               danger
               type="link"
               :disabled="busy"
-              data-testid="package-disable"
+              data-testid="package-group-delete"
             >
-              {{ $t('cdn.disable') }}
+              {{ $t('packages.deleteGroup') }}
             </a-button>
           </a-popconfirm>
-          <a-button
-            v-else
-            type="link"
-            :disabled="busy"
-            data-testid="package-enable"
-            @click="change(row, true)"
-          >
-            {{ $t('cdn.enable') }}
-          </a-button>
         </template>
-        <a-popconfirm
-          v-else
-          :title="$t('packages.deleteConfirm')"
-          @confirm="change(row)"
+        <a-button
+          v-if="!isGroup && row.enabled"
+          v-access:code="['cdn:user-package:manage']"
+          type="link"
+          data-testid="package-plan-assign-open"
+          @click="openPurchase(row)"
         >
-          <a-button
-            danger
-            type="link"
-            :disabled="busy"
-            data-testid="package-group-delete"
-          >
-            {{ $t('packages.deleteGroup') }}
-          </a-button>
-        </a-popconfirm>
+          {{ $t('package-purchase.assign') }}
+        </a-button>
       </a-space>
     </template>
   </Grid>
   <Editor />
   <Assignments />
+  <Purchase v-if="!isGroup" />
 </template>

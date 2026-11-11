@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package cdn.service.v1;
+
+import "errors/errors.proto";
+
+enum PackagePurchaseErrorReason {
+  option (errors.default_code) = 500;
+  PACKAGE_PURCHASE_ERROR_REASON_UNSPECIFIED = 0;
+  PACKAGE_PURCHASE_ERROR_REASON_INVALID_REQUEST = 1 [(errors.code) = 400];
+  PACKAGE_PURCHASE_ERROR_REASON_INVALID_CONFIRMATION = 2 [(errors.code) = 422];
+  PACKAGE_PURCHASE_ERROR_REASON_PRICE_CHANGED = 3 [(errors.code) = 409];
+  PACKAGE_PURCHASE_ERROR_REASON_BILLING_TIME_ZONE_INVALID = 4 [(errors.code) = 422];
+  PACKAGE_PURCHASE_ERROR_REASON_PERIOD_UNAVAILABLE = 5 [(errors.code) = 409];
+}

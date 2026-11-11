@@ -70,6 +70,7 @@ export * from './org-unit';
 export * from './overview';
 export * from './package-entitlements';
 export * from './package-plan';
+export * from './package-purchase';
 // 权限管理
 export * from './permission';
 export * from './permission-audit-log';

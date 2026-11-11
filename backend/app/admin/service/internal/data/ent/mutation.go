@@ -120,6 +120,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/usermfafactor"
 	"cdn-go/app/admin/service/internal/data/ent/userorgunit"
 	"cdn-go/app/admin/service/internal/data/ent/userpackage"
+	"cdn-go/app/admin/service/internal/data/ent/userpackageterm"
 	"cdn-go/app/admin/service/internal/data/ent/userposition"
 	"cdn-go/app/admin/service/internal/data/ent/userrole"
 	"cdn-go/app/admin/service/internal/data/ent/usertrafficpack"
@@ -258,6 +259,7 @@ const (
 	TypeUserMfaFactor            = "UserMfaFactor"
 	TypeUserOrgUnit              = "UserOrgUnit"
 	TypeUserPackage              = "UserPackage"
+	TypeUserPackageTerm          = "UserPackageTerm"
 	TypeUserPosition             = "UserPosition"
 	TypeUserRole                 = "UserRole"
 	TypeUserTrafficPack          = "UserTrafficPack"
@@ -141936,6 +141938,895 @@ func (m *UserPackageMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown UserPackage edge %s", name)
+}
+
+// UserPackageTermMutation represents an operation that mutates the UserPackageTerm nodes in the graph.
+type UserPackageTermMutation struct {
+	config
+	op                  Op
+	typ                 string
+	id                  *uint64
+	created_at          *time.Time
+	updated_at          *time.Time
+	source              *userpackageterm.Source
+	starts_at           *time.Time
+	ends_at             *time.Time
+	amount              *money.Amount
+	closed_at           *time.Time
+	clearedFields       map[string]struct{}
+	user_package        *uint64
+	cleareduser_package bool
+	_order              *uint64
+	cleared_order       bool
+	done                bool
+	oldValue            func(context.Context) (*UserPackageTerm, error)
+	predicates          []predicate.UserPackageTerm
+}
+
+var _ ent.Mutation = (*UserPackageTermMutation)(nil)
+
+// userpackagetermOption allows management of the mutation configuration using functional options.
+type userpackagetermOption func(*UserPackageTermMutation)
+
+// newUserPackageTermMutation creates new mutation for the UserPackageTerm entity.
+func newUserPackageTermMutation(c config, op Op, opts ...userpackagetermOption) *UserPackageTermMutation {
+	m := &UserPackageTermMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeUserPackageTerm,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withUserPackageTermID sets the ID field of the mutation.
+func withUserPackageTermID(id uint64) userpackagetermOption {
+	return func(m *UserPackageTermMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *UserPackageTerm
+		)
+		m.oldValue = func(ctx context.Context) (*UserPackageTerm, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().UserPackageTerm.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withUserPackageTerm sets the old UserPackageTerm of the mutation.
+func withUserPackageTerm(node *UserPackageTerm) userpackagetermOption {
+	return func(m *UserPackageTermMutation) {
+		m.oldValue = func(context.Context) (*UserPackageTerm, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m UserPackageTermMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m UserPackageTermMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of UserPackageTerm entities.
+func (m *UserPackageTermMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *UserPackageTermMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *UserPackageTermMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().UserPackageTerm.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *UserPackageTermMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *UserPackageTermMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the UserPackageTerm entity.
+// If the UserPackageTerm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageTermMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *UserPackageTermMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *UserPackageTermMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *UserPackageTermMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the UserPackageTerm entity.
+// If the UserPackageTerm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageTermMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *UserPackageTermMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetUserPackageID sets the "user_package_id" field.
+func (m *UserPackageTermMutation) SetUserPackageID(u uint64) {
+	m.user_package = &u
+}
+
+// UserPackageID returns the value of the "user_package_id" field in the mutation.
+func (m *UserPackageTermMutation) UserPackageID() (r uint64, exists bool) {
+	v := m.user_package
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserPackageID returns the old "user_package_id" field's value of the UserPackageTerm entity.
+// If the UserPackageTerm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageTermMutation) OldUserPackageID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserPackageID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserPackageID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserPackageID: %w", err)
+	}
+	return oldValue.UserPackageID, nil
+}
+
+// ResetUserPackageID resets all changes to the "user_package_id" field.
+func (m *UserPackageTermMutation) ResetUserPackageID() {
+	m.user_package = nil
+}
+
+// SetOrderID sets the "order_id" field.
+func (m *UserPackageTermMutation) SetOrderID(u uint64) {
+	m._order = &u
+}
+
+// OrderID returns the value of the "order_id" field in the mutation.
+func (m *UserPackageTermMutation) OrderID() (r uint64, exists bool) {
+	v := m._order
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOrderID returns the old "order_id" field's value of the UserPackageTerm entity.
+// If the UserPackageTerm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageTermMutation) OldOrderID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOrderID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOrderID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrderID: %w", err)
+	}
+	return oldValue.OrderID, nil
+}
+
+// ResetOrderID resets all changes to the "order_id" field.
+func (m *UserPackageTermMutation) ResetOrderID() {
+	m._order = nil
+}
+
+// SetSource sets the "source" field.
+func (m *UserPackageTermMutation) SetSource(u userpackageterm.Source) {
+	m.source = &u
+}
+
+// Source returns the value of the "source" field in the mutation.
+func (m *UserPackageTermMutation) Source() (r userpackageterm.Source, exists bool) {
+	v := m.source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSource returns the old "source" field's value of the UserPackageTerm entity.
+// If the UserPackageTerm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageTermMutation) OldSource(ctx context.Context) (v userpackageterm.Source, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSource: %w", err)
+	}
+	return oldValue.Source, nil
+}
+
+// ResetSource resets all changes to the "source" field.
+func (m *UserPackageTermMutation) ResetSource() {
+	m.source = nil
+}
+
+// SetStartsAt sets the "starts_at" field.
+func (m *UserPackageTermMutation) SetStartsAt(t time.Time) {
+	m.starts_at = &t
+}
+
+// StartsAt returns the value of the "starts_at" field in the mutation.
+func (m *UserPackageTermMutation) StartsAt() (r time.Time, exists bool) {
+	v := m.starts_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStartsAt returns the old "starts_at" field's value of the UserPackageTerm entity.
+// If the UserPackageTerm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageTermMutation) OldStartsAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStartsAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStartsAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartsAt: %w", err)
+	}
+	return oldValue.StartsAt, nil
+}
+
+// ResetStartsAt resets all changes to the "starts_at" field.
+func (m *UserPackageTermMutation) ResetStartsAt() {
+	m.starts_at = nil
+}
+
+// SetEndsAt sets the "ends_at" field.
+func (m *UserPackageTermMutation) SetEndsAt(t time.Time) {
+	m.ends_at = &t
+}
+
+// EndsAt returns the value of the "ends_at" field in the mutation.
+func (m *UserPackageTermMutation) EndsAt() (r time.Time, exists bool) {
+	v := m.ends_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEndsAt returns the old "ends_at" field's value of the UserPackageTerm entity.
+// If the UserPackageTerm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageTermMutation) OldEndsAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEndsAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEndsAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEndsAt: %w", err)
+	}
+	return oldValue.EndsAt, nil
+}
+
+// ResetEndsAt resets all changes to the "ends_at" field.
+func (m *UserPackageTermMutation) ResetEndsAt() {
+	m.ends_at = nil
+}
+
+// SetAmount sets the "amount" field.
+func (m *UserPackageTermMutation) SetAmount(value money.Amount) {
+	m.amount = &value
+}
+
+// Amount returns the value of the "amount" field in the mutation.
+func (m *UserPackageTermMutation) Amount() (r money.Amount, exists bool) {
+	v := m.amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAmount returns the old "amount" field's value of the UserPackageTerm entity.
+// If the UserPackageTerm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageTermMutation) OldAmount(ctx context.Context) (v money.Amount, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAmount: %w", err)
+	}
+	return oldValue.Amount, nil
+}
+
+// ResetAmount resets all changes to the "amount" field.
+func (m *UserPackageTermMutation) ResetAmount() {
+	m.amount = nil
+}
+
+// SetClosedAt sets the "closed_at" field.
+func (m *UserPackageTermMutation) SetClosedAt(t time.Time) {
+	m.closed_at = &t
+}
+
+// ClosedAt returns the value of the "closed_at" field in the mutation.
+func (m *UserPackageTermMutation) ClosedAt() (r time.Time, exists bool) {
+	v := m.closed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClosedAt returns the old "closed_at" field's value of the UserPackageTerm entity.
+// If the UserPackageTerm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageTermMutation) OldClosedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClosedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClosedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClosedAt: %w", err)
+	}
+	return oldValue.ClosedAt, nil
+}
+
+// ClearClosedAt clears the value of the "closed_at" field.
+func (m *UserPackageTermMutation) ClearClosedAt() {
+	m.closed_at = nil
+	m.clearedFields[userpackageterm.FieldClosedAt] = struct{}{}
+}
+
+// ClosedAtCleared returns if the "closed_at" field was cleared in this mutation.
+func (m *UserPackageTermMutation) ClosedAtCleared() bool {
+	_, ok := m.clearedFields[userpackageterm.FieldClosedAt]
+	return ok
+}
+
+// ResetClosedAt resets all changes to the "closed_at" field.
+func (m *UserPackageTermMutation) ResetClosedAt() {
+	m.closed_at = nil
+	delete(m.clearedFields, userpackageterm.FieldClosedAt)
+}
+
+// ClearUserPackage clears the "user_package" edge to the UserPackage entity.
+func (m *UserPackageTermMutation) ClearUserPackage() {
+	m.cleareduser_package = true
+	m.clearedFields[userpackageterm.FieldUserPackageID] = struct{}{}
+}
+
+// UserPackageCleared reports if the "user_package" edge to the UserPackage entity was cleared.
+func (m *UserPackageTermMutation) UserPackageCleared() bool {
+	return m.cleareduser_package
+}
+
+// UserPackageIDs returns the "user_package" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UserPackageID instead. It exists only for internal usage by the builders.
+func (m *UserPackageTermMutation) UserPackageIDs() (ids []uint64) {
+	if id := m.user_package; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUserPackage resets all changes to the "user_package" edge.
+func (m *UserPackageTermMutation) ResetUserPackage() {
+	m.user_package = nil
+	m.cleareduser_package = false
+}
+
+// ClearOrder clears the "order" edge to the Order entity.
+func (m *UserPackageTermMutation) ClearOrder() {
+	m.cleared_order = true
+	m.clearedFields[userpackageterm.FieldOrderID] = struct{}{}
+}
+
+// OrderCleared reports if the "order" edge to the Order entity was cleared.
+func (m *UserPackageTermMutation) OrderCleared() bool {
+	return m.cleared_order
+}
+
+// OrderIDs returns the "order" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// OrderID instead. It exists only for internal usage by the builders.
+func (m *UserPackageTermMutation) OrderIDs() (ids []uint64) {
+	if id := m._order; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetOrder resets all changes to the "order" edge.
+func (m *UserPackageTermMutation) ResetOrder() {
+	m._order = nil
+	m.cleared_order = false
+}
+
+// Where appends a list predicates to the UserPackageTermMutation builder.
+func (m *UserPackageTermMutation) Where(ps ...predicate.UserPackageTerm) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the UserPackageTermMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *UserPackageTermMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.UserPackageTerm, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *UserPackageTermMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *UserPackageTermMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (UserPackageTerm).
+func (m *UserPackageTermMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *UserPackageTermMutation) Fields() []string {
+	fields := make([]string, 0, 9)
+	if m.created_at != nil {
+		fields = append(fields, userpackageterm.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, userpackageterm.FieldUpdatedAt)
+	}
+	if m.user_package != nil {
+		fields = append(fields, userpackageterm.FieldUserPackageID)
+	}
+	if m._order != nil {
+		fields = append(fields, userpackageterm.FieldOrderID)
+	}
+	if m.source != nil {
+		fields = append(fields, userpackageterm.FieldSource)
+	}
+	if m.starts_at != nil {
+		fields = append(fields, userpackageterm.FieldStartsAt)
+	}
+	if m.ends_at != nil {
+		fields = append(fields, userpackageterm.FieldEndsAt)
+	}
+	if m.amount != nil {
+		fields = append(fields, userpackageterm.FieldAmount)
+	}
+	if m.closed_at != nil {
+		fields = append(fields, userpackageterm.FieldClosedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *UserPackageTermMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case userpackageterm.FieldCreatedAt:
+		return m.CreatedAt()
+	case userpackageterm.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case userpackageterm.FieldUserPackageID:
+		return m.UserPackageID()
+	case userpackageterm.FieldOrderID:
+		return m.OrderID()
+	case userpackageterm.FieldSource:
+		return m.Source()
+	case userpackageterm.FieldStartsAt:
+		return m.StartsAt()
+	case userpackageterm.FieldEndsAt:
+		return m.EndsAt()
+	case userpackageterm.FieldAmount:
+		return m.Amount()
+	case userpackageterm.FieldClosedAt:
+		return m.ClosedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *UserPackageTermMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case userpackageterm.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case userpackageterm.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case userpackageterm.FieldUserPackageID:
+		return m.OldUserPackageID(ctx)
+	case userpackageterm.FieldOrderID:
+		return m.OldOrderID(ctx)
+	case userpackageterm.FieldSource:
+		return m.OldSource(ctx)
+	case userpackageterm.FieldStartsAt:
+		return m.OldStartsAt(ctx)
+	case userpackageterm.FieldEndsAt:
+		return m.OldEndsAt(ctx)
+	case userpackageterm.FieldAmount:
+		return m.OldAmount(ctx)
+	case userpackageterm.FieldClosedAt:
+		return m.OldClosedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown UserPackageTerm field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *UserPackageTermMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case userpackageterm.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case userpackageterm.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case userpackageterm.FieldUserPackageID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserPackageID(v)
+		return nil
+	case userpackageterm.FieldOrderID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrderID(v)
+		return nil
+	case userpackageterm.FieldSource:
+		v, ok := value.(userpackageterm.Source)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSource(v)
+		return nil
+	case userpackageterm.FieldStartsAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStartsAt(v)
+		return nil
+	case userpackageterm.FieldEndsAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEndsAt(v)
+		return nil
+	case userpackageterm.FieldAmount:
+		v, ok := value.(money.Amount)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAmount(v)
+		return nil
+	case userpackageterm.FieldClosedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClosedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown UserPackageTerm field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *UserPackageTermMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *UserPackageTermMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *UserPackageTermMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown UserPackageTerm numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *UserPackageTermMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(userpackageterm.FieldClosedAt) {
+		fields = append(fields, userpackageterm.FieldClosedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *UserPackageTermMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *UserPackageTermMutation) ClearField(name string) error {
+	switch name {
+	case userpackageterm.FieldClosedAt:
+		m.ClearClosedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown UserPackageTerm nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *UserPackageTermMutation) ResetField(name string) error {
+	switch name {
+	case userpackageterm.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case userpackageterm.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case userpackageterm.FieldUserPackageID:
+		m.ResetUserPackageID()
+		return nil
+	case userpackageterm.FieldOrderID:
+		m.ResetOrderID()
+		return nil
+	case userpackageterm.FieldSource:
+		m.ResetSource()
+		return nil
+	case userpackageterm.FieldStartsAt:
+		m.ResetStartsAt()
+		return nil
+	case userpackageterm.FieldEndsAt:
+		m.ResetEndsAt()
+		return nil
+	case userpackageterm.FieldAmount:
+		m.ResetAmount()
+		return nil
+	case userpackageterm.FieldClosedAt:
+		m.ResetClosedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown UserPackageTerm field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *UserPackageTermMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.user_package != nil {
+		edges = append(edges, userpackageterm.EdgeUserPackage)
+	}
+	if m._order != nil {
+		edges = append(edges, userpackageterm.EdgeOrder)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *UserPackageTermMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case userpackageterm.EdgeUserPackage:
+		if id := m.user_package; id != nil {
+			return []ent.Value{*id}
+		}
+	case userpackageterm.EdgeOrder:
+		if id := m._order; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *UserPackageTermMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *UserPackageTermMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *UserPackageTermMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.cleareduser_package {
+		edges = append(edges, userpackageterm.EdgeUserPackage)
+	}
+	if m.cleared_order {
+		edges = append(edges, userpackageterm.EdgeOrder)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *UserPackageTermMutation) EdgeCleared(name string) bool {
+	switch name {
+	case userpackageterm.EdgeUserPackage:
+		return m.cleareduser_package
+	case userpackageterm.EdgeOrder:
+		return m.cleared_order
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *UserPackageTermMutation) ClearEdge(name string) error {
+	switch name {
+	case userpackageterm.EdgeUserPackage:
+		m.ClearUserPackage()
+		return nil
+	case userpackageterm.EdgeOrder:
+		m.ClearOrder()
+		return nil
+	}
+	return fmt.Errorf("unknown UserPackageTerm unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *UserPackageTermMutation) ResetEdge(name string) error {
+	switch name {
+	case userpackageterm.EdgeUserPackage:
+		m.ResetUserPackage()
+		return nil
+	case userpackageterm.EdgeOrder:
+		m.ResetOrder()
+		return nil
+	}
+	return fmt.Errorf("unknown UserPackageTerm edge %s", name)
 }
 
 // UserPositionMutation represents an operation that mutates the UserPosition nodes in the graph.

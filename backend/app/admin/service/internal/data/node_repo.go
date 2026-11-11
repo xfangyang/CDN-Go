@@ -71,17 +71,23 @@ func (r *NodeRepo) transaction(ctx context.Context, run func(context.Context, *e
 			return err
 		}
 	}
-	// A shared inventory lock fences area deletion, edits and future registration references.
-	if r.driver == "postgres" {
-		if _, err = tx.Client().ExecContext(ctx, "SELECT pg_advisory_xact_lock($1)", int64(493921436752901)); err != nil {
-			return err
-		}
+	if err = r.lockInventoryTx(ctx, tx); err != nil {
+		return err
 	}
 	if err = run(ctx, tx); err != nil {
 		return err
 	}
 	err = tx.Commit()
 	committed = err == nil
+	return err
+}
+
+// lockInventoryTx serializes inventory and reference changes across repositories.
+func (r *NodeRepo) lockInventoryTx(ctx context.Context, tx *ent.Tx) error {
+	if r.driver != "postgres" {
+		return nil
+	}
+	_, err := tx.Client().ExecContext(ctx, "SELECT pg_advisory_xact_lock($1)", int64(493921436752901))
 	return err
 }
 func requireNodeArea(ctx context.Context, c *ent.Client, id uint64, enabled bool) error {

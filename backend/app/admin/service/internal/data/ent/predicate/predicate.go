@@ -342,6 +342,9 @@ type UserOrgUnit func(*sql.Selector)
 // UserPackage is the predicate function for userpackage builders.
 type UserPackage func(*sql.Selector)
 
+// UserPackageTerm is the predicate function for userpackageterm builders.
+type UserPackageTerm func(*sql.Selector)
+
 // UserPosition is the predicate function for userposition builders.
 type UserPosition func(*sql.Selector)
 

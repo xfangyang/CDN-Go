@@ -179,7 +179,11 @@ func packageOfferDTO(row *ent.PackagePlan) (*pb.PackageOffer, error) {
 
 // availablePackages applies R-PKG-04 to list and detail using the verified customer identity.
 func (r *PackageRepo) availablePackages(customer uint32) *ent.PackagePlanQuery {
-	return r.nodes.client.PackagePlan.Query().Where(
+	return availablePackagePlans(r.nodes.client, customer)
+}
+
+func availablePackagePlans(c *ent.Client, customer uint32) *ent.PackagePlanQuery {
+	return c.PackagePlan.Query().Where(
 		packageplan.EnabledEQ(true),
 		packageplan.HasGroupWith(packagegroup.VisibleEQ(true)),
 		packageplan.Or(

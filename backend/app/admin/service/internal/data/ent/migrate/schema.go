@@ -5198,6 +5198,51 @@ var (
 			},
 		},
 	}
+	// CdnUserPackageTermColumns holds the columns for the "cdn_user_package_term" table.
+	CdnUserPackageTermColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "source", Type: field.TypeEnum, Enums: []string{"NEW", "RENEW", "CHANGE", "ADMIN"}},
+		{Name: "starts_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "ends_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "amount", Type: field.TypeOther, SchemaType: map[string]string{"postgres": "numeric(20,6)", "sqlite3": "text"}},
+		{Name: "closed_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_package_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "order_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+	}
+	// CdnUserPackageTermTable holds the schema information for the "cdn_user_package_term" table.
+	CdnUserPackageTermTable = &schema.Table{
+		Name:       "cdn_user_package_term",
+		Columns:    CdnUserPackageTermColumns,
+		PrimaryKey: []*schema.Column{CdnUserPackageTermColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cdn_user_package_term_cdn_user_package_user_package",
+				Columns:    []*schema.Column{CdnUserPackageTermColumns[8]},
+				RefColumns: []*schema.Column{CdnUserPackageColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "cdn_user_package_term_cdn_order_order",
+				Columns:    []*schema.Column{CdnUserPackageTermColumns[9]},
+				RefColumns: []*schema.Column{CdnOrderColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "userpackageterm_user_package_id_ends_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnUserPackageTermColumns[8], CdnUserPackageTermColumns[5], CdnUserPackageTermColumns[0]},
+			},
+			{
+				Name:    "userpackageterm_order_id",
+				Unique:  true,
+				Columns: []*schema.Column{CdnUserPackageTermColumns[9]},
+			},
+		},
+	}
 	// SysUserPositionsColumns holds the columns for the "sys_user_positions" table.
 	SysUserPositionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
@@ -5582,6 +5627,7 @@ var (
 		SysUserMfaFactorsTable,
 		SysUserOrgUnitsTable,
 		CdnUserPackageTable,
+		CdnUserPackageTermTable,
 		SysUserPositionsTable,
 		SysUserRolesTable,
 		CdnUserTrafficPackTable,
@@ -6221,6 +6267,17 @@ func init() {
 		"cdn_user_package_revision_positive": "revision > 0 AND dns_epoch > 0 AND cname_epoch >= 0 AND cname_epoch <= dns_epoch",
 		"cdn_user_package_time_order":        "expires_at > started_at AND cname_delete_after > expires_at",
 		"cdn_user_package_used_nonnegative":  "used_bytes >= 0",
+	}
+	CdnUserPackageTermTable.ForeignKeys[0].RefTable = CdnUserPackageTable
+	CdnUserPackageTermTable.ForeignKeys[1].RefTable = CdnOrderTable
+	CdnUserPackageTermTable.Annotation = &entsql.Annotation{
+		Table: "cdn_user_package_term",
+	}
+	CdnUserPackageTermTable.Annotation.Checks = map[string]string{
+		"cdn_user_package_term_amount":   "amount >= 0 AND amount <> 'NaN' AND (source <> 'ADMIN' OR amount = 0)",
+		"cdn_user_package_term_identity": "user_package_id > 0 AND order_id > 0",
+		"cdn_user_package_term_source":   "source IN ('NEW', 'RENEW', 'CHANGE', 'ADMIN')",
+		"cdn_user_package_term_times":    "ends_at > starts_at AND (closed_at IS NULL OR closed_at <= ends_at)",
 	}
 	SysUserPositionsTable.Annotation = &entsql.Annotation{
 		Table:     "sys_user_positions",

@@ -1,0 +1,90 @@
+syntax = "proto3";
+
+package cdn.service.v1;
+
+import "cdn/service/v1/marketing_rule.proto";
+import "cdn/service/v1/order.proto";
+import "cdn/service/v1/user_package.proto";
+import "google/protobuf/timestamp.proto";
+import "redact/v1/redact.proto";
+
+service PackagePurchaseService {
+  rpc Assign(AdminAssignPackageRequest) returns (AdminPackagePurchaseResult) {}
+  rpc Extend(AdminExtendPackageRequest) returns (AdminPackagePurchaseResult) {}
+}
+
+service MyPackagePurchaseService {
+  rpc Quote(PackagePurchaseSelection) returns (PackagePurchaseQuote) {}
+  rpc Checkout(ConfirmPackagePurchaseRequest) returns (PackagePurchaseResult) {}
+}
+
+message PackagePurchaseSelection {
+  MarketingCategory category = 1;
+  uint64 plan_id = 2;
+  uint64 user_package_id = 3;
+  uint64 pack_id = 4;
+  PackageBillingPeriod period = 5;
+  optional string coupon_code = 6 [(redact.value).string = ""];
+}
+
+message PackagePurchaseQuote {
+  string original_amount = 1;
+  string after_marketing_amount = 2;
+  string marketing_discount_amount = 3;
+  string coupon_discount_amount = 4;
+  string discount_amount = 5;
+  string payable_amount = 6;
+  string confirmation = 7 [(redact.value).string = ""];
+  string currency = 8;
+}
+
+message ConfirmPackagePurchaseRequest {
+  PackagePurchaseSelection selection = 1 [(redact.value).message = {apply: true}];
+  string confirmation = 2 [(redact.value).string = ""];
+  string name = 3;
+}
+
+enum UserPackageTermSource {
+  USER_PACKAGE_TERM_SOURCE_UNSPECIFIED = 0;
+  USER_PACKAGE_TERM_SOURCE_NEW = 1;
+  USER_PACKAGE_TERM_SOURCE_RENEW = 2;
+  USER_PACKAGE_TERM_SOURCE_CHANGE = 3;
+  USER_PACKAGE_TERM_SOURCE_ADMIN = 4;
+}
+
+message UserPackageTerm {
+  uint64 id = 1;
+  uint64 user_package_id = 2;
+  uint64 order_id = 3;
+  UserPackageTermSource source = 4;
+  google.protobuf.Timestamp starts_at = 5;
+  google.protobuf.Timestamp ends_at = 6;
+  string amount = 7;
+  google.protobuf.Timestamp closed_at = 8;
+}
+
+message PackagePurchaseResult {
+  Order order = 1;
+  UserPackage package = 2;
+  UserPackageTerm term = 3;
+  uint64 entitlement_id = 4;
+}
+
+message AdminAssignPackageRequest {
+  uint64 user_id = 1;
+  uint64 plan_id = 2;
+  PackageBillingPeriod period = 3;
+  string name = 4;
+}
+
+message AdminExtendPackageRequest {
+  uint64 id = 1;
+  uint64 revision = 2;
+  uint32 days = 3;
+}
+
+message AdminPackagePurchaseResult {
+  Order order = 1;
+  AdminUserPackage package = 2;
+  UserPackageTerm term = 3;
+}

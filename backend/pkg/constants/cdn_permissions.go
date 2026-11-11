@@ -63,7 +63,12 @@ func MasterPermissionClasses() map[string]PermissionClass {
 		PermissionFinanceRead:    {"cdn:finance:view"},
 		PermissionFinanceWrite:   {"cdn:finance:manage", "cdn:finance:adjust"},
 		PermissionFinanceApprove: {"cdn:finance:approve"},
-		PermissionCustomer:       {"cdn:portal:view", "cdn:my-log:view", "cdn:account:view", "cdn:account:security", "cdn:my-announcement:view", "cdn:my-message:view", "cdn:my-message:read", "cdn:my-subscription:view", "cdn:my-subscription:manage", "cdn:my-package-catalog:view", "cdn:my-user-package:view", "cdn:my-finance:view", "cdn:my-finance:manage"},
+		PermissionCustomer: {
+			"cdn:portal:view", "cdn:my-log:view", "cdn:account:view", "cdn:account:security",
+			"cdn:my-announcement:view", "cdn:my-message:view", "cdn:my-message:read",
+			"cdn:my-subscription:view", "cdn:my-subscription:manage", "cdn:my-package-catalog:view",
+			"cdn:my-user-package:view", "cdn:my-user-package:purchase", "cdn:my-finance:view", "cdn:my-finance:manage",
+		},
 	}
 	result := make(map[string]PermissionClass)
 	for class, codes := range groups {

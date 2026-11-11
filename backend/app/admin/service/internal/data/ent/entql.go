@@ -116,6 +116,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/usermfafactor"
 	"cdn-go/app/admin/service/internal/data/ent/userorgunit"
 	"cdn-go/app/admin/service/internal/data/ent/userpackage"
+	"cdn-go/app/admin/service/internal/data/ent/userpackageterm"
 	"cdn-go/app/admin/service/internal/data/ent/userposition"
 	"cdn-go/app/admin/service/internal/data/ent/userrole"
 	"cdn-go/app/admin/service/internal/data/ent/usertrafficpack"
@@ -129,7 +130,7 @@ import (
 
 // schemaGraph holds a representation of ent/schema at runtime.
 var schemaGraph = func() *sqlgraph.Schema {
-	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 116)}
+	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 117)}
 	graph.Nodes[0] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   accesskey.Table,
@@ -3034,6 +3035,28 @@ var schemaGraph = func() *sqlgraph.Schema {
 	}
 	graph.Nodes[112] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
+			Table:   userpackageterm.Table,
+			Columns: userpackageterm.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: userpackageterm.FieldID,
+			},
+		},
+		Type: "UserPackageTerm",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			userpackageterm.FieldCreatedAt:     {Type: field.TypeTime, Column: userpackageterm.FieldCreatedAt},
+			userpackageterm.FieldUpdatedAt:     {Type: field.TypeTime, Column: userpackageterm.FieldUpdatedAt},
+			userpackageterm.FieldUserPackageID: {Type: field.TypeUint64, Column: userpackageterm.FieldUserPackageID},
+			userpackageterm.FieldOrderID:       {Type: field.TypeUint64, Column: userpackageterm.FieldOrderID},
+			userpackageterm.FieldSource:        {Type: field.TypeEnum, Column: userpackageterm.FieldSource},
+			userpackageterm.FieldStartsAt:      {Type: field.TypeTime, Column: userpackageterm.FieldStartsAt},
+			userpackageterm.FieldEndsAt:        {Type: field.TypeTime, Column: userpackageterm.FieldEndsAt},
+			userpackageterm.FieldAmount:        {Type: field.TypeOther, Column: userpackageterm.FieldAmount},
+			userpackageterm.FieldClosedAt:      {Type: field.TypeTime, Column: userpackageterm.FieldClosedAt},
+		},
+	}
+	graph.Nodes[113] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userposition.Table,
 			Columns: userposition.Columns,
 			ID: &sqlgraph.FieldSpec{
@@ -3061,7 +3084,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userposition.FieldStatus:     {Type: field.TypeEnum, Column: userposition.FieldStatus},
 		},
 	}
-	graph.Nodes[113] = &sqlgraph.Node{
+	graph.Nodes[114] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userrole.Table,
 			Columns: userrole.Columns,
@@ -3089,7 +3112,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userrole.FieldStatus:     {Type: field.TypeEnum, Column: userrole.FieldStatus},
 		},
 	}
-	graph.Nodes[114] = &sqlgraph.Node{
+	graph.Nodes[115] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usertrafficpack.Table,
 			Columns: usertrafficpack.Columns,
@@ -3113,7 +3136,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usertrafficpack.FieldExpiresAt:      {Type: field.TypeTime, Column: usertrafficpack.FieldExpiresAt},
 		},
 	}
-	graph.Nodes[115] = &sqlgraph.Node{
+	graph.Nodes[116] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userupgradepack.Table,
 			Columns: userupgradepack.Columns,
@@ -3627,6 +3650,30 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"UserPackage",
 		"DNSAccount",
+	)
+	graph.MustAddE(
+		"user_package",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   userpackageterm.UserPackageTable,
+			Columns: []string{userpackageterm.UserPackageColumn},
+			Bidi:    false,
+		},
+		"UserPackageTerm",
+		"UserPackage",
+	)
+	graph.MustAddE(
+		"order",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   userpackageterm.OrderTable,
+			Columns: []string{userpackageterm.OrderColumn},
+			Bidi:    false,
+		},
+		"UserPackageTerm",
+		"Order",
 	)
 	graph.MustAddE(
 		"user_package",
@@ -15970,6 +16017,119 @@ func (f *UserPackageFilter) WhereHasDNSAccountWith(preds ...predicate.DNSAccount
 }
 
 // addPredicate implements the predicateAdder interface.
+func (_q *UserPackageTermQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the UserPackageTermQuery builder.
+func (_q *UserPackageTermQuery) Filter() *UserPackageTermFilter {
+	return &UserPackageTermFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *UserPackageTermMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the UserPackageTermMutation builder.
+func (m *UserPackageTermMutation) Filter() *UserPackageTermFilter {
+	return &UserPackageTermFilter{config: m.config, predicateAdder: m}
+}
+
+// UserPackageTermFilter provides a generic filtering capability at runtime for UserPackageTermQuery.
+type UserPackageTermFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *UserPackageTermFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[112].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *UserPackageTermFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(userpackageterm.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *UserPackageTermFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(userpackageterm.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *UserPackageTermFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(userpackageterm.FieldUpdatedAt))
+}
+
+// WhereUserPackageID applies the entql uint64 predicate on the user_package_id field.
+func (f *UserPackageTermFilter) WhereUserPackageID(p entql.Uint64P) {
+	f.Where(p.Field(userpackageterm.FieldUserPackageID))
+}
+
+// WhereOrderID applies the entql uint64 predicate on the order_id field.
+func (f *UserPackageTermFilter) WhereOrderID(p entql.Uint64P) {
+	f.Where(p.Field(userpackageterm.FieldOrderID))
+}
+
+// WhereSource applies the entql string predicate on the source field.
+func (f *UserPackageTermFilter) WhereSource(p entql.StringP) {
+	f.Where(p.Field(userpackageterm.FieldSource))
+}
+
+// WhereStartsAt applies the entql time.Time predicate on the starts_at field.
+func (f *UserPackageTermFilter) WhereStartsAt(p entql.TimeP) {
+	f.Where(p.Field(userpackageterm.FieldStartsAt))
+}
+
+// WhereEndsAt applies the entql time.Time predicate on the ends_at field.
+func (f *UserPackageTermFilter) WhereEndsAt(p entql.TimeP) {
+	f.Where(p.Field(userpackageterm.FieldEndsAt))
+}
+
+// WhereAmount applies the entql other predicate on the amount field.
+func (f *UserPackageTermFilter) WhereAmount(p entql.OtherP) {
+	f.Where(p.Field(userpackageterm.FieldAmount))
+}
+
+// WhereClosedAt applies the entql time.Time predicate on the closed_at field.
+func (f *UserPackageTermFilter) WhereClosedAt(p entql.TimeP) {
+	f.Where(p.Field(userpackageterm.FieldClosedAt))
+}
+
+// WhereHasUserPackage applies a predicate to check if query has an edge user_package.
+func (f *UserPackageTermFilter) WhereHasUserPackage() {
+	f.Where(entql.HasEdge("user_package"))
+}
+
+// WhereHasUserPackageWith applies a predicate to check if query has an edge user_package with a given conditions (other predicates).
+func (f *UserPackageTermFilter) WhereHasUserPackageWith(preds ...predicate.UserPackage) {
+	f.Where(entql.HasEdgeWith("user_package", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasOrder applies a predicate to check if query has an edge order.
+func (f *UserPackageTermFilter) WhereHasOrder() {
+	f.Where(entql.HasEdge("order"))
+}
+
+// WhereHasOrderWith applies a predicate to check if query has an edge order with a given conditions (other predicates).
+func (f *UserPackageTermFilter) WhereHasOrderWith(preds ...predicate.Order) {
+	f.Where(entql.HasEdgeWith("order", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// addPredicate implements the predicateAdder interface.
 func (_q *UserPositionQuery) addPredicate(pred func(s *sql.Selector)) {
 	_q.predicates = append(_q.predicates, pred)
 }
@@ -15998,7 +16158,7 @@ type UserPositionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserPositionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[112].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[113].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -16118,7 +16278,7 @@ type UserRoleFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserRoleFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[113].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[114].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -16233,7 +16393,7 @@ type UserTrafficPackFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserTrafficPackFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[114].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[115].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -16356,7 +16516,7 @@ type UserUpgradePackFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserUpgradePackFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[115].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[116].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})

@@ -357,6 +357,8 @@ func registerAdminRoutes(srv *http.Server, services RestServices) {
 	cdnUserV1.RegisterPackageCatalogServiceHTTPServer(srv, services.accounts.PackageCatalog)
 	cdnAdminV1.RegisterUserPackageServiceHTTPServer(srv, services.accounts.UserPackages)
 	cdnUserV1.RegisterMyUserPackageServiceHTTPServer(srv, services.accounts.MyUserPackages)
+	cdnAdminV1.RegisterPackagePurchaseServiceHTTPServer(srv, services.accounts.PackagePurchases)
+	cdnUserV1.RegisterMyPackagePurchaseServiceHTTPServer(srv, services.accounts.MyPackagePurchases)
 	cdnAdminV1.RegisterFinanceServiceHTTPServer(srv, services.accounts.Finance)
 	cdnUserV1.RegisterMyFinanceServiceHTTPServer(srv, services.accounts.MyFinance)
 	cdnAdminV1.RegisterL2ConfigServiceHTTPServer(srv, services.accounts.L2Configs)
@@ -389,43 +391,45 @@ type AccountServices struct {
 	MonitorSettings  *service.MonitorSettingsService
 	MonitorBandwidth *service.MonitorBandwidthService
 
-	DNSAccounts       *service.DNSAccountService
-	RootDomains       *service.RootDomainService
-	DNSRecords        *service.DNSRecordService
-	DNSReconcile      *service.DNSReconcileService
-	LineGroups        *service.LineGroupService
-	PackageGroups     *service.PackageGroupService
-	PackagePlans      *service.PackagePlanService
-	UpgradePacks      *service.UpgradePackService
-	TrafficPacks      *service.TrafficPackService
-	MarketingRules    *service.MarketingRuleService
-	Coupons           *service.CouponService
-	PackageCatalog    *service.PackageCatalogService
-	UserPackages      *service.UserPackageService
-	MyUserPackages    *service.MyUserPackageService
-	Finance           *service.FinanceService
-	MyFinance         *service.MyFinanceService
-	L2Configs         *service.L2ConfigService
-	L2Conditions      *service.L2ConditionService
-	AdminPortal       *service.CdnAdminPortalService
-	UserPortal        *service.UserPortalService
-	License           *service.MasterLicenseService
-	UserLicense       *service.UserLicenseModeService
-	System            SystemServices
-	Initial           *service.InitialPasswordService
-	Authentication    *service.UserAuthService
-	Account           *service.UserAccountService
-	Registration      *service.UserRegistrationService
-	Customers         *service.CustomerService
-	Groups            *service.UserGroupService
-	Areas             *service.AreaService
-	NodeMonitor       *service.NodeMonitorService
-	Nodes             *service.NodeService
-	ScopedSettings    *service.ScopedSettingService
-	ConfigPublication *service.ConfigPublishService
-	NodeUpgrades      *service.NodeUpgradeService
-	InstallTokens     *service.InstallTokenService
-	Settings          *service.CDNSettingService
+	DNSAccounts        *service.DNSAccountService
+	RootDomains        *service.RootDomainService
+	DNSRecords         *service.DNSRecordService
+	DNSReconcile       *service.DNSReconcileService
+	LineGroups         *service.LineGroupService
+	PackageGroups      *service.PackageGroupService
+	PackagePlans       *service.PackagePlanService
+	UpgradePacks       *service.UpgradePackService
+	TrafficPacks       *service.TrafficPackService
+	MarketingRules     *service.MarketingRuleService
+	Coupons            *service.CouponService
+	PackageCatalog     *service.PackageCatalogService
+	UserPackages       *service.UserPackageService
+	MyUserPackages     *service.MyUserPackageService
+	PackagePurchases   *service.PackagePurchaseService
+	MyPackagePurchases *service.MyPackagePurchaseService
+	Finance            *service.FinanceService
+	MyFinance          *service.MyFinanceService
+	L2Configs          *service.L2ConfigService
+	L2Conditions       *service.L2ConditionService
+	AdminPortal        *service.CdnAdminPortalService
+	UserPortal         *service.UserPortalService
+	License            *service.MasterLicenseService
+	UserLicense        *service.UserLicenseModeService
+	System             SystemServices
+	Initial            *service.InitialPasswordService
+	Authentication     *service.UserAuthService
+	Account            *service.UserAccountService
+	Registration       *service.UserRegistrationService
+	Customers          *service.CustomerService
+	Groups             *service.UserGroupService
+	Areas              *service.AreaService
+	NodeMonitor        *service.NodeMonitorService
+	Nodes              *service.NodeService
+	ScopedSettings     *service.ScopedSettingService
+	ConfigPublication  *service.ConfigPublishService
+	NodeUpgrades       *service.NodeUpgradeService
+	InstallTokens      *service.InstallTokenService
+	Settings           *service.CDNSettingService
 }
 type SystemServices struct {
 	Tasks             *service.CdnSystemTaskService

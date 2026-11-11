@@ -10852,6 +10852,24 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ListAdminUserPackagesResponse'
+    /api/admin/v1/user-packages/assign:
+        post:
+            tags:
+                - PackagePurchaseService
+            operationId: PackagePurchaseService_Assign
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/AdminAssignPackageRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AdminPackagePurchaseResult'
     /api/admin/v1/user-packages/{id}:
         get:
             tags:
@@ -10918,6 +10936,30 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/AdminUserPackage'
+    /api/admin/v1/user-packages/{id}/extend:
+        post:
+            tags:
+                - PackagePurchaseService
+            operationId: PackagePurchaseService_Extend
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/AdminExtendPackageRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AdminPackagePurchaseResult'
     /api/admin/v1/user-packages/{id}/sync:
         post:
             tags:
@@ -12383,6 +12425,42 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/PackageOffer'
+    /api/user/v1/package-purchases/checkout:
+        post:
+            tags:
+                - MyPackagePurchaseService
+            operationId: MyPackagePurchaseService_Checkout
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ConfirmPackagePurchaseRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PackagePurchaseResult'
+    /api/user/v1/package-purchases/quote:
+        post:
+            tags:
+                - MyPackagePurchaseService
+            operationId: MyPackagePurchaseService_Quote
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/PackagePurchaseSelection'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PackagePurchaseQuote'
     /api/user/v1/payment-wallets:
         get:
             tags:
@@ -12810,6 +12888,23 @@ components:
                     type: string
                 reason:
                     type: string
+        AdminAssignPackageRequest:
+            type: object
+            properties:
+                userId:
+                    type: string
+                planId:
+                    type: string
+                period:
+                    enum:
+                        - PACKAGE_BILLING_PERIOD_UNSPECIFIED
+                        - PACKAGE_BILLING_PERIOD_MONTH
+                        - PACKAGE_BILLING_PERIOD_QUARTER
+                        - PACKAGE_BILLING_PERIOD_YEAR
+                    type: string
+                    format: enum
+                name:
+                    type: string
         AdminBalanceTxn:
             type: object
             properties:
@@ -12821,6 +12916,16 @@ components:
                     type: string
                 remark:
                     type: string
+        AdminExtendPackageRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: string
+                days:
+                    type: integer
+                    format: uint32
         AdminOrder:
             type: object
             properties:
@@ -12836,6 +12941,15 @@ components:
                     type: string
                 snapshotJson:
                     type: string
+        AdminPackagePurchaseResult:
+            type: object
+            properties:
+                order:
+                    $ref: '#/components/schemas/Order'
+                package:
+                    $ref: '#/components/schemas/AdminUserPackage'
+                term:
+                    $ref: '#/components/schemas/UserPackageTerm'
         AdminPortalOverview:
             type: object
             properties:
@@ -13572,6 +13686,15 @@ components:
                 success:
                     type: boolean
                 credentialId:
+                    type: string
+        ConfirmPackagePurchaseRequest:
+            type: object
+            properties:
+                selection:
+                    $ref: '#/components/schemas/PackagePurchaseSelection'
+                confirmation:
+                    type: string
+                name:
                     type: string
         Coupon:
             type: object
@@ -18347,6 +18470,64 @@ components:
                 createdAt:
                     type: string
                     format: date-time
+        PackagePurchaseQuote:
+            type: object
+            properties:
+                originalAmount:
+                    type: string
+                afterMarketingAmount:
+                    type: string
+                marketingDiscountAmount:
+                    type: string
+                couponDiscountAmount:
+                    type: string
+                discountAmount:
+                    type: string
+                payableAmount:
+                    type: string
+                confirmation:
+                    type: string
+                currency:
+                    type: string
+        PackagePurchaseResult:
+            type: object
+            properties:
+                order:
+                    $ref: '#/components/schemas/Order'
+                package:
+                    $ref: '#/components/schemas/UserPackage'
+                term:
+                    $ref: '#/components/schemas/UserPackageTerm'
+                entitlementId:
+                    type: string
+        PackagePurchaseSelection:
+            type: object
+            properties:
+                category:
+                    enum:
+                        - MARKETING_CATEGORY_UNSPECIFIED
+                        - MARKETING_CATEGORY_NEW
+                        - MARKETING_CATEGORY_RENEW
+                        - MARKETING_CATEGORY_UPGRADE_PACK
+                        - MARKETING_CATEGORY_TRAFFIC_PACK
+                    type: string
+                    format: enum
+                planId:
+                    type: string
+                userPackageId:
+                    type: string
+                packId:
+                    type: string
+                period:
+                    enum:
+                        - PACKAGE_BILLING_PERIOD_UNSPECIFIED
+                        - PACKAGE_BILLING_PERIOD_MONTH
+                        - PACKAGE_BILLING_PERIOD_QUARTER
+                        - PACKAGE_BILLING_PERIOD_YEAR
+                    type: string
+                    format: enum
+                couponCode:
+                    type: string
         PaymentDestination:
             type: object
             properties:
@@ -20919,6 +21100,35 @@ components:
                     type: string
                 priceYear:
                     type: string
+        UserPackageTerm:
+            type: object
+            properties:
+                id:
+                    type: string
+                userPackageId:
+                    type: string
+                orderId:
+                    type: string
+                source:
+                    enum:
+                        - USER_PACKAGE_TERM_SOURCE_UNSPECIFIED
+                        - USER_PACKAGE_TERM_SOURCE_NEW
+                        - USER_PACKAGE_TERM_SOURCE_RENEW
+                        - USER_PACKAGE_TERM_SOURCE_CHANGE
+                        - USER_PACKAGE_TERM_SOURCE_ADMIN
+                    type: string
+                    format: enum
+                startsAt:
+                    type: string
+                    format: date-time
+                endsAt:
+                    type: string
+                    format: date-time
+                amount:
+                    type: string
+                closedAt:
+                    type: string
+                    format: date-time
         UserPortalNavigation:
             type: object
             properties:
@@ -21161,6 +21371,7 @@ tags:
     - name: MonitorSwitchLogService
     - name: MonitorTargetService
     - name: MyFinanceService
+    - name: MyPackagePurchaseService
     - name: MyUserPackageService
     - name: NodeMonitorService
     - name: NodeService
@@ -21188,6 +21399,7 @@ tags:
     - name: PackageCatalogService
     - name: PackageGroupService
     - name: PackagePlanService
+    - name: PackagePurchaseService
     - name: PermissionAuditLogService
       description: 权限变更审计日志服务
     - name: PermissionGroupService

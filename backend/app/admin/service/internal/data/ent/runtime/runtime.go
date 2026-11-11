@@ -117,6 +117,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/usermfafactor"
 	"cdn-go/app/admin/service/internal/data/ent/userorgunit"
 	"cdn-go/app/admin/service/internal/data/ent/userpackage"
+	"cdn-go/app/admin/service/internal/data/ent/userpackageterm"
 	"cdn-go/app/admin/service/internal/data/ent/userposition"
 	"cdn-go/app/admin/service/internal/data/ent/userrole"
 	"cdn-go/app/admin/service/internal/data/ent/usertrafficpack"
@@ -5067,6 +5068,35 @@ func init() {
 	userpackageDescID := userpackageMixinFields0[0].Descriptor()
 	// userpackage.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	userpackage.IDValidator = userpackageDescID.Validators[0].(func(uint64) error)
+	userpackagetermMixin := schema.UserPackageTerm{}.Mixin()
+	userpackagetermMixinFields0 := userpackagetermMixin[0].Fields()
+	_ = userpackagetermMixinFields0
+	userpackagetermMixinFields1 := userpackagetermMixin[1].Fields()
+	_ = userpackagetermMixinFields1
+	userpackagetermFields := schema.UserPackageTerm{}.Fields()
+	_ = userpackagetermFields
+	// userpackagetermDescCreatedAt is the schema descriptor for created_at field.
+	userpackagetermDescCreatedAt := userpackagetermMixinFields1[0].Descriptor()
+	// userpackageterm.DefaultCreatedAt holds the default value on creation for the created_at field.
+	userpackageterm.DefaultCreatedAt = userpackagetermDescCreatedAt.Default.(func() time.Time)
+	// userpackagetermDescUpdatedAt is the schema descriptor for updated_at field.
+	userpackagetermDescUpdatedAt := userpackagetermMixinFields1[1].Descriptor()
+	// userpackageterm.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	userpackageterm.DefaultUpdatedAt = userpackagetermDescUpdatedAt.Default.(func() time.Time)
+	// userpackageterm.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	userpackageterm.UpdateDefaultUpdatedAt = userpackagetermDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// userpackagetermDescUserPackageID is the schema descriptor for user_package_id field.
+	userpackagetermDescUserPackageID := userpackagetermFields[0].Descriptor()
+	// userpackageterm.UserPackageIDValidator is a validator for the "user_package_id" field. It is called by the builders before save.
+	userpackageterm.UserPackageIDValidator = userpackagetermDescUserPackageID.Validators[0].(func(uint64) error)
+	// userpackagetermDescOrderID is the schema descriptor for order_id field.
+	userpackagetermDescOrderID := userpackagetermFields[1].Descriptor()
+	// userpackageterm.OrderIDValidator is a validator for the "order_id" field. It is called by the builders before save.
+	userpackageterm.OrderIDValidator = userpackagetermDescOrderID.Validators[0].(func(uint64) error)
+	// userpackagetermDescID is the schema descriptor for id field.
+	userpackagetermDescID := userpackagetermMixinFields0[0].Descriptor()
+	// userpackageterm.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	userpackageterm.IDValidator = userpackagetermDescID.Validators[0].(func(uint64) error)
 	userpositionMixin := schema.UserPosition{}.Mixin()
 	userposition.Policy = privacy.NewPolicies(userpositionMixin[3], schema.UserPosition{})
 	userposition.Hooks[0] = func(next ent.Mutator) ent.Mutator {

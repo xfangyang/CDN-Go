@@ -18,6 +18,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/userpackage"
 
 	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 type UserPackageRepo struct {
@@ -30,8 +31,8 @@ func NewUserPackageRepo(dns *DNSRepo, lines *LineGroupRepo) *UserPackageRepo {
 	return &UserPackageRepo{dns: dns, lines: lines, zone: time.Local}
 }
 
-// UserPackageOpening is an internal, transaction-only fulfillment input. The
-// caller (M5-06) provides the confirmed term and validates payment or admin authority.
+// UserPackageOpening is an internal, transaction-only fulfillment input.
+// Duration is used by OpenTx. Calendar purchases provide exact term boundaries.
 type UserPackageOpening struct {
 	UserID        uint32
 	PlanID        uint64
@@ -72,10 +73,23 @@ func nextUserPackageRevision(p *ent.UserPackage) error {
 // OpenTx atomically persists the sold snapshot and its durable DNS intent (R-PKG-02/03).
 // The caller holds the inventory/license fence shared by catalog, DNS and config writes.
 func (r *UserPackageRepo) OpenTx(ctx context.Context, tx *ent.Tx, input UserPackageOpening) (*ent.UserPackage, error) {
-	if input.UserID == 0 || !biz.ValidNodeID(input.PlanID) || input.Duration < time.Second {
+	if input.Duration < time.Second {
 		return nil, biz.UserPackageError("INVALID_REQUEST")
 	}
-	c := tx.Client()
+	plan, err := r.eligiblePackagePlan(ctx, tx.Client(), input)
+	if err != nil {
+		return nil, err
+	}
+	now := r.dns.Nodes.Now().UTC()
+	return r.openTermTx(ctx, tx, input, plan, now, now.Add(input.Duration))
+}
+
+// eligiblePackagePlan validates the customer and the plan's current bindings
+// before a new instance is opened.
+func (r *UserPackageRepo) eligiblePackagePlan(ctx context.Context, c *ent.Client, input UserPackageOpening) (*ent.PackagePlan, error) {
+	if input.UserID == 0 || !biz.ValidNodeID(input.PlanID) {
+		return nil, biz.UserPackageError("INVALID_REQUEST")
+	}
 	customer, err := c.CustomerProfile.Query().Where(customerprofile.UserIDEQ(uint64(input.UserID))).Exist(ctx)
 	if err != nil {
 		return nil, err
@@ -103,6 +117,21 @@ func (r *UserPackageRepo) OpenTx(ctx context.Context, tx *ent.Tx, input UserPack
 	if err = catalog.validatePlanBindings(ctx, c, packagePlanDTO(plan)); err != nil {
 		return nil, err
 	}
+	return plan, nil
+}
+
+func validUserPackageTerm(start, end time.Time) bool {
+	return !end.Before(start.Add(time.Second)) &&
+		timestamppb.New(start).IsValid() && timestamppb.New(end.Add(biz.PackageCNAMEGrace)).IsValid()
+}
+
+// openTermTx uses a plan validated within this transaction and the exact UTC
+// boundaries used by the order and the billing term.
+func (r *UserPackageRepo) openTermTx(ctx context.Context, tx *ent.Tx, input UserPackageOpening, plan *ent.PackagePlan, start, end time.Time) (*ent.UserPackage, error) {
+	if !validUserPackageTerm(start, end) {
+		return nil, biz.UserPackageError("INVALID_REQUEST")
+	}
+	c := tx.Client()
 	root, err := c.RootDomain.Get(ctx, plan.RootDomainID)
 	if err != nil {
 		return nil, err
@@ -132,18 +161,17 @@ func (r *UserPackageRepo) OpenTx(ctx context.Context, tx *ent.Tx, input UserPack
 	if len(cname) > 253 || len(lineFQDN) > 253 {
 		return nil, biz.PackageCatalogError("INVALID_ROOT")
 	}
-	now := r.dns.Nodes.Now().UTC()
-	expires := now.Add(input.Duration)
+	start, end = start.UTC(), end.UTC()
 	p, err := tx.UserPackage.Create().SetUserID(uint64(input.UserID)).SetPlanID(plan.ID).SetName(name).
 		SetPlanSnapshotJSON(raw).SetLineGroupID(line.ID).SetNillableBackupLineGroupID(plan.BackupLineGroupID).
 		SetRootDomainID(root.ID).SetRootDomain(root.Domain).SetDNSAccountID(root.DNSAccountID).
 		SetCnameLabel(label).SetCnameFqdn(cname).SetLineFqdn(lineFQDN).
-		SetStartedAt(now).SetExpiresAt(expires).SetCnameDeleteAfter(expires.Add(biz.PackageCNAMEGrace)).
-		SetCurrentMonthStart(biz.PackageMonthStart(now, r.zone)).Save(ctx)
+		SetStartedAt(start).SetExpiresAt(end).SetCnameDeleteAfter(end.Add(biz.PackageCNAMEGrace)).
+		SetCurrentMonthStart(biz.PackageMonthStart(start, r.zone)).Save(ctx)
 	if err != nil {
 		return nil, err
 	}
-	if err = r.queueDNS(ctx, tx, p, packageDNSPublish, now); err != nil {
+	if err = r.queueDNS(ctx, tx, p, packageDNSPublish, start); err != nil {
 		return nil, err
 	}
 	return p, nil
@@ -207,19 +235,31 @@ func (r *UserPackageRepo) ExtendTx(ctx context.Context, tx *ent.Tx, id uint64, d
 	if err != nil {
 		return nil, err
 	}
-	if err = writableUserPackage(p, p.Revision); err != nil {
+	now := r.dns.Nodes.Now().UTC()
+	return r.extendTermTx(ctx, tx, p, now, packageRenewalStart(p, now).Add(duration))
+}
+
+func packageRenewalStart(p *ent.UserPackage, now time.Time) time.Time {
+	if p.ExpiresAt.After(now) {
+		return p.ExpiresAt.UTC()
+	}
+	return now.UTC()
+}
+
+// extendTermTx preserves the purchased snapshot and restores the same CNAME
+// through the existing generation fence when the term had expired.
+func (r *UserPackageRepo) extendTermTx(ctx context.Context, tx *ent.Tx, p *ent.UserPackage, now, end time.Time) (*ent.UserPackage, error) {
+	if err := writableUserPackage(p, p.Revision); err != nil {
 		return nil, err
 	}
-	now := r.dns.Nodes.Now().UTC()
-	start := p.ExpiresAt
-	expired := !now.Before(p.ExpiresAt)
-	if expired {
-		start = now
+	if !validUserPackageTerm(packageRenewalStart(p, now), end) {
+		return nil, biz.UserPackageError("INVALID_REQUEST")
 	}
-	expires := start.Add(duration)
+	now, end = now.UTC(), end.UTC()
+	expired := !now.Before(p.ExpiresAt)
 	reasons := biz.PackageReasons(p.DisableReasons, "EXPIRED", false)
-	u := tx.UserPackage.UpdateOne(p).SetExpiresAt(expires).
-		SetCnameDeleteAfter(expires.Add(biz.PackageCNAMEGrace)).SetDisableReasons(reasons).
+	u := tx.UserPackage.UpdateOne(p).SetExpiresAt(end).
+		SetCnameDeleteAfter(end.Add(biz.PackageCNAMEGrace)).SetDisableReasons(reasons).
 		SetStatus(packageStatus(reasons)).AddRevision(1)
 	if expired {
 		u.AddDNSEpoch(1)

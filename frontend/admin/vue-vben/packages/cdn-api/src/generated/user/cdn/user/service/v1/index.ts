@@ -1647,6 +1647,153 @@ export type cdnservicev1_GetPackagePlanRequest = {
   id: string | undefined;
 };
 
+export interface MyPackagePurchaseService {
+  Quote(
+    request: cdnservicev1_PackagePurchaseSelection,
+  ): Promise<cdnservicev1_PackagePurchaseQuote>;
+  Checkout(
+    request: cdnservicev1_ConfirmPackagePurchaseRequest,
+  ): Promise<cdnservicev1_PackagePurchaseResult>;
+}
+
+export function createMyPackagePurchaseServiceClient(
+  transport: ClientTransport,
+): MyPackagePurchaseService {
+  return {
+    Quote(request) {
+      const path = `/api/user/v1/package-purchases/quote`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'MyPackagePurchaseService',
+        method: 'Quote',
+      }) as Promise<cdnservicev1_PackagePurchaseQuote>;
+    },
+    Checkout(request) {
+      const path = `/api/user/v1/package-purchases/checkout`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'MyPackagePurchaseService',
+        method: 'Checkout',
+      }) as Promise<cdnservicev1_PackagePurchaseResult>;
+    },
+  };
+}
+export type cdnservicev1_PackagePurchaseSelection = {
+  category: cdnservicev1_MarketingCategory | undefined;
+  couponCode?: string;
+  packId: string | undefined;
+  period: cdnservicev1_PackageBillingPeriod | undefined;
+  planId: string | undefined;
+  userPackageId: string | undefined;
+};
+
+export type cdnservicev1_MarketingCategory =
+  | 'MARKETING_CATEGORY_NEW'
+  | 'MARKETING_CATEGORY_RENEW'
+  | 'MARKETING_CATEGORY_TRAFFIC_PACK'
+  | 'MARKETING_CATEGORY_UNSPECIFIED'
+  | 'MARKETING_CATEGORY_UPGRADE_PACK';
+export type cdnservicev1_PackageBillingPeriod =
+  | 'PACKAGE_BILLING_PERIOD_MONTH'
+  | 'PACKAGE_BILLING_PERIOD_QUARTER'
+  | 'PACKAGE_BILLING_PERIOD_UNSPECIFIED'
+  | 'PACKAGE_BILLING_PERIOD_YEAR';
+export type cdnservicev1_PackagePurchaseQuote = {
+  afterMarketingAmount: string | undefined;
+  confirmation: string | undefined;
+  couponDiscountAmount: string | undefined;
+  currency: string | undefined;
+  discountAmount: string | undefined;
+  marketingDiscountAmount: string | undefined;
+  originalAmount: string | undefined;
+  payableAmount: string | undefined;
+};
+
+export type cdnservicev1_ConfirmPackagePurchaseRequest = {
+  confirmation: string | undefined;
+  name: string | undefined;
+  selection: cdnservicev1_PackagePurchaseSelection | undefined;
+};
+
+export type cdnservicev1_PackagePurchaseResult = {
+  entitlementId: string | undefined;
+  order: cdnservicev1_Order | undefined;
+  package: cdnservicev1_UserPackage | undefined;
+  term: cdnservicev1_UserPackageTerm | undefined;
+};
+
+export type cdnservicev1_UserPackage = {
+  cnameDeleteAfter: undefined | wellKnownTimestamp;
+  cnameFqdn: string | undefined;
+  currentMonthStart: undefined | wellKnownTimestamp;
+  disableReasons: cdnservicev1_UserPackageDisableReason[] | undefined;
+  dnsStatus: cdnservicev1_UserPackageDNSStatus | undefined;
+  expiresAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  name: string | undefined;
+  planId: string | undefined;
+  snapshot: cdnservicev1_UserPackageSnapshot | undefined;
+  startedAt: undefined | wellKnownTimestamp;
+  status: cdnservicev1_UserPackageStatus | undefined;
+  stopOnExhausted: boolean | undefined;
+  usedBytes: string | undefined;
+};
+
+export type cdnservicev1_UserPackageSnapshot = {
+  bandwidthLimitBps: string | undefined;
+  certLimit: number | undefined;
+  connectionLimit: number | undefined;
+  customCcAllowed: boolean | undefined;
+  domainLimit: number | undefined;
+  http3: boolean | undefined;
+  l2: boolean | undefined;
+  nonstdPortLimit: number | undefined;
+  priceMonth?: string;
+  priceQuarter?: string;
+  priceYear?: string;
+  rootDomainLimit: number | undefined;
+  streamPortLimit: number | undefined;
+  trafficQuotaBytes: string | undefined;
+  waf: boolean | undefined;
+  websocket: boolean | undefined;
+};
+
+export type cdnservicev1_UserPackageStatus =
+  | 'USER_PACKAGE_STATUS_ACTIVE'
+  | 'USER_PACKAGE_STATUS_DELETED'
+  | 'USER_PACKAGE_STATUS_DISABLED'
+  | 'USER_PACKAGE_STATUS_EXPIRED'
+  | 'USER_PACKAGE_STATUS_UNSPECIFIED';
+export type cdnservicev1_UserPackageDisableReason =
+  | 'USER_PACKAGE_DISABLE_REASON_ADMIN'
+  | 'USER_PACKAGE_DISABLE_REASON_ARREARS'
+  | 'USER_PACKAGE_DISABLE_REASON_EXPIRED'
+  | 'USER_PACKAGE_DISABLE_REASON_TRAFFIC_EXHAUSTED'
+  | 'USER_PACKAGE_DISABLE_REASON_UNSPECIFIED';
+export type cdnservicev1_UserPackageDNSStatus =
+  | 'USER_PACKAGE_DNS_STATUS_CLEANUP_PENDING'
+  | 'USER_PACKAGE_DNS_STATUS_PENDING'
+  | 'USER_PACKAGE_DNS_STATUS_READY'
+  | 'USER_PACKAGE_DNS_STATUS_REMOVED'
+  | 'USER_PACKAGE_DNS_STATUS_RETAINED'
+  | 'USER_PACKAGE_DNS_STATUS_UNSPECIFIED';
+export type cdnservicev1_UserPackageTerm = {
+  amount: string | undefined;
+  closedAt: undefined | wellKnownTimestamp;
+  endsAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  orderId: string | undefined;
+  source: cdnservicev1_UserPackageTermSource | undefined;
+  startsAt: undefined | wellKnownTimestamp;
+  userPackageId: string | undefined;
+};
+
+export type cdnservicev1_UserPackageTermSource =
+  | 'USER_PACKAGE_TERM_SOURCE_ADMIN'
+  | 'USER_PACKAGE_TERM_SOURCE_CHANGE'
+  | 'USER_PACKAGE_TERM_SOURCE_NEW'
+  | 'USER_PACKAGE_TERM_SOURCE_RENEW'
+  | 'USER_PACKAGE_TERM_SOURCE_UNSPECIFIED';
 export interface UserPortalService {
   GetOverview(
     request: wellKnownEmpty,
@@ -1938,61 +2085,6 @@ export type cdnservicev1_ListUserPackagesResponse = {
   total: string | undefined;
 };
 
-export type cdnservicev1_UserPackage = {
-  cnameDeleteAfter: undefined | wellKnownTimestamp;
-  cnameFqdn: string | undefined;
-  currentMonthStart: undefined | wellKnownTimestamp;
-  disableReasons: cdnservicev1_UserPackageDisableReason[] | undefined;
-  dnsStatus: cdnservicev1_UserPackageDNSStatus | undefined;
-  expiresAt: undefined | wellKnownTimestamp;
-  id: string | undefined;
-  name: string | undefined;
-  planId: string | undefined;
-  snapshot: cdnservicev1_UserPackageSnapshot | undefined;
-  startedAt: undefined | wellKnownTimestamp;
-  status: cdnservicev1_UserPackageStatus | undefined;
-  stopOnExhausted: boolean | undefined;
-  usedBytes: string | undefined;
-};
-
-export type cdnservicev1_UserPackageSnapshot = {
-  bandwidthLimitBps: string | undefined;
-  certLimit: number | undefined;
-  connectionLimit: number | undefined;
-  customCcAllowed: boolean | undefined;
-  domainLimit: number | undefined;
-  http3: boolean | undefined;
-  l2: boolean | undefined;
-  nonstdPortLimit: number | undefined;
-  priceMonth?: string;
-  priceQuarter?: string;
-  priceYear?: string;
-  rootDomainLimit: number | undefined;
-  streamPortLimit: number | undefined;
-  trafficQuotaBytes: string | undefined;
-  waf: boolean | undefined;
-  websocket: boolean | undefined;
-};
-
-export type cdnservicev1_UserPackageStatus =
-  | 'USER_PACKAGE_STATUS_ACTIVE'
-  | 'USER_PACKAGE_STATUS_DELETED'
-  | 'USER_PACKAGE_STATUS_DISABLED'
-  | 'USER_PACKAGE_STATUS_EXPIRED'
-  | 'USER_PACKAGE_STATUS_UNSPECIFIED';
-export type cdnservicev1_UserPackageDisableReason =
-  | 'USER_PACKAGE_DISABLE_REASON_ADMIN'
-  | 'USER_PACKAGE_DISABLE_REASON_ARREARS'
-  | 'USER_PACKAGE_DISABLE_REASON_EXPIRED'
-  | 'USER_PACKAGE_DISABLE_REASON_TRAFFIC_EXHAUSTED'
-  | 'USER_PACKAGE_DISABLE_REASON_UNSPECIFIED';
-export type cdnservicev1_UserPackageDNSStatus =
-  | 'USER_PACKAGE_DNS_STATUS_CLEANUP_PENDING'
-  | 'USER_PACKAGE_DNS_STATUS_PENDING'
-  | 'USER_PACKAGE_DNS_STATUS_READY'
-  | 'USER_PACKAGE_DNS_STATUS_REMOVED'
-  | 'USER_PACKAGE_DNS_STATUS_RETAINED'
-  | 'USER_PACKAGE_DNS_STATUS_UNSPECIFIED';
 export type cdnservicev1_GetUserPackageRequest = {
   id: string | undefined;
 };
@@ -2003,6 +2095,7 @@ export class ApiClient {
   private _customerMessageService?: CustomerMessageService;
   private _licenseModeService?: LicenseModeService;
   private _myFinanceService?: MyFinanceService;
+  private _myPackagePurchaseService?: MyPackagePurchaseService;
   private _myUserPackageService?: MyUserPackageService;
   private _notificationSubscriptionService?: NotificationSubscriptionService;
   private _packageCatalogService?: PackageCatalogService;
@@ -2034,6 +2127,10 @@ export class ApiClient {
 
   get myFinanceService(): MyFinanceService {
     return this._myFinanceService ??= createMyFinanceServiceClient(this._transport);
+  }
+
+  get myPackagePurchaseService(): MyPackagePurchaseService {
+    return this._myPackagePurchaseService ??= createMyPackagePurchaseServiceClient(this._transport);
   }
 
   get myUserPackageService(): MyUserPackageService {

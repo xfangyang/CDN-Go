@@ -5928,6 +5928,147 @@ export type cdnservicev1_ChangePackagePlanAssignmentRequest = {
   userId: string | undefined;
 };
 
+export interface PackagePurchaseService {
+  Assign(
+    request: cdnservicev1_AdminAssignPackageRequest,
+  ): Promise<cdnservicev1_AdminPackagePurchaseResult>;
+  Extend(
+    request: cdnservicev1_AdminExtendPackageRequest,
+  ): Promise<cdnservicev1_AdminPackagePurchaseResult>;
+}
+
+export function createPackagePurchaseServiceClient(
+  transport: ClientTransport,
+): PackagePurchaseService {
+  return {
+    Assign(request) {
+      const path = `/api/admin/v1/user-packages/assign`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'PackagePurchaseService',
+        method: 'Assign',
+      }) as Promise<cdnservicev1_AdminPackagePurchaseResult>;
+    },
+    Extend(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/user-packages/${request.id}/extend`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'PackagePurchaseService',
+        method: 'Extend',
+      }) as Promise<cdnservicev1_AdminPackagePurchaseResult>;
+    },
+  };
+}
+export type cdnservicev1_AdminAssignPackageRequest = {
+  name: string | undefined;
+  period: cdnservicev1_PackageBillingPeriod | undefined;
+  planId: string | undefined;
+  userId: string | undefined;
+};
+
+export type cdnservicev1_AdminPackagePurchaseResult = {
+  order: cdnservicev1_Order | undefined;
+  package: cdnservicev1_AdminUserPackage | undefined;
+  term: cdnservicev1_UserPackageTerm | undefined;
+};
+
+export type cdnservicev1_AdminUserPackage = {
+  adminStopNote: string | undefined;
+  backupLineGroupId?: string;
+  dnsAccountId: string | undefined;
+  lastDnsError: string | undefined;
+  lineFqdn: string | undefined;
+  lineGroupId: string | undefined;
+  package: cdnservicev1_UserPackage | undefined;
+  revision: string | undefined;
+  rootDomain: string | undefined;
+  rootDomainId: string | undefined;
+  userId: string | undefined;
+};
+
+export type cdnservicev1_UserPackage = {
+  cnameDeleteAfter: undefined | wellKnownTimestamp;
+  cnameFqdn: string | undefined;
+  currentMonthStart: undefined | wellKnownTimestamp;
+  disableReasons: cdnservicev1_UserPackageDisableReason[] | undefined;
+  dnsStatus: cdnservicev1_UserPackageDNSStatus | undefined;
+  expiresAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  name: string | undefined;
+  planId: string | undefined;
+  snapshot: cdnservicev1_UserPackageSnapshot | undefined;
+  startedAt: undefined | wellKnownTimestamp;
+  status: cdnservicev1_UserPackageStatus | undefined;
+  stopOnExhausted: boolean | undefined;
+  usedBytes: string | undefined;
+};
+
+export type cdnservicev1_UserPackageSnapshot = {
+  bandwidthLimitBps: string | undefined;
+  certLimit: number | undefined;
+  connectionLimit: number | undefined;
+  customCcAllowed: boolean | undefined;
+  domainLimit: number | undefined;
+  http3: boolean | undefined;
+  l2: boolean | undefined;
+  nonstdPortLimit: number | undefined;
+  priceMonth?: string;
+  priceQuarter?: string;
+  priceYear?: string;
+  rootDomainLimit: number | undefined;
+  streamPortLimit: number | undefined;
+  trafficQuotaBytes: string | undefined;
+  waf: boolean | undefined;
+  websocket: boolean | undefined;
+};
+
+export type cdnservicev1_UserPackageStatus =
+  | 'USER_PACKAGE_STATUS_ACTIVE'
+  | 'USER_PACKAGE_STATUS_DELETED'
+  | 'USER_PACKAGE_STATUS_DISABLED'
+  | 'USER_PACKAGE_STATUS_EXPIRED'
+  | 'USER_PACKAGE_STATUS_UNSPECIFIED';
+export type cdnservicev1_UserPackageDisableReason =
+  | 'USER_PACKAGE_DISABLE_REASON_ADMIN'
+  | 'USER_PACKAGE_DISABLE_REASON_ARREARS'
+  | 'USER_PACKAGE_DISABLE_REASON_EXPIRED'
+  | 'USER_PACKAGE_DISABLE_REASON_TRAFFIC_EXHAUSTED'
+  | 'USER_PACKAGE_DISABLE_REASON_UNSPECIFIED';
+export type cdnservicev1_UserPackageDNSStatus =
+  | 'USER_PACKAGE_DNS_STATUS_CLEANUP_PENDING'
+  | 'USER_PACKAGE_DNS_STATUS_PENDING'
+  | 'USER_PACKAGE_DNS_STATUS_READY'
+  | 'USER_PACKAGE_DNS_STATUS_REMOVED'
+  | 'USER_PACKAGE_DNS_STATUS_RETAINED'
+  | 'USER_PACKAGE_DNS_STATUS_UNSPECIFIED';
+export type cdnservicev1_UserPackageTerm = {
+  amount: string | undefined;
+  closedAt: undefined | wellKnownTimestamp;
+  endsAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  orderId: string | undefined;
+  source: cdnservicev1_UserPackageTermSource | undefined;
+  startsAt: undefined | wellKnownTimestamp;
+  userPackageId: string | undefined;
+};
+
+export type cdnservicev1_UserPackageTermSource =
+  | 'USER_PACKAGE_TERM_SOURCE_ADMIN'
+  | 'USER_PACKAGE_TERM_SOURCE_CHANGE'
+  | 'USER_PACKAGE_TERM_SOURCE_NEW'
+  | 'USER_PACKAGE_TERM_SOURCE_RENEW'
+  | 'USER_PACKAGE_TERM_SOURCE_UNSPECIFIED';
+export type cdnservicev1_AdminExtendPackageRequest = {
+  days: number | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+};
+
 export interface RootDomainService {
   List(
     request: pagination_PagingRequest,
@@ -7356,75 +7497,6 @@ export type cdnservicev1_ListAdminUserPackagesResponse = {
   total: string | undefined;
 };
 
-export type cdnservicev1_AdminUserPackage = {
-  adminStopNote: string | undefined;
-  backupLineGroupId?: string;
-  dnsAccountId: string | undefined;
-  lastDnsError: string | undefined;
-  lineFqdn: string | undefined;
-  lineGroupId: string | undefined;
-  package: cdnservicev1_UserPackage | undefined;
-  revision: string | undefined;
-  rootDomain: string | undefined;
-  rootDomainId: string | undefined;
-  userId: string | undefined;
-};
-
-export type cdnservicev1_UserPackage = {
-  cnameDeleteAfter: undefined | wellKnownTimestamp;
-  cnameFqdn: string | undefined;
-  currentMonthStart: undefined | wellKnownTimestamp;
-  disableReasons: cdnservicev1_UserPackageDisableReason[] | undefined;
-  dnsStatus: cdnservicev1_UserPackageDNSStatus | undefined;
-  expiresAt: undefined | wellKnownTimestamp;
-  id: string | undefined;
-  name: string | undefined;
-  planId: string | undefined;
-  snapshot: cdnservicev1_UserPackageSnapshot | undefined;
-  startedAt: undefined | wellKnownTimestamp;
-  status: cdnservicev1_UserPackageStatus | undefined;
-  stopOnExhausted: boolean | undefined;
-  usedBytes: string | undefined;
-};
-
-export type cdnservicev1_UserPackageSnapshot = {
-  bandwidthLimitBps: string | undefined;
-  certLimit: number | undefined;
-  connectionLimit: number | undefined;
-  customCcAllowed: boolean | undefined;
-  domainLimit: number | undefined;
-  http3: boolean | undefined;
-  l2: boolean | undefined;
-  nonstdPortLimit: number | undefined;
-  priceMonth?: string;
-  priceQuarter?: string;
-  priceYear?: string;
-  rootDomainLimit: number | undefined;
-  streamPortLimit: number | undefined;
-  trafficQuotaBytes: string | undefined;
-  waf: boolean | undefined;
-  websocket: boolean | undefined;
-};
-
-export type cdnservicev1_UserPackageStatus =
-  | 'USER_PACKAGE_STATUS_ACTIVE'
-  | 'USER_PACKAGE_STATUS_DELETED'
-  | 'USER_PACKAGE_STATUS_DISABLED'
-  | 'USER_PACKAGE_STATUS_EXPIRED'
-  | 'USER_PACKAGE_STATUS_UNSPECIFIED';
-export type cdnservicev1_UserPackageDisableReason =
-  | 'USER_PACKAGE_DISABLE_REASON_ADMIN'
-  | 'USER_PACKAGE_DISABLE_REASON_ARREARS'
-  | 'USER_PACKAGE_DISABLE_REASON_EXPIRED'
-  | 'USER_PACKAGE_DISABLE_REASON_TRAFFIC_EXHAUSTED'
-  | 'USER_PACKAGE_DISABLE_REASON_UNSPECIFIED';
-export type cdnservicev1_UserPackageDNSStatus =
-  | 'USER_PACKAGE_DNS_STATUS_CLEANUP_PENDING'
-  | 'USER_PACKAGE_DNS_STATUS_PENDING'
-  | 'USER_PACKAGE_DNS_STATUS_READY'
-  | 'USER_PACKAGE_DNS_STATUS_REMOVED'
-  | 'USER_PACKAGE_DNS_STATUS_RETAINED'
-  | 'USER_PACKAGE_DNS_STATUS_UNSPECIFIED';
 export type cdnservicev1_GetUserPackageRequest = {
   id: string | undefined;
 };
@@ -7474,6 +7546,7 @@ export class ApiClient {
   private _notificationTaskService?: NotificationTaskService;
   private _packageGroupService?: PackageGroupService;
   private _packagePlanService?: PackagePlanService;
+  private _packagePurchaseService?: PackagePurchaseService;
   private _rootDomainService?: RootDomainService;
   private _scopedSettingService?: ScopedSettingService;
   private _settingService?: SettingService;
@@ -7613,6 +7686,10 @@ export class ApiClient {
 
   get packagePlanService(): PackagePlanService {
     return this._packagePlanService ??= createPackagePlanServiceClient(this._transport);
+  }
+
+  get packagePurchaseService(): PackagePurchaseService {
+    return this._packagePurchaseService ??= createPackagePurchaseServiceClient(this._transport);
   }
 
   get rootDomainService(): RootDomainService {

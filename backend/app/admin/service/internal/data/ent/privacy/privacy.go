@@ -2799,6 +2799,30 @@ func (f UserPackageMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mut
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.UserPackageMutation", m)
 }
 
+// The UserPackageTermQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type UserPackageTermQueryRuleFunc func(context.Context, *ent.UserPackageTermQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f UserPackageTermQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.UserPackageTermQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.UserPackageTermQuery", q)
+}
+
+// The UserPackageTermMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type UserPackageTermMutationRuleFunc func(context.Context, *ent.UserPackageTermMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f UserPackageTermMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.UserPackageTermMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.UserPackageTermMutation", m)
+}
+
 // The UserPositionQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type UserPositionQueryRuleFunc func(context.Context, *ent.UserPositionQuery) error
@@ -3154,6 +3178,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.UserPackageQuery:
 		return q.Filter(), nil
+	case *ent.UserPackageTermQuery:
+		return q.Filter(), nil
 	case *ent.UserPositionQuery:
 		return q.Filter(), nil
 	case *ent.UserRoleQuery:
@@ -3392,6 +3418,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.UserOrgUnitMutation:
 		return m.Filter(), nil
 	case *ent.UserPackageMutation:
+		return m.Filter(), nil
+	case *ent.UserPackageTermMutation:
 		return m.Filter(), nil
 	case *ent.UserPositionMutation:
 		return m.Filter(), nil
