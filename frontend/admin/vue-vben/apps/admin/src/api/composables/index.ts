@@ -29,6 +29,7 @@ export * from './dns';
 export * from './dns-reconcile';
 export * from './file';
 export * from './file-transfer';
+export * from './finance';
 
 // 内部消息
 export * from './internal-message';

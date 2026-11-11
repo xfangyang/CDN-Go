@@ -40,6 +40,7 @@ export default defineConfig({
         '**/m5-user-package.spec.ts',
         '**/m5-package-entitlements.spec.ts',
         '**/m5-marketing.spec.ts',
+        '**/m5-finance.spec.ts',
       ],
       use: {
         ...devices['Desktop Chrome'],

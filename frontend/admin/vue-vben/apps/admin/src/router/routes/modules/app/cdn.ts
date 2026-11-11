@@ -22,6 +22,7 @@ const routes: RouteRecordRaw[] = [
         'cdn:l2:view',
         'cdn:package:view',
         'cdn:user-package:view',
+        'cdn:finance:view',
         'cdn:node:view',
         'cdn:monitor:view',
         'cdn:user-group:view',
@@ -83,6 +84,16 @@ const routes: RouteRecordRaw[] = [
           title: $t('marketing.title'),
           icon: 'lucide:ticket-percent',
           authority: ['cdn:package:view'],
+        },
+      },
+      {
+        path: 'finance',
+        name: 'CdnFinance',
+        component: () => import('#/views/app/cdn/finance/index.vue'),
+        meta: {
+          title: $t('finance.title'),
+          icon: 'lucide:wallet',
+          authority: ['cdn:finance:view'],
         },
       },
       {

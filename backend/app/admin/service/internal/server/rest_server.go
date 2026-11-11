@@ -357,6 +357,8 @@ func registerAdminRoutes(srv *http.Server, services RestServices) {
 	cdnUserV1.RegisterPackageCatalogServiceHTTPServer(srv, services.accounts.PackageCatalog)
 	cdnAdminV1.RegisterUserPackageServiceHTTPServer(srv, services.accounts.UserPackages)
 	cdnUserV1.RegisterMyUserPackageServiceHTTPServer(srv, services.accounts.MyUserPackages)
+	cdnAdminV1.RegisterFinanceServiceHTTPServer(srv, services.accounts.Finance)
+	cdnUserV1.RegisterMyFinanceServiceHTTPServer(srv, services.accounts.MyFinance)
 	cdnAdminV1.RegisterL2ConfigServiceHTTPServer(srv, services.accounts.L2Configs)
 	cdnAdminV1.RegisterL2ConditionServiceHTTPServer(srv, services.accounts.L2Conditions)
 	cdnAdminV1.RegisterNodeServiceHTTPServer(srv, services.accounts.Nodes)
@@ -401,6 +403,8 @@ type AccountServices struct {
 	PackageCatalog    *service.PackageCatalogService
 	UserPackages      *service.UserPackageService
 	MyUserPackages    *service.MyUserPackageService
+	Finance           *service.FinanceService
+	MyFinance         *service.MyFinanceService
 	L2Configs         *service.L2ConfigService
 	L2Conditions      *service.L2ConditionService
 	AdminPortal       *service.CdnAdminPortalService

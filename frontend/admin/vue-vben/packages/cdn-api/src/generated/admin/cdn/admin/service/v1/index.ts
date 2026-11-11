@@ -1694,6 +1694,591 @@ export type cdnservicev1_ConfirmDNSOwnershipRequest = {
   providerRecordId: string | undefined;
 };
 
+export interface FinanceService {
+  ListWallets(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListPaymentWalletsResponse>;
+  GetWallet(
+    request: cdnservicev1_GetPaymentWalletRequest,
+  ): Promise<cdnservicev1_PaymentWallet>;
+  CreateWallet(
+    request: cdnservicev1_CreatePaymentWalletRequest,
+  ): Promise<cdnservicev1_PaymentWallet>;
+  UpdateWallet(
+    request: cdnservicev1_UpdatePaymentWalletRequest,
+  ): Promise<cdnservicev1_PaymentWallet>;
+  ListOrders(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListAdminOrdersResponse>;
+  GetOrder(
+    request: cdnservicev1_GetOrderRequest,
+  ): Promise<cdnservicev1_AdminOrder>;
+  ApproveRecharge(
+    request: cdnservicev1_ApproveRechargeRequest,
+  ): Promise<cdnservicev1_AdminOrder>;
+  RejectRecharge(
+    request: cdnservicev1_RejectRechargeRequest,
+  ): Promise<cdnservicev1_AdminOrder>;
+  ListBalanceTxns(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListAdminBalanceTxnsResponse>;
+  GetBalance(
+    request: cdnservicev1_GetBalanceRequest,
+  ): Promise<cdnservicev1_Balance>;
+  AdjustBalance(
+    request: cdnservicev1_AdjustBalanceRequest,
+  ): Promise<cdnservicev1_AdminBalanceTxn>;
+  GetRechargeStatisticsTimeZone(
+    request: wellKnownEmpty,
+  ): Promise<cdnservicev1_RechargeStatisticsTimeZoneResponse>;
+  RechargeStatistics(
+    request: cdnservicev1_RechargeStatisticsRequest,
+  ): Promise<cdnservicev1_RechargeStatisticsResponse>;
+}
+
+export function createFinanceServiceClient(
+  transport: ClientTransport,
+): FinanceService {
+  return {
+    ListWallets(request) {
+      const path = `/api/admin/v1/payment-wallets`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'FinanceService',
+        method: 'ListWallets',
+      }) as Promise<cdnservicev1_ListPaymentWalletsResponse>;
+    },
+    GetWallet(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/payment-wallets/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'FinanceService',
+        method: 'GetWallet',
+      }) as Promise<cdnservicev1_PaymentWallet>;
+    },
+    CreateWallet(request) {
+      const path = `/api/admin/v1/payment-wallets`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'FinanceService',
+        method: 'CreateWallet',
+      }) as Promise<cdnservicev1_PaymentWallet>;
+    },
+    UpdateWallet(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/payment-wallets/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'FinanceService',
+        method: 'UpdateWallet',
+      }) as Promise<cdnservicev1_PaymentWallet>;
+    },
+    ListOrders(request) {
+      const path = `/api/admin/v1/orders`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'FinanceService',
+        method: 'ListOrders',
+      }) as Promise<cdnservicev1_ListAdminOrdersResponse>;
+    },
+    GetOrder(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/orders/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'FinanceService',
+        method: 'GetOrder',
+      }) as Promise<cdnservicev1_AdminOrder>;
+    },
+    ApproveRecharge(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/orders/${request.id}/approve`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'FinanceService',
+        method: 'ApproveRecharge',
+      }) as Promise<cdnservicev1_AdminOrder>;
+    },
+    RejectRecharge(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/orders/${request.id}/reject`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'FinanceService',
+        method: 'RejectRecharge',
+      }) as Promise<cdnservicev1_AdminOrder>;
+    },
+    ListBalanceTxns(request) {
+      const path = `/api/admin/v1/balance-transactions`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'FinanceService',
+        method: 'ListBalanceTxns',
+      }) as Promise<cdnservicev1_ListAdminBalanceTxnsResponse>;
+    },
+    GetBalance(request) {
+      if (request.userId === undefined || request.userId === null) {
+        throw new Error('missing required field request.user_id');
+      }
+      const path = `/api/admin/v1/balances/${request.userId}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'FinanceService',
+        method: 'GetBalance',
+      }) as Promise<cdnservicev1_Balance>;
+    },
+    AdjustBalance(request) {
+      if (request.userId === undefined || request.userId === null) {
+        throw new Error('missing required field request.user_id');
+      }
+      const path = `/api/admin/v1/balances/${request.userId}/adjust`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["userId"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'FinanceService',
+        method: 'AdjustBalance',
+      }) as Promise<cdnservicev1_AdminBalanceTxn>;
+    },
+    GetRechargeStatisticsTimeZone(_request) {
+      const path = `/api/admin/v1/recharge-statistics/time-zone`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'FinanceService',
+        method: 'GetRechargeStatisticsTimeZone',
+      }) as Promise<cdnservicev1_RechargeStatisticsTimeZoneResponse>;
+    },
+    RechargeStatistics(request) {
+      const path = `/api/admin/v1/recharge-statistics`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.startAt) {
+        queryParams.push(
+          `startAt=${encodeURIComponent(request.startAt.toString())}`,
+        );
+      }
+      if (request.endAt) {
+        queryParams.push(
+          `endAt=${encodeURIComponent(request.endAt.toString())}`,
+        );
+      }
+      if (request.userId) {
+        queryParams.push(
+          `userId=${encodeURIComponent(request.userId.toString())}`,
+        );
+      }
+      if (request.interval) {
+        queryParams.push(
+          `interval=${encodeURIComponent(request.interval.toString())}`,
+        );
+      }
+      if (request.timeZone) {
+        queryParams.push(
+          `timeZone=${encodeURIComponent(request.timeZone.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'FinanceService',
+        method: 'RechargeStatistics',
+      }) as Promise<cdnservicev1_RechargeStatisticsResponse>;
+    },
+  };
+}
+export type cdnservicev1_ListPaymentWalletsResponse = {
+  items: cdnservicev1_PaymentWallet[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_PaymentWallet = {
+  address: string | undefined;
+  createdAt: undefined | wellKnownTimestamp;
+  currency: string | undefined;
+  enabled: boolean | undefined;
+  id: string | undefined;
+  name: string | undefined;
+  network: string | undefined;
+  revision: string | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_GetPaymentWalletRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_CreatePaymentWalletRequest = {
+  data: cdnservicev1_PaymentWalletInput | undefined;
+};
+
+export type cdnservicev1_PaymentWalletInput = {
+  address?: string;
+  enabled?: boolean;
+  name?: string;
+};
+
+export type cdnservicev1_UpdatePaymentWalletRequest = {
+  data: cdnservicev1_PaymentWalletInput | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+export type cdnservicev1_ListAdminOrdersResponse = {
+  items: cdnservicev1_AdminOrder[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_AdminOrder = {
+  order: cdnservicev1_Order | undefined;
+  remark: string | undefined;
+  reviewNote: string | undefined;
+  reviewedBy?: string;
+  snapshotJson: string | undefined;
+  userId: string | undefined;
+};
+
+export type cdnservicev1_Order = {
+  createdAt: undefined | wellKnownTimestamp;
+  currency: string | undefined;
+  discountAmount: string | undefined;
+  id: string | undefined;
+  orderNo: string | undefined;
+  originalAmount: string | undefined;
+  paidAt: undefined | wellKnownTimestamp;
+  payableAmount: string | undefined;
+  paymentMethod: cdnservicev1_OrderPaymentMethod | undefined;
+  receivedAmount?: string;
+  rejectionReason?: string;
+  reviewedAt: undefined | wellKnownTimestamp;
+  status: cdnservicev1_OrderStatus | undefined;
+  txHash?: string;
+  type: cdnservicev1_OrderType | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+  wallet: cdnservicev1_PaymentDestination | undefined;
+};
+
+export type cdnservicev1_OrderType =
+  | 'ORDER_TYPE_ADMIN_ASSIGN'
+  | 'ORDER_TYPE_PACKAGE_CHANGE'
+  | 'ORDER_TYPE_PACKAGE_NEW'
+  | 'ORDER_TYPE_PACKAGE_RENEW'
+  | 'ORDER_TYPE_RECEIVABLE'
+  | 'ORDER_TYPE_RECHARGE'
+  | 'ORDER_TYPE_TRAFFIC_PACK'
+  | 'ORDER_TYPE_UNSPECIFIED'
+  | 'ORDER_TYPE_UPGRADE_PACK';
+export type cdnservicev1_OrderStatus =
+  | 'ORDER_STATUS_APPROVED'
+  | 'ORDER_STATUS_AWAITING_TRANSFER'
+  | 'ORDER_STATUS_CANCELLED'
+  | 'ORDER_STATUS_PAID'
+  | 'ORDER_STATUS_PENDING_REVIEW'
+  | 'ORDER_STATUS_REJECTED'
+  | 'ORDER_STATUS_UNSPECIFIED';
+export type cdnservicev1_OrderPaymentMethod =
+  | 'ORDER_PAYMENT_METHOD_BALANCE'
+  | 'ORDER_PAYMENT_METHOD_NONE'
+  | 'ORDER_PAYMENT_METHOD_UNSPECIFIED'
+  | 'ORDER_PAYMENT_METHOD_USDT_TRANSFER';
+// PaymentDestination contains the public receiving address and its network.
+export type cdnservicev1_PaymentDestination = {
+  address: string | undefined;
+  currency: string | undefined;
+  id: string | undefined;
+  name: string | undefined;
+  network: string | undefined;
+};
+
+export type cdnservicev1_GetOrderRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_ApproveRechargeRequest = {
+  id: string | undefined;
+  note: string | undefined;
+  receivedAmount: string | undefined;
+  txHash: string | undefined;
+};
+
+export type cdnservicev1_RejectRechargeRequest = {
+  id: string | undefined;
+  reason: string | undefined;
+};
+
+export type cdnservicev1_ListAdminBalanceTxnsResponse = {
+  items: cdnservicev1_AdminBalanceTxn[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_AdminBalanceTxn = {
+  operatorId: string | undefined;
+  remark: string | undefined;
+  transaction: cdnservicev1_BalanceTxn | undefined;
+  userId: string | undefined;
+};
+
+export type cdnservicev1_BalanceTxn = {
+  amount: string | undefined;
+  createdAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  orderId?: string;
+  type: cdnservicev1_BalanceTxnType | undefined;
+};
+
+export type cdnservicev1_BalanceTxnType =
+  | 'BALANCE_TXN_TYPE_ADMIN_CREDIT'
+  | 'BALANCE_TXN_TYPE_ADMIN_DEBIT'
+  | 'BALANCE_TXN_TYPE_PURCHASE'
+  | 'BALANCE_TXN_TYPE_RECHARGE'
+  | 'BALANCE_TXN_TYPE_REFUND'
+  | 'BALANCE_TXN_TYPE_UNSPECIFIED';
+export type cdnservicev1_GetBalanceRequest = {
+  userId: string | undefined;
+};
+
+export type cdnservicev1_Balance = {
+  amount: string | undefined;
+  currency: string | undefined;
+};
+
+export type cdnservicev1_AdjustBalanceRequest = {
+  amount: string | undefined;
+  reason: string | undefined;
+  userId: string | undefined;
+};
+
+export type cdnservicev1_RechargeStatisticsTimeZoneResponse = {
+  timeZone: string | undefined;
+};
+
+export type cdnservicev1_RechargeStatisticsRequest = {
+  endAt: undefined | wellKnownTimestamp;
+  interval: cdnservicev1_RechargeStatisticsInterval | undefined;
+  startAt: undefined | wellKnownTimestamp;
+  // The site time zone used to convert the requested dates to UTC.
+  timeZone: string | undefined;
+  userId?: string;
+};
+
+export type cdnservicev1_RechargeStatisticsInterval =
+  | 'RECHARGE_STATISTICS_INTERVAL_DAY'
+  | 'RECHARGE_STATISTICS_INTERVAL_MONTH'
+  | 'RECHARGE_STATISTICS_INTERVAL_UNSPECIFIED'
+  | 'RECHARGE_STATISTICS_INTERVAL_YEAR';
+export type cdnservicev1_RechargeStatisticsResponse = {
+  amount: string | undefined;
+  approvedCount: string | undefined;
+  currency: string | undefined;
+  items: cdnservicev1_RechargeStatisticsBucket[] | undefined;
+  timeZone: string | undefined;
+};
+
+export type cdnservicev1_RechargeStatisticsBucket = {
+  amount: string | undefined;
+  approvedCount: string | undefined;
+  startAt: undefined | wellKnownTimestamp;
+};
+
 export interface InstallTokenService {
   Releases(
     request: wellKnownEmpty,
@@ -6869,6 +7454,7 @@ export class ApiClient {
   private _dNSAccountService?: DNSAccountService;
   private _dNSReconcileService?: DNSReconcileService;
   private _dNSRecordService?: DNSRecordService;
+  private _financeService?: FinanceService;
   private _installTokenService?: InstallTokenService;
   private _l2ConditionService?: L2ConditionService;
   private _l2ConfigService?: L2ConfigService;
@@ -6947,6 +7533,10 @@ export class ApiClient {
 
   get dNSRecordService(): DNSRecordService {
     return this._dNSRecordService ??= createDNSRecordServiceClient(this._transport);
+  }
+
+  get financeService(): FinanceService {
+    return this._financeService ??= createFinanceServiceClient(this._transport);
   }
 
   get installTokenService(): InstallTokenService {

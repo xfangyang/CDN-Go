@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+package cdn.admin.service.v1;
+
+import "cdn/service/v1/balance_txn.proto";
+import "cdn/service/v1/order.proto";
+import "cdn/service/v1/payment_wallet.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "pagination/v1/pagination.proto";
+
+service FinanceService {
+  rpc ListWallets(pagination.PagingRequest) returns (cdn.service.v1.ListPaymentWalletsResponse) {
+    option (google.api.http) = { get: "/api/admin/v1/payment-wallets" };
+  }
+  rpc GetWallet(cdn.service.v1.GetPaymentWalletRequest) returns (cdn.service.v1.PaymentWallet) {
+    option (google.api.http) = { get: "/api/admin/v1/payment-wallets/{id}" };
+  }
+  rpc CreateWallet(cdn.service.v1.CreatePaymentWalletRequest) returns (cdn.service.v1.PaymentWallet) {
+    option (google.api.http) = { post: "/api/admin/v1/payment-wallets" body: "*" };
+  }
+  rpc UpdateWallet(cdn.service.v1.UpdatePaymentWalletRequest) returns (cdn.service.v1.PaymentWallet) {
+    option (google.api.http) = { put: "/api/admin/v1/payment-wallets/{id}" body: "*" };
+  }
+  rpc ListOrders(pagination.PagingRequest) returns (cdn.service.v1.ListAdminOrdersResponse) {
+    option (google.api.http) = { get: "/api/admin/v1/orders" };
+  }
+  rpc GetOrder(cdn.service.v1.GetOrderRequest) returns (cdn.service.v1.AdminOrder) {
+    option (google.api.http) = { get: "/api/admin/v1/orders/{id}" };
+  }
+  rpc ApproveRecharge(cdn.service.v1.ApproveRechargeRequest) returns (cdn.service.v1.AdminOrder) {
+    option (google.api.http) = { post: "/api/admin/v1/orders/{id}/approve" body: "*" };
+  }
+  rpc RejectRecharge(cdn.service.v1.RejectRechargeRequest) returns (cdn.service.v1.AdminOrder) {
+    option (google.api.http) = { post: "/api/admin/v1/orders/{id}/reject" body: "*" };
+  }
+  rpc ListBalanceTxns(pagination.PagingRequest) returns (cdn.service.v1.ListAdminBalanceTxnsResponse) {
+    option (google.api.http) = { get: "/api/admin/v1/balance-transactions" };
+  }
+  rpc GetBalance(cdn.service.v1.GetBalanceRequest) returns (cdn.service.v1.Balance) {
+    option (google.api.http) = { get: "/api/admin/v1/balances/{user_id}" };
+  }
+  rpc AdjustBalance(cdn.service.v1.AdjustBalanceRequest) returns (cdn.service.v1.AdminBalanceTxn) {
+    option (google.api.http) = { post: "/api/admin/v1/balances/{user_id}/adjust" body: "*" };
+  }
+  rpc GetRechargeStatisticsTimeZone(google.protobuf.Empty) returns (cdn.service.v1.RechargeStatisticsTimeZoneResponse) {
+    option (google.api.http) = { get: "/api/admin/v1/recharge-statistics/time-zone" };
+  }
+  rpc RechargeStatistics(cdn.service.v1.RechargeStatisticsRequest) returns (cdn.service.v1.RechargeStatisticsResponse) {
+    option (google.api.http) = { get: "/api/admin/v1/recharge-statistics" };
+  }
+}

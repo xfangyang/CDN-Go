@@ -80,6 +80,18 @@ func (f AreaFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error)
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AreaMutation", m)
 }
 
+// The BalanceTxnFunc type is an adapter to allow the use of ordinary
+// function as BalanceTxn mutator.
+type BalanceTxnFunc func(context.Context, *ent.BalanceTxnMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f BalanceTxnFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.BalanceTxnMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BalanceTxnMutation", m)
+}
+
 // The CDNMessageFunc type is an adapter to allow the use of ordinary
 // function as CDNMessage mutator.
 type CDNMessageFunc func(context.Context, *ent.CDNMessageMutation) (ent.Value, error)
@@ -848,6 +860,18 @@ func (f OperationAuditLogFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OperationAuditLogMutation", m)
 }
 
+// The OrderFunc type is an adapter to allow the use of ordinary
+// function as Order mutator.
+type OrderFunc func(context.Context, *ent.OrderMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f OrderFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.OrderMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OrderMutation", m)
+}
+
 // The OrgUnitFunc type is an adapter to allow the use of ordinary
 // function as OrgUnit mutator.
 type OrgUnitFunc func(context.Context, *ent.OrgUnitMutation) (ent.Value, error)
@@ -906,6 +930,18 @@ func (f PackagePlanAssignmentFunc) Mutate(ctx context.Context, m ent.Mutation) (
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PackagePlanAssignmentMutation", m)
+}
+
+// The PaymentWalletFunc type is an adapter to allow the use of ordinary
+// function as PaymentWallet mutator.
+type PaymentWalletFunc func(context.Context, *ent.PaymentWalletMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PaymentWalletFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PaymentWalletMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PaymentWalletMutation", m)
 }
 
 // The PermissionFunc type is an adapter to allow the use of ordinary

@@ -278,6 +278,53 @@ var (
 			},
 		},
 	}
+	// CdnBalanceTxnColumns holds the columns for the "cdn_balance_txn" table.
+	CdnBalanceTxnColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_id", Type: field.TypeUint64},
+		{Name: "amount", Type: field.TypeOther, SchemaType: map[string]string{"postgres": "numeric(20,6)", "sqlite3": "text"}},
+		{Name: "type", Type: field.TypeEnum, Enums: []string{"RECHARGE", "ADMIN_CREDIT", "ADMIN_DEBIT", "PURCHASE", "REFUND"}},
+		{Name: "idempotency_key", Type: field.TypeString, Unique: true, Size: 128},
+		{Name: "remark", Type: field.TypeString, Size: 512, Default: ""},
+		{Name: "operator_id", Type: field.TypeUint64},
+		{Name: "order_id", Type: field.TypeUint64, Nullable: true, SchemaType: map[string]string{"postgres": "bigint"}},
+	}
+	// CdnBalanceTxnTable holds the schema information for the "cdn_balance_txn" table.
+	CdnBalanceTxnTable = &schema.Table{
+		Name:       "cdn_balance_txn",
+		Columns:    CdnBalanceTxnColumns,
+		PrimaryKey: []*schema.Column{CdnBalanceTxnColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cdn_balance_txn_cdn_order_order",
+				Columns:    []*schema.Column{CdnBalanceTxnColumns[9]},
+				RefColumns: []*schema.Column{CdnOrderColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "balancetxn_user_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnBalanceTxnColumns[3], CdnBalanceTxnColumns[0]},
+			},
+			{
+				Name:    "balancetxn_order_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnBalanceTxnColumns[9]},
+			},
+			{
+				Name:    "cdn_balance_txn_recharge_order",
+				Unique:  true,
+				Columns: []*schema.Column{CdnBalanceTxnColumns[9]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "type = 'RECHARGE'",
+				},
+			},
+		},
+	}
 	// CdnMessageColumns holds the columns for the "cdn_message" table.
 	CdnMessageColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
@@ -3073,6 +3120,65 @@ var (
 			},
 		},
 	}
+	// CdnOrderColumns holds the columns for the "cdn_order" table.
+	CdnOrderColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "order_no", Type: field.TypeString, Unique: true, Size: 64},
+		{Name: "user_id", Type: field.TypeUint64},
+		{Name: "type", Type: field.TypeEnum, Enums: []string{"RECHARGE", "PACKAGE_NEW", "PACKAGE_RENEW", "PACKAGE_CHANGE", "UPGRADE_PACK", "TRAFFIC_PACK", "ADMIN_ASSIGN", "RECEIVABLE"}},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"AWAITING_TRANSFER", "PENDING_REVIEW", "APPROVED", "REJECTED", "CANCELLED", "PAID"}},
+		{Name: "payment_method", Type: field.TypeEnum, Enums: []string{"USDT_TRANSFER", "BALANCE", "NONE"}},
+		{Name: "currency", Type: field.TypeEnum, Enums: []string{"USDT"}, Default: "USDT"},
+		{Name: "original_amount", Type: field.TypeOther, SchemaType: map[string]string{"postgres": "numeric(20,6)", "sqlite3": "text"}},
+		{Name: "discount_amount", Type: field.TypeOther, SchemaType: map[string]string{"postgres": "numeric(20,6)", "sqlite3": "text"}},
+		{Name: "payable_amount", Type: field.TypeOther, SchemaType: map[string]string{"postgres": "numeric(20,6)", "sqlite3": "text"}},
+		{Name: "snapshot_json", Type: field.TypeJSON},
+		{Name: "remark", Type: field.TypeString, Size: 512, Default: ""},
+		{Name: "paid_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "network", Type: field.TypeEnum, Nullable: true, Enums: []string{"TRC20"}},
+		{Name: "wallet_snapshot_json", Type: field.TypeJSON, Nullable: true},
+		{Name: "tx_hash", Type: field.TypeString, Nullable: true, Size: 64},
+		{Name: "received_amount", Type: field.TypeOther, Nullable: true, SchemaType: map[string]string{"postgres": "numeric(20,6)", "sqlite3": "text"}},
+		{Name: "reviewed_by", Type: field.TypeUint64, Nullable: true},
+		{Name: "reviewed_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "review_note", Type: field.TypeString, Size: 512, Default: ""},
+	}
+	// CdnOrderTable holds the schema information for the "cdn_order" table.
+	CdnOrderTable = &schema.Table{
+		Name:       "cdn_order",
+		Columns:    CdnOrderColumns,
+		PrimaryKey: []*schema.Column{CdnOrderColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "cdn_order_approved_transfer",
+				Unique:  true,
+				Columns: []*schema.Column{CdnOrderColumns[15], CdnOrderColumns[17]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "status = 'APPROVED'",
+				},
+			},
+			{
+				Name:    "order_user_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnOrderColumns[4], CdnOrderColumns[0]},
+			},
+			{
+				Name:    "order_type_status_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnOrderColumns[5], CdnOrderColumns[6], CdnOrderColumns[0]},
+			},
+			{
+				Name:    "order_paid_at_user_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnOrderColumns[14], CdnOrderColumns[4]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "type = 'RECHARGE' AND status = 'APPROVED'",
+				},
+			},
+		},
+	}
 	// SysOrgUnitsColumns holds the columns for the "sys_org_units" table.
 	SysOrgUnitsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
@@ -3384,6 +3490,31 @@ var (
 				Name:    "packageplanassignment_user_id_plan_id",
 				Unique:  false,
 				Columns: []*schema.Column{CdnPackagePlanAssignmentColumns[3], CdnPackagePlanAssignmentColumns[4]},
+			},
+		},
+	}
+	// CdnPaymentWalletColumns holds the columns for the "cdn_payment_wallet" table.
+	CdnPaymentWalletColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "name", Type: field.TypeString, Size: 200},
+		{Name: "currency", Type: field.TypeEnum, Enums: []string{"USDT"}, Default: "USDT"},
+		{Name: "network", Type: field.TypeEnum, Enums: []string{"TRC20"}, Default: "TRC20"},
+		{Name: "address", Type: field.TypeString, Size: 34},
+		{Name: "enabled", Type: field.TypeBool, Default: false},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+	}
+	// CdnPaymentWalletTable holds the schema information for the "cdn_payment_wallet" table.
+	CdnPaymentWalletTable = &schema.Table{
+		Name:       "cdn_payment_wallet",
+		Columns:    CdnPaymentWalletColumns,
+		PrimaryKey: []*schema.Column{CdnPaymentWalletColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "paymentwallet_enabled_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnPaymentWalletColumns[7], CdnPaymentWalletColumns[0]},
 			},
 		},
 	}
@@ -5345,6 +5476,7 @@ var (
 		SysApisTable,
 		SysAPIAuditLogsTable,
 		CdnAreaTable,
+		CdnBalanceTxnTable,
 		CdnMessageTable,
 		CdnSettingTable,
 		CdnChangeOutboxTable,
@@ -5409,11 +5541,13 @@ var (
 		CdnNotificationSubscriptionTable,
 		CdnNotificationTaskTable,
 		SysOperationAuditLogsTable,
+		CdnOrderTable,
 		SysOrgUnitsTable,
 		CdnOutboxTable,
 		CdnPackageGroupTable,
 		CdnPackagePlanTable,
 		CdnPackagePlanAssignmentTable,
+		CdnPaymentWalletTable,
 		SysPermissionsTable,
 		SysPermissionApisTable,
 		SysPermissionAuditLogsTable,
@@ -5486,6 +5620,17 @@ func init() {
 	CdnAreaTable.Annotation.Checks = map[string]string{
 		"cdn_area_probe_port_valid":  "l2_probe_port BETWEEN 1 AND 65535",
 		"cdn_area_revision_positive": "revision > 0",
+	}
+	CdnBalanceTxnTable.ForeignKeys[0].RefTable = CdnOrderTable
+	CdnBalanceTxnTable.Annotation = &entsql.Annotation{
+		Table: "cdn_balance_txn",
+	}
+	CdnBalanceTxnTable.Annotation.Checks = map[string]string{
+		"cdn_balance_txn_adjustment_reason": "type NOT IN ('ADMIN_CREDIT', 'ADMIN_DEBIT') OR length(trim(remark)) > 0",
+		"cdn_balance_txn_amount_finite":     "amount <> 'NaN'",
+		"cdn_balance_txn_amount_sign":       "(type IN ('RECHARGE', 'ADMIN_CREDIT', 'REFUND') AND amount > 0) OR (type IN ('ADMIN_DEBIT', 'PURCHASE') AND amount < 0)",
+		"cdn_balance_txn_order_reference":   "(type IN ('RECHARGE', 'PURCHASE', 'REFUND')) = (order_id IS NOT NULL)",
+		"cdn_balance_txn_owner":             "user_id > 0 AND operator_id > 0",
 	}
 	CdnMessageTable.Annotation = &entsql.Annotation{
 		Table: "cdn_message",
@@ -5806,6 +5951,25 @@ func init() {
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
 	}
+	CdnOrderTable.Annotation = &entsql.Annotation{
+		Table: "cdn_order",
+	}
+	CdnOrderTable.Annotation.Checks = map[string]string{
+		"cdn_order_amounts":         "original_amount >= 0 AND original_amount <> 'NaN' AND discount_amount >= 0 AND discount_amount <> 'NaN' AND payable_amount >= 0 AND payable_amount <> 'NaN' AND (received_amount IS NULL OR (received_amount >= 0 AND received_amount <> 'NaN'))",
+		"cdn_order_hash_format":     "tx_hash IS NULL OR tx_hash ~ '^[0-9a-f]{64}$'",
+		"cdn_order_kind":            "type IN ('RECHARGE', 'PACKAGE_NEW', 'PACKAGE_RENEW', 'PACKAGE_CHANGE', 'UPGRADE_PACK', 'TRAFFIC_PACK', 'ADMIN_ASSIGN', 'RECEIVABLE')",
+		"cdn_order_owner":           "user_id > 0 AND (reviewed_by IS NULL OR reviewed_by > 0)",
+		"cdn_order_payment_method":  "currency = 'USDT' AND payment_method IN ('USDT_TRANSFER', 'BALANCE', 'NONE')",
+		"cdn_order_payment_time":    "(status IN ('APPROVED', 'PAID')) = (paid_at IS NOT NULL)",
+		"cdn_order_received_amount": "(status = 'APPROVED') = (received_amount IS NOT NULL) AND (received_amount IS NULL OR received_amount >= payable_amount)",
+		"cdn_order_recharge_hash":   "(status IN ('PENDING_REVIEW', 'APPROVED', 'REJECTED')) = (tx_hash IS NOT NULL)",
+		"cdn_order_recharge_price":  "type <> 'RECHARGE' OR (payable_amount > 0 AND original_amount = payable_amount AND discount_amount = 0)",
+		"cdn_order_recharge_status": "(type = 'RECHARGE') = (status IN ('AWAITING_TRANSFER', 'PENDING_REVIEW', 'APPROVED', 'REJECTED', 'CANCELLED'))",
+		"cdn_order_recharge_wallet": "(type = 'RECHARGE' AND payment_method = 'USDT_TRANSFER' AND network IS NOT NULL AND network = 'TRC20' AND wallet_snapshot_json IS NOT NULL AND jsonb_typeof(wallet_snapshot_json) = 'object') OR (type <> 'RECHARGE' AND payment_method <> 'USDT_TRANSFER' AND network IS NULL AND wallet_snapshot_json IS NULL)",
+		"cdn_order_rejected_reason": "status <> 'REJECTED' OR length(trim(review_note)) > 0",
+		"cdn_order_reviewed":        "(status IN ('APPROVED', 'REJECTED')) = (reviewed_by IS NOT NULL) AND (reviewed_by IS NULL) = (reviewed_at IS NULL)",
+		"cdn_order_status":          "status IN ('AWAITING_TRANSFER', 'PENDING_REVIEW', 'APPROVED', 'REJECTED', 'CANCELLED', 'PAID')",
+	}
 	SysOrgUnitsTable.ForeignKeys[0].RefTable = SysOrgUnitsTable
 	SysOrgUnitsTable.Annotation = &entsql.Annotation{
 		Table:     "sys_org_units",
@@ -5841,6 +6005,14 @@ func init() {
 	CdnPackagePlanAssignmentTable.ForeignKeys[0].RefTable = CdnPackagePlanTable
 	CdnPackagePlanAssignmentTable.Annotation = &entsql.Annotation{
 		Table: "cdn_package_plan_assignment",
+	}
+	CdnPaymentWalletTable.Annotation = &entsql.Annotation{
+		Table: "cdn_payment_wallet",
+	}
+	CdnPaymentWalletTable.Annotation.Checks = map[string]string{
+		"cdn_payment_wallet_address_shape":    "address ~ '^T[1-9A-HJ-NP-Za-km-z]{33}$'",
+		"cdn_payment_wallet_currency_network": "currency = 'USDT' AND network = 'TRC20'",
+		"cdn_payment_wallet_revision":         "revision > 0",
 	}
 	SysPermissionsTable.Annotation = &entsql.Annotation{
 		Table:     "sys_permissions",

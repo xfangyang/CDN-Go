@@ -26,6 +26,8 @@ type Tx struct {
 	ApiAuditLog *ApiAuditLogClient
 	// Area is the client for interacting with the Area builders.
 	Area *AreaClient
+	// BalanceTxn is the client for interacting with the BalanceTxn builders.
+	BalanceTxn *BalanceTxnClient
 	// CDNMessage is the client for interacting with the CDNMessage builders.
 	CDNMessage *CDNMessageClient
 	// CDNSetting is the client for interacting with the CDNSetting builders.
@@ -154,6 +156,8 @@ type Tx struct {
 	NotificationTask *NotificationTaskClient
 	// OperationAuditLog is the client for interacting with the OperationAuditLog builders.
 	OperationAuditLog *OperationAuditLogClient
+	// Order is the client for interacting with the Order builders.
+	Order *OrderClient
 	// OrgUnit is the client for interacting with the OrgUnit builders.
 	OrgUnit *OrgUnitClient
 	// Outbox is the client for interacting with the Outbox builders.
@@ -164,6 +168,8 @@ type Tx struct {
 	PackagePlan *PackagePlanClient
 	// PackagePlanAssignment is the client for interacting with the PackagePlanAssignment builders.
 	PackagePlanAssignment *PackagePlanAssignmentClient
+	// PaymentWallet is the client for interacting with the PaymentWallet builders.
+	PaymentWallet *PaymentWalletClient
 	// Permission is the client for interacting with the Permission builders.
 	Permission *PermissionClient
 	// PermissionApi is the client for interacting with the PermissionApi builders.
@@ -377,6 +383,7 @@ func (tx *Tx) init() {
 	tx.Api = NewAPIClient(tx.config)
 	tx.ApiAuditLog = NewApiAuditLogClient(tx.config)
 	tx.Area = NewAreaClient(tx.config)
+	tx.BalanceTxn = NewBalanceTxnClient(tx.config)
 	tx.CDNMessage = NewCDNMessageClient(tx.config)
 	tx.CDNSetting = NewCDNSettingClient(tx.config)
 	tx.ChangeOutbox = NewChangeOutboxClient(tx.config)
@@ -441,11 +448,13 @@ func (tx *Tx) init() {
 	tx.NotificationSubscription = NewNotificationSubscriptionClient(tx.config)
 	tx.NotificationTask = NewNotificationTaskClient(tx.config)
 	tx.OperationAuditLog = NewOperationAuditLogClient(tx.config)
+	tx.Order = NewOrderClient(tx.config)
 	tx.OrgUnit = NewOrgUnitClient(tx.config)
 	tx.Outbox = NewOutboxClient(tx.config)
 	tx.PackageGroup = NewPackageGroupClient(tx.config)
 	tx.PackagePlan = NewPackagePlanClient(tx.config)
 	tx.PackagePlanAssignment = NewPackagePlanAssignmentClient(tx.config)
+	tx.PaymentWallet = NewPaymentWalletClient(tx.config)
 	tx.Permission = NewPermissionClient(tx.config)
 	tx.PermissionApi = NewPermissionApiClient(tx.config)
 	tx.PermissionAuditLog = NewPermissionAuditLogClient(tx.config)

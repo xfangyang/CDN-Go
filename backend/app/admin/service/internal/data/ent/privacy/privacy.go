@@ -255,6 +255,30 @@ func (f AreaMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) 
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.AreaMutation", m)
 }
 
+// The BalanceTxnQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type BalanceTxnQueryRuleFunc func(context.Context, *ent.BalanceTxnQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f BalanceTxnQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.BalanceTxnQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.BalanceTxnQuery", q)
+}
+
+// The BalanceTxnMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type BalanceTxnMutationRuleFunc func(context.Context, *ent.BalanceTxnMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f BalanceTxnMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.BalanceTxnMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.BalanceTxnMutation", m)
+}
+
 // The CDNMessageQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type CDNMessageQueryRuleFunc func(context.Context, *ent.CDNMessageQuery) error
@@ -1791,6 +1815,30 @@ func (f OperationAuditLogMutationRuleFunc) EvalMutation(ctx context.Context, m e
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.OperationAuditLogMutation", m)
 }
 
+// The OrderQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type OrderQueryRuleFunc func(context.Context, *ent.OrderQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f OrderQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.OrderQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.OrderQuery", q)
+}
+
+// The OrderMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type OrderMutationRuleFunc func(context.Context, *ent.OrderMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f OrderMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.OrderMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.OrderMutation", m)
+}
+
 // The OrgUnitQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type OrgUnitQueryRuleFunc func(context.Context, *ent.OrgUnitQuery) error
@@ -1909,6 +1957,30 @@ func (f PackagePlanAssignmentMutationRuleFunc) EvalMutation(ctx context.Context,
 		return f(ctx, m)
 	}
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.PackagePlanAssignmentMutation", m)
+}
+
+// The PaymentWalletQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type PaymentWalletQueryRuleFunc func(context.Context, *ent.PaymentWalletQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f PaymentWalletQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PaymentWalletQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.PaymentWalletQuery", q)
+}
+
+// The PaymentWalletMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type PaymentWalletMutationRuleFunc func(context.Context, *ent.PaymentWalletMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f PaymentWalletMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.PaymentWalletMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.PaymentWalletMutation", m)
 }
 
 // The PermissionQueryRuleFunc type is an adapter to allow the use of ordinary
@@ -2870,6 +2942,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.AreaQuery:
 		return q.Filter(), nil
+	case *ent.BalanceTxnQuery:
+		return q.Filter(), nil
 	case *ent.CDNMessageQuery:
 		return q.Filter(), nil
 	case *ent.CDNSettingQuery:
@@ -2998,6 +3072,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.OperationAuditLogQuery:
 		return q.Filter(), nil
+	case *ent.OrderQuery:
+		return q.Filter(), nil
 	case *ent.OrgUnitQuery:
 		return q.Filter(), nil
 	case *ent.OutboxQuery:
@@ -3007,6 +3083,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 	case *ent.PackagePlanQuery:
 		return q.Filter(), nil
 	case *ent.PackagePlanAssignmentQuery:
+		return q.Filter(), nil
+	case *ent.PaymentWalletQuery:
 		return q.Filter(), nil
 	case *ent.PermissionQuery:
 		return q.Filter(), nil
@@ -3102,6 +3180,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.ApiAuditLogMutation:
 		return m.Filter(), nil
 	case *ent.AreaMutation:
+		return m.Filter(), nil
+	case *ent.BalanceTxnMutation:
 		return m.Filter(), nil
 	case *ent.CDNMessageMutation:
 		return m.Filter(), nil
@@ -3231,6 +3311,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 		return m.Filter(), nil
 	case *ent.OperationAuditLogMutation:
 		return m.Filter(), nil
+	case *ent.OrderMutation:
+		return m.Filter(), nil
 	case *ent.OrgUnitMutation:
 		return m.Filter(), nil
 	case *ent.OutboxMutation:
@@ -3240,6 +3322,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.PackagePlanMutation:
 		return m.Filter(), nil
 	case *ent.PackagePlanAssignmentMutation:
+		return m.Filter(), nil
+	case *ent.PaymentWalletMutation:
 		return m.Filter(), nil
 	case *ent.PermissionMutation:
 		return m.Filter(), nil

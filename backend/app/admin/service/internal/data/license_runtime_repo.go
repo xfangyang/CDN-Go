@@ -246,6 +246,20 @@ func (r *LicenseRuntimeRepo) CheckWrite(ctx context.Context) error {
 	return nil
 }
 
+// CheckWritePreflight reads committed state for idempotent finance requests.
+// The finance transaction still fences writes and replays with CheckWriteClient.
+func (r *LicenseRuntimeRepo) CheckWritePreflight(ctx context.Context) error {
+	row, err := r.row(ctx, r.client, false)
+	if err != nil {
+		return err
+	}
+	_, mode, _ := r.evaluate(row, r.Now())
+	if !mode.Writable() {
+		return r.CheckWrite(ctx)
+	}
+	return nil
+}
+
 // CheckWriteClient rechecks inside the caller's transaction; its row lock fences state changes. / R-LIC-05：事务内再次复核。
 func (r *LicenseRuntimeRepo) CheckWriteClient(ctx context.Context, c *ent.Client) error {
 	row, err := r.row(ctx, c, true)

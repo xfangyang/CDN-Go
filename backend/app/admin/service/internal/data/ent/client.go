@@ -17,6 +17,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/api"
 	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/area"
+	"cdn-go/app/admin/service/internal/data/ent/balancetxn"
 	"cdn-go/app/admin/service/internal/data/ent/cdnmessage"
 	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
 	"cdn-go/app/admin/service/internal/data/ent/changeoutbox"
@@ -81,11 +82,13 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/notificationsubscription"
 	"cdn-go/app/admin/service/internal/data/ent/notificationtask"
 	"cdn-go/app/admin/service/internal/data/ent/operationauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/order"
 	"cdn-go/app/admin/service/internal/data/ent/orgunit"
 	"cdn-go/app/admin/service/internal/data/ent/outbox"
 	"cdn-go/app/admin/service/internal/data/ent/packagegroup"
 	"cdn-go/app/admin/service/internal/data/ent/packageplan"
 	"cdn-go/app/admin/service/internal/data/ent/packageplanassignment"
+	"cdn-go/app/admin/service/internal/data/ent/paymentwallet"
 	"cdn-go/app/admin/service/internal/data/ent/permission"
 	"cdn-go/app/admin/service/internal/data/ent/permissionapi"
 	"cdn-go/app/admin/service/internal/data/ent/permissionauditlog"
@@ -150,6 +153,8 @@ type Client struct {
 	ApiAuditLog *ApiAuditLogClient
 	// Area is the client for interacting with the Area builders.
 	Area *AreaClient
+	// BalanceTxn is the client for interacting with the BalanceTxn builders.
+	BalanceTxn *BalanceTxnClient
 	// CDNMessage is the client for interacting with the CDNMessage builders.
 	CDNMessage *CDNMessageClient
 	// CDNSetting is the client for interacting with the CDNSetting builders.
@@ -278,6 +283,8 @@ type Client struct {
 	NotificationTask *NotificationTaskClient
 	// OperationAuditLog is the client for interacting with the OperationAuditLog builders.
 	OperationAuditLog *OperationAuditLogClient
+	// Order is the client for interacting with the Order builders.
+	Order *OrderClient
 	// OrgUnit is the client for interacting with the OrgUnit builders.
 	OrgUnit *OrgUnitClient
 	// Outbox is the client for interacting with the Outbox builders.
@@ -288,6 +295,8 @@ type Client struct {
 	PackagePlan *PackagePlanClient
 	// PackagePlanAssignment is the client for interacting with the PackagePlanAssignment builders.
 	PackagePlanAssignment *PackagePlanAssignmentClient
+	// PaymentWallet is the client for interacting with the PaymentWallet builders.
+	PaymentWallet *PaymentWalletClient
 	// Permission is the client for interacting with the Permission builders.
 	Permission *PermissionClient
 	// PermissionApi is the client for interacting with the PermissionApi builders.
@@ -381,6 +390,7 @@ func (c *Client) init() {
 	c.Api = NewAPIClient(c.config)
 	c.ApiAuditLog = NewApiAuditLogClient(c.config)
 	c.Area = NewAreaClient(c.config)
+	c.BalanceTxn = NewBalanceTxnClient(c.config)
 	c.CDNMessage = NewCDNMessageClient(c.config)
 	c.CDNSetting = NewCDNSettingClient(c.config)
 	c.ChangeOutbox = NewChangeOutboxClient(c.config)
@@ -445,11 +455,13 @@ func (c *Client) init() {
 	c.NotificationSubscription = NewNotificationSubscriptionClient(c.config)
 	c.NotificationTask = NewNotificationTaskClient(c.config)
 	c.OperationAuditLog = NewOperationAuditLogClient(c.config)
+	c.Order = NewOrderClient(c.config)
 	c.OrgUnit = NewOrgUnitClient(c.config)
 	c.Outbox = NewOutboxClient(c.config)
 	c.PackageGroup = NewPackageGroupClient(c.config)
 	c.PackagePlan = NewPackagePlanClient(c.config)
 	c.PackagePlanAssignment = NewPackagePlanAssignmentClient(c.config)
+	c.PaymentWallet = NewPaymentWalletClient(c.config)
 	c.Permission = NewPermissionClient(c.config)
 	c.PermissionApi = NewPermissionApiClient(c.config)
 	c.PermissionAuditLog = NewPermissionAuditLogClient(c.config)
@@ -586,6 +598,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Api:                      NewAPIClient(cfg),
 		ApiAuditLog:              NewApiAuditLogClient(cfg),
 		Area:                     NewAreaClient(cfg),
+		BalanceTxn:               NewBalanceTxnClient(cfg),
 		CDNMessage:               NewCDNMessageClient(cfg),
 		CDNSetting:               NewCDNSettingClient(cfg),
 		ChangeOutbox:             NewChangeOutboxClient(cfg),
@@ -650,11 +663,13 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		NotificationSubscription: NewNotificationSubscriptionClient(cfg),
 		NotificationTask:         NewNotificationTaskClient(cfg),
 		OperationAuditLog:        NewOperationAuditLogClient(cfg),
+		Order:                    NewOrderClient(cfg),
 		OrgUnit:                  NewOrgUnitClient(cfg),
 		Outbox:                   NewOutboxClient(cfg),
 		PackageGroup:             NewPackageGroupClient(cfg),
 		PackagePlan:              NewPackagePlanClient(cfg),
 		PackagePlanAssignment:    NewPackagePlanAssignmentClient(cfg),
+		PaymentWallet:            NewPaymentWalletClient(cfg),
 		Permission:               NewPermissionClient(cfg),
 		PermissionApi:            NewPermissionApiClient(cfg),
 		PermissionAuditLog:       NewPermissionAuditLogClient(cfg),
@@ -718,6 +733,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Api:                      NewAPIClient(cfg),
 		ApiAuditLog:              NewApiAuditLogClient(cfg),
 		Area:                     NewAreaClient(cfg),
+		BalanceTxn:               NewBalanceTxnClient(cfg),
 		CDNMessage:               NewCDNMessageClient(cfg),
 		CDNSetting:               NewCDNSettingClient(cfg),
 		ChangeOutbox:             NewChangeOutboxClient(cfg),
@@ -782,11 +798,13 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		NotificationSubscription: NewNotificationSubscriptionClient(cfg),
 		NotificationTask:         NewNotificationTaskClient(cfg),
 		OperationAuditLog:        NewOperationAuditLogClient(cfg),
+		Order:                    NewOrderClient(cfg),
 		OrgUnit:                  NewOrgUnitClient(cfg),
 		Outbox:                   NewOutboxClient(cfg),
 		PackageGroup:             NewPackageGroupClient(cfg),
 		PackagePlan:              NewPackagePlanClient(cfg),
 		PackagePlanAssignment:    NewPackagePlanAssignmentClient(cfg),
+		PaymentWallet:            NewPaymentWalletClient(cfg),
 		Permission:               NewPermissionClient(cfg),
 		PermissionApi:            NewPermissionApiClient(cfg),
 		PermissionAuditLog:       NewPermissionAuditLogClient(cfg),
@@ -855,30 +873,32 @@ func (c *Client) Close() error {
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.AccessKey, c.AccountSecurity, c.Announcement, c.Api, c.ApiAuditLog, c.Area,
-		c.CDNMessage, c.CDNSetting, c.ChangeOutbox, c.ConfigBlob, c.ConfigState,
-		c.Coupon, c.CouponUsage, c.CustomerProfile, c.DNSAccount, c.DNSReconcileAction,
-		c.DNSRecordState, c.DNSRecordTask, c.DataAccessAuditLog, c.DictEntry,
-		c.DictEntryI18n, c.DictType, c.EmailVerification, c.File, c.IdempotencyRecord,
-		c.InstallToken, c.InternalMessage, c.InternalMessageCategory,
-		c.InternalMessageRecipient, c.L2Condition, c.L2Config, c.L2Member, c.Language,
-		c.LicenseEvent, c.LicenseRuntime, c.LineGroup, c.LineMember, c.LoginAuditLog,
-		c.LoginPolicy, c.MarketingRule, c.Membership, c.MembershipOrgUnit,
-		c.MembershipPosition, c.MembershipRole, c.Menu, c.MonitorBandwidthState,
-		c.MonitorDNSFence, c.MonitorGroup, c.MonitorInstallToken, c.MonitorPoint,
-		c.MonitorPointGroup, c.MonitorPolicy, c.MonitorResult, c.MonitorRound,
-		c.MonitorSetting, c.MonitorSwitchLog, c.MonitorTarget, c.Node, c.NodeAgent,
-		c.NodeConfigVersion, c.NodeESKey, c.NodeIP, c.NodeLifecycleOperation,
-		c.NodeTask, c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
-		c.NotificationSubscription, c.NotificationTask, c.OperationAuditLog, c.OrgUnit,
-		c.Outbox, c.PackageGroup, c.PackagePlan, c.PackagePlanAssignment, c.Permission,
-		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
-		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
-		c.Position, c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata,
-		c.RoleOrgUnit, c.RolePermission, c.RootDomain, c.ScopedSetting,
-		c.SecretRotation, c.SysConfig, c.SystemTask, c.TelemetryDocument, c.Tenant,
-		c.TrafficPack, c.UpgradeBatch, c.UpgradePack, c.UpgradeTarget, c.User,
-		c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPackage,
-		c.UserPosition, c.UserRole, c.UserTrafficPack, c.UserUpgradePack,
+		c.BalanceTxn, c.CDNMessage, c.CDNSetting, c.ChangeOutbox, c.ConfigBlob,
+		c.ConfigState, c.Coupon, c.CouponUsage, c.CustomerProfile, c.DNSAccount,
+		c.DNSReconcileAction, c.DNSRecordState, c.DNSRecordTask, c.DataAccessAuditLog,
+		c.DictEntry, c.DictEntryI18n, c.DictType, c.EmailVerification, c.File,
+		c.IdempotencyRecord, c.InstallToken, c.InternalMessage,
+		c.InternalMessageCategory, c.InternalMessageRecipient, c.L2Condition,
+		c.L2Config, c.L2Member, c.Language, c.LicenseEvent, c.LicenseRuntime,
+		c.LineGroup, c.LineMember, c.LoginAuditLog, c.LoginPolicy, c.MarketingRule,
+		c.Membership, c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole,
+		c.Menu, c.MonitorBandwidthState, c.MonitorDNSFence, c.MonitorGroup,
+		c.MonitorInstallToken, c.MonitorPoint, c.MonitorPointGroup, c.MonitorPolicy,
+		c.MonitorResult, c.MonitorRound, c.MonitorSetting, c.MonitorSwitchLog,
+		c.MonitorTarget, c.Node, c.NodeAgent, c.NodeConfigVersion, c.NodeESKey,
+		c.NodeIP, c.NodeLifecycleOperation, c.NodeTask, c.NotificationChannel,
+		c.NotificationDelivery, c.NotificationRule, c.NotificationSubscription,
+		c.NotificationTask, c.OperationAuditLog, c.Order, c.OrgUnit, c.Outbox,
+		c.PackageGroup, c.PackagePlan, c.PackagePlanAssignment, c.PaymentWallet,
+		c.Permission, c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup,
+		c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota,
+		c.PolicyEvaluationLog, c.Position, c.ResourceLimit, c.Role,
+		c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit, c.RolePermission,
+		c.RootDomain, c.ScopedSetting, c.SecretRotation, c.SysConfig, c.SystemTask,
+		c.TelemetryDocument, c.Tenant, c.TrafficPack, c.UpgradeBatch, c.UpgradePack,
+		c.UpgradeTarget, c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor,
+		c.UserOrgUnit, c.UserPackage, c.UserPosition, c.UserRole, c.UserTrafficPack,
+		c.UserUpgradePack,
 	} {
 		n.Use(hooks...)
 	}
@@ -889,30 +909,32 @@ func (c *Client) Use(hooks ...Hook) {
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.AccessKey, c.AccountSecurity, c.Announcement, c.Api, c.ApiAuditLog, c.Area,
-		c.CDNMessage, c.CDNSetting, c.ChangeOutbox, c.ConfigBlob, c.ConfigState,
-		c.Coupon, c.CouponUsage, c.CustomerProfile, c.DNSAccount, c.DNSReconcileAction,
-		c.DNSRecordState, c.DNSRecordTask, c.DataAccessAuditLog, c.DictEntry,
-		c.DictEntryI18n, c.DictType, c.EmailVerification, c.File, c.IdempotencyRecord,
-		c.InstallToken, c.InternalMessage, c.InternalMessageCategory,
-		c.InternalMessageRecipient, c.L2Condition, c.L2Config, c.L2Member, c.Language,
-		c.LicenseEvent, c.LicenseRuntime, c.LineGroup, c.LineMember, c.LoginAuditLog,
-		c.LoginPolicy, c.MarketingRule, c.Membership, c.MembershipOrgUnit,
-		c.MembershipPosition, c.MembershipRole, c.Menu, c.MonitorBandwidthState,
-		c.MonitorDNSFence, c.MonitorGroup, c.MonitorInstallToken, c.MonitorPoint,
-		c.MonitorPointGroup, c.MonitorPolicy, c.MonitorResult, c.MonitorRound,
-		c.MonitorSetting, c.MonitorSwitchLog, c.MonitorTarget, c.Node, c.NodeAgent,
-		c.NodeConfigVersion, c.NodeESKey, c.NodeIP, c.NodeLifecycleOperation,
-		c.NodeTask, c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
-		c.NotificationSubscription, c.NotificationTask, c.OperationAuditLog, c.OrgUnit,
-		c.Outbox, c.PackageGroup, c.PackagePlan, c.PackagePlanAssignment, c.Permission,
-		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
-		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
-		c.Position, c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata,
-		c.RoleOrgUnit, c.RolePermission, c.RootDomain, c.ScopedSetting,
-		c.SecretRotation, c.SysConfig, c.SystemTask, c.TelemetryDocument, c.Tenant,
-		c.TrafficPack, c.UpgradeBatch, c.UpgradePack, c.UpgradeTarget, c.User,
-		c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPackage,
-		c.UserPosition, c.UserRole, c.UserTrafficPack, c.UserUpgradePack,
+		c.BalanceTxn, c.CDNMessage, c.CDNSetting, c.ChangeOutbox, c.ConfigBlob,
+		c.ConfigState, c.Coupon, c.CouponUsage, c.CustomerProfile, c.DNSAccount,
+		c.DNSReconcileAction, c.DNSRecordState, c.DNSRecordTask, c.DataAccessAuditLog,
+		c.DictEntry, c.DictEntryI18n, c.DictType, c.EmailVerification, c.File,
+		c.IdempotencyRecord, c.InstallToken, c.InternalMessage,
+		c.InternalMessageCategory, c.InternalMessageRecipient, c.L2Condition,
+		c.L2Config, c.L2Member, c.Language, c.LicenseEvent, c.LicenseRuntime,
+		c.LineGroup, c.LineMember, c.LoginAuditLog, c.LoginPolicy, c.MarketingRule,
+		c.Membership, c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole,
+		c.Menu, c.MonitorBandwidthState, c.MonitorDNSFence, c.MonitorGroup,
+		c.MonitorInstallToken, c.MonitorPoint, c.MonitorPointGroup, c.MonitorPolicy,
+		c.MonitorResult, c.MonitorRound, c.MonitorSetting, c.MonitorSwitchLog,
+		c.MonitorTarget, c.Node, c.NodeAgent, c.NodeConfigVersion, c.NodeESKey,
+		c.NodeIP, c.NodeLifecycleOperation, c.NodeTask, c.NotificationChannel,
+		c.NotificationDelivery, c.NotificationRule, c.NotificationSubscription,
+		c.NotificationTask, c.OperationAuditLog, c.Order, c.OrgUnit, c.Outbox,
+		c.PackageGroup, c.PackagePlan, c.PackagePlanAssignment, c.PaymentWallet,
+		c.Permission, c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup,
+		c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota,
+		c.PolicyEvaluationLog, c.Position, c.ResourceLimit, c.Role,
+		c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit, c.RolePermission,
+		c.RootDomain, c.ScopedSetting, c.SecretRotation, c.SysConfig, c.SystemTask,
+		c.TelemetryDocument, c.Tenant, c.TrafficPack, c.UpgradeBatch, c.UpgradePack,
+		c.UpgradeTarget, c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor,
+		c.UserOrgUnit, c.UserPackage, c.UserPosition, c.UserRole, c.UserTrafficPack,
+		c.UserUpgradePack,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -933,6 +955,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.ApiAuditLog.mutate(ctx, m)
 	case *AreaMutation:
 		return c.Area.mutate(ctx, m)
+	case *BalanceTxnMutation:
+		return c.BalanceTxn.mutate(ctx, m)
 	case *CDNMessageMutation:
 		return c.CDNMessage.mutate(ctx, m)
 	case *CDNSettingMutation:
@@ -1061,6 +1085,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.NotificationTask.mutate(ctx, m)
 	case *OperationAuditLogMutation:
 		return c.OperationAuditLog.mutate(ctx, m)
+	case *OrderMutation:
+		return c.Order.mutate(ctx, m)
 	case *OrgUnitMutation:
 		return c.OrgUnit.mutate(ctx, m)
 	case *OutboxMutation:
@@ -1071,6 +1097,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.PackagePlan.mutate(ctx, m)
 	case *PackagePlanAssignmentMutation:
 		return c.PackagePlanAssignment.mutate(ctx, m)
+	case *PaymentWalletMutation:
+		return c.PaymentWallet.mutate(ctx, m)
 	case *PermissionMutation:
 		return c.Permission.mutate(ctx, m)
 	case *PermissionApiMutation:
@@ -1949,6 +1977,155 @@ func (c *AreaClient) mutate(ctx context.Context, m *AreaMutation) (Value, error)
 		return (&AreaDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Area mutation op: %q", m.Op())
+	}
+}
+
+// BalanceTxnClient is a client for the BalanceTxn schema.
+type BalanceTxnClient struct {
+	config
+}
+
+// NewBalanceTxnClient returns a client for the BalanceTxn from the given config.
+func NewBalanceTxnClient(c config) *BalanceTxnClient {
+	return &BalanceTxnClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `balancetxn.Hooks(f(g(h())))`.
+func (c *BalanceTxnClient) Use(hooks ...Hook) {
+	c.hooks.BalanceTxn = append(c.hooks.BalanceTxn, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `balancetxn.Intercept(f(g(h())))`.
+func (c *BalanceTxnClient) Intercept(interceptors ...Interceptor) {
+	c.inters.BalanceTxn = append(c.inters.BalanceTxn, interceptors...)
+}
+
+// Create returns a builder for creating a BalanceTxn entity.
+func (c *BalanceTxnClient) Create() *BalanceTxnCreate {
+	mutation := newBalanceTxnMutation(c.config, OpCreate)
+	return &BalanceTxnCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of BalanceTxn entities.
+func (c *BalanceTxnClient) CreateBulk(builders ...*BalanceTxnCreate) *BalanceTxnCreateBulk {
+	return &BalanceTxnCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *BalanceTxnClient) MapCreateBulk(slice any, setFunc func(*BalanceTxnCreate, int)) *BalanceTxnCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &BalanceTxnCreateBulk{err: fmt.Errorf("calling to BalanceTxnClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*BalanceTxnCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &BalanceTxnCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for BalanceTxn.
+func (c *BalanceTxnClient) Update() *BalanceTxnUpdate {
+	mutation := newBalanceTxnMutation(c.config, OpUpdate)
+	return &BalanceTxnUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *BalanceTxnClient) UpdateOne(_m *BalanceTxn) *BalanceTxnUpdateOne {
+	mutation := newBalanceTxnMutation(c.config, OpUpdateOne, withBalanceTxn(_m))
+	return &BalanceTxnUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *BalanceTxnClient) UpdateOneID(id uint64) *BalanceTxnUpdateOne {
+	mutation := newBalanceTxnMutation(c.config, OpUpdateOne, withBalanceTxnID(id))
+	return &BalanceTxnUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for BalanceTxn.
+func (c *BalanceTxnClient) Delete() *BalanceTxnDelete {
+	mutation := newBalanceTxnMutation(c.config, OpDelete)
+	return &BalanceTxnDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *BalanceTxnClient) DeleteOne(_m *BalanceTxn) *BalanceTxnDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *BalanceTxnClient) DeleteOneID(id uint64) *BalanceTxnDeleteOne {
+	builder := c.Delete().Where(balancetxn.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &BalanceTxnDeleteOne{builder}
+}
+
+// Query returns a query builder for BalanceTxn.
+func (c *BalanceTxnClient) Query() *BalanceTxnQuery {
+	return &BalanceTxnQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeBalanceTxn},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a BalanceTxn entity by its id.
+func (c *BalanceTxnClient) Get(ctx context.Context, id uint64) (*BalanceTxn, error) {
+	return c.Query().Where(balancetxn.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *BalanceTxnClient) GetX(ctx context.Context, id uint64) *BalanceTxn {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryOrder queries the order edge of a BalanceTxn.
+func (c *BalanceTxnClient) QueryOrder(_m *BalanceTxn) *OrderQuery {
+	query := (&OrderClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(balancetxn.Table, balancetxn.FieldID, id),
+			sqlgraph.To(order.Table, order.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, balancetxn.OrderTable, balancetxn.OrderColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *BalanceTxnClient) Hooks() []Hook {
+	return c.hooks.BalanceTxn
+}
+
+// Interceptors returns the client interceptors.
+func (c *BalanceTxnClient) Interceptors() []Interceptor {
+	return c.inters.BalanceTxn
+}
+
+func (c *BalanceTxnClient) mutate(ctx context.Context, m *BalanceTxnMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&BalanceTxnCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&BalanceTxnUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&BalanceTxnUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&BalanceTxnDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown BalanceTxn mutation op: %q", m.Op())
 	}
 }
 
@@ -10735,6 +10912,139 @@ func (c *OperationAuditLogClient) mutate(ctx context.Context, m *OperationAuditL
 	}
 }
 
+// OrderClient is a client for the Order schema.
+type OrderClient struct {
+	config
+}
+
+// NewOrderClient returns a client for the Order from the given config.
+func NewOrderClient(c config) *OrderClient {
+	return &OrderClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `order.Hooks(f(g(h())))`.
+func (c *OrderClient) Use(hooks ...Hook) {
+	c.hooks.Order = append(c.hooks.Order, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `order.Intercept(f(g(h())))`.
+func (c *OrderClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Order = append(c.inters.Order, interceptors...)
+}
+
+// Create returns a builder for creating a Order entity.
+func (c *OrderClient) Create() *OrderCreate {
+	mutation := newOrderMutation(c.config, OpCreate)
+	return &OrderCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Order entities.
+func (c *OrderClient) CreateBulk(builders ...*OrderCreate) *OrderCreateBulk {
+	return &OrderCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *OrderClient) MapCreateBulk(slice any, setFunc func(*OrderCreate, int)) *OrderCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &OrderCreateBulk{err: fmt.Errorf("calling to OrderClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*OrderCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &OrderCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Order.
+func (c *OrderClient) Update() *OrderUpdate {
+	mutation := newOrderMutation(c.config, OpUpdate)
+	return &OrderUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *OrderClient) UpdateOne(_m *Order) *OrderUpdateOne {
+	mutation := newOrderMutation(c.config, OpUpdateOne, withOrder(_m))
+	return &OrderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *OrderClient) UpdateOneID(id uint64) *OrderUpdateOne {
+	mutation := newOrderMutation(c.config, OpUpdateOne, withOrderID(id))
+	return &OrderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Order.
+func (c *OrderClient) Delete() *OrderDelete {
+	mutation := newOrderMutation(c.config, OpDelete)
+	return &OrderDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *OrderClient) DeleteOne(_m *Order) *OrderDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *OrderClient) DeleteOneID(id uint64) *OrderDeleteOne {
+	builder := c.Delete().Where(order.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &OrderDeleteOne{builder}
+}
+
+// Query returns a query builder for Order.
+func (c *OrderClient) Query() *OrderQuery {
+	return &OrderQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeOrder},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Order entity by its id.
+func (c *OrderClient) Get(ctx context.Context, id uint64) (*Order, error) {
+	return c.Query().Where(order.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *OrderClient) GetX(ctx context.Context, id uint64) *Order {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *OrderClient) Hooks() []Hook {
+	return c.hooks.Order
+}
+
+// Interceptors returns the client interceptors.
+func (c *OrderClient) Interceptors() []Interceptor {
+	return c.inters.Order
+}
+
+func (c *OrderClient) mutate(ctx context.Context, m *OrderMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&OrderCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&OrderUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&OrderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&OrderDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Order mutation op: %q", m.Op())
+	}
+}
+
 // OrgUnitClient is a client for the OrgUnit schema.
 type OrgUnitClient struct {
 	config
@@ -11542,6 +11852,139 @@ func (c *PackagePlanAssignmentClient) mutate(ctx context.Context, m *PackagePlan
 		return (&PackagePlanAssignmentDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown PackagePlanAssignment mutation op: %q", m.Op())
+	}
+}
+
+// PaymentWalletClient is a client for the PaymentWallet schema.
+type PaymentWalletClient struct {
+	config
+}
+
+// NewPaymentWalletClient returns a client for the PaymentWallet from the given config.
+func NewPaymentWalletClient(c config) *PaymentWalletClient {
+	return &PaymentWalletClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `paymentwallet.Hooks(f(g(h())))`.
+func (c *PaymentWalletClient) Use(hooks ...Hook) {
+	c.hooks.PaymentWallet = append(c.hooks.PaymentWallet, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `paymentwallet.Intercept(f(g(h())))`.
+func (c *PaymentWalletClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PaymentWallet = append(c.inters.PaymentWallet, interceptors...)
+}
+
+// Create returns a builder for creating a PaymentWallet entity.
+func (c *PaymentWalletClient) Create() *PaymentWalletCreate {
+	mutation := newPaymentWalletMutation(c.config, OpCreate)
+	return &PaymentWalletCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PaymentWallet entities.
+func (c *PaymentWalletClient) CreateBulk(builders ...*PaymentWalletCreate) *PaymentWalletCreateBulk {
+	return &PaymentWalletCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PaymentWalletClient) MapCreateBulk(slice any, setFunc func(*PaymentWalletCreate, int)) *PaymentWalletCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PaymentWalletCreateBulk{err: fmt.Errorf("calling to PaymentWalletClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PaymentWalletCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PaymentWalletCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PaymentWallet.
+func (c *PaymentWalletClient) Update() *PaymentWalletUpdate {
+	mutation := newPaymentWalletMutation(c.config, OpUpdate)
+	return &PaymentWalletUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PaymentWalletClient) UpdateOne(_m *PaymentWallet) *PaymentWalletUpdateOne {
+	mutation := newPaymentWalletMutation(c.config, OpUpdateOne, withPaymentWallet(_m))
+	return &PaymentWalletUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PaymentWalletClient) UpdateOneID(id uint64) *PaymentWalletUpdateOne {
+	mutation := newPaymentWalletMutation(c.config, OpUpdateOne, withPaymentWalletID(id))
+	return &PaymentWalletUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PaymentWallet.
+func (c *PaymentWalletClient) Delete() *PaymentWalletDelete {
+	mutation := newPaymentWalletMutation(c.config, OpDelete)
+	return &PaymentWalletDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PaymentWalletClient) DeleteOne(_m *PaymentWallet) *PaymentWalletDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PaymentWalletClient) DeleteOneID(id uint64) *PaymentWalletDeleteOne {
+	builder := c.Delete().Where(paymentwallet.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PaymentWalletDeleteOne{builder}
+}
+
+// Query returns a query builder for PaymentWallet.
+func (c *PaymentWalletClient) Query() *PaymentWalletQuery {
+	return &PaymentWalletQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePaymentWallet},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PaymentWallet entity by its id.
+func (c *PaymentWalletClient) Get(ctx context.Context, id uint64) (*PaymentWallet, error) {
+	return c.Query().Where(paymentwallet.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PaymentWalletClient) GetX(ctx context.Context, id uint64) *PaymentWallet {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PaymentWalletClient) Hooks() []Hook {
+	return c.hooks.PaymentWallet
+}
+
+// Interceptors returns the client interceptors.
+func (c *PaymentWalletClient) Interceptors() []Interceptor {
+	return c.inters.PaymentWallet
+}
+
+func (c *PaymentWalletClient) mutate(ctx context.Context, m *PaymentWalletMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PaymentWalletCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PaymentWalletUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PaymentWalletUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PaymentWalletDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PaymentWallet mutation op: %q", m.Op())
 	}
 }
 
@@ -16920,11 +17363,11 @@ func (c *UserUpgradePackClient) mutate(ctx context.Context, m *UserUpgradePackMu
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, CDNMessage,
-		CDNSetting, ChangeOutbox, ConfigBlob, ConfigState, Coupon, CouponUsage,
-		CustomerProfile, DNSAccount, DNSReconcileAction, DNSRecordState, DNSRecordTask,
-		DataAccessAuditLog, DictEntry, DictEntryI18n, DictType, EmailVerification,
-		File, IdempotencyRecord, InstallToken, InternalMessage,
+		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, BalanceTxn,
+		CDNMessage, CDNSetting, ChangeOutbox, ConfigBlob, ConfigState, Coupon,
+		CouponUsage, CustomerProfile, DNSAccount, DNSReconcileAction, DNSRecordState,
+		DNSRecordTask, DataAccessAuditLog, DictEntry, DictEntryI18n, DictType,
+		EmailVerification, File, IdempotencyRecord, InstallToken, InternalMessage,
 		InternalMessageCategory, InternalMessageRecipient, L2Condition, L2Config,
 		L2Member, Language, LicenseEvent, LicenseRuntime, LineGroup, LineMember,
 		LoginAuditLog, LoginPolicy, MarketingRule, Membership, MembershipOrgUnit,
@@ -16934,8 +17377,8 @@ type (
 		MonitorSwitchLog, MonitorTarget, Node, NodeAgent, NodeConfigVersion, NodeESKey,
 		NodeIP, NodeLifecycleOperation, NodeTask, NotificationChannel,
 		NotificationDelivery, NotificationRule, NotificationSubscription,
-		NotificationTask, OperationAuditLog, OrgUnit, Outbox, PackageGroup,
-		PackagePlan, PackagePlanAssignment, Permission, PermissionApi,
+		NotificationTask, OperationAuditLog, Order, OrgUnit, Outbox, PackageGroup,
+		PackagePlan, PackagePlanAssignment, PaymentWallet, Permission, PermissionApi,
 		PermissionAuditLog, PermissionGroup, PermissionMenu, PermissionPolicy, Plan,
 		PlanModule, PlanQuota, PolicyEvaluationLog, Position, ResourceLimit, Role,
 		RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission, RootDomain,
@@ -16945,11 +17388,11 @@ type (
 		UserPosition, UserRole, UserTrafficPack, UserUpgradePack []ent.Hook
 	}
 	inters struct {
-		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, CDNMessage,
-		CDNSetting, ChangeOutbox, ConfigBlob, ConfigState, Coupon, CouponUsage,
-		CustomerProfile, DNSAccount, DNSReconcileAction, DNSRecordState, DNSRecordTask,
-		DataAccessAuditLog, DictEntry, DictEntryI18n, DictType, EmailVerification,
-		File, IdempotencyRecord, InstallToken, InternalMessage,
+		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, BalanceTxn,
+		CDNMessage, CDNSetting, ChangeOutbox, ConfigBlob, ConfigState, Coupon,
+		CouponUsage, CustomerProfile, DNSAccount, DNSReconcileAction, DNSRecordState,
+		DNSRecordTask, DataAccessAuditLog, DictEntry, DictEntryI18n, DictType,
+		EmailVerification, File, IdempotencyRecord, InstallToken, InternalMessage,
 		InternalMessageCategory, InternalMessageRecipient, L2Condition, L2Config,
 		L2Member, Language, LicenseEvent, LicenseRuntime, LineGroup, LineMember,
 		LoginAuditLog, LoginPolicy, MarketingRule, Membership, MembershipOrgUnit,
@@ -16959,8 +17402,8 @@ type (
 		MonitorSwitchLog, MonitorTarget, Node, NodeAgent, NodeConfigVersion, NodeESKey,
 		NodeIP, NodeLifecycleOperation, NodeTask, NotificationChannel,
 		NotificationDelivery, NotificationRule, NotificationSubscription,
-		NotificationTask, OperationAuditLog, OrgUnit, Outbox, PackageGroup,
-		PackagePlan, PackagePlanAssignment, Permission, PermissionApi,
+		NotificationTask, OperationAuditLog, Order, OrgUnit, Outbox, PackageGroup,
+		PackagePlan, PackagePlanAssignment, PaymentWallet, Permission, PermissionApi,
 		PermissionAuditLog, PermissionGroup, PermissionMenu, PermissionPolicy, Plan,
 		PlanModule, PlanQuota, PolicyEvaluationLog, Position, ResourceLimit, Role,
 		RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission, RootDomain,

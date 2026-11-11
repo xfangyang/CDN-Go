@@ -1,13 +1,17 @@
 package server
 
 import (
-	"cdn-go/app/admin/service/internal/biz"
-	"cdn-go/pkg/routepolicy"
 	"context"
+
+	"cdn-go/app/admin/service/internal/biz"
+	idempotencyHeader "cdn-go/pkg/middleware/idempotency"
+	"cdn-go/pkg/routepolicy"
+
 	"github.com/go-kratos/kratos/v2/middleware"
 )
 
 func LicenseMiddleware(registry *routepolicy.Registry, checker biz.LicenseChecker) middleware.Middleware {
+	preflight, supportsPreflight := checker.(interface{ CheckWritePreflight(context.Context) error })
 	return func(next middleware.Handler) middleware.Handler {
 		return func(ctx context.Context, req any) (any, error) {
 			route, ok := declaredRoute(ctx, registry)
@@ -15,7 +19,13 @@ func LicenseMiddleware(registry *routepolicy.Registry, checker biz.LicenseChecke
 				return nil, biz.LicenseDenied()
 			}
 			if route.License == routepolicy.LicenseBusiness {
-				if err := biz.GuardBusiness(ctx, checker); err != nil {
+				var err error
+				if supportsPreflight && idempotencyHeader.Key(ctx) != "" && financeWriteChecksLicenseInTransaction(route.Operation) {
+					err = preflight.CheckWritePreflight(ctx)
+				} else {
+					err = biz.GuardBusiness(ctx, checker)
+				}
+				if err != nil {
 					return nil, err
 				}
 			}

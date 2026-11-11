@@ -1063,6 +1063,401 @@ export type cdnservicev1_GetCustomerMessageRequest = {
   id: string | undefined;
 };
 
+export interface MyFinanceService {
+  ListWallets(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListPaymentDestinationsResponse>;
+  ListOrders(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListOrdersResponse>;
+  GetOrder(
+    request: cdnservicev1_GetOrderRequest,
+  ): Promise<cdnservicev1_Order>;
+  CreateRecharge(
+    request: cdnservicev1_CreateRechargeRequest,
+  ): Promise<cdnservicev1_Order>;
+  SubmitRechargeProof(
+    request: cdnservicev1_SubmitRechargeProofRequest,
+  ): Promise<cdnservicev1_Order>;
+  CancelRecharge(
+    request: cdnservicev1_CancelRechargeRequest,
+  ): Promise<cdnservicev1_Order>;
+  ListBalanceTxns(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListBalanceTxnsResponse>;
+  GetBalance(
+    request: wellKnownEmpty,
+  ): Promise<cdnservicev1_Balance>;
+}
+
+export function createMyFinanceServiceClient(
+  transport: ClientTransport,
+): MyFinanceService {
+  return {
+    ListWallets(request) {
+      const path = `/api/user/v1/payment-wallets`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MyFinanceService',
+        method: 'ListWallets',
+      }) as Promise<cdnservicev1_ListPaymentDestinationsResponse>;
+    },
+    ListOrders(request) {
+      const path = `/api/user/v1/orders`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MyFinanceService',
+        method: 'ListOrders',
+      }) as Promise<cdnservicev1_ListOrdersResponse>;
+    },
+    GetOrder(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/orders/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'MyFinanceService',
+        method: 'GetOrder',
+      }) as Promise<cdnservicev1_Order>;
+    },
+    CreateRecharge(request) {
+      const path = `/api/user/v1/recharges`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'MyFinanceService',
+        method: 'CreateRecharge',
+      }) as Promise<cdnservicev1_Order>;
+    },
+    SubmitRechargeProof(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/orders/${request.id}/proof`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'MyFinanceService',
+        method: 'SubmitRechargeProof',
+      }) as Promise<cdnservicev1_Order>;
+    },
+    CancelRecharge(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/orders/${request.id}/cancel`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'MyFinanceService',
+        method: 'CancelRecharge',
+      }) as Promise<cdnservicev1_Order>;
+    },
+    ListBalanceTxns(request) {
+      const path = `/api/user/v1/balance-transactions`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MyFinanceService',
+        method: 'ListBalanceTxns',
+      }) as Promise<cdnservicev1_ListBalanceTxnsResponse>;
+    },
+    GetBalance(_request) {
+      const path = `/api/user/v1/balance`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'MyFinanceService',
+        method: 'GetBalance',
+      }) as Promise<cdnservicev1_Balance>;
+    },
+  };
+}
+export type cdnservicev1_ListPaymentDestinationsResponse = {
+  items: cdnservicev1_PaymentDestination[] | undefined;
+  total: string | undefined;
+};
+
+// PaymentDestination contains the public receiving address and its network.
+export type cdnservicev1_PaymentDestination = {
+  address: string | undefined;
+  currency: string | undefined;
+  id: string | undefined;
+  name: string | undefined;
+  network: string | undefined;
+};
+
+export type cdnservicev1_ListOrdersResponse = {
+  items: cdnservicev1_Order[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_Order = {
+  createdAt: undefined | wellKnownTimestamp;
+  currency: string | undefined;
+  discountAmount: string | undefined;
+  id: string | undefined;
+  orderNo: string | undefined;
+  originalAmount: string | undefined;
+  paidAt: undefined | wellKnownTimestamp;
+  payableAmount: string | undefined;
+  paymentMethod: cdnservicev1_OrderPaymentMethod | undefined;
+  receivedAmount?: string;
+  rejectionReason?: string;
+  reviewedAt: undefined | wellKnownTimestamp;
+  status: cdnservicev1_OrderStatus | undefined;
+  txHash?: string;
+  type: cdnservicev1_OrderType | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+  wallet: cdnservicev1_PaymentDestination | undefined;
+};
+
+export type cdnservicev1_OrderType =
+  | 'ORDER_TYPE_ADMIN_ASSIGN'
+  | 'ORDER_TYPE_PACKAGE_CHANGE'
+  | 'ORDER_TYPE_PACKAGE_NEW'
+  | 'ORDER_TYPE_PACKAGE_RENEW'
+  | 'ORDER_TYPE_RECEIVABLE'
+  | 'ORDER_TYPE_RECHARGE'
+  | 'ORDER_TYPE_TRAFFIC_PACK'
+  | 'ORDER_TYPE_UNSPECIFIED'
+  | 'ORDER_TYPE_UPGRADE_PACK';
+export type cdnservicev1_OrderStatus =
+  | 'ORDER_STATUS_APPROVED'
+  | 'ORDER_STATUS_AWAITING_TRANSFER'
+  | 'ORDER_STATUS_CANCELLED'
+  | 'ORDER_STATUS_PAID'
+  | 'ORDER_STATUS_PENDING_REVIEW'
+  | 'ORDER_STATUS_REJECTED'
+  | 'ORDER_STATUS_UNSPECIFIED';
+export type cdnservicev1_OrderPaymentMethod =
+  | 'ORDER_PAYMENT_METHOD_BALANCE'
+  | 'ORDER_PAYMENT_METHOD_NONE'
+  | 'ORDER_PAYMENT_METHOD_UNSPECIFIED'
+  | 'ORDER_PAYMENT_METHOD_USDT_TRANSFER';
+export type cdnservicev1_GetOrderRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_CreateRechargeRequest = {
+  amount: string | undefined;
+  walletId: string | undefined;
+};
+
+export type cdnservicev1_SubmitRechargeProofRequest = {
+  id: string | undefined;
+  txHash: string | undefined;
+};
+
+export type cdnservicev1_CancelRechargeRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_ListBalanceTxnsResponse = {
+  items: cdnservicev1_BalanceTxn[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_BalanceTxn = {
+  amount: string | undefined;
+  createdAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  orderId?: string;
+  type: cdnservicev1_BalanceTxnType | undefined;
+};
+
+export type cdnservicev1_BalanceTxnType =
+  | 'BALANCE_TXN_TYPE_ADMIN_CREDIT'
+  | 'BALANCE_TXN_TYPE_ADMIN_DEBIT'
+  | 'BALANCE_TXN_TYPE_PURCHASE'
+  | 'BALANCE_TXN_TYPE_RECHARGE'
+  | 'BALANCE_TXN_TYPE_REFUND'
+  | 'BALANCE_TXN_TYPE_UNSPECIFIED';
+export type cdnservicev1_Balance = {
+  amount: string | undefined;
+  currency: string | undefined;
+};
+
 export interface NotificationSubscriptionService {
   List(
     request: wellKnownEmpty,
@@ -1607,6 +2002,7 @@ export class ApiClient {
   private _announcementService?: AnnouncementService;
   private _customerMessageService?: CustomerMessageService;
   private _licenseModeService?: LicenseModeService;
+  private _myFinanceService?: MyFinanceService;
   private _myUserPackageService?: MyUserPackageService;
   private _notificationSubscriptionService?: NotificationSubscriptionService;
   private _packageCatalogService?: PackageCatalogService;
@@ -1634,6 +2030,10 @@ export class ApiClient {
 
   get licenseModeService(): LicenseModeService {
     return this._licenseModeService ??= createLicenseModeServiceClient(this._transport);
+  }
+
+  get myFinanceService(): MyFinanceService {
+    return this._myFinanceService ??= createMyFinanceServiceClient(this._transport);
   }
 
   get myUserPackageService(): MyUserPackageService {

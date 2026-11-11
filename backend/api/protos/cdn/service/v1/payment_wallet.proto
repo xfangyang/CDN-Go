@@ -1,0 +1,67 @@
+syntax = "proto3";
+
+package cdn.service.v1;
+
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+
+// PaymentDestination contains the public receiving address and its network.
+message PaymentDestination {
+  uint64 id = 1;
+  string name = 2;
+  string currency = 3;
+  string network = 4;
+  string address = 5;
+}
+
+message PaymentWallet {
+  uint64 id = 1;
+  string name = 2;
+  string currency = 3;
+  string network = 4;
+  string address = 5;
+  bool enabled = 6;
+  uint64 revision = 7;
+  google.protobuf.Timestamp created_at = 200;
+  google.protobuf.Timestamp updated_at = 201;
+}
+
+message PaymentWalletInput {
+  optional string name = 1;
+  optional string address = 2;
+  optional bool enabled = 3;
+}
+
+message GetPaymentWalletRequest {
+  uint64 id = 1;
+}
+
+message CreatePaymentWalletRequest {
+  PaymentWalletInput data = 1;
+}
+
+message UpdatePaymentWalletRequest {
+  uint64 id = 1;
+  PaymentWalletInput data = 2;
+  google.protobuf.FieldMask update_mask = 3;
+  uint64 revision = 4;
+}
+
+message ListPaymentWalletsResponse {
+  repeated PaymentWallet items = 1;
+  uint64 total = 2;
+}
+
+message ListPaymentDestinationsResponse {
+  repeated PaymentDestination items = 1;
+  uint64 total = 2;
+}
+
+service PaymentWalletService {
+  rpc List(pagination.PagingRequest) returns (ListPaymentWalletsResponse) {}
+  rpc Get(GetPaymentWalletRequest) returns (PaymentWallet) {}
+  rpc Create(CreatePaymentWalletRequest) returns (PaymentWallet) {}
+  rpc Update(UpdatePaymentWalletRequest) returns (PaymentWallet) {}
+  rpc ListDestinations(pagination.PagingRequest) returns (ListPaymentDestinationsResponse) {}
+}

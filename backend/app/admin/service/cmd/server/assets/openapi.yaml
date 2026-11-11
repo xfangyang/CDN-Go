@@ -792,6 +792,125 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/admin/v1/balance-transactions:
+        get:
+            tags:
+                - FinanceService
+            operationId: FinanceService_ListBalanceTxns
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListAdminBalanceTxnsResponse'
+    /api/admin/v1/balances/{userId}:
+        get:
+            tags:
+                - FinanceService
+            operationId: FinanceService_GetBalance
+            parameters:
+                - name: userId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Balance'
+    /api/admin/v1/balances/{userId}/adjust:
+        post:
+            tags:
+                - FinanceService
+            operationId: FinanceService_AdjustBalance
+            parameters:
+                - name: userId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/AdjustBalanceRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AdminBalanceTxn'
     /api/admin/v1/captcha:
         get:
             tags:
@@ -7061,6 +7180,149 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/OperationAuditLog'
+    /api/admin/v1/orders:
+        get:
+            tags:
+                - FinanceService
+            operationId: FinanceService_ListOrders
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListAdminOrdersResponse'
+    /api/admin/v1/orders/{id}:
+        get:
+            tags:
+                - FinanceService
+            operationId: FinanceService_GetOrder
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AdminOrder'
+    /api/admin/v1/orders/{id}/approve:
+        post:
+            tags:
+                - FinanceService
+            operationId: FinanceService_ApproveRecharge
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ApproveRechargeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AdminOrder'
+    /api/admin/v1/orders/{id}/reject:
+        post:
+            tags:
+                - FinanceService
+            operationId: FinanceService_RejectRecharge
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/RejectRechargeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AdminOrder'
     /api/admin/v1/org-units:
         get:
             tags:
@@ -7694,6 +7956,141 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/PackagePlan'
+    /api/admin/v1/payment-wallets:
+        get:
+            tags:
+                - FinanceService
+            operationId: FinanceService_ListWallets
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListPaymentWalletsResponse'
+        post:
+            tags:
+                - FinanceService
+            operationId: FinanceService_CreateWallet
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreatePaymentWalletRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PaymentWallet'
+    /api/admin/v1/payment-wallets/{id}:
+        get:
+            tags:
+                - FinanceService
+            operationId: FinanceService_GetWallet
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PaymentWallet'
+        put:
+            tags:
+                - FinanceService
+            operationId: FinanceService_UpdateWallet
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdatePaymentWalletRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PaymentWallet'
     /api/admin/v1/perm-codes:
         get:
             tags:
@@ -8857,6 +9254,60 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/admin/v1/recharge-statistics:
+        get:
+            tags:
+                - FinanceService
+            operationId: FinanceService_RechargeStatistics
+            parameters:
+                - name: startAt
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+                - name: endAt
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+                - name: interval
+                  in: query
+                  schema:
+                    enum:
+                        - RECHARGE_STATISTICS_INTERVAL_UNSPECIFIED
+                        - RECHARGE_STATISTICS_INTERVAL_DAY
+                        - RECHARGE_STATISTICS_INTERVAL_MONTH
+                        - RECHARGE_STATISTICS_INTERVAL_YEAR
+                    type: string
+                    format: enum
+                - name: timeZone
+                  in: query
+                  description: The site time zone used to convert the requested dates to UTC.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/RechargeStatisticsResponse'
+    /api/admin/v1/recharge-statistics/time-zone:
+        get:
+            tags:
+                - FinanceService
+            operationId: FinanceService_GetRechargeStatisticsTimeZone
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/RechargeStatisticsTimeZoneResponse'
     /api/admin/v1/redis-cache-monitor:
         get:
             tags:
@@ -10999,6 +11450,95 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/CdnAnnouncement'
+    /api/user/v1/balance:
+        get:
+            tags:
+                - MyFinanceService
+            operationId: MyFinanceService_GetBalance
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Balance'
+    /api/user/v1/balance-transactions:
+        get:
+            tags:
+                - MyFinanceService
+            operationId: MyFinanceService_ListBalanceTxns
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListBalanceTxnsResponse'
     /api/user/v1/captcha:
         get:
             tags:
@@ -11593,6 +12133,149 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/LoginResponse'
+    /api/user/v1/orders:
+        get:
+            tags:
+                - MyFinanceService
+            operationId: MyFinanceService_ListOrders
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListOrdersResponse'
+    /api/user/v1/orders/{id}:
+        get:
+            tags:
+                - MyFinanceService
+            operationId: MyFinanceService_GetOrder
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Order'
+    /api/user/v1/orders/{id}/cancel:
+        post:
+            tags:
+                - MyFinanceService
+            operationId: MyFinanceService_CancelRecharge
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CancelRechargeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Order'
+    /api/user/v1/orders/{id}/proof:
+        post:
+            tags:
+                - MyFinanceService
+            operationId: MyFinanceService_SubmitRechargeProof
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SubmitRechargeProofRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Order'
     /api/user/v1/overview:
         get:
             tags:
@@ -11700,6 +12383,83 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/PackageOffer'
+    /api/user/v1/payment-wallets:
+        get:
+            tags:
+                - MyFinanceService
+            operationId: MyFinanceService_ListWallets
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListPaymentDestinationsResponse'
     /api/user/v1/portal/navigation:
         get:
             tags:
@@ -11712,6 +12472,24 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/UserPortalNavigation'
+    /api/user/v1/recharges:
+        post:
+            tags:
+                - MyFinanceService
+            operationId: MyFinanceService_CreateRecharge
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateRechargeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Order'
     /api/user/v1/refresh-token:
         post:
             tags:
@@ -12023,6 +12801,41 @@ components:
                         type: string
                 revision:
                     type: string
+        AdjustBalanceRequest:
+            type: object
+            properties:
+                userId:
+                    type: string
+                amount:
+                    type: string
+                reason:
+                    type: string
+        AdminBalanceTxn:
+            type: object
+            properties:
+                transaction:
+                    $ref: '#/components/schemas/BalanceTxn'
+                userId:
+                    type: string
+                operatorId:
+                    type: string
+                remark:
+                    type: string
+        AdminOrder:
+            type: object
+            properties:
+                order:
+                    $ref: '#/components/schemas/Order'
+                userId:
+                    type: string
+                reviewedBy:
+                    type: string
+                reviewNote:
+                    type: string
+                remark:
+                    type: string
+                snapshotJson:
+                    type: string
         AdminPortalOverview:
             type: object
             properties:
@@ -12256,6 +13069,17 @@ components:
                     type: string
                 confirmed:
                     type: boolean
+        ApproveRechargeRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                txHash:
+                    type: string
+                receivedAmount:
+                    type: string
+                note:
+                    type: string
         Area:
             type: object
             properties:
@@ -12279,6 +13103,35 @@ components:
                     type: string
                     format: date-time
                 updatedAt:
+                    type: string
+                    format: date-time
+        Balance:
+            type: object
+            properties:
+                amount:
+                    type: string
+                currency:
+                    type: string
+        BalanceTxn:
+            type: object
+            properties:
+                id:
+                    type: string
+                type:
+                    enum:
+                        - BALANCE_TXN_TYPE_UNSPECIFIED
+                        - BALANCE_TXN_TYPE_RECHARGE
+                        - BALANCE_TXN_TYPE_ADMIN_CREDIT
+                        - BALANCE_TXN_TYPE_ADMIN_DEBIT
+                        - BALANCE_TXN_TYPE_PURCHASE
+                        - BALANCE_TXN_TYPE_REFUND
+                    type: string
+                    format: enum
+                amount:
+                    type: string
+                orderId:
+                    type: string
+                createdAt:
                     type: string
                     format: date-time
         BatchCreateLanguagesRequest:
@@ -12322,6 +13175,11 @@ components:
                 code:
                     type: string
                     description: 验证码
+        CancelRechargeRequest:
+            type: object
+            properties:
+                id:
+                    type: string
         CancelSystemTaskRequest:
             type: object
             properties:
@@ -12959,6 +13817,11 @@ components:
             properties:
                 data:
                     $ref: '#/components/schemas/PackagePlan'
+        CreatePaymentWalletRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/PaymentWalletInput'
         CreatePermissionGroupRequest:
             type: object
             properties:
@@ -12995,6 +13858,13 @@ components:
                 data:
                     $ref: '#/components/schemas/Position'
             description: 创建职位 - 请求
+        CreateRechargeRequest:
+            type: object
+            properties:
+                walletId:
+                    type: string
+                amount:
+                    type: string
         CreateRoleRequest:
             type: object
             properties:
@@ -14652,6 +15522,24 @@ components:
                         $ref: '#/components/schemas/AccountLog'
                 total:
                     type: string
+        ListAdminBalanceTxnsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/AdminBalanceTxn'
+                total:
+                    type: string
+        ListAdminOrdersResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/AdminOrder'
+                total:
+                    type: string
         ListAdminUserPackagesResponse:
             type: object
             properties:
@@ -14697,6 +15585,15 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/Area'
+                total:
+                    type: string
+        ListBalanceTxnsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/BalanceTxn'
                 total:
                     type: string
         ListConfigResponse:
@@ -15095,6 +15992,15 @@ components:
                 total:
                     type: string
             description: 查询操作审计日志列表 - 回应
+        ListOrdersResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Order'
+                total:
+                    type: string
         ListOrgUnitResponse:
             type: object
             properties:
@@ -15139,6 +16045,24 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/PackagePlan'
+                total:
+                    type: string
+        ListPaymentDestinationsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/PaymentDestination'
+                total:
+                    type: string
+        ListPaymentWalletsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/PaymentWallet'
                 total:
                     type: string
         ListPermissionAuditLogResponse:
@@ -17030,6 +17954,73 @@ components:
                     description: 日志创建时间
                     format: date-time
             description: 操作审计日志
+        Order:
+            type: object
+            properties:
+                id:
+                    type: string
+                orderNo:
+                    type: string
+                type:
+                    enum:
+                        - ORDER_TYPE_UNSPECIFIED
+                        - ORDER_TYPE_RECHARGE
+                        - ORDER_TYPE_PACKAGE_NEW
+                        - ORDER_TYPE_PACKAGE_RENEW
+                        - ORDER_TYPE_PACKAGE_CHANGE
+                        - ORDER_TYPE_UPGRADE_PACK
+                        - ORDER_TYPE_TRAFFIC_PACK
+                        - ORDER_TYPE_ADMIN_ASSIGN
+                        - ORDER_TYPE_RECEIVABLE
+                    type: string
+                    format: enum
+                status:
+                    enum:
+                        - ORDER_STATUS_UNSPECIFIED
+                        - ORDER_STATUS_AWAITING_TRANSFER
+                        - ORDER_STATUS_PENDING_REVIEW
+                        - ORDER_STATUS_APPROVED
+                        - ORDER_STATUS_REJECTED
+                        - ORDER_STATUS_CANCELLED
+                        - ORDER_STATUS_PAID
+                    type: string
+                    format: enum
+                paymentMethod:
+                    enum:
+                        - ORDER_PAYMENT_METHOD_UNSPECIFIED
+                        - ORDER_PAYMENT_METHOD_USDT_TRANSFER
+                        - ORDER_PAYMENT_METHOD_BALANCE
+                        - ORDER_PAYMENT_METHOD_NONE
+                    type: string
+                    format: enum
+                originalAmount:
+                    type: string
+                discountAmount:
+                    type: string
+                payableAmount:
+                    type: string
+                currency:
+                    type: string
+                wallet:
+                    $ref: '#/components/schemas/PaymentDestination'
+                txHash:
+                    type: string
+                receivedAmount:
+                    type: string
+                rejectionReason:
+                    type: string
+                paidAt:
+                    type: string
+                    format: date-time
+                reviewedAt:
+                    type: string
+                    format: date-time
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
         OrgUnit:
             type: object
             properties:
@@ -17356,6 +18347,52 @@ components:
                 createdAt:
                     type: string
                     format: date-time
+        PaymentDestination:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                currency:
+                    type: string
+                network:
+                    type: string
+                address:
+                    type: string
+            description: PaymentDestination contains the public receiving address and its network.
+        PaymentWallet:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                currency:
+                    type: string
+                network:
+                    type: string
+                address:
+                    type: string
+                enabled:
+                    type: boolean
+                revision:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        PaymentWalletInput:
+            type: object
+            properties:
+                name:
+                    type: string
+                address:
+                    type: string
+                enabled:
+                    type: boolean
         Permission:
             type: object
             properties:
@@ -17982,6 +19019,36 @@ components:
                     type: string
                     description: 配额上限值
             description: 配额用量项
+        RechargeStatisticsBucket:
+            type: object
+            properties:
+                startAt:
+                    type: string
+                    format: date-time
+                approvedCount:
+                    type: string
+                amount:
+                    type: string
+        RechargeStatisticsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/RechargeStatisticsBucket'
+                approvedCount:
+                    type: string
+                amount:
+                    type: string
+                currency:
+                    type: string
+                timeZone:
+                    type: string
+        RechargeStatisticsTimeZoneResponse:
+            type: object
+            properties:
+                timeZone:
+                    type: string
         RedisCacheMonitorInfo:
             type: object
             properties:
@@ -18024,6 +19091,13 @@ components:
                 defaultUserGroupId:
                     type: string
                 revision:
+                    type: string
+        RejectRechargeRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                reason:
                     type: string
         ResetAccessKeySecretRequest:
             type: object
@@ -18454,6 +19528,13 @@ components:
                     type: string
                     description: OSS 对象键（完整路径，如 'user/1001/avatar.jpg'）。若未提供，服务端将自动生成。
             description: 对象存储对象
+        SubmitRechargeProofRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                txHash:
+                    type: string
         SyncMenusRequest:
             type: object
             properties:
@@ -19201,6 +20282,18 @@ components:
                     type: string
                 data:
                     $ref: '#/components/schemas/PackagePlan'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
+        UpdatePaymentWalletRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/PaymentWalletInput'
                 updateMask:
                     type: string
                     format: field-mask
@@ -20032,6 +21125,7 @@ tags:
       description: 文件管理服务
     - name: FileTransferService
       description: 文件传输服务
+    - name: FinanceService
     - name: InstallTokenService
     - name: InternalMessageCategoryService
       description: 站内信消息分类管理服务
@@ -20066,6 +21160,7 @@ tags:
     - name: MonitorSettingsService
     - name: MonitorSwitchLogService
     - name: MonitorTargetService
+    - name: MyFinanceService
     - name: MyUserPackageService
     - name: NodeMonitorService
     - name: NodeService

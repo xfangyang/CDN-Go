@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package cdn.service.v1;
+
+import "errors/errors.proto";
+
+enum FinanceErrorReason {
+  option (errors.default_code) = 500;
+  FINANCE_ERROR_REASON_UNSPECIFIED = 0;
+  FINANCE_ERROR_REASON_INVALID_REQUEST = 1 [(errors.code) = 400];
+  FINANCE_ERROR_REASON_NOT_FOUND = 2 [(errors.code) = 404];
+  FINANCE_ERROR_REASON_INVALID_WALLET = 3 [(errors.code) = 400];
+  FINANCE_ERROR_REASON_CONFLICT_REVISION = 4 [(errors.code) = 409];
+  FINANCE_ERROR_REASON_WALLET_UNAVAILABLE = 5 [(errors.code) = 409];
+  FINANCE_ERROR_REASON_INVALID_AMOUNT = 6 [(errors.code) = 400];
+  FINANCE_ERROR_REASON_INVALID_HASH = 7 [(errors.code) = 400];
+  FINANCE_ERROR_REASON_INVALID_ORDER_STATE = 8 [(errors.code) = 409];
+  FINANCE_ERROR_REASON_HASH_MISMATCH = 9 [(errors.code) = 409];
+  FINANCE_ERROR_REASON_UNDERPAID = 10 [(errors.code) = 409];
+  FINANCE_ERROR_REASON_HASH_ALREADY_APPROVED = 11 [(errors.code) = 409];
+  FINANCE_ERROR_REASON_REASON_REQUIRED = 12 [(errors.code) = 400];
+  FINANCE_ERROR_REASON_INSUFFICIENT_BALANCE = 13 [(errors.code) = 409];
+  FINANCE_ERROR_REASON_STATISTICS_TIME_ZONE_INVALID = 14 [(errors.code) = 422];
+  FINANCE_ERROR_REASON_STATISTICS_TIME_ZONE_CHANGED = 15 [(errors.code) = 409];
+}

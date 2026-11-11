@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package cdn.user.service.v1;
+
+import "cdn/service/v1/balance_txn.proto";
+import "cdn/service/v1/order.proto";
+import "cdn/service/v1/payment_wallet.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "pagination/v1/pagination.proto";
+
+service MyFinanceService {
+  rpc ListWallets(pagination.PagingRequest) returns (cdn.service.v1.ListPaymentDestinationsResponse) {
+    option (google.api.http) = { get: "/api/user/v1/payment-wallets" };
+  }
+  rpc ListOrders(pagination.PagingRequest) returns (cdn.service.v1.ListOrdersResponse) {
+    option (google.api.http) = { get: "/api/user/v1/orders" };
+  }
+  rpc GetOrder(cdn.service.v1.GetOrderRequest) returns (cdn.service.v1.Order) {
+    option (google.api.http) = { get: "/api/user/v1/orders/{id}" };
+  }
+  rpc CreateRecharge(cdn.service.v1.CreateRechargeRequest) returns (cdn.service.v1.Order) {
+    option (google.api.http) = { post: "/api/user/v1/recharges" body: "*" };
+  }
+  rpc SubmitRechargeProof(cdn.service.v1.SubmitRechargeProofRequest) returns (cdn.service.v1.Order) {
+    option (google.api.http) = { post: "/api/user/v1/orders/{id}/proof" body: "*" };
+  }
+  rpc CancelRecharge(cdn.service.v1.CancelRechargeRequest) returns (cdn.service.v1.Order) {
+    option (google.api.http) = { post: "/api/user/v1/orders/{id}/cancel" body: "*" };
+  }
+  rpc ListBalanceTxns(pagination.PagingRequest) returns (cdn.service.v1.ListBalanceTxnsResponse) {
+    option (google.api.http) = { get: "/api/user/v1/balance-transactions" };
+  }
+  rpc GetBalance(google.protobuf.Empty) returns (cdn.service.v1.Balance) {
+    option (google.api.http) = { get: "/api/user/v1/balance" };
+  }
+}

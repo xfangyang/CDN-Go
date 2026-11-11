@@ -9,6 +9,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/api"
 	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/area"
+	"cdn-go/app/admin/service/internal/data/ent/balancetxn"
 	"cdn-go/app/admin/service/internal/data/ent/cdnmessage"
 	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
 	"cdn-go/app/admin/service/internal/data/ent/changeoutbox"
@@ -73,11 +74,13 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/notificationsubscription"
 	"cdn-go/app/admin/service/internal/data/ent/notificationtask"
 	"cdn-go/app/admin/service/internal/data/ent/operationauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/order"
 	"cdn-go/app/admin/service/internal/data/ent/orgunit"
 	"cdn-go/app/admin/service/internal/data/ent/outbox"
 	"cdn-go/app/admin/service/internal/data/ent/packagegroup"
 	"cdn-go/app/admin/service/internal/data/ent/packageplan"
 	"cdn-go/app/admin/service/internal/data/ent/packageplanassignment"
+	"cdn-go/app/admin/service/internal/data/ent/paymentwallet"
 	"cdn-go/app/admin/service/internal/data/ent/permission"
 	"cdn-go/app/admin/service/internal/data/ent/permissionapi"
 	"cdn-go/app/admin/service/internal/data/ent/permissionauditlog"
@@ -191,6 +194,7 @@ func checkColumn(t, c string) error {
 			api.Table:                      api.ValidColumn,
 			apiauditlog.Table:              apiauditlog.ValidColumn,
 			area.Table:                     area.ValidColumn,
+			balancetxn.Table:               balancetxn.ValidColumn,
 			cdnmessage.Table:               cdnmessage.ValidColumn,
 			cdnsetting.Table:               cdnsetting.ValidColumn,
 			changeoutbox.Table:             changeoutbox.ValidColumn,
@@ -255,11 +259,13 @@ func checkColumn(t, c string) error {
 			notificationsubscription.Table: notificationsubscription.ValidColumn,
 			notificationtask.Table:         notificationtask.ValidColumn,
 			operationauditlog.Table:        operationauditlog.ValidColumn,
+			order.Table:                    order.ValidColumn,
 			orgunit.Table:                  orgunit.ValidColumn,
 			outbox.Table:                   outbox.ValidColumn,
 			packagegroup.Table:             packagegroup.ValidColumn,
 			packageplan.Table:              packageplan.ValidColumn,
 			packageplanassignment.Table:    packageplanassignment.ValidColumn,
+			paymentwallet.Table:            paymentwallet.ValidColumn,
 			permission.Table:               permission.ValidColumn,
 			permissionapi.Table:            permissionapi.ValidColumn,
 			permissionauditlog.Table:       permissionauditlog.ValidColumn,

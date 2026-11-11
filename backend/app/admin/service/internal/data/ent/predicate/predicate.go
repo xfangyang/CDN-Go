@@ -24,6 +24,9 @@ type ApiAuditLog func(*sql.Selector)
 // Area is the predicate function for area builders.
 type Area func(*sql.Selector)
 
+// BalanceTxn is the predicate function for balancetxn builders.
+type BalanceTxn func(*sql.Selector)
+
 // CDNMessage is the predicate function for cdnmessage builders.
 type CDNMessage func(*sql.Selector)
 
@@ -216,6 +219,9 @@ type NotificationTask func(*sql.Selector)
 // OperationAuditLog is the predicate function for operationauditlog builders.
 type OperationAuditLog func(*sql.Selector)
 
+// Order is the predicate function for order builders.
+type Order func(*sql.Selector)
+
 // OrgUnit is the predicate function for orgunit builders.
 type OrgUnit func(*sql.Selector)
 
@@ -230,6 +236,9 @@ type PackagePlan func(*sql.Selector)
 
 // PackagePlanAssignment is the predicate function for packageplanassignment builders.
 type PackagePlanAssignment func(*sql.Selector)
+
+// PaymentWallet is the predicate function for paymentwallet builders.
+type PaymentWallet func(*sql.Selector)
 
 // Permission is the predicate function for permission builders.
 type Permission func(*sql.Selector)

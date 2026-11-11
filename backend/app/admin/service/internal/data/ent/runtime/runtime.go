@@ -10,6 +10,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/api"
 	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/area"
+	"cdn-go/app/admin/service/internal/data/ent/balancetxn"
 	"cdn-go/app/admin/service/internal/data/ent/cdnmessage"
 	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
 	"cdn-go/app/admin/service/internal/data/ent/changeoutbox"
@@ -74,11 +75,13 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/notificationsubscription"
 	"cdn-go/app/admin/service/internal/data/ent/notificationtask"
 	"cdn-go/app/admin/service/internal/data/ent/operationauditlog"
+	"cdn-go/app/admin/service/internal/data/ent/order"
 	"cdn-go/app/admin/service/internal/data/ent/orgunit"
 	"cdn-go/app/admin/service/internal/data/ent/outbox"
 	"cdn-go/app/admin/service/internal/data/ent/packagegroup"
 	"cdn-go/app/admin/service/internal/data/ent/packageplan"
 	"cdn-go/app/admin/service/internal/data/ent/packageplanassignment"
+	"cdn-go/app/admin/service/internal/data/ent/paymentwallet"
 	"cdn-go/app/admin/service/internal/data/ent/permission"
 	"cdn-go/app/admin/service/internal/data/ent/permissionapi"
 	"cdn-go/app/admin/service/internal/data/ent/permissionauditlog"
@@ -352,6 +355,63 @@ func init() {
 	areaDescID := areaMixinFields0[0].Descriptor()
 	// area.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	area.IDValidator = areaDescID.Validators[0].(func(uint64) error)
+	balancetxnMixin := schema.BalanceTxn{}.Mixin()
+	balancetxnMixinFields0 := balancetxnMixin[0].Fields()
+	_ = balancetxnMixinFields0
+	balancetxnMixinFields1 := balancetxnMixin[1].Fields()
+	_ = balancetxnMixinFields1
+	balancetxnFields := schema.BalanceTxn{}.Fields()
+	_ = balancetxnFields
+	// balancetxnDescCreatedAt is the schema descriptor for created_at field.
+	balancetxnDescCreatedAt := balancetxnMixinFields1[0].Descriptor()
+	// balancetxn.DefaultCreatedAt holds the default value on creation for the created_at field.
+	balancetxn.DefaultCreatedAt = balancetxnDescCreatedAt.Default.(func() time.Time)
+	// balancetxnDescUpdatedAt is the schema descriptor for updated_at field.
+	balancetxnDescUpdatedAt := balancetxnMixinFields1[1].Descriptor()
+	// balancetxn.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	balancetxn.DefaultUpdatedAt = balancetxnDescUpdatedAt.Default.(func() time.Time)
+	// balancetxn.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	balancetxn.UpdateDefaultUpdatedAt = balancetxnDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// balancetxnDescUserID is the schema descriptor for user_id field.
+	balancetxnDescUserID := balancetxnFields[0].Descriptor()
+	// balancetxn.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	balancetxn.UserIDValidator = balancetxnDescUserID.Validators[0].(func(uint64) error)
+	// balancetxnDescOrderID is the schema descriptor for order_id field.
+	balancetxnDescOrderID := balancetxnFields[3].Descriptor()
+	// balancetxn.OrderIDValidator is a validator for the "order_id" field. It is called by the builders before save.
+	balancetxn.OrderIDValidator = balancetxnDescOrderID.Validators[0].(func(uint64) error)
+	// balancetxnDescIdempotencyKey is the schema descriptor for idempotency_key field.
+	balancetxnDescIdempotencyKey := balancetxnFields[4].Descriptor()
+	// balancetxn.IdempotencyKeyValidator is a validator for the "idempotency_key" field. It is called by the builders before save.
+	balancetxn.IdempotencyKeyValidator = func() func(string) error {
+		validators := balancetxnDescIdempotencyKey.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(idempotency_key string) error {
+			for _, fn := range fns {
+				if err := fn(idempotency_key); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// balancetxnDescRemark is the schema descriptor for remark field.
+	balancetxnDescRemark := balancetxnFields[5].Descriptor()
+	// balancetxn.DefaultRemark holds the default value on creation for the remark field.
+	balancetxn.DefaultRemark = balancetxnDescRemark.Default.(string)
+	// balancetxn.RemarkValidator is a validator for the "remark" field. It is called by the builders before save.
+	balancetxn.RemarkValidator = balancetxnDescRemark.Validators[0].(func(string) error)
+	// balancetxnDescOperatorID is the schema descriptor for operator_id field.
+	balancetxnDescOperatorID := balancetxnFields[6].Descriptor()
+	// balancetxn.OperatorIDValidator is a validator for the "operator_id" field. It is called by the builders before save.
+	balancetxn.OperatorIDValidator = balancetxnDescOperatorID.Validators[0].(func(uint64) error)
+	// balancetxnDescID is the schema descriptor for id field.
+	balancetxnDescID := balancetxnMixinFields0[0].Descriptor()
+	// balancetxn.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	balancetxn.IDValidator = balancetxnDescID.Validators[0].(func(uint64) error)
 	cdnmessageMixin := schema.CDNMessage{}.Mixin()
 	cdnmessageMixinFields0 := cdnmessageMixin[0].Fields()
 	_ = cdnmessageMixinFields0
@@ -3222,6 +3282,87 @@ func init() {
 	operationauditlogDescID := operationauditlogMixinFields0[0].Descriptor()
 	// operationauditlog.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	operationauditlog.IDValidator = operationauditlogDescID.Validators[0].(func(uint32) error)
+	orderMixin := schema.Order{}.Mixin()
+	orderMixinFields0 := orderMixin[0].Fields()
+	_ = orderMixinFields0
+	orderMixinFields1 := orderMixin[1].Fields()
+	_ = orderMixinFields1
+	orderFields := schema.Order{}.Fields()
+	_ = orderFields
+	// orderDescCreatedAt is the schema descriptor for created_at field.
+	orderDescCreatedAt := orderMixinFields1[0].Descriptor()
+	// order.DefaultCreatedAt holds the default value on creation for the created_at field.
+	order.DefaultCreatedAt = orderDescCreatedAt.Default.(func() time.Time)
+	// orderDescUpdatedAt is the schema descriptor for updated_at field.
+	orderDescUpdatedAt := orderMixinFields1[1].Descriptor()
+	// order.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	order.DefaultUpdatedAt = orderDescUpdatedAt.Default.(func() time.Time)
+	// order.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	order.UpdateDefaultUpdatedAt = orderDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// orderDescOrderNo is the schema descriptor for order_no field.
+	orderDescOrderNo := orderFields[0].Descriptor()
+	// order.OrderNoValidator is a validator for the "order_no" field. It is called by the builders before save.
+	order.OrderNoValidator = func() func(string) error {
+		validators := orderDescOrderNo.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(order_no string) error {
+			for _, fn := range fns {
+				if err := fn(order_no); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// orderDescUserID is the schema descriptor for user_id field.
+	orderDescUserID := orderFields[1].Descriptor()
+	// order.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	order.UserIDValidator = orderDescUserID.Validators[0].(func(uint64) error)
+	// orderDescSnapshotJSON is the schema descriptor for snapshot_json field.
+	orderDescSnapshotJSON := orderFields[9].Descriptor()
+	// order.DefaultSnapshotJSON holds the default value on creation for the snapshot_json field.
+	order.DefaultSnapshotJSON = orderDescSnapshotJSON.Default.(json.RawMessage)
+	// orderDescRemark is the schema descriptor for remark field.
+	orderDescRemark := orderFields[10].Descriptor()
+	// order.DefaultRemark holds the default value on creation for the remark field.
+	order.DefaultRemark = orderDescRemark.Default.(string)
+	// order.RemarkValidator is a validator for the "remark" field. It is called by the builders before save.
+	order.RemarkValidator = orderDescRemark.Validators[0].(func(string) error)
+	// orderDescTxHash is the schema descriptor for tx_hash field.
+	orderDescTxHash := orderFields[14].Descriptor()
+	// order.TxHashValidator is a validator for the "tx_hash" field. It is called by the builders before save.
+	order.TxHashValidator = func() func(string) error {
+		validators := orderDescTxHash.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(tx_hash string) error {
+			for _, fn := range fns {
+				if err := fn(tx_hash); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// orderDescReviewedBy is the schema descriptor for reviewed_by field.
+	orderDescReviewedBy := orderFields[16].Descriptor()
+	// order.ReviewedByValidator is a validator for the "reviewed_by" field. It is called by the builders before save.
+	order.ReviewedByValidator = orderDescReviewedBy.Validators[0].(func(uint64) error)
+	// orderDescReviewNote is the schema descriptor for review_note field.
+	orderDescReviewNote := orderFields[18].Descriptor()
+	// order.DefaultReviewNote holds the default value on creation for the review_note field.
+	order.DefaultReviewNote = orderDescReviewNote.Default.(string)
+	// order.ReviewNoteValidator is a validator for the "review_note" field. It is called by the builders before save.
+	order.ReviewNoteValidator = orderDescReviewNote.Validators[0].(func(string) error)
+	// orderDescID is the schema descriptor for id field.
+	orderDescID := orderMixinFields0[0].Descriptor()
+	// order.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	order.IDValidator = orderDescID.Validators[0].(func(uint64) error)
 	orgunitMixin := schema.OrgUnit{}.Mixin()
 	orgunit.Policy = privacy.NewPolicies(orgunitMixin[5], schema.OrgUnit{})
 	orgunit.Hooks[0] = func(next ent.Mutator) ent.Mutator {
@@ -3520,6 +3661,73 @@ func init() {
 	packageplanassignmentDescID := packageplanassignmentMixinFields0[0].Descriptor()
 	// packageplanassignment.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	packageplanassignment.IDValidator = packageplanassignmentDescID.Validators[0].(func(uint64) error)
+	paymentwalletMixin := schema.PaymentWallet{}.Mixin()
+	paymentwalletMixinFields0 := paymentwalletMixin[0].Fields()
+	_ = paymentwalletMixinFields0
+	paymentwalletMixinFields1 := paymentwalletMixin[1].Fields()
+	_ = paymentwalletMixinFields1
+	paymentwalletFields := schema.PaymentWallet{}.Fields()
+	_ = paymentwalletFields
+	// paymentwalletDescCreatedAt is the schema descriptor for created_at field.
+	paymentwalletDescCreatedAt := paymentwalletMixinFields1[0].Descriptor()
+	// paymentwallet.DefaultCreatedAt holds the default value on creation for the created_at field.
+	paymentwallet.DefaultCreatedAt = paymentwalletDescCreatedAt.Default.(func() time.Time)
+	// paymentwalletDescUpdatedAt is the schema descriptor for updated_at field.
+	paymentwalletDescUpdatedAt := paymentwalletMixinFields1[1].Descriptor()
+	// paymentwallet.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	paymentwallet.DefaultUpdatedAt = paymentwalletDescUpdatedAt.Default.(func() time.Time)
+	// paymentwallet.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	paymentwallet.UpdateDefaultUpdatedAt = paymentwalletDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// paymentwalletDescName is the schema descriptor for name field.
+	paymentwalletDescName := paymentwalletFields[0].Descriptor()
+	// paymentwallet.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	paymentwallet.NameValidator = func() func(string) error {
+		validators := paymentwalletDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// paymentwalletDescAddress is the schema descriptor for address field.
+	paymentwalletDescAddress := paymentwalletFields[3].Descriptor()
+	// paymentwallet.AddressValidator is a validator for the "address" field. It is called by the builders before save.
+	paymentwallet.AddressValidator = func() func(string) error {
+		validators := paymentwalletDescAddress.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(address string) error {
+			for _, fn := range fns {
+				if err := fn(address); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// paymentwalletDescEnabled is the schema descriptor for enabled field.
+	paymentwalletDescEnabled := paymentwalletFields[4].Descriptor()
+	// paymentwallet.DefaultEnabled holds the default value on creation for the enabled field.
+	paymentwallet.DefaultEnabled = paymentwalletDescEnabled.Default.(bool)
+	// paymentwalletDescRevision is the schema descriptor for revision field.
+	paymentwalletDescRevision := paymentwalletFields[5].Descriptor()
+	// paymentwallet.DefaultRevision holds the default value on creation for the revision field.
+	paymentwallet.DefaultRevision = paymentwalletDescRevision.Default.(uint64)
+	// paymentwallet.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
+	paymentwallet.RevisionValidator = paymentwalletDescRevision.Validators[0].(func(uint64) error)
+	// paymentwalletDescID is the schema descriptor for id field.
+	paymentwalletDescID := paymentwalletMixinFields0[0].Descriptor()
+	// paymentwallet.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	paymentwallet.IDValidator = paymentwalletDescID.Validators[0].(func(uint64) error)
 	permissionMixin := schema.Permission{}.Mixin()
 	permissionMixinFields0 := permissionMixin[0].Fields()
 	_ = permissionMixinFields0

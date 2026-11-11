@@ -25,6 +25,7 @@ import (
 	"database/sql"
 	"fmt"
 	"maps"
+	"strings"
 	"testing"
 	"time"
 
@@ -79,14 +80,36 @@ func CreateSQLiteSchema(t *testing.T, client *ent.Client) {
 	tables, err := schema.CopyTables(entMigrate.Tables)
 	require.NoError(t, err)
 	for _, table := range tables {
-		if table.Name == "cdn_usage_minute" {
-			annotation := *table.Annotation
-			annotation.Checks = maps.Clone(annotation.Checks)
-			// Equivalent SQLite expression; PG's EXTRACT syntax is not portable.
-			annotation.Checks["cdn_usage_minute_utc_minute"] = "strftime('%S', minute) IS NOT NULL AND CAST(strftime('%S', minute) AS INTEGER) = 0"
-			table.Annotation = &annotation
+		var checks map[string]string
+		switch table.Name {
+		case "cdn_usage_minute":
+			checks = map[string]string{
+				"cdn_usage_minute_utc_minute": "strftime('%S', minute) IS NOT NULL AND CAST(strftime('%S', minute) AS INTEGER) = 0",
+			}
+		case "cdn_payment_wallet":
+			checks = map[string]string{
+				"cdn_payment_wallet_address_shape": "length(address) = 34 AND substr(address, 1, 1) = 'T' AND address NOT GLOB '*[^1-9A-HJ-NP-Za-km-z]*'",
+			}
+		case "cdn_balance_txn":
+			// Its check expressions only need enclosing parentheses.
+		case "cdn_order":
+			checks = map[string]string{
+				"cdn_order_hash_format":     "tx_hash IS NULL OR (length(tx_hash) = 64 AND tx_hash NOT GLOB '*[^0-9a-f]*')",
+				"cdn_order_recharge_wallet": strings.ReplaceAll(table.Annotation.Checks["cdn_order_recharge_wallet"], "jsonb_typeof(", "json_type("),
+			}
+		default:
+			continue
 		}
+		annotation := *table.Annotation
+		annotation.Checks = maps.Clone(annotation.Checks)
+		maps.Copy(annotation.Checks, checks)
+		if table.Name == "cdn_order" || table.Name == "cdn_balance_txn" {
+			// Atlas treats first and last parentheses as enclosing the whole expression.
+			for name, expression := range annotation.Checks {
+				annotation.Checks[name] = "(" + expression + ")"
+			}
+		}
+		table.Annotation = &annotation
 	}
 	require.NoError(t, entMigrate.Create(context.Background(), client.Schema, tables), "SQLite schema 迁移失败")
-
 }
