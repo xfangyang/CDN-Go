@@ -5375,6 +5375,577 @@ export type cdnservicev1_CancelSystemTaskRequest = {
   revision: string | undefined;
 };
 
+export interface TrafficPackService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListTrafficPacksResponse>;
+  Get(
+    request: cdnservicev1_GetTrafficPackRequest,
+  ): Promise<cdnservicev1_TrafficPack>;
+  Create(
+    request: cdnservicev1_CreateTrafficPackRequest,
+  ): Promise<cdnservicev1_TrafficPack>;
+  Update(
+    request: cdnservicev1_UpdateTrafficPackRequest,
+  ): Promise<cdnservicev1_TrafficPack>;
+  Enable(
+    request: cdnservicev1_ChangeTrafficPackStatusRequest,
+  ): Promise<cdnservicev1_TrafficPack>;
+  Disable(
+    request: cdnservicev1_ChangeTrafficPackStatusRequest,
+  ): Promise<cdnservicev1_TrafficPack>;
+  ListSold(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListUserTrafficPacksResponse>;
+}
+
+export function createTrafficPackServiceClient(
+  transport: ClientTransport,
+): TrafficPackService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/traffic-packs`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'TrafficPackService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListTrafficPacksResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/traffic-packs/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'TrafficPackService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_TrafficPack>;
+    },
+    Create(request) {
+      const path = `/api/admin/v1/traffic-packs`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'TrafficPackService',
+        method: 'Create',
+      }) as Promise<cdnservicev1_TrafficPack>;
+    },
+    Update(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/traffic-packs/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'TrafficPackService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_TrafficPack>;
+    },
+    Enable(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/traffic-packs/${request.id}/enable`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'TrafficPackService',
+        method: 'Enable',
+      }) as Promise<cdnservicev1_TrafficPack>;
+    },
+    Disable(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/traffic-packs/${request.id}/disable`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'TrafficPackService',
+        method: 'Disable',
+      }) as Promise<cdnservicev1_TrafficPack>;
+    },
+    ListSold(request) {
+      const path = `/api/admin/v1/user-traffic-packs`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'TrafficPackService',
+        method: 'ListSold',
+      }) as Promise<cdnservicev1_ListUserTrafficPacksResponse>;
+    },
+  };
+}
+export type cdnservicev1_ListTrafficPacksResponse = {
+  items: cdnservicev1_TrafficPack[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_TrafficPack = {
+  createdAt: undefined | wellKnownTimestamp;
+  enabled?: boolean;
+  id: string | undefined;
+  name: string | undefined;
+  // An empty list allows every plan.
+  planIds: string[] | undefined;
+  price: string | undefined;
+  revision: string | undefined;
+  trafficBytes: string | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+  validDays: number | undefined;
+};
+
+export type cdnservicev1_GetTrafficPackRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_CreateTrafficPackRequest = {
+  data: cdnservicev1_TrafficPack | undefined;
+};
+
+export type cdnservicev1_UpdateTrafficPackRequest = {
+  data: cdnservicev1_TrafficPack | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+export type cdnservicev1_ChangeTrafficPackStatusRequest = {
+  id: string | undefined;
+  revision: string | undefined;
+};
+
+export type cdnservicev1_ListUserTrafficPacksResponse = {
+  items: cdnservicev1_UserTrafficPack[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_UserTrafficPack = {
+  expiresAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  name: string | undefined;
+  orderId: string | undefined;
+  purchasedAt: undefined | wellKnownTimestamp;
+  remainingBytes: string | undefined;
+  trafficBytes: string | undefined;
+  trafficPackId: string | undefined;
+  userId: string | undefined;
+  userPackageId: string | undefined;
+};
+
+export interface UpgradePackService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListUpgradePacksResponse>;
+  Get(
+    request: cdnservicev1_GetUpgradePackRequest,
+  ): Promise<cdnservicev1_UpgradePack>;
+  Create(
+    request: cdnservicev1_CreateUpgradePackRequest,
+  ): Promise<cdnservicev1_UpgradePack>;
+  Update(
+    request: cdnservicev1_UpdateUpgradePackRequest,
+  ): Promise<cdnservicev1_UpgradePack>;
+  Enable(
+    request: cdnservicev1_ChangeUpgradePackStatusRequest,
+  ): Promise<cdnservicev1_UpgradePack>;
+  Disable(
+    request: cdnservicev1_ChangeUpgradePackStatusRequest,
+  ): Promise<cdnservicev1_UpgradePack>;
+  ListSold(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListUserUpgradePacksResponse>;
+}
+
+export function createUpgradePackServiceClient(
+  transport: ClientTransport,
+): UpgradePackService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/upgrade-packs`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'UpgradePackService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListUpgradePacksResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/upgrade-packs/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'UpgradePackService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_UpgradePack>;
+    },
+    Create(request) {
+      const path = `/api/admin/v1/upgrade-packs`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'UpgradePackService',
+        method: 'Create',
+      }) as Promise<cdnservicev1_UpgradePack>;
+    },
+    Update(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/upgrade-packs/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'UpgradePackService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_UpgradePack>;
+    },
+    Enable(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/upgrade-packs/${request.id}/enable`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'UpgradePackService',
+        method: 'Enable',
+      }) as Promise<cdnservicev1_UpgradePack>;
+    },
+    Disable(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/upgrade-packs/${request.id}/disable`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'UpgradePackService',
+        method: 'Disable',
+      }) as Promise<cdnservicev1_UpgradePack>;
+    },
+    ListSold(request) {
+      const path = `/api/admin/v1/user-upgrade-packs`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'UpgradePackService',
+        method: 'ListSold',
+      }) as Promise<cdnservicev1_ListUserUpgradePacksResponse>;
+    },
+  };
+}
+export type cdnservicev1_ListUpgradePacksResponse = {
+  items: cdnservicev1_UpgradePack[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_UpgradePack = {
+  createdAt: undefined | wellKnownTimestamp;
+  enabled?: boolean;
+  id: string | undefined;
+  name: string | undefined;
+  // An empty list allows every plan.
+  planIds: string[] | undefined;
+  price: string | undefined;
+  quantity: string | undefined;
+  revision: string | undefined;
+  type: cdnservicev1_UpgradePackType | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_UpgradePackType =
+  | 'UPGRADE_PACK_TYPE_CUSTOM_CC'
+  | 'UPGRADE_PACK_TYPE_DOMAIN'
+  | 'UPGRADE_PACK_TYPE_NONSTD_PORT'
+  | 'UPGRADE_PACK_TYPE_ROOT_DOMAIN'
+  | 'UPGRADE_PACK_TYPE_STREAM_PORT'
+  | 'UPGRADE_PACK_TYPE_TRAFFIC'
+  | 'UPGRADE_PACK_TYPE_UNSPECIFIED';
+export type cdnservicev1_GetUpgradePackRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_CreateUpgradePackRequest = {
+  data: cdnservicev1_UpgradePack | undefined;
+};
+
+export type cdnservicev1_UpdateUpgradePackRequest = {
+  data: cdnservicev1_UpgradePack | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+export type cdnservicev1_ChangeUpgradePackStatusRequest = {
+  id: string | undefined;
+  revision: string | undefined;
+};
+
+export type cdnservicev1_ListUserUpgradePacksResponse = {
+  items: cdnservicev1_UserUpgradePack[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_UserUpgradePack = {
+  // The parent package's current expiration. Renewing it extends this entitlement.
+  expiresAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  name: string | undefined;
+  orderId: string | undefined;
+  purchasedAt: undefined | wellKnownTimestamp;
+  quantity: string | undefined;
+  type: cdnservicev1_UpgradePackType | undefined;
+  upgradePackId: string | undefined;
+  userId: string | undefined;
+  userPackageId: string | undefined;
+};
+
 export interface UserGroupService {
   List(
     request: pagination_PagingRequest,
@@ -5826,7 +6397,9 @@ export class ApiClient {
   private _rootDomainService?: RootDomainService;
   private _scopedSettingService?: ScopedSettingService;
   private _settingService?: SettingService;
+  private _trafficPackService?: TrafficPackService;
   private readonly _transport: ClientTransport;
+  private _upgradePackService?: UpgradePackService;
   private _userGroupService?: UserGroupService;
   private _userPackageService?: UserPackageService;
 
@@ -5960,6 +6533,14 @@ export class ApiClient {
 
   get settingService(): SettingService {
     return this._settingService ??= createSettingServiceClient(this._transport);
+  }
+
+  get trafficPackService(): TrafficPackService {
+    return this._trafficPackService ??= createTrafficPackServiceClient(this._transport);
+  }
+
+  get upgradePackService(): UpgradePackService {
+    return this._upgradePackService ??= createUpgradePackServiceClient(this._transport);
   }
 
   get userGroupService(): UserGroupService {

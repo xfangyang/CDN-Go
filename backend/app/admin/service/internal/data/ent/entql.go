@@ -100,7 +100,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/app/admin/service/internal/data/ent/telemetrydocument"
 	"cdn-go/app/admin/service/internal/data/ent/tenant"
+	"cdn-go/app/admin/service/internal/data/ent/trafficpack"
 	"cdn-go/app/admin/service/internal/data/ent/upgradebatch"
+	"cdn-go/app/admin/service/internal/data/ent/upgradepack"
 	"cdn-go/app/admin/service/internal/data/ent/upgradetarget"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 	"cdn-go/app/admin/service/internal/data/ent/usercredential"
@@ -110,6 +112,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/userpackage"
 	"cdn-go/app/admin/service/internal/data/ent/userposition"
 	"cdn-go/app/admin/service/internal/data/ent/userrole"
+	"cdn-go/app/admin/service/internal/data/ent/usertrafficpack"
+	"cdn-go/app/admin/service/internal/data/ent/userupgradepack"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -119,7 +123,7 @@ import (
 
 // schemaGraph holds a representation of ent/schema at runtime.
 var schemaGraph = func() *sqlgraph.Schema {
-	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 106)}
+	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 110)}
 	graph.Nodes[0] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   accesskey.Table,
@@ -2592,6 +2596,28 @@ var schemaGraph = func() *sqlgraph.Schema {
 	}
 	graph.Nodes[96] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
+			Table:   trafficpack.Table,
+			Columns: trafficpack.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: trafficpack.FieldID,
+			},
+		},
+		Type: "TrafficPack",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			trafficpack.FieldCreatedAt:    {Type: field.TypeTime, Column: trafficpack.FieldCreatedAt},
+			trafficpack.FieldUpdatedAt:    {Type: field.TypeTime, Column: trafficpack.FieldUpdatedAt},
+			trafficpack.FieldName:         {Type: field.TypeString, Column: trafficpack.FieldName},
+			trafficpack.FieldTrafficBytes: {Type: field.TypeInt64, Column: trafficpack.FieldTrafficBytes},
+			trafficpack.FieldValidDays:    {Type: field.TypeUint32, Column: trafficpack.FieldValidDays},
+			trafficpack.FieldPrice:        {Type: field.TypeOther, Column: trafficpack.FieldPrice},
+			trafficpack.FieldPlanIds:      {Type: field.TypeJSON, Column: trafficpack.FieldPlanIds},
+			trafficpack.FieldEnabled:      {Type: field.TypeBool, Column: trafficpack.FieldEnabled},
+			trafficpack.FieldRevision:     {Type: field.TypeUint64, Column: trafficpack.FieldRevision},
+		},
+	}
+	graph.Nodes[97] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
 			Table:   upgradebatch.Table,
 			Columns: upgradebatch.Columns,
 			ID: &sqlgraph.FieldSpec{
@@ -2619,7 +2645,29 @@ var schemaGraph = func() *sqlgraph.Schema {
 			upgradebatch.FieldCompletedAt:     {Type: field.TypeTime, Column: upgradebatch.FieldCompletedAt},
 		},
 	}
-	graph.Nodes[97] = &sqlgraph.Node{
+	graph.Nodes[98] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   upgradepack.Table,
+			Columns: upgradepack.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: upgradepack.FieldID,
+			},
+		},
+		Type: "UpgradePack",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			upgradepack.FieldCreatedAt: {Type: field.TypeTime, Column: upgradepack.FieldCreatedAt},
+			upgradepack.FieldUpdatedAt: {Type: field.TypeTime, Column: upgradepack.FieldUpdatedAt},
+			upgradepack.FieldName:      {Type: field.TypeString, Column: upgradepack.FieldName},
+			upgradepack.FieldType:      {Type: field.TypeEnum, Column: upgradepack.FieldType},
+			upgradepack.FieldQuantity:  {Type: field.TypeInt64, Column: upgradepack.FieldQuantity},
+			upgradepack.FieldPrice:     {Type: field.TypeOther, Column: upgradepack.FieldPrice},
+			upgradepack.FieldPlanIds:   {Type: field.TypeJSON, Column: upgradepack.FieldPlanIds},
+			upgradepack.FieldEnabled:   {Type: field.TypeBool, Column: upgradepack.FieldEnabled},
+			upgradepack.FieldRevision:  {Type: field.TypeUint64, Column: upgradepack.FieldRevision},
+		},
+	}
+	graph.Nodes[99] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   upgradetarget.Table,
 			Columns: upgradetarget.Columns,
@@ -2647,7 +2695,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			upgradetarget.FieldReportedAt:      {Type: field.TypeTime, Column: upgradetarget.FieldReportedAt},
 		},
 	}
-	graph.Nodes[98] = &sqlgraph.Node{
+	graph.Nodes[100] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   user.Table,
 			Columns: user.Columns,
@@ -2684,7 +2732,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			user.FieldStatus:      {Type: field.TypeEnum, Column: user.FieldStatus},
 		},
 	}
-	graph.Nodes[99] = &sqlgraph.Node{
+	graph.Nodes[101] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usercredential.Table,
 			Columns: usercredential.Columns,
@@ -2717,7 +2765,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usercredential.FieldResetTokenUsedAt:       {Type: field.TypeTime, Column: usercredential.FieldResetTokenUsedAt},
 		},
 	}
-	graph.Nodes[100] = &sqlgraph.Node{
+	graph.Nodes[102] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usergroup.Table,
 			Columns: usergroup.Columns,
@@ -2736,7 +2784,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usergroup.FieldRevision:  {Type: field.TypeUint64, Column: usergroup.FieldRevision},
 		},
 	}
-	graph.Nodes[101] = &sqlgraph.Node{
+	graph.Nodes[103] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usermfafactor.Table,
 			Columns: usermfafactor.Columns,
@@ -2759,7 +2807,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usermfafactor.FieldLastUsedAt:  {Type: field.TypeTime, Column: usermfafactor.FieldLastUsedAt},
 		},
 	}
-	graph.Nodes[102] = &sqlgraph.Node{
+	graph.Nodes[104] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userorgunit.Table,
 			Columns: userorgunit.Columns,
@@ -2789,7 +2837,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userorgunit.FieldStatus:     {Type: field.TypeEnum, Column: userorgunit.FieldStatus},
 		},
 	}
-	graph.Nodes[103] = &sqlgraph.Node{
+	graph.Nodes[105] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userpackage.Table,
 			Columns: userpackage.Columns,
@@ -2830,7 +2878,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userpackage.FieldCnameEpoch:        {Type: field.TypeUint64, Column: userpackage.FieldCnameEpoch},
 		},
 	}
-	graph.Nodes[104] = &sqlgraph.Node{
+	graph.Nodes[106] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userposition.Table,
 			Columns: userposition.Columns,
@@ -2859,7 +2907,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userposition.FieldStatus:     {Type: field.TypeEnum, Column: userposition.FieldStatus},
 		},
 	}
-	graph.Nodes[105] = &sqlgraph.Node{
+	graph.Nodes[107] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userrole.Table,
 			Columns: userrole.Columns,
@@ -2885,6 +2933,53 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userrole.FieldAssignedBy: {Type: field.TypeUint32, Column: userrole.FieldAssignedBy},
 			userrole.FieldIsPrimary:  {Type: field.TypeBool, Column: userrole.FieldIsPrimary},
 			userrole.FieldStatus:     {Type: field.TypeEnum, Column: userrole.FieldStatus},
+		},
+	}
+	graph.Nodes[108] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   usertrafficpack.Table,
+			Columns: usertrafficpack.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: usertrafficpack.FieldID,
+			},
+		},
+		Type: "UserTrafficPack",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			usertrafficpack.FieldCreatedAt:      {Type: field.TypeTime, Column: usertrafficpack.FieldCreatedAt},
+			usertrafficpack.FieldUpdatedAt:      {Type: field.TypeTime, Column: usertrafficpack.FieldUpdatedAt},
+			usertrafficpack.FieldUserID:         {Type: field.TypeUint64, Column: usertrafficpack.FieldUserID},
+			usertrafficpack.FieldUserPackageID:  {Type: field.TypeUint64, Column: usertrafficpack.FieldUserPackageID},
+			usertrafficpack.FieldTrafficPackID:  {Type: field.TypeUint64, Column: usertrafficpack.FieldTrafficPackID},
+			usertrafficpack.FieldOrderID:        {Type: field.TypeUint64, Column: usertrafficpack.FieldOrderID},
+			usertrafficpack.FieldName:           {Type: field.TypeString, Column: usertrafficpack.FieldName},
+			usertrafficpack.FieldPurchasedAt:    {Type: field.TypeTime, Column: usertrafficpack.FieldPurchasedAt},
+			usertrafficpack.FieldTrafficBytes:   {Type: field.TypeInt64, Column: usertrafficpack.FieldTrafficBytes},
+			usertrafficpack.FieldRemainingBytes: {Type: field.TypeInt64, Column: usertrafficpack.FieldRemainingBytes},
+			usertrafficpack.FieldExpiresAt:      {Type: field.TypeTime, Column: usertrafficpack.FieldExpiresAt},
+		},
+	}
+	graph.Nodes[109] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   userupgradepack.Table,
+			Columns: userupgradepack.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: userupgradepack.FieldID,
+			},
+		},
+		Type: "UserUpgradePack",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			userupgradepack.FieldCreatedAt:     {Type: field.TypeTime, Column: userupgradepack.FieldCreatedAt},
+			userupgradepack.FieldUpdatedAt:     {Type: field.TypeTime, Column: userupgradepack.FieldUpdatedAt},
+			userupgradepack.FieldUserID:        {Type: field.TypeUint64, Column: userupgradepack.FieldUserID},
+			userupgradepack.FieldUserPackageID: {Type: field.TypeUint64, Column: userupgradepack.FieldUserPackageID},
+			userupgradepack.FieldUpgradePackID: {Type: field.TypeUint64, Column: userupgradepack.FieldUpgradePackID},
+			userupgradepack.FieldOrderID:       {Type: field.TypeUint64, Column: userupgradepack.FieldOrderID},
+			userupgradepack.FieldName:          {Type: field.TypeString, Column: userupgradepack.FieldName},
+			userupgradepack.FieldPurchasedAt:   {Type: field.TypeTime, Column: userupgradepack.FieldPurchasedAt},
+			userupgradepack.FieldType:          {Type: field.TypeEnum, Column: userupgradepack.FieldType},
+			userupgradepack.FieldQuantity:      {Type: field.TypeInt64, Column: userupgradepack.FieldQuantity},
 		},
 	}
 	graph.MustAddE(
@@ -3354,6 +3449,54 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"UserPackage",
 		"DNSAccount",
+	)
+	graph.MustAddE(
+		"user_package",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   usertrafficpack.UserPackageTable,
+			Columns: []string{usertrafficpack.UserPackageColumn},
+			Bidi:    false,
+		},
+		"UserTrafficPack",
+		"UserPackage",
+	)
+	graph.MustAddE(
+		"traffic_pack",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   usertrafficpack.TrafficPackTable,
+			Columns: []string{usertrafficpack.TrafficPackColumn},
+			Bidi:    false,
+		},
+		"UserTrafficPack",
+		"TrafficPack",
+	)
+	graph.MustAddE(
+		"user_package",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   userupgradepack.UserPackageTable,
+			Columns: []string{userupgradepack.UserPackageColumn},
+			Bidi:    false,
+		},
+		"UserUpgradePack",
+		"UserPackage",
+	)
+	graph.MustAddE(
+		"upgrade_pack",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   userupgradepack.UpgradePackTable,
+			Columns: []string{userupgradepack.UpgradePackColumn},
+			Bidi:    false,
+		},
+		"UserUpgradePack",
+		"UpgradePack",
 	)
 	return graph
 }()
@@ -13791,6 +13934,91 @@ func (f *TenantFilter) WhereHasPlanWith(preds ...predicate.Plan) {
 }
 
 // addPredicate implements the predicateAdder interface.
+func (_q *TrafficPackQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the TrafficPackQuery builder.
+func (_q *TrafficPackQuery) Filter() *TrafficPackFilter {
+	return &TrafficPackFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *TrafficPackMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the TrafficPackMutation builder.
+func (m *TrafficPackMutation) Filter() *TrafficPackFilter {
+	return &TrafficPackFilter{config: m.config, predicateAdder: m}
+}
+
+// TrafficPackFilter provides a generic filtering capability at runtime for TrafficPackQuery.
+type TrafficPackFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *TrafficPackFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[96].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *TrafficPackFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(trafficpack.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *TrafficPackFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(trafficpack.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *TrafficPackFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(trafficpack.FieldUpdatedAt))
+}
+
+// WhereName applies the entql string predicate on the name field.
+func (f *TrafficPackFilter) WhereName(p entql.StringP) {
+	f.Where(p.Field(trafficpack.FieldName))
+}
+
+// WhereTrafficBytes applies the entql int64 predicate on the traffic_bytes field.
+func (f *TrafficPackFilter) WhereTrafficBytes(p entql.Int64P) {
+	f.Where(p.Field(trafficpack.FieldTrafficBytes))
+}
+
+// WhereValidDays applies the entql uint32 predicate on the valid_days field.
+func (f *TrafficPackFilter) WhereValidDays(p entql.Uint32P) {
+	f.Where(p.Field(trafficpack.FieldValidDays))
+}
+
+// WherePrice applies the entql other predicate on the price field.
+func (f *TrafficPackFilter) WherePrice(p entql.OtherP) {
+	f.Where(p.Field(trafficpack.FieldPrice))
+}
+
+// WherePlanIds applies the entql json.RawMessage predicate on the plan_ids field.
+func (f *TrafficPackFilter) WherePlanIds(p entql.BytesP) {
+	f.Where(p.Field(trafficpack.FieldPlanIds))
+}
+
+// WhereEnabled applies the entql bool predicate on the enabled field.
+func (f *TrafficPackFilter) WhereEnabled(p entql.BoolP) {
+	f.Where(p.Field(trafficpack.FieldEnabled))
+}
+
+// WhereRevision applies the entql uint64 predicate on the revision field.
+func (f *TrafficPackFilter) WhereRevision(p entql.Uint64P) {
+	f.Where(p.Field(trafficpack.FieldRevision))
+}
+
+// addPredicate implements the predicateAdder interface.
 func (_q *UpgradeBatchQuery) addPredicate(pred func(s *sql.Selector)) {
 	_q.predicates = append(_q.predicates, pred)
 }
@@ -13819,7 +14047,7 @@ type UpgradeBatchFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UpgradeBatchFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[96].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[97].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -13911,6 +14139,91 @@ func (f *UpgradeBatchFilter) WhereCompletedAt(p entql.TimeP) {
 }
 
 // addPredicate implements the predicateAdder interface.
+func (_q *UpgradePackQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the UpgradePackQuery builder.
+func (_q *UpgradePackQuery) Filter() *UpgradePackFilter {
+	return &UpgradePackFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *UpgradePackMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the UpgradePackMutation builder.
+func (m *UpgradePackMutation) Filter() *UpgradePackFilter {
+	return &UpgradePackFilter{config: m.config, predicateAdder: m}
+}
+
+// UpgradePackFilter provides a generic filtering capability at runtime for UpgradePackQuery.
+type UpgradePackFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *UpgradePackFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[98].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *UpgradePackFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(upgradepack.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *UpgradePackFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(upgradepack.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *UpgradePackFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(upgradepack.FieldUpdatedAt))
+}
+
+// WhereName applies the entql string predicate on the name field.
+func (f *UpgradePackFilter) WhereName(p entql.StringP) {
+	f.Where(p.Field(upgradepack.FieldName))
+}
+
+// WhereType applies the entql string predicate on the type field.
+func (f *UpgradePackFilter) WhereType(p entql.StringP) {
+	f.Where(p.Field(upgradepack.FieldType))
+}
+
+// WhereQuantity applies the entql int64 predicate on the quantity field.
+func (f *UpgradePackFilter) WhereQuantity(p entql.Int64P) {
+	f.Where(p.Field(upgradepack.FieldQuantity))
+}
+
+// WherePrice applies the entql other predicate on the price field.
+func (f *UpgradePackFilter) WherePrice(p entql.OtherP) {
+	f.Where(p.Field(upgradepack.FieldPrice))
+}
+
+// WherePlanIds applies the entql json.RawMessage predicate on the plan_ids field.
+func (f *UpgradePackFilter) WherePlanIds(p entql.BytesP) {
+	f.Where(p.Field(upgradepack.FieldPlanIds))
+}
+
+// WhereEnabled applies the entql bool predicate on the enabled field.
+func (f *UpgradePackFilter) WhereEnabled(p entql.BoolP) {
+	f.Where(p.Field(upgradepack.FieldEnabled))
+}
+
+// WhereRevision applies the entql uint64 predicate on the revision field.
+func (f *UpgradePackFilter) WhereRevision(p entql.Uint64P) {
+	f.Where(p.Field(upgradepack.FieldRevision))
+}
+
+// addPredicate implements the predicateAdder interface.
 func (_q *UpgradeTargetQuery) addPredicate(pred func(s *sql.Selector)) {
 	_q.predicates = append(_q.predicates, pred)
 }
@@ -13939,7 +14252,7 @@ type UpgradeTargetFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UpgradeTargetFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[97].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[99].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -14054,7 +14367,7 @@ type UserFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[98].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[100].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -14214,7 +14527,7 @@ type UserCredentialFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserCredentialFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[99].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[101].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -14354,7 +14667,7 @@ type UserGroupFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserGroupFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[100].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[102].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -14424,7 +14737,7 @@ type UserMfaFactorFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserMfaFactorFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[101].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[103].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -14514,7 +14827,7 @@ type UserOrgUnitFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserOrgUnitFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[102].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[104].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -14639,7 +14952,7 @@ type UserPackageFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserPackageFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[103].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[105].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -14889,7 +15202,7 @@ type UserPositionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserPositionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[104].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[106].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -15009,7 +15322,7 @@ type UserRoleFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserRoleFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[105].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[107].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -15093,4 +15406,245 @@ func (f *UserRoleFilter) WhereIsPrimary(p entql.BoolP) {
 // WhereStatus applies the entql string predicate on the status field.
 func (f *UserRoleFilter) WhereStatus(p entql.StringP) {
 	f.Where(p.Field(userrole.FieldStatus))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *UserTrafficPackQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the UserTrafficPackQuery builder.
+func (_q *UserTrafficPackQuery) Filter() *UserTrafficPackFilter {
+	return &UserTrafficPackFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *UserTrafficPackMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the UserTrafficPackMutation builder.
+func (m *UserTrafficPackMutation) Filter() *UserTrafficPackFilter {
+	return &UserTrafficPackFilter{config: m.config, predicateAdder: m}
+}
+
+// UserTrafficPackFilter provides a generic filtering capability at runtime for UserTrafficPackQuery.
+type UserTrafficPackFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *UserTrafficPackFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[108].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *UserTrafficPackFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(usertrafficpack.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *UserTrafficPackFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(usertrafficpack.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *UserTrafficPackFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(usertrafficpack.FieldUpdatedAt))
+}
+
+// WhereUserID applies the entql uint64 predicate on the user_id field.
+func (f *UserTrafficPackFilter) WhereUserID(p entql.Uint64P) {
+	f.Where(p.Field(usertrafficpack.FieldUserID))
+}
+
+// WhereUserPackageID applies the entql uint64 predicate on the user_package_id field.
+func (f *UserTrafficPackFilter) WhereUserPackageID(p entql.Uint64P) {
+	f.Where(p.Field(usertrafficpack.FieldUserPackageID))
+}
+
+// WhereTrafficPackID applies the entql uint64 predicate on the traffic_pack_id field.
+func (f *UserTrafficPackFilter) WhereTrafficPackID(p entql.Uint64P) {
+	f.Where(p.Field(usertrafficpack.FieldTrafficPackID))
+}
+
+// WhereOrderID applies the entql uint64 predicate on the order_id field.
+func (f *UserTrafficPackFilter) WhereOrderID(p entql.Uint64P) {
+	f.Where(p.Field(usertrafficpack.FieldOrderID))
+}
+
+// WhereName applies the entql string predicate on the name field.
+func (f *UserTrafficPackFilter) WhereName(p entql.StringP) {
+	f.Where(p.Field(usertrafficpack.FieldName))
+}
+
+// WherePurchasedAt applies the entql time.Time predicate on the purchased_at field.
+func (f *UserTrafficPackFilter) WherePurchasedAt(p entql.TimeP) {
+	f.Where(p.Field(usertrafficpack.FieldPurchasedAt))
+}
+
+// WhereTrafficBytes applies the entql int64 predicate on the traffic_bytes field.
+func (f *UserTrafficPackFilter) WhereTrafficBytes(p entql.Int64P) {
+	f.Where(p.Field(usertrafficpack.FieldTrafficBytes))
+}
+
+// WhereRemainingBytes applies the entql int64 predicate on the remaining_bytes field.
+func (f *UserTrafficPackFilter) WhereRemainingBytes(p entql.Int64P) {
+	f.Where(p.Field(usertrafficpack.FieldRemainingBytes))
+}
+
+// WhereExpiresAt applies the entql time.Time predicate on the expires_at field.
+func (f *UserTrafficPackFilter) WhereExpiresAt(p entql.TimeP) {
+	f.Where(p.Field(usertrafficpack.FieldExpiresAt))
+}
+
+// WhereHasUserPackage applies a predicate to check if query has an edge user_package.
+func (f *UserTrafficPackFilter) WhereHasUserPackage() {
+	f.Where(entql.HasEdge("user_package"))
+}
+
+// WhereHasUserPackageWith applies a predicate to check if query has an edge user_package with a given conditions (other predicates).
+func (f *UserTrafficPackFilter) WhereHasUserPackageWith(preds ...predicate.UserPackage) {
+	f.Where(entql.HasEdgeWith("user_package", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasTrafficPack applies a predicate to check if query has an edge traffic_pack.
+func (f *UserTrafficPackFilter) WhereHasTrafficPack() {
+	f.Where(entql.HasEdge("traffic_pack"))
+}
+
+// WhereHasTrafficPackWith applies a predicate to check if query has an edge traffic_pack with a given conditions (other predicates).
+func (f *UserTrafficPackFilter) WhereHasTrafficPackWith(preds ...predicate.TrafficPack) {
+	f.Where(entql.HasEdgeWith("traffic_pack", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *UserUpgradePackQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the UserUpgradePackQuery builder.
+func (_q *UserUpgradePackQuery) Filter() *UserUpgradePackFilter {
+	return &UserUpgradePackFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *UserUpgradePackMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the UserUpgradePackMutation builder.
+func (m *UserUpgradePackMutation) Filter() *UserUpgradePackFilter {
+	return &UserUpgradePackFilter{config: m.config, predicateAdder: m}
+}
+
+// UserUpgradePackFilter provides a generic filtering capability at runtime for UserUpgradePackQuery.
+type UserUpgradePackFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *UserUpgradePackFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[109].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *UserUpgradePackFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(userupgradepack.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *UserUpgradePackFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(userupgradepack.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *UserUpgradePackFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(userupgradepack.FieldUpdatedAt))
+}
+
+// WhereUserID applies the entql uint64 predicate on the user_id field.
+func (f *UserUpgradePackFilter) WhereUserID(p entql.Uint64P) {
+	f.Where(p.Field(userupgradepack.FieldUserID))
+}
+
+// WhereUserPackageID applies the entql uint64 predicate on the user_package_id field.
+func (f *UserUpgradePackFilter) WhereUserPackageID(p entql.Uint64P) {
+	f.Where(p.Field(userupgradepack.FieldUserPackageID))
+}
+
+// WhereUpgradePackID applies the entql uint64 predicate on the upgrade_pack_id field.
+func (f *UserUpgradePackFilter) WhereUpgradePackID(p entql.Uint64P) {
+	f.Where(p.Field(userupgradepack.FieldUpgradePackID))
+}
+
+// WhereOrderID applies the entql uint64 predicate on the order_id field.
+func (f *UserUpgradePackFilter) WhereOrderID(p entql.Uint64P) {
+	f.Where(p.Field(userupgradepack.FieldOrderID))
+}
+
+// WhereName applies the entql string predicate on the name field.
+func (f *UserUpgradePackFilter) WhereName(p entql.StringP) {
+	f.Where(p.Field(userupgradepack.FieldName))
+}
+
+// WherePurchasedAt applies the entql time.Time predicate on the purchased_at field.
+func (f *UserUpgradePackFilter) WherePurchasedAt(p entql.TimeP) {
+	f.Where(p.Field(userupgradepack.FieldPurchasedAt))
+}
+
+// WhereType applies the entql string predicate on the type field.
+func (f *UserUpgradePackFilter) WhereType(p entql.StringP) {
+	f.Where(p.Field(userupgradepack.FieldType))
+}
+
+// WhereQuantity applies the entql int64 predicate on the quantity field.
+func (f *UserUpgradePackFilter) WhereQuantity(p entql.Int64P) {
+	f.Where(p.Field(userupgradepack.FieldQuantity))
+}
+
+// WhereHasUserPackage applies a predicate to check if query has an edge user_package.
+func (f *UserUpgradePackFilter) WhereHasUserPackage() {
+	f.Where(entql.HasEdge("user_package"))
+}
+
+// WhereHasUserPackageWith applies a predicate to check if query has an edge user_package with a given conditions (other predicates).
+func (f *UserUpgradePackFilter) WhereHasUserPackageWith(preds ...predicate.UserPackage) {
+	f.Where(entql.HasEdgeWith("user_package", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasUpgradePack applies a predicate to check if query has an edge upgrade_pack.
+func (f *UserUpgradePackFilter) WhereHasUpgradePack() {
+	f.Where(entql.HasEdge("upgrade_pack"))
+}
+
+// WhereHasUpgradePackWith applies a predicate to check if query has an edge upgrade_pack with a given conditions (other predicates).
+func (f *UserUpgradePackFilter) WhereHasUpgradePackWith(preds ...predicate.UpgradePack) {
+	f.Where(entql.HasEdgeWith("upgrade_pack", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
 }

@@ -1,0 +1,85 @@
+syntax = "proto3";
+
+package cdn.service.v1;
+
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+
+service UpgradePackService {
+  rpc List(pagination.PagingRequest) returns (ListUpgradePacksResponse) {}
+  rpc Get(GetUpgradePackRequest) returns (UpgradePack) {}
+  rpc Create(CreateUpgradePackRequest) returns (UpgradePack) {}
+  rpc Update(UpdateUpgradePackRequest) returns (UpgradePack) {}
+  rpc Enable(ChangeUpgradePackStatusRequest) returns (UpgradePack) {}
+  rpc Disable(ChangeUpgradePackStatusRequest) returns (UpgradePack) {}
+  rpc ListSold(pagination.PagingRequest) returns (ListUserUpgradePacksResponse) {}
+}
+
+enum UpgradePackType {
+  UPGRADE_PACK_TYPE_UNSPECIFIED = 0;
+  UPGRADE_PACK_TYPE_TRAFFIC = 1;
+  UPGRADE_PACK_TYPE_DOMAIN = 2;
+  UPGRADE_PACK_TYPE_ROOT_DOMAIN = 3;
+  UPGRADE_PACK_TYPE_NONSTD_PORT = 4;
+  UPGRADE_PACK_TYPE_STREAM_PORT = 5;
+  UPGRADE_PACK_TYPE_CUSTOM_CC = 6;
+}
+
+message UpgradePack {
+  uint64 id = 1;
+  string name = 2;
+  UpgradePackType type = 3;
+  int64 quantity = 4;
+  string price = 5;
+  // An empty list allows every plan.
+  repeated uint64 plan_ids = 6;
+  optional bool enabled = 7;
+  uint64 revision = 8;
+  google.protobuf.Timestamp created_at = 200;
+  google.protobuf.Timestamp updated_at = 201;
+}
+
+message UserUpgradePack {
+  uint64 id = 1;
+  uint64 user_id = 2;
+  uint64 user_package_id = 3;
+  uint64 upgrade_pack_id = 4;
+  string name = 5;
+  UpgradePackType type = 6;
+  int64 quantity = 7;
+  google.protobuf.Timestamp purchased_at = 8;
+  // The parent package's current expiration. Renewing it extends this entitlement.
+  google.protobuf.Timestamp expires_at = 9;
+  uint64 order_id = 10;
+}
+
+message ListUpgradePacksResponse {
+  repeated UpgradePack items = 1;
+  uint64 total = 2;
+}
+
+message ListUserUpgradePacksResponse {
+  repeated UserUpgradePack items = 1;
+  uint64 total = 2;
+}
+
+message GetUpgradePackRequest {
+  uint64 id = 1;
+}
+
+message CreateUpgradePackRequest {
+  UpgradePack data = 1;
+}
+
+message UpdateUpgradePackRequest {
+  uint64 id = 1;
+  UpgradePack data = 2;
+  google.protobuf.FieldMask update_mask = 3;
+  uint64 revision = 4;
+}
+
+message ChangeUpgradePackStatusRequest {
+  uint64 id = 1;
+  uint64 revision = 2;
+}

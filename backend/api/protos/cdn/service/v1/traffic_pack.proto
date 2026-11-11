@@ -1,0 +1,74 @@
+syntax = "proto3";
+
+package cdn.service.v1;
+
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+
+service TrafficPackService {
+  rpc List(pagination.PagingRequest) returns (ListTrafficPacksResponse) {}
+  rpc Get(GetTrafficPackRequest) returns (TrafficPack) {}
+  rpc Create(CreateTrafficPackRequest) returns (TrafficPack) {}
+  rpc Update(UpdateTrafficPackRequest) returns (TrafficPack) {}
+  rpc Enable(ChangeTrafficPackStatusRequest) returns (TrafficPack) {}
+  rpc Disable(ChangeTrafficPackStatusRequest) returns (TrafficPack) {}
+  rpc ListSold(pagination.PagingRequest) returns (ListUserTrafficPacksResponse) {}
+}
+
+message TrafficPack {
+  uint64 id = 1;
+  string name = 2;
+  int64 traffic_bytes = 3;
+  uint32 valid_days = 4;
+  string price = 5;
+  // An empty list allows every plan.
+  repeated uint64 plan_ids = 6;
+  optional bool enabled = 7;
+  uint64 revision = 8;
+  google.protobuf.Timestamp created_at = 200;
+  google.protobuf.Timestamp updated_at = 201;
+}
+
+message UserTrafficPack {
+  uint64 id = 1;
+  uint64 user_id = 2;
+  uint64 user_package_id = 3;
+  uint64 traffic_pack_id = 4;
+  string name = 5;
+  int64 traffic_bytes = 6;
+  int64 remaining_bytes = 7;
+  google.protobuf.Timestamp purchased_at = 8;
+  google.protobuf.Timestamp expires_at = 9;
+  uint64 order_id = 10;
+}
+
+message ListTrafficPacksResponse {
+  repeated TrafficPack items = 1;
+  uint64 total = 2;
+}
+
+message ListUserTrafficPacksResponse {
+  repeated UserTrafficPack items = 1;
+  uint64 total = 2;
+}
+
+message GetTrafficPackRequest {
+  uint64 id = 1;
+}
+
+message CreateTrafficPackRequest {
+  TrafficPack data = 1;
+}
+
+message UpdateTrafficPackRequest {
+  uint64 id = 1;
+  TrafficPack data = 2;
+  google.protobuf.FieldMask update_mask = 3;
+  uint64 revision = 4;
+}
+
+message ChangeTrafficPackStatusRequest {
+  uint64 id = 1;
+  uint64 revision = 2;
+}

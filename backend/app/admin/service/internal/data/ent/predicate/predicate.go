@@ -294,8 +294,14 @@ type TelemetryDocument func(*sql.Selector)
 // Tenant is the predicate function for tenant builders.
 type Tenant func(*sql.Selector)
 
+// TrafficPack is the predicate function for trafficpack builders.
+type TrafficPack func(*sql.Selector)
+
 // UpgradeBatch is the predicate function for upgradebatch builders.
 type UpgradeBatch func(*sql.Selector)
+
+// UpgradePack is the predicate function for upgradepack builders.
+type UpgradePack func(*sql.Selector)
 
 // UpgradeTarget is the predicate function for upgradetarget builders.
 type UpgradeTarget func(*sql.Selector)
@@ -323,3 +329,9 @@ type UserPosition func(*sql.Selector)
 
 // UserRole is the predicate function for userrole builders.
 type UserRole func(*sql.Selector)
+
+// UserTrafficPack is the predicate function for usertrafficpack builders.
+type UserTrafficPack func(*sql.Selector)
+
+// UserUpgradePack is the predicate function for userupgradepack builders.
+type UserUpgradePack func(*sql.Selector)

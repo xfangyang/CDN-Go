@@ -38,6 +38,7 @@ export default defineConfig({
         '**/m4-dns.spec.ts',
         '**/m5-package-catalog.spec.ts',
         '**/m5-user-package.spec.ts',
+        '**/m5-package-entitlements.spec.ts',
       ],
       use: {
         ...devices['Desktop Chrome'],

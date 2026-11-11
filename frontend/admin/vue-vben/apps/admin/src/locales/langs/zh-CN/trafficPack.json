@@ -1,0 +1,18 @@
+{
+  "title": "流量包",
+  "catalog": "商品目录",
+  "sold": "已售流量包",
+  "create": "新增流量包",
+  "edit": "编辑流量包",
+  "createHint": "新建流量包默认停用，可在目录中启用。",
+  "trafficBytes": "流量额度（字节）",
+  "remainingBytes": "剩余流量（字节）",
+  "validDays": "有效天数",
+  "validDaysHint": "从购买时刻起计算，每天 24 小时。",
+  "expiresAt": "流量包到期时间",
+  "enableConfirm": "启用后，适用套餐可以购买此流量包。",
+  "disableConfirm": "停用后，此流量包将下架，已售流量包保留剩余额度和原到期时间。",
+  "loadCatalogFailed": "无法加载流量包目录。",
+  "loadSoldFailed": "无法加载已售流量包。",
+  "loadEditorFailed": "无法加载流量包或适用套餐方案。"
+}

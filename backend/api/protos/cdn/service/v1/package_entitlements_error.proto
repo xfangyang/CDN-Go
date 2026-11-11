@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package cdn.service.v1;
+
+import "errors/errors.proto";
+
+enum PackageEntitlementsErrorReason {
+  option (errors.default_code) = 500;
+  PACKAGE_ENTITLEMENTS_ERROR_REASON_UNSPECIFIED = 0;
+  PACKAGE_ENTITLEMENTS_ERROR_REASON_INVALID_REQUEST = 1 [(errors.code) = 400];
+  PACKAGE_ENTITLEMENTS_ERROR_REASON_INVALID_PRICE = 2 [(errors.code) = 400];
+  PACKAGE_ENTITLEMENTS_ERROR_REASON_INVALID_PLAN = 3 [(errors.code) = 400];
+  PACKAGE_ENTITLEMENTS_ERROR_REASON_NOT_FOUND = 4 [(errors.code) = 404];
+  PACKAGE_ENTITLEMENTS_ERROR_REASON_CONFLICT_REVISION = 5 [(errors.code) = 409];
+  PACKAGE_ENTITLEMENTS_ERROR_REASON_NOT_APPLICABLE = 6 [(errors.code) = 409];
+  PACKAGE_ENTITLEMENTS_ERROR_REASON_QUOTA_OVERFLOW = 7 [(errors.code) = 409];
+}

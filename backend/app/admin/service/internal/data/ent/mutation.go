@@ -104,7 +104,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/app/admin/service/internal/data/ent/telemetrydocument"
 	"cdn-go/app/admin/service/internal/data/ent/tenant"
+	"cdn-go/app/admin/service/internal/data/ent/trafficpack"
 	"cdn-go/app/admin/service/internal/data/ent/upgradebatch"
+	"cdn-go/app/admin/service/internal/data/ent/upgradepack"
 	"cdn-go/app/admin/service/internal/data/ent/upgradetarget"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 	"cdn-go/app/admin/service/internal/data/ent/usercredential"
@@ -114,6 +116,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/userpackage"
 	"cdn-go/app/admin/service/internal/data/ent/userposition"
 	"cdn-go/app/admin/service/internal/data/ent/userrole"
+	"cdn-go/app/admin/service/internal/data/ent/usertrafficpack"
+	"cdn-go/app/admin/service/internal/data/ent/userupgradepack"
 	"cdn-go/pkg/money"
 	"cdn-go/pkg/nodeartifacts"
 	"context"
@@ -232,7 +236,9 @@ const (
 	TypeSystemTask               = "SystemTask"
 	TypeTelemetryDocument        = "TelemetryDocument"
 	TypeTenant                   = "Tenant"
+	TypeTrafficPack              = "TrafficPack"
 	TypeUpgradeBatch             = "UpgradeBatch"
+	TypeUpgradePack              = "UpgradePack"
 	TypeUpgradeTarget            = "UpgradeTarget"
 	TypeUser                     = "User"
 	TypeUserCredential           = "UserCredential"
@@ -242,6 +248,8 @@ const (
 	TypeUserPackage              = "UserPackage"
 	TypeUserPosition             = "UserPosition"
 	TypeUserRole                 = "UserRole"
+	TypeUserTrafficPack          = "UserTrafficPack"
+	TypeUserUpgradePack          = "UserUpgradePack"
 )
 
 // AccessKeyMutation represents an operation that mutates the AccessKey nodes in the graph.
@@ -121570,6 +121578,888 @@ func (m *TenantMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Tenant edge %s", name)
 }
 
+// TrafficPackMutation represents an operation that mutates the TrafficPack nodes in the graph.
+type TrafficPackMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *uint64
+	created_at       *time.Time
+	updated_at       *time.Time
+	name             *string
+	traffic_bytes    *int64
+	addtraffic_bytes *int64
+	valid_days       *uint32
+	addvalid_days    *int32
+	price            *money.Amount
+	plan_ids         *[]uint64
+	appendplan_ids   []uint64
+	enabled          *bool
+	revision         *uint64
+	addrevision      *int64
+	clearedFields    map[string]struct{}
+	done             bool
+	oldValue         func(context.Context) (*TrafficPack, error)
+	predicates       []predicate.TrafficPack
+}
+
+var _ ent.Mutation = (*TrafficPackMutation)(nil)
+
+// trafficpackOption allows management of the mutation configuration using functional options.
+type trafficpackOption func(*TrafficPackMutation)
+
+// newTrafficPackMutation creates new mutation for the TrafficPack entity.
+func newTrafficPackMutation(c config, op Op, opts ...trafficpackOption) *TrafficPackMutation {
+	m := &TrafficPackMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeTrafficPack,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withTrafficPackID sets the ID field of the mutation.
+func withTrafficPackID(id uint64) trafficpackOption {
+	return func(m *TrafficPackMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *TrafficPack
+		)
+		m.oldValue = func(ctx context.Context) (*TrafficPack, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().TrafficPack.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withTrafficPack sets the old TrafficPack of the mutation.
+func withTrafficPack(node *TrafficPack) trafficpackOption {
+	return func(m *TrafficPackMutation) {
+		m.oldValue = func(context.Context) (*TrafficPack, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m TrafficPackMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m TrafficPackMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of TrafficPack entities.
+func (m *TrafficPackMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *TrafficPackMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *TrafficPackMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().TrafficPack.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *TrafficPackMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *TrafficPackMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the TrafficPack entity.
+// If the TrafficPack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrafficPackMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *TrafficPackMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *TrafficPackMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *TrafficPackMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the TrafficPack entity.
+// If the TrafficPack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrafficPackMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *TrafficPackMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetName sets the "name" field.
+func (m *TrafficPackMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *TrafficPackMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the TrafficPack entity.
+// If the TrafficPack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrafficPackMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *TrafficPackMutation) ResetName() {
+	m.name = nil
+}
+
+// SetTrafficBytes sets the "traffic_bytes" field.
+func (m *TrafficPackMutation) SetTrafficBytes(i int64) {
+	m.traffic_bytes = &i
+	m.addtraffic_bytes = nil
+}
+
+// TrafficBytes returns the value of the "traffic_bytes" field in the mutation.
+func (m *TrafficPackMutation) TrafficBytes() (r int64, exists bool) {
+	v := m.traffic_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTrafficBytes returns the old "traffic_bytes" field's value of the TrafficPack entity.
+// If the TrafficPack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrafficPackMutation) OldTrafficBytes(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTrafficBytes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTrafficBytes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTrafficBytes: %w", err)
+	}
+	return oldValue.TrafficBytes, nil
+}
+
+// AddTrafficBytes adds i to the "traffic_bytes" field.
+func (m *TrafficPackMutation) AddTrafficBytes(i int64) {
+	if m.addtraffic_bytes != nil {
+		*m.addtraffic_bytes += i
+	} else {
+		m.addtraffic_bytes = &i
+	}
+}
+
+// AddedTrafficBytes returns the value that was added to the "traffic_bytes" field in this mutation.
+func (m *TrafficPackMutation) AddedTrafficBytes() (r int64, exists bool) {
+	v := m.addtraffic_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTrafficBytes resets all changes to the "traffic_bytes" field.
+func (m *TrafficPackMutation) ResetTrafficBytes() {
+	m.traffic_bytes = nil
+	m.addtraffic_bytes = nil
+}
+
+// SetValidDays sets the "valid_days" field.
+func (m *TrafficPackMutation) SetValidDays(u uint32) {
+	m.valid_days = &u
+	m.addvalid_days = nil
+}
+
+// ValidDays returns the value of the "valid_days" field in the mutation.
+func (m *TrafficPackMutation) ValidDays() (r uint32, exists bool) {
+	v := m.valid_days
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldValidDays returns the old "valid_days" field's value of the TrafficPack entity.
+// If the TrafficPack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrafficPackMutation) OldValidDays(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldValidDays is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldValidDays requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldValidDays: %w", err)
+	}
+	return oldValue.ValidDays, nil
+}
+
+// AddValidDays adds u to the "valid_days" field.
+func (m *TrafficPackMutation) AddValidDays(u int32) {
+	if m.addvalid_days != nil {
+		*m.addvalid_days += u
+	} else {
+		m.addvalid_days = &u
+	}
+}
+
+// AddedValidDays returns the value that was added to the "valid_days" field in this mutation.
+func (m *TrafficPackMutation) AddedValidDays() (r int32, exists bool) {
+	v := m.addvalid_days
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetValidDays resets all changes to the "valid_days" field.
+func (m *TrafficPackMutation) ResetValidDays() {
+	m.valid_days = nil
+	m.addvalid_days = nil
+}
+
+// SetPrice sets the "price" field.
+func (m *TrafficPackMutation) SetPrice(value money.Amount) {
+	m.price = &value
+}
+
+// Price returns the value of the "price" field in the mutation.
+func (m *TrafficPackMutation) Price() (r money.Amount, exists bool) {
+	v := m.price
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPrice returns the old "price" field's value of the TrafficPack entity.
+// If the TrafficPack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrafficPackMutation) OldPrice(ctx context.Context) (v money.Amount, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPrice is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPrice requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPrice: %w", err)
+	}
+	return oldValue.Price, nil
+}
+
+// ResetPrice resets all changes to the "price" field.
+func (m *TrafficPackMutation) ResetPrice() {
+	m.price = nil
+}
+
+// SetPlanIds sets the "plan_ids" field.
+func (m *TrafficPackMutation) SetPlanIds(u []uint64) {
+	m.plan_ids = &u
+	m.appendplan_ids = nil
+}
+
+// PlanIds returns the value of the "plan_ids" field in the mutation.
+func (m *TrafficPackMutation) PlanIds() (r []uint64, exists bool) {
+	v := m.plan_ids
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPlanIds returns the old "plan_ids" field's value of the TrafficPack entity.
+// If the TrafficPack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrafficPackMutation) OldPlanIds(ctx context.Context) (v []uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPlanIds is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPlanIds requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPlanIds: %w", err)
+	}
+	return oldValue.PlanIds, nil
+}
+
+// AppendPlanIds adds u to the "plan_ids" field.
+func (m *TrafficPackMutation) AppendPlanIds(u []uint64) {
+	m.appendplan_ids = append(m.appendplan_ids, u...)
+}
+
+// AppendedPlanIds returns the list of values that were appended to the "plan_ids" field in this mutation.
+func (m *TrafficPackMutation) AppendedPlanIds() ([]uint64, bool) {
+	if len(m.appendplan_ids) == 0 {
+		return nil, false
+	}
+	return m.appendplan_ids, true
+}
+
+// ResetPlanIds resets all changes to the "plan_ids" field.
+func (m *TrafficPackMutation) ResetPlanIds() {
+	m.plan_ids = nil
+	m.appendplan_ids = nil
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *TrafficPackMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *TrafficPackMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the TrafficPack entity.
+// If the TrafficPack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrafficPackMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *TrafficPackMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// SetRevision sets the "revision" field.
+func (m *TrafficPackMutation) SetRevision(u uint64) {
+	m.revision = &u
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *TrafficPackMutation) Revision() (r uint64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the TrafficPack entity.
+// If the TrafficPack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrafficPackMutation) OldRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds u to the "revision" field.
+func (m *TrafficPackMutation) AddRevision(u int64) {
+	if m.addrevision != nil {
+		*m.addrevision += u
+	} else {
+		m.addrevision = &u
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *TrafficPackMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *TrafficPackMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// Where appends a list predicates to the TrafficPackMutation builder.
+func (m *TrafficPackMutation) Where(ps ...predicate.TrafficPack) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the TrafficPackMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *TrafficPackMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.TrafficPack, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *TrafficPackMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *TrafficPackMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (TrafficPack).
+func (m *TrafficPackMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *TrafficPackMutation) Fields() []string {
+	fields := make([]string, 0, 9)
+	if m.created_at != nil {
+		fields = append(fields, trafficpack.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, trafficpack.FieldUpdatedAt)
+	}
+	if m.name != nil {
+		fields = append(fields, trafficpack.FieldName)
+	}
+	if m.traffic_bytes != nil {
+		fields = append(fields, trafficpack.FieldTrafficBytes)
+	}
+	if m.valid_days != nil {
+		fields = append(fields, trafficpack.FieldValidDays)
+	}
+	if m.price != nil {
+		fields = append(fields, trafficpack.FieldPrice)
+	}
+	if m.plan_ids != nil {
+		fields = append(fields, trafficpack.FieldPlanIds)
+	}
+	if m.enabled != nil {
+		fields = append(fields, trafficpack.FieldEnabled)
+	}
+	if m.revision != nil {
+		fields = append(fields, trafficpack.FieldRevision)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *TrafficPackMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case trafficpack.FieldCreatedAt:
+		return m.CreatedAt()
+	case trafficpack.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case trafficpack.FieldName:
+		return m.Name()
+	case trafficpack.FieldTrafficBytes:
+		return m.TrafficBytes()
+	case trafficpack.FieldValidDays:
+		return m.ValidDays()
+	case trafficpack.FieldPrice:
+		return m.Price()
+	case trafficpack.FieldPlanIds:
+		return m.PlanIds()
+	case trafficpack.FieldEnabled:
+		return m.Enabled()
+	case trafficpack.FieldRevision:
+		return m.Revision()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *TrafficPackMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case trafficpack.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case trafficpack.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case trafficpack.FieldName:
+		return m.OldName(ctx)
+	case trafficpack.FieldTrafficBytes:
+		return m.OldTrafficBytes(ctx)
+	case trafficpack.FieldValidDays:
+		return m.OldValidDays(ctx)
+	case trafficpack.FieldPrice:
+		return m.OldPrice(ctx)
+	case trafficpack.FieldPlanIds:
+		return m.OldPlanIds(ctx)
+	case trafficpack.FieldEnabled:
+		return m.OldEnabled(ctx)
+	case trafficpack.FieldRevision:
+		return m.OldRevision(ctx)
+	}
+	return nil, fmt.Errorf("unknown TrafficPack field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *TrafficPackMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case trafficpack.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case trafficpack.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case trafficpack.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case trafficpack.FieldTrafficBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTrafficBytes(v)
+		return nil
+	case trafficpack.FieldValidDays:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetValidDays(v)
+		return nil
+	case trafficpack.FieldPrice:
+		v, ok := value.(money.Amount)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPrice(v)
+		return nil
+	case trafficpack.FieldPlanIds:
+		v, ok := value.([]uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPlanIds(v)
+		return nil
+	case trafficpack.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	case trafficpack.FieldRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown TrafficPack field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *TrafficPackMutation) AddedFields() []string {
+	var fields []string
+	if m.addtraffic_bytes != nil {
+		fields = append(fields, trafficpack.FieldTrafficBytes)
+	}
+	if m.addvalid_days != nil {
+		fields = append(fields, trafficpack.FieldValidDays)
+	}
+	if m.addrevision != nil {
+		fields = append(fields, trafficpack.FieldRevision)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *TrafficPackMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case trafficpack.FieldTrafficBytes:
+		return m.AddedTrafficBytes()
+	case trafficpack.FieldValidDays:
+		return m.AddedValidDays()
+	case trafficpack.FieldRevision:
+		return m.AddedRevision()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *TrafficPackMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case trafficpack.FieldTrafficBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTrafficBytes(v)
+		return nil
+	case trafficpack.FieldValidDays:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddValidDays(v)
+		return nil
+	case trafficpack.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown TrafficPack numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *TrafficPackMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *TrafficPackMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *TrafficPackMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown TrafficPack nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *TrafficPackMutation) ResetField(name string) error {
+	switch name {
+	case trafficpack.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case trafficpack.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case trafficpack.FieldName:
+		m.ResetName()
+		return nil
+	case trafficpack.FieldTrafficBytes:
+		m.ResetTrafficBytes()
+		return nil
+	case trafficpack.FieldValidDays:
+		m.ResetValidDays()
+		return nil
+	case trafficpack.FieldPrice:
+		m.ResetPrice()
+		return nil
+	case trafficpack.FieldPlanIds:
+		m.ResetPlanIds()
+		return nil
+	case trafficpack.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	case trafficpack.FieldRevision:
+		m.ResetRevision()
+		return nil
+	}
+	return fmt.Errorf("unknown TrafficPack field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *TrafficPackMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *TrafficPackMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *TrafficPackMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *TrafficPackMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *TrafficPackMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *TrafficPackMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *TrafficPackMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown TrafficPack unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *TrafficPackMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown TrafficPack edge %s", name)
+}
+
 // UpgradeBatchMutation represents an operation that mutates the UpgradeBatch nodes in the graph.
 type UpgradeBatchMutation struct {
 	config
@@ -122886,6 +123776,855 @@ func (m *UpgradeBatchMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *UpgradeBatchMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown UpgradeBatch edge %s", name)
+}
+
+// UpgradePackMutation represents an operation that mutates the UpgradePack nodes in the graph.
+type UpgradePackMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *uint64
+	created_at     *time.Time
+	updated_at     *time.Time
+	name           *string
+	_type          *upgradepack.Type
+	quantity       *int64
+	addquantity    *int64
+	price          *money.Amount
+	plan_ids       *[]uint64
+	appendplan_ids []uint64
+	enabled        *bool
+	revision       *uint64
+	addrevision    *int64
+	clearedFields  map[string]struct{}
+	done           bool
+	oldValue       func(context.Context) (*UpgradePack, error)
+	predicates     []predicate.UpgradePack
+}
+
+var _ ent.Mutation = (*UpgradePackMutation)(nil)
+
+// upgradepackOption allows management of the mutation configuration using functional options.
+type upgradepackOption func(*UpgradePackMutation)
+
+// newUpgradePackMutation creates new mutation for the UpgradePack entity.
+func newUpgradePackMutation(c config, op Op, opts ...upgradepackOption) *UpgradePackMutation {
+	m := &UpgradePackMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeUpgradePack,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withUpgradePackID sets the ID field of the mutation.
+func withUpgradePackID(id uint64) upgradepackOption {
+	return func(m *UpgradePackMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *UpgradePack
+		)
+		m.oldValue = func(ctx context.Context) (*UpgradePack, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().UpgradePack.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withUpgradePack sets the old UpgradePack of the mutation.
+func withUpgradePack(node *UpgradePack) upgradepackOption {
+	return func(m *UpgradePackMutation) {
+		m.oldValue = func(context.Context) (*UpgradePack, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m UpgradePackMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m UpgradePackMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of UpgradePack entities.
+func (m *UpgradePackMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *UpgradePackMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *UpgradePackMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().UpgradePack.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *UpgradePackMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *UpgradePackMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the UpgradePack entity.
+// If the UpgradePack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UpgradePackMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *UpgradePackMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *UpgradePackMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *UpgradePackMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the UpgradePack entity.
+// If the UpgradePack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UpgradePackMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *UpgradePackMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetName sets the "name" field.
+func (m *UpgradePackMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *UpgradePackMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the UpgradePack entity.
+// If the UpgradePack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UpgradePackMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *UpgradePackMutation) ResetName() {
+	m.name = nil
+}
+
+// SetType sets the "type" field.
+func (m *UpgradePackMutation) SetType(u upgradepack.Type) {
+	m._type = &u
+}
+
+// GetType returns the value of the "type" field in the mutation.
+func (m *UpgradePackMutation) GetType() (r upgradepack.Type, exists bool) {
+	v := m._type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldType returns the old "type" field's value of the UpgradePack entity.
+// If the UpgradePack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UpgradePackMutation) OldType(ctx context.Context) (v upgradepack.Type, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldType: %w", err)
+	}
+	return oldValue.Type, nil
+}
+
+// ResetType resets all changes to the "type" field.
+func (m *UpgradePackMutation) ResetType() {
+	m._type = nil
+}
+
+// SetQuantity sets the "quantity" field.
+func (m *UpgradePackMutation) SetQuantity(i int64) {
+	m.quantity = &i
+	m.addquantity = nil
+}
+
+// Quantity returns the value of the "quantity" field in the mutation.
+func (m *UpgradePackMutation) Quantity() (r int64, exists bool) {
+	v := m.quantity
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldQuantity returns the old "quantity" field's value of the UpgradePack entity.
+// If the UpgradePack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UpgradePackMutation) OldQuantity(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldQuantity is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldQuantity requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldQuantity: %w", err)
+	}
+	return oldValue.Quantity, nil
+}
+
+// AddQuantity adds i to the "quantity" field.
+func (m *UpgradePackMutation) AddQuantity(i int64) {
+	if m.addquantity != nil {
+		*m.addquantity += i
+	} else {
+		m.addquantity = &i
+	}
+}
+
+// AddedQuantity returns the value that was added to the "quantity" field in this mutation.
+func (m *UpgradePackMutation) AddedQuantity() (r int64, exists bool) {
+	v := m.addquantity
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetQuantity resets all changes to the "quantity" field.
+func (m *UpgradePackMutation) ResetQuantity() {
+	m.quantity = nil
+	m.addquantity = nil
+}
+
+// SetPrice sets the "price" field.
+func (m *UpgradePackMutation) SetPrice(value money.Amount) {
+	m.price = &value
+}
+
+// Price returns the value of the "price" field in the mutation.
+func (m *UpgradePackMutation) Price() (r money.Amount, exists bool) {
+	v := m.price
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPrice returns the old "price" field's value of the UpgradePack entity.
+// If the UpgradePack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UpgradePackMutation) OldPrice(ctx context.Context) (v money.Amount, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPrice is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPrice requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPrice: %w", err)
+	}
+	return oldValue.Price, nil
+}
+
+// ResetPrice resets all changes to the "price" field.
+func (m *UpgradePackMutation) ResetPrice() {
+	m.price = nil
+}
+
+// SetPlanIds sets the "plan_ids" field.
+func (m *UpgradePackMutation) SetPlanIds(u []uint64) {
+	m.plan_ids = &u
+	m.appendplan_ids = nil
+}
+
+// PlanIds returns the value of the "plan_ids" field in the mutation.
+func (m *UpgradePackMutation) PlanIds() (r []uint64, exists bool) {
+	v := m.plan_ids
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPlanIds returns the old "plan_ids" field's value of the UpgradePack entity.
+// If the UpgradePack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UpgradePackMutation) OldPlanIds(ctx context.Context) (v []uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPlanIds is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPlanIds requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPlanIds: %w", err)
+	}
+	return oldValue.PlanIds, nil
+}
+
+// AppendPlanIds adds u to the "plan_ids" field.
+func (m *UpgradePackMutation) AppendPlanIds(u []uint64) {
+	m.appendplan_ids = append(m.appendplan_ids, u...)
+}
+
+// AppendedPlanIds returns the list of values that were appended to the "plan_ids" field in this mutation.
+func (m *UpgradePackMutation) AppendedPlanIds() ([]uint64, bool) {
+	if len(m.appendplan_ids) == 0 {
+		return nil, false
+	}
+	return m.appendplan_ids, true
+}
+
+// ResetPlanIds resets all changes to the "plan_ids" field.
+func (m *UpgradePackMutation) ResetPlanIds() {
+	m.plan_ids = nil
+	m.appendplan_ids = nil
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *UpgradePackMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *UpgradePackMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the UpgradePack entity.
+// If the UpgradePack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UpgradePackMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *UpgradePackMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// SetRevision sets the "revision" field.
+func (m *UpgradePackMutation) SetRevision(u uint64) {
+	m.revision = &u
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *UpgradePackMutation) Revision() (r uint64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the UpgradePack entity.
+// If the UpgradePack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UpgradePackMutation) OldRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds u to the "revision" field.
+func (m *UpgradePackMutation) AddRevision(u int64) {
+	if m.addrevision != nil {
+		*m.addrevision += u
+	} else {
+		m.addrevision = &u
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *UpgradePackMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *UpgradePackMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// Where appends a list predicates to the UpgradePackMutation builder.
+func (m *UpgradePackMutation) Where(ps ...predicate.UpgradePack) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the UpgradePackMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *UpgradePackMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.UpgradePack, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *UpgradePackMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *UpgradePackMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (UpgradePack).
+func (m *UpgradePackMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *UpgradePackMutation) Fields() []string {
+	fields := make([]string, 0, 9)
+	if m.created_at != nil {
+		fields = append(fields, upgradepack.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, upgradepack.FieldUpdatedAt)
+	}
+	if m.name != nil {
+		fields = append(fields, upgradepack.FieldName)
+	}
+	if m._type != nil {
+		fields = append(fields, upgradepack.FieldType)
+	}
+	if m.quantity != nil {
+		fields = append(fields, upgradepack.FieldQuantity)
+	}
+	if m.price != nil {
+		fields = append(fields, upgradepack.FieldPrice)
+	}
+	if m.plan_ids != nil {
+		fields = append(fields, upgradepack.FieldPlanIds)
+	}
+	if m.enabled != nil {
+		fields = append(fields, upgradepack.FieldEnabled)
+	}
+	if m.revision != nil {
+		fields = append(fields, upgradepack.FieldRevision)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *UpgradePackMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case upgradepack.FieldCreatedAt:
+		return m.CreatedAt()
+	case upgradepack.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case upgradepack.FieldName:
+		return m.Name()
+	case upgradepack.FieldType:
+		return m.GetType()
+	case upgradepack.FieldQuantity:
+		return m.Quantity()
+	case upgradepack.FieldPrice:
+		return m.Price()
+	case upgradepack.FieldPlanIds:
+		return m.PlanIds()
+	case upgradepack.FieldEnabled:
+		return m.Enabled()
+	case upgradepack.FieldRevision:
+		return m.Revision()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *UpgradePackMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case upgradepack.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case upgradepack.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case upgradepack.FieldName:
+		return m.OldName(ctx)
+	case upgradepack.FieldType:
+		return m.OldType(ctx)
+	case upgradepack.FieldQuantity:
+		return m.OldQuantity(ctx)
+	case upgradepack.FieldPrice:
+		return m.OldPrice(ctx)
+	case upgradepack.FieldPlanIds:
+		return m.OldPlanIds(ctx)
+	case upgradepack.FieldEnabled:
+		return m.OldEnabled(ctx)
+	case upgradepack.FieldRevision:
+		return m.OldRevision(ctx)
+	}
+	return nil, fmt.Errorf("unknown UpgradePack field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *UpgradePackMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case upgradepack.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case upgradepack.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case upgradepack.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case upgradepack.FieldType:
+		v, ok := value.(upgradepack.Type)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetType(v)
+		return nil
+	case upgradepack.FieldQuantity:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetQuantity(v)
+		return nil
+	case upgradepack.FieldPrice:
+		v, ok := value.(money.Amount)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPrice(v)
+		return nil
+	case upgradepack.FieldPlanIds:
+		v, ok := value.([]uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPlanIds(v)
+		return nil
+	case upgradepack.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	case upgradepack.FieldRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown UpgradePack field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *UpgradePackMutation) AddedFields() []string {
+	var fields []string
+	if m.addquantity != nil {
+		fields = append(fields, upgradepack.FieldQuantity)
+	}
+	if m.addrevision != nil {
+		fields = append(fields, upgradepack.FieldRevision)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *UpgradePackMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case upgradepack.FieldQuantity:
+		return m.AddedQuantity()
+	case upgradepack.FieldRevision:
+		return m.AddedRevision()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *UpgradePackMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case upgradepack.FieldQuantity:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddQuantity(v)
+		return nil
+	case upgradepack.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown UpgradePack numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *UpgradePackMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *UpgradePackMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *UpgradePackMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown UpgradePack nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *UpgradePackMutation) ResetField(name string) error {
+	switch name {
+	case upgradepack.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case upgradepack.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case upgradepack.FieldName:
+		m.ResetName()
+		return nil
+	case upgradepack.FieldType:
+		m.ResetType()
+		return nil
+	case upgradepack.FieldQuantity:
+		m.ResetQuantity()
+		return nil
+	case upgradepack.FieldPrice:
+		m.ResetPrice()
+		return nil
+	case upgradepack.FieldPlanIds:
+		m.ResetPlanIds()
+		return nil
+	case upgradepack.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	case upgradepack.FieldRevision:
+		m.ResetRevision()
+		return nil
+	}
+	return fmt.Errorf("unknown UpgradePack field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *UpgradePackMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *UpgradePackMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *UpgradePackMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *UpgradePackMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *UpgradePackMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *UpgradePackMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *UpgradePackMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown UpgradePack unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *UpgradePackMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown UpgradePack edge %s", name)
 }
 
 // UpgradeTargetMutation represents an operation that mutates the UpgradeTarget nodes in the graph.
@@ -137123,4 +138862,2131 @@ func (m *UserRoleMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *UserRoleMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown UserRole edge %s", name)
+}
+
+// UserTrafficPackMutation represents an operation that mutates the UserTrafficPack nodes in the graph.
+type UserTrafficPackMutation struct {
+	config
+	op                  Op
+	typ                 string
+	id                  *uint64
+	created_at          *time.Time
+	updated_at          *time.Time
+	user_id             *uint64
+	adduser_id          *int64
+	order_id            *uint64
+	addorder_id         *int64
+	name                *string
+	purchased_at        *time.Time
+	traffic_bytes       *int64
+	addtraffic_bytes    *int64
+	remaining_bytes     *int64
+	addremaining_bytes  *int64
+	expires_at          *time.Time
+	clearedFields       map[string]struct{}
+	user_package        *uint64
+	cleareduser_package bool
+	traffic_pack        *uint64
+	clearedtraffic_pack bool
+	done                bool
+	oldValue            func(context.Context) (*UserTrafficPack, error)
+	predicates          []predicate.UserTrafficPack
+}
+
+var _ ent.Mutation = (*UserTrafficPackMutation)(nil)
+
+// usertrafficpackOption allows management of the mutation configuration using functional options.
+type usertrafficpackOption func(*UserTrafficPackMutation)
+
+// newUserTrafficPackMutation creates new mutation for the UserTrafficPack entity.
+func newUserTrafficPackMutation(c config, op Op, opts ...usertrafficpackOption) *UserTrafficPackMutation {
+	m := &UserTrafficPackMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeUserTrafficPack,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withUserTrafficPackID sets the ID field of the mutation.
+func withUserTrafficPackID(id uint64) usertrafficpackOption {
+	return func(m *UserTrafficPackMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *UserTrafficPack
+		)
+		m.oldValue = func(ctx context.Context) (*UserTrafficPack, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().UserTrafficPack.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withUserTrafficPack sets the old UserTrafficPack of the mutation.
+func withUserTrafficPack(node *UserTrafficPack) usertrafficpackOption {
+	return func(m *UserTrafficPackMutation) {
+		m.oldValue = func(context.Context) (*UserTrafficPack, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m UserTrafficPackMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m UserTrafficPackMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of UserTrafficPack entities.
+func (m *UserTrafficPackMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *UserTrafficPackMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *UserTrafficPackMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().UserTrafficPack.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *UserTrafficPackMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *UserTrafficPackMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the UserTrafficPack entity.
+// If the UserTrafficPack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserTrafficPackMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *UserTrafficPackMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *UserTrafficPackMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *UserTrafficPackMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the UserTrafficPack entity.
+// If the UserTrafficPack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserTrafficPackMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *UserTrafficPackMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *UserTrafficPackMutation) SetUserID(u uint64) {
+	m.user_id = &u
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *UserTrafficPackMutation) UserID() (r uint64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the UserTrafficPack entity.
+// If the UserTrafficPack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserTrafficPackMutation) OldUserID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds u to the "user_id" field.
+func (m *UserTrafficPackMutation) AddUserID(u int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += u
+	} else {
+		m.adduser_id = &u
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *UserTrafficPackMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *UserTrafficPackMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+}
+
+// SetUserPackageID sets the "user_package_id" field.
+func (m *UserTrafficPackMutation) SetUserPackageID(u uint64) {
+	m.user_package = &u
+}
+
+// UserPackageID returns the value of the "user_package_id" field in the mutation.
+func (m *UserTrafficPackMutation) UserPackageID() (r uint64, exists bool) {
+	v := m.user_package
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserPackageID returns the old "user_package_id" field's value of the UserTrafficPack entity.
+// If the UserTrafficPack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserTrafficPackMutation) OldUserPackageID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserPackageID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserPackageID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserPackageID: %w", err)
+	}
+	return oldValue.UserPackageID, nil
+}
+
+// ResetUserPackageID resets all changes to the "user_package_id" field.
+func (m *UserTrafficPackMutation) ResetUserPackageID() {
+	m.user_package = nil
+}
+
+// SetTrafficPackID sets the "traffic_pack_id" field.
+func (m *UserTrafficPackMutation) SetTrafficPackID(u uint64) {
+	m.traffic_pack = &u
+}
+
+// TrafficPackID returns the value of the "traffic_pack_id" field in the mutation.
+func (m *UserTrafficPackMutation) TrafficPackID() (r uint64, exists bool) {
+	v := m.traffic_pack
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTrafficPackID returns the old "traffic_pack_id" field's value of the UserTrafficPack entity.
+// If the UserTrafficPack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserTrafficPackMutation) OldTrafficPackID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTrafficPackID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTrafficPackID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTrafficPackID: %w", err)
+	}
+	return oldValue.TrafficPackID, nil
+}
+
+// ResetTrafficPackID resets all changes to the "traffic_pack_id" field.
+func (m *UserTrafficPackMutation) ResetTrafficPackID() {
+	m.traffic_pack = nil
+}
+
+// SetOrderID sets the "order_id" field.
+func (m *UserTrafficPackMutation) SetOrderID(u uint64) {
+	m.order_id = &u
+	m.addorder_id = nil
+}
+
+// OrderID returns the value of the "order_id" field in the mutation.
+func (m *UserTrafficPackMutation) OrderID() (r uint64, exists bool) {
+	v := m.order_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOrderID returns the old "order_id" field's value of the UserTrafficPack entity.
+// If the UserTrafficPack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserTrafficPackMutation) OldOrderID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOrderID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOrderID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrderID: %w", err)
+	}
+	return oldValue.OrderID, nil
+}
+
+// AddOrderID adds u to the "order_id" field.
+func (m *UserTrafficPackMutation) AddOrderID(u int64) {
+	if m.addorder_id != nil {
+		*m.addorder_id += u
+	} else {
+		m.addorder_id = &u
+	}
+}
+
+// AddedOrderID returns the value that was added to the "order_id" field in this mutation.
+func (m *UserTrafficPackMutation) AddedOrderID() (r int64, exists bool) {
+	v := m.addorder_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetOrderID resets all changes to the "order_id" field.
+func (m *UserTrafficPackMutation) ResetOrderID() {
+	m.order_id = nil
+	m.addorder_id = nil
+}
+
+// SetName sets the "name" field.
+func (m *UserTrafficPackMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *UserTrafficPackMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the UserTrafficPack entity.
+// If the UserTrafficPack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserTrafficPackMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *UserTrafficPackMutation) ResetName() {
+	m.name = nil
+}
+
+// SetPurchasedAt sets the "purchased_at" field.
+func (m *UserTrafficPackMutation) SetPurchasedAt(t time.Time) {
+	m.purchased_at = &t
+}
+
+// PurchasedAt returns the value of the "purchased_at" field in the mutation.
+func (m *UserTrafficPackMutation) PurchasedAt() (r time.Time, exists bool) {
+	v := m.purchased_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPurchasedAt returns the old "purchased_at" field's value of the UserTrafficPack entity.
+// If the UserTrafficPack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserTrafficPackMutation) OldPurchasedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPurchasedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPurchasedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPurchasedAt: %w", err)
+	}
+	return oldValue.PurchasedAt, nil
+}
+
+// ResetPurchasedAt resets all changes to the "purchased_at" field.
+func (m *UserTrafficPackMutation) ResetPurchasedAt() {
+	m.purchased_at = nil
+}
+
+// SetTrafficBytes sets the "traffic_bytes" field.
+func (m *UserTrafficPackMutation) SetTrafficBytes(i int64) {
+	m.traffic_bytes = &i
+	m.addtraffic_bytes = nil
+}
+
+// TrafficBytes returns the value of the "traffic_bytes" field in the mutation.
+func (m *UserTrafficPackMutation) TrafficBytes() (r int64, exists bool) {
+	v := m.traffic_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTrafficBytes returns the old "traffic_bytes" field's value of the UserTrafficPack entity.
+// If the UserTrafficPack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserTrafficPackMutation) OldTrafficBytes(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTrafficBytes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTrafficBytes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTrafficBytes: %w", err)
+	}
+	return oldValue.TrafficBytes, nil
+}
+
+// AddTrafficBytes adds i to the "traffic_bytes" field.
+func (m *UserTrafficPackMutation) AddTrafficBytes(i int64) {
+	if m.addtraffic_bytes != nil {
+		*m.addtraffic_bytes += i
+	} else {
+		m.addtraffic_bytes = &i
+	}
+}
+
+// AddedTrafficBytes returns the value that was added to the "traffic_bytes" field in this mutation.
+func (m *UserTrafficPackMutation) AddedTrafficBytes() (r int64, exists bool) {
+	v := m.addtraffic_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTrafficBytes resets all changes to the "traffic_bytes" field.
+func (m *UserTrafficPackMutation) ResetTrafficBytes() {
+	m.traffic_bytes = nil
+	m.addtraffic_bytes = nil
+}
+
+// SetRemainingBytes sets the "remaining_bytes" field.
+func (m *UserTrafficPackMutation) SetRemainingBytes(i int64) {
+	m.remaining_bytes = &i
+	m.addremaining_bytes = nil
+}
+
+// RemainingBytes returns the value of the "remaining_bytes" field in the mutation.
+func (m *UserTrafficPackMutation) RemainingBytes() (r int64, exists bool) {
+	v := m.remaining_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRemainingBytes returns the old "remaining_bytes" field's value of the UserTrafficPack entity.
+// If the UserTrafficPack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserTrafficPackMutation) OldRemainingBytes(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRemainingBytes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRemainingBytes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemainingBytes: %w", err)
+	}
+	return oldValue.RemainingBytes, nil
+}
+
+// AddRemainingBytes adds i to the "remaining_bytes" field.
+func (m *UserTrafficPackMutation) AddRemainingBytes(i int64) {
+	if m.addremaining_bytes != nil {
+		*m.addremaining_bytes += i
+	} else {
+		m.addremaining_bytes = &i
+	}
+}
+
+// AddedRemainingBytes returns the value that was added to the "remaining_bytes" field in this mutation.
+func (m *UserTrafficPackMutation) AddedRemainingBytes() (r int64, exists bool) {
+	v := m.addremaining_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRemainingBytes resets all changes to the "remaining_bytes" field.
+func (m *UserTrafficPackMutation) ResetRemainingBytes() {
+	m.remaining_bytes = nil
+	m.addremaining_bytes = nil
+}
+
+// SetExpiresAt sets the "expires_at" field.
+func (m *UserTrafficPackMutation) SetExpiresAt(t time.Time) {
+	m.expires_at = &t
+}
+
+// ExpiresAt returns the value of the "expires_at" field in the mutation.
+func (m *UserTrafficPackMutation) ExpiresAt() (r time.Time, exists bool) {
+	v := m.expires_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExpiresAt returns the old "expires_at" field's value of the UserTrafficPack entity.
+// If the UserTrafficPack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserTrafficPackMutation) OldExpiresAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExpiresAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExpiresAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpiresAt: %w", err)
+	}
+	return oldValue.ExpiresAt, nil
+}
+
+// ResetExpiresAt resets all changes to the "expires_at" field.
+func (m *UserTrafficPackMutation) ResetExpiresAt() {
+	m.expires_at = nil
+}
+
+// ClearUserPackage clears the "user_package" edge to the UserPackage entity.
+func (m *UserTrafficPackMutation) ClearUserPackage() {
+	m.cleareduser_package = true
+	m.clearedFields[usertrafficpack.FieldUserPackageID] = struct{}{}
+}
+
+// UserPackageCleared reports if the "user_package" edge to the UserPackage entity was cleared.
+func (m *UserTrafficPackMutation) UserPackageCleared() bool {
+	return m.cleareduser_package
+}
+
+// UserPackageIDs returns the "user_package" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UserPackageID instead. It exists only for internal usage by the builders.
+func (m *UserTrafficPackMutation) UserPackageIDs() (ids []uint64) {
+	if id := m.user_package; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUserPackage resets all changes to the "user_package" edge.
+func (m *UserTrafficPackMutation) ResetUserPackage() {
+	m.user_package = nil
+	m.cleareduser_package = false
+}
+
+// ClearTrafficPack clears the "traffic_pack" edge to the TrafficPack entity.
+func (m *UserTrafficPackMutation) ClearTrafficPack() {
+	m.clearedtraffic_pack = true
+	m.clearedFields[usertrafficpack.FieldTrafficPackID] = struct{}{}
+}
+
+// TrafficPackCleared reports if the "traffic_pack" edge to the TrafficPack entity was cleared.
+func (m *UserTrafficPackMutation) TrafficPackCleared() bool {
+	return m.clearedtraffic_pack
+}
+
+// TrafficPackIDs returns the "traffic_pack" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// TrafficPackID instead. It exists only for internal usage by the builders.
+func (m *UserTrafficPackMutation) TrafficPackIDs() (ids []uint64) {
+	if id := m.traffic_pack; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetTrafficPack resets all changes to the "traffic_pack" edge.
+func (m *UserTrafficPackMutation) ResetTrafficPack() {
+	m.traffic_pack = nil
+	m.clearedtraffic_pack = false
+}
+
+// Where appends a list predicates to the UserTrafficPackMutation builder.
+func (m *UserTrafficPackMutation) Where(ps ...predicate.UserTrafficPack) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the UserTrafficPackMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *UserTrafficPackMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.UserTrafficPack, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *UserTrafficPackMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *UserTrafficPackMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (UserTrafficPack).
+func (m *UserTrafficPackMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *UserTrafficPackMutation) Fields() []string {
+	fields := make([]string, 0, 11)
+	if m.created_at != nil {
+		fields = append(fields, usertrafficpack.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, usertrafficpack.FieldUpdatedAt)
+	}
+	if m.user_id != nil {
+		fields = append(fields, usertrafficpack.FieldUserID)
+	}
+	if m.user_package != nil {
+		fields = append(fields, usertrafficpack.FieldUserPackageID)
+	}
+	if m.traffic_pack != nil {
+		fields = append(fields, usertrafficpack.FieldTrafficPackID)
+	}
+	if m.order_id != nil {
+		fields = append(fields, usertrafficpack.FieldOrderID)
+	}
+	if m.name != nil {
+		fields = append(fields, usertrafficpack.FieldName)
+	}
+	if m.purchased_at != nil {
+		fields = append(fields, usertrafficpack.FieldPurchasedAt)
+	}
+	if m.traffic_bytes != nil {
+		fields = append(fields, usertrafficpack.FieldTrafficBytes)
+	}
+	if m.remaining_bytes != nil {
+		fields = append(fields, usertrafficpack.FieldRemainingBytes)
+	}
+	if m.expires_at != nil {
+		fields = append(fields, usertrafficpack.FieldExpiresAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *UserTrafficPackMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case usertrafficpack.FieldCreatedAt:
+		return m.CreatedAt()
+	case usertrafficpack.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case usertrafficpack.FieldUserID:
+		return m.UserID()
+	case usertrafficpack.FieldUserPackageID:
+		return m.UserPackageID()
+	case usertrafficpack.FieldTrafficPackID:
+		return m.TrafficPackID()
+	case usertrafficpack.FieldOrderID:
+		return m.OrderID()
+	case usertrafficpack.FieldName:
+		return m.Name()
+	case usertrafficpack.FieldPurchasedAt:
+		return m.PurchasedAt()
+	case usertrafficpack.FieldTrafficBytes:
+		return m.TrafficBytes()
+	case usertrafficpack.FieldRemainingBytes:
+		return m.RemainingBytes()
+	case usertrafficpack.FieldExpiresAt:
+		return m.ExpiresAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *UserTrafficPackMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case usertrafficpack.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case usertrafficpack.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case usertrafficpack.FieldUserID:
+		return m.OldUserID(ctx)
+	case usertrafficpack.FieldUserPackageID:
+		return m.OldUserPackageID(ctx)
+	case usertrafficpack.FieldTrafficPackID:
+		return m.OldTrafficPackID(ctx)
+	case usertrafficpack.FieldOrderID:
+		return m.OldOrderID(ctx)
+	case usertrafficpack.FieldName:
+		return m.OldName(ctx)
+	case usertrafficpack.FieldPurchasedAt:
+		return m.OldPurchasedAt(ctx)
+	case usertrafficpack.FieldTrafficBytes:
+		return m.OldTrafficBytes(ctx)
+	case usertrafficpack.FieldRemainingBytes:
+		return m.OldRemainingBytes(ctx)
+	case usertrafficpack.FieldExpiresAt:
+		return m.OldExpiresAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown UserTrafficPack field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *UserTrafficPackMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case usertrafficpack.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case usertrafficpack.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case usertrafficpack.FieldUserID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case usertrafficpack.FieldUserPackageID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserPackageID(v)
+		return nil
+	case usertrafficpack.FieldTrafficPackID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTrafficPackID(v)
+		return nil
+	case usertrafficpack.FieldOrderID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrderID(v)
+		return nil
+	case usertrafficpack.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case usertrafficpack.FieldPurchasedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPurchasedAt(v)
+		return nil
+	case usertrafficpack.FieldTrafficBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTrafficBytes(v)
+		return nil
+	case usertrafficpack.FieldRemainingBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemainingBytes(v)
+		return nil
+	case usertrafficpack.FieldExpiresAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExpiresAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown UserTrafficPack field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *UserTrafficPackMutation) AddedFields() []string {
+	var fields []string
+	if m.adduser_id != nil {
+		fields = append(fields, usertrafficpack.FieldUserID)
+	}
+	if m.addorder_id != nil {
+		fields = append(fields, usertrafficpack.FieldOrderID)
+	}
+	if m.addtraffic_bytes != nil {
+		fields = append(fields, usertrafficpack.FieldTrafficBytes)
+	}
+	if m.addremaining_bytes != nil {
+		fields = append(fields, usertrafficpack.FieldRemainingBytes)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *UserTrafficPackMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case usertrafficpack.FieldUserID:
+		return m.AddedUserID()
+	case usertrafficpack.FieldOrderID:
+		return m.AddedOrderID()
+	case usertrafficpack.FieldTrafficBytes:
+		return m.AddedTrafficBytes()
+	case usertrafficpack.FieldRemainingBytes:
+		return m.AddedRemainingBytes()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *UserTrafficPackMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case usertrafficpack.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	case usertrafficpack.FieldOrderID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddOrderID(v)
+		return nil
+	case usertrafficpack.FieldTrafficBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTrafficBytes(v)
+		return nil
+	case usertrafficpack.FieldRemainingBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRemainingBytes(v)
+		return nil
+	}
+	return fmt.Errorf("unknown UserTrafficPack numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *UserTrafficPackMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *UserTrafficPackMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *UserTrafficPackMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown UserTrafficPack nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *UserTrafficPackMutation) ResetField(name string) error {
+	switch name {
+	case usertrafficpack.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case usertrafficpack.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case usertrafficpack.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case usertrafficpack.FieldUserPackageID:
+		m.ResetUserPackageID()
+		return nil
+	case usertrafficpack.FieldTrafficPackID:
+		m.ResetTrafficPackID()
+		return nil
+	case usertrafficpack.FieldOrderID:
+		m.ResetOrderID()
+		return nil
+	case usertrafficpack.FieldName:
+		m.ResetName()
+		return nil
+	case usertrafficpack.FieldPurchasedAt:
+		m.ResetPurchasedAt()
+		return nil
+	case usertrafficpack.FieldTrafficBytes:
+		m.ResetTrafficBytes()
+		return nil
+	case usertrafficpack.FieldRemainingBytes:
+		m.ResetRemainingBytes()
+		return nil
+	case usertrafficpack.FieldExpiresAt:
+		m.ResetExpiresAt()
+		return nil
+	}
+	return fmt.Errorf("unknown UserTrafficPack field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *UserTrafficPackMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.user_package != nil {
+		edges = append(edges, usertrafficpack.EdgeUserPackage)
+	}
+	if m.traffic_pack != nil {
+		edges = append(edges, usertrafficpack.EdgeTrafficPack)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *UserTrafficPackMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case usertrafficpack.EdgeUserPackage:
+		if id := m.user_package; id != nil {
+			return []ent.Value{*id}
+		}
+	case usertrafficpack.EdgeTrafficPack:
+		if id := m.traffic_pack; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *UserTrafficPackMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *UserTrafficPackMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *UserTrafficPackMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.cleareduser_package {
+		edges = append(edges, usertrafficpack.EdgeUserPackage)
+	}
+	if m.clearedtraffic_pack {
+		edges = append(edges, usertrafficpack.EdgeTrafficPack)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *UserTrafficPackMutation) EdgeCleared(name string) bool {
+	switch name {
+	case usertrafficpack.EdgeUserPackage:
+		return m.cleareduser_package
+	case usertrafficpack.EdgeTrafficPack:
+		return m.clearedtraffic_pack
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *UserTrafficPackMutation) ClearEdge(name string) error {
+	switch name {
+	case usertrafficpack.EdgeUserPackage:
+		m.ClearUserPackage()
+		return nil
+	case usertrafficpack.EdgeTrafficPack:
+		m.ClearTrafficPack()
+		return nil
+	}
+	return fmt.Errorf("unknown UserTrafficPack unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *UserTrafficPackMutation) ResetEdge(name string) error {
+	switch name {
+	case usertrafficpack.EdgeUserPackage:
+		m.ResetUserPackage()
+		return nil
+	case usertrafficpack.EdgeTrafficPack:
+		m.ResetTrafficPack()
+		return nil
+	}
+	return fmt.Errorf("unknown UserTrafficPack edge %s", name)
+}
+
+// UserUpgradePackMutation represents an operation that mutates the UserUpgradePack nodes in the graph.
+type UserUpgradePackMutation struct {
+	config
+	op                  Op
+	typ                 string
+	id                  *uint64
+	created_at          *time.Time
+	updated_at          *time.Time
+	user_id             *uint64
+	adduser_id          *int64
+	order_id            *uint64
+	addorder_id         *int64
+	name                *string
+	purchased_at        *time.Time
+	_type               *userupgradepack.Type
+	quantity            *int64
+	addquantity         *int64
+	clearedFields       map[string]struct{}
+	user_package        *uint64
+	cleareduser_package bool
+	upgrade_pack        *uint64
+	clearedupgrade_pack bool
+	done                bool
+	oldValue            func(context.Context) (*UserUpgradePack, error)
+	predicates          []predicate.UserUpgradePack
+}
+
+var _ ent.Mutation = (*UserUpgradePackMutation)(nil)
+
+// userupgradepackOption allows management of the mutation configuration using functional options.
+type userupgradepackOption func(*UserUpgradePackMutation)
+
+// newUserUpgradePackMutation creates new mutation for the UserUpgradePack entity.
+func newUserUpgradePackMutation(c config, op Op, opts ...userupgradepackOption) *UserUpgradePackMutation {
+	m := &UserUpgradePackMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeUserUpgradePack,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withUserUpgradePackID sets the ID field of the mutation.
+func withUserUpgradePackID(id uint64) userupgradepackOption {
+	return func(m *UserUpgradePackMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *UserUpgradePack
+		)
+		m.oldValue = func(ctx context.Context) (*UserUpgradePack, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().UserUpgradePack.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withUserUpgradePack sets the old UserUpgradePack of the mutation.
+func withUserUpgradePack(node *UserUpgradePack) userupgradepackOption {
+	return func(m *UserUpgradePackMutation) {
+		m.oldValue = func(context.Context) (*UserUpgradePack, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m UserUpgradePackMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m UserUpgradePackMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of UserUpgradePack entities.
+func (m *UserUpgradePackMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *UserUpgradePackMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *UserUpgradePackMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().UserUpgradePack.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *UserUpgradePackMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *UserUpgradePackMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the UserUpgradePack entity.
+// If the UserUpgradePack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserUpgradePackMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *UserUpgradePackMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *UserUpgradePackMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *UserUpgradePackMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the UserUpgradePack entity.
+// If the UserUpgradePack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserUpgradePackMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *UserUpgradePackMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *UserUpgradePackMutation) SetUserID(u uint64) {
+	m.user_id = &u
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *UserUpgradePackMutation) UserID() (r uint64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the UserUpgradePack entity.
+// If the UserUpgradePack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserUpgradePackMutation) OldUserID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds u to the "user_id" field.
+func (m *UserUpgradePackMutation) AddUserID(u int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += u
+	} else {
+		m.adduser_id = &u
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *UserUpgradePackMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *UserUpgradePackMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+}
+
+// SetUserPackageID sets the "user_package_id" field.
+func (m *UserUpgradePackMutation) SetUserPackageID(u uint64) {
+	m.user_package = &u
+}
+
+// UserPackageID returns the value of the "user_package_id" field in the mutation.
+func (m *UserUpgradePackMutation) UserPackageID() (r uint64, exists bool) {
+	v := m.user_package
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserPackageID returns the old "user_package_id" field's value of the UserUpgradePack entity.
+// If the UserUpgradePack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserUpgradePackMutation) OldUserPackageID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserPackageID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserPackageID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserPackageID: %w", err)
+	}
+	return oldValue.UserPackageID, nil
+}
+
+// ResetUserPackageID resets all changes to the "user_package_id" field.
+func (m *UserUpgradePackMutation) ResetUserPackageID() {
+	m.user_package = nil
+}
+
+// SetUpgradePackID sets the "upgrade_pack_id" field.
+func (m *UserUpgradePackMutation) SetUpgradePackID(u uint64) {
+	m.upgrade_pack = &u
+}
+
+// UpgradePackID returns the value of the "upgrade_pack_id" field in the mutation.
+func (m *UserUpgradePackMutation) UpgradePackID() (r uint64, exists bool) {
+	v := m.upgrade_pack
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpgradePackID returns the old "upgrade_pack_id" field's value of the UserUpgradePack entity.
+// If the UserUpgradePack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserUpgradePackMutation) OldUpgradePackID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpgradePackID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpgradePackID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpgradePackID: %w", err)
+	}
+	return oldValue.UpgradePackID, nil
+}
+
+// ResetUpgradePackID resets all changes to the "upgrade_pack_id" field.
+func (m *UserUpgradePackMutation) ResetUpgradePackID() {
+	m.upgrade_pack = nil
+}
+
+// SetOrderID sets the "order_id" field.
+func (m *UserUpgradePackMutation) SetOrderID(u uint64) {
+	m.order_id = &u
+	m.addorder_id = nil
+}
+
+// OrderID returns the value of the "order_id" field in the mutation.
+func (m *UserUpgradePackMutation) OrderID() (r uint64, exists bool) {
+	v := m.order_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOrderID returns the old "order_id" field's value of the UserUpgradePack entity.
+// If the UserUpgradePack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserUpgradePackMutation) OldOrderID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOrderID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOrderID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrderID: %w", err)
+	}
+	return oldValue.OrderID, nil
+}
+
+// AddOrderID adds u to the "order_id" field.
+func (m *UserUpgradePackMutation) AddOrderID(u int64) {
+	if m.addorder_id != nil {
+		*m.addorder_id += u
+	} else {
+		m.addorder_id = &u
+	}
+}
+
+// AddedOrderID returns the value that was added to the "order_id" field in this mutation.
+func (m *UserUpgradePackMutation) AddedOrderID() (r int64, exists bool) {
+	v := m.addorder_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetOrderID resets all changes to the "order_id" field.
+func (m *UserUpgradePackMutation) ResetOrderID() {
+	m.order_id = nil
+	m.addorder_id = nil
+}
+
+// SetName sets the "name" field.
+func (m *UserUpgradePackMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *UserUpgradePackMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the UserUpgradePack entity.
+// If the UserUpgradePack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserUpgradePackMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *UserUpgradePackMutation) ResetName() {
+	m.name = nil
+}
+
+// SetPurchasedAt sets the "purchased_at" field.
+func (m *UserUpgradePackMutation) SetPurchasedAt(t time.Time) {
+	m.purchased_at = &t
+}
+
+// PurchasedAt returns the value of the "purchased_at" field in the mutation.
+func (m *UserUpgradePackMutation) PurchasedAt() (r time.Time, exists bool) {
+	v := m.purchased_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPurchasedAt returns the old "purchased_at" field's value of the UserUpgradePack entity.
+// If the UserUpgradePack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserUpgradePackMutation) OldPurchasedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPurchasedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPurchasedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPurchasedAt: %w", err)
+	}
+	return oldValue.PurchasedAt, nil
+}
+
+// ResetPurchasedAt resets all changes to the "purchased_at" field.
+func (m *UserUpgradePackMutation) ResetPurchasedAt() {
+	m.purchased_at = nil
+}
+
+// SetType sets the "type" field.
+func (m *UserUpgradePackMutation) SetType(u userupgradepack.Type) {
+	m._type = &u
+}
+
+// GetType returns the value of the "type" field in the mutation.
+func (m *UserUpgradePackMutation) GetType() (r userupgradepack.Type, exists bool) {
+	v := m._type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldType returns the old "type" field's value of the UserUpgradePack entity.
+// If the UserUpgradePack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserUpgradePackMutation) OldType(ctx context.Context) (v userupgradepack.Type, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldType: %w", err)
+	}
+	return oldValue.Type, nil
+}
+
+// ResetType resets all changes to the "type" field.
+func (m *UserUpgradePackMutation) ResetType() {
+	m._type = nil
+}
+
+// SetQuantity sets the "quantity" field.
+func (m *UserUpgradePackMutation) SetQuantity(i int64) {
+	m.quantity = &i
+	m.addquantity = nil
+}
+
+// Quantity returns the value of the "quantity" field in the mutation.
+func (m *UserUpgradePackMutation) Quantity() (r int64, exists bool) {
+	v := m.quantity
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldQuantity returns the old "quantity" field's value of the UserUpgradePack entity.
+// If the UserUpgradePack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserUpgradePackMutation) OldQuantity(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldQuantity is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldQuantity requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldQuantity: %w", err)
+	}
+	return oldValue.Quantity, nil
+}
+
+// AddQuantity adds i to the "quantity" field.
+func (m *UserUpgradePackMutation) AddQuantity(i int64) {
+	if m.addquantity != nil {
+		*m.addquantity += i
+	} else {
+		m.addquantity = &i
+	}
+}
+
+// AddedQuantity returns the value that was added to the "quantity" field in this mutation.
+func (m *UserUpgradePackMutation) AddedQuantity() (r int64, exists bool) {
+	v := m.addquantity
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetQuantity resets all changes to the "quantity" field.
+func (m *UserUpgradePackMutation) ResetQuantity() {
+	m.quantity = nil
+	m.addquantity = nil
+}
+
+// ClearUserPackage clears the "user_package" edge to the UserPackage entity.
+func (m *UserUpgradePackMutation) ClearUserPackage() {
+	m.cleareduser_package = true
+	m.clearedFields[userupgradepack.FieldUserPackageID] = struct{}{}
+}
+
+// UserPackageCleared reports if the "user_package" edge to the UserPackage entity was cleared.
+func (m *UserUpgradePackMutation) UserPackageCleared() bool {
+	return m.cleareduser_package
+}
+
+// UserPackageIDs returns the "user_package" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UserPackageID instead. It exists only for internal usage by the builders.
+func (m *UserUpgradePackMutation) UserPackageIDs() (ids []uint64) {
+	if id := m.user_package; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUserPackage resets all changes to the "user_package" edge.
+func (m *UserUpgradePackMutation) ResetUserPackage() {
+	m.user_package = nil
+	m.cleareduser_package = false
+}
+
+// ClearUpgradePack clears the "upgrade_pack" edge to the UpgradePack entity.
+func (m *UserUpgradePackMutation) ClearUpgradePack() {
+	m.clearedupgrade_pack = true
+	m.clearedFields[userupgradepack.FieldUpgradePackID] = struct{}{}
+}
+
+// UpgradePackCleared reports if the "upgrade_pack" edge to the UpgradePack entity was cleared.
+func (m *UserUpgradePackMutation) UpgradePackCleared() bool {
+	return m.clearedupgrade_pack
+}
+
+// UpgradePackIDs returns the "upgrade_pack" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UpgradePackID instead. It exists only for internal usage by the builders.
+func (m *UserUpgradePackMutation) UpgradePackIDs() (ids []uint64) {
+	if id := m.upgrade_pack; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUpgradePack resets all changes to the "upgrade_pack" edge.
+func (m *UserUpgradePackMutation) ResetUpgradePack() {
+	m.upgrade_pack = nil
+	m.clearedupgrade_pack = false
+}
+
+// Where appends a list predicates to the UserUpgradePackMutation builder.
+func (m *UserUpgradePackMutation) Where(ps ...predicate.UserUpgradePack) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the UserUpgradePackMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *UserUpgradePackMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.UserUpgradePack, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *UserUpgradePackMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *UserUpgradePackMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (UserUpgradePack).
+func (m *UserUpgradePackMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *UserUpgradePackMutation) Fields() []string {
+	fields := make([]string, 0, 10)
+	if m.created_at != nil {
+		fields = append(fields, userupgradepack.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, userupgradepack.FieldUpdatedAt)
+	}
+	if m.user_id != nil {
+		fields = append(fields, userupgradepack.FieldUserID)
+	}
+	if m.user_package != nil {
+		fields = append(fields, userupgradepack.FieldUserPackageID)
+	}
+	if m.upgrade_pack != nil {
+		fields = append(fields, userupgradepack.FieldUpgradePackID)
+	}
+	if m.order_id != nil {
+		fields = append(fields, userupgradepack.FieldOrderID)
+	}
+	if m.name != nil {
+		fields = append(fields, userupgradepack.FieldName)
+	}
+	if m.purchased_at != nil {
+		fields = append(fields, userupgradepack.FieldPurchasedAt)
+	}
+	if m._type != nil {
+		fields = append(fields, userupgradepack.FieldType)
+	}
+	if m.quantity != nil {
+		fields = append(fields, userupgradepack.FieldQuantity)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *UserUpgradePackMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case userupgradepack.FieldCreatedAt:
+		return m.CreatedAt()
+	case userupgradepack.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case userupgradepack.FieldUserID:
+		return m.UserID()
+	case userupgradepack.FieldUserPackageID:
+		return m.UserPackageID()
+	case userupgradepack.FieldUpgradePackID:
+		return m.UpgradePackID()
+	case userupgradepack.FieldOrderID:
+		return m.OrderID()
+	case userupgradepack.FieldName:
+		return m.Name()
+	case userupgradepack.FieldPurchasedAt:
+		return m.PurchasedAt()
+	case userupgradepack.FieldType:
+		return m.GetType()
+	case userupgradepack.FieldQuantity:
+		return m.Quantity()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *UserUpgradePackMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case userupgradepack.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case userupgradepack.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case userupgradepack.FieldUserID:
+		return m.OldUserID(ctx)
+	case userupgradepack.FieldUserPackageID:
+		return m.OldUserPackageID(ctx)
+	case userupgradepack.FieldUpgradePackID:
+		return m.OldUpgradePackID(ctx)
+	case userupgradepack.FieldOrderID:
+		return m.OldOrderID(ctx)
+	case userupgradepack.FieldName:
+		return m.OldName(ctx)
+	case userupgradepack.FieldPurchasedAt:
+		return m.OldPurchasedAt(ctx)
+	case userupgradepack.FieldType:
+		return m.OldType(ctx)
+	case userupgradepack.FieldQuantity:
+		return m.OldQuantity(ctx)
+	}
+	return nil, fmt.Errorf("unknown UserUpgradePack field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *UserUpgradePackMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case userupgradepack.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case userupgradepack.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case userupgradepack.FieldUserID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case userupgradepack.FieldUserPackageID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserPackageID(v)
+		return nil
+	case userupgradepack.FieldUpgradePackID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpgradePackID(v)
+		return nil
+	case userupgradepack.FieldOrderID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrderID(v)
+		return nil
+	case userupgradepack.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case userupgradepack.FieldPurchasedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPurchasedAt(v)
+		return nil
+	case userupgradepack.FieldType:
+		v, ok := value.(userupgradepack.Type)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetType(v)
+		return nil
+	case userupgradepack.FieldQuantity:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetQuantity(v)
+		return nil
+	}
+	return fmt.Errorf("unknown UserUpgradePack field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *UserUpgradePackMutation) AddedFields() []string {
+	var fields []string
+	if m.adduser_id != nil {
+		fields = append(fields, userupgradepack.FieldUserID)
+	}
+	if m.addorder_id != nil {
+		fields = append(fields, userupgradepack.FieldOrderID)
+	}
+	if m.addquantity != nil {
+		fields = append(fields, userupgradepack.FieldQuantity)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *UserUpgradePackMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case userupgradepack.FieldUserID:
+		return m.AddedUserID()
+	case userupgradepack.FieldOrderID:
+		return m.AddedOrderID()
+	case userupgradepack.FieldQuantity:
+		return m.AddedQuantity()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *UserUpgradePackMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case userupgradepack.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	case userupgradepack.FieldOrderID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddOrderID(v)
+		return nil
+	case userupgradepack.FieldQuantity:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddQuantity(v)
+		return nil
+	}
+	return fmt.Errorf("unknown UserUpgradePack numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *UserUpgradePackMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *UserUpgradePackMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *UserUpgradePackMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown UserUpgradePack nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *UserUpgradePackMutation) ResetField(name string) error {
+	switch name {
+	case userupgradepack.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case userupgradepack.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case userupgradepack.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case userupgradepack.FieldUserPackageID:
+		m.ResetUserPackageID()
+		return nil
+	case userupgradepack.FieldUpgradePackID:
+		m.ResetUpgradePackID()
+		return nil
+	case userupgradepack.FieldOrderID:
+		m.ResetOrderID()
+		return nil
+	case userupgradepack.FieldName:
+		m.ResetName()
+		return nil
+	case userupgradepack.FieldPurchasedAt:
+		m.ResetPurchasedAt()
+		return nil
+	case userupgradepack.FieldType:
+		m.ResetType()
+		return nil
+	case userupgradepack.FieldQuantity:
+		m.ResetQuantity()
+		return nil
+	}
+	return fmt.Errorf("unknown UserUpgradePack field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *UserUpgradePackMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.user_package != nil {
+		edges = append(edges, userupgradepack.EdgeUserPackage)
+	}
+	if m.upgrade_pack != nil {
+		edges = append(edges, userupgradepack.EdgeUpgradePack)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *UserUpgradePackMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case userupgradepack.EdgeUserPackage:
+		if id := m.user_package; id != nil {
+			return []ent.Value{*id}
+		}
+	case userupgradepack.EdgeUpgradePack:
+		if id := m.upgrade_pack; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *UserUpgradePackMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *UserUpgradePackMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *UserUpgradePackMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.cleareduser_package {
+		edges = append(edges, userupgradepack.EdgeUserPackage)
+	}
+	if m.clearedupgrade_pack {
+		edges = append(edges, userupgradepack.EdgeUpgradePack)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *UserUpgradePackMutation) EdgeCleared(name string) bool {
+	switch name {
+	case userupgradepack.EdgeUserPackage:
+		return m.cleareduser_package
+	case userupgradepack.EdgeUpgradePack:
+		return m.clearedupgrade_pack
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *UserUpgradePackMutation) ClearEdge(name string) error {
+	switch name {
+	case userupgradepack.EdgeUserPackage:
+		m.ClearUserPackage()
+		return nil
+	case userupgradepack.EdgeUpgradePack:
+		m.ClearUpgradePack()
+		return nil
+	}
+	return fmt.Errorf("unknown UserUpgradePack unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *UserUpgradePackMutation) ResetEdge(name string) error {
+	switch name {
+	case userupgradepack.EdgeUserPackage:
+		m.ResetUserPackage()
+		return nil
+	case userupgradepack.EdgeUpgradePack:
+		m.ResetUpgradePack()
+		return nil
+	}
+	return fmt.Errorf("unknown UserUpgradePack edge %s", name)
 }

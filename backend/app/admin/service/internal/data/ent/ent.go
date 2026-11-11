@@ -99,7 +99,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/app/admin/service/internal/data/ent/telemetrydocument"
 	"cdn-go/app/admin/service/internal/data/ent/tenant"
+	"cdn-go/app/admin/service/internal/data/ent/trafficpack"
 	"cdn-go/app/admin/service/internal/data/ent/upgradebatch"
+	"cdn-go/app/admin/service/internal/data/ent/upgradepack"
 	"cdn-go/app/admin/service/internal/data/ent/upgradetarget"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 	"cdn-go/app/admin/service/internal/data/ent/usercredential"
@@ -109,6 +111,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/userpackage"
 	"cdn-go/app/admin/service/internal/data/ent/userposition"
 	"cdn-go/app/admin/service/internal/data/ent/userrole"
+	"cdn-go/app/admin/service/internal/data/ent/usertrafficpack"
+	"cdn-go/app/admin/service/internal/data/ent/userupgradepack"
 	"context"
 	"errors"
 	"fmt"
@@ -274,7 +278,9 @@ func checkColumn(t, c string) error {
 			systemtask.Table:               systemtask.ValidColumn,
 			telemetrydocument.Table:        telemetrydocument.ValidColumn,
 			tenant.Table:                   tenant.ValidColumn,
+			trafficpack.Table:              trafficpack.ValidColumn,
 			upgradebatch.Table:             upgradebatch.ValidColumn,
+			upgradepack.Table:              upgradepack.ValidColumn,
 			upgradetarget.Table:            upgradetarget.ValidColumn,
 			user.Table:                     user.ValidColumn,
 			usercredential.Table:           usercredential.ValidColumn,
@@ -284,6 +290,8 @@ func checkColumn(t, c string) error {
 			userpackage.Table:              userpackage.ValidColumn,
 			userposition.Table:             userposition.ValidColumn,
 			userrole.Table:                 userrole.ValidColumn,
+			usertrafficpack.Table:          usertrafficpack.ValidColumn,
+			userupgradepack.Table:          userupgradepack.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

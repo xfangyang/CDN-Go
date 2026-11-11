@@ -9342,6 +9342,372 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/admin/v1/traffic-packs:
+        get:
+            tags:
+                - TrafficPackService
+            operationId: TrafficPackService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListTrafficPacksResponse'
+        post:
+            tags:
+                - TrafficPackService
+            operationId: TrafficPackService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateTrafficPackRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/TrafficPack'
+    /api/admin/v1/traffic-packs/{id}:
+        get:
+            tags:
+                - TrafficPackService
+            operationId: TrafficPackService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/TrafficPack'
+        put:
+            tags:
+                - TrafficPackService
+            operationId: TrafficPackService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateTrafficPackRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/TrafficPack'
+    /api/admin/v1/traffic-packs/{id}/disable:
+        post:
+            tags:
+                - TrafficPackService
+            operationId: TrafficPackService_Disable
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ChangeTrafficPackStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/TrafficPack'
+    /api/admin/v1/traffic-packs/{id}/enable:
+        post:
+            tags:
+                - TrafficPackService
+            operationId: TrafficPackService_Enable
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ChangeTrafficPackStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/TrafficPack'
+    /api/admin/v1/upgrade-packs:
+        get:
+            tags:
+                - UpgradePackService
+            operationId: UpgradePackService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListUpgradePacksResponse'
+        post:
+            tags:
+                - UpgradePackService
+            operationId: UpgradePackService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateUpgradePackRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UpgradePack'
+    /api/admin/v1/upgrade-packs/{id}:
+        get:
+            tags:
+                - UpgradePackService
+            operationId: UpgradePackService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UpgradePack'
+        put:
+            tags:
+                - UpgradePackService
+            operationId: UpgradePackService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateUpgradePackRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UpgradePack'
+    /api/admin/v1/upgrade-packs/{id}/disable:
+        post:
+            tags:
+                - UpgradePackService
+            operationId: UpgradePackService_Disable
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ChangeUpgradePackStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UpgradePack'
+    /api/admin/v1/upgrade-packs/{id}/enable:
+        post:
+            tags:
+                - UpgradePackService
+            operationId: UpgradePackService_Enable
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ChangeUpgradePackStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UpgradePack'
     /api/admin/v1/user-groups:
         get:
             tags:
@@ -9682,6 +10048,160 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/AdminUserPackage'
+    /api/admin/v1/user-traffic-packs:
+        get:
+            tags:
+                - TrafficPackService
+            operationId: TrafficPackService_ListSold
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListUserTrafficPacksResponse'
+    /api/admin/v1/user-upgrade-packs:
+        get:
+            tags:
+                - UpgradePackService
+            operationId: UpgradePackService_ListSold
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListUserUpgradePacksResponse'
     /api/admin/v1/users:
         get:
             tags:
@@ -11568,6 +12088,20 @@ components:
                     type: string
                     description: 新密码
             description: 修改用户密码（需要验证旧密码） - 请求
+        ChangeTrafficPackStatusRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: string
+        ChangeUpgradePackStatusRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: string
         ChangeUserPackageStatusRequest:
             type: object
             properties:
@@ -11952,6 +12486,16 @@ components:
                 password:
                     type: string
             description: 创建租户及管理员用户 - 请求
+        CreateTrafficPackRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/TrafficPack'
+        CreateUpgradePackRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/UpgradePack'
         CreateUserGroupRequest:
             type: object
             properties:
@@ -14172,6 +14716,24 @@ components:
                 total:
                     type: string
             description: 租户列表 - 答复
+        ListTrafficPacksResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/TrafficPack'
+                total:
+                    type: string
+        ListUpgradePacksResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/UpgradePack'
+                total:
+                    type: string
         ListUserGroupsResponse:
             type: object
             properties:
@@ -14209,6 +14771,24 @@ components:
                 total:
                     type: string
             description: 获取用户列表 - 答复
+        ListUserTrafficPacksResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/UserTrafficPack'
+                total:
+                    type: string
+        ListUserUpgradePacksResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/UserUpgradePack'
+                total:
+                    type: string
         LoginAuditLog:
             type: object
             properties:
@@ -17485,6 +18065,35 @@ components:
                     description: 投递结果
                     format: enum
             description: 测试投递 - 回应。台账行号一并回传：报错时拿它去投递记录页查这一条。
+        TrafficPack:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                trafficBytes:
+                    type: string
+                validDays:
+                    type: integer
+                    format: uint32
+                price:
+                    type: string
+                planIds:
+                    type: array
+                    items:
+                        type: string
+                    description: An empty list allows every plan.
+                enabled:
+                    type: boolean
+                revision:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
         TrendPoint:
             type: object
             properties:
@@ -18145,6 +18754,30 @@ components:
                     type: boolean
                     description: 如果设置为true的时候，资源不存在则会新增(插入)，并且在这种情况下`updateMask`字段将会被忽略。
             description: 更新租户 -请求
+        UpdateTrafficPackRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/TrafficPack'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
+        UpdateUpgradePackRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/UpgradePack'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
         UpdateUserGroupRequest:
             type: object
             properties:
@@ -18180,6 +18813,43 @@ components:
                     type: boolean
                     description: 如果设置为true的时候，资源不存在则会新增(插入)，并且在这种情况下`updateMask`字段将会被忽略。
             description: 更新用户 - 请求
+        UpgradePack:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                type:
+                    enum:
+                        - UPGRADE_PACK_TYPE_UNSPECIFIED
+                        - UPGRADE_PACK_TYPE_TRAFFIC
+                        - UPGRADE_PACK_TYPE_DOMAIN
+                        - UPGRADE_PACK_TYPE_ROOT_DOMAIN
+                        - UPGRADE_PACK_TYPE_NONSTD_PORT
+                        - UPGRADE_PACK_TYPE_STREAM_PORT
+                        - UPGRADE_PACK_TYPE_CUSTOM_CC
+                    type: string
+                    format: enum
+                quantity:
+                    type: string
+                price:
+                    type: string
+                planIds:
+                    type: array
+                    items:
+                        type: string
+                    description: An empty list allows every plan.
+                enabled:
+                    type: boolean
+                revision:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
         UploadAvatarRequest:
             type: object
             properties:
@@ -18541,6 +19211,66 @@ components:
                 generatedAt:
                     type: string
                     format: date-time
+        UserTrafficPack:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                userPackageId:
+                    type: string
+                trafficPackId:
+                    type: string
+                name:
+                    type: string
+                trafficBytes:
+                    type: string
+                remainingBytes:
+                    type: string
+                purchasedAt:
+                    type: string
+                    format: date-time
+                expiresAt:
+                    type: string
+                    format: date-time
+                orderId:
+                    type: string
+        UserUpgradePack:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                userPackageId:
+                    type: string
+                upgradePackId:
+                    type: string
+                name:
+                    type: string
+                type:
+                    enum:
+                        - UPGRADE_PACK_TYPE_UNSPECIFIED
+                        - UPGRADE_PACK_TYPE_TRAFFIC
+                        - UPGRADE_PACK_TYPE_DOMAIN
+                        - UPGRADE_PACK_TYPE_ROOT_DOMAIN
+                        - UPGRADE_PACK_TYPE_NONSTD_PORT
+                        - UPGRADE_PACK_TYPE_STREAM_PORT
+                        - UPGRADE_PACK_TYPE_CUSTOM_CC
+                    type: string
+                    format: enum
+                quantity:
+                    type: string
+                purchasedAt:
+                    type: string
+                    format: date-time
+                expiresAt:
+                    type: string
+                    description: The parent package's current expiration. Renewing it extends this entitlement.
+                    format: date-time
+                orderId:
+                    type: string
         VerifyCaptchaRequest:
             type: object
             properties:
@@ -18745,6 +19475,8 @@ tags:
     - name: SettingService
     - name: TenantService
       description: 租户管理服务
+    - name: TrafficPackService
+    - name: UpgradePackService
     - name: UserAccountService
     - name: UserAuthService
     - name: UserGroupService

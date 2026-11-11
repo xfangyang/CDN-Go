@@ -4439,6 +4439,25 @@ var (
 			},
 		},
 	}
+	// CdnTrafficPackColumns holds the columns for the "cdn_traffic_pack" table.
+	CdnTrafficPackColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "name", Type: field.TypeString, Size: 128},
+		{Name: "traffic_bytes", Type: field.TypeInt64},
+		{Name: "valid_days", Type: field.TypeUint32},
+		{Name: "price", Type: field.TypeOther, SchemaType: map[string]string{"postgres": "numeric(20,6)", "sqlite3": "text"}},
+		{Name: "plan_ids", Type: field.TypeJSON},
+		{Name: "enabled", Type: field.TypeBool, Default: false},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+	}
+	// CdnTrafficPackTable holds the schema information for the "cdn_traffic_pack" table.
+	CdnTrafficPackTable = &schema.Table{
+		Name:       "cdn_traffic_pack",
+		Columns:    CdnTrafficPackColumns,
+		PrimaryKey: []*schema.Column{CdnTrafficPackColumns[0]},
+	}
 	// CdnNodeUpgradeBatchColumns holds the columns for the "cdn_node_upgrade_batch" table.
 	CdnNodeUpgradeBatchColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
@@ -4476,6 +4495,25 @@ var (
 				Columns: []*schema.Column{CdnNodeUpgradeBatchColumns[12], CdnNodeUpgradeBatchColumns[0]},
 			},
 		},
+	}
+	// CdnUpgradePackColumns holds the columns for the "cdn_upgrade_pack" table.
+	CdnUpgradePackColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "name", Type: field.TypeString, Size: 128},
+		{Name: "type", Type: field.TypeEnum, Enums: []string{"TRAFFIC", "DOMAIN", "ROOT_DOMAIN", "NONSTD_PORT", "STREAM_PORT", "CUSTOM_CC"}},
+		{Name: "quantity", Type: field.TypeInt64},
+		{Name: "price", Type: field.TypeOther, SchemaType: map[string]string{"postgres": "numeric(20,6)", "sqlite3": "text"}},
+		{Name: "plan_ids", Type: field.TypeJSON},
+		{Name: "enabled", Type: field.TypeBool, Default: false},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+	}
+	// CdnUpgradePackTable holds the schema information for the "cdn_upgrade_pack" table.
+	CdnUpgradePackTable = &schema.Table{
+		Name:       "cdn_upgrade_pack",
+		Columns:    CdnUpgradePackColumns,
+		PrimaryKey: []*schema.Column{CdnUpgradePackColumns[0]},
 	}
 	// CdnNodeUpgradeTargetColumns holds the columns for the "cdn_node_upgrade_target" table.
 	CdnNodeUpgradeTargetColumns = []*schema.Column{
@@ -5107,6 +5145,109 @@ var (
 			},
 		},
 	}
+	// CdnUserTrafficPackColumns holds the columns for the "cdn_user_traffic_pack" table.
+	CdnUserTrafficPackColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_id", Type: field.TypeUint64},
+		{Name: "order_id", Type: field.TypeUint64, Unique: true},
+		{Name: "name", Type: field.TypeString, Size: 128},
+		{Name: "purchased_at", Type: field.TypeTime},
+		{Name: "traffic_bytes", Type: field.TypeInt64},
+		{Name: "remaining_bytes", Type: field.TypeInt64},
+		{Name: "expires_at", Type: field.TypeTime},
+		{Name: "user_package_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "traffic_pack_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+	}
+	// CdnUserTrafficPackTable holds the schema information for the "cdn_user_traffic_pack" table.
+	CdnUserTrafficPackTable = &schema.Table{
+		Name:       "cdn_user_traffic_pack",
+		Columns:    CdnUserTrafficPackColumns,
+		PrimaryKey: []*schema.Column{CdnUserTrafficPackColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cdn_user_traffic_pack_cdn_user_package_user_package",
+				Columns:    []*schema.Column{CdnUserTrafficPackColumns[10]},
+				RefColumns: []*schema.Column{CdnUserPackageColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "cdn_user_traffic_pack_cdn_traffic_pack_traffic_pack",
+				Columns:    []*schema.Column{CdnUserTrafficPackColumns[11]},
+				RefColumns: []*schema.Column{CdnTrafficPackColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "usertrafficpack_user_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnUserTrafficPackColumns[3], CdnUserTrafficPackColumns[0]},
+			},
+			{
+				Name:    "usertrafficpack_user_package_id_expires_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnUserTrafficPackColumns[10], CdnUserTrafficPackColumns[9], CdnUserTrafficPackColumns[0]},
+			},
+			{
+				Name:    "usertrafficpack_traffic_pack_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnUserTrafficPackColumns[11]},
+			},
+		},
+	}
+	// CdnUserUpgradePackColumns holds the columns for the "cdn_user_upgrade_pack" table.
+	CdnUserUpgradePackColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_id", Type: field.TypeUint64},
+		{Name: "order_id", Type: field.TypeUint64, Unique: true},
+		{Name: "name", Type: field.TypeString, Size: 128},
+		{Name: "purchased_at", Type: field.TypeTime},
+		{Name: "type", Type: field.TypeEnum, Enums: []string{"TRAFFIC", "DOMAIN", "ROOT_DOMAIN", "NONSTD_PORT", "STREAM_PORT", "CUSTOM_CC"}},
+		{Name: "quantity", Type: field.TypeInt64},
+		{Name: "user_package_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "upgrade_pack_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+	}
+	// CdnUserUpgradePackTable holds the schema information for the "cdn_user_upgrade_pack" table.
+	CdnUserUpgradePackTable = &schema.Table{
+		Name:       "cdn_user_upgrade_pack",
+		Columns:    CdnUserUpgradePackColumns,
+		PrimaryKey: []*schema.Column{CdnUserUpgradePackColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cdn_user_upgrade_pack_cdn_user_package_user_package",
+				Columns:    []*schema.Column{CdnUserUpgradePackColumns[9]},
+				RefColumns: []*schema.Column{CdnUserPackageColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "cdn_user_upgrade_pack_cdn_upgrade_pack_upgrade_pack",
+				Columns:    []*schema.Column{CdnUserUpgradePackColumns[10]},
+				RefColumns: []*schema.Column{CdnUpgradePackColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "userupgradepack_user_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnUserUpgradePackColumns[3], CdnUserUpgradePackColumns[0]},
+			},
+			{
+				Name:    "userupgradepack_user_package_id_purchased_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnUserUpgradePackColumns[9], CdnUserUpgradePackColumns[6], CdnUserUpgradePackColumns[0]},
+			},
+			{
+				Name:    "userupgradepack_upgrade_pack_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnUserUpgradePackColumns[10]},
+			},
+		},
+	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		SysAccessKeysTable,
@@ -5205,7 +5346,9 @@ var (
 		CdnSystemTaskTable,
 		CdnTelemetryDocumentTable,
 		SysTenantsTable,
+		CdnTrafficPackTable,
 		CdnNodeUpgradeBatchTable,
+		CdnUpgradePackTable,
 		CdnNodeUpgradeTargetTable,
 		SysUsersTable,
 		SysUserCredentialsTable,
@@ -5215,6 +5358,8 @@ var (
 		CdnUserPackageTable,
 		SysUserPositionsTable,
 		SysUserRolesTable,
+		CdnUserTrafficPackTable,
+		CdnUserUpgradePackTable,
 	}
 )
 
@@ -5712,12 +5857,30 @@ func init() {
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
 	}
+	CdnTrafficPackTable.Annotation = &entsql.Annotation{
+		Table: "cdn_traffic_pack",
+	}
+	CdnTrafficPackTable.Annotation.Checks = map[string]string{
+		"cdn_traffic_pack_amount":     "traffic_bytes > 0",
+		"cdn_traffic_pack_price":      "price >= 0 AND price <> 'NaN'",
+		"cdn_traffic_pack_revision":   "revision > 0",
+		"cdn_traffic_pack_valid_days": "valid_days > 0 AND valid_days <= 4294967295",
+	}
 	CdnNodeUpgradeBatchTable.Annotation = &entsql.Annotation{
 		Table: "cdn_node_upgrade_batch",
 	}
 	CdnNodeUpgradeBatchTable.Annotation.Checks = map[string]string{
 		"cdn_node_upgrade_batch_bounds": "target_count > 0 AND batch_size BETWEEN 1 AND 20 AND agent_size > 0",
 		"cdn_node_upgrade_batch_status": "status IN ('PENDING','UPGRADING','OBSERVING','STOPPING','SUCCEEDED','FAILED','CANCELLED')",
+	}
+	CdnUpgradePackTable.Annotation = &entsql.Annotation{
+		Table: "cdn_upgrade_pack",
+	}
+	CdnUpgradePackTable.Annotation.Checks = map[string]string{
+		"cdn_upgrade_pack_price":    "price >= 0 AND price <> 'NaN'",
+		"cdn_upgrade_pack_quantity": "quantity > 0 AND (type = 'TRAFFIC' OR quantity <= 4294967295)",
+		"cdn_upgrade_pack_revision": "revision > 0",
+		"cdn_upgrade_pack_type":     "type IN ('TRAFFIC', 'DOMAIN', 'ROOT_DOMAIN', 'NONSTD_PORT', 'STREAM_PORT', 'CUSTOM_CC')",
 	}
 	CdnNodeUpgradeTargetTable.Annotation = &entsql.Annotation{
 		Table: "cdn_node_upgrade_target",
@@ -5777,5 +5940,25 @@ func init() {
 		Table:     "sys_user_roles",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
+	}
+	CdnUserTrafficPackTable.ForeignKeys[0].RefTable = CdnUserPackageTable
+	CdnUserTrafficPackTable.ForeignKeys[1].RefTable = CdnTrafficPackTable
+	CdnUserTrafficPackTable.Annotation = &entsql.Annotation{
+		Table: "cdn_user_traffic_pack",
+	}
+	CdnUserTrafficPackTable.Annotation.Checks = map[string]string{
+		"cdn_user_traffic_pack_balance":  "traffic_bytes > 0 AND remaining_bytes >= 0 AND remaining_bytes <= traffic_bytes",
+		"cdn_user_traffic_pack_identity": "user_id > 0 AND user_id <= 4294967295 AND order_id > 0",
+		"cdn_user_traffic_pack_term":     "expires_at > purchased_at",
+	}
+	CdnUserUpgradePackTable.ForeignKeys[0].RefTable = CdnUserPackageTable
+	CdnUserUpgradePackTable.ForeignKeys[1].RefTable = CdnUpgradePackTable
+	CdnUserUpgradePackTable.Annotation = &entsql.Annotation{
+		Table: "cdn_user_upgrade_pack",
+	}
+	CdnUserUpgradePackTable.Annotation.Checks = map[string]string{
+		"cdn_user_upgrade_pack_identity": "user_id > 0 AND user_id <= 4294967295 AND order_id > 0",
+		"cdn_user_upgrade_pack_quantity": "quantity > 0 AND (type = 'TRAFFIC' OR quantity <= 4294967295)",
+		"cdn_user_upgrade_pack_type":     "type IN ('TRAFFIC', 'DOMAIN', 'ROOT_DOMAIN', 'NONSTD_PORT', 'STREAM_PORT', 'CUSTOM_CC')",
 	}
 }

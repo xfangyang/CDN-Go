@@ -549,7 +549,7 @@ M2 计划 Q6（U-024，2026-10-18 项目所有者确认）：M2 不新增公告�
   - 用量：`used_bytes`（本自然月已用）、`current_month_start`（本月起点，部署时区的 1 日 0 点换算为 UTC）、`extra_quota_json`（升级包累加的额度）。
 - `cdn_user_package_term`：计费期，用于套餐变更时折算剩余价值。`user_package_id`、`order_id`、`source`（`NEW`、`RENEW`、`CHANGE`、`ADMIN`）、`starts_at`、`ends_at`、`amount`（该期计入的金额）、`closed_at`（被套餐变更提前结束的时间）。
 - `cdn_package_change`：套餐变更记录。`user_package_id`、`order_id`、`from_plan_id`、`to_plan_id`、`remaining_value`、`new_cost`、`charged_amount`、`refunded_amount`、`waived`（管理员免收差价）、`line_changed`、`status`（`PUBLISHING`、`SWITCHING_DNS`、`DRAINING`、`COMPLETED`、`FAILED`）、`operator_id`、`last_error`。
-- `cdn_user_upgrade_pack`、`cdn_user_traffic_pack`：已售升级包和流量包（剩余流量、到期时间）。
+- `cdn_user_upgrade_pack`、`cdn_user_traffic_pack`：已售升级包和流量包，固定归属用户和一个已售套餐，保留购买时的权益及目录关联。升级包使用所属套餐的有效期，流量包保存自己的剩余流量、购买和到期时间（U-069）。
 - `cdn_marketing_rule`：`name`、`user_group_ids`、`category`（`NEW`、`RENEW`、`UPGRADE_PACK`、`TRAFFIC_PACK`）、`discount_type`（`PERCENT`、`AMOUNT`）、`discount_value`、`duration`（可空，限定周期）、`starts_at`、`ends_at`、`priority`、`enabled`。
 - `cdn_coupon`：`code`（唯一）、`discount_type`、`discount_value`、`min_amount`、`total_limit`、`per_user_limit`、`categories`、`plan_ids`、`starts_at`、`ends_at`、`enabled`。
 - `cdn_coupon_usage`：`coupon_id`、`user_id`、`order_id`。
@@ -773,11 +773,13 @@ U-065 已确认整套方案 1（2026-11-03）：
   - 历史月份的用量保留在用量表中，可以在用量查询里按月查看。
 - R-PKG-08：计费流量的口径是 Nginx 发送给访客的响应体字节（`body_bytes_sent`），不含响应头和 TLS 开销；停服后返回的拒绝页面不计入额度。
 - R-PKG-09：扣减顺序：先扣本月的套餐额度（含升级包），用完后再按到期时间从早到晚扣流量包。每月清零只影响套餐额度，不退回已扣的流量包流量。
+  - U-069（2026-11-11，所有者确认方案 1）。流量包购买时绑定一个合资格的已售套餐。该实例的月额度用尽后，才扣本实例持有的有效流量包。同用户的其他套餐各自计算。流量包从购买时刻起按每 24 小时为一天计算有效期，含开始、不含到期时刻。跨月、续费和套餐变更保留其独立到期时间及剩余额度。
 - R-PKG-10：已用量达到总额度且 `stop_on_exhausted` 为真时，加上 `TRAFFIC_EXHAUSTED` 原因，节点返回“流量超限”页面；额度增加（购买流量包、升级包或管理员调整）后自动移除该原因。
 - R-PKG-11：连接数上限在节点上执行：每个节点的上限等于套餐上限除以该线路当前可用节点数并向上取整，超过时返回“连接数超限”页面（HTTP 503）。带宽上限本期只做监控和通知（`BANDWIDTH_EXCEEDED`），不做节点限速。
 - R-PKG-12：网站数、域名数、主域名数、非标端口数、转发端口数、证书数在创建或修改时按“用户套餐快照加升级包”实时校验，超出时拒绝并说明是哪一项。主域名按公共后缀列表计算。
 - R-PKG-13：删除已售套餐有两种方式：“仅删除套餐”在其下还有网站或转发时拒绝；“删除套餐及其网站和转发”需要二次确认，删除后清理 CNAME。
 - R-PKG-14：升级包一次性付费，有效期跟随所属用户套餐的到期时间；类型为 `CUSTOM_CC` 时让该用户套餐获得自定义 CC 规则权限。
+  - U-069。升级包在所属套餐过期空档无效，同一套餐实例续费后随之恢复并延长。购买新的套餐实例不继承旧实例的升级包。升级包、流量包目录可新增、编辑、启停，通过停用下架，保留历史目录和已售记录。目录编辑或下架只影响后续购买。
 - R-PKG-15：价格计算顺序：原价 → 适用的营销折扣（同一订单只取优先级最高的一条）→ 优惠码（在折后价上计算，每单最多一个）→ 实付价，最低为 0。新购和续费都会新增一条计费期，金额为实付价；管理员分配的计费期金额为 0。
 
 **套餐变更（升级和降级）**，项目所有者 2026-10-03 确认需要支持：
@@ -1859,8 +1861,8 @@ M0-11 分两步：M0-11A 只写脚本和准备文档；M0-11B 在项目所有者
 执行计划见 [M5 计划](plans/M5.md)，2026-11-10 已获所有者审查通过。U-066 和 [U-067](UNKNOWN.md#u-067-m5-01-基础套餐和分组的删除边界)均采用方案 1，已同步 §8.2、§8.5、§9.3 和 §9.7。M5-01 已完成，见[验证记录](validation/M5-01.md)。M4 真实 DNS 总体验收列为[待办](plans/M4.md#m4-真实-dns-总体验收待办)，M3-10 双真实 VM 继续暂缓。
 
 - [x] M5-01 套餐分组、套餐方案、专属分配（R-PKG-01、R-PKG-04）。
-- [x] M5-02 用户套餐、快照、套餐 CNAME 生命周期（R-PKG-02、R-PKG-03、R-PKG-06）。（2026-11-11 完成，按 U-068 验证后等待审查；[验证记录](validation/M5-02.md)）
-- [ ] M5-03 升级包、流量包（R-PKG-09、R-PKG-14）。
+- [x] M5-02 用户套餐、快照、套餐 CNAME 生命周期（R-PKG-02、R-PKG-03、R-PKG-06）。（2026-11-11 完成并通过审查，[验证记录](validation/M5-02.md)）
+- [x] M5-03 升级包、流量包（R-PKG-09、R-PKG-14、U-069）。（2026-11-11 完成，[验证记录](validation/M5-03.md)）
 - [ ] M5-04 营销规则、优惠码与价格计算（R-PKG-15）。
 - [ ] M5-05 钱包、USDT 充值、审核、余额流水、订单（R-FIN-01 到 R-FIN-06、R-FIN-08）。
 - [ ] M5-06 余额购买、续费、管理员分配（R-PKG-05、R-FIN-04、R-FIN-05）。

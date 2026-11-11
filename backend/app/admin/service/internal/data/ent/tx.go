@@ -206,8 +206,12 @@ type Tx struct {
 	TelemetryDocument *TelemetryDocumentClient
 	// Tenant is the client for interacting with the Tenant builders.
 	Tenant *TenantClient
+	// TrafficPack is the client for interacting with the TrafficPack builders.
+	TrafficPack *TrafficPackClient
 	// UpgradeBatch is the client for interacting with the UpgradeBatch builders.
 	UpgradeBatch *UpgradeBatchClient
+	// UpgradePack is the client for interacting with the UpgradePack builders.
+	UpgradePack *UpgradePackClient
 	// UpgradeTarget is the client for interacting with the UpgradeTarget builders.
 	UpgradeTarget *UpgradeTargetClient
 	// User is the client for interacting with the User builders.
@@ -226,6 +230,10 @@ type Tx struct {
 	UserPosition *UserPositionClient
 	// UserRole is the client for interacting with the UserRole builders.
 	UserRole *UserRoleClient
+	// UserTrafficPack is the client for interacting with the UserTrafficPack builders.
+	UserTrafficPack *UserTrafficPackClient
+	// UserUpgradePack is the client for interacting with the UserUpgradePack builders.
+	UserUpgradePack *UserUpgradePackClient
 
 	// lazily loaded.
 	client     *Client
@@ -453,7 +461,9 @@ func (tx *Tx) init() {
 	tx.SystemTask = NewSystemTaskClient(tx.config)
 	tx.TelemetryDocument = NewTelemetryDocumentClient(tx.config)
 	tx.Tenant = NewTenantClient(tx.config)
+	tx.TrafficPack = NewTrafficPackClient(tx.config)
 	tx.UpgradeBatch = NewUpgradeBatchClient(tx.config)
+	tx.UpgradePack = NewUpgradePackClient(tx.config)
 	tx.UpgradeTarget = NewUpgradeTargetClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 	tx.UserCredential = NewUserCredentialClient(tx.config)
@@ -463,6 +473,8 @@ func (tx *Tx) init() {
 	tx.UserPackage = NewUserPackageClient(tx.config)
 	tx.UserPosition = NewUserPositionClient(tx.config)
 	tx.UserRole = NewUserRoleClient(tx.config)
+	tx.UserTrafficPack = NewUserTrafficPackClient(tx.config)
+	tx.UserUpgradePack = NewUserUpgradePackClient(tx.config)
 }
 
 // txDriver wraps the given dialect.Tx with a nop dialect.Driver implementation.

@@ -1,0 +1,18 @@
+{
+  "title": "Traffic packs",
+  "catalog": "Catalog",
+  "sold": "Sold traffic packs",
+  "create": "Create traffic pack",
+  "edit": "Edit traffic pack",
+  "createHint": "New traffic packs start disabled. Enable them from the catalog.",
+  "trafficBytes": "Traffic allowance (bytes)",
+  "remainingBytes": "Traffic remaining (bytes)",
+  "validDays": "Validity (days)",
+  "validDaysHint": "Each day is 24 hours starting at the purchase time.",
+  "expiresAt": "Traffic pack expiry",
+  "enableConfirm": "Customers with applicable plans will be able to buy this traffic pack.",
+  "disableConfirm": "This traffic pack will be removed from sale. Existing purchases keep their remaining traffic and expiry dates.",
+  "loadCatalogFailed": "Could not load the traffic pack catalog.",
+  "loadSoldFailed": "Could not load sold traffic packs.",
+  "loadEditorFailed": "Could not load the traffic pack or applicable plans."
+}

@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package cdn.admin.service.v1;
+
+import "cdn/service/v1/upgrade_pack.proto";
+import "google/api/annotations.proto";
+import "pagination/v1/pagination.proto";
+
+service UpgradePackService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListUpgradePacksResponse) {
+    option (google.api.http) = {
+      get: "/api/admin/v1/upgrade-packs"
+    };
+  }
+  rpc Get(cdn.service.v1.GetUpgradePackRequest) returns (cdn.service.v1.UpgradePack) {
+    option (google.api.http) = {
+      get: "/api/admin/v1/upgrade-packs/{id}"
+    };
+  }
+  rpc Create(cdn.service.v1.CreateUpgradePackRequest) returns (cdn.service.v1.UpgradePack) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/upgrade-packs"
+      body: "*"
+    };
+  }
+  rpc Update(cdn.service.v1.UpdateUpgradePackRequest) returns (cdn.service.v1.UpgradePack) {
+    option (google.api.http) = {
+      put: "/api/admin/v1/upgrade-packs/{id}"
+      body: "*"
+    };
+  }
+  rpc Enable(cdn.service.v1.ChangeUpgradePackStatusRequest) returns (cdn.service.v1.UpgradePack) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/upgrade-packs/{id}/enable"
+      body: "*"
+    };
+  }
+  rpc Disable(cdn.service.v1.ChangeUpgradePackStatusRequest) returns (cdn.service.v1.UpgradePack) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/upgrade-packs/{id}/disable"
+      body: "*"
+    };
+  }
+  rpc ListSold(pagination.PagingRequest) returns (cdn.service.v1.ListUserUpgradePacksResponse) {
+    option (google.api.http) = {
+      get: "/api/admin/v1/user-upgrade-packs"
+    };
+  }
+}

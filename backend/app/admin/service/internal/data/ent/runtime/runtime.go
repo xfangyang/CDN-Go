@@ -101,7 +101,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/app/admin/service/internal/data/ent/telemetrydocument"
 	"cdn-go/app/admin/service/internal/data/ent/tenant"
+	"cdn-go/app/admin/service/internal/data/ent/trafficpack"
 	"cdn-go/app/admin/service/internal/data/ent/upgradebatch"
+	"cdn-go/app/admin/service/internal/data/ent/upgradepack"
 	"cdn-go/app/admin/service/internal/data/ent/upgradetarget"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 	"cdn-go/app/admin/service/internal/data/ent/usercredential"
@@ -111,6 +113,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/userpackage"
 	"cdn-go/app/admin/service/internal/data/ent/userposition"
 	"cdn-go/app/admin/service/internal/data/ent/userrole"
+	"cdn-go/app/admin/service/internal/data/ent/usertrafficpack"
+	"cdn-go/app/admin/service/internal/data/ent/userupgradepack"
 	"context"
 	"encoding/json"
 	"time"
@@ -4039,6 +4043,67 @@ func init() {
 	tenantDescID := tenantMixinFields0[0].Descriptor()
 	// tenant.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	tenant.IDValidator = tenantDescID.Validators[0].(func(uint32) error)
+	trafficpackMixin := schema.TrafficPack{}.Mixin()
+	trafficpackMixinFields0 := trafficpackMixin[0].Fields()
+	_ = trafficpackMixinFields0
+	trafficpackMixinFields1 := trafficpackMixin[1].Fields()
+	_ = trafficpackMixinFields1
+	trafficpackFields := schema.TrafficPack{}.Fields()
+	_ = trafficpackFields
+	// trafficpackDescCreatedAt is the schema descriptor for created_at field.
+	trafficpackDescCreatedAt := trafficpackMixinFields1[0].Descriptor()
+	// trafficpack.DefaultCreatedAt holds the default value on creation for the created_at field.
+	trafficpack.DefaultCreatedAt = trafficpackDescCreatedAt.Default.(func() time.Time)
+	// trafficpackDescUpdatedAt is the schema descriptor for updated_at field.
+	trafficpackDescUpdatedAt := trafficpackMixinFields1[1].Descriptor()
+	// trafficpack.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	trafficpack.DefaultUpdatedAt = trafficpackDescUpdatedAt.Default.(func() time.Time)
+	// trafficpack.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	trafficpack.UpdateDefaultUpdatedAt = trafficpackDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// trafficpackDescName is the schema descriptor for name field.
+	trafficpackDescName := trafficpackFields[0].Descriptor()
+	// trafficpack.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	trafficpack.NameValidator = func() func(string) error {
+		validators := trafficpackDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// trafficpackDescTrafficBytes is the schema descriptor for traffic_bytes field.
+	trafficpackDescTrafficBytes := trafficpackFields[1].Descriptor()
+	// trafficpack.TrafficBytesValidator is a validator for the "traffic_bytes" field. It is called by the builders before save.
+	trafficpack.TrafficBytesValidator = trafficpackDescTrafficBytes.Validators[0].(func(int64) error)
+	// trafficpackDescValidDays is the schema descriptor for valid_days field.
+	trafficpackDescValidDays := trafficpackFields[2].Descriptor()
+	// trafficpack.ValidDaysValidator is a validator for the "valid_days" field. It is called by the builders before save.
+	trafficpack.ValidDaysValidator = trafficpackDescValidDays.Validators[0].(func(uint32) error)
+	// trafficpackDescPlanIds is the schema descriptor for plan_ids field.
+	trafficpackDescPlanIds := trafficpackFields[4].Descriptor()
+	// trafficpack.DefaultPlanIds holds the default value on creation for the plan_ids field.
+	trafficpack.DefaultPlanIds = trafficpackDescPlanIds.Default.([]uint64)
+	// trafficpackDescEnabled is the schema descriptor for enabled field.
+	trafficpackDescEnabled := trafficpackFields[5].Descriptor()
+	// trafficpack.DefaultEnabled holds the default value on creation for the enabled field.
+	trafficpack.DefaultEnabled = trafficpackDescEnabled.Default.(bool)
+	// trafficpackDescRevision is the schema descriptor for revision field.
+	trafficpackDescRevision := trafficpackFields[6].Descriptor()
+	// trafficpack.DefaultRevision holds the default value on creation for the revision field.
+	trafficpack.DefaultRevision = trafficpackDescRevision.Default.(uint64)
+	// trafficpack.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
+	trafficpack.RevisionValidator = trafficpackDescRevision.Validators[0].(func(uint64) error)
+	// trafficpackDescID is the schema descriptor for id field.
+	trafficpackDescID := trafficpackMixinFields0[0].Descriptor()
+	// trafficpack.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	trafficpack.IDValidator = trafficpackDescID.Validators[0].(func(uint64) error)
 	upgradebatchMixin := schema.UpgradeBatch{}.Mixin()
 	upgradebatchMixinFields0 := upgradebatchMixin[0].Fields()
 	_ = upgradebatchMixinFields0
@@ -4108,6 +4173,63 @@ func init() {
 	upgradebatchDescID := upgradebatchMixinFields0[0].Descriptor()
 	// upgradebatch.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	upgradebatch.IDValidator = upgradebatchDescID.Validators[0].(func(uint64) error)
+	upgradepackMixin := schema.UpgradePack{}.Mixin()
+	upgradepackMixinFields0 := upgradepackMixin[0].Fields()
+	_ = upgradepackMixinFields0
+	upgradepackMixinFields1 := upgradepackMixin[1].Fields()
+	_ = upgradepackMixinFields1
+	upgradepackFields := schema.UpgradePack{}.Fields()
+	_ = upgradepackFields
+	// upgradepackDescCreatedAt is the schema descriptor for created_at field.
+	upgradepackDescCreatedAt := upgradepackMixinFields1[0].Descriptor()
+	// upgradepack.DefaultCreatedAt holds the default value on creation for the created_at field.
+	upgradepack.DefaultCreatedAt = upgradepackDescCreatedAt.Default.(func() time.Time)
+	// upgradepackDescUpdatedAt is the schema descriptor for updated_at field.
+	upgradepackDescUpdatedAt := upgradepackMixinFields1[1].Descriptor()
+	// upgradepack.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	upgradepack.DefaultUpdatedAt = upgradepackDescUpdatedAt.Default.(func() time.Time)
+	// upgradepack.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	upgradepack.UpdateDefaultUpdatedAt = upgradepackDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// upgradepackDescName is the schema descriptor for name field.
+	upgradepackDescName := upgradepackFields[0].Descriptor()
+	// upgradepack.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	upgradepack.NameValidator = func() func(string) error {
+		validators := upgradepackDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// upgradepackDescQuantity is the schema descriptor for quantity field.
+	upgradepackDescQuantity := upgradepackFields[2].Descriptor()
+	// upgradepack.QuantityValidator is a validator for the "quantity" field. It is called by the builders before save.
+	upgradepack.QuantityValidator = upgradepackDescQuantity.Validators[0].(func(int64) error)
+	// upgradepackDescPlanIds is the schema descriptor for plan_ids field.
+	upgradepackDescPlanIds := upgradepackFields[4].Descriptor()
+	// upgradepack.DefaultPlanIds holds the default value on creation for the plan_ids field.
+	upgradepack.DefaultPlanIds = upgradepackDescPlanIds.Default.([]uint64)
+	// upgradepackDescEnabled is the schema descriptor for enabled field.
+	upgradepackDescEnabled := upgradepackFields[5].Descriptor()
+	// upgradepack.DefaultEnabled holds the default value on creation for the enabled field.
+	upgradepack.DefaultEnabled = upgradepackDescEnabled.Default.(bool)
+	// upgradepackDescRevision is the schema descriptor for revision field.
+	upgradepackDescRevision := upgradepackFields[6].Descriptor()
+	// upgradepack.DefaultRevision holds the default value on creation for the revision field.
+	upgradepack.DefaultRevision = upgradepackDescRevision.Default.(uint64)
+	// upgradepack.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
+	upgradepack.RevisionValidator = upgradepackDescRevision.Validators[0].(func(uint64) error)
+	// upgradepackDescID is the schema descriptor for id field.
+	upgradepackDescID := upgradepackMixinFields0[0].Descriptor()
+	// upgradepack.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	upgradepack.IDValidator = upgradepackDescID.Validators[0].(func(uint64) error)
 	upgradetargetMixin := schema.UpgradeTarget{}.Mixin()
 	upgradetargetMixinFields0 := upgradetargetMixin[0].Fields()
 	_ = upgradetargetMixinFields0
@@ -4635,6 +4757,128 @@ func init() {
 	userroleDescID := userroleMixinFields0[0].Descriptor()
 	// userrole.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	userrole.IDValidator = userroleDescID.Validators[0].(func(uint32) error)
+	usertrafficpackMixin := schema.UserTrafficPack{}.Mixin()
+	usertrafficpackMixinFields0 := usertrafficpackMixin[0].Fields()
+	_ = usertrafficpackMixinFields0
+	usertrafficpackMixinFields1 := usertrafficpackMixin[1].Fields()
+	_ = usertrafficpackMixinFields1
+	usertrafficpackFields := schema.UserTrafficPack{}.Fields()
+	_ = usertrafficpackFields
+	// usertrafficpackDescCreatedAt is the schema descriptor for created_at field.
+	usertrafficpackDescCreatedAt := usertrafficpackMixinFields1[0].Descriptor()
+	// usertrafficpack.DefaultCreatedAt holds the default value on creation for the created_at field.
+	usertrafficpack.DefaultCreatedAt = usertrafficpackDescCreatedAt.Default.(func() time.Time)
+	// usertrafficpackDescUpdatedAt is the schema descriptor for updated_at field.
+	usertrafficpackDescUpdatedAt := usertrafficpackMixinFields1[1].Descriptor()
+	// usertrafficpack.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	usertrafficpack.DefaultUpdatedAt = usertrafficpackDescUpdatedAt.Default.(func() time.Time)
+	// usertrafficpack.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	usertrafficpack.UpdateDefaultUpdatedAt = usertrafficpackDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// usertrafficpackDescUserID is the schema descriptor for user_id field.
+	usertrafficpackDescUserID := usertrafficpackFields[0].Descriptor()
+	// usertrafficpack.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	usertrafficpack.UserIDValidator = usertrafficpackDescUserID.Validators[0].(func(uint64) error)
+	// usertrafficpackDescUserPackageID is the schema descriptor for user_package_id field.
+	usertrafficpackDescUserPackageID := usertrafficpackFields[1].Descriptor()
+	// usertrafficpack.UserPackageIDValidator is a validator for the "user_package_id" field. It is called by the builders before save.
+	usertrafficpack.UserPackageIDValidator = usertrafficpackDescUserPackageID.Validators[0].(func(uint64) error)
+	// usertrafficpackDescTrafficPackID is the schema descriptor for traffic_pack_id field.
+	usertrafficpackDescTrafficPackID := usertrafficpackFields[2].Descriptor()
+	// usertrafficpack.TrafficPackIDValidator is a validator for the "traffic_pack_id" field. It is called by the builders before save.
+	usertrafficpack.TrafficPackIDValidator = usertrafficpackDescTrafficPackID.Validators[0].(func(uint64) error)
+	// usertrafficpackDescOrderID is the schema descriptor for order_id field.
+	usertrafficpackDescOrderID := usertrafficpackFields[3].Descriptor()
+	// usertrafficpack.OrderIDValidator is a validator for the "order_id" field. It is called by the builders before save.
+	usertrafficpack.OrderIDValidator = usertrafficpackDescOrderID.Validators[0].(func(uint64) error)
+	// usertrafficpackDescName is the schema descriptor for name field.
+	usertrafficpackDescName := usertrafficpackFields[4].Descriptor()
+	// usertrafficpack.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	usertrafficpack.NameValidator = func() func(string) error {
+		validators := usertrafficpackDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// usertrafficpackDescTrafficBytes is the schema descriptor for traffic_bytes field.
+	usertrafficpackDescTrafficBytes := usertrafficpackFields[6].Descriptor()
+	// usertrafficpack.TrafficBytesValidator is a validator for the "traffic_bytes" field. It is called by the builders before save.
+	usertrafficpack.TrafficBytesValidator = usertrafficpackDescTrafficBytes.Validators[0].(func(int64) error)
+	// usertrafficpackDescRemainingBytes is the schema descriptor for remaining_bytes field.
+	usertrafficpackDescRemainingBytes := usertrafficpackFields[7].Descriptor()
+	// usertrafficpack.RemainingBytesValidator is a validator for the "remaining_bytes" field. It is called by the builders before save.
+	usertrafficpack.RemainingBytesValidator = usertrafficpackDescRemainingBytes.Validators[0].(func(int64) error)
+	// usertrafficpackDescID is the schema descriptor for id field.
+	usertrafficpackDescID := usertrafficpackMixinFields0[0].Descriptor()
+	// usertrafficpack.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	usertrafficpack.IDValidator = usertrafficpackDescID.Validators[0].(func(uint64) error)
+	userupgradepackMixin := schema.UserUpgradePack{}.Mixin()
+	userupgradepackMixinFields0 := userupgradepackMixin[0].Fields()
+	_ = userupgradepackMixinFields0
+	userupgradepackMixinFields1 := userupgradepackMixin[1].Fields()
+	_ = userupgradepackMixinFields1
+	userupgradepackFields := schema.UserUpgradePack{}.Fields()
+	_ = userupgradepackFields
+	// userupgradepackDescCreatedAt is the schema descriptor for created_at field.
+	userupgradepackDescCreatedAt := userupgradepackMixinFields1[0].Descriptor()
+	// userupgradepack.DefaultCreatedAt holds the default value on creation for the created_at field.
+	userupgradepack.DefaultCreatedAt = userupgradepackDescCreatedAt.Default.(func() time.Time)
+	// userupgradepackDescUpdatedAt is the schema descriptor for updated_at field.
+	userupgradepackDescUpdatedAt := userupgradepackMixinFields1[1].Descriptor()
+	// userupgradepack.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	userupgradepack.DefaultUpdatedAt = userupgradepackDescUpdatedAt.Default.(func() time.Time)
+	// userupgradepack.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	userupgradepack.UpdateDefaultUpdatedAt = userupgradepackDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// userupgradepackDescUserID is the schema descriptor for user_id field.
+	userupgradepackDescUserID := userupgradepackFields[0].Descriptor()
+	// userupgradepack.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	userupgradepack.UserIDValidator = userupgradepackDescUserID.Validators[0].(func(uint64) error)
+	// userupgradepackDescUserPackageID is the schema descriptor for user_package_id field.
+	userupgradepackDescUserPackageID := userupgradepackFields[1].Descriptor()
+	// userupgradepack.UserPackageIDValidator is a validator for the "user_package_id" field. It is called by the builders before save.
+	userupgradepack.UserPackageIDValidator = userupgradepackDescUserPackageID.Validators[0].(func(uint64) error)
+	// userupgradepackDescUpgradePackID is the schema descriptor for upgrade_pack_id field.
+	userupgradepackDescUpgradePackID := userupgradepackFields[2].Descriptor()
+	// userupgradepack.UpgradePackIDValidator is a validator for the "upgrade_pack_id" field. It is called by the builders before save.
+	userupgradepack.UpgradePackIDValidator = userupgradepackDescUpgradePackID.Validators[0].(func(uint64) error)
+	// userupgradepackDescOrderID is the schema descriptor for order_id field.
+	userupgradepackDescOrderID := userupgradepackFields[3].Descriptor()
+	// userupgradepack.OrderIDValidator is a validator for the "order_id" field. It is called by the builders before save.
+	userupgradepack.OrderIDValidator = userupgradepackDescOrderID.Validators[0].(func(uint64) error)
+	// userupgradepackDescName is the schema descriptor for name field.
+	userupgradepackDescName := userupgradepackFields[4].Descriptor()
+	// userupgradepack.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	userupgradepack.NameValidator = func() func(string) error {
+		validators := userupgradepackDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// userupgradepackDescQuantity is the schema descriptor for quantity field.
+	userupgradepackDescQuantity := userupgradepackFields[7].Descriptor()
+	// userupgradepack.QuantityValidator is a validator for the "quantity" field. It is called by the builders before save.
+	userupgradepack.QuantityValidator = userupgradepackDescQuantity.Validators[0].(func(int64) error)
+	// userupgradepackDescID is the schema descriptor for id field.
+	userupgradepackDescID := userupgradepackMixinFields0[0].Descriptor()
+	// userupgradepack.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	userupgradepack.IDValidator = userupgradepackDescID.Validators[0].(func(uint64) error)
 }
 
 const (

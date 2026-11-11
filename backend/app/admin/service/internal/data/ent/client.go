@@ -107,7 +107,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/app/admin/service/internal/data/ent/telemetrydocument"
 	"cdn-go/app/admin/service/internal/data/ent/tenant"
+	"cdn-go/app/admin/service/internal/data/ent/trafficpack"
 	"cdn-go/app/admin/service/internal/data/ent/upgradebatch"
+	"cdn-go/app/admin/service/internal/data/ent/upgradepack"
 	"cdn-go/app/admin/service/internal/data/ent/upgradetarget"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 	"cdn-go/app/admin/service/internal/data/ent/usercredential"
@@ -117,6 +119,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/userpackage"
 	"cdn-go/app/admin/service/internal/data/ent/userposition"
 	"cdn-go/app/admin/service/internal/data/ent/userrole"
+	"cdn-go/app/admin/service/internal/data/ent/usertrafficpack"
+	"cdn-go/app/admin/service/internal/data/ent/userupgradepack"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect"
@@ -323,8 +327,12 @@ type Client struct {
 	TelemetryDocument *TelemetryDocumentClient
 	// Tenant is the client for interacting with the Tenant builders.
 	Tenant *TenantClient
+	// TrafficPack is the client for interacting with the TrafficPack builders.
+	TrafficPack *TrafficPackClient
 	// UpgradeBatch is the client for interacting with the UpgradeBatch builders.
 	UpgradeBatch *UpgradeBatchClient
+	// UpgradePack is the client for interacting with the UpgradePack builders.
+	UpgradePack *UpgradePackClient
 	// UpgradeTarget is the client for interacting with the UpgradeTarget builders.
 	UpgradeTarget *UpgradeTargetClient
 	// User is the client for interacting with the User builders.
@@ -343,6 +351,10 @@ type Client struct {
 	UserPosition *UserPositionClient
 	// UserRole is the client for interacting with the UserRole builders.
 	UserRole *UserRoleClient
+	// UserTrafficPack is the client for interacting with the UserTrafficPack builders.
+	UserTrafficPack *UserTrafficPackClient
+	// UserUpgradePack is the client for interacting with the UserUpgradePack builders.
+	UserUpgradePack *UserUpgradePackClient
 }
 
 // NewClient creates a new client configured with the given options.
@@ -450,7 +462,9 @@ func (c *Client) init() {
 	c.SystemTask = NewSystemTaskClient(c.config)
 	c.TelemetryDocument = NewTelemetryDocumentClient(c.config)
 	c.Tenant = NewTenantClient(c.config)
+	c.TrafficPack = NewTrafficPackClient(c.config)
 	c.UpgradeBatch = NewUpgradeBatchClient(c.config)
+	c.UpgradePack = NewUpgradePackClient(c.config)
 	c.UpgradeTarget = NewUpgradeTargetClient(c.config)
 	c.User = NewUserClient(c.config)
 	c.UserCredential = NewUserCredentialClient(c.config)
@@ -460,6 +474,8 @@ func (c *Client) init() {
 	c.UserPackage = NewUserPackageClient(c.config)
 	c.UserPosition = NewUserPositionClient(c.config)
 	c.UserRole = NewUserRoleClient(c.config)
+	c.UserTrafficPack = NewUserTrafficPackClient(c.config)
+	c.UserUpgradePack = NewUserUpgradePackClient(c.config)
 }
 
 type (
@@ -648,7 +664,9 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		SystemTask:               NewSystemTaskClient(cfg),
 		TelemetryDocument:        NewTelemetryDocumentClient(cfg),
 		Tenant:                   NewTenantClient(cfg),
+		TrafficPack:              NewTrafficPackClient(cfg),
 		UpgradeBatch:             NewUpgradeBatchClient(cfg),
+		UpgradePack:              NewUpgradePackClient(cfg),
 		UpgradeTarget:            NewUpgradeTargetClient(cfg),
 		User:                     NewUserClient(cfg),
 		UserCredential:           NewUserCredentialClient(cfg),
@@ -658,6 +676,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		UserPackage:              NewUserPackageClient(cfg),
 		UserPosition:             NewUserPositionClient(cfg),
 		UserRole:                 NewUserRoleClient(cfg),
+		UserTrafficPack:          NewUserTrafficPackClient(cfg),
+		UserUpgradePack:          NewUserUpgradePackClient(cfg),
 	}, nil
 }
 
@@ -773,7 +793,9 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		SystemTask:               NewSystemTaskClient(cfg),
 		TelemetryDocument:        NewTelemetryDocumentClient(cfg),
 		Tenant:                   NewTenantClient(cfg),
+		TrafficPack:              NewTrafficPackClient(cfg),
 		UpgradeBatch:             NewUpgradeBatchClient(cfg),
+		UpgradePack:              NewUpgradePackClient(cfg),
 		UpgradeTarget:            NewUpgradeTargetClient(cfg),
 		User:                     NewUserClient(cfg),
 		UserCredential:           NewUserCredentialClient(cfg),
@@ -783,6 +805,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		UserPackage:              NewUserPackageClient(cfg),
 		UserPosition:             NewUserPositionClient(cfg),
 		UserRole:                 NewUserRoleClient(cfg),
+		UserTrafficPack:          NewUserTrafficPackClient(cfg),
+		UserUpgradePack:          NewUserUpgradePackClient(cfg),
 	}, nil
 }
 
@@ -833,9 +857,10 @@ func (c *Client) Use(hooks ...Hook) {
 		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position,
 		c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
 		c.RolePermission, c.RootDomain, c.ScopedSetting, c.SecretRotation, c.SysConfig,
-		c.SystemTask, c.TelemetryDocument, c.Tenant, c.UpgradeBatch, c.UpgradeTarget,
-		c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit,
-		c.UserPackage, c.UserPosition, c.UserRole,
+		c.SystemTask, c.TelemetryDocument, c.Tenant, c.TrafficPack, c.UpgradeBatch,
+		c.UpgradePack, c.UpgradeTarget, c.User, c.UserCredential, c.UserGroup,
+		c.UserMfaFactor, c.UserOrgUnit, c.UserPackage, c.UserPosition, c.UserRole,
+		c.UserTrafficPack, c.UserUpgradePack,
 	} {
 		n.Use(hooks...)
 	}
@@ -866,9 +891,10 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position,
 		c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
 		c.RolePermission, c.RootDomain, c.ScopedSetting, c.SecretRotation, c.SysConfig,
-		c.SystemTask, c.TelemetryDocument, c.Tenant, c.UpgradeBatch, c.UpgradeTarget,
-		c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit,
-		c.UserPackage, c.UserPosition, c.UserRole,
+		c.SystemTask, c.TelemetryDocument, c.Tenant, c.TrafficPack, c.UpgradeBatch,
+		c.UpgradePack, c.UpgradeTarget, c.User, c.UserCredential, c.UserGroup,
+		c.UserMfaFactor, c.UserOrgUnit, c.UserPackage, c.UserPosition, c.UserRole,
+		c.UserTrafficPack, c.UserUpgradePack,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1069,8 +1095,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.TelemetryDocument.mutate(ctx, m)
 	case *TenantMutation:
 		return c.Tenant.mutate(ctx, m)
+	case *TrafficPackMutation:
+		return c.TrafficPack.mutate(ctx, m)
 	case *UpgradeBatchMutation:
 		return c.UpgradeBatch.mutate(ctx, m)
+	case *UpgradePackMutation:
+		return c.UpgradePack.mutate(ctx, m)
 	case *UpgradeTargetMutation:
 		return c.UpgradeTarget.mutate(ctx, m)
 	case *UserMutation:
@@ -1089,6 +1119,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.UserPosition.mutate(ctx, m)
 	case *UserRoleMutation:
 		return c.UserRole.mutate(ctx, m)
+	case *UserTrafficPackMutation:
+		return c.UserTrafficPack.mutate(ctx, m)
+	case *UserUpgradePackMutation:
+		return c.UserUpgradePack.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("ent: unknown mutation type %T", m)
 	}
@@ -14432,6 +14466,139 @@ func (c *TenantClient) mutate(ctx context.Context, m *TenantMutation) (Value, er
 	}
 }
 
+// TrafficPackClient is a client for the TrafficPack schema.
+type TrafficPackClient struct {
+	config
+}
+
+// NewTrafficPackClient returns a client for the TrafficPack from the given config.
+func NewTrafficPackClient(c config) *TrafficPackClient {
+	return &TrafficPackClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `trafficpack.Hooks(f(g(h())))`.
+func (c *TrafficPackClient) Use(hooks ...Hook) {
+	c.hooks.TrafficPack = append(c.hooks.TrafficPack, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `trafficpack.Intercept(f(g(h())))`.
+func (c *TrafficPackClient) Intercept(interceptors ...Interceptor) {
+	c.inters.TrafficPack = append(c.inters.TrafficPack, interceptors...)
+}
+
+// Create returns a builder for creating a TrafficPack entity.
+func (c *TrafficPackClient) Create() *TrafficPackCreate {
+	mutation := newTrafficPackMutation(c.config, OpCreate)
+	return &TrafficPackCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of TrafficPack entities.
+func (c *TrafficPackClient) CreateBulk(builders ...*TrafficPackCreate) *TrafficPackCreateBulk {
+	return &TrafficPackCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *TrafficPackClient) MapCreateBulk(slice any, setFunc func(*TrafficPackCreate, int)) *TrafficPackCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &TrafficPackCreateBulk{err: fmt.Errorf("calling to TrafficPackClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*TrafficPackCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &TrafficPackCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for TrafficPack.
+func (c *TrafficPackClient) Update() *TrafficPackUpdate {
+	mutation := newTrafficPackMutation(c.config, OpUpdate)
+	return &TrafficPackUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *TrafficPackClient) UpdateOne(_m *TrafficPack) *TrafficPackUpdateOne {
+	mutation := newTrafficPackMutation(c.config, OpUpdateOne, withTrafficPack(_m))
+	return &TrafficPackUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *TrafficPackClient) UpdateOneID(id uint64) *TrafficPackUpdateOne {
+	mutation := newTrafficPackMutation(c.config, OpUpdateOne, withTrafficPackID(id))
+	return &TrafficPackUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for TrafficPack.
+func (c *TrafficPackClient) Delete() *TrafficPackDelete {
+	mutation := newTrafficPackMutation(c.config, OpDelete)
+	return &TrafficPackDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *TrafficPackClient) DeleteOne(_m *TrafficPack) *TrafficPackDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *TrafficPackClient) DeleteOneID(id uint64) *TrafficPackDeleteOne {
+	builder := c.Delete().Where(trafficpack.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &TrafficPackDeleteOne{builder}
+}
+
+// Query returns a query builder for TrafficPack.
+func (c *TrafficPackClient) Query() *TrafficPackQuery {
+	return &TrafficPackQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeTrafficPack},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a TrafficPack entity by its id.
+func (c *TrafficPackClient) Get(ctx context.Context, id uint64) (*TrafficPack, error) {
+	return c.Query().Where(trafficpack.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *TrafficPackClient) GetX(ctx context.Context, id uint64) *TrafficPack {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *TrafficPackClient) Hooks() []Hook {
+	return c.hooks.TrafficPack
+}
+
+// Interceptors returns the client interceptors.
+func (c *TrafficPackClient) Interceptors() []Interceptor {
+	return c.inters.TrafficPack
+}
+
+func (c *TrafficPackClient) mutate(ctx context.Context, m *TrafficPackMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&TrafficPackCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&TrafficPackUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&TrafficPackUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&TrafficPackDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown TrafficPack mutation op: %q", m.Op())
+	}
+}
+
 // UpgradeBatchClient is a client for the UpgradeBatch schema.
 type UpgradeBatchClient struct {
 	config
@@ -14562,6 +14729,139 @@ func (c *UpgradeBatchClient) mutate(ctx context.Context, m *UpgradeBatchMutation
 		return (&UpgradeBatchDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown UpgradeBatch mutation op: %q", m.Op())
+	}
+}
+
+// UpgradePackClient is a client for the UpgradePack schema.
+type UpgradePackClient struct {
+	config
+}
+
+// NewUpgradePackClient returns a client for the UpgradePack from the given config.
+func NewUpgradePackClient(c config) *UpgradePackClient {
+	return &UpgradePackClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `upgradepack.Hooks(f(g(h())))`.
+func (c *UpgradePackClient) Use(hooks ...Hook) {
+	c.hooks.UpgradePack = append(c.hooks.UpgradePack, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `upgradepack.Intercept(f(g(h())))`.
+func (c *UpgradePackClient) Intercept(interceptors ...Interceptor) {
+	c.inters.UpgradePack = append(c.inters.UpgradePack, interceptors...)
+}
+
+// Create returns a builder for creating a UpgradePack entity.
+func (c *UpgradePackClient) Create() *UpgradePackCreate {
+	mutation := newUpgradePackMutation(c.config, OpCreate)
+	return &UpgradePackCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of UpgradePack entities.
+func (c *UpgradePackClient) CreateBulk(builders ...*UpgradePackCreate) *UpgradePackCreateBulk {
+	return &UpgradePackCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *UpgradePackClient) MapCreateBulk(slice any, setFunc func(*UpgradePackCreate, int)) *UpgradePackCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &UpgradePackCreateBulk{err: fmt.Errorf("calling to UpgradePackClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*UpgradePackCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &UpgradePackCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for UpgradePack.
+func (c *UpgradePackClient) Update() *UpgradePackUpdate {
+	mutation := newUpgradePackMutation(c.config, OpUpdate)
+	return &UpgradePackUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *UpgradePackClient) UpdateOne(_m *UpgradePack) *UpgradePackUpdateOne {
+	mutation := newUpgradePackMutation(c.config, OpUpdateOne, withUpgradePack(_m))
+	return &UpgradePackUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *UpgradePackClient) UpdateOneID(id uint64) *UpgradePackUpdateOne {
+	mutation := newUpgradePackMutation(c.config, OpUpdateOne, withUpgradePackID(id))
+	return &UpgradePackUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for UpgradePack.
+func (c *UpgradePackClient) Delete() *UpgradePackDelete {
+	mutation := newUpgradePackMutation(c.config, OpDelete)
+	return &UpgradePackDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *UpgradePackClient) DeleteOne(_m *UpgradePack) *UpgradePackDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *UpgradePackClient) DeleteOneID(id uint64) *UpgradePackDeleteOne {
+	builder := c.Delete().Where(upgradepack.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &UpgradePackDeleteOne{builder}
+}
+
+// Query returns a query builder for UpgradePack.
+func (c *UpgradePackClient) Query() *UpgradePackQuery {
+	return &UpgradePackQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeUpgradePack},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a UpgradePack entity by its id.
+func (c *UpgradePackClient) Get(ctx context.Context, id uint64) (*UpgradePack, error) {
+	return c.Query().Where(upgradepack.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *UpgradePackClient) GetX(ctx context.Context, id uint64) *UpgradePack {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *UpgradePackClient) Hooks() []Hook {
+	return c.hooks.UpgradePack
+}
+
+// Interceptors returns the client interceptors.
+func (c *UpgradePackClient) Interceptors() []Interceptor {
+	return c.inters.UpgradePack
+}
+
+func (c *UpgradePackClient) mutate(ctx context.Context, m *UpgradePackMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&UpgradePackCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&UpgradePackUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&UpgradePackUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&UpgradePackDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown UpgradePack mutation op: %q", m.Op())
 	}
 }
 
@@ -15848,6 +16148,336 @@ func (c *UserRoleClient) mutate(ctx context.Context, m *UserRoleMutation) (Value
 	}
 }
 
+// UserTrafficPackClient is a client for the UserTrafficPack schema.
+type UserTrafficPackClient struct {
+	config
+}
+
+// NewUserTrafficPackClient returns a client for the UserTrafficPack from the given config.
+func NewUserTrafficPackClient(c config) *UserTrafficPackClient {
+	return &UserTrafficPackClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `usertrafficpack.Hooks(f(g(h())))`.
+func (c *UserTrafficPackClient) Use(hooks ...Hook) {
+	c.hooks.UserTrafficPack = append(c.hooks.UserTrafficPack, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `usertrafficpack.Intercept(f(g(h())))`.
+func (c *UserTrafficPackClient) Intercept(interceptors ...Interceptor) {
+	c.inters.UserTrafficPack = append(c.inters.UserTrafficPack, interceptors...)
+}
+
+// Create returns a builder for creating a UserTrafficPack entity.
+func (c *UserTrafficPackClient) Create() *UserTrafficPackCreate {
+	mutation := newUserTrafficPackMutation(c.config, OpCreate)
+	return &UserTrafficPackCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of UserTrafficPack entities.
+func (c *UserTrafficPackClient) CreateBulk(builders ...*UserTrafficPackCreate) *UserTrafficPackCreateBulk {
+	return &UserTrafficPackCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *UserTrafficPackClient) MapCreateBulk(slice any, setFunc func(*UserTrafficPackCreate, int)) *UserTrafficPackCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &UserTrafficPackCreateBulk{err: fmt.Errorf("calling to UserTrafficPackClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*UserTrafficPackCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &UserTrafficPackCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for UserTrafficPack.
+func (c *UserTrafficPackClient) Update() *UserTrafficPackUpdate {
+	mutation := newUserTrafficPackMutation(c.config, OpUpdate)
+	return &UserTrafficPackUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *UserTrafficPackClient) UpdateOne(_m *UserTrafficPack) *UserTrafficPackUpdateOne {
+	mutation := newUserTrafficPackMutation(c.config, OpUpdateOne, withUserTrafficPack(_m))
+	return &UserTrafficPackUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *UserTrafficPackClient) UpdateOneID(id uint64) *UserTrafficPackUpdateOne {
+	mutation := newUserTrafficPackMutation(c.config, OpUpdateOne, withUserTrafficPackID(id))
+	return &UserTrafficPackUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for UserTrafficPack.
+func (c *UserTrafficPackClient) Delete() *UserTrafficPackDelete {
+	mutation := newUserTrafficPackMutation(c.config, OpDelete)
+	return &UserTrafficPackDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *UserTrafficPackClient) DeleteOne(_m *UserTrafficPack) *UserTrafficPackDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *UserTrafficPackClient) DeleteOneID(id uint64) *UserTrafficPackDeleteOne {
+	builder := c.Delete().Where(usertrafficpack.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &UserTrafficPackDeleteOne{builder}
+}
+
+// Query returns a query builder for UserTrafficPack.
+func (c *UserTrafficPackClient) Query() *UserTrafficPackQuery {
+	return &UserTrafficPackQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeUserTrafficPack},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a UserTrafficPack entity by its id.
+func (c *UserTrafficPackClient) Get(ctx context.Context, id uint64) (*UserTrafficPack, error) {
+	return c.Query().Where(usertrafficpack.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *UserTrafficPackClient) GetX(ctx context.Context, id uint64) *UserTrafficPack {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryUserPackage queries the user_package edge of a UserTrafficPack.
+func (c *UserTrafficPackClient) QueryUserPackage(_m *UserTrafficPack) *UserPackageQuery {
+	query := (&UserPackageClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(usertrafficpack.Table, usertrafficpack.FieldID, id),
+			sqlgraph.To(userpackage.Table, userpackage.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, usertrafficpack.UserPackageTable, usertrafficpack.UserPackageColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTrafficPack queries the traffic_pack edge of a UserTrafficPack.
+func (c *UserTrafficPackClient) QueryTrafficPack(_m *UserTrafficPack) *TrafficPackQuery {
+	query := (&TrafficPackClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(usertrafficpack.Table, usertrafficpack.FieldID, id),
+			sqlgraph.To(trafficpack.Table, trafficpack.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, usertrafficpack.TrafficPackTable, usertrafficpack.TrafficPackColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *UserTrafficPackClient) Hooks() []Hook {
+	return c.hooks.UserTrafficPack
+}
+
+// Interceptors returns the client interceptors.
+func (c *UserTrafficPackClient) Interceptors() []Interceptor {
+	return c.inters.UserTrafficPack
+}
+
+func (c *UserTrafficPackClient) mutate(ctx context.Context, m *UserTrafficPackMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&UserTrafficPackCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&UserTrafficPackUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&UserTrafficPackUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&UserTrafficPackDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown UserTrafficPack mutation op: %q", m.Op())
+	}
+}
+
+// UserUpgradePackClient is a client for the UserUpgradePack schema.
+type UserUpgradePackClient struct {
+	config
+}
+
+// NewUserUpgradePackClient returns a client for the UserUpgradePack from the given config.
+func NewUserUpgradePackClient(c config) *UserUpgradePackClient {
+	return &UserUpgradePackClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `userupgradepack.Hooks(f(g(h())))`.
+func (c *UserUpgradePackClient) Use(hooks ...Hook) {
+	c.hooks.UserUpgradePack = append(c.hooks.UserUpgradePack, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `userupgradepack.Intercept(f(g(h())))`.
+func (c *UserUpgradePackClient) Intercept(interceptors ...Interceptor) {
+	c.inters.UserUpgradePack = append(c.inters.UserUpgradePack, interceptors...)
+}
+
+// Create returns a builder for creating a UserUpgradePack entity.
+func (c *UserUpgradePackClient) Create() *UserUpgradePackCreate {
+	mutation := newUserUpgradePackMutation(c.config, OpCreate)
+	return &UserUpgradePackCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of UserUpgradePack entities.
+func (c *UserUpgradePackClient) CreateBulk(builders ...*UserUpgradePackCreate) *UserUpgradePackCreateBulk {
+	return &UserUpgradePackCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *UserUpgradePackClient) MapCreateBulk(slice any, setFunc func(*UserUpgradePackCreate, int)) *UserUpgradePackCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &UserUpgradePackCreateBulk{err: fmt.Errorf("calling to UserUpgradePackClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*UserUpgradePackCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &UserUpgradePackCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for UserUpgradePack.
+func (c *UserUpgradePackClient) Update() *UserUpgradePackUpdate {
+	mutation := newUserUpgradePackMutation(c.config, OpUpdate)
+	return &UserUpgradePackUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *UserUpgradePackClient) UpdateOne(_m *UserUpgradePack) *UserUpgradePackUpdateOne {
+	mutation := newUserUpgradePackMutation(c.config, OpUpdateOne, withUserUpgradePack(_m))
+	return &UserUpgradePackUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *UserUpgradePackClient) UpdateOneID(id uint64) *UserUpgradePackUpdateOne {
+	mutation := newUserUpgradePackMutation(c.config, OpUpdateOne, withUserUpgradePackID(id))
+	return &UserUpgradePackUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for UserUpgradePack.
+func (c *UserUpgradePackClient) Delete() *UserUpgradePackDelete {
+	mutation := newUserUpgradePackMutation(c.config, OpDelete)
+	return &UserUpgradePackDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *UserUpgradePackClient) DeleteOne(_m *UserUpgradePack) *UserUpgradePackDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *UserUpgradePackClient) DeleteOneID(id uint64) *UserUpgradePackDeleteOne {
+	builder := c.Delete().Where(userupgradepack.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &UserUpgradePackDeleteOne{builder}
+}
+
+// Query returns a query builder for UserUpgradePack.
+func (c *UserUpgradePackClient) Query() *UserUpgradePackQuery {
+	return &UserUpgradePackQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeUserUpgradePack},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a UserUpgradePack entity by its id.
+func (c *UserUpgradePackClient) Get(ctx context.Context, id uint64) (*UserUpgradePack, error) {
+	return c.Query().Where(userupgradepack.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *UserUpgradePackClient) GetX(ctx context.Context, id uint64) *UserUpgradePack {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryUserPackage queries the user_package edge of a UserUpgradePack.
+func (c *UserUpgradePackClient) QueryUserPackage(_m *UserUpgradePack) *UserPackageQuery {
+	query := (&UserPackageClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(userupgradepack.Table, userupgradepack.FieldID, id),
+			sqlgraph.To(userpackage.Table, userpackage.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, userupgradepack.UserPackageTable, userupgradepack.UserPackageColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryUpgradePack queries the upgrade_pack edge of a UserUpgradePack.
+func (c *UserUpgradePackClient) QueryUpgradePack(_m *UserUpgradePack) *UpgradePackQuery {
+	query := (&UpgradePackClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(userupgradepack.Table, userupgradepack.FieldID, id),
+			sqlgraph.To(upgradepack.Table, upgradepack.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, userupgradepack.UpgradePackTable, userupgradepack.UpgradePackColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *UserUpgradePackClient) Hooks() []Hook {
+	return c.hooks.UserUpgradePack
+}
+
+// Interceptors returns the client interceptors.
+func (c *UserUpgradePackClient) Interceptors() []Interceptor {
+	return c.inters.UserUpgradePack
+}
+
+func (c *UserUpgradePackClient) mutate(ctx context.Context, m *UserUpgradePackMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&UserUpgradePackCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&UserUpgradePackUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&UserUpgradePackUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&UserUpgradePackDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown UserUpgradePack mutation op: %q", m.Op())
+	}
+}
+
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
@@ -15870,8 +16500,9 @@ type (
 		PlanModule, PlanQuota, PolicyEvaluationLog, Position, ResourceLimit, Role,
 		RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission, RootDomain,
 		ScopedSetting, SecretRotation, SysConfig, SystemTask, TelemetryDocument,
-		Tenant, UpgradeBatch, UpgradeTarget, User, UserCredential, UserGroup,
-		UserMfaFactor, UserOrgUnit, UserPackage, UserPosition, UserRole []ent.Hook
+		Tenant, TrafficPack, UpgradeBatch, UpgradePack, UpgradeTarget, User,
+		UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
+		UserPosition, UserRole, UserTrafficPack, UserUpgradePack []ent.Hook
 	}
 	inters struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, CDNMessage,
@@ -15893,9 +16524,9 @@ type (
 		PlanModule, PlanQuota, PolicyEvaluationLog, Position, ResourceLimit, Role,
 		RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission, RootDomain,
 		ScopedSetting, SecretRotation, SysConfig, SystemTask, TelemetryDocument,
-		Tenant, UpgradeBatch, UpgradeTarget, User, UserCredential, UserGroup,
-		UserMfaFactor, UserOrgUnit, UserPackage, UserPosition,
-		UserRole []ent.Interceptor
+		Tenant, TrafficPack, UpgradeBatch, UpgradePack, UpgradeTarget, User,
+		UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
+		UserPosition, UserRole, UserTrafficPack, UserUpgradePack []ent.Interceptor
 	}
 )
 

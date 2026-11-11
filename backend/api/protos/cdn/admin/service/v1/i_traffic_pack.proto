@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package cdn.admin.service.v1;
+
+import "cdn/service/v1/traffic_pack.proto";
+import "google/api/annotations.proto";
+import "pagination/v1/pagination.proto";
+
+service TrafficPackService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListTrafficPacksResponse) {
+    option (google.api.http) = {
+      get: "/api/admin/v1/traffic-packs"
+    };
+  }
+  rpc Get(cdn.service.v1.GetTrafficPackRequest) returns (cdn.service.v1.TrafficPack) {
+    option (google.api.http) = {
+      get: "/api/admin/v1/traffic-packs/{id}"
+    };
+  }
+  rpc Create(cdn.service.v1.CreateTrafficPackRequest) returns (cdn.service.v1.TrafficPack) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/traffic-packs"
+      body: "*"
+    };
+  }
+  rpc Update(cdn.service.v1.UpdateTrafficPackRequest) returns (cdn.service.v1.TrafficPack) {
+    option (google.api.http) = {
+      put: "/api/admin/v1/traffic-packs/{id}"
+      body: "*"
+    };
+  }
+  rpc Enable(cdn.service.v1.ChangeTrafficPackStatusRequest) returns (cdn.service.v1.TrafficPack) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/traffic-packs/{id}/enable"
+      body: "*"
+    };
+  }
+  rpc Disable(cdn.service.v1.ChangeTrafficPackStatusRequest) returns (cdn.service.v1.TrafficPack) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/traffic-packs/{id}/disable"
+      body: "*"
+    };
+  }
+  rpc ListSold(pagination.PagingRequest) returns (cdn.service.v1.ListUserTrafficPacksResponse) {
+    option (google.api.http) = {
+      get: "/api/admin/v1/user-traffic-packs"
+    };
+  }
+}

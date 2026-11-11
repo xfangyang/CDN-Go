@@ -1160,6 +1160,18 @@ func (f TenantFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, erro
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.TenantMutation", m)
 }
 
+// The TrafficPackFunc type is an adapter to allow the use of ordinary
+// function as TrafficPack mutator.
+type TrafficPackFunc func(context.Context, *ent.TrafficPackMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f TrafficPackFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.TrafficPackMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.TrafficPackMutation", m)
+}
+
 // The UpgradeBatchFunc type is an adapter to allow the use of ordinary
 // function as UpgradeBatch mutator.
 type UpgradeBatchFunc func(context.Context, *ent.UpgradeBatchMutation) (ent.Value, error)
@@ -1170,6 +1182,18 @@ func (f UpgradeBatchFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UpgradeBatchMutation", m)
+}
+
+// The UpgradePackFunc type is an adapter to allow the use of ordinary
+// function as UpgradePack mutator.
+type UpgradePackFunc func(context.Context, *ent.UpgradePackMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f UpgradePackFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.UpgradePackMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UpgradePackMutation", m)
 }
 
 // The UpgradeTargetFunc type is an adapter to allow the use of ordinary
@@ -1278,6 +1302,30 @@ func (f UserRoleFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, er
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UserRoleMutation", m)
+}
+
+// The UserTrafficPackFunc type is an adapter to allow the use of ordinary
+// function as UserTrafficPack mutator.
+type UserTrafficPackFunc func(context.Context, *ent.UserTrafficPackMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f UserTrafficPackFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.UserTrafficPackMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UserTrafficPackMutation", m)
+}
+
+// The UserUpgradePackFunc type is an adapter to allow the use of ordinary
+// function as UserUpgradePack mutator.
+type UserUpgradePackFunc func(context.Context, *ent.UserUpgradePackMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f UserUpgradePackFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.UserUpgradePackMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UserUpgradePackMutation", m)
 }
 
 // Condition is a hook condition function.
