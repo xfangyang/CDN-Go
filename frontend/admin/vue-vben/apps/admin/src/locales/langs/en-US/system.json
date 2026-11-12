@@ -25,7 +25,7 @@
   "confirmClearSecret": "Clear the SMS credential? The channel will not be able to send.",
   "retentionHint": "Unconfigured retention stays empty. This milestone saves settings without additional deletions.",
   "smsHint": "No production SMS provider is connected yet. Saved settings do not mean delivery is available.",
-  "miscHint": "These settings will be consumed when the finance and node modules are connected.",
+  "miscHint": "Turning on suspension for arrears checks outstanding receivables against their original deadlines and the two-hour grace period. Turning it off clears the arrears suspension through the regular publishing process.",
   "ownerSearch": "Search customers by ID, account, nickname, email or phone",
   "email": "Email",
   "sms": "SMS",

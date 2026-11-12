@@ -1112,6 +1112,18 @@ func (f PositionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, er
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PositionMutation", m)
 }
 
+// The ReceivableFunc type is an adapter to allow the use of ordinary
+// function as Receivable mutator.
+type ReceivableFunc func(context.Context, *ent.ReceivableMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ReceivableFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ReceivableMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ReceivableMutation", m)
+}
+
 // The ResourceLimitFunc type is an adapter to allow the use of ordinary
 // function as ResourceLimit mutator.
 type ResourceLimitFunc func(context.Context, *ent.ResourceLimitMutation) (ent.Value, error)

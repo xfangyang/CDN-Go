@@ -4164,6 +4164,42 @@ var (
 			},
 		},
 	}
+	// CdnReceivableColumns holds the columns for the "cdn_receivable" table.
+	CdnReceivableColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_id", Type: field.TypeUint64},
+		{Name: "amount", Type: field.TypeOther, SchemaType: map[string]string{"postgres": "numeric(20,6)", "sqlite3": "text"}},
+		{Name: "due_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "settled_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "source", Type: field.TypeEnum, Enums: []string{"MANUAL"}, Default: "MANUAL"},
+		{Name: "remark", Type: field.TypeString, Size: 512, Default: ""},
+		{Name: "created_by", Type: field.TypeUint32},
+		{Name: "settled_by", Type: field.TypeUint32, Nullable: true},
+		{Name: "settlement_note", Type: field.TypeString, Nullable: true, Size: 512},
+	}
+	// CdnReceivableTable holds the schema information for the "cdn_receivable" table.
+	CdnReceivableTable = &schema.Table{
+		Name:       "cdn_receivable",
+		Columns:    CdnReceivableColumns,
+		PrimaryKey: []*schema.Column{CdnReceivableColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "receivable_due_at_user_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnReceivableColumns[5], CdnReceivableColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "settled_at IS NULL",
+				},
+			},
+			{
+				Name:    "receivable_user_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnReceivableColumns[3], CdnReceivableColumns[0]},
+			},
+		},
+	}
 	// CdnResourceLimitColumns holds the columns for the "cdn_resource_limit" table.
 	CdnResourceLimitColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
@@ -5703,6 +5739,7 @@ var (
 		SysPlanQuotasTable,
 		SysPolicyEvaluationLogsTable,
 		SysPositionsTable,
+		CdnReceivableTable,
 		CdnResourceLimitTable,
 		SysRolesTable,
 		SysRoleFieldPermissionsTable,
@@ -6236,6 +6273,17 @@ func init() {
 		Table:     "sys_positions",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
+	}
+	CdnReceivableTable.Annotation = &entsql.Annotation{
+		Table: "cdn_receivable",
+	}
+	CdnReceivableTable.Annotation.Checks = map[string]string{
+		"cdn_receivable_amount":     "(CAST(amount AS numeric) > 0 AND amount NOT IN ('NaN', 'Infinity', '-Infinity'))",
+		"cdn_receivable_creator":    "(created_by BETWEEN 1 AND 4294967295)",
+		"cdn_receivable_owner":      "(user_id BETWEEN 1 AND 4294967295)",
+		"cdn_receivable_remark":     "(length(remark) <= 512)",
+		"cdn_receivable_settlement": "((settled_at IS NULL AND settled_by IS NULL AND settlement_note IS NULL)\n\t\t\tOR (settled_at IS NOT NULL AND settled_by IS NOT NULL AND settled_by BETWEEN 1 AND 4294967295\n\t\t\t\tAND settlement_note IS NOT NULL AND length(trim(settlement_note)) > 0 AND length(settlement_note) <= 512))",
+		"cdn_receivable_source":     "(source = 'MANUAL')",
 	}
 	CdnResourceLimitTable.Annotation = &entsql.Annotation{
 		Table: "cdn_resource_limit",

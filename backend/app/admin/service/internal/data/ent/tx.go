@@ -198,6 +198,8 @@ type Tx struct {
 	PolicyEvaluationLog *PolicyEvaluationLogClient
 	// Position is the client for interacting with the Position builders.
 	Position *PositionClient
+	// Receivable is the client for interacting with the Receivable builders.
+	Receivable *ReceivableClient
 	// ResourceLimit is the client for interacting with the ResourceLimit builders.
 	ResourceLimit *ResourceLimitClient
 	// Role is the client for interacting with the Role builders.
@@ -479,6 +481,7 @@ func (tx *Tx) init() {
 	tx.PlanQuota = NewPlanQuotaClient(tx.config)
 	tx.PolicyEvaluationLog = NewPolicyEvaluationLogClient(tx.config)
 	tx.Position = NewPositionClient(tx.config)
+	tx.Receivable = NewReceivableClient(tx.config)
 	tx.ResourceLimit = NewResourceLimitClient(tx.config)
 	tx.Role = NewRoleClient(tx.config)
 	tx.RoleFieldPermission = NewRoleFieldPermissionClient(tx.config)

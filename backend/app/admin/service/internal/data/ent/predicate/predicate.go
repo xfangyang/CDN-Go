@@ -282,6 +282,9 @@ type PolicyEvaluationLog func(*sql.Selector)
 // Position is the predicate function for position builders.
 type Position func(*sql.Selector)
 
+// Receivable is the predicate function for receivable builders.
+type Receivable func(*sql.Selector)
+
 // ResourceLimit is the predicate function for resourcelimit builders.
 type ResourceLimit func(*sql.Selector)
 

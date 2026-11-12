@@ -360,6 +360,7 @@ func registerAdminRoutes(srv *http.Server, services RestServices) {
 	cdnAdminV1.RegisterPackagePurchaseServiceHTTPServer(srv, services.accounts.PackagePurchases)
 	cdnUserV1.RegisterMyPackagePurchaseServiceHTTPServer(srv, services.accounts.MyPackagePurchases)
 	cdnAdminV1.RegisterFinanceServiceHTTPServer(srv, services.accounts.Finance)
+	cdnAdminV1.RegisterReceivableServiceHTTPServer(srv, services.accounts.Receivables)
 	cdnUserV1.RegisterMyFinanceServiceHTTPServer(srv, services.accounts.MyFinance)
 	cdnAdminV1.RegisterL2ConfigServiceHTTPServer(srv, services.accounts.L2Configs)
 	cdnAdminV1.RegisterL2ConditionServiceHTTPServer(srv, services.accounts.L2Conditions)
@@ -408,6 +409,7 @@ type AccountServices struct {
 	PackagePurchases   *service.PackagePurchaseService
 	MyPackagePurchases *service.MyPackagePurchaseService
 	Finance            *service.FinanceService
+	Receivables        *service.ReceivableService
 	MyFinance          *service.MyFinanceService
 	L2Configs          *service.L2ConfigService
 	L2Conditions       *service.L2ConditionService

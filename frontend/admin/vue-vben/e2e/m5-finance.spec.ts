@@ -12,6 +12,7 @@ const user = '/api/user/v1';
 const wallets = `${admin}/payment-wallets`;
 const orders = `${admin}/orders`;
 const ledger = `${admin}/balance-transactions`;
+const receivables = `${admin}/receivables`;
 const statistics = `${admin}/recharge-statistics`;
 const statisticsZone = `${statistics}/time-zone`;
 const siteSettings = `${admin}/settings/sections/site`;
@@ -612,4 +613,211 @@ test('M5-05 wallet, recharge review, and audited balance adjustments', async ({
   } finally {
     for (const context of contexts) await context.close();
   }
+});
+
+// R-FIN-07 and U-079. Use the standard isolated master for both writes and
+// verify that the receivable ledger stays independent of balance and orders.
+test('M5-08 record and settle an independent receivable', async ({
+  baseURL,
+  browser,
+  page,
+}) => {
+  test.setTimeout(180_000);
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.name));
+  const session = await login(page, 'admin', 'admin');
+  const headers = { Authorization: `Bearer ${session.access_token}` };
+  page.on('request', (request) => {
+    const token = request.headers().authorization;
+    if (token) headers.Authorization = token;
+  });
+  const customers = await page.request.get(`${admin}/customers`, {
+    headers,
+    params: { page: 1, pageSize: 100 },
+  });
+  expect(customers.status()).toBe(200);
+  const customerBody = await customers.json();
+  const users: { userId: string; username: string }[] =
+    customerBody.items ?? [];
+  const customer = users.find((user) => user.username === 'm207-overview-b');
+  const userId = customer?.userId;
+  if (!userId) throw new Error('Missing M5-08 customer fixture');
+  const query = JSON.stringify({ userId__eq: userId });
+  async function financeTotals() {
+    const result = await Promise.all([
+      page.request.get(`${admin}/balances/${userId}`, { headers }),
+      page.request.get(orders, { headers, params: { query } }),
+      page.request.get(ledger, { headers, params: { query } }),
+    ]);
+    for (const response of result) expect(response.status()).toBe(200);
+    const [balance, orderList, ledgerList] = await Promise.all(
+      result.map((response) => response.json()),
+    );
+    return {
+      balance: balance.amount,
+      ledger: ledgerList.total ?? '0',
+      orders: orderList.total ?? '0',
+    };
+  }
+  const baseline = await financeTotals();
+
+  const openReceivables = async (target: Page) => {
+    await target.goto(financePage);
+    await target.getByRole('tab', { exact: true, name: '全部订单' }).click();
+    await target.getByRole('tab', { exact: true, name: '应收款' }).click();
+  };
+  await checkEmptyRecovery(page, receivables, 'finance-receivable-grid', () =>
+    openReceivables(page),
+  );
+  const grid = page.getByTestId('finance-receivable-grid');
+  await page.getByTestId('finance-receivable-create').click();
+  const drawer = dialog(page);
+  await drawer.getByTestId('finance-receivable-user').fill(userId);
+  const deadline = drawer.getByRole('textbox', { name: /到期时间/ });
+  await deadline.click();
+  await deadline.fill('2025-01-02 12:34:56');
+  await deadline.press('Enter');
+  await expect(deadline).toHaveValue('2025-01-02 12:34:56');
+  const amount = drawer.getByTestId('finance-receivable-amount');
+  const remark = 'FAKE M508 receivable';
+  await drawer.getByTestId('finance-receivable-remark').fill(`  ${remark}  `);
+  await amount.fill('1.0000001');
+  const create = drawer.getByRole('button', { name: /确认录入/ });
+  const saveError = drawer.getByTestId('finance-receivable-error');
+  await create.click();
+  await expect(saveError).toContainText('最多六位小数');
+
+  const exact = '90071992547409.000001';
+  await amount.fill(exact);
+  let lostKey = '';
+  let committedStatus = 0;
+  await page.route(
+    (url) => url.pathname === receivables,
+    async (route) => {
+      lostKey = route.request().headers()['idempotency-key'] ?? '';
+      const committed = await route.fetch();
+      committedStatus = committed.status();
+      await route.abort('failed');
+    },
+    { times: 1 },
+  );
+  await create.click();
+  await expect(saveError).toContainText('操作失败');
+  expect(committedStatus).toBe(200);
+  expect(lostKey).not.toBe('');
+  const recordedResponse = await submit(page, 'POST', receivables, /确认录入/);
+  expect(recordedResponse.status()).toBe(200);
+  expect(await recordedResponse.request().headerValue('idempotency-key')).toBe(
+    lostKey,
+  );
+  const request = {
+    amount: exact,
+    dueAt: '2025-01-02T04:34:56.000Z',
+    remark,
+    userId,
+  };
+  expect(recordedResponse.request().postDataJSON()).toEqual(request);
+  const recorded = await recordedResponse.json();
+  expect(recorded).toMatchObject({ amount: exact, remark, source: 'MANUAL' });
+  expect(recorded.createdBy).toBeTruthy();
+  expect(recorded.createdAt).toBeTruthy();
+  expect(recorded.settledAt ?? '').toBe('');
+  await expect(drawer).toHaveCount(0);
+  await expect(grid).toContainText('未结清');
+  const filtered = waitFor(page, 'GET', receivables);
+  await grid.getByTestId('finance-receivable-filter-user').fill(userId);
+  await grid.getByRole('button', { name: /查\s*询/ }).click();
+  const list = await filtered;
+  expect(list.status()).toBe(200);
+  expect(new URL(list.url()).searchParams.get('query')).toBe(query);
+  expect(await list.json()).toMatchObject({
+    total: '1',
+    items: [{ id: recorded.id }],
+  });
+  expect(await financeTotals()).toEqual(baseline);
+
+  const settlePath = `${receivables}/${recorded.id}/settle`;
+  const view = await browser.newContext({ baseURL });
+  try {
+    const viewer = await view.newPage();
+    const auth = await login(viewer, 'admin', 'm203-viewer');
+    await openReceivables(viewer);
+    await expect(viewer.getByTestId('finance-receivable-grid')).toContainText(
+      '未结清',
+    );
+    await expect(viewer.getByTestId('finance-receivable-create')).toHaveCount(
+      0,
+    );
+    await expect(viewer.getByTestId('finance-receivable-settle')).toHaveCount(
+      0,
+    );
+    const denied = await viewer.request.post(settlePath, {
+      data: { settlementNote: 'FAKE denied settlement' },
+      headers: {
+        Authorization: `Bearer ${auth.access_token}`,
+        'Idempotency-Key': randomUUID(),
+      },
+    });
+    expect(denied.status()).toBe(403);
+  } finally {
+    await view.close();
+  }
+
+  await rowAction(page, recorded.id, 'receivable-settle');
+  await expect(drawer.getByTestId('finance-receivable-due-at')).toHaveText(
+    '2025-01-02 12:34:56',
+  );
+  await expect(drawer).toContainText(remark);
+  const note = 'FAKE M508 settlement';
+  await drawer.getByTestId('finance-receivable-note').fill(`  ${note}  `);
+  const settlement = await submit(page, 'POST', settlePath, /确认结清/);
+  expect(settlement.status()).toBe(200);
+  expect(
+    await settlement.request().headerValue('idempotency-key'),
+  ).toBeTruthy();
+  expect(settlement.request().postDataJSON()).toMatchObject({
+    settlementNote: note,
+  });
+  const settled = await settlement.json();
+  expect(settled.settlementNote).toBe(note);
+  expect(settled.settledAt).toBeTruthy();
+  expect(settled.settledBy).toBeTruthy();
+  await expect(drawer).toHaveCount(0);
+  await expect(grid).toContainText('已结清');
+  await expect(grid.getByTestId('finance-receivable-settle')).toHaveCount(0);
+  const repeated = await page.request.post(settlePath, {
+    data: { settlementNote: 'FAKE later note' },
+    headers: { ...headers, 'Idempotency-Key': randomUUID() },
+  });
+  expect(repeated.status()).toBe(200);
+  expect(await repeated.json()).toMatchObject({
+    settledAt: settled.settledAt,
+    settledBy: settled.settledBy,
+    settlementNote: note,
+  });
+  expect(await financeTotals()).toEqual(baseline);
+  await rowAction(page, recorded.id, 'receivable-detail');
+  await expect(drawer).toContainText('结清时间');
+  await expect(drawer).toContainText(note);
+  await page.keyboard.press('Escape');
+  await expect(drawer).toHaveCount(0);
+
+  await page.goto('/admin/#/cdn/settings');
+  await page.getByRole('tab', { exact: true, name: '其它配置' }).click();
+  const settings = page.getByTestId('settings-misc');
+  const toggle = settings.getByTestId('setting-arrearsStopEnabled');
+  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+  await expect(settings).toContainText('两小时宽限');
+  for (const enabled of [true, false]) {
+    const change = waitFor(page, 'PUT', `${admin}/settings/sections/misc`);
+    await toggle.click();
+    await settings.getByTestId('section-save').click();
+    const updated = await change;
+    expect(updated.status()).toBe(200);
+    expect(await updated.json()).toMatchObject({
+      values: { arrearsStopEnabled: enabled },
+    });
+    await expect(settings.getByTestId('section-success')).toBeVisible();
+  }
+  expect(errors).toEqual([]);
 });

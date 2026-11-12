@@ -6,7 +6,10 @@ import type {
   cdnservicev1_RejectRechargeRequest as RejectRechargeRequest,
 } from '@cdn/api/cdn/admin';
 
-import { createFinanceServiceClient } from '@cdn/api/cdn/admin';
+import {
+  createFinanceServiceClient,
+  createReceivableServiceClient,
+} from '@cdn/api/cdn/admin';
 import { useMutation } from '@tanstack/vue-query';
 
 import { cdnApiClient } from '#/api/cdn-client';
@@ -18,9 +21,10 @@ import {
 } from '#/transport/rest';
 
 const finance = cdnApiClient.financeService;
+const receivables = cdnApiClient.receivableService;
 
-function financeAction(key: string) {
-  return createFinanceServiceClient({
+function financeWriteTransport(key: string): typeof transport {
+  return {
     ...transport,
     unary(path, method, body) {
       return requestApi({
@@ -30,7 +34,11 @@ function financeAction(key: string) {
         path,
       });
     },
-  });
+  };
+}
+
+function financeAction(key: string) {
+  return createFinanceServiceClient(financeWriteTransport(key));
 }
 
 export function fetchFinanceWallets(query: PaginationQuery) {
@@ -110,6 +118,34 @@ export function fetchRechargeStatistics(request: RechargeStatisticsRequest) {
 
 export function fetchRechargeStatisticsTimeZone() {
   return finance.GetRechargeStatisticsTimeZone({});
+}
+
+export type CdnCreateReceivableRequest = Parameters<
+  typeof receivables.Create
+>[0];
+export type CdnReceivable = Awaited<ReturnType<typeof receivables.Create>>;
+type SettleReceivableRequest = Parameters<typeof receivables.Settle>[0];
+
+type ReceivableWrite =
+  | { mode: 'create'; request: CdnCreateReceivableRequest }
+  | { mode: 'settle'; request: SettleReceivableRequest };
+
+export function fetchReceivables(query: PaginationQuery) {
+  return receivables.List(query.toRawParams());
+}
+
+export function useWriteReceivable() {
+  return useMutation({
+    mutationFn: (action: { key: string } & ReceivableWrite) => {
+      const client = createReceivableServiceClient(
+        financeWriteTransport(action.key),
+      );
+      return action.mode === 'create'
+        ? client.Create(action.request)
+        : client.Settle(action.request);
+    },
+    retry: false,
+  });
 }
 
 export {

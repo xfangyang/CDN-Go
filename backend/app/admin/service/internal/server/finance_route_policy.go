@@ -12,6 +12,7 @@ import (
 func financeWriteChecksLicenseInTransaction(operation string) bool {
 	switch operation {
 	case admin.OperationFinanceServiceApproveRecharge, admin.OperationFinanceServiceRejectRecharge, admin.OperationFinanceServiceAdjustBalance,
+		admin.OperationReceivableServiceCreate, admin.OperationReceivableServiceSettle,
 		user.OperationMyFinanceServiceCreateRecharge, user.OperationMyFinanceServiceSubmitRechargeProof, user.OperationMyFinanceServiceCancelRecharge:
 		return true
 	default:
@@ -27,6 +28,9 @@ func financeRoutePolicies() []routepolicy.Route {
 		{Method: http.MethodPut, Path: "/api/admin/v1/payment-wallets/{id}", Operation: admin.OperationFinanceServiceUpdateWallet, Permission: "cdn:finance:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseBusiness},
 		{Method: http.MethodGet, Path: "/api/admin/v1/orders", Operation: admin.OperationFinanceServiceListOrders, Permission: "cdn:finance:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
 		{Method: http.MethodGet, Path: "/api/admin/v1/orders/{id}", Operation: admin.OperationFinanceServiceGetOrder, Permission: "cdn:finance:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
+		{Method: http.MethodGet, Path: "/api/admin/v1/receivables", Operation: admin.OperationReceivableServiceList, Permission: "cdn:finance:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
+		{Method: http.MethodPost, Path: "/api/admin/v1/receivables", Operation: admin.OperationReceivableServiceCreate, Permission: "cdn:finance:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseBusiness},
+		{Method: http.MethodPost, Path: "/api/admin/v1/receivables/{id}/settle", Operation: admin.OperationReceivableServiceSettle, Permission: "cdn:finance:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseBusiness},
 		{Method: http.MethodPost, Path: "/api/admin/v1/orders/{id}/approve", Operation: admin.OperationFinanceServiceApproveRecharge, Permission: "cdn:finance:approve", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseBusiness},
 		{Method: http.MethodPost, Path: "/api/admin/v1/orders/{id}/reject", Operation: admin.OperationFinanceServiceRejectRecharge, Permission: "cdn:finance:approve", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseBusiness},
 		{Method: http.MethodGet, Path: "/api/admin/v1/balance-transactions", Operation: admin.OperationFinanceServiceListBalanceTxns, Permission: "cdn:finance:view", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},

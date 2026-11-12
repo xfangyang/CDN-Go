@@ -55,6 +55,7 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	deliveryRegistry.Register("EMAIL", notification.NewEmail(customerRepo))
 	nodes := data.NewNodeRepo(entClient.Client(), ctx.GetConfig().GetData().GetDatabase().GetDriver(), licenseRepo)
 	dnsRepo, dnsReferences := configuredDNS(nodes, systemRepo, infra.secrets)
+	systemRepo.Arrears = data.NewArrearsProjection(nodes, dnsRepo.PackageDNS)
 	monitorRepo, err := configuredMonitor(ctx, nodes, systemRepo, dnsReferences)
 	if err != nil {
 		cleanup()
@@ -154,6 +155,7 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	}
 	mailTasks.PackageExpiry = masterTask.NewPackageExpiryTask(dnsRepo.PackageDNS)
 	mailTasks.PackageUsage = masterTask.NewPackageUsageTask(dnsRepo.PackageDNS)
+	mailTasks.Arrears = masterTask.NewArrearsTask(systemRepo.Arrears)
 	mailTasks.SystemDispatch = dispatch
 	mailTasks.UnifiedDispatch = dispatch
 	worker, err := server.NewAsynqServer(ctx, systemTasks, messages, notifications, mailTasks)

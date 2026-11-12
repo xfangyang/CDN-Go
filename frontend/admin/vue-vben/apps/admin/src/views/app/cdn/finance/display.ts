@@ -71,7 +71,8 @@ export function validFinanceUserID(value: string) {
   return /^[1-9]\d{0,9}$/.test(value) && BigInt(value) <= 4_294_967_295n;
 }
 
-type FinanceAction = 'adjust' | 'approve' | 'reject';
+type FinanceAction =
+  'adjust' | 'approve' | 'createReceivable' | 'reject' | 'settleReceivable';
 const actionAttempts = new Map<string, string>();
 
 export function financeActionKey(action: FinanceAction, request: object) {
@@ -113,6 +114,14 @@ export function reportFinanceError(error: unknown, fallback: string) {
         'finance.error.FINANCE_ERROR_REASON_STATISTICS_TIME_ZONE_INVALID',
       );
     }
+    if (error.message === 'INVALID_RECEIVABLE_DUE_AT')
+      return $t('finance.receivable.invalidDueAt');
+    if (error.message === 'INVALID_RECEIVABLE_AMOUNT')
+      return $t('finance.invalidAmount');
+    if (error.message === 'RECEIVABLE_TEXT_TOO_LONG')
+      return $t('finance.receivable.textLimit');
+    if (error.message === 'RECEIVABLE_SETTLEMENT_NOTE_REQUIRED')
+      return $t('finance.receivable.noteRequired');
   }
   const reason = financeErrorReason(error);
   const localized =

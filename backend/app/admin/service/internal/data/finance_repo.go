@@ -39,7 +39,7 @@ type FinanceRepo struct {
 
 func NewFinanceRepo(client *ent.Client, license *LicenseRuntimeRepo) (*FinanceRepo, error) {
 	receipt, err := idempotency.New("master", rechargeCreate, rechargeProof, rechargeCancel, rechargeApprove, rechargeReject, balanceAdjust,
-		packageCheckout, packageAssign, packageExtend)
+		packageCheckout, packageAssign, packageExtend, receivableCreate, receivableSettle)
 	if err != nil {
 		return nil, err
 	}

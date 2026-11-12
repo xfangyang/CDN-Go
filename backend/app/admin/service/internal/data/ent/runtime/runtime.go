@@ -96,6 +96,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/planquota"
 	"cdn-go/app/admin/service/internal/data/ent/policyevaluationlog"
 	"cdn-go/app/admin/service/internal/data/ent/position"
+	"cdn-go/app/admin/service/internal/data/ent/receivable"
 	"cdn-go/app/admin/service/internal/data/ent/resourcelimit"
 	"cdn-go/app/admin/service/internal/data/ent/role"
 	"cdn-go/app/admin/service/internal/data/ent/rolefieldpermission"
@@ -4013,6 +4014,49 @@ func init() {
 	positionDescID := positionMixinFields0[0].Descriptor()
 	// position.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	position.IDValidator = positionDescID.Validators[0].(func(uint32) error)
+	receivableMixin := schema.Receivable{}.Mixin()
+	receivableMixinFields0 := receivableMixin[0].Fields()
+	_ = receivableMixinFields0
+	receivableMixinFields1 := receivableMixin[1].Fields()
+	_ = receivableMixinFields1
+	receivableFields := schema.Receivable{}.Fields()
+	_ = receivableFields
+	// receivableDescCreatedAt is the schema descriptor for created_at field.
+	receivableDescCreatedAt := receivableMixinFields1[0].Descriptor()
+	// receivable.DefaultCreatedAt holds the default value on creation for the created_at field.
+	receivable.DefaultCreatedAt = receivableDescCreatedAt.Default.(func() time.Time)
+	// receivableDescUpdatedAt is the schema descriptor for updated_at field.
+	receivableDescUpdatedAt := receivableMixinFields1[1].Descriptor()
+	// receivable.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	receivable.DefaultUpdatedAt = receivableDescUpdatedAt.Default.(func() time.Time)
+	// receivable.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	receivable.UpdateDefaultUpdatedAt = receivableDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// receivableDescUserID is the schema descriptor for user_id field.
+	receivableDescUserID := receivableFields[0].Descriptor()
+	// receivable.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	receivable.UserIDValidator = receivableDescUserID.Validators[0].(func(uint64) error)
+	// receivableDescRemark is the schema descriptor for remark field.
+	receivableDescRemark := receivableFields[5].Descriptor()
+	// receivable.DefaultRemark holds the default value on creation for the remark field.
+	receivable.DefaultRemark = receivableDescRemark.Default.(string)
+	// receivable.RemarkValidator is a validator for the "remark" field. It is called by the builders before save.
+	receivable.RemarkValidator = receivableDescRemark.Validators[0].(func(string) error)
+	// receivableDescCreatedBy is the schema descriptor for created_by field.
+	receivableDescCreatedBy := receivableFields[6].Descriptor()
+	// receivable.CreatedByValidator is a validator for the "created_by" field. It is called by the builders before save.
+	receivable.CreatedByValidator = receivableDescCreatedBy.Validators[0].(func(uint32) error)
+	// receivableDescSettledBy is the schema descriptor for settled_by field.
+	receivableDescSettledBy := receivableFields[7].Descriptor()
+	// receivable.SettledByValidator is a validator for the "settled_by" field. It is called by the builders before save.
+	receivable.SettledByValidator = receivableDescSettledBy.Validators[0].(func(uint32) error)
+	// receivableDescSettlementNote is the schema descriptor for settlement_note field.
+	receivableDescSettlementNote := receivableFields[8].Descriptor()
+	// receivable.SettlementNoteValidator is a validator for the "settlement_note" field. It is called by the builders before save.
+	receivable.SettlementNoteValidator = receivableDescSettlementNote.Validators[0].(func(string) error)
+	// receivableDescID is the schema descriptor for id field.
+	receivableDescID := receivableMixinFields0[0].Descriptor()
+	// receivable.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	receivable.IDValidator = receivableDescID.Validators[0].(func(uint64) error)
 	resourcelimitMixin := schema.ResourceLimit{}.Mixin()
 	resourcelimitMixinFields0 := resourcelimitMixin[0].Fields()
 	_ = resourcelimitMixinFields0

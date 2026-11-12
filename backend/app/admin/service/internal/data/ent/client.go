@@ -103,6 +103,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/planquota"
 	"cdn-go/app/admin/service/internal/data/ent/policyevaluationlog"
 	"cdn-go/app/admin/service/internal/data/ent/position"
+	"cdn-go/app/admin/service/internal/data/ent/receivable"
 	"cdn-go/app/admin/service/internal/data/ent/resourcelimit"
 	"cdn-go/app/admin/service/internal/data/ent/role"
 	"cdn-go/app/admin/service/internal/data/ent/rolefieldpermission"
@@ -330,6 +331,8 @@ type Client struct {
 	PolicyEvaluationLog *PolicyEvaluationLogClient
 	// Position is the client for interacting with the Position builders.
 	Position *PositionClient
+	// Receivable is the client for interacting with the Receivable builders.
+	Receivable *ReceivableClient
 	// ResourceLimit is the client for interacting with the ResourceLimit builders.
 	ResourceLimit *ResourceLimitClient
 	// Role is the client for interacting with the Role builders.
@@ -491,6 +494,7 @@ func (c *Client) init() {
 	c.PlanQuota = NewPlanQuotaClient(c.config)
 	c.PolicyEvaluationLog = NewPolicyEvaluationLogClient(c.config)
 	c.Position = NewPositionClient(c.config)
+	c.Receivable = NewReceivableClient(c.config)
 	c.ResourceLimit = NewResourceLimitClient(c.config)
 	c.Role = NewRoleClient(c.config)
 	c.RoleFieldPermission = NewRoleFieldPermissionClient(c.config)
@@ -704,6 +708,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		PlanQuota:                NewPlanQuotaClient(cfg),
 		PolicyEvaluationLog:      NewPolicyEvaluationLogClient(cfg),
 		Position:                 NewPositionClient(cfg),
+		Receivable:               NewReceivableClient(cfg),
 		ResourceLimit:            NewResourceLimitClient(cfg),
 		Role:                     NewRoleClient(cfg),
 		RoleFieldPermission:      NewRoleFieldPermissionClient(cfg),
@@ -844,6 +849,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		PlanQuota:                NewPlanQuotaClient(cfg),
 		PolicyEvaluationLog:      NewPolicyEvaluationLogClient(cfg),
 		Position:                 NewPositionClient(cfg),
+		Receivable:               NewReceivableClient(cfg),
 		ResourceLimit:            NewResourceLimitClient(cfg),
 		Role:                     NewRoleClient(cfg),
 		RoleFieldPermission:      NewRoleFieldPermissionClient(cfg),
@@ -923,8 +929,8 @@ func (c *Client) Use(hooks ...Hook) {
 		c.PackageUsageAdjustment, c.PackageUsageDirty, c.PackageUsageQuota,
 		c.PaymentWallet, c.Permission, c.PermissionApi, c.PermissionAuditLog,
 		c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule,
-		c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.ResourceLimit, c.Role,
-		c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit, c.RolePermission,
+		c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.Receivable, c.ResourceLimit,
+		c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit, c.RolePermission,
 		c.RootDomain, c.ScopedSetting, c.SecretRotation, c.SysConfig, c.SystemTask,
 		c.TelemetryDocument, c.Tenant, c.TrafficPack, c.UpgradeBatch, c.UpgradePack,
 		c.UpgradeTarget, c.UsagePackageMinute, c.User, c.UserCredential, c.UserGroup,
@@ -960,8 +966,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.PackageUsageAdjustment, c.PackageUsageDirty, c.PackageUsageQuota,
 		c.PaymentWallet, c.Permission, c.PermissionApi, c.PermissionAuditLog,
 		c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule,
-		c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.ResourceLimit, c.Role,
-		c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit, c.RolePermission,
+		c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.Receivable, c.ResourceLimit,
+		c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit, c.RolePermission,
 		c.RootDomain, c.ScopedSetting, c.SecretRotation, c.SysConfig, c.SystemTask,
 		c.TelemetryDocument, c.Tenant, c.TrafficPack, c.UpgradeBatch, c.UpgradePack,
 		c.UpgradeTarget, c.UsagePackageMinute, c.User, c.UserCredential, c.UserGroup,
@@ -1159,6 +1165,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.PolicyEvaluationLog.mutate(ctx, m)
 	case *PositionMutation:
 		return c.Position.mutate(ctx, m)
+	case *ReceivableMutation:
+		return c.Receivable.mutate(ctx, m)
 	case *ResourceLimitMutation:
 		return c.ResourceLimit.mutate(ctx, m)
 	case *RoleMutation:
@@ -14007,6 +14015,139 @@ func (c *PositionClient) mutate(ctx context.Context, m *PositionMutation) (Value
 	}
 }
 
+// ReceivableClient is a client for the Receivable schema.
+type ReceivableClient struct {
+	config
+}
+
+// NewReceivableClient returns a client for the Receivable from the given config.
+func NewReceivableClient(c config) *ReceivableClient {
+	return &ReceivableClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `receivable.Hooks(f(g(h())))`.
+func (c *ReceivableClient) Use(hooks ...Hook) {
+	c.hooks.Receivable = append(c.hooks.Receivable, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `receivable.Intercept(f(g(h())))`.
+func (c *ReceivableClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Receivable = append(c.inters.Receivable, interceptors...)
+}
+
+// Create returns a builder for creating a Receivable entity.
+func (c *ReceivableClient) Create() *ReceivableCreate {
+	mutation := newReceivableMutation(c.config, OpCreate)
+	return &ReceivableCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Receivable entities.
+func (c *ReceivableClient) CreateBulk(builders ...*ReceivableCreate) *ReceivableCreateBulk {
+	return &ReceivableCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ReceivableClient) MapCreateBulk(slice any, setFunc func(*ReceivableCreate, int)) *ReceivableCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ReceivableCreateBulk{err: fmt.Errorf("calling to ReceivableClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ReceivableCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ReceivableCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Receivable.
+func (c *ReceivableClient) Update() *ReceivableUpdate {
+	mutation := newReceivableMutation(c.config, OpUpdate)
+	return &ReceivableUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ReceivableClient) UpdateOne(_m *Receivable) *ReceivableUpdateOne {
+	mutation := newReceivableMutation(c.config, OpUpdateOne, withReceivable(_m))
+	return &ReceivableUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ReceivableClient) UpdateOneID(id uint64) *ReceivableUpdateOne {
+	mutation := newReceivableMutation(c.config, OpUpdateOne, withReceivableID(id))
+	return &ReceivableUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Receivable.
+func (c *ReceivableClient) Delete() *ReceivableDelete {
+	mutation := newReceivableMutation(c.config, OpDelete)
+	return &ReceivableDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ReceivableClient) DeleteOne(_m *Receivable) *ReceivableDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ReceivableClient) DeleteOneID(id uint64) *ReceivableDeleteOne {
+	builder := c.Delete().Where(receivable.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ReceivableDeleteOne{builder}
+}
+
+// Query returns a query builder for Receivable.
+func (c *ReceivableClient) Query() *ReceivableQuery {
+	return &ReceivableQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeReceivable},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Receivable entity by its id.
+func (c *ReceivableClient) Get(ctx context.Context, id uint64) (*Receivable, error) {
+	return c.Query().Where(receivable.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ReceivableClient) GetX(ctx context.Context, id uint64) *Receivable {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *ReceivableClient) Hooks() []Hook {
+	return c.hooks.Receivable
+}
+
+// Interceptors returns the client interceptors.
+func (c *ReceivableClient) Interceptors() []Interceptor {
+	return c.inters.Receivable
+}
+
+func (c *ReceivableClient) mutate(ctx context.Context, m *ReceivableMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ReceivableCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ReceivableUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ReceivableUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ReceivableDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Receivable mutation op: %q", m.Op())
+	}
+}
+
 // ResourceLimitClient is a client for the ResourceLimit schema.
 type ResourceLimitClient struct {
 	config
@@ -18120,13 +18261,13 @@ type (
 		PackagePlan, PackagePlanAssignment, PackageUsageAdjustment, PackageUsageDirty,
 		PackageUsageQuota, PaymentWallet, Permission, PermissionApi,
 		PermissionAuditLog, PermissionGroup, PermissionMenu, PermissionPolicy, Plan,
-		PlanModule, PlanQuota, PolicyEvaluationLog, Position, ResourceLimit, Role,
-		RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission, RootDomain,
-		ScopedSetting, SecretRotation, SysConfig, SystemTask, TelemetryDocument,
-		Tenant, TrafficPack, UpgradeBatch, UpgradePack, UpgradeTarget,
-		UsagePackageMinute, User, UserCredential, UserGroup, UserMfaFactor,
-		UserOrgUnit, UserPackage, UserPackageTerm, UserPosition, UserRole,
-		UserTrafficPack, UserUpgradePack []ent.Hook
+		PlanModule, PlanQuota, PolicyEvaluationLog, Position, Receivable,
+		ResourceLimit, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
+		RolePermission, RootDomain, ScopedSetting, SecretRotation, SysConfig,
+		SystemTask, TelemetryDocument, Tenant, TrafficPack, UpgradeBatch, UpgradePack,
+		UpgradeTarget, UsagePackageMinute, User, UserCredential, UserGroup,
+		UserMfaFactor, UserOrgUnit, UserPackage, UserPackageTerm, UserPosition,
+		UserRole, UserTrafficPack, UserUpgradePack []ent.Hook
 	}
 	inters struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, BalanceTxn,
@@ -18147,13 +18288,13 @@ type (
 		PackagePlan, PackagePlanAssignment, PackageUsageAdjustment, PackageUsageDirty,
 		PackageUsageQuota, PaymentWallet, Permission, PermissionApi,
 		PermissionAuditLog, PermissionGroup, PermissionMenu, PermissionPolicy, Plan,
-		PlanModule, PlanQuota, PolicyEvaluationLog, Position, ResourceLimit, Role,
-		RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission, RootDomain,
-		ScopedSetting, SecretRotation, SysConfig, SystemTask, TelemetryDocument,
-		Tenant, TrafficPack, UpgradeBatch, UpgradePack, UpgradeTarget,
-		UsagePackageMinute, User, UserCredential, UserGroup, UserMfaFactor,
-		UserOrgUnit, UserPackage, UserPackageTerm, UserPosition, UserRole,
-		UserTrafficPack, UserUpgradePack []ent.Interceptor
+		PlanModule, PlanQuota, PolicyEvaluationLog, Position, Receivable,
+		ResourceLimit, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
+		RolePermission, RootDomain, ScopedSetting, SecretRotation, SysConfig,
+		SystemTask, TelemetryDocument, Tenant, TrafficPack, UpgradeBatch, UpgradePack,
+		UpgradeTarget, UsagePackageMinute, User, UserCredential, UserGroup,
+		UserMfaFactor, UserOrgUnit, UserPackage, UserPackageTerm, UserPosition,
+		UserRole, UserTrafficPack, UserUpgradePack []ent.Interceptor
 	}
 )
 

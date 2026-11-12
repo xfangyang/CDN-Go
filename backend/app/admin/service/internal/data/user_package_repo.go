@@ -162,11 +162,17 @@ func (r *UserPackageRepo) openTermTx(ctx context.Context, tx *ent.Tx, input User
 		return nil, biz.PackageCatalogError("INVALID_ROOT")
 	}
 	start, end = start.UTC(), end.UTC()
+	arrears, err := userHasActiveArrears(ctx, c, uint64(input.UserID), start)
+	if err != nil {
+		return nil, err
+	}
+	reasons := biz.PackageReasons(nil, packageArrearsReason, arrears)
 	p, err := tx.UserPackage.Create().SetUserID(uint64(input.UserID)).SetPlanID(plan.ID).SetName(name).
 		SetPlanSnapshotJSON(raw).SetLineGroupID(line.ID).SetNillableBackupLineGroupID(plan.BackupLineGroupID).
 		SetRootDomainID(root.ID).SetRootDomain(root.Domain).SetDNSAccountID(root.DNSAccountID).
 		SetCnameLabel(label).SetCnameFqdn(cname).SetLineFqdn(lineFQDN).
 		SetStartedAt(start).SetExpiresAt(end).SetCnameDeleteAfter(end.Add(biz.PackageCNAMEGrace)).
+		SetDisableReasons(reasons).SetStatus(packageStatus(reasons)).
 		SetCurrentMonthStart(biz.PackageMonthStart(start, r.zone)).SetUsageReviewAt(biz.PackageNextMonthStart(start, r.zone)).Save(ctx)
 	if err != nil {
 		return nil, err

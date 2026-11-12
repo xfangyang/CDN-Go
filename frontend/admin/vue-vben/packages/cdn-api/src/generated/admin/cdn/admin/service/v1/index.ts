@@ -6069,6 +6069,144 @@ export type cdnservicev1_AdminExtendPackageRequest = {
   revision: string | undefined;
 };
 
+export interface ReceivableService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListReceivablesResponse>;
+  Create(
+    request: cdnservicev1_CreateReceivableRequest,
+  ): Promise<cdnservicev1_Receivable>;
+  Settle(
+    request: cdnservicev1_SettleReceivableRequest,
+  ): Promise<cdnservicev1_Receivable>;
+}
+
+export function createReceivableServiceClient(
+  transport: ClientTransport,
+): ReceivableService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/receivables`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'ReceivableService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListReceivablesResponse>;
+    },
+    Create(request) {
+      const path = `/api/admin/v1/receivables`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'ReceivableService',
+        method: 'Create',
+      }) as Promise<cdnservicev1_Receivable>;
+    },
+    Settle(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/receivables/${request.id}/settle`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'ReceivableService',
+        method: 'Settle',
+      }) as Promise<cdnservicev1_Receivable>;
+    },
+  };
+}
+export type cdnservicev1_ListReceivablesResponse = {
+  items: cdnservicev1_Receivable[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_Receivable = {
+  amount: string | undefined;
+  createdAt: undefined | wellKnownTimestamp;
+  createdBy: number | undefined;
+  dueAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  remark: string | undefined;
+  settledAt: undefined | wellKnownTimestamp;
+  settledBy: number | undefined;
+  settlementNote: string | undefined;
+  source: string | undefined;
+  userId: string | undefined;
+};
+
+export type cdnservicev1_CreateReceivableRequest = {
+  amount: string | undefined;
+  dueAt: undefined | wellKnownTimestamp;
+  remark: string | undefined;
+  userId: string | undefined;
+};
+
+export type cdnservicev1_SettleReceivableRequest = {
+  id: string | undefined;
+  settlementNote: string | undefined;
+};
+
 export interface RootDomainService {
   List(
     request: pagination_PagingRequest,
@@ -7570,6 +7708,7 @@ export class ApiClient {
   private _packageGroupService?: PackageGroupService;
   private _packagePlanService?: PackagePlanService;
   private _packagePurchaseService?: PackagePurchaseService;
+  private _receivableService?: ReceivableService;
   private _rootDomainService?: RootDomainService;
   private _scopedSettingService?: ScopedSettingService;
   private _settingService?: SettingService;
@@ -7713,6 +7852,10 @@ export class ApiClient {
 
   get packagePurchaseService(): PackagePurchaseService {
     return this._packagePurchaseService ??= createPackagePurchaseServiceClient(this._transport);
+  }
+
+  get receivableService(): ReceivableService {
+    return this._receivableService ??= createReceivableServiceClient(this._transport);
   }
 
   get rootDomainService(): RootDomainService {

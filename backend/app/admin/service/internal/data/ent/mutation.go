@@ -100,6 +100,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/policyevaluationlog"
 	"cdn-go/app/admin/service/internal/data/ent/position"
 	"cdn-go/app/admin/service/internal/data/ent/predicate"
+	"cdn-go/app/admin/service/internal/data/ent/receivable"
 	"cdn-go/app/admin/service/internal/data/ent/resourcelimit"
 	"cdn-go/app/admin/service/internal/data/ent/role"
 	"cdn-go/app/admin/service/internal/data/ent/rolefieldpermission"
@@ -243,6 +244,7 @@ const (
 	TypePlanQuota                = "PlanQuota"
 	TypePolicyEvaluationLog      = "PolicyEvaluationLog"
 	TypePosition                 = "Position"
+	TypeReceivable               = "Receivable"
 	TypeResourceLimit            = "ResourceLimit"
 	TypeRole                     = "Role"
 	TypeRoleFieldPermission      = "RoleFieldPermission"
@@ -114212,6 +114214,1041 @@ func (m *PositionMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *PositionMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Position edge %s", name)
+}
+
+// ReceivableMutation represents an operation that mutates the Receivable nodes in the graph.
+type ReceivableMutation struct {
+	config
+	op              Op
+	typ             string
+	id              *uint64
+	created_at      *time.Time
+	updated_at      *time.Time
+	user_id         *uint64
+	adduser_id      *int64
+	amount          *money.Amount
+	due_at          *time.Time
+	settled_at      *time.Time
+	source          *receivable.Source
+	remark          *string
+	created_by      *uint32
+	addcreated_by   *int32
+	settled_by      *uint32
+	addsettled_by   *int32
+	settlement_note *string
+	clearedFields   map[string]struct{}
+	done            bool
+	oldValue        func(context.Context) (*Receivable, error)
+	predicates      []predicate.Receivable
+}
+
+var _ ent.Mutation = (*ReceivableMutation)(nil)
+
+// receivableOption allows management of the mutation configuration using functional options.
+type receivableOption func(*ReceivableMutation)
+
+// newReceivableMutation creates new mutation for the Receivable entity.
+func newReceivableMutation(c config, op Op, opts ...receivableOption) *ReceivableMutation {
+	m := &ReceivableMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeReceivable,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withReceivableID sets the ID field of the mutation.
+func withReceivableID(id uint64) receivableOption {
+	return func(m *ReceivableMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *Receivable
+		)
+		m.oldValue = func(ctx context.Context) (*Receivable, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().Receivable.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withReceivable sets the old Receivable of the mutation.
+func withReceivable(node *Receivable) receivableOption {
+	return func(m *ReceivableMutation) {
+		m.oldValue = func(context.Context) (*Receivable, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ReceivableMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ReceivableMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of Receivable entities.
+func (m *ReceivableMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ReceivableMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ReceivableMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().Receivable.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *ReceivableMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *ReceivableMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the Receivable entity.
+// If the Receivable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReceivableMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *ReceivableMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *ReceivableMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *ReceivableMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the Receivable entity.
+// If the Receivable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReceivableMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *ReceivableMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *ReceivableMutation) SetUserID(u uint64) {
+	m.user_id = &u
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *ReceivableMutation) UserID() (r uint64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the Receivable entity.
+// If the Receivable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReceivableMutation) OldUserID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds u to the "user_id" field.
+func (m *ReceivableMutation) AddUserID(u int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += u
+	} else {
+		m.adduser_id = &u
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *ReceivableMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *ReceivableMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+}
+
+// SetAmount sets the "amount" field.
+func (m *ReceivableMutation) SetAmount(value money.Amount) {
+	m.amount = &value
+}
+
+// Amount returns the value of the "amount" field in the mutation.
+func (m *ReceivableMutation) Amount() (r money.Amount, exists bool) {
+	v := m.amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAmount returns the old "amount" field's value of the Receivable entity.
+// If the Receivable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReceivableMutation) OldAmount(ctx context.Context) (v money.Amount, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAmount: %w", err)
+	}
+	return oldValue.Amount, nil
+}
+
+// ResetAmount resets all changes to the "amount" field.
+func (m *ReceivableMutation) ResetAmount() {
+	m.amount = nil
+}
+
+// SetDueAt sets the "due_at" field.
+func (m *ReceivableMutation) SetDueAt(t time.Time) {
+	m.due_at = &t
+}
+
+// DueAt returns the value of the "due_at" field in the mutation.
+func (m *ReceivableMutation) DueAt() (r time.Time, exists bool) {
+	v := m.due_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDueAt returns the old "due_at" field's value of the Receivable entity.
+// If the Receivable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReceivableMutation) OldDueAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDueAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDueAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDueAt: %w", err)
+	}
+	return oldValue.DueAt, nil
+}
+
+// ResetDueAt resets all changes to the "due_at" field.
+func (m *ReceivableMutation) ResetDueAt() {
+	m.due_at = nil
+}
+
+// SetSettledAt sets the "settled_at" field.
+func (m *ReceivableMutation) SetSettledAt(t time.Time) {
+	m.settled_at = &t
+}
+
+// SettledAt returns the value of the "settled_at" field in the mutation.
+func (m *ReceivableMutation) SettledAt() (r time.Time, exists bool) {
+	v := m.settled_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSettledAt returns the old "settled_at" field's value of the Receivable entity.
+// If the Receivable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReceivableMutation) OldSettledAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSettledAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSettledAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSettledAt: %w", err)
+	}
+	return oldValue.SettledAt, nil
+}
+
+// ClearSettledAt clears the value of the "settled_at" field.
+func (m *ReceivableMutation) ClearSettledAt() {
+	m.settled_at = nil
+	m.clearedFields[receivable.FieldSettledAt] = struct{}{}
+}
+
+// SettledAtCleared returns if the "settled_at" field was cleared in this mutation.
+func (m *ReceivableMutation) SettledAtCleared() bool {
+	_, ok := m.clearedFields[receivable.FieldSettledAt]
+	return ok
+}
+
+// ResetSettledAt resets all changes to the "settled_at" field.
+func (m *ReceivableMutation) ResetSettledAt() {
+	m.settled_at = nil
+	delete(m.clearedFields, receivable.FieldSettledAt)
+}
+
+// SetSource sets the "source" field.
+func (m *ReceivableMutation) SetSource(r receivable.Source) {
+	m.source = &r
+}
+
+// Source returns the value of the "source" field in the mutation.
+func (m *ReceivableMutation) Source() (r receivable.Source, exists bool) {
+	v := m.source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSource returns the old "source" field's value of the Receivable entity.
+// If the Receivable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReceivableMutation) OldSource(ctx context.Context) (v receivable.Source, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSource: %w", err)
+	}
+	return oldValue.Source, nil
+}
+
+// ResetSource resets all changes to the "source" field.
+func (m *ReceivableMutation) ResetSource() {
+	m.source = nil
+}
+
+// SetRemark sets the "remark" field.
+func (m *ReceivableMutation) SetRemark(s string) {
+	m.remark = &s
+}
+
+// Remark returns the value of the "remark" field in the mutation.
+func (m *ReceivableMutation) Remark() (r string, exists bool) {
+	v := m.remark
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRemark returns the old "remark" field's value of the Receivable entity.
+// If the Receivable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReceivableMutation) OldRemark(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRemark is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRemark requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemark: %w", err)
+	}
+	return oldValue.Remark, nil
+}
+
+// ResetRemark resets all changes to the "remark" field.
+func (m *ReceivableMutation) ResetRemark() {
+	m.remark = nil
+}
+
+// SetCreatedBy sets the "created_by" field.
+func (m *ReceivableMutation) SetCreatedBy(u uint32) {
+	m.created_by = &u
+	m.addcreated_by = nil
+}
+
+// CreatedBy returns the value of the "created_by" field in the mutation.
+func (m *ReceivableMutation) CreatedBy() (r uint32, exists bool) {
+	v := m.created_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedBy returns the old "created_by" field's value of the Receivable entity.
+// If the Receivable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReceivableMutation) OldCreatedBy(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedBy: %w", err)
+	}
+	return oldValue.CreatedBy, nil
+}
+
+// AddCreatedBy adds u to the "created_by" field.
+func (m *ReceivableMutation) AddCreatedBy(u int32) {
+	if m.addcreated_by != nil {
+		*m.addcreated_by += u
+	} else {
+		m.addcreated_by = &u
+	}
+}
+
+// AddedCreatedBy returns the value that was added to the "created_by" field in this mutation.
+func (m *ReceivableMutation) AddedCreatedBy() (r int32, exists bool) {
+	v := m.addcreated_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCreatedBy resets all changes to the "created_by" field.
+func (m *ReceivableMutation) ResetCreatedBy() {
+	m.created_by = nil
+	m.addcreated_by = nil
+}
+
+// SetSettledBy sets the "settled_by" field.
+func (m *ReceivableMutation) SetSettledBy(u uint32) {
+	m.settled_by = &u
+	m.addsettled_by = nil
+}
+
+// SettledBy returns the value of the "settled_by" field in the mutation.
+func (m *ReceivableMutation) SettledBy() (r uint32, exists bool) {
+	v := m.settled_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSettledBy returns the old "settled_by" field's value of the Receivable entity.
+// If the Receivable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReceivableMutation) OldSettledBy(ctx context.Context) (v *uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSettledBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSettledBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSettledBy: %w", err)
+	}
+	return oldValue.SettledBy, nil
+}
+
+// AddSettledBy adds u to the "settled_by" field.
+func (m *ReceivableMutation) AddSettledBy(u int32) {
+	if m.addsettled_by != nil {
+		*m.addsettled_by += u
+	} else {
+		m.addsettled_by = &u
+	}
+}
+
+// AddedSettledBy returns the value that was added to the "settled_by" field in this mutation.
+func (m *ReceivableMutation) AddedSettledBy() (r int32, exists bool) {
+	v := m.addsettled_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSettledBy clears the value of the "settled_by" field.
+func (m *ReceivableMutation) ClearSettledBy() {
+	m.settled_by = nil
+	m.addsettled_by = nil
+	m.clearedFields[receivable.FieldSettledBy] = struct{}{}
+}
+
+// SettledByCleared returns if the "settled_by" field was cleared in this mutation.
+func (m *ReceivableMutation) SettledByCleared() bool {
+	_, ok := m.clearedFields[receivable.FieldSettledBy]
+	return ok
+}
+
+// ResetSettledBy resets all changes to the "settled_by" field.
+func (m *ReceivableMutation) ResetSettledBy() {
+	m.settled_by = nil
+	m.addsettled_by = nil
+	delete(m.clearedFields, receivable.FieldSettledBy)
+}
+
+// SetSettlementNote sets the "settlement_note" field.
+func (m *ReceivableMutation) SetSettlementNote(s string) {
+	m.settlement_note = &s
+}
+
+// SettlementNote returns the value of the "settlement_note" field in the mutation.
+func (m *ReceivableMutation) SettlementNote() (r string, exists bool) {
+	v := m.settlement_note
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSettlementNote returns the old "settlement_note" field's value of the Receivable entity.
+// If the Receivable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReceivableMutation) OldSettlementNote(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSettlementNote is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSettlementNote requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSettlementNote: %w", err)
+	}
+	return oldValue.SettlementNote, nil
+}
+
+// ClearSettlementNote clears the value of the "settlement_note" field.
+func (m *ReceivableMutation) ClearSettlementNote() {
+	m.settlement_note = nil
+	m.clearedFields[receivable.FieldSettlementNote] = struct{}{}
+}
+
+// SettlementNoteCleared returns if the "settlement_note" field was cleared in this mutation.
+func (m *ReceivableMutation) SettlementNoteCleared() bool {
+	_, ok := m.clearedFields[receivable.FieldSettlementNote]
+	return ok
+}
+
+// ResetSettlementNote resets all changes to the "settlement_note" field.
+func (m *ReceivableMutation) ResetSettlementNote() {
+	m.settlement_note = nil
+	delete(m.clearedFields, receivable.FieldSettlementNote)
+}
+
+// Where appends a list predicates to the ReceivableMutation builder.
+func (m *ReceivableMutation) Where(ps ...predicate.Receivable) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ReceivableMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ReceivableMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.Receivable, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ReceivableMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ReceivableMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (Receivable).
+func (m *ReceivableMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ReceivableMutation) Fields() []string {
+	fields := make([]string, 0, 11)
+	if m.created_at != nil {
+		fields = append(fields, receivable.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, receivable.FieldUpdatedAt)
+	}
+	if m.user_id != nil {
+		fields = append(fields, receivable.FieldUserID)
+	}
+	if m.amount != nil {
+		fields = append(fields, receivable.FieldAmount)
+	}
+	if m.due_at != nil {
+		fields = append(fields, receivable.FieldDueAt)
+	}
+	if m.settled_at != nil {
+		fields = append(fields, receivable.FieldSettledAt)
+	}
+	if m.source != nil {
+		fields = append(fields, receivable.FieldSource)
+	}
+	if m.remark != nil {
+		fields = append(fields, receivable.FieldRemark)
+	}
+	if m.created_by != nil {
+		fields = append(fields, receivable.FieldCreatedBy)
+	}
+	if m.settled_by != nil {
+		fields = append(fields, receivable.FieldSettledBy)
+	}
+	if m.settlement_note != nil {
+		fields = append(fields, receivable.FieldSettlementNote)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ReceivableMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case receivable.FieldCreatedAt:
+		return m.CreatedAt()
+	case receivable.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case receivable.FieldUserID:
+		return m.UserID()
+	case receivable.FieldAmount:
+		return m.Amount()
+	case receivable.FieldDueAt:
+		return m.DueAt()
+	case receivable.FieldSettledAt:
+		return m.SettledAt()
+	case receivable.FieldSource:
+		return m.Source()
+	case receivable.FieldRemark:
+		return m.Remark()
+	case receivable.FieldCreatedBy:
+		return m.CreatedBy()
+	case receivable.FieldSettledBy:
+		return m.SettledBy()
+	case receivable.FieldSettlementNote:
+		return m.SettlementNote()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ReceivableMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case receivable.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case receivable.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case receivable.FieldUserID:
+		return m.OldUserID(ctx)
+	case receivable.FieldAmount:
+		return m.OldAmount(ctx)
+	case receivable.FieldDueAt:
+		return m.OldDueAt(ctx)
+	case receivable.FieldSettledAt:
+		return m.OldSettledAt(ctx)
+	case receivable.FieldSource:
+		return m.OldSource(ctx)
+	case receivable.FieldRemark:
+		return m.OldRemark(ctx)
+	case receivable.FieldCreatedBy:
+		return m.OldCreatedBy(ctx)
+	case receivable.FieldSettledBy:
+		return m.OldSettledBy(ctx)
+	case receivable.FieldSettlementNote:
+		return m.OldSettlementNote(ctx)
+	}
+	return nil, fmt.Errorf("unknown Receivable field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ReceivableMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case receivable.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case receivable.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case receivable.FieldUserID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case receivable.FieldAmount:
+		v, ok := value.(money.Amount)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAmount(v)
+		return nil
+	case receivable.FieldDueAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDueAt(v)
+		return nil
+	case receivable.FieldSettledAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSettledAt(v)
+		return nil
+	case receivable.FieldSource:
+		v, ok := value.(receivable.Source)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSource(v)
+		return nil
+	case receivable.FieldRemark:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemark(v)
+		return nil
+	case receivable.FieldCreatedBy:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedBy(v)
+		return nil
+	case receivable.FieldSettledBy:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSettledBy(v)
+		return nil
+	case receivable.FieldSettlementNote:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSettlementNote(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Receivable field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ReceivableMutation) AddedFields() []string {
+	var fields []string
+	if m.adduser_id != nil {
+		fields = append(fields, receivable.FieldUserID)
+	}
+	if m.addcreated_by != nil {
+		fields = append(fields, receivable.FieldCreatedBy)
+	}
+	if m.addsettled_by != nil {
+		fields = append(fields, receivable.FieldSettledBy)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ReceivableMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case receivable.FieldUserID:
+		return m.AddedUserID()
+	case receivable.FieldCreatedBy:
+		return m.AddedCreatedBy()
+	case receivable.FieldSettledBy:
+		return m.AddedSettledBy()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ReceivableMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case receivable.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	case receivable.FieldCreatedBy:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCreatedBy(v)
+		return nil
+	case receivable.FieldSettledBy:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSettledBy(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Receivable numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ReceivableMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(receivable.FieldSettledAt) {
+		fields = append(fields, receivable.FieldSettledAt)
+	}
+	if m.FieldCleared(receivable.FieldSettledBy) {
+		fields = append(fields, receivable.FieldSettledBy)
+	}
+	if m.FieldCleared(receivable.FieldSettlementNote) {
+		fields = append(fields, receivable.FieldSettlementNote)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ReceivableMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ReceivableMutation) ClearField(name string) error {
+	switch name {
+	case receivable.FieldSettledAt:
+		m.ClearSettledAt()
+		return nil
+	case receivable.FieldSettledBy:
+		m.ClearSettledBy()
+		return nil
+	case receivable.FieldSettlementNote:
+		m.ClearSettlementNote()
+		return nil
+	}
+	return fmt.Errorf("unknown Receivable nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ReceivableMutation) ResetField(name string) error {
+	switch name {
+	case receivable.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case receivable.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case receivable.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case receivable.FieldAmount:
+		m.ResetAmount()
+		return nil
+	case receivable.FieldDueAt:
+		m.ResetDueAt()
+		return nil
+	case receivable.FieldSettledAt:
+		m.ResetSettledAt()
+		return nil
+	case receivable.FieldSource:
+		m.ResetSource()
+		return nil
+	case receivable.FieldRemark:
+		m.ResetRemark()
+		return nil
+	case receivable.FieldCreatedBy:
+		m.ResetCreatedBy()
+		return nil
+	case receivable.FieldSettledBy:
+		m.ResetSettledBy()
+		return nil
+	case receivable.FieldSettlementNote:
+		m.ResetSettlementNote()
+		return nil
+	}
+	return fmt.Errorf("unknown Receivable field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ReceivableMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ReceivableMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ReceivableMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ReceivableMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ReceivableMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ReceivableMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ReceivableMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown Receivable unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ReceivableMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown Receivable edge %s", name)
 }
 
 // ResourceLimitMutation represents an operation that mutates the ResourceLimit nodes in the graph.

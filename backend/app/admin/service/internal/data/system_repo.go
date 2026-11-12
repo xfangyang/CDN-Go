@@ -18,6 +18,7 @@ import (
 // SystemRepo shares the established transaction, keyring and SMTP source. / 不创建平行凭据来源。
 type SystemRepo struct {
 	*CustomerRepo
+	Arrears                 *ArrearsProjection
 	portalAdmin, portalUser string
 }
 
@@ -168,6 +169,17 @@ func (r *SystemRepo) UpdateSection(ctx context.Context, req *pb.UpdateSystemSett
 		}
 	}
 	err = r.transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
+		updateArrears := req.Section == "misc" && fields["arrearsStopEnabled"] && r.Arrears != nil
+		if updateArrears {
+			if r.License != nil {
+				if e := r.License.CheckWriteClient(ctx, tx.Client()); e != nil {
+					return e
+				}
+			}
+			if e := r.Arrears.nodes.lockInventoryTx(ctx, tx); e != nil {
+				return e
+			}
+		}
 		q := tx.CDNSetting.Query().Where(cdnsetting.SectionEQ(req.Section), cdnsetting.KeyEQ("default"))
 		if r.driver == "postgres" {
 			q.ForUpdate()
@@ -179,6 +191,7 @@ func (r *SystemRepo) UpdateSection(ctx context.Context, req *pb.UpdateSystemSett
 		if row.Revision != req.Revision {
 			return biz.CustomerError("CONFLICT_REVISION")
 		}
+		previousArrears, _ := row.ValueJSON["arrearsStopEnabled"].(bool)
 		next := row.ValueJSON
 		for key := range fields {
 			if key == "secret" {
@@ -211,7 +224,14 @@ func (r *SystemRepo) UpdateSection(ctx context.Context, req *pb.UpdateSystemSett
 				update.SetSecretCiphertext(sealed)
 			}
 		}
-		return update.Exec(ctx)
+		if e = update.Exec(ctx); e != nil {
+			return e
+		}
+		enabled, _ := next["arrearsStopEnabled"].(bool)
+		if updateArrears && enabled != previousArrears {
+			return r.Arrears.ApplySettingTx(ctx, tx, enabled)
+		}
+		return nil
 	})
 	if err != nil {
 		return nil, err

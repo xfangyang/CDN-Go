@@ -9254,6 +9254,124 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/admin/v1/receivables:
+        get:
+            tags:
+                - ReceivableService
+            operationId: ReceivableService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListReceivablesResponse'
+        post:
+            tags:
+                - ReceivableService
+            operationId: ReceivableService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateReceivableRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Receivable'
+    /api/admin/v1/receivables/{id}/settle:
+        post:
+            tags:
+                - ReceivableService
+            operationId: ReceivableService_Settle
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SettleReceivableRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Receivable'
     /api/admin/v1/recharge-statistics:
         get:
             tags:
@@ -14016,6 +14134,18 @@ components:
                 data:
                     $ref: '#/components/schemas/Position'
             description: 创建职位 - 请求
+        CreateReceivableRequest:
+            type: object
+            properties:
+                userId:
+                    type: string
+                amount:
+                    type: string
+                dueAt:
+                    type: string
+                    format: date-time
+                remark:
+                    type: string
         CreateRechargeRequest:
             type: object
             properties:
@@ -16315,6 +16445,15 @@ components:
                 total:
                     type: string
             description: 获取职位列表 - 答复
+        ListReceivablesResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Receivable'
+                total:
+                    type: string
         ListRoleResponse:
             type: object
             properties:
@@ -19235,6 +19374,36 @@ components:
                     type: string
                     description: 配额上限值
             description: 配额用量项
+        Receivable:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                amount:
+                    type: string
+                dueAt:
+                    type: string
+                    format: date-time
+                source:
+                    type: string
+                remark:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                createdBy:
+                    type: integer
+                    format: uint32
+                settledAt:
+                    type: string
+                    format: date-time
+                settledBy:
+                    type: integer
+                    format: uint32
+                settlementNote:
+                    type: string
         RechargeStatisticsBucket:
             type: object
             properties:
@@ -19665,6 +19834,13 @@ components:
                 id:
                     type: string
                 revision:
+                    type: string
+        SettleReceivableRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                settlementNote:
                     type: string
         SlowLogEntry:
             type: object
@@ -21451,6 +21627,7 @@ tags:
       description: 策略评估日志服务
     - name: PositionService
       description: 职位管理服务
+    - name: ReceivableService
     - name: RedisCacheMonitorService
       description: Redis缓存监控管理服务（只读）
     - name: RegistrationService

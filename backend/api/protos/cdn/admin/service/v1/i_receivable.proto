@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package cdn.admin.service.v1;
+
+import "cdn/service/v1/receivable.proto";
+import "google/api/annotations.proto";
+import "pagination/v1/pagination.proto";
+
+service ReceivableService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListReceivablesResponse) {
+    option (google.api.http) = { get: "/api/admin/v1/receivables" };
+  }
+  rpc Create(cdn.service.v1.CreateReceivableRequest) returns (cdn.service.v1.Receivable) {
+    option (google.api.http) = { post: "/api/admin/v1/receivables" body: "*" };
+  }
+  rpc Settle(cdn.service.v1.SettleReceivableRequest) returns (cdn.service.v1.Receivable) {
+    option (google.api.http) = { post: "/api/admin/v1/receivables/{id}/settle" body: "*" };
+  }
+}

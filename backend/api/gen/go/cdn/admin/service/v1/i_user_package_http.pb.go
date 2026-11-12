@@ -39,7 +39,7 @@ type UserPackageServiceHTTPServer interface {
 
 func RegisterUserPackageServiceHTTPServer(s *http.Server, srv UserPackageServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/user-packages", _UserPackageService_List29_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/user-packages", _UserPackageService_List30_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/user-packages/{id}", _UserPackageService_Get32_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/user-packages/{id}/enable", _UserPackageService_Enable5_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/user-packages/{id}/disable", _UserPackageService_Disable5_HTTP_Handler(srv))
@@ -47,7 +47,7 @@ func RegisterUserPackageServiceHTTPServer(s *http.Server, srv UserPackageService
 	r.POST("/api/admin/v1/user-packages/{id}/adjust-usage", _UserPackageService_AdjustUsage0_HTTP_Handler(srv))
 }
 
-func _UserPackageService_List29_HTTP_Handler(srv UserPackageServiceHTTPServer) func(ctx http.Context) error {
+func _UserPackageService_List30_HTTP_Handler(srv UserPackageServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {

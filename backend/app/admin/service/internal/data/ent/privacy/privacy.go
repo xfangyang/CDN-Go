@@ -2319,6 +2319,30 @@ func (f PositionMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutati
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.PositionMutation", m)
 }
 
+// The ReceivableQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type ReceivableQueryRuleFunc func(context.Context, *ent.ReceivableQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f ReceivableQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.ReceivableQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.ReceivableQuery", q)
+}
+
+// The ReceivableMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type ReceivableMutationRuleFunc func(context.Context, *ent.ReceivableMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f ReceivableMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.ReceivableMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.ReceivableMutation", m)
+}
+
 // The ResourceLimitQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type ResourceLimitQueryRuleFunc func(context.Context, *ent.ResourceLimitQuery) error
@@ -3234,6 +3258,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.PositionQuery:
 		return q.Filter(), nil
+	case *ent.ReceivableQuery:
+		return q.Filter(), nil
 	case *ent.ResourceLimitQuery:
 		return q.Filter(), nil
 	case *ent.RoleQuery:
@@ -3482,6 +3508,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.PolicyEvaluationLogMutation:
 		return m.Filter(), nil
 	case *ent.PositionMutation:
+		return m.Filter(), nil
+	case *ent.ReceivableMutation:
 		return m.Filter(), nil
 	case *ent.ResourceLimitMutation:
 		return m.Filter(), nil
