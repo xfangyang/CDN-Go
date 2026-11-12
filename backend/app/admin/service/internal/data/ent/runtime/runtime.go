@@ -81,6 +81,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/packagegroup"
 	"cdn-go/app/admin/service/internal/data/ent/packageplan"
 	"cdn-go/app/admin/service/internal/data/ent/packageplanassignment"
+	"cdn-go/app/admin/service/internal/data/ent/packageusageadjustment"
+	"cdn-go/app/admin/service/internal/data/ent/packageusagedirty"
+	"cdn-go/app/admin/service/internal/data/ent/packageusagequota"
 	"cdn-go/app/admin/service/internal/data/ent/paymentwallet"
 	"cdn-go/app/admin/service/internal/data/ent/permission"
 	"cdn-go/app/admin/service/internal/data/ent/permissionapi"
@@ -111,6 +114,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/upgradebatch"
 	"cdn-go/app/admin/service/internal/data/ent/upgradepack"
 	"cdn-go/app/admin/service/internal/data/ent/upgradetarget"
+	"cdn-go/app/admin/service/internal/data/ent/usagepackageminute"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 	"cdn-go/app/admin/service/internal/data/ent/usercredential"
 	"cdn-go/app/admin/service/internal/data/ent/usergroup"
@@ -3662,6 +3666,72 @@ func init() {
 	packageplanassignmentDescID := packageplanassignmentMixinFields0[0].Descriptor()
 	// packageplanassignment.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	packageplanassignment.IDValidator = packageplanassignmentDescID.Validators[0].(func(uint64) error)
+	packageusageadjustmentMixin := schema.PackageUsageAdjustment{}.Mixin()
+	packageusageadjustmentMixinFields0 := packageusageadjustmentMixin[0].Fields()
+	_ = packageusageadjustmentMixinFields0
+	packageusageadjustmentFields := schema.PackageUsageAdjustment{}.Fields()
+	_ = packageusageadjustmentFields
+	// packageusageadjustmentDescUserPackageID is the schema descriptor for user_package_id field.
+	packageusageadjustmentDescUserPackageID := packageusageadjustmentFields[0].Descriptor()
+	// packageusageadjustment.UserPackageIDValidator is a validator for the "user_package_id" field. It is called by the builders before save.
+	packageusageadjustment.UserPackageIDValidator = packageusageadjustmentDescUserPackageID.Validators[0].(func(uint64) error)
+	// packageusageadjustmentDescActorID is the schema descriptor for actor_id field.
+	packageusageadjustmentDescActorID := packageusageadjustmentFields[1].Descriptor()
+	// packageusageadjustment.ActorIDValidator is a validator for the "actor_id" field. It is called by the builders before save.
+	packageusageadjustment.ActorIDValidator = packageusageadjustmentDescActorID.Validators[0].(func(uint32) error)
+	// packageusageadjustmentDescPreviousBytes is the schema descriptor for previous_bytes field.
+	packageusageadjustmentDescPreviousBytes := packageusageadjustmentFields[4].Descriptor()
+	// packageusageadjustment.PreviousBytesValidator is a validator for the "previous_bytes" field. It is called by the builders before save.
+	packageusageadjustment.PreviousBytesValidator = packageusageadjustmentDescPreviousBytes.Validators[0].(func(int64) error)
+	// packageusageadjustmentDescTargetBytes is the schema descriptor for target_bytes field.
+	packageusageadjustmentDescTargetBytes := packageusageadjustmentFields[5].Descriptor()
+	// packageusageadjustment.TargetBytesValidator is a validator for the "target_bytes" field. It is called by the builders before save.
+	packageusageadjustment.TargetBytesValidator = packageusageadjustmentDescTargetBytes.Validators[0].(func(int64) error)
+	// packageusageadjustmentDescReason is the schema descriptor for reason field.
+	packageusageadjustmentDescReason := packageusageadjustmentFields[7].Descriptor()
+	// packageusageadjustment.ReasonValidator is a validator for the "reason" field. It is called by the builders before save.
+	packageusageadjustment.ReasonValidator = func() func(string) error {
+		validators := packageusageadjustmentDescReason.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(reason string) error {
+			for _, fn := range fns {
+				if err := fn(reason); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// packageusageadjustmentDescID is the schema descriptor for id field.
+	packageusageadjustmentDescID := packageusageadjustmentMixinFields0[0].Descriptor()
+	// packageusageadjustment.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	packageusageadjustment.IDValidator = packageusageadjustmentDescID.Validators[0].(func(uint64) error)
+	packageusagedirtyFields := schema.PackageUsageDirty{}.Fields()
+	_ = packageusagedirtyFields
+	// packageusagedirtyDescID is the schema descriptor for id field.
+	packageusagedirtyDescID := packageusagedirtyFields[0].Descriptor()
+	// packageusagedirty.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	packageusagedirty.IDValidator = packageusagedirtyDescID.Validators[0].(func(uint64) error)
+	packageusagequotaMixin := schema.PackageUsageQuota{}.Mixin()
+	packageusagequotaMixinFields0 := packageusagequotaMixin[0].Fields()
+	_ = packageusagequotaMixinFields0
+	packageusagequotaFields := schema.PackageUsageQuota{}.Fields()
+	_ = packageusagequotaFields
+	// packageusagequotaDescUserPackageID is the schema descriptor for user_package_id field.
+	packageusagequotaDescUserPackageID := packageusagequotaFields[0].Descriptor()
+	// packageusagequota.UserPackageIDValidator is a validator for the "user_package_id" field. It is called by the builders before save.
+	packageusagequota.UserPackageIDValidator = packageusagequotaDescUserPackageID.Validators[0].(func(uint64) error)
+	// packageusagequotaDescBaseBytes is the schema descriptor for base_bytes field.
+	packageusagequotaDescBaseBytes := packageusagequotaFields[2].Descriptor()
+	// packageusagequota.BaseBytesValidator is a validator for the "base_bytes" field. It is called by the builders before save.
+	packageusagequota.BaseBytesValidator = packageusagequotaDescBaseBytes.Validators[0].(func(int64) error)
+	// packageusagequotaDescID is the schema descriptor for id field.
+	packageusagequotaDescID := packageusagequotaMixinFields0[0].Descriptor()
+	// packageusagequota.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	packageusagequota.IDValidator = packageusagequotaDescID.Validators[0].(func(uint64) error)
 	paymentwalletMixin := schema.PaymentWallet{}.Mixin()
 	paymentwalletMixinFields0 := paymentwalletMixin[0].Fields()
 	_ = paymentwalletMixinFields0
@@ -4658,6 +4728,43 @@ func init() {
 	upgradetargetDescID := upgradetargetMixinFields0[0].Descriptor()
 	// upgradetarget.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	upgradetarget.IDValidator = upgradetargetDescID.Validators[0].(func(uint64) error)
+	usagepackageminuteMixin := schema.UsagePackageMinute{}.Mixin()
+	usagepackageminuteMixinFields0 := usagepackageminuteMixin[0].Fields()
+	_ = usagepackageminuteMixinFields0
+	usagepackageminuteFields := schema.UsagePackageMinute{}.Fields()
+	_ = usagepackageminuteFields
+	// usagepackageminuteDescUserPackageID is the schema descriptor for user_package_id field.
+	usagepackageminuteDescUserPackageID := usagepackageminuteFields[0].Descriptor()
+	// usagepackageminute.UserPackageIDValidator is a validator for the "user_package_id" field. It is called by the builders before save.
+	usagepackageminute.UserPackageIDValidator = usagepackageminuteDescUserPackageID.Validators[0].(func(uint64) error)
+	// usagepackageminuteDescBodyBytes is the schema descriptor for body_bytes field.
+	usagepackageminuteDescBodyBytes := usagepackageminuteFields[3].Descriptor()
+	// usagepackageminute.BodyBytesValidator is a validator for the "body_bytes" field. It is called by the builders before save.
+	usagepackageminute.BodyBytesValidator = usagepackageminuteDescBodyBytes.Validators[0].(func(int64) error)
+	// usagepackageminuteDescPoolDebit is the schema descriptor for pool_debit field.
+	usagepackageminuteDescPoolDebit := usagepackageminuteFields[4].Descriptor()
+	// usagepackageminute.PoolDebitValidator is a validator for the "pool_debit" field. It is called by the builders before save.
+	usagepackageminute.PoolDebitValidator = usagepackageminuteDescPoolDebit.Validators[0].(func(int64) error)
+	// usagepackageminuteDescUncoveredBytes is the schema descriptor for uncovered_bytes field.
+	usagepackageminuteDescUncoveredBytes := usagepackageminuteFields[5].Descriptor()
+	// usagepackageminute.UncoveredBytesValidator is a validator for the "uncovered_bytes" field. It is called by the builders before save.
+	usagepackageminute.UncoveredBytesValidator = usagepackageminuteDescUncoveredBytes.Validators[0].(func(int64) error)
+	// usagepackageminuteDescMonthRawBytes is the schema descriptor for month_raw_bytes field.
+	usagepackageminuteDescMonthRawBytes := usagepackageminuteFields[7].Descriptor()
+	// usagepackageminute.MonthRawBytesValidator is a validator for the "month_raw_bytes" field. It is called by the builders before save.
+	usagepackageminute.MonthRawBytesValidator = usagepackageminuteDescMonthRawBytes.Validators[0].(func(int64) error)
+	// usagepackageminuteDescMonthUsedBytes is the schema descriptor for month_used_bytes field.
+	usagepackageminuteDescMonthUsedBytes := usagepackageminuteFields[8].Descriptor()
+	// usagepackageminute.MonthUsedBytesValidator is a validator for the "month_used_bytes" field. It is called by the builders before save.
+	usagepackageminute.MonthUsedBytesValidator = usagepackageminuteDescMonthUsedBytes.Validators[0].(func(int64) error)
+	// usagepackageminuteDescMonthPoolBytes is the schema descriptor for month_pool_bytes field.
+	usagepackageminuteDescMonthPoolBytes := usagepackageminuteFields[9].Descriptor()
+	// usagepackageminute.MonthPoolBytesValidator is a validator for the "month_pool_bytes" field. It is called by the builders before save.
+	usagepackageminute.MonthPoolBytesValidator = usagepackageminuteDescMonthPoolBytes.Validators[0].(func(int64) error)
+	// usagepackageminuteDescID is the schema descriptor for id field.
+	usagepackageminuteDescID := usagepackageminuteMixinFields0[0].Descriptor()
+	// usagepackageminute.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	usagepackageminute.IDValidator = usagepackageminuteDescID.Validators[0].(func(uint64) error)
 	userMixin := schema.User{}.Mixin()
 	user.Policy = privacy.NewPolicies(userMixin[4], schema.User{})
 	user.Hooks[0] = func(next ent.Mutator) ent.Mutator {
@@ -5045,23 +5152,23 @@ func init() {
 	// userpackage.UsedBytesValidator is a validator for the "used_bytes" field. It is called by the builders before save.
 	userpackage.UsedBytesValidator = userpackageDescUsedBytes.Validators[0].(func(int64) error)
 	// userpackageDescExtraQuotaJSON is the schema descriptor for extra_quota_json field.
-	userpackageDescExtraQuotaJSON := userpackageFields[22].Descriptor()
+	userpackageDescExtraQuotaJSON := userpackageFields[23].Descriptor()
 	// userpackage.DefaultExtraQuotaJSON holds the default value on creation for the extra_quota_json field.
 	userpackage.DefaultExtraQuotaJSON = userpackageDescExtraQuotaJSON.Default.(json.RawMessage)
 	// userpackageDescRevision is the schema descriptor for revision field.
-	userpackageDescRevision := userpackageFields[23].Descriptor()
+	userpackageDescRevision := userpackageFields[24].Descriptor()
 	// userpackage.DefaultRevision holds the default value on creation for the revision field.
 	userpackage.DefaultRevision = userpackageDescRevision.Default.(uint64)
 	// userpackage.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
 	userpackage.RevisionValidator = userpackageDescRevision.Validators[0].(func(uint64) error)
 	// userpackageDescDNSEpoch is the schema descriptor for dns_epoch field.
-	userpackageDescDNSEpoch := userpackageFields[24].Descriptor()
+	userpackageDescDNSEpoch := userpackageFields[25].Descriptor()
 	// userpackage.DefaultDNSEpoch holds the default value on creation for the dns_epoch field.
 	userpackage.DefaultDNSEpoch = userpackageDescDNSEpoch.Default.(uint64)
 	// userpackage.DNSEpochValidator is a validator for the "dns_epoch" field. It is called by the builders before save.
 	userpackage.DNSEpochValidator = userpackageDescDNSEpoch.Validators[0].(func(uint64) error)
 	// userpackageDescCnameEpoch is the schema descriptor for cname_epoch field.
-	userpackageDescCnameEpoch := userpackageFields[25].Descriptor()
+	userpackageDescCnameEpoch := userpackageFields[26].Descriptor()
 	// userpackage.DefaultCnameEpoch holds the default value on creation for the cname_epoch field.
 	userpackage.DefaultCnameEpoch = userpackageDescCnameEpoch.Default.(uint64)
 	// userpackageDescID is the schema descriptor for id field.

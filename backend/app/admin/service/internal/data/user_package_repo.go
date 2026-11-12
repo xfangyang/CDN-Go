@@ -167,8 +167,11 @@ func (r *UserPackageRepo) openTermTx(ctx context.Context, tx *ent.Tx, input User
 		SetRootDomainID(root.ID).SetRootDomain(root.Domain).SetDNSAccountID(root.DNSAccountID).
 		SetCnameLabel(label).SetCnameFqdn(cname).SetLineFqdn(lineFQDN).
 		SetStartedAt(start).SetExpiresAt(end).SetCnameDeleteAfter(end.Add(biz.PackageCNAMEGrace)).
-		SetCurrentMonthStart(biz.PackageMonthStart(start, r.zone)).Save(ctx)
+		SetCurrentMonthStart(biz.PackageMonthStart(start, r.zone)).SetUsageReviewAt(biz.PackageNextMonthStart(start, r.zone)).Save(ctx)
 	if err != nil {
+		return nil, err
+	}
+	if err = recordPackageUsageQuotaTx(ctx, tx, p.ID, start, plan.TrafficQuotaBytes); err != nil {
 		return nil, err
 	}
 	if err = r.queueDNS(ctx, tx, p, packageDNSPublish, start); err != nil {
@@ -262,7 +265,7 @@ func (r *UserPackageRepo) extendTermTx(ctx context.Context, tx *ent.Tx, p *ent.U
 		SetCnameDeleteAfter(end.Add(biz.PackageCNAMEGrace)).SetDisableReasons(reasons).
 		SetStatus(packageStatus(reasons)).AddRevision(1)
 	if expired {
-		u.AddDNSEpoch(1)
+		u.AddDNSEpoch(1).SetUsageReviewAt(now)
 	}
 	next, err := u.Save(ctx)
 	if err != nil {
@@ -343,9 +346,15 @@ func (r *UserPackageRepo) Sync(ctx context.Context, req *pb.SyncUserPackageReque
 	if err != nil {
 		return nil, err
 	}
+	if !biz.ValidNodeID(req.Id) {
+		return nil, biz.UserPackageError("NOT_FOUND")
+	}
 	var result *pb.AdminUserPackage
 	err = r.dns.Nodes.transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
-		p, err := readUserPackage(ctx, tx.Client(), req.Id, 0)
+		p, err := r.lockPackageUsageRow(ctx, tx, req.Id)
+		if ent.IsNotFound(err) {
+			return biz.UserPackageError("NOT_FOUND")
+		}
 		if err != nil {
 			return err
 		}
@@ -360,6 +369,7 @@ func (r *UserPackageRepo) Sync(ctx context.Context, req *pb.SyncUserPackageReque
 		if err = protojson.Unmarshal(p.PlanSnapshotJSON, snapshot); err != nil {
 			return err
 		}
+		previousQuota := snapshot.TrafficQuotaBytes
 		mergeNodeFields(snapshot, packageSnapshot(plan), fields)
 		raw, err := protojson.Marshal(snapshot)
 		if err != nil {
@@ -368,6 +378,16 @@ func (r *UserPackageRepo) Sync(ctx context.Context, req *pb.SyncUserPackageReque
 		p, err = tx.UserPackage.UpdateOne(p).SetPlanSnapshotJSON(raw).AddRevision(1).Save(ctx)
 		if err != nil {
 			return err
+		}
+		if snapshot.TrafficQuotaBytes != previousQuota {
+			now := r.packageUsageTime()
+			if err = recordPackageUsageQuotaTx(ctx, tx, p.ID, now, snapshot.TrafficQuotaBytes); err != nil {
+				return err
+			}
+			p, err = r.refreshPackageUsageTx(ctx, tx, p, now)
+			if err != nil {
+				return err
+			}
 		}
 		if err = r.recordConfig(ctx, tx, p, "PACKAGE_SNAPSHOT_SYNC"); err != nil {
 			return err

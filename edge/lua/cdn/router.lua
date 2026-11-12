@@ -52,12 +52,16 @@ function M.access()
     if not site then return M.reject() end
     ngx.ctx.cdn_resource, ngx.ctx.cdn_kind = site, 'site'
     require('cdn.metering').enter('site', site.id)
-    require('cdn.logger').prepare(site)
     local reason = site.disable_reasons[1]
+    local page
     if reason then
-        local page = ({ PACKAGE_EXPIRED = 'package_expired', TRAFFIC_EXHAUSTED = 'traffic_exhausted' })[reason]
-        return require('cdn.error_page').respond(page or 'site_locked')
+        page = ({ PACKAGE_EXPIRED = 'package_expired',
+            TRAFFIC_EXHAUSTED = 'traffic_exhausted' })[reason] or 'site_locked'
+    elseif not require('cdn.package_limit').enter(site) then
+        page = 'connection_limit'
     end
+    require('cdn.logger').prepare(site)
+    if page then return require('cdn.error_page').respond(page) end
     return require('cdn.proxy').access(site)
 end
 function M.stream()

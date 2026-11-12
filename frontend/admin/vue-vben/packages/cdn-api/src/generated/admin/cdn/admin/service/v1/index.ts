@@ -7366,6 +7366,9 @@ export interface UserPackageService {
   Sync(
     request: cdnservicev1_SyncUserPackageRequest,
   ): Promise<cdnservicev1_AdminUserPackage>;
+  AdjustUsage(
+    request: cdnservicev1_AdjustUserPackageUsageRequest,
+  ): Promise<cdnservicev1_AdminUserPackage>;
 }
 
 export function createUserPackageServiceClient(
@@ -7490,6 +7493,19 @@ export function createUserPackageServiceClient(
         method: 'Sync',
       }) as Promise<cdnservicev1_AdminUserPackage>;
     },
+    AdjustUsage(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/user-packages/${request.id}/adjust-usage`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'UserPackageService',
+        method: 'AdjustUsage',
+      }) as Promise<cdnservicev1_AdminUserPackage>;
+    },
   };
 }
 export type cdnservicev1_ListAdminUserPackagesResponse = {
@@ -7511,6 +7527,13 @@ export type cdnservicev1_SyncUserPackageRequest = {
   id: string | undefined;
   revision: string | undefined;
   updateMask: undefined | wellKnownFieldMask;
+};
+
+export type cdnservicev1_AdjustUserPackageUsageRequest = {
+  id: string | undefined;
+  reason: string | undefined;
+  revision: string | undefined;
+  targetUsedBytes?: string;
 };
 
 export class ApiClient {

@@ -9,6 +9,7 @@ import (
 	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data/ent"
 	"cdn-go/app/admin/service/internal/data/ent/order"
+	"cdn-go/app/admin/service/internal/data/ent/upgradepack"
 	"cdn-go/app/admin/service/internal/data/ent/userpackage"
 	"cdn-go/app/admin/service/internal/data/ent/userpackageterm"
 	"cdn-go/pkg/crypto"
@@ -195,6 +196,13 @@ func (r *PackagePurchaseRepo) fulfillCheckout(ctx context.Context, tx *ent.Tx, o
 	}
 	if err != nil {
 		return nil, err
+	}
+	if product.kind == order.TypeTRAFFIC_PACK ||
+		product.kind == order.TypeUPGRADE_PACK && product.upgrade.product.Type == upgradepack.TypeTRAFFIC {
+		pkg, err = r.packages.refreshPackageUsageTx(ctx, tx, pkg, now)
+		if err != nil {
+			return nil, err
+		}
 	}
 	result.Order, err = orderDTO(settled)
 	if err != nil {

@@ -77,6 +77,11 @@ func (r *MonitorRepo) ConfirmDNSReadback(ctx context.Context, tx *ent.Tx, task *
 			return nil
 		}
 	}
+	now := r.Now()
+	previous, e := r.capturePackageRouteChanges(ctx, tx.Client(), snapshots, now)
+	if e != nil {
+		return e
+	}
 	for _, snapshot := range snapshots {
 		t, e := tx.MonitorTarget.Get(ctx, snapshot.ID)
 		if e != nil {
@@ -105,7 +110,7 @@ func (r *MonitorRepo) ConfirmDNSReadback(ctx context.Context, tx *ent.Tx, task *
 			return e
 		}
 	}
-	return nil
+	return r.Lines.recordPackageConnectionChangesTx(ctx, tx, previous, now)
 }
 
 // A previously uncertain effect may become known after the last policy was withdrawn.

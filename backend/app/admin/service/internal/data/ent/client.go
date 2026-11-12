@@ -88,6 +88,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/packagegroup"
 	"cdn-go/app/admin/service/internal/data/ent/packageplan"
 	"cdn-go/app/admin/service/internal/data/ent/packageplanassignment"
+	"cdn-go/app/admin/service/internal/data/ent/packageusageadjustment"
+	"cdn-go/app/admin/service/internal/data/ent/packageusagedirty"
+	"cdn-go/app/admin/service/internal/data/ent/packageusagequota"
 	"cdn-go/app/admin/service/internal/data/ent/paymentwallet"
 	"cdn-go/app/admin/service/internal/data/ent/permission"
 	"cdn-go/app/admin/service/internal/data/ent/permissionapi"
@@ -117,6 +120,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/upgradebatch"
 	"cdn-go/app/admin/service/internal/data/ent/upgradepack"
 	"cdn-go/app/admin/service/internal/data/ent/upgradetarget"
+	"cdn-go/app/admin/service/internal/data/ent/usagepackageminute"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 	"cdn-go/app/admin/service/internal/data/ent/usercredential"
 	"cdn-go/app/admin/service/internal/data/ent/usergroup"
@@ -296,6 +300,12 @@ type Client struct {
 	PackagePlan *PackagePlanClient
 	// PackagePlanAssignment is the client for interacting with the PackagePlanAssignment builders.
 	PackagePlanAssignment *PackagePlanAssignmentClient
+	// PackageUsageAdjustment is the client for interacting with the PackageUsageAdjustment builders.
+	PackageUsageAdjustment *PackageUsageAdjustmentClient
+	// PackageUsageDirty is the client for interacting with the PackageUsageDirty builders.
+	PackageUsageDirty *PackageUsageDirtyClient
+	// PackageUsageQuota is the client for interacting with the PackageUsageQuota builders.
+	PackageUsageQuota *PackageUsageQuotaClient
 	// PaymentWallet is the client for interacting with the PaymentWallet builders.
 	PaymentWallet *PaymentWalletClient
 	// Permission is the client for interacting with the Permission builders.
@@ -354,6 +364,8 @@ type Client struct {
 	UpgradePack *UpgradePackClient
 	// UpgradeTarget is the client for interacting with the UpgradeTarget builders.
 	UpgradeTarget *UpgradeTargetClient
+	// UsagePackageMinute is the client for interacting with the UsagePackageMinute builders.
+	UsagePackageMinute *UsagePackageMinuteClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
 	// UserCredential is the client for interacting with the UserCredential builders.
@@ -464,6 +476,9 @@ func (c *Client) init() {
 	c.PackageGroup = NewPackageGroupClient(c.config)
 	c.PackagePlan = NewPackagePlanClient(c.config)
 	c.PackagePlanAssignment = NewPackagePlanAssignmentClient(c.config)
+	c.PackageUsageAdjustment = NewPackageUsageAdjustmentClient(c.config)
+	c.PackageUsageDirty = NewPackageUsageDirtyClient(c.config)
+	c.PackageUsageQuota = NewPackageUsageQuotaClient(c.config)
 	c.PaymentWallet = NewPaymentWalletClient(c.config)
 	c.Permission = NewPermissionClient(c.config)
 	c.PermissionApi = NewPermissionApiClient(c.config)
@@ -493,6 +508,7 @@ func (c *Client) init() {
 	c.UpgradeBatch = NewUpgradeBatchClient(c.config)
 	c.UpgradePack = NewUpgradePackClient(c.config)
 	c.UpgradeTarget = NewUpgradeTargetClient(c.config)
+	c.UsagePackageMinute = NewUsagePackageMinuteClient(c.config)
 	c.User = NewUserClient(c.config)
 	c.UserCredential = NewUserCredentialClient(c.config)
 	c.UserGroup = NewUserGroupClient(c.config)
@@ -673,6 +689,9 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		PackageGroup:             NewPackageGroupClient(cfg),
 		PackagePlan:              NewPackagePlanClient(cfg),
 		PackagePlanAssignment:    NewPackagePlanAssignmentClient(cfg),
+		PackageUsageAdjustment:   NewPackageUsageAdjustmentClient(cfg),
+		PackageUsageDirty:        NewPackageUsageDirtyClient(cfg),
+		PackageUsageQuota:        NewPackageUsageQuotaClient(cfg),
 		PaymentWallet:            NewPaymentWalletClient(cfg),
 		Permission:               NewPermissionClient(cfg),
 		PermissionApi:            NewPermissionApiClient(cfg),
@@ -702,6 +721,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		UpgradeBatch:             NewUpgradeBatchClient(cfg),
 		UpgradePack:              NewUpgradePackClient(cfg),
 		UpgradeTarget:            NewUpgradeTargetClient(cfg),
+		UsagePackageMinute:       NewUsagePackageMinuteClient(cfg),
 		User:                     NewUserClient(cfg),
 		UserCredential:           NewUserCredentialClient(cfg),
 		UserGroup:                NewUserGroupClient(cfg),
@@ -809,6 +829,9 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		PackageGroup:             NewPackageGroupClient(cfg),
 		PackagePlan:              NewPackagePlanClient(cfg),
 		PackagePlanAssignment:    NewPackagePlanAssignmentClient(cfg),
+		PackageUsageAdjustment:   NewPackageUsageAdjustmentClient(cfg),
+		PackageUsageDirty:        NewPackageUsageDirtyClient(cfg),
+		PackageUsageQuota:        NewPackageUsageQuotaClient(cfg),
 		PaymentWallet:            NewPaymentWalletClient(cfg),
 		Permission:               NewPermissionClient(cfg),
 		PermissionApi:            NewPermissionApiClient(cfg),
@@ -838,6 +861,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		UpgradeBatch:             NewUpgradeBatchClient(cfg),
 		UpgradePack:              NewUpgradePackClient(cfg),
 		UpgradeTarget:            NewUpgradeTargetClient(cfg),
+		UsagePackageMinute:       NewUsagePackageMinuteClient(cfg),
 		User:                     NewUserClient(cfg),
 		UserCredential:           NewUserCredentialClient(cfg),
 		UserGroup:                NewUserGroupClient(cfg),
@@ -895,16 +919,17 @@ func (c *Client) Use(hooks ...Hook) {
 		c.NodeIP, c.NodeLifecycleOperation, c.NodeTask, c.NotificationChannel,
 		c.NotificationDelivery, c.NotificationRule, c.NotificationSubscription,
 		c.NotificationTask, c.OperationAuditLog, c.Order, c.OrgUnit, c.Outbox,
-		c.PackageGroup, c.PackagePlan, c.PackagePlanAssignment, c.PaymentWallet,
-		c.Permission, c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup,
-		c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota,
-		c.PolicyEvaluationLog, c.Position, c.ResourceLimit, c.Role,
+		c.PackageGroup, c.PackagePlan, c.PackagePlanAssignment,
+		c.PackageUsageAdjustment, c.PackageUsageDirty, c.PackageUsageQuota,
+		c.PaymentWallet, c.Permission, c.PermissionApi, c.PermissionAuditLog,
+		c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule,
+		c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.ResourceLimit, c.Role,
 		c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit, c.RolePermission,
 		c.RootDomain, c.ScopedSetting, c.SecretRotation, c.SysConfig, c.SystemTask,
 		c.TelemetryDocument, c.Tenant, c.TrafficPack, c.UpgradeBatch, c.UpgradePack,
-		c.UpgradeTarget, c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor,
-		c.UserOrgUnit, c.UserPackage, c.UserPackageTerm, c.UserPosition, c.UserRole,
-		c.UserTrafficPack, c.UserUpgradePack,
+		c.UpgradeTarget, c.UsagePackageMinute, c.User, c.UserCredential, c.UserGroup,
+		c.UserMfaFactor, c.UserOrgUnit, c.UserPackage, c.UserPackageTerm,
+		c.UserPosition, c.UserRole, c.UserTrafficPack, c.UserUpgradePack,
 	} {
 		n.Use(hooks...)
 	}
@@ -931,16 +956,17 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.NodeIP, c.NodeLifecycleOperation, c.NodeTask, c.NotificationChannel,
 		c.NotificationDelivery, c.NotificationRule, c.NotificationSubscription,
 		c.NotificationTask, c.OperationAuditLog, c.Order, c.OrgUnit, c.Outbox,
-		c.PackageGroup, c.PackagePlan, c.PackagePlanAssignment, c.PaymentWallet,
-		c.Permission, c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup,
-		c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota,
-		c.PolicyEvaluationLog, c.Position, c.ResourceLimit, c.Role,
+		c.PackageGroup, c.PackagePlan, c.PackagePlanAssignment,
+		c.PackageUsageAdjustment, c.PackageUsageDirty, c.PackageUsageQuota,
+		c.PaymentWallet, c.Permission, c.PermissionApi, c.PermissionAuditLog,
+		c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule,
+		c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.ResourceLimit, c.Role,
 		c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit, c.RolePermission,
 		c.RootDomain, c.ScopedSetting, c.SecretRotation, c.SysConfig, c.SystemTask,
 		c.TelemetryDocument, c.Tenant, c.TrafficPack, c.UpgradeBatch, c.UpgradePack,
-		c.UpgradeTarget, c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor,
-		c.UserOrgUnit, c.UserPackage, c.UserPackageTerm, c.UserPosition, c.UserRole,
-		c.UserTrafficPack, c.UserUpgradePack,
+		c.UpgradeTarget, c.UsagePackageMinute, c.User, c.UserCredential, c.UserGroup,
+		c.UserMfaFactor, c.UserOrgUnit, c.UserPackage, c.UserPackageTerm,
+		c.UserPosition, c.UserRole, c.UserTrafficPack, c.UserUpgradePack,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1103,6 +1129,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.PackagePlan.mutate(ctx, m)
 	case *PackagePlanAssignmentMutation:
 		return c.PackagePlanAssignment.mutate(ctx, m)
+	case *PackageUsageAdjustmentMutation:
+		return c.PackageUsageAdjustment.mutate(ctx, m)
+	case *PackageUsageDirtyMutation:
+		return c.PackageUsageDirty.mutate(ctx, m)
+	case *PackageUsageQuotaMutation:
+		return c.PackageUsageQuota.mutate(ctx, m)
 	case *PaymentWalletMutation:
 		return c.PaymentWallet.mutate(ctx, m)
 	case *PermissionMutation:
@@ -1161,6 +1193,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.UpgradePack.mutate(ctx, m)
 	case *UpgradeTargetMutation:
 		return c.UpgradeTarget.mutate(ctx, m)
+	case *UsagePackageMinuteMutation:
+		return c.UsagePackageMinute.mutate(ctx, m)
 	case *UserMutation:
 		return c.User.mutate(ctx, m)
 	case *UserCredentialMutation:
@@ -11863,6 +11897,405 @@ func (c *PackagePlanAssignmentClient) mutate(ctx context.Context, m *PackagePlan
 	}
 }
 
+// PackageUsageAdjustmentClient is a client for the PackageUsageAdjustment schema.
+type PackageUsageAdjustmentClient struct {
+	config
+}
+
+// NewPackageUsageAdjustmentClient returns a client for the PackageUsageAdjustment from the given config.
+func NewPackageUsageAdjustmentClient(c config) *PackageUsageAdjustmentClient {
+	return &PackageUsageAdjustmentClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `packageusageadjustment.Hooks(f(g(h())))`.
+func (c *PackageUsageAdjustmentClient) Use(hooks ...Hook) {
+	c.hooks.PackageUsageAdjustment = append(c.hooks.PackageUsageAdjustment, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `packageusageadjustment.Intercept(f(g(h())))`.
+func (c *PackageUsageAdjustmentClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PackageUsageAdjustment = append(c.inters.PackageUsageAdjustment, interceptors...)
+}
+
+// Create returns a builder for creating a PackageUsageAdjustment entity.
+func (c *PackageUsageAdjustmentClient) Create() *PackageUsageAdjustmentCreate {
+	mutation := newPackageUsageAdjustmentMutation(c.config, OpCreate)
+	return &PackageUsageAdjustmentCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PackageUsageAdjustment entities.
+func (c *PackageUsageAdjustmentClient) CreateBulk(builders ...*PackageUsageAdjustmentCreate) *PackageUsageAdjustmentCreateBulk {
+	return &PackageUsageAdjustmentCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PackageUsageAdjustmentClient) MapCreateBulk(slice any, setFunc func(*PackageUsageAdjustmentCreate, int)) *PackageUsageAdjustmentCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PackageUsageAdjustmentCreateBulk{err: fmt.Errorf("calling to PackageUsageAdjustmentClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PackageUsageAdjustmentCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PackageUsageAdjustmentCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PackageUsageAdjustment.
+func (c *PackageUsageAdjustmentClient) Update() *PackageUsageAdjustmentUpdate {
+	mutation := newPackageUsageAdjustmentMutation(c.config, OpUpdate)
+	return &PackageUsageAdjustmentUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PackageUsageAdjustmentClient) UpdateOne(_m *PackageUsageAdjustment) *PackageUsageAdjustmentUpdateOne {
+	mutation := newPackageUsageAdjustmentMutation(c.config, OpUpdateOne, withPackageUsageAdjustment(_m))
+	return &PackageUsageAdjustmentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PackageUsageAdjustmentClient) UpdateOneID(id uint64) *PackageUsageAdjustmentUpdateOne {
+	mutation := newPackageUsageAdjustmentMutation(c.config, OpUpdateOne, withPackageUsageAdjustmentID(id))
+	return &PackageUsageAdjustmentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PackageUsageAdjustment.
+func (c *PackageUsageAdjustmentClient) Delete() *PackageUsageAdjustmentDelete {
+	mutation := newPackageUsageAdjustmentMutation(c.config, OpDelete)
+	return &PackageUsageAdjustmentDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PackageUsageAdjustmentClient) DeleteOne(_m *PackageUsageAdjustment) *PackageUsageAdjustmentDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PackageUsageAdjustmentClient) DeleteOneID(id uint64) *PackageUsageAdjustmentDeleteOne {
+	builder := c.Delete().Where(packageusageadjustment.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PackageUsageAdjustmentDeleteOne{builder}
+}
+
+// Query returns a query builder for PackageUsageAdjustment.
+func (c *PackageUsageAdjustmentClient) Query() *PackageUsageAdjustmentQuery {
+	return &PackageUsageAdjustmentQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePackageUsageAdjustment},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PackageUsageAdjustment entity by its id.
+func (c *PackageUsageAdjustmentClient) Get(ctx context.Context, id uint64) (*PackageUsageAdjustment, error) {
+	return c.Query().Where(packageusageadjustment.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PackageUsageAdjustmentClient) GetX(ctx context.Context, id uint64) *PackageUsageAdjustment {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PackageUsageAdjustmentClient) Hooks() []Hook {
+	return c.hooks.PackageUsageAdjustment
+}
+
+// Interceptors returns the client interceptors.
+func (c *PackageUsageAdjustmentClient) Interceptors() []Interceptor {
+	return c.inters.PackageUsageAdjustment
+}
+
+func (c *PackageUsageAdjustmentClient) mutate(ctx context.Context, m *PackageUsageAdjustmentMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PackageUsageAdjustmentCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PackageUsageAdjustmentUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PackageUsageAdjustmentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PackageUsageAdjustmentDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PackageUsageAdjustment mutation op: %q", m.Op())
+	}
+}
+
+// PackageUsageDirtyClient is a client for the PackageUsageDirty schema.
+type PackageUsageDirtyClient struct {
+	config
+}
+
+// NewPackageUsageDirtyClient returns a client for the PackageUsageDirty from the given config.
+func NewPackageUsageDirtyClient(c config) *PackageUsageDirtyClient {
+	return &PackageUsageDirtyClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `packageusagedirty.Hooks(f(g(h())))`.
+func (c *PackageUsageDirtyClient) Use(hooks ...Hook) {
+	c.hooks.PackageUsageDirty = append(c.hooks.PackageUsageDirty, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `packageusagedirty.Intercept(f(g(h())))`.
+func (c *PackageUsageDirtyClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PackageUsageDirty = append(c.inters.PackageUsageDirty, interceptors...)
+}
+
+// Create returns a builder for creating a PackageUsageDirty entity.
+func (c *PackageUsageDirtyClient) Create() *PackageUsageDirtyCreate {
+	mutation := newPackageUsageDirtyMutation(c.config, OpCreate)
+	return &PackageUsageDirtyCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PackageUsageDirty entities.
+func (c *PackageUsageDirtyClient) CreateBulk(builders ...*PackageUsageDirtyCreate) *PackageUsageDirtyCreateBulk {
+	return &PackageUsageDirtyCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PackageUsageDirtyClient) MapCreateBulk(slice any, setFunc func(*PackageUsageDirtyCreate, int)) *PackageUsageDirtyCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PackageUsageDirtyCreateBulk{err: fmt.Errorf("calling to PackageUsageDirtyClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PackageUsageDirtyCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PackageUsageDirtyCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PackageUsageDirty.
+func (c *PackageUsageDirtyClient) Update() *PackageUsageDirtyUpdate {
+	mutation := newPackageUsageDirtyMutation(c.config, OpUpdate)
+	return &PackageUsageDirtyUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PackageUsageDirtyClient) UpdateOne(_m *PackageUsageDirty) *PackageUsageDirtyUpdateOne {
+	mutation := newPackageUsageDirtyMutation(c.config, OpUpdateOne, withPackageUsageDirty(_m))
+	return &PackageUsageDirtyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PackageUsageDirtyClient) UpdateOneID(id uint64) *PackageUsageDirtyUpdateOne {
+	mutation := newPackageUsageDirtyMutation(c.config, OpUpdateOne, withPackageUsageDirtyID(id))
+	return &PackageUsageDirtyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PackageUsageDirty.
+func (c *PackageUsageDirtyClient) Delete() *PackageUsageDirtyDelete {
+	mutation := newPackageUsageDirtyMutation(c.config, OpDelete)
+	return &PackageUsageDirtyDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PackageUsageDirtyClient) DeleteOne(_m *PackageUsageDirty) *PackageUsageDirtyDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PackageUsageDirtyClient) DeleteOneID(id uint64) *PackageUsageDirtyDeleteOne {
+	builder := c.Delete().Where(packageusagedirty.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PackageUsageDirtyDeleteOne{builder}
+}
+
+// Query returns a query builder for PackageUsageDirty.
+func (c *PackageUsageDirtyClient) Query() *PackageUsageDirtyQuery {
+	return &PackageUsageDirtyQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePackageUsageDirty},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PackageUsageDirty entity by its id.
+func (c *PackageUsageDirtyClient) Get(ctx context.Context, id uint64) (*PackageUsageDirty, error) {
+	return c.Query().Where(packageusagedirty.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PackageUsageDirtyClient) GetX(ctx context.Context, id uint64) *PackageUsageDirty {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PackageUsageDirtyClient) Hooks() []Hook {
+	return c.hooks.PackageUsageDirty
+}
+
+// Interceptors returns the client interceptors.
+func (c *PackageUsageDirtyClient) Interceptors() []Interceptor {
+	return c.inters.PackageUsageDirty
+}
+
+func (c *PackageUsageDirtyClient) mutate(ctx context.Context, m *PackageUsageDirtyMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PackageUsageDirtyCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PackageUsageDirtyUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PackageUsageDirtyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PackageUsageDirtyDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PackageUsageDirty mutation op: %q", m.Op())
+	}
+}
+
+// PackageUsageQuotaClient is a client for the PackageUsageQuota schema.
+type PackageUsageQuotaClient struct {
+	config
+}
+
+// NewPackageUsageQuotaClient returns a client for the PackageUsageQuota from the given config.
+func NewPackageUsageQuotaClient(c config) *PackageUsageQuotaClient {
+	return &PackageUsageQuotaClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `packageusagequota.Hooks(f(g(h())))`.
+func (c *PackageUsageQuotaClient) Use(hooks ...Hook) {
+	c.hooks.PackageUsageQuota = append(c.hooks.PackageUsageQuota, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `packageusagequota.Intercept(f(g(h())))`.
+func (c *PackageUsageQuotaClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PackageUsageQuota = append(c.inters.PackageUsageQuota, interceptors...)
+}
+
+// Create returns a builder for creating a PackageUsageQuota entity.
+func (c *PackageUsageQuotaClient) Create() *PackageUsageQuotaCreate {
+	mutation := newPackageUsageQuotaMutation(c.config, OpCreate)
+	return &PackageUsageQuotaCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PackageUsageQuota entities.
+func (c *PackageUsageQuotaClient) CreateBulk(builders ...*PackageUsageQuotaCreate) *PackageUsageQuotaCreateBulk {
+	return &PackageUsageQuotaCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PackageUsageQuotaClient) MapCreateBulk(slice any, setFunc func(*PackageUsageQuotaCreate, int)) *PackageUsageQuotaCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PackageUsageQuotaCreateBulk{err: fmt.Errorf("calling to PackageUsageQuotaClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PackageUsageQuotaCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PackageUsageQuotaCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PackageUsageQuota.
+func (c *PackageUsageQuotaClient) Update() *PackageUsageQuotaUpdate {
+	mutation := newPackageUsageQuotaMutation(c.config, OpUpdate)
+	return &PackageUsageQuotaUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PackageUsageQuotaClient) UpdateOne(_m *PackageUsageQuota) *PackageUsageQuotaUpdateOne {
+	mutation := newPackageUsageQuotaMutation(c.config, OpUpdateOne, withPackageUsageQuota(_m))
+	return &PackageUsageQuotaUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PackageUsageQuotaClient) UpdateOneID(id uint64) *PackageUsageQuotaUpdateOne {
+	mutation := newPackageUsageQuotaMutation(c.config, OpUpdateOne, withPackageUsageQuotaID(id))
+	return &PackageUsageQuotaUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PackageUsageQuota.
+func (c *PackageUsageQuotaClient) Delete() *PackageUsageQuotaDelete {
+	mutation := newPackageUsageQuotaMutation(c.config, OpDelete)
+	return &PackageUsageQuotaDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PackageUsageQuotaClient) DeleteOne(_m *PackageUsageQuota) *PackageUsageQuotaDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PackageUsageQuotaClient) DeleteOneID(id uint64) *PackageUsageQuotaDeleteOne {
+	builder := c.Delete().Where(packageusagequota.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PackageUsageQuotaDeleteOne{builder}
+}
+
+// Query returns a query builder for PackageUsageQuota.
+func (c *PackageUsageQuotaClient) Query() *PackageUsageQuotaQuery {
+	return &PackageUsageQuotaQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePackageUsageQuota},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PackageUsageQuota entity by its id.
+func (c *PackageUsageQuotaClient) Get(ctx context.Context, id uint64) (*PackageUsageQuota, error) {
+	return c.Query().Where(packageusagequota.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PackageUsageQuotaClient) GetX(ctx context.Context, id uint64) *PackageUsageQuota {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PackageUsageQuotaClient) Hooks() []Hook {
+	return c.hooks.PackageUsageQuota
+}
+
+// Interceptors returns the client interceptors.
+func (c *PackageUsageQuotaClient) Interceptors() []Interceptor {
+	return c.inters.PackageUsageQuota
+}
+
+func (c *PackageUsageQuotaClient) mutate(ctx context.Context, m *PackageUsageQuotaMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PackageUsageQuotaCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PackageUsageQuotaUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PackageUsageQuotaUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PackageUsageQuotaDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PackageUsageQuota mutation op: %q", m.Op())
+	}
+}
+
 // PaymentWalletClient is a client for the PaymentWallet schema.
 type PaymentWalletClient struct {
 	config
@@ -15888,6 +16321,139 @@ func (c *UpgradeTargetClient) mutate(ctx context.Context, m *UpgradeTargetMutati
 	}
 }
 
+// UsagePackageMinuteClient is a client for the UsagePackageMinute schema.
+type UsagePackageMinuteClient struct {
+	config
+}
+
+// NewUsagePackageMinuteClient returns a client for the UsagePackageMinute from the given config.
+func NewUsagePackageMinuteClient(c config) *UsagePackageMinuteClient {
+	return &UsagePackageMinuteClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `usagepackageminute.Hooks(f(g(h())))`.
+func (c *UsagePackageMinuteClient) Use(hooks ...Hook) {
+	c.hooks.UsagePackageMinute = append(c.hooks.UsagePackageMinute, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `usagepackageminute.Intercept(f(g(h())))`.
+func (c *UsagePackageMinuteClient) Intercept(interceptors ...Interceptor) {
+	c.inters.UsagePackageMinute = append(c.inters.UsagePackageMinute, interceptors...)
+}
+
+// Create returns a builder for creating a UsagePackageMinute entity.
+func (c *UsagePackageMinuteClient) Create() *UsagePackageMinuteCreate {
+	mutation := newUsagePackageMinuteMutation(c.config, OpCreate)
+	return &UsagePackageMinuteCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of UsagePackageMinute entities.
+func (c *UsagePackageMinuteClient) CreateBulk(builders ...*UsagePackageMinuteCreate) *UsagePackageMinuteCreateBulk {
+	return &UsagePackageMinuteCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *UsagePackageMinuteClient) MapCreateBulk(slice any, setFunc func(*UsagePackageMinuteCreate, int)) *UsagePackageMinuteCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &UsagePackageMinuteCreateBulk{err: fmt.Errorf("calling to UsagePackageMinuteClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*UsagePackageMinuteCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &UsagePackageMinuteCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for UsagePackageMinute.
+func (c *UsagePackageMinuteClient) Update() *UsagePackageMinuteUpdate {
+	mutation := newUsagePackageMinuteMutation(c.config, OpUpdate)
+	return &UsagePackageMinuteUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *UsagePackageMinuteClient) UpdateOne(_m *UsagePackageMinute) *UsagePackageMinuteUpdateOne {
+	mutation := newUsagePackageMinuteMutation(c.config, OpUpdateOne, withUsagePackageMinute(_m))
+	return &UsagePackageMinuteUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *UsagePackageMinuteClient) UpdateOneID(id uint64) *UsagePackageMinuteUpdateOne {
+	mutation := newUsagePackageMinuteMutation(c.config, OpUpdateOne, withUsagePackageMinuteID(id))
+	return &UsagePackageMinuteUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for UsagePackageMinute.
+func (c *UsagePackageMinuteClient) Delete() *UsagePackageMinuteDelete {
+	mutation := newUsagePackageMinuteMutation(c.config, OpDelete)
+	return &UsagePackageMinuteDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *UsagePackageMinuteClient) DeleteOne(_m *UsagePackageMinute) *UsagePackageMinuteDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *UsagePackageMinuteClient) DeleteOneID(id uint64) *UsagePackageMinuteDeleteOne {
+	builder := c.Delete().Where(usagepackageminute.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &UsagePackageMinuteDeleteOne{builder}
+}
+
+// Query returns a query builder for UsagePackageMinute.
+func (c *UsagePackageMinuteClient) Query() *UsagePackageMinuteQuery {
+	return &UsagePackageMinuteQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeUsagePackageMinute},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a UsagePackageMinute entity by its id.
+func (c *UsagePackageMinuteClient) Get(ctx context.Context, id uint64) (*UsagePackageMinute, error) {
+	return c.Query().Where(usagepackageminute.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *UsagePackageMinuteClient) GetX(ctx context.Context, id uint64) *UsagePackageMinute {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *UsagePackageMinuteClient) Hooks() []Hook {
+	return c.hooks.UsagePackageMinute
+}
+
+// Interceptors returns the client interceptors.
+func (c *UsagePackageMinuteClient) Interceptors() []Interceptor {
+	return c.inters.UsagePackageMinute
+}
+
+func (c *UsagePackageMinuteClient) mutate(ctx context.Context, m *UsagePackageMinuteMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&UsagePackageMinuteCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&UsagePackageMinuteUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&UsagePackageMinuteUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&UsagePackageMinuteDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown UsagePackageMinute mutation op: %q", m.Op())
+	}
+}
+
 // UserClient is a client for the User schema.
 type UserClient struct {
 	config
@@ -17551,15 +18117,16 @@ type (
 		NodeIP, NodeLifecycleOperation, NodeTask, NotificationChannel,
 		NotificationDelivery, NotificationRule, NotificationSubscription,
 		NotificationTask, OperationAuditLog, Order, OrgUnit, Outbox, PackageGroup,
-		PackagePlan, PackagePlanAssignment, PaymentWallet, Permission, PermissionApi,
+		PackagePlan, PackagePlanAssignment, PackageUsageAdjustment, PackageUsageDirty,
+		PackageUsageQuota, PaymentWallet, Permission, PermissionApi,
 		PermissionAuditLog, PermissionGroup, PermissionMenu, PermissionPolicy, Plan,
 		PlanModule, PlanQuota, PolicyEvaluationLog, Position, ResourceLimit, Role,
 		RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission, RootDomain,
 		ScopedSetting, SecretRotation, SysConfig, SystemTask, TelemetryDocument,
-		Tenant, TrafficPack, UpgradeBatch, UpgradePack, UpgradeTarget, User,
-		UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
-		UserPackageTerm, UserPosition, UserRole, UserTrafficPack,
-		UserUpgradePack []ent.Hook
+		Tenant, TrafficPack, UpgradeBatch, UpgradePack, UpgradeTarget,
+		UsagePackageMinute, User, UserCredential, UserGroup, UserMfaFactor,
+		UserOrgUnit, UserPackage, UserPackageTerm, UserPosition, UserRole,
+		UserTrafficPack, UserUpgradePack []ent.Hook
 	}
 	inters struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, BalanceTxn,
@@ -17577,15 +18144,16 @@ type (
 		NodeIP, NodeLifecycleOperation, NodeTask, NotificationChannel,
 		NotificationDelivery, NotificationRule, NotificationSubscription,
 		NotificationTask, OperationAuditLog, Order, OrgUnit, Outbox, PackageGroup,
-		PackagePlan, PackagePlanAssignment, PaymentWallet, Permission, PermissionApi,
+		PackagePlan, PackagePlanAssignment, PackageUsageAdjustment, PackageUsageDirty,
+		PackageUsageQuota, PaymentWallet, Permission, PermissionApi,
 		PermissionAuditLog, PermissionGroup, PermissionMenu, PermissionPolicy, Plan,
 		PlanModule, PlanQuota, PolicyEvaluationLog, Position, ResourceLimit, Role,
 		RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission, RootDomain,
 		ScopedSetting, SecretRotation, SysConfig, SystemTask, TelemetryDocument,
-		Tenant, TrafficPack, UpgradeBatch, UpgradePack, UpgradeTarget, User,
-		UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
-		UserPackageTerm, UserPosition, UserRole, UserTrafficPack,
-		UserUpgradePack []ent.Interceptor
+		Tenant, TrafficPack, UpgradeBatch, UpgradePack, UpgradeTarget,
+		UsagePackageMinute, User, UserCredential, UserGroup, UserMfaFactor,
+		UserOrgUnit, UserPackage, UserPackageTerm, UserPosition, UserRole,
+		UserTrafficPack, UserUpgradePack []ent.Interceptor
 	}
 )
 

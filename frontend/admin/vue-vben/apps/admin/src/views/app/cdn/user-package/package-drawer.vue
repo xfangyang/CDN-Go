@@ -27,20 +27,26 @@ import {
   snapshotPrices,
 } from './display';
 import PackageExtension from './package-extension.vue';
+import UsageAdjustment from './usage-adjustment.vue';
 
 const emit = defineEmits<{ saved: [] }>();
 const { hasAccessByCodes } = useAccess();
 const mode = ref<SoldPackageMode>('detail');
 const item = ref<CdnAdminUserPackage>();
 const package_ = computed(() => item.value?.package);
-const canExtend = computed(
+const adjustingUsage = ref(false);
+const showDetails = computed(
+  () => mode.value === 'detail' && !adjustingUsage.value,
+);
+const canManageDetail = computed(
   () =>
     mode.value === 'detail' &&
     !!item.value?.revision &&
-    package_.value?.status !== 'USER_PACKAGE_STATUS_DELETED' &&
+    !!package_.value?.id &&
+    package_.value.status !== 'USER_PACKAGE_STATUS_DELETED' &&
     hasAccessByCodes(['cdn:user-package:manage']),
 );
-const extending = ref(false);
+const savingDetail = ref(false);
 const note = ref('');
 const fields = ref<string[]>([]);
 const loadError = ref('');
@@ -51,13 +57,14 @@ let serial = 0;
 let selected = '';
 
 const [Drawer, drawer] = useVbenDrawer({
-  onBeforeClose: () => !extending.value,
+  onBeforeClose: () => !savingDetail.value,
   onConfirm: save,
   onOpenChange(open) {
     if (!open) {
       serial++;
       selected = '';
       item.value = undefined;
+      adjustingUsage.value = false;
       return;
     }
     const data = drawer.getData<{ id: string; mode: SoldPackageMode }>();
@@ -74,6 +81,12 @@ const [Drawer, drawer] = useVbenDrawer({
 function applyExtension(record: CdnAdminUserPackage) {
   item.value = record;
   emit('saved');
+}
+
+function refreshAfterAdjustment() {
+  adjustingUsage.value = false;
+  emit('saved');
+  void load();
 }
 
 async function load() {
@@ -149,7 +162,9 @@ async function save() {
   <Drawer
     class="w-[min(680px,100vw)]"
     :confirm-text="$t('soldPackages.confirm')"
-    :title="$t(`soldPackages.${mode}`)"
+    :title="
+      $t(adjustingUsage ? 'soldPackages.usage.action' : `soldPackages.${mode}`)
+    "
   >
     <a-alert
       v-if="loadError || actionError"
@@ -200,14 +215,48 @@ async function save() {
           {{ item.adminStopNote }}
         </a-descriptions-item>
       </a-descriptions>
+      <template v-if="mode === 'detail'">
+        <a-descriptions class="my-4" bordered size="small" :column="1">
+          <a-descriptions-item :label="$t('soldPackages.usedBytes')">
+            <span data-testid="sold-package-used-bytes">
+              {{ package_.usedBytes ?? '0' }}
+            </span>
+          </a-descriptions-item>
+          <a-descriptions-item :label="$t('soldPackages.usage.monthStart')">
+            <time
+              v-if="package_.currentMonthStart"
+              :datetime="package_.currentMonthStart"
+              data-testid="sold-package-month-start"
+            >
+              {{ formatDateTime(package_.currentMonthStart) }}
+            </time>
+          </a-descriptions-item>
+        </a-descriptions>
+        <a-button
+          v-if="canManageDetail && showDetails"
+          :disabled="savingDetail"
+          data-testid="package-usage-open"
+          @click="adjustingUsage = true"
+        >
+          {{ $t('soldPackages.usage.action') }}
+        </a-button>
+        <UsageAdjustment
+          v-if="canManageDetail && adjustingUsage"
+          :record="item"
+          @cancel="adjustingUsage = false"
+          @reload="load()"
+          @saved="refreshAfterAdjustment"
+          @saving="savingDetail = $event"
+        />
+      </template>
       <PackageExtension
-        v-if="canExtend"
+        v-if="canManageDetail && showDetails"
         :record="item"
         @extended="applyExtension"
         @reload="load()"
-        @saving="extending = $event"
+        @saving="savingDetail = $event"
       />
-      <template v-if="mode === 'detail'">
+      <template v-if="showDetails">
         <a-descriptions class="my-4" bordered size="small" :column="1">
           <a-descriptions-item :label="$t('packages.lineGroupId')">
             {{ item.lineGroupId }}
@@ -226,9 +275,6 @@ async function save() {
           </a-descriptions-item>
           <a-descriptions-item :label="$t('soldPackages.cleanupAt')">
             {{ package_.cnameDeleteAfter }}
-          </a-descriptions-item>
-          <a-descriptions-item :label="$t('soldPackages.usedBytes')">
-            {{ package_.usedBytes ?? '0' }}
           </a-descriptions-item>
         </a-descriptions>
         <a-descriptions
@@ -258,7 +304,7 @@ async function save() {
           </a-descriptions-item>
         </a-descriptions>
       </template>
-      <template v-else>
+      <template v-else-if="mode !== 'detail'">
         <p class="text-muted-foreground my-4">
           {{ $t(`soldPackages.${mode}Hint`) }}
         </p>

@@ -317,6 +317,16 @@ func (r *NodeLifecycleRepo) Start(ctx context.Context, in biz.NodeLifecycleInput
 				}
 			}
 		}
+		removing := in.Action == biz.NodeDisable || in.Action == biz.NodeDelete || in.Action == biz.NodeReplace
+		var lines *LineGroupRepo
+		var previous []packageConnectionLine
+		now := r.Nodes.Now()
+		if removing {
+			lines, previous, e = r.captureLifecyclePackageConnections(ctx, tx.Client(), snapshot, now)
+			if e != nil {
+				return e
+			}
+		}
 		op, e := tx.NodeLifecycleOperation.Create().SetNodeID(n.ID).SetSourceNodeID(in.OldNodeID).SetAction(nodelifecycleoperation.Action(in.Action)).SetStage("PREPARE").SetRequestRevision(in.Revision).SetSourceRevision(in.OldRevision).SetAreaID(in.AreaID).SetNodeType(in.Type).SetIPMappings(in.IPMappings).SetMemberSnapshot(snapshot).Save(ctx)
 		if e != nil {
 			return e
@@ -348,7 +358,10 @@ func (r *NodeLifecycleRepo) Start(ctx context.Context, in biz.NodeLifecycleInput
 		if e = recordL2InventoryChangeTx(ctx, tx, "node", n.ID, "L2_NODE_LIFECYCLE_STARTED", r.Nodes.Now()); e != nil {
 			return e
 		}
-		if in.Action == biz.NodeDisable || in.Action == biz.NodeDelete || in.Action == biz.NodeReplace {
+		if removing {
+			if e = lines.recordPackageConnectionChangesTx(ctx, tx, previous, now); e != nil {
+				return e
+			}
 			if e = r.cancelNodeTasks(ctx, tx, subject.ID); e != nil {
 				return e
 			}
@@ -640,6 +653,16 @@ func (r *NodeLifecycleRepo) Execute(ctx context.Context, job *biz.TaskJob) (err 
 				}
 			}
 			e = r.advance(ctx, job, op.ID, op.Stage, func(ctx context.Context, tx *ent.Tx, op *ent.NodeLifecycleOperation) error {
+				now := r.Nodes.Now()
+				var lines *LineGroupRepo
+				var previous []packageConnectionLine
+				if op.Action == nodelifecycleoperation.ActionENABLE || op.Action == nodelifecycleoperation.ActionREPLACE {
+					var err error
+					lines, previous, err = r.captureLifecyclePackageConnections(ctx, tx.Client(), op.MemberSnapshot, now)
+					if err != nil {
+						return err
+					}
+				}
 				// U-033: retain the counted inventory until every required external confirmation completed.
 				if op.Action == nodelifecycleoperation.ActionDELETE || op.Action == nodelifecycleoperation.ActionREPLACE {
 					subject := op.NodeID
@@ -651,6 +674,9 @@ func (r *NodeLifecycleRepo) Execute(ctx context.Context, job *biz.TaskJob) (err 
 					}
 				}
 				if e := tx.NodeLifecycleOperation.UpdateOne(op).SetStage("DONE").SetStatus(nodelifecycleoperation.StatusDONE).SetCompletedAt(r.Nodes.Now()).SetLastError("").AddRevision(1).Exec(ctx); e != nil {
+					return e
+				}
+				if e := lines.recordPackageConnectionChangesTx(ctx, tx, previous, now); e != nil {
 					return e
 				}
 				return recordL2InventoryChangeTx(ctx, tx, "node", op.NodeID, "L2_NODE_LIFECYCLE_COMPLETED", r.Nodes.Now())

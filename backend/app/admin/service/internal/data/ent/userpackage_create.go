@@ -227,6 +227,20 @@ func (_c *UserPackageCreate) SetCurrentMonthStart(v time.Time) *UserPackageCreat
 	return _c
 }
 
+// SetUsageReviewAt sets the "usage_review_at" field.
+func (_c *UserPackageCreate) SetUsageReviewAt(v time.Time) *UserPackageCreate {
+	_c.mutation.SetUsageReviewAt(v)
+	return _c
+}
+
+// SetNillableUsageReviewAt sets the "usage_review_at" field if the given value is not nil.
+func (_c *UserPackageCreate) SetNillableUsageReviewAt(v *time.Time) *UserPackageCreate {
+	if v != nil {
+		_c.SetUsageReviewAt(*v)
+	}
+	return _c
+}
+
 // SetExtraQuotaJSON sets the "extra_quota_json" field.
 func (_c *UserPackageCreate) SetExtraQuotaJSON(v json.RawMessage) *UserPackageCreate {
 	_c.mutation.SetExtraQuotaJSON(v)
@@ -686,6 +700,10 @@ func (_c *UserPackageCreate) createSpec() (*UserPackage, *sqlgraph.CreateSpec) {
 		_spec.SetField(userpackage.FieldCurrentMonthStart, field.TypeTime, value)
 		_node.CurrentMonthStart = value
 	}
+	if value, ok := _c.mutation.UsageReviewAt(); ok {
+		_spec.SetField(userpackage.FieldUsageReviewAt, field.TypeTime, value)
+		_node.UsageReviewAt = &value
+	}
 	if value, ok := _c.mutation.ExtraQuotaJSON(); ok {
 		_spec.SetField(userpackage.FieldExtraQuotaJSON, field.TypeJSON, value)
 		_node.ExtraQuotaJSON = value
@@ -1088,6 +1106,24 @@ func (u *UserPackageUpsert) SetCurrentMonthStart(v time.Time) *UserPackageUpsert
 // UpdateCurrentMonthStart sets the "current_month_start" field to the value that was provided on create.
 func (u *UserPackageUpsert) UpdateCurrentMonthStart() *UserPackageUpsert {
 	u.SetExcluded(userpackage.FieldCurrentMonthStart)
+	return u
+}
+
+// SetUsageReviewAt sets the "usage_review_at" field.
+func (u *UserPackageUpsert) SetUsageReviewAt(v time.Time) *UserPackageUpsert {
+	u.Set(userpackage.FieldUsageReviewAt, v)
+	return u
+}
+
+// UpdateUsageReviewAt sets the "usage_review_at" field to the value that was provided on create.
+func (u *UserPackageUpsert) UpdateUsageReviewAt() *UserPackageUpsert {
+	u.SetExcluded(userpackage.FieldUsageReviewAt)
+	return u
+}
+
+// ClearUsageReviewAt clears the value of the "usage_review_at" field.
+func (u *UserPackageUpsert) ClearUsageReviewAt() *UserPackageUpsert {
+	u.SetNull(userpackage.FieldUsageReviewAt)
 	return u
 }
 
@@ -1508,6 +1544,27 @@ func (u *UserPackageUpsertOne) SetCurrentMonthStart(v time.Time) *UserPackageUps
 func (u *UserPackageUpsertOne) UpdateCurrentMonthStart() *UserPackageUpsertOne {
 	return u.Update(func(s *UserPackageUpsert) {
 		s.UpdateCurrentMonthStart()
+	})
+}
+
+// SetUsageReviewAt sets the "usage_review_at" field.
+func (u *UserPackageUpsertOne) SetUsageReviewAt(v time.Time) *UserPackageUpsertOne {
+	return u.Update(func(s *UserPackageUpsert) {
+		s.SetUsageReviewAt(v)
+	})
+}
+
+// UpdateUsageReviewAt sets the "usage_review_at" field to the value that was provided on create.
+func (u *UserPackageUpsertOne) UpdateUsageReviewAt() *UserPackageUpsertOne {
+	return u.Update(func(s *UserPackageUpsert) {
+		s.UpdateUsageReviewAt()
+	})
+}
+
+// ClearUsageReviewAt clears the value of the "usage_review_at" field.
+func (u *UserPackageUpsertOne) ClearUsageReviewAt() *UserPackageUpsertOne {
+	return u.Update(func(s *UserPackageUpsert) {
+		s.ClearUsageReviewAt()
 	})
 }
 
@@ -2105,6 +2162,27 @@ func (u *UserPackageUpsertBulk) SetCurrentMonthStart(v time.Time) *UserPackageUp
 func (u *UserPackageUpsertBulk) UpdateCurrentMonthStart() *UserPackageUpsertBulk {
 	return u.Update(func(s *UserPackageUpsert) {
 		s.UpdateCurrentMonthStart()
+	})
+}
+
+// SetUsageReviewAt sets the "usage_review_at" field.
+func (u *UserPackageUpsertBulk) SetUsageReviewAt(v time.Time) *UserPackageUpsertBulk {
+	return u.Update(func(s *UserPackageUpsert) {
+		s.SetUsageReviewAt(v)
+	})
+}
+
+// UpdateUsageReviewAt sets the "usage_review_at" field to the value that was provided on create.
+func (u *UserPackageUpsertBulk) UpdateUsageReviewAt() *UserPackageUpsertBulk {
+	return u.Update(func(s *UserPackageUpsert) {
+		s.UpdateUsageReviewAt()
+	})
+}
+
+// ClearUsageReviewAt clears the value of the "usage_review_at" field.
+func (u *UserPackageUpsertBulk) ClearUsageReviewAt() *UserPackageUpsertBulk {
+	return u.Update(func(s *UserPackageUpsert) {
+		s.ClearUsageReviewAt()
 	})
 }
 

@@ -27,13 +27,14 @@ var File_cdn_admin_service_v1_i_user_package_proto protoreflect.FileDescriptor
 
 const file_cdn_admin_service_v1_i_user_package_proto_rawDesc = "" +
 	"\n" +
-	")cdn/admin/service/v1/i_user_package.proto\x12\x14cdn.admin.service.v1\x1a!cdn/service/v1/user_package.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1epagination/v1/pagination.proto2\xae\x05\n" +
+	")cdn/admin/service/v1/i_user_package.proto\x12\x14cdn.admin.service.v1\x1a!cdn/service/v1/user_package.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1epagination/v1/pagination.proto2\xc9\x06\n" +
 	"\x12UserPackageService\x12u\n" +
 	"\x04List\x12\x19.pagination.PagingRequest\x1a-.cdn.service.v1.ListAdminUserPackagesResponse\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/admin/v1/user-packages\x12x\n" +
 	"\x03Get\x12%.cdn.service.v1.GetUserPackageRequest\x1a .cdn.service.v1.AdminUserPackage\"(\x82\xd3\xe4\x93\x02\"\x12 /api/admin/v1/user-packages/{id}\x12\x8e\x01\n" +
 	"\x06Enable\x12..cdn.service.v1.ChangeUserPackageStatusRequest\x1a .cdn.service.v1.AdminUserPackage\"2\x82\xd3\xe4\x93\x02,:\x01*\"'/api/admin/v1/user-packages/{id}/enable\x12\x90\x01\n" +
 	"\aDisable\x12..cdn.service.v1.ChangeUserPackageStatusRequest\x1a .cdn.service.v1.AdminUserPackage\"3\x82\xd3\xe4\x93\x02-:\x01*\"(/api/admin/v1/user-packages/{id}/disable\x12\x82\x01\n" +
-	"\x04Sync\x12&.cdn.service.v1.SyncUserPackageRequest\x1a .cdn.service.v1.AdminUserPackage\"0\x82\xd3\xe4\x93\x02*:\x01*\"%/api/admin/v1/user-packages/{id}/syncB\xd2\x01\n" +
+	"\x04Sync\x12&.cdn.service.v1.SyncUserPackageRequest\x1a .cdn.service.v1.AdminUserPackage\"0\x82\xd3\xe4\x93\x02*:\x01*\"%/api/admin/v1/user-packages/{id}/sync\x12\x98\x01\n" +
+	"\vAdjustUsage\x12-.cdn.service.v1.AdjustUserPackageUsageRequest\x1a .cdn.service.v1.AdminUserPackage\"8\x82\xd3\xe4\x93\x022:\x01*\"-/api/admin/v1/user-packages/{id}/adjust-usageB\xd2\x01\n" +
 	"\x18com.cdn.admin.service.v1B\x11IUserPackageProtoP\x01Z0cdn-go/api/gen/go/cdn/admin/service/v1;servicev1\xa2\x02\x03CAS\xaa\x02\x14Cdn.Admin.Service.V1\xca\x02\x14Cdn\\Admin\\Service\\V1\xe2\x02 Cdn\\Admin\\Service\\V1\\GPBMetadata\xea\x02\x17Cdn::Admin::Service::V1b\x06proto3"
 
 var file_cdn_admin_service_v1_i_user_package_proto_goTypes = []any{
@@ -41,8 +42,9 @@ var file_cdn_admin_service_v1_i_user_package_proto_goTypes = []any{
 	(*v11.GetUserPackageRequest)(nil),          // 1: cdn.service.v1.GetUserPackageRequest
 	(*v11.ChangeUserPackageStatusRequest)(nil), // 2: cdn.service.v1.ChangeUserPackageStatusRequest
 	(*v11.SyncUserPackageRequest)(nil),         // 3: cdn.service.v1.SyncUserPackageRequest
-	(*v11.ListAdminUserPackagesResponse)(nil),  // 4: cdn.service.v1.ListAdminUserPackagesResponse
-	(*v11.AdminUserPackage)(nil),               // 5: cdn.service.v1.AdminUserPackage
+	(*v11.AdjustUserPackageUsageRequest)(nil),  // 4: cdn.service.v1.AdjustUserPackageUsageRequest
+	(*v11.ListAdminUserPackagesResponse)(nil),  // 5: cdn.service.v1.ListAdminUserPackagesResponse
+	(*v11.AdminUserPackage)(nil),               // 6: cdn.service.v1.AdminUserPackage
 }
 var file_cdn_admin_service_v1_i_user_package_proto_depIdxs = []int32{
 	0, // 0: cdn.admin.service.v1.UserPackageService.List:input_type -> pagination.PagingRequest
@@ -50,13 +52,15 @@ var file_cdn_admin_service_v1_i_user_package_proto_depIdxs = []int32{
 	2, // 2: cdn.admin.service.v1.UserPackageService.Enable:input_type -> cdn.service.v1.ChangeUserPackageStatusRequest
 	2, // 3: cdn.admin.service.v1.UserPackageService.Disable:input_type -> cdn.service.v1.ChangeUserPackageStatusRequest
 	3, // 4: cdn.admin.service.v1.UserPackageService.Sync:input_type -> cdn.service.v1.SyncUserPackageRequest
-	4, // 5: cdn.admin.service.v1.UserPackageService.List:output_type -> cdn.service.v1.ListAdminUserPackagesResponse
-	5, // 6: cdn.admin.service.v1.UserPackageService.Get:output_type -> cdn.service.v1.AdminUserPackage
-	5, // 7: cdn.admin.service.v1.UserPackageService.Enable:output_type -> cdn.service.v1.AdminUserPackage
-	5, // 8: cdn.admin.service.v1.UserPackageService.Disable:output_type -> cdn.service.v1.AdminUserPackage
-	5, // 9: cdn.admin.service.v1.UserPackageService.Sync:output_type -> cdn.service.v1.AdminUserPackage
-	5, // [5:10] is the sub-list for method output_type
-	0, // [0:5] is the sub-list for method input_type
+	4, // 5: cdn.admin.service.v1.UserPackageService.AdjustUsage:input_type -> cdn.service.v1.AdjustUserPackageUsageRequest
+	5, // 6: cdn.admin.service.v1.UserPackageService.List:output_type -> cdn.service.v1.ListAdminUserPackagesResponse
+	6, // 7: cdn.admin.service.v1.UserPackageService.Get:output_type -> cdn.service.v1.AdminUserPackage
+	6, // 8: cdn.admin.service.v1.UserPackageService.Enable:output_type -> cdn.service.v1.AdminUserPackage
+	6, // 9: cdn.admin.service.v1.UserPackageService.Disable:output_type -> cdn.service.v1.AdminUserPackage
+	6, // 10: cdn.admin.service.v1.UserPackageService.Sync:output_type -> cdn.service.v1.AdminUserPackage
+	6, // 11: cdn.admin.service.v1.UserPackageService.AdjustUsage:output_type -> cdn.service.v1.AdminUserPackage
+	6, // [6:12] is the sub-list for method output_type
+	0, // [0:6] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name

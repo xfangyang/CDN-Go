@@ -10888,6 +10888,30 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/AdminUserPackage'
+    /api/admin/v1/user-packages/{id}/adjust-usage:
+        post:
+            tags:
+                - UserPackageService
+            operationId: UserPackageService_AdjustUsage
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/AdjustUserPackageUsageRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AdminUserPackage'
     /api/admin/v1/user-packages/{id}/disable:
         post:
             tags:
@@ -12885,6 +12909,17 @@ components:
                 userId:
                     type: string
                 amount:
+                    type: string
+                reason:
+                    type: string
+        AdjustUserPackageUsageRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: string
+                targetUsedBytes:
                     type: string
                 reason:
                     type: string

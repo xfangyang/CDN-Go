@@ -546,9 +546,17 @@ func (r *LineGroupRepo) SaveMembers(ctx context.Context, req *pb.SaveLineMembers
 		if _, _, e = r.ReconcileTx(ctx, tx, group, after, targets); e != nil {
 			return e
 		}
-		ids = unionDNSIDs(nil, ids)
 		if len(ids) > 0 {
-			if e = RecordConfigChangeTx(ctx, tx, "line_group", group.ID, "LINE_MEMBERS_UPDATED", ids, r.DNS.Nodes.Now()); e != nil {
+			now := r.DNS.Nodes.Now()
+			byLimit, e := r.limitedPackagePlacements(ctx, tx.Client(), group.ID, now)
+			if e != nil {
+				return e
+			}
+			peers, e := packageConnectionPeers(ctx, tx.Client(), byLimit, before, after)
+			if e != nil {
+				return e
+			}
+			if e = RecordConfigChangeTx(ctx, tx, "line_group", group.ID, "LINE_MEMBERS_UPDATED", append(ids, peers...), now); e != nil {
 				return e
 			}
 		}

@@ -36,17 +36,24 @@ function M.validate(value)
     for _, name in ipairs({ 'sites', 'streams', 'error_pages' }) do
         assert(type(value[name]) == 'table', 'POLICY_COLLECTION_INVALID')
     end
-    local ids, domains, listens = {}, {}, {}
+    local ids, domains, listens, package_limits = {}, {}, {}, {}
     for _, site in ipairs(value.sites) do
         local allowed = { id = true, user_id = true, user_package_id = true, hosts = true,
             http_ports = true, https_ports = true, disable_reasons = true, log_options = true }
         if value.schema_version == 2 then
             allowed.origin, allowed.cache, allowed.l2_config_id, allowed.certificate_id = true, true, true, true
+            allowed.package_connection_limit = true
         end
         keys(site, allowed)
         assert(id(site.id) and id(site.user_id) and id(site.user_package_id)
             and not ids[site.id], 'POLICY_ID_INVALID')
         ids[site.id] = true
+        local limit = site.package_connection_limit
+        if limit == nil then limit = 0 end
+        local prior = package_limits[site.user_package_id]
+        assert(type(limit) == 'number' and limit >= 0 and limit <= 4294967295 and limit % 1 == 0
+            and (prior == nil or prior == limit), 'POLICY_PACKAGE_LIMIT_INVALID')
+        package_limits[site.user_package_id] = limit
         assert(type(site.hosts) == 'table' and #site.hosts > 0
             and type(site.disable_reasons) == 'table', 'POLICY_SITE_INVALID')
         ports(site.http_ports)

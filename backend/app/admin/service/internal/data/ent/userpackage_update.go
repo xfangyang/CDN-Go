@@ -314,6 +314,26 @@ func (_u *UserPackageUpdate) SetNillableCurrentMonthStart(v *time.Time) *UserPac
 	return _u
 }
 
+// SetUsageReviewAt sets the "usage_review_at" field.
+func (_u *UserPackageUpdate) SetUsageReviewAt(v time.Time) *UserPackageUpdate {
+	_u.mutation.SetUsageReviewAt(v)
+	return _u
+}
+
+// SetNillableUsageReviewAt sets the "usage_review_at" field if the given value is not nil.
+func (_u *UserPackageUpdate) SetNillableUsageReviewAt(v *time.Time) *UserPackageUpdate {
+	if v != nil {
+		_u.SetUsageReviewAt(*v)
+	}
+	return _u
+}
+
+// ClearUsageReviewAt clears the value of the "usage_review_at" field.
+func (_u *UserPackageUpdate) ClearUsageReviewAt() *UserPackageUpdate {
+	_u.mutation.ClearUsageReviewAt()
+	return _u
+}
+
 // SetExtraQuotaJSON sets the "extra_quota_json" field.
 func (_u *UserPackageUpdate) SetExtraQuotaJSON(v json.RawMessage) *UserPackageUpdate {
 	_u.mutation.SetExtraQuotaJSON(v)
@@ -658,6 +678,12 @@ func (_u *UserPackageUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	}
 	if value, ok := _u.mutation.CurrentMonthStart(); ok {
 		_spec.SetField(userpackage.FieldCurrentMonthStart, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.UsageReviewAt(); ok {
+		_spec.SetField(userpackage.FieldUsageReviewAt, field.TypeTime, value)
+	}
+	if _u.mutation.UsageReviewAtCleared() {
+		_spec.ClearField(userpackage.FieldUsageReviewAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ExtraQuotaJSON(); ok {
 		_spec.SetField(userpackage.FieldExtraQuotaJSON, field.TypeJSON, value)
@@ -1131,6 +1157,26 @@ func (_u *UserPackageUpdateOne) SetNillableCurrentMonthStart(v *time.Time) *User
 	return _u
 }
 
+// SetUsageReviewAt sets the "usage_review_at" field.
+func (_u *UserPackageUpdateOne) SetUsageReviewAt(v time.Time) *UserPackageUpdateOne {
+	_u.mutation.SetUsageReviewAt(v)
+	return _u
+}
+
+// SetNillableUsageReviewAt sets the "usage_review_at" field if the given value is not nil.
+func (_u *UserPackageUpdateOne) SetNillableUsageReviewAt(v *time.Time) *UserPackageUpdateOne {
+	if v != nil {
+		_u.SetUsageReviewAt(*v)
+	}
+	return _u
+}
+
+// ClearUsageReviewAt clears the value of the "usage_review_at" field.
+func (_u *UserPackageUpdateOne) ClearUsageReviewAt() *UserPackageUpdateOne {
+	_u.mutation.ClearUsageReviewAt()
+	return _u
+}
+
 // SetExtraQuotaJSON sets the "extra_quota_json" field.
 func (_u *UserPackageUpdateOne) SetExtraQuotaJSON(v json.RawMessage) *UserPackageUpdateOne {
 	_u.mutation.SetExtraQuotaJSON(v)
@@ -1505,6 +1551,12 @@ func (_u *UserPackageUpdateOne) sqlSave(ctx context.Context) (_node *UserPackage
 	}
 	if value, ok := _u.mutation.CurrentMonthStart(); ok {
 		_spec.SetField(userpackage.FieldCurrentMonthStart, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.UsageReviewAt(); ok {
+		_spec.SetField(userpackage.FieldUsageReviewAt, field.TypeTime, value)
+	}
+	if _u.mutation.UsageReviewAtCleared() {
+		_spec.ClearField(userpackage.FieldUsageReviewAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ExtraQuotaJSON(); ok {
 		_spec.SetField(userpackage.FieldExtraQuotaJSON, field.TypeJSON, value)

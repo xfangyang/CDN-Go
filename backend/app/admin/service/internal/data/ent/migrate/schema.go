@@ -3493,6 +3493,69 @@ var (
 			},
 		},
 	}
+	// CdnPackageUsageAdjustmentColumns holds the columns for the "cdn_package_usage_adjustment" table.
+	CdnPackageUsageAdjustmentColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "user_package_id", Type: field.TypeUint64},
+		{Name: "actor_id", Type: field.TypeUint32},
+		{Name: "occurred_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "month_start", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "previous_bytes", Type: field.TypeInt64},
+		{Name: "target_bytes", Type: field.TypeInt64},
+		{Name: "delta_bytes", Type: field.TypeInt64},
+		{Name: "reason", Type: field.TypeString, Size: 512},
+	}
+	// CdnPackageUsageAdjustmentTable holds the schema information for the "cdn_package_usage_adjustment" table.
+	CdnPackageUsageAdjustmentTable = &schema.Table{
+		Name:       "cdn_package_usage_adjustment",
+		Columns:    CdnPackageUsageAdjustmentColumns,
+		PrimaryKey: []*schema.Column{CdnPackageUsageAdjustmentColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "packageusageadjustment_user_package_id_occurred_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnPackageUsageAdjustmentColumns[1], CdnPackageUsageAdjustmentColumns[3], CdnPackageUsageAdjustmentColumns[0]},
+			},
+		},
+	}
+	// CdnPackageUsageDirtyColumns holds the columns for the "cdn_package_usage_dirty" table.
+	CdnPackageUsageDirtyColumns = []*schema.Column{
+		{Name: "user_package_id", Type: field.TypeUint64, Increment: true},
+		{Name: "minute", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+	}
+	// CdnPackageUsageDirtyTable holds the schema information for the "cdn_package_usage_dirty" table.
+	CdnPackageUsageDirtyTable = &schema.Table{
+		Name:       "cdn_package_usage_dirty",
+		Columns:    CdnPackageUsageDirtyColumns,
+		PrimaryKey: []*schema.Column{CdnPackageUsageDirtyColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "packageusagedirty_minute_user_package_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnPackageUsageDirtyColumns[1], CdnPackageUsageDirtyColumns[0]},
+			},
+		},
+	}
+	// CdnPackageUsageQuotaColumns holds the columns for the "cdn_package_usage_quota" table.
+	CdnPackageUsageQuotaColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "user_package_id", Type: field.TypeUint64},
+		{Name: "effective_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "base_bytes", Type: field.TypeInt64},
+	}
+	// CdnPackageUsageQuotaTable holds the schema information for the "cdn_package_usage_quota" table.
+	CdnPackageUsageQuotaTable = &schema.Table{
+		Name:       "cdn_package_usage_quota",
+		Columns:    CdnPackageUsageQuotaColumns,
+		PrimaryKey: []*schema.Column{CdnPackageUsageQuotaColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "packageusagequota_user_package_id_effective_at",
+				Unique:  true,
+				Columns: []*schema.Column{CdnPackageUsageQuotaColumns[1], CdnPackageUsageQuotaColumns[2]},
+			},
+		},
+	}
 	// CdnPaymentWalletColumns holds the columns for the "cdn_payment_wallet" table.
 	CdnPaymentWalletColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
@@ -4782,6 +4845,33 @@ var (
 			},
 		},
 	}
+	// CdnUsagePackageMinuteColumns holds the columns for the "cdn_usage_package_minute" table.
+	CdnUsagePackageMinuteColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "user_package_id", Type: field.TypeUint64},
+		{Name: "minute", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "state", Type: field.TypeEnum, Enums: []string{"ACCOUNTED", "OUTSIDE_TERM", "PENDING"}},
+		{Name: "body_bytes", Type: field.TypeInt64},
+		{Name: "pool_debit", Type: field.TypeInt64},
+		{Name: "uncovered_bytes", Type: field.TypeInt64},
+		{Name: "pack_debits", Type: field.TypeJSON},
+		{Name: "month_raw_bytes", Type: field.TypeInt64},
+		{Name: "month_used_bytes", Type: field.TypeInt64},
+		{Name: "month_pool_bytes", Type: field.TypeInt64},
+	}
+	// CdnUsagePackageMinuteTable holds the schema information for the "cdn_usage_package_minute" table.
+	CdnUsagePackageMinuteTable = &schema.Table{
+		Name:       "cdn_usage_package_minute",
+		Columns:    CdnUsagePackageMinuteColumns,
+		PrimaryKey: []*schema.Column{CdnUsagePackageMinuteColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "usagepackageminute_user_package_id_minute",
+				Unique:  true,
+				Columns: []*schema.Column{CdnUsagePackageMinuteColumns[1], CdnUsagePackageMinuteColumns[2]},
+			},
+		},
+	}
 	// SysUsersColumns holds the columns for the "sys_users" table.
 	SysUsersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
@@ -5123,6 +5213,7 @@ var (
 		{Name: "stop_on_exhausted", Type: field.TypeBool, Default: true},
 		{Name: "used_bytes", Type: field.TypeInt64, Default: 0},
 		{Name: "current_month_start", Type: field.TypeTime},
+		{Name: "usage_review_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
 		{Name: "extra_quota_json", Type: field.TypeJSON},
 		{Name: "revision", Type: field.TypeUint64, Default: 1},
 		{Name: "dns_epoch", Type: field.TypeUint64, Default: 1},
@@ -5141,31 +5232,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "cdn_user_package_cdn_package_plan_plan",
-				Columns:    []*schema.Column{CdnUserPackageColumns[24]},
+				Columns:    []*schema.Column{CdnUserPackageColumns[25]},
 				RefColumns: []*schema.Column{CdnPackagePlanColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "cdn_user_package_cdn_line_group_line_group",
-				Columns:    []*schema.Column{CdnUserPackageColumns[25]},
-				RefColumns: []*schema.Column{CdnLineGroupColumns[0]},
-				OnDelete:   schema.Restrict,
-			},
-			{
-				Symbol:     "cdn_user_package_cdn_line_group_backup_line_group",
 				Columns:    []*schema.Column{CdnUserPackageColumns[26]},
 				RefColumns: []*schema.Column{CdnLineGroupColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
-				Symbol:     "cdn_user_package_cdn_root_domain_root",
+				Symbol:     "cdn_user_package_cdn_line_group_backup_line_group",
 				Columns:    []*schema.Column{CdnUserPackageColumns[27]},
+				RefColumns: []*schema.Column{CdnLineGroupColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "cdn_user_package_cdn_root_domain_root",
+				Columns:    []*schema.Column{CdnUserPackageColumns[28]},
 				RefColumns: []*schema.Column{CdnRootDomainColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "cdn_user_package_cdn_dns_account_dns_account",
-				Columns:    []*schema.Column{CdnUserPackageColumns[28]},
+				Columns:    []*schema.Column{CdnUserPackageColumns[29]},
 				RefColumns: []*schema.Column{CdnDNSAccountColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
@@ -5184,17 +5275,22 @@ var (
 			{
 				Name:    "userpackage_line_group_id_root_domain_id",
 				Unique:  false,
-				Columns: []*schema.Column{CdnUserPackageColumns[25], CdnUserPackageColumns[27]},
+				Columns: []*schema.Column{CdnUserPackageColumns[26], CdnUserPackageColumns[28]},
 			},
 			{
 				Name:    "userpackage_backup_line_group_id_root_domain_id",
 				Unique:  false,
-				Columns: []*schema.Column{CdnUserPackageColumns[26], CdnUserPackageColumns[27]},
+				Columns: []*schema.Column{CdnUserPackageColumns[27], CdnUserPackageColumns[28]},
 			},
 			{
 				Name:    "userpackage_root_domain_id",
 				Unique:  false,
-				Columns: []*schema.Column{CdnUserPackageColumns[27]},
+				Columns: []*schema.Column{CdnUserPackageColumns[28]},
+			},
+			{
+				Name:    "userpackage_usage_review_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnUserPackageColumns[20], CdnUserPackageColumns[0]},
 			},
 		},
 	}
@@ -5592,6 +5688,9 @@ var (
 		CdnPackageGroupTable,
 		CdnPackagePlanTable,
 		CdnPackagePlanAssignmentTable,
+		CdnPackageUsageAdjustmentTable,
+		CdnPackageUsageDirtyTable,
+		CdnPackageUsageQuotaTable,
 		CdnPaymentWalletTable,
 		SysPermissionsTable,
 		SysPermissionApisTable,
@@ -5621,6 +5720,7 @@ var (
 		CdnNodeUpgradeBatchTable,
 		CdnUpgradePackTable,
 		CdnNodeUpgradeTargetTable,
+		CdnUsagePackageMinuteTable,
 		SysUsersTable,
 		SysUserCredentialsTable,
 		CdnUserGroupTable,
@@ -6052,6 +6152,25 @@ func init() {
 	CdnPackagePlanAssignmentTable.Annotation = &entsql.Annotation{
 		Table: "cdn_package_plan_assignment",
 	}
+	CdnPackageUsageAdjustmentTable.Annotation = &entsql.Annotation{
+		Table: "cdn_package_usage_adjustment",
+	}
+	CdnPackageUsageAdjustmentTable.Annotation.Checks = map[string]string{
+		"cdn_package_usage_adjustment_amounts":  "previous_bytes >= 0 AND target_bytes >= 0 AND delta_bytes = target_bytes - previous_bytes",
+		"cdn_package_usage_adjustment_identity": "user_package_id > 0 AND actor_id > 0",
+	}
+	CdnPackageUsageDirtyTable.Annotation = &entsql.Annotation{
+		Table: "cdn_package_usage_dirty",
+	}
+	CdnPackageUsageDirtyTable.Annotation.Checks = map[string]string{
+		"cdn_package_usage_dirty_values": "user_package_id > 0",
+	}
+	CdnPackageUsageQuotaTable.Annotation = &entsql.Annotation{
+		Table: "cdn_package_usage_quota",
+	}
+	CdnPackageUsageQuotaTable.Annotation.Checks = map[string]string{
+		"cdn_package_usage_quota_values": "user_package_id > 0 AND base_bytes >= 0",
+	}
 	CdnPaymentWalletTable.Annotation = &entsql.Annotation{
 		Table: "cdn_payment_wallet",
 	}
@@ -6225,6 +6344,14 @@ func init() {
 	CdnNodeUpgradeTargetTable.Annotation.Checks = map[string]string{
 		"cdn_node_upgrade_target_bounds": "batch_id > 0 AND node_id > 0 AND position >= 0 AND batch_number >= 0",
 		"cdn_node_upgrade_target_status": "status IN ('PENDING','QUEUED','RUNNING','HEALTHY','ROLLBACK_PENDING','ROLLED_BACK','SUCCEEDED','FAILED','CANCELLED')",
+	}
+	CdnUsagePackageMinuteTable.Annotation = &entsql.Annotation{
+		Table: "cdn_usage_package_minute",
+	}
+	CdnUsagePackageMinuteTable.Annotation.Checks = map[string]string{
+		"cdn_usage_package_minute_amounts":  "body_bytes >= 0 AND pool_debit >= 0 AND uncovered_bytes >= 0 AND month_raw_bytes >= 0 AND month_used_bytes >= 0 AND month_pool_bytes >= 0",
+		"cdn_usage_package_minute_identity": "user_package_id > 0",
+		"cdn_usage_package_minute_state":    "state IN ('ACCOUNTED', 'OUTSIDE_TERM', 'PENDING')",
 	}
 	SysUsersTable.Annotation = &entsql.Annotation{
 		Table:     "sys_users",

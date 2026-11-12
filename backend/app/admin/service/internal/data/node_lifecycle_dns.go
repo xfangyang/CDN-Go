@@ -108,6 +108,19 @@ func snapshotGroups(members []biz.NodeLifecycleMember) ([]uint64, error) {
 	return unionDNSIDs(nil, ids), nil
 }
 
+func (r *NodeLifecycleRepo) captureLifecyclePackageConnections(ctx context.Context, c *ent.Client, members []biz.NodeLifecycleMember, now time.Time) (*LineGroupRepo, []packageConnectionLine, error) {
+	refs, ok := r.References.(*DNSNodeReferences)
+	if !ok || refs == nil || !refs.Lines.packageConnectionsConfigured() {
+		return nil, nil, nil
+	}
+	groups, err := snapshotGroups(members)
+	if err != nil {
+		return nil, nil, err
+	}
+	previous, err := refs.Lines.capturePackageConnectionLines(ctx, c, groups, now)
+	return refs.Lines, previous, err
+}
+
 func (r *DNSNodeReferences) restoreLineMembers(ctx context.Context, c *ent.Client, id uint64, m []biz.NodeLifecycleMember) error {
 	groups, e := snapshotGroups(m)
 	if e != nil {
@@ -466,6 +479,7 @@ func (r *DNSNodeReferences) NodeIPChangedTx(ctx context.Context, tx *ent.Tx, ip 
 		groups = append(groups, m.LineGroupID)
 	}
 	groups = unionDNSIDs(nil, groups)
+	now := r.DNS.Nodes.Now()
 	for _, id := range groups {
 		g, e := lineGroupRow(ctx, tx.Client(), id)
 		if e != nil {
@@ -482,6 +496,42 @@ func (r *DNSNodeReferences) NodeIPChangedTx(ctx context.Context, tx *ent.Tx, ip 
 		if _, _, e = r.Lines.ReconcileTx(ctx, tx, g, members, targets); e != nil {
 			return e
 		}
+		peers, e := r.Lines.packageIPConnectionPeers(ctx, tx.Client(), id, ip, members, now)
+		if e != nil {
+			return e
+		}
+		if e = RecordConfigChangeTx(ctx, tx, "line_group", id, "PACKAGE_CONNECTION_LIMIT_CHANGED", peers, now); e != nil {
+			return e
+		}
 	}
 	return nil
+}
+
+// NodeIPChangedTx is called only when Enabled flips. Read the node's existing
+// lifecycle and monitor availability to reconstruct the previous IP selection.
+func (r *LineGroupRepo) packageIPConnectionPeers(ctx context.Context, c *ent.Client, groupID uint64, ip *ent.NodeIP, members []biz.LineMember, now time.Time) ([]uint64, error) {
+	byLimit, err := r.limitedPackagePlacements(ctx, c, groupID, now)
+	if err != nil || len(byLimit) == 0 {
+		return nil, err
+	}
+	var available bool
+	if !ip.Enabled {
+		_, available, err = resolveLineIP(ctx, c, ip.NodeID, 0, 0)
+		if err != nil {
+			return nil, err
+		}
+		if available && r.MonitorAvailability != nil {
+			available, err = r.MonitorAvailability(ctx, c, ip.NodeID, ip.ID)
+			if err != nil {
+				return nil, err
+			}
+		}
+	}
+	before := slices.Clone(members)
+	for i := range before {
+		if before[i].NodeIPID == ip.ID && before[i].NodeID == ip.NodeID {
+			before[i].Available = available
+		}
+	}
+	return packageConnectionPeers(ctx, c, byLimit, before, members)
 }

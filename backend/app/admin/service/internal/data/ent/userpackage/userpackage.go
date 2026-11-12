@@ -64,6 +64,8 @@ const (
 	FieldUsedBytes = "used_bytes"
 	// FieldCurrentMonthStart holds the string denoting the current_month_start field in the database.
 	FieldCurrentMonthStart = "current_month_start"
+	// FieldUsageReviewAt holds the string denoting the usage_review_at field in the database.
+	FieldUsageReviewAt = "usage_review_at"
 	// FieldExtraQuotaJSON holds the string denoting the extra_quota_json field in the database.
 	FieldExtraQuotaJSON = "extra_quota_json"
 	// FieldRevision holds the string denoting the revision field in the database.
@@ -148,6 +150,7 @@ var Columns = []string{
 	FieldStopOnExhausted,
 	FieldUsedBytes,
 	FieldCurrentMonthStart,
+	FieldUsageReviewAt,
 	FieldExtraQuotaJSON,
 	FieldRevision,
 	FieldDNSEpoch,
@@ -362,6 +365,11 @@ func ByUsedBytes(opts ...sql.OrderTermOption) OrderOption {
 // ByCurrentMonthStart orders the results by the current_month_start field.
 func ByCurrentMonthStart(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCurrentMonthStart, opts...).ToFunc()
+}
+
+// ByUsageReviewAt orders the results by the usage_review_at field.
+func ByUsageReviewAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUsageReviewAt, opts...).ToFunc()
 }
 
 // ByRevision orders the results by the revision field.

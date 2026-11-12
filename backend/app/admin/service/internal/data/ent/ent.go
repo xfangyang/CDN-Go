@@ -80,6 +80,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/packagegroup"
 	"cdn-go/app/admin/service/internal/data/ent/packageplan"
 	"cdn-go/app/admin/service/internal/data/ent/packageplanassignment"
+	"cdn-go/app/admin/service/internal/data/ent/packageusageadjustment"
+	"cdn-go/app/admin/service/internal/data/ent/packageusagedirty"
+	"cdn-go/app/admin/service/internal/data/ent/packageusagequota"
 	"cdn-go/app/admin/service/internal/data/ent/paymentwallet"
 	"cdn-go/app/admin/service/internal/data/ent/permission"
 	"cdn-go/app/admin/service/internal/data/ent/permissionapi"
@@ -109,6 +112,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/upgradebatch"
 	"cdn-go/app/admin/service/internal/data/ent/upgradepack"
 	"cdn-go/app/admin/service/internal/data/ent/upgradetarget"
+	"cdn-go/app/admin/service/internal/data/ent/usagepackageminute"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 	"cdn-go/app/admin/service/internal/data/ent/usercredential"
 	"cdn-go/app/admin/service/internal/data/ent/usergroup"
@@ -266,6 +270,9 @@ func checkColumn(t, c string) error {
 			packagegroup.Table:             packagegroup.ValidColumn,
 			packageplan.Table:              packageplan.ValidColumn,
 			packageplanassignment.Table:    packageplanassignment.ValidColumn,
+			packageusageadjustment.Table:   packageusageadjustment.ValidColumn,
+			packageusagedirty.Table:        packageusagedirty.ValidColumn,
+			packageusagequota.Table:        packageusagequota.ValidColumn,
 			paymentwallet.Table:            paymentwallet.ValidColumn,
 			permission.Table:               permission.ValidColumn,
 			permissionapi.Table:            permissionapi.ValidColumn,
@@ -295,6 +302,7 @@ func checkColumn(t, c string) error {
 			upgradebatch.Table:             upgradebatch.ValidColumn,
 			upgradepack.Table:              upgradepack.ValidColumn,
 			upgradetarget.Table:            upgradetarget.ValidColumn,
+			usagepackageminute.Table:       usagepackageminute.ValidColumn,
 			user.Table:                     user.ValidColumn,
 			usercredential.Table:           usercredential.ValidColumn,
 			usergroup.Table:                usergroup.ValidColumn,

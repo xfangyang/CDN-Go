@@ -22,7 +22,20 @@ func Table() *sqlschema.Table {
 		columns = append(columns, &sqlschema.Column{Name: name, Type: field.TypeUint64, Default: 0})
 		checks["cdn_usage_minute_"+name] = name + " >= 0"
 	}
+	user := &sqlschema.Column{Name: "user_id", Type: field.TypeUint64, Nullable: true}
+	userPackage := &sqlschema.Column{Name: "user_package_id", Type: field.TypeUint64, Nullable: true}
+	columns = append(columns, user, userPackage)
+	checks["cdn_usage_minute_ownership"] = "((user_id IS NULL AND user_package_id IS NULL) OR (user_id IS NOT NULL AND user_package_id IS NOT NULL AND user_id > 0 AND user_package_id > 0))"
 	checks["cdn_usage_minute_billable"] = "body_bytes_out <= bytes_out AND cache_hits <= requests AND blocked <= requests AND status_2xx + status_3xx + status_4xx + status_5xx <= requests"
 	checks["cdn_usage_minute_stream"] = "resource_type <> 'stream' OR (cache_hits = 0 AND status_2xx = 0 AND status_3xx = 0 AND status_4xx = 0 AND status_5xx = 0)"
-	return &sqlschema.Table{Name: "cdn_usage_minute", Columns: columns, PrimaryKey: columns[:4], Indexes: []*sqlschema.Index{{Name: "cdn_usage_minute_minute", Columns: []*sqlschema.Column{columns[3]}}}, Annotation: &entsql.Annotation{Table: "cdn_usage_minute", Checks: checks}}
+	return &sqlschema.Table{
+		Name:       "cdn_usage_minute",
+		Columns:    columns,
+		PrimaryKey: columns[:4],
+		Indexes: []*sqlschema.Index{
+			{Name: "cdn_usage_minute_minute", Columns: []*sqlschema.Column{columns[3]}},
+			{Name: "cdn_usage_minute_user_package_minute", Columns: []*sqlschema.Column{userPackage, columns[3]}},
+		},
+		Annotation: &entsql.Annotation{Table: "cdn_usage_minute", Checks: checks},
+	}
 }

@@ -50,7 +50,11 @@ func (r *PackageLineReferences) DeletionUsed(ctx context.Context, c *ent.Client,
 }
 
 func (*PackageLineReferences) KnownTables() []string {
-	return []string{"cdn_package_group", "cdn_package_plan", "cdn_package_plan_assignment", "cdn_user_package"}
+	return []string{
+		"cdn_package_group", "cdn_package_plan", "cdn_package_plan_assignment", "cdn_user_package",
+		// Billing records refer to the sold package, which owns its line and root references.
+		"cdn_user_package_term", "cdn_package_usage_quota", "cdn_package_usage_adjustment", "cdn_package_usage_dirty",
+	}
 }
 
 func (r *PackageLineReferences) checkKnownReferences(ctx context.Context, c *ent.Client) error {

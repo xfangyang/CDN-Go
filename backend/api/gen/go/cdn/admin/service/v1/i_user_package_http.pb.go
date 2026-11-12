@@ -21,6 +21,7 @@ var _ = binding.EncodeURL
 
 const _ = http.SupportPackageIsVersion1
 
+const OperationUserPackageServiceAdjustUsage = "/cdn.admin.service.v1.UserPackageService/AdjustUsage"
 const OperationUserPackageServiceDisable = "/cdn.admin.service.v1.UserPackageService/Disable"
 const OperationUserPackageServiceEnable = "/cdn.admin.service.v1.UserPackageService/Enable"
 const OperationUserPackageServiceGet = "/cdn.admin.service.v1.UserPackageService/Get"
@@ -28,6 +29,7 @@ const OperationUserPackageServiceList = "/cdn.admin.service.v1.UserPackageServic
 const OperationUserPackageServiceSync = "/cdn.admin.service.v1.UserPackageService/Sync"
 
 type UserPackageServiceHTTPServer interface {
+	AdjustUsage(context.Context, *v11.AdjustUserPackageUsageRequest) (*v11.AdminUserPackage, error)
 	Disable(context.Context, *v11.ChangeUserPackageStatusRequest) (*v11.AdminUserPackage, error)
 	Enable(context.Context, *v11.ChangeUserPackageStatusRequest) (*v11.AdminUserPackage, error)
 	Get(context.Context, *v11.GetUserPackageRequest) (*v11.AdminUserPackage, error)
@@ -42,6 +44,7 @@ func RegisterUserPackageServiceHTTPServer(s *http.Server, srv UserPackageService
 	r.POST("/api/admin/v1/user-packages/{id}/enable", _UserPackageService_Enable5_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/user-packages/{id}/disable", _UserPackageService_Disable5_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/user-packages/{id}/sync", _UserPackageService_Sync0_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/user-packages/{id}/adjust-usage", _UserPackageService_AdjustUsage0_HTTP_Handler(srv))
 }
 
 func _UserPackageService_List29_HTTP_Handler(srv UserPackageServiceHTTPServer) func(ctx http.Context) error {
@@ -160,7 +163,33 @@ func _UserPackageService_Sync0_HTTP_Handler(srv UserPackageServiceHTTPServer) fu
 	}
 }
 
+func _UserPackageService_AdjustUsage0_HTTP_Handler(srv UserPackageServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.AdjustUserPackageUsageRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationUserPackageServiceAdjustUsage)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.AdjustUsage(ctx, req.(*v11.AdjustUserPackageUsageRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v11.AdminUserPackage)
+		return ctx.Result(200, reply)
+	}
+}
+
 type UserPackageServiceHTTPClient interface {
+	AdjustUsage(ctx context.Context, req *v11.AdjustUserPackageUsageRequest, opts ...http.CallOption) (rsp *v11.AdminUserPackage, err error)
 	Disable(ctx context.Context, req *v11.ChangeUserPackageStatusRequest, opts ...http.CallOption) (rsp *v11.AdminUserPackage, err error)
 	Enable(ctx context.Context, req *v11.ChangeUserPackageStatusRequest, opts ...http.CallOption) (rsp *v11.AdminUserPackage, err error)
 	Get(ctx context.Context, req *v11.GetUserPackageRequest, opts ...http.CallOption) (rsp *v11.AdminUserPackage, err error)
@@ -174,6 +203,19 @@ type UserPackageServiceHTTPClientImpl struct {
 
 func NewUserPackageServiceHTTPClient(client *http.Client) UserPackageServiceHTTPClient {
 	return &UserPackageServiceHTTPClientImpl{client}
+}
+
+func (c *UserPackageServiceHTTPClientImpl) AdjustUsage(ctx context.Context, in *v11.AdjustUserPackageUsageRequest, opts ...http.CallOption) (*v11.AdminUserPackage, error) {
+	var out v11.AdminUserPackage
+	pattern := "/api/admin/v1/user-packages/{id}/adjust-usage"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationUserPackageServiceAdjustUsage))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 func (c *UserPackageServiceHTTPClientImpl) Disable(ctx context.Context, in *v11.ChangeUserPackageStatusRequest, opts ...http.CallOption) (*v11.AdminUserPackage, error) {

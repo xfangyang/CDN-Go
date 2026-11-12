@@ -163,3 +163,19 @@ func TestM506SeedBrowserPackagePlan(t *testing.T) {
 	fixture := seedBrowserPackageCatalog(t, "M506", "192.0.2.96")
 	require.Zero(t, fixture.client.UserPackage.Query().Where(userpackage.PlanIDEQ(fixture.plan.Id)).CountX(fixture.ctx))
 }
+
+// 建立具有精确月额度的合成套餐供浏览器验证用量调整（U-078、R-PKG-10）。
+// Seed an active package at the catalog's exact byte quota for the Chromium adjustments.
+func TestM507SeedBrowserPackage(t *testing.T) {
+	fixture := seedBrowserPackageCatalog(t, "M507", "192.0.2.97")
+	ctx, c := fixture.ctx, fixture.client
+	const name = "FAKE M507 sold"
+	require.Zero(t, c.UserPackage.Query().Where(userpackage.NameEQ(name)).CountX(ctx))
+	owner := c.User.Query().Where(user.UsernameEQ("m207-overview-a")).OnlyX(ctx)
+	require.NoError(t, fixture.nodes.transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
+		_, err := fixture.dns.PackageDNS.OpenTx(ctx, tx, UserPackageOpening{
+			UserID: owner.ID, PlanID: fixture.plan.Id, Name: name, Duration: time.Hour,
+		})
+		return err
+	}))
+}

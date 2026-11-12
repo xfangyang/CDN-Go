@@ -119,3 +119,10 @@ message SyncUserPackageRequest {
   uint64 revision = 2;
   google.protobuf.FieldMask update_mask = 3;
 }
+
+message AdjustUserPackageUsageRequest {
+  uint64 id = 1;
+  uint64 revision = 2;
+  optional int64 target_used_bytes = 3;
+  string reason = 4;
+}

@@ -13,6 +13,7 @@ func userPackageRoutePolicies() []routepolicy.Route {
 		{Method: "POST", Path: "/api/admin/v1/user-packages/{id}/enable", Operation: admin.OperationUserPackageServiceEnable, Permission: "cdn:user-package:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseBusiness},
 		{Method: "POST", Path: "/api/admin/v1/user-packages/{id}/disable", Operation: admin.OperationUserPackageServiceDisable, Permission: "cdn:user-package:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseBusiness},
 		{Method: "POST", Path: "/api/admin/v1/user-packages/{id}/sync", Operation: admin.OperationUserPackageServiceSync, Permission: "cdn:user-package:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseBusiness},
+		{Method: "POST", Path: "/api/admin/v1/user-packages/{id}/adjust-usage", Operation: admin.OperationUserPackageServiceAdjustUsage, Permission: "cdn:user-package:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseBusiness},
 		{Method: "GET", Path: "/api/user/v1/user-packages", Operation: user.OperationMyUserPackageServiceList, Permission: "cdn:my-user-package:view", Portal: routepolicy.PortalUser, License: routepolicy.LicenseRead},
 		{Method: "GET", Path: "/api/user/v1/user-packages/{id}", Operation: user.OperationMyUserPackageServiceGet, Permission: "cdn:my-user-package:view", Portal: routepolicy.PortalUser, License: routepolicy.LicenseRead},
 	}

@@ -22,6 +22,7 @@ func TestM502UserPackageRouteBoundaries(t *testing.T) {
 		{"/api/admin/v1/user-packages/{id}/enable", "POST", "cdn:user-package:manage", routepolicy.PortalAdmin, routepolicy.LicenseBusiness},
 		{"/api/admin/v1/user-packages/{id}/disable", "POST", "cdn:user-package:manage", routepolicy.PortalAdmin, routepolicy.LicenseBusiness},
 		{"/api/admin/v1/user-packages/{id}/sync", "POST", "cdn:user-package:manage", routepolicy.PortalAdmin, routepolicy.LicenseBusiness},
+		{"/api/admin/v1/user-packages/{id}/adjust-usage", "POST", "cdn:user-package:manage", routepolicy.PortalAdmin, routepolicy.LicenseBusiness},
 		{"/api/user/v1/user-packages", "GET", "cdn:my-user-package:view", routepolicy.PortalUser, routepolicy.LicenseRead},
 		{"/api/user/v1/user-packages/{id}", "GET", "cdn:my-user-package:view", routepolicy.PortalUser, routepolicy.LicenseRead},
 	} {

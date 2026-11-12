@@ -155,6 +155,11 @@ func CurrentMonthStart(v time.Time) predicate.UserPackage {
 	return predicate.UserPackage(sql.FieldEQ(FieldCurrentMonthStart, v))
 }
 
+// UsageReviewAt applies equality check predicate on the "usage_review_at" field. It's identical to UsageReviewAtEQ.
+func UsageReviewAt(v time.Time) predicate.UserPackage {
+	return predicate.UserPackage(sql.FieldEQ(FieldUsageReviewAt, v))
+}
+
 // Revision applies equality check predicate on the "revision" field. It's identical to RevisionEQ.
 func Revision(v uint64) predicate.UserPackage {
 	return predicate.UserPackage(sql.FieldEQ(FieldRevision, v))
@@ -1018,6 +1023,56 @@ func CurrentMonthStartLT(v time.Time) predicate.UserPackage {
 // CurrentMonthStartLTE applies the LTE predicate on the "current_month_start" field.
 func CurrentMonthStartLTE(v time.Time) predicate.UserPackage {
 	return predicate.UserPackage(sql.FieldLTE(FieldCurrentMonthStart, v))
+}
+
+// UsageReviewAtEQ applies the EQ predicate on the "usage_review_at" field.
+func UsageReviewAtEQ(v time.Time) predicate.UserPackage {
+	return predicate.UserPackage(sql.FieldEQ(FieldUsageReviewAt, v))
+}
+
+// UsageReviewAtNEQ applies the NEQ predicate on the "usage_review_at" field.
+func UsageReviewAtNEQ(v time.Time) predicate.UserPackage {
+	return predicate.UserPackage(sql.FieldNEQ(FieldUsageReviewAt, v))
+}
+
+// UsageReviewAtIn applies the In predicate on the "usage_review_at" field.
+func UsageReviewAtIn(vs ...time.Time) predicate.UserPackage {
+	return predicate.UserPackage(sql.FieldIn(FieldUsageReviewAt, vs...))
+}
+
+// UsageReviewAtNotIn applies the NotIn predicate on the "usage_review_at" field.
+func UsageReviewAtNotIn(vs ...time.Time) predicate.UserPackage {
+	return predicate.UserPackage(sql.FieldNotIn(FieldUsageReviewAt, vs...))
+}
+
+// UsageReviewAtGT applies the GT predicate on the "usage_review_at" field.
+func UsageReviewAtGT(v time.Time) predicate.UserPackage {
+	return predicate.UserPackage(sql.FieldGT(FieldUsageReviewAt, v))
+}
+
+// UsageReviewAtGTE applies the GTE predicate on the "usage_review_at" field.
+func UsageReviewAtGTE(v time.Time) predicate.UserPackage {
+	return predicate.UserPackage(sql.FieldGTE(FieldUsageReviewAt, v))
+}
+
+// UsageReviewAtLT applies the LT predicate on the "usage_review_at" field.
+func UsageReviewAtLT(v time.Time) predicate.UserPackage {
+	return predicate.UserPackage(sql.FieldLT(FieldUsageReviewAt, v))
+}
+
+// UsageReviewAtLTE applies the LTE predicate on the "usage_review_at" field.
+func UsageReviewAtLTE(v time.Time) predicate.UserPackage {
+	return predicate.UserPackage(sql.FieldLTE(FieldUsageReviewAt, v))
+}
+
+// UsageReviewAtIsNil applies the IsNil predicate on the "usage_review_at" field.
+func UsageReviewAtIsNil() predicate.UserPackage {
+	return predicate.UserPackage(sql.FieldIsNull(FieldUsageReviewAt))
+}
+
+// UsageReviewAtNotNil applies the NotNil predicate on the "usage_review_at" field.
+func UsageReviewAtNotNil() predicate.UserPackage {
+	return predicate.UserPackage(sql.FieldNotNull(FieldUsageReviewAt))
 }
 
 // RevisionEQ applies the EQ predicate on the "revision" field.

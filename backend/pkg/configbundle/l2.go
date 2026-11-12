@@ -46,10 +46,11 @@ type L2Node struct {
 // Every origin/cache value is explicit; there is no test TTL or cache default.
 type HTTPSitePolicy struct {
 	SitePolicy
-	Origin        OriginPolicy `json:"origin"`
-	Cache         CachePolicy  `json:"cache"`
-	L2ConfigID    string       `json:"l2_config_id"`
-	CertificateID string       `json:"certificate_id"`
+	Origin                 OriginPolicy `json:"origin"`
+	Cache                  CachePolicy  `json:"cache"`
+	L2ConfigID             string       `json:"l2_config_id"`
+	CertificateID          string       `json:"certificate_id"`
+	PackageConnectionLimit uint32       `json:"package_connection_limit,omitempty"`
 }
 type OriginPolicy struct {
 	Address   string `json:"address"`
@@ -194,12 +195,17 @@ func (b Bundle) validateL2() error {
 		certificates[certificate.ID] = certificate
 	}
 	seenSites, listens := map[string]bool{}, map[string]bool{}
+	packageLimits := make(map[string]uint32)
 	for _, raw := range b.Sites {
 		site, err := ParseV2Site(raw)
 		if err != nil || seenSites[site.ID] {
 			return ErrInvalid
 		}
 		seenSites[site.ID] = true
+		if limit, exists := packageLimits[site.UserPackageID]; exists && limit != site.PackageConnectionLimit {
+			return ErrInvalid
+		}
+		packageLimits[site.UserPackageID] = site.PackageConnectionLimit
 		if site.CertificateID != "" {
 			if _, ok := certificates[site.CertificateID]; !ok {
 				return ErrInvalid
@@ -238,11 +244,20 @@ func (b Bundle) validateL2() error {
 	return nil
 }
 
-// RequiredCapabilities must accompany schema negotiation; schema support alone
-// cannot authorize a consumer to ignore L2 instructions. / U-065, R-CC-07.
+// RequiredCapabilities accompanies schema negotiation for L2 and package limits. / U-065, R-CC-07, R-PKG-11.
 func RequiredCapabilities(b Bundle) []string {
-	if b.SchemaVersion == L2SchemaVersion {
-		return []string{L2Capability}
+	if b.SchemaVersion != L2SchemaVersion {
+		return []string{}
 	}
-	return []string{}
+	for _, raw := range b.Sites {
+		var site struct {
+			PackageConnectionLimit uint32 `json:"package_connection_limit"`
+		}
+		// Encode validates the complete site before publication. Here only the
+		// feature field is needed for the capability check.
+		if json.Unmarshal(raw, &site) == nil && site.PackageConnectionLimit > 0 {
+			return []string{L2Capability, PackageConnectionLimitCapability}
+		}
+	}
+	return []string{L2Capability}
 }

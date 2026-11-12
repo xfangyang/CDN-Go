@@ -896,6 +896,74 @@ func (x *SyncUserPackageRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
 	return nil
 }
 
+type AdjustUserPackageUsageRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Id              uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Revision        uint64                 `protobuf:"varint,2,opt,name=revision,proto3" json:"revision,omitempty"`
+	TargetUsedBytes *int64                 `protobuf:"varint,3,opt,name=target_used_bytes,json=targetUsedBytes,proto3,oneof" json:"target_used_bytes,omitempty"`
+	Reason          string                 `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *AdjustUserPackageUsageRequest) Reset() {
+	*x = AdjustUserPackageUsageRequest{}
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdjustUserPackageUsageRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdjustUserPackageUsageRequest) ProtoMessage() {}
+
+func (x *AdjustUserPackageUsageRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdjustUserPackageUsageRequest.ProtoReflect.Descriptor instead.
+func (*AdjustUserPackageUsageRequest) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_user_package_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *AdjustUserPackageUsageRequest) GetId() uint64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *AdjustUserPackageUsageRequest) GetRevision() uint64 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
+func (x *AdjustUserPackageUsageRequest) GetTargetUsedBytes() int64 {
+	if x != nil && x.TargetUsedBytes != nil {
+		return *x.TargetUsedBytes
+	}
+	return 0
+}
+
+func (x *AdjustUserPackageUsageRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
 var File_cdn_service_v1_user_package_proto protoreflect.FileDescriptor
 
 const file_cdn_service_v1_user_package_proto_rawDesc = "" +
@@ -977,7 +1045,13 @@ const file_cdn_service_v1_user_package_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x1a\n" +
 	"\brevision\x18\x02 \x01(\x04R\brevision\x12;\n" +
 	"\vupdate_mask\x18\x03 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
-	"updateMask*\xbc\x01\n" +
+	"updateMask\"\xaa\x01\n" +
+	"\x1dAdjustUserPackageUsageRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x1a\n" +
+	"\brevision\x18\x02 \x01(\x04R\brevision\x12/\n" +
+	"\x11target_used_bytes\x18\x03 \x01(\x03H\x00R\x0ftargetUsedBytes\x88\x01\x01\x12\x16\n" +
+	"\x06reason\x18\x04 \x01(\tR\x06reasonB\x14\n" +
+	"\x12_target_used_bytes*\xbc\x01\n" +
 	"\x11UserPackageStatus\x12#\n" +
 	"\x1fUSER_PACKAGE_STATUS_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aUSER_PACKAGE_STATUS_ACTIVE\x10\x01\x12\x1f\n" +
@@ -1021,7 +1095,7 @@ func file_cdn_service_v1_user_package_proto_rawDescGZIP() []byte {
 }
 
 var file_cdn_service_v1_user_package_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_cdn_service_v1_user_package_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_cdn_service_v1_user_package_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_cdn_service_v1_user_package_proto_goTypes = []any{
 	(UserPackageStatus)(0),                 // 0: cdn.service.v1.UserPackageStatus
 	(UserPackageDNSStatus)(0),              // 1: cdn.service.v1.UserPackageDNSStatus
@@ -1034,29 +1108,30 @@ var file_cdn_service_v1_user_package_proto_goTypes = []any{
 	(*GetUserPackageRequest)(nil),          // 8: cdn.service.v1.GetUserPackageRequest
 	(*ChangeUserPackageStatusRequest)(nil), // 9: cdn.service.v1.ChangeUserPackageStatusRequest
 	(*SyncUserPackageRequest)(nil),         // 10: cdn.service.v1.SyncUserPackageRequest
-	(*timestamppb.Timestamp)(nil),          // 11: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),          // 12: google.protobuf.FieldMask
-	(*v1.PagingRequest)(nil),               // 13: pagination.PagingRequest
+	(*AdjustUserPackageUsageRequest)(nil),  // 11: cdn.service.v1.AdjustUserPackageUsageRequest
+	(*timestamppb.Timestamp)(nil),          // 12: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),          // 13: google.protobuf.FieldMask
+	(*v1.PagingRequest)(nil),               // 14: pagination.PagingRequest
 }
 var file_cdn_service_v1_user_package_proto_depIdxs = []int32{
 	3,  // 0: cdn.service.v1.UserPackage.snapshot:type_name -> cdn.service.v1.UserPackageSnapshot
-	11, // 1: cdn.service.v1.UserPackage.started_at:type_name -> google.protobuf.Timestamp
-	11, // 2: cdn.service.v1.UserPackage.expires_at:type_name -> google.protobuf.Timestamp
-	11, // 3: cdn.service.v1.UserPackage.cname_delete_after:type_name -> google.protobuf.Timestamp
+	12, // 1: cdn.service.v1.UserPackage.started_at:type_name -> google.protobuf.Timestamp
+	12, // 2: cdn.service.v1.UserPackage.expires_at:type_name -> google.protobuf.Timestamp
+	12, // 3: cdn.service.v1.UserPackage.cname_delete_after:type_name -> google.protobuf.Timestamp
 	0,  // 4: cdn.service.v1.UserPackage.status:type_name -> cdn.service.v1.UserPackageStatus
 	2,  // 5: cdn.service.v1.UserPackage.disable_reasons:type_name -> cdn.service.v1.UserPackageDisableReason
 	1,  // 6: cdn.service.v1.UserPackage.dns_status:type_name -> cdn.service.v1.UserPackageDNSStatus
-	11, // 7: cdn.service.v1.UserPackage.current_month_start:type_name -> google.protobuf.Timestamp
+	12, // 7: cdn.service.v1.UserPackage.current_month_start:type_name -> google.protobuf.Timestamp
 	4,  // 8: cdn.service.v1.AdminUserPackage.package:type_name -> cdn.service.v1.UserPackage
 	4,  // 9: cdn.service.v1.ListUserPackagesResponse.items:type_name -> cdn.service.v1.UserPackage
 	5,  // 10: cdn.service.v1.ListAdminUserPackagesResponse.items:type_name -> cdn.service.v1.AdminUserPackage
-	12, // 11: cdn.service.v1.SyncUserPackageRequest.update_mask:type_name -> google.protobuf.FieldMask
-	13, // 12: cdn.service.v1.UserPackageService.List:input_type -> pagination.PagingRequest
+	13, // 11: cdn.service.v1.SyncUserPackageRequest.update_mask:type_name -> google.protobuf.FieldMask
+	14, // 12: cdn.service.v1.UserPackageService.List:input_type -> pagination.PagingRequest
 	8,  // 13: cdn.service.v1.UserPackageService.Get:input_type -> cdn.service.v1.GetUserPackageRequest
 	9,  // 14: cdn.service.v1.UserPackageService.Enable:input_type -> cdn.service.v1.ChangeUserPackageStatusRequest
 	9,  // 15: cdn.service.v1.UserPackageService.Disable:input_type -> cdn.service.v1.ChangeUserPackageStatusRequest
 	10, // 16: cdn.service.v1.UserPackageService.Sync:input_type -> cdn.service.v1.SyncUserPackageRequest
-	13, // 17: cdn.service.v1.MyUserPackageService.List:input_type -> pagination.PagingRequest
+	14, // 17: cdn.service.v1.MyUserPackageService.List:input_type -> pagination.PagingRequest
 	8,  // 18: cdn.service.v1.MyUserPackageService.Get:input_type -> cdn.service.v1.GetUserPackageRequest
 	7,  // 19: cdn.service.v1.UserPackageService.List:output_type -> cdn.service.v1.ListAdminUserPackagesResponse
 	5,  // 20: cdn.service.v1.UserPackageService.Get:output_type -> cdn.service.v1.AdminUserPackage
@@ -1079,13 +1154,14 @@ func file_cdn_service_v1_user_package_proto_init() {
 	}
 	file_cdn_service_v1_user_package_proto_msgTypes[0].OneofWrappers = []any{}
 	file_cdn_service_v1_user_package_proto_msgTypes[2].OneofWrappers = []any{}
+	file_cdn_service_v1_user_package_proto_msgTypes[8].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_cdn_service_v1_user_package_proto_rawDesc), len(file_cdn_service_v1_user_package_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   8,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

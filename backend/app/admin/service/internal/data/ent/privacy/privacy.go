@@ -1959,6 +1959,78 @@ func (f PackagePlanAssignmentMutationRuleFunc) EvalMutation(ctx context.Context,
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.PackagePlanAssignmentMutation", m)
 }
 
+// The PackageUsageAdjustmentQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type PackageUsageAdjustmentQueryRuleFunc func(context.Context, *ent.PackageUsageAdjustmentQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f PackageUsageAdjustmentQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PackageUsageAdjustmentQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.PackageUsageAdjustmentQuery", q)
+}
+
+// The PackageUsageAdjustmentMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type PackageUsageAdjustmentMutationRuleFunc func(context.Context, *ent.PackageUsageAdjustmentMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f PackageUsageAdjustmentMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.PackageUsageAdjustmentMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.PackageUsageAdjustmentMutation", m)
+}
+
+// The PackageUsageDirtyQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type PackageUsageDirtyQueryRuleFunc func(context.Context, *ent.PackageUsageDirtyQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f PackageUsageDirtyQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PackageUsageDirtyQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.PackageUsageDirtyQuery", q)
+}
+
+// The PackageUsageDirtyMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type PackageUsageDirtyMutationRuleFunc func(context.Context, *ent.PackageUsageDirtyMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f PackageUsageDirtyMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.PackageUsageDirtyMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.PackageUsageDirtyMutation", m)
+}
+
+// The PackageUsageQuotaQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type PackageUsageQuotaQueryRuleFunc func(context.Context, *ent.PackageUsageQuotaQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f PackageUsageQuotaQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PackageUsageQuotaQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.PackageUsageQuotaQuery", q)
+}
+
+// The PackageUsageQuotaMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type PackageUsageQuotaMutationRuleFunc func(context.Context, *ent.PackageUsageQuotaMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f PackageUsageQuotaMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.PackageUsageQuotaMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.PackageUsageQuotaMutation", m)
+}
+
 // The PaymentWalletQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type PaymentWalletQueryRuleFunc func(context.Context, *ent.PaymentWalletQuery) error
@@ -2655,6 +2727,30 @@ func (f UpgradeTargetMutationRuleFunc) EvalMutation(ctx context.Context, m ent.M
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.UpgradeTargetMutation", m)
 }
 
+// The UsagePackageMinuteQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type UsagePackageMinuteQueryRuleFunc func(context.Context, *ent.UsagePackageMinuteQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f UsagePackageMinuteQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.UsagePackageMinuteQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.UsagePackageMinuteQuery", q)
+}
+
+// The UsagePackageMinuteMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type UsagePackageMinuteMutationRuleFunc func(context.Context, *ent.UsagePackageMinuteMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f UsagePackageMinuteMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.UsagePackageMinuteMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.UsagePackageMinuteMutation", m)
+}
+
 // The UserQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type UserQueryRuleFunc func(context.Context, *ent.UserQuery) error
@@ -3108,6 +3204,12 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.PackagePlanAssignmentQuery:
 		return q.Filter(), nil
+	case *ent.PackageUsageAdjustmentQuery:
+		return q.Filter(), nil
+	case *ent.PackageUsageDirtyQuery:
+		return q.Filter(), nil
+	case *ent.PackageUsageQuotaQuery:
+		return q.Filter(), nil
 	case *ent.PaymentWalletQuery:
 		return q.Filter(), nil
 	case *ent.PermissionQuery:
@@ -3165,6 +3267,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 	case *ent.UpgradePackQuery:
 		return q.Filter(), nil
 	case *ent.UpgradeTargetQuery:
+		return q.Filter(), nil
+	case *ent.UsagePackageMinuteQuery:
 		return q.Filter(), nil
 	case *ent.UserQuery:
 		return q.Filter(), nil
@@ -3349,6 +3453,12 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 		return m.Filter(), nil
 	case *ent.PackagePlanAssignmentMutation:
 		return m.Filter(), nil
+	case *ent.PackageUsageAdjustmentMutation:
+		return m.Filter(), nil
+	case *ent.PackageUsageDirtyMutation:
+		return m.Filter(), nil
+	case *ent.PackageUsageQuotaMutation:
+		return m.Filter(), nil
 	case *ent.PaymentWalletMutation:
 		return m.Filter(), nil
 	case *ent.PermissionMutation:
@@ -3406,6 +3516,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.UpgradePackMutation:
 		return m.Filter(), nil
 	case *ent.UpgradeTargetMutation:
+		return m.Filter(), nil
+	case *ent.UsagePackageMinuteMutation:
 		return m.Filter(), nil
 	case *ent.UserMutation:
 		return m.Filter(), nil

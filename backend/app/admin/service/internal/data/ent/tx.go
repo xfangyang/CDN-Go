@@ -168,6 +168,12 @@ type Tx struct {
 	PackagePlan *PackagePlanClient
 	// PackagePlanAssignment is the client for interacting with the PackagePlanAssignment builders.
 	PackagePlanAssignment *PackagePlanAssignmentClient
+	// PackageUsageAdjustment is the client for interacting with the PackageUsageAdjustment builders.
+	PackageUsageAdjustment *PackageUsageAdjustmentClient
+	// PackageUsageDirty is the client for interacting with the PackageUsageDirty builders.
+	PackageUsageDirty *PackageUsageDirtyClient
+	// PackageUsageQuota is the client for interacting with the PackageUsageQuota builders.
+	PackageUsageQuota *PackageUsageQuotaClient
 	// PaymentWallet is the client for interacting with the PaymentWallet builders.
 	PaymentWallet *PaymentWalletClient
 	// Permission is the client for interacting with the Permission builders.
@@ -226,6 +232,8 @@ type Tx struct {
 	UpgradePack *UpgradePackClient
 	// UpgradeTarget is the client for interacting with the UpgradeTarget builders.
 	UpgradeTarget *UpgradeTargetClient
+	// UsagePackageMinute is the client for interacting with the UsagePackageMinute builders.
+	UsagePackageMinute *UsagePackageMinuteClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
 	// UserCredential is the client for interacting with the UserCredential builders.
@@ -456,6 +464,9 @@ func (tx *Tx) init() {
 	tx.PackageGroup = NewPackageGroupClient(tx.config)
 	tx.PackagePlan = NewPackagePlanClient(tx.config)
 	tx.PackagePlanAssignment = NewPackagePlanAssignmentClient(tx.config)
+	tx.PackageUsageAdjustment = NewPackageUsageAdjustmentClient(tx.config)
+	tx.PackageUsageDirty = NewPackageUsageDirtyClient(tx.config)
+	tx.PackageUsageQuota = NewPackageUsageQuotaClient(tx.config)
 	tx.PaymentWallet = NewPaymentWalletClient(tx.config)
 	tx.Permission = NewPermissionClient(tx.config)
 	tx.PermissionApi = NewPermissionApiClient(tx.config)
@@ -485,6 +496,7 @@ func (tx *Tx) init() {
 	tx.UpgradeBatch = NewUpgradeBatchClient(tx.config)
 	tx.UpgradePack = NewUpgradePackClient(tx.config)
 	tx.UpgradeTarget = NewUpgradeTargetClient(tx.config)
+	tx.UsagePackageMinute = NewUsagePackageMinuteClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 	tx.UserCredential = NewUserCredentialClient(tx.config)
 	tx.UserGroup = NewUserGroupClient(tx.config)

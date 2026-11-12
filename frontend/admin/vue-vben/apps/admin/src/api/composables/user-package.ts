@@ -4,6 +4,9 @@ import { cdnApiClient } from '#/api/cdn-client';
 import { makeUpdateMask, type PaginationQuery } from '#/transport/rest';
 
 type RevisionKey = { id: string; revision: string };
+export type CdnAdjustUserPackageUsageRequest = Parameters<
+  typeof cdnApiClient.userPackageService.AdjustUsage
+>[0];
 
 export function fetchUserPackages(query: PaginationQuery) {
   return cdnApiClient.userPackageService.List(query.toRawParams());
@@ -34,6 +37,14 @@ export function useSyncUserPackage() {
         ...key,
         updateMask: makeUpdateMask(fields, false),
       }),
+  });
+}
+
+export function useAdjustUserPackageUsage() {
+  return useMutation({
+    mutationFn: (request: CdnAdjustUserPackageUsageRequest) =>
+      cdnApiClient.userPackageService.AdjustUsage(request),
+    retry: false,
   });
 }
 

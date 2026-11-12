@@ -13,6 +13,7 @@ import (
 	"cdn-go/agent/internal/upgrade"
 	pb "cdn-go/api/gen/go/cdn/agent/service/v1"
 	"cdn-go/pkg/agentproto"
+	"cdn-go/pkg/configbundle"
 	"context"
 	"errors"
 	"fmt"
@@ -114,7 +115,7 @@ func (a *App) Run(ctx context.Context) (err error) {
 	if err != nil {
 		return err
 	}
-	template := &pb.RegisterRequest{InstallToken: a.Token, Hostname: hostname, MainIp: a.Config.MainIP, Ips: ips, Os: runtime.GOOS, Arch: runtime.GOARCH, AgentVersion: a.Version, OpenrestyVersion: edgeVersion, Capabilities: []string{"config.apply.v1", "nginx-settings-v1", "l2-routing-v1"}, SupportedSchemaVersions: []uint32{1, 2}}
+	template := &pb.RegisterRequest{InstallToken: a.Token, Hostname: hostname, MainIp: a.Config.MainIP, Ips: ips, Os: runtime.GOOS, Arch: runtime.GOARCH, AgentVersion: a.Version, OpenrestyVersion: edgeVersion, Capabilities: []string{"config.apply.v1", "nginx-settings-v1", configbundle.L2Capability, configbundle.PackageConnectionLimitCapability}, SupportedSchemaVersions: []uint32{1, 2}}
 	identity, pending, err := store.Prepare(template, a.Repair)
 	if err != nil {
 		return err
@@ -190,7 +191,7 @@ func (a *App) heartbeats(ctx context.Context, c *client.Client, engine *apply.En
 		sampleCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
 		metrics, err := sample(sampleCtx, a.Config.Root)
 		if err == nil {
-			_, err = c.Heartbeat(sampleCtx, &pb.HeartbeatRequest{AppliedVersion: engine.Current(), Capabilities: []string{"config.apply.v1", "nginx-settings-v1", "agent.upgrade.v1", "l2-routing-v1"}, SupportedSchemaVersions: []uint32{1, 2}, Metrics: metrics, AgentVersion: a.Version, OpenrestyVersion: edgeVersion})
+			_, err = c.Heartbeat(sampleCtx, &pb.HeartbeatRequest{AppliedVersion: engine.Current(), Capabilities: []string{"config.apply.v1", "nginx-settings-v1", "agent.upgrade.v1", configbundle.L2Capability, configbundle.PackageConnectionLimitCapability}, SupportedSchemaVersions: []uint32{1, 2}, Metrics: metrics, AgentVersion: a.Version, OpenrestyVersion: edgeVersion})
 			if err == nil {
 				active, e := upgrade.Active(a.Config)
 				err = e

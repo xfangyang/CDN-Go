@@ -1210,3 +1210,116 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = SyncUserPackageRequestValidationError{}
+
+// Validate checks the field values on AdjustUserPackageUsageRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *AdjustUserPackageUsageRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on AdjustUserPackageUsageRequest with
+// the rules defined in the proto definition for this message. If any rules
+// are violated, the result is a list of violation errors wrapped in
+// AdjustUserPackageUsageRequestMultiError, or nil if none found.
+func (m *AdjustUserPackageUsageRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *AdjustUserPackageUsageRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Id
+
+	// no validation rules for Revision
+
+	// no validation rules for Reason
+
+	if m.TargetUsedBytes != nil {
+		// no validation rules for TargetUsedBytes
+	}
+
+	if len(errors) > 0 {
+		return AdjustUserPackageUsageRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// AdjustUserPackageUsageRequestMultiError is an error wrapping multiple
+// validation errors returned by AdjustUserPackageUsageRequest.ValidateAll()
+// if the designated constraints aren't met.
+type AdjustUserPackageUsageRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m AdjustUserPackageUsageRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m AdjustUserPackageUsageRequestMultiError) AllErrors() []error { return m }
+
+// AdjustUserPackageUsageRequestValidationError is the validation error
+// returned by AdjustUserPackageUsageRequest.Validate if the designated
+// constraints aren't met.
+type AdjustUserPackageUsageRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e AdjustUserPackageUsageRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e AdjustUserPackageUsageRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e AdjustUserPackageUsageRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e AdjustUserPackageUsageRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e AdjustUserPackageUsageRequestValidationError) ErrorName() string {
+	return "AdjustUserPackageUsageRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e AdjustUserPackageUsageRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sAdjustUserPackageUsageRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = AdjustUserPackageUsageRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = AdjustUserPackageUsageRequestValidationError{}

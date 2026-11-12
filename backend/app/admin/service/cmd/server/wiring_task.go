@@ -153,6 +153,7 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		return runner.Dispatch(runCtx, kind, payload)
 	}
 	mailTasks.PackageExpiry = masterTask.NewPackageExpiryTask(dnsRepo.PackageDNS)
+	mailTasks.PackageUsage = masterTask.NewPackageUsageTask(dnsRepo.PackageDNS)
 	mailTasks.SystemDispatch = dispatch
 	mailTasks.UnifiedDispatch = dispatch
 	worker, err := server.NewAsynqServer(ctx, systemTasks, messages, notifications, mailTasks)

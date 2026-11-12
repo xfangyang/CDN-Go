@@ -54,6 +54,7 @@ func (UserPackage) Fields() []ent.Field {
 		field.Bool("stop_on_exhausted").Default(true),
 		field.Int64("used_bytes").NonNegative().Default(0),
 		field.Time("current_month_start"),
+		field.Time("usage_review_at").SchemaType(packageUsageTimestamp).Optional().Nillable(),
 		field.JSON("extra_quota_json", json.RawMessage{}).Default(json.RawMessage("{}")),
 		field.Uint64("revision").Positive().Default(1),
 		field.Uint64("dns_epoch").Positive().Default(1),
@@ -79,5 +80,6 @@ func (UserPackage) Indexes() []ent.Index {
 		index.Fields("line_group_id", "root_domain_id"),
 		index.Fields("backup_line_group_id", "root_domain_id"),
 		index.Fields("root_domain_id"),
+		index.Fields("usage_review_at", "id"),
 	}
 }

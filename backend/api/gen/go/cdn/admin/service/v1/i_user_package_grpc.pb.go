@@ -21,11 +21,12 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	UserPackageService_List_FullMethodName    = "/cdn.admin.service.v1.UserPackageService/List"
-	UserPackageService_Get_FullMethodName     = "/cdn.admin.service.v1.UserPackageService/Get"
-	UserPackageService_Enable_FullMethodName  = "/cdn.admin.service.v1.UserPackageService/Enable"
-	UserPackageService_Disable_FullMethodName = "/cdn.admin.service.v1.UserPackageService/Disable"
-	UserPackageService_Sync_FullMethodName    = "/cdn.admin.service.v1.UserPackageService/Sync"
+	UserPackageService_List_FullMethodName        = "/cdn.admin.service.v1.UserPackageService/List"
+	UserPackageService_Get_FullMethodName         = "/cdn.admin.service.v1.UserPackageService/Get"
+	UserPackageService_Enable_FullMethodName      = "/cdn.admin.service.v1.UserPackageService/Enable"
+	UserPackageService_Disable_FullMethodName     = "/cdn.admin.service.v1.UserPackageService/Disable"
+	UserPackageService_Sync_FullMethodName        = "/cdn.admin.service.v1.UserPackageService/Sync"
+	UserPackageService_AdjustUsage_FullMethodName = "/cdn.admin.service.v1.UserPackageService/AdjustUsage"
 )
 
 // UserPackageServiceClient is the client API for UserPackageService service.
@@ -37,6 +38,7 @@ type UserPackageServiceClient interface {
 	Enable(ctx context.Context, in *v11.ChangeUserPackageStatusRequest, opts ...grpc.CallOption) (*v11.AdminUserPackage, error)
 	Disable(ctx context.Context, in *v11.ChangeUserPackageStatusRequest, opts ...grpc.CallOption) (*v11.AdminUserPackage, error)
 	Sync(ctx context.Context, in *v11.SyncUserPackageRequest, opts ...grpc.CallOption) (*v11.AdminUserPackage, error)
+	AdjustUsage(ctx context.Context, in *v11.AdjustUserPackageUsageRequest, opts ...grpc.CallOption) (*v11.AdminUserPackage, error)
 }
 
 type userPackageServiceClient struct {
@@ -97,6 +99,16 @@ func (c *userPackageServiceClient) Sync(ctx context.Context, in *v11.SyncUserPac
 	return out, nil
 }
 
+func (c *userPackageServiceClient) AdjustUsage(ctx context.Context, in *v11.AdjustUserPackageUsageRequest, opts ...grpc.CallOption) (*v11.AdminUserPackage, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v11.AdminUserPackage)
+	err := c.cc.Invoke(ctx, UserPackageService_AdjustUsage_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // UserPackageServiceServer is the server API for UserPackageService service.
 // All implementations must embed UnimplementedUserPackageServiceServer
 // for forward compatibility.
@@ -106,6 +118,7 @@ type UserPackageServiceServer interface {
 	Enable(context.Context, *v11.ChangeUserPackageStatusRequest) (*v11.AdminUserPackage, error)
 	Disable(context.Context, *v11.ChangeUserPackageStatusRequest) (*v11.AdminUserPackage, error)
 	Sync(context.Context, *v11.SyncUserPackageRequest) (*v11.AdminUserPackage, error)
+	AdjustUsage(context.Context, *v11.AdjustUserPackageUsageRequest) (*v11.AdminUserPackage, error)
 	mustEmbedUnimplementedUserPackageServiceServer()
 }
 
@@ -130,6 +143,9 @@ func (UnimplementedUserPackageServiceServer) Disable(context.Context, *v11.Chang
 }
 func (UnimplementedUserPackageServiceServer) Sync(context.Context, *v11.SyncUserPackageRequest) (*v11.AdminUserPackage, error) {
 	return nil, status.Error(codes.Unimplemented, "method Sync not implemented")
+}
+func (UnimplementedUserPackageServiceServer) AdjustUsage(context.Context, *v11.AdjustUserPackageUsageRequest) (*v11.AdminUserPackage, error) {
+	return nil, status.Error(codes.Unimplemented, "method AdjustUsage not implemented")
 }
 func (UnimplementedUserPackageServiceServer) mustEmbedUnimplementedUserPackageServiceServer() {}
 func (UnimplementedUserPackageServiceServer) testEmbeddedByValue()                            {}
@@ -242,6 +258,24 @@ func _UserPackageService_Sync_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _UserPackageService_AdjustUsage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v11.AdjustUserPackageUsageRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserPackageServiceServer).AdjustUsage(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserPackageService_AdjustUsage_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserPackageServiceServer).AdjustUsage(ctx, req.(*v11.AdjustUserPackageUsageRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // UserPackageService_ServiceDesc is the grpc.ServiceDesc for UserPackageService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -268,6 +302,10 @@ var UserPackageService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Sync",
 			Handler:    _UserPackageService_Sync_Handler,
+		},
+		{
+			MethodName: "AdjustUsage",
+			Handler:    _UserPackageService_AdjustUsage_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

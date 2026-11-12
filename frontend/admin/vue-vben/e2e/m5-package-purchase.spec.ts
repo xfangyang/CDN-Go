@@ -469,10 +469,10 @@ test('M5-06 assign an unpriced period and manually extend the same package', asy
   const authorization = await opened.request().headerValue('authorization');
   if (!authorization) throw new Error('Missing current administrator session');
   headers.Authorization = authorization;
-  await expect(drawer.locator('time')).toHaveAttribute(
-    'datetime',
-    first.expiresAt,
-  );
+  const expiry = drawer
+    .getByRole('row', { name: /^到期时间/ })
+    .getByRole('time');
+  await expect(expiry).toHaveAttribute('datetime', first.expiresAt);
   await showExtensionReview(page, true);
   const extension = await loseReplyAndReplay(
     page,
@@ -483,10 +483,7 @@ test('M5-06 assign an unpriced period and manually extend the same package', asy
       await page.keyboard.press('Escape');
       await expect(drawer).toHaveCount(0);
       await openDetail(page, first.id);
-      await expect(drawer.locator('time')).not.toHaveAttribute(
-        'datetime',
-        first.expiresAt,
-      );
+      await expect(expiry).not.toHaveAttribute('datetime', first.expiresAt);
       await showExtensionReview(page);
     },
   );

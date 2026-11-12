@@ -932,6 +932,42 @@ func (f PackagePlanAssignmentFunc) Mutate(ctx context.Context, m ent.Mutation) (
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PackagePlanAssignmentMutation", m)
 }
 
+// The PackageUsageAdjustmentFunc type is an adapter to allow the use of ordinary
+// function as PackageUsageAdjustment mutator.
+type PackageUsageAdjustmentFunc func(context.Context, *ent.PackageUsageAdjustmentMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PackageUsageAdjustmentFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PackageUsageAdjustmentMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PackageUsageAdjustmentMutation", m)
+}
+
+// The PackageUsageDirtyFunc type is an adapter to allow the use of ordinary
+// function as PackageUsageDirty mutator.
+type PackageUsageDirtyFunc func(context.Context, *ent.PackageUsageDirtyMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PackageUsageDirtyFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PackageUsageDirtyMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PackageUsageDirtyMutation", m)
+}
+
+// The PackageUsageQuotaFunc type is an adapter to allow the use of ordinary
+// function as PackageUsageQuota mutator.
+type PackageUsageQuotaFunc func(context.Context, *ent.PackageUsageQuotaMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PackageUsageQuotaFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PackageUsageQuotaMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PackageUsageQuotaMutation", m)
+}
+
 // The PaymentWalletFunc type is an adapter to allow the use of ordinary
 // function as PaymentWallet mutator.
 type PaymentWalletFunc func(context.Context, *ent.PaymentWalletMutation) (ent.Value, error)
@@ -1278,6 +1314,18 @@ func (f UpgradeTargetFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Valu
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UpgradeTargetMutation", m)
+}
+
+// The UsagePackageMinuteFunc type is an adapter to allow the use of ordinary
+// function as UsagePackageMinute mutator.
+type UsagePackageMinuteFunc func(context.Context, *ent.UsagePackageMinuteMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f UsagePackageMinuteFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.UsagePackageMinuteMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UsagePackageMinuteMutation", m)
 }
 
 // The UserFunc type is an adapter to allow the use of ordinary

@@ -90,6 +90,14 @@ func NewAsynqServer(ctx *bootstrap.Context, taskService *service.SystemTaskServi
 				return nil, err
 			}
 		}
+		if usage := mailTasks[0].PackageUsage; usage != nil {
+			if err = asynqServer.RegisterSubscriberWithCtx(srv, masterTask.PackageUsageType, usage); err != nil {
+				return nil, err
+			}
+			if _, err = srv.NewPeriodicTask("@every 1m", masterTask.PackageUsageType, &struct{}{}, asynq.Unique(time.Minute), asynq.Timeout(45*time.Second), asynq.MaxRetry(0)); err != nil {
+				return nil, err
+			}
+		}
 		if mailTasks[0].SystemDispatch != nil {
 			if err = asynqServer.RegisterSubscriberWithCtx(srv, masterTask.SystemDispatchType, mailTasks[0].SystemDispatch); err != nil {
 				return nil, err

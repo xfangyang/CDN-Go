@@ -35,4 +35,10 @@ service UserPackageService {
       body: "*"
     };
   }
+  rpc AdjustUsage(cdn.service.v1.AdjustUserPackageUsageRequest) returns (cdn.service.v1.AdminUserPackage) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/user-packages/{id}/adjust-usage"
+      body: "*"
+    };
+  }
 }

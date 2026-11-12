@@ -70,6 +70,8 @@ type UserPackage struct {
 	UsedBytes int64 `json:"used_bytes,omitempty"`
 	// CurrentMonthStart holds the value of the "current_month_start" field.
 	CurrentMonthStart time.Time `json:"current_month_start,omitempty"`
+	// UsageReviewAt holds the value of the "usage_review_at" field.
+	UsageReviewAt *time.Time `json:"usage_review_at,omitempty"`
 	// ExtraQuotaJSON holds the value of the "extra_quota_json" field.
 	ExtraQuotaJSON json.RawMessage `json:"extra_quota_json,omitempty"`
 	// Revision holds the value of the "revision" field.
@@ -169,7 +171,7 @@ func (*UserPackage) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case userpackage.FieldName, userpackage.FieldRootDomain, userpackage.FieldCnameLabel, userpackage.FieldCnameFqdn, userpackage.FieldLineFqdn, userpackage.FieldStatus, userpackage.FieldAdminStopNote:
 			values[i] = new(sql.NullString)
-		case userpackage.FieldCreatedAt, userpackage.FieldUpdatedAt, userpackage.FieldStartedAt, userpackage.FieldExpiresAt, userpackage.FieldCnameDeleteAfter, userpackage.FieldCurrentMonthStart:
+		case userpackage.FieldCreatedAt, userpackage.FieldUpdatedAt, userpackage.FieldStartedAt, userpackage.FieldExpiresAt, userpackage.FieldCnameDeleteAfter, userpackage.FieldCurrentMonthStart, userpackage.FieldUsageReviewAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -343,6 +345,13 @@ func (_m *UserPackage) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.CurrentMonthStart = value.Time
 			}
+		case userpackage.FieldUsageReviewAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field usage_review_at", values[i])
+			} else if value.Valid {
+				_m.UsageReviewAt = new(time.Time)
+				*_m.UsageReviewAt = value.Time
+			}
 		case userpackage.FieldExtraQuotaJSON:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field extra_quota_json", values[i])
@@ -503,6 +512,11 @@ func (_m *UserPackage) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("current_month_start=")
 	builder.WriteString(_m.CurrentMonthStart.Format(time.ANSIC))
+	builder.WriteString(", ")
+	if v := _m.UsageReviewAt; v != nil {
+		builder.WriteString("usage_review_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("extra_quota_json=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ExtraQuotaJSON))

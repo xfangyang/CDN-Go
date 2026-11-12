@@ -15,7 +15,7 @@ for _, filename in ipairs({ "normal", "sqli", "xss" }) do
     }
 end
 
-for _, module in ipairs({ "init", "error_page", "metering", "logger", "redact" }) do
+for _, module in ipairs({ "init", "error_page", "metering", "logger", "redact", "package_limit" }) do
     files["lua/cdn/" .. module .. ".lua"] = { globals = { "ngx" } }
 end
 

@@ -65,7 +65,7 @@ type m306ES struct {
 }
 type m306Ownership struct{}
 
-func (m306Ownership) Owner(_ context.Context, _ *ent.Client, node uint64, kind string, id uint64) (uint64, uint64, bool, error) {
+func (m306Ownership) Owner(_ context.Context, _ *ent.Client, node uint64, kind string, id uint64, _ time.Time) (uint64, uint64, bool, error) {
 	if node == 1 && ((kind == "site" && id >= 1 && id <= 4) || (kind == "stream" && id >= 10 && id <= 12)) {
 		owner := uint64(1)
 		if kind == "site" && id == 2 {

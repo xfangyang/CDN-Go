@@ -14,6 +14,7 @@ import (
 const SchemaVersion uint32 = 1
 const L2SchemaVersion uint32 = 2
 const L2Capability = "l2-routing-v1"
+const PackageConnectionLimitCapability = "package-connection-limit-v1"
 
 var ErrInvalid = errors.New("invalid configuration bundle")
 var ErrCapability = errors.New("configuration capability unsupported")

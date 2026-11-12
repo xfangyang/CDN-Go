@@ -56,6 +56,17 @@ func (s *UserPackageService) Sync(ctx context.Context, q *pb.SyncUserPackageRequ
 	return s.Repo.Sync(ctx, q)
 }
 
+func (s *UserPackageService) AdjustUsage(ctx context.Context, q *pb.AdjustUserPackageUsageRequest) (*pb.AdminUserPackage, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
+	actor, err := auth.FromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return s.Repo.AdjustUsage(ctx, q, actor.UserId)
+}
+
 type MyUserPackageService struct {
 	user.UnimplementedMyUserPackageServiceServer
 	Repo *data.UserPackageRepo

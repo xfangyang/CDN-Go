@@ -12,6 +12,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"slices"
 	"time"
 )
@@ -46,6 +47,43 @@ func (r *MonitorRepo) RouteAvailable(ctx context.Context, c *ent.Client, nodeID,
 		}
 	}
 	return !t.AppliedPaused, nil
+}
+
+func (r *MonitorRepo) capturePackageRouteChanges(ctx context.Context, c *ent.Client, snapshots []MonitorFenceTarget, now time.Time) ([]packageConnectionLine, error) {
+	if !r.Lines.packageConnectionsConfigured() {
+		return nil, nil
+	}
+	var groupIDs []uint64
+	for _, snapshot := range snapshots {
+		target, err := c.MonitorTarget.Get(ctx, snapshot.ID)
+		if err != nil {
+			return nil, err
+		}
+		if target.DeletedAt != nil || target.AppliedPaused == snapshot.Paused {
+			continue
+		}
+		var affected []uint64
+		if err = c.LineMember.Query().Where(linemember.NodeIDEQ(target.NodeID), linemember.NodeIPIDEQ(target.NodeIPID), linemember.EnabledEQ(true)).
+			Select(linemember.FieldLineGroupID).Scan(ctx, &affected); err != nil {
+			return nil, err
+		}
+		groupIDs = append(groupIDs, affected...)
+	}
+	return r.Lines.capturePackageConnectionLines(ctx, c, groupIDs, now)
+}
+
+func (r *MonitorRepo) applyConvergedRoutesTx(ctx context.Context, tx *ent.Tx, snapshots []MonitorFenceTarget, status string) error {
+	now := r.Now()
+	previous, err := r.capturePackageRouteChanges(ctx, tx.Client(), snapshots, now)
+	if err != nil {
+		return err
+	}
+	for _, snap := range snapshots {
+		if err = tx.MonitorTarget.UpdateOneID(snap.ID).SetAppliedPaused(snap.Paused).SetPending(false).SetDNSStatus(status).SetLastError("").Exec(ctx); err != nil {
+			return err
+		}
+	}
+	return r.Lines.recordPackageConnectionChangesTx(ctx, tx, previous, now)
 }
 func (r *MonitorRepo) queueMonitorTaskTx(ctx context.Context, tx *ent.Tx, kind, key string, payload any, resourceID uint64) (uint64, error) {
 	existing, e := tx.Outbox.Query().Where(outbox.EventKeyEQ(key)).Only(ctx)
@@ -257,10 +295,8 @@ func (r *MonitorRepo) ExecuteConvergence(ctx context.Context, job *biz.TaskJob) 
 				}
 				return &biz.TaskDeferred{Reason: "MONITOR_DNS_READBACK_WAIT", Delay: 5 * time.Second}
 			}
-			for _, snap := range applied {
-				if e = tx.MonitorTarget.UpdateOneID(snap.ID).SetAppliedPaused(snap.Paused).SetPending(false).SetDNSStatus("VERIFIED").SetLastError("").Exec(ctx); e != nil {
-					return e
-				}
+			if e = r.applyConvergedRoutesTx(ctx, tx, slices.Collect(maps.Values(applied)), "VERIFIED"); e != nil {
+				return e
 			}
 			return tx.MonitorSwitchLog.UpdateOne(log).SetDNSStatus("VERIFIED").SetErrorCode("").Exec(ctx)
 		}
@@ -363,10 +399,8 @@ func (r *MonitorRepo) ExecuteConvergence(ctx context.Context, job *biz.TaskJob) 
 			if hasDNSTarget {
 				status = "VERIFIED"
 			}
-			for _, snap := range snapshots {
-				if e = tx.MonitorTarget.UpdateOneID(snap.ID).SetAppliedPaused(snap.Paused).SetPending(false).SetDNSStatus(status).SetLastError("").Exec(ctx); e != nil {
-					return e
-				}
+			if e = r.applyConvergedRoutesTx(ctx, tx, snapshots, status); e != nil {
+				return e
 			}
 			return tx.MonitorSwitchLog.UpdateOne(log).SetDNSStatus(status).Exec(ctx)
 		}

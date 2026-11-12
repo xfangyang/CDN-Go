@@ -237,6 +237,15 @@ type PackagePlan func(*sql.Selector)
 // PackagePlanAssignment is the predicate function for packageplanassignment builders.
 type PackagePlanAssignment func(*sql.Selector)
 
+// PackageUsageAdjustment is the predicate function for packageusageadjustment builders.
+type PackageUsageAdjustment func(*sql.Selector)
+
+// PackageUsageDirty is the predicate function for packageusagedirty builders.
+type PackageUsageDirty func(*sql.Selector)
+
+// PackageUsageQuota is the predicate function for packageusagequota builders.
+type PackageUsageQuota func(*sql.Selector)
+
 // PaymentWallet is the predicate function for paymentwallet builders.
 type PaymentWallet func(*sql.Selector)
 
@@ -323,6 +332,9 @@ type UpgradePack func(*sql.Selector)
 
 // UpgradeTarget is the predicate function for upgradetarget builders.
 type UpgradeTarget func(*sql.Selector)
+
+// UsagePackageMinute is the predicate function for usagepackageminute builders.
+type UsagePackageMinute func(*sql.Selector)
 
 // User is the predicate function for user builders.
 type User func(*sql.Selector)

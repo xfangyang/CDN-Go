@@ -1,6 +1,7 @@
 package biz
 
 import (
+	"math"
 	"slices"
 	"time"
 
@@ -44,7 +45,30 @@ func PackageSnapshotFields(paths []string) (map[string]bool, error) {
 
 func PackageMonthStart(at time.Time, location *time.Location) time.Time {
 	local := at.In(location)
-	return time.Date(local.Year(), local.Month(), 1, 0, 0, 0, 0, location).UTC()
+	return packageMonthBoundary(local.Year(), local.Month(), location)
+}
+
+func PackageNextMonthStart(at time.Time, location *time.Location) time.Time {
+	local := at.In(location)
+	return packageMonthBoundary(local.Year(), local.Month()+1, location)
+}
+
+func packageMonthBoundary(year int, month time.Month, location *time.Location) time.Time {
+	wall := time.Date(year, month, 1, 0, 0, 0, 0, time.UTC)
+	// R-PKG-07: the first occurrence starts a month when midnight repeats.
+	boundary, err := resolvePackageBillingTime(wall, location, math.MinInt)
+	if err != nil {
+		return time.Date(year, month, 1, 0, 0, 0, 0, location).UTC()
+	}
+	local := boundary.In(location)
+	_, offset := local.Zone()
+	if !boundary.Add(time.Duration(offset) * time.Second).Equal(wall) {
+		// When midnight is skipped, the offset change starts the month.
+		if start, _ := local.ZoneBounds(); !start.IsZero() {
+			return start.UTC()
+		}
+	}
+	return boundary.UTC()
 }
 
 // PackageReasons changes a single source and leaves every independent reason intact (U-068).
