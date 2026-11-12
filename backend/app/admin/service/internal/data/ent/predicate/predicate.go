@@ -198,6 +198,9 @@ type NodeIP func(*sql.Selector)
 // NodeLifecycleOperation is the predicate function for nodelifecycleoperation builders.
 type NodeLifecycleOperation func(*sql.Selector)
 
+// NodePackageActivity is the predicate function for nodepackageactivity builders.
+type NodePackageActivity func(*sql.Selector)
+
 // NodeTask is the predicate function for nodetask builders.
 type NodeTask func(*sql.Selector)
 

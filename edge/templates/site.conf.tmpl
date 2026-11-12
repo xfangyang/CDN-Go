@@ -1,4 +1,6 @@
 # M3-05: include inside a real site's location/server; M6 owns listeners, origins and certificates.
-# Index the private reservation variable for ngx.var writes and retain it on rewrites.
+# Index the private metering and reservation variables and retain them on rewrites.
 set $cdn_package_connection_key $cdn_package_connection_key;
+set $cdn_metering_resource $cdn_metering_resource;
+set $cdn_metering_reservation $cdn_metering_reservation;
 access_by_lua_block { require('cdn.router').access() }

@@ -43,6 +43,8 @@ message UserPortalOverview {
   optional uint64 unread_messages = 3;
   optional uint64 messages = 4;
   repeated PortalAnnouncementPreview recent_announcements = 5;
+  // Site time zone for displaying dates in the user portal.
+  string time_zone = 6;
   google.protobuf.Timestamp generated_at = 200;
 }
 message PortalAnnouncementPreview {

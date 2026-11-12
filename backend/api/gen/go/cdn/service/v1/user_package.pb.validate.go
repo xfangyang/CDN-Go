@@ -967,6 +967,1530 @@ var _ interface {
 	ErrorName() string
 } = GetUserPackageRequestValidationError{}
 
+// Validate checks the field values on RenameUserPackageRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *RenameUserPackageRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on RenameUserPackageRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// RenameUserPackageRequestMultiError, or nil if none found.
+func (m *RenameUserPackageRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *RenameUserPackageRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Id
+
+	// no validation rules for Name
+
+	if len(errors) > 0 {
+		return RenameUserPackageRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// RenameUserPackageRequestMultiError is an error wrapping multiple validation
+// errors returned by RenameUserPackageRequest.ValidateAll() if the designated
+// constraints aren't met.
+type RenameUserPackageRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m RenameUserPackageRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m RenameUserPackageRequestMultiError) AllErrors() []error { return m }
+
+// RenameUserPackageRequestValidationError is the validation error returned by
+// RenameUserPackageRequest.Validate if the designated constraints aren't met.
+type RenameUserPackageRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e RenameUserPackageRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e RenameUserPackageRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e RenameUserPackageRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e RenameUserPackageRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e RenameUserPackageRequestValidationError) ErrorName() string {
+	return "RenameUserPackageRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e RenameUserPackageRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sRenameUserPackageRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = RenameUserPackageRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = RenameUserPackageRequestValidationError{}
+
+// Validate checks the field values on UserPackagePurchaseOptions with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *UserPackagePurchaseOptions) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on UserPackagePurchaseOptions with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// UserPackagePurchaseOptionsMultiError, or nil if none found.
+func (m *UserPackagePurchaseOptions) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *UserPackagePurchaseOptions) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if all {
+		switch v := interface{}(m.GetNextResetAt()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, UserPackagePurchaseOptionsValidationError{
+					field:  "NextResetAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, UserPackagePurchaseOptionsValidationError{
+					field:  "NextResetAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetNextResetAt()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return UserPackagePurchaseOptionsValidationError{
+				field:  "NextResetAt",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if all {
+		switch v := interface{}(m.GetEffectiveSnapshot()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, UserPackagePurchaseOptionsValidationError{
+					field:  "EffectiveSnapshot",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, UserPackagePurchaseOptionsValidationError{
+					field:  "EffectiveSnapshot",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetEffectiveSnapshot()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return UserPackagePurchaseOptionsValidationError{
+				field:  "EffectiveSnapshot",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if len(errors) > 0 {
+		return UserPackagePurchaseOptionsMultiError(errors)
+	}
+
+	return nil
+}
+
+// UserPackagePurchaseOptionsMultiError is an error wrapping multiple
+// validation errors returned by UserPackagePurchaseOptions.ValidateAll() if
+// the designated constraints aren't met.
+type UserPackagePurchaseOptionsMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m UserPackagePurchaseOptionsMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m UserPackagePurchaseOptionsMultiError) AllErrors() []error { return m }
+
+// UserPackagePurchaseOptionsValidationError is the validation error returned
+// by UserPackagePurchaseOptions.Validate if the designated constraints aren't met.
+type UserPackagePurchaseOptionsValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e UserPackagePurchaseOptionsValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e UserPackagePurchaseOptionsValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e UserPackagePurchaseOptionsValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e UserPackagePurchaseOptionsValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e UserPackagePurchaseOptionsValidationError) ErrorName() string {
+	return "UserPackagePurchaseOptionsValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e UserPackagePurchaseOptionsValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sUserPackagePurchaseOptions.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = UserPackagePurchaseOptionsValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = UserPackagePurchaseOptionsValidationError{}
+
+// Validate checks the field values on ListUserPackagePacksRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *ListUserPackagePacksRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on ListUserPackagePacksRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// ListUserPackagePacksRequestMultiError, or nil if none found.
+func (m *ListUserPackagePacksRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *ListUserPackagePacksRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Id
+
+	if all {
+		switch v := interface{}(m.GetPaging()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, ListUserPackagePacksRequestValidationError{
+					field:  "Paging",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, ListUserPackagePacksRequestValidationError{
+					field:  "Paging",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetPaging()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return ListUserPackagePacksRequestValidationError{
+				field:  "Paging",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if len(errors) > 0 {
+		return ListUserPackagePacksRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// ListUserPackagePacksRequestMultiError is an error wrapping multiple
+// validation errors returned by ListUserPackagePacksRequest.ValidateAll() if
+// the designated constraints aren't met.
+type ListUserPackagePacksRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m ListUserPackagePacksRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m ListUserPackagePacksRequestMultiError) AllErrors() []error { return m }
+
+// ListUserPackagePacksRequestValidationError is the validation error returned
+// by ListUserPackagePacksRequest.Validate if the designated constraints
+// aren't met.
+type ListUserPackagePacksRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e ListUserPackagePacksRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e ListUserPackagePacksRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e ListUserPackagePacksRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e ListUserPackagePacksRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e ListUserPackagePacksRequestValidationError) ErrorName() string {
+	return "ListUserPackagePacksRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e ListUserPackagePacksRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sListUserPackagePacksRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = ListUserPackagePacksRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = ListUserPackagePacksRequestValidationError{}
+
+// Validate checks the field values on UserPackageTrafficPackOffer with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *UserPackageTrafficPackOffer) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on UserPackageTrafficPackOffer with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// UserPackageTrafficPackOfferMultiError, or nil if none found.
+func (m *UserPackageTrafficPackOffer) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *UserPackageTrafficPackOffer) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Id
+
+	// no validation rules for Name
+
+	// no validation rules for TrafficBytes
+
+	// no validation rules for ValidDays
+
+	// no validation rules for Price
+
+	if len(errors) > 0 {
+		return UserPackageTrafficPackOfferMultiError(errors)
+	}
+
+	return nil
+}
+
+// UserPackageTrafficPackOfferMultiError is an error wrapping multiple
+// validation errors returned by UserPackageTrafficPackOffer.ValidateAll() if
+// the designated constraints aren't met.
+type UserPackageTrafficPackOfferMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m UserPackageTrafficPackOfferMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m UserPackageTrafficPackOfferMultiError) AllErrors() []error { return m }
+
+// UserPackageTrafficPackOfferValidationError is the validation error returned
+// by UserPackageTrafficPackOffer.Validate if the designated constraints
+// aren't met.
+type UserPackageTrafficPackOfferValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e UserPackageTrafficPackOfferValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e UserPackageTrafficPackOfferValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e UserPackageTrafficPackOfferValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e UserPackageTrafficPackOfferValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e UserPackageTrafficPackOfferValidationError) ErrorName() string {
+	return "UserPackageTrafficPackOfferValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e UserPackageTrafficPackOfferValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sUserPackageTrafficPackOffer.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = UserPackageTrafficPackOfferValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = UserPackageTrafficPackOfferValidationError{}
+
+// Validate checks the field values on UserPackageUpgradePackOffer with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *UserPackageUpgradePackOffer) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on UserPackageUpgradePackOffer with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// UserPackageUpgradePackOfferMultiError, or nil if none found.
+func (m *UserPackageUpgradePackOffer) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *UserPackageUpgradePackOffer) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Id
+
+	// no validation rules for Name
+
+	// no validation rules for Type
+
+	// no validation rules for Quantity
+
+	// no validation rules for Price
+
+	if len(errors) > 0 {
+		return UserPackageUpgradePackOfferMultiError(errors)
+	}
+
+	return nil
+}
+
+// UserPackageUpgradePackOfferMultiError is an error wrapping multiple
+// validation errors returned by UserPackageUpgradePackOffer.ValidateAll() if
+// the designated constraints aren't met.
+type UserPackageUpgradePackOfferMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m UserPackageUpgradePackOfferMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m UserPackageUpgradePackOfferMultiError) AllErrors() []error { return m }
+
+// UserPackageUpgradePackOfferValidationError is the validation error returned
+// by UserPackageUpgradePackOffer.Validate if the designated constraints
+// aren't met.
+type UserPackageUpgradePackOfferValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e UserPackageUpgradePackOfferValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e UserPackageUpgradePackOfferValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e UserPackageUpgradePackOfferValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e UserPackageUpgradePackOfferValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e UserPackageUpgradePackOfferValidationError) ErrorName() string {
+	return "UserPackageUpgradePackOfferValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e UserPackageUpgradePackOfferValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sUserPackageUpgradePackOffer.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = UserPackageUpgradePackOfferValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = UserPackageUpgradePackOfferValidationError{}
+
+// Validate checks the field values on OwnedTrafficPack with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// first error encountered is returned, or nil if there are no violations.
+func (m *OwnedTrafficPack) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on OwnedTrafficPack with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// OwnedTrafficPackMultiError, or nil if none found.
+func (m *OwnedTrafficPack) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *OwnedTrafficPack) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Id
+
+	// no validation rules for Name
+
+	// no validation rules for TrafficBytes
+
+	// no validation rules for RemainingBytes
+
+	if all {
+		switch v := interface{}(m.GetPurchasedAt()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, OwnedTrafficPackValidationError{
+					field:  "PurchasedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, OwnedTrafficPackValidationError{
+					field:  "PurchasedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetPurchasedAt()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return OwnedTrafficPackValidationError{
+				field:  "PurchasedAt",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if all {
+		switch v := interface{}(m.GetExpiresAt()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, OwnedTrafficPackValidationError{
+					field:  "ExpiresAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, OwnedTrafficPackValidationError{
+					field:  "ExpiresAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetExpiresAt()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return OwnedTrafficPackValidationError{
+				field:  "ExpiresAt",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	// no validation rules for OrderId
+
+	if len(errors) > 0 {
+		return OwnedTrafficPackMultiError(errors)
+	}
+
+	return nil
+}
+
+// OwnedTrafficPackMultiError is an error wrapping multiple validation errors
+// returned by OwnedTrafficPack.ValidateAll() if the designated constraints
+// aren't met.
+type OwnedTrafficPackMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m OwnedTrafficPackMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m OwnedTrafficPackMultiError) AllErrors() []error { return m }
+
+// OwnedTrafficPackValidationError is the validation error returned by
+// OwnedTrafficPack.Validate if the designated constraints aren't met.
+type OwnedTrafficPackValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e OwnedTrafficPackValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e OwnedTrafficPackValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e OwnedTrafficPackValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e OwnedTrafficPackValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e OwnedTrafficPackValidationError) ErrorName() string { return "OwnedTrafficPackValidationError" }
+
+// Error satisfies the builtin error interface
+func (e OwnedTrafficPackValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sOwnedTrafficPack.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = OwnedTrafficPackValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = OwnedTrafficPackValidationError{}
+
+// Validate checks the field values on OwnedUpgradePack with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// first error encountered is returned, or nil if there are no violations.
+func (m *OwnedUpgradePack) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on OwnedUpgradePack with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// OwnedUpgradePackMultiError, or nil if none found.
+func (m *OwnedUpgradePack) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *OwnedUpgradePack) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Id
+
+	// no validation rules for Name
+
+	// no validation rules for Type
+
+	// no validation rules for Quantity
+
+	if all {
+		switch v := interface{}(m.GetPurchasedAt()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, OwnedUpgradePackValidationError{
+					field:  "PurchasedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, OwnedUpgradePackValidationError{
+					field:  "PurchasedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetPurchasedAt()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return OwnedUpgradePackValidationError{
+				field:  "PurchasedAt",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if all {
+		switch v := interface{}(m.GetExpiresAt()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, OwnedUpgradePackValidationError{
+					field:  "ExpiresAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, OwnedUpgradePackValidationError{
+					field:  "ExpiresAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetExpiresAt()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return OwnedUpgradePackValidationError{
+				field:  "ExpiresAt",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	// no validation rules for OrderId
+
+	if len(errors) > 0 {
+		return OwnedUpgradePackMultiError(errors)
+	}
+
+	return nil
+}
+
+// OwnedUpgradePackMultiError is an error wrapping multiple validation errors
+// returned by OwnedUpgradePack.ValidateAll() if the designated constraints
+// aren't met.
+type OwnedUpgradePackMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m OwnedUpgradePackMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m OwnedUpgradePackMultiError) AllErrors() []error { return m }
+
+// OwnedUpgradePackValidationError is the validation error returned by
+// OwnedUpgradePack.Validate if the designated constraints aren't met.
+type OwnedUpgradePackValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e OwnedUpgradePackValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e OwnedUpgradePackValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e OwnedUpgradePackValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e OwnedUpgradePackValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e OwnedUpgradePackValidationError) ErrorName() string { return "OwnedUpgradePackValidationError" }
+
+// Error satisfies the builtin error interface
+func (e OwnedUpgradePackValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sOwnedUpgradePack.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = OwnedUpgradePackValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = OwnedUpgradePackValidationError{}
+
+// Validate checks the field values on ListUserPackageTrafficPackOffersResponse
+// with the rules defined in the proto definition for this message. If any
+// rules are violated, the first error encountered is returned, or nil if
+// there are no violations.
+func (m *ListUserPackageTrafficPackOffersResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on
+// ListUserPackageTrafficPackOffersResponse with the rules defined in the
+// proto definition for this message. If any rules are violated, the result is
+// a list of violation errors wrapped in
+// ListUserPackageTrafficPackOffersResponseMultiError, or nil if none found.
+func (m *ListUserPackageTrafficPackOffersResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *ListUserPackageTrafficPackOffersResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	for idx, item := range m.GetItems() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, ListUserPackageTrafficPackOffersResponseValidationError{
+						field:  fmt.Sprintf("Items[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, ListUserPackageTrafficPackOffersResponseValidationError{
+						field:  fmt.Sprintf("Items[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return ListUserPackageTrafficPackOffersResponseValidationError{
+					field:  fmt.Sprintf("Items[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	// no validation rules for Total
+
+	if len(errors) > 0 {
+		return ListUserPackageTrafficPackOffersResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// ListUserPackageTrafficPackOffersResponseMultiError is an error wrapping
+// multiple validation errors returned by
+// ListUserPackageTrafficPackOffersResponse.ValidateAll() if the designated
+// constraints aren't met.
+type ListUserPackageTrafficPackOffersResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m ListUserPackageTrafficPackOffersResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m ListUserPackageTrafficPackOffersResponseMultiError) AllErrors() []error { return m }
+
+// ListUserPackageTrafficPackOffersResponseValidationError is the validation
+// error returned by ListUserPackageTrafficPackOffersResponse.Validate if the
+// designated constraints aren't met.
+type ListUserPackageTrafficPackOffersResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e ListUserPackageTrafficPackOffersResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e ListUserPackageTrafficPackOffersResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e ListUserPackageTrafficPackOffersResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e ListUserPackageTrafficPackOffersResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e ListUserPackageTrafficPackOffersResponseValidationError) ErrorName() string {
+	return "ListUserPackageTrafficPackOffersResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e ListUserPackageTrafficPackOffersResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sListUserPackageTrafficPackOffersResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = ListUserPackageTrafficPackOffersResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = ListUserPackageTrafficPackOffersResponseValidationError{}
+
+// Validate checks the field values on ListUserPackageUpgradePackOffersResponse
+// with the rules defined in the proto definition for this message. If any
+// rules are violated, the first error encountered is returned, or nil if
+// there are no violations.
+func (m *ListUserPackageUpgradePackOffersResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on
+// ListUserPackageUpgradePackOffersResponse with the rules defined in the
+// proto definition for this message. If any rules are violated, the result is
+// a list of violation errors wrapped in
+// ListUserPackageUpgradePackOffersResponseMultiError, or nil if none found.
+func (m *ListUserPackageUpgradePackOffersResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *ListUserPackageUpgradePackOffersResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	for idx, item := range m.GetItems() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, ListUserPackageUpgradePackOffersResponseValidationError{
+						field:  fmt.Sprintf("Items[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, ListUserPackageUpgradePackOffersResponseValidationError{
+						field:  fmt.Sprintf("Items[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return ListUserPackageUpgradePackOffersResponseValidationError{
+					field:  fmt.Sprintf("Items[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	// no validation rules for Total
+
+	if len(errors) > 0 {
+		return ListUserPackageUpgradePackOffersResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// ListUserPackageUpgradePackOffersResponseMultiError is an error wrapping
+// multiple validation errors returned by
+// ListUserPackageUpgradePackOffersResponse.ValidateAll() if the designated
+// constraints aren't met.
+type ListUserPackageUpgradePackOffersResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m ListUserPackageUpgradePackOffersResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m ListUserPackageUpgradePackOffersResponseMultiError) AllErrors() []error { return m }
+
+// ListUserPackageUpgradePackOffersResponseValidationError is the validation
+// error returned by ListUserPackageUpgradePackOffersResponse.Validate if the
+// designated constraints aren't met.
+type ListUserPackageUpgradePackOffersResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e ListUserPackageUpgradePackOffersResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e ListUserPackageUpgradePackOffersResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e ListUserPackageUpgradePackOffersResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e ListUserPackageUpgradePackOffersResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e ListUserPackageUpgradePackOffersResponseValidationError) ErrorName() string {
+	return "ListUserPackageUpgradePackOffersResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e ListUserPackageUpgradePackOffersResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sListUserPackageUpgradePackOffersResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = ListUserPackageUpgradePackOffersResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = ListUserPackageUpgradePackOffersResponseValidationError{}
+
+// Validate checks the field values on ListOwnedTrafficPacksResponse with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *ListOwnedTrafficPacksResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on ListOwnedTrafficPacksResponse with
+// the rules defined in the proto definition for this message. If any rules
+// are violated, the result is a list of violation errors wrapped in
+// ListOwnedTrafficPacksResponseMultiError, or nil if none found.
+func (m *ListOwnedTrafficPacksResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *ListOwnedTrafficPacksResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	for idx, item := range m.GetItems() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, ListOwnedTrafficPacksResponseValidationError{
+						field:  fmt.Sprintf("Items[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, ListOwnedTrafficPacksResponseValidationError{
+						field:  fmt.Sprintf("Items[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return ListOwnedTrafficPacksResponseValidationError{
+					field:  fmt.Sprintf("Items[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	// no validation rules for Total
+
+	if len(errors) > 0 {
+		return ListOwnedTrafficPacksResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// ListOwnedTrafficPacksResponseMultiError is an error wrapping multiple
+// validation errors returned by ListOwnedTrafficPacksResponse.ValidateAll()
+// if the designated constraints aren't met.
+type ListOwnedTrafficPacksResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m ListOwnedTrafficPacksResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m ListOwnedTrafficPacksResponseMultiError) AllErrors() []error { return m }
+
+// ListOwnedTrafficPacksResponseValidationError is the validation error
+// returned by ListOwnedTrafficPacksResponse.Validate if the designated
+// constraints aren't met.
+type ListOwnedTrafficPacksResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e ListOwnedTrafficPacksResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e ListOwnedTrafficPacksResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e ListOwnedTrafficPacksResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e ListOwnedTrafficPacksResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e ListOwnedTrafficPacksResponseValidationError) ErrorName() string {
+	return "ListOwnedTrafficPacksResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e ListOwnedTrafficPacksResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sListOwnedTrafficPacksResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = ListOwnedTrafficPacksResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = ListOwnedTrafficPacksResponseValidationError{}
+
+// Validate checks the field values on ListOwnedUpgradePacksResponse with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *ListOwnedUpgradePacksResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on ListOwnedUpgradePacksResponse with
+// the rules defined in the proto definition for this message. If any rules
+// are violated, the result is a list of violation errors wrapped in
+// ListOwnedUpgradePacksResponseMultiError, or nil if none found.
+func (m *ListOwnedUpgradePacksResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *ListOwnedUpgradePacksResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	for idx, item := range m.GetItems() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, ListOwnedUpgradePacksResponseValidationError{
+						field:  fmt.Sprintf("Items[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, ListOwnedUpgradePacksResponseValidationError{
+						field:  fmt.Sprintf("Items[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return ListOwnedUpgradePacksResponseValidationError{
+					field:  fmt.Sprintf("Items[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	// no validation rules for Total
+
+	if len(errors) > 0 {
+		return ListOwnedUpgradePacksResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// ListOwnedUpgradePacksResponseMultiError is an error wrapping multiple
+// validation errors returned by ListOwnedUpgradePacksResponse.ValidateAll()
+// if the designated constraints aren't met.
+type ListOwnedUpgradePacksResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m ListOwnedUpgradePacksResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m ListOwnedUpgradePacksResponseMultiError) AllErrors() []error { return m }
+
+// ListOwnedUpgradePacksResponseValidationError is the validation error
+// returned by ListOwnedUpgradePacksResponse.Validate if the designated
+// constraints aren't met.
+type ListOwnedUpgradePacksResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e ListOwnedUpgradePacksResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e ListOwnedUpgradePacksResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e ListOwnedUpgradePacksResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e ListOwnedUpgradePacksResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e ListOwnedUpgradePacksResponseValidationError) ErrorName() string {
+	return "ListOwnedUpgradePacksResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e ListOwnedUpgradePacksResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sListOwnedUpgradePacksResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = ListOwnedUpgradePacksResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = ListOwnedUpgradePacksResponseValidationError{}
+
 // Validate checks the field values on ChangeUserPackageStatusRequest with the
 // rules defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.

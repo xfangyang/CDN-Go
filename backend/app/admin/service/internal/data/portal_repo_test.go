@@ -31,6 +31,9 @@ func runM207PortalData(t *testing.T, client *ent.Client) {
 	require.NoError(t, err)
 	require.NotNil(t, empty.Messages)
 	require.Zero(t, *empty.Messages)
+	require.Equal(t, "Asia/Shanghai", empty.TimeZone)
+	require.NoError(t, client.CDNSetting.Create().SetSection("site").SetKey("default").
+		SetValueJSON(map[string]any{"timeZone": "America/Toronto", "adminDomain": "test-only-admin.example.invalid"}).Exec(ctx))
 	for i, uid := range []uint32{a.ID, b.ID, b.ID} {
 		require.NoError(t, client.CDNMessage.Create().SetUserID(uint64(uid)).SetEventKey(string(rune('a'+i))).SetType("test-only").SetTitle("test-only").SetContent("test-only").Exec(ctx))
 	}
@@ -39,6 +42,7 @@ func runM207PortalData(t *testing.T, client *ent.Client) {
 	value, err := r.UserOverview(ctx, access)
 	require.NoError(t, err)
 	require.Equal(t, uint64(1), value.GetMessages())
+	require.Equal(t, "America/Toronto", value.TimeZone)
 	require.Equal(t, uint64(1), value.GetUnreadMessages())
 	require.Equal(t, uint64(1), value.GetAnnouncements())
 	require.Len(t, value.RecentAnnouncements, 1)
@@ -46,7 +50,7 @@ func runM207PortalData(t *testing.T, client *ent.Client) {
 	raw, err := protojson.Marshal(value)
 	require.NoError(t, err)
 	require.NotContains(t, string(raw), "test-only-hidden")
-	for _, secret := range []string{"boundIp", "nodeLimit", "centerUrl", "deploymentId", "test-only-m207-b"} {
+	for _, secret := range []string{"boundIp", "nodeLimit", "centerUrl", "deploymentId", "test-only-m207-b", "test-only-admin.example.invalid"} {
 		require.NotContains(t, string(raw), secret)
 	}
 	access.Codes = nil

@@ -234,6 +234,36 @@ func writableUserPackage(p *ent.UserPackage, revision uint64) error {
 	return nextUserPackageRevision(p)
 }
 
+// RenameOwned changes the display name and preserves the stable package CNAME (R-PKG-02).
+func (r *UserPackageRepo) RenameOwned(ctx context.Context, owner uint32, req *pb.RenameUserPackageRequest) (*pb.UserPackage, error) {
+	if owner == 0 {
+		return nil, biz.UserPackageError("NOT_FOUND")
+	}
+	var result *pb.UserPackage
+	err := r.dns.Nodes.transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
+		p, err := readUserPackage(ctx, tx.Client(), req.GetId(), owner)
+		if err != nil {
+			return err
+		}
+		name, err := biz.PackageName(req.GetName())
+		if err != nil {
+			return biz.UserPackageError("INVALID_REQUEST")
+		}
+		if p.Name != name {
+			if p.Revision >= math.MaxInt64 {
+				return biz.UserPackageError("CONFLICT_REVISION")
+			}
+			p, err = tx.UserPackage.UpdateOne(p).SetName(name).AddRevision(1).Save(ctx)
+			if err != nil {
+				return err
+			}
+		}
+		result, err = r.ownedPackageDTO(ctx, tx.Client(), p)
+		return err
+	})
+	return result, err
+}
+
 // ExtendTx is the fulfillment hook for a confirmed renewal. It preserves usage,
 // the snapshot, names and every reason except expiry (R-PKG-05/06, U-068).
 func (r *UserPackageRepo) ExtendTx(ctx context.Context, tx *ent.Tx, id uint64, duration time.Duration) (*ent.UserPackage, error) {

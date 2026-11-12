@@ -50,8 +50,8 @@ end
 function M.access()
     local site = M.resolve()
     if not site then return M.reject() end
-    ngx.ctx.cdn_resource, ngx.ctx.cdn_kind = site, 'site'
-    require('cdn.metering').enter('site', site.id)
+    ngx.ctx.cdn_resource = site
+    require('cdn.metering').enter('site', site)
     local reason = site.disable_reasons[1]
     local page
     if reason then
@@ -69,9 +69,9 @@ function M.stream()
     for _, stream in ipairs(policy.value.streams) do
         for _, listen in ipairs(stream.listens) do
             if listen.port == port and listen.protocol == protocol then
-                ngx.ctx.cdn_resource, ngx.ctx.cdn_kind = stream, 'stream'
+                ngx.ctx.cdn_resource = stream
                 require('cdn.logger').stream(stream)
-                require('cdn.metering').enter('stream', stream.id)
+                require('cdn.metering').enter('stream', stream)
                 if stream.disabled then
                     ngx.ctx.cdn_billable, ngx.ctx.cdn_blocked = false, true
                     return ngx.exit(ngx.ERROR)

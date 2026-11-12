@@ -113,7 +113,8 @@ test('M2-07 user overview, navigation, deep links and account switching expose o
   );
   await expect(
     page.getByTestId('user-navigation').getByRole('link'),
-  ).toHaveCount(7);
+  ).toHaveCount(13);
+  await expect(page.getByTestId('nav-package-usage')).toBeVisible();
   for (const [nav, visible] of [
     ['announcements', 'user-announcements'],
     ['profile', 'user-profile'],

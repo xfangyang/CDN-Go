@@ -2799,6 +2799,21 @@ var (
 			},
 		},
 	}
+	// CdnNodePackageActivityColumns holds the columns for the "cdn_node_package_activity" table.
+	CdnNodePackageActivityColumns = []*schema.Column{
+		{Name: "node_id", Type: field.TypeUint64, Increment: true},
+		{Name: "config_version", Type: field.TypeUint64},
+		{Name: "config_sha256", Type: field.TypeString, Size: 64},
+		{Name: "sampled_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "connections", Type: field.TypeJSON},
+		{Name: "traffic_minutes", Type: field.TypeJSON},
+	}
+	// CdnNodePackageActivityTable holds the schema information for the "cdn_node_package_activity" table.
+	CdnNodePackageActivityTable = &schema.Table{
+		Name:       "cdn_node_package_activity",
+		Columns:    CdnNodePackageActivityColumns,
+		PrimaryKey: []*schema.Column{CdnNodePackageActivityColumns[0]},
+	}
 	// CdnNodeTaskColumns holds the columns for the "cdn_node_task" table.
 	CdnNodeTaskColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
@@ -5711,6 +5726,7 @@ var (
 		CdnNodeEsKeyTable,
 		CdnNodeIPTable,
 		CdnNodeLifecycleOperationTable,
+		CdnNodePackageActivityTable,
 		CdnNodeTaskTable,
 		SysNotificationChannelsTable,
 		SysNotificationDeliveriesTable,
@@ -6100,6 +6116,12 @@ func init() {
 	}
 	CdnNodeLifecycleOperationTable.Annotation = &entsql.Annotation{
 		Table: "cdn_node_lifecycle_operation",
+	}
+	CdnNodePackageActivityTable.Annotation = &entsql.Annotation{
+		Table: "cdn_node_package_activity",
+	}
+	CdnNodePackageActivityTable.Annotation.Checks = map[string]string{
+		"cdn_node_package_activity_identity": "node_id > 0 AND config_version > 0 AND length(config_sha256) = 64",
 	}
 	CdnNodeTaskTable.Annotation = &entsql.Annotation{
 		Table: "cdn_node_task",

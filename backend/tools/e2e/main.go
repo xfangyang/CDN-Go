@@ -737,7 +737,7 @@ func (f *fixture) writeMasterConfig(dir, dsn, redisAddress, restAddress, sseAddr
 	if err != nil {
 		return err
 	}
-	if restAddress == "127.0.0.1:7794" {
+	if restAddress == "127.0.0.1:7794" || f.databaseName == "cdn_go_e2e_scoped_monitor" {
 		f.masterRedirectURL, f.masterCommunicationURL = "http://localhost:"+strings.Split(redirect, ":")[1], "https://127.0.0.1:"+strings.Split(communication, ":")[1]
 	}
 	storage := filepath.Join(f.temp, "files")

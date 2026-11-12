@@ -1,4 +1,5 @@
 -- U-043 / R-PKG-08 / R-STREAM-04: deterministic clocks exercise the actual counter/snapshot algorithm.
+require('test.unit.lua_json')
 local metering = require('cdn.metering')
 local function dictionary()
     local d = { data = {} }

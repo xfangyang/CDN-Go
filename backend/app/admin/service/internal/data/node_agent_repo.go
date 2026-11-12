@@ -15,6 +15,7 @@ import (
 	"context"
 	"crypto/subtle"
 	"errors"
+	"time"
 
 	entsql "entgo.io/ent/dialect/sql"
 	"google.golang.org/protobuf/proto"
@@ -25,12 +26,13 @@ type AgentVersions interface {
 	DesiredVersion(context.Context, uint64) (uint64, error)
 }
 type NodeAgentRepo struct {
-	Monitors *MonitorRepo
-	Store    *NodeRepo
-	Secrets  biz.SecretStore
-	Catalog  *nodeartifacts.Catalog
-	Versions AgentVersions
-	Metrics  *NodeMetricRepo
+	Monitors             *MonitorRepo
+	Store                *NodeRepo
+	Secrets              biz.SecretStore
+	Catalog              *nodeartifacts.Catalog
+	Versions             AgentVersions
+	Metrics              *NodeMetricRepo
+	StorePackageActivity func(context.Context, *ent.Tx, uint64, uint64, time.Time, *pb.PackageActivity) error
 }
 
 func NewNodeAgentRepo(store *NodeRepo, secrets biz.SecretStore, catalog *nodeartifacts.Catalog) *NodeAgentRepo {
@@ -210,8 +212,9 @@ func (r *NodeAgentRepo) HeartbeatAgent(ctx context.Context, id uint64, req *pb.H
 	}
 	ctx = biz.WithAgentIngest(ctx)
 	return r.transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
-		if r.Monitors != nil && r.Store.driver == "postgres" {
-			if _, e := tx.Client().ExecContext(ctx, "SELECT pg_advisory_xact_lock($1)", int64(493921436752901)); e != nil {
+		recordPackageActivity := r.StorePackageActivity != nil && req.PackageActivity != nil
+		if r.Monitors != nil || recordPackageActivity {
+			if e := r.Store.lockInventoryTx(ctx, tx); e != nil {
 				return e
 			}
 		}
@@ -225,6 +228,11 @@ func (r *NodeAgentRepo) HeartbeatAgent(ctx context.Context, id uint64, req *pb.H
 		}
 		if r.Metrics != nil {
 			if err = r.Metrics.HeartbeatTx(ctx, tx, id, req, now); err != nil {
+				return err
+			}
+		}
+		if recordPackageActivity {
+			if err = r.StorePackageActivity(ctx, tx, id, req.AppliedVersion, now, req.PackageActivity); err != nil {
 				return err
 			}
 		}

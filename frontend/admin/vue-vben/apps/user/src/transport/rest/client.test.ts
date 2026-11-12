@@ -3,7 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useUserAuth } from '#/stores/auth';
 
-import { refreshUserToken, setCaptchaHeaders, userTransport } from './client';
+import {
+  createUserTransport,
+  refreshUserToken,
+  setCaptchaHeaders,
+  UserApiError,
+  userTransport,
+} from './client';
 
 const meta = { service: 'UserAccountService', method: 'Me' };
 describe('m2-01 R-AUTH-01 isolated user transport', () => {
@@ -107,5 +113,60 @@ describe('m2-01 R-AUTH-01 isolated user transport', () => {
     finish(new Response('{"account":{"username":"test-only-old-user"}}'));
     await result;
     expect(auth.token).toBe('test-only-new-user');
+  });
+
+  it('m5-09 carries the idempotency key through a refresh for the same customer', async () => {
+    const auth = useUserAuth();
+    auth.token = 'test-only-old-access';
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('{}', { status: 401 }))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ access_token: 'test-only-new-access' })),
+      )
+      .mockResolvedValueOnce(new Response('{}'))
+      .mockResolvedValueOnce(new Response('{}'));
+    vi.stubGlobal('fetch', fetcher);
+    const key = 'test-only-recharge-attempt';
+    const transport = createUserTransport({ 'Idempotency-Key': key });
+    const path = '/api/user/v1/recharges';
+    const request = '{"amount":"1.000001","walletId":"4"}';
+    await transport.unary(path, 'POST', request, meta);
+    await userTransport.unary('/api/user/v1/balance', 'GET', null, meta);
+    const headersAt = (index: number) =>
+      fetcher.mock.calls[index]?.[1]?.headers;
+    expect(fetcher.mock.calls[2]?.[1]?.body).toBe(request);
+    expect(headersAt(0)?.['Idempotency-Key']).toBe(key);
+    expect(headersAt(1)?.['Idempotency-Key']).toBeUndefined();
+    expect(headersAt(2)?.['Idempotency-Key']).toBe(key);
+    expect(headersAt(2)?.Authorization).toBe('Bearer test-only-new-access');
+    expect(headersAt(3)?.['Idempotency-Key']).toBeUndefined();
+  });
+
+  it('m5-09 preserves the U-074 price change and new quote', async () => {
+    const reason = 'PACKAGE_PURCHASE_ERROR_REASON_PRICE_CHANGED';
+    const message = 'test-only checkout price changed';
+    const quote = '{"payableAmount":"1.000001"}';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ message, metadata: { quote }, reason }), {
+          status: 409,
+        }),
+      ),
+    );
+    const pending = userTransport.unary(
+      '/api/user/v1/package-purchases/checkout',
+      'POST',
+      '{}',
+      meta,
+    );
+    await expect(pending).rejects.toBeInstanceOf(UserApiError);
+    await expect(pending).rejects.toMatchObject({
+      message,
+      metadata: { quote },
+      reason,
+      status: 409,
+    });
   });
 });

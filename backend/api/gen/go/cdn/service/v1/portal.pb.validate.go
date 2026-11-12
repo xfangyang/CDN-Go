@@ -693,6 +693,8 @@ func (m *UserPortalOverview) validate(all bool) error {
 
 	}
 
+	// no validation rules for TimeZone
+
 	if all {
 		switch v := interface{}(m.GetGeneratedAt()).(type) {
 		case interface{ ValidateAll() error }:

@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package cdn.service.v1;
 
+import "cdn/service/v1/marketing_rule.proto";
+import "cdn/service/v1/upgrade_pack.proto";
 import "google/protobuf/field_mask.proto";
 import "google/protobuf/timestamp.proto";
 import "pagination/v1/pagination.proto";
@@ -17,6 +19,12 @@ service UserPackageService {
 service MyUserPackageService {
   rpc List(pagination.PagingRequest) returns (ListUserPackagesResponse) {}
   rpc Get(GetUserPackageRequest) returns (UserPackage) {}
+  rpc Rename(RenameUserPackageRequest) returns (UserPackage) {}
+  rpc GetPurchaseOptions(GetUserPackageRequest) returns (UserPackagePurchaseOptions) {}
+  rpc ListTrafficPackOffers(ListUserPackagePacksRequest) returns (ListUserPackageTrafficPackOffersResponse) {}
+  rpc ListUpgradePackOffers(ListUserPackagePacksRequest) returns (ListUserPackageUpgradePackOffersResponse) {}
+  rpc ListOwnedTrafficPacks(ListUserPackagePacksRequest) returns (ListOwnedTrafficPacksResponse) {}
+  rpc ListOwnedUpgradePacks(ListUserPackagePacksRequest) returns (ListOwnedUpgradePacksResponse) {}
 }
 
 enum UserPackageStatus {
@@ -106,6 +114,78 @@ message ListAdminUserPackagesResponse {
 
 message GetUserPackageRequest {
   uint64 id = 1;
+}
+
+message RenameUserPackageRequest {
+  uint64 id = 1;
+  string name = 2;
+}
+
+message UserPackagePurchaseOptions {
+  repeated PackageBillingPeriod renewal_periods = 1;
+  google.protobuf.Timestamp next_reset_at = 2;
+  UserPackageSnapshot effective_snapshot = 3;
+}
+
+message ListUserPackagePacksRequest {
+  uint64 id = 1;
+  pagination.PagingRequest paging = 2;
+}
+
+message UserPackageTrafficPackOffer {
+  uint64 id = 1;
+  string name = 2;
+  int64 traffic_bytes = 3;
+  uint32 valid_days = 4;
+  string price = 5;
+}
+
+message UserPackageUpgradePackOffer {
+  uint64 id = 1;
+  string name = 2;
+  UpgradePackType type = 3;
+  int64 quantity = 4;
+  string price = 5;
+}
+
+message OwnedTrafficPack {
+  uint64 id = 1;
+  string name = 2;
+  int64 traffic_bytes = 3;
+  int64 remaining_bytes = 4;
+  google.protobuf.Timestamp purchased_at = 5;
+  google.protobuf.Timestamp expires_at = 6;
+  uint64 order_id = 7;
+}
+
+message OwnedUpgradePack {
+  uint64 id = 1;
+  string name = 2;
+  UpgradePackType type = 3;
+  int64 quantity = 4;
+  google.protobuf.Timestamp purchased_at = 5;
+  google.protobuf.Timestamp expires_at = 6;
+  uint64 order_id = 7;
+}
+
+message ListUserPackageTrafficPackOffersResponse {
+  repeated UserPackageTrafficPackOffer items = 1;
+  uint64 total = 2;
+}
+
+message ListUserPackageUpgradePackOffersResponse {
+  repeated UserPackageUpgradePackOffer items = 1;
+  uint64 total = 2;
+}
+
+message ListOwnedTrafficPacksResponse {
+  repeated OwnedTrafficPack items = 1;
+  uint64 total = 2;
+}
+
+message ListOwnedUpgradePacksResponse {
+  repeated OwnedUpgradePack items = 1;
+  uint64 total = 2;
 }
 
 message ChangeUserPackageStatusRequest {

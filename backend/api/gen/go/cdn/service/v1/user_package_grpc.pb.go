@@ -274,8 +274,14 @@ var UserPackageService_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	MyUserPackageService_List_FullMethodName = "/cdn.service.v1.MyUserPackageService/List"
-	MyUserPackageService_Get_FullMethodName  = "/cdn.service.v1.MyUserPackageService/Get"
+	MyUserPackageService_List_FullMethodName                  = "/cdn.service.v1.MyUserPackageService/List"
+	MyUserPackageService_Get_FullMethodName                   = "/cdn.service.v1.MyUserPackageService/Get"
+	MyUserPackageService_Rename_FullMethodName                = "/cdn.service.v1.MyUserPackageService/Rename"
+	MyUserPackageService_GetPurchaseOptions_FullMethodName    = "/cdn.service.v1.MyUserPackageService/GetPurchaseOptions"
+	MyUserPackageService_ListTrafficPackOffers_FullMethodName = "/cdn.service.v1.MyUserPackageService/ListTrafficPackOffers"
+	MyUserPackageService_ListUpgradePackOffers_FullMethodName = "/cdn.service.v1.MyUserPackageService/ListUpgradePackOffers"
+	MyUserPackageService_ListOwnedTrafficPacks_FullMethodName = "/cdn.service.v1.MyUserPackageService/ListOwnedTrafficPacks"
+	MyUserPackageService_ListOwnedUpgradePacks_FullMethodName = "/cdn.service.v1.MyUserPackageService/ListOwnedUpgradePacks"
 )
 
 // MyUserPackageServiceClient is the client API for MyUserPackageService service.
@@ -284,6 +290,12 @@ const (
 type MyUserPackageServiceClient interface {
 	List(ctx context.Context, in *v1.PagingRequest, opts ...grpc.CallOption) (*ListUserPackagesResponse, error)
 	Get(ctx context.Context, in *GetUserPackageRequest, opts ...grpc.CallOption) (*UserPackage, error)
+	Rename(ctx context.Context, in *RenameUserPackageRequest, opts ...grpc.CallOption) (*UserPackage, error)
+	GetPurchaseOptions(ctx context.Context, in *GetUserPackageRequest, opts ...grpc.CallOption) (*UserPackagePurchaseOptions, error)
+	ListTrafficPackOffers(ctx context.Context, in *ListUserPackagePacksRequest, opts ...grpc.CallOption) (*ListUserPackageTrafficPackOffersResponse, error)
+	ListUpgradePackOffers(ctx context.Context, in *ListUserPackagePacksRequest, opts ...grpc.CallOption) (*ListUserPackageUpgradePackOffersResponse, error)
+	ListOwnedTrafficPacks(ctx context.Context, in *ListUserPackagePacksRequest, opts ...grpc.CallOption) (*ListOwnedTrafficPacksResponse, error)
+	ListOwnedUpgradePacks(ctx context.Context, in *ListUserPackagePacksRequest, opts ...grpc.CallOption) (*ListOwnedUpgradePacksResponse, error)
 }
 
 type myUserPackageServiceClient struct {
@@ -314,12 +326,78 @@ func (c *myUserPackageServiceClient) Get(ctx context.Context, in *GetUserPackage
 	return out, nil
 }
 
+func (c *myUserPackageServiceClient) Rename(ctx context.Context, in *RenameUserPackageRequest, opts ...grpc.CallOption) (*UserPackage, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UserPackage)
+	err := c.cc.Invoke(ctx, MyUserPackageService_Rename_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *myUserPackageServiceClient) GetPurchaseOptions(ctx context.Context, in *GetUserPackageRequest, opts ...grpc.CallOption) (*UserPackagePurchaseOptions, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UserPackagePurchaseOptions)
+	err := c.cc.Invoke(ctx, MyUserPackageService_GetPurchaseOptions_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *myUserPackageServiceClient) ListTrafficPackOffers(ctx context.Context, in *ListUserPackagePacksRequest, opts ...grpc.CallOption) (*ListUserPackageTrafficPackOffersResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListUserPackageTrafficPackOffersResponse)
+	err := c.cc.Invoke(ctx, MyUserPackageService_ListTrafficPackOffers_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *myUserPackageServiceClient) ListUpgradePackOffers(ctx context.Context, in *ListUserPackagePacksRequest, opts ...grpc.CallOption) (*ListUserPackageUpgradePackOffersResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListUserPackageUpgradePackOffersResponse)
+	err := c.cc.Invoke(ctx, MyUserPackageService_ListUpgradePackOffers_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *myUserPackageServiceClient) ListOwnedTrafficPacks(ctx context.Context, in *ListUserPackagePacksRequest, opts ...grpc.CallOption) (*ListOwnedTrafficPacksResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListOwnedTrafficPacksResponse)
+	err := c.cc.Invoke(ctx, MyUserPackageService_ListOwnedTrafficPacks_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *myUserPackageServiceClient) ListOwnedUpgradePacks(ctx context.Context, in *ListUserPackagePacksRequest, opts ...grpc.CallOption) (*ListOwnedUpgradePacksResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListOwnedUpgradePacksResponse)
+	err := c.cc.Invoke(ctx, MyUserPackageService_ListOwnedUpgradePacks_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MyUserPackageServiceServer is the server API for MyUserPackageService service.
 // All implementations must embed UnimplementedMyUserPackageServiceServer
 // for forward compatibility.
 type MyUserPackageServiceServer interface {
 	List(context.Context, *v1.PagingRequest) (*ListUserPackagesResponse, error)
 	Get(context.Context, *GetUserPackageRequest) (*UserPackage, error)
+	Rename(context.Context, *RenameUserPackageRequest) (*UserPackage, error)
+	GetPurchaseOptions(context.Context, *GetUserPackageRequest) (*UserPackagePurchaseOptions, error)
+	ListTrafficPackOffers(context.Context, *ListUserPackagePacksRequest) (*ListUserPackageTrafficPackOffersResponse, error)
+	ListUpgradePackOffers(context.Context, *ListUserPackagePacksRequest) (*ListUserPackageUpgradePackOffersResponse, error)
+	ListOwnedTrafficPacks(context.Context, *ListUserPackagePacksRequest) (*ListOwnedTrafficPacksResponse, error)
+	ListOwnedUpgradePacks(context.Context, *ListUserPackagePacksRequest) (*ListOwnedUpgradePacksResponse, error)
 	mustEmbedUnimplementedMyUserPackageServiceServer()
 }
 
@@ -335,6 +413,24 @@ func (UnimplementedMyUserPackageServiceServer) List(context.Context, *v1.PagingR
 }
 func (UnimplementedMyUserPackageServiceServer) Get(context.Context, *GetUserPackageRequest) (*UserPackage, error) {
 	return nil, status.Error(codes.Unimplemented, "method Get not implemented")
+}
+func (UnimplementedMyUserPackageServiceServer) Rename(context.Context, *RenameUserPackageRequest) (*UserPackage, error) {
+	return nil, status.Error(codes.Unimplemented, "method Rename not implemented")
+}
+func (UnimplementedMyUserPackageServiceServer) GetPurchaseOptions(context.Context, *GetUserPackageRequest) (*UserPackagePurchaseOptions, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetPurchaseOptions not implemented")
+}
+func (UnimplementedMyUserPackageServiceServer) ListTrafficPackOffers(context.Context, *ListUserPackagePacksRequest) (*ListUserPackageTrafficPackOffersResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListTrafficPackOffers not implemented")
+}
+func (UnimplementedMyUserPackageServiceServer) ListUpgradePackOffers(context.Context, *ListUserPackagePacksRequest) (*ListUserPackageUpgradePackOffersResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListUpgradePackOffers not implemented")
+}
+func (UnimplementedMyUserPackageServiceServer) ListOwnedTrafficPacks(context.Context, *ListUserPackagePacksRequest) (*ListOwnedTrafficPacksResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListOwnedTrafficPacks not implemented")
+}
+func (UnimplementedMyUserPackageServiceServer) ListOwnedUpgradePacks(context.Context, *ListUserPackagePacksRequest) (*ListOwnedUpgradePacksResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListOwnedUpgradePacks not implemented")
 }
 func (UnimplementedMyUserPackageServiceServer) mustEmbedUnimplementedMyUserPackageServiceServer() {}
 func (UnimplementedMyUserPackageServiceServer) testEmbeddedByValue()                              {}
@@ -393,6 +489,114 @@ func _MyUserPackageService_Get_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MyUserPackageService_Rename_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RenameUserPackageRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MyUserPackageServiceServer).Rename(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MyUserPackageService_Rename_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MyUserPackageServiceServer).Rename(ctx, req.(*RenameUserPackageRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MyUserPackageService_GetPurchaseOptions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetUserPackageRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MyUserPackageServiceServer).GetPurchaseOptions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MyUserPackageService_GetPurchaseOptions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MyUserPackageServiceServer).GetPurchaseOptions(ctx, req.(*GetUserPackageRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MyUserPackageService_ListTrafficPackOffers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListUserPackagePacksRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MyUserPackageServiceServer).ListTrafficPackOffers(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MyUserPackageService_ListTrafficPackOffers_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MyUserPackageServiceServer).ListTrafficPackOffers(ctx, req.(*ListUserPackagePacksRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MyUserPackageService_ListUpgradePackOffers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListUserPackagePacksRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MyUserPackageServiceServer).ListUpgradePackOffers(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MyUserPackageService_ListUpgradePackOffers_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MyUserPackageServiceServer).ListUpgradePackOffers(ctx, req.(*ListUserPackagePacksRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MyUserPackageService_ListOwnedTrafficPacks_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListUserPackagePacksRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MyUserPackageServiceServer).ListOwnedTrafficPacks(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MyUserPackageService_ListOwnedTrafficPacks_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MyUserPackageServiceServer).ListOwnedTrafficPacks(ctx, req.(*ListUserPackagePacksRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MyUserPackageService_ListOwnedUpgradePacks_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListUserPackagePacksRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MyUserPackageServiceServer).ListOwnedUpgradePacks(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MyUserPackageService_ListOwnedUpgradePacks_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MyUserPackageServiceServer).ListOwnedUpgradePacks(ctx, req.(*ListUserPackagePacksRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // MyUserPackageService_ServiceDesc is the grpc.ServiceDesc for MyUserPackageService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -407,6 +611,30 @@ var MyUserPackageService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Get",
 			Handler:    _MyUserPackageService_Get_Handler,
+		},
+		{
+			MethodName: "Rename",
+			Handler:    _MyUserPackageService_Rename_Handler,
+		},
+		{
+			MethodName: "GetPurchaseOptions",
+			Handler:    _MyUserPackageService_GetPurchaseOptions_Handler,
+		},
+		{
+			MethodName: "ListTrafficPackOffers",
+			Handler:    _MyUserPackageService_ListTrafficPackOffers_Handler,
+		},
+		{
+			MethodName: "ListUpgradePackOffers",
+			Handler:    _MyUserPackageService_ListUpgradePackOffers_Handler,
+		},
+		{
+			MethodName: "ListOwnedTrafficPacks",
+			Handler:    _MyUserPackageService_ListOwnedTrafficPacks_Handler,
+		},
+		{
+			MethodName: "ListOwnedUpgradePacks",
+			Handler:    _MyUserPackageService_ListOwnedUpgradePacks_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

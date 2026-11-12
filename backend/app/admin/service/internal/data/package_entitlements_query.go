@@ -43,21 +43,7 @@ func (r *PackageEntitlementsRepo) ListUpgradePacks(ctx context.Context, req *pag
 	mask := q.FieldMask
 	q.FieldMask = nil
 	query := r.nodes.client.UpgradePack.Query()
-	counter := query.Clone()
-	if packageDefaultOrder(q) {
-		query.Order(upgradepack.ByID())
-	}
-	repo := crud.NewRepository[ent.UpgradePackQuery, ent.UpgradePackSelect, ent.UpgradePackCreate, ent.UpgradePackCreateBulk,
-		ent.UpgradePackUpdate, ent.UpgradePackUpdateOne, ent.UpgradePackDelete, predicate.UpgradePack, pb.UpgradePack, ent.UpgradePack](nil)
-	filters, _, err := repo.BuildListSelectorWithPaging(query, q)
-	if err != nil {
-		return nil, err
-	}
-	rows, err := query.All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	total, err := counter.Modify(filters...).Count(ctx)
+	rows, total, err := readUpgradePacks(ctx, query, q)
 	if err != nil {
 		return nil, err
 	}
@@ -67,7 +53,26 @@ func (r *PackageEntitlementsRepo) ListUpgradePacks(ctx context.Context, req *pag
 		applyDTOFieldMask(item, mask)
 		items = append(items, item)
 	}
-	return &pb.ListUpgradePacksResponse{Items: items, Total: uint64(total)}, nil
+	return &pb.ListUpgradePacksResponse{Items: items, Total: total}, nil
+}
+
+func readUpgradePacks(ctx context.Context, query *ent.UpgradePackQuery, q *paging.PagingRequest) ([]*ent.UpgradePack, uint64, error) {
+	counter := query.Clone()
+	if packageDefaultOrder(q) {
+		query.Order(upgradepack.ByID())
+	}
+	repo := crud.NewRepository[ent.UpgradePackQuery, ent.UpgradePackSelect, ent.UpgradePackCreate, ent.UpgradePackCreateBulk,
+		ent.UpgradePackUpdate, ent.UpgradePackUpdateOne, ent.UpgradePackDelete, predicate.UpgradePack, pb.UpgradePack, ent.UpgradePack](nil)
+	filters, _, err := repo.BuildListSelectorWithPaging(query, q)
+	if err != nil {
+		return nil, 0, err
+	}
+	rows, err := query.All(ctx)
+	if err != nil {
+		return nil, 0, err
+	}
+	total, err := counter.Modify(filters...).Count(ctx)
+	return rows, uint64(total), err
 }
 
 func (r *PackageEntitlementsRepo) ListTrafficPacks(ctx context.Context, req *paging.PagingRequest) (*pb.ListTrafficPacksResponse, error) {
@@ -78,21 +83,7 @@ func (r *PackageEntitlementsRepo) ListTrafficPacks(ctx context.Context, req *pag
 	mask := q.FieldMask
 	q.FieldMask = nil
 	query := r.nodes.client.TrafficPack.Query()
-	counter := query.Clone()
-	if packageDefaultOrder(q) {
-		query.Order(trafficpack.ByID())
-	}
-	repo := crud.NewRepository[ent.TrafficPackQuery, ent.TrafficPackSelect, ent.TrafficPackCreate, ent.TrafficPackCreateBulk,
-		ent.TrafficPackUpdate, ent.TrafficPackUpdateOne, ent.TrafficPackDelete, predicate.TrafficPack, pb.TrafficPack, ent.TrafficPack](nil)
-	filters, _, err := repo.BuildListSelectorWithPaging(query, q)
-	if err != nil {
-		return nil, err
-	}
-	rows, err := query.All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	total, err := counter.Modify(filters...).Count(ctx)
+	rows, total, err := readTrafficPacks(ctx, query, q)
 	if err != nil {
 		return nil, err
 	}
@@ -102,15 +93,37 @@ func (r *PackageEntitlementsRepo) ListTrafficPacks(ctx context.Context, req *pag
 		applyDTOFieldMask(item, mask)
 		items = append(items, item)
 	}
-	return &pb.ListTrafficPacksResponse{Items: items, Total: uint64(total)}, nil
+	return &pb.ListTrafficPacksResponse{Items: items, Total: total}, nil
 }
 
-func (r *PackageEntitlementsRepo) readSoldUpgradePacks(ctx context.Context, req *paging.PagingRequest, owner uint32) ([]*ent.UserUpgradePack, uint64, *fieldmaskpb.FieldMask, error) {
+func readTrafficPacks(ctx context.Context, query *ent.TrafficPackQuery, q *paging.PagingRequest) ([]*ent.TrafficPack, uint64, error) {
+	counter := query.Clone()
+	if packageDefaultOrder(q) {
+		query.Order(trafficpack.ByID())
+	}
+	repo := crud.NewRepository[ent.TrafficPackQuery, ent.TrafficPackSelect, ent.TrafficPackCreate, ent.TrafficPackCreateBulk,
+		ent.TrafficPackUpdate, ent.TrafficPackUpdateOne, ent.TrafficPackDelete, predicate.TrafficPack, pb.TrafficPack, ent.TrafficPack](nil)
+	filters, _, err := repo.BuildListSelectorWithPaging(query, q)
+	if err != nil {
+		return nil, 0, err
+	}
+	rows, err := query.All(ctx)
+	if err != nil {
+		return nil, 0, err
+	}
+	total, err := counter.Modify(filters...).Count(ctx)
+	return rows, uint64(total), err
+}
+
+func (r *PackageEntitlementsRepo) readSoldUpgradePacks(ctx context.Context, req *paging.PagingRequest, owner uint32, packageID uint64) ([]*ent.UserUpgradePack, uint64, *fieldmaskpb.FieldMask, error) {
 	fields := []string{"id", "name", "user_package_id", "upgrade_pack_id", "order_id", "purchased_at"}
 	projection := []string{"id", "name", "user_package_id", "upgrade_pack_id", "order_id", "purchased_at", "type", "quantity", "expires_at"}
 	if owner == 0 {
 		fields = append(fields, "user_id")
 		projection = append(projection, "user_id")
+	}
+	if packageID != 0 {
+		projection = []string{"id", "name", "order_id", "purchased_at", "type", "quantity", "expires_at"}
 	}
 	q, err := prepareEntitlementList(req, fields, projection, owner)
 	if err != nil {
@@ -121,6 +134,9 @@ func (r *PackageEntitlementsRepo) readSoldUpgradePacks(ctx context.Context, req 
 	query := r.nodes.client.UserUpgradePack.Query()
 	if owner != 0 {
 		query.Where(userupgradepack.HasUserPackageWith(userpackage.UserIDEQ(uint64(owner))))
+	}
+	if packageID != 0 {
+		query.Where(userupgradepack.UserPackageIDEQ(packageID))
 	}
 	counter := query.Clone()
 	if packageDefaultOrder(q) {
@@ -141,7 +157,7 @@ func (r *PackageEntitlementsRepo) readSoldUpgradePacks(ctx context.Context, req 
 }
 
 func (r *PackageEntitlementsRepo) ListSoldUpgradePacks(ctx context.Context, req *paging.PagingRequest) (*pb.ListUserUpgradePacksResponse, error) {
-	rows, total, mask, err := r.readSoldUpgradePacks(ctx, req, 0)
+	rows, total, mask, err := r.readSoldUpgradePacks(ctx, req, 0, 0)
 	if err != nil {
 		return nil, err
 	}
@@ -169,15 +185,18 @@ func (r *PackageEntitlementsRepo) ListOwnedUpgradePacks(ctx context.Context, own
 	if owner == 0 {
 		return nil, 0, nil, entitlementNotFound()
 	}
-	return r.readSoldUpgradePacks(ctx, req, owner)
+	return r.readSoldUpgradePacks(ctx, req, owner, 0)
 }
 
-func (r *PackageEntitlementsRepo) readSoldTrafficPacks(ctx context.Context, req *paging.PagingRequest, owner uint32) ([]*ent.UserTrafficPack, uint64, *fieldmaskpb.FieldMask, error) {
+func (r *PackageEntitlementsRepo) readSoldTrafficPacks(ctx context.Context, req *paging.PagingRequest, owner uint32, packageID uint64) ([]*ent.UserTrafficPack, uint64, *fieldmaskpb.FieldMask, error) {
 	fields := []string{"id", "name", "user_package_id", "traffic_pack_id", "order_id", "purchased_at", "expires_at"}
 	projection := []string{"id", "name", "user_package_id", "traffic_pack_id", "order_id", "purchased_at", "traffic_bytes", "remaining_bytes", "expires_at"}
 	if owner == 0 {
 		fields = append(fields, "user_id")
 		projection = append(projection, "user_id")
+	}
+	if packageID != 0 {
+		projection = []string{"id", "name", "order_id", "purchased_at", "traffic_bytes", "remaining_bytes", "expires_at"}
 	}
 	q, err := prepareEntitlementList(req, fields, projection, owner)
 	if err != nil {
@@ -188,6 +207,9 @@ func (r *PackageEntitlementsRepo) readSoldTrafficPacks(ctx context.Context, req 
 	query := r.nodes.client.UserTrafficPack.Query()
 	if owner != 0 {
 		query.Where(usertrafficpack.HasUserPackageWith(userpackage.UserIDEQ(uint64(owner))))
+	}
+	if packageID != 0 {
+		query.Where(usertrafficpack.UserPackageIDEQ(packageID))
 	}
 	counter := query.Clone()
 	if packageDefaultOrder(q) {
@@ -208,7 +230,7 @@ func (r *PackageEntitlementsRepo) readSoldTrafficPacks(ctx context.Context, req 
 }
 
 func (r *PackageEntitlementsRepo) ListSoldTrafficPacks(ctx context.Context, req *paging.PagingRequest) (*pb.ListUserTrafficPacksResponse, error) {
-	rows, total, mask, err := r.readSoldTrafficPacks(ctx, req, 0)
+	rows, total, mask, err := r.readSoldTrafficPacks(ctx, req, 0, 0)
 	if err != nil {
 		return nil, err
 	}
@@ -232,5 +254,5 @@ func (r *PackageEntitlementsRepo) ListOwnedTrafficPacks(ctx context.Context, own
 	if owner == 0 {
 		return nil, 0, nil, entitlementNotFound()
 	}
-	return r.readSoldTrafficPacks(ctx, req, owner)
+	return r.readSoldTrafficPacks(ctx, req, owner, 0)
 }

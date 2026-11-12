@@ -1647,6 +1647,30 @@ func (f NodeLifecycleOperationMutationRuleFunc) EvalMutation(ctx context.Context
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.NodeLifecycleOperationMutation", m)
 }
 
+// The NodePackageActivityQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type NodePackageActivityQueryRuleFunc func(context.Context, *ent.NodePackageActivityQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f NodePackageActivityQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.NodePackageActivityQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.NodePackageActivityQuery", q)
+}
+
+// The NodePackageActivityMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type NodePackageActivityMutationRuleFunc func(context.Context, *ent.NodePackageActivityMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f NodePackageActivityMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.NodePackageActivityMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.NodePackageActivityMutation", m)
+}
+
 // The NodeTaskQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type NodeTaskQueryRuleFunc func(context.Context, *ent.NodeTaskQuery) error
@@ -3202,6 +3226,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.NodeLifecycleOperationQuery:
 		return q.Filter(), nil
+	case *ent.NodePackageActivityQuery:
+		return q.Filter(), nil
 	case *ent.NodeTaskQuery:
 		return q.Filter(), nil
 	case *ent.NotificationChannelQuery:
@@ -3452,6 +3478,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.NodeIPMutation:
 		return m.Filter(), nil
 	case *ent.NodeLifecycleOperationMutation:
+		return m.Filter(), nil
+	case *ent.NodePackageActivityMutation:
 		return m.Filter(), nil
 	case *ent.NodeTaskMutation:
 		return m.Filter(), nil

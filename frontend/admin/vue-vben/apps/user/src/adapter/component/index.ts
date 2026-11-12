@@ -6,6 +6,7 @@ import {
   Input,
   InputNumber,
   InputPassword,
+  RangePicker,
   Select,
   Switch,
   Textarea,
@@ -15,6 +16,7 @@ export type ComponentType =
   | 'Input'
   | 'InputNumber'
   | 'InputPassword'
+  | 'RangePicker'
   | 'Select'
   | 'Switch'
   | 'Textarea'
@@ -24,6 +26,7 @@ export function initComponentAdapter() {
     Input,
     InputNumber,
     InputPassword,
+    RangePicker,
     Select,
     Switch,
     Textarea,

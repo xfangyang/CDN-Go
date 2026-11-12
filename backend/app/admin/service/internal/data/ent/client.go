@@ -75,6 +75,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/nodeeskey"
 	"cdn-go/app/admin/service/internal/data/ent/nodeip"
 	"cdn-go/app/admin/service/internal/data/ent/nodelifecycleoperation"
+	"cdn-go/app/admin/service/internal/data/ent/nodepackageactivity"
 	"cdn-go/app/admin/service/internal/data/ent/nodetask"
 	"cdn-go/app/admin/service/internal/data/ent/notificationchannel"
 	"cdn-go/app/admin/service/internal/data/ent/notificationdelivery"
@@ -275,6 +276,8 @@ type Client struct {
 	NodeIP *NodeIPClient
 	// NodeLifecycleOperation is the client for interacting with the NodeLifecycleOperation builders.
 	NodeLifecycleOperation *NodeLifecycleOperationClient
+	// NodePackageActivity is the client for interacting with the NodePackageActivity builders.
+	NodePackageActivity *NodePackageActivityClient
 	// NodeTask is the client for interacting with the NodeTask builders.
 	NodeTask *NodeTaskClient
 	// NotificationChannel is the client for interacting with the NotificationChannel builders.
@@ -466,6 +469,7 @@ func (c *Client) init() {
 	c.NodeESKey = NewNodeESKeyClient(c.config)
 	c.NodeIP = NewNodeIPClient(c.config)
 	c.NodeLifecycleOperation = NewNodeLifecycleOperationClient(c.config)
+	c.NodePackageActivity = NewNodePackageActivityClient(c.config)
 	c.NodeTask = NewNodeTaskClient(c.config)
 	c.NotificationChannel = NewNotificationChannelClient(c.config)
 	c.NotificationDelivery = NewNotificationDeliveryClient(c.config)
@@ -680,6 +684,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		NodeESKey:                NewNodeESKeyClient(cfg),
 		NodeIP:                   NewNodeIPClient(cfg),
 		NodeLifecycleOperation:   NewNodeLifecycleOperationClient(cfg),
+		NodePackageActivity:      NewNodePackageActivityClient(cfg),
 		NodeTask:                 NewNodeTaskClient(cfg),
 		NotificationChannel:      NewNotificationChannelClient(cfg),
 		NotificationDelivery:     NewNotificationDeliveryClient(cfg),
@@ -821,6 +826,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		NodeESKey:                NewNodeESKeyClient(cfg),
 		NodeIP:                   NewNodeIPClient(cfg),
 		NodeLifecycleOperation:   NewNodeLifecycleOperationClient(cfg),
+		NodePackageActivity:      NewNodePackageActivityClient(cfg),
 		NodeTask:                 NewNodeTaskClient(cfg),
 		NotificationChannel:      NewNotificationChannelClient(cfg),
 		NotificationDelivery:     NewNotificationDeliveryClient(cfg),
@@ -922,10 +928,10 @@ func (c *Client) Use(hooks ...Hook) {
 		c.MonitorInstallToken, c.MonitorPoint, c.MonitorPointGroup, c.MonitorPolicy,
 		c.MonitorResult, c.MonitorRound, c.MonitorSetting, c.MonitorSwitchLog,
 		c.MonitorTarget, c.Node, c.NodeAgent, c.NodeConfigVersion, c.NodeESKey,
-		c.NodeIP, c.NodeLifecycleOperation, c.NodeTask, c.NotificationChannel,
-		c.NotificationDelivery, c.NotificationRule, c.NotificationSubscription,
-		c.NotificationTask, c.OperationAuditLog, c.Order, c.OrgUnit, c.Outbox,
-		c.PackageGroup, c.PackagePlan, c.PackagePlanAssignment,
+		c.NodeIP, c.NodeLifecycleOperation, c.NodePackageActivity, c.NodeTask,
+		c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
+		c.NotificationSubscription, c.NotificationTask, c.OperationAuditLog, c.Order,
+		c.OrgUnit, c.Outbox, c.PackageGroup, c.PackagePlan, c.PackagePlanAssignment,
 		c.PackageUsageAdjustment, c.PackageUsageDirty, c.PackageUsageQuota,
 		c.PaymentWallet, c.Permission, c.PermissionApi, c.PermissionAuditLog,
 		c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule,
@@ -959,10 +965,10 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.MonitorInstallToken, c.MonitorPoint, c.MonitorPointGroup, c.MonitorPolicy,
 		c.MonitorResult, c.MonitorRound, c.MonitorSetting, c.MonitorSwitchLog,
 		c.MonitorTarget, c.Node, c.NodeAgent, c.NodeConfigVersion, c.NodeESKey,
-		c.NodeIP, c.NodeLifecycleOperation, c.NodeTask, c.NotificationChannel,
-		c.NotificationDelivery, c.NotificationRule, c.NotificationSubscription,
-		c.NotificationTask, c.OperationAuditLog, c.Order, c.OrgUnit, c.Outbox,
-		c.PackageGroup, c.PackagePlan, c.PackagePlanAssignment,
+		c.NodeIP, c.NodeLifecycleOperation, c.NodePackageActivity, c.NodeTask,
+		c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
+		c.NotificationSubscription, c.NotificationTask, c.OperationAuditLog, c.Order,
+		c.OrgUnit, c.Outbox, c.PackageGroup, c.PackagePlan, c.PackagePlanAssignment,
 		c.PackageUsageAdjustment, c.PackageUsageDirty, c.PackageUsageQuota,
 		c.PaymentWallet, c.Permission, c.PermissionApi, c.PermissionAuditLog,
 		c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule,
@@ -1109,6 +1115,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.NodeIP.mutate(ctx, m)
 	case *NodeLifecycleOperationMutation:
 		return c.NodeLifecycleOperation.mutate(ctx, m)
+	case *NodePackageActivityMutation:
+		return c.NodePackageActivity.mutate(ctx, m)
 	case *NodeTaskMutation:
 		return c.NodeTask.mutate(ctx, m)
 	case *NotificationChannelMutation:
@@ -10030,6 +10038,139 @@ func (c *NodeLifecycleOperationClient) mutate(ctx context.Context, m *NodeLifecy
 	}
 }
 
+// NodePackageActivityClient is a client for the NodePackageActivity schema.
+type NodePackageActivityClient struct {
+	config
+}
+
+// NewNodePackageActivityClient returns a client for the NodePackageActivity from the given config.
+func NewNodePackageActivityClient(c config) *NodePackageActivityClient {
+	return &NodePackageActivityClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `nodepackageactivity.Hooks(f(g(h())))`.
+func (c *NodePackageActivityClient) Use(hooks ...Hook) {
+	c.hooks.NodePackageActivity = append(c.hooks.NodePackageActivity, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `nodepackageactivity.Intercept(f(g(h())))`.
+func (c *NodePackageActivityClient) Intercept(interceptors ...Interceptor) {
+	c.inters.NodePackageActivity = append(c.inters.NodePackageActivity, interceptors...)
+}
+
+// Create returns a builder for creating a NodePackageActivity entity.
+func (c *NodePackageActivityClient) Create() *NodePackageActivityCreate {
+	mutation := newNodePackageActivityMutation(c.config, OpCreate)
+	return &NodePackageActivityCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of NodePackageActivity entities.
+func (c *NodePackageActivityClient) CreateBulk(builders ...*NodePackageActivityCreate) *NodePackageActivityCreateBulk {
+	return &NodePackageActivityCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *NodePackageActivityClient) MapCreateBulk(slice any, setFunc func(*NodePackageActivityCreate, int)) *NodePackageActivityCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &NodePackageActivityCreateBulk{err: fmt.Errorf("calling to NodePackageActivityClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*NodePackageActivityCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &NodePackageActivityCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for NodePackageActivity.
+func (c *NodePackageActivityClient) Update() *NodePackageActivityUpdate {
+	mutation := newNodePackageActivityMutation(c.config, OpUpdate)
+	return &NodePackageActivityUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *NodePackageActivityClient) UpdateOne(_m *NodePackageActivity) *NodePackageActivityUpdateOne {
+	mutation := newNodePackageActivityMutation(c.config, OpUpdateOne, withNodePackageActivity(_m))
+	return &NodePackageActivityUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *NodePackageActivityClient) UpdateOneID(id uint64) *NodePackageActivityUpdateOne {
+	mutation := newNodePackageActivityMutation(c.config, OpUpdateOne, withNodePackageActivityID(id))
+	return &NodePackageActivityUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for NodePackageActivity.
+func (c *NodePackageActivityClient) Delete() *NodePackageActivityDelete {
+	mutation := newNodePackageActivityMutation(c.config, OpDelete)
+	return &NodePackageActivityDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *NodePackageActivityClient) DeleteOne(_m *NodePackageActivity) *NodePackageActivityDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *NodePackageActivityClient) DeleteOneID(id uint64) *NodePackageActivityDeleteOne {
+	builder := c.Delete().Where(nodepackageactivity.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &NodePackageActivityDeleteOne{builder}
+}
+
+// Query returns a query builder for NodePackageActivity.
+func (c *NodePackageActivityClient) Query() *NodePackageActivityQuery {
+	return &NodePackageActivityQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeNodePackageActivity},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a NodePackageActivity entity by its id.
+func (c *NodePackageActivityClient) Get(ctx context.Context, id uint64) (*NodePackageActivity, error) {
+	return c.Query().Where(nodepackageactivity.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *NodePackageActivityClient) GetX(ctx context.Context, id uint64) *NodePackageActivity {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *NodePackageActivityClient) Hooks() []Hook {
+	return c.hooks.NodePackageActivity
+}
+
+// Interceptors returns the client interceptors.
+func (c *NodePackageActivityClient) Interceptors() []Interceptor {
+	return c.inters.NodePackageActivity
+}
+
+func (c *NodePackageActivityClient) mutate(ctx context.Context, m *NodePackageActivityMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&NodePackageActivityCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&NodePackageActivityUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&NodePackageActivityUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&NodePackageActivityDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown NodePackageActivity mutation op: %q", m.Op())
+	}
+}
+
 // NodeTaskClient is a client for the NodeTask schema.
 type NodeTaskClient struct {
 	config
@@ -18255,19 +18396,19 @@ type (
 		MonitorDNSFence, MonitorGroup, MonitorInstallToken, MonitorPoint,
 		MonitorPointGroup, MonitorPolicy, MonitorResult, MonitorRound, MonitorSetting,
 		MonitorSwitchLog, MonitorTarget, Node, NodeAgent, NodeConfigVersion, NodeESKey,
-		NodeIP, NodeLifecycleOperation, NodeTask, NotificationChannel,
-		NotificationDelivery, NotificationRule, NotificationSubscription,
-		NotificationTask, OperationAuditLog, Order, OrgUnit, Outbox, PackageGroup,
-		PackagePlan, PackagePlanAssignment, PackageUsageAdjustment, PackageUsageDirty,
-		PackageUsageQuota, PaymentWallet, Permission, PermissionApi,
-		PermissionAuditLog, PermissionGroup, PermissionMenu, PermissionPolicy, Plan,
-		PlanModule, PlanQuota, PolicyEvaluationLog, Position, Receivable,
-		ResourceLimit, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
-		RolePermission, RootDomain, ScopedSetting, SecretRotation, SysConfig,
-		SystemTask, TelemetryDocument, Tenant, TrafficPack, UpgradeBatch, UpgradePack,
-		UpgradeTarget, UsagePackageMinute, User, UserCredential, UserGroup,
-		UserMfaFactor, UserOrgUnit, UserPackage, UserPackageTerm, UserPosition,
-		UserRole, UserTrafficPack, UserUpgradePack []ent.Hook
+		NodeIP, NodeLifecycleOperation, NodePackageActivity, NodeTask,
+		NotificationChannel, NotificationDelivery, NotificationRule,
+		NotificationSubscription, NotificationTask, OperationAuditLog, Order, OrgUnit,
+		Outbox, PackageGroup, PackagePlan, PackagePlanAssignment,
+		PackageUsageAdjustment, PackageUsageDirty, PackageUsageQuota, PaymentWallet,
+		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
+		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
+		Receivable, ResourceLimit, Role, RoleFieldPermission, RoleMetadata,
+		RoleOrgUnit, RolePermission, RootDomain, ScopedSetting, SecretRotation,
+		SysConfig, SystemTask, TelemetryDocument, Tenant, TrafficPack, UpgradeBatch,
+		UpgradePack, UpgradeTarget, UsagePackageMinute, User, UserCredential,
+		UserGroup, UserMfaFactor, UserOrgUnit, UserPackage, UserPackageTerm,
+		UserPosition, UserRole, UserTrafficPack, UserUpgradePack []ent.Hook
 	}
 	inters struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, BalanceTxn,
@@ -18282,19 +18423,19 @@ type (
 		MonitorDNSFence, MonitorGroup, MonitorInstallToken, MonitorPoint,
 		MonitorPointGroup, MonitorPolicy, MonitorResult, MonitorRound, MonitorSetting,
 		MonitorSwitchLog, MonitorTarget, Node, NodeAgent, NodeConfigVersion, NodeESKey,
-		NodeIP, NodeLifecycleOperation, NodeTask, NotificationChannel,
-		NotificationDelivery, NotificationRule, NotificationSubscription,
-		NotificationTask, OperationAuditLog, Order, OrgUnit, Outbox, PackageGroup,
-		PackagePlan, PackagePlanAssignment, PackageUsageAdjustment, PackageUsageDirty,
-		PackageUsageQuota, PaymentWallet, Permission, PermissionApi,
-		PermissionAuditLog, PermissionGroup, PermissionMenu, PermissionPolicy, Plan,
-		PlanModule, PlanQuota, PolicyEvaluationLog, Position, Receivable,
-		ResourceLimit, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
-		RolePermission, RootDomain, ScopedSetting, SecretRotation, SysConfig,
-		SystemTask, TelemetryDocument, Tenant, TrafficPack, UpgradeBatch, UpgradePack,
-		UpgradeTarget, UsagePackageMinute, User, UserCredential, UserGroup,
-		UserMfaFactor, UserOrgUnit, UserPackage, UserPackageTerm, UserPosition,
-		UserRole, UserTrafficPack, UserUpgradePack []ent.Interceptor
+		NodeIP, NodeLifecycleOperation, NodePackageActivity, NodeTask,
+		NotificationChannel, NotificationDelivery, NotificationRule,
+		NotificationSubscription, NotificationTask, OperationAuditLog, Order, OrgUnit,
+		Outbox, PackageGroup, PackagePlan, PackagePlanAssignment,
+		PackageUsageAdjustment, PackageUsageDirty, PackageUsageQuota, PaymentWallet,
+		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
+		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
+		Receivable, ResourceLimit, Role, RoleFieldPermission, RoleMetadata,
+		RoleOrgUnit, RolePermission, RootDomain, ScopedSetting, SecretRotation,
+		SysConfig, SystemTask, TelemetryDocument, Tenant, TrafficPack, UpgradeBatch,
+		UpgradePack, UpgradeTarget, UsagePackageMinute, User, UserCredential,
+		UserGroup, UserMfaFactor, UserOrgUnit, UserPackage, UserPackageTerm,
+		UserPosition, UserRole, UserTrafficPack, UserUpgradePack []ent.Interceptor
 	}
 )
 

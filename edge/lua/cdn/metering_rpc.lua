@@ -11,6 +11,9 @@ function M.execute(input)
         end
     end
     local counter = metering.instance()
+    if req.operation == 'package_activity' then
+        return { package_activity = metering.package_activity() }
+    end
     if req.operation == 'minutes' then return { minutes = counter:minutes() } end
     if req.operation == 'snapshot' then
         local ok

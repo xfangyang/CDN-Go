@@ -303,9 +303,11 @@ type UserPortalOverview struct {
 	UnreadMessages      *uint64                      `protobuf:"varint,3,opt,name=unread_messages,json=unreadMessages,proto3,oneof" json:"unread_messages,omitempty"`
 	Messages            *uint64                      `protobuf:"varint,4,opt,name=messages,proto3,oneof" json:"messages,omitempty"`
 	RecentAnnouncements []*PortalAnnouncementPreview `protobuf:"bytes,5,rep,name=recent_announcements,json=recentAnnouncements,proto3" json:"recent_announcements,omitempty"`
-	GeneratedAt         *timestamppb.Timestamp       `protobuf:"bytes,200,opt,name=generated_at,json=generatedAt,proto3" json:"generated_at,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// Site time zone for displaying dates in the user portal.
+	TimeZone      string                 `protobuf:"bytes,6,opt,name=time_zone,json=timeZone,proto3" json:"time_zone,omitempty"`
+	GeneratedAt   *timestamppb.Timestamp `protobuf:"bytes,200,opt,name=generated_at,json=generatedAt,proto3" json:"generated_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *UserPortalOverview) Reset() {
@@ -371,6 +373,13 @@ func (x *UserPortalOverview) GetRecentAnnouncements() []*PortalAnnouncementPrevi
 		return x.RecentAnnouncements
 	}
 	return nil
+}
+
+func (x *UserPortalOverview) GetTimeZone() string {
+	if x != nil {
+		return x.TimeZone
+	}
+	return ""
 }
 
 func (x *UserPortalOverview) GetGeneratedAt() *timestamppb.Timestamp {
@@ -519,13 +528,14 @@ const file_cdn_service_v1_portal_proto_rawDesc = "" +
 	"\alicense\x18\x04 \x01(\v2#.cdn.service.v1.MasterLicenseStatusR\alicense\x12'\n" +
 	"\x0fdatabase_status\x18\x05 \x01(\tR\x0edatabaseStatus\x12\x18\n" +
 	"\aversion\x18\x06 \x01(\tR\aversion\x12>\n" +
-	"\fgenerated_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampR\vgeneratedAt\"\x98\x03\n" +
+	"\fgenerated_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampR\vgeneratedAt\"\xb5\x03\n" +
 	"\x12UserPortalOverview\x127\n" +
 	"\aaccount\x18\x01 \x01(\v2\x1d.cdn.service.v1.MasterAccountR\aaccount\x12)\n" +
 	"\rannouncements\x18\x02 \x01(\x04H\x00R\rannouncements\x88\x01\x01\x12,\n" +
 	"\x0funread_messages\x18\x03 \x01(\x04H\x01R\x0eunreadMessages\x88\x01\x01\x12\x1f\n" +
 	"\bmessages\x18\x04 \x01(\x04H\x02R\bmessages\x88\x01\x01\x12\\\n" +
-	"\x14recent_announcements\x18\x05 \x03(\v2).cdn.service.v1.PortalAnnouncementPreviewR\x13recentAnnouncements\x12>\n" +
+	"\x14recent_announcements\x18\x05 \x03(\v2).cdn.service.v1.PortalAnnouncementPreviewR\x13recentAnnouncements\x12\x1b\n" +
+	"\ttime_zone\x18\x06 \x01(\tR\btimeZone\x12>\n" +
 	"\fgenerated_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampR\vgeneratedAtB\x10\n" +
 	"\x0e_announcementsB\x12\n" +
 	"\x10_unread_messagesB\v\n" +

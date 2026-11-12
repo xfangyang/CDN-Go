@@ -776,6 +776,714 @@ func (x *GetUserPackageRequest) GetId() uint64 {
 	return 0
 }
 
+type RenameUserPackageRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RenameUserPackageRequest) Reset() {
+	*x = RenameUserPackageRequest{}
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RenameUserPackageRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RenameUserPackageRequest) ProtoMessage() {}
+
+func (x *RenameUserPackageRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RenameUserPackageRequest.ProtoReflect.Descriptor instead.
+func (*RenameUserPackageRequest) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_user_package_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *RenameUserPackageRequest) GetId() uint64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *RenameUserPackageRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type UserPackagePurchaseOptions struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	RenewalPeriods    []PackageBillingPeriod `protobuf:"varint,1,rep,packed,name=renewal_periods,json=renewalPeriods,proto3,enum=cdn.service.v1.PackageBillingPeriod" json:"renewal_periods,omitempty"`
+	NextResetAt       *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=next_reset_at,json=nextResetAt,proto3" json:"next_reset_at,omitempty"`
+	EffectiveSnapshot *UserPackageSnapshot   `protobuf:"bytes,3,opt,name=effective_snapshot,json=effectiveSnapshot,proto3" json:"effective_snapshot,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *UserPackagePurchaseOptions) Reset() {
+	*x = UserPackagePurchaseOptions{}
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserPackagePurchaseOptions) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserPackagePurchaseOptions) ProtoMessage() {}
+
+func (x *UserPackagePurchaseOptions) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserPackagePurchaseOptions.ProtoReflect.Descriptor instead.
+func (*UserPackagePurchaseOptions) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_user_package_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *UserPackagePurchaseOptions) GetRenewalPeriods() []PackageBillingPeriod {
+	if x != nil {
+		return x.RenewalPeriods
+	}
+	return nil
+}
+
+func (x *UserPackagePurchaseOptions) GetNextResetAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.NextResetAt
+	}
+	return nil
+}
+
+func (x *UserPackagePurchaseOptions) GetEffectiveSnapshot() *UserPackageSnapshot {
+	if x != nil {
+		return x.EffectiveSnapshot
+	}
+	return nil
+}
+
+type ListUserPackagePacksRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Paging        *v1.PagingRequest      `protobuf:"bytes,2,opt,name=paging,proto3" json:"paging,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListUserPackagePacksRequest) Reset() {
+	*x = ListUserPackagePacksRequest{}
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListUserPackagePacksRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListUserPackagePacksRequest) ProtoMessage() {}
+
+func (x *ListUserPackagePacksRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListUserPackagePacksRequest.ProtoReflect.Descriptor instead.
+func (*ListUserPackagePacksRequest) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_user_package_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *ListUserPackagePacksRequest) GetId() uint64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *ListUserPackagePacksRequest) GetPaging() *v1.PagingRequest {
+	if x != nil {
+		return x.Paging
+	}
+	return nil
+}
+
+type UserPackageTrafficPackOffer struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	TrafficBytes  int64                  `protobuf:"varint,3,opt,name=traffic_bytes,json=trafficBytes,proto3" json:"traffic_bytes,omitempty"`
+	ValidDays     uint32                 `protobuf:"varint,4,opt,name=valid_days,json=validDays,proto3" json:"valid_days,omitempty"`
+	Price         string                 `protobuf:"bytes,5,opt,name=price,proto3" json:"price,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserPackageTrafficPackOffer) Reset() {
+	*x = UserPackageTrafficPackOffer{}
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserPackageTrafficPackOffer) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserPackageTrafficPackOffer) ProtoMessage() {}
+
+func (x *UserPackageTrafficPackOffer) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserPackageTrafficPackOffer.ProtoReflect.Descriptor instead.
+func (*UserPackageTrafficPackOffer) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_user_package_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *UserPackageTrafficPackOffer) GetId() uint64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *UserPackageTrafficPackOffer) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *UserPackageTrafficPackOffer) GetTrafficBytes() int64 {
+	if x != nil {
+		return x.TrafficBytes
+	}
+	return 0
+}
+
+func (x *UserPackageTrafficPackOffer) GetValidDays() uint32 {
+	if x != nil {
+		return x.ValidDays
+	}
+	return 0
+}
+
+func (x *UserPackageTrafficPackOffer) GetPrice() string {
+	if x != nil {
+		return x.Price
+	}
+	return ""
+}
+
+type UserPackageUpgradePackOffer struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Type          UpgradePackType        `protobuf:"varint,3,opt,name=type,proto3,enum=cdn.service.v1.UpgradePackType" json:"type,omitempty"`
+	Quantity      int64                  `protobuf:"varint,4,opt,name=quantity,proto3" json:"quantity,omitempty"`
+	Price         string                 `protobuf:"bytes,5,opt,name=price,proto3" json:"price,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserPackageUpgradePackOffer) Reset() {
+	*x = UserPackageUpgradePackOffer{}
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserPackageUpgradePackOffer) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserPackageUpgradePackOffer) ProtoMessage() {}
+
+func (x *UserPackageUpgradePackOffer) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserPackageUpgradePackOffer.ProtoReflect.Descriptor instead.
+func (*UserPackageUpgradePackOffer) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_user_package_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *UserPackageUpgradePackOffer) GetId() uint64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *UserPackageUpgradePackOffer) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *UserPackageUpgradePackOffer) GetType() UpgradePackType {
+	if x != nil {
+		return x.Type
+	}
+	return UpgradePackType_UPGRADE_PACK_TYPE_UNSPECIFIED
+}
+
+func (x *UserPackageUpgradePackOffer) GetQuantity() int64 {
+	if x != nil {
+		return x.Quantity
+	}
+	return 0
+}
+
+func (x *UserPackageUpgradePackOffer) GetPrice() string {
+	if x != nil {
+		return x.Price
+	}
+	return ""
+}
+
+type OwnedTrafficPack struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Id             uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name           string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	TrafficBytes   int64                  `protobuf:"varint,3,opt,name=traffic_bytes,json=trafficBytes,proto3" json:"traffic_bytes,omitempty"`
+	RemainingBytes int64                  `protobuf:"varint,4,opt,name=remaining_bytes,json=remainingBytes,proto3" json:"remaining_bytes,omitempty"`
+	PurchasedAt    *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=purchased_at,json=purchasedAt,proto3" json:"purchased_at,omitempty"`
+	ExpiresAt      *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	OrderId        uint64                 `protobuf:"varint,7,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *OwnedTrafficPack) Reset() {
+	*x = OwnedTrafficPack{}
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OwnedTrafficPack) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OwnedTrafficPack) ProtoMessage() {}
+
+func (x *OwnedTrafficPack) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OwnedTrafficPack.ProtoReflect.Descriptor instead.
+func (*OwnedTrafficPack) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_user_package_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *OwnedTrafficPack) GetId() uint64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *OwnedTrafficPack) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *OwnedTrafficPack) GetTrafficBytes() int64 {
+	if x != nil {
+		return x.TrafficBytes
+	}
+	return 0
+}
+
+func (x *OwnedTrafficPack) GetRemainingBytes() int64 {
+	if x != nil {
+		return x.RemainingBytes
+	}
+	return 0
+}
+
+func (x *OwnedTrafficPack) GetPurchasedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.PurchasedAt
+	}
+	return nil
+}
+
+func (x *OwnedTrafficPack) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+func (x *OwnedTrafficPack) GetOrderId() uint64 {
+	if x != nil {
+		return x.OrderId
+	}
+	return 0
+}
+
+type OwnedUpgradePack struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Type          UpgradePackType        `protobuf:"varint,3,opt,name=type,proto3,enum=cdn.service.v1.UpgradePackType" json:"type,omitempty"`
+	Quantity      int64                  `protobuf:"varint,4,opt,name=quantity,proto3" json:"quantity,omitempty"`
+	PurchasedAt   *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=purchased_at,json=purchasedAt,proto3" json:"purchased_at,omitempty"`
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	OrderId       uint64                 `protobuf:"varint,7,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OwnedUpgradePack) Reset() {
+	*x = OwnedUpgradePack{}
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OwnedUpgradePack) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OwnedUpgradePack) ProtoMessage() {}
+
+func (x *OwnedUpgradePack) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OwnedUpgradePack.ProtoReflect.Descriptor instead.
+func (*OwnedUpgradePack) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_user_package_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *OwnedUpgradePack) GetId() uint64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *OwnedUpgradePack) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *OwnedUpgradePack) GetType() UpgradePackType {
+	if x != nil {
+		return x.Type
+	}
+	return UpgradePackType_UPGRADE_PACK_TYPE_UNSPECIFIED
+}
+
+func (x *OwnedUpgradePack) GetQuantity() int64 {
+	if x != nil {
+		return x.Quantity
+	}
+	return 0
+}
+
+func (x *OwnedUpgradePack) GetPurchasedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.PurchasedAt
+	}
+	return nil
+}
+
+func (x *OwnedUpgradePack) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+func (x *OwnedUpgradePack) GetOrderId() uint64 {
+	if x != nil {
+		return x.OrderId
+	}
+	return 0
+}
+
+type ListUserPackageTrafficPackOffersResponse struct {
+	state         protoimpl.MessageState         `protogen:"open.v1"`
+	Items         []*UserPackageTrafficPackOffer `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	Total         uint64                         `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListUserPackageTrafficPackOffersResponse) Reset() {
+	*x = ListUserPackageTrafficPackOffersResponse{}
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListUserPackageTrafficPackOffersResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListUserPackageTrafficPackOffersResponse) ProtoMessage() {}
+
+func (x *ListUserPackageTrafficPackOffersResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListUserPackageTrafficPackOffersResponse.ProtoReflect.Descriptor instead.
+func (*ListUserPackageTrafficPackOffersResponse) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_user_package_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *ListUserPackageTrafficPackOffersResponse) GetItems() []*UserPackageTrafficPackOffer {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *ListUserPackageTrafficPackOffersResponse) GetTotal() uint64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+type ListUserPackageUpgradePackOffersResponse struct {
+	state         protoimpl.MessageState         `protogen:"open.v1"`
+	Items         []*UserPackageUpgradePackOffer `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	Total         uint64                         `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListUserPackageUpgradePackOffersResponse) Reset() {
+	*x = ListUserPackageUpgradePackOffersResponse{}
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListUserPackageUpgradePackOffersResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListUserPackageUpgradePackOffersResponse) ProtoMessage() {}
+
+func (x *ListUserPackageUpgradePackOffersResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListUserPackageUpgradePackOffersResponse.ProtoReflect.Descriptor instead.
+func (*ListUserPackageUpgradePackOffersResponse) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_user_package_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *ListUserPackageUpgradePackOffersResponse) GetItems() []*UserPackageUpgradePackOffer {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *ListUserPackageUpgradePackOffersResponse) GetTotal() uint64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+type ListOwnedTrafficPacksResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Items         []*OwnedTrafficPack    `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	Total         uint64                 `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListOwnedTrafficPacksResponse) Reset() {
+	*x = ListOwnedTrafficPacksResponse{}
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListOwnedTrafficPacksResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListOwnedTrafficPacksResponse) ProtoMessage() {}
+
+func (x *ListOwnedTrafficPacksResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListOwnedTrafficPacksResponse.ProtoReflect.Descriptor instead.
+func (*ListOwnedTrafficPacksResponse) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_user_package_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *ListOwnedTrafficPacksResponse) GetItems() []*OwnedTrafficPack {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *ListOwnedTrafficPacksResponse) GetTotal() uint64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+type ListOwnedUpgradePacksResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Items         []*OwnedUpgradePack    `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	Total         uint64                 `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListOwnedUpgradePacksResponse) Reset() {
+	*x = ListOwnedUpgradePacksResponse{}
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListOwnedUpgradePacksResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListOwnedUpgradePacksResponse) ProtoMessage() {}
+
+func (x *ListOwnedUpgradePacksResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListOwnedUpgradePacksResponse.ProtoReflect.Descriptor instead.
+func (*ListOwnedUpgradePacksResponse) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_user_package_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *ListOwnedUpgradePacksResponse) GetItems() []*OwnedUpgradePack {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *ListOwnedUpgradePacksResponse) GetTotal() uint64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
 type ChangeUserPackageStatusRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -787,7 +1495,7 @@ type ChangeUserPackageStatusRequest struct {
 
 func (x *ChangeUserPackageStatusRequest) Reset() {
 	*x = ChangeUserPackageStatusRequest{}
-	mi := &file_cdn_service_v1_user_package_proto_msgTypes[6]
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -799,7 +1507,7 @@ func (x *ChangeUserPackageStatusRequest) String() string {
 func (*ChangeUserPackageStatusRequest) ProtoMessage() {}
 
 func (x *ChangeUserPackageStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_user_package_proto_msgTypes[6]
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -812,7 +1520,7 @@ func (x *ChangeUserPackageStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChangeUserPackageStatusRequest.ProtoReflect.Descriptor instead.
 func (*ChangeUserPackageStatusRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_user_package_proto_rawDescGZIP(), []int{6}
+	return file_cdn_service_v1_user_package_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ChangeUserPackageStatusRequest) GetId() uint64 {
@@ -847,7 +1555,7 @@ type SyncUserPackageRequest struct {
 
 func (x *SyncUserPackageRequest) Reset() {
 	*x = SyncUserPackageRequest{}
-	mi := &file_cdn_service_v1_user_package_proto_msgTypes[7]
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -859,7 +1567,7 @@ func (x *SyncUserPackageRequest) String() string {
 func (*SyncUserPackageRequest) ProtoMessage() {}
 
 func (x *SyncUserPackageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_user_package_proto_msgTypes[7]
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -872,7 +1580,7 @@ func (x *SyncUserPackageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncUserPackageRequest.ProtoReflect.Descriptor instead.
 func (*SyncUserPackageRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_user_package_proto_rawDescGZIP(), []int{7}
+	return file_cdn_service_v1_user_package_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *SyncUserPackageRequest) GetId() uint64 {
@@ -908,7 +1616,7 @@ type AdjustUserPackageUsageRequest struct {
 
 func (x *AdjustUserPackageUsageRequest) Reset() {
 	*x = AdjustUserPackageUsageRequest{}
-	mi := &file_cdn_service_v1_user_package_proto_msgTypes[8]
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -920,7 +1628,7 @@ func (x *AdjustUserPackageUsageRequest) String() string {
 func (*AdjustUserPackageUsageRequest) ProtoMessage() {}
 
 func (x *AdjustUserPackageUsageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_user_package_proto_msgTypes[8]
+	mi := &file_cdn_service_v1_user_package_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -933,7 +1641,7 @@ func (x *AdjustUserPackageUsageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdjustUserPackageUsageRequest.ProtoReflect.Descriptor instead.
 func (*AdjustUserPackageUsageRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_user_package_proto_rawDescGZIP(), []int{8}
+	return file_cdn_service_v1_user_package_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *AdjustUserPackageUsageRequest) GetId() uint64 {
@@ -968,7 +1676,7 @@ var File_cdn_service_v1_user_package_proto protoreflect.FileDescriptor
 
 const file_cdn_service_v1_user_package_proto_rawDesc = "" +
 	"\n" +
-	"!cdn/service/v1/user_package.proto\x12\x0ecdn.service.v1\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1epagination/v1/pagination.proto\"\x8d\x05\n" +
+	"!cdn/service/v1/user_package.proto\x12\x0ecdn.service.v1\x1a#cdn/service/v1/marketing_rule.proto\x1a!cdn/service/v1/upgrade_pack.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1epagination/v1/pagination.proto\"\x8d\x05\n" +
 	"\x13UserPackageSnapshot\x12.\n" +
 	"\x13traffic_quota_bytes\x18\x01 \x01(\x03R\x11trafficQuotaBytes\x12.\n" +
 	"\x13bandwidth_limit_bps\x18\x02 \x01(\x03R\x11bandwidthLimitBps\x12)\n" +
@@ -1036,7 +1744,60 @@ const file_cdn_service_v1_user_package_proto_rawDesc = "" +
 	"\x05items\x18\x01 \x03(\v2 .cdn.service.v1.AdminUserPackageR\x05items\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x04R\x05total\"'\n" +
 	"\x15GetUserPackageRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x04R\x02id\"`\n" +
+	"\x02id\x18\x01 \x01(\x04R\x02id\">\n" +
+	"\x18RenameUserPackageRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\"\xff\x01\n" +
+	"\x1aUserPackagePurchaseOptions\x12M\n" +
+	"\x0frenewal_periods\x18\x01 \x03(\x0e2$.cdn.service.v1.PackageBillingPeriodR\x0erenewalPeriods\x12>\n" +
+	"\rnext_reset_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\vnextResetAt\x12R\n" +
+	"\x12effective_snapshot\x18\x03 \x01(\v2#.cdn.service.v1.UserPackageSnapshotR\x11effectiveSnapshot\"`\n" +
+	"\x1bListUserPackagePacksRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x04R\x02id\x121\n" +
+	"\x06paging\x18\x02 \x01(\v2\x19.pagination.PagingRequestR\x06paging\"\x9b\x01\n" +
+	"\x1bUserPackageTrafficPackOffer\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12#\n" +
+	"\rtraffic_bytes\x18\x03 \x01(\x03R\ftrafficBytes\x12\x1d\n" +
+	"\n" +
+	"valid_days\x18\x04 \x01(\rR\tvalidDays\x12\x14\n" +
+	"\x05price\x18\x05 \x01(\tR\x05price\"\xa8\x01\n" +
+	"\x1bUserPackageUpgradePackOffer\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x123\n" +
+	"\x04type\x18\x03 \x01(\x0e2\x1f.cdn.service.v1.UpgradePackTypeR\x04type\x12\x1a\n" +
+	"\bquantity\x18\x04 \x01(\x03R\bquantity\x12\x14\n" +
+	"\x05price\x18\x05 \x01(\tR\x05price\"\x99\x02\n" +
+	"\x10OwnedTrafficPack\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12#\n" +
+	"\rtraffic_bytes\x18\x03 \x01(\x03R\ftrafficBytes\x12'\n" +
+	"\x0fremaining_bytes\x18\x04 \x01(\x03R\x0eremainingBytes\x12=\n" +
+	"\fpurchased_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\vpurchasedAt\x129\n" +
+	"\n" +
+	"expires_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12\x19\n" +
+	"\border_id\x18\a \x01(\x04R\aorderId\"\x9c\x02\n" +
+	"\x10OwnedUpgradePack\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x123\n" +
+	"\x04type\x18\x03 \x01(\x0e2\x1f.cdn.service.v1.UpgradePackTypeR\x04type\x12\x1a\n" +
+	"\bquantity\x18\x04 \x01(\x03R\bquantity\x12=\n" +
+	"\fpurchased_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\vpurchasedAt\x129\n" +
+	"\n" +
+	"expires_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12\x19\n" +
+	"\border_id\x18\a \x01(\x04R\aorderId\"\x83\x01\n" +
+	"(ListUserPackageTrafficPackOffersResponse\x12A\n" +
+	"\x05items\x18\x01 \x03(\v2+.cdn.service.v1.UserPackageTrafficPackOfferR\x05items\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x04R\x05total\"\x83\x01\n" +
+	"(ListUserPackageUpgradePackOffersResponse\x12A\n" +
+	"\x05items\x18\x01 \x03(\v2+.cdn.service.v1.UserPackageUpgradePackOfferR\x05items\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x04R\x05total\"m\n" +
+	"\x1dListOwnedTrafficPacksResponse\x126\n" +
+	"\x05items\x18\x01 \x03(\v2 .cdn.service.v1.OwnedTrafficPackR\x05items\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x04R\x05total\"m\n" +
+	"\x1dListOwnedUpgradePacksResponse\x126\n" +
+	"\x05items\x18\x01 \x03(\v2 .cdn.service.v1.OwnedUpgradePackR\x05items\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x04R\x05total\"`\n" +
 	"\x1eChangeUserPackageStatusRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x1a\n" +
 	"\brevision\x18\x02 \x01(\x04R\brevision\x12\x12\n" +
@@ -1076,10 +1837,16 @@ const file_cdn_service_v1_user_package_proto_rawDesc = "" +
 	"\x03Get\x12%.cdn.service.v1.GetUserPackageRequest\x1a .cdn.service.v1.AdminUserPackage\"\x00\x12\\\n" +
 	"\x06Enable\x12..cdn.service.v1.ChangeUserPackageStatusRequest\x1a .cdn.service.v1.AdminUserPackage\"\x00\x12]\n" +
 	"\aDisable\x12..cdn.service.v1.ChangeUserPackageStatusRequest\x1a .cdn.service.v1.AdminUserPackage\"\x00\x12R\n" +
-	"\x04Sync\x12&.cdn.service.v1.SyncUserPackageRequest\x1a .cdn.service.v1.AdminUserPackage\"\x002\xb2\x01\n" +
+	"\x04Sync\x12&.cdn.service.v1.SyncUserPackageRequest\x1a .cdn.service.v1.AdminUserPackage\"\x002\xe4\x06\n" +
 	"\x14MyUserPackageService\x12M\n" +
 	"\x04List\x12\x19.pagination.PagingRequest\x1a(.cdn.service.v1.ListUserPackagesResponse\"\x00\x12K\n" +
-	"\x03Get\x12%.cdn.service.v1.GetUserPackageRequest\x1a\x1b.cdn.service.v1.UserPackage\"\x00B\xac\x01\n" +
+	"\x03Get\x12%.cdn.service.v1.GetUserPackageRequest\x1a\x1b.cdn.service.v1.UserPackage\"\x00\x12Q\n" +
+	"\x06Rename\x12(.cdn.service.v1.RenameUserPackageRequest\x1a\x1b.cdn.service.v1.UserPackage\"\x00\x12i\n" +
+	"\x12GetPurchaseOptions\x12%.cdn.service.v1.GetUserPackageRequest\x1a*.cdn.service.v1.UserPackagePurchaseOptions\"\x00\x12\x80\x01\n" +
+	"\x15ListTrafficPackOffers\x12+.cdn.service.v1.ListUserPackagePacksRequest\x1a8.cdn.service.v1.ListUserPackageTrafficPackOffersResponse\"\x00\x12\x80\x01\n" +
+	"\x15ListUpgradePackOffers\x12+.cdn.service.v1.ListUserPackagePacksRequest\x1a8.cdn.service.v1.ListUserPackageUpgradePackOffersResponse\"\x00\x12u\n" +
+	"\x15ListOwnedTrafficPacks\x12+.cdn.service.v1.ListUserPackagePacksRequest\x1a-.cdn.service.v1.ListOwnedTrafficPacksResponse\"\x00\x12u\n" +
+	"\x15ListOwnedUpgradePacks\x12+.cdn.service.v1.ListUserPackagePacksRequest\x1a-.cdn.service.v1.ListOwnedUpgradePacksResponse\"\x00B\xac\x01\n" +
 	"\x12com.cdn.service.v1B\x10UserPackageProtoP\x01Z*cdn-go/api/gen/go/cdn/service/v1;servicev1\xa2\x02\x03CSX\xaa\x02\x0eCdn.Service.V1\xca\x02\x0eCdn\\Service\\V1\xe2\x02\x1aCdn\\Service\\V1\\GPBMetadata\xea\x02\x10Cdn::Service::V1b\x06proto3"
 
 var (
@@ -1095,56 +1862,95 @@ func file_cdn_service_v1_user_package_proto_rawDescGZIP() []byte {
 }
 
 var file_cdn_service_v1_user_package_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_cdn_service_v1_user_package_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_cdn_service_v1_user_package_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_cdn_service_v1_user_package_proto_goTypes = []any{
-	(UserPackageStatus)(0),                 // 0: cdn.service.v1.UserPackageStatus
-	(UserPackageDNSStatus)(0),              // 1: cdn.service.v1.UserPackageDNSStatus
-	(UserPackageDisableReason)(0),          // 2: cdn.service.v1.UserPackageDisableReason
-	(*UserPackageSnapshot)(nil),            // 3: cdn.service.v1.UserPackageSnapshot
-	(*UserPackage)(nil),                    // 4: cdn.service.v1.UserPackage
-	(*AdminUserPackage)(nil),               // 5: cdn.service.v1.AdminUserPackage
-	(*ListUserPackagesResponse)(nil),       // 6: cdn.service.v1.ListUserPackagesResponse
-	(*ListAdminUserPackagesResponse)(nil),  // 7: cdn.service.v1.ListAdminUserPackagesResponse
-	(*GetUserPackageRequest)(nil),          // 8: cdn.service.v1.GetUserPackageRequest
-	(*ChangeUserPackageStatusRequest)(nil), // 9: cdn.service.v1.ChangeUserPackageStatusRequest
-	(*SyncUserPackageRequest)(nil),         // 10: cdn.service.v1.SyncUserPackageRequest
-	(*AdjustUserPackageUsageRequest)(nil),  // 11: cdn.service.v1.AdjustUserPackageUsageRequest
-	(*timestamppb.Timestamp)(nil),          // 12: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),          // 13: google.protobuf.FieldMask
-	(*v1.PagingRequest)(nil),               // 14: pagination.PagingRequest
+	(UserPackageStatus)(0),                           // 0: cdn.service.v1.UserPackageStatus
+	(UserPackageDNSStatus)(0),                        // 1: cdn.service.v1.UserPackageDNSStatus
+	(UserPackageDisableReason)(0),                    // 2: cdn.service.v1.UserPackageDisableReason
+	(*UserPackageSnapshot)(nil),                      // 3: cdn.service.v1.UserPackageSnapshot
+	(*UserPackage)(nil),                              // 4: cdn.service.v1.UserPackage
+	(*AdminUserPackage)(nil),                         // 5: cdn.service.v1.AdminUserPackage
+	(*ListUserPackagesResponse)(nil),                 // 6: cdn.service.v1.ListUserPackagesResponse
+	(*ListAdminUserPackagesResponse)(nil),            // 7: cdn.service.v1.ListAdminUserPackagesResponse
+	(*GetUserPackageRequest)(nil),                    // 8: cdn.service.v1.GetUserPackageRequest
+	(*RenameUserPackageRequest)(nil),                 // 9: cdn.service.v1.RenameUserPackageRequest
+	(*UserPackagePurchaseOptions)(nil),               // 10: cdn.service.v1.UserPackagePurchaseOptions
+	(*ListUserPackagePacksRequest)(nil),              // 11: cdn.service.v1.ListUserPackagePacksRequest
+	(*UserPackageTrafficPackOffer)(nil),              // 12: cdn.service.v1.UserPackageTrafficPackOffer
+	(*UserPackageUpgradePackOffer)(nil),              // 13: cdn.service.v1.UserPackageUpgradePackOffer
+	(*OwnedTrafficPack)(nil),                         // 14: cdn.service.v1.OwnedTrafficPack
+	(*OwnedUpgradePack)(nil),                         // 15: cdn.service.v1.OwnedUpgradePack
+	(*ListUserPackageTrafficPackOffersResponse)(nil), // 16: cdn.service.v1.ListUserPackageTrafficPackOffersResponse
+	(*ListUserPackageUpgradePackOffersResponse)(nil), // 17: cdn.service.v1.ListUserPackageUpgradePackOffersResponse
+	(*ListOwnedTrafficPacksResponse)(nil),            // 18: cdn.service.v1.ListOwnedTrafficPacksResponse
+	(*ListOwnedUpgradePacksResponse)(nil),            // 19: cdn.service.v1.ListOwnedUpgradePacksResponse
+	(*ChangeUserPackageStatusRequest)(nil),           // 20: cdn.service.v1.ChangeUserPackageStatusRequest
+	(*SyncUserPackageRequest)(nil),                   // 21: cdn.service.v1.SyncUserPackageRequest
+	(*AdjustUserPackageUsageRequest)(nil),            // 22: cdn.service.v1.AdjustUserPackageUsageRequest
+	(*timestamppb.Timestamp)(nil),                    // 23: google.protobuf.Timestamp
+	(PackageBillingPeriod)(0),                        // 24: cdn.service.v1.PackageBillingPeriod
+	(*v1.PagingRequest)(nil),                         // 25: pagination.PagingRequest
+	(UpgradePackType)(0),                             // 26: cdn.service.v1.UpgradePackType
+	(*fieldmaskpb.FieldMask)(nil),                    // 27: google.protobuf.FieldMask
 }
 var file_cdn_service_v1_user_package_proto_depIdxs = []int32{
 	3,  // 0: cdn.service.v1.UserPackage.snapshot:type_name -> cdn.service.v1.UserPackageSnapshot
-	12, // 1: cdn.service.v1.UserPackage.started_at:type_name -> google.protobuf.Timestamp
-	12, // 2: cdn.service.v1.UserPackage.expires_at:type_name -> google.protobuf.Timestamp
-	12, // 3: cdn.service.v1.UserPackage.cname_delete_after:type_name -> google.protobuf.Timestamp
+	23, // 1: cdn.service.v1.UserPackage.started_at:type_name -> google.protobuf.Timestamp
+	23, // 2: cdn.service.v1.UserPackage.expires_at:type_name -> google.protobuf.Timestamp
+	23, // 3: cdn.service.v1.UserPackage.cname_delete_after:type_name -> google.protobuf.Timestamp
 	0,  // 4: cdn.service.v1.UserPackage.status:type_name -> cdn.service.v1.UserPackageStatus
 	2,  // 5: cdn.service.v1.UserPackage.disable_reasons:type_name -> cdn.service.v1.UserPackageDisableReason
 	1,  // 6: cdn.service.v1.UserPackage.dns_status:type_name -> cdn.service.v1.UserPackageDNSStatus
-	12, // 7: cdn.service.v1.UserPackage.current_month_start:type_name -> google.protobuf.Timestamp
+	23, // 7: cdn.service.v1.UserPackage.current_month_start:type_name -> google.protobuf.Timestamp
 	4,  // 8: cdn.service.v1.AdminUserPackage.package:type_name -> cdn.service.v1.UserPackage
 	4,  // 9: cdn.service.v1.ListUserPackagesResponse.items:type_name -> cdn.service.v1.UserPackage
 	5,  // 10: cdn.service.v1.ListAdminUserPackagesResponse.items:type_name -> cdn.service.v1.AdminUserPackage
-	13, // 11: cdn.service.v1.SyncUserPackageRequest.update_mask:type_name -> google.protobuf.FieldMask
-	14, // 12: cdn.service.v1.UserPackageService.List:input_type -> pagination.PagingRequest
-	8,  // 13: cdn.service.v1.UserPackageService.Get:input_type -> cdn.service.v1.GetUserPackageRequest
-	9,  // 14: cdn.service.v1.UserPackageService.Enable:input_type -> cdn.service.v1.ChangeUserPackageStatusRequest
-	9,  // 15: cdn.service.v1.UserPackageService.Disable:input_type -> cdn.service.v1.ChangeUserPackageStatusRequest
-	10, // 16: cdn.service.v1.UserPackageService.Sync:input_type -> cdn.service.v1.SyncUserPackageRequest
-	14, // 17: cdn.service.v1.MyUserPackageService.List:input_type -> pagination.PagingRequest
-	8,  // 18: cdn.service.v1.MyUserPackageService.Get:input_type -> cdn.service.v1.GetUserPackageRequest
-	7,  // 19: cdn.service.v1.UserPackageService.List:output_type -> cdn.service.v1.ListAdminUserPackagesResponse
-	5,  // 20: cdn.service.v1.UserPackageService.Get:output_type -> cdn.service.v1.AdminUserPackage
-	5,  // 21: cdn.service.v1.UserPackageService.Enable:output_type -> cdn.service.v1.AdminUserPackage
-	5,  // 22: cdn.service.v1.UserPackageService.Disable:output_type -> cdn.service.v1.AdminUserPackage
-	5,  // 23: cdn.service.v1.UserPackageService.Sync:output_type -> cdn.service.v1.AdminUserPackage
-	6,  // 24: cdn.service.v1.MyUserPackageService.List:output_type -> cdn.service.v1.ListUserPackagesResponse
-	4,  // 25: cdn.service.v1.MyUserPackageService.Get:output_type -> cdn.service.v1.UserPackage
-	19, // [19:26] is the sub-list for method output_type
-	12, // [12:19] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	24, // 11: cdn.service.v1.UserPackagePurchaseOptions.renewal_periods:type_name -> cdn.service.v1.PackageBillingPeriod
+	23, // 12: cdn.service.v1.UserPackagePurchaseOptions.next_reset_at:type_name -> google.protobuf.Timestamp
+	3,  // 13: cdn.service.v1.UserPackagePurchaseOptions.effective_snapshot:type_name -> cdn.service.v1.UserPackageSnapshot
+	25, // 14: cdn.service.v1.ListUserPackagePacksRequest.paging:type_name -> pagination.PagingRequest
+	26, // 15: cdn.service.v1.UserPackageUpgradePackOffer.type:type_name -> cdn.service.v1.UpgradePackType
+	23, // 16: cdn.service.v1.OwnedTrafficPack.purchased_at:type_name -> google.protobuf.Timestamp
+	23, // 17: cdn.service.v1.OwnedTrafficPack.expires_at:type_name -> google.protobuf.Timestamp
+	26, // 18: cdn.service.v1.OwnedUpgradePack.type:type_name -> cdn.service.v1.UpgradePackType
+	23, // 19: cdn.service.v1.OwnedUpgradePack.purchased_at:type_name -> google.protobuf.Timestamp
+	23, // 20: cdn.service.v1.OwnedUpgradePack.expires_at:type_name -> google.protobuf.Timestamp
+	12, // 21: cdn.service.v1.ListUserPackageTrafficPackOffersResponse.items:type_name -> cdn.service.v1.UserPackageTrafficPackOffer
+	13, // 22: cdn.service.v1.ListUserPackageUpgradePackOffersResponse.items:type_name -> cdn.service.v1.UserPackageUpgradePackOffer
+	14, // 23: cdn.service.v1.ListOwnedTrafficPacksResponse.items:type_name -> cdn.service.v1.OwnedTrafficPack
+	15, // 24: cdn.service.v1.ListOwnedUpgradePacksResponse.items:type_name -> cdn.service.v1.OwnedUpgradePack
+	27, // 25: cdn.service.v1.SyncUserPackageRequest.update_mask:type_name -> google.protobuf.FieldMask
+	25, // 26: cdn.service.v1.UserPackageService.List:input_type -> pagination.PagingRequest
+	8,  // 27: cdn.service.v1.UserPackageService.Get:input_type -> cdn.service.v1.GetUserPackageRequest
+	20, // 28: cdn.service.v1.UserPackageService.Enable:input_type -> cdn.service.v1.ChangeUserPackageStatusRequest
+	20, // 29: cdn.service.v1.UserPackageService.Disable:input_type -> cdn.service.v1.ChangeUserPackageStatusRequest
+	21, // 30: cdn.service.v1.UserPackageService.Sync:input_type -> cdn.service.v1.SyncUserPackageRequest
+	25, // 31: cdn.service.v1.MyUserPackageService.List:input_type -> pagination.PagingRequest
+	8,  // 32: cdn.service.v1.MyUserPackageService.Get:input_type -> cdn.service.v1.GetUserPackageRequest
+	9,  // 33: cdn.service.v1.MyUserPackageService.Rename:input_type -> cdn.service.v1.RenameUserPackageRequest
+	8,  // 34: cdn.service.v1.MyUserPackageService.GetPurchaseOptions:input_type -> cdn.service.v1.GetUserPackageRequest
+	11, // 35: cdn.service.v1.MyUserPackageService.ListTrafficPackOffers:input_type -> cdn.service.v1.ListUserPackagePacksRequest
+	11, // 36: cdn.service.v1.MyUserPackageService.ListUpgradePackOffers:input_type -> cdn.service.v1.ListUserPackagePacksRequest
+	11, // 37: cdn.service.v1.MyUserPackageService.ListOwnedTrafficPacks:input_type -> cdn.service.v1.ListUserPackagePacksRequest
+	11, // 38: cdn.service.v1.MyUserPackageService.ListOwnedUpgradePacks:input_type -> cdn.service.v1.ListUserPackagePacksRequest
+	7,  // 39: cdn.service.v1.UserPackageService.List:output_type -> cdn.service.v1.ListAdminUserPackagesResponse
+	5,  // 40: cdn.service.v1.UserPackageService.Get:output_type -> cdn.service.v1.AdminUserPackage
+	5,  // 41: cdn.service.v1.UserPackageService.Enable:output_type -> cdn.service.v1.AdminUserPackage
+	5,  // 42: cdn.service.v1.UserPackageService.Disable:output_type -> cdn.service.v1.AdminUserPackage
+	5,  // 43: cdn.service.v1.UserPackageService.Sync:output_type -> cdn.service.v1.AdminUserPackage
+	6,  // 44: cdn.service.v1.MyUserPackageService.List:output_type -> cdn.service.v1.ListUserPackagesResponse
+	4,  // 45: cdn.service.v1.MyUserPackageService.Get:output_type -> cdn.service.v1.UserPackage
+	4,  // 46: cdn.service.v1.MyUserPackageService.Rename:output_type -> cdn.service.v1.UserPackage
+	10, // 47: cdn.service.v1.MyUserPackageService.GetPurchaseOptions:output_type -> cdn.service.v1.UserPackagePurchaseOptions
+	16, // 48: cdn.service.v1.MyUserPackageService.ListTrafficPackOffers:output_type -> cdn.service.v1.ListUserPackageTrafficPackOffersResponse
+	17, // 49: cdn.service.v1.MyUserPackageService.ListUpgradePackOffers:output_type -> cdn.service.v1.ListUserPackageUpgradePackOffersResponse
+	18, // 50: cdn.service.v1.MyUserPackageService.ListOwnedTrafficPacks:output_type -> cdn.service.v1.ListOwnedTrafficPacksResponse
+	19, // 51: cdn.service.v1.MyUserPackageService.ListOwnedUpgradePacks:output_type -> cdn.service.v1.ListOwnedUpgradePacksResponse
+	39, // [39:52] is the sub-list for method output_type
+	26, // [26:39] is the sub-list for method input_type
+	26, // [26:26] is the sub-list for extension type_name
+	26, // [26:26] is the sub-list for extension extendee
+	0,  // [0:26] is the sub-list for field type_name
 }
 
 func init() { file_cdn_service_v1_user_package_proto_init() }
@@ -1152,16 +1958,18 @@ func file_cdn_service_v1_user_package_proto_init() {
 	if File_cdn_service_v1_user_package_proto != nil {
 		return
 	}
+	file_cdn_service_v1_marketing_rule_proto_init()
+	file_cdn_service_v1_upgrade_pack_proto_init()
 	file_cdn_service_v1_user_package_proto_msgTypes[0].OneofWrappers = []any{}
 	file_cdn_service_v1_user_package_proto_msgTypes[2].OneofWrappers = []any{}
-	file_cdn_service_v1_user_package_proto_msgTypes[8].OneofWrappers = []any{}
+	file_cdn_service_v1_user_package_proto_msgTypes[19].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_cdn_service_v1_user_package_proto_rawDesc), len(file_cdn_service_v1_user_package_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   9,
+			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

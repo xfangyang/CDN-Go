@@ -54,9 +54,11 @@ func TestBrowserDependencyDefaultAlwaysPreparesBothSuites(t *testing.T) {
 	suites, err := browserSuites("none")
 	require.NoError(t, err)
 	require.Empty(t, suites)
-	suites, err = browserSuites("dns")
-	require.NoError(t, err)
-	require.Equal(t, []string{"dns"}, suites)
+	for _, value := range []string{"dns", "scoped-monitor"} {
+		suites, err = browserSuites(value)
+		require.NoError(t, err)
+		require.Equal(t, []string{value}, suites)
+	}
 	_, err = browserSuites("M4-02-final")
 	require.Error(t, err)
 }
@@ -66,7 +68,7 @@ func TestBrowserDependencyInvalidSelectionStartsNothing(t *testing.T) {
 	build := t.TempDir()
 	marker := filepath.Join(build, "helper")
 	require.NoError(t, os.WriteFile(marker, []byte("FAKE helper build directory must remain untouched"), 0600))
-	require.ErrorContains(t, run(t.Context(), "not-a-repository", build), "must be all, dns, or none")
+	require.ErrorContains(t, run(t.Context(), "not-a-repository", build), "must be all, dns, scoped-monitor, or none")
 	require.FileExists(t, marker)
 }
 

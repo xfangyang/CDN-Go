@@ -53,17 +53,24 @@ type Timing struct {
 	ProbedAt     time.Time `json:"probed_at"`
 	ReportedAt   time.Time `json:"reported_at"`
 }
+
+type appliedIdentity struct {
+	version uint64
+	sha256  string
+}
+
 type Engine struct {
-	Store    *state.Store
-	Source   Source
-	NodeID   uint64
-	Public   ed25519.PublicKey
-	EdgeRoot string
-	Renderer Renderer
-	Runtime  Runtime
-	Probe    func(context.Context, render.Plan) error
-	journal  Journal
-	current  atomic.Uint64
+	Store           *state.Store
+	Source          Source
+	NodeID          uint64
+	Public          ed25519.PublicKey
+	EdgeRoot        string
+	Renderer        Renderer
+	Runtime         Runtime
+	Probe           func(context.Context, render.Plan) error
+	journal         Journal
+	current         atomic.Pointer[appliedIdentity]
+	runtimeRevision atomic.Uint64
 }
 
 func New(cfg config.Config, store *state.Store, identity *state.Identity, source Source) (*Engine, error) {
@@ -77,7 +84,22 @@ func New(cfg config.Config, store *state.Store, identity *state.Identity, source
 	e.Runtime = OpenResty{Binary: cfg.OpenRestyBinary, EdgeRoot: e.EdgeRoot}
 	return e, nil
 }
-func (e *Engine) Current() uint64 { return e.current.Load() }
+func (e *Engine) Current() uint64 {
+	version, _ := e.AppliedIdentity()
+	return version
+}
+
+// AppliedIdentity is one atomic read of the verified version and signed digest.
+func (e *Engine) AppliedIdentity() (uint64, string) {
+	if applied := e.current.Load(); applied != nil {
+		return applied.version, applied.sha256
+	}
+	return 0, ""
+}
+
+// RuntimeRevision changes at the start and finish of a runtime switch. An odd
+// value means telemetry readers may still encounter more than one generation.
+func (e *Engine) RuntimeRevision() uint64 { return e.runtimeRevision.Load() }
 
 // CheckHealth reuses the actual configured protocol probes without reloading OpenResty. / R-NODE-07。
 func (e *Engine) CheckHealth(ctx context.Context) error {
@@ -290,8 +312,13 @@ func (e *Engine) Recover(ctx context.Context) error {
 		return fmt.Errorf("CONFIG_JOURNAL_RESULT_INVALID")
 	}
 	e.journal = j
+	var applied render.Plan
+	if j.Flight != 0 || j.Current != 0 {
+		e.runtimeRevision.Add(1)
+		defer e.runtimeRevision.Add(1)
+	}
 	if j.Flight != 0 {
-		if err = e.rollback(ctx); err != nil {
+		if applied, err = e.rollback(ctx); err != nil {
 			return err
 		}
 		if err = e.finishFailure("CONFIG_INTERRUPTED", "interrupted application recovered to last good configuration"); err != nil {
@@ -318,44 +345,48 @@ func (e *Engine) Recover(ctx context.Context) error {
 		if err = e.verify(ctx, p); err != nil {
 			return err
 		}
+		applied = p
 	}
-	e.current.Store(e.journal.Current)
+	e.current.Store(&appliedIdentity{version: applied.Version, sha256: applied.SHA256})
 	if err = e.Store.SetApplied(e.journal.Current); err != nil {
 		return err
 	}
 	return e.GC()
 }
 
-func (e *Engine) rollback(ctx context.Context) error {
+func (e *Engine) rollback(ctx context.Context) (render.Plan, error) {
 	j := e.journal
 	j.Phase = "ROLLING_BACK"
 	if err := e.save(j); err != nil {
-		return err
+		return render.Plan{}, err
 	}
 	if j.Current == 0 {
 		if err := e.Runtime.Stop(ctx); err != nil {
-			return err
+			return render.Plan{}, err
 		}
-		return e.activate(0)
+		return render.Plan{}, e.activate(0)
 	}
 	b, plan, err := e.load(j.Current)
 	if err != nil {
-		return err
+		return render.Plan{}, err
 	}
 	settings, err := nginxsetting.Resolve(b.Nginx)
 	if err != nil {
-		return err
+		return render.Plan{}, err
 	}
 	if err = e.Runtime.Test(ctx, e.runtimeDirectory(j.Current), settings); err != nil {
-		return err
+		return render.Plan{}, err
 	}
 	if err = e.activate(j.Current); err != nil {
-		return err
+		return render.Plan{}, err
 	}
 	if err = e.Runtime.Reload(ctx); err != nil {
-		return err
+		return render.Plan{}, err
 	}
-	return e.verify(ctx, plan)
+	if err = e.verify(ctx, plan); err != nil {
+		return render.Plan{}, err
+	}
+	return plan, nil
 }
 func (e *Engine) finishFailure(code, summary string) error {
 	j := e.journal
@@ -418,7 +449,7 @@ func (e *Engine) failed(code string, cause error, switched bool) error {
 	if switched {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
-		if err := e.rollback(ctx); err != nil {
+		if _, err := e.rollback(ctx); err != nil {
 			return &Failure{Code: "CONFIG_ROLLBACK_FAILED", Summary: "last good configuration could not be confirmed; recovery remains pending", Cause: errors.Join(cause, err)}
 		}
 	}
@@ -520,6 +551,8 @@ func (e *Engine) Apply(ctx context.Context, v uint64) error {
 	if err = e.save(j); err != nil {
 		return err
 	}
+	e.runtimeRevision.Add(1)
+	defer e.runtimeRevision.Add(1)
 	if err = e.activate(v); err != nil {
 		return e.failed("CONFIG_SWITCH_FAILED", err, true)
 	}
@@ -553,7 +586,7 @@ func (e *Engine) Apply(ctx context.Context, v uint64) error {
 	if err = e.save(j); err != nil {
 		return e.failed("CONFIG_STATE_FAILED", err, true)
 	}
-	e.current.Store(v)
+	e.current.Store(&appliedIdentity{version: v, sha256: m.SHA256})
 	if err = e.Store.SetApplied(v); err != nil {
 		return err
 	}

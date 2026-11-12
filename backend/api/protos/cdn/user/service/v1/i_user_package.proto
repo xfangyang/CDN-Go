@@ -17,4 +17,25 @@ service MyUserPackageService {
       get: "/api/user/v1/user-packages/{id}"
     };
   }
+  rpc Rename(cdn.service.v1.RenameUserPackageRequest) returns (cdn.service.v1.UserPackage) {
+    option (google.api.http) = {
+      post: "/api/user/v1/user-packages/{id}/rename"
+      body: "*"
+    };
+  }
+  rpc GetPurchaseOptions(cdn.service.v1.GetUserPackageRequest) returns (cdn.service.v1.UserPackagePurchaseOptions) {
+    option (google.api.http) = { get: "/api/user/v1/user-packages/{id}/purchase-options" };
+  }
+  rpc ListTrafficPackOffers(cdn.service.v1.ListUserPackagePacksRequest) returns (cdn.service.v1.ListUserPackageTrafficPackOffersResponse) {
+    option (google.api.http) = { get: "/api/user/v1/user-packages/{id}/traffic-pack-offers" };
+  }
+  rpc ListUpgradePackOffers(cdn.service.v1.ListUserPackagePacksRequest) returns (cdn.service.v1.ListUserPackageUpgradePackOffersResponse) {
+    option (google.api.http) = { get: "/api/user/v1/user-packages/{id}/upgrade-pack-offers" };
+  }
+  rpc ListOwnedTrafficPacks(cdn.service.v1.ListUserPackagePacksRequest) returns (cdn.service.v1.ListOwnedTrafficPacksResponse) {
+    option (google.api.http) = { get: "/api/user/v1/user-packages/{id}/owned-traffic-packs" };
+  }
+  rpc ListOwnedUpgradePacks(cdn.service.v1.ListUserPackagePacksRequest) returns (cdn.service.v1.ListOwnedUpgradePacksResponse) {
+    option (google.api.http) = { get: "/api/user/v1/user-packages/{id}/owned-upgrade-packs" };
+  }
 }

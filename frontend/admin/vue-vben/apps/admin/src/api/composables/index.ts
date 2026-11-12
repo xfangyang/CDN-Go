@@ -71,6 +71,7 @@ export * from './overview';
 export * from './package-entitlements';
 export * from './package-plan';
 export * from './package-purchase';
+export * from './package-usage';
 // 权限管理
 export * from './permission';
 export * from './permission-audit-log';

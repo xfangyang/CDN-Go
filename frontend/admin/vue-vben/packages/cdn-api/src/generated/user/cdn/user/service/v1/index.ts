@@ -1794,6 +1794,97 @@ export type cdnservicev1_UserPackageTermSource =
   | 'USER_PACKAGE_TERM_SOURCE_NEW'
   | 'USER_PACKAGE_TERM_SOURCE_RENEW'
   | 'USER_PACKAGE_TERM_SOURCE_UNSPECIFIED';
+export interface MyPackageUsageService {
+  GetMonitor(
+    request: cdnservicev1_GetPackageMonitorRequest,
+  ): Promise<cdnservicev1_PackageMonitor>;
+  GetHistory(
+    request: cdnservicev1_GetPackageUsageHistoryRequest,
+  ): Promise<cdnservicev1_PackageUsageHistory>;
+}
+
+export function createMyPackageUsageServiceClient(
+  transport: ClientTransport,
+): MyPackageUsageService {
+  return {
+    GetMonitor(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/user-packages/${request.id}/monitor`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'MyPackageUsageService',
+        method: 'GetMonitor',
+      }) as Promise<cdnservicev1_PackageMonitor>;
+    },
+    GetHistory(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/user-packages/${request.id}/usage`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.startAt) {
+        queryParams.push(
+          `startAt=${encodeURIComponent(request.startAt.toString())}`,
+        );
+      }
+      if (request.endAt) {
+        queryParams.push(
+          `endAt=${encodeURIComponent(request.endAt.toString())}`,
+        );
+      }
+      if (request.before) {
+        queryParams.push(
+          `before=${encodeURIComponent(request.before.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MyPackageUsageService',
+        method: 'GetHistory',
+      }) as Promise<cdnservicev1_PackageUsageHistory>;
+    },
+  };
+}
+export type cdnservicev1_GetPackageMonitorRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_PackageMonitor = {
+  bandwidthBps?: number;
+  bandwidthLimitBps: string | undefined;
+  bandwidthMinute: undefined | wellKnownTimestamp;
+  connectionLimit: number | undefined;
+  connections?: string;
+  id: string | undefined;
+  name: string | undefined;
+};
+
+export type cdnservicev1_GetPackageUsageHistoryRequest = {
+  before: undefined | wellKnownTimestamp;
+  endAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  startAt: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_PackageUsageHistory = {
+  bucketSeconds: number | undefined;
+  nextBefore: undefined | wellKnownTimestamp;
+  points: cdnservicev1_PackageUsagePoint[] | undefined;
+};
+
+export type cdnservicev1_PackageUsagePoint = {
+  bandwidthBps: number | undefined;
+  bodyBytesOut: string | undefined;
+  bytesOut: string | undefined;
+  startAt: undefined | wellKnownTimestamp;
+};
+
 export interface UserPortalService {
   GetOverview(
     request: wellKnownEmpty,
@@ -1831,6 +1922,8 @@ export type cdnservicev1_UserPortalOverview = {
   generatedAt: undefined | wellKnownTimestamp;
   messages?: string;
   recentAnnouncements: cdnservicev1_PortalAnnouncementPreview[] | undefined;
+  // Site time zone for displaying dates in the user portal.
+  timeZone: string | undefined;
   unreadMessages?: string;
 };
 
@@ -1993,6 +2086,24 @@ export interface MyUserPackageService {
   Get(
     request: cdnservicev1_GetUserPackageRequest,
   ): Promise<cdnservicev1_UserPackage>;
+  Rename(
+    request: cdnservicev1_RenameUserPackageRequest,
+  ): Promise<cdnservicev1_UserPackage>;
+  GetPurchaseOptions(
+    request: cdnservicev1_GetUserPackageRequest,
+  ): Promise<cdnservicev1_UserPackagePurchaseOptions>;
+  ListTrafficPackOffers(
+    request: cdnservicev1_ListUserPackagePacksRequest,
+  ): Promise<cdnservicev1_ListUserPackageTrafficPackOffersResponse>;
+  ListUpgradePackOffers(
+    request: cdnservicev1_ListUserPackagePacksRequest,
+  ): Promise<cdnservicev1_ListUserPackageUpgradePackOffersResponse>;
+  ListOwnedTrafficPacks(
+    request: cdnservicev1_ListUserPackagePacksRequest,
+  ): Promise<cdnservicev1_ListOwnedTrafficPacksResponse>;
+  ListOwnedUpgradePacks(
+    request: cdnservicev1_ListUserPackagePacksRequest,
+  ): Promise<cdnservicev1_ListOwnedUpgradePacksResponse>;
 }
 
 export function createMyUserPackageServiceClient(
@@ -2078,6 +2189,314 @@ export function createMyUserPackageServiceClient(
         method: 'Get',
       }) as Promise<cdnservicev1_UserPackage>;
     },
+    Rename(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/user-packages/${request.id}/rename`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'MyUserPackageService',
+        method: 'Rename',
+      }) as Promise<cdnservicev1_UserPackage>;
+    },
+    GetPurchaseOptions(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/user-packages/${request.id}/purchase-options`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'MyUserPackageService',
+        method: 'GetPurchaseOptions',
+      }) as Promise<cdnservicev1_UserPackagePurchaseOptions>;
+    },
+    ListTrafficPackOffers(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/user-packages/${request.id}/traffic-pack-offers`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.paging?.page) {
+        queryParams.push(
+          `paging.page=${encodeURIComponent(request.paging.page.toString())}`,
+        );
+      }
+      if (request.paging?.pageSize) {
+        queryParams.push(
+          `paging.pageSize=${encodeURIComponent(request.paging.pageSize.toString())}`,
+        );
+      }
+      if (request.paging?.offset) {
+        queryParams.push(
+          `paging.offset=${encodeURIComponent(request.paging.offset.toString())}`,
+        );
+      }
+      if (request.paging?.limit) {
+        queryParams.push(
+          `paging.limit=${encodeURIComponent(request.paging.limit.toString())}`,
+        );
+      }
+      if (request.paging?.token) {
+        queryParams.push(
+          `paging.token=${encodeURIComponent(request.paging.token.toString())}`,
+        );
+      }
+      if (request.paging?.noPaging) {
+        queryParams.push(
+          `paging.noPaging=${encodeURIComponent(request.paging.noPaging.toString())}`,
+        );
+      }
+      if (request.paging?.query) {
+        queryParams.push(
+          `paging.query=${encodeURIComponent(request.paging.query.toString())}`,
+        );
+      }
+      if (request.paging?.filter) {
+        queryParams.push(
+          `paging.filter=${encodeURIComponent(request.paging.filter.toString())}`,
+        );
+      }
+      if (request.paging?.filterExpr?.type) {
+        queryParams.push(
+          `paging.filterExpr.type=${encodeURIComponent(request.paging.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.paging?.orderBy) {
+        queryParams.push(
+          `paging.orderBy=${encodeURIComponent(request.paging.orderBy.toString())}`,
+        );
+      }
+      if (request.paging?.fieldMask) {
+        queryParams.push(
+          `paging.fieldMask=${encodeURIComponent(request.paging.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MyUserPackageService',
+        method: 'ListTrafficPackOffers',
+      }) as Promise<cdnservicev1_ListUserPackageTrafficPackOffersResponse>;
+    },
+    ListUpgradePackOffers(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/user-packages/${request.id}/upgrade-pack-offers`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.paging?.page) {
+        queryParams.push(
+          `paging.page=${encodeURIComponent(request.paging.page.toString())}`,
+        );
+      }
+      if (request.paging?.pageSize) {
+        queryParams.push(
+          `paging.pageSize=${encodeURIComponent(request.paging.pageSize.toString())}`,
+        );
+      }
+      if (request.paging?.offset) {
+        queryParams.push(
+          `paging.offset=${encodeURIComponent(request.paging.offset.toString())}`,
+        );
+      }
+      if (request.paging?.limit) {
+        queryParams.push(
+          `paging.limit=${encodeURIComponent(request.paging.limit.toString())}`,
+        );
+      }
+      if (request.paging?.token) {
+        queryParams.push(
+          `paging.token=${encodeURIComponent(request.paging.token.toString())}`,
+        );
+      }
+      if (request.paging?.noPaging) {
+        queryParams.push(
+          `paging.noPaging=${encodeURIComponent(request.paging.noPaging.toString())}`,
+        );
+      }
+      if (request.paging?.query) {
+        queryParams.push(
+          `paging.query=${encodeURIComponent(request.paging.query.toString())}`,
+        );
+      }
+      if (request.paging?.filter) {
+        queryParams.push(
+          `paging.filter=${encodeURIComponent(request.paging.filter.toString())}`,
+        );
+      }
+      if (request.paging?.filterExpr?.type) {
+        queryParams.push(
+          `paging.filterExpr.type=${encodeURIComponent(request.paging.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.paging?.orderBy) {
+        queryParams.push(
+          `paging.orderBy=${encodeURIComponent(request.paging.orderBy.toString())}`,
+        );
+      }
+      if (request.paging?.fieldMask) {
+        queryParams.push(
+          `paging.fieldMask=${encodeURIComponent(request.paging.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MyUserPackageService',
+        method: 'ListUpgradePackOffers',
+      }) as Promise<cdnservicev1_ListUserPackageUpgradePackOffersResponse>;
+    },
+    ListOwnedTrafficPacks(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/user-packages/${request.id}/owned-traffic-packs`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.paging?.page) {
+        queryParams.push(
+          `paging.page=${encodeURIComponent(request.paging.page.toString())}`,
+        );
+      }
+      if (request.paging?.pageSize) {
+        queryParams.push(
+          `paging.pageSize=${encodeURIComponent(request.paging.pageSize.toString())}`,
+        );
+      }
+      if (request.paging?.offset) {
+        queryParams.push(
+          `paging.offset=${encodeURIComponent(request.paging.offset.toString())}`,
+        );
+      }
+      if (request.paging?.limit) {
+        queryParams.push(
+          `paging.limit=${encodeURIComponent(request.paging.limit.toString())}`,
+        );
+      }
+      if (request.paging?.token) {
+        queryParams.push(
+          `paging.token=${encodeURIComponent(request.paging.token.toString())}`,
+        );
+      }
+      if (request.paging?.noPaging) {
+        queryParams.push(
+          `paging.noPaging=${encodeURIComponent(request.paging.noPaging.toString())}`,
+        );
+      }
+      if (request.paging?.query) {
+        queryParams.push(
+          `paging.query=${encodeURIComponent(request.paging.query.toString())}`,
+        );
+      }
+      if (request.paging?.filter) {
+        queryParams.push(
+          `paging.filter=${encodeURIComponent(request.paging.filter.toString())}`,
+        );
+      }
+      if (request.paging?.filterExpr?.type) {
+        queryParams.push(
+          `paging.filterExpr.type=${encodeURIComponent(request.paging.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.paging?.orderBy) {
+        queryParams.push(
+          `paging.orderBy=${encodeURIComponent(request.paging.orderBy.toString())}`,
+        );
+      }
+      if (request.paging?.fieldMask) {
+        queryParams.push(
+          `paging.fieldMask=${encodeURIComponent(request.paging.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MyUserPackageService',
+        method: 'ListOwnedTrafficPacks',
+      }) as Promise<cdnservicev1_ListOwnedTrafficPacksResponse>;
+    },
+    ListOwnedUpgradePacks(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/user-packages/${request.id}/owned-upgrade-packs`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.paging?.page) {
+        queryParams.push(
+          `paging.page=${encodeURIComponent(request.paging.page.toString())}`,
+        );
+      }
+      if (request.paging?.pageSize) {
+        queryParams.push(
+          `paging.pageSize=${encodeURIComponent(request.paging.pageSize.toString())}`,
+        );
+      }
+      if (request.paging?.offset) {
+        queryParams.push(
+          `paging.offset=${encodeURIComponent(request.paging.offset.toString())}`,
+        );
+      }
+      if (request.paging?.limit) {
+        queryParams.push(
+          `paging.limit=${encodeURIComponent(request.paging.limit.toString())}`,
+        );
+      }
+      if (request.paging?.token) {
+        queryParams.push(
+          `paging.token=${encodeURIComponent(request.paging.token.toString())}`,
+        );
+      }
+      if (request.paging?.noPaging) {
+        queryParams.push(
+          `paging.noPaging=${encodeURIComponent(request.paging.noPaging.toString())}`,
+        );
+      }
+      if (request.paging?.query) {
+        queryParams.push(
+          `paging.query=${encodeURIComponent(request.paging.query.toString())}`,
+        );
+      }
+      if (request.paging?.filter) {
+        queryParams.push(
+          `paging.filter=${encodeURIComponent(request.paging.filter.toString())}`,
+        );
+      }
+      if (request.paging?.filterExpr?.type) {
+        queryParams.push(
+          `paging.filterExpr.type=${encodeURIComponent(request.paging.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.paging?.orderBy) {
+        queryParams.push(
+          `paging.orderBy=${encodeURIComponent(request.paging.orderBy.toString())}`,
+        );
+      }
+      if (request.paging?.fieldMask) {
+        queryParams.push(
+          `paging.fieldMask=${encodeURIComponent(request.paging.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MyUserPackageService',
+        method: 'ListOwnedUpgradePacks',
+      }) as Promise<cdnservicev1_ListOwnedUpgradePacksResponse>;
+    },
   };
 }
 export type cdnservicev1_ListUserPackagesResponse = {
@@ -2089,6 +2508,86 @@ export type cdnservicev1_GetUserPackageRequest = {
   id: string | undefined;
 };
 
+export type cdnservicev1_RenameUserPackageRequest = {
+  id: string | undefined;
+  name: string | undefined;
+};
+
+export type cdnservicev1_UserPackagePurchaseOptions = {
+  effectiveSnapshot: cdnservicev1_UserPackageSnapshot | undefined;
+  nextResetAt: undefined | wellKnownTimestamp;
+  renewalPeriods: cdnservicev1_PackageBillingPeriod[] | undefined;
+};
+
+export type cdnservicev1_ListUserPackagePacksRequest = {
+  id: string | undefined;
+  paging: pagination_PagingRequest | undefined;
+};
+
+export type cdnservicev1_ListUserPackageTrafficPackOffersResponse = {
+  items: cdnservicev1_UserPackageTrafficPackOffer[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_UserPackageTrafficPackOffer = {
+  id: string | undefined;
+  name: string | undefined;
+  price: string | undefined;
+  trafficBytes: string | undefined;
+  validDays: number | undefined;
+};
+
+export type cdnservicev1_ListUserPackageUpgradePackOffersResponse = {
+  items: cdnservicev1_UserPackageUpgradePackOffer[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_UserPackageUpgradePackOffer = {
+  id: string | undefined;
+  name: string | undefined;
+  price: string | undefined;
+  quantity: string | undefined;
+  type: cdnservicev1_UpgradePackType | undefined;
+};
+
+export type cdnservicev1_UpgradePackType =
+  | 'UPGRADE_PACK_TYPE_CUSTOM_CC'
+  | 'UPGRADE_PACK_TYPE_DOMAIN'
+  | 'UPGRADE_PACK_TYPE_NONSTD_PORT'
+  | 'UPGRADE_PACK_TYPE_ROOT_DOMAIN'
+  | 'UPGRADE_PACK_TYPE_STREAM_PORT'
+  | 'UPGRADE_PACK_TYPE_TRAFFIC'
+  | 'UPGRADE_PACK_TYPE_UNSPECIFIED';
+export type cdnservicev1_ListOwnedTrafficPacksResponse = {
+  items: cdnservicev1_OwnedTrafficPack[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_OwnedTrafficPack = {
+  expiresAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  name: string | undefined;
+  orderId: string | undefined;
+  purchasedAt: undefined | wellKnownTimestamp;
+  remainingBytes: string | undefined;
+  trafficBytes: string | undefined;
+};
+
+export type cdnservicev1_ListOwnedUpgradePacksResponse = {
+  items: cdnservicev1_OwnedUpgradePack[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_OwnedUpgradePack = {
+  expiresAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  name: string | undefined;
+  orderId: string | undefined;
+  purchasedAt: undefined | wellKnownTimestamp;
+  quantity: string | undefined;
+  type: cdnservicev1_UpgradePackType | undefined;
+};
+
 export class ApiClient {
   private _accountLogService?: AccountLogService;
   private _announcementService?: AnnouncementService;
@@ -2096,6 +2595,7 @@ export class ApiClient {
   private _licenseModeService?: LicenseModeService;
   private _myFinanceService?: MyFinanceService;
   private _myPackagePurchaseService?: MyPackagePurchaseService;
+  private _myPackageUsageService?: MyPackageUsageService;
   private _myUserPackageService?: MyUserPackageService;
   private _notificationSubscriptionService?: NotificationSubscriptionService;
   private _packageCatalogService?: PackageCatalogService;
@@ -2131,6 +2631,10 @@ export class ApiClient {
 
   get myPackagePurchaseService(): MyPackagePurchaseService {
     return this._myPackagePurchaseService ??= createMyPackagePurchaseServiceClient(this._transport);
+  }
+
+  get myPackageUsageService(): MyPackageUsageService {
+    return this._myPackageUsageService ??= createMyPackageUsageServiceClient(this._transport);
   }
 
   get myUserPackageService(): MyUserPackageService {

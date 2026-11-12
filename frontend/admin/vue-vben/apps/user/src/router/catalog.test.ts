@@ -4,7 +4,7 @@ import { userMenus, userPageCatalog, userPageMeta } from './catalog';
 
 it('m2-07 R-AUTH-08 accepts only exact registered user portal pages and permission points', () => {
   const items = userPageCatalog.map((item) => ({ ...item }));
-  expect(userMenus(items, 'user')).toHaveLength(7);
+  expect(userMenus(items, 'user')).toHaveLength(13);
   expect(userMenus(items, 'admin')).toEqual([]);
   expect(
     userMenus(
@@ -48,4 +48,24 @@ it('m2-07 R-AUTH-08 accepts only exact registered user portal pages and permissi
     permission: 'cdn:my-message:view',
   });
   expect(() => userPageMeta('sites')).toThrow('UNKNOWN_USER_PAGE');
+});
+
+it('m5-09 lists package usage for the exact own-package read grant', () => {
+  const usage = {
+    key: 'package-usage',
+    path: '/packages/usage',
+    permission: 'cdn:my-user-package:view',
+  };
+  expect(userMenus([usage], 'user')).toEqual([
+    { ...usage, title: 'packageUsage.usageTitle' },
+  ]);
+  expect(
+    userMenus([{ ...usage, permission: 'cdn:user-package:view' }], 'user'),
+  ).toEqual([]);
+  expect(userPageMeta('package-usage')).toEqual({
+    permission: usage.permission,
+    portal: 'user',
+    requiresAuth: true,
+    title: 'packageUsage.usageTitle',
+  });
 });

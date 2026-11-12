@@ -124,7 +124,7 @@ func ValidateHeartbeat(r *pb.HeartbeatRequest) error {
 	} else if m.NetworkIntervalMs != 0 {
 		return ErrInvalid
 	}
-	return nil
+	return ValidatePackageActivity(r.AppliedVersion, r.PackageActivity)
 }
 func Online(lastUnixNano, nowUnixNano int64) bool {
 	return lastUnixNano > 0 && nowUnixNano >= lastUnixNano && nowUnixNano-lastUnixNano <= int64(OfflineAfter)

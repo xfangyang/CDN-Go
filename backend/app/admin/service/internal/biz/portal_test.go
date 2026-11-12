@@ -53,6 +53,17 @@ func TestM207PortalIdentityPermissionsAndNavigation_R_AUTH_01_08(t *testing.T) {
 	nav, err = UserNavigation(customer)
 	require.NoError(t, err)
 	require.Len(t, nav.Items, 7)
+	customer.Codes = append(customer.Codes, "cdn:my-user-package:view", "cdn:my-finance:view", "cdn:my-package-catalog:view")
+	nav, err = UserNavigation(customer)
+	require.NoError(t, err)
+	require.Subset(t, nav.Items, []*pb.PortalMenuItem{
+		{Key: "my-packages", Path: "/packages/mine", Permission: "cdn:my-user-package:view"},
+		{Key: "buy-packages", Path: "/packages/buy", Permission: "cdn:my-package-catalog:view"},
+		{Key: "traffic-packs", Path: "/packages/traffic", Permission: "cdn:my-user-package:view"},
+		{Key: "package-usage", Path: "/packages/usage", Permission: "cdn:my-user-package:view"},
+		{Key: "recharge", Path: "/finance/recharge", Permission: "cdn:my-finance:view"},
+		{Key: "orders", Path: "/finance/orders", Permission: "cdn:my-finance:view"},
+	})
 	failure := errors.New("test-only-database-unavailable")
 	u.Repository = portalTestRepo{err: failure}
 	_, err = u.Admin(ctx, admin)

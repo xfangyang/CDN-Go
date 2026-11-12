@@ -21,6 +21,42 @@ export const userPageCatalog = [
     title: 'system.messages',
   },
   {
+    key: 'my-packages',
+    path: '/packages/mine',
+    permission: 'cdn:my-user-package:view',
+    title: 'packages.mineTitle',
+  },
+  {
+    key: 'buy-packages',
+    path: '/packages/buy',
+    permission: 'cdn:my-package-catalog:view',
+    title: 'packages.buyTitle',
+  },
+  {
+    key: 'traffic-packs',
+    path: '/packages/traffic',
+    permission: 'cdn:my-user-package:view',
+    title: 'packages.trafficTitle',
+  },
+  {
+    key: 'package-usage',
+    path: '/packages/usage',
+    permission: 'cdn:my-user-package:view',
+    title: 'packageUsage.usageTitle',
+  },
+  {
+    key: 'recharge',
+    path: '/finance/recharge',
+    permission: 'cdn:my-finance:view',
+    title: 'finance.rechargeTitle',
+  },
+  {
+    key: 'orders',
+    path: '/finance/orders',
+    permission: 'cdn:my-finance:view',
+    title: 'finance.ordersTitle',
+  },
+  {
     key: 'profile',
     path: '/account/profile',
     permission: 'cdn:account:view',

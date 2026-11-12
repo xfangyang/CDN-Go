@@ -253,6 +253,8 @@ components:
                     type: string
                 openrestyVersion:
                     type: string
+                packageActivity:
+                    $ref: '#/components/schemas/PackageActivity'
         HeartbeatResponse:
             type: object
             properties:
@@ -316,6 +318,42 @@ components:
                 leaseUntil:
                     type: string
                     format: date-time
+        PackageActivity:
+            type: object
+            properties:
+                configVersion:
+                    type: string
+                configSha256:
+                    type: string
+                sampledAt:
+                    type: string
+                    format: date-time
+                connections:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/PackageConnectionSample'
+                trafficMinutes:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/PackageTrafficMinute'
+            description: 'U-082: each present row is an affirmative sample, including zero.'
+        PackageConnectionSample:
+            type: object
+            properties:
+                userPackageId:
+                    type: string
+                connections:
+                    type: string
+        PackageTrafficMinute:
+            type: object
+            properties:
+                userPackageId:
+                    type: string
+                minute:
+                    type: string
+                    format: date-time
+                bytesOut:
+                    type: string
         PollTasksResponse:
             type: object
             properties:

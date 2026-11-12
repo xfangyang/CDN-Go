@@ -61,6 +61,7 @@ type luaFixture struct {
 	cert, key        []byte
 	origin, tcp, udp string
 	invalid          bool
+	disableCache     bool
 }
 
 func (r luaFixture) Render(dir string, b configbundle.Bundle, m configbundle.Metadata) (render.Plan, error) {
@@ -109,6 +110,9 @@ func (r luaFixture) Render(dir string, b configbundle.Bundle, m configbundle.Met
 		return p, err
 	}
 	raw = bytes.ReplaceAll(raw, []byte("/policy/config.json"), []byte("/policy/test-only-routing.json"))
+	if r.disableCache {
+		raw = bytes.ReplaceAll(raw, []byte("\n    proxy_cache_path "), []byte("\n    # proxy_cache_path "))
+	}
 	if err = state.AtomicWrite(path, raw); err != nil {
 		return p, err
 	}
@@ -117,7 +121,12 @@ func (r luaFixture) Render(dir string, b configbundle.Bundle, m configbundle.Met
 			return p, err
 		}
 	}
-	text := fmt.Sprintf(`proxy_cache_path /tmp/cdn-go-m305-cache levels=1:2 keys_zone=m305_fixture:1m use_temp_path=off;
+	cachePath := "proxy_cache_path /tmp/cdn-go-m305-cache levels=1:2 keys_zone=m305_fixture:1m use_temp_path=off;"
+	cacheUse := `proxy_cache m305_fixture; proxy_cache_key "$host$request_uri"; proxy_cache_valid 200 1m;`
+	if r.disableCache {
+		cachePath, cacheUse = "", ""
+	}
+	text := fmt.Sprintf(`%s
 server {
  listen 0.0.0.0:80; listen 0.0.0.0:443 ssl; http2 on;
  server_name a.test.invalid b.test.invalid locked.test.invalid *.test.invalid;
@@ -130,7 +139,7 @@ server {
  } }
  location /origin { include 'M305_HTTP_HOOK'; proxy_pass %s; }
  location /cache { include 'M305_HTTP_HOOK';
-   proxy_cache m305_fixture; proxy_cache_key "$host$request_uri"; proxy_cache_valid 200 1m; proxy_pass %s; }
+   %s proxy_pass %s; }
 }
 server { listen 127.0.0.1:18081; server_name a.test.invalid;
  location / { include 'M305_HTTP_HOOK'; content_by_lua_block { ngx.say('port must reject') } } }
@@ -152,7 +161,7 @@ server { listen 127.0.0.1:18090; server_name _;
    if not rows then ngx.status=409; ngx.say(err); return end
    ngx.say(assert(json.encode(rows)))
  } }
-}`, dir, dir, r.origin, r.origin)
+}`, cachePath, dir, dir, r.origin, cacheUse, r.origin)
 	if err = state.AtomicWrite(filepath.Join(dir, "conf/sites/test-only.conf"), []byte(strings.ReplaceAll(text, "M305_HTTP_HOOK", dir+"/conf/hooks/http-access.conf"))); err != nil {
 		return p, err
 	}

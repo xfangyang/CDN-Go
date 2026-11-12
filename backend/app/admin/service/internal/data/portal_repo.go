@@ -9,6 +9,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent"
 	"cdn-go/app/admin/service/internal/data/ent/announcement"
 	"cdn-go/app/admin/service/internal/data/ent/cdnmessage"
+	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
 	"cdn-go/app/admin/service/internal/data/ent/outbox"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 	appViewer "cdn-go/pkg/entgo/viewer"
@@ -71,7 +72,13 @@ func (r *PortalRepo) UserOverview(ctx context.Context, a biz.PortalAccess) (*pb.
 	if a.Account.GetId() == 0 || a.Account.GetUserType() != "CUSTOMER" {
 		return nil, biz.CustomerError("FORBIDDEN")
 	}
-	result := &pb.UserPortalOverview{Account: a.Account, GeneratedAt: timestamppb.New(time.Now())}
+	zone, err := r.System.SiteDisplayTimeZone(ctx)
+	if err != nil {
+		return nil, err
+	}
+	result := &pb.UserPortalOverview{
+		Account: a.Account, GeneratedAt: timestamppb.New(time.Now()), TimeZone: zone,
+	}
 	if a.Allows("cdn:my-announcement:view") {
 		count, err := r.System.client.Announcement.Query().Where(announcement.VisibleEQ(true)).Count(ctx)
 		if err != nil {
@@ -100,4 +107,20 @@ func (r *PortalRepo) UserOverview(ctx context.Context, a biz.PortalAccess) (*pb.
 		result.UnreadMessages = trans.Ptr(uint64(unread))
 	}
 	return result, nil
+}
+
+// SiteDisplayTimeZone returns the public display setting without reading site secrets.
+func (r *SystemRepo) SiteDisplayTimeZone(ctx context.Context) (string, error) {
+	site, err := r.client.CDNSetting.Query().
+		Where(cdnsetting.SectionEQ("site"), cdnsetting.KeyEQ("default")).
+		Select(cdnsetting.FieldValueJSON).Only(ctx)
+	if err != nil && !ent.IsNotFound(err) {
+		return "", err
+	}
+	if site != nil {
+		if zone, _ := site.ValueJSON["timeZone"].(string); zone != "" {
+			return zone, nil
+		}
+	}
+	return "Asia/Shanghai", nil
 }

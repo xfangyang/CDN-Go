@@ -897,6 +897,35 @@ func (m *HeartbeatRequest) validate(all bool) error {
 
 	// no validation rules for OpenrestyVersion
 
+	if all {
+		switch v := interface{}(m.GetPackageActivity()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, HeartbeatRequestValidationError{
+					field:  "PackageActivity",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, HeartbeatRequestValidationError{
+					field:  "PackageActivity",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetPackageActivity()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return HeartbeatRequestValidationError{
+				field:  "PackageActivity",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
 	if len(errors) > 0 {
 		return HeartbeatRequestMultiError(errors)
 	}
@@ -974,6 +1003,452 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = HeartbeatRequestValidationError{}
+
+// Validate checks the field values on PackageActivity with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// first error encountered is returned, or nil if there are no violations.
+func (m *PackageActivity) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on PackageActivity with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// PackageActivityMultiError, or nil if none found.
+func (m *PackageActivity) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *PackageActivity) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for ConfigVersion
+
+	// no validation rules for ConfigSha256
+
+	if all {
+		switch v := interface{}(m.GetSampledAt()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, PackageActivityValidationError{
+					field:  "SampledAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, PackageActivityValidationError{
+					field:  "SampledAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetSampledAt()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return PackageActivityValidationError{
+				field:  "SampledAt",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	for idx, item := range m.GetConnections() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, PackageActivityValidationError{
+						field:  fmt.Sprintf("Connections[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, PackageActivityValidationError{
+						field:  fmt.Sprintf("Connections[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return PackageActivityValidationError{
+					field:  fmt.Sprintf("Connections[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	for idx, item := range m.GetTrafficMinutes() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, PackageActivityValidationError{
+						field:  fmt.Sprintf("TrafficMinutes[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, PackageActivityValidationError{
+						field:  fmt.Sprintf("TrafficMinutes[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return PackageActivityValidationError{
+					field:  fmt.Sprintf("TrafficMinutes[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	if len(errors) > 0 {
+		return PackageActivityMultiError(errors)
+	}
+
+	return nil
+}
+
+// PackageActivityMultiError is an error wrapping multiple validation errors
+// returned by PackageActivity.ValidateAll() if the designated constraints
+// aren't met.
+type PackageActivityMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m PackageActivityMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m PackageActivityMultiError) AllErrors() []error { return m }
+
+// PackageActivityValidationError is the validation error returned by
+// PackageActivity.Validate if the designated constraints aren't met.
+type PackageActivityValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e PackageActivityValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e PackageActivityValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e PackageActivityValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e PackageActivityValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e PackageActivityValidationError) ErrorName() string { return "PackageActivityValidationError" }
+
+// Error satisfies the builtin error interface
+func (e PackageActivityValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sPackageActivity.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = PackageActivityValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = PackageActivityValidationError{}
+
+// Validate checks the field values on PackageConnectionSample with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *PackageConnectionSample) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on PackageConnectionSample with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// PackageConnectionSampleMultiError, or nil if none found.
+func (m *PackageConnectionSample) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *PackageConnectionSample) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for UserPackageId
+
+	if m.Connections != nil {
+		// no validation rules for Connections
+	}
+
+	if len(errors) > 0 {
+		return PackageConnectionSampleMultiError(errors)
+	}
+
+	return nil
+}
+
+// PackageConnectionSampleMultiError is an error wrapping multiple validation
+// errors returned by PackageConnectionSample.ValidateAll() if the designated
+// constraints aren't met.
+type PackageConnectionSampleMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m PackageConnectionSampleMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m PackageConnectionSampleMultiError) AllErrors() []error { return m }
+
+// PackageConnectionSampleValidationError is the validation error returned by
+// PackageConnectionSample.Validate if the designated constraints aren't met.
+type PackageConnectionSampleValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e PackageConnectionSampleValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e PackageConnectionSampleValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e PackageConnectionSampleValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e PackageConnectionSampleValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e PackageConnectionSampleValidationError) ErrorName() string {
+	return "PackageConnectionSampleValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e PackageConnectionSampleValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sPackageConnectionSample.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = PackageConnectionSampleValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = PackageConnectionSampleValidationError{}
+
+// Validate checks the field values on PackageTrafficMinute with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *PackageTrafficMinute) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on PackageTrafficMinute with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// PackageTrafficMinuteMultiError, or nil if none found.
+func (m *PackageTrafficMinute) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *PackageTrafficMinute) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for UserPackageId
+
+	if all {
+		switch v := interface{}(m.GetMinute()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, PackageTrafficMinuteValidationError{
+					field:  "Minute",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, PackageTrafficMinuteValidationError{
+					field:  "Minute",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetMinute()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return PackageTrafficMinuteValidationError{
+				field:  "Minute",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if m.BytesOut != nil {
+		// no validation rules for BytesOut
+	}
+
+	if len(errors) > 0 {
+		return PackageTrafficMinuteMultiError(errors)
+	}
+
+	return nil
+}
+
+// PackageTrafficMinuteMultiError is an error wrapping multiple validation
+// errors returned by PackageTrafficMinute.ValidateAll() if the designated
+// constraints aren't met.
+type PackageTrafficMinuteMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m PackageTrafficMinuteMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m PackageTrafficMinuteMultiError) AllErrors() []error { return m }
+
+// PackageTrafficMinuteValidationError is the validation error returned by
+// PackageTrafficMinute.Validate if the designated constraints aren't met.
+type PackageTrafficMinuteValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e PackageTrafficMinuteValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e PackageTrafficMinuteValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e PackageTrafficMinuteValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e PackageTrafficMinuteValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e PackageTrafficMinuteValidationError) ErrorName() string {
+	return "PackageTrafficMinuteValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e PackageTrafficMinuteValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sPackageTrafficMinute.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = PackageTrafficMinuteValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = PackageTrafficMinuteValidationError{}
 
 // Validate checks the field values on HeartbeatResponse with the rules defined
 // in the proto definition for this message. If any rules are violated, the

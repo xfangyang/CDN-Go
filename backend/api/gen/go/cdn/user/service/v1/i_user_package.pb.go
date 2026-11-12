@@ -27,28 +27,54 @@ var File_cdn_user_service_v1_i_user_package_proto protoreflect.FileDescriptor
 
 const file_cdn_user_service_v1_i_user_package_proto_rawDesc = "" +
 	"\n" +
-	"(cdn/user/service/v1/i_user_package.proto\x12\x13cdn.user.service.v1\x1a!cdn/service/v1/user_package.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1epagination/v1/pagination.proto2\xfb\x01\n" +
+	"(cdn/user/service/v1/i_user_package.proto\x12\x13cdn.user.service.v1\x1a!cdn/service/v1/user_package.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1epagination/v1/pagination.proto2\x86\n" +
+	"\n" +
 	"\x14MyUserPackageService\x12o\n" +
 	"\x04List\x12\x19.pagination.PagingRequest\x1a(.cdn.service.v1.ListUserPackagesResponse\"\"\x82\xd3\xe4\x93\x02\x1c\x12\x1a/api/user/v1/user-packages\x12r\n" +
-	"\x03Get\x12%.cdn.service.v1.GetUserPackageRequest\x1a\x1b.cdn.service.v1.UserPackage\"'\x82\xd3\xe4\x93\x02!\x12\x1f/api/user/v1/user-packages/{id}B\xcc\x01\n" +
+	"\x03Get\x12%.cdn.service.v1.GetUserPackageRequest\x1a\x1b.cdn.service.v1.UserPackage\"'\x82\xd3\xe4\x93\x02!\x12\x1f/api/user/v1/user-packages/{id}\x12\x82\x01\n" +
+	"\x06Rename\x12(.cdn.service.v1.RenameUserPackageRequest\x1a\x1b.cdn.service.v1.UserPackage\"1\x82\xd3\xe4\x93\x02+:\x01*\"&/api/user/v1/user-packages/{id}/rename\x12\xa1\x01\n" +
+	"\x12GetPurchaseOptions\x12%.cdn.service.v1.GetUserPackageRequest\x1a*.cdn.service.v1.UserPackagePurchaseOptions\"8\x82\xd3\xe4\x93\x022\x120/api/user/v1/user-packages/{id}/purchase-options\x12\xbb\x01\n" +
+	"\x15ListTrafficPackOffers\x12+.cdn.service.v1.ListUserPackagePacksRequest\x1a8.cdn.service.v1.ListUserPackageTrafficPackOffersResponse\";\x82\xd3\xe4\x93\x025\x123/api/user/v1/user-packages/{id}/traffic-pack-offers\x12\xbb\x01\n" +
+	"\x15ListUpgradePackOffers\x12+.cdn.service.v1.ListUserPackagePacksRequest\x1a8.cdn.service.v1.ListUserPackageUpgradePackOffersResponse\";\x82\xd3\xe4\x93\x025\x123/api/user/v1/user-packages/{id}/upgrade-pack-offers\x12\xb0\x01\n" +
+	"\x15ListOwnedTrafficPacks\x12+.cdn.service.v1.ListUserPackagePacksRequest\x1a-.cdn.service.v1.ListOwnedTrafficPacksResponse\";\x82\xd3\xe4\x93\x025\x123/api/user/v1/user-packages/{id}/owned-traffic-packs\x12\xb0\x01\n" +
+	"\x15ListOwnedUpgradePacks\x12+.cdn.service.v1.ListUserPackagePacksRequest\x1a-.cdn.service.v1.ListOwnedUpgradePacksResponse\";\x82\xd3\xe4\x93\x025\x123/api/user/v1/user-packages/{id}/owned-upgrade-packsB\xcc\x01\n" +
 	"\x17com.cdn.user.service.v1B\x11IUserPackageProtoP\x01Z/cdn-go/api/gen/go/cdn/user/service/v1;servicev1\xa2\x02\x03CUS\xaa\x02\x13Cdn.User.Service.V1\xca\x02\x13Cdn\\User\\Service\\V1\xe2\x02\x1fCdn\\User\\Service\\V1\\GPBMetadata\xea\x02\x16Cdn::User::Service::V1b\x06proto3"
 
 var file_cdn_user_service_v1_i_user_package_proto_goTypes = []any{
-	(*v1.PagingRequest)(nil),             // 0: pagination.PagingRequest
-	(*v11.GetUserPackageRequest)(nil),    // 1: cdn.service.v1.GetUserPackageRequest
-	(*v11.ListUserPackagesResponse)(nil), // 2: cdn.service.v1.ListUserPackagesResponse
-	(*v11.UserPackage)(nil),              // 3: cdn.service.v1.UserPackage
+	(*v1.PagingRequest)(nil),                             // 0: pagination.PagingRequest
+	(*v11.GetUserPackageRequest)(nil),                    // 1: cdn.service.v1.GetUserPackageRequest
+	(*v11.RenameUserPackageRequest)(nil),                 // 2: cdn.service.v1.RenameUserPackageRequest
+	(*v11.ListUserPackagePacksRequest)(nil),              // 3: cdn.service.v1.ListUserPackagePacksRequest
+	(*v11.ListUserPackagesResponse)(nil),                 // 4: cdn.service.v1.ListUserPackagesResponse
+	(*v11.UserPackage)(nil),                              // 5: cdn.service.v1.UserPackage
+	(*v11.UserPackagePurchaseOptions)(nil),               // 6: cdn.service.v1.UserPackagePurchaseOptions
+	(*v11.ListUserPackageTrafficPackOffersResponse)(nil), // 7: cdn.service.v1.ListUserPackageTrafficPackOffersResponse
+	(*v11.ListUserPackageUpgradePackOffersResponse)(nil), // 8: cdn.service.v1.ListUserPackageUpgradePackOffersResponse
+	(*v11.ListOwnedTrafficPacksResponse)(nil),            // 9: cdn.service.v1.ListOwnedTrafficPacksResponse
+	(*v11.ListOwnedUpgradePacksResponse)(nil),            // 10: cdn.service.v1.ListOwnedUpgradePacksResponse
 }
 var file_cdn_user_service_v1_i_user_package_proto_depIdxs = []int32{
-	0, // 0: cdn.user.service.v1.MyUserPackageService.List:input_type -> pagination.PagingRequest
-	1, // 1: cdn.user.service.v1.MyUserPackageService.Get:input_type -> cdn.service.v1.GetUserPackageRequest
-	2, // 2: cdn.user.service.v1.MyUserPackageService.List:output_type -> cdn.service.v1.ListUserPackagesResponse
-	3, // 3: cdn.user.service.v1.MyUserPackageService.Get:output_type -> cdn.service.v1.UserPackage
-	2, // [2:4] is the sub-list for method output_type
-	0, // [0:2] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	0,  // 0: cdn.user.service.v1.MyUserPackageService.List:input_type -> pagination.PagingRequest
+	1,  // 1: cdn.user.service.v1.MyUserPackageService.Get:input_type -> cdn.service.v1.GetUserPackageRequest
+	2,  // 2: cdn.user.service.v1.MyUserPackageService.Rename:input_type -> cdn.service.v1.RenameUserPackageRequest
+	1,  // 3: cdn.user.service.v1.MyUserPackageService.GetPurchaseOptions:input_type -> cdn.service.v1.GetUserPackageRequest
+	3,  // 4: cdn.user.service.v1.MyUserPackageService.ListTrafficPackOffers:input_type -> cdn.service.v1.ListUserPackagePacksRequest
+	3,  // 5: cdn.user.service.v1.MyUserPackageService.ListUpgradePackOffers:input_type -> cdn.service.v1.ListUserPackagePacksRequest
+	3,  // 6: cdn.user.service.v1.MyUserPackageService.ListOwnedTrafficPacks:input_type -> cdn.service.v1.ListUserPackagePacksRequest
+	3,  // 7: cdn.user.service.v1.MyUserPackageService.ListOwnedUpgradePacks:input_type -> cdn.service.v1.ListUserPackagePacksRequest
+	4,  // 8: cdn.user.service.v1.MyUserPackageService.List:output_type -> cdn.service.v1.ListUserPackagesResponse
+	5,  // 9: cdn.user.service.v1.MyUserPackageService.Get:output_type -> cdn.service.v1.UserPackage
+	5,  // 10: cdn.user.service.v1.MyUserPackageService.Rename:output_type -> cdn.service.v1.UserPackage
+	6,  // 11: cdn.user.service.v1.MyUserPackageService.GetPurchaseOptions:output_type -> cdn.service.v1.UserPackagePurchaseOptions
+	7,  // 12: cdn.user.service.v1.MyUserPackageService.ListTrafficPackOffers:output_type -> cdn.service.v1.ListUserPackageTrafficPackOffersResponse
+	8,  // 13: cdn.user.service.v1.MyUserPackageService.ListUpgradePackOffers:output_type -> cdn.service.v1.ListUserPackageUpgradePackOffersResponse
+	9,  // 14: cdn.user.service.v1.MyUserPackageService.ListOwnedTrafficPacks:output_type -> cdn.service.v1.ListOwnedTrafficPacksResponse
+	10, // 15: cdn.user.service.v1.MyUserPackageService.ListOwnedUpgradePacks:output_type -> cdn.service.v1.ListOwnedUpgradePacksResponse
+	8,  // [8:16] is the sub-list for method output_type
+	0,  // [0:8] is the sub-list for method input_type
+	0,  // [0:0] is the sub-list for extension type_name
+	0,  // [0:0] is the sub-list for extension extendee
+	0,  // [0:0] is the sub-list for field type_name
 }
 
 func init() { file_cdn_user_service_v1_i_user_package_proto_init() }

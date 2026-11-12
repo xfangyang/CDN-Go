@@ -164,6 +164,12 @@ func TestM506SeedBrowserPackagePlan(t *testing.T) {
 	require.Zero(t, fixture.client.UserPackage.Query().Where(userpackage.PlanIDEQ(fixture.plan.Id)).CountX(fixture.ctx))
 }
 
+// Seed only a synthetic offer so the user's browser creates every sold row.
+func TestM509SeedBrowserPackagePlan(t *testing.T) {
+	fixture := seedBrowserPackageCatalog(t, "M509", "192.0.2.99")
+	require.Zero(t, fixture.client.UserPackage.Query().Where(userpackage.PlanIDEQ(fixture.plan.Id)).CountX(fixture.ctx))
+}
+
 // 建立具有精确月额度的合成套餐供浏览器验证用量调整（U-078、R-PKG-10）。
 // Seed an active package at the catalog's exact byte quota for the Chromium adjustments.
 func TestM507SeedBrowserPackage(t *testing.T) {

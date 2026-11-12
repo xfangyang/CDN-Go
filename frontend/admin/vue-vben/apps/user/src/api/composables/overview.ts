@@ -1,5 +1,7 @@
 import { computed } from 'vue';
 
+import { dateUtil } from '@vben/utils';
+
 import { useQuery } from '@tanstack/vue-query';
 
 import { userApi } from '#/api/client';
@@ -40,4 +42,33 @@ export function useUserOverview() {
     retry: false,
     refetchOnWindowFocus: false,
   });
+}
+
+export function useUserDates() {
+  const overview = useUserOverview();
+  const zone = computed(() => {
+    if (!overview.data.value) return undefined;
+    const value = overview.data.value.timeZone || 'Asia/Shanghai';
+    try {
+      return new Intl.DateTimeFormat('en', {
+        timeZone: value,
+      }).resolvedOptions().timeZone;
+    } catch (error) {
+      console.error(error);
+      return undefined;
+    }
+  });
+  return {
+    error: computed(
+      () => overview.isError.value || (!!overview.data.value && !zone.value),
+    ),
+    format(value?: string) {
+      if (!value || !zone.value) return '—';
+      const instant = dateUtil.utc(value);
+      return instant.isValid()
+        ? instant.tz(zone.value).format('YYYY-MM-DD HH:mm:ss')
+        : '—';
+    },
+    refetch: overview.refetch,
+  };
 }

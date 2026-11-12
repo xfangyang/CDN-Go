@@ -142,6 +142,8 @@ type Tx struct {
 	NodeIP *NodeIPClient
 	// NodeLifecycleOperation is the client for interacting with the NodeLifecycleOperation builders.
 	NodeLifecycleOperation *NodeLifecycleOperationClient
+	// NodePackageActivity is the client for interacting with the NodePackageActivity builders.
+	NodePackageActivity *NodePackageActivityClient
 	// NodeTask is the client for interacting with the NodeTask builders.
 	NodeTask *NodeTaskClient
 	// NotificationChannel is the client for interacting with the NotificationChannel builders.
@@ -453,6 +455,7 @@ func (tx *Tx) init() {
 	tx.NodeESKey = NewNodeESKeyClient(tx.config)
 	tx.NodeIP = NewNodeIPClient(tx.config)
 	tx.NodeLifecycleOperation = NewNodeLifecycleOperationClient(tx.config)
+	tx.NodePackageActivity = NewNodePackageActivityClient(tx.config)
 	tx.NodeTask = NewNodeTaskClient(tx.config)
 	tx.NotificationChannel = NewNotificationChannelClient(tx.config)
 	tx.NotificationDelivery = NewNotificationDeliveryClient(tx.config)

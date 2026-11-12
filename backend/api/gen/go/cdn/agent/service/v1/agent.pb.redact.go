@@ -313,6 +313,58 @@ func (x *HeartbeatRequest) Redact() {
 	// Safe field: AgentVersion
 
 	// Safe field: OpenrestyVersion
+
+	// Safe field: PackageActivity
+}
+
+// Ensure PackageActivity implements the Redactor interface at compile time.
+var _ redact.Redactor = (*PackageActivity)(nil)
+
+// Redact method implementation for PackageActivity
+func (x *PackageActivity) Redact() {
+	if x == nil {
+		return
+	}
+
+	// Safe field: ConfigVersion
+
+	// Safe field: ConfigSha256
+
+	// Safe field: SampledAt
+
+	// Safe field: Connections
+
+	// Safe field: TrafficMinutes
+}
+
+// Ensure PackageConnectionSample implements the Redactor interface at compile time.
+var _ redact.Redactor = (*PackageConnectionSample)(nil)
+
+// Redact method implementation for PackageConnectionSample
+func (x *PackageConnectionSample) Redact() {
+	if x == nil {
+		return
+	}
+
+	// Safe field: UserPackageId
+
+	// Safe field: Connections
+}
+
+// Ensure PackageTrafficMinute implements the Redactor interface at compile time.
+var _ redact.Redactor = (*PackageTrafficMinute)(nil)
+
+// Redact method implementation for PackageTrafficMinute
+func (x *PackageTrafficMinute) Redact() {
+	if x == nil {
+		return
+	}
+
+	// Safe field: UserPackageId
+
+	// Safe field: Minute
+
+	// Safe field: BytesOut
 }
 
 // Ensure HeartbeatResponse implements the Redactor interface at compile time.

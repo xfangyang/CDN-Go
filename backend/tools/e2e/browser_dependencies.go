@@ -178,14 +178,14 @@ func browserSuites(value string) ([]string, error) {
 	switch value {
 	case "", "all":
 		return []string{"scoped-monitor", "dns"}, nil
-	case "dns":
-		return []string{"dns"}, nil
+	case "dns", "scoped-monitor":
+		return []string{value}, nil
 	case "none":
 		// A caller selecting only generic specs may avoid unused services. Dedicated specs
 		// fail on their missing runtime; this never changes default gate test collection.
 		return nil, nil
 	default:
-		return nil, errors.New("CDN_E2E_BROWSER_SUITES must be all, dns, or none")
+		return nil, errors.New("CDN_E2E_BROWSER_SUITES must be all, dns, scoped-monitor, or none")
 	}
 }
 
@@ -300,6 +300,19 @@ func (f *fixture) prepareBrowserSuite(ctx context.Context, sourceBinaryDir, pare
 			return "", err
 		}
 		metadata["monitorManifest"] = filepath.Join(f.temp, "monitor.json")
+		metadata["usageDependencies"] = filepath.Join(f.temp, "package-usage-dependencies.json")
+		if err = privateBrowserJSON(metadata["usageDependencies"], map[string]string{
+			"dsn":                  deps.dsn,
+			"keyFile":              filepath.Join(f.temp, "master-test-only-keys.json"),
+			"ownerFile":            metadata["ownerFile"],
+			"runId":                f.runID,
+			"caFile":               metadata["masterCAFile"],
+			"esFile":               filepath.Join(f.temp, "es.json"),
+			"configSigningKeyFile": filepath.Join(f.temp, "master-test-only-config-signing.pem"),
+			"communicationURL":     f.masterCommunicationURL,
+		}); err != nil {
+			return "", err
+		}
 	} else {
 		metadata["nativeDNSFile"] = filepath.Join(f.temp, "native-dns.json")
 		metadata["dnsDependencies"] = filepath.Join(f.temp, "dns-dependencies.json")

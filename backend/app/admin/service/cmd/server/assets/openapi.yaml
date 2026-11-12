@@ -7956,6 +7956,18 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/PackagePlan'
+    /api/admin/v1/package-usage/time-zone:
+        get:
+            tags:
+                - PackageUsageService
+            operationId: PackageUsageService_GetTimeZone
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PackageUsageTimeZone'
     /api/admin/v1/payment-wallets:
         get:
             tags:
@@ -11102,6 +11114,24 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/AdminPackagePurchaseResult'
+    /api/admin/v1/user-packages/{id}/monitor:
+        get:
+            tags:
+                - PackageUsageService
+            operationId: PackageUsageService_GetMonitor
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AdminPackageMonitor'
     /api/admin/v1/user-packages/{id}/sync:
         post:
             tags:
@@ -11126,6 +11156,39 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/AdminUserPackage'
+    /api/admin/v1/user-packages/{id}/usage:
+        get:
+            tags:
+                - PackageUsageService
+            operationId: PackageUsageService_GetHistory
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: startAt
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+                - name: endAt
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+                - name: before
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PackageUsageHistory'
     /api/admin/v1/user-traffic-packs:
         get:
             tags:
@@ -12880,6 +12943,427 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/UserPackage'
+    /api/user/v1/user-packages/{id}/monitor:
+        get:
+            tags:
+                - MyPackageUsageService
+            operationId: MyPackageUsageService_GetMonitor
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PackageMonitor'
+    /api/user/v1/user-packages/{id}/owned-traffic-packs:
+        get:
+            tags:
+                - MyUserPackageService
+            operationId: MyUserPackageService_ListOwnedTrafficPacks
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: paging.page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: paging.limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: paging.noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: paging.query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: paging.filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: paging.filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: paging.orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: paging.fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListOwnedTrafficPacksResponse'
+    /api/user/v1/user-packages/{id}/owned-upgrade-packs:
+        get:
+            tags:
+                - MyUserPackageService
+            operationId: MyUserPackageService_ListOwnedUpgradePacks
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: paging.page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: paging.limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: paging.noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: paging.query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: paging.filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: paging.filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: paging.orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: paging.fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListOwnedUpgradePacksResponse'
+    /api/user/v1/user-packages/{id}/purchase-options:
+        get:
+            tags:
+                - MyUserPackageService
+            operationId: MyUserPackageService_GetPurchaseOptions
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UserPackagePurchaseOptions'
+    /api/user/v1/user-packages/{id}/rename:
+        post:
+            tags:
+                - MyUserPackageService
+            operationId: MyUserPackageService_Rename
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/RenameUserPackageRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UserPackage'
+    /api/user/v1/user-packages/{id}/traffic-pack-offers:
+        get:
+            tags:
+                - MyUserPackageService
+            operationId: MyUserPackageService_ListTrafficPackOffers
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: paging.page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: paging.limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: paging.noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: paging.query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: paging.filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: paging.filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: paging.orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: paging.fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListUserPackageTrafficPackOffersResponse'
+    /api/user/v1/user-packages/{id}/upgrade-pack-offers:
+        get:
+            tags:
+                - MyUserPackageService
+            operationId: MyUserPackageService_ListUpgradePackOffers
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: paging.page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: paging.limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: paging.noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: paging.query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: paging.filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: paging.filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: paging.orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: paging.fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListUserPackageUpgradePackOffersResponse'
+    /api/user/v1/user-packages/{id}/usage:
+        get:
+            tags:
+                - MyPackageUsageService
+            operationId: MyPackageUsageService_GetHistory
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: startAt
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+                - name: endAt
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+                - name: before
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PackageUsageHistory'
 components:
     schemas:
         AccessKey:
@@ -13094,6 +13578,15 @@ components:
                     type: string
                 snapshotJson:
                     type: string
+        AdminPackageMonitor:
+            type: object
+            properties:
+                summary:
+                    $ref: '#/components/schemas/PackageMonitor'
+                nodes:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/PackageNodeMonitor'
         AdminPackagePurchaseResult:
             type: object
             properties:
@@ -16299,6 +16792,24 @@ components:
                 total:
                     type: string
             description: 获取组织单元列表 - 答复
+        ListOwnedTrafficPacksResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/OwnedTrafficPack'
+                total:
+                    type: string
+        ListOwnedUpgradePacksResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/OwnedUpgradePack'
+                total:
+                    type: string
         ListPackageGroupsResponse:
             type: object
             properties:
@@ -16534,6 +17045,24 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/InternalMessageRecipient'
+                total:
+                    type: string
+        ListUserPackageTrafficPackOffersResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/UserPackageTrafficPackOffer'
+                total:
+                    type: string
+        ListUserPackageUpgradePackOffersResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/UserPackageUpgradePackOffer'
                 total:
                     type: string
         ListUserPackagesResponse:
@@ -18483,6 +19012,53 @@ components:
                     description: 删除时间
                     format: date-time
             description: 组织单元
+        OwnedTrafficPack:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                trafficBytes:
+                    type: string
+                remainingBytes:
+                    type: string
+                purchasedAt:
+                    type: string
+                    format: date-time
+                expiresAt:
+                    type: string
+                    format: date-time
+                orderId:
+                    type: string
+        OwnedUpgradePack:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                type:
+                    enum:
+                        - UPGRADE_PACK_TYPE_UNSPECIFIED
+                        - UPGRADE_PACK_TYPE_TRAFFIC
+                        - UPGRADE_PACK_TYPE_DOMAIN
+                        - UPGRADE_PACK_TYPE_ROOT_DOMAIN
+                        - UPGRADE_PACK_TYPE_NONSTD_PORT
+                        - UPGRADE_PACK_TYPE_STREAM_PORT
+                        - UPGRADE_PACK_TYPE_CUSTOM_CC
+                    type: string
+                    format: enum
+                quantity:
+                    type: string
+                purchasedAt:
+                    type: string
+                    format: date-time
+                expiresAt:
+                    type: string
+                    format: date-time
+                orderId:
+                    type: string
         PackageGroup:
             type: object
             properties:
@@ -18501,6 +19077,46 @@ components:
                     type: string
                     format: date-time
                 updatedAt:
+                    type: string
+                    format: date-time
+        PackageMonitor:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                connections:
+                    type: string
+                bandwidthBps:
+                    type: number
+                    format: double
+                bandwidthMinute:
+                    type: string
+                    format: date-time
+                connectionLimit:
+                    type: integer
+                    format: uint32
+                bandwidthLimitBps:
+                    type: string
+        PackageNodeMonitor:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                ip:
+                    type: string
+                connections:
+                    type: string
+                bandwidthBps:
+                    type: number
+                    format: double
+                bandwidthMinute:
+                    type: string
+                    format: date-time
+                sampledAt:
                     type: string
                     format: date-time
         PackageOffer:
@@ -18701,6 +19317,37 @@ components:
                     type: string
                     format: enum
                 couponCode:
+                    type: string
+        PackageUsageHistory:
+            type: object
+            properties:
+                bucketSeconds:
+                    type: integer
+                    format: uint32
+                points:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/PackageUsagePoint'
+                nextBefore:
+                    type: string
+                    format: date-time
+        PackageUsagePoint:
+            type: object
+            properties:
+                startAt:
+                    type: string
+                    format: date-time
+                bytesOut:
+                    type: string
+                bodyBytesOut:
+                    type: string
+                bandwidthBps:
+                    type: number
+                    format: double
+        PackageUsageTimeZone:
+            type: object
+            properties:
+                timeZone:
                     type: string
         PaymentDestination:
             type: object
@@ -19483,6 +20130,13 @@ components:
                 id:
                     type: string
                 reason:
+                    type: string
+        RenameUserPackageRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
                     type: string
         ResetAccessKeySecretRequest:
             type: object
@@ -21270,6 +21924,24 @@ components:
                 currentMonthStart:
                     type: string
                     format: date-time
+        UserPackagePurchaseOptions:
+            type: object
+            properties:
+                renewalPeriods:
+                    type: array
+                    items:
+                        enum:
+                            - PACKAGE_BILLING_PERIOD_UNSPECIFIED
+                            - PACKAGE_BILLING_PERIOD_MONTH
+                            - PACKAGE_BILLING_PERIOD_QUARTER
+                            - PACKAGE_BILLING_PERIOD_YEAR
+                        type: string
+                        format: enum
+                nextResetAt:
+                    type: string
+                    format: date-time
+                effectiveSnapshot:
+                    $ref: '#/components/schemas/UserPackageSnapshot'
         UserPackageSnapshot:
             type: object
             properties:
@@ -21340,6 +22012,42 @@ components:
                 closedAt:
                     type: string
                     format: date-time
+        UserPackageTrafficPackOffer:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                trafficBytes:
+                    type: string
+                validDays:
+                    type: integer
+                    format: uint32
+                price:
+                    type: string
+        UserPackageUpgradePackOffer:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                type:
+                    enum:
+                        - UPGRADE_PACK_TYPE_UNSPECIFIED
+                        - UPGRADE_PACK_TYPE_TRAFFIC
+                        - UPGRADE_PACK_TYPE_DOMAIN
+                        - UPGRADE_PACK_TYPE_ROOT_DOMAIN
+                        - UPGRADE_PACK_TYPE_NONSTD_PORT
+                        - UPGRADE_PACK_TYPE_STREAM_PORT
+                        - UPGRADE_PACK_TYPE_CUSTOM_CC
+                    type: string
+                    format: enum
+                quantity:
+                    type: string
+                price:
+                    type: string
         UserPortalNavigation:
             type: object
             properties:
@@ -21366,6 +22074,9 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/PortalAnnouncementPreview'
+                timeZone:
+                    type: string
+                    description: Site time zone for displaying dates in the user portal.
                 generatedAt:
                     type: string
                     format: date-time
@@ -21583,6 +22294,7 @@ tags:
     - name: MonitorTargetService
     - name: MyFinanceService
     - name: MyPackagePurchaseService
+    - name: MyPackageUsageService
     - name: MyUserPackageService
     - name: NodeMonitorService
     - name: NodeService
@@ -21611,6 +22323,7 @@ tags:
     - name: PackageGroupService
     - name: PackagePlanService
     - name: PackagePurchaseService
+    - name: PackageUsageService
     - name: PermissionAuditLogService
       description: 权限变更审计日志服务
     - name: PermissionGroupService

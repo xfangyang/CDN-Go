@@ -71,6 +71,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/nodeeskey"
 	"cdn-go/app/admin/service/internal/data/ent/nodeip"
 	"cdn-go/app/admin/service/internal/data/ent/nodelifecycleoperation"
+	"cdn-go/app/admin/service/internal/data/ent/nodepackageactivity"
 	"cdn-go/app/admin/service/internal/data/ent/nodetask"
 	"cdn-go/app/admin/service/internal/data/ent/notificationchannel"
 	"cdn-go/app/admin/service/internal/data/ent/notificationdelivery"
@@ -216,6 +217,7 @@ const (
 	TypeNodeESKey                = "NodeESKey"
 	TypeNodeIP                   = "NodeIP"
 	TypeNodeLifecycleOperation   = "NodeLifecycleOperation"
+	TypeNodePackageActivity      = "NodePackageActivity"
 	TypeNodeTask                 = "NodeTask"
 	TypeNotificationChannel      = "NotificationChannel"
 	TypeNotificationDelivery     = "NotificationDelivery"
@@ -78096,6 +78098,612 @@ func (m *NodeLifecycleOperationMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *NodeLifecycleOperationMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown NodeLifecycleOperation edge %s", name)
+}
+
+// NodePackageActivityMutation represents an operation that mutates the NodePackageActivity nodes in the graph.
+type NodePackageActivityMutation struct {
+	config
+	op                Op
+	typ               string
+	id                *uint64
+	config_version    *uint64
+	addconfig_version *int64
+	config_sha256     *string
+	sampled_at        *time.Time
+	connections       *map[uint64]uint64
+	traffic_minutes   *map[uint64]map[int64]uint64
+	clearedFields     map[string]struct{}
+	done              bool
+	oldValue          func(context.Context) (*NodePackageActivity, error)
+	predicates        []predicate.NodePackageActivity
+}
+
+var _ ent.Mutation = (*NodePackageActivityMutation)(nil)
+
+// nodepackageactivityOption allows management of the mutation configuration using functional options.
+type nodepackageactivityOption func(*NodePackageActivityMutation)
+
+// newNodePackageActivityMutation creates new mutation for the NodePackageActivity entity.
+func newNodePackageActivityMutation(c config, op Op, opts ...nodepackageactivityOption) *NodePackageActivityMutation {
+	m := &NodePackageActivityMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeNodePackageActivity,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withNodePackageActivityID sets the ID field of the mutation.
+func withNodePackageActivityID(id uint64) nodepackageactivityOption {
+	return func(m *NodePackageActivityMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *NodePackageActivity
+		)
+		m.oldValue = func(ctx context.Context) (*NodePackageActivity, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().NodePackageActivity.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withNodePackageActivity sets the old NodePackageActivity of the mutation.
+func withNodePackageActivity(node *NodePackageActivity) nodepackageactivityOption {
+	return func(m *NodePackageActivityMutation) {
+		m.oldValue = func(context.Context) (*NodePackageActivity, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m NodePackageActivityMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m NodePackageActivityMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of NodePackageActivity entities.
+func (m *NodePackageActivityMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *NodePackageActivityMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *NodePackageActivityMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().NodePackageActivity.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetConfigVersion sets the "config_version" field.
+func (m *NodePackageActivityMutation) SetConfigVersion(u uint64) {
+	m.config_version = &u
+	m.addconfig_version = nil
+}
+
+// ConfigVersion returns the value of the "config_version" field in the mutation.
+func (m *NodePackageActivityMutation) ConfigVersion() (r uint64, exists bool) {
+	v := m.config_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConfigVersion returns the old "config_version" field's value of the NodePackageActivity entity.
+// If the NodePackageActivity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NodePackageActivityMutation) OldConfigVersion(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConfigVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConfigVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConfigVersion: %w", err)
+	}
+	return oldValue.ConfigVersion, nil
+}
+
+// AddConfigVersion adds u to the "config_version" field.
+func (m *NodePackageActivityMutation) AddConfigVersion(u int64) {
+	if m.addconfig_version != nil {
+		*m.addconfig_version += u
+	} else {
+		m.addconfig_version = &u
+	}
+}
+
+// AddedConfigVersion returns the value that was added to the "config_version" field in this mutation.
+func (m *NodePackageActivityMutation) AddedConfigVersion() (r int64, exists bool) {
+	v := m.addconfig_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetConfigVersion resets all changes to the "config_version" field.
+func (m *NodePackageActivityMutation) ResetConfigVersion() {
+	m.config_version = nil
+	m.addconfig_version = nil
+}
+
+// SetConfigSha256 sets the "config_sha256" field.
+func (m *NodePackageActivityMutation) SetConfigSha256(s string) {
+	m.config_sha256 = &s
+}
+
+// ConfigSha256 returns the value of the "config_sha256" field in the mutation.
+func (m *NodePackageActivityMutation) ConfigSha256() (r string, exists bool) {
+	v := m.config_sha256
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConfigSha256 returns the old "config_sha256" field's value of the NodePackageActivity entity.
+// If the NodePackageActivity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NodePackageActivityMutation) OldConfigSha256(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConfigSha256 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConfigSha256 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConfigSha256: %w", err)
+	}
+	return oldValue.ConfigSha256, nil
+}
+
+// ResetConfigSha256 resets all changes to the "config_sha256" field.
+func (m *NodePackageActivityMutation) ResetConfigSha256() {
+	m.config_sha256 = nil
+}
+
+// SetSampledAt sets the "sampled_at" field.
+func (m *NodePackageActivityMutation) SetSampledAt(t time.Time) {
+	m.sampled_at = &t
+}
+
+// SampledAt returns the value of the "sampled_at" field in the mutation.
+func (m *NodePackageActivityMutation) SampledAt() (r time.Time, exists bool) {
+	v := m.sampled_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSampledAt returns the old "sampled_at" field's value of the NodePackageActivity entity.
+// If the NodePackageActivity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NodePackageActivityMutation) OldSampledAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSampledAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSampledAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSampledAt: %w", err)
+	}
+	return oldValue.SampledAt, nil
+}
+
+// ClearSampledAt clears the value of the "sampled_at" field.
+func (m *NodePackageActivityMutation) ClearSampledAt() {
+	m.sampled_at = nil
+	m.clearedFields[nodepackageactivity.FieldSampledAt] = struct{}{}
+}
+
+// SampledAtCleared returns if the "sampled_at" field was cleared in this mutation.
+func (m *NodePackageActivityMutation) SampledAtCleared() bool {
+	_, ok := m.clearedFields[nodepackageactivity.FieldSampledAt]
+	return ok
+}
+
+// ResetSampledAt resets all changes to the "sampled_at" field.
+func (m *NodePackageActivityMutation) ResetSampledAt() {
+	m.sampled_at = nil
+	delete(m.clearedFields, nodepackageactivity.FieldSampledAt)
+}
+
+// SetConnections sets the "connections" field.
+func (m *NodePackageActivityMutation) SetConnections(value map[uint64]uint64) {
+	m.connections = &value
+}
+
+// Connections returns the value of the "connections" field in the mutation.
+func (m *NodePackageActivityMutation) Connections() (r map[uint64]uint64, exists bool) {
+	v := m.connections
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConnections returns the old "connections" field's value of the NodePackageActivity entity.
+// If the NodePackageActivity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NodePackageActivityMutation) OldConnections(ctx context.Context) (v map[uint64]uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConnections is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConnections requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConnections: %w", err)
+	}
+	return oldValue.Connections, nil
+}
+
+// ResetConnections resets all changes to the "connections" field.
+func (m *NodePackageActivityMutation) ResetConnections() {
+	m.connections = nil
+}
+
+// SetTrafficMinutes sets the "traffic_minutes" field.
+func (m *NodePackageActivityMutation) SetTrafficMinutes(value map[uint64]map[int64]uint64) {
+	m.traffic_minutes = &value
+}
+
+// TrafficMinutes returns the value of the "traffic_minutes" field in the mutation.
+func (m *NodePackageActivityMutation) TrafficMinutes() (r map[uint64]map[int64]uint64, exists bool) {
+	v := m.traffic_minutes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTrafficMinutes returns the old "traffic_minutes" field's value of the NodePackageActivity entity.
+// If the NodePackageActivity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NodePackageActivityMutation) OldTrafficMinutes(ctx context.Context) (v map[uint64]map[int64]uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTrafficMinutes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTrafficMinutes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTrafficMinutes: %w", err)
+	}
+	return oldValue.TrafficMinutes, nil
+}
+
+// ResetTrafficMinutes resets all changes to the "traffic_minutes" field.
+func (m *NodePackageActivityMutation) ResetTrafficMinutes() {
+	m.traffic_minutes = nil
+}
+
+// Where appends a list predicates to the NodePackageActivityMutation builder.
+func (m *NodePackageActivityMutation) Where(ps ...predicate.NodePackageActivity) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the NodePackageActivityMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *NodePackageActivityMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.NodePackageActivity, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *NodePackageActivityMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *NodePackageActivityMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (NodePackageActivity).
+func (m *NodePackageActivityMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *NodePackageActivityMutation) Fields() []string {
+	fields := make([]string, 0, 5)
+	if m.config_version != nil {
+		fields = append(fields, nodepackageactivity.FieldConfigVersion)
+	}
+	if m.config_sha256 != nil {
+		fields = append(fields, nodepackageactivity.FieldConfigSha256)
+	}
+	if m.sampled_at != nil {
+		fields = append(fields, nodepackageactivity.FieldSampledAt)
+	}
+	if m.connections != nil {
+		fields = append(fields, nodepackageactivity.FieldConnections)
+	}
+	if m.traffic_minutes != nil {
+		fields = append(fields, nodepackageactivity.FieldTrafficMinutes)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *NodePackageActivityMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case nodepackageactivity.FieldConfigVersion:
+		return m.ConfigVersion()
+	case nodepackageactivity.FieldConfigSha256:
+		return m.ConfigSha256()
+	case nodepackageactivity.FieldSampledAt:
+		return m.SampledAt()
+	case nodepackageactivity.FieldConnections:
+		return m.Connections()
+	case nodepackageactivity.FieldTrafficMinutes:
+		return m.TrafficMinutes()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *NodePackageActivityMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case nodepackageactivity.FieldConfigVersion:
+		return m.OldConfigVersion(ctx)
+	case nodepackageactivity.FieldConfigSha256:
+		return m.OldConfigSha256(ctx)
+	case nodepackageactivity.FieldSampledAt:
+		return m.OldSampledAt(ctx)
+	case nodepackageactivity.FieldConnections:
+		return m.OldConnections(ctx)
+	case nodepackageactivity.FieldTrafficMinutes:
+		return m.OldTrafficMinutes(ctx)
+	}
+	return nil, fmt.Errorf("unknown NodePackageActivity field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *NodePackageActivityMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case nodepackageactivity.FieldConfigVersion:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConfigVersion(v)
+		return nil
+	case nodepackageactivity.FieldConfigSha256:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConfigSha256(v)
+		return nil
+	case nodepackageactivity.FieldSampledAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSampledAt(v)
+		return nil
+	case nodepackageactivity.FieldConnections:
+		v, ok := value.(map[uint64]uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConnections(v)
+		return nil
+	case nodepackageactivity.FieldTrafficMinutes:
+		v, ok := value.(map[uint64]map[int64]uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTrafficMinutes(v)
+		return nil
+	}
+	return fmt.Errorf("unknown NodePackageActivity field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *NodePackageActivityMutation) AddedFields() []string {
+	var fields []string
+	if m.addconfig_version != nil {
+		fields = append(fields, nodepackageactivity.FieldConfigVersion)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *NodePackageActivityMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case nodepackageactivity.FieldConfigVersion:
+		return m.AddedConfigVersion()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *NodePackageActivityMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case nodepackageactivity.FieldConfigVersion:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddConfigVersion(v)
+		return nil
+	}
+	return fmt.Errorf("unknown NodePackageActivity numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *NodePackageActivityMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(nodepackageactivity.FieldSampledAt) {
+		fields = append(fields, nodepackageactivity.FieldSampledAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *NodePackageActivityMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *NodePackageActivityMutation) ClearField(name string) error {
+	switch name {
+	case nodepackageactivity.FieldSampledAt:
+		m.ClearSampledAt()
+		return nil
+	}
+	return fmt.Errorf("unknown NodePackageActivity nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *NodePackageActivityMutation) ResetField(name string) error {
+	switch name {
+	case nodepackageactivity.FieldConfigVersion:
+		m.ResetConfigVersion()
+		return nil
+	case nodepackageactivity.FieldConfigSha256:
+		m.ResetConfigSha256()
+		return nil
+	case nodepackageactivity.FieldSampledAt:
+		m.ResetSampledAt()
+		return nil
+	case nodepackageactivity.FieldConnections:
+		m.ResetConnections()
+		return nil
+	case nodepackageactivity.FieldTrafficMinutes:
+		m.ResetTrafficMinutes()
+		return nil
+	}
+	return fmt.Errorf("unknown NodePackageActivity field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *NodePackageActivityMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *NodePackageActivityMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *NodePackageActivityMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *NodePackageActivityMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *NodePackageActivityMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *NodePackageActivityMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *NodePackageActivityMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown NodePackageActivity unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *NodePackageActivityMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown NodePackageActivity edge %s", name)
 }
 
 // NodeTaskMutation represents an operation that mutates the NodeTask nodes in the graph.

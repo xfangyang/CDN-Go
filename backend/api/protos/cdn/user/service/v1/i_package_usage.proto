@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package cdn.user.service.v1;
+
+import "cdn/service/v1/package_usage.proto";
+import "google/api/annotations.proto";
+
+service MyPackageUsageService {
+  rpc GetMonitor(cdn.service.v1.GetPackageMonitorRequest) returns (cdn.service.v1.PackageMonitor) {
+    option (google.api.http) = { get: "/api/user/v1/user-packages/{id}/monitor" };
+  }
+  rpc GetHistory(cdn.service.v1.GetPackageUsageHistoryRequest) returns (cdn.service.v1.PackageUsageHistory) {
+    option (google.api.http) = { get: "/api/user/v1/user-packages/{id}/usage" };
+  }
+}

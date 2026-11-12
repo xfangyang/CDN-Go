@@ -164,9 +164,10 @@ func (a *App) Run(ctx context.Context) (err error) {
 	if err != nil {
 		return err
 	}
-	meter := &metering.Worker{Source: &metering.LocalSource{Directory: filepath.Join(a.Config.EdgeRoot, "run")}, Spool: spooled, Reporter: c, Now: time.Now, Report: a.report, Enabled: func() bool { return engine.Current() != 0 }}
+	runtimeMeter := &metering.LocalSource{Directory: filepath.Join(a.Config.EdgeRoot, "run")}
+	meter := &metering.Worker{Source: runtimeMeter, Spool: spooled, Reporter: c, Now: time.Now, Report: a.report, Enabled: func() bool { return engine.Current() != 0 }}
 	done := make(chan error, 4)
-	go func() { done <- a.heartbeats(groupCtx, c, engine, edgeVersion) }()
+	go func() { done <- a.heartbeats(groupCtx, c, engine, edgeVersion, runtimeMeter) }()
 	go func() { done <- a.poll(groupCtx, c, store, engine) }()
 	go func() { done <- meter.Run(groupCtx) }()
 	go func() { done <- a.esCredentials(groupCtx, c, store) }()
@@ -180,7 +181,7 @@ func (a *App) Run(ctx context.Context) (err error) {
 	}
 	return errors.Join(err, other, third, fourth)
 }
-func (a *App) heartbeats(ctx context.Context, c *client.Client, engine *apply.Engine, edgeVersion string) error {
+func (a *App) heartbeats(ctx context.Context, c *client.Client, engine *apply.Engine, edgeVersion string, runtimeMeter *metering.LocalSource) error {
 	sample := a.Sample
 	if sample == nil {
 		sample = metrics.New().Collect
@@ -191,7 +192,9 @@ func (a *App) heartbeats(ctx context.Context, c *client.Client, engine *apply.En
 		sampleCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
 		metrics, err := sample(sampleCtx, a.Config.Root)
 		if err == nil {
-			_, err = c.Heartbeat(sampleCtx, &pb.HeartbeatRequest{AppliedVersion: engine.Current(), Capabilities: []string{"config.apply.v1", "nginx-settings-v1", "agent.upgrade.v1", configbundle.L2Capability, configbundle.PackageConnectionLimitCapability}, SupportedSchemaVersions: []uint32{1, 2}, Metrics: metrics, AgentVersion: a.Version, OpenrestyVersion: edgeVersion})
+			req := &pb.HeartbeatRequest{Capabilities: []string{"config.apply.v1", "nginx-settings-v1", "agent.upgrade.v1", configbundle.L2Capability, configbundle.PackageConnectionLimitCapability}, SupportedSchemaVersions: []uint32{1, 2}, Metrics: metrics, AgentVersion: a.Version, OpenrestyVersion: edgeVersion}
+			a.samplePackageActivity(sampleCtx, engine, runtimeMeter, req)
+			_, err = c.Heartbeat(sampleCtx, req)
 			if err == nil {
 				active, e := upgrade.Active(a.Config)
 				err = e
@@ -216,6 +219,40 @@ func (a *App) heartbeats(ctx context.Context, c *client.Client, engine *apply.En
 		}
 	}
 }
+
+func (a *App) samplePackageActivity(ctx context.Context, engine *apply.Engine, meter *metering.LocalSource, req *pb.HeartbeatRequest) {
+	revision := engine.RuntimeRevision()
+	version, digest := engine.AppliedIdentity()
+	req.AppliedVersion = version
+	if version == 0 || revision%2 != 0 {
+		return
+	}
+	if deadline, ok := ctx.Deadline(); ok && time.Until(deadline) < 2*time.Second {
+		return
+	}
+	sampleCtx, cancel := context.WithTimeout(ctx, time.Second)
+	activity, err := meter.PackageActivity(sampleCtx, version, digest)
+	cancel()
+	if err != nil && ctx.Err() == nil {
+		a.report(err)
+	}
+	current, currentDigest := engine.AppliedIdentity()
+	req.AppliedVersion = current
+	if activity == nil || revision != engine.RuntimeRevision() || version != current || digest != currentDigest {
+		return
+	}
+	req.PackageActivity = activity
+	raw, err := agentproto.Encode(req)
+	defer clear(raw)
+	if err != nil || len(raw) > agentproto.MaxBodyBytes {
+		req.PackageActivity = nil
+		if err == nil {
+			err = fmt.Errorf("PACKAGE_ACTIVITY_HEARTBEAT_TOO_LARGE")
+		}
+		a.report(err)
+	}
+}
+
 func (a *App) poll(ctx context.Context, c *client.Client, store *state.Store, engine *apply.Engine) error {
 	var known uint64
 	for {

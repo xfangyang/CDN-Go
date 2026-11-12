@@ -1,7 +1,9 @@
 -- M3-05: preload all modules before private generation paths become inaccessible to workers.
 local M = {}
 function M.load(path, version, digest, page)
-    require('cdn.policy').load(path, version, digest, page)
+    local policy = require('cdn.policy')
+    policy.load(path, version, digest, page)
+    require('cdn.package_monitor').configure(policy)
     require('cdn.router')
     require('cdn.logger')
     require('cdn.metering')

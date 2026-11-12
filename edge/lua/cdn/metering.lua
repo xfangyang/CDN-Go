@@ -1,5 +1,6 @@
 -- U-043 / R-PKG-08 / R-STREAM-04: non-evicting counters; completion-minute billing.
 local M = {}
+local package_monitor = require('cdn.package_monitor')
 local MAX = 9007199254740991 -- Lua numbers must remain exact integers.
 local fields = { 'requests', 'body_bytes_out', 'bytes_out', 'bytes_in', 'origin_bytes', 'cache_hits',
     'status_2xx', 'status_3xx', 'status_4xx', 'status_5xx', 'blocked' }
@@ -16,14 +17,19 @@ local function add(dict, key, value)
     if not n or not integer(n) then return nil, err or 'counter overflow' end
     return n
 end
-function M.new(dict, connections, clock, pid, alive)
-    local counter = { dict = dict, connections = connections, clock = clock, pid = tostring(pid), alive = alive }
+function M.new(dict, connections, clock, pid, alive, monitor)
+    local counter = { dict = dict, connections = connections, clock = clock, pid = tostring(pid), alive = alive,
+        monitor = monitor }
     function counter:begin()
         local incoming, err = add(self.dict, 'incoming', 1)
-        if not incoming then return nil, err end
+        if not incoming then
+            if self.monitor then self.monitor:invalidate() end
+            return nil, err
+        end
         -- The short global barrier covers clock assignment only; updates are isolated by minute.
         local minute = math.floor(self.clock() / 60) * 60
         if minute <= (self.dict:get('sealed_through') or 0) then
+            if self.monitor then self.monitor:invalidate() end
             local left, leave_err = self.dict:incr('incoming', -1)
             if not left then return nil, leave_err end
             return nil, 'clock entered sealed minute'
@@ -31,6 +37,7 @@ function M.new(dict, connections, clock, pid, alive)
         local ok, reason = ensure(self.dict, 'revision:' .. minute)
         local writer
         if ok then writer, reason = add(self.dict, 'writers:' .. minute, 1) end
+        if not writer and self.monitor then self.monitor:invalidate() end
         local left, leave_err = self.dict:incr('incoming', -1)
         if not writer or not left then return nil, reason or leave_err end
         return minute
@@ -51,9 +58,12 @@ function M.new(dict, connections, clock, pid, alive)
         end
         return key
     end
-    function counter:record(kind, id, values)
+    function counter:record(kind, id, values, package_id)
         for _, field in ipairs(fields) do
-            if not integer(values[field] or 0) then return nil, 'invalid counter' end
+            if not integer(values[field] or 0) then
+                if self.monitor then self.monitor:invalidate() end
+                return nil, 'invalid counter'
+            end
         end
         local minute, err = self:begin()
         if not minute then return nil, err end
@@ -72,33 +82,63 @@ function M.new(dict, connections, clock, pid, alive)
             local marked, mark_err = self.dict:replace('bucket:' .. minute .. ':' .. kind .. ':' .. id, 1)
             if not marked then err = err .. '; invalid marker: ' .. tostring(mark_err) end
         end
+        if self.monitor then
+            if err or not package_id then self.monitor:invalidate()
+            else self.monitor:record(minute, package_id, values.bytes_out or 0) end
+        end
         local finished, finish_err = self:finish(minute)
+        if not finished and self.monitor then self.monitor:invalidate() end
         if err or not finished then return nil, err or finish_err end
         return true
     end
-    function counter:enter(kind, id)
-        return add(self.connections, kind .. ':' .. id .. ':' .. self.pid, 1)
-    end
-    function counter:leave(kind, id)
+    function counter:connection_key(kind, id, package_id)
         local key = kind .. ':' .. id .. ':' .. self.pid
+        if self.monitor and self.monitor.worker_tag and package_id then
+            key = key .. ':' .. package_id .. ':' .. self.monitor.worker_tag
+        end
+        return key
+    end
+    function counter:enter(kind, id, package_id)
+        return add(self.connections, self:connection_key(kind, id, package_id), 1)
+    end
+    function counter:leave(kind, id, package_id)
+        local key = self:connection_key(kind, id, package_id)
         local n, err = self.connections:incr(key, -1)
         if not n or n < 0 then return nil, err or 'negative active count' end
         return true
     end
+    function counter:active()
+        local counts, packages, known = {}, {}, true
+        for _, key in ipairs(self.connections:get_keys(0)) do
+            local kind, id, owner, package_id, tag = key:match('^(%a+):(%d+):(%d+):(%d+):(%d+:%d+)$')
+            if not kind then kind, id, owner = key:match('^(%a+):(%d+):(%d+)$') end
+            if kind then
+                local n = self.connections:get(key) or 0
+                local registered = tag and self.connections:get(package_monitor.worker_key(owner))
+                if not self.alive(tonumber(owner)) or registered and tag ~= registered then
+                    if self.monitor and n ~= 0 then self.monitor:invalidate() end
+                    self.connections:delete(key)
+                elseif integer(n) then
+                    if n > 0 then
+                        local resource = kind .. ':' .. id
+                        counts[resource] = (counts[resource] or 0) + n
+                        if package_id and registered then packages[package_id] = (packages[package_id] or 0) + n
+                        else known = false end
+                    end
+                else
+                    known = false
+                end
+            else
+                local worker = key:match('^package%-monitor:worker:(%d+)$')
+                if worker and not self.alive(tonumber(worker)) then self.connections:delete(key) end
+            end
+        end
+        return counts, packages, known
+    end
     function counter:sample()
         local minute, err = self:begin()
         if not minute then return nil, err end
-        local counts = {}
-        for _, key in ipairs(self.connections:get_keys(0)) do
-            local kind, id, owner = key:match('^(%a+):(%d+):(%d+)$')
-            if kind then
-                if not self.alive(tonumber(owner)) then self.connections:delete(key)
-                else
-                    local n = self.connections:get(key) or 0
-                    counts[kind .. ':' .. id] = (counts[kind .. ':' .. id] or 0) + n
-                end
-            end
-        end
+        local counts, _, known = self:active()
         local ok
         for resource, n in pairs(counts) do
             if n > 0 then
@@ -119,7 +159,7 @@ function M.new(dict, connections, clock, pid, alive)
         end
         local finished, finish_err = self:finish(minute)
         if err or not finished then return nil, err or finish_err end
-        return true
+        return true, nil, known
     end
     -- Non-destructive consistent snapshot. M3-06 owns durable spool + acknowledgement/release.
     function counter:snapshot(minute)
@@ -247,9 +287,12 @@ function M.instance()
         local stream = ngx.config.subsystem == 'stream'
         local ffi = require('ffi')
         ffi.cdef('int kill(int pid, int sig);')
+        local monitor = package_monitor.instance()
+        local clock = ngx.now
+        if monitor then clock = function() ngx.update_time(); return ngx.now() end end
         instance = M.new(ngx.shared[stream and 'cdn_stream_metering' or 'cdn_metering'],
-            ngx.shared[stream and 'cdn_stream_conn' or 'cdn_conn'], ngx.now, ngx.worker.pid(),
-            function(pid) return ffi.C.kill(pid, 0) == 0 or ffi.errno() ~= 3 end)
+            ngx.shared[stream and 'cdn_stream_conn' or 'cdn_conn'], clock, ngx.worker.pid(),
+            function(pid) return ffi.C.kill(pid, 0) == 0 or ffi.errno() ~= 3 end, monitor)
     end
     return instance
 end
@@ -257,9 +300,19 @@ local function report(ok, err)
     if not ok then ngx.log(ngx.ERR, 'CDN_METERING_FAILED: ', err) end
     return ok
 end
-function M.enter(kind, id)
-    local ok, err = M.instance():enter(kind, id)
-    ngx.ctx.cdn_entered = ok and true or false
+function M.enter(kind, resource)
+    local ctx, var, counter = ngx.ctx, ngx.var, M.instance()
+    local id, package_id = resource.id, resource.user_package_id
+    if kind == 'site' then
+        -- Keep the original metering identity across nginx internal redirects.
+        if (var.cdn_metering_resource or '') ~= '' then return end
+        var.cdn_metering_resource = id .. ':' .. package_id
+    end
+    local ok, err = counter:enter(kind, id, package_id)
+    if not ok and counter.monitor then counter.monitor:untracked(1) end
+    local reservation = ok and 'tracked' or 'untracked'
+    if kind == 'site' then var.cdn_metering_reservation = reservation
+    else ctx.cdn_metering_reservation = reservation end
     return report(ok, err)
 end
 local function bytes(value)
@@ -271,8 +324,18 @@ end
 function M.log()
     local ctx, var = ngx.ctx, ngx.var
     local resource = ctx.cdn_resource
-    if not resource then return end
-    local stream = ctx.cdn_kind == 'stream'
+    local stream = ngx.config.subsystem == 'stream'
+    local kind, id, package_id, reservation
+    if stream then
+        if not resource then return end
+        kind, id, package_id = 'stream', resource.id, resource.user_package_id
+        reservation = ctx.cdn_metering_reservation
+    else
+        kind = 'site'
+        id, package_id = (var.cdn_metering_resource or ''):match('^(%d+):(%d+)$')
+        if not id then return end
+        reservation = var.cdn_metering_reservation
+    end
     local body = stream and bytes(var.bytes_sent) or bytes(var.body_bytes_sent)
     local values = { requests = 1, body_bytes_out = ctx.cdn_billable == false and 0 or body,
         bytes_out = bytes(var.bytes_sent), bytes_in = bytes(stream and var.bytes_received or var.request_length),
@@ -283,20 +346,38 @@ function M.log()
         local class = math.floor((tonumber(var.status) or 0) / 100)
         if class >= 2 and class <= 5 then values['status_' .. class .. 'xx'] = 1 end
     end
-    local ok, err = M.instance():record(ctx.cdn_kind, resource.id, values)
+    local counter = M.instance()
+    local ok, err = counter:record(kind, id, values, package_id)
     report(ok, err)
-    if ctx.cdn_entered then
-        ok, err = M.instance():leave(ctx.cdn_kind, resource.id)
+    if reservation == 'tracked' then
+        ok, err = counter:leave(kind, id, package_id)
+        if not ok and counter.monitor then counter.monitor:invalid_activity() end
         report(ok, err)
-        ctx.cdn_entered = false
+    elseif reservation == 'untracked' and counter.monitor then
+        counter.monitor:untracked(-1)
     end
 end
+function M.package_activity()
+    local counter = M.instance()
+    local monitor = counter.monitor
+    if not monitor then return nil end
+    local _, packages, known = counter:active()
+    local workers = monitor:known_workers(counter.alive)
+    return monitor:receipt(counter.clock(), packages, known and workers)
+end
 function M.start()
+    local monitor = package_monitor.instance()
+    if monitor then monitor:register(ngx.worker.pid()) end
     if ngx.worker.id() ~= 0 then return end
     local ok, err = ngx.timer.every(1, function(premature)
         if premature then return end
-        local good, reason = M.instance():sample()
+        local counter = M.instance()
+        local good, reason, known = counter:sample()
         report(good, reason)
+        if monitor then
+            local workers, older = monitor:known_workers(counter.alive)
+            monitor:observe(counter.clock(), good and known and workers and not older)
+        end
     end)
     assert(ok, err)
 end

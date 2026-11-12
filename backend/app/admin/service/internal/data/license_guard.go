@@ -214,6 +214,14 @@ func telemetryMutationExempt(m ent.Mutation) bool {
 		}
 		return true
 	}
+	if m.Type() == "NodePackageActivity" && m.Op().Is(ent.OpCreate|ent.OpUpdate|ent.OpUpdateOne) {
+		for _, f := range append(append(m.Fields(), m.ClearedFields()...), m.AddedFields()...) {
+			if !slices.Contains([]string{"id", "config_version", "config_sha256", "sampled_at", "connections", "traffic_minutes"}, f) {
+				return false
+			}
+		}
+		return true
+	}
 	if !m.Op().Is(ent.OpCreate) || (m.Type() != "Outbox" && m.Type() != "SystemTask") {
 		return false
 	}

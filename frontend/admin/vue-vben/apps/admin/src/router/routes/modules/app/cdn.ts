@@ -57,6 +57,26 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
+        path: 'package-monitor',
+        name: 'CdnPackageMonitor',
+        component: () => import('#/views/app/cdn/package-monitor/index.vue'),
+        meta: {
+          title: $t('packageUsage.monitorTitle'),
+          icon: 'lucide:activity',
+          authority: ['cdn:user-package:view'],
+        },
+      },
+      {
+        path: 'package-usage',
+        name: 'CdnPackageUsage',
+        component: () => import('#/views/app/cdn/package-usage/index.vue'),
+        meta: {
+          title: $t('packageUsage.usageTitle'),
+          icon: 'lucide:chart-no-axes-combined',
+          authority: ['cdn:user-package:view'],
+        },
+      },
+      {
         path: 'upgrade-packs',
         name: 'CdnUpgradePacks',
         component: () => import('#/views/app/cdn/upgrade-pack/index.vue'),

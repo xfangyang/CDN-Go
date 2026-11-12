@@ -23,6 +23,7 @@ export interface BrowserRuntime extends Runtime {
   parentRunId?: string;
   repository?: string;
   suite?: BrowserSuite;
+  usageDependencies?: string;
 }
 
 export async function readBrowserDependency(
@@ -104,6 +105,7 @@ export async function readBrowserDependency(
     runtime.monitorManifest,
     runtime.nativeDNSFile,
     runtime.dnsDependencies,
+    runtime.usageDependencies,
   ]) {
     if (file && dirname(file) !== directory)
       throw new Error('Browser evidence escaped its current namespace');

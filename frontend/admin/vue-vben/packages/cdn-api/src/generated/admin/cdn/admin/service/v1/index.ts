@@ -6069,6 +6069,127 @@ export type cdnservicev1_AdminExtendPackageRequest = {
   revision: string | undefined;
 };
 
+export interface PackageUsageService {
+  GetMonitor(
+    request: cdnservicev1_GetPackageMonitorRequest,
+  ): Promise<cdnservicev1_AdminPackageMonitor>;
+  GetHistory(
+    request: cdnservicev1_GetPackageUsageHistoryRequest,
+  ): Promise<cdnservicev1_PackageUsageHistory>;
+  GetTimeZone(
+    request: wellKnownEmpty,
+  ): Promise<cdnservicev1_PackageUsageTimeZone>;
+}
+
+export function createPackageUsageServiceClient(
+  transport: ClientTransport,
+): PackageUsageService {
+  return {
+    GetMonitor(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/user-packages/${request.id}/monitor`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'PackageUsageService',
+        method: 'GetMonitor',
+      }) as Promise<cdnservicev1_AdminPackageMonitor>;
+    },
+    GetHistory(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/user-packages/${request.id}/usage`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.startAt) {
+        queryParams.push(
+          `startAt=${encodeURIComponent(request.startAt.toString())}`,
+        );
+      }
+      if (request.endAt) {
+        queryParams.push(
+          `endAt=${encodeURIComponent(request.endAt.toString())}`,
+        );
+      }
+      if (request.before) {
+        queryParams.push(
+          `before=${encodeURIComponent(request.before.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'PackageUsageService',
+        method: 'GetHistory',
+      }) as Promise<cdnservicev1_PackageUsageHistory>;
+    },
+    GetTimeZone(_request) {
+      const path = `/api/admin/v1/package-usage/time-zone`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'PackageUsageService',
+        method: 'GetTimeZone',
+      }) as Promise<cdnservicev1_PackageUsageTimeZone>;
+    },
+  };
+}
+export type cdnservicev1_GetPackageMonitorRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_AdminPackageMonitor = {
+  nodes: cdnservicev1_PackageNodeMonitor[] | undefined;
+  summary: cdnservicev1_PackageMonitor | undefined;
+};
+
+export type cdnservicev1_PackageMonitor = {
+  bandwidthBps?: number;
+  bandwidthLimitBps: string | undefined;
+  bandwidthMinute: undefined | wellKnownTimestamp;
+  connectionLimit: number | undefined;
+  connections?: string;
+  id: string | undefined;
+  name: string | undefined;
+};
+
+export type cdnservicev1_PackageNodeMonitor = {
+  bandwidthBps?: number;
+  bandwidthMinute: undefined | wellKnownTimestamp;
+  connections?: string;
+  id: string | undefined;
+  ip: string | undefined;
+  name: string | undefined;
+  sampledAt: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_GetPackageUsageHistoryRequest = {
+  before: undefined | wellKnownTimestamp;
+  endAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  startAt: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_PackageUsageHistory = {
+  bucketSeconds: number | undefined;
+  nextBefore: undefined | wellKnownTimestamp;
+  points: cdnservicev1_PackageUsagePoint[] | undefined;
+};
+
+export type cdnservicev1_PackageUsagePoint = {
+  bandwidthBps: number | undefined;
+  bodyBytesOut: string | undefined;
+  bytesOut: string | undefined;
+  startAt: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_PackageUsageTimeZone = {
+  timeZone: string | undefined;
+};
+
 export interface ReceivableService {
   List(
     request: pagination_PagingRequest,
@@ -7708,6 +7829,7 @@ export class ApiClient {
   private _packageGroupService?: PackageGroupService;
   private _packagePlanService?: PackagePlanService;
   private _packagePurchaseService?: PackagePurchaseService;
+  private _packageUsageService?: PackageUsageService;
   private _receivableService?: ReceivableService;
   private _rootDomainService?: RootDomainService;
   private _scopedSettingService?: ScopedSettingService;
@@ -7852,6 +7974,10 @@ export class ApiClient {
 
   get packagePurchaseService(): PackagePurchaseService {
     return this._packagePurchaseService ??= createPackagePurchaseServiceClient(this._transport);
+  }
+
+  get packageUsageService(): PackageUsageService {
+    return this._packageUsageService ??= createPackageUsageServiceClient(this._transport);
   }
 
   get receivableService(): ReceivableService {

@@ -68,6 +68,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/nodeeskey"
 	"cdn-go/app/admin/service/internal/data/ent/nodeip"
 	"cdn-go/app/admin/service/internal/data/ent/nodelifecycleoperation"
+	"cdn-go/app/admin/service/internal/data/ent/nodepackageactivity"
 	"cdn-go/app/admin/service/internal/data/ent/nodetask"
 	"cdn-go/app/admin/service/internal/data/ent/notificationchannel"
 	"cdn-go/app/admin/service/internal/data/ent/notificationdelivery"
@@ -3090,6 +3091,34 @@ func init() {
 	nodelifecycleoperationDescID := nodelifecycleoperationMixinFields0[0].Descriptor()
 	// nodelifecycleoperation.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	nodelifecycleoperation.IDValidator = nodelifecycleoperationDescID.Validators[0].(func(uint64) error)
+	nodepackageactivityFields := schema.NodePackageActivity{}.Fields()
+	_ = nodepackageactivityFields
+	// nodepackageactivityDescConfigVersion is the schema descriptor for config_version field.
+	nodepackageactivityDescConfigVersion := nodepackageactivityFields[1].Descriptor()
+	// nodepackageactivity.ConfigVersionValidator is a validator for the "config_version" field. It is called by the builders before save.
+	nodepackageactivity.ConfigVersionValidator = nodepackageactivityDescConfigVersion.Validators[0].(func(uint64) error)
+	// nodepackageactivityDescConfigSha256 is the schema descriptor for config_sha256 field.
+	nodepackageactivityDescConfigSha256 := nodepackageactivityFields[2].Descriptor()
+	// nodepackageactivity.ConfigSha256Validator is a validator for the "config_sha256" field. It is called by the builders before save.
+	nodepackageactivity.ConfigSha256Validator = func() func(string) error {
+		validators := nodepackageactivityDescConfigSha256.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(config_sha256 string) error {
+			for _, fn := range fns {
+				if err := fn(config_sha256); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// nodepackageactivityDescID is the schema descriptor for id field.
+	nodepackageactivityDescID := nodepackageactivityFields[0].Descriptor()
+	// nodepackageactivity.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	nodepackageactivity.IDValidator = nodepackageactivityDescID.Validators[0].(func(uint64) error)
 	nodetaskMixin := schema.NodeTask{}.Mixin()
 	nodetaskMixinFields0 := nodetaskMixin[0].Fields()
 	_ = nodetaskMixinFields0

@@ -72,6 +72,10 @@ func launchLinux(t *testing.T, testName string) bool {
 		work = os.Getenv("CDN_M507_REVIEW_DIR")
 		label = "cdn-go.m507=runtime"
 	}
+	if strings.HasPrefix(testName, "TestM509") {
+		work = os.Getenv("CDN_M509_REVIEW_DIR")
+		label = "cdn-go.m509=runtime"
+	}
 	if work == "" {
 		work = t.TempDir()
 	} else {

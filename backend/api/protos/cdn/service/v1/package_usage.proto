@@ -1,0 +1,70 @@
+syntax = "proto3";
+
+package cdn.service.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+service PackageUsageService {
+  rpc GetMonitor(GetPackageMonitorRequest) returns (AdminPackageMonitor) {}
+  rpc GetHistory(GetPackageUsageHistoryRequest) returns (PackageUsageHistory) {}
+  rpc GetTimeZone(google.protobuf.Empty) returns (PackageUsageTimeZone) {}
+}
+
+service MyPackageUsageService {
+  rpc GetMonitor(GetPackageMonitorRequest) returns (PackageMonitor) {}
+  rpc GetHistory(GetPackageUsageHistoryRequest) returns (PackageUsageHistory) {}
+}
+
+message GetPackageMonitorRequest {
+  uint64 id = 1;
+}
+
+message PackageMonitor {
+  uint64 id = 1;
+  string name = 2;
+  optional uint64 connections = 3;
+  optional double bandwidth_bps = 4;
+  google.protobuf.Timestamp bandwidth_minute = 5;
+  uint32 connection_limit = 6;
+  uint64 bandwidth_limit_bps = 7;
+}
+
+message AdminPackageMonitor {
+  PackageMonitor summary = 1;
+  repeated PackageNodeMonitor nodes = 2;
+}
+
+message PackageNodeMonitor {
+  uint64 id = 1;
+  string name = 2;
+  string ip = 3;
+  optional uint64 connections = 4;
+  optional double bandwidth_bps = 5;
+  google.protobuf.Timestamp bandwidth_minute = 6;
+  google.protobuf.Timestamp sampled_at = 7;
+}
+
+message GetPackageUsageHistoryRequest {
+  uint64 id = 1;
+  google.protobuf.Timestamp start_at = 2;
+  google.protobuf.Timestamp end_at = 3;
+  google.protobuf.Timestamp before = 4;
+}
+
+message PackageUsageHistory {
+  uint32 bucket_seconds = 1;
+  repeated PackageUsagePoint points = 2;
+  google.protobuf.Timestamp next_before = 3;
+}
+
+message PackageUsagePoint {
+  google.protobuf.Timestamp start_at = 1;
+  uint64 bytes_out = 2;
+  uint64 body_bytes_out = 3;
+  double bandwidth_bps = 4;
+}
+
+message PackageUsageTimeZone {
+  string time_zone = 1;
+}

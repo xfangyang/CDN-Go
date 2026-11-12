@@ -27,12 +27,13 @@ type Source interface {
 }
 type LocalSource struct{ Directory string }
 type rpcResult struct {
-	Error    string          `json:"error"`
-	Minutes  json.RawMessage `json:"minutes"`
-	Rows     json.RawMessage `json:"rows"`
-	Revision uint64          `json:"revision"`
-	Released bool            `json:"released"`
-	Summary  spool.Summary   `json:"summary"`
+	Error           string          `json:"error"`
+	Minutes         json.RawMessage `json:"minutes"`
+	Rows            json.RawMessage `json:"rows"`
+	Revision        uint64          `json:"revision"`
+	Released        bool            `json:"released"`
+	Summary         spool.Summary   `json:"summary"`
+	PackageActivity *packageReceipt `json:"package_activity"`
 }
 
 func (s *LocalSource) rpc(ctx context.Context, kind, operation string, minute int64, revision uint64) (result rpcResult, err error) {

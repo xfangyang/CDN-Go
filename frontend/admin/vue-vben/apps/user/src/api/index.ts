@@ -2,8 +2,11 @@ export { userApi } from './client';
 export * from './composables/account';
 export * from './composables/account-log';
 export * from './composables/auth';
+export * from './composables/finance';
 export * from './composables/license';
 export * from './composables/overview';
+export * from './composables/package-usage';
+export * from './composables/packages';
 export * from './composables/registration';
 
 export * from './composables/system';

@@ -69,7 +69,8 @@ func (s *UserPackageService) AdjustUsage(ctx context.Context, q *pb.AdjustUserPa
 
 type MyUserPackageService struct {
 	user.UnimplementedMyUserPackageServiceServer
-	Repo *data.UserPackageRepo
+	Repo         *data.UserPackageRepo
+	Entitlements *data.PackageEntitlementsRepo
 }
 
 func (s *MyUserPackageService) List(ctx context.Context, q *paging.PagingRequest) (*pb.ListUserPackagesResponse, error) {
@@ -86,4 +87,52 @@ func (s *MyUserPackageService) Get(ctx context.Context, q *pb.GetUserPackageRequ
 		return nil, err
 	}
 	return s.Repo.GetOwned(ctx, id, q.GetId())
+}
+
+func (s *MyUserPackageService) Rename(ctx context.Context, q *pb.RenameUserPackageRequest) (*pb.UserPackage, error) {
+	id, err := customerOperator(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return s.Repo.RenameOwned(ctx, id, q)
+}
+
+func (s *MyUserPackageService) GetPurchaseOptions(ctx context.Context, q *pb.GetUserPackageRequest) (*pb.UserPackagePurchaseOptions, error) {
+	id, err := customerOperator(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return s.Repo.PurchaseOptions(ctx, id, q.GetId())
+}
+
+func (s *MyUserPackageService) ListTrafficPackOffers(ctx context.Context, q *pb.ListUserPackagePacksRequest) (*pb.ListUserPackageTrafficPackOffersResponse, error) {
+	id, err := customerOperator(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return s.Entitlements.ListTrafficPackOffers(ctx, id, q)
+}
+
+func (s *MyUserPackageService) ListUpgradePackOffers(ctx context.Context, q *pb.ListUserPackagePacksRequest) (*pb.ListUserPackageUpgradePackOffersResponse, error) {
+	id, err := customerOperator(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return s.Entitlements.ListUpgradePackOffers(ctx, id, q)
+}
+
+func (s *MyUserPackageService) ListOwnedTrafficPacks(ctx context.Context, q *pb.ListUserPackagePacksRequest) (*pb.ListOwnedTrafficPacksResponse, error) {
+	id, err := customerOperator(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return s.Entitlements.ListPackageOwnedTrafficPacks(ctx, id, q)
+}
+
+func (s *MyUserPackageService) ListOwnedUpgradePacks(ctx context.Context, q *pb.ListUserPackagePacksRequest) (*pb.ListOwnedUpgradePacksResponse, error) {
+	id, err := customerOperator(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return s.Entitlements.ListPackageOwnedUpgradePacks(ctx, id, q)
 }

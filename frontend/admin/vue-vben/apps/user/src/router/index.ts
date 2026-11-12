@@ -5,8 +5,10 @@ import { $t } from '#/locales';
 
 import { setupUserGuard } from './guard';
 import accountRoutes from './routes/modules/account';
+import financeRoutes from './routes/modules/finance';
 import messageRoutes from './routes/modules/messages';
 import overviewRoutes from './routes/modules/overview';
+import packageRoutes from './routes/modules/packages';
 
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -18,6 +20,8 @@ export const router = createRouter({
         ...overviewRoutes,
         ...accountRoutes,
         ...messageRoutes,
+        ...packageRoutes,
+        ...financeRoutes,
         {
           path: 'forbidden',
           name: 'UserForbidden',

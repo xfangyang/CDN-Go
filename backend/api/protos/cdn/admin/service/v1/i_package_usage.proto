@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package cdn.admin.service.v1;
+
+import "cdn/service/v1/package_usage.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+service PackageUsageService {
+  rpc GetMonitor(cdn.service.v1.GetPackageMonitorRequest) returns (cdn.service.v1.AdminPackageMonitor) {
+    option (google.api.http) = { get: "/api/admin/v1/user-packages/{id}/monitor" };
+  }
+  rpc GetHistory(cdn.service.v1.GetPackageUsageHistoryRequest) returns (cdn.service.v1.PackageUsageHistory) {
+    option (google.api.http) = { get: "/api/admin/v1/user-packages/{id}/usage" };
+  }
+  rpc GetTimeZone(google.protobuf.Empty) returns (cdn.service.v1.PackageUsageTimeZone) {
+    option (google.api.http) = { get: "/api/admin/v1/package-usage/time-zone" };
+  }
+}

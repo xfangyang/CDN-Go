@@ -221,6 +221,10 @@ func (r *UserPackageRepo) GetOwned(ctx context.Context, customer uint32, id uint
 	if err != nil {
 		return nil, err
 	}
+	return r.ownedPackageDTO(ctx, c, p)
+}
+
+func (r *UserPackageRepo) ownedPackageDTO(ctx context.Context, c *ent.Client, p *ent.UserPackage) (*pb.UserPackage, error) {
 	now := r.dns.Nodes.Now()
 	views, err := r.packageDNSViews(ctx, c, []*ent.UserPackage{p}, now, false)
 	if err != nil {

@@ -22,17 +22,35 @@ var _ = binding.EncodeURL
 const _ = http.SupportPackageIsVersion1
 
 const OperationMyUserPackageServiceGet = "/cdn.user.service.v1.MyUserPackageService/Get"
+const OperationMyUserPackageServiceGetPurchaseOptions = "/cdn.user.service.v1.MyUserPackageService/GetPurchaseOptions"
 const OperationMyUserPackageServiceList = "/cdn.user.service.v1.MyUserPackageService/List"
+const OperationMyUserPackageServiceListOwnedTrafficPacks = "/cdn.user.service.v1.MyUserPackageService/ListOwnedTrafficPacks"
+const OperationMyUserPackageServiceListOwnedUpgradePacks = "/cdn.user.service.v1.MyUserPackageService/ListOwnedUpgradePacks"
+const OperationMyUserPackageServiceListTrafficPackOffers = "/cdn.user.service.v1.MyUserPackageService/ListTrafficPackOffers"
+const OperationMyUserPackageServiceListUpgradePackOffers = "/cdn.user.service.v1.MyUserPackageService/ListUpgradePackOffers"
+const OperationMyUserPackageServiceRename = "/cdn.user.service.v1.MyUserPackageService/Rename"
 
 type MyUserPackageServiceHTTPServer interface {
 	Get(context.Context, *v11.GetUserPackageRequest) (*v11.UserPackage, error)
+	GetPurchaseOptions(context.Context, *v11.GetUserPackageRequest) (*v11.UserPackagePurchaseOptions, error)
 	List(context.Context, *v1.PagingRequest) (*v11.ListUserPackagesResponse, error)
+	ListOwnedTrafficPacks(context.Context, *v11.ListUserPackagePacksRequest) (*v11.ListOwnedTrafficPacksResponse, error)
+	ListOwnedUpgradePacks(context.Context, *v11.ListUserPackagePacksRequest) (*v11.ListOwnedUpgradePacksResponse, error)
+	ListTrafficPackOffers(context.Context, *v11.ListUserPackagePacksRequest) (*v11.ListUserPackageTrafficPackOffersResponse, error)
+	ListUpgradePackOffers(context.Context, *v11.ListUserPackagePacksRequest) (*v11.ListUserPackageUpgradePackOffersResponse, error)
+	Rename(context.Context, *v11.RenameUserPackageRequest) (*v11.UserPackage, error)
 }
 
 func RegisterMyUserPackageServiceHTTPServer(s *http.Server, srv MyUserPackageServiceHTTPServer) {
 	r := s.Route("/")
 	r.GET("/api/user/v1/user-packages", _MyUserPackageService_List4_HTTP_Handler(srv))
 	r.GET("/api/user/v1/user-packages/{id}", _MyUserPackageService_Get3_HTTP_Handler(srv))
+	r.POST("/api/user/v1/user-packages/{id}/rename", _MyUserPackageService_Rename0_HTTP_Handler(srv))
+	r.GET("/api/user/v1/user-packages/{id}/purchase-options", _MyUserPackageService_GetPurchaseOptions0_HTTP_Handler(srv))
+	r.GET("/api/user/v1/user-packages/{id}/traffic-pack-offers", _MyUserPackageService_ListTrafficPackOffers0_HTTP_Handler(srv))
+	r.GET("/api/user/v1/user-packages/{id}/upgrade-pack-offers", _MyUserPackageService_ListUpgradePackOffers0_HTTP_Handler(srv))
+	r.GET("/api/user/v1/user-packages/{id}/owned-traffic-packs", _MyUserPackageService_ListOwnedTrafficPacks0_HTTP_Handler(srv))
+	r.GET("/api/user/v1/user-packages/{id}/owned-upgrade-packs", _MyUserPackageService_ListOwnedUpgradePacks0_HTTP_Handler(srv))
 }
 
 func _MyUserPackageService_List4_HTTP_Handler(srv MyUserPackageServiceHTTPServer) func(ctx http.Context) error {
@@ -76,9 +94,150 @@ func _MyUserPackageService_Get3_HTTP_Handler(srv MyUserPackageServiceHTTPServer)
 	}
 }
 
+func _MyUserPackageService_Rename0_HTTP_Handler(srv MyUserPackageServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.RenameUserPackageRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationMyUserPackageServiceRename)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.Rename(ctx, req.(*v11.RenameUserPackageRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v11.UserPackage)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _MyUserPackageService_GetPurchaseOptions0_HTTP_Handler(srv MyUserPackageServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.GetUserPackageRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationMyUserPackageServiceGetPurchaseOptions)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetPurchaseOptions(ctx, req.(*v11.GetUserPackageRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v11.UserPackagePurchaseOptions)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _MyUserPackageService_ListTrafficPackOffers0_HTTP_Handler(srv MyUserPackageServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.ListUserPackagePacksRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationMyUserPackageServiceListTrafficPackOffers)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListTrafficPackOffers(ctx, req.(*v11.ListUserPackagePacksRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v11.ListUserPackageTrafficPackOffersResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _MyUserPackageService_ListUpgradePackOffers0_HTTP_Handler(srv MyUserPackageServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.ListUserPackagePacksRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationMyUserPackageServiceListUpgradePackOffers)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListUpgradePackOffers(ctx, req.(*v11.ListUserPackagePacksRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v11.ListUserPackageUpgradePackOffersResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _MyUserPackageService_ListOwnedTrafficPacks0_HTTP_Handler(srv MyUserPackageServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.ListUserPackagePacksRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationMyUserPackageServiceListOwnedTrafficPacks)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListOwnedTrafficPacks(ctx, req.(*v11.ListUserPackagePacksRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v11.ListOwnedTrafficPacksResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _MyUserPackageService_ListOwnedUpgradePacks0_HTTP_Handler(srv MyUserPackageServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.ListUserPackagePacksRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationMyUserPackageServiceListOwnedUpgradePacks)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListOwnedUpgradePacks(ctx, req.(*v11.ListUserPackagePacksRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v11.ListOwnedUpgradePacksResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
 type MyUserPackageServiceHTTPClient interface {
 	Get(ctx context.Context, req *v11.GetUserPackageRequest, opts ...http.CallOption) (rsp *v11.UserPackage, err error)
+	GetPurchaseOptions(ctx context.Context, req *v11.GetUserPackageRequest, opts ...http.CallOption) (rsp *v11.UserPackagePurchaseOptions, err error)
 	List(ctx context.Context, req *v1.PagingRequest, opts ...http.CallOption) (rsp *v11.ListUserPackagesResponse, err error)
+	ListOwnedTrafficPacks(ctx context.Context, req *v11.ListUserPackagePacksRequest, opts ...http.CallOption) (rsp *v11.ListOwnedTrafficPacksResponse, err error)
+	ListOwnedUpgradePacks(ctx context.Context, req *v11.ListUserPackagePacksRequest, opts ...http.CallOption) (rsp *v11.ListOwnedUpgradePacksResponse, err error)
+	ListTrafficPackOffers(ctx context.Context, req *v11.ListUserPackagePacksRequest, opts ...http.CallOption) (rsp *v11.ListUserPackageTrafficPackOffersResponse, err error)
+	ListUpgradePackOffers(ctx context.Context, req *v11.ListUserPackagePacksRequest, opts ...http.CallOption) (rsp *v11.ListUserPackageUpgradePackOffersResponse, err error)
+	Rename(ctx context.Context, req *v11.RenameUserPackageRequest, opts ...http.CallOption) (rsp *v11.UserPackage, err error)
 }
 
 type MyUserPackageServiceHTTPClientImpl struct {
@@ -102,6 +261,19 @@ func (c *MyUserPackageServiceHTTPClientImpl) Get(ctx context.Context, in *v11.Ge
 	return &out, nil
 }
 
+func (c *MyUserPackageServiceHTTPClientImpl) GetPurchaseOptions(ctx context.Context, in *v11.GetUserPackageRequest, opts ...http.CallOption) (*v11.UserPackagePurchaseOptions, error) {
+	var out v11.UserPackagePurchaseOptions
+	pattern := "/api/user/v1/user-packages/{id}/purchase-options"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationMyUserPackageServiceGetPurchaseOptions))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *MyUserPackageServiceHTTPClientImpl) List(ctx context.Context, in *v1.PagingRequest, opts ...http.CallOption) (*v11.ListUserPackagesResponse, error) {
 	var out v11.ListUserPackagesResponse
 	pattern := "/api/user/v1/user-packages"
@@ -109,6 +281,71 @@ func (c *MyUserPackageServiceHTTPClientImpl) List(ctx context.Context, in *v1.Pa
 	opts = append(opts, http.Operation(OperationMyUserPackageServiceList))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *MyUserPackageServiceHTTPClientImpl) ListOwnedTrafficPacks(ctx context.Context, in *v11.ListUserPackagePacksRequest, opts ...http.CallOption) (*v11.ListOwnedTrafficPacksResponse, error) {
+	var out v11.ListOwnedTrafficPacksResponse
+	pattern := "/api/user/v1/user-packages/{id}/owned-traffic-packs"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationMyUserPackageServiceListOwnedTrafficPacks))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *MyUserPackageServiceHTTPClientImpl) ListOwnedUpgradePacks(ctx context.Context, in *v11.ListUserPackagePacksRequest, opts ...http.CallOption) (*v11.ListOwnedUpgradePacksResponse, error) {
+	var out v11.ListOwnedUpgradePacksResponse
+	pattern := "/api/user/v1/user-packages/{id}/owned-upgrade-packs"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationMyUserPackageServiceListOwnedUpgradePacks))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *MyUserPackageServiceHTTPClientImpl) ListTrafficPackOffers(ctx context.Context, in *v11.ListUserPackagePacksRequest, opts ...http.CallOption) (*v11.ListUserPackageTrafficPackOffersResponse, error) {
+	var out v11.ListUserPackageTrafficPackOffersResponse
+	pattern := "/api/user/v1/user-packages/{id}/traffic-pack-offers"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationMyUserPackageServiceListTrafficPackOffers))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *MyUserPackageServiceHTTPClientImpl) ListUpgradePackOffers(ctx context.Context, in *v11.ListUserPackagePacksRequest, opts ...http.CallOption) (*v11.ListUserPackageUpgradePackOffersResponse, error) {
+	var out v11.ListUserPackageUpgradePackOffersResponse
+	pattern := "/api/user/v1/user-packages/{id}/upgrade-pack-offers"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationMyUserPackageServiceListUpgradePackOffers))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *MyUserPackageServiceHTTPClientImpl) Rename(ctx context.Context, in *v11.RenameUserPackageRequest, opts ...http.CallOption) (*v11.UserPackage, error) {
+	var out v11.UserPackage
+	pattern := "/api/user/v1/user-packages/{id}/rename"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationMyUserPackageServiceRename))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}
