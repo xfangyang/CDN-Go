@@ -591,8 +591,8 @@ func TestM502PostgresUpgradeAndRollback(t *testing.T) {
 	c := ent.NewClient(ent.Driver(entsql.OpenDB(dialect.Postgres, db)))
 	f := newM403(t, c, "postgres")
 	group := c.PackageGroup.Create().SetName("FAKE prior group").SaveX(f.dns.ctx)
-	plan := c.PackagePlan.Create().SetName("FAKE prior plan").SetGroupID(group.ID).SetAreaID(f.nodes[0].AreaID).
-		SetSaleScope("PUBLIC").SetLineGroupID(f.group.Id).SetRootDomainID(f.dns.root.Id).SaveX(f.dns.ctx)
+	const planName = "FAKE prior plan"
+	planID := insertLegacyPackagePlan(t, ctx, db, planName, 0, group.ID, f.nodes[0].AreaID, f.group.Id, f.dns.root.Id)
 	runner, err := migrate.New(migrations.Files, migrate.Options{Service: migrate.Master})
 	require.NoError(t, err)
 	_, err = db.ExecContext(ctx, "CREATE INDEX userpackage_user_id_id ON cdn_package_plan(id)")
@@ -607,7 +607,7 @@ func TestM502PostgresUpgradeAndRollback(t *testing.T) {
 	require.NoError(t, runner.Apply(ctx, db))
 	require.NoError(t, runner.Apply(ctx, db))
 	require.NoError(t, runner.Check(ctx, db))
-	require.Equal(t, plan.Name, c.PackagePlan.GetX(f.dns.ctx, plan.ID).Name)
+	require.Equal(t, planName, c.PackagePlan.GetX(f.dns.ctx, planID).Name)
 	require.Zero(t, c.UserPackage.Query().CountX(f.dns.ctx))
 }
 

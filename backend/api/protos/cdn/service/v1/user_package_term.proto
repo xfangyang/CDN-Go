@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+package cdn.service.v1;
+
+import "cdn/service/v1/package_purchase.proto";
+
+message ListUserPackageTermsResponse {
+  repeated UserPackageTerm items = 1;
+  uint64 total = 2;
+}

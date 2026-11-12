@@ -59,11 +59,10 @@ func TestM510PostgresDeletedPackageMigration_U086(t *testing.T) {
 	c := ent.NewClient(ent.Driver(entsql.OpenDB(dialect.Postgres, db)))
 	f := newM403(t, c, "postgres")
 	group := c.PackageGroup.Create().SetName("FAKE M510 prior group").SaveX(f.dns.ctx)
-	plan := c.PackagePlan.Create().SetName("FAKE M510 prior plan").SetGroupID(group.ID).SetAreaID(f.nodes[0].AreaID).
-		SetSaleScope("PUBLIC").SetLineGroupID(f.group.Id).SetRootDomainID(f.dns.root.Id).SaveX(f.dns.ctx)
+	planID := insertLegacyPackagePlan(t, ctx, db, "FAKE M510 prior plan", 0, group.ID, f.nodes[0].AreaID, f.group.Id, f.dns.root.Id)
 	now := f.dns.now.UTC().Truncate(time.Minute)
 	create := func(label string, status userpackage.Status) *ent.UserPackage {
-		return c.UserPackage.Create().SetUserID(2101).SetPlanID(plan.ID).SetName("FAKE M510 prior sale").
+		return c.UserPackage.Create().SetUserID(2101).SetPlanID(planID).SetName("FAKE M510 prior sale").
 			SetPlanSnapshotJSON(json.RawMessage(`{"trafficQuotaBytes":"100"}`)).SetStatus(status).
 			SetLineGroupID(f.group.Id).SetRootDomainID(f.dns.root.Id).SetRootDomain(f.dns.root.GetDomain()).
 			SetDNSAccountID(f.dns.root.GetDnsAccountId()).SetCnameLabel(label).

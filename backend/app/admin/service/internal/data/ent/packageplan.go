@@ -54,6 +54,8 @@ type PackagePlan struct {
 	ConnectionLimit uint32 `json:"connection_limit,omitempty"`
 	// DomainLimit holds the value of the "domain_limit" field.
 	DomainLimit uint32 `json:"domain_limit,omitempty"`
+	// WebsiteLimit holds the value of the "website_limit" field.
+	WebsiteLimit uint32 `json:"website_limit,omitempty"`
 	// RootDomainLimit holds the value of the "root_domain_limit" field.
 	RootDomainLimit uint32 `json:"root_domain_limit,omitempty"`
 	// NonstdPortLimit holds the value of the "nonstd_port_limit" field.
@@ -178,7 +180,7 @@ func (*PackagePlan) scanValues(columns []string) ([]any, error) {
 			values[i] = &sql.NullScanner{S: new(money.Amount)}
 		case packageplan.FieldEnabled, packageplan.FieldCustomCcAllowed, packageplan.FieldWebsocket, packageplan.FieldHttp3, packageplan.FieldWaf, packageplan.FieldL2:
 			values[i] = new(sql.NullBool)
-		case packageplan.FieldID, packageplan.FieldGroupID, packageplan.FieldAreaID, packageplan.FieldSort, packageplan.FieldLineGroupID, packageplan.FieldBackupLineGroupID, packageplan.FieldRootDomainID, packageplan.FieldTrafficQuotaBytes, packageplan.FieldBandwidthLimitBps, packageplan.FieldConnectionLimit, packageplan.FieldDomainLimit, packageplan.FieldRootDomainLimit, packageplan.FieldNonstdPortLimit, packageplan.FieldStreamPortLimit, packageplan.FieldCertLimit, packageplan.FieldRevision:
+		case packageplan.FieldID, packageplan.FieldGroupID, packageplan.FieldAreaID, packageplan.FieldSort, packageplan.FieldLineGroupID, packageplan.FieldBackupLineGroupID, packageplan.FieldRootDomainID, packageplan.FieldTrafficQuotaBytes, packageplan.FieldBandwidthLimitBps, packageplan.FieldConnectionLimit, packageplan.FieldDomainLimit, packageplan.FieldWebsiteLimit, packageplan.FieldRootDomainLimit, packageplan.FieldNonstdPortLimit, packageplan.FieldStreamPortLimit, packageplan.FieldCertLimit, packageplan.FieldRevision:
 			values[i] = new(sql.NullInt64)
 		case packageplan.FieldName, packageplan.FieldDescription, packageplan.FieldSaleScope:
 			values[i] = new(sql.NullString)
@@ -301,6 +303,12 @@ func (_m *PackagePlan) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field domain_limit", values[i])
 			} else if value.Valid {
 				_m.DomainLimit = uint32(value.Int64)
+			}
+		case packageplan.FieldWebsiteLimit:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field website_limit", values[i])
+			} else if value.Valid {
+				_m.WebsiteLimit = uint32(value.Int64)
 			}
 		case packageplan.FieldRootDomainLimit:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -498,6 +506,9 @@ func (_m *PackagePlan) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("domain_limit=")
 	builder.WriteString(fmt.Sprintf("%v", _m.DomainLimit))
+	builder.WriteString(", ")
+	builder.WriteString("website_limit=")
+	builder.WriteString(fmt.Sprintf("%v", _m.WebsiteLimit))
 	builder.WriteString(", ")
 	builder.WriteString("root_domain_limit=")
 	builder.WriteString(fmt.Sprintf("%v", _m.RootDomainLimit))

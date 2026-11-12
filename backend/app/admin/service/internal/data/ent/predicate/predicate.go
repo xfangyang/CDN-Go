@@ -231,6 +231,9 @@ type OrgUnit func(*sql.Selector)
 // Outbox is the predicate function for outbox builders.
 type Outbox func(*sql.Selector)
 
+// PackageChange is the predicate function for packagechange builders.
+type PackageChange func(*sql.Selector)
+
 // PackageGroup is the predicate function for packagegroup builders.
 type PackageGroup func(*sql.Selector)
 

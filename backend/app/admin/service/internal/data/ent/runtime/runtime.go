@@ -79,6 +79,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/order"
 	"cdn-go/app/admin/service/internal/data/ent/orgunit"
 	"cdn-go/app/admin/service/internal/data/ent/outbox"
+	"cdn-go/app/admin/service/internal/data/ent/packagechange"
 	"cdn-go/app/admin/service/internal/data/ent/packagegroup"
 	"cdn-go/app/admin/service/internal/data/ent/packageplan"
 	"cdn-go/app/admin/service/internal/data/ent/packageplanassignment"
@@ -3485,6 +3486,107 @@ func init() {
 	outboxDescID := outboxMixinFields0[0].Descriptor()
 	// outbox.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	outbox.IDValidator = outboxDescID.Validators[0].(func(uint64) error)
+	packagechangeMixin := schema.PackageChange{}.Mixin()
+	packagechangeMixinFields0 := packagechangeMixin[0].Fields()
+	_ = packagechangeMixinFields0
+	packagechangeMixinFields1 := packagechangeMixin[1].Fields()
+	_ = packagechangeMixinFields1
+	packagechangeFields := schema.PackageChange{}.Fields()
+	_ = packagechangeFields
+	// packagechangeDescCreatedAt is the schema descriptor for created_at field.
+	packagechangeDescCreatedAt := packagechangeMixinFields1[0].Descriptor()
+	// packagechange.DefaultCreatedAt holds the default value on creation for the created_at field.
+	packagechange.DefaultCreatedAt = packagechangeDescCreatedAt.Default.(func() time.Time)
+	// packagechangeDescUpdatedAt is the schema descriptor for updated_at field.
+	packagechangeDescUpdatedAt := packagechangeMixinFields1[1].Descriptor()
+	// packagechange.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	packagechange.DefaultUpdatedAt = packagechangeDescUpdatedAt.Default.(func() time.Time)
+	// packagechange.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	packagechange.UpdateDefaultUpdatedAt = packagechangeDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// packagechangeDescUserPackageID is the schema descriptor for user_package_id field.
+	packagechangeDescUserPackageID := packagechangeFields[0].Descriptor()
+	// packagechange.UserPackageIDValidator is a validator for the "user_package_id" field. It is called by the builders before save.
+	packagechange.UserPackageIDValidator = packagechangeDescUserPackageID.Validators[0].(func(uint64) error)
+	// packagechangeDescUserID is the schema descriptor for user_id field.
+	packagechangeDescUserID := packagechangeFields[1].Descriptor()
+	// packagechange.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	packagechange.UserIDValidator = packagechangeDescUserID.Validators[0].(func(uint64) error)
+	// packagechangeDescOperatorID is the schema descriptor for operator_id field.
+	packagechangeDescOperatorID := packagechangeFields[2].Descriptor()
+	// packagechange.OperatorIDValidator is a validator for the "operator_id" field. It is called by the builders before save.
+	packagechange.OperatorIDValidator = packagechangeDescOperatorID.Validators[0].(func(uint32) error)
+	// packagechangeDescOrderID is the schema descriptor for order_id field.
+	packagechangeDescOrderID := packagechangeFields[3].Descriptor()
+	// packagechange.OrderIDValidator is a validator for the "order_id" field. It is called by the builders before save.
+	packagechange.OrderIDValidator = packagechangeDescOrderID.Validators[0].(func(uint64) error)
+	// packagechangeDescFromPlanID is the schema descriptor for from_plan_id field.
+	packagechangeDescFromPlanID := packagechangeFields[4].Descriptor()
+	// packagechange.FromPlanIDValidator is a validator for the "from_plan_id" field. It is called by the builders before save.
+	packagechange.FromPlanIDValidator = packagechangeDescFromPlanID.Validators[0].(func(uint64) error)
+	// packagechangeDescToPlanID is the schema descriptor for to_plan_id field.
+	packagechangeDescToPlanID := packagechangeFields[5].Descriptor()
+	// packagechange.ToPlanIDValidator is a validator for the "to_plan_id" field. It is called by the builders before save.
+	packagechange.ToPlanIDValidator = packagechangeDescToPlanID.Validators[0].(func(uint64) error)
+	// packagechangeDescOldLineGroupID is the schema descriptor for old_line_group_id field.
+	packagechangeDescOldLineGroupID := packagechangeFields[6].Descriptor()
+	// packagechange.OldLineGroupIDValidator is a validator for the "old_line_group_id" field. It is called by the builders before save.
+	packagechange.OldLineGroupIDValidator = packagechangeDescOldLineGroupID.Validators[0].(func(uint64) error)
+	// packagechangeDescNewLineGroupID is the schema descriptor for new_line_group_id field.
+	packagechangeDescNewLineGroupID := packagechangeFields[7].Descriptor()
+	// packagechange.NewLineGroupIDValidator is a validator for the "new_line_group_id" field. It is called by the builders before save.
+	packagechange.NewLineGroupIDValidator = packagechangeDescNewLineGroupID.Validators[0].(func(uint64) error)
+	// packagechangeDescOldBackupLineGroupID is the schema descriptor for old_backup_line_group_id field.
+	packagechangeDescOldBackupLineGroupID := packagechangeFields[8].Descriptor()
+	// packagechange.OldBackupLineGroupIDValidator is a validator for the "old_backup_line_group_id" field. It is called by the builders before save.
+	packagechange.OldBackupLineGroupIDValidator = packagechangeDescOldBackupLineGroupID.Validators[0].(func(uint64) error)
+	// packagechangeDescNewBackupLineGroupID is the schema descriptor for new_backup_line_group_id field.
+	packagechangeDescNewBackupLineGroupID := packagechangeFields[9].Descriptor()
+	// packagechange.NewBackupLineGroupIDValidator is a validator for the "new_backup_line_group_id" field. It is called by the builders before save.
+	packagechange.NewBackupLineGroupIDValidator = packagechangeDescNewBackupLineGroupID.Validators[0].(func(uint64) error)
+	// packagechangeDescOldLineFqdn is the schema descriptor for old_line_fqdn field.
+	packagechangeDescOldLineFqdn := packagechangeFields[10].Descriptor()
+	// packagechange.OldLineFqdnValidator is a validator for the "old_line_fqdn" field. It is called by the builders before save.
+	packagechange.OldLineFqdnValidator = func() func(string) error {
+		validators := packagechangeDescOldLineFqdn.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(old_line_fqdn string) error {
+			for _, fn := range fns {
+				if err := fn(old_line_fqdn); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// packagechangeDescNewLineFqdn is the schema descriptor for new_line_fqdn field.
+	packagechangeDescNewLineFqdn := packagechangeFields[11].Descriptor()
+	// packagechange.NewLineFqdnValidator is a validator for the "new_line_fqdn" field. It is called by the builders before save.
+	packagechange.NewLineFqdnValidator = func() func(string) error {
+		validators := packagechangeDescNewLineFqdn.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(new_line_fqdn string) error {
+			for _, fn := range fns {
+				if err := fn(new_line_fqdn); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// packagechangeDescLastError is the schema descriptor for last_error field.
+	packagechangeDescLastError := packagechangeFields[21].Descriptor()
+	// packagechange.DefaultLastError holds the default value on creation for the last_error field.
+	packagechange.DefaultLastError = packagechangeDescLastError.Default.(string)
+	// packagechangeDescID is the schema descriptor for id field.
+	packagechangeDescID := packagechangeMixinFields0[0].Descriptor()
+	// packagechange.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	packagechange.IDValidator = packagechangeDescID.Validators[0].(func(uint64) error)
 	packagegroupMixin := schema.PackageGroup{}.Mixin()
 	packagegroupMixinFields0 := packagegroupMixin[0].Fields()
 	_ = packagegroupMixinFields0
@@ -3623,44 +3725,48 @@ func init() {
 	packageplanDescDomainLimit := packageplanFields[13].Descriptor()
 	// packageplan.DefaultDomainLimit holds the default value on creation for the domain_limit field.
 	packageplan.DefaultDomainLimit = packageplanDescDomainLimit.Default.(uint32)
+	// packageplanDescWebsiteLimit is the schema descriptor for website_limit field.
+	packageplanDescWebsiteLimit := packageplanFields[14].Descriptor()
+	// packageplan.DefaultWebsiteLimit holds the default value on creation for the website_limit field.
+	packageplan.DefaultWebsiteLimit = packageplanDescWebsiteLimit.Default.(uint32)
 	// packageplanDescRootDomainLimit is the schema descriptor for root_domain_limit field.
-	packageplanDescRootDomainLimit := packageplanFields[14].Descriptor()
+	packageplanDescRootDomainLimit := packageplanFields[15].Descriptor()
 	// packageplan.DefaultRootDomainLimit holds the default value on creation for the root_domain_limit field.
 	packageplan.DefaultRootDomainLimit = packageplanDescRootDomainLimit.Default.(uint32)
 	// packageplanDescNonstdPortLimit is the schema descriptor for nonstd_port_limit field.
-	packageplanDescNonstdPortLimit := packageplanFields[15].Descriptor()
+	packageplanDescNonstdPortLimit := packageplanFields[16].Descriptor()
 	// packageplan.DefaultNonstdPortLimit holds the default value on creation for the nonstd_port_limit field.
 	packageplan.DefaultNonstdPortLimit = packageplanDescNonstdPortLimit.Default.(uint32)
 	// packageplanDescStreamPortLimit is the schema descriptor for stream_port_limit field.
-	packageplanDescStreamPortLimit := packageplanFields[16].Descriptor()
+	packageplanDescStreamPortLimit := packageplanFields[17].Descriptor()
 	// packageplan.DefaultStreamPortLimit holds the default value on creation for the stream_port_limit field.
 	packageplan.DefaultStreamPortLimit = packageplanDescStreamPortLimit.Default.(uint32)
 	// packageplanDescCertLimit is the schema descriptor for cert_limit field.
-	packageplanDescCertLimit := packageplanFields[17].Descriptor()
+	packageplanDescCertLimit := packageplanFields[18].Descriptor()
 	// packageplan.DefaultCertLimit holds the default value on creation for the cert_limit field.
 	packageplan.DefaultCertLimit = packageplanDescCertLimit.Default.(uint32)
 	// packageplanDescCustomCcAllowed is the schema descriptor for custom_cc_allowed field.
-	packageplanDescCustomCcAllowed := packageplanFields[18].Descriptor()
+	packageplanDescCustomCcAllowed := packageplanFields[19].Descriptor()
 	// packageplan.DefaultCustomCcAllowed holds the default value on creation for the custom_cc_allowed field.
 	packageplan.DefaultCustomCcAllowed = packageplanDescCustomCcAllowed.Default.(bool)
 	// packageplanDescWebsocket is the schema descriptor for websocket field.
-	packageplanDescWebsocket := packageplanFields[19].Descriptor()
+	packageplanDescWebsocket := packageplanFields[20].Descriptor()
 	// packageplan.DefaultWebsocket holds the default value on creation for the websocket field.
 	packageplan.DefaultWebsocket = packageplanDescWebsocket.Default.(bool)
 	// packageplanDescHttp3 is the schema descriptor for http3 field.
-	packageplanDescHttp3 := packageplanFields[20].Descriptor()
+	packageplanDescHttp3 := packageplanFields[21].Descriptor()
 	// packageplan.DefaultHttp3 holds the default value on creation for the http3 field.
 	packageplan.DefaultHttp3 = packageplanDescHttp3.Default.(bool)
 	// packageplanDescWaf is the schema descriptor for waf field.
-	packageplanDescWaf := packageplanFields[21].Descriptor()
+	packageplanDescWaf := packageplanFields[22].Descriptor()
 	// packageplan.DefaultWaf holds the default value on creation for the waf field.
 	packageplan.DefaultWaf = packageplanDescWaf.Default.(bool)
 	// packageplanDescL2 is the schema descriptor for l2 field.
-	packageplanDescL2 := packageplanFields[22].Descriptor()
+	packageplanDescL2 := packageplanFields[23].Descriptor()
 	// packageplan.DefaultL2 holds the default value on creation for the l2 field.
 	packageplan.DefaultL2 = packageplanDescL2.Default.(bool)
 	// packageplanDescRevision is the schema descriptor for revision field.
-	packageplanDescRevision := packageplanFields[26].Descriptor()
+	packageplanDescRevision := packageplanFields[27].Descriptor()
 	// packageplan.DefaultRevision holds the default value on creation for the revision field.
 	packageplan.DefaultRevision = packageplanDescRevision.Default.(uint64)
 	// packageplanDescID is the schema descriptor for id field.

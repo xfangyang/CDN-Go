@@ -72,6 +72,7 @@ message UserPackageSnapshot {
   optional string price_month = 14;
   optional string price_quarter = 15;
   optional string price_year = 16;
+  uint32 website_limit = 17;
 }
 
 message UserPackage {

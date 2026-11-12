@@ -78,6 +78,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/order"
 	"cdn-go/app/admin/service/internal/data/ent/orgunit"
 	"cdn-go/app/admin/service/internal/data/ent/outbox"
+	"cdn-go/app/admin/service/internal/data/ent/packagechange"
 	"cdn-go/app/admin/service/internal/data/ent/packagegroup"
 	"cdn-go/app/admin/service/internal/data/ent/packageplan"
 	"cdn-go/app/admin/service/internal/data/ent/packageplanassignment"
@@ -270,6 +271,7 @@ func checkColumn(t, c string) error {
 			order.Table:                    order.ValidColumn,
 			orgunit.Table:                  orgunit.ValidColumn,
 			outbox.Table:                   outbox.ValidColumn,
+			packagechange.Table:            packagechange.ValidColumn,
 			packagegroup.Table:             packagegroup.ValidColumn,
 			packageplan.Table:              packageplan.ValidColumn,
 			packageplanassignment.Table:    packageplanassignment.ValidColumn,

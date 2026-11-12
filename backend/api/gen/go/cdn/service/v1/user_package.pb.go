@@ -260,6 +260,7 @@ type UserPackageSnapshot struct {
 	PriceMonth        *string                `protobuf:"bytes,14,opt,name=price_month,json=priceMonth,proto3,oneof" json:"price_month,omitempty"`
 	PriceQuarter      *string                `protobuf:"bytes,15,opt,name=price_quarter,json=priceQuarter,proto3,oneof" json:"price_quarter,omitempty"`
 	PriceYear         *string                `protobuf:"bytes,16,opt,name=price_year,json=priceYear,proto3,oneof" json:"price_year,omitempty"`
+	WebsiteLimit      uint32                 `protobuf:"varint,17,opt,name=website_limit,json=websiteLimit,proto3" json:"website_limit,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -404,6 +405,13 @@ func (x *UserPackageSnapshot) GetPriceYear() string {
 		return *x.PriceYear
 	}
 	return ""
+}
+
+func (x *UserPackageSnapshot) GetWebsiteLimit() uint32 {
+	if x != nil {
+		return x.WebsiteLimit
+	}
+	return 0
 }
 
 type UserPackage struct {
@@ -2022,7 +2030,7 @@ var File_cdn_service_v1_user_package_proto protoreflect.FileDescriptor
 
 const file_cdn_service_v1_user_package_proto_rawDesc = "" +
 	"\n" +
-	"!cdn/service/v1/user_package.proto\x12\x0ecdn.service.v1\x1a#cdn/service/v1/marketing_rule.proto\x1a!cdn/service/v1/upgrade_pack.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1epagination/v1/pagination.proto\x1a\x16redact/v1/redact.proto\"\x8d\x05\n" +
+	"!cdn/service/v1/user_package.proto\x12\x0ecdn.service.v1\x1a#cdn/service/v1/marketing_rule.proto\x1a!cdn/service/v1/upgrade_pack.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1epagination/v1/pagination.proto\x1a\x16redact/v1/redact.proto\"\xb2\x05\n" +
 	"\x13UserPackageSnapshot\x12.\n" +
 	"\x13traffic_quota_bytes\x18\x01 \x01(\x03R\x11trafficQuotaBytes\x12.\n" +
 	"\x13bandwidth_limit_bps\x18\x02 \x01(\x03R\x11bandwidthLimitBps\x12)\n" +
@@ -2043,7 +2051,8 @@ const file_cdn_service_v1_user_package_proto_rawDesc = "" +
 	"priceMonth\x88\x01\x01\x12(\n" +
 	"\rprice_quarter\x18\x0f \x01(\tH\x01R\fpriceQuarter\x88\x01\x01\x12\"\n" +
 	"\n" +
-	"price_year\x18\x10 \x01(\tH\x02R\tpriceYear\x88\x01\x01B\x0e\n" +
+	"price_year\x18\x10 \x01(\tH\x02R\tpriceYear\x88\x01\x01\x12#\n" +
+	"\rwebsite_limit\x18\x11 \x01(\rR\fwebsiteLimitB\x0e\n" +
 	"\f_price_monthB\x10\n" +
 	"\x0e_price_quarterB\r\n" +
 	"\v_price_year\"\xd4\x05\n" +

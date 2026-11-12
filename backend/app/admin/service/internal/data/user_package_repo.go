@@ -44,7 +44,8 @@ type UserPackageOpening struct {
 func packageSnapshot(p *ent.PackagePlan) *pb.UserPackageSnapshot {
 	return &pb.UserPackageSnapshot{
 		TrafficQuotaBytes: p.TrafficQuotaBytes, BandwidthLimitBps: p.BandwidthLimitBps,
-		ConnectionLimit: p.ConnectionLimit, DomainLimit: p.DomainLimit, RootDomainLimit: p.RootDomainLimit,
+		ConnectionLimit: p.ConnectionLimit, WebsiteLimit: p.WebsiteLimit,
+		DomainLimit: p.DomainLimit, RootDomainLimit: p.RootDomainLimit,
 		NonstdPortLimit: p.NonstdPortLimit, StreamPortLimit: p.StreamPortLimit, CertLimit: p.CertLimit,
 		CustomCcAllowed: p.CustomCcAllowed, Websocket: p.Websocket, Http3: p.Http3, Waf: p.Waf, L2: p.L2,
 		PriceMonth: optionalPackagePrice(p.PriceMonth), PriceQuarter: optionalPackagePrice(p.PriceQuarter),

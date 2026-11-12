@@ -11042,6 +11042,218 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/AdminUserPackage'
+    /api/admin/v1/user-packages/{id}/change:
+        post:
+            tags:
+                - PackageChangeService
+            operationId: PackageChangeService_Apply
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ApplyPackageChangeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PackageChangeResult'
+    /api/admin/v1/user-packages/{id}/change-quote:
+        post:
+            tags:
+                - PackageChangeService
+            operationId: PackageChangeService_Quote
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/QuotePackageChangeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PackageChangeQuote'
+    /api/admin/v1/user-packages/{id}/change-targets:
+        get:
+            tags:
+                - PackageChangeService
+            operationId: PackageChangeService_ListTargets
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: paging.page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: paging.limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: paging.noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: paging.query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: paging.filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: paging.filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: paging.orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: paging.fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListPackageChangeTargetsResponse'
+    /api/admin/v1/user-packages/{id}/changes:
+        get:
+            tags:
+                - PackageChangeService
+            operationId: PackageChangeService_ListChanges
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: paging.page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: paging.limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: paging.noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: paging.query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: paging.filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: paging.filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: paging.orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: paging.fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListPackageChangesResponse'
     /api/admin/v1/user-packages/{id}/delete:
         post:
             tags:
@@ -11204,6 +11416,88 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/AdminUserPackage'
+    /api/admin/v1/user-packages/{id}/terms:
+        get:
+            tags:
+                - PackageChangeService
+            operationId: PackageChangeService_ListTerms
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: paging.page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: paging.limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: paging.noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: paging.query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: paging.filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: paging.filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: paging.orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: paging.fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListUserPackageTermsResponse'
     /api/admin/v1/user-packages/{id}/usage:
         get:
             tags:
@@ -12991,6 +13285,218 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/UserPackage'
+    /api/user/v1/user-packages/{id}/change:
+        post:
+            tags:
+                - MyPackageChangeService
+            operationId: MyPackageChangeService_Apply
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ApplyPackageChangeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PackageChangeResult'
+    /api/user/v1/user-packages/{id}/change-quote:
+        post:
+            tags:
+                - MyPackageChangeService
+            operationId: MyPackageChangeService_Quote
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/QuotePackageChangeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PackageChangeQuote'
+    /api/user/v1/user-packages/{id}/change-targets:
+        get:
+            tags:
+                - MyPackageChangeService
+            operationId: MyPackageChangeService_ListTargets
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: paging.page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: paging.limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: paging.noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: paging.query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: paging.filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: paging.filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: paging.orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: paging.fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListPackageChangeTargetsResponse'
+    /api/user/v1/user-packages/{id}/changes:
+        get:
+            tags:
+                - MyPackageChangeService
+            operationId: MyPackageChangeService_ListChanges
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: paging.page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: paging.limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: paging.noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: paging.query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: paging.filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: paging.filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: paging.orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: paging.fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListPackageChangesResponse'
     /api/user/v1/user-packages/{id}/monitor:
         get:
             tags:
@@ -13215,6 +13721,88 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/UserPackage'
+    /api/user/v1/user-packages/{id}/terms:
+        get:
+            tags:
+                - MyPackageChangeService
+            operationId: MyPackageChangeService_ListTerms
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: paging.page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: paging.limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: paging.token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: paging.noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: paging.query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: paging.filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: paging.filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: paging.orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: paging.fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListUserPackageTermsResponse'
     /api/user/v1/user-packages/{id}/traffic-pack-offers:
         get:
             tags:
@@ -13877,6 +14465,19 @@ components:
                     type: string
                 confirmed:
                     type: boolean
+        ApplyPackageChangeRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                targetPlanId:
+                    type: string
+                revision:
+                    type: string
+                waive:
+                    type: boolean
+                confirmation:
+                    type: string
         ApproveRechargeRequest:
             type: object
             properties:
@@ -16874,6 +17475,24 @@ components:
                         $ref: '#/components/schemas/OwnedUpgradePack'
                 total:
                     type: string
+        ListPackageChangeTargetsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/PackageChangeTarget'
+                total:
+                    type: string
+        ListPackageChangesResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/PackageChange'
+                total:
+                    type: string
         ListPackageGroupsResponse:
             type: object
             properties:
@@ -17109,6 +17728,15 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/InternalMessageRecipient'
+                total:
+                    type: string
+        ListUserPackageTermsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/UserPackageTerm'
                 total:
                     type: string
         ListUserPackageTrafficPackOffersResponse:
@@ -19123,6 +19751,103 @@ components:
                     format: date-time
                 orderId:
                     type: string
+        PackageChange:
+            type: object
+            properties:
+                id:
+                    type: string
+                orderId:
+                    type: string
+                fromPlanId:
+                    type: string
+                toPlanId:
+                    type: string
+                mode:
+                    type: string
+                status:
+                    type: string
+                remainingValue:
+                    type: string
+                newCost:
+                    type: string
+                chargedAmount:
+                    type: string
+                refundedAmount:
+                    type: string
+                waived:
+                    type: boolean
+                createdAt:
+                    type: string
+                    format: date-time
+        PackageChangeQuote:
+            type: object
+            properties:
+                id:
+                    type: string
+                targetPlanId:
+                    type: string
+                revision:
+                    type: string
+                mode:
+                    type: string
+                remainingValue:
+                    type: string
+                newCost:
+                    type: string
+                difference:
+                    type: string
+                chargedAmount:
+                    type: string
+                refundedAmount:
+                    type: string
+                termAmount:
+                    type: string
+                cycle:
+                    enum:
+                        - PACKAGE_BILLING_PERIOD_UNSPECIFIED
+                        - PACKAGE_BILLING_PERIOD_MONTH
+                        - PACKAGE_BILLING_PERIOD_QUARTER
+                        - PACKAGE_BILLING_PERIOD_YEAR
+                    type: string
+                    format: enum
+                waive:
+                    type: boolean
+                violations:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/PackageChangeViolation'
+                confirmation:
+                    type: string
+        PackageChangeResult:
+            type: object
+            properties:
+                orderId:
+                    type: string
+                term:
+                    $ref: '#/components/schemas/UserPackageTerm'
+                change:
+                    $ref: '#/components/schemas/PackageChange'
+        PackageChangeTarget:
+            type: object
+            properties:
+                planId:
+                    type: string
+                name:
+                    type: string
+                mode:
+                    type: string
+                available:
+                    type: boolean
+        PackageChangeViolation:
+            type: object
+            properties:
+                code:
+                    type: string
+                used:
+                    type: string
+                limit:
+                    type: integer
+                    format: uint32
         PackageGroup:
             type: object
             properties:
@@ -19306,6 +20031,9 @@ components:
                     type: string
                 revision:
                     type: string
+                websiteLimit:
+                    type: integer
+                    format: uint32
                 createdAt:
                     type: string
                     format: date-time
@@ -20097,6 +20825,17 @@ components:
                     type: string
                     description: 配额上限值
             description: 配额用量项
+        QuotePackageChangeRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                targetPlanId:
+                    type: string
+                revision:
+                    type: string
+                waive:
+                    type: boolean
         Receivable:
             type: object
             properties:
@@ -22098,6 +22837,9 @@ components:
                     type: string
                 priceYear:
                     type: string
+                websiteLimit:
+                    type: integer
+                    format: uint32
         UserPackageTerm:
             type: object
             properties:
@@ -22408,6 +23150,7 @@ tags:
     - name: MonitorSwitchLogService
     - name: MonitorTargetService
     - name: MyFinanceService
+    - name: MyPackageChangeService
     - name: MyPackagePurchaseService
     - name: MyPackageUsageService
     - name: MyUserPackageService
@@ -22435,6 +23178,7 @@ tags:
     - name: OrgUnitService
       description: 组织单元服务
     - name: PackageCatalogService
+    - name: PackageChangeService
     - name: PackageGroupService
     - name: PackagePlanService
     - name: PackagePurchaseService

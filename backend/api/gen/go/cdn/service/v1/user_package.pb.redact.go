@@ -268,6 +268,8 @@ func (x *UserPackageSnapshot) Redact() {
 	// Safe field: PriceQuarter
 
 	// Safe field: PriceYear
+
+	// Safe field: WebsiteLimit
 }
 
 // Ensure UserPackage implements the Redactor interface at compile time.

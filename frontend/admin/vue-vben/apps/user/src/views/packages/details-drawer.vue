@@ -7,6 +7,7 @@ import { computed, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
 
+import { packageCanChange } from '@cdn/api';
 import { notification } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
@@ -30,6 +31,8 @@ import {
   reportPackageError,
   upgradePackType,
 } from './display';
+import PackageChangeAction from './package-change-action.vue';
+import PackageChangeHistory from './package-change-history.vue';
 import PackageListState from './package-list-state.vue';
 import PackagePages from './package-pages.vue';
 
@@ -80,6 +83,7 @@ const limitFields = [
   'trafficQuotaBytes',
   'bandwidthLimitBps',
   'connectionLimit',
+  'websiteLimit',
   'domainLimit',
   'rootDomainLimit',
   'nonstdPortLimit',
@@ -113,7 +117,8 @@ function openCheckout(
   choices: CheckoutChoice[],
 ) {
   const record = item.value;
-  if (!record?.id || choices.length === 0 || renaming.value) return;
+  if (!record?.id || choices.length === 0 || renaming.value || saving.value)
+    return;
   drawer.close();
   emit('purchase', {
     category,
@@ -140,7 +145,7 @@ function buyUpgrade(pack: UpgradePackOffer) {
 
 async function openRename() {
   const record = item.value;
-  if (!record?.id) return;
+  if (!record?.id || saving.value) return;
   renameError.value = '';
   try {
     await form.resetForm();
@@ -257,6 +262,7 @@ async function saveName() {
           </a-space>
           <a-button
             v-else
+            :disabled="saving"
             class="mb-3"
             data-testid="user-package-rename"
             @click="openRename"
@@ -274,7 +280,7 @@ async function saveName() {
           >
             <a-space wrap>
               <a-button
-                :disabled="renewal.length === 0"
+                :disabled="renewal.length === 0 || saving"
                 data-testid="user-package-renew"
                 @click="openCheckout('MARKETING_CATEGORY_RENEW', renewal)"
               >
@@ -283,6 +289,13 @@ async function saveName() {
             </a-space>
           </PackageListState>
         </div>
+        <PackageChangeAction
+          v-if="item.id && !renaming"
+          :key="item.id"
+          :id="item.id"
+          :eligible="packageCanChange(item.status, item.disableReasons)"
+          @saving="saving = $event"
+        />
         <a-descriptions
           v-if="effective"
           bordered
@@ -305,6 +318,7 @@ async function saveName() {
             {{ $t(effective[key] ? 'packages.enabled' : 'packages.disabled') }}
           </a-descriptions-item>
         </a-descriptions>
+        <PackageChangeHistory v-if="item.id" :key="item.id" :id="item.id" />
         <a-card class="mt-4" size="small" :title="$t('packages.upgradeOffers')">
           <template #extra>
             <a-button
@@ -339,7 +353,7 @@ async function saveName() {
                 </template>
                 <a-button
                   v-else-if="column.dataIndex === 'action'"
-                  :disabled="renaming"
+                  :disabled="renaming || saving"
                   data-testid="user-package-upgrade"
                   type="link"
                   @click="buyUpgrade(record)"

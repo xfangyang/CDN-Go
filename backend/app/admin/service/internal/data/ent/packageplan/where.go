@@ -131,6 +131,11 @@ func DomainLimit(v uint32) predicate.PackagePlan {
 	return predicate.PackagePlan(sql.FieldEQ(FieldDomainLimit, v))
 }
 
+// WebsiteLimit applies equality check predicate on the "website_limit" field. It's identical to WebsiteLimitEQ.
+func WebsiteLimit(v uint32) predicate.PackagePlan {
+	return predicate.PackagePlan(sql.FieldEQ(FieldWebsiteLimit, v))
+}
+
 // RootDomainLimit applies equality check predicate on the "root_domain_limit" field. It's identical to RootDomainLimitEQ.
 func RootDomainLimit(v uint32) predicate.PackagePlan {
 	return predicate.PackagePlan(sql.FieldEQ(FieldRootDomainLimit, v))
@@ -744,6 +749,46 @@ func DomainLimitLT(v uint32) predicate.PackagePlan {
 // DomainLimitLTE applies the LTE predicate on the "domain_limit" field.
 func DomainLimitLTE(v uint32) predicate.PackagePlan {
 	return predicate.PackagePlan(sql.FieldLTE(FieldDomainLimit, v))
+}
+
+// WebsiteLimitEQ applies the EQ predicate on the "website_limit" field.
+func WebsiteLimitEQ(v uint32) predicate.PackagePlan {
+	return predicate.PackagePlan(sql.FieldEQ(FieldWebsiteLimit, v))
+}
+
+// WebsiteLimitNEQ applies the NEQ predicate on the "website_limit" field.
+func WebsiteLimitNEQ(v uint32) predicate.PackagePlan {
+	return predicate.PackagePlan(sql.FieldNEQ(FieldWebsiteLimit, v))
+}
+
+// WebsiteLimitIn applies the In predicate on the "website_limit" field.
+func WebsiteLimitIn(vs ...uint32) predicate.PackagePlan {
+	return predicate.PackagePlan(sql.FieldIn(FieldWebsiteLimit, vs...))
+}
+
+// WebsiteLimitNotIn applies the NotIn predicate on the "website_limit" field.
+func WebsiteLimitNotIn(vs ...uint32) predicate.PackagePlan {
+	return predicate.PackagePlan(sql.FieldNotIn(FieldWebsiteLimit, vs...))
+}
+
+// WebsiteLimitGT applies the GT predicate on the "website_limit" field.
+func WebsiteLimitGT(v uint32) predicate.PackagePlan {
+	return predicate.PackagePlan(sql.FieldGT(FieldWebsiteLimit, v))
+}
+
+// WebsiteLimitGTE applies the GTE predicate on the "website_limit" field.
+func WebsiteLimitGTE(v uint32) predicate.PackagePlan {
+	return predicate.PackagePlan(sql.FieldGTE(FieldWebsiteLimit, v))
+}
+
+// WebsiteLimitLT applies the LT predicate on the "website_limit" field.
+func WebsiteLimitLT(v uint32) predicate.PackagePlan {
+	return predicate.PackagePlan(sql.FieldLT(FieldWebsiteLimit, v))
+}
+
+// WebsiteLimitLTE applies the LTE predicate on the "website_limit" field.
+func WebsiteLimitLTE(v uint32) predicate.PackagePlan {
+	return predicate.PackagePlan(sql.FieldLTE(FieldWebsiteLimit, v))
 }
 
 // RootDomainLimitEQ applies the EQ predicate on the "root_domain_limit" field.

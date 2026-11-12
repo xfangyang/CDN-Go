@@ -58,6 +58,7 @@ message PackagePlan {
   optional string price_quarter = 26;
   optional string price_year = 27;
   uint64 revision = 28;
+  optional uint32 website_limit = 29;
   google.protobuf.Timestamp created_at = 200;
   google.protobuf.Timestamp updated_at = 201;
 }

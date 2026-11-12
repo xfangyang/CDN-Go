@@ -47,6 +47,8 @@ const (
 	FieldConnectionLimit = "connection_limit"
 	// FieldDomainLimit holds the string denoting the domain_limit field in the database.
 	FieldDomainLimit = "domain_limit"
+	// FieldWebsiteLimit holds the string denoting the website_limit field in the database.
+	FieldWebsiteLimit = "website_limit"
 	// FieldRootDomainLimit holds the string denoting the root_domain_limit field in the database.
 	FieldRootDomainLimit = "root_domain_limit"
 	// FieldNonstdPortLimit holds the string denoting the nonstd_port_limit field in the database.
@@ -150,6 +152,7 @@ var Columns = []string{
 	FieldBandwidthLimitBps,
 	FieldConnectionLimit,
 	FieldDomainLimit,
+	FieldWebsiteLimit,
 	FieldRootDomainLimit,
 	FieldNonstdPortLimit,
 	FieldStreamPortLimit,
@@ -212,6 +215,8 @@ var (
 	DefaultConnectionLimit uint32
 	// DefaultDomainLimit holds the default value on creation for the "domain_limit" field.
 	DefaultDomainLimit uint32
+	// DefaultWebsiteLimit holds the default value on creation for the "website_limit" field.
+	DefaultWebsiteLimit uint32
 	// DefaultRootDomainLimit holds the default value on creation for the "root_domain_limit" field.
 	DefaultRootDomainLimit uint32
 	// DefaultNonstdPortLimit holds the default value on creation for the "nonstd_port_limit" field.
@@ -345,6 +350,11 @@ func ByConnectionLimit(opts ...sql.OrderTermOption) OrderOption {
 // ByDomainLimit orders the results by the domain_limit field.
 func ByDomainLimit(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDomainLimit, opts...).ToFunc()
+}
+
+// ByWebsiteLimit orders the results by the website_limit field.
+func ByWebsiteLimit(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldWebsiteLimit, opts...).ToFunc()
 }
 
 // ByRootDomainLimit orders the results by the root_domain_limit field.

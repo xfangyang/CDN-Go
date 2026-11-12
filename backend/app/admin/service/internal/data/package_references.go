@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/packagechange"
 	"cdn-go/app/admin/service/internal/data/ent/packageplan"
 	"cdn-go/app/admin/service/internal/data/ent/userpackage"
 )
@@ -29,7 +30,16 @@ func (r *PackageLineReferences) Roots(ctx context.Context, c *ent.Client, lineID
 	var sold []uint64
 	err = c.UserPackage.Query().Where(userpackage.Or(userpackage.LineGroupIDEQ(lineID), userpackage.BackupLineGroupIDEQ(lineID))).
 		Select(userpackage.FieldRootDomainID).Scan(ctx, &sold)
-	return unionDNSIDs(roots, sold), err
+	if err != nil {
+		return nil, err
+	}
+	// R-PKG-20: the sold snapshot protects new bindings. A live change also
+	// protects previous bindings until the old configuration can be retired.
+	var previous []uint64
+	err = c.PackageChange.Query().Where(packagechange.StatusNEQ(packagechange.StatusCOMPLETED),
+		packagechange.Or(packagechange.OldLineGroupIDEQ(lineID), packagechange.OldBackupLineGroupIDEQ(lineID))).
+		QueryUserPackage().Select(userpackage.FieldRootDomainID).Scan(ctx, &previous)
+	return unionDNSIDs(unionDNSIDs(roots, sold), previous), err
 }
 
 func (r *PackageLineReferences) PublishingRoots(ctx context.Context, c *ent.Client, lineID uint64) ([]uint64, error) {
@@ -54,6 +64,7 @@ func (*PackageLineReferences) KnownTables() []string {
 		"cdn_package_group", "cdn_package_plan", "cdn_package_plan_assignment", "cdn_user_package",
 		// Billing records refer to the sold package, which owns its line and root references.
 		"cdn_user_package_term", "cdn_package_usage_quota", "cdn_package_usage_adjustment", "cdn_package_usage_dirty",
+		"cdn_package_change",
 	}
 }
 

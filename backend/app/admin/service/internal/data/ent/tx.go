@@ -164,6 +164,8 @@ type Tx struct {
 	OrgUnit *OrgUnitClient
 	// Outbox is the client for interacting with the Outbox builders.
 	Outbox *OutboxClient
+	// PackageChange is the client for interacting with the PackageChange builders.
+	PackageChange *PackageChangeClient
 	// PackageGroup is the client for interacting with the PackageGroup builders.
 	PackageGroup *PackageGroupClient
 	// PackagePlan is the client for interacting with the PackagePlan builders.
@@ -466,6 +468,7 @@ func (tx *Tx) init() {
 	tx.Order = NewOrderClient(tx.config)
 	tx.OrgUnit = NewOrgUnitClient(tx.config)
 	tx.Outbox = NewOutboxClient(tx.config)
+	tx.PackageChange = NewPackageChangeClient(tx.config)
 	tx.PackageGroup = NewPackageGroupClient(tx.config)
 	tx.PackagePlan = NewPackagePlanClient(tx.config)
 	tx.PackagePlanAssignment = NewPackagePlanAssignmentClient(tx.config)

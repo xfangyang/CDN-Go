@@ -1,0 +1,90 @@
+syntax = "proto3";
+
+package cdn.service.v1;
+
+import "cdn/service/v1/marketing_rule.proto";
+import "cdn/service/v1/package_purchase.proto";
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+import "redact/v1/redact.proto";
+
+message PackageChange {
+  uint64 id = 1;
+  uint64 order_id = 2;
+  uint64 from_plan_id = 3;
+  uint64 to_plan_id = 4;
+  string mode = 5;
+  string status = 6;
+  string remaining_value = 7;
+  string new_cost = 8;
+  string charged_amount = 9;
+  string refunded_amount = 10;
+  bool waived = 11;
+  google.protobuf.Timestamp created_at = 12;
+}
+
+message ListPackageChangesResponse {
+  repeated PackageChange items = 1;
+  uint64 total = 2;
+}
+
+message PackageChangeTarget {
+  uint64 plan_id = 1;
+  string name = 2;
+  string mode = 3;
+  bool available = 4;
+}
+
+message ListPackageChangeTargetsResponse {
+  repeated PackageChangeTarget items = 1;
+  uint64 total = 2;
+}
+
+message ListPackageChangeRequest {
+  uint64 id = 1;
+  pagination.PagingRequest paging = 2;
+}
+
+message QuotePackageChangeRequest {
+  uint64 id = 1;
+  uint64 target_plan_id = 2;
+  uint64 revision = 3;
+  bool waive = 4;
+}
+
+message ApplyPackageChangeRequest {
+  uint64 id = 1;
+  uint64 target_plan_id = 2;
+  uint64 revision = 3;
+  bool waive = 4;
+  string confirmation = 5 [(redact.value).string = ""];
+}
+
+message PackageChangeViolation {
+  string code = 1;
+  uint64 used = 2;
+  uint32 limit = 3;
+}
+
+message PackageChangeQuote {
+  uint64 id = 1;
+  uint64 target_plan_id = 2;
+  uint64 revision = 3;
+  string mode = 4;
+  string remaining_value = 5;
+  string new_cost = 6;
+  string difference = 7;
+  string charged_amount = 8;
+  string refunded_amount = 9;
+  string term_amount = 10;
+  PackageBillingPeriod cycle = 11;
+  bool waive = 12;
+  repeated PackageChangeViolation violations = 13;
+  string confirmation = 14 [(redact.value).string = ""];
+}
+
+message PackageChangeResult {
+  uint64 order_id = 1;
+  UserPackageTerm term = 2;
+  PackageChange change = 3;
+}

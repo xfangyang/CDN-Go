@@ -61,7 +61,15 @@ func (r *UserPackageRepo) packageUsageTotalsTx(ctx context.Context, tx *ent.Tx, 
 	return replay.totals, nil
 }
 
-func (r *UserPackageRepo) updatePackageUsageState(ctx context.Context, tx *ent.Tx, p *ent.UserPackage, totals biz.PackageUsageTotals, now time.Time, adjusted bool) (*ent.UserPackage, error) {
+type packageUsageUpdate uint8
+
+const (
+	packageUsageRefresh packageUsageUpdate = iota
+	packageUsageAdjustment
+	packageUsageChange
+)
+
+func (r *UserPackageRepo) updatePackageUsageState(ctx context.Context, tx *ent.Tx, p *ent.UserPackage, totals biz.PackageUsageTotals, now time.Time, mode packageUsageUpdate) (*ent.UserPackage, error) {
 	base, err := soldPackageBaseSnapshot(p)
 	if err != nil {
 		return nil, err
@@ -95,12 +103,12 @@ func (r *UserPackageRepo) updatePackageUsageState(ctx context.Context, tx *ent.T
 	month := biz.PackageMonthStart(now, r.zone)
 	reasons := biz.PackageReasons(p.DisableReasons, "TRAFFIC_EXHAUSTED", exhausted)
 	changed := !slices.Equal(reasons, p.DisableReasons)
-	if !adjusted && !changed && p.UsedBytes == totals.UsedBytes && p.CurrentMonthStart.Equal(month) &&
+	if mode != packageUsageAdjustment && !changed && p.UsedBytes == totals.UsedBytes && p.CurrentMonthStart.Equal(month) &&
 		p.UsageReviewAt != nil && p.UsageReviewAt.Equal(reviewAt) {
 		return p, nil
 	}
 	update := tx.UserPackage.UpdateOne(p).SetUsedBytes(totals.UsedBytes).SetCurrentMonthStart(month).SetUsageReviewAt(reviewAt)
-	if adjusted || changed {
+	if mode != packageUsageChange && (mode == packageUsageAdjustment || changed) {
 		if err = nextUserPackageRevision(p); err != nil {
 			return nil, err
 		}
@@ -110,18 +118,27 @@ func (r *UserPackageRepo) updatePackageUsageState(ctx context.Context, tx *ent.T
 		update.SetDisableReasons(reasons).SetStatus(packageStatus(reasons))
 	}
 	p, err = update.Save(ctx)
-	if err == nil && changed {
+	if err == nil && changed && mode != packageUsageChange {
 		err = r.recordConfig(ctx, tx, p, "PACKAGE_TRAFFIC")
 	}
 	return p, err
 }
 
 func (r *UserPackageRepo) refreshPackageUsageTx(ctx context.Context, tx *ent.Tx, p *ent.UserPackage, now time.Time) (*ent.UserPackage, error) {
+	return r.refreshPackageUsage(ctx, tx, p, now, packageUsageRefresh)
+}
+
+// The change transaction owns the revision and config intent. R-PKG-19/20.
+func (r *UserPackageRepo) refreshPackageUsageForChangeTx(ctx context.Context, tx *ent.Tx, p *ent.UserPackage, now time.Time) (*ent.UserPackage, error) {
+	return r.refreshPackageUsage(ctx, tx, p, now, packageUsageChange)
+}
+
+func (r *UserPackageRepo) refreshPackageUsage(ctx context.Context, tx *ent.Tx, p *ent.UserPackage, now time.Time, mode packageUsageUpdate) (*ent.UserPackage, error) {
 	totals, err := r.packageUsageTotalsTx(ctx, tx, p, now)
 	if err != nil {
 		return nil, err
 	}
-	return r.updatePackageUsageState(ctx, tx, p, totals, now, false)
+	return r.updatePackageUsageState(ctx, tx, p, totals, now, mode)
 }
 
 // U-086: replay through deletion without applying any current service state.
@@ -174,7 +191,7 @@ func (r *UserPackageRepo) AdjustUsage(ctx context.Context, req *pb.AdjustUserPac
 		if err != nil {
 			return err
 		}
-		p, err = r.updatePackageUsageState(ctx, tx, p, totals.Adjust(delta), now, true)
+		p, err = r.updatePackageUsageState(ctx, tx, p, totals.Adjust(delta), now, packageUsageAdjustment)
 		if err != nil {
 			return err
 		}

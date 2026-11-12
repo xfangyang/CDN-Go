@@ -84,6 +84,7 @@ function lookup(
 }
 const counters = [
   'connectionLimit',
+  'websiteLimit',
   'domainLimit',
   'rootDomainLimit',
   'nonstdPortLimit',
@@ -137,7 +138,12 @@ function planSchema() {
       fieldName: field,
       label: $t(`packages.${field}`),
       component: 'InputNumber' as const,
-      componentProps: { min: 0, max: 4_294_967_295, precision: 0 },
+      componentProps: {
+        min: 0,
+        max: 4_294_967_295,
+        precision: 0,
+        'data-testid': `package-${field}`,
+      },
     })),
     ...decimals.map((field) => ({
       fieldName: field,
@@ -176,6 +182,7 @@ function planValues(row?: Partial<CdnPackagePlan>) {
     trafficQuotaBytes: row?.trafficQuotaBytes?.trim() || '0',
     bandwidthLimitBps: row?.bandwidthLimitBps?.trim() || '0',
     connectionLimit: row?.connectionLimit ?? 0,
+    websiteLimit: row?.websiteLimit ?? 0,
     domainLimit: row?.domainLimit ?? 0,
     rootDomainLimit: row?.rootDomainLimit ?? 0,
     nonstdPortLimit: row?.nonstdPortLimit ?? 0,

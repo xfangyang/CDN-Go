@@ -1911,6 +1911,30 @@ func (f OutboxMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.OutboxMutation", m)
 }
 
+// The PackageChangeQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type PackageChangeQueryRuleFunc func(context.Context, *ent.PackageChangeQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f PackageChangeQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PackageChangeQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.PackageChangeQuery", q)
+}
+
+// The PackageChangeMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type PackageChangeMutationRuleFunc func(context.Context, *ent.PackageChangeMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f PackageChangeMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.PackageChangeMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.PackageChangeMutation", m)
+}
+
 // The PackageGroupQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type PackageGroupQueryRuleFunc func(context.Context, *ent.PackageGroupQuery) error
@@ -3248,6 +3272,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.OutboxQuery:
 		return q.Filter(), nil
+	case *ent.PackageChangeQuery:
+		return q.Filter(), nil
 	case *ent.PackageGroupQuery:
 		return q.Filter(), nil
 	case *ent.PackagePlanQuery:
@@ -3500,6 +3526,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.OrgUnitMutation:
 		return m.Filter(), nil
 	case *ent.OutboxMutation:
+		return m.Filter(), nil
+	case *ent.PackageChangeMutation:
 		return m.Filter(), nil
 	case *ent.PackageGroupMutation:
 		return m.Filter(), nil

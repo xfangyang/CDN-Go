@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package cdn.user.service.v1;
+
+import "cdn/service/v1/package_change.proto";
+import "cdn/service/v1/user_package_term.proto";
+import "google/api/annotations.proto";
+
+service MyPackageChangeService {
+  rpc ListTerms(cdn.service.v1.ListPackageChangeRequest) returns (cdn.service.v1.ListUserPackageTermsResponse) {
+    option (google.api.http) = { get: "/api/user/v1/user-packages/{id}/terms" };
+  }
+  rpc ListChanges(cdn.service.v1.ListPackageChangeRequest) returns (cdn.service.v1.ListPackageChangesResponse) {
+    option (google.api.http) = { get: "/api/user/v1/user-packages/{id}/changes" };
+  }
+  rpc ListTargets(cdn.service.v1.ListPackageChangeRequest) returns (cdn.service.v1.ListPackageChangeTargetsResponse) {
+    option (google.api.http) = { get: "/api/user/v1/user-packages/{id}/change-targets" };
+  }
+  rpc Quote(cdn.service.v1.QuotePackageChangeRequest) returns (cdn.service.v1.PackageChangeQuote) {
+    option (google.api.http) = {
+      post: "/api/user/v1/user-packages/{id}/change-quote"
+      body: "*"
+    };
+  }
+  rpc Apply(cdn.service.v1.ApplyPackageChangeRequest) returns (cdn.service.v1.PackageChangeResult) {
+    option (google.api.http) = {
+      post: "/api/user/v1/user-packages/{id}/change"
+      body: "*"
+    };
+  }
+}

@@ -1647,6 +1647,377 @@ export type cdnservicev1_GetPackagePlanRequest = {
   id: string | undefined;
 };
 
+export interface MyPackageChangeService {
+  ListTerms(
+    request: cdnservicev1_ListPackageChangeRequest,
+  ): Promise<cdnservicev1_ListUserPackageTermsResponse>;
+  ListChanges(
+    request: cdnservicev1_ListPackageChangeRequest,
+  ): Promise<cdnservicev1_ListPackageChangesResponse>;
+  ListTargets(
+    request: cdnservicev1_ListPackageChangeRequest,
+  ): Promise<cdnservicev1_ListPackageChangeTargetsResponse>;
+  Quote(
+    request: cdnservicev1_QuotePackageChangeRequest,
+  ): Promise<cdnservicev1_PackageChangeQuote>;
+  Apply(
+    request: cdnservicev1_ApplyPackageChangeRequest,
+  ): Promise<cdnservicev1_PackageChangeResult>;
+}
+
+export function createMyPackageChangeServiceClient(
+  transport: ClientTransport,
+): MyPackageChangeService {
+  return {
+    ListTerms(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/user-packages/${request.id}/terms`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.paging?.page) {
+        queryParams.push(
+          `paging.page=${encodeURIComponent(request.paging.page.toString())}`,
+        );
+      }
+      if (request.paging?.pageSize) {
+        queryParams.push(
+          `paging.pageSize=${encodeURIComponent(request.paging.pageSize.toString())}`,
+        );
+      }
+      if (request.paging?.offset) {
+        queryParams.push(
+          `paging.offset=${encodeURIComponent(request.paging.offset.toString())}`,
+        );
+      }
+      if (request.paging?.limit) {
+        queryParams.push(
+          `paging.limit=${encodeURIComponent(request.paging.limit.toString())}`,
+        );
+      }
+      if (request.paging?.token) {
+        queryParams.push(
+          `paging.token=${encodeURIComponent(request.paging.token.toString())}`,
+        );
+      }
+      if (request.paging?.noPaging) {
+        queryParams.push(
+          `paging.noPaging=${encodeURIComponent(request.paging.noPaging.toString())}`,
+        );
+      }
+      if (request.paging?.query) {
+        queryParams.push(
+          `paging.query=${encodeURIComponent(request.paging.query.toString())}`,
+        );
+      }
+      if (request.paging?.filter) {
+        queryParams.push(
+          `paging.filter=${encodeURIComponent(request.paging.filter.toString())}`,
+        );
+      }
+      if (request.paging?.filterExpr?.type) {
+        queryParams.push(
+          `paging.filterExpr.type=${encodeURIComponent(request.paging.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.paging?.orderBy) {
+        queryParams.push(
+          `paging.orderBy=${encodeURIComponent(request.paging.orderBy.toString())}`,
+        );
+      }
+      if (request.paging?.fieldMask) {
+        queryParams.push(
+          `paging.fieldMask=${encodeURIComponent(request.paging.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MyPackageChangeService',
+        method: 'ListTerms',
+      }) as Promise<cdnservicev1_ListUserPackageTermsResponse>;
+    },
+    ListChanges(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/user-packages/${request.id}/changes`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.paging?.page) {
+        queryParams.push(
+          `paging.page=${encodeURIComponent(request.paging.page.toString())}`,
+        );
+      }
+      if (request.paging?.pageSize) {
+        queryParams.push(
+          `paging.pageSize=${encodeURIComponent(request.paging.pageSize.toString())}`,
+        );
+      }
+      if (request.paging?.offset) {
+        queryParams.push(
+          `paging.offset=${encodeURIComponent(request.paging.offset.toString())}`,
+        );
+      }
+      if (request.paging?.limit) {
+        queryParams.push(
+          `paging.limit=${encodeURIComponent(request.paging.limit.toString())}`,
+        );
+      }
+      if (request.paging?.token) {
+        queryParams.push(
+          `paging.token=${encodeURIComponent(request.paging.token.toString())}`,
+        );
+      }
+      if (request.paging?.noPaging) {
+        queryParams.push(
+          `paging.noPaging=${encodeURIComponent(request.paging.noPaging.toString())}`,
+        );
+      }
+      if (request.paging?.query) {
+        queryParams.push(
+          `paging.query=${encodeURIComponent(request.paging.query.toString())}`,
+        );
+      }
+      if (request.paging?.filter) {
+        queryParams.push(
+          `paging.filter=${encodeURIComponent(request.paging.filter.toString())}`,
+        );
+      }
+      if (request.paging?.filterExpr?.type) {
+        queryParams.push(
+          `paging.filterExpr.type=${encodeURIComponent(request.paging.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.paging?.orderBy) {
+        queryParams.push(
+          `paging.orderBy=${encodeURIComponent(request.paging.orderBy.toString())}`,
+        );
+      }
+      if (request.paging?.fieldMask) {
+        queryParams.push(
+          `paging.fieldMask=${encodeURIComponent(request.paging.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MyPackageChangeService',
+        method: 'ListChanges',
+      }) as Promise<cdnservicev1_ListPackageChangesResponse>;
+    },
+    ListTargets(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/user-packages/${request.id}/change-targets`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.paging?.page) {
+        queryParams.push(
+          `paging.page=${encodeURIComponent(request.paging.page.toString())}`,
+        );
+      }
+      if (request.paging?.pageSize) {
+        queryParams.push(
+          `paging.pageSize=${encodeURIComponent(request.paging.pageSize.toString())}`,
+        );
+      }
+      if (request.paging?.offset) {
+        queryParams.push(
+          `paging.offset=${encodeURIComponent(request.paging.offset.toString())}`,
+        );
+      }
+      if (request.paging?.limit) {
+        queryParams.push(
+          `paging.limit=${encodeURIComponent(request.paging.limit.toString())}`,
+        );
+      }
+      if (request.paging?.token) {
+        queryParams.push(
+          `paging.token=${encodeURIComponent(request.paging.token.toString())}`,
+        );
+      }
+      if (request.paging?.noPaging) {
+        queryParams.push(
+          `paging.noPaging=${encodeURIComponent(request.paging.noPaging.toString())}`,
+        );
+      }
+      if (request.paging?.query) {
+        queryParams.push(
+          `paging.query=${encodeURIComponent(request.paging.query.toString())}`,
+        );
+      }
+      if (request.paging?.filter) {
+        queryParams.push(
+          `paging.filter=${encodeURIComponent(request.paging.filter.toString())}`,
+        );
+      }
+      if (request.paging?.filterExpr?.type) {
+        queryParams.push(
+          `paging.filterExpr.type=${encodeURIComponent(request.paging.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.paging?.orderBy) {
+        queryParams.push(
+          `paging.orderBy=${encodeURIComponent(request.paging.orderBy.toString())}`,
+        );
+      }
+      if (request.paging?.fieldMask) {
+        queryParams.push(
+          `paging.fieldMask=${encodeURIComponent(request.paging.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MyPackageChangeService',
+        method: 'ListTargets',
+      }) as Promise<cdnservicev1_ListPackageChangeTargetsResponse>;
+    },
+    Quote(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/user-packages/${request.id}/change-quote`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'MyPackageChangeService',
+        method: 'Quote',
+      }) as Promise<cdnservicev1_PackageChangeQuote>;
+    },
+    Apply(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/user-packages/${request.id}/change`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'MyPackageChangeService',
+        method: 'Apply',
+      }) as Promise<cdnservicev1_PackageChangeResult>;
+    },
+  };
+}
+export type cdnservicev1_ListPackageChangeRequest = {
+  id: string | undefined;
+  paging: pagination_PagingRequest | undefined;
+};
+
+export type cdnservicev1_ListUserPackageTermsResponse = {
+  items: cdnservicev1_UserPackageTerm[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_UserPackageTerm = {
+  amount: string | undefined;
+  closedAt: undefined | wellKnownTimestamp;
+  endsAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  orderId: string | undefined;
+  source: cdnservicev1_UserPackageTermSource | undefined;
+  startsAt: undefined | wellKnownTimestamp;
+  userPackageId: string | undefined;
+};
+
+export type cdnservicev1_UserPackageTermSource =
+  | 'USER_PACKAGE_TERM_SOURCE_ADMIN'
+  | 'USER_PACKAGE_TERM_SOURCE_CHANGE'
+  | 'USER_PACKAGE_TERM_SOURCE_NEW'
+  | 'USER_PACKAGE_TERM_SOURCE_RENEW'
+  | 'USER_PACKAGE_TERM_SOURCE_UNSPECIFIED';
+export type cdnservicev1_ListPackageChangesResponse = {
+  items: cdnservicev1_PackageChange[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_PackageChange = {
+  chargedAmount: string | undefined;
+  createdAt: undefined | wellKnownTimestamp;
+  fromPlanId: string | undefined;
+  id: string | undefined;
+  mode: string | undefined;
+  newCost: string | undefined;
+  orderId: string | undefined;
+  refundedAmount: string | undefined;
+  remainingValue: string | undefined;
+  status: string | undefined;
+  toPlanId: string | undefined;
+  waived: boolean | undefined;
+};
+
+export type cdnservicev1_ListPackageChangeTargetsResponse = {
+  items: cdnservicev1_PackageChangeTarget[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_PackageChangeTarget = {
+  available: boolean | undefined;
+  mode: string | undefined;
+  name: string | undefined;
+  planId: string | undefined;
+};
+
+export type cdnservicev1_QuotePackageChangeRequest = {
+  id: string | undefined;
+  revision: string | undefined;
+  targetPlanId: string | undefined;
+  waive: boolean | undefined;
+};
+
+export type cdnservicev1_PackageChangeQuote = {
+  chargedAmount: string | undefined;
+  confirmation: string | undefined;
+  cycle: cdnservicev1_PackageBillingPeriod | undefined;
+  difference: string | undefined;
+  id: string | undefined;
+  mode: string | undefined;
+  newCost: string | undefined;
+  refundedAmount: string | undefined;
+  remainingValue: string | undefined;
+  revision: string | undefined;
+  targetPlanId: string | undefined;
+  termAmount: string | undefined;
+  violations: cdnservicev1_PackageChangeViolation[] | undefined;
+  waive: boolean | undefined;
+};
+
+export type cdnservicev1_PackageBillingPeriod =
+  | 'PACKAGE_BILLING_PERIOD_MONTH'
+  | 'PACKAGE_BILLING_PERIOD_QUARTER'
+  | 'PACKAGE_BILLING_PERIOD_UNSPECIFIED'
+  | 'PACKAGE_BILLING_PERIOD_YEAR';
+export type cdnservicev1_PackageChangeViolation = {
+  code: string | undefined;
+  limit: number | undefined;
+  used: string | undefined;
+};
+
+export type cdnservicev1_ApplyPackageChangeRequest = {
+  confirmation: string | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+  targetPlanId: string | undefined;
+  waive: boolean | undefined;
+};
+
+export type cdnservicev1_PackageChangeResult = {
+  change: cdnservicev1_PackageChange | undefined;
+  orderId: string | undefined;
+  term: cdnservicev1_UserPackageTerm | undefined;
+};
+
 export interface MyPackagePurchaseService {
   Quote(
     request: cdnservicev1_PackagePurchaseSelection,
@@ -1693,11 +2064,6 @@ export type cdnservicev1_MarketingCategory =
   | 'MARKETING_CATEGORY_TRAFFIC_PACK'
   | 'MARKETING_CATEGORY_UNSPECIFIED'
   | 'MARKETING_CATEGORY_UPGRADE_PACK';
-export type cdnservicev1_PackageBillingPeriod =
-  | 'PACKAGE_BILLING_PERIOD_MONTH'
-  | 'PACKAGE_BILLING_PERIOD_QUARTER'
-  | 'PACKAGE_BILLING_PERIOD_UNSPECIFIED'
-  | 'PACKAGE_BILLING_PERIOD_YEAR';
 export type cdnservicev1_PackagePurchaseQuote = {
   afterMarketingAmount: string | undefined;
   confirmation: string | undefined;
@@ -1755,6 +2121,7 @@ export type cdnservicev1_UserPackageSnapshot = {
   streamPortLimit: number | undefined;
   trafficQuotaBytes: string | undefined;
   waf: boolean | undefined;
+  websiteLimit: number | undefined;
   websocket: boolean | undefined;
 };
 
@@ -1777,23 +2144,6 @@ export type cdnservicev1_UserPackageDNSStatus =
   | 'USER_PACKAGE_DNS_STATUS_REMOVED'
   | 'USER_PACKAGE_DNS_STATUS_RETAINED'
   | 'USER_PACKAGE_DNS_STATUS_UNSPECIFIED';
-export type cdnservicev1_UserPackageTerm = {
-  amount: string | undefined;
-  closedAt: undefined | wellKnownTimestamp;
-  endsAt: undefined | wellKnownTimestamp;
-  id: string | undefined;
-  orderId: string | undefined;
-  source: cdnservicev1_UserPackageTermSource | undefined;
-  startsAt: undefined | wellKnownTimestamp;
-  userPackageId: string | undefined;
-};
-
-export type cdnservicev1_UserPackageTermSource =
-  | 'USER_PACKAGE_TERM_SOURCE_ADMIN'
-  | 'USER_PACKAGE_TERM_SOURCE_CHANGE'
-  | 'USER_PACKAGE_TERM_SOURCE_NEW'
-  | 'USER_PACKAGE_TERM_SOURCE_RENEW'
-  | 'USER_PACKAGE_TERM_SOURCE_UNSPECIFIED';
 export interface MyPackageUsageService {
   GetMonitor(
     request: cdnservicev1_GetPackageMonitorRequest,
@@ -2594,6 +2944,7 @@ export class ApiClient {
   private _customerMessageService?: CustomerMessageService;
   private _licenseModeService?: LicenseModeService;
   private _myFinanceService?: MyFinanceService;
+  private _myPackageChangeService?: MyPackageChangeService;
   private _myPackagePurchaseService?: MyPackagePurchaseService;
   private _myPackageUsageService?: MyPackageUsageService;
   private _myUserPackageService?: MyUserPackageService;
@@ -2627,6 +2978,10 @@ export class ApiClient {
 
   get myFinanceService(): MyFinanceService {
     return this._myFinanceService ??= createMyFinanceServiceClient(this._transport);
+  }
+
+  get myPackageChangeService(): MyPackageChangeService {
+    return this._myPackageChangeService ??= createMyPackageChangeServiceClient(this._transport);
   }
 
   get myPackagePurchaseService(): MyPackagePurchaseService {

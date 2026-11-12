@@ -204,6 +204,20 @@ func (_c *PackagePlanCreate) SetNillableDomainLimit(v *uint32) *PackagePlanCreat
 	return _c
 }
 
+// SetWebsiteLimit sets the "website_limit" field.
+func (_c *PackagePlanCreate) SetWebsiteLimit(v uint32) *PackagePlanCreate {
+	_c.mutation.SetWebsiteLimit(v)
+	return _c
+}
+
+// SetNillableWebsiteLimit sets the "website_limit" field if the given value is not nil.
+func (_c *PackagePlanCreate) SetNillableWebsiteLimit(v *uint32) *PackagePlanCreate {
+	if v != nil {
+		_c.SetWebsiteLimit(*v)
+	}
+	return _c
+}
+
 // SetRootDomainLimit sets the "root_domain_limit" field.
 func (_c *PackagePlanCreate) SetRootDomainLimit(v uint32) *PackagePlanCreate {
 	_c.mutation.SetRootDomainLimit(v)
@@ -503,6 +517,10 @@ func (_c *PackagePlanCreate) defaults() {
 		v := packageplan.DefaultDomainLimit
 		_c.mutation.SetDomainLimit(v)
 	}
+	if _, ok := _c.mutation.WebsiteLimit(); !ok {
+		v := packageplan.DefaultWebsiteLimit
+		_c.mutation.SetWebsiteLimit(v)
+	}
 	if _, ok := _c.mutation.RootDomainLimit(); !ok {
 		v := packageplan.DefaultRootDomainLimit
 		_c.mutation.SetRootDomainLimit(v)
@@ -637,6 +655,9 @@ func (_c *PackagePlanCreate) check() error {
 	if _, ok := _c.mutation.DomainLimit(); !ok {
 		return &ValidationError{Name: "domain_limit", err: errors.New(`ent: missing required field "PackagePlan.domain_limit"`)}
 	}
+	if _, ok := _c.mutation.WebsiteLimit(); !ok {
+		return &ValidationError{Name: "website_limit", err: errors.New(`ent: missing required field "PackagePlan.website_limit"`)}
+	}
 	if _, ok := _c.mutation.RootDomainLimit(); !ok {
 		return &ValidationError{Name: "root_domain_limit", err: errors.New(`ent: missing required field "PackagePlan.root_domain_limit"`)}
 	}
@@ -760,6 +781,10 @@ func (_c *PackagePlanCreate) createSpec() (*PackagePlan, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.DomainLimit(); ok {
 		_spec.SetField(packageplan.FieldDomainLimit, field.TypeUint32, value)
 		_node.DomainLimit = value
+	}
+	if value, ok := _c.mutation.WebsiteLimit(); ok {
+		_spec.SetField(packageplan.FieldWebsiteLimit, field.TypeUint32, value)
+		_node.WebsiteLimit = value
 	}
 	if value, ok := _c.mutation.RootDomainLimit(); ok {
 		_spec.SetField(packageplan.FieldRootDomainLimit, field.TypeUint32, value)
@@ -1179,6 +1204,24 @@ func (u *PackagePlanUpsert) UpdateDomainLimit() *PackagePlanUpsert {
 // AddDomainLimit adds v to the "domain_limit" field.
 func (u *PackagePlanUpsert) AddDomainLimit(v uint32) *PackagePlanUpsert {
 	u.Add(packageplan.FieldDomainLimit, v)
+	return u
+}
+
+// SetWebsiteLimit sets the "website_limit" field.
+func (u *PackagePlanUpsert) SetWebsiteLimit(v uint32) *PackagePlanUpsert {
+	u.Set(packageplan.FieldWebsiteLimit, v)
+	return u
+}
+
+// UpdateWebsiteLimit sets the "website_limit" field to the value that was provided on create.
+func (u *PackagePlanUpsert) UpdateWebsiteLimit() *PackagePlanUpsert {
+	u.SetExcluded(packageplan.FieldWebsiteLimit)
+	return u
+}
+
+// AddWebsiteLimit adds v to the "website_limit" field.
+func (u *PackagePlanUpsert) AddWebsiteLimit(v uint32) *PackagePlanUpsert {
+	u.Add(packageplan.FieldWebsiteLimit, v)
 	return u
 }
 
@@ -1686,6 +1729,27 @@ func (u *PackagePlanUpsertOne) AddDomainLimit(v uint32) *PackagePlanUpsertOne {
 func (u *PackagePlanUpsertOne) UpdateDomainLimit() *PackagePlanUpsertOne {
 	return u.Update(func(s *PackagePlanUpsert) {
 		s.UpdateDomainLimit()
+	})
+}
+
+// SetWebsiteLimit sets the "website_limit" field.
+func (u *PackagePlanUpsertOne) SetWebsiteLimit(v uint32) *PackagePlanUpsertOne {
+	return u.Update(func(s *PackagePlanUpsert) {
+		s.SetWebsiteLimit(v)
+	})
+}
+
+// AddWebsiteLimit adds v to the "website_limit" field.
+func (u *PackagePlanUpsertOne) AddWebsiteLimit(v uint32) *PackagePlanUpsertOne {
+	return u.Update(func(s *PackagePlanUpsert) {
+		s.AddWebsiteLimit(v)
+	})
+}
+
+// UpdateWebsiteLimit sets the "website_limit" field to the value that was provided on create.
+func (u *PackagePlanUpsertOne) UpdateWebsiteLimit() *PackagePlanUpsertOne {
+	return u.Update(func(s *PackagePlanUpsert) {
+		s.UpdateWebsiteLimit()
 	})
 }
 
@@ -2393,6 +2457,27 @@ func (u *PackagePlanUpsertBulk) AddDomainLimit(v uint32) *PackagePlanUpsertBulk 
 func (u *PackagePlanUpsertBulk) UpdateDomainLimit() *PackagePlanUpsertBulk {
 	return u.Update(func(s *PackagePlanUpsert) {
 		s.UpdateDomainLimit()
+	})
+}
+
+// SetWebsiteLimit sets the "website_limit" field.
+func (u *PackagePlanUpsertBulk) SetWebsiteLimit(v uint32) *PackagePlanUpsertBulk {
+	return u.Update(func(s *PackagePlanUpsert) {
+		s.SetWebsiteLimit(v)
+	})
+}
+
+// AddWebsiteLimit adds v to the "website_limit" field.
+func (u *PackagePlanUpsertBulk) AddWebsiteLimit(v uint32) *PackagePlanUpsertBulk {
+	return u.Update(func(s *PackagePlanUpsert) {
+		s.AddWebsiteLimit(v)
+	})
+}
+
+// UpdateWebsiteLimit sets the "website_limit" field to the value that was provided on create.
+func (u *PackagePlanUpsertBulk) UpdateWebsiteLimit() *PackagePlanUpsertBulk {
+	return u.Update(func(s *PackagePlanUpsert) {
+		s.UpdateWebsiteLimit()
 	})
 }
 

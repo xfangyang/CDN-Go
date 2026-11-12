@@ -86,6 +86,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/order"
 	"cdn-go/app/admin/service/internal/data/ent/orgunit"
 	"cdn-go/app/admin/service/internal/data/ent/outbox"
+	"cdn-go/app/admin/service/internal/data/ent/packagechange"
 	"cdn-go/app/admin/service/internal/data/ent/packagegroup"
 	"cdn-go/app/admin/service/internal/data/ent/packageplan"
 	"cdn-go/app/admin/service/internal/data/ent/packageplanassignment"
@@ -298,6 +299,8 @@ type Client struct {
 	OrgUnit *OrgUnitClient
 	// Outbox is the client for interacting with the Outbox builders.
 	Outbox *OutboxClient
+	// PackageChange is the client for interacting with the PackageChange builders.
+	PackageChange *PackageChangeClient
 	// PackageGroup is the client for interacting with the PackageGroup builders.
 	PackageGroup *PackageGroupClient
 	// PackagePlan is the client for interacting with the PackagePlan builders.
@@ -480,6 +483,7 @@ func (c *Client) init() {
 	c.Order = NewOrderClient(c.config)
 	c.OrgUnit = NewOrgUnitClient(c.config)
 	c.Outbox = NewOutboxClient(c.config)
+	c.PackageChange = NewPackageChangeClient(c.config)
 	c.PackageGroup = NewPackageGroupClient(c.config)
 	c.PackagePlan = NewPackagePlanClient(c.config)
 	c.PackagePlanAssignment = NewPackagePlanAssignmentClient(c.config)
@@ -695,6 +699,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Order:                    NewOrderClient(cfg),
 		OrgUnit:                  NewOrgUnitClient(cfg),
 		Outbox:                   NewOutboxClient(cfg),
+		PackageChange:            NewPackageChangeClient(cfg),
 		PackageGroup:             NewPackageGroupClient(cfg),
 		PackagePlan:              NewPackagePlanClient(cfg),
 		PackagePlanAssignment:    NewPackagePlanAssignmentClient(cfg),
@@ -837,6 +842,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Order:                    NewOrderClient(cfg),
 		OrgUnit:                  NewOrgUnitClient(cfg),
 		Outbox:                   NewOutboxClient(cfg),
+		PackageChange:            NewPackageChangeClient(cfg),
 		PackageGroup:             NewPackageGroupClient(cfg),
 		PackagePlan:              NewPackagePlanClient(cfg),
 		PackagePlanAssignment:    NewPackagePlanAssignmentClient(cfg),
@@ -931,17 +937,18 @@ func (c *Client) Use(hooks ...Hook) {
 		c.NodeIP, c.NodeLifecycleOperation, c.NodePackageActivity, c.NodeTask,
 		c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
 		c.NotificationSubscription, c.NotificationTask, c.OperationAuditLog, c.Order,
-		c.OrgUnit, c.Outbox, c.PackageGroup, c.PackagePlan, c.PackagePlanAssignment,
-		c.PackageUsageAdjustment, c.PackageUsageDirty, c.PackageUsageQuota,
-		c.PaymentWallet, c.Permission, c.PermissionApi, c.PermissionAuditLog,
-		c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule,
-		c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.Receivable, c.ResourceLimit,
-		c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit, c.RolePermission,
-		c.RootDomain, c.ScopedSetting, c.SecretRotation, c.SysConfig, c.SystemTask,
-		c.TelemetryDocument, c.Tenant, c.TrafficPack, c.UpgradeBatch, c.UpgradePack,
-		c.UpgradeTarget, c.UsagePackageMinute, c.User, c.UserCredential, c.UserGroup,
-		c.UserMfaFactor, c.UserOrgUnit, c.UserPackage, c.UserPackageTerm,
-		c.UserPosition, c.UserRole, c.UserTrafficPack, c.UserUpgradePack,
+		c.OrgUnit, c.Outbox, c.PackageChange, c.PackageGroup, c.PackagePlan,
+		c.PackagePlanAssignment, c.PackageUsageAdjustment, c.PackageUsageDirty,
+		c.PackageUsageQuota, c.PaymentWallet, c.Permission, c.PermissionApi,
+		c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy,
+		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position,
+		c.Receivable, c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata,
+		c.RoleOrgUnit, c.RolePermission, c.RootDomain, c.ScopedSetting,
+		c.SecretRotation, c.SysConfig, c.SystemTask, c.TelemetryDocument, c.Tenant,
+		c.TrafficPack, c.UpgradeBatch, c.UpgradePack, c.UpgradeTarget,
+		c.UsagePackageMinute, c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor,
+		c.UserOrgUnit, c.UserPackage, c.UserPackageTerm, c.UserPosition, c.UserRole,
+		c.UserTrafficPack, c.UserUpgradePack,
 	} {
 		n.Use(hooks...)
 	}
@@ -968,17 +975,18 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.NodeIP, c.NodeLifecycleOperation, c.NodePackageActivity, c.NodeTask,
 		c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
 		c.NotificationSubscription, c.NotificationTask, c.OperationAuditLog, c.Order,
-		c.OrgUnit, c.Outbox, c.PackageGroup, c.PackagePlan, c.PackagePlanAssignment,
-		c.PackageUsageAdjustment, c.PackageUsageDirty, c.PackageUsageQuota,
-		c.PaymentWallet, c.Permission, c.PermissionApi, c.PermissionAuditLog,
-		c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule,
-		c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.Receivable, c.ResourceLimit,
-		c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit, c.RolePermission,
-		c.RootDomain, c.ScopedSetting, c.SecretRotation, c.SysConfig, c.SystemTask,
-		c.TelemetryDocument, c.Tenant, c.TrafficPack, c.UpgradeBatch, c.UpgradePack,
-		c.UpgradeTarget, c.UsagePackageMinute, c.User, c.UserCredential, c.UserGroup,
-		c.UserMfaFactor, c.UserOrgUnit, c.UserPackage, c.UserPackageTerm,
-		c.UserPosition, c.UserRole, c.UserTrafficPack, c.UserUpgradePack,
+		c.OrgUnit, c.Outbox, c.PackageChange, c.PackageGroup, c.PackagePlan,
+		c.PackagePlanAssignment, c.PackageUsageAdjustment, c.PackageUsageDirty,
+		c.PackageUsageQuota, c.PaymentWallet, c.Permission, c.PermissionApi,
+		c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy,
+		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position,
+		c.Receivable, c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata,
+		c.RoleOrgUnit, c.RolePermission, c.RootDomain, c.ScopedSetting,
+		c.SecretRotation, c.SysConfig, c.SystemTask, c.TelemetryDocument, c.Tenant,
+		c.TrafficPack, c.UpgradeBatch, c.UpgradePack, c.UpgradeTarget,
+		c.UsagePackageMinute, c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor,
+		c.UserOrgUnit, c.UserPackage, c.UserPackageTerm, c.UserPosition, c.UserRole,
+		c.UserTrafficPack, c.UserUpgradePack,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1137,6 +1145,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.OrgUnit.mutate(ctx, m)
 	case *OutboxMutation:
 		return c.Outbox.mutate(ctx, m)
+	case *PackageChangeMutation:
+		return c.PackageChange.mutate(ctx, m)
 	case *PackageGroupMutation:
 		return c.PackageGroup.mutate(ctx, m)
 	case *PackagePlanMutation:
@@ -11535,6 +11545,171 @@ func (c *OutboxClient) mutate(ctx context.Context, m *OutboxMutation) (Value, er
 	}
 }
 
+// PackageChangeClient is a client for the PackageChange schema.
+type PackageChangeClient struct {
+	config
+}
+
+// NewPackageChangeClient returns a client for the PackageChange from the given config.
+func NewPackageChangeClient(c config) *PackageChangeClient {
+	return &PackageChangeClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `packagechange.Hooks(f(g(h())))`.
+func (c *PackageChangeClient) Use(hooks ...Hook) {
+	c.hooks.PackageChange = append(c.hooks.PackageChange, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `packagechange.Intercept(f(g(h())))`.
+func (c *PackageChangeClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PackageChange = append(c.inters.PackageChange, interceptors...)
+}
+
+// Create returns a builder for creating a PackageChange entity.
+func (c *PackageChangeClient) Create() *PackageChangeCreate {
+	mutation := newPackageChangeMutation(c.config, OpCreate)
+	return &PackageChangeCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PackageChange entities.
+func (c *PackageChangeClient) CreateBulk(builders ...*PackageChangeCreate) *PackageChangeCreateBulk {
+	return &PackageChangeCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PackageChangeClient) MapCreateBulk(slice any, setFunc func(*PackageChangeCreate, int)) *PackageChangeCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PackageChangeCreateBulk{err: fmt.Errorf("calling to PackageChangeClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PackageChangeCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PackageChangeCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PackageChange.
+func (c *PackageChangeClient) Update() *PackageChangeUpdate {
+	mutation := newPackageChangeMutation(c.config, OpUpdate)
+	return &PackageChangeUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PackageChangeClient) UpdateOne(_m *PackageChange) *PackageChangeUpdateOne {
+	mutation := newPackageChangeMutation(c.config, OpUpdateOne, withPackageChange(_m))
+	return &PackageChangeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PackageChangeClient) UpdateOneID(id uint64) *PackageChangeUpdateOne {
+	mutation := newPackageChangeMutation(c.config, OpUpdateOne, withPackageChangeID(id))
+	return &PackageChangeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PackageChange.
+func (c *PackageChangeClient) Delete() *PackageChangeDelete {
+	mutation := newPackageChangeMutation(c.config, OpDelete)
+	return &PackageChangeDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PackageChangeClient) DeleteOne(_m *PackageChange) *PackageChangeDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PackageChangeClient) DeleteOneID(id uint64) *PackageChangeDeleteOne {
+	builder := c.Delete().Where(packagechange.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PackageChangeDeleteOne{builder}
+}
+
+// Query returns a query builder for PackageChange.
+func (c *PackageChangeClient) Query() *PackageChangeQuery {
+	return &PackageChangeQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePackageChange},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PackageChange entity by its id.
+func (c *PackageChangeClient) Get(ctx context.Context, id uint64) (*PackageChange, error) {
+	return c.Query().Where(packagechange.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PackageChangeClient) GetX(ctx context.Context, id uint64) *PackageChange {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryUserPackage queries the user_package edge of a PackageChange.
+func (c *PackageChangeClient) QueryUserPackage(_m *PackageChange) *UserPackageQuery {
+	query := (&UserPackageClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(packagechange.Table, packagechange.FieldID, id),
+			sqlgraph.To(userpackage.Table, userpackage.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, packagechange.UserPackageTable, packagechange.UserPackageColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryOrder queries the order edge of a PackageChange.
+func (c *PackageChangeClient) QueryOrder(_m *PackageChange) *OrderQuery {
+	query := (&OrderClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(packagechange.Table, packagechange.FieldID, id),
+			sqlgraph.To(order.Table, order.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, packagechange.OrderTable, packagechange.OrderColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *PackageChangeClient) Hooks() []Hook {
+	return c.hooks.PackageChange
+}
+
+// Interceptors returns the client interceptors.
+func (c *PackageChangeClient) Interceptors() []Interceptor {
+	return c.inters.PackageChange
+}
+
+func (c *PackageChangeClient) mutate(ctx context.Context, m *PackageChangeMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PackageChangeCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PackageChangeUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PackageChangeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PackageChangeDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PackageChange mutation op: %q", m.Op())
+	}
+}
+
 // PackageGroupClient is a client for the PackageGroup schema.
 type PackageGroupClient struct {
 	config
@@ -18399,7 +18574,7 @@ type (
 		NodeIP, NodeLifecycleOperation, NodePackageActivity, NodeTask,
 		NotificationChannel, NotificationDelivery, NotificationRule,
 		NotificationSubscription, NotificationTask, OperationAuditLog, Order, OrgUnit,
-		Outbox, PackageGroup, PackagePlan, PackagePlanAssignment,
+		Outbox, PackageChange, PackageGroup, PackagePlan, PackagePlanAssignment,
 		PackageUsageAdjustment, PackageUsageDirty, PackageUsageQuota, PaymentWallet,
 		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
@@ -18426,7 +18601,7 @@ type (
 		NodeIP, NodeLifecycleOperation, NodePackageActivity, NodeTask,
 		NotificationChannel, NotificationDelivery, NotificationRule,
 		NotificationSubscription, NotificationTask, OperationAuditLog, Order, OrgUnit,
-		Outbox, PackageGroup, PackagePlan, PackagePlanAssignment,
+		Outbox, PackageChange, PackageGroup, PackagePlan, PackagePlanAssignment,
 		PackageUsageAdjustment, PackageUsageDirty, PackageUsageQuota, PaymentWallet,
 		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,

@@ -19,6 +19,12 @@ func securityOperation(operation string) bool {
 	if strings.Contains(operation, "mypackagepurchaseservice/") {
 		return true
 	}
+	// Deletion and package change submissions carry server-issued confirmations.
+	if strings.HasSuffix(operation, ".userpackageservice/delete") ||
+		strings.HasSuffix(operation, ".packagechangeservice/apply") ||
+		strings.HasSuffix(operation, ".mypackagechangeservice/apply") {
+		return true
+	}
 	for _, marker := range []string{"masterlicenseservice/activate", "authenticationservice/", "userauthservice/", "registrationservice/", "settingservice/updatemail", "settingservice/updatesection", "bindcontact", "verifycontact", "mfa", "enroll", "password", "userservice/create", "userservice/update", "customerservice/create", "customerservice/update", "notificationchannelservice/create", "notificationchannelservice/update", "notificationchannelservice/sendtest", "notificationruleservice/testdispatch", "notificationservice/send", "dnsaccountservice/create", "dnsaccountservice/update"} {
 		if strings.Contains(operation, marker) {
 			return true

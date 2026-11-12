@@ -908,6 +908,18 @@ func (f OutboxFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, erro
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OutboxMutation", m)
 }
 
+// The PackageChangeFunc type is an adapter to allow the use of ordinary
+// function as PackageChange mutator.
+type PackageChangeFunc func(context.Context, *ent.PackageChangeMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PackageChangeFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PackageChangeMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PackageChangeMutation", m)
+}
+
 // The PackageGroupFunc type is an adapter to allow the use of ordinary
 // function as PackageGroup mutator.
 type PackageGroupFunc func(context.Context, *ent.PackageGroupMutation) (ent.Value, error)

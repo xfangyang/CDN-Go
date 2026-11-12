@@ -101,6 +101,7 @@
     "trafficQuotaBytes": "月流量额度（字节）",
     "bandwidthLimitBps": "带宽上限（bit/s）",
     "connectionLimit": "连接数上限",
+    "websiteLimit": "网站数上限",
     "domainLimit": "域名上限",
     "rootDomainLimit": "主域名上限",
     "nonstdPortLimit": "非标端口上限",

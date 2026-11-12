@@ -30,11 +30,11 @@ type MyPackagePurchaseServiceHTTPServer interface {
 
 func RegisterMyPackagePurchaseServiceHTTPServer(s *http.Server, srv MyPackagePurchaseServiceHTTPServer) {
 	r := s.Route("/")
-	r.POST("/api/user/v1/package-purchases/quote", _MyPackagePurchaseService_Quote0_HTTP_Handler(srv))
+	r.POST("/api/user/v1/package-purchases/quote", _MyPackagePurchaseService_Quote1_HTTP_Handler(srv))
 	r.POST("/api/user/v1/package-purchases/checkout", _MyPackagePurchaseService_Checkout0_HTTP_Handler(srv))
 }
 
-func _MyPackagePurchaseService_Quote0_HTTP_Handler(srv MyPackagePurchaseServiceHTTPServer) func(ctx http.Context) error {
+func _MyPackagePurchaseService_Quote1_HTTP_Handler(srv MyPackagePurchaseServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PackagePurchaseSelection
 		if err := ctx.Bind(&in); err != nil {

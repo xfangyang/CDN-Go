@@ -103,6 +103,7 @@ type PackagePlan struct {
 	PriceQuarter      *string                `protobuf:"bytes,26,opt,name=price_quarter,json=priceQuarter,proto3,oneof" json:"price_quarter,omitempty"`
 	PriceYear         *string                `protobuf:"bytes,27,opt,name=price_year,json=priceYear,proto3,oneof" json:"price_year,omitempty"`
 	Revision          uint64                 `protobuf:"varint,28,opt,name=revision,proto3" json:"revision,omitempty"`
+	WebsiteLimit      *uint32                `protobuf:"varint,29,opt,name=website_limit,json=websiteLimit,proto3,oneof" json:"website_limit,omitempty"`
 	CreatedAt         *timestamppb.Timestamp `protobuf:"bytes,200,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt         *timestamppb.Timestamp `protobuf:"bytes,201,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	unknownFields     protoimpl.UnknownFields
@@ -331,6 +332,13 @@ func (x *PackagePlan) GetPriceYear() string {
 func (x *PackagePlan) GetRevision() uint64 {
 	if x != nil {
 		return x.Revision
+	}
+	return 0
+}
+
+func (x *PackagePlan) GetWebsiteLimit() uint32 {
+	if x != nil && x.WebsiteLimit != nil {
+		return *x.WebsiteLimit
 	}
 	return 0
 }
@@ -1050,7 +1058,7 @@ var File_cdn_service_v1_package_plan_proto protoreflect.FileDescriptor
 
 const file_cdn_service_v1_package_plan_proto_rawDesc = "" +
 	"\n" +
-	"!cdn/service/v1/package_plan.proto\x12\x0ecdn.service.v1\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1epagination/v1/pagination.proto\"\xe8\f\n" +
+	"!cdn/service/v1/package_plan.proto\x12\x0ecdn.service.v1\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1epagination/v1/pagination.proto\"\xa4\r\n" +
 	"\vPackagePlan\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x17\n" +
 	"\x04name\x18\x02 \x01(\tH\x00R\x04name\x88\x01\x01\x12%\n" +
@@ -1085,7 +1093,8 @@ const file_cdn_service_v1_package_plan_proto_rawDesc = "" +
 	"\rprice_quarter\x18\x1a \x01(\tH\x18R\fpriceQuarter\x88\x01\x01\x12\"\n" +
 	"\n" +
 	"price_year\x18\x1b \x01(\tH\x19R\tpriceYear\x88\x01\x01\x12\x1a\n" +
-	"\brevision\x18\x1c \x01(\x04R\brevision\x12:\n" +
+	"\brevision\x18\x1c \x01(\x04R\brevision\x12(\n" +
+	"\rwebsite_limit\x18\x1d \x01(\rH\x1aR\fwebsiteLimit\x88\x01\x01\x12:\n" +
 	"\n" +
 	"created_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12:\n" +
 	"\n" +
@@ -1118,7 +1127,8 @@ const file_cdn_service_v1_package_plan_proto_rawDesc = "" +
 	"\x03_l2B\x0e\n" +
 	"\f_price_monthB\x10\n" +
 	"\x0e_price_quarterB\r\n" +
-	"\v_price_year\"\x95\x01\n" +
+	"\v_price_yearB\x10\n" +
+	"\x0e_website_limit\"\x95\x01\n" +
 	"\x15PackagePlanAssignment\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x17\n" +
 	"\aplan_id\x18\x02 \x01(\x04R\x06planId\x12\x17\n" +

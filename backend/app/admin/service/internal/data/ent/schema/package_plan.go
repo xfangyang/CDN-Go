@@ -23,6 +23,7 @@ func (PackagePlan) Annotations() []schema.Annotation {
 			"cdn_package_plan_quotas_nonnegative": "traffic_quota_bytes >= 0 AND bandwidth_limit_bps >= 0 AND connection_limit >= 0 AND domain_limit >= 0 AND root_domain_limit >= 0 AND nonstd_port_limit >= 0 AND stream_port_limit >= 0 AND cert_limit >= 0",
 			"cdn_package_plan_prices_nonnegative": "price_month >= 0 AND price_quarter >= 0 AND price_year >= 0",
 			"cdn_package_plan_sale_scope":         "sale_scope IN ('PUBLIC', 'ASSIGNED')",
+			"cdn_package_plan_website_limit":      "website_limit BETWEEN 0 AND 4294967295",
 		},
 	}}
 }
@@ -47,6 +48,7 @@ func (PackagePlan) Fields() []ent.Field {
 		field.Int64("bandwidth_limit_bps").NonNegative().Default(0),
 		field.Uint32("connection_limit").Default(0),
 		field.Uint32("domain_limit").Default(0),
+		field.Uint32("website_limit").Default(0),
 		field.Uint32("root_domain_limit").Default(0),
 		field.Uint32("nonstd_port_limit").Default(0),
 		field.Uint32("stream_port_limit").Default(0),

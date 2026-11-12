@@ -431,10 +431,9 @@ func TestM503PostgresUpgradeAndRollback(t *testing.T) {
 	c := ent.NewClient(ent.Driver(entsql.OpenDB(dialect.Postgres, db)))
 	f := newM403(t, c, "postgres")
 	group := c.PackageGroup.Create().SetName("FAKE M503 prior group").SaveX(f.dns.ctx)
-	plan := c.PackagePlan.Create().SetName("FAKE M503 prior plan").SetGroupID(group.ID).SetAreaID(f.nodes[0].AreaID).
-		SetSaleScope("PUBLIC").SetLineGroupID(f.group.Id).SetRootDomainID(f.dns.root.Id).SaveX(f.dns.ctx)
+	planID := insertLegacyPackagePlan(t, ctx, db, "FAKE M503 prior plan", 0, group.ID, f.nodes[0].AreaID, f.group.Id, f.dns.root.Id)
 	now := f.dns.now.Truncate(time.Microsecond)
-	packageRow := c.UserPackage.Create().SetUserID(2101).SetPlanID(plan.ID).SetName("FAKE M503 prior sale").
+	packageRow := c.UserPackage.Create().SetUserID(2101).SetPlanID(planID).SetName("FAKE M503 prior sale").
 		SetPlanSnapshotJSON(json.RawMessage(`{"trafficQuotaBytes":"100"}`)).
 		SetLineGroupID(f.group.Id).SetRootDomainID(f.dns.root.Id).SetRootDomain(f.dns.root.GetDomain()).
 		SetDNSAccountID(f.dns.root.GetDnsAccountId()).SetCnameLabel("abcdef123456").

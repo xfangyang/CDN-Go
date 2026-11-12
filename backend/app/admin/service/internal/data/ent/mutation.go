@@ -82,6 +82,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/order"
 	"cdn-go/app/admin/service/internal/data/ent/orgunit"
 	"cdn-go/app/admin/service/internal/data/ent/outbox"
+	"cdn-go/app/admin/service/internal/data/ent/packagechange"
 	"cdn-go/app/admin/service/internal/data/ent/packagegroup"
 	"cdn-go/app/admin/service/internal/data/ent/packageplan"
 	"cdn-go/app/admin/service/internal/data/ent/packageplanassignment"
@@ -228,6 +229,7 @@ const (
 	TypeOrder                    = "Order"
 	TypeOrgUnit                  = "OrgUnit"
 	TypeOutbox                   = "Outbox"
+	TypePackageChange            = "PackageChange"
 	TypePackageGroup             = "PackageGroup"
 	TypePackagePlan              = "PackagePlan"
 	TypePackagePlanAssignment    = "PackagePlanAssignment"
@@ -93883,6 +93885,2006 @@ func (m *OutboxMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Outbox edge %s", name)
 }
 
+// PackageChangeMutation represents an operation that mutates the PackageChange nodes in the graph.
+type PackageChangeMutation struct {
+	config
+	op                          Op
+	typ                         string
+	id                          *uint64
+	created_at                  *time.Time
+	updated_at                  *time.Time
+	user_id                     *uint64
+	adduser_id                  *int64
+	operator_id                 *uint32
+	addoperator_id              *int32
+	from_plan_id                *uint64
+	addfrom_plan_id             *int64
+	to_plan_id                  *uint64
+	addto_plan_id               *int64
+	old_line_group_id           *uint64
+	addold_line_group_id        *int64
+	new_line_group_id           *uint64
+	addnew_line_group_id        *int64
+	old_backup_line_group_id    *uint64
+	addold_backup_line_group_id *int64
+	new_backup_line_group_id    *uint64
+	addnew_backup_line_group_id *int64
+	old_line_fqdn               *string
+	new_line_fqdn               *string
+	mode                        *packagechange.Mode
+	status                      *packagechange.Status
+	remaining_value             *money.Amount
+	new_cost                    *money.Amount
+	charged_amount              *money.Amount
+	refunded_amount             *money.Amount
+	waived                      *bool
+	line_changed                *bool
+	quote_json                  *json.RawMessage
+	appendquote_json            json.RawMessage
+	last_error                  *string
+	clearedFields               map[string]struct{}
+	user_package                *uint64
+	cleareduser_package         bool
+	_order                      *uint64
+	cleared_order               bool
+	done                        bool
+	oldValue                    func(context.Context) (*PackageChange, error)
+	predicates                  []predicate.PackageChange
+}
+
+var _ ent.Mutation = (*PackageChangeMutation)(nil)
+
+// packagechangeOption allows management of the mutation configuration using functional options.
+type packagechangeOption func(*PackageChangeMutation)
+
+// newPackageChangeMutation creates new mutation for the PackageChange entity.
+func newPackageChangeMutation(c config, op Op, opts ...packagechangeOption) *PackageChangeMutation {
+	m := &PackageChangeMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePackageChange,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPackageChangeID sets the ID field of the mutation.
+func withPackageChangeID(id uint64) packagechangeOption {
+	return func(m *PackageChangeMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PackageChange
+		)
+		m.oldValue = func(ctx context.Context) (*PackageChange, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PackageChange.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPackageChange sets the old PackageChange of the mutation.
+func withPackageChange(node *PackageChange) packagechangeOption {
+	return func(m *PackageChangeMutation) {
+		m.oldValue = func(context.Context) (*PackageChange, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PackageChangeMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PackageChangeMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PackageChange entities.
+func (m *PackageChangeMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PackageChangeMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PackageChangeMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PackageChange.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *PackageChangeMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *PackageChangeMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *PackageChangeMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *PackageChangeMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *PackageChangeMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *PackageChangeMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetUserPackageID sets the "user_package_id" field.
+func (m *PackageChangeMutation) SetUserPackageID(u uint64) {
+	m.user_package = &u
+}
+
+// UserPackageID returns the value of the "user_package_id" field in the mutation.
+func (m *PackageChangeMutation) UserPackageID() (r uint64, exists bool) {
+	v := m.user_package
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserPackageID returns the old "user_package_id" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldUserPackageID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserPackageID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserPackageID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserPackageID: %w", err)
+	}
+	return oldValue.UserPackageID, nil
+}
+
+// ResetUserPackageID resets all changes to the "user_package_id" field.
+func (m *PackageChangeMutation) ResetUserPackageID() {
+	m.user_package = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *PackageChangeMutation) SetUserID(u uint64) {
+	m.user_id = &u
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *PackageChangeMutation) UserID() (r uint64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldUserID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds u to the "user_id" field.
+func (m *PackageChangeMutation) AddUserID(u int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += u
+	} else {
+		m.adduser_id = &u
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *PackageChangeMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *PackageChangeMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+}
+
+// SetOperatorID sets the "operator_id" field.
+func (m *PackageChangeMutation) SetOperatorID(u uint32) {
+	m.operator_id = &u
+	m.addoperator_id = nil
+}
+
+// OperatorID returns the value of the "operator_id" field in the mutation.
+func (m *PackageChangeMutation) OperatorID() (r uint32, exists bool) {
+	v := m.operator_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOperatorID returns the old "operator_id" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldOperatorID(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOperatorID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOperatorID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOperatorID: %w", err)
+	}
+	return oldValue.OperatorID, nil
+}
+
+// AddOperatorID adds u to the "operator_id" field.
+func (m *PackageChangeMutation) AddOperatorID(u int32) {
+	if m.addoperator_id != nil {
+		*m.addoperator_id += u
+	} else {
+		m.addoperator_id = &u
+	}
+}
+
+// AddedOperatorID returns the value that was added to the "operator_id" field in this mutation.
+func (m *PackageChangeMutation) AddedOperatorID() (r int32, exists bool) {
+	v := m.addoperator_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetOperatorID resets all changes to the "operator_id" field.
+func (m *PackageChangeMutation) ResetOperatorID() {
+	m.operator_id = nil
+	m.addoperator_id = nil
+}
+
+// SetOrderID sets the "order_id" field.
+func (m *PackageChangeMutation) SetOrderID(u uint64) {
+	m._order = &u
+}
+
+// OrderID returns the value of the "order_id" field in the mutation.
+func (m *PackageChangeMutation) OrderID() (r uint64, exists bool) {
+	v := m._order
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOrderID returns the old "order_id" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldOrderID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOrderID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOrderID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrderID: %w", err)
+	}
+	return oldValue.OrderID, nil
+}
+
+// ResetOrderID resets all changes to the "order_id" field.
+func (m *PackageChangeMutation) ResetOrderID() {
+	m._order = nil
+}
+
+// SetFromPlanID sets the "from_plan_id" field.
+func (m *PackageChangeMutation) SetFromPlanID(u uint64) {
+	m.from_plan_id = &u
+	m.addfrom_plan_id = nil
+}
+
+// FromPlanID returns the value of the "from_plan_id" field in the mutation.
+func (m *PackageChangeMutation) FromPlanID() (r uint64, exists bool) {
+	v := m.from_plan_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFromPlanID returns the old "from_plan_id" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldFromPlanID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFromPlanID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFromPlanID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFromPlanID: %w", err)
+	}
+	return oldValue.FromPlanID, nil
+}
+
+// AddFromPlanID adds u to the "from_plan_id" field.
+func (m *PackageChangeMutation) AddFromPlanID(u int64) {
+	if m.addfrom_plan_id != nil {
+		*m.addfrom_plan_id += u
+	} else {
+		m.addfrom_plan_id = &u
+	}
+}
+
+// AddedFromPlanID returns the value that was added to the "from_plan_id" field in this mutation.
+func (m *PackageChangeMutation) AddedFromPlanID() (r int64, exists bool) {
+	v := m.addfrom_plan_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetFromPlanID resets all changes to the "from_plan_id" field.
+func (m *PackageChangeMutation) ResetFromPlanID() {
+	m.from_plan_id = nil
+	m.addfrom_plan_id = nil
+}
+
+// SetToPlanID sets the "to_plan_id" field.
+func (m *PackageChangeMutation) SetToPlanID(u uint64) {
+	m.to_plan_id = &u
+	m.addto_plan_id = nil
+}
+
+// ToPlanID returns the value of the "to_plan_id" field in the mutation.
+func (m *PackageChangeMutation) ToPlanID() (r uint64, exists bool) {
+	v := m.to_plan_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldToPlanID returns the old "to_plan_id" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldToPlanID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldToPlanID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldToPlanID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldToPlanID: %w", err)
+	}
+	return oldValue.ToPlanID, nil
+}
+
+// AddToPlanID adds u to the "to_plan_id" field.
+func (m *PackageChangeMutation) AddToPlanID(u int64) {
+	if m.addto_plan_id != nil {
+		*m.addto_plan_id += u
+	} else {
+		m.addto_plan_id = &u
+	}
+}
+
+// AddedToPlanID returns the value that was added to the "to_plan_id" field in this mutation.
+func (m *PackageChangeMutation) AddedToPlanID() (r int64, exists bool) {
+	v := m.addto_plan_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetToPlanID resets all changes to the "to_plan_id" field.
+func (m *PackageChangeMutation) ResetToPlanID() {
+	m.to_plan_id = nil
+	m.addto_plan_id = nil
+}
+
+// SetOldLineGroupID sets the "old_line_group_id" field.
+func (m *PackageChangeMutation) SetOldLineGroupID(u uint64) {
+	m.old_line_group_id = &u
+	m.addold_line_group_id = nil
+}
+
+// OldLineGroupID returns the value of the "old_line_group_id" field in the mutation.
+func (m *PackageChangeMutation) OldLineGroupID() (r uint64, exists bool) {
+	v := m.old_line_group_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOldLineGroupID returns the old "old_line_group_id" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldOldLineGroupID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOldLineGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOldLineGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOldLineGroupID: %w", err)
+	}
+	return oldValue.OldLineGroupID, nil
+}
+
+// AddOldLineGroupID adds u to the "old_line_group_id" field.
+func (m *PackageChangeMutation) AddOldLineGroupID(u int64) {
+	if m.addold_line_group_id != nil {
+		*m.addold_line_group_id += u
+	} else {
+		m.addold_line_group_id = &u
+	}
+}
+
+// AddedOldLineGroupID returns the value that was added to the "old_line_group_id" field in this mutation.
+func (m *PackageChangeMutation) AddedOldLineGroupID() (r int64, exists bool) {
+	v := m.addold_line_group_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetOldLineGroupID resets all changes to the "old_line_group_id" field.
+func (m *PackageChangeMutation) ResetOldLineGroupID() {
+	m.old_line_group_id = nil
+	m.addold_line_group_id = nil
+}
+
+// SetNewLineGroupID sets the "new_line_group_id" field.
+func (m *PackageChangeMutation) SetNewLineGroupID(u uint64) {
+	m.new_line_group_id = &u
+	m.addnew_line_group_id = nil
+}
+
+// NewLineGroupID returns the value of the "new_line_group_id" field in the mutation.
+func (m *PackageChangeMutation) NewLineGroupID() (r uint64, exists bool) {
+	v := m.new_line_group_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNewLineGroupID returns the old "new_line_group_id" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldNewLineGroupID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNewLineGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNewLineGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNewLineGroupID: %w", err)
+	}
+	return oldValue.NewLineGroupID, nil
+}
+
+// AddNewLineGroupID adds u to the "new_line_group_id" field.
+func (m *PackageChangeMutation) AddNewLineGroupID(u int64) {
+	if m.addnew_line_group_id != nil {
+		*m.addnew_line_group_id += u
+	} else {
+		m.addnew_line_group_id = &u
+	}
+}
+
+// AddedNewLineGroupID returns the value that was added to the "new_line_group_id" field in this mutation.
+func (m *PackageChangeMutation) AddedNewLineGroupID() (r int64, exists bool) {
+	v := m.addnew_line_group_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetNewLineGroupID resets all changes to the "new_line_group_id" field.
+func (m *PackageChangeMutation) ResetNewLineGroupID() {
+	m.new_line_group_id = nil
+	m.addnew_line_group_id = nil
+}
+
+// SetOldBackupLineGroupID sets the "old_backup_line_group_id" field.
+func (m *PackageChangeMutation) SetOldBackupLineGroupID(u uint64) {
+	m.old_backup_line_group_id = &u
+	m.addold_backup_line_group_id = nil
+}
+
+// OldBackupLineGroupID returns the value of the "old_backup_line_group_id" field in the mutation.
+func (m *PackageChangeMutation) OldBackupLineGroupID() (r uint64, exists bool) {
+	v := m.old_backup_line_group_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOldBackupLineGroupID returns the old "old_backup_line_group_id" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldOldBackupLineGroupID(ctx context.Context) (v *uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOldBackupLineGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOldBackupLineGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOldBackupLineGroupID: %w", err)
+	}
+	return oldValue.OldBackupLineGroupID, nil
+}
+
+// AddOldBackupLineGroupID adds u to the "old_backup_line_group_id" field.
+func (m *PackageChangeMutation) AddOldBackupLineGroupID(u int64) {
+	if m.addold_backup_line_group_id != nil {
+		*m.addold_backup_line_group_id += u
+	} else {
+		m.addold_backup_line_group_id = &u
+	}
+}
+
+// AddedOldBackupLineGroupID returns the value that was added to the "old_backup_line_group_id" field in this mutation.
+func (m *PackageChangeMutation) AddedOldBackupLineGroupID() (r int64, exists bool) {
+	v := m.addold_backup_line_group_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearOldBackupLineGroupID clears the value of the "old_backup_line_group_id" field.
+func (m *PackageChangeMutation) ClearOldBackupLineGroupID() {
+	m.old_backup_line_group_id = nil
+	m.addold_backup_line_group_id = nil
+	m.clearedFields[packagechange.FieldOldBackupLineGroupID] = struct{}{}
+}
+
+// OldBackupLineGroupIDCleared returns if the "old_backup_line_group_id" field was cleared in this mutation.
+func (m *PackageChangeMutation) OldBackupLineGroupIDCleared() bool {
+	_, ok := m.clearedFields[packagechange.FieldOldBackupLineGroupID]
+	return ok
+}
+
+// ResetOldBackupLineGroupID resets all changes to the "old_backup_line_group_id" field.
+func (m *PackageChangeMutation) ResetOldBackupLineGroupID() {
+	m.old_backup_line_group_id = nil
+	m.addold_backup_line_group_id = nil
+	delete(m.clearedFields, packagechange.FieldOldBackupLineGroupID)
+}
+
+// SetNewBackupLineGroupID sets the "new_backup_line_group_id" field.
+func (m *PackageChangeMutation) SetNewBackupLineGroupID(u uint64) {
+	m.new_backup_line_group_id = &u
+	m.addnew_backup_line_group_id = nil
+}
+
+// NewBackupLineGroupID returns the value of the "new_backup_line_group_id" field in the mutation.
+func (m *PackageChangeMutation) NewBackupLineGroupID() (r uint64, exists bool) {
+	v := m.new_backup_line_group_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNewBackupLineGroupID returns the old "new_backup_line_group_id" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldNewBackupLineGroupID(ctx context.Context) (v *uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNewBackupLineGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNewBackupLineGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNewBackupLineGroupID: %w", err)
+	}
+	return oldValue.NewBackupLineGroupID, nil
+}
+
+// AddNewBackupLineGroupID adds u to the "new_backup_line_group_id" field.
+func (m *PackageChangeMutation) AddNewBackupLineGroupID(u int64) {
+	if m.addnew_backup_line_group_id != nil {
+		*m.addnew_backup_line_group_id += u
+	} else {
+		m.addnew_backup_line_group_id = &u
+	}
+}
+
+// AddedNewBackupLineGroupID returns the value that was added to the "new_backup_line_group_id" field in this mutation.
+func (m *PackageChangeMutation) AddedNewBackupLineGroupID() (r int64, exists bool) {
+	v := m.addnew_backup_line_group_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearNewBackupLineGroupID clears the value of the "new_backup_line_group_id" field.
+func (m *PackageChangeMutation) ClearNewBackupLineGroupID() {
+	m.new_backup_line_group_id = nil
+	m.addnew_backup_line_group_id = nil
+	m.clearedFields[packagechange.FieldNewBackupLineGroupID] = struct{}{}
+}
+
+// NewBackupLineGroupIDCleared returns if the "new_backup_line_group_id" field was cleared in this mutation.
+func (m *PackageChangeMutation) NewBackupLineGroupIDCleared() bool {
+	_, ok := m.clearedFields[packagechange.FieldNewBackupLineGroupID]
+	return ok
+}
+
+// ResetNewBackupLineGroupID resets all changes to the "new_backup_line_group_id" field.
+func (m *PackageChangeMutation) ResetNewBackupLineGroupID() {
+	m.new_backup_line_group_id = nil
+	m.addnew_backup_line_group_id = nil
+	delete(m.clearedFields, packagechange.FieldNewBackupLineGroupID)
+}
+
+// SetOldLineFqdn sets the "old_line_fqdn" field.
+func (m *PackageChangeMutation) SetOldLineFqdn(s string) {
+	m.old_line_fqdn = &s
+}
+
+// OldLineFqdn returns the value of the "old_line_fqdn" field in the mutation.
+func (m *PackageChangeMutation) OldLineFqdn() (r string, exists bool) {
+	v := m.old_line_fqdn
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOldLineFqdn returns the old "old_line_fqdn" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldOldLineFqdn(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOldLineFqdn is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOldLineFqdn requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOldLineFqdn: %w", err)
+	}
+	return oldValue.OldLineFqdn, nil
+}
+
+// ResetOldLineFqdn resets all changes to the "old_line_fqdn" field.
+func (m *PackageChangeMutation) ResetOldLineFqdn() {
+	m.old_line_fqdn = nil
+}
+
+// SetNewLineFqdn sets the "new_line_fqdn" field.
+func (m *PackageChangeMutation) SetNewLineFqdn(s string) {
+	m.new_line_fqdn = &s
+}
+
+// NewLineFqdn returns the value of the "new_line_fqdn" field in the mutation.
+func (m *PackageChangeMutation) NewLineFqdn() (r string, exists bool) {
+	v := m.new_line_fqdn
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNewLineFqdn returns the old "new_line_fqdn" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldNewLineFqdn(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNewLineFqdn is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNewLineFqdn requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNewLineFqdn: %w", err)
+	}
+	return oldValue.NewLineFqdn, nil
+}
+
+// ResetNewLineFqdn resets all changes to the "new_line_fqdn" field.
+func (m *PackageChangeMutation) ResetNewLineFqdn() {
+	m.new_line_fqdn = nil
+}
+
+// SetMode sets the "mode" field.
+func (m *PackageChangeMutation) SetMode(pa packagechange.Mode) {
+	m.mode = &pa
+}
+
+// Mode returns the value of the "mode" field in the mutation.
+func (m *PackageChangeMutation) Mode() (r packagechange.Mode, exists bool) {
+	v := m.mode
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMode returns the old "mode" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldMode(ctx context.Context) (v packagechange.Mode, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMode: %w", err)
+	}
+	return oldValue.Mode, nil
+}
+
+// ResetMode resets all changes to the "mode" field.
+func (m *PackageChangeMutation) ResetMode() {
+	m.mode = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *PackageChangeMutation) SetStatus(pa packagechange.Status) {
+	m.status = &pa
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *PackageChangeMutation) Status() (r packagechange.Status, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldStatus(ctx context.Context) (v packagechange.Status, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *PackageChangeMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetRemainingValue sets the "remaining_value" field.
+func (m *PackageChangeMutation) SetRemainingValue(value money.Amount) {
+	m.remaining_value = &value
+}
+
+// RemainingValue returns the value of the "remaining_value" field in the mutation.
+func (m *PackageChangeMutation) RemainingValue() (r money.Amount, exists bool) {
+	v := m.remaining_value
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRemainingValue returns the old "remaining_value" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldRemainingValue(ctx context.Context) (v money.Amount, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRemainingValue is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRemainingValue requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemainingValue: %w", err)
+	}
+	return oldValue.RemainingValue, nil
+}
+
+// ResetRemainingValue resets all changes to the "remaining_value" field.
+func (m *PackageChangeMutation) ResetRemainingValue() {
+	m.remaining_value = nil
+}
+
+// SetNewCost sets the "new_cost" field.
+func (m *PackageChangeMutation) SetNewCost(value money.Amount) {
+	m.new_cost = &value
+}
+
+// NewCost returns the value of the "new_cost" field in the mutation.
+func (m *PackageChangeMutation) NewCost() (r money.Amount, exists bool) {
+	v := m.new_cost
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNewCost returns the old "new_cost" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldNewCost(ctx context.Context) (v money.Amount, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNewCost is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNewCost requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNewCost: %w", err)
+	}
+	return oldValue.NewCost, nil
+}
+
+// ResetNewCost resets all changes to the "new_cost" field.
+func (m *PackageChangeMutation) ResetNewCost() {
+	m.new_cost = nil
+}
+
+// SetChargedAmount sets the "charged_amount" field.
+func (m *PackageChangeMutation) SetChargedAmount(value money.Amount) {
+	m.charged_amount = &value
+}
+
+// ChargedAmount returns the value of the "charged_amount" field in the mutation.
+func (m *PackageChangeMutation) ChargedAmount() (r money.Amount, exists bool) {
+	v := m.charged_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldChargedAmount returns the old "charged_amount" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldChargedAmount(ctx context.Context) (v money.Amount, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldChargedAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldChargedAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldChargedAmount: %w", err)
+	}
+	return oldValue.ChargedAmount, nil
+}
+
+// ResetChargedAmount resets all changes to the "charged_amount" field.
+func (m *PackageChangeMutation) ResetChargedAmount() {
+	m.charged_amount = nil
+}
+
+// SetRefundedAmount sets the "refunded_amount" field.
+func (m *PackageChangeMutation) SetRefundedAmount(value money.Amount) {
+	m.refunded_amount = &value
+}
+
+// RefundedAmount returns the value of the "refunded_amount" field in the mutation.
+func (m *PackageChangeMutation) RefundedAmount() (r money.Amount, exists bool) {
+	v := m.refunded_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRefundedAmount returns the old "refunded_amount" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldRefundedAmount(ctx context.Context) (v money.Amount, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRefundedAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRefundedAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRefundedAmount: %w", err)
+	}
+	return oldValue.RefundedAmount, nil
+}
+
+// ResetRefundedAmount resets all changes to the "refunded_amount" field.
+func (m *PackageChangeMutation) ResetRefundedAmount() {
+	m.refunded_amount = nil
+}
+
+// SetWaived sets the "waived" field.
+func (m *PackageChangeMutation) SetWaived(b bool) {
+	m.waived = &b
+}
+
+// Waived returns the value of the "waived" field in the mutation.
+func (m *PackageChangeMutation) Waived() (r bool, exists bool) {
+	v := m.waived
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWaived returns the old "waived" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldWaived(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWaived is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWaived requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWaived: %w", err)
+	}
+	return oldValue.Waived, nil
+}
+
+// ResetWaived resets all changes to the "waived" field.
+func (m *PackageChangeMutation) ResetWaived() {
+	m.waived = nil
+}
+
+// SetLineChanged sets the "line_changed" field.
+func (m *PackageChangeMutation) SetLineChanged(b bool) {
+	m.line_changed = &b
+}
+
+// LineChanged returns the value of the "line_changed" field in the mutation.
+func (m *PackageChangeMutation) LineChanged() (r bool, exists bool) {
+	v := m.line_changed
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLineChanged returns the old "line_changed" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldLineChanged(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLineChanged is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLineChanged requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLineChanged: %w", err)
+	}
+	return oldValue.LineChanged, nil
+}
+
+// ResetLineChanged resets all changes to the "line_changed" field.
+func (m *PackageChangeMutation) ResetLineChanged() {
+	m.line_changed = nil
+}
+
+// SetQuoteJSON sets the "quote_json" field.
+func (m *PackageChangeMutation) SetQuoteJSON(jm json.RawMessage) {
+	m.quote_json = &jm
+	m.appendquote_json = nil
+}
+
+// QuoteJSON returns the value of the "quote_json" field in the mutation.
+func (m *PackageChangeMutation) QuoteJSON() (r json.RawMessage, exists bool) {
+	v := m.quote_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldQuoteJSON returns the old "quote_json" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldQuoteJSON(ctx context.Context) (v json.RawMessage, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldQuoteJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldQuoteJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldQuoteJSON: %w", err)
+	}
+	return oldValue.QuoteJSON, nil
+}
+
+// AppendQuoteJSON adds jm to the "quote_json" field.
+func (m *PackageChangeMutation) AppendQuoteJSON(jm json.RawMessage) {
+	m.appendquote_json = append(m.appendquote_json, jm...)
+}
+
+// AppendedQuoteJSON returns the list of values that were appended to the "quote_json" field in this mutation.
+func (m *PackageChangeMutation) AppendedQuoteJSON() (json.RawMessage, bool) {
+	if len(m.appendquote_json) == 0 {
+		return nil, false
+	}
+	return m.appendquote_json, true
+}
+
+// ResetQuoteJSON resets all changes to the "quote_json" field.
+func (m *PackageChangeMutation) ResetQuoteJSON() {
+	m.quote_json = nil
+	m.appendquote_json = nil
+}
+
+// SetLastError sets the "last_error" field.
+func (m *PackageChangeMutation) SetLastError(s string) {
+	m.last_error = &s
+}
+
+// LastError returns the value of the "last_error" field in the mutation.
+func (m *PackageChangeMutation) LastError() (r string, exists bool) {
+	v := m.last_error
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastError returns the old "last_error" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldLastError(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastError is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastError requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastError: %w", err)
+	}
+	return oldValue.LastError, nil
+}
+
+// ResetLastError resets all changes to the "last_error" field.
+func (m *PackageChangeMutation) ResetLastError() {
+	m.last_error = nil
+}
+
+// ClearUserPackage clears the "user_package" edge to the UserPackage entity.
+func (m *PackageChangeMutation) ClearUserPackage() {
+	m.cleareduser_package = true
+	m.clearedFields[packagechange.FieldUserPackageID] = struct{}{}
+}
+
+// UserPackageCleared reports if the "user_package" edge to the UserPackage entity was cleared.
+func (m *PackageChangeMutation) UserPackageCleared() bool {
+	return m.cleareduser_package
+}
+
+// UserPackageIDs returns the "user_package" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UserPackageID instead. It exists only for internal usage by the builders.
+func (m *PackageChangeMutation) UserPackageIDs() (ids []uint64) {
+	if id := m.user_package; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUserPackage resets all changes to the "user_package" edge.
+func (m *PackageChangeMutation) ResetUserPackage() {
+	m.user_package = nil
+	m.cleareduser_package = false
+}
+
+// ClearOrder clears the "order" edge to the Order entity.
+func (m *PackageChangeMutation) ClearOrder() {
+	m.cleared_order = true
+	m.clearedFields[packagechange.FieldOrderID] = struct{}{}
+}
+
+// OrderCleared reports if the "order" edge to the Order entity was cleared.
+func (m *PackageChangeMutation) OrderCleared() bool {
+	return m.cleared_order
+}
+
+// OrderIDs returns the "order" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// OrderID instead. It exists only for internal usage by the builders.
+func (m *PackageChangeMutation) OrderIDs() (ids []uint64) {
+	if id := m._order; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetOrder resets all changes to the "order" edge.
+func (m *PackageChangeMutation) ResetOrder() {
+	m._order = nil
+	m.cleared_order = false
+}
+
+// Where appends a list predicates to the PackageChangeMutation builder.
+func (m *PackageChangeMutation) Where(ps ...predicate.PackageChange) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PackageChangeMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PackageChangeMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PackageChange, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PackageChangeMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PackageChangeMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PackageChange).
+func (m *PackageChangeMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PackageChangeMutation) Fields() []string {
+	fields := make([]string, 0, 24)
+	if m.created_at != nil {
+		fields = append(fields, packagechange.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, packagechange.FieldUpdatedAt)
+	}
+	if m.user_package != nil {
+		fields = append(fields, packagechange.FieldUserPackageID)
+	}
+	if m.user_id != nil {
+		fields = append(fields, packagechange.FieldUserID)
+	}
+	if m.operator_id != nil {
+		fields = append(fields, packagechange.FieldOperatorID)
+	}
+	if m._order != nil {
+		fields = append(fields, packagechange.FieldOrderID)
+	}
+	if m.from_plan_id != nil {
+		fields = append(fields, packagechange.FieldFromPlanID)
+	}
+	if m.to_plan_id != nil {
+		fields = append(fields, packagechange.FieldToPlanID)
+	}
+	if m.old_line_group_id != nil {
+		fields = append(fields, packagechange.FieldOldLineGroupID)
+	}
+	if m.new_line_group_id != nil {
+		fields = append(fields, packagechange.FieldNewLineGroupID)
+	}
+	if m.old_backup_line_group_id != nil {
+		fields = append(fields, packagechange.FieldOldBackupLineGroupID)
+	}
+	if m.new_backup_line_group_id != nil {
+		fields = append(fields, packagechange.FieldNewBackupLineGroupID)
+	}
+	if m.old_line_fqdn != nil {
+		fields = append(fields, packagechange.FieldOldLineFqdn)
+	}
+	if m.new_line_fqdn != nil {
+		fields = append(fields, packagechange.FieldNewLineFqdn)
+	}
+	if m.mode != nil {
+		fields = append(fields, packagechange.FieldMode)
+	}
+	if m.status != nil {
+		fields = append(fields, packagechange.FieldStatus)
+	}
+	if m.remaining_value != nil {
+		fields = append(fields, packagechange.FieldRemainingValue)
+	}
+	if m.new_cost != nil {
+		fields = append(fields, packagechange.FieldNewCost)
+	}
+	if m.charged_amount != nil {
+		fields = append(fields, packagechange.FieldChargedAmount)
+	}
+	if m.refunded_amount != nil {
+		fields = append(fields, packagechange.FieldRefundedAmount)
+	}
+	if m.waived != nil {
+		fields = append(fields, packagechange.FieldWaived)
+	}
+	if m.line_changed != nil {
+		fields = append(fields, packagechange.FieldLineChanged)
+	}
+	if m.quote_json != nil {
+		fields = append(fields, packagechange.FieldQuoteJSON)
+	}
+	if m.last_error != nil {
+		fields = append(fields, packagechange.FieldLastError)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PackageChangeMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case packagechange.FieldCreatedAt:
+		return m.CreatedAt()
+	case packagechange.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case packagechange.FieldUserPackageID:
+		return m.UserPackageID()
+	case packagechange.FieldUserID:
+		return m.UserID()
+	case packagechange.FieldOperatorID:
+		return m.OperatorID()
+	case packagechange.FieldOrderID:
+		return m.OrderID()
+	case packagechange.FieldFromPlanID:
+		return m.FromPlanID()
+	case packagechange.FieldToPlanID:
+		return m.ToPlanID()
+	case packagechange.FieldOldLineGroupID:
+		return m.OldLineGroupID()
+	case packagechange.FieldNewLineGroupID:
+		return m.NewLineGroupID()
+	case packagechange.FieldOldBackupLineGroupID:
+		return m.OldBackupLineGroupID()
+	case packagechange.FieldNewBackupLineGroupID:
+		return m.NewBackupLineGroupID()
+	case packagechange.FieldOldLineFqdn:
+		return m.OldLineFqdn()
+	case packagechange.FieldNewLineFqdn:
+		return m.NewLineFqdn()
+	case packagechange.FieldMode:
+		return m.Mode()
+	case packagechange.FieldStatus:
+		return m.Status()
+	case packagechange.FieldRemainingValue:
+		return m.RemainingValue()
+	case packagechange.FieldNewCost:
+		return m.NewCost()
+	case packagechange.FieldChargedAmount:
+		return m.ChargedAmount()
+	case packagechange.FieldRefundedAmount:
+		return m.RefundedAmount()
+	case packagechange.FieldWaived:
+		return m.Waived()
+	case packagechange.FieldLineChanged:
+		return m.LineChanged()
+	case packagechange.FieldQuoteJSON:
+		return m.QuoteJSON()
+	case packagechange.FieldLastError:
+		return m.LastError()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PackageChangeMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case packagechange.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case packagechange.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case packagechange.FieldUserPackageID:
+		return m.OldUserPackageID(ctx)
+	case packagechange.FieldUserID:
+		return m.OldUserID(ctx)
+	case packagechange.FieldOperatorID:
+		return m.OldOperatorID(ctx)
+	case packagechange.FieldOrderID:
+		return m.OldOrderID(ctx)
+	case packagechange.FieldFromPlanID:
+		return m.OldFromPlanID(ctx)
+	case packagechange.FieldToPlanID:
+		return m.OldToPlanID(ctx)
+	case packagechange.FieldOldLineGroupID:
+		return m.OldOldLineGroupID(ctx)
+	case packagechange.FieldNewLineGroupID:
+		return m.OldNewLineGroupID(ctx)
+	case packagechange.FieldOldBackupLineGroupID:
+		return m.OldOldBackupLineGroupID(ctx)
+	case packagechange.FieldNewBackupLineGroupID:
+		return m.OldNewBackupLineGroupID(ctx)
+	case packagechange.FieldOldLineFqdn:
+		return m.OldOldLineFqdn(ctx)
+	case packagechange.FieldNewLineFqdn:
+		return m.OldNewLineFqdn(ctx)
+	case packagechange.FieldMode:
+		return m.OldMode(ctx)
+	case packagechange.FieldStatus:
+		return m.OldStatus(ctx)
+	case packagechange.FieldRemainingValue:
+		return m.OldRemainingValue(ctx)
+	case packagechange.FieldNewCost:
+		return m.OldNewCost(ctx)
+	case packagechange.FieldChargedAmount:
+		return m.OldChargedAmount(ctx)
+	case packagechange.FieldRefundedAmount:
+		return m.OldRefundedAmount(ctx)
+	case packagechange.FieldWaived:
+		return m.OldWaived(ctx)
+	case packagechange.FieldLineChanged:
+		return m.OldLineChanged(ctx)
+	case packagechange.FieldQuoteJSON:
+		return m.OldQuoteJSON(ctx)
+	case packagechange.FieldLastError:
+		return m.OldLastError(ctx)
+	}
+	return nil, fmt.Errorf("unknown PackageChange field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PackageChangeMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case packagechange.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case packagechange.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case packagechange.FieldUserPackageID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserPackageID(v)
+		return nil
+	case packagechange.FieldUserID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case packagechange.FieldOperatorID:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOperatorID(v)
+		return nil
+	case packagechange.FieldOrderID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrderID(v)
+		return nil
+	case packagechange.FieldFromPlanID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFromPlanID(v)
+		return nil
+	case packagechange.FieldToPlanID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetToPlanID(v)
+		return nil
+	case packagechange.FieldOldLineGroupID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOldLineGroupID(v)
+		return nil
+	case packagechange.FieldNewLineGroupID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNewLineGroupID(v)
+		return nil
+	case packagechange.FieldOldBackupLineGroupID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOldBackupLineGroupID(v)
+		return nil
+	case packagechange.FieldNewBackupLineGroupID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNewBackupLineGroupID(v)
+		return nil
+	case packagechange.FieldOldLineFqdn:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOldLineFqdn(v)
+		return nil
+	case packagechange.FieldNewLineFqdn:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNewLineFqdn(v)
+		return nil
+	case packagechange.FieldMode:
+		v, ok := value.(packagechange.Mode)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMode(v)
+		return nil
+	case packagechange.FieldStatus:
+		v, ok := value.(packagechange.Status)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case packagechange.FieldRemainingValue:
+		v, ok := value.(money.Amount)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemainingValue(v)
+		return nil
+	case packagechange.FieldNewCost:
+		v, ok := value.(money.Amount)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNewCost(v)
+		return nil
+	case packagechange.FieldChargedAmount:
+		v, ok := value.(money.Amount)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetChargedAmount(v)
+		return nil
+	case packagechange.FieldRefundedAmount:
+		v, ok := value.(money.Amount)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRefundedAmount(v)
+		return nil
+	case packagechange.FieldWaived:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWaived(v)
+		return nil
+	case packagechange.FieldLineChanged:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLineChanged(v)
+		return nil
+	case packagechange.FieldQuoteJSON:
+		v, ok := value.(json.RawMessage)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetQuoteJSON(v)
+		return nil
+	case packagechange.FieldLastError:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastError(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PackageChange field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PackageChangeMutation) AddedFields() []string {
+	var fields []string
+	if m.adduser_id != nil {
+		fields = append(fields, packagechange.FieldUserID)
+	}
+	if m.addoperator_id != nil {
+		fields = append(fields, packagechange.FieldOperatorID)
+	}
+	if m.addfrom_plan_id != nil {
+		fields = append(fields, packagechange.FieldFromPlanID)
+	}
+	if m.addto_plan_id != nil {
+		fields = append(fields, packagechange.FieldToPlanID)
+	}
+	if m.addold_line_group_id != nil {
+		fields = append(fields, packagechange.FieldOldLineGroupID)
+	}
+	if m.addnew_line_group_id != nil {
+		fields = append(fields, packagechange.FieldNewLineGroupID)
+	}
+	if m.addold_backup_line_group_id != nil {
+		fields = append(fields, packagechange.FieldOldBackupLineGroupID)
+	}
+	if m.addnew_backup_line_group_id != nil {
+		fields = append(fields, packagechange.FieldNewBackupLineGroupID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PackageChangeMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case packagechange.FieldUserID:
+		return m.AddedUserID()
+	case packagechange.FieldOperatorID:
+		return m.AddedOperatorID()
+	case packagechange.FieldFromPlanID:
+		return m.AddedFromPlanID()
+	case packagechange.FieldToPlanID:
+		return m.AddedToPlanID()
+	case packagechange.FieldOldLineGroupID:
+		return m.AddedOldLineGroupID()
+	case packagechange.FieldNewLineGroupID:
+		return m.AddedNewLineGroupID()
+	case packagechange.FieldOldBackupLineGroupID:
+		return m.AddedOldBackupLineGroupID()
+	case packagechange.FieldNewBackupLineGroupID:
+		return m.AddedNewBackupLineGroupID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PackageChangeMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case packagechange.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	case packagechange.FieldOperatorID:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddOperatorID(v)
+		return nil
+	case packagechange.FieldFromPlanID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddFromPlanID(v)
+		return nil
+	case packagechange.FieldToPlanID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddToPlanID(v)
+		return nil
+	case packagechange.FieldOldLineGroupID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddOldLineGroupID(v)
+		return nil
+	case packagechange.FieldNewLineGroupID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddNewLineGroupID(v)
+		return nil
+	case packagechange.FieldOldBackupLineGroupID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddOldBackupLineGroupID(v)
+		return nil
+	case packagechange.FieldNewBackupLineGroupID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddNewBackupLineGroupID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PackageChange numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PackageChangeMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(packagechange.FieldOldBackupLineGroupID) {
+		fields = append(fields, packagechange.FieldOldBackupLineGroupID)
+	}
+	if m.FieldCleared(packagechange.FieldNewBackupLineGroupID) {
+		fields = append(fields, packagechange.FieldNewBackupLineGroupID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PackageChangeMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PackageChangeMutation) ClearField(name string) error {
+	switch name {
+	case packagechange.FieldOldBackupLineGroupID:
+		m.ClearOldBackupLineGroupID()
+		return nil
+	case packagechange.FieldNewBackupLineGroupID:
+		m.ClearNewBackupLineGroupID()
+		return nil
+	}
+	return fmt.Errorf("unknown PackageChange nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PackageChangeMutation) ResetField(name string) error {
+	switch name {
+	case packagechange.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case packagechange.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case packagechange.FieldUserPackageID:
+		m.ResetUserPackageID()
+		return nil
+	case packagechange.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case packagechange.FieldOperatorID:
+		m.ResetOperatorID()
+		return nil
+	case packagechange.FieldOrderID:
+		m.ResetOrderID()
+		return nil
+	case packagechange.FieldFromPlanID:
+		m.ResetFromPlanID()
+		return nil
+	case packagechange.FieldToPlanID:
+		m.ResetToPlanID()
+		return nil
+	case packagechange.FieldOldLineGroupID:
+		m.ResetOldLineGroupID()
+		return nil
+	case packagechange.FieldNewLineGroupID:
+		m.ResetNewLineGroupID()
+		return nil
+	case packagechange.FieldOldBackupLineGroupID:
+		m.ResetOldBackupLineGroupID()
+		return nil
+	case packagechange.FieldNewBackupLineGroupID:
+		m.ResetNewBackupLineGroupID()
+		return nil
+	case packagechange.FieldOldLineFqdn:
+		m.ResetOldLineFqdn()
+		return nil
+	case packagechange.FieldNewLineFqdn:
+		m.ResetNewLineFqdn()
+		return nil
+	case packagechange.FieldMode:
+		m.ResetMode()
+		return nil
+	case packagechange.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case packagechange.FieldRemainingValue:
+		m.ResetRemainingValue()
+		return nil
+	case packagechange.FieldNewCost:
+		m.ResetNewCost()
+		return nil
+	case packagechange.FieldChargedAmount:
+		m.ResetChargedAmount()
+		return nil
+	case packagechange.FieldRefundedAmount:
+		m.ResetRefundedAmount()
+		return nil
+	case packagechange.FieldWaived:
+		m.ResetWaived()
+		return nil
+	case packagechange.FieldLineChanged:
+		m.ResetLineChanged()
+		return nil
+	case packagechange.FieldQuoteJSON:
+		m.ResetQuoteJSON()
+		return nil
+	case packagechange.FieldLastError:
+		m.ResetLastError()
+		return nil
+	}
+	return fmt.Errorf("unknown PackageChange field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PackageChangeMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.user_package != nil {
+		edges = append(edges, packagechange.EdgeUserPackage)
+	}
+	if m._order != nil {
+		edges = append(edges, packagechange.EdgeOrder)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PackageChangeMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case packagechange.EdgeUserPackage:
+		if id := m.user_package; id != nil {
+			return []ent.Value{*id}
+		}
+	case packagechange.EdgeOrder:
+		if id := m._order; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PackageChangeMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PackageChangeMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PackageChangeMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.cleareduser_package {
+		edges = append(edges, packagechange.EdgeUserPackage)
+	}
+	if m.cleared_order {
+		edges = append(edges, packagechange.EdgeOrder)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PackageChangeMutation) EdgeCleared(name string) bool {
+	switch name {
+	case packagechange.EdgeUserPackage:
+		return m.cleareduser_package
+	case packagechange.EdgeOrder:
+		return m.cleared_order
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PackageChangeMutation) ClearEdge(name string) error {
+	switch name {
+	case packagechange.EdgeUserPackage:
+		m.ClearUserPackage()
+		return nil
+	case packagechange.EdgeOrder:
+		m.ClearOrder()
+		return nil
+	}
+	return fmt.Errorf("unknown PackageChange unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PackageChangeMutation) ResetEdge(name string) error {
+	switch name {
+	case packagechange.EdgeUserPackage:
+		m.ResetUserPackage()
+		return nil
+	case packagechange.EdgeOrder:
+		m.ResetOrder()
+		return nil
+	}
+	return fmt.Errorf("unknown PackageChange edge %s", name)
+}
+
 // PackageGroupMutation represents an operation that mutates the PackageGroup nodes in the graph.
 type PackageGroupMutation struct {
 	config
@@ -94576,6 +96578,8 @@ type PackagePlanMutation struct {
 	addconnection_limit      *int32
 	domain_limit             *uint32
 	adddomain_limit          *int32
+	website_limit            *uint32
+	addwebsite_limit         *int32
 	root_domain_limit        *uint32
 	addroot_domain_limit     *int32
 	nonstd_port_limit        *uint32
@@ -95404,6 +97408,62 @@ func (m *PackagePlanMutation) AddedDomainLimit() (r int32, exists bool) {
 func (m *PackagePlanMutation) ResetDomainLimit() {
 	m.domain_limit = nil
 	m.adddomain_limit = nil
+}
+
+// SetWebsiteLimit sets the "website_limit" field.
+func (m *PackagePlanMutation) SetWebsiteLimit(u uint32) {
+	m.website_limit = &u
+	m.addwebsite_limit = nil
+}
+
+// WebsiteLimit returns the value of the "website_limit" field in the mutation.
+func (m *PackagePlanMutation) WebsiteLimit() (r uint32, exists bool) {
+	v := m.website_limit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWebsiteLimit returns the old "website_limit" field's value of the PackagePlan entity.
+// If the PackagePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackagePlanMutation) OldWebsiteLimit(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWebsiteLimit is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWebsiteLimit requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWebsiteLimit: %w", err)
+	}
+	return oldValue.WebsiteLimit, nil
+}
+
+// AddWebsiteLimit adds u to the "website_limit" field.
+func (m *PackagePlanMutation) AddWebsiteLimit(u int32) {
+	if m.addwebsite_limit != nil {
+		*m.addwebsite_limit += u
+	} else {
+		m.addwebsite_limit = &u
+	}
+}
+
+// AddedWebsiteLimit returns the value that was added to the "website_limit" field in this mutation.
+func (m *PackagePlanMutation) AddedWebsiteLimit() (r int32, exists bool) {
+	v := m.addwebsite_limit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetWebsiteLimit resets all changes to the "website_limit" field.
+func (m *PackagePlanMutation) ResetWebsiteLimit() {
+	m.website_limit = nil
+	m.addwebsite_limit = nil
 }
 
 // SetRootDomainLimit sets the "root_domain_limit" field.
@@ -96236,7 +98296,7 @@ func (m *PackagePlanMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *PackagePlanMutation) Fields() []string {
-	fields := make([]string, 0, 29)
+	fields := make([]string, 0, 30)
 	if m.created_at != nil {
 		fields = append(fields, packageplan.FieldCreatedAt)
 	}
@@ -96284,6 +98344,9 @@ func (m *PackagePlanMutation) Fields() []string {
 	}
 	if m.domain_limit != nil {
 		fields = append(fields, packageplan.FieldDomainLimit)
+	}
+	if m.website_limit != nil {
+		fields = append(fields, packageplan.FieldWebsiteLimit)
 	}
 	if m.root_domain_limit != nil {
 		fields = append(fields, packageplan.FieldRootDomainLimit)
@@ -96364,6 +98427,8 @@ func (m *PackagePlanMutation) Field(name string) (ent.Value, bool) {
 		return m.ConnectionLimit()
 	case packageplan.FieldDomainLimit:
 		return m.DomainLimit()
+	case packageplan.FieldWebsiteLimit:
+		return m.WebsiteLimit()
 	case packageplan.FieldRootDomainLimit:
 		return m.RootDomainLimit()
 	case packageplan.FieldNonstdPortLimit:
@@ -96431,6 +98496,8 @@ func (m *PackagePlanMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldConnectionLimit(ctx)
 	case packageplan.FieldDomainLimit:
 		return m.OldDomainLimit(ctx)
+	case packageplan.FieldWebsiteLimit:
+		return m.OldWebsiteLimit(ctx)
 	case packageplan.FieldRootDomainLimit:
 		return m.OldRootDomainLimit(ctx)
 	case packageplan.FieldNonstdPortLimit:
@@ -96578,6 +98645,13 @@ func (m *PackagePlanMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetDomainLimit(v)
 		return nil
+	case packageplan.FieldWebsiteLimit:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWebsiteLimit(v)
+		return nil
 	case packageplan.FieldRootDomainLimit:
 		v, ok := value.(uint32)
 		if !ok {
@@ -96692,6 +98766,9 @@ func (m *PackagePlanMutation) AddedFields() []string {
 	if m.adddomain_limit != nil {
 		fields = append(fields, packageplan.FieldDomainLimit)
 	}
+	if m.addwebsite_limit != nil {
+		fields = append(fields, packageplan.FieldWebsiteLimit)
+	}
 	if m.addroot_domain_limit != nil {
 		fields = append(fields, packageplan.FieldRootDomainLimit)
 	}
@@ -96725,6 +98802,8 @@ func (m *PackagePlanMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedConnectionLimit()
 	case packageplan.FieldDomainLimit:
 		return m.AddedDomainLimit()
+	case packageplan.FieldWebsiteLimit:
+		return m.AddedWebsiteLimit()
 	case packageplan.FieldRootDomainLimit:
 		return m.AddedRootDomainLimit()
 	case packageplan.FieldNonstdPortLimit:
@@ -96778,6 +98857,13 @@ func (m *PackagePlanMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddDomainLimit(v)
+		return nil
+	case packageplan.FieldWebsiteLimit:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddWebsiteLimit(v)
 		return nil
 	case packageplan.FieldRootDomainLimit:
 		v, ok := value.(int32)
@@ -96915,6 +99001,9 @@ func (m *PackagePlanMutation) ResetField(name string) error {
 		return nil
 	case packageplan.FieldDomainLimit:
 		m.ResetDomainLimit()
+		return nil
+	case packageplan.FieldWebsiteLimit:
+		m.ResetWebsiteLimit()
 		return nil
 	case packageplan.FieldRootDomainLimit:
 		m.ResetRootDomainLimit()

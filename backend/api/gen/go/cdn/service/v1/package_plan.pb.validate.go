@@ -223,6 +223,10 @@ func (m *PackagePlan) validate(all bool) error {
 		// no validation rules for PriceYear
 	}
 
+	if m.WebsiteLimit != nil {
+		// no validation rules for WebsiteLimit
+	}
+
 	if len(errors) > 0 {
 		return PackagePlanMultiError(errors)
 	}

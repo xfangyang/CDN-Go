@@ -278,6 +278,27 @@ func (_u *PackagePlanUpdate) AddDomainLimit(v int32) *PackagePlanUpdate {
 	return _u
 }
 
+// SetWebsiteLimit sets the "website_limit" field.
+func (_u *PackagePlanUpdate) SetWebsiteLimit(v uint32) *PackagePlanUpdate {
+	_u.mutation.ResetWebsiteLimit()
+	_u.mutation.SetWebsiteLimit(v)
+	return _u
+}
+
+// SetNillableWebsiteLimit sets the "website_limit" field if the given value is not nil.
+func (_u *PackagePlanUpdate) SetNillableWebsiteLimit(v *uint32) *PackagePlanUpdate {
+	if v != nil {
+		_u.SetWebsiteLimit(*v)
+	}
+	return _u
+}
+
+// AddWebsiteLimit adds value to the "website_limit" field.
+func (_u *PackagePlanUpdate) AddWebsiteLimit(v int32) *PackagePlanUpdate {
+	_u.mutation.AddWebsiteLimit(v)
+	return _u
+}
+
 // SetRootDomainLimit sets the "root_domain_limit" field.
 func (_u *PackagePlanUpdate) SetRootDomainLimit(v uint32) *PackagePlanUpdate {
 	_u.mutation.ResetRootDomainLimit()
@@ -769,6 +790,12 @@ func (_u *PackagePlanUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	}
 	if value, ok := _u.mutation.AddedDomainLimit(); ok {
 		_spec.AddField(packageplan.FieldDomainLimit, field.TypeUint32, value)
+	}
+	if value, ok := _u.mutation.WebsiteLimit(); ok {
+		_spec.SetField(packageplan.FieldWebsiteLimit, field.TypeUint32, value)
+	}
+	if value, ok := _u.mutation.AddedWebsiteLimit(); ok {
+		_spec.AddField(packageplan.FieldWebsiteLimit, field.TypeUint32, value)
 	}
 	if value, ok := _u.mutation.RootDomainLimit(); ok {
 		_spec.SetField(packageplan.FieldRootDomainLimit, field.TypeUint32, value)
@@ -1285,6 +1312,27 @@ func (_u *PackagePlanUpdateOne) SetNillableDomainLimit(v *uint32) *PackagePlanUp
 // AddDomainLimit adds value to the "domain_limit" field.
 func (_u *PackagePlanUpdateOne) AddDomainLimit(v int32) *PackagePlanUpdateOne {
 	_u.mutation.AddDomainLimit(v)
+	return _u
+}
+
+// SetWebsiteLimit sets the "website_limit" field.
+func (_u *PackagePlanUpdateOne) SetWebsiteLimit(v uint32) *PackagePlanUpdateOne {
+	_u.mutation.ResetWebsiteLimit()
+	_u.mutation.SetWebsiteLimit(v)
+	return _u
+}
+
+// SetNillableWebsiteLimit sets the "website_limit" field if the given value is not nil.
+func (_u *PackagePlanUpdateOne) SetNillableWebsiteLimit(v *uint32) *PackagePlanUpdateOne {
+	if v != nil {
+		_u.SetWebsiteLimit(*v)
+	}
+	return _u
+}
+
+// AddWebsiteLimit adds value to the "website_limit" field.
+func (_u *PackagePlanUpdateOne) AddWebsiteLimit(v int32) *PackagePlanUpdateOne {
+	_u.mutation.AddWebsiteLimit(v)
 	return _u
 }
 
@@ -1809,6 +1857,12 @@ func (_u *PackagePlanUpdateOne) sqlSave(ctx context.Context) (_node *PackagePlan
 	}
 	if value, ok := _u.mutation.AddedDomainLimit(); ok {
 		_spec.AddField(packageplan.FieldDomainLimit, field.TypeUint32, value)
+	}
+	if value, ok := _u.mutation.WebsiteLimit(); ok {
+		_spec.SetField(packageplan.FieldWebsiteLimit, field.TypeUint32, value)
+	}
+	if value, ok := _u.mutation.AddedWebsiteLimit(); ok {
+		_spec.AddField(packageplan.FieldWebsiteLimit, field.TypeUint32, value)
 	}
 	if value, ok := _u.mutation.RootDomainLimit(); ok {
 		_spec.SetField(packageplan.FieldRootDomainLimit, field.TypeUint32, value)

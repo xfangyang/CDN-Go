@@ -35,7 +35,7 @@ func UserPackageError(reason string) *kerrors.Error {
 // PackageSnapshotFields limits explicit snapshot sync to entitlements (R-PKG-03).
 func PackageSnapshotFields(paths []string) (map[string]bool, error) {
 	fields, err := NodeUpdateFields(paths, "traffic_quota_bytes", "bandwidth_limit_bps",
-		"connection_limit", "domain_limit", "root_domain_limit", "nonstd_port_limit",
+		"connection_limit", "website_limit", "domain_limit", "root_domain_limit", "nonstd_port_limit",
 		"stream_port_limit", "cert_limit", "custom_cc_allowed", "websocket", "http3", "waf", "l2")
 	if err != nil {
 		return nil, UserPackageError("INVALID_SYNC_FIELDS")

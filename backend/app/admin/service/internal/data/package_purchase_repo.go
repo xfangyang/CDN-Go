@@ -16,7 +16,6 @@ import (
 	appjwt "cdn-go/pkg/jwt"
 	"cdn-go/pkg/money"
 
-	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 const (
@@ -257,11 +256,7 @@ func recordPackageTerm(ctx context.Context, tx *ent.Tx, packageID, orderID uint6
 	if err != nil {
 		return nil, err
 	}
-	return &pb.UserPackageTerm{
-		Id: row.ID, UserPackageId: row.UserPackageID, OrderId: row.OrderID,
-		Source:   pb.UserPackageTermSource(pb.UserPackageTermSource_value["USER_PACKAGE_TERM_SOURCE_"+string(row.Source)]),
-		StartsAt: timestamppb.New(row.StartsAt), EndsAt: timestamppb.New(row.EndsAt), Amount: row.Amount.String(),
-	}, nil
+	return UserPackageTermDTO(row), nil
 }
 
 func (r *PackagePurchaseRepo) Assign(ctx context.Context, actor uint32, req *pb.AdminAssignPackageRequest) (*pb.AdminPackagePurchaseResult, error) {

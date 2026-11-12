@@ -33,6 +33,7 @@ func packagePlanDTO(row *ent.PackagePlan) *pb.PackagePlan {
 		TrafficQuotaBytes: &row.TrafficQuotaBytes,
 		BandwidthLimitBps: &row.BandwidthLimitBps,
 		ConnectionLimit:   &row.ConnectionLimit,
+		WebsiteLimit:      &row.WebsiteLimit,
 		DomainLimit:       &row.DomainLimit,
 		RootDomainLimit:   &row.RootDomainLimit,
 		NonstdPortLimit:   &row.NonstdPortLimit,
@@ -72,6 +73,12 @@ func packagePlanWritable(p *pb.PackagePlan) bool {
 }
 
 func (r *PackageRepo) validatePlanBindings(ctx context.Context, c *ent.Client, p *pb.PackagePlan) error {
+	return r.checkPlanBindings(ctx, c, p, true)
+}
+
+// U-089: changes that introduce no new delivery target retain the local
+// checks and can proceed during a DNS provider read outage.
+func (r *PackageRepo) checkPlanBindings(ctx context.Context, c *ent.Client, p *pb.PackagePlan, verifyProvider bool) error {
 	if _, err := c.PackageGroup.Get(ctx, p.GetGroupId()); err != nil {
 		if ent.IsNotFound(err) {
 			return biz.PackageCatalogError("INVALID_GROUP")
@@ -125,8 +132,10 @@ func (r *PackageRepo) validatePlanBindings(ctx context.Context, c *ent.Client, p
 		if !lineArea.Enabled {
 			return biz.PackageCatalogError("INVALID_LINE")
 		}
-		if err := r.lines.ValidateBindingTx(ctx, c, id, []uint64{root.ID}); err != nil {
-			return err
+		if verifyProvider {
+			if err := r.lines.ValidateBindingTx(ctx, c, id, []uint64{root.ID}); err != nil {
+				return err
+			}
 		}
 	}
 	return nil
@@ -150,6 +159,7 @@ func setPackagePlan(m *ent.PackagePlanMutation, p *pb.PackagePlan, prices biz.Pa
 	m.SetTrafficQuotaBytes(p.GetTrafficQuotaBytes())
 	m.SetBandwidthLimitBps(p.GetBandwidthLimitBps())
 	m.SetConnectionLimit(p.GetConnectionLimit())
+	m.SetWebsiteLimit(p.GetWebsiteLimit())
 	m.SetDomainLimit(p.GetDomainLimit())
 	m.SetRootDomainLimit(p.GetRootDomainLimit())
 	m.SetNonstdPortLimit(p.GetNonstdPortLimit())
@@ -231,7 +241,7 @@ func (r *PackageRepo) UpdatePlan(ctx context.Context, req *pb.UpdatePackagePlanR
 	fields, err := biz.CustomerUpdateFields(req.GetUpdateMask().GetPaths(),
 		"name", "description", "group_id", "area_id", "sale_scope", "sort",
 		"line_group_id", "backup_line_group_id", "root_domain_id", "traffic_quota_bytes",
-		"bandwidth_limit_bps", "connection_limit", "domain_limit", "root_domain_limit",
+		"bandwidth_limit_bps", "connection_limit", "website_limit", "domain_limit", "root_domain_limit",
 		"nonstd_port_limit", "stream_port_limit", "cert_limit", "custom_cc_allowed",
 		"websocket", "http3", "waf", "l2", "price_month", "price_quarter", "price_year")
 	if err != nil {

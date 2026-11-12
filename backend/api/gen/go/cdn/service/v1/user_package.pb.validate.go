@@ -83,6 +83,8 @@ func (m *UserPackageSnapshot) validate(all bool) error {
 
 	// no validation rules for L2
 
+	// no validation rules for WebsiteLimit
+
 	if m.PriceMonth != nil {
 		// no validation rules for PriceMonth
 	}

@@ -101,6 +101,7 @@
     "trafficQuotaBytes": "Monthly traffic quota (bytes)",
     "bandwidthLimitBps": "Bandwidth limit (bit/s)",
     "connectionLimit": "Connection limit",
+    "websiteLimit": "Site limit",
     "domainLimit": "Domain limit",
     "rootDomainLimit": "Root domain limit",
     "nonstdPortLimit": "Nonstandard port limit",

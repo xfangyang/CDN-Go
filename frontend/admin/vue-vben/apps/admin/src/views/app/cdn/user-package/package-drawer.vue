@@ -9,6 +9,7 @@ import { useAccess } from '@vben/access';
 import { useVbenDrawer } from '@vben/common-ui';
 import { formatDateTime } from '@vben/utils';
 
+import { packageCanChange } from '@cdn/api';
 import { Checkbox, CheckboxGroup, notification } from 'ant-design-vue';
 
 import {
@@ -25,7 +26,10 @@ import {
   packageStatus,
   snapshotFields,
   snapshotPrices,
+  snapshotValue,
 } from './display';
+import PackageChangeAction from './package-change-action.vue';
+import PackageChangeHistory from './package-change-history.vue';
 import PackageExtension from './package-extension.vue';
 import UsageAdjustment from './usage-adjustment.vue';
 
@@ -35,8 +39,10 @@ const mode = ref<SoldPackageMode>('detail');
 const item = ref<CdnAdminUserPackage>();
 const package_ = computed(() => item.value?.package);
 const adjustingUsage = ref(false);
+const changingPackage = ref(false);
 const showDetails = computed(
-  () => mode.value === 'detail' && !adjustingUsage.value,
+  () =>
+    mode.value === 'detail' && !adjustingUsage.value && !changingPackage.value,
 );
 const canManageDetail = computed(
   () =>
@@ -65,6 +71,7 @@ const [Drawer, drawer] = useVbenDrawer({
       selected = '';
       item.value = undefined;
       adjustingUsage.value = false;
+      changingPackage.value = false;
       return;
     }
     const data = drawer.getData<{ id: string; mode: SoldPackageMode }>();
@@ -83,8 +90,9 @@ function applyExtension(record: CdnAdminUserPackage) {
   emit('saved');
 }
 
-function refreshAfterAdjustment() {
+function refreshDetails() {
   adjustingUsage.value = false;
+  changingPackage.value = false;
   emit('saved');
   void load();
 }
@@ -104,13 +112,6 @@ async function load() {
   } finally {
     if (request === serial) drawer.setState({ loading: false });
   }
-}
-
-function snapshotValue(value: boolean | number | string | undefined) {
-  if (typeof value === 'boolean') {
-    return $t(value ? 'packages.enabled' : 'cdn.disabled');
-  }
-  return value ?? '0';
 }
 
 async function save() {
@@ -245,7 +246,7 @@ async function save() {
           :record="item"
           @cancel="adjustingUsage = false"
           @reload="load()"
-          @saved="refreshAfterAdjustment"
+          @saved="refreshDetails"
           @saving="savingDetail = $event"
         />
       </template>
@@ -254,6 +255,16 @@ async function save() {
         :record="item"
         @extended="applyExtension"
         @reload="load()"
+        @saving="savingDetail = $event"
+      />
+      <PackageChangeAction
+        v-if="canManageDetail && !adjustingUsage && package_.id"
+        :key="package_.id"
+        :id="package_.id"
+        :blocked="savingDetail"
+        :eligible="packageCanChange(package_.status, package_.disableReasons)"
+        @editing="changingPackage = $event"
+        @saved="refreshDetails"
         @saving="savingDetail = $event"
       />
       <template v-if="showDetails">
@@ -288,12 +299,7 @@ async function save() {
             :key="field"
             :label="$t(`packages.${field}`)"
           >
-            {{
-              snapshotValue(
-                package_.snapshot?.[field] ??
-                  (snapshotFields.indexOf(field) >= 8 ? false : 0),
-              )
-            }}
+            {{ snapshotValue(package_.snapshot, field) }}
           </a-descriptions-item>
           <a-descriptions-item
             v-for="field in snapshotPrices"
@@ -303,6 +309,11 @@ async function save() {
             {{ package_.snapshot?.[field] ?? $t('packages.none') }}
           </a-descriptions-item>
         </a-descriptions>
+        <PackageChangeHistory
+          v-if="package_.id"
+          :key="package_.id"
+          :id="package_.id"
+        />
       </template>
       <template v-else-if="mode !== 'detail'">
         <p class="text-muted-foreground my-4">
