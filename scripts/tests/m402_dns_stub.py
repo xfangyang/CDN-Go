@@ -1,8 +1,37 @@
 """M4-02 loopback Cloudflare protocol fixture; never contacts an external provider."""
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 from threading import Thread, Lock
 from urllib.parse import urlsplit, parse_qs
+
+
+ZONES = {'example.test': 'FAKE_M402_ZONE', 'example.co.uk': 'FAKE_M402_PACKAGE_ZONE'}
+ZONE_NAMES = {identifier: name for name, identifier in ZONES.items()}
+
+
+def in_zone(record, zone):
+    name = record.get('name') if record else None
+    return isinstance(name, str) and (name == zone or name.endswith('.' + zone))
+
+
+def record_effect(state, zone_id, action):
+    state[action] += 1
+    counts = state.setdefault('zoneEffects', {}).setdefault(zone_id, {'creates': 0, 'updates': 0, 'deletes': 0})
+    counts[action] += 1
+
+
+def save_state(path, state):
+    # Readers of the fixture evidence see a complete state during other-zone writes.
+    output = NamedTemporaryFile(mode='w', dir=path.parent, delete=False)
+    temporary = Path(output.name)
+    try:
+        with output:
+            json.dump(state, output, indent=2)
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def start(path, port=7807):
@@ -28,33 +57,47 @@ def start(path, port=7807):
                 result = []
                 if self.command == 'GET' and parts == ['client', 'v4', 'zones']:
                     name = parse_qs(query.query).get('name', ['example.test'])[0]
-                    if name in ('example.test', 'example.co.uk'):
-                        result = [{'id': 'FAKE_M402_ZONE', 'name': name}]
-                elif parts[:5] == ['client', 'v4', 'zones', 'FAKE_M402_ZONE', 'dns_records']:
-                    record_id = parts[5] if len(parts) == 6 else ''
+                    if name in ZONES:
+                        result = [{'id': ZONES[name], 'name': name}]
+                elif (len(parts) in (5, 6) and parts[:3] == ['client', 'v4', 'zones']
+                      and parts[3] in ZONE_NAMES and parts[4] == 'dns_records'):
+                    zone_id, zone = parts[3], ZONE_NAMES[parts[3]]
+                    record_id = parts[5] if len(parts) == 6 else None
+                    records = state['records']
+                    existing = records.get(record_id)
+                    if (self.command in ('PATCH', 'DELETE') or record_id is not None) and not in_zone(existing, zone):
+                        self.send_error(404)
+                        return
                     if self.command == 'GET':
-                        result = state['records'].get(record_id) if record_id else list(state['records'].values())
+                        result = existing if record_id is not None else [
+                            record for record in records.values() if in_zone(record, zone)
+                        ]
                     elif self.command in ('POST', 'PATCH'):
+                        if self.command == 'POST' and record_id is not None:
+                            self.send_error(404)
+                            return
                         body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+                        record = {**(existing or {}), **body}
+                        if not in_zone(record, zone):
+                            self.send_error(400)
+                            return
                         if self.command == 'POST':
-                            state['creates'] += 1
+                            record_effect(state, zone_id, 'creates')
                             record_id = 'FAKE_M402_NATIVE_' + str(state['creates'])
-                            state['records'][record_id] = {'id': record_id}
                         else:
-                            state['updates'] += 1
-                        state['records'][record_id].update(body)
-                        result = state['records'][record_id]
-                        path.write_text(json.dumps(state, indent=2))
-                        if self.command == 'POST' and body.get('name') == 'unknown.example.test':
+                            record_effect(state, zone_id, 'updates')
+                        result = records[record_id] = {**record, 'id': record_id}
+                        save_state(path, state)
+                        if self.command == 'POST' and record['name'] == 'unknown.example.test':
                             self.send_response(500)
                             self.send_header('Content-Length', '0')
                             self.end_headers()
                             return  # Native object exists, create acknowledgment was lost.
                     elif self.command == 'DELETE':
-                        state['deletes'] += 1
-                        state['records'].pop(record_id, None)
+                        record_effect(state, zone_id, 'deletes')
+                        del records[record_id]
                         result = {'id': record_id}
-                        path.write_text(json.dumps(state, indent=2))
+                        save_state(path, state)
                 else:
                     self.send_error(404)
                     return
@@ -76,7 +119,6 @@ def start(path, port=7807):
 def owned_state(path, run_id):
     """The daily gate must never point this writer at a retained review group."""
     import re
-    from pathlib import Path
 
     path = Path(path)
     if (not re.fullmatch(r'[a-f0-9]{24}', run_id) or not path.is_absolute()

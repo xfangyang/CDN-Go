@@ -3376,7 +3376,7 @@ var (
 		{Name: "old_line_fqdn", Type: field.TypeString, Size: 253},
 		{Name: "new_line_fqdn", Type: field.TypeString, Size: 253},
 		{Name: "mode", Type: field.TypeEnum, Enums: []string{"NONE", "PRIMARY", "BACKUP"}},
-		{Name: "status", Type: field.TypeEnum, Enums: []string{"PUBLISHING", "SWITCHING_DNS", "DRAINING", "COMPLETED", "FAILED"}},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"PUBLISHING", "SWITCHING_DNS", "DRAINING", "COMPLETED", "FAILED", "CANCELLED"}},
 		{Name: "remaining_value", Type: field.TypeOther, SchemaType: map[string]string{"postgres": "numeric(20,6)", "sqlite3": "text"}},
 		{Name: "new_cost", Type: field.TypeOther, SchemaType: map[string]string{"postgres": "numeric(20,6)", "sqlite3": "text"}},
 		{Name: "charged_amount", Type: field.TypeOther, SchemaType: map[string]string{"postgres": "numeric(20,6)", "sqlite3": "text"}},
@@ -3385,6 +3385,11 @@ var (
 		{Name: "line_changed", Type: field.TypeBool},
 		{Name: "quote_json", Type: field.TypeJSON},
 		{Name: "last_error", Type: field.TypeString, Default: ""},
+		{Name: "switch_generation", Type: field.TypeUint64, Default: 0},
+		{Name: "switch_job_id", Type: field.TypeUint64, Default: 0},
+		{Name: "switch_paused_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "switch_state_json", Type: field.TypeJSON, Default: "{}"},
+		{Name: "cleanup_pending", Type: field.TypeBool, Default: false},
 		{Name: "user_package_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
 		{Name: "order_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
 	}
@@ -3396,13 +3401,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "cdn_package_change_cdn_user_package_user_package",
-				Columns:    []*schema.Column{CdnPackageChangeColumns[23]},
+				Columns:    []*schema.Column{CdnPackageChangeColumns[28]},
 				RefColumns: []*schema.Column{CdnUserPackageColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "cdn_package_change_cdn_order_order",
-				Columns:    []*schema.Column{CdnPackageChangeColumns[24]},
+				Columns:    []*schema.Column{CdnPackageChangeColumns[29]},
 				RefColumns: []*schema.Column{CdnOrderColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
@@ -3411,17 +3416,17 @@ var (
 			{
 				Name:    "packagechange_order_id",
 				Unique:  true,
-				Columns: []*schema.Column{CdnPackageChangeColumns[24]},
+				Columns: []*schema.Column{CdnPackageChangeColumns[29]},
 			},
 			{
 				Name:    "packagechange_user_package_id_id",
 				Unique:  false,
-				Columns: []*schema.Column{CdnPackageChangeColumns[23], CdnPackageChangeColumns[0]},
+				Columns: []*schema.Column{CdnPackageChangeColumns[28], CdnPackageChangeColumns[0]},
 			},
 			{
 				Name:    "cdn_package_change_one_live",
 				Unique:  true,
-				Columns: []*schema.Column{CdnPackageChangeColumns[23]},
+				Columns: []*schema.Column{CdnPackageChangeColumns[28]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "status <> 'COMPLETED'",
 				},
@@ -6265,9 +6270,10 @@ func init() {
 	}
 	CdnPackageChangeTable.Annotation.Checks = map[string]string{
 		"cdn_package_change_amounts":  "remaining_value >= 0 AND remaining_value <> 'NaN' AND new_cost >= 0 AND new_cost <> 'NaN' AND charged_amount >= 0 AND charged_amount <> 'NaN' AND refunded_amount >= 0 AND refunded_amount <> 'NaN' AND (charged_amount = 0 OR refunded_amount = 0) AND (NOT waived OR charged_amount = 0)",
+		"cdn_package_change_cleanup":  "NOT cleanup_pending OR status = 'CANCELLED'",
 		"cdn_package_change_identity": "user_id > 0 AND operator_id > 0 AND from_plan_id > 0 AND to_plan_id > 0 AND from_plan_id <> to_plan_id",
 		"cdn_package_change_mode":     "mode IN ('NONE', 'PRIMARY', 'BACKUP') AND (mode <> 'NONE' OR status = 'COMPLETED')",
-		"cdn_package_change_status":   "status IN ('PUBLISHING', 'SWITCHING_DNS', 'DRAINING', 'COMPLETED', 'FAILED')",
+		"cdn_package_change_status":   "status IN ('PUBLISHING', 'SWITCHING_DNS', 'DRAINING', 'COMPLETED', 'FAILED', 'CANCELLED')",
 		"cdn_package_change_targets":  "line_changed = (old_line_group_id <> new_line_group_id OR old_backup_line_group_id IS DISTINCT FROM new_backup_line_group_id) AND (mode = 'PRIMARY') = (old_line_group_id <> new_line_group_id) AND (mode = 'BACKUP') = (old_line_group_id = new_line_group_id AND new_backup_line_group_id IS NOT NULL AND new_backup_line_group_id IS DISTINCT FROM old_backup_line_group_id)",
 	}
 	CdnPackageGroupTable.Annotation = &entsql.Annotation{

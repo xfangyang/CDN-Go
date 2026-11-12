@@ -248,7 +248,10 @@ test('M5-02 sold package snapshot, ownership and operations', async ({
     const user = await customer.newPage();
     const first = await loginDNS(user, 'user', 'm207-overview-a');
     const firstHeaders = { Authorization: `Bearer ${first.access_token}` };
-    const list = await user.request.get(owned, { headers: firstHeaders });
+    const list = await user.request.get(owned, {
+      headers: firstHeaders,
+      params: { query: JSON.stringify(fixtureFilter) },
+    });
     expect(list.status()).toBe(200);
     const result = await list.json();
     const rows = result.items;

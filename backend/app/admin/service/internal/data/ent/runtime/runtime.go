@@ -3583,6 +3583,22 @@ func init() {
 	packagechangeDescLastError := packagechangeFields[21].Descriptor()
 	// packagechange.DefaultLastError holds the default value on creation for the last_error field.
 	packagechange.DefaultLastError = packagechangeDescLastError.Default.(string)
+	// packagechangeDescSwitchGeneration is the schema descriptor for switch_generation field.
+	packagechangeDescSwitchGeneration := packagechangeFields[22].Descriptor()
+	// packagechange.DefaultSwitchGeneration holds the default value on creation for the switch_generation field.
+	packagechange.DefaultSwitchGeneration = packagechangeDescSwitchGeneration.Default.(uint64)
+	// packagechangeDescSwitchJobID is the schema descriptor for switch_job_id field.
+	packagechangeDescSwitchJobID := packagechangeFields[23].Descriptor()
+	// packagechange.DefaultSwitchJobID holds the default value on creation for the switch_job_id field.
+	packagechange.DefaultSwitchJobID = packagechangeDescSwitchJobID.Default.(uint64)
+	// packagechangeDescSwitchStateJSON is the schema descriptor for switch_state_json field.
+	packagechangeDescSwitchStateJSON := packagechangeFields[25].Descriptor()
+	// packagechange.DefaultSwitchStateJSON holds the default value on creation for the switch_state_json field.
+	packagechange.DefaultSwitchStateJSON = packagechangeDescSwitchStateJSON.Default.(json.RawMessage)
+	// packagechangeDescCleanupPending is the schema descriptor for cleanup_pending field.
+	packagechangeDescCleanupPending := packagechangeFields[26].Descriptor()
+	// packagechange.DefaultCleanupPending holds the default value on creation for the cleanup_pending field.
+	packagechange.DefaultCleanupPending = packagechangeDescCleanupPending.Default.(bool)
 	// packagechangeDescID is the schema descriptor for id field.
 	packagechangeDescID := packagechangeMixinFields0[0].Descriptor()
 	// packagechange.IDValidator is a validator for the "id" field. It is called by the builders before save.

@@ -47,6 +47,7 @@ export default defineConfig({
         '**/m5-package-usage.spec.ts',
         '**/m5-package-delete.spec.ts',
         '**/m5-package-change.spec.ts',
+        '**/m5-package-switch.spec.ts',
       ],
       use: {
         ...devices['Desktop Chrome'],

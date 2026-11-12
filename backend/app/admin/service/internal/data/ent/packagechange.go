@@ -69,6 +69,16 @@ type PackageChange struct {
 	QuoteJSON json.RawMessage `json:"quote_json,omitempty"`
 	// LastError holds the value of the "last_error" field.
 	LastError string `json:"last_error,omitempty"`
+	// SwitchGeneration holds the value of the "switch_generation" field.
+	SwitchGeneration uint64 `json:"switch_generation,omitempty"`
+	// SwitchJobID holds the value of the "switch_job_id" field.
+	SwitchJobID uint64 `json:"switch_job_id,omitempty"`
+	// SwitchPausedAt holds the value of the "switch_paused_at" field.
+	SwitchPausedAt *time.Time `json:"switch_paused_at,omitempty"`
+	// SwitchStateJSON holds the value of the "switch_state_json" field.
+	SwitchStateJSON json.RawMessage `json:"switch_state_json,omitempty"`
+	// CleanupPending holds the value of the "cleanup_pending" field.
+	CleanupPending bool `json:"cleanup_pending,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the PackageChangeQuery when eager-loading is set.
 	Edges        PackageChangeEdges `json:"edges"`
@@ -113,17 +123,17 @@ func (*PackageChange) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case packagechange.FieldQuoteJSON:
+		case packagechange.FieldQuoteJSON, packagechange.FieldSwitchStateJSON:
 			values[i] = new([]byte)
 		case packagechange.FieldRemainingValue, packagechange.FieldNewCost, packagechange.FieldChargedAmount, packagechange.FieldRefundedAmount:
 			values[i] = new(money.Amount)
-		case packagechange.FieldWaived, packagechange.FieldLineChanged:
+		case packagechange.FieldWaived, packagechange.FieldLineChanged, packagechange.FieldCleanupPending:
 			values[i] = new(sql.NullBool)
-		case packagechange.FieldID, packagechange.FieldUserPackageID, packagechange.FieldUserID, packagechange.FieldOperatorID, packagechange.FieldOrderID, packagechange.FieldFromPlanID, packagechange.FieldToPlanID, packagechange.FieldOldLineGroupID, packagechange.FieldNewLineGroupID, packagechange.FieldOldBackupLineGroupID, packagechange.FieldNewBackupLineGroupID:
+		case packagechange.FieldID, packagechange.FieldUserPackageID, packagechange.FieldUserID, packagechange.FieldOperatorID, packagechange.FieldOrderID, packagechange.FieldFromPlanID, packagechange.FieldToPlanID, packagechange.FieldOldLineGroupID, packagechange.FieldNewLineGroupID, packagechange.FieldOldBackupLineGroupID, packagechange.FieldNewBackupLineGroupID, packagechange.FieldSwitchGeneration, packagechange.FieldSwitchJobID:
 			values[i] = new(sql.NullInt64)
 		case packagechange.FieldOldLineFqdn, packagechange.FieldNewLineFqdn, packagechange.FieldMode, packagechange.FieldStatus, packagechange.FieldLastError:
 			values[i] = new(sql.NullString)
-		case packagechange.FieldCreatedAt, packagechange.FieldUpdatedAt:
+		case packagechange.FieldCreatedAt, packagechange.FieldUpdatedAt, packagechange.FieldSwitchPausedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -294,6 +304,39 @@ func (_m *PackageChange) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.LastError = value.String
 			}
+		case packagechange.FieldSwitchGeneration:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field switch_generation", values[i])
+			} else if value.Valid {
+				_m.SwitchGeneration = uint64(value.Int64)
+			}
+		case packagechange.FieldSwitchJobID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field switch_job_id", values[i])
+			} else if value.Valid {
+				_m.SwitchJobID = uint64(value.Int64)
+			}
+		case packagechange.FieldSwitchPausedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field switch_paused_at", values[i])
+			} else if value.Valid {
+				_m.SwitchPausedAt = new(time.Time)
+				*_m.SwitchPausedAt = value.Time
+			}
+		case packagechange.FieldSwitchStateJSON:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field switch_state_json", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.SwitchStateJSON); err != nil {
+					return fmt.Errorf("unmarshal field switch_state_json: %w", err)
+				}
+			}
+		case packagechange.FieldCleanupPending:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field cleanup_pending", values[i])
+			} else if value.Valid {
+				_m.CleanupPending = value.Bool
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -415,6 +458,23 @@ func (_m *PackageChange) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("last_error=")
 	builder.WriteString(_m.LastError)
+	builder.WriteString(", ")
+	builder.WriteString("switch_generation=")
+	builder.WriteString(fmt.Sprintf("%v", _m.SwitchGeneration))
+	builder.WriteString(", ")
+	builder.WriteString("switch_job_id=")
+	builder.WriteString(fmt.Sprintf("%v", _m.SwitchJobID))
+	builder.WriteString(", ")
+	if v := _m.SwitchPausedAt; v != nil {
+		builder.WriteString("switch_paused_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	builder.WriteString("switch_state_json=")
+	builder.WriteString(fmt.Sprintf("%v", _m.SwitchStateJSON))
+	builder.WriteString(", ")
+	builder.WriteString("cleanup_pending=")
+	builder.WriteString(fmt.Sprintf("%v", _m.CleanupPending))
 	builder.WriteByte(')')
 	return builder.String()
 }

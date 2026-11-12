@@ -9,6 +9,7 @@ import (
 	pb "cdn-go/api/gen/go/cdn/service/v1"
 	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/packagechange"
 
 	kerrors "github.com/go-kratos/kratos/v2/errors"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -40,6 +41,38 @@ func PackageChangeDTO(row *ent.PackageChange) *pb.PackageChange {
 		ChargedAmount: row.ChargedAmount.Decimal().StringFixed(2), RefundedAmount: row.RefundedAmount.Decimal().StringFixed(2),
 		CreatedAt: timestamppb.New(row.CreatedAt),
 	}
+}
+
+// PackageChangeHistoryDTO adds operational details only to the administrator history.
+func (r *PackageChangeRepo) PackageChangeHistoryDTO(row *ent.PackageChange, admin bool) *pb.PackageChange {
+	value := PackageChangeDTO(row)
+	if row.SwitchGeneration == 0 {
+		return value
+	}
+	if pkg := row.Edges.UserPackage; pkg != nil && row.Status != packagechange.StatusCOMPLETED && row.Status != packagechange.StatusCANCELLED {
+		value.Paused = !r.purchase.purchaseTime().Before(pkg.ExpiresAt)
+	}
+	if !admin {
+		return value
+	}
+	state, err := readPackageSwitchState(row)
+	if err != nil {
+		return value
+	}
+	value.Phase = state.Phase
+	value.TimedOut = state.TimedOut
+	if !state.DrainUntil.IsZero() {
+		value.DrainUntil = timestamppb.New(state.DrainUntil)
+	}
+	switch row.LastError {
+	case "PACKAGE_SWITCH_FAILED":
+		value.FailureCode = row.LastError
+	case "PACKAGE_SWITCH_RETRY_DEADLINE", "PACKAGE_SWITCH_CLEANUP_RETRY_DEADLINE", "PACKAGE_SWITCH_TASK_CANCELLED":
+		value.FailureCode = row.LastError
+		value.Retryable = !value.Paused && (row.Status == packagechange.StatusFAILED ||
+			row.Status == packagechange.StatusCANCELLED && row.CleanupPending)
+	}
+	return value
 }
 
 func packageChangeViolationsDTO(violations []biz.PackageChangeViolation) []*pb.PackageChangeViolation {

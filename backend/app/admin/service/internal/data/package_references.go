@@ -36,7 +36,10 @@ func (r *PackageLineReferences) Roots(ctx context.Context, c *ent.Client, lineID
 	// R-PKG-20: the sold snapshot protects new bindings. A live change also
 	// protects previous bindings until the old configuration can be retired.
 	var previous []uint64
-	err = c.PackageChange.Query().Where(packagechange.StatusNEQ(packagechange.StatusCOMPLETED),
+	err = c.PackageChange.Query().Where(packagechange.Or(
+		packagechange.StatusNotIn(packagechange.StatusCOMPLETED, packagechange.StatusCANCELLED),
+		packagechange.CleanupPendingEQ(true),
+	),
 		packagechange.Or(packagechange.OldLineGroupIDEQ(lineID), packagechange.OldBackupLineGroupIDEQ(lineID))).
 		QueryUserPackage().Select(userpackage.FieldRootDomainID).Scan(ctx, &previous)
 	return unionDNSIDs(unionDNSIDs(roots, sold), previous), err
@@ -48,10 +51,42 @@ func (r *PackageLineReferences) PublishingRoots(ctx context.Context, c *ent.Clie
 	}
 	// U-066/R-PKG-06: real primary bindings publish, including expired snapshots.
 	// A plan or a backup binding alone is a protection/validation reference.
-	var roots []uint64
-	err := c.UserPackage.Query().Where(userpackage.LineGroupIDEQ(lineID), userpackage.StatusNEQ(userpackage.StatusDELETED)).
-		Select(userpackage.FieldRootDomainID).Scan(ctx, &roots)
-	return unionDNSIDs(nil, roots), err
+	packages, err := c.UserPackage.Query().Where(userpackage.LineGroupIDEQ(lineID), userpackage.StatusNEQ(userpackage.StatusDELETED)).
+		Select(userpackage.FieldID, userpackage.FieldRootDomainID).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	byPackage := make(map[uint64]uint64, len(packages))
+	for _, pkg := range packages {
+		byPackage[pkg.ID] = pkg.RootDomainID
+	}
+	changes, err := c.PackageChange.Query().Where(packagechange.ModeEQ(packagechange.ModePRIMARY), packagechange.SwitchGenerationGT(0),
+		packagechange.StatusNotIn(packagechange.StatusCOMPLETED, packagechange.StatusCANCELLED),
+		packagechange.Or(packagechange.OldLineGroupIDEQ(lineID), packagechange.NewLineGroupIDEQ(lineID)),
+		packagechange.HasUserPackageWith(userpackage.StatusNEQ(userpackage.StatusDELETED)),
+	).WithUserPackage(func(q *ent.UserPackageQuery) {
+		q.Select(userpackage.FieldRootDomainID)
+	}).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for _, change := range changes {
+		state, err := readPackageSwitchState(change)
+		if err != nil {
+			return nil, err
+		}
+		switch {
+		case lineID == change.OldLineGroupID && state.Phase != packageSwitchWithdrawing:
+			byPackage[change.UserPackageID] = change.Edges.UserPackage.RootDomainID
+		case lineID == change.NewLineGroupID && state.Phase == packageSwitchPublishing && !state.DNS.NewTargetExposed:
+			delete(byPackage, change.UserPackageID)
+		}
+	}
+	roots := make([]uint64, 0, len(byPackage))
+	for _, rootID := range byPackage {
+		roots = append(roots, rootID)
+	}
+	return unionDNSIDs(nil, roots), nil
 }
 
 func (r *PackageLineReferences) DeletionUsed(ctx context.Context, c *ent.Client, lineID uint64) (bool, error) {

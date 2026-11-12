@@ -2115,6 +2115,11 @@ var schemaGraph = func() *sqlgraph.Schema {
 			packagechange.FieldLineChanged:          {Type: field.TypeBool, Column: packagechange.FieldLineChanged},
 			packagechange.FieldQuoteJSON:            {Type: field.TypeJSON, Column: packagechange.FieldQuoteJSON},
 			packagechange.FieldLastError:            {Type: field.TypeString, Column: packagechange.FieldLastError},
+			packagechange.FieldSwitchGeneration:     {Type: field.TypeUint64, Column: packagechange.FieldSwitchGeneration},
+			packagechange.FieldSwitchJobID:          {Type: field.TypeUint64, Column: packagechange.FieldSwitchJobID},
+			packagechange.FieldSwitchPausedAt:       {Type: field.TypeTime, Column: packagechange.FieldSwitchPausedAt},
+			packagechange.FieldSwitchStateJSON:      {Type: field.TypeJSON, Column: packagechange.FieldSwitchStateJSON},
+			packagechange.FieldCleanupPending:       {Type: field.TypeBool, Column: packagechange.FieldCleanupPending},
 		},
 	}
 	graph.Nodes[76] = &sqlgraph.Node{
@@ -12178,6 +12183,31 @@ func (f *PackageChangeFilter) WhereQuoteJSON(p entql.BytesP) {
 // WhereLastError applies the entql string predicate on the last_error field.
 func (f *PackageChangeFilter) WhereLastError(p entql.StringP) {
 	f.Where(p.Field(packagechange.FieldLastError))
+}
+
+// WhereSwitchGeneration applies the entql uint64 predicate on the switch_generation field.
+func (f *PackageChangeFilter) WhereSwitchGeneration(p entql.Uint64P) {
+	f.Where(p.Field(packagechange.FieldSwitchGeneration))
+}
+
+// WhereSwitchJobID applies the entql uint64 predicate on the switch_job_id field.
+func (f *PackageChangeFilter) WhereSwitchJobID(p entql.Uint64P) {
+	f.Where(p.Field(packagechange.FieldSwitchJobID))
+}
+
+// WhereSwitchPausedAt applies the entql time.Time predicate on the switch_paused_at field.
+func (f *PackageChangeFilter) WhereSwitchPausedAt(p entql.TimeP) {
+	f.Where(p.Field(packagechange.FieldSwitchPausedAt))
+}
+
+// WhereSwitchStateJSON applies the entql json.RawMessage predicate on the switch_state_json field.
+func (f *PackageChangeFilter) WhereSwitchStateJSON(p entql.BytesP) {
+	f.Where(p.Field(packagechange.FieldSwitchStateJSON))
+}
+
+// WhereCleanupPending applies the entql bool predicate on the cleanup_pending field.
+func (f *PackageChangeFilter) WhereCleanupPending(p entql.BoolP) {
+	f.Where(p.Field(packagechange.FieldCleanupPending))
 }
 
 // WhereHasUserPackage applies a predicate to check if query has an edge user_package.

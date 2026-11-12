@@ -52,6 +52,24 @@
   "unsupported": "The target package does not support {name} currently in use.",
   "unknown": "Unknown",
   "timezoneFailed": "Could not load the site time zone.",
+  "switchPaused": "Paused because the package expired",
+  "switchTimedOut": "Configuration application wait timed out",
+  "switchDrainUntil": "Keep the old line until",
+  "switchFailureCode": "Failure code",
+  "switchRetry": "Retry line switch",
+  "switchRetryConfirm": "Retry the line switch for change {id}?",
+  "switchRetryConfirmButton": "Confirm retry",
+  "switchRetryQueued": "Line switch retry queued.",
+  "switchRetryFailed": "Could not request a retry. Check the current progress before retrying.",
+  "switchRetryDenied": "Your permissions or the current license do not allow a line switch retry.",
+  "switchPhase": {
+    "PUBLISHING": "Publishing and waiting for configuration",
+    "SWITCHING_DNS": "Switching DNS and verifying readback",
+    "DRAINING": "Waiting for the previous DNS cache to expire",
+    "WITHDRAWING": "Removing configuration from the old line",
+    "CANCEL_CLEANUP": "Cleaning up the cancelled switch",
+    "COMPLETE": "Process finished"
+  },
   "mode": {
     "NONE": "Same lines",
     "PRIMARY": "Primary line change",
@@ -62,7 +80,8 @@
     "SWITCHING_DNS": "Switching DNS",
     "DRAINING": "Draining",
     "COMPLETED": "Completed",
-    "FAILED": "Failed"
+    "FAILED": "Failed",
+    "CANCELLED": "Cancelled"
   },
   "cycle": {
     "PACKAGE_BILLING_PERIOD_MONTH": "Monthly",

@@ -548,6 +548,9 @@ func (r *LineGroupRepo) SaveMembers(ctx context.Context, req *pb.SaveLineMembers
 		}
 		if len(ids) > 0 {
 			now := r.DNS.Nodes.Now()
+			if e = r.rememberPackageSwitchMembers(ctx, tx.Client(), []uint64{group.ID}, ids, now); e != nil {
+				return e
+			}
 			byLimit, e := r.limitedPackagePlacements(ctx, tx.Client(), group.ID, now)
 			if e != nil {
 				return e

@@ -93922,6 +93922,14 @@ type PackageChangeMutation struct {
 	quote_json                  *json.RawMessage
 	appendquote_json            json.RawMessage
 	last_error                  *string
+	switch_generation           *uint64
+	addswitch_generation        *int64
+	switch_job_id               *uint64
+	addswitch_job_id            *int64
+	switch_paused_at            *time.Time
+	switch_state_json           *json.RawMessage
+	appendswitch_state_json     json.RawMessage
+	cleanup_pending             *bool
 	clearedFields               map[string]struct{}
 	user_package                *uint64
 	cleareduser_package         bool
@@ -95103,6 +95111,254 @@ func (m *PackageChangeMutation) ResetLastError() {
 	m.last_error = nil
 }
 
+// SetSwitchGeneration sets the "switch_generation" field.
+func (m *PackageChangeMutation) SetSwitchGeneration(u uint64) {
+	m.switch_generation = &u
+	m.addswitch_generation = nil
+}
+
+// SwitchGeneration returns the value of the "switch_generation" field in the mutation.
+func (m *PackageChangeMutation) SwitchGeneration() (r uint64, exists bool) {
+	v := m.switch_generation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSwitchGeneration returns the old "switch_generation" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldSwitchGeneration(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSwitchGeneration is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSwitchGeneration requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSwitchGeneration: %w", err)
+	}
+	return oldValue.SwitchGeneration, nil
+}
+
+// AddSwitchGeneration adds u to the "switch_generation" field.
+func (m *PackageChangeMutation) AddSwitchGeneration(u int64) {
+	if m.addswitch_generation != nil {
+		*m.addswitch_generation += u
+	} else {
+		m.addswitch_generation = &u
+	}
+}
+
+// AddedSwitchGeneration returns the value that was added to the "switch_generation" field in this mutation.
+func (m *PackageChangeMutation) AddedSwitchGeneration() (r int64, exists bool) {
+	v := m.addswitch_generation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSwitchGeneration resets all changes to the "switch_generation" field.
+func (m *PackageChangeMutation) ResetSwitchGeneration() {
+	m.switch_generation = nil
+	m.addswitch_generation = nil
+}
+
+// SetSwitchJobID sets the "switch_job_id" field.
+func (m *PackageChangeMutation) SetSwitchJobID(u uint64) {
+	m.switch_job_id = &u
+	m.addswitch_job_id = nil
+}
+
+// SwitchJobID returns the value of the "switch_job_id" field in the mutation.
+func (m *PackageChangeMutation) SwitchJobID() (r uint64, exists bool) {
+	v := m.switch_job_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSwitchJobID returns the old "switch_job_id" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldSwitchJobID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSwitchJobID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSwitchJobID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSwitchJobID: %w", err)
+	}
+	return oldValue.SwitchJobID, nil
+}
+
+// AddSwitchJobID adds u to the "switch_job_id" field.
+func (m *PackageChangeMutation) AddSwitchJobID(u int64) {
+	if m.addswitch_job_id != nil {
+		*m.addswitch_job_id += u
+	} else {
+		m.addswitch_job_id = &u
+	}
+}
+
+// AddedSwitchJobID returns the value that was added to the "switch_job_id" field in this mutation.
+func (m *PackageChangeMutation) AddedSwitchJobID() (r int64, exists bool) {
+	v := m.addswitch_job_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSwitchJobID resets all changes to the "switch_job_id" field.
+func (m *PackageChangeMutation) ResetSwitchJobID() {
+	m.switch_job_id = nil
+	m.addswitch_job_id = nil
+}
+
+// SetSwitchPausedAt sets the "switch_paused_at" field.
+func (m *PackageChangeMutation) SetSwitchPausedAt(t time.Time) {
+	m.switch_paused_at = &t
+}
+
+// SwitchPausedAt returns the value of the "switch_paused_at" field in the mutation.
+func (m *PackageChangeMutation) SwitchPausedAt() (r time.Time, exists bool) {
+	v := m.switch_paused_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSwitchPausedAt returns the old "switch_paused_at" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldSwitchPausedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSwitchPausedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSwitchPausedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSwitchPausedAt: %w", err)
+	}
+	return oldValue.SwitchPausedAt, nil
+}
+
+// ClearSwitchPausedAt clears the value of the "switch_paused_at" field.
+func (m *PackageChangeMutation) ClearSwitchPausedAt() {
+	m.switch_paused_at = nil
+	m.clearedFields[packagechange.FieldSwitchPausedAt] = struct{}{}
+}
+
+// SwitchPausedAtCleared returns if the "switch_paused_at" field was cleared in this mutation.
+func (m *PackageChangeMutation) SwitchPausedAtCleared() bool {
+	_, ok := m.clearedFields[packagechange.FieldSwitchPausedAt]
+	return ok
+}
+
+// ResetSwitchPausedAt resets all changes to the "switch_paused_at" field.
+func (m *PackageChangeMutation) ResetSwitchPausedAt() {
+	m.switch_paused_at = nil
+	delete(m.clearedFields, packagechange.FieldSwitchPausedAt)
+}
+
+// SetSwitchStateJSON sets the "switch_state_json" field.
+func (m *PackageChangeMutation) SetSwitchStateJSON(jm json.RawMessage) {
+	m.switch_state_json = &jm
+	m.appendswitch_state_json = nil
+}
+
+// SwitchStateJSON returns the value of the "switch_state_json" field in the mutation.
+func (m *PackageChangeMutation) SwitchStateJSON() (r json.RawMessage, exists bool) {
+	v := m.switch_state_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSwitchStateJSON returns the old "switch_state_json" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldSwitchStateJSON(ctx context.Context) (v json.RawMessage, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSwitchStateJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSwitchStateJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSwitchStateJSON: %w", err)
+	}
+	return oldValue.SwitchStateJSON, nil
+}
+
+// AppendSwitchStateJSON adds jm to the "switch_state_json" field.
+func (m *PackageChangeMutation) AppendSwitchStateJSON(jm json.RawMessage) {
+	m.appendswitch_state_json = append(m.appendswitch_state_json, jm...)
+}
+
+// AppendedSwitchStateJSON returns the list of values that were appended to the "switch_state_json" field in this mutation.
+func (m *PackageChangeMutation) AppendedSwitchStateJSON() (json.RawMessage, bool) {
+	if len(m.appendswitch_state_json) == 0 {
+		return nil, false
+	}
+	return m.appendswitch_state_json, true
+}
+
+// ResetSwitchStateJSON resets all changes to the "switch_state_json" field.
+func (m *PackageChangeMutation) ResetSwitchStateJSON() {
+	m.switch_state_json = nil
+	m.appendswitch_state_json = nil
+}
+
+// SetCleanupPending sets the "cleanup_pending" field.
+func (m *PackageChangeMutation) SetCleanupPending(b bool) {
+	m.cleanup_pending = &b
+}
+
+// CleanupPending returns the value of the "cleanup_pending" field in the mutation.
+func (m *PackageChangeMutation) CleanupPending() (r bool, exists bool) {
+	v := m.cleanup_pending
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCleanupPending returns the old "cleanup_pending" field's value of the PackageChange entity.
+// If the PackageChange object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PackageChangeMutation) OldCleanupPending(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCleanupPending is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCleanupPending requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCleanupPending: %w", err)
+	}
+	return oldValue.CleanupPending, nil
+}
+
+// ResetCleanupPending resets all changes to the "cleanup_pending" field.
+func (m *PackageChangeMutation) ResetCleanupPending() {
+	m.cleanup_pending = nil
+}
+
 // ClearUserPackage clears the "user_package" edge to the UserPackage entity.
 func (m *PackageChangeMutation) ClearUserPackage() {
 	m.cleareduser_package = true
@@ -95191,7 +95447,7 @@ func (m *PackageChangeMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *PackageChangeMutation) Fields() []string {
-	fields := make([]string, 0, 24)
+	fields := make([]string, 0, 29)
 	if m.created_at != nil {
 		fields = append(fields, packagechange.FieldCreatedAt)
 	}
@@ -95264,6 +95520,21 @@ func (m *PackageChangeMutation) Fields() []string {
 	if m.last_error != nil {
 		fields = append(fields, packagechange.FieldLastError)
 	}
+	if m.switch_generation != nil {
+		fields = append(fields, packagechange.FieldSwitchGeneration)
+	}
+	if m.switch_job_id != nil {
+		fields = append(fields, packagechange.FieldSwitchJobID)
+	}
+	if m.switch_paused_at != nil {
+		fields = append(fields, packagechange.FieldSwitchPausedAt)
+	}
+	if m.switch_state_json != nil {
+		fields = append(fields, packagechange.FieldSwitchStateJSON)
+	}
+	if m.cleanup_pending != nil {
+		fields = append(fields, packagechange.FieldCleanupPending)
+	}
 	return fields
 }
 
@@ -95320,6 +95591,16 @@ func (m *PackageChangeMutation) Field(name string) (ent.Value, bool) {
 		return m.QuoteJSON()
 	case packagechange.FieldLastError:
 		return m.LastError()
+	case packagechange.FieldSwitchGeneration:
+		return m.SwitchGeneration()
+	case packagechange.FieldSwitchJobID:
+		return m.SwitchJobID()
+	case packagechange.FieldSwitchPausedAt:
+		return m.SwitchPausedAt()
+	case packagechange.FieldSwitchStateJSON:
+		return m.SwitchStateJSON()
+	case packagechange.FieldCleanupPending:
+		return m.CleanupPending()
 	}
 	return nil, false
 }
@@ -95377,6 +95658,16 @@ func (m *PackageChangeMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldQuoteJSON(ctx)
 	case packagechange.FieldLastError:
 		return m.OldLastError(ctx)
+	case packagechange.FieldSwitchGeneration:
+		return m.OldSwitchGeneration(ctx)
+	case packagechange.FieldSwitchJobID:
+		return m.OldSwitchJobID(ctx)
+	case packagechange.FieldSwitchPausedAt:
+		return m.OldSwitchPausedAt(ctx)
+	case packagechange.FieldSwitchStateJSON:
+		return m.OldSwitchStateJSON(ctx)
+	case packagechange.FieldCleanupPending:
+		return m.OldCleanupPending(ctx)
 	}
 	return nil, fmt.Errorf("unknown PackageChange field %s", name)
 }
@@ -95554,6 +95845,41 @@ func (m *PackageChangeMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetLastError(v)
 		return nil
+	case packagechange.FieldSwitchGeneration:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSwitchGeneration(v)
+		return nil
+	case packagechange.FieldSwitchJobID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSwitchJobID(v)
+		return nil
+	case packagechange.FieldSwitchPausedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSwitchPausedAt(v)
+		return nil
+	case packagechange.FieldSwitchStateJSON:
+		v, ok := value.(json.RawMessage)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSwitchStateJSON(v)
+		return nil
+	case packagechange.FieldCleanupPending:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCleanupPending(v)
+		return nil
 	}
 	return fmt.Errorf("unknown PackageChange field %s", name)
 }
@@ -95586,6 +95912,12 @@ func (m *PackageChangeMutation) AddedFields() []string {
 	if m.addnew_backup_line_group_id != nil {
 		fields = append(fields, packagechange.FieldNewBackupLineGroupID)
 	}
+	if m.addswitch_generation != nil {
+		fields = append(fields, packagechange.FieldSwitchGeneration)
+	}
+	if m.addswitch_job_id != nil {
+		fields = append(fields, packagechange.FieldSwitchJobID)
+	}
 	return fields
 }
 
@@ -95610,6 +95942,10 @@ func (m *PackageChangeMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedOldBackupLineGroupID()
 	case packagechange.FieldNewBackupLineGroupID:
 		return m.AddedNewBackupLineGroupID()
+	case packagechange.FieldSwitchGeneration:
+		return m.AddedSwitchGeneration()
+	case packagechange.FieldSwitchJobID:
+		return m.AddedSwitchJobID()
 	}
 	return nil, false
 }
@@ -95675,6 +96011,20 @@ func (m *PackageChangeMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddNewBackupLineGroupID(v)
 		return nil
+	case packagechange.FieldSwitchGeneration:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSwitchGeneration(v)
+		return nil
+	case packagechange.FieldSwitchJobID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSwitchJobID(v)
+		return nil
 	}
 	return fmt.Errorf("unknown PackageChange numeric field %s", name)
 }
@@ -95688,6 +96038,9 @@ func (m *PackageChangeMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(packagechange.FieldNewBackupLineGroupID) {
 		fields = append(fields, packagechange.FieldNewBackupLineGroupID)
+	}
+	if m.FieldCleared(packagechange.FieldSwitchPausedAt) {
+		fields = append(fields, packagechange.FieldSwitchPausedAt)
 	}
 	return fields
 }
@@ -95708,6 +96061,9 @@ func (m *PackageChangeMutation) ClearField(name string) error {
 		return nil
 	case packagechange.FieldNewBackupLineGroupID:
 		m.ClearNewBackupLineGroupID()
+		return nil
+	case packagechange.FieldSwitchPausedAt:
+		m.ClearSwitchPausedAt()
 		return nil
 	}
 	return fmt.Errorf("unknown PackageChange nullable field %s", name)
@@ -95788,6 +96144,21 @@ func (m *PackageChangeMutation) ResetField(name string) error {
 		return nil
 	case packagechange.FieldLastError:
 		m.ResetLastError()
+		return nil
+	case packagechange.FieldSwitchGeneration:
+		m.ResetSwitchGeneration()
+		return nil
+	case packagechange.FieldSwitchJobID:
+		m.ResetSwitchJobID()
+		return nil
+	case packagechange.FieldSwitchPausedAt:
+		m.ResetSwitchPausedAt()
+		return nil
+	case packagechange.FieldSwitchStateJSON:
+		m.ResetSwitchStateJSON()
+		return nil
+	case packagechange.FieldCleanupPending:
+		m.ResetCleanupPending()
 		return nil
 	}
 	return fmt.Errorf("unknown PackageChange field %s", name)

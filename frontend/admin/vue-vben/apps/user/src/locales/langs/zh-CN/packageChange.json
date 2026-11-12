@@ -62,7 +62,8 @@
     "SWITCHING_DNS": "切换 DNS",
     "DRAINING": "等待旧线路清理",
     "COMPLETED": "已完成",
-    "FAILED": "失败"
+    "FAILED": "失败",
+    "CANCELLED": "已取消"
   },
   "cycle": {
     "PACKAGE_BILLING_PERIOD_MONTH": "月付",

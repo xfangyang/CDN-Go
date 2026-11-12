@@ -161,6 +161,26 @@ func LastError(v string) predicate.PackageChange {
 	return predicate.PackageChange(sql.FieldEQ(FieldLastError, v))
 }
 
+// SwitchGeneration applies equality check predicate on the "switch_generation" field. It's identical to SwitchGenerationEQ.
+func SwitchGeneration(v uint64) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldEQ(FieldSwitchGeneration, v))
+}
+
+// SwitchJobID applies equality check predicate on the "switch_job_id" field. It's identical to SwitchJobIDEQ.
+func SwitchJobID(v uint64) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldEQ(FieldSwitchJobID, v))
+}
+
+// SwitchPausedAt applies equality check predicate on the "switch_paused_at" field. It's identical to SwitchPausedAtEQ.
+func SwitchPausedAt(v time.Time) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldEQ(FieldSwitchPausedAt, v))
+}
+
+// CleanupPending applies equality check predicate on the "cleanup_pending" field. It's identical to CleanupPendingEQ.
+func CleanupPending(v bool) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldEQ(FieldCleanupPending, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.PackageChange {
 	return predicate.PackageChange(sql.FieldEQ(FieldCreatedAt, v))
@@ -1034,6 +1054,146 @@ func LastErrorEqualFold(v string) predicate.PackageChange {
 // LastErrorContainsFold applies the ContainsFold predicate on the "last_error" field.
 func LastErrorContainsFold(v string) predicate.PackageChange {
 	return predicate.PackageChange(sql.FieldContainsFold(FieldLastError, v))
+}
+
+// SwitchGenerationEQ applies the EQ predicate on the "switch_generation" field.
+func SwitchGenerationEQ(v uint64) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldEQ(FieldSwitchGeneration, v))
+}
+
+// SwitchGenerationNEQ applies the NEQ predicate on the "switch_generation" field.
+func SwitchGenerationNEQ(v uint64) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldNEQ(FieldSwitchGeneration, v))
+}
+
+// SwitchGenerationIn applies the In predicate on the "switch_generation" field.
+func SwitchGenerationIn(vs ...uint64) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldIn(FieldSwitchGeneration, vs...))
+}
+
+// SwitchGenerationNotIn applies the NotIn predicate on the "switch_generation" field.
+func SwitchGenerationNotIn(vs ...uint64) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldNotIn(FieldSwitchGeneration, vs...))
+}
+
+// SwitchGenerationGT applies the GT predicate on the "switch_generation" field.
+func SwitchGenerationGT(v uint64) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldGT(FieldSwitchGeneration, v))
+}
+
+// SwitchGenerationGTE applies the GTE predicate on the "switch_generation" field.
+func SwitchGenerationGTE(v uint64) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldGTE(FieldSwitchGeneration, v))
+}
+
+// SwitchGenerationLT applies the LT predicate on the "switch_generation" field.
+func SwitchGenerationLT(v uint64) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldLT(FieldSwitchGeneration, v))
+}
+
+// SwitchGenerationLTE applies the LTE predicate on the "switch_generation" field.
+func SwitchGenerationLTE(v uint64) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldLTE(FieldSwitchGeneration, v))
+}
+
+// SwitchJobIDEQ applies the EQ predicate on the "switch_job_id" field.
+func SwitchJobIDEQ(v uint64) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldEQ(FieldSwitchJobID, v))
+}
+
+// SwitchJobIDNEQ applies the NEQ predicate on the "switch_job_id" field.
+func SwitchJobIDNEQ(v uint64) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldNEQ(FieldSwitchJobID, v))
+}
+
+// SwitchJobIDIn applies the In predicate on the "switch_job_id" field.
+func SwitchJobIDIn(vs ...uint64) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldIn(FieldSwitchJobID, vs...))
+}
+
+// SwitchJobIDNotIn applies the NotIn predicate on the "switch_job_id" field.
+func SwitchJobIDNotIn(vs ...uint64) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldNotIn(FieldSwitchJobID, vs...))
+}
+
+// SwitchJobIDGT applies the GT predicate on the "switch_job_id" field.
+func SwitchJobIDGT(v uint64) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldGT(FieldSwitchJobID, v))
+}
+
+// SwitchJobIDGTE applies the GTE predicate on the "switch_job_id" field.
+func SwitchJobIDGTE(v uint64) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldGTE(FieldSwitchJobID, v))
+}
+
+// SwitchJobIDLT applies the LT predicate on the "switch_job_id" field.
+func SwitchJobIDLT(v uint64) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldLT(FieldSwitchJobID, v))
+}
+
+// SwitchJobIDLTE applies the LTE predicate on the "switch_job_id" field.
+func SwitchJobIDLTE(v uint64) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldLTE(FieldSwitchJobID, v))
+}
+
+// SwitchPausedAtEQ applies the EQ predicate on the "switch_paused_at" field.
+func SwitchPausedAtEQ(v time.Time) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldEQ(FieldSwitchPausedAt, v))
+}
+
+// SwitchPausedAtNEQ applies the NEQ predicate on the "switch_paused_at" field.
+func SwitchPausedAtNEQ(v time.Time) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldNEQ(FieldSwitchPausedAt, v))
+}
+
+// SwitchPausedAtIn applies the In predicate on the "switch_paused_at" field.
+func SwitchPausedAtIn(vs ...time.Time) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldIn(FieldSwitchPausedAt, vs...))
+}
+
+// SwitchPausedAtNotIn applies the NotIn predicate on the "switch_paused_at" field.
+func SwitchPausedAtNotIn(vs ...time.Time) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldNotIn(FieldSwitchPausedAt, vs...))
+}
+
+// SwitchPausedAtGT applies the GT predicate on the "switch_paused_at" field.
+func SwitchPausedAtGT(v time.Time) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldGT(FieldSwitchPausedAt, v))
+}
+
+// SwitchPausedAtGTE applies the GTE predicate on the "switch_paused_at" field.
+func SwitchPausedAtGTE(v time.Time) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldGTE(FieldSwitchPausedAt, v))
+}
+
+// SwitchPausedAtLT applies the LT predicate on the "switch_paused_at" field.
+func SwitchPausedAtLT(v time.Time) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldLT(FieldSwitchPausedAt, v))
+}
+
+// SwitchPausedAtLTE applies the LTE predicate on the "switch_paused_at" field.
+func SwitchPausedAtLTE(v time.Time) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldLTE(FieldSwitchPausedAt, v))
+}
+
+// SwitchPausedAtIsNil applies the IsNil predicate on the "switch_paused_at" field.
+func SwitchPausedAtIsNil() predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldIsNull(FieldSwitchPausedAt))
+}
+
+// SwitchPausedAtNotNil applies the NotNil predicate on the "switch_paused_at" field.
+func SwitchPausedAtNotNil() predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldNotNull(FieldSwitchPausedAt))
+}
+
+// CleanupPendingEQ applies the EQ predicate on the "cleanup_pending" field.
+func CleanupPendingEQ(v bool) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldEQ(FieldCleanupPending, v))
+}
+
+// CleanupPendingNEQ applies the NEQ predicate on the "cleanup_pending" field.
+func CleanupPendingNEQ(v bool) predicate.PackageChange {
+	return predicate.PackageChange(sql.FieldNEQ(FieldCleanupPending, v))
 }
 
 // HasUserPackage applies the HasEdge predicate on the "user_package" edge.

@@ -48,7 +48,10 @@ func migrationStartupPostgres(t *testing.T) (*sql.DB, string) {
 			HostConfigModifier: func(host *container.HostConfig) {
 				host.PortBindings = network.PortMap{postgresPort: {{HostIP: netip.MustParseAddr("127.0.0.1"), HostPort: "0"}}}
 			},
-			WaitingFor: wait.ForLog("database system is ready to accept connections").WithOccurrence(2),
+			WaitingFor: wait.ForAll(
+				wait.ForLog("database system is ready to accept connections").WithOccurrence(2),
+				wait.ForMappedPort("5432/tcp"),
+			),
 		},
 		Started: true,
 	})

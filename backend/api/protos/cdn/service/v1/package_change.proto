@@ -21,6 +21,12 @@ message PackageChange {
   string refunded_amount = 10;
   bool waived = 11;
   google.protobuf.Timestamp created_at = 12;
+  string phase = 13;
+  bool paused = 14;
+  bool retryable = 15;
+  bool timed_out = 16;
+  google.protobuf.Timestamp drain_until = 17;
+  string failure_code = 18;
 }
 
 message ListPackageChangesResponse {
@@ -58,6 +64,11 @@ message ApplyPackageChangeRequest {
   uint64 revision = 3;
   bool waive = 4;
   string confirmation = 5 [(redact.value).string = ""];
+}
+
+message RetryPackageChangeRequest {
+  uint64 id = 1;
+  uint64 change_id = 2;
 }
 
 message PackageChangeViolation {

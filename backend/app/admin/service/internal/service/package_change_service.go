@@ -18,6 +18,7 @@ type PackageChangeService struct {
 	admin.UnimplementedPackageChangeServiceServer
 	user.UnimplementedMyPackageChangeServiceServer
 	Repo           *data.PackageChangeRepo
+	Switch         *data.UserPackageRepo
 	CustomerPortal bool
 }
 
@@ -81,7 +82,7 @@ func (s *PackageChangeService) ListChanges(ctx context.Context, q *pb.ListPackag
 	}
 	result := &pb.ListPackageChangesResponse{Items: make([]*pb.PackageChange, 0, len(rows)), Total: total}
 	for _, row := range rows {
-		result.Items = append(result.Items, data.PackageChangeDTO(row))
+		result.Items = append(result.Items, s.Repo.PackageChangeHistoryDTO(row, !s.CustomerPortal))
 	}
 	return result, nil
 }
@@ -128,4 +129,19 @@ func (s *PackageChangeService) Apply(ctx context.Context, q *pb.ApplyPackageChan
 		return nil, err
 	}
 	return s.Repo.Apply(ctx, actor, q)
+}
+
+func (s *PackageChangeService) Retry(ctx context.Context, q *pb.RetryPackageChangeRequest) (*pb.PackageChange, error) {
+	if s.CustomerPortal || s.Switch == nil {
+		return nil, kerrors.Forbidden("PACKAGE_SWITCH_RETRY_FORBIDDEN", "只有管理员可以重试套餐线路切换")
+	}
+	operator, err := financeAdmin(ctx)
+	if err != nil {
+		return nil, err
+	}
+	row, err := s.Switch.RetryPackageSwitch(ctx, q.GetId(), q.GetChangeId(), operator)
+	if err != nil {
+		return nil, err
+	}
+	return s.Repo.PackageChangeHistoryDTO(row, true), nil
 }

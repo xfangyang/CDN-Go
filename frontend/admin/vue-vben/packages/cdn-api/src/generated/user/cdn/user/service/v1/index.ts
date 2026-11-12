@@ -1945,14 +1945,20 @@ export type cdnservicev1_ListPackageChangesResponse = {
 export type cdnservicev1_PackageChange = {
   chargedAmount: string | undefined;
   createdAt: undefined | wellKnownTimestamp;
+  drainUntil: undefined | wellKnownTimestamp;
+  failureCode: string | undefined;
   fromPlanId: string | undefined;
   id: string | undefined;
   mode: string | undefined;
   newCost: string | undefined;
   orderId: string | undefined;
+  paused: boolean | undefined;
+  phase: string | undefined;
   refundedAmount: string | undefined;
   remainingValue: string | undefined;
+  retryable: boolean | undefined;
   status: string | undefined;
+  timedOut: boolean | undefined;
   toPlanId: string | undefined;
   waived: boolean | undefined;
 };

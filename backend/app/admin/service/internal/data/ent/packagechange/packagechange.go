@@ -3,6 +3,7 @@
 package packagechange
 
 import (
+	"encoding/json"
 	"fmt"
 	"time"
 
@@ -63,6 +64,16 @@ const (
 	FieldQuoteJSON = "quote_json"
 	// FieldLastError holds the string denoting the last_error field in the database.
 	FieldLastError = "last_error"
+	// FieldSwitchGeneration holds the string denoting the switch_generation field in the database.
+	FieldSwitchGeneration = "switch_generation"
+	// FieldSwitchJobID holds the string denoting the switch_job_id field in the database.
+	FieldSwitchJobID = "switch_job_id"
+	// FieldSwitchPausedAt holds the string denoting the switch_paused_at field in the database.
+	FieldSwitchPausedAt = "switch_paused_at"
+	// FieldSwitchStateJSON holds the string denoting the switch_state_json field in the database.
+	FieldSwitchStateJSON = "switch_state_json"
+	// FieldCleanupPending holds the string denoting the cleanup_pending field in the database.
+	FieldCleanupPending = "cleanup_pending"
 	// EdgeUserPackage holds the string denoting the user_package edge name in mutations.
 	EdgeUserPackage = "user_package"
 	// EdgeOrder holds the string denoting the order edge name in mutations.
@@ -112,6 +123,11 @@ var Columns = []string{
 	FieldLineChanged,
 	FieldQuoteJSON,
 	FieldLastError,
+	FieldSwitchGeneration,
+	FieldSwitchJobID,
+	FieldSwitchPausedAt,
+	FieldSwitchStateJSON,
+	FieldCleanupPending,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -157,6 +173,14 @@ var (
 	NewLineFqdnValidator func(string) error
 	// DefaultLastError holds the default value on creation for the "last_error" field.
 	DefaultLastError string
+	// DefaultSwitchGeneration holds the default value on creation for the "switch_generation" field.
+	DefaultSwitchGeneration uint64
+	// DefaultSwitchJobID holds the default value on creation for the "switch_job_id" field.
+	DefaultSwitchJobID uint64
+	// DefaultSwitchStateJSON holds the default value on creation for the "switch_state_json" field.
+	DefaultSwitchStateJSON json.RawMessage
+	// DefaultCleanupPending holds the default value on creation for the "cleanup_pending" field.
+	DefaultCleanupPending bool
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(uint64) error
 )
@@ -195,6 +219,7 @@ const (
 	StatusDRAINING      Status = "DRAINING"
 	StatusCOMPLETED     Status = "COMPLETED"
 	StatusFAILED        Status = "FAILED"
+	StatusCANCELLED     Status = "CANCELLED"
 )
 
 func (s Status) String() string {
@@ -204,7 +229,7 @@ func (s Status) String() string {
 // StatusValidator is a validator for the "status" field enum values. It is called by the builders before save.
 func StatusValidator(s Status) error {
 	switch s {
-	case StatusPUBLISHING, StatusSWITCHING_DNS, StatusDRAINING, StatusCOMPLETED, StatusFAILED:
+	case StatusPUBLISHING, StatusSWITCHING_DNS, StatusDRAINING, StatusCOMPLETED, StatusFAILED, StatusCANCELLED:
 		return nil
 	default:
 		return fmt.Errorf("packagechange: invalid enum value for status field: %q", s)
@@ -332,6 +357,26 @@ func ByLineChanged(opts ...sql.OrderTermOption) OrderOption {
 // ByLastError orders the results by the last_error field.
 func ByLastError(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLastError, opts...).ToFunc()
+}
+
+// BySwitchGeneration orders the results by the switch_generation field.
+func BySwitchGeneration(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSwitchGeneration, opts...).ToFunc()
+}
+
+// BySwitchJobID orders the results by the switch_job_id field.
+func BySwitchJobID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSwitchJobID, opts...).ToFunc()
+}
+
+// BySwitchPausedAt orders the results by the switch_paused_at field.
+func BySwitchPausedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSwitchPausedAt, opts...).ToFunc()
+}
+
+// ByCleanupPending orders the results by the cleanup_pending field.
+func ByCleanupPending(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCleanupPending, opts...).ToFunc()
 }
 
 // ByUserPackageField orders the results by user_package field.

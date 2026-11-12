@@ -146,7 +146,14 @@ func (r *DNSNodeReferences) ValidateReplacement(ctx context.Context, c *ent.Clie
 }
 func (r *DNSNodeReferences) RestoreMembers(ctx context.Context, c *ent.Client, id uint64, m []biz.NodeLifecycleMember) error {
 	if r.Lines != nil {
-		return r.restoreLineMembers(ctx, c, id, m)
+		if e := r.restoreLineMembers(ctx, c, id, m); e != nil {
+			return e
+		}
+		groups, e := snapshotGroups(m)
+		if e != nil {
+			return e
+		}
+		return r.Lines.rememberPackageSwitchMembers(ctx, c, groups, []uint64{id}, r.DNS.Nodes.Now())
 	}
 	if len(m) > 0 {
 		return biz.LifecycleError("ADAPTER_UNAVAILABLE")
@@ -162,7 +169,14 @@ func (r *DNSNodeReferences) RestoreMembers(ctx context.Context, c *ent.Client, i
 }
 func (r *DNSNodeReferences) TransferMembers(ctx context.Context, c *ent.Client, old, next uint64, m []biz.NodeLifecycleMember, mapping map[uint64]uint64) error {
 	if r.Lines != nil {
-		return r.transferLineMembers(ctx, c, old, next, m, mapping)
+		if e := r.transferLineMembers(ctx, c, old, next, m, mapping); e != nil {
+			return e
+		}
+		groups, e := snapshotGroups(m)
+		if e != nil {
+			return e
+		}
+		return r.Lines.rememberPackageSwitchMembers(ctx, c, groups, []uint64{old, next}, r.DNS.Nodes.Now())
 	}
 	if e := r.RestoreMembers(ctx, c, old, m); e != nil {
 		return e

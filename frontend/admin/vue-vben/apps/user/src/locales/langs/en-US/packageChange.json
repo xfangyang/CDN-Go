@@ -62,7 +62,8 @@
     "SWITCHING_DNS": "Switching DNS",
     "DRAINING": "Draining",
     "COMPLETED": "Completed",
-    "FAILED": "Failed"
+    "FAILED": "Failed",
+    "CANCELLED": "Cancelled"
   },
   "cycle": {
     "PACKAGE_BILLING_PERIOD_MONTH": "Monthly",

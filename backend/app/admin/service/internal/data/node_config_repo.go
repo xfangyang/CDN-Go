@@ -49,28 +49,33 @@ func configStateRow(ctx context.Context, c *ent.Client, id uint64, locked bool) 
 // RecordConfigChangeTx is called inside the domain transaction, including removal of an IP.
 // Callers hold the common inventory fence; future domains must use the same write/snapshot fence.
 func RecordConfigChangeTx(ctx context.Context, tx *ent.Tx, resource string, id uint64, reason string, nodes []uint64, now time.Time) error {
+	_, err := recordConfigChangeGenerationTx(ctx, tx, resource, id, reason, nodes, now)
+	return err
+}
+
+func recordConfigChangeGenerationTx(ctx context.Context, tx *ent.Tx, resource string, id uint64, reason string, nodes []uint64, now time.Time) (uint64, error) {
 	ids := slices.Clone(nodes)
 	slices.Sort(ids)
 	ids = slices.Compact(ids)
 	if len(ids) == 0 {
-		return nil
+		return 0, nil
 	}
 	event, err := tx.ChangeOutbox.Create().SetResourceType(resource).SetResourceID(strconv.FormatUint(id, 10)).SetReason(reason).SetNodeIds(ids).SetCreatedAt(now).Save(ctx)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	for _, nodeID := range ids {
 		if !biz.ValidNodeID(nodeID) {
-			return biz.ConfigError("INVALID_TARGETS")
+			return 0, biz.ConfigError("INVALID_TARGETS")
 		}
 		if err = tx.ConfigState.CreateBulk(tx.ConfigState.Create().SetNodeID(nodeID)).OnConflictColumns(configstate.FieldNodeID).DoNothing().Exec(ctx); err != nil {
-			return err
+			return 0, err
 		}
 		if err = tx.ConfigState.Update().Where(configstate.NodeIDEQ(nodeID)).SetRequestedGeneration(event.ID).SetStatus(configstate.StatusPENDING).SetLastError("").Exec(ctx); err != nil {
-			return err
+			return 0, err
 		}
 	}
-	return nil
+	return event.ID, nil
 }
 func (r *NodeConfigRepo) DesiredVersion(ctx context.Context, id uint64) (uint64, error) {
 	ctx = appViewer.NewSystemViewerContext(ctx)

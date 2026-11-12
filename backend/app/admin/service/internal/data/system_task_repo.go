@@ -8,6 +8,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/nodeagent"
 	"cdn-go/app/admin/service/internal/data/ent/nodetask"
 	"cdn-go/app/admin/service/internal/data/ent/outbox"
+	"cdn-go/app/admin/service/internal/data/ent/packagechange"
 	"cdn-go/app/admin/service/internal/data/ent/predicate"
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/pkg/listquery"
@@ -48,8 +49,12 @@ func RecordSystemTaskTx(ctx context.Context, tx *ent.Tx, row *ent.Outbox, opts b
 }
 
 func taskRowLock(r *CustomerRepo, ctx context.Context, tx *ent.Tx, id uint64) (*ent.Outbox, error) {
+	return lockOutboxTaskRow(ctx, tx, r.driver, id)
+}
+
+func lockOutboxTaskRow(ctx context.Context, tx *ent.Tx, driver string, id uint64) (*ent.Outbox, error) {
 	q := tx.Outbox.Query().Where(outbox.IDEQ(id))
-	if r.driver == "postgres" {
+	if driver == "postgres" {
 		q.ForUpdate()
 	}
 	return q.Only(ctx)
@@ -118,6 +123,22 @@ func (r *SystemRepo) claimTask(ctx context.Context, now time.Time, kinds []strin
 			if e != nil {
 				return e
 			}
+			var switchTask packageSwitchTask
+			retryClock := now
+			if row.Type == biz.PackageSwitchJob {
+				switchTask, e = loadPackageSwitchTask(ctx, tx.Client(), row, meta)
+				if e != nil {
+					return e
+				}
+				handled, e := settlePackageSwitchTask(ctx, tx, row, meta, switchTask, now)
+				if e != nil {
+					return e
+				}
+				if handled {
+					continue
+				}
+				retryClock = switchTask.failureClock(now)
+			}
 			monitorWait, e := r.monitorTaskWaitReason(ctx, tx.Client(), row)
 			if e != nil {
 				return e
@@ -152,6 +173,9 @@ func (r *SystemRepo) claimTask(ctx context.Context, now time.Time, kinds []strin
 				return e
 			}
 			if meta.CancelRequestedAt != nil {
+				if e = switchTask.lastError(ctx, tx, packageSwitchTaskCancelled, false); e != nil {
+					return e
+				}
 				if e = finishTaskState(ctx, tx, row, now, "CANCELLED", "TASK_CANCELLED"); e != nil {
 					return e
 				}
@@ -175,8 +199,8 @@ func (r *SystemRepo) claimTask(ctx context.Context, now time.Time, kinds []strin
 			if !ready {
 				continue
 			}
-			if taskRetryExpired(now, row.FirstFailedAt, meta) {
-				if e = r.failTaskTx(ctx, tx, row, meta, now); e != nil {
+			if taskRetryExpired(retryClock, row.FirstFailedAt, meta) {
+				if e = r.failTaskTx(ctx, tx, row, meta, switchTask, now); e != nil {
 					return e
 				}
 				continue
@@ -254,6 +278,22 @@ func (r *SystemRepo) finishTaskTx(ctx context.Context, tx *ent.Tx, job *biz.Task
 	if err != nil {
 		return err
 	}
+	var switchTask packageSwitchTask
+	retryClock := now
+	if row.Type == biz.PackageSwitchJob {
+		switchTask, err = loadPackageSwitchTask(ctx, tx.Client(), row, meta)
+		if err != nil {
+			return err
+		}
+		if handled, err := settlePackageSwitchTask(ctx, tx, row, meta, switchTask, now); handled || err != nil {
+			return err
+		}
+		retryClock = switchTask.failureClock(now)
+		if runErr == nil {
+			// The worker must commit the completed phase before acknowledging success.
+			runErr = packageSwitchInvalidState()
+		}
+	}
 	var paused *biz.TaskPaused
 	if errors.As(runErr, &paused) || biz.IsLicenseReadOnly(runErr) {
 		if err = r.waitForLicense(ctx, tx, meta, now); err != nil {
@@ -265,10 +305,15 @@ func (r *SystemRepo) finishTaskTx(ctx context.Context, tx *ent.Tx, job *biz.Task
 		cancelReason = "TASK_CANCELLED"
 	}
 	if cancelReason != "" {
+		if cancelReason == "TASK_CANCELLED" {
+			if err = switchTask.lastError(ctx, tx, packageSwitchTaskCancelled, false); err != nil {
+				return err
+			}
+		}
 		return finishTaskState(ctx, tx, row, now, "CANCELLED", cancelReason)
 	}
 	var deferred *biz.TaskDeferred
-	if (row.Type == biz.NodeLifecycleTask || row.Type == biz.NodeUpgradeTask || row.Type == biz.DNSRecordTaskType || row.Type == biz.MonitorConvergeTask || row.Type == biz.PackageDNSJob) && errors.As(runErr, &deferred) {
+	if biz.TaskSupportsDeferred(row.Type) && errors.As(runErr, &deferred) {
 		// U-063: only registered monitor work may suspend its failure window at the evidence/gate fence.
 		if (row.Type == biz.DNSRecordTaskType || row.Type == biz.MonitorConvergeTask) && (deferred.Reason == "MONITOR_SWITCH_DISABLED" || deferred.Reason == "MONITOR_EVIDENCE_WAIT") {
 			owned := row.Type == biz.MonitorConvergeTask
@@ -290,14 +335,18 @@ func (r *SystemRepo) finishTaskTx(ctx context.Context, tx *ent.Tx, job *biz.Task
 			}
 		}
 		// U-021 dependency waits do not create failures or reset a prior real failure deadline.
-		if row.FirstFailedAt != nil && taskRetryExpired(now, row.FirstFailedAt, meta) {
-			return r.failTaskTx(ctx, tx, row, meta, now)
+		if row.FirstFailedAt != nil && taskRetryExpired(retryClock, row.FirstFailedAt, meta) {
+			return r.failTaskTx(ctx, tx, row, meta, switchTask, now)
 		}
 		delay := deferred.Delay
 		if delay < time.Second || delay > time.Minute {
 			delay = 5 * time.Second
 		}
-		return tx.Outbox.UpdateOneID(row.ID).SetStatus(outbox.StatusRETRY).ClearLeaseUntil().SetLastError(row.Type + "_DEPENDENCY_WAIT").SetNextAttemptAt(now.Add(delay)).AddRevision(1).Exec(ctx)
+		reason := row.Type + "_DEPENDENCY_WAIT"
+		if row.Type == biz.PackageSwitchJob {
+			reason = deferred.Reason
+		}
+		return tx.Outbox.UpdateOneID(row.ID).SetStatus(outbox.StatusRETRY).ClearLeaseUntil().SetLastError(reason).SetNextAttemptAt(now.Add(delay)).AddRevision(1).Exec(ctx)
 	}
 	var upgradeFailed *biz.UpgradeFailed
 	if row.Type == biz.NodeUpgradeTask && errors.As(runErr, &upgradeFailed) {
@@ -325,8 +374,8 @@ func (r *SystemRepo) finishTaskTx(ctx context.Context, tx *ent.Tx, job *biz.Task
 	if err = tx.SystemTask.UpdateOneID(row.ID).AddFailures(1).Exec(ctx); err != nil {
 		return err
 	}
-	if taskRetryExpired(now, row.FirstFailedAt, meta) {
-		return r.failTaskTx(ctx, tx, row, meta, now)
+	if taskRetryExpired(retryClock, row.FirstFailedAt, meta) {
+		return r.failTaskTx(ctx, tx, row, meta, switchTask, now)
 	}
 	reason := "NOTIFICATION_DELIVERY_FAILED"
 	if row.Type == biz.DNSRecordTaskType {
@@ -356,7 +405,15 @@ func (r *SystemRepo) finishTaskTx(ctx context.Context, tx *ent.Tx, job *biz.Task
 	if row.Type == "MAIL" {
 		reason = "SMTP_DELIVERY_FAILED"
 	}
-	u := tx.Outbox.UpdateOneID(row.ID).SetStatus(outbox.StatusRETRY).ClearLeaseUntil().SetLastError(reason).SetNextAttemptAt(now.Add(biz.MailRetryDelay(row.Attempts))).AddRevision(1)
+	attempt := row.Attempts
+	if row.Type == biz.PackageSwitchJob {
+		reason = "PACKAGE_SWITCH_FAILED"
+		attempt = meta.Failures + 1
+		if err = switchTask.lastError(ctx, tx, reason, false); err != nil {
+			return err
+		}
+	}
+	u := tx.Outbox.UpdateOneID(row.ID).SetStatus(outbox.StatusRETRY).ClearLeaseUntil().SetLastError(reason).SetNextAttemptAt(now.Add(biz.MailRetryDelay(attempt))).AddRevision(1)
 	if row.FirstFailedAt == nil {
 		if err = tx.SystemTask.UpdateOneID(meta.ID).SetLicenseWaitNanoseconds(0).ClearLicenseWaitStartedAt().Exec(ctx); err != nil {
 			return err
@@ -365,7 +422,7 @@ func (r *SystemRepo) finishTaskTx(ctx context.Context, tx *ent.Tx, job *biz.Task
 	}
 	return u.Exec(ctx)
 }
-func (r *SystemRepo) failTaskTx(ctx context.Context, tx *ent.Tx, row *ent.Outbox, meta *ent.SystemTask, now time.Time) error {
+func (r *SystemRepo) failTaskTx(ctx context.Context, tx *ent.Tx, row *ent.Outbox, meta *ent.SystemTask, switchTask packageSwitchTask, now time.Time) error {
 	reason := "NOTIFICATION_RETRY_DEADLINE"
 	if row.Type == biz.DNSRecordTaskType {
 		reason = "DNS_RECORD_RETRY_DEADLINE"
@@ -393,6 +450,15 @@ func (r *SystemRepo) failTaskTx(ctx context.Context, tx *ent.Tx, row *ent.Outbox
 	}
 	if row.Type == "MAIL" {
 		reason = "MAIL_RETRY_DEADLINE"
+	}
+	if row.Type == biz.PackageSwitchJob {
+		reason = "PACKAGE_SWITCH_RETRY_DEADLINE"
+		if switchTask.change != nil && switchTask.change.Status == packagechange.StatusCANCELLED {
+			reason = "PACKAGE_SWITCH_CLEANUP_RETRY_DEADLINE"
+		}
+		if err := switchTask.lastError(ctx, tx, reason, true); err != nil {
+			return err
+		}
 	}
 	if err := finishTaskState(ctx, tx, row, now, "FAILED", reason); err != nil {
 		return err
@@ -428,6 +494,22 @@ func (r *SystemRepo) CancelTask(ctx context.Context, req *pb.CancelSystemTaskReq
 		if row.Status == outbox.StatusRUNNING {
 			return nil
 		} // Do not invalidate the active worker's fence.
+		if row.Type == biz.PackageSwitchJob {
+			meta, err := tx.SystemTask.Get(ctx, row.ID)
+			if err != nil {
+				return err
+			}
+			task, err := loadPackageSwitchTask(ctx, tx.Client(), row, meta)
+			if err != nil {
+				return err
+			}
+			if task.change != nil && task.done() {
+				return finishTaskState(ctx, tx, row, now, "SUCCEEDED", "")
+			}
+			if err = task.lastError(ctx, tx, packageSwitchTaskCancelled, false); err != nil {
+				return err
+			}
+		}
 		return finishTaskState(ctx, tx, row, now, "CANCELLED", "TASK_CANCELLED")
 	})
 	if err != nil {

@@ -43,6 +43,8 @@ func seedMasterBrowserAccounts(ctx context.Context, dsn string, keys *crypto.Key
 		{"m206-customer", "CUSTOMER", "cdn_customer", "NORMAL", false},
 		{"m207-overview-a", "CUSTOMER", "cdn_customer", "NORMAL", false},
 		{"m207-overview-b", "CUSTOMER", "cdn_customer", "NORMAL", false},
+		{"m509-finance-owner", "CUSTOMER", "cdn_customer", "NORMAL", false},
+		{"m509-finance-other", "CUSTOMER", "cdn_customer", "NORMAL", false},
 		{"m203-operator", "ADMIN", "cdn_operator", "NORMAL", false},
 		{"m203-finance", "ADMIN", "cdn_finance", "NORMAL", false},
 		{"m203-viewer", "ADMIN", "cdn_viewer", "NORMAL", false},
@@ -53,6 +55,10 @@ func seedMasterBrowserAccounts(ctx context.Context, dsn string, keys *crypto.Key
 		{"m205-logs-a", "CUSTOMER", "cdn_customer", "NORMAL", false},
 		{"m205-logs-b", "CUSTOMER", "cdn_customer", "NORMAL", false},
 	} {
+		financeFixture := strings.HasPrefix(fixture.username, "m509-finance-")
+		if financeFixture && connection.Config().Database != "cdn_go_e2e_scoped_monitor" {
+			continue
+		}
 		var userID uint32
 		if err = tx.QueryRow(ctx, `INSERT INTO sys_users (username,nickname,user_type,tenant_id,status,created_at,updated_at) VALUES ($1,$1,$2,0,$3,now(),now()) RETURNING id`, fixture.username, fixture.kind, fixture.status).Scan(&userID); err != nil {
 			return fmt.Errorf("seed isolated master identity: %w", err)
@@ -70,7 +76,7 @@ func seedMasterBrowserAccounts(ctx context.Context, dsn string, keys *crypto.Key
 		if _, err = tx.Exec(ctx, `INSERT INTO cdn_account_security (user_id,must_change_password,version,created_at,updated_at) VALUES ($1,$2,1,now(),now())`, userID, fixture.initial); err != nil {
 			return err
 		}
-		if fixture.username == "m202-recovery" || fixture.username == "m202-profile" || strings.HasPrefix(fixture.username, "m204-") || strings.HasPrefix(fixture.username, "m205-") || strings.HasPrefix(fixture.username, "m206-") || strings.HasPrefix(fixture.username, "m207-") {
+		if financeFixture || fixture.username == "m202-recovery" || fixture.username == "m202-profile" || strings.HasPrefix(fixture.username, "m204-") || strings.HasPrefix(fixture.username, "m205-") || strings.HasPrefix(fixture.username, "m206-") || strings.HasPrefix(fixture.username, "m207-") {
 			verified := fixture.username == "m202-recovery" || fixture.username == "m204-verified"
 			email := fixture.username + "@example.invalid"
 			if _, err = tx.Exec(ctx, `UPDATE sys_users SET email=$1 WHERE id=$2`, email, userID); err != nil {

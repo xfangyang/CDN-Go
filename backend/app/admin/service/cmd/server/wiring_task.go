@@ -80,6 +80,10 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		cleanup()
 		return nil, nil, err
 	}
+	if err = runner.Registry.Register(biz.PackageSwitchJob, dnsRepo.PackageDNS.ExecutePackageSwitch); err != nil {
+		cleanup()
+		return nil, nil, err
+	}
 	if err = runner.Registry.Register(biz.DNSRecordTaskType, dnsRepo.Execute); err != nil {
 		cleanup()
 		return nil, nil, err

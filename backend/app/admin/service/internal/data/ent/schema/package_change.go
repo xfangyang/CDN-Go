@@ -25,7 +25,8 @@ func (PackageChange) Annotations() []schema.Annotation {
 		"cdn_package_change_amounts":  "remaining_value >= 0 AND remaining_value <> 'NaN' AND new_cost >= 0 AND new_cost <> 'NaN' AND charged_amount >= 0 AND charged_amount <> 'NaN' AND refunded_amount >= 0 AND refunded_amount <> 'NaN' AND (charged_amount = 0 OR refunded_amount = 0) AND (NOT waived OR charged_amount = 0)",
 		"cdn_package_change_targets":  "line_changed = (old_line_group_id <> new_line_group_id OR old_backup_line_group_id IS DISTINCT FROM new_backup_line_group_id) AND (mode = 'PRIMARY') = (old_line_group_id <> new_line_group_id) AND (mode = 'BACKUP') = (old_line_group_id = new_line_group_id AND new_backup_line_group_id IS NOT NULL AND new_backup_line_group_id IS DISTINCT FROM old_backup_line_group_id)",
 		"cdn_package_change_mode":     "mode IN ('NONE', 'PRIMARY', 'BACKUP') AND (mode <> 'NONE' OR status = 'COMPLETED')",
-		"cdn_package_change_status":   "status IN ('PUBLISHING', 'SWITCHING_DNS', 'DRAINING', 'COMPLETED', 'FAILED')",
+		"cdn_package_change_status":   "status IN ('PUBLISHING', 'SWITCHING_DNS', 'DRAINING', 'COMPLETED', 'FAILED', 'CANCELLED')",
+		"cdn_package_change_cleanup":  "NOT cleanup_pending OR status = 'CANCELLED'",
 	}}}
 }
 
@@ -48,7 +49,7 @@ func (PackageChange) Fields() []ent.Field {
 		field.String("old_line_fqdn").NotEmpty().MaxLen(253).Immutable(),
 		field.String("new_line_fqdn").NotEmpty().MaxLen(253).Immutable(),
 		field.Enum("mode").Values("NONE", "PRIMARY", "BACKUP").Immutable(),
-		field.Enum("status").Values("PUBLISHING", "SWITCHING_DNS", "DRAINING", "COMPLETED", "FAILED"),
+		field.Enum("status").Values("PUBLISHING", "SWITCHING_DNS", "DRAINING", "COMPLETED", "FAILED", "CANCELLED"),
 		packageChangeAmount("remaining_value"),
 		packageChangeAmount("new_cost"),
 		packageChangeAmount("charged_amount"),
@@ -57,6 +58,11 @@ func (PackageChange) Fields() []ent.Field {
 		field.Bool("line_changed").Immutable(),
 		field.JSON("quote_json", json.RawMessage{}).Immutable(),
 		field.String("last_error").Default(""),
+		field.Uint64("switch_generation").Default(0),
+		field.Uint64("switch_job_id").Default(0),
+		field.Time("switch_paused_at").SchemaType(map[string]string{dialect.Postgres: "timestamptz"}).Optional().Nillable(),
+		field.JSON("switch_state_json", json.RawMessage{}).Default(json.RawMessage("{}")).Annotations(entsql.Default("{}")),
+		field.Bool("cleanup_pending").Default(false),
 	}
 }
 

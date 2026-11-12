@@ -1,16 +1,31 @@
 <script setup lang="ts">
+import type { cdnservicev1_PackageChange as PackageChange } from '@cdn/api/cdn/admin';
+
 import { computed, ref, toRef } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { dateUtil } from '@vben/utils';
 
-import { formatPackageChangeAmount, packageChangeLabel } from '@cdn/api';
+import {
+  formatPackageChangeAmount,
+  packageChangeFailure,
+  packageChangeLabel,
+} from '@cdn/api';
+import { notification } from 'ant-design-vue';
 
 import {
   usePackageChangeRecords,
   usePackageChangeTerms,
+  useRetryPackageChange,
 } from '#/api/composables/package-change';
+import {
+  packageSwitchFailureCode,
+  packageSwitchPhaseLabel,
+  packageSwitchRetryId,
+} from '#/api/composables/package-change-progress';
 import { useAdminPackageUsageTimeZone } from '#/api/composables/package-usage';
 import { $t } from '#/locales';
+import { safeCdnRequestError } from '#/utils/request-error';
 
 const props = defineProps<{ id: string }>();
 const id = toRef(props, 'id');
@@ -19,6 +34,11 @@ const changePage = ref(1);
 const pageSize = 10;
 const terms = usePackageChangeTerms(id, termPage, pageSize);
 const changes = usePackageChangeRecords(id, changePage, pageSize);
+const { hasAccessByCodes } = useAccess();
+const canManage = computed(() => hasAccessByCodes(['cdn:user-package:manage']));
+const retryRequest = useRetryPackageChange();
+const retrying = ref<string>();
+const retryError = ref('');
 const zone = useAdminPackageUsageTimeZone(id);
 const dateError = zone.isError;
 const retryDates = zone.refetch;
@@ -81,6 +101,33 @@ function goTo(section: string, current: number | undefined) {
   const page = section === 'terms' ? termPage : changePage;
   page.value = current ?? 1;
 }
+
+async function retrySwitch(record: PackageChange) {
+  const changeId = packageSwitchRetryId(record);
+  if (!changeId || !canManage.value || retrying.value) return;
+  retrying.value = changeId;
+  retryError.value = '';
+  try {
+    await retryRequest.mutateAsync({ changeId, id: props.id });
+    notification.success({ message: $t('packageChange.switchRetryQueued') });
+  } catch (error) {
+    const { reason, status } = packageChangeFailure(error);
+    console.error(
+      '[PackageChangeRetry]',
+      status,
+      packageSwitchFailureCode(reason),
+      safeCdnRequestError(error),
+    );
+    retryError.value = $t(
+      status === 401 || status === 403
+        ? 'packageChange.switchRetryDenied'
+        : 'packageChange.switchRetryFailed',
+    );
+    await changes.refetch();
+  } finally {
+    retrying.value = undefined;
+  }
+}
 </script>
 
 <template>
@@ -110,6 +157,13 @@ function goTo(section: string, current: number | undefined) {
           {{ $t('packageChange.refresh') }}
         </a-button>
       </template>
+      <a-alert
+        v-if="section.key === 'changes' && retryError"
+        class="mb-3"
+        data-testid="admin-package-change-retry-error"
+        :message="retryError"
+        type="error"
+      />
       <a-alert
         v-if="section.query.isPending.value"
         :message="$t('packageChange.loading')"
@@ -155,7 +209,51 @@ function goTo(section: string, current: number | undefined) {
             {{ $t(packageChangeLabel('mode', record.mode)) }}
           </template>
           <template v-else-if="column.dataIndex === 'status'">
-            <a-tag>{{ $t(packageChangeLabel('status', record.status)) }}</a-tag>
+            <div :data-testid="`admin-package-change-progress-${record.id}`">
+              <a-space :size="4" wrap>
+                <a-tag>
+                  {{ $t(packageChangeLabel('status', record.status)) }}
+                </a-tag>
+                <a-tag v-if="record.paused === true" color="orange">
+                  {{ $t('packageChange.switchPaused') }}
+                </a-tag>
+                <a-tag v-if="record.timedOut === true">
+                  {{ $t('packageChange.switchTimedOut') }}
+                </a-tag>
+              </a-space>
+              <p v-if="record.phase" class="mt-1">
+                {{ $t(packageSwitchPhaseLabel(record.phase)) }}
+              </p>
+              <p v-if="record.drainUntil">
+                {{ $t('packageChange.switchDrainUntil') }}
+                <time :datetime="record.drainUntil">
+                  {{ formatDate(record.drainUntil) }}
+                </time>
+              </p>
+              <p v-if="packageSwitchFailureCode(record.failureCode)">
+                {{ $t('packageChange.switchFailureCode') }}
+                <code>{{ packageSwitchFailureCode(record.failureCode) }}</code>
+              </p>
+              <a-popconfirm
+                v-if="canManage && packageSwitchRetryId(record)"
+                :cancel-text="$t('packageChange.cancel')"
+                :disabled="!!retrying"
+                :ok-text="$t('packageChange.switchRetryConfirmButton')"
+                :title="
+                  $t('packageChange.switchRetryConfirm', { id: record.id })
+                "
+                @confirm="retrySwitch(record)"
+              >
+                <a-button
+                  :data-testid="`admin-package-change-retry-${record.id}`"
+                  :disabled="!!retrying"
+                  :loading="retrying === record.id"
+                  size="small"
+                >
+                  {{ $t('packageChange.switchRetry') }}
+                </a-button>
+              </a-popconfirm>
+            </div>
           </template>
           <template v-else-if="column.dataIndex === 'plans'">
             {{

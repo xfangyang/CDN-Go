@@ -3,15 +3,19 @@ import type { Page } from '@playwright/test';
 import { Buffer } from 'node:buffer';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 
-import { login } from './m2-helpers';
+import {
+  loginScopedMonitor,
+  scopedMonitorTest as test,
+} from './browser-dependencies';
 
 const user = '/api/user/v1';
 const admin = '/api/admin/v1';
 const orders = `${user}/orders`;
 const recharges = `${user}/recharges`;
 const balance = `${user}/balance`;
+const wallets = `${user}/payment-wallets`;
 const due = '10.000001';
 const received = '11.250006';
 
@@ -102,13 +106,15 @@ async function checkEmptyOrders(page: Page) {
 
 // M5-09 / R-FIN-02/03/08 / U-070 / §6.4 and §6.6. Real local customer and
 // administrator API calls, isolated PostgreSQL and only synthetic funds.
+// Receiving wallets are site-wide. The scoped runtime starts without wallets
+// from the master finance scenarios, and these two customers belong to this flow.
 test('M5-09 customer recharge, review readback, and owned order history', async ({
   baseURL,
   browser,
   page,
 }) => {
   test.setTimeout(180_000);
-  const staff = await login(page, 'admin', 'admin');
+  const staff = await loginScopedMonitor(page, 'admin', 'admin');
   expect(staff.access_token).toBeTruthy();
   const adminHeaders = { Authorization: `Bearer ${staff.access_token}` };
   const context = await browser.newContext({ baseURL });
@@ -119,12 +125,30 @@ test('M5-09 customer recharge, review readback, and owned order history', async 
     const customer = await context.newPage();
     const errors: string[] = [];
     customer.on('pageerror', (error) => errors.push(error.name));
-    const session = await login(customer, 'user', 'm207-overview-a');
+    const session = await loginScopedMonitor(
+      customer,
+      'user',
+      'm509-finance-owner',
+    );
     expect(session.access_token).toBeTruthy();
     const customerHeaders = { Authorization: `Bearer ${session.access_token}` };
     await checkEmptyOrders(customer);
 
+    const initialWallets = waitFor(customer, 'GET', wallets);
+    const initialBalance = waitFor(customer, 'GET', balance);
     await customer.goto('/finance/recharge');
+    const [walletsBefore, balanceBefore] = await Promise.all([
+      initialWallets,
+      initialBalance,
+    ]);
+    expect(walletsBefore.status()).toBe(200);
+    const initialWalletBody = await walletsBefore.json();
+    expect(initialWalletBody.items ?? []).toEqual([]);
+    expect(balanceBefore.status()).toBe(200);
+    expect(await balanceBefore.json()).toMatchObject({
+      amount: '0',
+      currency: 'USDT',
+    });
     await expect(customer.getByTestId('user-wallets-empty')).toBeVisible();
     await expect(customer.getByTestId('user-recharge-create')).toHaveCount(0);
     await expect(customer.getByTestId('user-finance-balance')).toContainText(
@@ -154,14 +178,14 @@ test('M5-09 customer recharge, review readback, and owned order history', async 
     expect(disabled.status()).toBe(200);
 
     await customer.route(
-      (url) => url.pathname === `${user}/payment-wallets`,
+      (url) => url.pathname === wallets,
       (route) => route.abort('failed'),
       { times: 1 },
     );
     await customer.getByTestId('user-finance-refresh-wallets').click();
     const walletError = customer.getByTestId('user-wallets-error');
     await expect(walletError).toBeVisible();
-    const walletList = waitFor(customer, 'GET', `${user}/payment-wallets`);
+    const walletList = waitFor(customer, 'GET', wallets);
     await walletError.getByRole('button').click();
     const loadedWallets = await walletList;
     expect(loadedWallets.status()).toBe(200);
@@ -343,13 +367,22 @@ test('M5-09 customer recharge, review readback, and owned order history', async 
     await expect(detail).toContainText(/已取消|Cancelled/);
 
     const foreign = await otherContext.newPage();
-    const other = await login(foreign, 'user', 'm207-overview-b');
+    const other = await loginScopedMonitor(
+      foreign,
+      'user',
+      'm509-finance-other',
+    );
     expect(other.access_token).toBeTruthy();
     const forbidden = await foreign.request.get(`${orders}/${order.id}`, {
       headers: { Authorization: `Bearer ${other.access_token}` },
     });
     expect(forbidden.status()).toBe(404);
+    const foreignOrders = waitFor(foreign, 'GET', orders);
     await foreign.goto('/finance/orders');
+    const foreignOrdersResponse = await foreignOrders;
+    expect(foreignOrdersResponse.status()).toBe(200);
+    const foreignOrdersBody = await foreignOrdersResponse.json();
+    expect(foreignOrdersBody.items ?? []).toEqual([]);
     const foreignGrid = foreign.getByTestId('user-orders-grid');
     await expect(
       foreignGrid

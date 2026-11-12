@@ -152,6 +152,9 @@ func (r *PackageChangeRepo) Changes(ctx context.Context, actor PackageChangeActo
 			return err
 		}
 		result, err = query.Order(ent.Desc(packagechange.FieldID)).Offset(offset).Limit(limit).All(ctx)
+		for _, row := range result {
+			row.Edges.UserPackage = pkg
+		}
 		return err
 	})
 	if err != nil {

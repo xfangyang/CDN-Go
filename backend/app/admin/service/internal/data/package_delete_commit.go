@@ -80,6 +80,9 @@ func (r *PackageDeleteRepo) Delete(ctx context.Context, req biz.PackageDeleteReq
 		if err != nil {
 			return err
 		}
+		if err = r.packages.cancelPackageSwitchTx(ctx, tx, next, now); err != nil {
+			return err
+		}
 		if err = r.packages.recordConfig(ctx, tx, next, "PACKAGE_DELETED"); err != nil {
 			return err
 		}

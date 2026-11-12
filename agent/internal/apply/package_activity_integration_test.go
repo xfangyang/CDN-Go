@@ -205,17 +205,24 @@ func TestM509RealPackageActivity(t *testing.T) {
 	waitOrigin()
 	waitPackageActivity(t, e, local, func(a *pb.PackageActivity) bool { return packageConnections(a, 1) })
 	injected := errors.New("TEST ONLY rollback after real new-generation probe")
+	reachedInjected := false
 	e.Probe = func(ctx context.Context, p render.Plan) error {
 		if err := probe.Check(ctx, p); err != nil {
 			return err
 		}
 		if p.Version == 2 {
+			reachedInjected = true
 			return injected
 		}
 		return nil
 	}
-	if err := e.Apply(ctx, 2); !errors.Is(err, injected) {
-		t.Fatal("the real new generation did not reach the injected rollback", err)
+	// The final probe attempt can hit the deadline after an earlier attempt
+	// reached the injected error. Require a real successful probe of version 2
+	// and the engine's rollback failure code independently.
+	err = e.Apply(ctx, 2)
+	var failure *Failure
+	if !reachedInjected || !errors.As(err, &failure) || failure.Code != "CONFIG_PROBE_FAILED" {
+		t.Fatalf("the real new generation did not reach the injected rollback (probe reached: %t): %v", reachedInjected, err)
 	}
 	if version, digest := e.AppliedIdentity(); version != 1 || digest != initial.ConfigSha256 {
 		t.Fatal("rollback did not preserve the verified applied identity", version, digest)

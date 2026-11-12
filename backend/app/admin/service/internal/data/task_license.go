@@ -47,16 +47,13 @@ func (r *SystemRepo) resumeAfterLicense(ctx context.Context, tx *ent.Tx, meta *e
 	if meta.LicenseWaitStartedAt == nil {
 		return nil
 	}
-	elapsed := now.Sub(*meta.LicenseWaitStartedAt)
-	if elapsed < 0 {
-		elapsed = 0
-	}
-	if elapsed > time.Duration(math.MaxInt64-meta.LicenseWaitNanoseconds) {
-		elapsed = time.Duration(math.MaxInt64 - meta.LicenseWaitNanoseconds)
-	}
-	meta.LicenseWaitNanoseconds += int64(elapsed)
+	meta.LicenseWaitNanoseconds = addTaskWaitNanoseconds(meta.LicenseWaitNanoseconds, now.Sub(*meta.LicenseWaitStartedAt))
 	meta.LicenseWaitStartedAt = nil
 	return tx.SystemTask.UpdateOneID(meta.ID).SetLicenseWaitNanoseconds(meta.LicenseWaitNanoseconds).ClearLicenseWaitStartedAt().Exec(ctx)
+}
+
+func addTaskWaitNanoseconds(previous int64, elapsed time.Duration) int64 {
+	return previous + min(int64(max(elapsed, 0)), math.MaxInt64-previous)
 }
 func taskRetryExpired(now time.Time, first *time.Time, meta *ent.SystemTask) bool {
 	return biz.TaskDeadlineReached(now.Add(-time.Duration(meta.LicenseWaitNanoseconds)), first)

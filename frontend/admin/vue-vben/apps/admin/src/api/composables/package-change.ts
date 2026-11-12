@@ -1,4 +1,5 @@
 import type { PackageChangeReview } from '@cdn/api';
+import type { cdnservicev1_PackageChange as PackageChange } from '@cdn/api/cdn/admin';
 
 import type { Ref } from 'vue';
 import { computed } from 'vue';
@@ -10,12 +11,14 @@ import {
   createPackageChangeAttempts,
 } from '@cdn/api';
 import { createPackageChangeServiceClient } from '@cdn/api/cdn/admin';
-import { useQuery } from '@tanstack/vue-query';
+import { useMutation, useQuery } from '@tanstack/vue-query';
 
 import { cdnApiClient } from '#/api/cdn-client';
 import { transport } from '#/api/client';
 import { queryClient } from '#/plugins/vue-query';
 import { requestApi, toPaginationTotal } from '#/transport/rest';
+
+import { packageSwitchInProgress } from './package-change-progress';
 
 const service = cdnApiClient.packageChangeService;
 const attempts = createPackageChangeAttempts();
@@ -28,6 +31,7 @@ function useChangePage<Item>(
   page: Ref<number>,
   pageSize: number,
   fetch: (request: PageRequest) => Promise<{ items?: Item[]; total?: string }>,
+  poll?: (item: Item) => boolean,
 ) {
   const actor = useUserStore();
   return useQuery({
@@ -51,6 +55,10 @@ function useChangePage<Item>(
       pageSize,
     ]),
     refetchOnWindowFocus: false,
+    refetchInterval: (query) =>
+      poll && query.state.data?.items.some((item) => poll(item))
+        ? 15_000
+        : false,
     retry: false,
   });
 }
@@ -70,8 +78,13 @@ export function usePackageChangeRecords(
   page: Ref<number>,
   pageSize: number,
 ) {
-  return useChangePage('changes', id, page, pageSize, (request) =>
-    service.ListChanges(request),
+  return useChangePage<PackageChange>(
+    'changes',
+    id,
+    page,
+    pageSize,
+    (request) => service.ListChanges(request),
+    packageSwitchInProgress,
   );
 }
 
@@ -83,6 +96,26 @@ export function usePackageChangeTargets(
   return useChangePage('targets', id, page, pageSize, (request) =>
     service.ListTargets(request),
   );
+}
+
+export function useRetryPackageChange() {
+  const actor = useUserStore();
+  return useMutation({
+    async mutationFn(request: Parameters<typeof service.Retry>[0]) {
+      const operator = actor.userInfo?.id;
+      if (!operator || !request.id || !request.changeId)
+        throw new Error('PACKAGE_CHANGE_RETRY_SCOPE_REQUIRED');
+      const result = await service.Retry(request);
+      if (actor.userInfo?.id !== operator) throw new Error('SESSION_CHANGED');
+      if (result.id !== request.changeId)
+        throw new Error('PACKAGE_CHANGE_RETRY_RESULT_MISMATCH');
+      await queryClient.invalidateQueries({
+        queryKey: ['adminPackageChange', operator, request.id],
+      });
+      return result;
+    },
+    retry: false,
+  });
 }
 
 export function usePackageChangeAction(id: string) {

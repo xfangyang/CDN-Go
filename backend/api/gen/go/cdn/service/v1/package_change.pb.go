@@ -38,6 +38,12 @@ type PackageChange struct {
 	RefundedAmount string                 `protobuf:"bytes,10,opt,name=refunded_amount,json=refundedAmount,proto3" json:"refunded_amount,omitempty"`
 	Waived         bool                   `protobuf:"varint,11,opt,name=waived,proto3" json:"waived,omitempty"`
 	CreatedAt      *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	Phase          string                 `protobuf:"bytes,13,opt,name=phase,proto3" json:"phase,omitempty"`
+	Paused         bool                   `protobuf:"varint,14,opt,name=paused,proto3" json:"paused,omitempty"`
+	Retryable      bool                   `protobuf:"varint,15,opt,name=retryable,proto3" json:"retryable,omitempty"`
+	TimedOut       bool                   `protobuf:"varint,16,opt,name=timed_out,json=timedOut,proto3" json:"timed_out,omitempty"`
+	DrainUntil     *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=drain_until,json=drainUntil,proto3" json:"drain_until,omitempty"`
+	FailureCode    string                 `protobuf:"bytes,18,opt,name=failure_code,json=failureCode,proto3" json:"failure_code,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -154,6 +160,48 @@ func (x *PackageChange) GetCreatedAt() *timestamppb.Timestamp {
 		return x.CreatedAt
 	}
 	return nil
+}
+
+func (x *PackageChange) GetPhase() string {
+	if x != nil {
+		return x.Phase
+	}
+	return ""
+}
+
+func (x *PackageChange) GetPaused() bool {
+	if x != nil {
+		return x.Paused
+	}
+	return false
+}
+
+func (x *PackageChange) GetRetryable() bool {
+	if x != nil {
+		return x.Retryable
+	}
+	return false
+}
+
+func (x *PackageChange) GetTimedOut() bool {
+	if x != nil {
+		return x.TimedOut
+	}
+	return false
+}
+
+func (x *PackageChange) GetDrainUntil() *timestamppb.Timestamp {
+	if x != nil {
+		return x.DrainUntil
+	}
+	return nil
+}
+
+func (x *PackageChange) GetFailureCode() string {
+	if x != nil {
+		return x.FailureCode
+	}
+	return ""
 }
 
 type ListPackageChangesResponse struct {
@@ -524,6 +572,58 @@ func (x *ApplyPackageChangeRequest) GetConfirmation() string {
 	return ""
 }
 
+type RetryPackageChangeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	ChangeId      uint64                 `protobuf:"varint,2,opt,name=change_id,json=changeId,proto3" json:"change_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RetryPackageChangeRequest) Reset() {
+	*x = RetryPackageChangeRequest{}
+	mi := &file_cdn_service_v1_package_change_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RetryPackageChangeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RetryPackageChangeRequest) ProtoMessage() {}
+
+func (x *RetryPackageChangeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_package_change_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RetryPackageChangeRequest.ProtoReflect.Descriptor instead.
+func (*RetryPackageChangeRequest) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_package_change_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *RetryPackageChangeRequest) GetId() uint64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *RetryPackageChangeRequest) GetChangeId() uint64 {
+	if x != nil {
+		return x.ChangeId
+	}
+	return 0
+}
+
 type PackageChangeViolation struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
@@ -535,7 +635,7 @@ type PackageChangeViolation struct {
 
 func (x *PackageChangeViolation) Reset() {
 	*x = PackageChangeViolation{}
-	mi := &file_cdn_service_v1_package_change_proto_msgTypes[7]
+	mi := &file_cdn_service_v1_package_change_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -547,7 +647,7 @@ func (x *PackageChangeViolation) String() string {
 func (*PackageChangeViolation) ProtoMessage() {}
 
 func (x *PackageChangeViolation) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_package_change_proto_msgTypes[7]
+	mi := &file_cdn_service_v1_package_change_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -560,7 +660,7 @@ func (x *PackageChangeViolation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PackageChangeViolation.ProtoReflect.Descriptor instead.
 func (*PackageChangeViolation) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_package_change_proto_rawDescGZIP(), []int{7}
+	return file_cdn_service_v1_package_change_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *PackageChangeViolation) GetCode() string {
@@ -606,7 +706,7 @@ type PackageChangeQuote struct {
 
 func (x *PackageChangeQuote) Reset() {
 	*x = PackageChangeQuote{}
-	mi := &file_cdn_service_v1_package_change_proto_msgTypes[8]
+	mi := &file_cdn_service_v1_package_change_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -618,7 +718,7 @@ func (x *PackageChangeQuote) String() string {
 func (*PackageChangeQuote) ProtoMessage() {}
 
 func (x *PackageChangeQuote) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_package_change_proto_msgTypes[8]
+	mi := &file_cdn_service_v1_package_change_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -631,7 +731,7 @@ func (x *PackageChangeQuote) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PackageChangeQuote.ProtoReflect.Descriptor instead.
 func (*PackageChangeQuote) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_package_change_proto_rawDescGZIP(), []int{8}
+	return file_cdn_service_v1_package_change_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *PackageChangeQuote) GetId() uint64 {
@@ -743,7 +843,7 @@ type PackageChangeResult struct {
 
 func (x *PackageChangeResult) Reset() {
 	*x = PackageChangeResult{}
-	mi := &file_cdn_service_v1_package_change_proto_msgTypes[9]
+	mi := &file_cdn_service_v1_package_change_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -755,7 +855,7 @@ func (x *PackageChangeResult) String() string {
 func (*PackageChangeResult) ProtoMessage() {}
 
 func (x *PackageChangeResult) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_package_change_proto_msgTypes[9]
+	mi := &file_cdn_service_v1_package_change_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -768,7 +868,7 @@ func (x *PackageChangeResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PackageChangeResult.ProtoReflect.Descriptor instead.
 func (*PackageChangeResult) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_package_change_proto_rawDescGZIP(), []int{9}
+	return file_cdn_service_v1_package_change_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *PackageChangeResult) GetOrderId() uint64 {
@@ -796,7 +896,7 @@ var File_cdn_service_v1_package_change_proto protoreflect.FileDescriptor
 
 const file_cdn_service_v1_package_change_proto_rawDesc = "" +
 	"\n" +
-	"#cdn/service/v1/package_change.proto\x12\x0ecdn.service.v1\x1a#cdn/service/v1/marketing_rule.proto\x1a%cdn/service/v1/package_purchase.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1epagination/v1/pagination.proto\x1a\x16redact/v1/redact.proto\"\x8d\x03\n" +
+	"#cdn/service/v1/package_change.proto\x12\x0ecdn.service.v1\x1a#cdn/service/v1/marketing_rule.proto\x1a%cdn/service/v1/package_purchase.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1epagination/v1/pagination.proto\x1a\x16redact/v1/redact.proto\"\xd6\x04\n" +
 	"\rPackageChange\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x19\n" +
 	"\border_id\x18\x02 \x01(\x04R\aorderId\x12 \n" +
@@ -813,7 +913,14 @@ const file_cdn_service_v1_package_change_proto_rawDesc = "" +
 	" \x01(\tR\x0erefundedAmount\x12\x16\n" +
 	"\x06waived\x18\v \x01(\bR\x06waived\x129\n" +
 	"\n" +
-	"created_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"g\n" +
+	"created_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12\x14\n" +
+	"\x05phase\x18\r \x01(\tR\x05phase\x12\x16\n" +
+	"\x06paused\x18\x0e \x01(\bR\x06paused\x12\x1c\n" +
+	"\tretryable\x18\x0f \x01(\bR\tretryable\x12\x1b\n" +
+	"\ttimed_out\x18\x10 \x01(\bR\btimedOut\x12;\n" +
+	"\vdrain_until\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"drainUntil\x12!\n" +
+	"\ffailure_code\x18\x12 \x01(\tR\vfailureCode\"g\n" +
 	"\x1aListPackageChangesResponse\x123\n" +
 	"\x05items\x18\x01 \x03(\v2\x1d.cdn.service.v1.PackageChangeR\x05items\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x04R\x05total\"t\n" +
@@ -838,7 +945,10 @@ const file_cdn_service_v1_package_change_proto_rawDesc = "" +
 	"\x0etarget_plan_id\x18\x02 \x01(\x04R\ftargetPlanId\x12\x1a\n" +
 	"\brevision\x18\x03 \x01(\x04R\brevision\x12\x14\n" +
 	"\x05waive\x18\x04 \x01(\bR\x05waive\x12*\n" +
-	"\fconfirmation\x18\x05 \x01(\tB\x06ڶ\x1a\x02z\x00R\fconfirmation\"V\n" +
+	"\fconfirmation\x18\x05 \x01(\tB\x06ڶ\x1a\x02z\x00R\fconfirmation\"H\n" +
+	"\x19RetryPackageChangeRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x1b\n" +
+	"\tchange_id\x18\x02 \x01(\x04R\bchangeId\"V\n" +
 	"\x16PackageChangeViolation\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\tR\x04code\x12\x12\n" +
 	"\x04used\x18\x02 \x01(\x04R\x04used\x12\x14\n" +
@@ -882,7 +992,7 @@ func file_cdn_service_v1_package_change_proto_rawDescGZIP() []byte {
 	return file_cdn_service_v1_package_change_proto_rawDescData
 }
 
-var file_cdn_service_v1_package_change_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_cdn_service_v1_package_change_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_cdn_service_v1_package_change_proto_goTypes = []any{
 	(*PackageChange)(nil),                    // 0: cdn.service.v1.PackageChange
 	(*ListPackageChangesResponse)(nil),       // 1: cdn.service.v1.ListPackageChangesResponse
@@ -891,28 +1001,30 @@ var file_cdn_service_v1_package_change_proto_goTypes = []any{
 	(*ListPackageChangeRequest)(nil),         // 4: cdn.service.v1.ListPackageChangeRequest
 	(*QuotePackageChangeRequest)(nil),        // 5: cdn.service.v1.QuotePackageChangeRequest
 	(*ApplyPackageChangeRequest)(nil),        // 6: cdn.service.v1.ApplyPackageChangeRequest
-	(*PackageChangeViolation)(nil),           // 7: cdn.service.v1.PackageChangeViolation
-	(*PackageChangeQuote)(nil),               // 8: cdn.service.v1.PackageChangeQuote
-	(*PackageChangeResult)(nil),              // 9: cdn.service.v1.PackageChangeResult
-	(*timestamppb.Timestamp)(nil),            // 10: google.protobuf.Timestamp
-	(*v1.PagingRequest)(nil),                 // 11: pagination.PagingRequest
-	(PackageBillingPeriod)(0),                // 12: cdn.service.v1.PackageBillingPeriod
-	(*UserPackageTerm)(nil),                  // 13: cdn.service.v1.UserPackageTerm
+	(*RetryPackageChangeRequest)(nil),        // 7: cdn.service.v1.RetryPackageChangeRequest
+	(*PackageChangeViolation)(nil),           // 8: cdn.service.v1.PackageChangeViolation
+	(*PackageChangeQuote)(nil),               // 9: cdn.service.v1.PackageChangeQuote
+	(*PackageChangeResult)(nil),              // 10: cdn.service.v1.PackageChangeResult
+	(*timestamppb.Timestamp)(nil),            // 11: google.protobuf.Timestamp
+	(*v1.PagingRequest)(nil),                 // 12: pagination.PagingRequest
+	(PackageBillingPeriod)(0),                // 13: cdn.service.v1.PackageBillingPeriod
+	(*UserPackageTerm)(nil),                  // 14: cdn.service.v1.UserPackageTerm
 }
 var file_cdn_service_v1_package_change_proto_depIdxs = []int32{
-	10, // 0: cdn.service.v1.PackageChange.created_at:type_name -> google.protobuf.Timestamp
-	0,  // 1: cdn.service.v1.ListPackageChangesResponse.items:type_name -> cdn.service.v1.PackageChange
-	2,  // 2: cdn.service.v1.ListPackageChangeTargetsResponse.items:type_name -> cdn.service.v1.PackageChangeTarget
-	11, // 3: cdn.service.v1.ListPackageChangeRequest.paging:type_name -> pagination.PagingRequest
-	12, // 4: cdn.service.v1.PackageChangeQuote.cycle:type_name -> cdn.service.v1.PackageBillingPeriod
-	7,  // 5: cdn.service.v1.PackageChangeQuote.violations:type_name -> cdn.service.v1.PackageChangeViolation
-	13, // 6: cdn.service.v1.PackageChangeResult.term:type_name -> cdn.service.v1.UserPackageTerm
-	0,  // 7: cdn.service.v1.PackageChangeResult.change:type_name -> cdn.service.v1.PackageChange
-	8,  // [8:8] is the sub-list for method output_type
-	8,  // [8:8] is the sub-list for method input_type
-	8,  // [8:8] is the sub-list for extension type_name
-	8,  // [8:8] is the sub-list for extension extendee
-	0,  // [0:8] is the sub-list for field type_name
+	11, // 0: cdn.service.v1.PackageChange.created_at:type_name -> google.protobuf.Timestamp
+	11, // 1: cdn.service.v1.PackageChange.drain_until:type_name -> google.protobuf.Timestamp
+	0,  // 2: cdn.service.v1.ListPackageChangesResponse.items:type_name -> cdn.service.v1.PackageChange
+	2,  // 3: cdn.service.v1.ListPackageChangeTargetsResponse.items:type_name -> cdn.service.v1.PackageChangeTarget
+	12, // 4: cdn.service.v1.ListPackageChangeRequest.paging:type_name -> pagination.PagingRequest
+	13, // 5: cdn.service.v1.PackageChangeQuote.cycle:type_name -> cdn.service.v1.PackageBillingPeriod
+	8,  // 6: cdn.service.v1.PackageChangeQuote.violations:type_name -> cdn.service.v1.PackageChangeViolation
+	14, // 7: cdn.service.v1.PackageChangeResult.term:type_name -> cdn.service.v1.UserPackageTerm
+	0,  // 8: cdn.service.v1.PackageChangeResult.change:type_name -> cdn.service.v1.PackageChange
+	9,  // [9:9] is the sub-list for method output_type
+	9,  // [9:9] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_cdn_service_v1_package_change_proto_init() }
@@ -928,7 +1040,7 @@ func file_cdn_service_v1_package_change_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_cdn_service_v1_package_change_proto_rawDesc), len(file_cdn_service_v1_package_change_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

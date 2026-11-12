@@ -210,6 +210,68 @@ func (_c *PackageChangeCreate) SetNillableLastError(v *string) *PackageChangeCre
 	return _c
 }
 
+// SetSwitchGeneration sets the "switch_generation" field.
+func (_c *PackageChangeCreate) SetSwitchGeneration(v uint64) *PackageChangeCreate {
+	_c.mutation.SetSwitchGeneration(v)
+	return _c
+}
+
+// SetNillableSwitchGeneration sets the "switch_generation" field if the given value is not nil.
+func (_c *PackageChangeCreate) SetNillableSwitchGeneration(v *uint64) *PackageChangeCreate {
+	if v != nil {
+		_c.SetSwitchGeneration(*v)
+	}
+	return _c
+}
+
+// SetSwitchJobID sets the "switch_job_id" field.
+func (_c *PackageChangeCreate) SetSwitchJobID(v uint64) *PackageChangeCreate {
+	_c.mutation.SetSwitchJobID(v)
+	return _c
+}
+
+// SetNillableSwitchJobID sets the "switch_job_id" field if the given value is not nil.
+func (_c *PackageChangeCreate) SetNillableSwitchJobID(v *uint64) *PackageChangeCreate {
+	if v != nil {
+		_c.SetSwitchJobID(*v)
+	}
+	return _c
+}
+
+// SetSwitchPausedAt sets the "switch_paused_at" field.
+func (_c *PackageChangeCreate) SetSwitchPausedAt(v time.Time) *PackageChangeCreate {
+	_c.mutation.SetSwitchPausedAt(v)
+	return _c
+}
+
+// SetNillableSwitchPausedAt sets the "switch_paused_at" field if the given value is not nil.
+func (_c *PackageChangeCreate) SetNillableSwitchPausedAt(v *time.Time) *PackageChangeCreate {
+	if v != nil {
+		_c.SetSwitchPausedAt(*v)
+	}
+	return _c
+}
+
+// SetSwitchStateJSON sets the "switch_state_json" field.
+func (_c *PackageChangeCreate) SetSwitchStateJSON(v json.RawMessage) *PackageChangeCreate {
+	_c.mutation.SetSwitchStateJSON(v)
+	return _c
+}
+
+// SetCleanupPending sets the "cleanup_pending" field.
+func (_c *PackageChangeCreate) SetCleanupPending(v bool) *PackageChangeCreate {
+	_c.mutation.SetCleanupPending(v)
+	return _c
+}
+
+// SetNillableCleanupPending sets the "cleanup_pending" field if the given value is not nil.
+func (_c *PackageChangeCreate) SetNillableCleanupPending(v *bool) *PackageChangeCreate {
+	if v != nil {
+		_c.SetCleanupPending(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *PackageChangeCreate) SetID(v uint64) *PackageChangeCreate {
 	_c.mutation.SetID(v)
@@ -272,6 +334,22 @@ func (_c *PackageChangeCreate) defaults() {
 	if _, ok := _c.mutation.LastError(); !ok {
 		v := packagechange.DefaultLastError
 		_c.mutation.SetLastError(v)
+	}
+	if _, ok := _c.mutation.SwitchGeneration(); !ok {
+		v := packagechange.DefaultSwitchGeneration
+		_c.mutation.SetSwitchGeneration(v)
+	}
+	if _, ok := _c.mutation.SwitchJobID(); !ok {
+		v := packagechange.DefaultSwitchJobID
+		_c.mutation.SetSwitchJobID(v)
+	}
+	if _, ok := _c.mutation.SwitchStateJSON(); !ok {
+		v := packagechange.DefaultSwitchStateJSON
+		_c.mutation.SetSwitchStateJSON(v)
+	}
+	if _, ok := _c.mutation.CleanupPending(); !ok {
+		v := packagechange.DefaultCleanupPending
+		_c.mutation.SetCleanupPending(v)
 	}
 }
 
@@ -413,6 +491,18 @@ func (_c *PackageChangeCreate) check() error {
 	if _, ok := _c.mutation.LastError(); !ok {
 		return &ValidationError{Name: "last_error", err: errors.New(`ent: missing required field "PackageChange.last_error"`)}
 	}
+	if _, ok := _c.mutation.SwitchGeneration(); !ok {
+		return &ValidationError{Name: "switch_generation", err: errors.New(`ent: missing required field "PackageChange.switch_generation"`)}
+	}
+	if _, ok := _c.mutation.SwitchJobID(); !ok {
+		return &ValidationError{Name: "switch_job_id", err: errors.New(`ent: missing required field "PackageChange.switch_job_id"`)}
+	}
+	if _, ok := _c.mutation.SwitchStateJSON(); !ok {
+		return &ValidationError{Name: "switch_state_json", err: errors.New(`ent: missing required field "PackageChange.switch_state_json"`)}
+	}
+	if _, ok := _c.mutation.CleanupPending(); !ok {
+		return &ValidationError{Name: "cleanup_pending", err: errors.New(`ent: missing required field "PackageChange.cleanup_pending"`)}
+	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := packagechange.IDValidator(v); err != nil {
 			return &ValidationError{Name: "id", err: fmt.Errorf(`ent: validator failed for field "PackageChange.id": %w`, err)}
@@ -545,6 +635,26 @@ func (_c *PackageChangeCreate) createSpec() (*PackageChange, *sqlgraph.CreateSpe
 		_spec.SetField(packagechange.FieldLastError, field.TypeString, value)
 		_node.LastError = value
 	}
+	if value, ok := _c.mutation.SwitchGeneration(); ok {
+		_spec.SetField(packagechange.FieldSwitchGeneration, field.TypeUint64, value)
+		_node.SwitchGeneration = value
+	}
+	if value, ok := _c.mutation.SwitchJobID(); ok {
+		_spec.SetField(packagechange.FieldSwitchJobID, field.TypeUint64, value)
+		_node.SwitchJobID = value
+	}
+	if value, ok := _c.mutation.SwitchPausedAt(); ok {
+		_spec.SetField(packagechange.FieldSwitchPausedAt, field.TypeTime, value)
+		_node.SwitchPausedAt = &value
+	}
+	if value, ok := _c.mutation.SwitchStateJSON(); ok {
+		_spec.SetField(packagechange.FieldSwitchStateJSON, field.TypeJSON, value)
+		_node.SwitchStateJSON = value
+	}
+	if value, ok := _c.mutation.CleanupPending(); ok {
+		_spec.SetField(packagechange.FieldCleanupPending, field.TypeBool, value)
+		_node.CleanupPending = value
+	}
 	if nodes := _c.mutation.UserPackageIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -664,6 +774,84 @@ func (u *PackageChangeUpsert) SetLastError(v string) *PackageChangeUpsert {
 // UpdateLastError sets the "last_error" field to the value that was provided on create.
 func (u *PackageChangeUpsert) UpdateLastError() *PackageChangeUpsert {
 	u.SetExcluded(packagechange.FieldLastError)
+	return u
+}
+
+// SetSwitchGeneration sets the "switch_generation" field.
+func (u *PackageChangeUpsert) SetSwitchGeneration(v uint64) *PackageChangeUpsert {
+	u.Set(packagechange.FieldSwitchGeneration, v)
+	return u
+}
+
+// UpdateSwitchGeneration sets the "switch_generation" field to the value that was provided on create.
+func (u *PackageChangeUpsert) UpdateSwitchGeneration() *PackageChangeUpsert {
+	u.SetExcluded(packagechange.FieldSwitchGeneration)
+	return u
+}
+
+// AddSwitchGeneration adds v to the "switch_generation" field.
+func (u *PackageChangeUpsert) AddSwitchGeneration(v uint64) *PackageChangeUpsert {
+	u.Add(packagechange.FieldSwitchGeneration, v)
+	return u
+}
+
+// SetSwitchJobID sets the "switch_job_id" field.
+func (u *PackageChangeUpsert) SetSwitchJobID(v uint64) *PackageChangeUpsert {
+	u.Set(packagechange.FieldSwitchJobID, v)
+	return u
+}
+
+// UpdateSwitchJobID sets the "switch_job_id" field to the value that was provided on create.
+func (u *PackageChangeUpsert) UpdateSwitchJobID() *PackageChangeUpsert {
+	u.SetExcluded(packagechange.FieldSwitchJobID)
+	return u
+}
+
+// AddSwitchJobID adds v to the "switch_job_id" field.
+func (u *PackageChangeUpsert) AddSwitchJobID(v uint64) *PackageChangeUpsert {
+	u.Add(packagechange.FieldSwitchJobID, v)
+	return u
+}
+
+// SetSwitchPausedAt sets the "switch_paused_at" field.
+func (u *PackageChangeUpsert) SetSwitchPausedAt(v time.Time) *PackageChangeUpsert {
+	u.Set(packagechange.FieldSwitchPausedAt, v)
+	return u
+}
+
+// UpdateSwitchPausedAt sets the "switch_paused_at" field to the value that was provided on create.
+func (u *PackageChangeUpsert) UpdateSwitchPausedAt() *PackageChangeUpsert {
+	u.SetExcluded(packagechange.FieldSwitchPausedAt)
+	return u
+}
+
+// ClearSwitchPausedAt clears the value of the "switch_paused_at" field.
+func (u *PackageChangeUpsert) ClearSwitchPausedAt() *PackageChangeUpsert {
+	u.SetNull(packagechange.FieldSwitchPausedAt)
+	return u
+}
+
+// SetSwitchStateJSON sets the "switch_state_json" field.
+func (u *PackageChangeUpsert) SetSwitchStateJSON(v json.RawMessage) *PackageChangeUpsert {
+	u.Set(packagechange.FieldSwitchStateJSON, v)
+	return u
+}
+
+// UpdateSwitchStateJSON sets the "switch_state_json" field to the value that was provided on create.
+func (u *PackageChangeUpsert) UpdateSwitchStateJSON() *PackageChangeUpsert {
+	u.SetExcluded(packagechange.FieldSwitchStateJSON)
+	return u
+}
+
+// SetCleanupPending sets the "cleanup_pending" field.
+func (u *PackageChangeUpsert) SetCleanupPending(v bool) *PackageChangeUpsert {
+	u.Set(packagechange.FieldCleanupPending, v)
+	return u
+}
+
+// UpdateCleanupPending sets the "cleanup_pending" field to the value that was provided on create.
+func (u *PackageChangeUpsert) UpdateCleanupPending() *PackageChangeUpsert {
+	u.SetExcluded(packagechange.FieldCleanupPending)
 	return u
 }
 
@@ -817,6 +1005,97 @@ func (u *PackageChangeUpsertOne) SetLastError(v string) *PackageChangeUpsertOne 
 func (u *PackageChangeUpsertOne) UpdateLastError() *PackageChangeUpsertOne {
 	return u.Update(func(s *PackageChangeUpsert) {
 		s.UpdateLastError()
+	})
+}
+
+// SetSwitchGeneration sets the "switch_generation" field.
+func (u *PackageChangeUpsertOne) SetSwitchGeneration(v uint64) *PackageChangeUpsertOne {
+	return u.Update(func(s *PackageChangeUpsert) {
+		s.SetSwitchGeneration(v)
+	})
+}
+
+// AddSwitchGeneration adds v to the "switch_generation" field.
+func (u *PackageChangeUpsertOne) AddSwitchGeneration(v uint64) *PackageChangeUpsertOne {
+	return u.Update(func(s *PackageChangeUpsert) {
+		s.AddSwitchGeneration(v)
+	})
+}
+
+// UpdateSwitchGeneration sets the "switch_generation" field to the value that was provided on create.
+func (u *PackageChangeUpsertOne) UpdateSwitchGeneration() *PackageChangeUpsertOne {
+	return u.Update(func(s *PackageChangeUpsert) {
+		s.UpdateSwitchGeneration()
+	})
+}
+
+// SetSwitchJobID sets the "switch_job_id" field.
+func (u *PackageChangeUpsertOne) SetSwitchJobID(v uint64) *PackageChangeUpsertOne {
+	return u.Update(func(s *PackageChangeUpsert) {
+		s.SetSwitchJobID(v)
+	})
+}
+
+// AddSwitchJobID adds v to the "switch_job_id" field.
+func (u *PackageChangeUpsertOne) AddSwitchJobID(v uint64) *PackageChangeUpsertOne {
+	return u.Update(func(s *PackageChangeUpsert) {
+		s.AddSwitchJobID(v)
+	})
+}
+
+// UpdateSwitchJobID sets the "switch_job_id" field to the value that was provided on create.
+func (u *PackageChangeUpsertOne) UpdateSwitchJobID() *PackageChangeUpsertOne {
+	return u.Update(func(s *PackageChangeUpsert) {
+		s.UpdateSwitchJobID()
+	})
+}
+
+// SetSwitchPausedAt sets the "switch_paused_at" field.
+func (u *PackageChangeUpsertOne) SetSwitchPausedAt(v time.Time) *PackageChangeUpsertOne {
+	return u.Update(func(s *PackageChangeUpsert) {
+		s.SetSwitchPausedAt(v)
+	})
+}
+
+// UpdateSwitchPausedAt sets the "switch_paused_at" field to the value that was provided on create.
+func (u *PackageChangeUpsertOne) UpdateSwitchPausedAt() *PackageChangeUpsertOne {
+	return u.Update(func(s *PackageChangeUpsert) {
+		s.UpdateSwitchPausedAt()
+	})
+}
+
+// ClearSwitchPausedAt clears the value of the "switch_paused_at" field.
+func (u *PackageChangeUpsertOne) ClearSwitchPausedAt() *PackageChangeUpsertOne {
+	return u.Update(func(s *PackageChangeUpsert) {
+		s.ClearSwitchPausedAt()
+	})
+}
+
+// SetSwitchStateJSON sets the "switch_state_json" field.
+func (u *PackageChangeUpsertOne) SetSwitchStateJSON(v json.RawMessage) *PackageChangeUpsertOne {
+	return u.Update(func(s *PackageChangeUpsert) {
+		s.SetSwitchStateJSON(v)
+	})
+}
+
+// UpdateSwitchStateJSON sets the "switch_state_json" field to the value that was provided on create.
+func (u *PackageChangeUpsertOne) UpdateSwitchStateJSON() *PackageChangeUpsertOne {
+	return u.Update(func(s *PackageChangeUpsert) {
+		s.UpdateSwitchStateJSON()
+	})
+}
+
+// SetCleanupPending sets the "cleanup_pending" field.
+func (u *PackageChangeUpsertOne) SetCleanupPending(v bool) *PackageChangeUpsertOne {
+	return u.Update(func(s *PackageChangeUpsert) {
+		s.SetCleanupPending(v)
+	})
+}
+
+// UpdateCleanupPending sets the "cleanup_pending" field to the value that was provided on create.
+func (u *PackageChangeUpsertOne) UpdateCleanupPending() *PackageChangeUpsertOne {
+	return u.Update(func(s *PackageChangeUpsert) {
+		s.UpdateCleanupPending()
 	})
 }
 
@@ -1136,6 +1415,97 @@ func (u *PackageChangeUpsertBulk) SetLastError(v string) *PackageChangeUpsertBul
 func (u *PackageChangeUpsertBulk) UpdateLastError() *PackageChangeUpsertBulk {
 	return u.Update(func(s *PackageChangeUpsert) {
 		s.UpdateLastError()
+	})
+}
+
+// SetSwitchGeneration sets the "switch_generation" field.
+func (u *PackageChangeUpsertBulk) SetSwitchGeneration(v uint64) *PackageChangeUpsertBulk {
+	return u.Update(func(s *PackageChangeUpsert) {
+		s.SetSwitchGeneration(v)
+	})
+}
+
+// AddSwitchGeneration adds v to the "switch_generation" field.
+func (u *PackageChangeUpsertBulk) AddSwitchGeneration(v uint64) *PackageChangeUpsertBulk {
+	return u.Update(func(s *PackageChangeUpsert) {
+		s.AddSwitchGeneration(v)
+	})
+}
+
+// UpdateSwitchGeneration sets the "switch_generation" field to the value that was provided on create.
+func (u *PackageChangeUpsertBulk) UpdateSwitchGeneration() *PackageChangeUpsertBulk {
+	return u.Update(func(s *PackageChangeUpsert) {
+		s.UpdateSwitchGeneration()
+	})
+}
+
+// SetSwitchJobID sets the "switch_job_id" field.
+func (u *PackageChangeUpsertBulk) SetSwitchJobID(v uint64) *PackageChangeUpsertBulk {
+	return u.Update(func(s *PackageChangeUpsert) {
+		s.SetSwitchJobID(v)
+	})
+}
+
+// AddSwitchJobID adds v to the "switch_job_id" field.
+func (u *PackageChangeUpsertBulk) AddSwitchJobID(v uint64) *PackageChangeUpsertBulk {
+	return u.Update(func(s *PackageChangeUpsert) {
+		s.AddSwitchJobID(v)
+	})
+}
+
+// UpdateSwitchJobID sets the "switch_job_id" field to the value that was provided on create.
+func (u *PackageChangeUpsertBulk) UpdateSwitchJobID() *PackageChangeUpsertBulk {
+	return u.Update(func(s *PackageChangeUpsert) {
+		s.UpdateSwitchJobID()
+	})
+}
+
+// SetSwitchPausedAt sets the "switch_paused_at" field.
+func (u *PackageChangeUpsertBulk) SetSwitchPausedAt(v time.Time) *PackageChangeUpsertBulk {
+	return u.Update(func(s *PackageChangeUpsert) {
+		s.SetSwitchPausedAt(v)
+	})
+}
+
+// UpdateSwitchPausedAt sets the "switch_paused_at" field to the value that was provided on create.
+func (u *PackageChangeUpsertBulk) UpdateSwitchPausedAt() *PackageChangeUpsertBulk {
+	return u.Update(func(s *PackageChangeUpsert) {
+		s.UpdateSwitchPausedAt()
+	})
+}
+
+// ClearSwitchPausedAt clears the value of the "switch_paused_at" field.
+func (u *PackageChangeUpsertBulk) ClearSwitchPausedAt() *PackageChangeUpsertBulk {
+	return u.Update(func(s *PackageChangeUpsert) {
+		s.ClearSwitchPausedAt()
+	})
+}
+
+// SetSwitchStateJSON sets the "switch_state_json" field.
+func (u *PackageChangeUpsertBulk) SetSwitchStateJSON(v json.RawMessage) *PackageChangeUpsertBulk {
+	return u.Update(func(s *PackageChangeUpsert) {
+		s.SetSwitchStateJSON(v)
+	})
+}
+
+// UpdateSwitchStateJSON sets the "switch_state_json" field to the value that was provided on create.
+func (u *PackageChangeUpsertBulk) UpdateSwitchStateJSON() *PackageChangeUpsertBulk {
+	return u.Update(func(s *PackageChangeUpsert) {
+		s.UpdateSwitchStateJSON()
+	})
+}
+
+// SetCleanupPending sets the "cleanup_pending" field.
+func (u *PackageChangeUpsertBulk) SetCleanupPending(v bool) *PackageChangeUpsertBulk {
+	return u.Update(func(s *PackageChangeUpsert) {
+		s.SetCleanupPending(v)
+	})
+}
+
+// UpdateCleanupPending sets the "cleanup_pending" field to the value that was provided on create.
+func (u *PackageChangeUpsertBulk) UpdateCleanupPending() *PackageChangeUpsertBulk {
+	return u.Update(func(s *PackageChangeUpsert) {
+		s.UpdateCleanupPending()
 	})
 }
 

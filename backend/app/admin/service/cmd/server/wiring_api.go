@@ -258,8 +258,8 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	packagePurchaseRepo := data.NewPackagePurchaseRepo(nodeRepo, dnsRepo.PackageDNS, financeRepo, marketingRepo, packageEntitlements, infra.secrets)
 	packagePurchases := &service.PackagePurchaseService{Repo: packagePurchaseRepo}
 	myPackagePurchases := &service.MyPackagePurchaseService{Repo: packagePurchaseRepo}
-	packageChangeRepo := data.NewPackageChangeRepo(packagePurchaseRepo, nil, nil)
-	packageChanges := &service.PackageChangeService{Repo: packageChangeRepo}
+	packageChangeRepo := data.NewPackageChangeRepo(packagePurchaseRepo, nil, dnsRepo.PackageDNS)
+	packageChanges := &service.PackageChangeService{Repo: packageChangeRepo, Switch: dnsRepo.PackageDNS}
 	myPackageChanges := &service.PackageChangeService{Repo: packageChangeRepo, CustomerPortal: true}
 	l2Repo := data.NewL2Repo(nodeRepo)
 	if err := l2Repo.EnsureBuiltin(ctx.Context()); err != nil {

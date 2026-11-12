@@ -5422,6 +5422,9 @@ export interface PackageChangeService {
   Apply(
     request: cdnservicev1_ApplyPackageChangeRequest,
   ): Promise<cdnservicev1_PackageChangeResult>;
+  Retry(
+    request: cdnservicev1_RetryPackageChangeRequest,
+  ): Promise<cdnservicev1_PackageChange>;
 }
 
 export function createPackageChangeServiceClient(
@@ -5667,6 +5670,23 @@ export function createPackageChangeServiceClient(
         method: 'Apply',
       }) as Promise<cdnservicev1_PackageChangeResult>;
     },
+    Retry(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      if (request.changeId === undefined || request.changeId === null) {
+        throw new Error('missing required field request.change_id');
+      }
+      const path = `/api/admin/v1/user-packages/${request.id}/changes/${request.changeId}/retry`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      delete bodyMap["changeId"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'PackageChangeService',
+        method: 'Retry',
+      }) as Promise<cdnservicev1_PackageChange>;
+    },
   };
 }
 export type cdnservicev1_ListPackageChangeRequest = {
@@ -5704,14 +5724,20 @@ export type cdnservicev1_ListPackageChangesResponse = {
 export type cdnservicev1_PackageChange = {
   chargedAmount: string | undefined;
   createdAt: undefined | wellKnownTimestamp;
+  drainUntil: undefined | wellKnownTimestamp;
+  failureCode: string | undefined;
   fromPlanId: string | undefined;
   id: string | undefined;
   mode: string | undefined;
   newCost: string | undefined;
   orderId: string | undefined;
+  paused: boolean | undefined;
+  phase: string | undefined;
   refundedAmount: string | undefined;
   remainingValue: string | undefined;
+  retryable: boolean | undefined;
   status: string | undefined;
+  timedOut: boolean | undefined;
   toPlanId: string | undefined;
   waived: boolean | undefined;
 };
@@ -5770,6 +5796,11 @@ export type cdnservicev1_PackageChangeResult = {
   change: cdnservicev1_PackageChange | undefined;
   orderId: string | undefined;
   term: cdnservicev1_UserPackageTerm | undefined;
+};
+
+export type cdnservicev1_RetryPackageChangeRequest = {
+  changeId: string | undefined;
+  id: string | undefined;
 };
 
 export interface PackageGroupService {

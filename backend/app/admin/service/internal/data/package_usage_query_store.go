@@ -10,6 +10,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent"
 	"cdn-go/app/admin/service/internal/data/ent/linemember"
 	"cdn-go/app/admin/service/internal/data/ent/node"
+	"cdn-go/app/admin/service/internal/data/ent/packagechange"
 	"cdn-go/app/admin/service/internal/data/ent/userpackage"
 )
 
@@ -63,31 +64,43 @@ func (r *PackageUsageQueryRepo) StoreHeartbeatTx(ctx context.Context, tx *ent.Tx
 	if len(ids) == 0 {
 		return nil
 	}
-	allowed, err := packageActivityPlacements(ctx, client, nodeID, slices.Sorted(maps.Keys(ids)), applied.owners)
+	allowed, err := packageActivityPlacements(ctx, client, nodeID, slices.Sorted(maps.Keys(ids)), applied.owners, received)
 	if err != nil {
 		return err
 	}
 	return persistPackageActivityTx(ctx, tx, received, fresh, previous, allowed)
 }
 
-func packageActivityPlacements(ctx context.Context, client *ent.Client, nodeID uint64, ids []uint64, owners map[uint64]uint64) (map[uint64]bool, error) {
+func packageActivityPlacements(ctx context.Context, client *ent.Client, nodeID uint64, ids []uint64, owners map[uint64]uint64, now time.Time) (map[uint64]bool, error) {
 	var groups []uint64
 	if err := client.LineMember.Query().Where(linemember.NodeIDEQ(nodeID)).
 		Select(linemember.FieldLineGroupID).Scan(ctx, &groups); err != nil {
 		return nil, err
 	}
-	if len(groups) == 0 {
-		return nil, nil
-	}
-	packages, err := client.UserPackage.Query().Where(userpackage.IDIn(ids...), userpackage.StatusNEQ(userpackage.StatusDELETED),
-		userpackage.Or(userpackage.LineGroupIDIn(groups...), userpackage.BackupLineGroupIDIn(groups...))).
-		Select(userpackage.FieldID, userpackage.FieldUserID).All(ctx)
+	packages, err := client.UserPackage.Query().Where(userpackage.IDIn(ids...), userpackage.StatusNEQ(userpackage.StatusDELETED)).
+		Select(userpackage.FieldID, userpackage.FieldUserID, userpackage.FieldLineGroupID, userpackage.FieldBackupLineGroupID,
+			userpackage.FieldExpiresAt).All(ctx)
 	if err != nil {
 		return nil, err
 	}
+	changes, err := packageConfigSwitches(client).Where(packagechange.UserPackageIDIn(ids...)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	byPackage := make(map[uint64]*ent.PackageChange, len(changes))
+	for _, change := range changes {
+		byPackage[change.UserPackageID] = change
+	}
 	allowed := make(map[uint64]bool, len(packages))
 	for _, pkg := range packages {
-		if owners[pkg.ID] != 0 && owners[pkg.ID] == pkg.UserID {
+		if owners[pkg.ID] == 0 || owners[pkg.ID] != pkg.UserID {
+			continue
+		}
+		placement, err := packagePlacementForSwitch(pkg, byPackage[pkg.ID], now)
+		if err != nil {
+			return nil, err
+		}
+		if len(placement.primariesAtNode(nodeID, groups)) > 0 {
 			allowed[pkg.ID] = true
 		}
 	}

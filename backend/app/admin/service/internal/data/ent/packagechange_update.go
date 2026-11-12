@@ -6,12 +6,14 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/packagechange"
 	"cdn-go/app/admin/service/internal/data/ent/predicate"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 )
 
@@ -59,6 +61,94 @@ func (_u *PackageChangeUpdate) SetLastError(v string) *PackageChangeUpdate {
 func (_u *PackageChangeUpdate) SetNillableLastError(v *string) *PackageChangeUpdate {
 	if v != nil {
 		_u.SetLastError(*v)
+	}
+	return _u
+}
+
+// SetSwitchGeneration sets the "switch_generation" field.
+func (_u *PackageChangeUpdate) SetSwitchGeneration(v uint64) *PackageChangeUpdate {
+	_u.mutation.ResetSwitchGeneration()
+	_u.mutation.SetSwitchGeneration(v)
+	return _u
+}
+
+// SetNillableSwitchGeneration sets the "switch_generation" field if the given value is not nil.
+func (_u *PackageChangeUpdate) SetNillableSwitchGeneration(v *uint64) *PackageChangeUpdate {
+	if v != nil {
+		_u.SetSwitchGeneration(*v)
+	}
+	return _u
+}
+
+// AddSwitchGeneration adds value to the "switch_generation" field.
+func (_u *PackageChangeUpdate) AddSwitchGeneration(v int64) *PackageChangeUpdate {
+	_u.mutation.AddSwitchGeneration(v)
+	return _u
+}
+
+// SetSwitchJobID sets the "switch_job_id" field.
+func (_u *PackageChangeUpdate) SetSwitchJobID(v uint64) *PackageChangeUpdate {
+	_u.mutation.ResetSwitchJobID()
+	_u.mutation.SetSwitchJobID(v)
+	return _u
+}
+
+// SetNillableSwitchJobID sets the "switch_job_id" field if the given value is not nil.
+func (_u *PackageChangeUpdate) SetNillableSwitchJobID(v *uint64) *PackageChangeUpdate {
+	if v != nil {
+		_u.SetSwitchJobID(*v)
+	}
+	return _u
+}
+
+// AddSwitchJobID adds value to the "switch_job_id" field.
+func (_u *PackageChangeUpdate) AddSwitchJobID(v int64) *PackageChangeUpdate {
+	_u.mutation.AddSwitchJobID(v)
+	return _u
+}
+
+// SetSwitchPausedAt sets the "switch_paused_at" field.
+func (_u *PackageChangeUpdate) SetSwitchPausedAt(v time.Time) *PackageChangeUpdate {
+	_u.mutation.SetSwitchPausedAt(v)
+	return _u
+}
+
+// SetNillableSwitchPausedAt sets the "switch_paused_at" field if the given value is not nil.
+func (_u *PackageChangeUpdate) SetNillableSwitchPausedAt(v *time.Time) *PackageChangeUpdate {
+	if v != nil {
+		_u.SetSwitchPausedAt(*v)
+	}
+	return _u
+}
+
+// ClearSwitchPausedAt clears the value of the "switch_paused_at" field.
+func (_u *PackageChangeUpdate) ClearSwitchPausedAt() *PackageChangeUpdate {
+	_u.mutation.ClearSwitchPausedAt()
+	return _u
+}
+
+// SetSwitchStateJSON sets the "switch_state_json" field.
+func (_u *PackageChangeUpdate) SetSwitchStateJSON(v json.RawMessage) *PackageChangeUpdate {
+	_u.mutation.SetSwitchStateJSON(v)
+	return _u
+}
+
+// AppendSwitchStateJSON appends value to the "switch_state_json" field.
+func (_u *PackageChangeUpdate) AppendSwitchStateJSON(v json.RawMessage) *PackageChangeUpdate {
+	_u.mutation.AppendSwitchStateJSON(v)
+	return _u
+}
+
+// SetCleanupPending sets the "cleanup_pending" field.
+func (_u *PackageChangeUpdate) SetCleanupPending(v bool) *PackageChangeUpdate {
+	_u.mutation.SetCleanupPending(v)
+	return _u
+}
+
+// SetNillableCleanupPending sets the "cleanup_pending" field if the given value is not nil.
+func (_u *PackageChangeUpdate) SetNillableCleanupPending(v *bool) *PackageChangeUpdate {
+	if v != nil {
+		_u.SetCleanupPending(*v)
 	}
 	return _u
 }
@@ -153,6 +243,35 @@ func (_u *PackageChangeUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if value, ok := _u.mutation.LastError(); ok {
 		_spec.SetField(packagechange.FieldLastError, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.SwitchGeneration(); ok {
+		_spec.SetField(packagechange.FieldSwitchGeneration, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.AddedSwitchGeneration(); ok {
+		_spec.AddField(packagechange.FieldSwitchGeneration, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.SwitchJobID(); ok {
+		_spec.SetField(packagechange.FieldSwitchJobID, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.AddedSwitchJobID(); ok {
+		_spec.AddField(packagechange.FieldSwitchJobID, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.SwitchPausedAt(); ok {
+		_spec.SetField(packagechange.FieldSwitchPausedAt, field.TypeTime, value)
+	}
+	if _u.mutation.SwitchPausedAtCleared() {
+		_spec.ClearField(packagechange.FieldSwitchPausedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.SwitchStateJSON(); ok {
+		_spec.SetField(packagechange.FieldSwitchStateJSON, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedSwitchStateJSON(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, packagechange.FieldSwitchStateJSON, value)
+		})
+	}
+	if value, ok := _u.mutation.CleanupPending(); ok {
+		_spec.SetField(packagechange.FieldCleanupPending, field.TypeBool, value)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -205,6 +324,94 @@ func (_u *PackageChangeUpdateOne) SetLastError(v string) *PackageChangeUpdateOne
 func (_u *PackageChangeUpdateOne) SetNillableLastError(v *string) *PackageChangeUpdateOne {
 	if v != nil {
 		_u.SetLastError(*v)
+	}
+	return _u
+}
+
+// SetSwitchGeneration sets the "switch_generation" field.
+func (_u *PackageChangeUpdateOne) SetSwitchGeneration(v uint64) *PackageChangeUpdateOne {
+	_u.mutation.ResetSwitchGeneration()
+	_u.mutation.SetSwitchGeneration(v)
+	return _u
+}
+
+// SetNillableSwitchGeneration sets the "switch_generation" field if the given value is not nil.
+func (_u *PackageChangeUpdateOne) SetNillableSwitchGeneration(v *uint64) *PackageChangeUpdateOne {
+	if v != nil {
+		_u.SetSwitchGeneration(*v)
+	}
+	return _u
+}
+
+// AddSwitchGeneration adds value to the "switch_generation" field.
+func (_u *PackageChangeUpdateOne) AddSwitchGeneration(v int64) *PackageChangeUpdateOne {
+	_u.mutation.AddSwitchGeneration(v)
+	return _u
+}
+
+// SetSwitchJobID sets the "switch_job_id" field.
+func (_u *PackageChangeUpdateOne) SetSwitchJobID(v uint64) *PackageChangeUpdateOne {
+	_u.mutation.ResetSwitchJobID()
+	_u.mutation.SetSwitchJobID(v)
+	return _u
+}
+
+// SetNillableSwitchJobID sets the "switch_job_id" field if the given value is not nil.
+func (_u *PackageChangeUpdateOne) SetNillableSwitchJobID(v *uint64) *PackageChangeUpdateOne {
+	if v != nil {
+		_u.SetSwitchJobID(*v)
+	}
+	return _u
+}
+
+// AddSwitchJobID adds value to the "switch_job_id" field.
+func (_u *PackageChangeUpdateOne) AddSwitchJobID(v int64) *PackageChangeUpdateOne {
+	_u.mutation.AddSwitchJobID(v)
+	return _u
+}
+
+// SetSwitchPausedAt sets the "switch_paused_at" field.
+func (_u *PackageChangeUpdateOne) SetSwitchPausedAt(v time.Time) *PackageChangeUpdateOne {
+	_u.mutation.SetSwitchPausedAt(v)
+	return _u
+}
+
+// SetNillableSwitchPausedAt sets the "switch_paused_at" field if the given value is not nil.
+func (_u *PackageChangeUpdateOne) SetNillableSwitchPausedAt(v *time.Time) *PackageChangeUpdateOne {
+	if v != nil {
+		_u.SetSwitchPausedAt(*v)
+	}
+	return _u
+}
+
+// ClearSwitchPausedAt clears the value of the "switch_paused_at" field.
+func (_u *PackageChangeUpdateOne) ClearSwitchPausedAt() *PackageChangeUpdateOne {
+	_u.mutation.ClearSwitchPausedAt()
+	return _u
+}
+
+// SetSwitchStateJSON sets the "switch_state_json" field.
+func (_u *PackageChangeUpdateOne) SetSwitchStateJSON(v json.RawMessage) *PackageChangeUpdateOne {
+	_u.mutation.SetSwitchStateJSON(v)
+	return _u
+}
+
+// AppendSwitchStateJSON appends value to the "switch_state_json" field.
+func (_u *PackageChangeUpdateOne) AppendSwitchStateJSON(v json.RawMessage) *PackageChangeUpdateOne {
+	_u.mutation.AppendSwitchStateJSON(v)
+	return _u
+}
+
+// SetCleanupPending sets the "cleanup_pending" field.
+func (_u *PackageChangeUpdateOne) SetCleanupPending(v bool) *PackageChangeUpdateOne {
+	_u.mutation.SetCleanupPending(v)
+	return _u
+}
+
+// SetNillableCleanupPending sets the "cleanup_pending" field if the given value is not nil.
+func (_u *PackageChangeUpdateOne) SetNillableCleanupPending(v *bool) *PackageChangeUpdateOne {
+	if v != nil {
+		_u.SetCleanupPending(*v)
 	}
 	return _u
 }
@@ -328,6 +535,35 @@ func (_u *PackageChangeUpdateOne) sqlSave(ctx context.Context) (_node *PackageCh
 	}
 	if value, ok := _u.mutation.LastError(); ok {
 		_spec.SetField(packagechange.FieldLastError, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.SwitchGeneration(); ok {
+		_spec.SetField(packagechange.FieldSwitchGeneration, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.AddedSwitchGeneration(); ok {
+		_spec.AddField(packagechange.FieldSwitchGeneration, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.SwitchJobID(); ok {
+		_spec.SetField(packagechange.FieldSwitchJobID, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.AddedSwitchJobID(); ok {
+		_spec.AddField(packagechange.FieldSwitchJobID, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.SwitchPausedAt(); ok {
+		_spec.SetField(packagechange.FieldSwitchPausedAt, field.TypeTime, value)
+	}
+	if _u.mutation.SwitchPausedAtCleared() {
+		_spec.ClearField(packagechange.FieldSwitchPausedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.SwitchStateJSON(); ok {
+		_spec.SetField(packagechange.FieldSwitchStateJSON, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedSwitchStateJSON(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, packagechange.FieldSwitchStateJSON, value)
+		})
+	}
+	if value, ok := _u.mutation.CleanupPending(); ok {
+		_spec.SetField(packagechange.FieldCleanupPending, field.TypeBool, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &PackageChange{config: _u.config}

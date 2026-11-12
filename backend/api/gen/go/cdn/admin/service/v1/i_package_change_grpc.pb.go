@@ -25,6 +25,7 @@ const (
 	PackageChangeService_ListTargets_FullMethodName = "/cdn.admin.service.v1.PackageChangeService/ListTargets"
 	PackageChangeService_Quote_FullMethodName       = "/cdn.admin.service.v1.PackageChangeService/Quote"
 	PackageChangeService_Apply_FullMethodName       = "/cdn.admin.service.v1.PackageChangeService/Apply"
+	PackageChangeService_Retry_FullMethodName       = "/cdn.admin.service.v1.PackageChangeService/Retry"
 )
 
 // PackageChangeServiceClient is the client API for PackageChangeService service.
@@ -36,6 +37,7 @@ type PackageChangeServiceClient interface {
 	ListTargets(ctx context.Context, in *v1.ListPackageChangeRequest, opts ...grpc.CallOption) (*v1.ListPackageChangeTargetsResponse, error)
 	Quote(ctx context.Context, in *v1.QuotePackageChangeRequest, opts ...grpc.CallOption) (*v1.PackageChangeQuote, error)
 	Apply(ctx context.Context, in *v1.ApplyPackageChangeRequest, opts ...grpc.CallOption) (*v1.PackageChangeResult, error)
+	Retry(ctx context.Context, in *v1.RetryPackageChangeRequest, opts ...grpc.CallOption) (*v1.PackageChange, error)
 }
 
 type packageChangeServiceClient struct {
@@ -96,6 +98,16 @@ func (c *packageChangeServiceClient) Apply(ctx context.Context, in *v1.ApplyPack
 	return out, nil
 }
 
+func (c *packageChangeServiceClient) Retry(ctx context.Context, in *v1.RetryPackageChangeRequest, opts ...grpc.CallOption) (*v1.PackageChange, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.PackageChange)
+	err := c.cc.Invoke(ctx, PackageChangeService_Retry_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PackageChangeServiceServer is the server API for PackageChangeService service.
 // All implementations must embed UnimplementedPackageChangeServiceServer
 // for forward compatibility.
@@ -105,6 +117,7 @@ type PackageChangeServiceServer interface {
 	ListTargets(context.Context, *v1.ListPackageChangeRequest) (*v1.ListPackageChangeTargetsResponse, error)
 	Quote(context.Context, *v1.QuotePackageChangeRequest) (*v1.PackageChangeQuote, error)
 	Apply(context.Context, *v1.ApplyPackageChangeRequest) (*v1.PackageChangeResult, error)
+	Retry(context.Context, *v1.RetryPackageChangeRequest) (*v1.PackageChange, error)
 	mustEmbedUnimplementedPackageChangeServiceServer()
 }
 
@@ -129,6 +142,9 @@ func (UnimplementedPackageChangeServiceServer) Quote(context.Context, *v1.QuoteP
 }
 func (UnimplementedPackageChangeServiceServer) Apply(context.Context, *v1.ApplyPackageChangeRequest) (*v1.PackageChangeResult, error) {
 	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
+}
+func (UnimplementedPackageChangeServiceServer) Retry(context.Context, *v1.RetryPackageChangeRequest) (*v1.PackageChange, error) {
+	return nil, status.Error(codes.Unimplemented, "method Retry not implemented")
 }
 func (UnimplementedPackageChangeServiceServer) mustEmbedUnimplementedPackageChangeServiceServer() {}
 func (UnimplementedPackageChangeServiceServer) testEmbeddedByValue()                              {}
@@ -241,6 +257,24 @@ func _PackageChangeService_Apply_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PackageChangeService_Retry_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.RetryPackageChangeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PackageChangeServiceServer).Retry(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PackageChangeService_Retry_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PackageChangeServiceServer).Retry(ctx, req.(*v1.RetryPackageChangeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PackageChangeService_ServiceDesc is the grpc.ServiceDesc for PackageChangeService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -267,6 +301,10 @@ var PackageChangeService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Apply",
 			Handler:    _PackageChangeService_Apply_Handler,
+		},
+		{
+			MethodName: "Retry",
+			Handler:    _PackageChangeService_Retry_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

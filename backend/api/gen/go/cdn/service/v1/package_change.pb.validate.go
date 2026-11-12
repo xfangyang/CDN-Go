@@ -108,6 +108,45 @@ func (m *PackageChange) validate(all bool) error {
 		}
 	}
 
+	// no validation rules for Phase
+
+	// no validation rules for Paused
+
+	// no validation rules for Retryable
+
+	// no validation rules for TimedOut
+
+	if all {
+		switch v := interface{}(m.GetDrainUntil()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, PackageChangeValidationError{
+					field:  "DrainUntil",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, PackageChangeValidationError{
+					field:  "DrainUntil",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetDrainUntil()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return PackageChangeValidationError{
+				field:  "DrainUntil",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	// no validation rules for FailureCode
+
 	if len(errors) > 0 {
 		return PackageChangeMultiError(errors)
 	}
@@ -929,6 +968,112 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = ApplyPackageChangeRequestValidationError{}
+
+// Validate checks the field values on RetryPackageChangeRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *RetryPackageChangeRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on RetryPackageChangeRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// RetryPackageChangeRequestMultiError, or nil if none found.
+func (m *RetryPackageChangeRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *RetryPackageChangeRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Id
+
+	// no validation rules for ChangeId
+
+	if len(errors) > 0 {
+		return RetryPackageChangeRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// RetryPackageChangeRequestMultiError is an error wrapping multiple validation
+// errors returned by RetryPackageChangeRequest.ValidateAll() if the
+// designated constraints aren't met.
+type RetryPackageChangeRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m RetryPackageChangeRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m RetryPackageChangeRequestMultiError) AllErrors() []error { return m }
+
+// RetryPackageChangeRequestValidationError is the validation error returned by
+// RetryPackageChangeRequest.Validate if the designated constraints aren't met.
+type RetryPackageChangeRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e RetryPackageChangeRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e RetryPackageChangeRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e RetryPackageChangeRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e RetryPackageChangeRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e RetryPackageChangeRequestValidationError) ErrorName() string {
+	return "RetryPackageChangeRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e RetryPackageChangeRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sRetryPackageChangeRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = RetryPackageChangeRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = RetryPackageChangeRequestValidationError{}
 
 // Validate checks the field values on PackageChangeViolation with the rules
 // defined in the proto definition for this message. If any rules are

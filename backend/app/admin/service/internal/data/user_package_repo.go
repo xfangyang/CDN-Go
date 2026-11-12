@@ -297,6 +297,11 @@ func (r *UserPackageRepo) extendTermTx(ctx context.Context, tx *ent.Tx, p *ent.U
 	}
 	now, end = now.UTC(), end.UTC()
 	expired := !now.Before(p.ExpiresAt)
+	if expired {
+		if err := r.pausePackageSwitchTx(ctx, tx, p); err != nil {
+			return nil, err
+		}
+	}
 	reasons := biz.PackageReasons(p.DisableReasons, "EXPIRED", false)
 	u := tx.UserPackage.UpdateOne(p).SetExpiresAt(end).
 		SetCnameDeleteAfter(end.Add(biz.PackageCNAMEGrace)).SetDisableReasons(reasons).
@@ -309,11 +314,17 @@ func (r *UserPackageRepo) extendTermTx(ctx context.Context, tx *ent.Tx, p *ent.U
 		return nil, err
 	}
 	if expired {
-		if err = r.queueDNS(ctx, tx, next, packageDNSPublish, now); err != nil {
+		switchOwnsPublish, err := r.resumePackageSwitchTx(ctx, tx, next, now)
+		if err != nil {
 			return nil, err
 		}
-		if err = r.recordConfig(ctx, tx, next, "PACKAGE_RENEWED"); err != nil {
-			return nil, err
+		if !switchOwnsPublish {
+			if err = r.queueDNS(ctx, tx, next, packageDNSPublish, now); err != nil {
+				return nil, err
+			}
+			if err = r.recordConfig(ctx, tx, next, "PACKAGE_RENEWED"); err != nil {
+				return nil, err
+			}
 		}
 	}
 	return next, nil

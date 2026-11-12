@@ -11254,6 +11254,35 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ListPackageChangesResponse'
+    /api/admin/v1/user-packages/{id}/changes/{changeId}/retry:
+        post:
+            tags:
+                - PackageChangeService
+            operationId: PackageChangeService_Retry
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: changeId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/RetryPackageChangeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PackageChange'
     /api/admin/v1/user-packages/{id}/delete:
         post:
             tags:
@@ -19779,6 +19808,19 @@ components:
                 createdAt:
                     type: string
                     format: date-time
+                phase:
+                    type: string
+                paused:
+                    type: boolean
+                retryable:
+                    type: boolean
+                timedOut:
+                    type: boolean
+                drainUntil:
+                    type: string
+                    format: date-time
+                failureCode:
+                    type: string
         PackageChangeQuote:
             type: object
             properties:
@@ -21000,6 +21042,13 @@ components:
                 id:
                     type: string
                 revision:
+                    type: string
+        RetryPackageChangeRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                changeId:
                     type: string
         RevokeMessageRequest:
             type: object

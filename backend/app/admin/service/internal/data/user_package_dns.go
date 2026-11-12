@@ -14,6 +14,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent"
 	"cdn-go/app/admin/service/internal/data/ent/dnsrecordstate"
 	"cdn-go/app/admin/service/internal/data/ent/outbox"
+	"cdn-go/app/admin/service/internal/data/ent/packagechange"
 	"cdn-go/app/admin/service/internal/data/ent/userpackage"
 	"cdn-go/pkg/dnsprovider"
 	appViewer "cdn-go/pkg/entgo/viewer"
@@ -117,6 +118,9 @@ func (r *UserPackageRepo) SweepExpiry(ctx context.Context) error {
 			if err = tx.UserPackage.UpdateOne(p).SetStatus(userpackage.StatusEXPIRED).SetDisableReasons(reasons).AddRevision(1).Exec(ctx); err != nil {
 				return err
 			}
+			if err = r.pausePackageSwitchTx(ctx, tx, p); err != nil {
+				return err
+			}
 			if err = r.recordConfig(ctx, tx, p, "PACKAGE_EXPIRED"); err != nil {
 				return err
 			}
@@ -203,6 +207,19 @@ func packageLineConfirmed(ctx context.Context, c *ent.Client, p *ent.UserPackage
 }
 
 func (r *UserPackageRepo) executePackagePublish(ctx context.Context, tx *ent.Tx, p *ent.UserPackage) error {
+	change, err := activePackageSwitch(ctx, tx.Client(), p.ID)
+	if err != nil {
+		return err
+	}
+	if change != nil {
+		state, err := readPackageSwitchState(change)
+		if err != nil {
+			return err
+		}
+		if packageSwitchOwnsCNAME(change, state) {
+			return &biz.TaskCancellation{Reason: "PACKAGE_SWITCH_OWNS_CNAME"}
+		}
+	}
 	if p.CnameEpoch == p.DNSEpoch {
 		return nil // A prior attempt already committed the current native task.
 	}
@@ -254,6 +271,14 @@ func (r *UserPackageRepo) executePackagePublish(ctx context.Context, tx *ent.Tx,
 }
 
 func (r *UserPackageRepo) executePackageCleanup(ctx context.Context, tx *ent.Tx, p *ent.UserPackage) error {
+	return r.enqueuePackageCleanup(ctx, tx, p, false)
+}
+
+func (r *UserPackageRepo) retryPackageSwitchDNSCleanupTx(ctx context.Context, tx *ent.Tx, p *ent.UserPackage) error {
+	return r.enqueuePackageCleanup(ctx, tx, p, true)
+}
+
+func (r *UserPackageRepo) enqueuePackageCleanup(ctx context.Context, tx *ent.Tx, p *ent.UserPackage, retry bool) error {
 	s, err := tx.DNSRecordState.Query().Where(dnsrecordstate.RecordKeyEQ(packageCNAMEKey(p.ID))).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil
@@ -261,23 +286,48 @@ func (r *UserPackageRepo) executePackageCleanup(ctx context.Context, tx *ent.Tx,
 	if err != nil {
 		return err
 	}
-	var record dnsprovider.Record
-	if err = json.Unmarshal(s.DesiredJSON, &record); err != nil {
-		return err
-	}
-	if err = checkPackageCNAMEIdentity(p, s, record); err != nil {
-		return err
-	}
 	if s.ProviderRecordID == "" && s.IntentGeneration == 0 {
 		// No physical effect is possible. Leave any unrelated same-name object alone.
 		return nil
 	}
+	change, err := activePackageSwitch(ctx, tx.Client(), p.ID)
+	if err != nil {
+		return err
+	}
+	previous := ""
+	recordJSON := s.DesiredJSON
+	if change != nil {
+		previous = change.OldLineFqdn
+		// Clean up the actual owned object, or the only prior effect that
+		// may still be confirmed. The new financial snapshot is insufficient.
+		switch {
+		case s.IntentGeneration != 0:
+			recordJSON = s.IntentJSON
+		case s.ProviderRecordID != "":
+			recordJSON = s.AppliedJSON
+		}
+	}
+	var record dnsprovider.Record
+	if err = json.Unmarshal(recordJSON, &record); err != nil {
+		return err
+	}
+	if err = checkPackageCNAMEIdentity(p, s, record, previous); err != nil {
+		return err
+	}
 	// A deletion supersedes any native work prepared under the old package
 	// epoch. Force one new generation before opening its exact-delete gate.
-	newDeletionEpoch := p.Status == userpackage.StatusDELETED && p.CnameEpoch != p.DNSEpoch
+	newDeletionEpoch := (p.Status == userpackage.StatusDELETED || change != nil) && p.CnameEpoch != p.DNSEpoch
+	force := newDeletionEpoch
+	if retry && !force && s.Operation == dnsrecordstate.OperationDELETE {
+		job, err := tx.Outbox.Get(ctx, s.TaskID)
+		if err != nil {
+			return err
+		}
+		force = job.Status == outbox.StatusFAILED || job.Status == outbox.StatusCANCELLED
+	}
 	_, err = r.dns.EnqueueTx(ctx, tx, biz.DNSDesired{
 		Key: s.RecordKey, Kind: string(s.Kind), Operation: "DELETE",
-		RootDomainID: s.RootDomainID, Record: record, Force: newDeletionEpoch,
+		RootDomainID: s.RootDomainID, Record: record, Force: force,
 	})
 	if err != nil || !newDeletionEpoch {
 		return err
@@ -359,11 +409,13 @@ func (r *UserPackageRepo) ExecuteDNS(ctx context.Context, job *biz.TaskJob) erro
 	return afterCommit
 }
 
-func checkPackageCNAMEIdentity(p *ent.UserPackage, s *ent.DNSRecordState, want dnsprovider.Record) error {
+func checkPackageCNAMEIdentity(p *ent.UserPackage, s *ent.DNSRecordState, want dnsprovider.Record, previous string) error {
+	knownTarget := slices.Equal(want.Values, []string{p.LineFqdn}) ||
+		previous != "" && slices.Equal(want.Values, []string{previous})
 	if s.Kind != dnsrecordstate.KindPACKAGE_CNAME || s.Fqdn != p.CnameFqdn || s.RootDomainID != p.RootDomainID ||
 		s.ZoneName != p.RootDomain || s.DNSAccountID != p.DNSAccountID ||
 		want.Name != p.CnameFqdn || want.Type != "CNAME" || want.ZoneID != s.ZoneID || want.Line != "DEFAULT" ||
-		!slices.Equal(want.Values, []string{p.LineFqdn}) {
+		!knownTarget {
 		return biz.DNSError("TARGET_CHANGED")
 	}
 	return nil
@@ -395,7 +447,15 @@ func (r *DNSRepo) checkPackageCNAMEWrite(ctx context.Context, c *ent.Client, s *
 	if err != nil {
 		return err
 	}
-	if err = checkPackageCNAMEIdentity(p, s, want); err != nil {
+	change, err := activePackageSwitch(ctx, c, p.ID)
+	if err != nil {
+		return err
+	}
+	previous := ""
+	if change != nil && operation == "DELETE" {
+		previous = change.OldLineFqdn
+	}
+	if err = checkPackageCNAMEIdentity(p, s, want, previous); err != nil {
 		return err
 	}
 	if p.CnameEpoch != p.DNSEpoch {
@@ -420,6 +480,21 @@ func (r *DNSRepo) checkPackageCNAMEWrite(ctx context.Context, c *ent.Client, s *
 	if !now.Before(p.ExpiresAt) {
 		return &biz.TaskCancellation{Reason: "PACKAGE_CNAME_EXPIRED"}
 	}
+	var switchState *packageSwitchState
+	if change != nil {
+		state, err := readPackageSwitchState(change)
+		if err != nil {
+			return err
+		}
+		if packageSwitchOwnsCNAME(change, state) {
+			if change.Status != packagechange.StatusSWITCHING_DNS || change.SwitchPausedAt != nil ||
+				state.Phase != packageSwitchDNS || !state.DNS.PriorChecked || state.DNS.Generation == 0 ||
+				s.DesiredGeneration < state.DNS.Generation {
+				return &biz.TaskCancellation{Reason: "PACKAGE_SWITCH_SUPERSEDED"}
+			}
+			switchState = &state
+		}
+	}
 	if native != nil {
 		g, members, targets, err := r.PackageDNS.packageLine(ctx, c, p)
 		if err != nil {
@@ -439,23 +514,37 @@ func (r *DNSRepo) checkPackageCNAMEWrite(ctx context.Context, c *ent.Client, s *
 		}
 		// Re-read the current managed A objects immediately before the CNAME
 		// effect. Prior confirmations alone cannot rule out out-of-band drift.
-		observed, err := native.ListRecords(ctx, targets[0].Zone, dnsprovider.RecordFilter{Name: p.LineFqdn, Type: "A"})
+		observed, err := readVerifiedPackageLine(ctx, native, targets[0].Zone, p.LineFqdn, ready)
 		if err != nil {
-			return dnsProviderFailure(err)
+			return err
 		}
-		byID := make(map[string]dnsprovider.Record, len(ready))
-		for _, record := range ready {
-			byID[record.ID] = record
-		}
-		for _, record := range observed {
-			prior, owned := byID[record.ID]
-			if !owned || record.ZoneID != targets[0].Zone.ID || !biz.DNSIntentMatches(record, prior) {
-				return wait
-			}
-			delete(byID, record.ID)
-		}
-		if len(byID) != 0 {
+		if len(observed) == 0 {
 			return wait
+		}
+		if switchState != nil {
+			if _, err = packageSwitchPriorCNAME(ctx, native, targets[0].Zone, p, change, s); err != nil {
+				return err
+			}
+			evidence, err := packageSwitchResults(ctx, c, switchState.Config.Required, r.Nodes.Now())
+			if err != nil {
+				return err
+			}
+			ips, covered, err := packageSwitchExposedIPs(observed, members, evidence)
+			if err != nil {
+				return err
+			}
+			if !covered {
+				return &biz.TaskDeferred{Reason: "PACKAGE_SWITCH_A_NOT_READY", Delay: 5 * time.Second}
+			}
+			switchState.DNS.Generation = s.DesiredGeneration
+			switchState.DNS.ExposedIPs = ips
+			raw, err := json.Marshal(switchState)
+			if err != nil {
+				return err
+			}
+			if err = c.PackageChange.UpdateOne(change).SetSwitchStateJSON(raw).Exec(ctx); err != nil {
+				return err
+			}
 		}
 		if !r.Nodes.Now().Before(p.ExpiresAt) {
 			return &biz.TaskCancellation{Reason: "PACKAGE_CNAME_EXPIRED"}

@@ -28,4 +28,10 @@ service PackageChangeService {
       body: "*"
     };
   }
+  rpc Retry(cdn.service.v1.RetryPackageChangeRequest) returns (cdn.service.v1.PackageChange) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/user-packages/{id}/changes/{change_id}/retry"
+      body: "*"
+    };
+  }
 }

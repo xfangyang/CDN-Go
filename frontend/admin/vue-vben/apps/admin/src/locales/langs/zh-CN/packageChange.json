@@ -52,6 +52,24 @@
   "unsupported": "目标套餐不支持已使用的{name}。",
   "unknown": "未知",
   "timezoneFailed": "无法加载站点时区。",
+  "switchPaused": "套餐到期，切换暂停",
+  "switchTimedOut": "等待应用超时",
+  "switchDrainUntil": "旧线路保留至",
+  "switchFailureCode": "失败代码",
+  "switchRetry": "重试切换",
+  "switchRetryConfirm": "确认重试变更记录 {id} 的线路切换？",
+  "switchRetryConfirmButton": "确认重试",
+  "switchRetryQueued": "已提交线路切换重试。",
+  "switchRetryFailed": "线路切换重试请求失败。请查看当前进度后重试。",
+  "switchRetryDenied": "当前权限或授权状态不允许重试线路切换。",
+  "switchPhase": {
+    "PUBLISHING": "发布配置并等待应用",
+    "SWITCHING_DNS": "切换解析并核对回读",
+    "DRAINING": "等待旧解析缓存失效",
+    "WITHDRAWING": "正在撤回旧线路配置",
+    "CANCEL_CLEANUP": "正在清理已取消的切换",
+    "COMPLETE": "流程结束"
+  },
   "mode": {
     "NONE": "同线路",
     "PRIMARY": "变更主线路",
@@ -62,7 +80,8 @@
     "SWITCHING_DNS": "切换 DNS",
     "DRAINING": "等待旧线路清理",
     "COMPLETED": "已完成",
-    "FAILED": "失败"
+    "FAILED": "失败",
+    "CANCELLED": "已取消"
   },
   "cycle": {
     "PACKAGE_BILLING_PERIOD_MONTH": "月付",

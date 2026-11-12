@@ -143,19 +143,8 @@ func TestM008RuntimeProcesses(t *testing.T) {
 	taskHTTP, taskSSE := runtimeOccupiedAddress(t), runtimeOccupiedAddress(t)
 	taskConfig := filepath.Join(f.temp, "task-configs")
 	require.NoError(t, f.writeMasterConfig(taskConfig, dsn, redisAddress, taskHTTP, taskSSE))
-	worker, err := f.start("integration master task", f.binaryDir, env, binary, "task", "--conf", taskConfig)
-	require.NoError(t, err)
-	require.Eventually(t, func() bool {
-		runtimeRequireAlive(t, worker)
-		entries, listErr := inspector.SchedulerEntries()
-		require.NoError(t, listErr)
-		return len(entries) == 6
-	}, 20*time.Second, 100*time.Millisecond)
-	// M0-R1：直接复用真实调度登记中的任务及选项，证明同周期重复入队被 Redis 拒绝。 / Reuse real scheduler options to verify duplicate periodic jobs are rejected by Redis.
-	schedules, err = inspector.SchedulerEntries()
-	require.NoError(t, err)
-	require.Len(t, schedules, 6)
-	// M2-02/04 add durable mail and system scanners; retain all original schedules.
+	// Include the sold-package expiry, usage and arrears schedules alongside
+	// the original maintenance and delivery jobs (M5-02, M5-07 and M5-08).
 	expectedSchedules := map[string]bool{
 		task.AuditLogArchiveTaskType:           true,
 		task.NotificationDeliverySweepTaskType: true,
@@ -163,7 +152,22 @@ func TestM008RuntimeProcesses(t *testing.T) {
 		"cdn:license:check":                    true,
 		"cdn:mail:dispatch":                    true,
 		"cdn:system:dispatch":                  true,
+		"cdn:package:expiry":                   true,
+		"cdn:package:usage":                    true,
+		"cdn:finance:arrears":                  true,
 	}
+	worker, err := f.start("integration master task", f.binaryDir, env, binary, "task", "--conf", taskConfig)
+	require.NoError(t, err)
+	require.Eventually(t, func() bool {
+		runtimeRequireAlive(t, worker)
+		entries, listErr := inspector.SchedulerEntries()
+		require.NoError(t, listErr)
+		return len(entries) == len(expectedSchedules)
+	}, 20*time.Second, 100*time.Millisecond)
+	// M0-R1：直接复用真实调度登记中的任务及选项，证明同周期重复入队被 Redis 拒绝。 / Reuse real scheduler options to verify duplicate periodic jobs are rejected by Redis.
+	schedules, err = inspector.SchedulerEntries()
+	require.NoError(t, err)
+	require.Len(t, schedules, len(expectedSchedules))
 	for _, schedule := range schedules {
 		require.True(t, expectedSchedules[schedule.Task.Type()], schedule.Task.Type())
 		delete(expectedSchedules, schedule.Task.Type())

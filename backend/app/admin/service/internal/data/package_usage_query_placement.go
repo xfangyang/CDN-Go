@@ -3,11 +3,11 @@ package data
 import (
 	"context"
 	"errors"
+	"time"
 
 	pb "cdn-go/api/gen/go/cdn/service/v1"
 	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data/ent"
-	"cdn-go/app/admin/service/internal/data/ent/linemember"
 	"cdn-go/app/admin/service/internal/data/ent/node"
 	"cdn-go/app/admin/service/internal/data/ent/nodeagent"
 	"cdn-go/app/admin/service/internal/data/ent/userpackage"
@@ -62,7 +62,7 @@ func (r *PackageUsageQueryRepo) monitor(ctx context.Context, packageID uint64, o
 	}
 	summary := &pb.PackageMonitor{Id: pkg.ID, Name: pkg.Name,
 		ConnectionLimit: snapshot.ConnectionLimit, BandwidthLimitBps: uint64(snapshot.BandwidthLimitBps)}
-	placements, err := r.monitorPlacements(ctx, client, pkg)
+	placements, err := r.monitorPlacements(ctx, client, pkg, now)
 	if err != nil {
 		return nil, err
 	}
@@ -77,13 +77,16 @@ func visitorEntryNodes(client *ent.Client) *ent.NodeQuery {
 // applied visitor-entry bundle with the real sold owner. DNS health and the
 // presence of a heartbeat do not decide whether the resource is placed.
 // 已投放的访客入口进入缺报判断，包括当前未上报的节点。
-func (r *PackageUsageQueryRepo) monitorPlacements(ctx context.Context, client *ent.Client, pkg *ent.UserPackage) ([]packageMonitorNode, error) {
+func (r *PackageUsageQueryRepo) monitorPlacements(ctx context.Context, client *ent.Client, pkg *ent.UserPackage, now time.Time) ([]packageMonitorNode, error) {
 	if pkg.Status == userpackage.StatusDELETED {
 		return nil, nil
 	}
-	var nodeIDs []uint64
-	if err := client.LineMember.Query().Where(linemember.LineGroupIDIn(packageLineIDs(pkg)...)).
-		Select(linemember.FieldNodeID).Scan(ctx, &nodeIDs); err != nil {
+	placement, err := readPackageConfigPlacement(ctx, client, pkg, now)
+	if err != nil {
+		return nil, err
+	}
+	nodeIDs, err := placement.nodes(ctx, client)
+	if err != nil {
 		return nil, err
 	}
 	if len(nodeIDs) == 0 {

@@ -57,6 +57,18 @@ func (x *PackageChange) Redact() {
 	// Safe field: Waived
 
 	// Safe field: CreatedAt
+
+	// Safe field: Phase
+
+	// Safe field: Paused
+
+	// Safe field: Retryable
+
+	// Safe field: TimedOut
+
+	// Safe field: DrainUntil
+
+	// Safe field: FailureCode
 }
 
 // Ensure ListPackageChangesResponse implements the Redactor interface at compile time.
@@ -156,6 +168,20 @@ func (x *ApplyPackageChangeRequest) Redact() {
 
 	// Redacting field: Confirmation
 	x.Confirmation = ``
+}
+
+// Ensure RetryPackageChangeRequest implements the Redactor interface at compile time.
+var _ redact.Redactor = (*RetryPackageChangeRequest)(nil)
+
+// Redact method implementation for RetryPackageChangeRequest
+func (x *RetryPackageChangeRequest) Redact() {
+	if x == nil {
+		return
+	}
+
+	// Safe field: Id
+
+	// Safe field: ChangeId
 }
 
 // Ensure PackageChangeViolation implements the Redactor interface at compile time.

@@ -25,6 +25,7 @@ const OperationPackageChangeServiceListChanges = "/cdn.admin.service.v1.PackageC
 const OperationPackageChangeServiceListTargets = "/cdn.admin.service.v1.PackageChangeService/ListTargets"
 const OperationPackageChangeServiceListTerms = "/cdn.admin.service.v1.PackageChangeService/ListTerms"
 const OperationPackageChangeServiceQuote = "/cdn.admin.service.v1.PackageChangeService/Quote"
+const OperationPackageChangeServiceRetry = "/cdn.admin.service.v1.PackageChangeService/Retry"
 
 type PackageChangeServiceHTTPServer interface {
 	Apply(context.Context, *v1.ApplyPackageChangeRequest) (*v1.PackageChangeResult, error)
@@ -32,6 +33,7 @@ type PackageChangeServiceHTTPServer interface {
 	ListTargets(context.Context, *v1.ListPackageChangeRequest) (*v1.ListPackageChangeTargetsResponse, error)
 	ListTerms(context.Context, *v1.ListPackageChangeRequest) (*v1.ListUserPackageTermsResponse, error)
 	Quote(context.Context, *v1.QuotePackageChangeRequest) (*v1.PackageChangeQuote, error)
+	Retry(context.Context, *v1.RetryPackageChangeRequest) (*v1.PackageChange, error)
 }
 
 func RegisterPackageChangeServiceHTTPServer(s *http.Server, srv PackageChangeServiceHTTPServer) {
@@ -41,6 +43,7 @@ func RegisterPackageChangeServiceHTTPServer(s *http.Server, srv PackageChangeSer
 	r.GET("/api/admin/v1/user-packages/{id}/change-targets", _PackageChangeService_ListTargets0_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/user-packages/{id}/change-quote", _PackageChangeService_Quote0_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/user-packages/{id}/change", _PackageChangeService_Apply1_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/user-packages/{id}/changes/{change_id}/retry", _PackageChangeService_Retry2_HTTP_Handler(srv))
 }
 
 func _PackageChangeService_ListTerms0_HTTP_Handler(srv PackageChangeServiceHTTPServer) func(ctx http.Context) error {
@@ -159,12 +162,38 @@ func _PackageChangeService_Apply1_HTTP_Handler(srv PackageChangeServiceHTTPServe
 	}
 }
 
+func _PackageChangeService_Retry2_HTTP_Handler(srv PackageChangeServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.RetryPackageChangeRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPackageChangeServiceRetry)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.Retry(ctx, req.(*v1.RetryPackageChangeRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.PackageChange)
+		return ctx.Result(200, reply)
+	}
+}
+
 type PackageChangeServiceHTTPClient interface {
 	Apply(ctx context.Context, req *v1.ApplyPackageChangeRequest, opts ...http.CallOption) (rsp *v1.PackageChangeResult, err error)
 	ListChanges(ctx context.Context, req *v1.ListPackageChangeRequest, opts ...http.CallOption) (rsp *v1.ListPackageChangesResponse, err error)
 	ListTargets(ctx context.Context, req *v1.ListPackageChangeRequest, opts ...http.CallOption) (rsp *v1.ListPackageChangeTargetsResponse, err error)
 	ListTerms(ctx context.Context, req *v1.ListPackageChangeRequest, opts ...http.CallOption) (rsp *v1.ListUserPackageTermsResponse, err error)
 	Quote(ctx context.Context, req *v1.QuotePackageChangeRequest, opts ...http.CallOption) (rsp *v1.PackageChangeQuote, err error)
+	Retry(ctx context.Context, req *v1.RetryPackageChangeRequest, opts ...http.CallOption) (rsp *v1.PackageChange, err error)
 }
 
 type PackageChangeServiceHTTPClientImpl struct {
@@ -232,6 +261,19 @@ func (c *PackageChangeServiceHTTPClientImpl) Quote(ctx context.Context, in *v1.Q
 	pattern := "/api/admin/v1/user-packages/{id}/change-quote"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationPackageChangeServiceQuote))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *PackageChangeServiceHTTPClientImpl) Retry(ctx context.Context, in *v1.RetryPackageChangeRequest, opts ...http.CallOption) (*v1.PackageChange, error) {
+	var out v1.PackageChange
+	pattern := "/api/admin/v1/user-packages/{id}/changes/{change_id}/retry"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationPackageChangeServiceRetry))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {

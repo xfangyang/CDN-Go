@@ -160,6 +160,7 @@ const labelValues = {
     'USER_PACKAGE_TERM_SOURCE_RENEW',
   ]),
   status: new Set([
+    'CANCELLED',
     'COMPLETED',
     'DRAINING',
     'FAILED',

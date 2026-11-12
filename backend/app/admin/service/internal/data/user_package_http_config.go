@@ -7,9 +7,9 @@ import (
 
 	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data/ent"
-	"cdn-go/app/admin/service/internal/data/ent/linemember"
 	"cdn-go/app/admin/service/internal/data/ent/node"
 	"cdn-go/app/admin/service/internal/data/ent/nodelifecycleoperation"
+	"cdn-go/app/admin/service/internal/data/ent/packagechange"
 	"cdn-go/app/admin/service/internal/data/ent/userpackage"
 	"cdn-go/pkg/agentproto"
 	"cdn-go/pkg/configbundle"
@@ -17,7 +17,7 @@ import (
 
 // ProjectPackageHTTPSite runs within the configuration snapshot fence. It uses
 // existing package placement and reasons, and the sold snapshot's R-PKG-11 limit.
-// U-081：只为真实启用或替换的预同步目标暂纳入已恢复成员。
+// U-081/U-091：真实预同步目标沿用生命周期资格，双发期间分别计算新旧份额。
 func (r *UserPackageRepo) ProjectPackageHTTPSite(ctx context.Context, c *ent.Client, nodeID uint64, site *configbundle.HTTPSitePolicy, now time.Time) (bool, error) {
 	if site == nil {
 		return false, configbundle.ErrInvalid
@@ -30,12 +30,8 @@ func (r *UserPackageRepo) ProjectPackageHTTPSite(ctx context.Context, c *ent.Cli
 	if err != nil {
 		return false, biz.UserPackageError("NOT_FOUND")
 	}
-	placed, reasons, err := UserPackageConfig(ctx, c, nodeID, packageID, uint32(owner), site.DisableReasons, now)
-	if err != nil || !placed {
-		return false, err
-	}
-	pkg, err := readUserPackage(ctx, c, packageID, uint32(owner))
-	if err != nil {
+	pkg, primaries, err := userPackageConfigAtNode(ctx, c, nodeID, packageID, uint32(owner), now)
+	if err != nil || len(primaries) == 0 {
 		return false, err
 	}
 	snapshot, err := soldPackageBaseSnapshot(pkg)
@@ -44,18 +40,27 @@ func (r *UserPackageRepo) ProjectPackageHTTPSite(ctx context.Context, c *ent.Cli
 	}
 	limit := snapshot.GetConnectionLimit()
 	if limit > 0 {
-		members, err := r.lines.packageConnectionMembers(ctx, c, pkg.LineGroupID, nodeID)
-		if err != nil {
-			return false, err
+		var largest uint32
+		for _, primary := range primaries {
+			members, err := r.lines.packageConnectionMembers(ctx, c, primary, nodeID)
+			if err != nil {
+				return false, err
+			}
+			share, available, err := biz.PackageNodeConnectionShare(limit, members)
+			if err != nil {
+				return false, err
+			}
+			if available {
+				largest = max(largest, share)
+			}
 		}
-		share, available, err := biz.PackageNodeConnectionShare(limit, members)
-		if err != nil || !available {
-			return false, err
+		if largest == 0 {
+			return false, nil
 		}
-		limit = share
+		limit = largest
 	}
 	site.PackageConnectionLimit = limit
-	site.DisableReasons = reasons
+	site.DisableReasons = biz.PackageResourceReasons(site.DisableReasons, packageEffectiveReasons(pkg, now))
 	return true, nil
 }
 
@@ -124,40 +129,75 @@ func (r *LineGroupRepo) packageConnectionMembers(ctx context.Context, c *ent.Cli
 type packageConnectionLine struct {
 	id      uint64
 	before  []biz.LineMember
-	byLimit map[uint32][]uint64
+	byLimit map[uint32]packageConnectionRecipients
+}
+
+type packageConnectionRecipients struct {
+	lines []uint64
+	nodes []uint64
 }
 
 func (r *LineGroupRepo) packageConnectionsConfigured() bool {
 	return r != nil && r.DNS != nil && r.DNS.PackageDNS != nil
 }
 
-// Only live sold snapshots with a finite limit can change a serving node's share.
+// Requeue only recipients whose current or retained primary share can change.
 // A stopped package still owns its placement and can resume before expiry.
-func (r *LineGroupRepo) limitedPackagePlacements(ctx context.Context, c *ent.Client, groupID uint64, now time.Time) (map[uint32][]uint64, error) {
+func (r *LineGroupRepo) limitedPackagePlacements(ctx context.Context, c *ent.Client, groupID uint64, now time.Time) (map[uint32]packageConnectionRecipients, error) {
 	if !r.packageConnectionsConfigured() {
 		return nil, nil
 	}
-	packages, err := c.UserPackage.Query().Where(userpackage.LineGroupIDEQ(groupID),
-		userpackage.StatusNEQ(userpackage.StatusDELETED), userpackage.StartedAtLTE(now), userpackage.ExpiresAtGT(now)).
-		Select(userpackage.FieldID, userpackage.FieldLineGroupID, userpackage.FieldBackupLineGroupID, userpackage.FieldPlanSnapshotJSON).All(ctx)
+	changes, err := packageConfigSwitches(c).Where(
+		packagechange.Or(packagechange.OldLineGroupIDEQ(groupID), packagechange.NewLineGroupIDEQ(groupID))).All(ctx)
 	if err != nil {
 		return nil, err
 	}
-	byLimit := make(map[uint32][]uint64)
+	byPackage := make(map[uint64]*ent.PackageChange, len(changes))
+	pendingIDs := make([]uint64, 0, len(changes))
+	for _, change := range changes {
+		byPackage[change.UserPackageID] = change
+		pendingIDs = append(pendingIDs, change.UserPackageID)
+	}
+	packages, err := c.UserPackage.Query().Where(userpackage.Or(userpackage.LineGroupIDEQ(groupID), userpackage.IDIn(pendingIDs...)),
+		userpackage.StatusNEQ(userpackage.StatusDELETED), userpackage.StartedAtLTE(now), userpackage.ExpiresAtGT(now)).
+		Select(userpackage.FieldID, userpackage.FieldLineGroupID, userpackage.FieldBackupLineGroupID, userpackage.FieldExpiresAt,
+			userpackage.FieldPlanSnapshotJSON).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	byLimit := make(map[uint32]packageConnectionRecipients)
 	for _, pkg := range packages {
+		placement, err := packagePlacementForSwitch(pkg, byPackage[pkg.ID], now)
+		if err != nil {
+			return nil, err
+		}
+		var recipients packageConnectionRecipients
+		if placement.currentPrimary == groupID {
+			recipients.lines = placement.currentLines
+		}
+		if placement.oldPrimary == groupID {
+			recipients.lines = unionDNSIDs(recipients.lines, placement.oldLines)
+			recipients.nodes = placement.oldNodes
+		}
+		if len(recipients.lines) == 0 {
+			continue
+		}
 		snapshot, err := soldPackageBaseSnapshot(pkg)
 		if err != nil {
 			return nil, err
 		}
 		if limit := snapshot.GetConnectionLimit(); limit > 0 {
-			byLimit[limit] = append(byLimit[limit], packageLineIDs(pkg)...)
+			prior := byLimit[limit]
+			prior.lines = append(prior.lines, recipients.lines...)
+			prior.nodes = append(prior.nodes, recipients.nodes...)
+			byLimit[limit] = prior
 		}
 	}
 	return byLimit, nil
 }
 
-func packageConnectionPeers(ctx context.Context, c *ent.Client, byLimit map[uint32][]uint64, before, after []biz.LineMember) ([]uint64, error) {
-	var groups []uint64
+func packageConnectionPeers(ctx context.Context, c *ent.Client, byLimit map[uint32]packageConnectionRecipients, before, after []biz.LineMember) ([]uint64, error) {
+	var groups, retainedNodes []uint64
 	for limit, placements := range byLimit {
 		oldShare, oldAvailable, err := biz.PackageNodeConnectionShare(limit, before)
 		if err != nil {
@@ -168,17 +208,15 @@ func packageConnectionPeers(ctx context.Context, c *ent.Client, byLimit map[uint
 			return nil, err
 		}
 		if oldShare != share || oldAvailable != available {
-			groups = append(groups, placements...)
+			groups = append(groups, placements.lines...)
+			retainedNodes = append(retainedNodes, placements.nodes...)
 		}
 	}
-	if len(groups) == 0 {
-		return nil, nil
-	}
-	var ids []uint64
-	if err := c.LineMember.Query().Where(linemember.LineGroupIDIn(unionDNSIDs(nil, groups)...)).Select(linemember.FieldNodeID).Scan(ctx, &ids); err != nil {
+	ids, err := packageConfigLineNodes(ctx, c, unionDNSIDs(nil, groups))
+	if err != nil {
 		return nil, err
 	}
-	return c.Node.Query().Where(node.IDIn(ids...), node.StatusEQ(node.StatusENABLED), node.DeletedAtIsNil(), node.TypeNotNil()).IDs(ctx)
+	return packageConfigBuildableNodes(ctx, c, unionDNSIDs(ids, retainedNodes))
 }
 
 func (r *LineGroupRepo) capturePackageConnectionLines(ctx context.Context, c *ent.Client, groupIDs []uint64, now time.Time) ([]packageConnectionLine, error) {
