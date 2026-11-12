@@ -22,18 +22,22 @@ var _ = binding.EncodeURL
 const _ = http.SupportPackageIsVersion1
 
 const OperationUserPackageServiceAdjustUsage = "/cdn.admin.service.v1.UserPackageService/AdjustUsage"
+const OperationUserPackageServiceDelete = "/cdn.admin.service.v1.UserPackageService/Delete"
 const OperationUserPackageServiceDisable = "/cdn.admin.service.v1.UserPackageService/Disable"
 const OperationUserPackageServiceEnable = "/cdn.admin.service.v1.UserPackageService/Enable"
 const OperationUserPackageServiceGet = "/cdn.admin.service.v1.UserPackageService/Get"
 const OperationUserPackageServiceList = "/cdn.admin.service.v1.UserPackageService/List"
+const OperationUserPackageServicePreviewDelete = "/cdn.admin.service.v1.UserPackageService/PreviewDelete"
 const OperationUserPackageServiceSync = "/cdn.admin.service.v1.UserPackageService/Sync"
 
 type UserPackageServiceHTTPServer interface {
 	AdjustUsage(context.Context, *v11.AdjustUserPackageUsageRequest) (*v11.AdminUserPackage, error)
+	Delete(context.Context, *v11.DeleteUserPackageRequest) (*v11.AdminUserPackage, error)
 	Disable(context.Context, *v11.ChangeUserPackageStatusRequest) (*v11.AdminUserPackage, error)
 	Enable(context.Context, *v11.ChangeUserPackageStatusRequest) (*v11.AdminUserPackage, error)
 	Get(context.Context, *v11.GetUserPackageRequest) (*v11.AdminUserPackage, error)
 	List(context.Context, *v1.PagingRequest) (*v11.ListAdminUserPackagesResponse, error)
+	PreviewDelete(context.Context, *v11.PreviewUserPackageDeleteRequest) (*v11.UserPackageDeletePreview, error)
 	Sync(context.Context, *v11.SyncUserPackageRequest) (*v11.AdminUserPackage, error)
 }
 
@@ -45,6 +49,8 @@ func RegisterUserPackageServiceHTTPServer(s *http.Server, srv UserPackageService
 	r.POST("/api/admin/v1/user-packages/{id}/disable", _UserPackageService_Disable5_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/user-packages/{id}/sync", _UserPackageService_Sync0_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/user-packages/{id}/adjust-usage", _UserPackageService_AdjustUsage0_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/user-packages/{id}/delete-preview", _UserPackageService_PreviewDelete0_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/user-packages/{id}/delete", _UserPackageService_Delete11_HTTP_Handler(srv))
 }
 
 func _UserPackageService_List30_HTTP_Handler(srv UserPackageServiceHTTPServer) func(ctx http.Context) error {
@@ -188,12 +194,64 @@ func _UserPackageService_AdjustUsage0_HTTP_Handler(srv UserPackageServiceHTTPSer
 	}
 }
 
+func _UserPackageService_PreviewDelete0_HTTP_Handler(srv UserPackageServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.PreviewUserPackageDeleteRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationUserPackageServicePreviewDelete)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.PreviewDelete(ctx, req.(*v11.PreviewUserPackageDeleteRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v11.UserPackageDeletePreview)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _UserPackageService_Delete11_HTTP_Handler(srv UserPackageServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.DeleteUserPackageRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationUserPackageServiceDelete)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.Delete(ctx, req.(*v11.DeleteUserPackageRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v11.AdminUserPackage)
+		return ctx.Result(200, reply)
+	}
+}
+
 type UserPackageServiceHTTPClient interface {
 	AdjustUsage(ctx context.Context, req *v11.AdjustUserPackageUsageRequest, opts ...http.CallOption) (rsp *v11.AdminUserPackage, err error)
+	Delete(ctx context.Context, req *v11.DeleteUserPackageRequest, opts ...http.CallOption) (rsp *v11.AdminUserPackage, err error)
 	Disable(ctx context.Context, req *v11.ChangeUserPackageStatusRequest, opts ...http.CallOption) (rsp *v11.AdminUserPackage, err error)
 	Enable(ctx context.Context, req *v11.ChangeUserPackageStatusRequest, opts ...http.CallOption) (rsp *v11.AdminUserPackage, err error)
 	Get(ctx context.Context, req *v11.GetUserPackageRequest, opts ...http.CallOption) (rsp *v11.AdminUserPackage, err error)
 	List(ctx context.Context, req *v1.PagingRequest, opts ...http.CallOption) (rsp *v11.ListAdminUserPackagesResponse, err error)
+	PreviewDelete(ctx context.Context, req *v11.PreviewUserPackageDeleteRequest, opts ...http.CallOption) (rsp *v11.UserPackageDeletePreview, err error)
 	Sync(ctx context.Context, req *v11.SyncUserPackageRequest, opts ...http.CallOption) (rsp *v11.AdminUserPackage, err error)
 }
 
@@ -210,6 +268,19 @@ func (c *UserPackageServiceHTTPClientImpl) AdjustUsage(ctx context.Context, in *
 	pattern := "/api/admin/v1/user-packages/{id}/adjust-usage"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationUserPackageServiceAdjustUsage))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *UserPackageServiceHTTPClientImpl) Delete(ctx context.Context, in *v11.DeleteUserPackageRequest, opts ...http.CallOption) (*v11.AdminUserPackage, error) {
+	var out v11.AdminUserPackage
+	pattern := "/api/admin/v1/user-packages/{id}/delete"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationUserPackageServiceDelete))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -264,6 +335,19 @@ func (c *UserPackageServiceHTTPClientImpl) List(ctx context.Context, in *v1.Pagi
 	opts = append(opts, http.Operation(OperationUserPackageServiceList))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *UserPackageServiceHTTPClientImpl) PreviewDelete(ctx context.Context, in *v11.PreviewUserPackageDeleteRequest, opts ...http.CallOption) (*v11.UserPackageDeletePreview, error) {
+	var out v11.UserPackageDeletePreview
+	pattern := "/api/admin/v1/user-packages/{id}/delete-preview"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationUserPackageServicePreviewDelete))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

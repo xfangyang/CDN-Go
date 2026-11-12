@@ -123,10 +123,12 @@ func reopenPackageTrafficBalances(packs []*ent.UserTrafficPack, balances []biz.T
 	return indexes, nil
 }
 
+// U-086: deleted packages accept dirt only for a UTC minute already complete at deletion.
 func markPackageUsageDirtyTx(ctx context.Context, tx *ent.Tx, packageID uint64, minute time.Time) error {
 	_, err := tx.Client().ExecContext(ctx, `
 		INSERT INTO cdn_package_usage_dirty (user_package_id, minute)
-		SELECT id, $2 FROM cdn_user_package WHERE id = $1 AND status <> $3
+		SELECT id, $2 FROM cdn_user_package WHERE id = $1
+		  AND (status <> $3 OR $2::timestamptz + interval '1 minute' <= deleted_at)
 		ON CONFLICT (user_package_id) DO UPDATE
 		SET minute = LEAST(cdn_package_usage_dirty.minute, EXCLUDED.minute)`, packageID, minute, userpackage.StatusDELETED)
 	return err

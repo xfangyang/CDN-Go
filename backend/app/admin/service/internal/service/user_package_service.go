@@ -16,7 +16,8 @@ import (
 type UserPackageService struct {
 	LicenseWriteGate
 	admin.UnimplementedUserPackageServiceServer
-	Repo *data.UserPackageRepo
+	Repo     *data.UserPackageRepo
+	Deletion *data.PackageDeleteRepo
 }
 
 func (s *UserPackageService) List(ctx context.Context, q *paging.PagingRequest) (*pb.ListAdminUserPackagesResponse, error) {

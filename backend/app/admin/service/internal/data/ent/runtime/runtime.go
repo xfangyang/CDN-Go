@@ -5201,47 +5201,47 @@ func init() {
 		}
 	}()
 	// userpackageDescDisableReasons is the schema descriptor for disable_reasons field.
-	userpackageDescDisableReasons := userpackageFields[16].Descriptor()
+	userpackageDescDisableReasons := userpackageFields[17].Descriptor()
 	// userpackage.DefaultDisableReasons holds the default value on creation for the disable_reasons field.
 	userpackage.DefaultDisableReasons = userpackageDescDisableReasons.Default.([]string)
 	// userpackageDescAdminStopNote is the schema descriptor for admin_stop_note field.
-	userpackageDescAdminStopNote := userpackageFields[17].Descriptor()
+	userpackageDescAdminStopNote := userpackageFields[18].Descriptor()
 	// userpackage.DefaultAdminStopNote holds the default value on creation for the admin_stop_note field.
 	userpackage.DefaultAdminStopNote = userpackageDescAdminStopNote.Default.(string)
 	// userpackage.AdminStopNoteValidator is a validator for the "admin_stop_note" field. It is called by the builders before save.
 	userpackage.AdminStopNoteValidator = userpackageDescAdminStopNote.Validators[0].(func(string) error)
 	// userpackageDescAdminActionsJSON is the schema descriptor for admin_actions_json field.
-	userpackageDescAdminActionsJSON := userpackageFields[18].Descriptor()
+	userpackageDescAdminActionsJSON := userpackageFields[19].Descriptor()
 	// userpackage.DefaultAdminActionsJSON holds the default value on creation for the admin_actions_json field.
 	userpackage.DefaultAdminActionsJSON = userpackageDescAdminActionsJSON.Default.(json.RawMessage)
 	// userpackageDescStopOnExhausted is the schema descriptor for stop_on_exhausted field.
-	userpackageDescStopOnExhausted := userpackageFields[19].Descriptor()
+	userpackageDescStopOnExhausted := userpackageFields[20].Descriptor()
 	// userpackage.DefaultStopOnExhausted holds the default value on creation for the stop_on_exhausted field.
 	userpackage.DefaultStopOnExhausted = userpackageDescStopOnExhausted.Default.(bool)
 	// userpackageDescUsedBytes is the schema descriptor for used_bytes field.
-	userpackageDescUsedBytes := userpackageFields[20].Descriptor()
+	userpackageDescUsedBytes := userpackageFields[21].Descriptor()
 	// userpackage.DefaultUsedBytes holds the default value on creation for the used_bytes field.
 	userpackage.DefaultUsedBytes = userpackageDescUsedBytes.Default.(int64)
 	// userpackage.UsedBytesValidator is a validator for the "used_bytes" field. It is called by the builders before save.
 	userpackage.UsedBytesValidator = userpackageDescUsedBytes.Validators[0].(func(int64) error)
 	// userpackageDescExtraQuotaJSON is the schema descriptor for extra_quota_json field.
-	userpackageDescExtraQuotaJSON := userpackageFields[23].Descriptor()
+	userpackageDescExtraQuotaJSON := userpackageFields[24].Descriptor()
 	// userpackage.DefaultExtraQuotaJSON holds the default value on creation for the extra_quota_json field.
 	userpackage.DefaultExtraQuotaJSON = userpackageDescExtraQuotaJSON.Default.(json.RawMessage)
 	// userpackageDescRevision is the schema descriptor for revision field.
-	userpackageDescRevision := userpackageFields[24].Descriptor()
+	userpackageDescRevision := userpackageFields[25].Descriptor()
 	// userpackage.DefaultRevision holds the default value on creation for the revision field.
 	userpackage.DefaultRevision = userpackageDescRevision.Default.(uint64)
 	// userpackage.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
 	userpackage.RevisionValidator = userpackageDescRevision.Validators[0].(func(uint64) error)
 	// userpackageDescDNSEpoch is the schema descriptor for dns_epoch field.
-	userpackageDescDNSEpoch := userpackageFields[25].Descriptor()
+	userpackageDescDNSEpoch := userpackageFields[26].Descriptor()
 	// userpackage.DefaultDNSEpoch holds the default value on creation for the dns_epoch field.
 	userpackage.DefaultDNSEpoch = userpackageDescDNSEpoch.Default.(uint64)
 	// userpackage.DNSEpochValidator is a validator for the "dns_epoch" field. It is called by the builders before save.
 	userpackage.DNSEpochValidator = userpackageDescDNSEpoch.Validators[0].(func(uint64) error)
 	// userpackageDescCnameEpoch is the schema descriptor for cname_epoch field.
-	userpackageDescCnameEpoch := userpackageFields[26].Descriptor()
+	userpackageDescCnameEpoch := userpackageFields[27].Descriptor()
 	// userpackage.DefaultCnameEpoch holds the default value on creation for the cname_epoch field.
 	userpackage.DefaultCnameEpoch = userpackageDescCnameEpoch.Default.(uint64)
 	// userpackageDescID is the schema descriptor for id field.

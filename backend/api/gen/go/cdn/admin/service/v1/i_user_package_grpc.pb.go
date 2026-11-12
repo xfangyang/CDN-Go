@@ -21,12 +21,14 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	UserPackageService_List_FullMethodName        = "/cdn.admin.service.v1.UserPackageService/List"
-	UserPackageService_Get_FullMethodName         = "/cdn.admin.service.v1.UserPackageService/Get"
-	UserPackageService_Enable_FullMethodName      = "/cdn.admin.service.v1.UserPackageService/Enable"
-	UserPackageService_Disable_FullMethodName     = "/cdn.admin.service.v1.UserPackageService/Disable"
-	UserPackageService_Sync_FullMethodName        = "/cdn.admin.service.v1.UserPackageService/Sync"
-	UserPackageService_AdjustUsage_FullMethodName = "/cdn.admin.service.v1.UserPackageService/AdjustUsage"
+	UserPackageService_List_FullMethodName          = "/cdn.admin.service.v1.UserPackageService/List"
+	UserPackageService_Get_FullMethodName           = "/cdn.admin.service.v1.UserPackageService/Get"
+	UserPackageService_Enable_FullMethodName        = "/cdn.admin.service.v1.UserPackageService/Enable"
+	UserPackageService_Disable_FullMethodName       = "/cdn.admin.service.v1.UserPackageService/Disable"
+	UserPackageService_Sync_FullMethodName          = "/cdn.admin.service.v1.UserPackageService/Sync"
+	UserPackageService_AdjustUsage_FullMethodName   = "/cdn.admin.service.v1.UserPackageService/AdjustUsage"
+	UserPackageService_PreviewDelete_FullMethodName = "/cdn.admin.service.v1.UserPackageService/PreviewDelete"
+	UserPackageService_Delete_FullMethodName        = "/cdn.admin.service.v1.UserPackageService/Delete"
 )
 
 // UserPackageServiceClient is the client API for UserPackageService service.
@@ -39,6 +41,8 @@ type UserPackageServiceClient interface {
 	Disable(ctx context.Context, in *v11.ChangeUserPackageStatusRequest, opts ...grpc.CallOption) (*v11.AdminUserPackage, error)
 	Sync(ctx context.Context, in *v11.SyncUserPackageRequest, opts ...grpc.CallOption) (*v11.AdminUserPackage, error)
 	AdjustUsage(ctx context.Context, in *v11.AdjustUserPackageUsageRequest, opts ...grpc.CallOption) (*v11.AdminUserPackage, error)
+	PreviewDelete(ctx context.Context, in *v11.PreviewUserPackageDeleteRequest, opts ...grpc.CallOption) (*v11.UserPackageDeletePreview, error)
+	Delete(ctx context.Context, in *v11.DeleteUserPackageRequest, opts ...grpc.CallOption) (*v11.AdminUserPackage, error)
 }
 
 type userPackageServiceClient struct {
@@ -109,6 +113,26 @@ func (c *userPackageServiceClient) AdjustUsage(ctx context.Context, in *v11.Adju
 	return out, nil
 }
 
+func (c *userPackageServiceClient) PreviewDelete(ctx context.Context, in *v11.PreviewUserPackageDeleteRequest, opts ...grpc.CallOption) (*v11.UserPackageDeletePreview, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v11.UserPackageDeletePreview)
+	err := c.cc.Invoke(ctx, UserPackageService_PreviewDelete_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userPackageServiceClient) Delete(ctx context.Context, in *v11.DeleteUserPackageRequest, opts ...grpc.CallOption) (*v11.AdminUserPackage, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v11.AdminUserPackage)
+	err := c.cc.Invoke(ctx, UserPackageService_Delete_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // UserPackageServiceServer is the server API for UserPackageService service.
 // All implementations must embed UnimplementedUserPackageServiceServer
 // for forward compatibility.
@@ -119,6 +143,8 @@ type UserPackageServiceServer interface {
 	Disable(context.Context, *v11.ChangeUserPackageStatusRequest) (*v11.AdminUserPackage, error)
 	Sync(context.Context, *v11.SyncUserPackageRequest) (*v11.AdminUserPackage, error)
 	AdjustUsage(context.Context, *v11.AdjustUserPackageUsageRequest) (*v11.AdminUserPackage, error)
+	PreviewDelete(context.Context, *v11.PreviewUserPackageDeleteRequest) (*v11.UserPackageDeletePreview, error)
+	Delete(context.Context, *v11.DeleteUserPackageRequest) (*v11.AdminUserPackage, error)
 	mustEmbedUnimplementedUserPackageServiceServer()
 }
 
@@ -146,6 +172,12 @@ func (UnimplementedUserPackageServiceServer) Sync(context.Context, *v11.SyncUser
 }
 func (UnimplementedUserPackageServiceServer) AdjustUsage(context.Context, *v11.AdjustUserPackageUsageRequest) (*v11.AdminUserPackage, error) {
 	return nil, status.Error(codes.Unimplemented, "method AdjustUsage not implemented")
+}
+func (UnimplementedUserPackageServiceServer) PreviewDelete(context.Context, *v11.PreviewUserPackageDeleteRequest) (*v11.UserPackageDeletePreview, error) {
+	return nil, status.Error(codes.Unimplemented, "method PreviewDelete not implemented")
+}
+func (UnimplementedUserPackageServiceServer) Delete(context.Context, *v11.DeleteUserPackageRequest) (*v11.AdminUserPackage, error) {
+	return nil, status.Error(codes.Unimplemented, "method Delete not implemented")
 }
 func (UnimplementedUserPackageServiceServer) mustEmbedUnimplementedUserPackageServiceServer() {}
 func (UnimplementedUserPackageServiceServer) testEmbeddedByValue()                            {}
@@ -276,6 +308,42 @@ func _UserPackageService_AdjustUsage_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _UserPackageService_PreviewDelete_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v11.PreviewUserPackageDeleteRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserPackageServiceServer).PreviewDelete(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserPackageService_PreviewDelete_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserPackageServiceServer).PreviewDelete(ctx, req.(*v11.PreviewUserPackageDeleteRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserPackageService_Delete_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v11.DeleteUserPackageRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserPackageServiceServer).Delete(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserPackageService_Delete_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserPackageServiceServer).Delete(ctx, req.(*v11.DeleteUserPackageRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // UserPackageService_ServiceDesc is the grpc.ServiceDesc for UserPackageService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -306,6 +374,14 @@ var UserPackageService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "AdjustUsage",
 			Handler:    _UserPackageService_AdjustUsage_Handler,
+		},
+		{
+			MethodName: "PreviewDelete",
+			Handler:    _UserPackageService_PreviewDelete_Handler,
+		},
+		{
+			MethodName: "Delete",
+			Handler:    _UserPackageService_Delete_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -12,8 +12,11 @@ import (
 )
 
 func packageDNSRetryAllowed(p *ent.UserPackage, intent packageDNSIntent, now time.Time) bool {
-	if p.DNSEpoch != intent.Epoch || p.Status == userpackage.StatusDELETED {
+	if p.DNSEpoch != intent.Epoch {
 		return false
+	}
+	if p.Status == userpackage.StatusDELETED {
+		return p.DeletedAt != nil && intent.Action == packageDNSCleanup
 	}
 	if intent.Action == packageDNSCleanup {
 		return !now.Before(p.CnameDeleteAfter)

@@ -14,6 +14,7 @@ import { $t } from '#/locales';
 import { safeCdnRequestError } from '#/utils/request-error';
 
 import AssignDrawer from './assign-drawer.vue';
+import DeletionDrawer from './deletion-drawer.vue';
 import { packageDNSStatus, packageStatus } from './display';
 import PackageDrawer from './package-drawer.vue';
 
@@ -81,7 +82,7 @@ const gridOptions: VxeGridProps<Row> = {
       field: 'action',
       title: $t('cdn.actions'),
       fixed: 'right',
-      width: 228,
+      width: 280,
       showOverflow: false,
       slots: { default: 'action' },
     },
@@ -116,6 +117,9 @@ const [Drawer, drawer] = useVbenDrawer({
 const [Assign, assign] = useVbenDrawer({
   connectedComponent: AssignDrawer,
 });
+const [Deletion, deletion] = useVbenDrawer({
+  connectedComponent: DeletionDrawer,
+});
 
 function open(row: Row, mode: SoldPackageMode) {
   drawer.setData({ id: row.id, mode });
@@ -126,6 +130,11 @@ function adminDisabled(row: Row) {
   return row.package?.disableReasons?.includes(
     'USER_PACKAGE_DISABLE_REASON_ADMIN',
   );
+}
+
+function openDeletion(row: Row) {
+  deletion.setData({ id: row.id });
+  deletion.open();
 }
 </script>
 
@@ -205,10 +214,21 @@ function adminDisabled(row: Row) {
           >
             {{ $t('soldPackages.sync') }}
           </a-button>
+          <a-button
+            v-if="row.package?.status !== 'USER_PACKAGE_STATUS_DELETED'"
+            v-access:code="['cdn:user-package:manage']"
+            data-testid="sold-package-delete-open"
+            danger
+            type="link"
+            @click="openDeletion(row)"
+          >
+            {{ $t('cdn.delete') }}
+          </a-button>
         </a-space>
       </template>
     </Grid>
     <Drawer @saved="grid.reload()" />
     <Assign @saved="grid.reload()" />
+    <Deletion @saved="grid.reload()" />
   </Page>
 </template>

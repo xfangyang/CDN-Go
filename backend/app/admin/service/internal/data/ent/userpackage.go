@@ -56,6 +56,8 @@ type UserPackage struct {
 	ExpiresAt time.Time `json:"expires_at,omitempty"`
 	// CnameDeleteAfter holds the value of the "cname_delete_after" field.
 	CnameDeleteAfter time.Time `json:"cname_delete_after,omitempty"`
+	// DeletedAt holds the value of the "deleted_at" field.
+	DeletedAt *time.Time `json:"deleted_at,omitempty"`
 	// Status holds the value of the "status" field.
 	Status userpackage.Status `json:"status,omitempty"`
 	// DisableReasons holds the value of the "disable_reasons" field.
@@ -171,7 +173,7 @@ func (*UserPackage) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case userpackage.FieldName, userpackage.FieldRootDomain, userpackage.FieldCnameLabel, userpackage.FieldCnameFqdn, userpackage.FieldLineFqdn, userpackage.FieldStatus, userpackage.FieldAdminStopNote:
 			values[i] = new(sql.NullString)
-		case userpackage.FieldCreatedAt, userpackage.FieldUpdatedAt, userpackage.FieldStartedAt, userpackage.FieldExpiresAt, userpackage.FieldCnameDeleteAfter, userpackage.FieldCurrentMonthStart, userpackage.FieldUsageReviewAt:
+		case userpackage.FieldCreatedAt, userpackage.FieldUpdatedAt, userpackage.FieldStartedAt, userpackage.FieldExpiresAt, userpackage.FieldCnameDeleteAfter, userpackage.FieldDeletedAt, userpackage.FieldCurrentMonthStart, userpackage.FieldUsageReviewAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -298,6 +300,13 @@ func (_m *UserPackage) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field cname_delete_after", values[i])
 			} else if value.Valid {
 				_m.CnameDeleteAfter = value.Time
+			}
+		case userpackage.FieldDeletedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field deleted_at", values[i])
+			} else if value.Valid {
+				_m.DeletedAt = new(time.Time)
+				*_m.DeletedAt = value.Time
 			}
 		case userpackage.FieldStatus:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -491,6 +500,11 @@ func (_m *UserPackage) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("cname_delete_after=")
 	builder.WriteString(_m.CnameDeleteAfter.Format(time.ANSIC))
+	builder.WriteString(", ")
+	if v := _m.DeletedAt; v != nil {
+		builder.WriteString("deleted_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("status=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Status))

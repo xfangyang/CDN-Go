@@ -41,4 +41,16 @@ service UserPackageService {
       body: "*"
     };
   }
+  rpc PreviewDelete(cdn.service.v1.PreviewUserPackageDeleteRequest) returns (cdn.service.v1.UserPackageDeletePreview) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/user-packages/{id}/delete-preview"
+      body: "*"
+    };
+  }
+  rpc Delete(cdn.service.v1.DeleteUserPackageRequest) returns (cdn.service.v1.AdminUserPackage) {
+    option (google.api.http) = {
+      post: "/api/admin/v1/user-packages/{id}/delete"
+      body: "*"
+    };
+  }
 }

@@ -144105,6 +144105,7 @@ type UserPackageMutation struct {
 	started_at               *time.Time
 	expires_at               *time.Time
 	cname_delete_after       *time.Time
+	deleted_at               *time.Time
 	status                   *userpackage.Status
 	disable_reasons          *[]string
 	appenddisable_reasons    []string
@@ -144904,6 +144905,55 @@ func (m *UserPackageMutation) ResetCnameDeleteAfter() {
 	m.cname_delete_after = nil
 }
 
+// SetDeletedAt sets the "deleted_at" field.
+func (m *UserPackageMutation) SetDeletedAt(t time.Time) {
+	m.deleted_at = &t
+}
+
+// DeletedAt returns the value of the "deleted_at" field in the mutation.
+func (m *UserPackageMutation) DeletedAt() (r time.Time, exists bool) {
+	v := m.deleted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedAt returns the old "deleted_at" field's value of the UserPackage entity.
+// If the UserPackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserPackageMutation) OldDeletedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
+	}
+	return oldValue.DeletedAt, nil
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (m *UserPackageMutation) ClearDeletedAt() {
+	m.deleted_at = nil
+	m.clearedFields[userpackage.FieldDeletedAt] = struct{}{}
+}
+
+// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
+func (m *UserPackageMutation) DeletedAtCleared() bool {
+	_, ok := m.clearedFields[userpackage.FieldDeletedAt]
+	return ok
+}
+
+// ResetDeletedAt resets all changes to the "deleted_at" field.
+func (m *UserPackageMutation) ResetDeletedAt() {
+	m.deleted_at = nil
+	delete(m.clearedFields, userpackage.FieldDeletedAt)
+}
+
 // SetStatus sets the "status" field.
 func (m *UserPackageMutation) SetStatus(u userpackage.Status) {
 	m.status = &u
@@ -145656,7 +145706,7 @@ func (m *UserPackageMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *UserPackageMutation) Fields() []string {
-	fields := make([]string, 0, 29)
+	fields := make([]string, 0, 30)
 	if m.created_at != nil {
 		fields = append(fields, userpackage.FieldCreatedAt)
 	}
@@ -145707,6 +145757,9 @@ func (m *UserPackageMutation) Fields() []string {
 	}
 	if m.cname_delete_after != nil {
 		fields = append(fields, userpackage.FieldCnameDeleteAfter)
+	}
+	if m.deleted_at != nil {
+		fields = append(fields, userpackage.FieldDeletedAt)
 	}
 	if m.status != nil {
 		fields = append(fields, userpackage.FieldStatus)
@@ -145786,6 +145839,8 @@ func (m *UserPackageMutation) Field(name string) (ent.Value, bool) {
 		return m.ExpiresAt()
 	case userpackage.FieldCnameDeleteAfter:
 		return m.CnameDeleteAfter()
+	case userpackage.FieldDeletedAt:
+		return m.DeletedAt()
 	case userpackage.FieldStatus:
 		return m.Status()
 	case userpackage.FieldDisableReasons:
@@ -145853,6 +145908,8 @@ func (m *UserPackageMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldExpiresAt(ctx)
 	case userpackage.FieldCnameDeleteAfter:
 		return m.OldCnameDeleteAfter(ctx)
+	case userpackage.FieldDeletedAt:
+		return m.OldDeletedAt(ctx)
 	case userpackage.FieldStatus:
 		return m.OldStatus(ctx)
 	case userpackage.FieldDisableReasons:
@@ -146004,6 +146061,13 @@ func (m *UserPackageMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCnameDeleteAfter(v)
+		return nil
+	case userpackage.FieldDeletedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedAt(v)
 		return nil
 	case userpackage.FieldStatus:
 		v, ok := value.(userpackage.Status)
@@ -146185,6 +146249,9 @@ func (m *UserPackageMutation) ClearedFields() []string {
 	if m.FieldCleared(userpackage.FieldBackupLineGroupID) {
 		fields = append(fields, userpackage.FieldBackupLineGroupID)
 	}
+	if m.FieldCleared(userpackage.FieldDeletedAt) {
+		fields = append(fields, userpackage.FieldDeletedAt)
+	}
 	if m.FieldCleared(userpackage.FieldUsageReviewAt) {
 		fields = append(fields, userpackage.FieldUsageReviewAt)
 	}
@@ -146204,6 +146271,9 @@ func (m *UserPackageMutation) ClearField(name string) error {
 	switch name {
 	case userpackage.FieldBackupLineGroupID:
 		m.ClearBackupLineGroupID()
+		return nil
+	case userpackage.FieldDeletedAt:
+		m.ClearDeletedAt()
 		return nil
 	case userpackage.FieldUsageReviewAt:
 		m.ClearUsageReviewAt()
@@ -146266,6 +146336,9 @@ func (m *UserPackageMutation) ResetField(name string) error {
 		return nil
 	case userpackage.FieldCnameDeleteAfter:
 		m.ResetCnameDeleteAfter()
+		return nil
+	case userpackage.FieldDeletedAt:
+		m.ResetDeletedAt()
 		return nil
 	case userpackage.FieldStatus:
 		m.ResetStatus()

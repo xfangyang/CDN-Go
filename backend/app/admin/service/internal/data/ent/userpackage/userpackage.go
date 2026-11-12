@@ -50,6 +50,8 @@ const (
 	FieldExpiresAt = "expires_at"
 	// FieldCnameDeleteAfter holds the string denoting the cname_delete_after field in the database.
 	FieldCnameDeleteAfter = "cname_delete_after"
+	// FieldDeletedAt holds the string denoting the deleted_at field in the database.
+	FieldDeletedAt = "deleted_at"
 	// FieldStatus holds the string denoting the status field in the database.
 	FieldStatus = "status"
 	// FieldDisableReasons holds the string denoting the disable_reasons field in the database.
@@ -143,6 +145,7 @@ var Columns = []string{
 	FieldStartedAt,
 	FieldExpiresAt,
 	FieldCnameDeleteAfter,
+	FieldDeletedAt,
 	FieldStatus,
 	FieldDisableReasons,
 	FieldAdminStopNote,
@@ -340,6 +343,11 @@ func ByExpiresAt(opts ...sql.OrderTermOption) OrderOption {
 // ByCnameDeleteAfter orders the results by the cname_delete_after field.
 func ByCnameDeleteAfter(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCnameDeleteAfter, opts...).ToFunc()
+}
+
+// ByDeletedAt orders the results by the deleted_at field.
+func ByDeletedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDeletedAt, opts...).ToFunc()
 }
 
 // ByStatus orders the results by the status field.

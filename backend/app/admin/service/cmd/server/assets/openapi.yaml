@@ -11042,6 +11042,54 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/AdminUserPackage'
+    /api/admin/v1/user-packages/{id}/delete:
+        post:
+            tags:
+                - UserPackageService
+            operationId: UserPackageService_Delete
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DeleteUserPackageRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AdminUserPackage'
+    /api/admin/v1/user-packages/{id}/delete-preview:
+        post:
+            tags:
+                - UserPackageService
+            operationId: UserPackageService_PreviewDelete
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/PreviewUserPackageDeleteRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UserPackageDeletePreview'
     /api/admin/v1/user-packages/{id}/disable:
         post:
             tags:
@@ -15063,6 +15111,22 @@ components:
                         type: integer
                         format: uint32
                     description: 收件箱记录ID列表，为空表示清空收件箱
+        DeleteUserPackageRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                mode:
+                    enum:
+                        - USER_PACKAGE_DELETE_MODE_UNSPECIFIED
+                        - USER_PACKAGE_DELETE_MODE_PACKAGE_ONLY
+                        - USER_PACKAGE_DELETE_MODE_WITH_RESOURCES
+                    type: string
+                    format: enum
+                revision:
+                    type: string
+                confirmation:
+                    type: string
         DeviceInfo:
             type: object
             properties:
@@ -20005,6 +20069,18 @@ components:
                     type: string
                 providerRecordId:
                     type: string
+        PreviewUserPackageDeleteRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                mode:
+                    enum:
+                        - USER_PACKAGE_DELETE_MODE_UNSPECIFIED
+                        - USER_PACKAGE_DELETE_MODE_PACKAGE_ONLY
+                        - USER_PACKAGE_DELETE_MODE_WITH_RESOURCES
+                    type: string
+                    format: enum
         QuotaUsage:
             type: object
             properties:
@@ -21924,6 +22000,45 @@ components:
                 currentMonthStart:
                     type: string
                     format: date-time
+        UserPackageDeletePreview:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                revision:
+                    type: string
+                name:
+                    type: string
+                cname:
+                    type: string
+                mode:
+                    enum:
+                        - USER_PACKAGE_DELETE_MODE_UNSPECIFIED
+                        - USER_PACKAGE_DELETE_MODE_PACKAGE_ONLY
+                        - USER_PACKAGE_DELETE_MODE_WITH_RESOURCES
+                    type: string
+                    format: enum
+                allowed:
+                    type: boolean
+                reason:
+                    type: string
+                confirmation:
+                    type: string
+                resources:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/UserPackageDeleteResource'
+        UserPackageDeleteResource:
+            type: object
+            properties:
+                kind:
+                    type: string
+                id:
+                    type: string
+                name:
+                    type: string
         UserPackagePurchaseOptions:
             type: object
             properties:

@@ -7628,6 +7628,12 @@ export interface UserPackageService {
   AdjustUsage(
     request: cdnservicev1_AdjustUserPackageUsageRequest,
   ): Promise<cdnservicev1_AdminUserPackage>;
+  PreviewDelete(
+    request: cdnservicev1_PreviewUserPackageDeleteRequest,
+  ): Promise<cdnservicev1_UserPackageDeletePreview>;
+  Delete(
+    request: cdnservicev1_DeleteUserPackageRequest,
+  ): Promise<cdnservicev1_AdminUserPackage>;
 }
 
 export function createUserPackageServiceClient(
@@ -7765,6 +7771,32 @@ export function createUserPackageServiceClient(
         method: 'AdjustUsage',
       }) as Promise<cdnservicev1_AdminUserPackage>;
     },
+    PreviewDelete(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/user-packages/${request.id}/delete-preview`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'UserPackageService',
+        method: 'PreviewDelete',
+      }) as Promise<cdnservicev1_UserPackageDeletePreview>;
+    },
+    Delete(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/user-packages/${request.id}/delete`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'UserPackageService',
+        method: 'Delete',
+      }) as Promise<cdnservicev1_AdminUserPackage>;
+    },
   };
 }
 export type cdnservicev1_ListAdminUserPackagesResponse = {
@@ -7793,6 +7825,41 @@ export type cdnservicev1_AdjustUserPackageUsageRequest = {
   reason: string | undefined;
   revision: string | undefined;
   targetUsedBytes?: string;
+};
+
+export type cdnservicev1_PreviewUserPackageDeleteRequest = {
+  id: string | undefined;
+  mode: cdnservicev1_UserPackageDeleteMode | undefined;
+};
+
+export type cdnservicev1_UserPackageDeleteMode =
+  | 'USER_PACKAGE_DELETE_MODE_PACKAGE_ONLY'
+  | 'USER_PACKAGE_DELETE_MODE_UNSPECIFIED'
+  | 'USER_PACKAGE_DELETE_MODE_WITH_RESOURCES';
+export type cdnservicev1_UserPackageDeletePreview = {
+  allowed: boolean | undefined;
+  cname: string | undefined;
+  confirmation: string | undefined;
+  id: string | undefined;
+  mode: cdnservicev1_UserPackageDeleteMode | undefined;
+  name: string | undefined;
+  reason: string | undefined;
+  resources: cdnservicev1_UserPackageDeleteResource[] | undefined;
+  revision: string | undefined;
+  userId: string | undefined;
+};
+
+export type cdnservicev1_UserPackageDeleteResource = {
+  id: string | undefined;
+  kind: string | undefined;
+  name: string | undefined;
+};
+
+export type cdnservicev1_DeleteUserPackageRequest = {
+  confirmation: string | undefined;
+  id: string | undefined;
+  mode: cdnservicev1_UserPackageDeleteMode | undefined;
+  revision: string | undefined;
 };
 
 export class ApiClient {

@@ -3142,6 +3142,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userpackage.FieldStartedAt:         {Type: field.TypeTime, Column: userpackage.FieldStartedAt},
 			userpackage.FieldExpiresAt:         {Type: field.TypeTime, Column: userpackage.FieldExpiresAt},
 			userpackage.FieldCnameDeleteAfter:  {Type: field.TypeTime, Column: userpackage.FieldCnameDeleteAfter},
+			userpackage.FieldDeletedAt:         {Type: field.TypeTime, Column: userpackage.FieldDeletedAt},
 			userpackage.FieldStatus:            {Type: field.TypeEnum, Column: userpackage.FieldStatus},
 			userpackage.FieldDisableReasons:    {Type: field.TypeJSON, Column: userpackage.FieldDisableReasons},
 			userpackage.FieldAdminStopNote:     {Type: field.TypeString, Column: userpackage.FieldAdminStopNote},
@@ -16442,6 +16443,11 @@ func (f *UserPackageFilter) WhereExpiresAt(p entql.TimeP) {
 // WhereCnameDeleteAfter applies the entql time.Time predicate on the cname_delete_after field.
 func (f *UserPackageFilter) WhereCnameDeleteAfter(p entql.TimeP) {
 	f.Where(p.Field(userpackage.FieldCnameDeleteAfter))
+}
+
+// WhereDeletedAt applies the entql time.Time predicate on the deleted_at field.
+func (f *UserPackageFilter) WhereDeletedAt(p entql.TimeP) {
+	f.Where(p.Field(userpackage.FieldDeletedAt))
 }
 
 // WhereStatus applies the entql string predicate on the status field.

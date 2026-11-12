@@ -22,6 +22,7 @@ func (UserPackage) Annotations() []schema.Annotation {
 			"cdn_user_package_revision_positive": "revision > 0 AND dns_epoch > 0 AND cname_epoch >= 0 AND cname_epoch <= dns_epoch",
 			"cdn_user_package_time_order":        "expires_at > started_at AND cname_delete_after > expires_at",
 			"cdn_user_package_used_nonnegative":  "used_bytes >= 0",
+			"cdn_user_package_deleted_at_status": "deleted_at IS NULL OR status = 'DELETED'",
 		},
 	}}
 }
@@ -47,6 +48,7 @@ func (UserPackage) Fields() []ent.Field {
 		field.Time("started_at").Immutable(),
 		field.Time("expires_at"),
 		field.Time("cname_delete_after"),
+		field.Time("deleted_at").SchemaType(packageUsageTimestamp).Optional().Nillable(),
 		field.Enum("status").Values("ACTIVE", "EXPIRED", "DISABLED", "DELETED").Default("ACTIVE"),
 		field.JSON("disable_reasons", []string{}).Default([]string{}),
 		field.String("admin_stop_note").MaxLen(512).Default(""),

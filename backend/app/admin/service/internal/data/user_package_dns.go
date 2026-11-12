@@ -87,7 +87,7 @@ func (r *UserPackageRepo) queueDNSAttempt(ctx context.Context, tx *ent.Tx, inten
 	}
 	name := "套餐解析发布"
 	if intent.Action == packageDNSCleanup {
-		name = "到期套餐解析清理"
+		name = "套餐解析清理"
 	}
 	return job.ID, RecordSystemTaskTx(ctx, tx, job, biz.TaskOptions{Name: name, ResourceType: "user_package", ResourceID: strconv.FormatUint(intent.ID, 10)})
 }
@@ -272,8 +272,17 @@ func (r *UserPackageRepo) executePackageCleanup(ctx context.Context, tx *ent.Tx,
 		// No physical effect is possible. Leave any unrelated same-name object alone.
 		return nil
 	}
-	_, err = r.dns.EnqueueTx(ctx, tx, biz.DNSDesired{Key: s.RecordKey, Kind: string(s.Kind), Operation: "DELETE", RootDomainID: s.RootDomainID, Record: record})
-	return err
+	// A deletion supersedes any native work prepared under the old package
+	// epoch. Force one new generation before opening its exact-delete gate.
+	newDeletionEpoch := p.Status == userpackage.StatusDELETED && p.CnameEpoch != p.DNSEpoch
+	_, err = r.dns.EnqueueTx(ctx, tx, biz.DNSDesired{
+		Key: s.RecordKey, Kind: string(s.Kind), Operation: "DELETE",
+		RootDomainID: s.RootDomainID, Record: record, Force: newDeletionEpoch,
+	})
+	if err != nil || !newDeletionEpoch {
+		return err
+	}
+	return tx.UserPackage.UpdateOneID(p.ID).SetCnameEpoch(p.DNSEpoch).Exec(ctx)
 }
 
 // ExecuteDNS queues native record work using the durable lease and the same
@@ -311,7 +320,8 @@ func (r *UserPackageRepo) ExecuteDNS(ctx context.Context, job *biz.TaskJob) erro
 		if err != nil {
 			return err
 		}
-		if p.DNSEpoch != intent.Epoch || p.Status == userpackage.StatusDELETED {
+		if p.DNSEpoch != intent.Epoch ||
+			p.Status == userpackage.StatusDELETED && (intent.Action != packageDNSCleanup || p.DeletedAt == nil) {
 			return &biz.TaskCancellation{Reason: "PACKAGE_DNS_SUPERSEDED"}
 		}
 		runCtx, cancel := context.WithDeadline(ctx, *o.LeaseUntil)
@@ -329,6 +339,9 @@ func (r *UserPackageRepo) ExecuteDNS(ctx context.Context, job *biz.TaskJob) erro
 			}
 			return err
 		case packageDNSCleanup:
+			if p.Status == userpackage.StatusDELETED {
+				return r.executePackageCleanup(runCtx, tx, p)
+			}
 			if now.Before(p.ExpiresAt) {
 				return &biz.TaskCancellation{Reason: "PACKAGE_DNS_SUPERSEDED"}
 			}
@@ -385,7 +398,13 @@ func (r *DNSRepo) checkPackageCNAMEWrite(ctx context.Context, c *ent.Client, s *
 	if err = checkPackageCNAMEIdentity(p, s, want); err != nil {
 		return err
 	}
-	if p.Status == userpackage.StatusDELETED || p.CnameEpoch != p.DNSEpoch {
+	if p.CnameEpoch != p.DNSEpoch {
+		return &biz.TaskCancellation{Reason: "PACKAGE_DNS_SUPERSEDED"}
+	}
+	if p.Status == userpackage.StatusDELETED {
+		if p.DeletedAt != nil && operation == "DELETE" && s.Operation == dnsrecordstate.OperationDELETE {
+			return nil
+		}
 		return &biz.TaskCancellation{Reason: "PACKAGE_DNS_SUPERSEDED"}
 	}
 	now := r.Nodes.Now()

@@ -244,7 +244,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	marketingRepo := data.NewMarketingRepo(nodeRepo)
 	marketingRules := &service.MarketingRuleService{Repo: marketingRepo, LicenseWriteGate: service.LicenseWriteGate{License: licenseRepo}}
 	coupons := &service.CouponService{Repo: marketingRepo, LicenseWriteGate: service.LicenseWriteGate{License: licenseRepo}}
-	userPackages := &service.UserPackageService{Repo: dnsRepo.PackageDNS}
+	userPackages := &service.UserPackageService{Repo: dnsRepo.PackageDNS, Deletion: data.NewPackageDeleteRepo(dnsRepo.PackageDNS, nil)}
 	myUserPackages := &service.MyUserPackageService{Repo: dnsRepo.PackageDNS, Entitlements: packageEntitlements}
 	financeRepo, err := data.NewFinanceRepo(entClient.Client(), licenseRepo)
 	if err != nil {

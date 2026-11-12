@@ -29,12 +29,16 @@ func (r *UserPackageRepo) lockPackageUsageRow(ctx context.Context, tx *ent.Tx, i
 	return query.Only(ctx)
 }
 
-func (r *UserPackageRepo) packageUsageTotalsTx(ctx context.Context, tx *ent.Tx, p *ent.UserPackage, now time.Time) (biz.PackageUsageTotals, error) {
-	query := tx.PackageUsageDirty.Query().Where(packageusagedirty.IDEQ(p.ID))
+func (r *UserPackageRepo) packageUsageDirtyForUpdate(ctx context.Context, tx *ent.Tx, id uint64) (*ent.PackageUsageDirty, error) {
+	query := tx.PackageUsageDirty.Query().Where(packageusagedirty.IDEQ(id))
 	if r.dns.Nodes.driver == "postgres" {
 		query.ForUpdate()
 	}
-	dirty, err := query.Only(ctx)
+	return query.Only(ctx)
+}
+
+func (r *UserPackageRepo) packageUsageTotalsTx(ctx context.Context, tx *ent.Tx, p *ent.UserPackage, now time.Time) (biz.PackageUsageTotals, error) {
+	dirty, err := r.packageUsageDirtyForUpdate(ctx, tx, p.ID)
 	if err != nil && !ent.IsNotFound(err) {
 		return biz.PackageUsageTotals{}, err
 	}
@@ -118,6 +122,23 @@ func (r *UserPackageRepo) refreshPackageUsageTx(ctx context.Context, tx *ent.Tx,
 		return nil, err
 	}
 	return r.updatePackageUsageState(ctx, tx, p, totals, now, false)
+}
+
+// U-086: replay through deletion without applying any current service state.
+func (r *UserPackageRepo) replayDeletedPackageUsageTx(ctx context.Context, tx *ent.Tx, p *ent.UserPackage) error {
+	dirty, err := r.packageUsageDirtyForUpdate(ctx, tx, p.ID)
+	if ent.IsNotFound(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if p.DeletedAt != nil && !dirty.Minute.Add(time.Minute).After(*p.DeletedAt) {
+		if _, err = r.replayPackageMinutes(ctx, tx, p, dirty.Minute, p.DeletedAt.UTC()); err != nil {
+			return err
+		}
+	}
+	return tx.PackageUsageDirty.DeleteOneID(p.ID).Exec(ctx)
 }
 
 func (r *UserPackageRepo) AdjustUsage(ctx context.Context, req *pb.AdjustUserPackageUsageRequest, actor uint32) (*pb.AdminUserPackage, error) {
@@ -204,12 +225,15 @@ func (r *UserPackageRepo) SweepPackageUsage(ctx context.Context) error {
 			last = id
 			err = r.dns.Nodes.transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
 				p, err := r.lockPackageUsageRow(ctx, tx, id)
-				if ent.IsNotFound(err) || err == nil && p.Status == userpackage.StatusDELETED {
+				if ent.IsNotFound(err) {
 					_, err = tx.PackageUsageDirty.Delete().Where(packageusagedirty.IDEQ(id)).Exec(ctx)
 					return err
 				}
 				if err != nil {
 					return err
+				}
+				if p.Status == userpackage.StatusDELETED {
+					return r.replayDeletedPackageUsageTx(ctx, tx, p)
 				}
 				_, err = r.refreshPackageUsageTx(ctx, tx, p, now)
 				return err

@@ -7,6 +7,7 @@ import "cdn/service/v1/upgrade_pack.proto";
 import "google/protobuf/field_mask.proto";
 import "google/protobuf/timestamp.proto";
 import "pagination/v1/pagination.proto";
+import "redact/v1/redact.proto";
 
 service UserPackageService {
   rpc List(pagination.PagingRequest) returns (ListAdminUserPackagesResponse) {}
@@ -14,6 +15,8 @@ service UserPackageService {
   rpc Enable(ChangeUserPackageStatusRequest) returns (AdminUserPackage) {}
   rpc Disable(ChangeUserPackageStatusRequest) returns (AdminUserPackage) {}
   rpc Sync(SyncUserPackageRequest) returns (AdminUserPackage) {}
+  rpc PreviewDelete(PreviewUserPackageDeleteRequest) returns (UserPackageDeletePreview) {}
+  rpc Delete(DeleteUserPackageRequest) returns (AdminUserPackage) {}
 }
 
 service MyUserPackageService {
@@ -205,4 +208,41 @@ message AdjustUserPackageUsageRequest {
   uint64 revision = 2;
   optional int64 target_used_bytes = 3;
   string reason = 4;
+}
+
+enum UserPackageDeleteMode {
+  USER_PACKAGE_DELETE_MODE_UNSPECIFIED = 0;
+  USER_PACKAGE_DELETE_MODE_PACKAGE_ONLY = 1;
+  USER_PACKAGE_DELETE_MODE_WITH_RESOURCES = 2;
+}
+
+message PreviewUserPackageDeleteRequest {
+  uint64 id = 1;
+  UserPackageDeleteMode mode = 2;
+}
+
+message UserPackageDeleteResource {
+  string kind = 1;
+  uint64 id = 2;
+  string name = 3;
+}
+
+message UserPackageDeletePreview {
+  uint64 id = 1;
+  uint64 user_id = 2;
+  uint64 revision = 3;
+  string name = 4;
+  string cname = 5;
+  UserPackageDeleteMode mode = 6;
+  bool allowed = 7;
+  string reason = 8;
+  string confirmation = 9 [(redact.value).string = ""];
+  repeated UserPackageDeleteResource resources = 10;
+}
+
+message DeleteUserPackageRequest {
+  uint64 id = 1;
+  UserPackageDeleteMode mode = 2;
+  uint64 revision = 3;
+  string confirmation = 4 [(redact.value).string = ""];
 }

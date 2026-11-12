@@ -29,9 +29,13 @@ type packageDNSView struct {
 	lastError string
 }
 
+func packageCleanupDue(p *ent.UserPackage, now time.Time) bool {
+	return p.Status == userpackage.StatusDELETED && p.DeletedAt != nil || !now.Before(p.CnameDeleteAfter)
+}
+
 func packageDNSSummary(p *ent.UserPackage, s *ent.DNSRecordState, now time.Time) pb.UserPackageDNSStatus {
 	switch {
-	case !now.Before(p.CnameDeleteAfter):
+	case packageCleanupDue(p, now):
 		if s == nil || s.ProviderRecordID == "" && s.IntentGeneration == 0 {
 			return pb.UserPackageDNSStatus_USER_PACKAGE_DNS_STATUS_REMOVED
 		}
@@ -78,7 +82,7 @@ func (r *UserPackageRepo) packageDNSViews(ctx context.Context, c *ent.Client, ro
 			taskIDs = append(taskIDs, s.TaskID)
 		}
 		action := packageDNSPublish
-		if !now.Before(row.CnameDeleteAfter) {
+		if packageCleanupDue(row, now) {
 			action = packageDNSCleanup
 		} else if row.CnameEpoch != row.DNSEpoch {
 			fqdns = append(fqdns, row.LineFqdn)
@@ -146,7 +150,7 @@ func (r *UserPackageRepo) packageDNSViews(ctx context.Context, c *ent.Client, ro
 			}
 		}
 		action := packageDNSPublish
-		if !now.Before(row.CnameDeleteAfter) {
+		if packageCleanupDue(row, now) {
 			action = packageDNSCleanup
 		}
 		if view.lastError == "" {

@@ -213,6 +213,26 @@ func (_u *UserPackageUpdate) SetNillableCnameDeleteAfter(v *time.Time) *UserPack
 	return _u
 }
 
+// SetDeletedAt sets the "deleted_at" field.
+func (_u *UserPackageUpdate) SetDeletedAt(v time.Time) *UserPackageUpdate {
+	_u.mutation.SetDeletedAt(v)
+	return _u
+}
+
+// SetNillableDeletedAt sets the "deleted_at" field if the given value is not nil.
+func (_u *UserPackageUpdate) SetNillableDeletedAt(v *time.Time) *UserPackageUpdate {
+	if v != nil {
+		_u.SetDeletedAt(*v)
+	}
+	return _u
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (_u *UserPackageUpdate) ClearDeletedAt() *UserPackageUpdate {
+	_u.mutation.ClearDeletedAt()
+	return _u
+}
+
 // SetStatus sets the "status" field.
 func (_u *UserPackageUpdate) SetStatus(v userpackage.Status) *UserPackageUpdate {
 	_u.mutation.SetStatus(v)
@@ -645,6 +665,12 @@ func (_u *UserPackageUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if value, ok := _u.mutation.CnameDeleteAfter(); ok {
 		_spec.SetField(userpackage.FieldCnameDeleteAfter, field.TypeTime, value)
 	}
+	if value, ok := _u.mutation.DeletedAt(); ok {
+		_spec.SetField(userpackage.FieldDeletedAt, field.TypeTime, value)
+	}
+	if _u.mutation.DeletedAtCleared() {
+		_spec.ClearField(userpackage.FieldDeletedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.Status(); ok {
 		_spec.SetField(userpackage.FieldStatus, field.TypeEnum, value)
 	}
@@ -1053,6 +1079,26 @@ func (_u *UserPackageUpdateOne) SetNillableCnameDeleteAfter(v *time.Time) *UserP
 	if v != nil {
 		_u.SetCnameDeleteAfter(*v)
 	}
+	return _u
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (_u *UserPackageUpdateOne) SetDeletedAt(v time.Time) *UserPackageUpdateOne {
+	_u.mutation.SetDeletedAt(v)
+	return _u
+}
+
+// SetNillableDeletedAt sets the "deleted_at" field if the given value is not nil.
+func (_u *UserPackageUpdateOne) SetNillableDeletedAt(v *time.Time) *UserPackageUpdateOne {
+	if v != nil {
+		_u.SetDeletedAt(*v)
+	}
+	return _u
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (_u *UserPackageUpdateOne) ClearDeletedAt() *UserPackageUpdateOne {
+	_u.mutation.ClearDeletedAt()
 	return _u
 }
 
@@ -1517,6 +1563,12 @@ func (_u *UserPackageUpdateOne) sqlSave(ctx context.Context) (_node *UserPackage
 	}
 	if value, ok := _u.mutation.CnameDeleteAfter(); ok {
 		_spec.SetField(userpackage.FieldCnameDeleteAfter, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.DeletedAt(); ok {
+		_spec.SetField(userpackage.FieldDeletedAt, field.TypeTime, value)
+	}
+	if _u.mutation.DeletedAtCleared() {
+		_spec.ClearField(userpackage.FieldDeletedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Status(); ok {
 		_spec.SetField(userpackage.FieldStatus, field.TypeEnum, value)

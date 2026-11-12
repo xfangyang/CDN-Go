@@ -2847,3 +2847,482 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = AdjustUserPackageUsageRequestValidationError{}
+
+// Validate checks the field values on PreviewUserPackageDeleteRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *PreviewUserPackageDeleteRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on PreviewUserPackageDeleteRequest with
+// the rules defined in the proto definition for this message. If any rules
+// are violated, the result is a list of violation errors wrapped in
+// PreviewUserPackageDeleteRequestMultiError, or nil if none found.
+func (m *PreviewUserPackageDeleteRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *PreviewUserPackageDeleteRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Id
+
+	// no validation rules for Mode
+
+	if len(errors) > 0 {
+		return PreviewUserPackageDeleteRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// PreviewUserPackageDeleteRequestMultiError is an error wrapping multiple
+// validation errors returned by PreviewUserPackageDeleteRequest.ValidateAll()
+// if the designated constraints aren't met.
+type PreviewUserPackageDeleteRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m PreviewUserPackageDeleteRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m PreviewUserPackageDeleteRequestMultiError) AllErrors() []error { return m }
+
+// PreviewUserPackageDeleteRequestValidationError is the validation error
+// returned by PreviewUserPackageDeleteRequest.Validate if the designated
+// constraints aren't met.
+type PreviewUserPackageDeleteRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e PreviewUserPackageDeleteRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e PreviewUserPackageDeleteRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e PreviewUserPackageDeleteRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e PreviewUserPackageDeleteRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e PreviewUserPackageDeleteRequestValidationError) ErrorName() string {
+	return "PreviewUserPackageDeleteRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e PreviewUserPackageDeleteRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sPreviewUserPackageDeleteRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = PreviewUserPackageDeleteRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = PreviewUserPackageDeleteRequestValidationError{}
+
+// Validate checks the field values on UserPackageDeleteResource with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *UserPackageDeleteResource) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on UserPackageDeleteResource with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// UserPackageDeleteResourceMultiError, or nil if none found.
+func (m *UserPackageDeleteResource) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *UserPackageDeleteResource) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Kind
+
+	// no validation rules for Id
+
+	// no validation rules for Name
+
+	if len(errors) > 0 {
+		return UserPackageDeleteResourceMultiError(errors)
+	}
+
+	return nil
+}
+
+// UserPackageDeleteResourceMultiError is an error wrapping multiple validation
+// errors returned by UserPackageDeleteResource.ValidateAll() if the
+// designated constraints aren't met.
+type UserPackageDeleteResourceMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m UserPackageDeleteResourceMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m UserPackageDeleteResourceMultiError) AllErrors() []error { return m }
+
+// UserPackageDeleteResourceValidationError is the validation error returned by
+// UserPackageDeleteResource.Validate if the designated constraints aren't met.
+type UserPackageDeleteResourceValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e UserPackageDeleteResourceValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e UserPackageDeleteResourceValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e UserPackageDeleteResourceValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e UserPackageDeleteResourceValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e UserPackageDeleteResourceValidationError) ErrorName() string {
+	return "UserPackageDeleteResourceValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e UserPackageDeleteResourceValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sUserPackageDeleteResource.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = UserPackageDeleteResourceValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = UserPackageDeleteResourceValidationError{}
+
+// Validate checks the field values on UserPackageDeletePreview with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *UserPackageDeletePreview) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on UserPackageDeletePreview with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// UserPackageDeletePreviewMultiError, or nil if none found.
+func (m *UserPackageDeletePreview) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *UserPackageDeletePreview) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Id
+
+	// no validation rules for UserId
+
+	// no validation rules for Revision
+
+	// no validation rules for Name
+
+	// no validation rules for Cname
+
+	// no validation rules for Mode
+
+	// no validation rules for Allowed
+
+	// no validation rules for Reason
+
+	// no validation rules for Confirmation
+
+	for idx, item := range m.GetResources() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, UserPackageDeletePreviewValidationError{
+						field:  fmt.Sprintf("Resources[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, UserPackageDeletePreviewValidationError{
+						field:  fmt.Sprintf("Resources[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return UserPackageDeletePreviewValidationError{
+					field:  fmt.Sprintf("Resources[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	if len(errors) > 0 {
+		return UserPackageDeletePreviewMultiError(errors)
+	}
+
+	return nil
+}
+
+// UserPackageDeletePreviewMultiError is an error wrapping multiple validation
+// errors returned by UserPackageDeletePreview.ValidateAll() if the designated
+// constraints aren't met.
+type UserPackageDeletePreviewMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m UserPackageDeletePreviewMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m UserPackageDeletePreviewMultiError) AllErrors() []error { return m }
+
+// UserPackageDeletePreviewValidationError is the validation error returned by
+// UserPackageDeletePreview.Validate if the designated constraints aren't met.
+type UserPackageDeletePreviewValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e UserPackageDeletePreviewValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e UserPackageDeletePreviewValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e UserPackageDeletePreviewValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e UserPackageDeletePreviewValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e UserPackageDeletePreviewValidationError) ErrorName() string {
+	return "UserPackageDeletePreviewValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e UserPackageDeletePreviewValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sUserPackageDeletePreview.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = UserPackageDeletePreviewValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = UserPackageDeletePreviewValidationError{}
+
+// Validate checks the field values on DeleteUserPackageRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *DeleteUserPackageRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on DeleteUserPackageRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// DeleteUserPackageRequestMultiError, or nil if none found.
+func (m *DeleteUserPackageRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *DeleteUserPackageRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Id
+
+	// no validation rules for Mode
+
+	// no validation rules for Revision
+
+	// no validation rules for Confirmation
+
+	if len(errors) > 0 {
+		return DeleteUserPackageRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// DeleteUserPackageRequestMultiError is an error wrapping multiple validation
+// errors returned by DeleteUserPackageRequest.ValidateAll() if the designated
+// constraints aren't met.
+type DeleteUserPackageRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m DeleteUserPackageRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m DeleteUserPackageRequestMultiError) AllErrors() []error { return m }
+
+// DeleteUserPackageRequestValidationError is the validation error returned by
+// DeleteUserPackageRequest.Validate if the designated constraints aren't met.
+type DeleteUserPackageRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e DeleteUserPackageRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e DeleteUserPackageRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e DeleteUserPackageRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e DeleteUserPackageRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e DeleteUserPackageRequestValidationError) ErrorName() string {
+	return "DeleteUserPackageRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e DeleteUserPackageRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sDeleteUserPackageRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = DeleteUserPackageRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = DeleteUserPackageRequestValidationError{}

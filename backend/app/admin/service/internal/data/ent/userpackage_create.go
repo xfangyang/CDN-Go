@@ -153,6 +153,20 @@ func (_c *UserPackageCreate) SetCnameDeleteAfter(v time.Time) *UserPackageCreate
 	return _c
 }
 
+// SetDeletedAt sets the "deleted_at" field.
+func (_c *UserPackageCreate) SetDeletedAt(v time.Time) *UserPackageCreate {
+	_c.mutation.SetDeletedAt(v)
+	return _c
+}
+
+// SetNillableDeletedAt sets the "deleted_at" field if the given value is not nil.
+func (_c *UserPackageCreate) SetNillableDeletedAt(v *time.Time) *UserPackageCreate {
+	if v != nil {
+		_c.SetDeletedAt(*v)
+	}
+	return _c
+}
+
 // SetStatus sets the "status" field.
 func (_c *UserPackageCreate) SetStatus(v userpackage.Status) *UserPackageCreate {
 	_c.mutation.SetStatus(v)
@@ -672,6 +686,10 @@ func (_c *UserPackageCreate) createSpec() (*UserPackage, *sqlgraph.CreateSpec) {
 		_spec.SetField(userpackage.FieldCnameDeleteAfter, field.TypeTime, value)
 		_node.CnameDeleteAfter = value
 	}
+	if value, ok := _c.mutation.DeletedAt(); ok {
+		_spec.SetField(userpackage.FieldDeletedAt, field.TypeTime, value)
+		_node.DeletedAt = &value
+	}
 	if value, ok := _c.mutation.Status(); ok {
 		_spec.SetField(userpackage.FieldStatus, field.TypeEnum, value)
 		_node.Status = value
@@ -1016,6 +1034,24 @@ func (u *UserPackageUpsert) SetCnameDeleteAfter(v time.Time) *UserPackageUpsert 
 // UpdateCnameDeleteAfter sets the "cname_delete_after" field to the value that was provided on create.
 func (u *UserPackageUpsert) UpdateCnameDeleteAfter() *UserPackageUpsert {
 	u.SetExcluded(userpackage.FieldCnameDeleteAfter)
+	return u
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (u *UserPackageUpsert) SetDeletedAt(v time.Time) *UserPackageUpsert {
+	u.Set(userpackage.FieldDeletedAt, v)
+	return u
+}
+
+// UpdateDeletedAt sets the "deleted_at" field to the value that was provided on create.
+func (u *UserPackageUpsert) UpdateDeletedAt() *UserPackageUpsert {
+	u.SetExcluded(userpackage.FieldDeletedAt)
+	return u
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (u *UserPackageUpsert) ClearDeletedAt() *UserPackageUpsert {
+	u.SetNull(userpackage.FieldDeletedAt)
 	return u
 }
 
@@ -1439,6 +1475,27 @@ func (u *UserPackageUpsertOne) SetCnameDeleteAfter(v time.Time) *UserPackageUpse
 func (u *UserPackageUpsertOne) UpdateCnameDeleteAfter() *UserPackageUpsertOne {
 	return u.Update(func(s *UserPackageUpsert) {
 		s.UpdateCnameDeleteAfter()
+	})
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (u *UserPackageUpsertOne) SetDeletedAt(v time.Time) *UserPackageUpsertOne {
+	return u.Update(func(s *UserPackageUpsert) {
+		s.SetDeletedAt(v)
+	})
+}
+
+// UpdateDeletedAt sets the "deleted_at" field to the value that was provided on create.
+func (u *UserPackageUpsertOne) UpdateDeletedAt() *UserPackageUpsertOne {
+	return u.Update(func(s *UserPackageUpsert) {
+		s.UpdateDeletedAt()
+	})
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (u *UserPackageUpsertOne) ClearDeletedAt() *UserPackageUpsertOne {
+	return u.Update(func(s *UserPackageUpsert) {
+		s.ClearDeletedAt()
 	})
 }
 
@@ -2057,6 +2114,27 @@ func (u *UserPackageUpsertBulk) SetCnameDeleteAfter(v time.Time) *UserPackageUps
 func (u *UserPackageUpsertBulk) UpdateCnameDeleteAfter() *UserPackageUpsertBulk {
 	return u.Update(func(s *UserPackageUpsert) {
 		s.UpdateCnameDeleteAfter()
+	})
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (u *UserPackageUpsertBulk) SetDeletedAt(v time.Time) *UserPackageUpsertBulk {
+	return u.Update(func(s *UserPackageUpsert) {
+		s.SetDeletedAt(v)
+	})
+}
+
+// UpdateDeletedAt sets the "deleted_at" field to the value that was provided on create.
+func (u *UserPackageUpsertBulk) UpdateDeletedAt() *UserPackageUpsertBulk {
+	return u.Update(func(s *UserPackageUpsert) {
+		s.UpdateDeletedAt()
+	})
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (u *UserPackageUpsertBulk) ClearDeletedAt() *UserPackageUpsertBulk {
+	return u.Update(func(s *UserPackageUpsert) {
+		s.ClearDeletedAt()
 	})
 }
 

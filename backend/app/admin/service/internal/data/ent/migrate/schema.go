@@ -5257,6 +5257,7 @@ var (
 		{Name: "started_at", Type: field.TypeTime},
 		{Name: "expires_at", Type: field.TypeTime},
 		{Name: "cname_delete_after", Type: field.TypeTime},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
 		{Name: "status", Type: field.TypeEnum, Enums: []string{"ACTIVE", "EXPIRED", "DISABLED", "DELETED"}, Default: "ACTIVE"},
 		{Name: "disable_reasons", Type: field.TypeJSON},
 		{Name: "admin_stop_note", Type: field.TypeString, Size: 512, Default: ""},
@@ -5283,31 +5284,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "cdn_user_package_cdn_package_plan_plan",
-				Columns:    []*schema.Column{CdnUserPackageColumns[25]},
+				Columns:    []*schema.Column{CdnUserPackageColumns[26]},
 				RefColumns: []*schema.Column{CdnPackagePlanColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "cdn_user_package_cdn_line_group_line_group",
-				Columns:    []*schema.Column{CdnUserPackageColumns[26]},
-				RefColumns: []*schema.Column{CdnLineGroupColumns[0]},
-				OnDelete:   schema.Restrict,
-			},
-			{
-				Symbol:     "cdn_user_package_cdn_line_group_backup_line_group",
 				Columns:    []*schema.Column{CdnUserPackageColumns[27]},
 				RefColumns: []*schema.Column{CdnLineGroupColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
-				Symbol:     "cdn_user_package_cdn_root_domain_root",
+				Symbol:     "cdn_user_package_cdn_line_group_backup_line_group",
 				Columns:    []*schema.Column{CdnUserPackageColumns[28]},
+				RefColumns: []*schema.Column{CdnLineGroupColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "cdn_user_package_cdn_root_domain_root",
+				Columns:    []*schema.Column{CdnUserPackageColumns[29]},
 				RefColumns: []*schema.Column{CdnRootDomainColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "cdn_user_package_cdn_dns_account_dns_account",
-				Columns:    []*schema.Column{CdnUserPackageColumns[29]},
+				Columns:    []*schema.Column{CdnUserPackageColumns[30]},
 				RefColumns: []*schema.Column{CdnDNSAccountColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
@@ -5321,27 +5322,27 @@ var (
 			{
 				Name:    "userpackage_status_expires_at",
 				Unique:  false,
-				Columns: []*schema.Column{CdnUserPackageColumns[13], CdnUserPackageColumns[11]},
+				Columns: []*schema.Column{CdnUserPackageColumns[14], CdnUserPackageColumns[11]},
 			},
 			{
 				Name:    "userpackage_line_group_id_root_domain_id",
 				Unique:  false,
-				Columns: []*schema.Column{CdnUserPackageColumns[26], CdnUserPackageColumns[28]},
+				Columns: []*schema.Column{CdnUserPackageColumns[27], CdnUserPackageColumns[29]},
 			},
 			{
 				Name:    "userpackage_backup_line_group_id_root_domain_id",
 				Unique:  false,
-				Columns: []*schema.Column{CdnUserPackageColumns[27], CdnUserPackageColumns[28]},
+				Columns: []*schema.Column{CdnUserPackageColumns[28], CdnUserPackageColumns[29]},
 			},
 			{
 				Name:    "userpackage_root_domain_id",
 				Unique:  false,
-				Columns: []*schema.Column{CdnUserPackageColumns[28]},
+				Columns: []*schema.Column{CdnUserPackageColumns[29]},
 			},
 			{
 				Name:    "userpackage_usage_review_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{CdnUserPackageColumns[20], CdnUserPackageColumns[0]},
+				Columns: []*schema.Column{CdnUserPackageColumns[21], CdnUserPackageColumns[0]},
 			},
 		},
 	}
@@ -6461,6 +6462,7 @@ func init() {
 		Table: "cdn_user_package",
 	}
 	CdnUserPackageTable.Annotation.Checks = map[string]string{
+		"cdn_user_package_deleted_at_status": "deleted_at IS NULL OR status = 'DELETED'",
 		"cdn_user_package_revision_positive": "revision > 0 AND dns_epoch > 0 AND cname_epoch >= 0 AND cname_epoch <= dns_epoch",
 		"cdn_user_package_time_order":        "expires_at > started_at AND cname_delete_after > expires_at",
 		"cdn_user_package_used_nonnegative":  "used_bytes >= 0",
