@@ -1,8 +1,0 @@
-go -C backend test -race -cover ./app/admin/service/internal/biz ./app/admin/service/internal/task ./pkg/middleware/auth ./pkg/middleware/logging
-ok      cdn-go/app/admin/service/internal/biz   4.335s  coverage: 95.8% of statements
-ok      cdn-go/app/admin/service/internal/task  4.589s  coverage: 95.4% of statements
-ok      cdn-go/pkg/middleware/auth      4.830s  coverage: 80.3% of statements
-ok      cdn-go/pkg/middleware/logging   5.466s  coverage: 94.1% of statements
-
-执行器 panic 补测：go -C backend test -race -cover ./app/admin/service/internal/task
-ok      cdn-go/app/admin/service/internal/task  3.347s  coverage: 95.6% of statements

@@ -1,5 +1,0 @@
-ok      cdn-go/pkg/authorizer   2.086s  coverage: 89.7% of statements
-ok      cdn-go/pkg/routepolicy  2.552s  coverage: 92.0% of statements
-ok      cdn-go/app/admin/service/internal/biz   3.015s  coverage: 97.0% of statements
-ok      cdn-go/app/admin/service/internal/service   181.424s    coverage: 63.4% of statements
-ok      cdn-go/app/admin/service/internal/server    4.247s  coverage: 71.7% of statements

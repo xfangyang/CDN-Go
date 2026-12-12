@@ -1,2 +1,0 @@
-ok  	cdn-go/app/license/service/internal/auth	(cached)	coverage: 84.2% of statements
-ok  	cdn-go/app/license/service/internal/biz	6.707s	coverage: 85.8% of statements

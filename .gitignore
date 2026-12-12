@@ -56,3 +56,6 @@ deploy/dev/.env
 # Downloaded and compiled edge inputs; source locks and signatures are tracked.
 /edge/.work/
 __pycache__/
+
+# 验证原始日志只保存在本机（见 docs/validation/README.md）
+docs/validation/*.txt
