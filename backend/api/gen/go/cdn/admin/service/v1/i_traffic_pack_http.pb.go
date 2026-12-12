@@ -41,16 +41,16 @@ type TrafficPackServiceHTTPServer interface {
 
 func RegisterTrafficPackServiceHTTPServer(s *http.Server, srv TrafficPackServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/traffic-packs", _TrafficPackService_List27_HTTP_Handler(srv))
-	r.GET("/api/admin/v1/traffic-packs/{id}", _TrafficPackService_Get29_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/traffic-packs", _TrafficPackService_Create17_HTTP_Handler(srv))
-	r.PUT("/api/admin/v1/traffic-packs/{id}", _TrafficPackService_Update19_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/traffic-packs/{id}/enable", _TrafficPackService_Enable3_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/traffic-packs/{id}/disable", _TrafficPackService_Disable3_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/traffic-packs", _TrafficPackService_List28_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/traffic-packs/{id}", _TrafficPackService_Get30_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/traffic-packs", _TrafficPackService_Create18_HTTP_Handler(srv))
+	r.PUT("/api/admin/v1/traffic-packs/{id}", _TrafficPackService_Update20_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/traffic-packs/{id}/enable", _TrafficPackService_Enable4_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/traffic-packs/{id}/disable", _TrafficPackService_Disable4_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/user-traffic-packs", _TrafficPackService_ListSold0_HTTP_Handler(srv))
 }
 
-func _TrafficPackService_List27_HTTP_Handler(srv TrafficPackServiceHTTPServer) func(ctx http.Context) error {
+func _TrafficPackService_List28_HTTP_Handler(srv TrafficPackServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -69,7 +69,7 @@ func _TrafficPackService_List27_HTTP_Handler(srv TrafficPackServiceHTTPServer) f
 	}
 }
 
-func _TrafficPackService_Get29_HTTP_Handler(srv TrafficPackServiceHTTPServer) func(ctx http.Context) error {
+func _TrafficPackService_Get30_HTTP_Handler(srv TrafficPackServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.GetTrafficPackRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -91,7 +91,7 @@ func _TrafficPackService_Get29_HTTP_Handler(srv TrafficPackServiceHTTPServer) fu
 	}
 }
 
-func _TrafficPackService_Create17_HTTP_Handler(srv TrafficPackServiceHTTPServer) func(ctx http.Context) error {
+func _TrafficPackService_Create18_HTTP_Handler(srv TrafficPackServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.CreateTrafficPackRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -113,7 +113,7 @@ func _TrafficPackService_Create17_HTTP_Handler(srv TrafficPackServiceHTTPServer)
 	}
 }
 
-func _TrafficPackService_Update19_HTTP_Handler(srv TrafficPackServiceHTTPServer) func(ctx http.Context) error {
+func _TrafficPackService_Update20_HTTP_Handler(srv TrafficPackServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.UpdateTrafficPackRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -138,7 +138,7 @@ func _TrafficPackService_Update19_HTTP_Handler(srv TrafficPackServiceHTTPServer)
 	}
 }
 
-func _TrafficPackService_Enable3_HTTP_Handler(srv TrafficPackServiceHTTPServer) func(ctx http.Context) error {
+func _TrafficPackService_Enable4_HTTP_Handler(srv TrafficPackServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.ChangeTrafficPackStatusRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -163,7 +163,7 @@ func _TrafficPackService_Enable3_HTTP_Handler(srv TrafficPackServiceHTTPServer) 
 	}
 }
 
-func _TrafficPackService_Disable3_HTTP_Handler(srv TrafficPackServiceHTTPServer) func(ctx http.Context) error {
+func _TrafficPackService_Disable4_HTTP_Handler(srv TrafficPackServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.ChangeTrafficPackStatusRequest
 		if err := ctx.Bind(&in); err != nil {

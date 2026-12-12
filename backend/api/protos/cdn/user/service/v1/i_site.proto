@@ -1,0 +1,31 @@
+syntax = "proto3";
+package cdn.user.service.v1;
+
+import "cdn/service/v1/site.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "pagination/v1/pagination.proto";
+
+service MySiteService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListSitesResponse) {
+    option (google.api.http) = {get: "/api/user/v1/sites"};
+  }
+  rpc Get(cdn.service.v1.GetSiteRequest) returns (cdn.service.v1.Site) {
+    option (google.api.http) = {get: "/api/user/v1/sites/{id}"};
+  }
+  rpc Create(cdn.service.v1.CreateSiteRequest) returns (cdn.service.v1.Site) {
+    option (google.api.http) = {post: "/api/user/v1/sites" body: "*"};
+  }
+  rpc Update(cdn.service.v1.UpdateSiteRequest) returns (cdn.service.v1.Site) {
+    option (google.api.http) = {put: "/api/user/v1/sites/{id}" body: "*"};
+  }
+  rpc Enable(cdn.service.v1.ChangeSiteStatusRequest) returns (cdn.service.v1.Site) {
+    option (google.api.http) = {post: "/api/user/v1/sites/{id}/enable" body: "*"};
+  }
+  rpc Disable(cdn.service.v1.ChangeSiteStatusRequest) returns (cdn.service.v1.Site) {
+    option (google.api.http) = {post: "/api/user/v1/sites/{id}/disable" body: "*"};
+  }
+  rpc Delete(cdn.service.v1.DeleteSiteRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {post: "/api/user/v1/sites/{id}/delete" body: "*"};
+  }
+}

@@ -1,0 +1,140 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+
+// Websites, §9.9. The admin portal manages every user's sites; the user portal
+// only its own (MySiteService). / 网站管理。
+service SiteService {
+  rpc List(pagination.PagingRequest) returns (ListSitesResponse) {}
+  rpc Get(GetSiteRequest) returns (Site) {}
+  rpc Create(CreateSiteRequest) returns (Site) {}
+  rpc Update(UpdateSiteRequest) returns (Site) {}
+  rpc Enable(ChangeSiteStatusRequest) returns (Site) {}
+  rpc Disable(ChangeSiteStatusRequest) returns (Site) {}
+  rpc Delete(DeleteSiteRequest) returns (google.protobuf.Empty) {}
+}
+
+service MySiteService {
+  rpc List(pagination.PagingRequest) returns (ListSitesResponse) {}
+  rpc Get(GetSiteRequest) returns (Site) {}
+  rpc Create(CreateSiteRequest) returns (Site) {}
+  rpc Update(UpdateSiteRequest) returns (Site) {}
+  rpc Enable(ChangeSiteStatusRequest) returns (Site) {}
+  rpc Disable(ChangeSiteStatusRequest) returns (Site) {}
+  rpc Delete(DeleteSiteRequest) returns (google.protobuf.Empty) {}
+}
+
+enum SiteStatus {
+  SITE_STATUS_UNSPECIFIED = 0;
+  SITE_STATUS_ENABLED = 1;
+  SITE_STATUS_DISABLED = 2;
+}
+
+// R-SITE-12. USER is set by the owner; ADMIN_LOCK only by an administrator.
+// PACKAGE_EXPIRED, TRAFFIC_EXHAUSTED and ARREARS come from the package and are
+// shown, never stored on the site.
+enum SiteDisableReason {
+  SITE_DISABLE_REASON_UNSPECIFIED = 0;
+  SITE_DISABLE_REASON_ADMIN_LOCK = 1;
+  SITE_DISABLE_REASON_USER = 2;
+  SITE_DISABLE_REASON_PACKAGE_EXPIRED = 3;
+  SITE_DISABLE_REASON_TRAFFIC_EXHAUSTED = 4;
+  SITE_DISABLE_REASON_ARREARS = 5;
+}
+
+enum SiteOriginProtocol {
+  SITE_ORIGIN_PROTOCOL_UNSPECIFIED = 0;
+  SITE_ORIGIN_PROTOCOL_HTTP = 1;
+  SITE_ORIGIN_PROTOCOL_HTTPS = 2;
+  SITE_ORIGIN_PROTOCOL_FOLLOW_SCHEME = 3;
+  SITE_ORIGIN_PROTOCOL_FOLLOW_SCHEME_PORT = 4;
+}
+
+enum SiteOriginHostMode {
+  SITE_ORIGIN_HOST_MODE_UNSPECIFIED = 0;
+  SITE_ORIGIN_HOST_MODE_REQUEST_HOST = 1;
+  SITE_ORIGIN_HOST_MODE_REQUEST_HOST_PORT = 2;
+  SITE_ORIGIN_HOST_MODE_FIXED = 3;
+}
+
+enum SiteOriginRole {
+  SITE_ORIGIN_ROLE_UNSPECIFIED = 0;
+  SITE_ORIGIN_ROLE_ONLINE = 1;
+  SITE_ORIGIN_ROLE_OFFLINE = 2;
+  SITE_ORIGIN_ROLE_BACKUP = 3;
+}
+
+enum SiteLoadMethod {
+  SITE_LOAD_METHOD_UNSPECIFIED = 0;
+  SITE_LOAD_METHOD_ROUND_ROBIN = 1;
+  SITE_LOAD_METHOD_IP_HASH = 2;
+}
+
+message SiteOriginServer {
+  // An IPv4 address or a domain. Multiple IPs or exactly one domain. / §9.9
+  string address = 1;
+  optional uint32 weight = 2;
+  optional SiteOriginRole role = 3;
+}
+
+message SiteOrigin {
+  repeated SiteOriginServer servers = 1;
+  optional SiteOriginProtocol protocol = 2;
+  optional uint32 http_port = 3 [json_name = "httpPort"];
+  optional uint32 https_port = 4 [json_name = "httpsPort"];
+  optional SiteOriginHostMode host_mode = 5 [json_name = "hostMode"];
+  optional string fixed_host = 6 [json_name = "fixedHost"];
+  optional SiteLoadMethod load_method = 7 [json_name = "loadMethod"];
+}
+
+message Site {
+  uint64 id = 1;
+  optional uint64 user_id = 2 [json_name = "userId"];
+  optional uint64 user_package_id = 3 [json_name = "userPackageId"];
+  optional uint64 group_id = 4 [json_name = "groupId"];
+  SiteStatus status = 5;
+  repeated SiteDisableReason disable_reasons = 6 [json_name = "disableReasons"];
+  // Input accepts whitespace-separated entries; output is normalised. / R-SITE-11
+  repeated string domains = 7;
+  optional bool http_enabled = 8 [json_name = "httpEnabled"];
+  repeated uint32 http_ports = 9 [json_name = "httpPorts"];
+  optional bool https_enabled = 10 [json_name = "httpsEnabled"];
+  repeated uint32 https_ports = 11 [json_name = "httpsPorts"];
+  optional uint64 certificate_id = 12 [json_name = "certificateId"];
+  optional SiteOrigin origin = 13;
+  // Equals the package CNAME. / R-SITE-04
+  string cname = 14;
+  optional string remark = 15;
+  uint64 revision = 16;
+  google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
+  google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+
+message ListSitesResponse {
+  repeated Site items = 1;
+  uint64 total = 2;
+}
+message GetSiteRequest {
+  uint64 id = 1;
+}
+message CreateSiteRequest {
+  Site data = 1;
+}
+message UpdateSiteRequest {
+  uint64 id = 1;
+  Site data = 2;
+  google.protobuf.FieldMask update_mask = 3 [json_name = "updateMask"];
+  uint64 revision = 4;
+}
+message ChangeSiteStatusRequest {
+  uint64 id = 1;
+  uint64 revision = 2;
+}
+message DeleteSiteRequest {
+  uint64 id = 1;
+  uint64 revision = 2;
+}
