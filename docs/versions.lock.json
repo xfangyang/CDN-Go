@@ -134,7 +134,7 @@
     "edge/build/rpms.lock.json": "ddc44c675861b83c71b60cd50986d1b40a42db1537189afd90063c0322b56720",
     "edge/build/verify-elf.sh": "4c1a768a23d479b133c9efcf2eee8ab1569b3de4da601bf9e07a0c8cb0a5555e",
     "edge/bundled-components.lock.json": "dec628794c6afcd13a02742aaa5399e11bcc37f830264f7e806a2e3f41f7f21f",
-    "edge/deps.lock.json": "240c96386474867f15635ad8d5e2bf5a1122b88a2daccc4d6087f2c00f223202",
+    "edge/deps.lock.json": "68c182135015bda99fed32de1f997b964c97e8f7bf8d61336e1c2f74c540e80c",
     "edge/images.lock.json": "b1b8b3cb1dfe598fb3b02b7604f2a35014e1d69264e28a212d457ef31669bcab",
     "edge/test/rocks.lock": "7a7834436d39f23a70c2d233854e0244c5a983886c688c36fed56c4880fea885",
     "edge/test/tools/injection-oracle.c": "8092aa14223c5d479ca4df9e8d0c7bdcd076255f9b488509e23978e0298c91a1",
