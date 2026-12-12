@@ -152,6 +152,15 @@ func runConfigurationPublication(t *testing.T, scoped bool) {
 			t.Log(docker.command("logs", id))
 		}
 	})
+	// The Agent runs as root and keeps its state private (0700). On a Linux
+	// host the bind mount keeps those owners, so hand the tree back to the test
+	// user before t.TempDir removes it. Runs before the container is removed.
+	t.Cleanup(func() {
+		owner := fmt.Sprintf("%d:%d", os.Getuid(), os.Getgid())
+		if output, err := exec.Command("docker", "exec", id, "chown", "-R", owner, "/fixture").CombinedOutput(); err != nil {
+			t.Logf("return fixture ownership: %v: %s", err, output)
+		}
+	})
 	require.Eventually(t, func() bool { return client.NodeAgent.Query().CountX(ctx) == 1 }, 20*time.Second, 50*time.Millisecond)
 	n := client.Node.Query().OnlyX(ctx)
 	require.NoError(t, client.Node.UpdateOneID(n.ID).SetStatus(node.StatusENABLED).SetType(node.TypeL1).Exec(ctx)) // M3-07 initialization remains separate.
@@ -228,7 +237,8 @@ func runConfigurationPublication(t *testing.T, scoped bool) {
 		require.Less(t, elapsed, 10*time.Second)
 		var stages map[string]time.Time
 		require.Eventually(t, func() bool {
-			raw, err := os.ReadFile(filepath.Join(work, "agent/bundles", fmt.Sprint(v), "timing.json"))
+			// Read inside the container: the bundle directory is root-owned 0700.
+			raw, err := exec.Command("docker", "exec", id, "cat", fmt.Sprintf("/fixture/agent/bundles/%d/timing.json", v)).Output()
 			if err != nil {
 				return false
 			}
