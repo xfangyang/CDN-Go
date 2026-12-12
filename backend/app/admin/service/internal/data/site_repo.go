@@ -76,6 +76,13 @@ func siteSettings(row *ent.Site) (biz.SiteSettings, error) {
 	return s, nil
 }
 
+func httpsSettings(s biz.SiteSettings) biz.SiteHTTPSSettings {
+	if s.HTTPS == nil {
+		return biz.DefaultSiteHTTPS()
+	}
+	return *s.HTTPS
+}
+
 func toUint32s(in []int) []uint32 {
 	out := make([]uint32, 0, len(in))
 	for _, v := range in {
@@ -128,7 +135,7 @@ func (r *SiteRepo) dto(ctx context.Context, c *ent.Client, row *ent.Site) (*pb.S
 		Id: row.ID, UserId: &userID, UserPackageId: &packageID, GroupId: row.GroupID, Status: status,
 		DisableReasons: reasons, Domains: domains, HttpEnabled: &httpEnabled, HttpPorts: toUint32s(row.HTTPPorts),
 		HttpsEnabled: &httpsEnabled, HttpsPorts: toUint32s(row.HTTPSPorts), CertificateId: &certificate,
-		Origin: biz.SiteOriginDTO(settings.Origin), CacheRules: biz.SiteCacheDTO(settings.Cache), Cname: pkg.CnameFqdn, Remark: &remark, Revision: row.Revision,
+		Origin: biz.SiteOriginDTO(settings.Origin), CacheRules: biz.SiteCacheDTO(settings.Cache), Https: biz.SiteHTTPSDTO(httpsSettings(settings)), Cname: pkg.CnameFqdn, Remark: &remark, Revision: row.Revision,
 		CreatedAt: timestamppb.New(row.CreatedAt), UpdatedAt: timestamppb.New(row.UpdatedAt),
 	}, nil
 }
@@ -242,6 +249,24 @@ func (r *SiteRepo) insertDomains(ctx context.Context, tx *ent.Tx, siteID uint64,
 	return nil
 }
 
+// checkSiteCertificate enforces that a bound certificate belongs to the site
+// owner and covers every site domain. / R-CERT-02 binding, M6-slice S6
+func checkSiteCertificate(ctx context.Context, c *ent.Client, certID, owner uint64, domains []string) error {
+	if certID == 0 {
+		return nil
+	}
+	cert, err := certificateRow(ctx, c, certID, uint32(owner), true)
+	if err != nil {
+		return biz.SiteError("CERTIFICATE_NOT_FOUND")
+	}
+	for _, d := range domains {
+		if !biz.CertificateCovers(cert.Domains, d) {
+			return biz.SiteError("CERTIFICATE_MISMATCH")
+		}
+	}
+	return nil
+}
+
 func encodeSettings(s biz.SiteSettings) (json.RawMessage, error) { return json.Marshal(s) }
 
 // Create adds one website. Validation order: domains, then origin. / R-SITE-03
@@ -271,15 +296,19 @@ func (r *SiteRepo) Create(ctx context.Context, ownerScope uint32, d *pb.Site) (*
 	if err != nil {
 		return nil, err
 	}
-	if d.GetCertificateId() != 0 || d.GroupId != nil {
-		// Certificates arrive in S6, groups with the page work in S7.
+	if d.GroupId != nil {
+		// Groups arrive with the page work in S7.
 		return nil, biz.SiteError("UNSUPPORTED_FIELD")
+	}
+	https, err := biz.NormalizeSiteHTTPS(d.Https, ports)
+	if err != nil {
+		return nil, err
 	}
 	cache, err := biz.NormalizeSiteCache(d.CacheRules)
 	if err != nil {
 		return nil, err
 	}
-	settings, err := encodeSettings(biz.SiteSettings{Origin: origin, Cache: cache})
+	settings, err := encodeSettings(biz.SiteSettings{Origin: origin, Cache: cache, HTTPS: &https})
 	if err != nil {
 		return nil, err
 	}
@@ -292,10 +321,17 @@ func (r *SiteRepo) Create(ctx context.Context, ownerScope uint32, d *pb.Site) (*
 		if err = r.checkQuota(ctx, tx, pkg, 0, 1, len(domains)); err != nil {
 			return err
 		}
+		names := make([]string, 0, len(domains))
+		for _, d := range domains {
+			names = append(names, d.Domain)
+		}
+		if err = checkSiteCertificate(ctx, tx.Client(), d.GetCertificateId(), uint64(owner), names); err != nil {
+			return err
+		}
 		now := r.nodes().Now()
 		row, err := tx.Site.Create().SetUserID(uint64(owner)).SetUserPackageID(pkg.ID).
 			SetHTTPEnabled(ports.HTTPEnabled).SetHTTPPorts(ports.HTTPPorts).SetHTTPSEnabled(ports.HTTPSEnabled).SetHTTPSPorts(ports.HTTPSPorts).
-			SetSettings(settings).SetSettingsSchemaVersion(biz.SiteSettingsVersion).SetRemark(d.GetRemark()).
+			SetCertificateID(d.GetCertificateId()).SetSettings(settings).SetSettingsSchemaVersion(biz.SiteSettingsVersion).SetRemark(d.GetRemark()).
 			SetCreatedAt(now).SetUpdatedAt(now).Save(ctx)
 		if err != nil {
 			return err
@@ -336,6 +372,11 @@ func (r *SiteRepo) Update(ctx context.Context, ownerScope uint32, req *pb.Update
 		}
 		ports := biz.SitePorts{HTTPEnabled: row.HTTPEnabled, HTTPPorts: row.HTTPPorts, HTTPSEnabled: row.HTTPSEnabled, HTTPSPorts: row.HTTPSPorts}
 		var newDomains []biz.SiteDomain
+		certID := row.CertificateID
+		httpsIn := biz.SiteHTTPSDTO(biz.DefaultSiteHTTPS())
+		if settings.HTTPS != nil {
+			httpsIn = biz.SiteHTTPSDTO(*settings.HTTPS)
+		}
 		update := tx.Site.UpdateOneID(row.ID)
 		for _, path := range req.GetUpdateMask().GetPaths() {
 			switch path {
@@ -359,6 +400,10 @@ func (r *SiteRepo) Update(ctx context.Context, ownerScope uint32, req *pb.Update
 				ports.HTTPSEnabled = req.Data.GetHttpsEnabled()
 			case "https_ports", "httpsPorts":
 				ports.HTTPSPorts = toInts(req.Data.HttpsPorts)
+			case "certificate_id", "certificateId":
+				certID = req.Data.GetCertificateId()
+			case "https":
+				httpsIn = req.Data.GetHttps()
 			case "remark":
 				if len(req.Data.GetRemark()) > 255 {
 					return biz.SiteError("INVALID_REQUEST")
@@ -371,6 +416,25 @@ func (r *SiteRepo) Update(ctx context.Context, ownerScope uint32, req *pb.Update
 		if ports, err = biz.ValidateSitePorts(ports, r.AllowedPort); err != nil {
 			return err
 		}
+		https, err := biz.NormalizeSiteHTTPS(httpsIn, ports)
+		if err != nil {
+			return err
+		}
+		settings.HTTPS = &https
+		names, err := siteDomains(ctx, tx.Client(), row.ID)
+		if err != nil {
+			return err
+		}
+		if newDomains != nil {
+			names = names[:0]
+			for _, d := range newDomains {
+				names = append(names, d.Domain)
+			}
+		}
+		if err = checkSiteCertificate(ctx, tx.Client(), certID, row.UserID, names); err != nil {
+			return err
+		}
+		update.SetCertificateID(certID)
 		raw, err := encodeSettings(settings)
 		if err != nil {
 			return err

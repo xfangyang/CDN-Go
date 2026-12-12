@@ -22275,6 +22275,10 @@ components:
                     items:
                         $ref: '#/components/schemas/SiteCacheRule'
                     description: Matched top to bottom, first hit wins; empty means nothing is cached. / §9.9 缓存设置, R-SITE-06
+                https:
+                    allOf:
+                        - $ref: '#/components/schemas/SiteHTTPS'
+                    description: HTTPS tab; applies once a certificate is bound. / §9.9 HTTPS 设置
                 createdAt:
                     type: string
                     format: date-time
@@ -22327,6 +22331,20 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/SiteCacheBypass'
+        SiteHTTPS:
+            type: object
+            properties:
+                forceHttps:
+                    type: boolean
+                redirectPort:
+                    type: integer
+                    description: One of https_ports; defaults to the first HTTPS port.
+                    format: uint32
+                hsts:
+                    type: boolean
+                http2:
+                    type: boolean
+                    description: Defaults to on. / R-CERT-04 defaults
         SiteOrigin:
             type: object
             properties:

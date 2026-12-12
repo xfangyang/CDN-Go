@@ -19,6 +19,8 @@ import (
 // It runs inside the configuration snapshot fence and only reads. / M6-slice S3, R-SITE-08.
 type SiteSnapshotSource struct {
 	Packages *UserPackageRepo
+	// Certificates opens bound certificate material; nil serves HTTP only.
+	Certificates *CertificateRepo
 	// TrustedCAPEM verifies HTTPS origins. Empty means sites that need it are
 	// skipped rather than invalidating the whole node bundle.
 	TrustedCAPEM string
@@ -95,7 +97,22 @@ func siteBundlePolicy(row *ent.Site, hosts []string, settings biz.SiteSettings) 
 		Cache:         configbundle.CachePolicy{Rules: rules},
 		L2ConfigID:    l2,
 		CertificateID: certificate,
+		HTTPS:         siteHTTPSOptions(settings, certificate != ""),
 	}, true
+}
+
+func siteHTTPSOptions(settings biz.SiteSettings, https bool) *configbundle.HTTPSOptions {
+	if !https {
+		return nil
+	}
+	h := httpsSettings(settings)
+	return &configbundle.HTTPSOptions{ForceHTTPS: h.ForceHTTPS, RedirectPort: h.RedirectPort, HSTS: h.HSTS, HTTP2: h.HTTP2}
+}
+
+// dropHTTPS serves a site over HTTP only when its certificate cannot be sent.
+func dropHTTPS(p *configbundle.HTTPSitePolicy) bool {
+	p.HTTPSPorts, p.CertificateID, p.HTTPS = []int{}, "", nil
+	return len(p.HTTPPorts) > 0
 }
 
 // needsTrustedCA mirrors the bundle's TLS_TRUST_REQUIRED rule.
@@ -115,6 +132,8 @@ func (s SiteSnapshotSource) Snapshot(ctx context.Context, c *ent.Client, b *conf
 	}
 	now := s.Packages.dns.Nodes.Now()
 	var placed [][]byte
+	certs := map[uint64][]byte{}
+	usedCerts := []uint64{}
 	for _, row := range rows {
 		hosts, err := siteDomains(ctx, c, row.ID)
 		if err != nil {
@@ -125,6 +144,26 @@ func (s SiteSnapshotSource) Snapshot(ctx context.Context, c *ent.Client, b *conf
 			return nil, err
 		}
 		policy, ok := siteBundlePolicy(row, hosts, settings)
+		if ok && policy.CertificateID != "" {
+			id := row.CertificateID
+			if _, seen := certs[id]; !seen && s.Certificates != nil {
+				certPEM, keyPEM, err := s.Certificates.ActiveMaterial(ctx, c, id)
+				switch {
+				case kerrors.Reason(err) == "CERTIFICATE_NOT_FOUND":
+				case err != nil:
+					return nil, err
+				default:
+					raw, err := json.Marshal(configbundle.CertificatePolicy{ID: policy.CertificateID, CertificatePEM: certPEM, PrivateKeyPEM: keyPEM})
+					if err != nil {
+						return nil, err
+					}
+					certs[id] = raw
+				}
+			}
+			if _, have := certs[id]; !have {
+				ok = dropHTTPS(&policy)
+			}
+		}
 		if !ok || (s.TrustedCAPEM == "" && needsTrustedCA(policy)) {
 			continue
 		}
@@ -147,6 +186,9 @@ func (s SiteSnapshotSource) Snapshot(ctx context.Context, c *ent.Client, b *conf
 			return nil, err
 		}
 		placed = append(placed, raw)
+		if policy.CertificateID != "" && !slices.Contains(usedCerts, row.CertificateID) {
+			usedCerts = append(usedCerts, row.CertificateID)
+		}
 	}
 	if len(placed) == 0 {
 		return nil, nil
@@ -159,6 +201,10 @@ func (s SiteSnapshotSource) Snapshot(ctx context.Context, c *ent.Client, b *conf
 	}
 	for _, raw := range placed {
 		b.Sites = append(b.Sites, raw)
+	}
+	slices.Sort(usedCerts)
+	for _, id := range usedCerts {
+		b.Certificates = append(b.Certificates, certs[id])
 	}
 	return nil, nil // The snapshot path derives required capabilities.
 }

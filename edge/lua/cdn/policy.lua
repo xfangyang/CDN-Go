@@ -42,7 +42,7 @@ function M.validate(value)
             http_ports = true, https_ports = true, disable_reasons = true, log_options = true }
         if value.schema_version == 2 then
             allowed.origin, allowed.cache, allowed.l2_config_id, allowed.certificate_id = true, true, true, true
-            allowed.package_connection_limit = true
+            allowed.package_connection_limit, allowed.https = true, true
         end
         keys(site, allowed)
         assert(id(site.id) and id(site.user_id) and id(site.user_package_id)

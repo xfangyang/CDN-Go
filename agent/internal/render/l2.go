@@ -45,6 +45,8 @@ type httpSiteData struct {
 	Site                          configbundle.HTTPSitePolicy
 	Origins                       []originUpstream
 	Locations                     []proxyLocation
+	// RedirectSuffix is ":port" for force HTTPS, empty for 443. / M6-slice S6
+	RedirectSuffix string
 }
 
 func (r Renderer) renderL2(dir string, b configbundle.Bundle, data templateData) error {
@@ -112,6 +114,9 @@ func (r Renderer) renderL2(dir string, b configbundle.Bundle, data templateData)
 		}
 		value := httpSiteData{Directory: dir, Site: site,
 			TrustedCA: trustedCA, Origins: []originUpstream{}, Locations: []proxyLocation{{}}}
+		if site.HTTPS != nil && site.HTTPS.ForceHTTPS && site.HTTPS.RedirectPort != 443 {
+			value.RedirectSuffix = ":" + strconv.Itoa(site.HTTPS.RedirectPort)
+		}
 		for _, port := range site.HTTPPorts {
 			value.HTTPAddresses = append(value.HTTPAddresses, net.JoinHostPort(httpIP, strconv.Itoa(port)))
 		}
