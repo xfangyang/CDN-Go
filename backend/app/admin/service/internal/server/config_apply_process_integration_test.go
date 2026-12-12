@@ -154,10 +154,11 @@ func runConfigurationPublication(t *testing.T, scoped bool) {
 	})
 	// The Agent runs as root and keeps its state private (0700). On a Linux
 	// host the bind mount keeps those owners, so hand the tree back to the test
-	// user before t.TempDir removes it. Runs before the container is removed.
+	// user before t.TempDir removes it. The Agent container may already be
+	// stopped by then, so a short-lived container of the same image does it.
 	t.Cleanup(func() {
 		owner := fmt.Sprintf("%d:%d", os.Getuid(), os.Getgid())
-		if output, err := exec.Command("docker", "exec", id, "chown", "-R", owner, "/fixture").CombinedOutput(); err != nil {
+		if output, err := exec.Command("docker", "run", "--rm", "--platform", "linux/amd64", "-v", work+":/fixture", image, "chown", "-R", owner, "/fixture").CombinedOutput(); err != nil {
 			t.Logf("return fixture ownership: %v: %s", err, output)
 		}
 	})
