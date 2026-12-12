@@ -152,16 +152,6 @@ func runConfigurationPublication(t *testing.T, scoped bool) {
 			t.Log(docker.command("logs", id))
 		}
 	})
-	// The Agent runs as root and keeps its state private (0700). On a Linux
-	// host the bind mount keeps those owners, so hand the tree back to the test
-	// user before t.TempDir removes it. The Agent container may already be
-	// stopped by then, so a short-lived container of the same image does it.
-	t.Cleanup(func() {
-		owner := fmt.Sprintf("%d:%d", os.Getuid(), os.Getgid())
-		if output, err := exec.Command("docker", "run", "--rm", "--platform", "linux/amd64", "-v", work+":/fixture", image, "chown", "-R", owner, "/fixture").CombinedOutput(); err != nil {
-			t.Logf("return fixture ownership: %v: %s", err, output)
-		}
-	})
 	require.Eventually(t, func() bool { return client.NodeAgent.Query().CountX(ctx) == 1 }, 20*time.Second, 50*time.Millisecond)
 	n := client.Node.Query().OnlyX(ctx)
 	require.NoError(t, client.Node.UpdateOneID(n.ID).SetStatus(node.StatusENABLED).SetType(node.TypeL1).Exec(ctx)) // M3-07 initialization remains separate.
