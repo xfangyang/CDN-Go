@@ -15,6 +15,7 @@ import (
 	"encoding/json"
 	"encoding/pem"
 	"errors"
+	"fmt"
 	"net"
 	"net/http/httptest"
 	"os"
@@ -163,7 +164,7 @@ func TestM308LinuxAgentUpgradeRecovery(t *testing.T) {
 	t.Cleanup(func() {
 		if t.Failed() {
 			t.Log(docker.command("logs", id))
-			if raw, e := os.ReadFile(filepath.Join(work, "agent/state/TEST-ONLY-process.log")); e == nil {
+			if raw, e := m308ReadIn(id, "agent/state/TEST-ONLY-process.log"); e == nil {
 				t.Log(string(raw))
 			}
 		}
@@ -231,13 +232,13 @@ func TestM308LinuxAgentUpgradeRecovery(t *testing.T) {
 	})
 	require.NoError(t, configs.RetryPublication(ctx, n.ID))
 	require.Eventually(t, func() bool { p, e := configs.GetPublication(ctx, n.ID); return e == nil && p.AppliedVersion == 1 }, 15*time.Second, 50*time.Millisecond)
-	identity, e := os.ReadFile(filepath.Join(work, "agent/state/identity.json"))
+	identity, e := m308ReadIn(id, "agent/state/identity.json")
 	require.NoError(t, e)
-	credential, e := os.ReadFile(filepath.Join(work, "agent/conf/credential"))
+	credential, e := m308ReadIn(id, "agent/conf/credential")
 	require.NoError(t, e)
 	defer clear(credential)
 	// Kill the only original helper immediately after replacing/stopping the old daemon; the new daemon re-launches saved recovery.
-	require.NoError(t, os.WriteFile(filepath.Join(work, "agent/TEST-ONLY-crash-after-switch"), []byte("TEST ONLY"), 0600))
+	require.NoError(t, m308WriteIn(id, "agent/TEST-ONLY-crash-after-switch", "TEST ONLY"))
 	first, e := upgrades.Create(ctx, &pb.CreateNodeUpgradeRequest{RequestId: uuid.NewString(), Version: "1.10.0", NodeIds: []uint64{n.ID}})
 	require.NoError(t, e)
 	waitPlan := func(id uint64, status string, timeout time.Duration) *pb.NodeUpgrade {
@@ -266,14 +267,14 @@ func TestM308LinuxAgentUpgradeRecovery(t *testing.T) {
 		p, e := upgrades.Get(ctx, second.Id)
 		return e == nil && p.Targets[0].Status == "SUCCEEDED"
 	}, 15*time.Second, 100*time.Millisecond)
-	require.NoError(t, os.WriteFile(filepath.Join(work, "agent/TEST-ONLY-fail-1.11.0"), []byte("TEST ONLY"), 0600))
+	require.NoError(t, m308WriteIn(id, "agent/TEST-ONLY-fail-1.11.0", "TEST ONLY"))
 	third, e := upgrades.Create(ctx, &pb.CreateNodeUpgradeRequest{RequestId: uuid.NewString(), Version: "1.11.0", NodeIds: []uint64{n.ID}})
 	require.NoError(t, e)
 	last := waitPlan(third.Id, "FAILED", 75*time.Second)
 	require.Equal(t, "ROLLED_BACK", last.Targets[0].Status)
 	require.Equal(t, "1.10.0", last.Targets[0].RollbackVersion)
-	require.Equal(t, identity, m308Read(t, filepath.Join(work, "agent/state/identity.json")))
-	require.True(t, bytes.Equal(credential, m308Read(t, filepath.Join(work, "agent/conf/credential"))), "credential retained; bytes are never printed")
+	require.Equal(t, identity, m308FixtureRead(t, id, "agent/state/identity.json"))
+	require.True(t, bytes.Equal(credential, m308FixtureRead(t, id, "agent/conf/credential")), "credential retained; bytes are never printed")
 	require.Equal(t, 1, c.Node.Query().CountX(ctx))
 	require.Equal(t, 1, c.NodeAgent.Query().CountX(ctx))
 	actual := docker.command("exec", id, "/fixture/agent/bin/cdn-agent", "--version")
@@ -288,6 +289,30 @@ func m308Read(t *testing.T, path string) []byte {
 	raw, e := os.ReadFile(path)
 	require.NoError(t, e)
 	return raw
+}
+
+// The fixture Agent runs as root and keeps its state private (0700), so on a
+// Linux host the test reads and drops markers through the running container.
+func m308FixtureRead(t *testing.T, id, rel string) []byte {
+	t.Helper()
+	raw, e := m308ReadIn(id, rel)
+	require.NoError(t, e)
+	return raw
+}
+func m308ReadIn(id, rel string) ([]byte, error) {
+	raw, e := exec.Command("docker", "exec", id, "cat", "/fixture/"+rel).Output()
+	if e != nil {
+		return nil, fmt.Errorf("read fixture %s: %w", rel, e)
+	}
+	return raw, nil
+}
+func m308WriteIn(id, rel, content string) error {
+	command := exec.Command("docker", "exec", "-i", id, "sh", "-c", `umask 077 && cat > "$1"`, "sh", "/fixture/"+rel)
+	command.Stdin = strings.NewReader(content)
+	if raw, e := command.CombinedOutput(); e != nil {
+		return fmt.Errorf("write fixture %s: %w: %s", rel, e, raw)
+	}
+	return nil
 }
 func m308NativeCatalog(t *testing.T, work string, versions []string) (*nodeartifacts.Catalog, string) {
 	t.Helper()
