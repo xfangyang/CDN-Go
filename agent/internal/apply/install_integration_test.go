@@ -133,6 +133,12 @@ func TestM310RealLogRotation(t *testing.T) {
 
 // M3-10: reuse the final identity, signed bundle, log history and inode records.
 func TestM310RetainedLogRotation(t *testing.T) {
+	if os.Getenv("CDN_M304_LINUX") != "1" && os.Getenv("CDN_M310_REVIEW_DIR") == "" {
+		// No retained review dataset: produce one here first, so the reuse
+		// path is exercised in CI too and not only on a reviewer's machine.
+		t.Setenv("CDN_M310_REVIEW_DIR", t.TempDir())
+		launchLinux(t, "TestM310RealLogRotation")
+	}
 	if launchLinux(t, "TestM310RetainedLogRotation") {
 		return
 	}
