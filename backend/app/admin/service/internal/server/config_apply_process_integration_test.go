@@ -213,7 +213,9 @@ func runConfigurationPublication(t *testing.T, scoped bool) {
 	t.Cleanup(func() {
 		stopWorker()
 		err := <-workerDone
-		if err != nil && !errors.Is(err, context.Canceled) {
+		// Stopping can interrupt a merge or build mid-transaction; database/sql
+		// then reports ErrTxDone rather than the context error.
+		if err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, sql.ErrTxDone) {
 			t.Error(err)
 		}
 	})
