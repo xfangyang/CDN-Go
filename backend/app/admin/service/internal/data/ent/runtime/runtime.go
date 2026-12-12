@@ -13,6 +13,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/balancetxn"
 	"cdn-go/app/admin/service/internal/data/ent/cdnmessage"
 	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
+	"cdn-go/app/admin/service/internal/data/ent/certificate"
+	"cdn-go/app/admin/service/internal/data/ent/certificatematerial"
 	"cdn-go/app/admin/service/internal/data/ent/changeoutbox"
 	"cdn-go/app/admin/service/internal/data/ent/configblob"
 	"cdn-go/app/admin/service/internal/data/ent/configstate"
@@ -485,6 +487,128 @@ func init() {
 	cdnsettingDescID := cdnsettingMixinFields0[0].Descriptor()
 	// cdnsetting.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	cdnsetting.IDValidator = cdnsettingDescID.Validators[0].(func(uint64) error)
+	certificateMixin := schema.Certificate{}.Mixin()
+	certificateMixinFields0 := certificateMixin[0].Fields()
+	_ = certificateMixinFields0
+	certificateMixinFields1 := certificateMixin[1].Fields()
+	_ = certificateMixinFields1
+	certificateFields := schema.Certificate{}.Fields()
+	_ = certificateFields
+	// certificateDescCreatedAt is the schema descriptor for created_at field.
+	certificateDescCreatedAt := certificateMixinFields1[0].Descriptor()
+	// certificate.DefaultCreatedAt holds the default value on creation for the created_at field.
+	certificate.DefaultCreatedAt = certificateDescCreatedAt.Default.(func() time.Time)
+	// certificateDescUpdatedAt is the schema descriptor for updated_at field.
+	certificateDescUpdatedAt := certificateMixinFields1[1].Descriptor()
+	// certificate.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	certificate.DefaultUpdatedAt = certificateDescUpdatedAt.Default.(func() time.Time)
+	// certificate.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	certificate.UpdateDefaultUpdatedAt = certificateDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// certificateDescUserID is the schema descriptor for user_id field.
+	certificateDescUserID := certificateFields[0].Descriptor()
+	// certificate.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	certificate.UserIDValidator = certificateDescUserID.Validators[0].(func(uint64) error)
+	// certificateDescName is the schema descriptor for name field.
+	certificateDescName := certificateFields[1].Descriptor()
+	// certificate.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	certificate.NameValidator = func() func(string) error {
+		validators := certificateDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// certificateDescDomains is the schema descriptor for domains field.
+	certificateDescDomains := certificateFields[3].Descriptor()
+	// certificate.DefaultDomains holds the default value on creation for the domains field.
+	certificate.DefaultDomains = certificateDescDomains.Default.([]string)
+	// certificateDescAutoRenew is the schema descriptor for auto_renew field.
+	certificateDescAutoRenew := certificateFields[4].Descriptor()
+	// certificate.DefaultAutoRenew holds the default value on creation for the auto_renew field.
+	certificate.DefaultAutoRenew = certificateDescAutoRenew.Default.(bool)
+	// certificateDescDNSAPIRef is the schema descriptor for dns_api_ref field.
+	certificateDescDNSAPIRef := certificateFields[5].Descriptor()
+	// certificate.DefaultDNSAPIRef holds the default value on creation for the dns_api_ref field.
+	certificate.DefaultDNSAPIRef = certificateDescDNSAPIRef.Default.(string)
+	// certificate.DNSAPIRefValidator is a validator for the "dns_api_ref" field. It is called by the builders before save.
+	certificate.DNSAPIRefValidator = certificateDescDNSAPIRef.Validators[0].(func(string) error)
+	// certificateDescIssuer is the schema descriptor for issuer field.
+	certificateDescIssuer := certificateFields[9].Descriptor()
+	// certificate.DefaultIssuer holds the default value on creation for the issuer field.
+	certificate.DefaultIssuer = certificateDescIssuer.Default.(string)
+	// certificate.IssuerValidator is a validator for the "issuer" field. It is called by the builders before save.
+	certificate.IssuerValidator = certificateDescIssuer.Validators[0].(func(string) error)
+	// certificateDescFingerprint is the schema descriptor for fingerprint field.
+	certificateDescFingerprint := certificateFields[10].Descriptor()
+	// certificate.DefaultFingerprint holds the default value on creation for the fingerprint field.
+	certificate.DefaultFingerprint = certificateDescFingerprint.Default.(string)
+	// certificate.FingerprintValidator is a validator for the "fingerprint" field. It is called by the builders before save.
+	certificate.FingerprintValidator = certificateDescFingerprint.Validators[0].(func(string) error)
+	// certificateDescSiteBoundAuto is the schema descriptor for site_bound_auto field.
+	certificateDescSiteBoundAuto := certificateFields[11].Descriptor()
+	// certificate.DefaultSiteBoundAuto holds the default value on creation for the site_bound_auto field.
+	certificate.DefaultSiteBoundAuto = certificateDescSiteBoundAuto.Default.(bool)
+	// certificateDescLastError is the schema descriptor for last_error field.
+	certificateDescLastError := certificateFields[12].Descriptor()
+	// certificate.DefaultLastError holds the default value on creation for the last_error field.
+	certificate.DefaultLastError = certificateDescLastError.Default.(string)
+	// certificate.LastErrorValidator is a validator for the "last_error" field. It is called by the builders before save.
+	certificate.LastErrorValidator = certificateDescLastError.Validators[0].(func(string) error)
+	// certificateDescRevision is the schema descriptor for revision field.
+	certificateDescRevision := certificateFields[13].Descriptor()
+	// certificate.DefaultRevision holds the default value on creation for the revision field.
+	certificate.DefaultRevision = certificateDescRevision.Default.(uint64)
+	// certificate.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
+	certificate.RevisionValidator = certificateDescRevision.Validators[0].(func(uint64) error)
+	// certificateDescID is the schema descriptor for id field.
+	certificateDescID := certificateMixinFields0[0].Descriptor()
+	// certificate.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	certificate.IDValidator = certificateDescID.Validators[0].(func(uint64) error)
+	certificatematerialMixin := schema.CertificateMaterial{}.Mixin()
+	certificatematerialMixinFields0 := certificatematerialMixin[0].Fields()
+	_ = certificatematerialMixinFields0
+	certificatematerialMixinFields1 := certificatematerialMixin[1].Fields()
+	_ = certificatematerialMixinFields1
+	certificatematerialFields := schema.CertificateMaterial{}.Fields()
+	_ = certificatematerialFields
+	// certificatematerialDescCreatedAt is the schema descriptor for created_at field.
+	certificatematerialDescCreatedAt := certificatematerialMixinFields1[0].Descriptor()
+	// certificatematerial.DefaultCreatedAt holds the default value on creation for the created_at field.
+	certificatematerial.DefaultCreatedAt = certificatematerialDescCreatedAt.Default.(func() time.Time)
+	// certificatematerialDescUpdatedAt is the schema descriptor for updated_at field.
+	certificatematerialDescUpdatedAt := certificatematerialMixinFields1[1].Descriptor()
+	// certificatematerial.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	certificatematerial.DefaultUpdatedAt = certificatematerialDescUpdatedAt.Default.(func() time.Time)
+	// certificatematerial.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	certificatematerial.UpdateDefaultUpdatedAt = certificatematerialDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// certificatematerialDescCertificateID is the schema descriptor for certificate_id field.
+	certificatematerialDescCertificateID := certificatematerialFields[0].Descriptor()
+	// certificatematerial.CertificateIDValidator is a validator for the "certificate_id" field. It is called by the builders before save.
+	certificatematerial.CertificateIDValidator = certificatematerialDescCertificateID.Validators[0].(func(uint64) error)
+	// certificatematerialDescCertPemCiphertext is the schema descriptor for cert_pem_ciphertext field.
+	certificatematerialDescCertPemCiphertext := certificatematerialFields[2].Descriptor()
+	// certificatematerial.CertPemCiphertextValidator is a validator for the "cert_pem_ciphertext" field. It is called by the builders before save.
+	certificatematerial.CertPemCiphertextValidator = certificatematerialDescCertPemCiphertext.Validators[0].(func(string) error)
+	// certificatematerialDescKeyPemCiphertext is the schema descriptor for key_pem_ciphertext field.
+	certificatematerialDescKeyPemCiphertext := certificatematerialFields[3].Descriptor()
+	// certificatematerial.KeyPemCiphertextValidator is a validator for the "key_pem_ciphertext" field. It is called by the builders before save.
+	certificatematerial.KeyPemCiphertextValidator = certificatematerialDescKeyPemCiphertext.Validators[0].(func(string) error)
+	// certificatematerialDescGeneration is the schema descriptor for generation field.
+	certificatematerialDescGeneration := certificatematerialFields[4].Descriptor()
+	// certificatematerial.GenerationValidator is a validator for the "generation" field. It is called by the builders before save.
+	certificatematerial.GenerationValidator = certificatematerialDescGeneration.Validators[0].(func(uint64) error)
+	// certificatematerialDescID is the schema descriptor for id field.
+	certificatematerialDescID := certificatematerialMixinFields0[0].Descriptor()
+	// certificatematerial.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	certificatematerial.IDValidator = certificatematerialDescID.Validators[0].(func(uint64) error)
 	changeoutboxMixin := schema.ChangeOutbox{}.Mixin()
 	changeoutboxMixinFields0 := changeoutboxMixin[0].Fields()
 	_ = changeoutboxMixinFields0

@@ -31,11 +31,11 @@ type PackageCatalogServiceHTTPServer interface {
 
 func RegisterPackageCatalogServiceHTTPServer(s *http.Server, srv PackageCatalogServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/user/v1/package-catalog", _PackageCatalogService_List3_HTTP_Handler(srv))
-	r.GET("/api/user/v1/package-catalog/{id}", _PackageCatalogService_Get2_HTTP_Handler(srv))
+	r.GET("/api/user/v1/package-catalog", _PackageCatalogService_List4_HTTP_Handler(srv))
+	r.GET("/api/user/v1/package-catalog/{id}", _PackageCatalogService_Get3_HTTP_Handler(srv))
 }
 
-func _PackageCatalogService_List3_HTTP_Handler(srv PackageCatalogServiceHTTPServer) func(ctx http.Context) error {
+func _PackageCatalogService_List4_HTTP_Handler(srv PackageCatalogServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -54,7 +54,7 @@ func _PackageCatalogService_List3_HTTP_Handler(srv PackageCatalogServiceHTTPServ
 	}
 }
 
-func _PackageCatalogService_Get2_HTTP_Handler(srv PackageCatalogServiceHTTPServer) func(ctx http.Context) error {
+func _PackageCatalogService_Get3_HTTP_Handler(srv PackageCatalogServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.GetPackagePlanRequest
 		if err := ctx.BindQuery(&in); err != nil {

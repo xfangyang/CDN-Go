@@ -556,6 +556,206 @@ export type cdnservicev1_UpdateAreaRequest = {
   updateMask: undefined | wellKnownFieldMask;
 };
 
+export interface CertificateService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListCertificatesResponse>;
+  Get(
+    request: cdnservicev1_GetCertificateRequest,
+  ): Promise<cdnservicev1_Certificate>;
+  Create(
+    request: cdnservicev1_CreateCertificateRequest,
+  ): Promise<cdnservicev1_Certificate>;
+  Update(
+    request: cdnservicev1_UpdateCertificateRequest,
+  ): Promise<cdnservicev1_Certificate>;
+  Delete(
+    request: cdnservicev1_DeleteCertificateRequest,
+  ): Promise<wellKnownEmpty>;
+}
+
+export function createCertificateServiceClient(
+  transport: ClientTransport,
+): CertificateService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/certificates`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'CertificateService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListCertificatesResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/certificates/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'CertificateService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_Certificate>;
+    },
+    Create(request) {
+      const path = `/api/admin/v1/certificates`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'CertificateService',
+        method: 'Create',
+      }) as Promise<cdnservicev1_Certificate>;
+    },
+    Update(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/certificates/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'CertificateService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_Certificate>;
+    },
+    Delete(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/certificates/${request.id}/delete`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'CertificateService',
+        method: 'Delete',
+      }) as Promise<wellKnownEmpty>;
+    },
+  };
+}
+export type cdnservicev1_ListCertificatesResponse = {
+  items: cdnservicev1_Certificate[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_Certificate = {
+  autoRenew: boolean | undefined;
+  // Input only: PEM chain (leaf first) and private key. / R-CERT-02
+  certificatePem?: string;
+  createdAt: undefined | wellKnownTimestamp;
+  // From the leaf SAN, normalised. Output only.
+  domains: string[] | undefined;
+  fingerprint: string | undefined;
+  id: string | undefined;
+  issuer: string | undefined;
+  name?: string;
+  notAfter: undefined | wellKnownTimestamp;
+  notBefore: undefined | wellKnownTimestamp;
+  privateKeyPem?: string;
+  revision: string | undefined;
+  // Number of live websites using this certificate. Output only.
+  siteCount: number | undefined;
+  status: cdnservicev1_CertificateStatus | undefined;
+  type: cdnservicev1_CertificateType | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+  // Admin portal only: the owning customer. The user portal ignores it.
+  userId?: string;
+};
+
+export type cdnservicev1_CertificateType =
+  | 'CERTIFICATE_TYPE_LETSENCRYPT'
+  | 'CERTIFICATE_TYPE_UNSPECIFIED'
+  | 'CERTIFICATE_TYPE_UPLOAD'
+  | 'CERTIFICATE_TYPE_ZEROSSL';
+export type cdnservicev1_CertificateStatus =
+  | 'CERTIFICATE_STATUS_EXPIRED'
+  | 'CERTIFICATE_STATUS_EXPIRING'
+  | 'CERTIFICATE_STATUS_FAILED'
+  | 'CERTIFICATE_STATUS_ISSUING'
+  | 'CERTIFICATE_STATUS_PENDING'
+  | 'CERTIFICATE_STATUS_UNSPECIFIED'
+  | 'CERTIFICATE_STATUS_VALID';
+export type cdnservicev1_GetCertificateRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_CreateCertificateRequest = {
+  data: cdnservicev1_Certificate | undefined;
+};
+
+// Paths: name, material (certificate_pem + private_key_pem together).
+export type cdnservicev1_UpdateCertificateRequest = {
+  data: cdnservicev1_Certificate | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+export type cdnservicev1_DeleteCertificateRequest = {
+  id: string | undefined;
+  revision: string | undefined;
+};
+
 export interface ConfigPublishService {
   Get(
     request: cdnservicev1_GetConfigPublishRequest,
@@ -8569,6 +8769,7 @@ export class ApiClient {
   private _areaService?: AreaService;
   private _cdnAdminPortalService?: CdnAdminPortalService;
   private _cdnSystemTaskService?: CdnSystemTaskService;
+  private _certificateService?: CertificateService;
   private _configPublishService?: ConfigPublishService;
   private _couponService?: CouponService;
   private _customerMessageService?: CustomerMessageService;
@@ -8632,6 +8833,10 @@ export class ApiClient {
 
   get cdnSystemTaskService(): CdnSystemTaskService {
     return this._cdnSystemTaskService ??= createCdnSystemTaskServiceClient(this._transport);
+  }
+
+  get certificateService(): CertificateService {
+    return this._certificateService ??= createCertificateServiceClient(this._transport);
   }
 
   get configPublishService(): ConfigPublishService {

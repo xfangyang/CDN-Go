@@ -35,13 +35,13 @@ type DNSReconcileServiceHTTPServer interface {
 
 func RegisterDNSReconcileServiceHTTPServer(s *http.Server, srv DNSReconcileServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/dns-reconcile", _DNSReconcileService_List5_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/dns-reconcile", _DNSReconcileService_List6_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/dns-reconcile/actions", _DNSReconcileService_Apply0_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/dns-errors", _DNSReconcileService_Errors0_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/dns-errors/{id}/retry", _DNSReconcileService_Retry1_HTTP_Handler(srv))
 }
 
-func _DNSReconcileService_List5_HTTP_Handler(srv DNSReconcileServiceHTTPServer) func(ctx http.Context) error {
+func _DNSReconcileService_List6_HTTP_Handler(srv DNSReconcileServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {

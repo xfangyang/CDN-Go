@@ -116,6 +116,30 @@ func (f CDNSettingFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, 
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CDNSettingMutation", m)
 }
 
+// The CertificateFunc type is an adapter to allow the use of ordinary
+// function as Certificate mutator.
+type CertificateFunc func(context.Context, *ent.CertificateMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f CertificateFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.CertificateMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CertificateMutation", m)
+}
+
+// The CertificateMaterialFunc type is an adapter to allow the use of ordinary
+// function as CertificateMaterial mutator.
+type CertificateMaterialFunc func(context.Context, *ent.CertificateMaterialMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f CertificateMaterialFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.CertificateMaterialMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CertificateMaterialMutation", m)
+}
+
 // The ChangeOutboxFunc type is an adapter to allow the use of ordinary
 // function as ChangeOutbox mutator.
 type ChangeOutboxFunc func(context.Context, *ent.ChangeOutboxMutation) (ent.Value, error)

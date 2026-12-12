@@ -1,0 +1,88 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+
+// TLS certificates, §9.10. Private keys are write-only: no response ever
+// carries one. / 证书管理。
+service CertificateService {
+  rpc List(pagination.PagingRequest) returns (ListCertificatesResponse) {}
+  rpc Get(GetCertificateRequest) returns (Certificate) {}
+  rpc Create(CreateCertificateRequest) returns (Certificate) {}
+  rpc Update(UpdateCertificateRequest) returns (Certificate) {}
+  rpc Delete(DeleteCertificateRequest) returns (google.protobuf.Empty) {}
+}
+
+service MyCertificateService {
+  rpc List(pagination.PagingRequest) returns (ListCertificatesResponse) {}
+  rpc Get(GetCertificateRequest) returns (Certificate) {}
+  rpc Create(CreateCertificateRequest) returns (Certificate) {}
+  rpc Update(UpdateCertificateRequest) returns (Certificate) {}
+  rpc Delete(DeleteCertificateRequest) returns (google.protobuf.Empty) {}
+}
+
+enum CertificateType {
+  CERTIFICATE_TYPE_UNSPECIFIED = 0;
+  CERTIFICATE_TYPE_UPLOAD = 1;
+  CERTIFICATE_TYPE_LETSENCRYPT = 2;
+  CERTIFICATE_TYPE_ZEROSSL = 3;
+}
+
+enum CertificateStatus {
+  CERTIFICATE_STATUS_UNSPECIFIED = 0;
+  CERTIFICATE_STATUS_PENDING = 1;
+  CERTIFICATE_STATUS_ISSUING = 2;
+  CERTIFICATE_STATUS_VALID = 3;
+  CERTIFICATE_STATUS_EXPIRING = 4;
+  CERTIFICATE_STATUS_EXPIRED = 5;
+  CERTIFICATE_STATUS_FAILED = 6;
+}
+
+message Certificate {
+  uint64 id = 1;
+  // Admin portal only: the owning customer. The user portal ignores it.
+  optional uint64 user_id = 2 [json_name = "userId"];
+  optional string name = 3;
+  CertificateType type = 4;
+  // From the leaf SAN, normalised. Output only.
+  repeated string domains = 5;
+  CertificateStatus status = 6;
+  google.protobuf.Timestamp not_before = 7 [json_name = "notBefore"];
+  google.protobuf.Timestamp not_after = 8 [json_name = "notAfter"];
+  string issuer = 9;
+  string fingerprint = 10;
+  bool auto_renew = 11 [json_name = "autoRenew"];
+  // Input only: PEM chain (leaf first) and private key. / R-CERT-02
+  optional string certificate_pem = 12 [json_name = "certificatePem"];
+  optional string private_key_pem = 13 [json_name = "privateKeyPem"];
+  // Number of live websites using this certificate. Output only.
+  uint32 site_count = 14 [json_name = "siteCount"];
+  uint64 revision = 15;
+  google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
+  google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+
+message ListCertificatesResponse {
+  repeated Certificate items = 1;
+  uint64 total = 2;
+}
+message GetCertificateRequest {
+  uint64 id = 1;
+}
+message CreateCertificateRequest {
+  Certificate data = 1;
+}
+// Paths: name, material (certificate_pem + private_key_pem together).
+message UpdateCertificateRequest {
+  uint64 id = 1;
+  Certificate data = 2;
+  google.protobuf.FieldMask update_mask = 3 [json_name = "updateMask"];
+  uint64 revision = 4;
+}
+message DeleteCertificateRequest {
+  uint64 id = 1;
+  uint64 revision = 2;
+}

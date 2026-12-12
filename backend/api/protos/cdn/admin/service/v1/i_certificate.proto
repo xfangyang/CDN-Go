@@ -1,0 +1,25 @@
+syntax = "proto3";
+package cdn.admin.service.v1;
+
+import "cdn/service/v1/certificate.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "pagination/v1/pagination.proto";
+
+service CertificateService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListCertificatesResponse) {
+    option (google.api.http) = {get: "/api/admin/v1/certificates"};
+  }
+  rpc Get(cdn.service.v1.GetCertificateRequest) returns (cdn.service.v1.Certificate) {
+    option (google.api.http) = {get: "/api/admin/v1/certificates/{id}"};
+  }
+  rpc Create(cdn.service.v1.CreateCertificateRequest) returns (cdn.service.v1.Certificate) {
+    option (google.api.http) = {post: "/api/admin/v1/certificates" body: "*"};
+  }
+  rpc Update(cdn.service.v1.UpdateCertificateRequest) returns (cdn.service.v1.Certificate) {
+    option (google.api.http) = {put: "/api/admin/v1/certificates/{id}" body: "*"};
+  }
+  rpc Delete(cdn.service.v1.DeleteCertificateRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {post: "/api/admin/v1/certificates/{id}/delete" body: "*"};
+  }
+}

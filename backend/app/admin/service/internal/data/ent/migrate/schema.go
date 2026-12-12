@@ -381,6 +381,76 @@ var (
 			},
 		},
 	}
+	// CdnCertificateColumns holds the columns for the "cdn_certificate" table.
+	CdnCertificateColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_id", Type: field.TypeUint64},
+		{Name: "name", Type: field.TypeString, Size: 128},
+		{Name: "type", Type: field.TypeEnum, Enums: []string{"UPLOAD", "LETSENCRYPT", "ZEROSSL"}, Default: "UPLOAD"},
+		{Name: "domains", Type: field.TypeJSON},
+		{Name: "auto_renew", Type: field.TypeBool, Default: false},
+		{Name: "dns_api_ref", Type: field.TypeString, Size: 128, Default: ""},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"PENDING", "ISSUING", "VALID", "EXPIRING", "EXPIRED", "FAILED"}, Default: "PENDING"},
+		{Name: "not_before", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "not_after", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "issuer", Type: field.TypeString, Size: 512, Default: ""},
+		{Name: "fingerprint", Type: field.TypeString, Size: 64, Default: ""},
+		{Name: "site_bound_auto", Type: field.TypeBool, Default: false},
+		{Name: "last_error", Type: field.TypeString, Size: 512, Default: ""},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+	}
+	// CdnCertificateTable holds the schema information for the "cdn_certificate" table.
+	CdnCertificateTable = &schema.Table{
+		Name:       "cdn_certificate",
+		Columns:    CdnCertificateColumns,
+		PrimaryKey: []*schema.Column{CdnCertificateColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "certificate_user_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnCertificateColumns[3], CdnCertificateColumns[0]},
+			},
+			{
+				Name:    "certificate_not_after",
+				Unique:  false,
+				Columns: []*schema.Column{CdnCertificateColumns[11]},
+			},
+		},
+	}
+	// CdnCertificateMaterialColumns holds the columns for the "cdn_certificate_material" table.
+	CdnCertificateMaterialColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "slot", Type: field.TypeEnum, Enums: []string{"ACTIVE", "CANDIDATE", "PREVIOUS"}},
+		{Name: "cert_pem_ciphertext", Type: field.TypeString, Size: 2147483647},
+		{Name: "key_pem_ciphertext", Type: field.TypeString, Size: 2147483647},
+		{Name: "generation", Type: field.TypeUint64},
+		{Name: "certificate_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+	}
+	// CdnCertificateMaterialTable holds the schema information for the "cdn_certificate_material" table.
+	CdnCertificateMaterialTable = &schema.Table{
+		Name:       "cdn_certificate_material",
+		Columns:    CdnCertificateMaterialColumns,
+		PrimaryKey: []*schema.Column{CdnCertificateMaterialColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cdn_certificate_material_cdn_certificate_materials",
+				Columns:    []*schema.Column{CdnCertificateMaterialColumns[7]},
+				RefColumns: []*schema.Column{CdnCertificateColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "certificatematerial_certificate_id_slot",
+				Unique:  true,
+				Columns: []*schema.Column{CdnCertificateMaterialColumns[7], CdnCertificateMaterialColumns[3]},
+			},
+		},
+	}
 	// CdnChangeOutboxColumns holds the columns for the "cdn_change_outbox" table.
 	CdnChangeOutboxColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
@@ -5868,6 +5938,8 @@ var (
 		CdnBalanceTxnTable,
 		CdnMessageTable,
 		CdnSettingTable,
+		CdnCertificateTable,
+		CdnCertificateMaterialTable,
 		CdnChangeOutboxTable,
 		CdnConfigBlobTable,
 		CdnNodeConfigStateTable,
@@ -6040,6 +6112,19 @@ func init() {
 	}
 	CdnSettingTable.Annotation.Checks = map[string]string{
 		"cdn_setting_revision_positive": "revision > 0",
+	}
+	CdnCertificateTable.Annotation = &entsql.Annotation{
+		Table: "cdn_certificate",
+	}
+	CdnCertificateTable.Annotation.Checks = map[string]string{
+		"cdn_certificate_revision_positive": "revision > 0",
+	}
+	CdnCertificateMaterialTable.ForeignKeys[0].RefTable = CdnCertificateTable
+	CdnCertificateMaterialTable.Annotation = &entsql.Annotation{
+		Table: "cdn_certificate_material",
+	}
+	CdnCertificateMaterialTable.Annotation.Checks = map[string]string{
+		"cdn_certificate_material_generation_positive": "generation > 0",
 	}
 	CdnChangeOutboxTable.Annotation = &entsql.Annotation{
 		Table: "cdn_change_outbox",

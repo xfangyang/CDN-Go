@@ -327,6 +327,54 @@ func (f CDNSettingMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Muta
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.CDNSettingMutation", m)
 }
 
+// The CertificateQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type CertificateQueryRuleFunc func(context.Context, *ent.CertificateQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f CertificateQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.CertificateQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.CertificateQuery", q)
+}
+
+// The CertificateMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type CertificateMutationRuleFunc func(context.Context, *ent.CertificateMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f CertificateMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.CertificateMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.CertificateMutation", m)
+}
+
+// The CertificateMaterialQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type CertificateMaterialQueryRuleFunc func(context.Context, *ent.CertificateMaterialQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f CertificateMaterialQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.CertificateMaterialQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.CertificateMaterialQuery", q)
+}
+
+// The CertificateMaterialMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type CertificateMaterialMutationRuleFunc func(context.Context, *ent.CertificateMaterialMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f CertificateMaterialMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.CertificateMaterialMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.CertificateMaterialMutation", m)
+}
+
 // The ChangeOutboxQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type ChangeOutboxQueryRuleFunc func(context.Context, *ent.ChangeOutboxQuery) error
@@ -3212,6 +3260,10 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.CDNSettingQuery:
 		return q.Filter(), nil
+	case *ent.CertificateQuery:
+		return q.Filter(), nil
+	case *ent.CertificateMaterialQuery:
+		return q.Filter(), nil
 	case *ent.ChangeOutboxQuery:
 		return q.Filter(), nil
 	case *ent.ConfigBlobQuery:
@@ -3472,6 +3524,10 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.CDNMessageMutation:
 		return m.Filter(), nil
 	case *ent.CDNSettingMutation:
+		return m.Filter(), nil
+	case *ent.CertificateMutation:
+		return m.Filter(), nil
+	case *ent.CertificateMaterialMutation:
 		return m.Filter(), nil
 	case *ent.ChangeOutboxMutation:
 		return m.Filter(), nil
