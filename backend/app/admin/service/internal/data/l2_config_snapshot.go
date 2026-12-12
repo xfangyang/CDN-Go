@@ -27,49 +27,10 @@ func (L2SnapshotSource) Snapshot(ctx context.Context, c *ent.Client, b *configbu
 	if len(configs) == 0 {
 		return []string{}, nil
 	}
-	id, e := strconv.ParseUint(b.Node.ID, 10, 64)
-	if e != nil {
+	if e = ensureL2NodePolicy(ctx, c, b); e != nil {
 		return nil, e
 	}
-	n, e := nodeRow(ctx, c, id)
-	if e != nil {
-		return nil, e
-	}
-	a, e := c.Area.Get(ctx, n.AreaID)
-	if e != nil {
-		return nil, e
-	}
-	labels, e := l2policy.NormalizeLabels(n.Labels)
-	if e != nil {
-		return nil, biz.L2Error("INVALID_LABELS")
-	}
-	b.SchemaVersion = configbundle.L2SchemaVersion
-	b.Node.L2Policy = &configbundle.L2NodePolicy{Context: l2policy.Context{AreaID: b.Node.AreaID, IsOverseas: a.IsOverseas, Labels: labels}, TrustedL1: []configbundle.L1Peer{}}
 	if b.Node.Type == "L2" {
-		peers, e := c.Node.Query().Where(node.TypeEQ(node.TypeL1), node.DeletedAtIsNil(), node.StatusEQ(node.StatusENABLED)).Order(node.ByID()).All(ctx)
-		if e != nil {
-			return nil, e
-		}
-		for _, peer := range peers {
-			available, e := lineNodeAvailable(ctx, c, peer, 0)
-			if e != nil {
-				return nil, e
-			}
-			if !available {
-				continue
-			}
-			ips, e := c.NodeIP.Query().Where(nodeip.NodeIDEQ(peer.ID), nodeip.EnabledEQ(true)).Order(nodeip.ByIP()).All(ctx)
-			if e != nil {
-				return nil, e
-			}
-			addresses := []string{peer.MainIP}
-			for _, ip := range ips {
-				if !slices.Contains(addresses, ip.IP) {
-					addresses = append(addresses, ip.IP)
-				}
-			}
-			b.Node.L2Policy.TrustedL1 = append(b.Node.L2Policy.TrustedL1, configbundle.L1Peer{ID: strconv.FormatUint(peer.ID, 10), IPs: addresses})
-		}
 		b.L2 = nil
 		return configbundle.RequiredCapabilities(*b), nil
 	}
@@ -133,6 +94,60 @@ func (L2SnapshotSource) Snapshot(ctx context.Context, c *ent.Client, b *configbu
 	})
 	b.L2 = snapshot
 	return configbundle.RequiredCapabilities(*b), nil
+}
+
+// ensureL2NodePolicy upgrades the bundle to schema 2 with the node's
+// authoritative L2 context. Schema 2 carries sites too, so both the L2 and the
+// site sources call it; the second call is a no-op. / U-065, M6-slice S3.
+func ensureL2NodePolicy(ctx context.Context, c *ent.Client, b *configbundle.Bundle) error {
+	if b.Node.L2Policy != nil {
+		return nil
+	}
+	id, e := strconv.ParseUint(b.Node.ID, 10, 64)
+	if e != nil {
+		return e
+	}
+	n, e := nodeRow(ctx, c, id)
+	if e != nil {
+		return e
+	}
+	a, e := c.Area.Get(ctx, n.AreaID)
+	if e != nil {
+		return e
+	}
+	labels, e := l2policy.NormalizeLabels(n.Labels)
+	if e != nil {
+		return biz.L2Error("INVALID_LABELS")
+	}
+	b.SchemaVersion = configbundle.L2SchemaVersion
+	b.Node.L2Policy = &configbundle.L2NodePolicy{Context: l2policy.Context{AreaID: b.Node.AreaID, IsOverseas: a.IsOverseas, Labels: labels}, TrustedL1: []configbundle.L1Peer{}}
+	if b.Node.Type == "L2" {
+		peers, e := c.Node.Query().Where(node.TypeEQ(node.TypeL1), node.DeletedAtIsNil(), node.StatusEQ(node.StatusENABLED)).Order(node.ByID()).All(ctx)
+		if e != nil {
+			return e
+		}
+		for _, peer := range peers {
+			available, e := lineNodeAvailable(ctx, c, peer, 0)
+			if e != nil {
+				return e
+			}
+			if !available {
+				continue
+			}
+			ips, e := c.NodeIP.Query().Where(nodeip.NodeIDEQ(peer.ID), nodeip.EnabledEQ(true)).Order(nodeip.ByIP()).All(ctx)
+			if e != nil {
+				return e
+			}
+			addresses := []string{peer.MainIP}
+			for _, ip := range ips {
+				if !slices.Contains(addresses, ip.IP) {
+					addresses = append(addresses, ip.IP)
+				}
+			}
+			b.Node.L2Policy.TrustedL1 = append(b.Node.L2Policy.TrustedL1, configbundle.L1Peer{ID: strconv.FormatUint(peer.ID, 10), IPs: addresses})
+		}
+	}
+	return nil
 }
 
 var _ ConfigSnapshotSource = L2SnapshotSource{}

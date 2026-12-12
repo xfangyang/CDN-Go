@@ -70,12 +70,16 @@ func configuredAgentSigningPublicKey() (ed25519.PublicKey, error) {
 	defer clear(key)
 	return append(ed25519.PublicKey{}, key.Public().(ed25519.PublicKey)...), nil
 }
-func configuredNodeConfigRepo(nodes *data.NodeRepo, system *data.SystemRepo) (*data.NodeConfigRepo, error) {
+// configuredNodeConfigRepo adds the website source so API and task builds
+// sign the same bundle. / M6-slice S3
+func configuredNodeConfigRepo(nodes *data.NodeRepo, system *data.SystemRepo, packages *data.UserPackageRepo) (*data.NodeConfigRepo, error) {
 	key, e := configuredAgentSigningPrivateKey()
 	if e != nil {
 		return nil, e
 	}
-	return data.NewNodeConfigRepo(nodes, system, key), nil
+	configs := data.NewNodeConfigRepo(nodes, system, key)
+	configs.Sources = append(configs.Sources, data.SiteSnapshotSource{Packages: packages})
+	return configs, nil
 }
 func configuredAgentService(ctx *bootstrap.Context, infra *infrastructure, nodes *data.NodeRepo, system *data.SystemRepo, catalog *nodeartifacts.Catalog, configs ...*data.NodeConfigRepo) (*service.AgentService, error) {
 	public, err := configuredAgentSigningPublicKey()
