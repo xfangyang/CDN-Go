@@ -190,7 +190,7 @@
     "scripts/check-test-images.py": "205c85e211ce3ce2dc79728419495e8896a42f941ea80e8d3f47914a8e717859",
     "scripts/check-versions.py": "18cd90f4dd98845f9767082b1b49c2e6792a026cf3b31980d8bc44fe32452f53",
     "scripts/check-versions.sh": "8685f00d5361b0602203a1e4991aba1b22a87baaa8641bbc9cef69a7c2eee800",
-    "scripts/check.sh": "6ec210f7fab637747a118a0475ed27c4cf3a49e20b13af6fad3e8ba450126fed",
+    "scripts/check.sh": "736baacc2a0175feee818bb43895be1afec0cbb986d954454d9f59391b40ee10",
     "scripts/export-version-inventory.py": "c42462fa40827e8bac02ee1f921c7067eabfd19937f751a3ef8cd87562d7709c",
     "scripts/generate-migration.sh": "5c3e1a41b9d218e91db09c2226d97cb52ac85bb11348108deaf2f6714efe1be5",
     "scripts/install-generation-tools.sh": "fc4c866467c25473e9b3b9babb8a20883e1800d7bc8e27cdc0b455ec83d3b485",
