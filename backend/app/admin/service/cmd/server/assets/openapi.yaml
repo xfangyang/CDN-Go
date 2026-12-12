@@ -21874,12 +21874,63 @@ components:
                     type: string
                 revision:
                     type: string
+                cacheRules:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/SiteCacheRule'
+                    description: Matched top to bottom, first hit wins; empty means nothing is cached. / §9.9 缓存设置, R-SITE-06
                 createdAt:
                     type: string
                     format: date-time
                 updatedAt:
                     type: string
                     format: date-time
+        SiteCacheBypass:
+            type: object
+            properties:
+                field:
+                    enum:
+                        - SITE_CACHE_BYPASS_FIELD_UNSPECIFIED
+                        - SITE_CACHE_BYPASS_FIELD_REQUEST_URI
+                        - SITE_CACHE_BYPASS_FIELD_URI
+                        - SITE_CACHE_BYPASS_FIELD_IP
+                        - SITE_CACHE_BYPASS_FIELD_PROTOCOL
+                        - SITE_CACHE_BYPASS_FIELD_HOST
+                        - SITE_CACHE_BYPASS_FIELD_ARG
+                        - SITE_CACHE_BYPASS_FIELD_VARIABLE
+                    type: string
+                    format: enum
+                name:
+                    type: string
+                    description: Argument or variable name for ARG / VARIABLE, otherwise empty.
+                pattern:
+                    type: string
+            description: One "do not cache" condition; pattern is a portable regular expression.
+        SiteCacheRule:
+            type: object
+            properties:
+                scope:
+                    enum:
+                        - SITE_CACHE_SCOPE_UNSPECIFIED
+                        - SITE_CACHE_SCOPE_ALL
+                        - SITE_CACHE_SCOPE_HOME
+                        - SITE_CACHE_SCOPE_DIRECTORY
+                        - SITE_CACHE_SCOPE_SUFFIX
+                        - SITE_CACHE_SCOPE_PATH
+                    type: string
+                    format: enum
+                value:
+                    type: string
+                    description: Empty for ALL/HOME; "/dir/" for DIRECTORY; ".jpg" for SUFFIX; "/a/b" for PATH.
+                ttlSeconds:
+                    type: integer
+                    format: uint32
+                ignoreQuery:
+                    type: boolean
+                bypass:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/SiteCacheBypass'
         SiteOrigin:
             type: object
             properties:

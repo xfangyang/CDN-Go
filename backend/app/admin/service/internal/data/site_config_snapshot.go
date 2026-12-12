@@ -26,8 +26,7 @@ type SiteSnapshotSource struct {
 
 // siteBundlePolicy maps a stored site to the runtime policy. ok=false means the
 // site has nothing to listen on yet (for example HTTPS only, no certificate).
-// Default (spec silent until S5/S6): no cache rules, HTTPS ports only once a
-// certificate is bound.
+// Default (spec silent until S6): HTTPS ports only once a certificate is bound.
 func siteBundlePolicy(row *ent.Site, hosts []string, settings biz.SiteSettings) (configbundle.HTTPSitePolicy, bool) {
 	httpPorts, httpsPorts := []int{}, []int{}
 	if row.HTTPEnabled {
@@ -72,6 +71,12 @@ func siteBundlePolicy(row *ent.Site, hosts []string, settings biz.SiteSettings) 
 	if row.Status == site.StatusDISABLED && len(reasons) == 0 {
 		reasons = []string{"USER"}
 	}
+	// Stored rules already passed the bundle validator; copy so callers own them. / M6-slice S5
+	rules := []configbundle.CacheRule{}
+	for _, r := range settings.Cache {
+		r.Bypass = append([]configbundle.CacheBypass{}, r.Bypass...)
+		rules = append(rules, r)
+	}
 	l2 := ""
 	if row.L2ConfigID != 0 {
 		l2 = strconv.FormatUint(row.L2ConfigID, 10)
@@ -87,7 +92,7 @@ func siteBundlePolicy(row *ent.Site, hosts []string, settings biz.SiteSettings) 
 		Origin: configbundle.OriginPolicy{Address: address, Protocol: o.Protocol, HTTPPort: o.HTTPPort,
 			HTTPSPort: o.HTTPSPort, HostMode: o.HostMode, FixedHost: o.FixedHost,
 			Servers: servers, LoadMethod: o.LoadMethod},
-		Cache:         configbundle.CachePolicy{Rules: []configbundle.CacheRule{}},
+		Cache:         configbundle.CachePolicy{Rules: rules},
 		L2ConfigID:    l2,
 		CertificateID: certificate,
 	}, true

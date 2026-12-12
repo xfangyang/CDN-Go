@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	pb "cdn-go/api/gen/go/cdn/service/v1"
+	"cdn-go/pkg/configbundle"
 )
 
 // SiteSettingsVersion is the schema version of cdn_site.settings. / §8.7
@@ -32,7 +33,8 @@ type SiteOriginSettings struct {
 
 // SiteSettings is the stored settings document. Later tabs add sections.
 type SiteSettings struct {
-	Origin SiteOriginSettings `json:"origin"`
+	Origin SiteOriginSettings       `json:"origin"`
+	Cache  []configbundle.CacheRule `json:"cache,omitempty"`
 }
 
 func originAddressKind(address string) (ip bool, ok bool) {

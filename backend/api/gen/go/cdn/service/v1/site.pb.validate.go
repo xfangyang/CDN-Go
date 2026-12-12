@@ -331,6 +331,40 @@ func (m *Site) validate(all bool) error {
 
 	// no validation rules for Revision
 
+	for idx, item := range m.GetCacheRules() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, SiteValidationError{
+						field:  fmt.Sprintf("CacheRules[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, SiteValidationError{
+						field:  fmt.Sprintf("CacheRules[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return SiteValidationError{
+					field:  fmt.Sprintf("CacheRules[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
 	if all {
 		switch v := interface{}(m.GetCreatedAt()).(type) {
 		case interface{ ValidateAll() error }:
@@ -526,6 +560,254 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = SiteValidationError{}
+
+// Validate checks the field values on SiteCacheBypass with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// first error encountered is returned, or nil if there are no violations.
+func (m *SiteCacheBypass) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on SiteCacheBypass with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// SiteCacheBypassMultiError, or nil if none found.
+func (m *SiteCacheBypass) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *SiteCacheBypass) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Field
+
+	// no validation rules for Name
+
+	// no validation rules for Pattern
+
+	if len(errors) > 0 {
+		return SiteCacheBypassMultiError(errors)
+	}
+
+	return nil
+}
+
+// SiteCacheBypassMultiError is an error wrapping multiple validation errors
+// returned by SiteCacheBypass.ValidateAll() if the designated constraints
+// aren't met.
+type SiteCacheBypassMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m SiteCacheBypassMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m SiteCacheBypassMultiError) AllErrors() []error { return m }
+
+// SiteCacheBypassValidationError is the validation error returned by
+// SiteCacheBypass.Validate if the designated constraints aren't met.
+type SiteCacheBypassValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e SiteCacheBypassValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e SiteCacheBypassValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e SiteCacheBypassValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e SiteCacheBypassValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e SiteCacheBypassValidationError) ErrorName() string { return "SiteCacheBypassValidationError" }
+
+// Error satisfies the builtin error interface
+func (e SiteCacheBypassValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sSiteCacheBypass.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = SiteCacheBypassValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = SiteCacheBypassValidationError{}
+
+// Validate checks the field values on SiteCacheRule with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *SiteCacheRule) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on SiteCacheRule with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in SiteCacheRuleMultiError, or
+// nil if none found.
+func (m *SiteCacheRule) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *SiteCacheRule) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Scope
+
+	// no validation rules for Value
+
+	// no validation rules for TtlSeconds
+
+	// no validation rules for IgnoreQuery
+
+	for idx, item := range m.GetBypass() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, SiteCacheRuleValidationError{
+						field:  fmt.Sprintf("Bypass[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, SiteCacheRuleValidationError{
+						field:  fmt.Sprintf("Bypass[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return SiteCacheRuleValidationError{
+					field:  fmt.Sprintf("Bypass[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	if len(errors) > 0 {
+		return SiteCacheRuleMultiError(errors)
+	}
+
+	return nil
+}
+
+// SiteCacheRuleMultiError is an error wrapping multiple validation errors
+// returned by SiteCacheRule.ValidateAll() if the designated constraints
+// aren't met.
+type SiteCacheRuleMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m SiteCacheRuleMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m SiteCacheRuleMultiError) AllErrors() []error { return m }
+
+// SiteCacheRuleValidationError is the validation error returned by
+// SiteCacheRule.Validate if the designated constraints aren't met.
+type SiteCacheRuleValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e SiteCacheRuleValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e SiteCacheRuleValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e SiteCacheRuleValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e SiteCacheRuleValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e SiteCacheRuleValidationError) ErrorName() string { return "SiteCacheRuleValidationError" }
+
+// Error satisfies the builtin error interface
+func (e SiteCacheRuleValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sSiteCacheRule.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = SiteCacheRuleValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = SiteCacheRuleValidationError{}
 
 // Validate checks the field values on ListSitesResponse with the rules defined
 // in the proto definition for this message. If any rules are violated, the
