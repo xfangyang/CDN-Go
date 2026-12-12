@@ -249,7 +249,7 @@ class InstallTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'HTTPS origin'):
                 self.run_install()
         self.options.url = 'https://wrong.test.invalid'
-        with self.assertRaisesRegex(ValueError, 'command failed: openssl'):
+        with self.assertRaisesRegex(ValueError, 'does not match the license URL host'):
             self.run_install()
         self.assertFalse(Path(self.options.root).exists())
 
