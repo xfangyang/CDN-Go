@@ -4,7 +4,7 @@ import { userMenus, userPageCatalog, userPageMeta } from './catalog';
 
 it('m2-07 R-AUTH-08 accepts only exact registered user portal pages and permission points', () => {
   const items = userPageCatalog.map((item) => ({ ...item }));
-  expect(userMenus(items, 'user')).toHaveLength(13);
+  expect(userMenus(items, 'user')).toHaveLength(15);
   expect(userMenus(items, 'admin')).toEqual([]);
   expect(
     userMenus(
@@ -68,4 +68,19 @@ it('m5-09 lists package usage for the exact own-package read grant', () => {
     requiresAuth: true,
     title: 'packageUsage.usageTitle',
   });
+});
+
+it('m6-slice S7 lists site and certificate pages for their own view grants', () => {
+  expect(userPageMeta('my-sites')).toMatchObject({
+    permission: 'cdn:my-site:view',
+  });
+  expect(userPageMeta('my-certificates')).toMatchObject({
+    permission: 'cdn:my-certificate:view',
+  });
+  expect(
+    userMenus(
+      [{ key: 'my-sites', path: '/sites', permission: 'cdn:my-site:manage' }],
+      'user',
+    ),
+  ).toEqual([]);
 });

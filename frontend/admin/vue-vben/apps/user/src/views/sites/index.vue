@@ -1,0 +1,143 @@
+<script setup lang="ts">
+import type { MySite } from '#/api';
+
+import { ref } from 'vue';
+
+import { Page, useVbenDrawer } from '@vben/common-ui';
+
+import { mySiteApi, useMySites } from '#/api';
+import { $t } from '#/locales';
+
+import PackageListState from '../packages/package-list-state.vue';
+import PackagePages from '../packages/package-pages.vue';
+import SiteDrawer from './site-drawer.vue';
+
+const page = ref(1);
+const pageSize = 20;
+const sites = useMySites(page, pageSize);
+const error = ref('');
+const [Drawer, drawer] = useVbenDrawer({
+  connectedComponent: SiteDrawer,
+  onOpenChange(open) {
+    if (!open) void sites.refetch();
+  },
+});
+const columns = [
+  { dataIndex: 'domains', title: $t('site.domains') },
+  { dataIndex: 'cname', title: 'CNAME' },
+  { dataIndex: 'status', title: $t('site.status') },
+  { dataIndex: 'action', title: $t('site.actions') },
+];
+const enabled = (row: MySite) => row.status === 'SITE_STATUS_ENABLED';
+// The administrator lock is not the customer's to lift. / R-SITE-12
+const locked = (row: MySite) =>
+  (row.disableReasons ?? []).includes('SITE_DISABLE_REASON_ADMIN_LOCK');
+
+function edit(id?: string) {
+  drawer.setData({ id });
+  drawer.open();
+}
+async function run(action: () => Promise<unknown>) {
+  error.value = '';
+  try {
+    await action();
+  } catch (error_) {
+    error.value =
+      error_ instanceof Error ? error_.message : $t('site.saveFailed');
+  }
+  await sites.refetch();
+}
+</script>
+
+<template>
+  <Page auto-content-height :title="$t('site.title')">
+    <a-card data-testid="user-sites">
+      <a-space class="mb-4" wrap>
+        <a-button type="primary" data-testid="user-site-create" @click="edit()">
+          {{ $t('site.create') }}
+        </a-button>
+        <a-button :loading="sites.isFetching.value" @click="sites.refetch()">
+          {{ $t('site.refresh') }}
+        </a-button>
+      </a-space>
+      <a-alert
+        v-if="error"
+        class="mb-4"
+        type="error"
+        :message="error"
+        data-testid="user-sites-action-error"
+      />
+      <PackageListState
+        :empty="!sites.data.value?.items.length"
+        :empty-text="$t('site.empty')"
+        :failed="sites.isError.value"
+        :loading="sites.isPending.value"
+        test-id="user-sites"
+        @retry="sites.refetch()"
+      >
+        <a-table
+          row-key="id"
+          :columns="columns"
+          :data-source="sites.data.value?.items ?? []"
+          :pagination="false"
+          :scroll="{ x: 720 }"
+        >
+          <template #bodyCell="{ column, record }">
+            <template v-if="column.dataIndex === 'domains'">
+              <div v-for="domain in record.domains" :key="domain">
+                {{ domain }}
+              </div>
+            </template>
+            <code v-else-if="column.dataIndex === 'cname'" class="break-all">
+              {{ record.cname }}
+            </code>
+            <template v-else-if="column.dataIndex === 'status'">
+              <a-tag :color="enabled(record) ? 'green' : 'default'">
+                {{ $t(`site.enum.${record.status}`) }}
+              </a-tag>
+              <a-tag
+                v-for="reason in record.disableReasons ?? []"
+                :key="reason"
+              >
+                {{ $t(`site.enum.${reason}`) }}
+              </a-tag>
+            </template>
+            <a-space v-else-if="column.dataIndex === 'action'">
+              <a-button
+                type="link"
+                :data-testid="`user-site-edit-${record.id}`"
+                @click="edit(record.id)"
+              >
+                {{ $t('site.editShort') }}
+              </a-button>
+              <a-button
+                type="link"
+                :disabled="locked(record)"
+                @click="
+                  run(() => mySiteApi.setEnabled(record, !enabled(record)))
+                "
+              >
+                {{ $t(enabled(record) ? 'site.disable' : 'site.enable') }}
+              </a-button>
+              <a-popconfirm
+                :title="$t('site.confirmDelete')"
+                @confirm="run(() => mySiteApi.remove(record))"
+              >
+                <a-button type="link" danger>
+                  {{ $t('site.delete') }}
+                </a-button>
+              </a-popconfirm>
+            </a-space>
+          </template>
+        </a-table>
+      </PackageListState>
+      <PackagePages
+        :page="page"
+        :page-size="pageSize"
+        :total="sites.data.value?.total ?? 0"
+        @change="page = $event"
+      />
+    </a-card>
+    <Drawer />
+  </Page>
+</template>
