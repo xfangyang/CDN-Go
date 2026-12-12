@@ -70,9 +70,13 @@ func (d *m302Docker) create(env []string, args ...string) string {
 	d.t.Helper()
 	command := exec.Command("docker", append([]string{"create", "--label", "cdn-go.agent.test=" + d.label}, args...)...)
 	command.Env = append(os.Environ(), env...)
-	output, err := command.CombinedOutput()
-	require.NoError(d.t, err, "create owned Agent fixture: %s", output)
+	// Only stdout carries the ID; an uncached image adds pull progress on stderr.
+	var stderr bytes.Buffer
+	command.Stderr = &stderr
+	output, err := command.Output()
+	require.NoError(d.t, err, "create owned Agent fixture: %s%s", output, stderr.String())
 	id := strings.TrimSpace(string(output))
+	require.Regexp(d.t, "^[0-9a-f]{64}$", id, "docker create returned no container ID")
 	d.ids[id] = true
 	return id
 }
