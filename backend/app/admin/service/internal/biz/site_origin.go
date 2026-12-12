@@ -2,6 +2,7 @@ package biz
 
 import (
 	"net/netip"
+	"slices"
 	"strings"
 
 	pb "cdn-go/api/gen/go/cdn/service/v1"
@@ -141,6 +142,10 @@ func NormalizeSiteOrigin(in *pb.SiteOrigin, allowPrivate bool) (SiteOriginSettin
 		out.LoadMethod = "IP_HASH"
 	default:
 		return SiteOriginSettings{}, SiteError("INVALID_ORIGIN")
+	}
+	// Nginx ip_hash has no backup servers; say so instead of dropping them. / M6-slice S4
+	if out.LoadMethod == "IP_HASH" && slices.ContainsFunc(out.Servers, func(s SiteOriginServer) bool { return s.Role == "BACKUP" }) {
+		return SiteOriginSettings{}, SiteError("ORIGIN_BACKUP_WITH_IP_HASH")
 	}
 	return out, nil
 }

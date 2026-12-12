@@ -1,5 +1,5 @@
 # M4-06/U-065: only the layer connecting the final origin uses these addresses/ports.
-{{range .Origins}}upstream cdn_origin_{{$.Site.ID}}_{{.Port}} { server {{.Address}}; }
+{{range .Origins}}upstream cdn_origin_{{$.Site.ID}}_{{.Port}} { {{if .IPHash}}ip_hash; {{end}}{{range .Servers}}server {{.}}; {{end}}}
 {{end}}upstream cdn_l2_{{.Site.ID}} {
     server 127.0.0.1:1;
     balancer_by_lua_block { require('cdn.proxy').balance() }

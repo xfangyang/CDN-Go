@@ -26,8 +26,8 @@ type SiteSnapshotSource struct {
 
 // siteBundlePolicy maps a stored site to the runtime policy. ok=false means the
 // site has nothing to listen on yet (for example HTTPS only, no certificate).
-// Default (spec silent until S4/S5/S6): first ONLINE origin server, no cache
-// rules, HTTPS ports only once a certificate is bound.
+// Default (spec silent until S5/S6): no cache rules, HTTPS ports only once a
+// certificate is bound.
 func siteBundlePolicy(row *ent.Site, hosts []string, settings biz.SiteSettings) (configbundle.HTTPSitePolicy, bool) {
 	httpPorts, httpsPorts := []int{}, []int{}
 	if row.HTTPEnabled {
@@ -41,16 +41,30 @@ func siteBundlePolicy(row *ent.Site, hosts []string, settings biz.SiteSettings) 
 	if len(hosts) == 0 || len(httpPorts)+len(httpsPorts) == 0 {
 		return configbundle.HTTPSitePolicy{}, false
 	}
-	address := ""
+	// OFFLINE servers are kept in settings but never reach the node. / M6-slice S4
+	address, servers := "", []configbundle.OriginServer{}
 	for _, server := range settings.Origin.Servers {
-		if server.Role == "ONLINE" {
-			address = server.Address
-			break
+		if server.Role == "OFFLINE" {
+			continue
 		}
+		if server.Role == "ONLINE" && address == "" {
+			address = server.Address
+		}
+		servers = append(servers, configbundle.OriginServer{Address: server.Address, Weight: int(server.Weight), Backup: server.Role == "BACKUP"})
 	}
 	if address == "" {
 		return configbundle.HTTPSitePolicy{}, false
 	}
+	// Primary first, then backups, in stored order; Address names the first primary.
+	slices.SortStableFunc(servers, func(a, b configbundle.OriginServer) int {
+		if a.Backup == b.Backup {
+			return 0
+		}
+		if a.Backup {
+			return 1
+		}
+		return -1
+	})
 	reasons := slices.Clone(row.DisableReasons)
 	if reasons == nil {
 		reasons = []string{}
@@ -71,7 +85,8 @@ func siteBundlePolicy(row *ent.Site, hosts []string, settings biz.SiteSettings) 
 			LogOptions: configbundle.LogOptions{RequestBodyLimitKiB: 4},
 		},
 		Origin: configbundle.OriginPolicy{Address: address, Protocol: o.Protocol, HTTPPort: o.HTTPPort,
-			HTTPSPort: o.HTTPSPort, HostMode: o.HostMode, FixedHost: o.FixedHost},
+			HTTPSPort: o.HTTPSPort, HostMode: o.HostMode, FixedHost: o.FixedHost,
+			Servers: servers, LoadMethod: o.LoadMethod},
 		Cache:         configbundle.CachePolicy{Rules: []configbundle.CacheRule{}},
 		L2ConfigID:    l2,
 		CertificateID: certificate,

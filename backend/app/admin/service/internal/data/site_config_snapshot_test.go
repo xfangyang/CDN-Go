@@ -28,6 +28,9 @@ func TestS3SiteBundlePolicy(t *testing.T) {
 	p, ok := siteBundlePolicy(s3Row(), []string{"www.example.test"}, s3Settings())
 	require.True(t, ok)
 	require.Equal(t, "192.0.2.10", p.Origin.Address, "first ONLINE server")
+	// M6-slice S4: primaries first, backups after, OFFLINE never sent.
+	require.Equal(t, []configbundle.OriginServer{{Address: "192.0.2.10", Weight: 1}, {Address: "192.0.2.9", Weight: 1, Backup: true}}, p.Origin.Servers)
+	require.Equal(t, "ROUND_ROBIN", p.Origin.LoadMethod)
 	require.Empty(t, p.HTTPSPorts, "no certificate yet")
 	require.Empty(t, p.CertificateID)
 	raw, err := json.Marshal(p)
@@ -55,6 +58,12 @@ func TestS3SiteBundlePolicy(t *testing.T) {
 	p, ok = siteBundlePolicy(row, []string{"www.example.test"}, s3Settings())
 	require.True(t, ok)
 	require.Equal(t, []string{"USER"}, p.DisableReasons)
+
+	offline := s3Settings()
+	offline.Origin.Servers = append(offline.Origin.Servers, biz.SiteOriginServer{Address: "192.0.2.11", Weight: 1, Role: "OFFLINE"})
+	p, ok = siteBundlePolicy(s3Row(), []string{"www.example.test"}, offline)
+	require.True(t, ok)
+	require.Len(t, p.Origin.Servers, 2)
 
 	// No ONLINE origin or no host: skipped.
 	settings := s3Settings()

@@ -16,6 +16,9 @@ const L2SchemaVersion uint32 = 2
 const L2Capability = "l2-routing-v1"
 const PackageConnectionLimitCapability = "package-connection-limit-v1"
 
+// OriginPoolCapability marks agents that render weighted/backup origin pools. / M6-slice S4
+const OriginPoolCapability = "origin-pool-v1"
+
 var ErrInvalid = errors.New("invalid configuration bundle")
 var ErrCapability = errors.New("configuration capability unsupported")
 
