@@ -1,4 +1,4 @@
-h1:BKm8iLIKnz1ZucOIbkNYKv3E3BVXukePiujUfeVOqj4=
+h1:8r6Vk13RDdQiXojOqFqiWvHSZZerM4Hx+6Z9adym7JU=
 0001_initial.sql h1:9A4TtrgVC4ZSkyVrQbc9i6MQdH4e9BQx66wZSuOIcYw=
 0002_m2_01_identity.sql h1:q/s4aa6yedJv5wtw0Q+5LJ3cQXdeO+mUkrQOiXJ9OoE=
 0003_m2_02_customers.sql h1:GnkexTPPU+1QRDwcWE12HetZLdNtaMqPp2BWrjwT5kg=
@@ -33,3 +33,4 @@ h1:BKm8iLIKnz1ZucOIbkNYKv3E3BVXukePiujUfeVOqj4=
 0032_user_package_deleted_at.sql h1:Q0p2jorgiGRcGO+95JuksFbFj408rrUo/vY+k6kX5lU=
 0033_package_change.sql h1:+l5Pn9oXcuh9mNvO9QAXu7ZS7UWPJB3QL/Jrattx4Mo=
 0034_package_change_switch.sql h1:6v9oUXsy6Ed5C1TeMAzXigyNx9XkeANLKONiBJFBrEE=
+0035_site.sql h1:n3wFKIuyBNWu4r3ztYgABtmiDUekQX9Snw5tqFdpy+8=

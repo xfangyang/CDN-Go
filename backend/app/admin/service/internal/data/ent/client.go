@@ -115,6 +115,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/rootdomain"
 	"cdn-go/app/admin/service/internal/data/ent/scopedsetting"
 	"cdn-go/app/admin/service/internal/data/ent/secretrotation"
+	"cdn-go/app/admin/service/internal/data/ent/site"
+	"cdn-go/app/admin/service/internal/data/ent/sitedomain"
+	"cdn-go/app/admin/service/internal/data/ent/sitegroup"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/app/admin/service/internal/data/ent/telemetrydocument"
@@ -357,6 +360,12 @@ type Client struct {
 	ScopedSetting *ScopedSettingClient
 	// SecretRotation is the client for interacting with the SecretRotation builders.
 	SecretRotation *SecretRotationClient
+	// Site is the client for interacting with the Site builders.
+	Site *SiteClient
+	// SiteDomain is the client for interacting with the SiteDomain builders.
+	SiteDomain *SiteDomainClient
+	// SiteGroup is the client for interacting with the SiteGroup builders.
+	SiteGroup *SiteGroupClient
 	// SysConfig is the client for interacting with the SysConfig builders.
 	SysConfig *SysConfigClient
 	// SystemTask is the client for interacting with the SystemTask builders.
@@ -512,6 +521,9 @@ func (c *Client) init() {
 	c.RootDomain = NewRootDomainClient(c.config)
 	c.ScopedSetting = NewScopedSettingClient(c.config)
 	c.SecretRotation = NewSecretRotationClient(c.config)
+	c.Site = NewSiteClient(c.config)
+	c.SiteDomain = NewSiteDomainClient(c.config)
+	c.SiteGroup = NewSiteGroupClient(c.config)
 	c.SysConfig = NewSysConfigClient(c.config)
 	c.SystemTask = NewSystemTaskClient(c.config)
 	c.TelemetryDocument = NewTelemetryDocumentClient(c.config)
@@ -728,6 +740,9 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		RootDomain:               NewRootDomainClient(cfg),
 		ScopedSetting:            NewScopedSettingClient(cfg),
 		SecretRotation:           NewSecretRotationClient(cfg),
+		Site:                     NewSiteClient(cfg),
+		SiteDomain:               NewSiteDomainClient(cfg),
+		SiteGroup:                NewSiteGroupClient(cfg),
 		SysConfig:                NewSysConfigClient(cfg),
 		SystemTask:               NewSystemTaskClient(cfg),
 		TelemetryDocument:        NewTelemetryDocumentClient(cfg),
@@ -871,6 +886,9 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		RootDomain:               NewRootDomainClient(cfg),
 		ScopedSetting:            NewScopedSettingClient(cfg),
 		SecretRotation:           NewSecretRotationClient(cfg),
+		Site:                     NewSiteClient(cfg),
+		SiteDomain:               NewSiteDomainClient(cfg),
+		SiteGroup:                NewSiteGroupClient(cfg),
 		SysConfig:                NewSysConfigClient(cfg),
 		SystemTask:               NewSystemTaskClient(cfg),
 		TelemetryDocument:        NewTelemetryDocumentClient(cfg),
@@ -944,11 +962,11 @@ func (c *Client) Use(hooks ...Hook) {
 		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position,
 		c.Receivable, c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata,
 		c.RoleOrgUnit, c.RolePermission, c.RootDomain, c.ScopedSetting,
-		c.SecretRotation, c.SysConfig, c.SystemTask, c.TelemetryDocument, c.Tenant,
-		c.TrafficPack, c.UpgradeBatch, c.UpgradePack, c.UpgradeTarget,
-		c.UsagePackageMinute, c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor,
-		c.UserOrgUnit, c.UserPackage, c.UserPackageTerm, c.UserPosition, c.UserRole,
-		c.UserTrafficPack, c.UserUpgradePack,
+		c.SecretRotation, c.Site, c.SiteDomain, c.SiteGroup, c.SysConfig, c.SystemTask,
+		c.TelemetryDocument, c.Tenant, c.TrafficPack, c.UpgradeBatch, c.UpgradePack,
+		c.UpgradeTarget, c.UsagePackageMinute, c.User, c.UserCredential, c.UserGroup,
+		c.UserMfaFactor, c.UserOrgUnit, c.UserPackage, c.UserPackageTerm,
+		c.UserPosition, c.UserRole, c.UserTrafficPack, c.UserUpgradePack,
 	} {
 		n.Use(hooks...)
 	}
@@ -982,11 +1000,11 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position,
 		c.Receivable, c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata,
 		c.RoleOrgUnit, c.RolePermission, c.RootDomain, c.ScopedSetting,
-		c.SecretRotation, c.SysConfig, c.SystemTask, c.TelemetryDocument, c.Tenant,
-		c.TrafficPack, c.UpgradeBatch, c.UpgradePack, c.UpgradeTarget,
-		c.UsagePackageMinute, c.User, c.UserCredential, c.UserGroup, c.UserMfaFactor,
-		c.UserOrgUnit, c.UserPackage, c.UserPackageTerm, c.UserPosition, c.UserRole,
-		c.UserTrafficPack, c.UserUpgradePack,
+		c.SecretRotation, c.Site, c.SiteDomain, c.SiteGroup, c.SysConfig, c.SystemTask,
+		c.TelemetryDocument, c.Tenant, c.TrafficPack, c.UpgradeBatch, c.UpgradePack,
+		c.UpgradeTarget, c.UsagePackageMinute, c.User, c.UserCredential, c.UserGroup,
+		c.UserMfaFactor, c.UserOrgUnit, c.UserPackage, c.UserPackageTerm,
+		c.UserPosition, c.UserRole, c.UserTrafficPack, c.UserUpgradePack,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1203,6 +1221,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.ScopedSetting.mutate(ctx, m)
 	case *SecretRotationMutation:
 		return c.SecretRotation.mutate(ctx, m)
+	case *SiteMutation:
+		return c.Site.mutate(ctx, m)
+	case *SiteDomainMutation:
+		return c.SiteDomain.mutate(ctx, m)
+	case *SiteGroupMutation:
+		return c.SiteGroup.mutate(ctx, m)
 	case *SysConfigMutation:
 		return c.SysConfig.mutate(ctx, m)
 	case *SystemTaskMutation:
@@ -15682,6 +15706,469 @@ func (c *SecretRotationClient) mutate(ctx context.Context, m *SecretRotationMuta
 	}
 }
 
+// SiteClient is a client for the Site schema.
+type SiteClient struct {
+	config
+}
+
+// NewSiteClient returns a client for the Site from the given config.
+func NewSiteClient(c config) *SiteClient {
+	return &SiteClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `site.Hooks(f(g(h())))`.
+func (c *SiteClient) Use(hooks ...Hook) {
+	c.hooks.Site = append(c.hooks.Site, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `site.Intercept(f(g(h())))`.
+func (c *SiteClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Site = append(c.inters.Site, interceptors...)
+}
+
+// Create returns a builder for creating a Site entity.
+func (c *SiteClient) Create() *SiteCreate {
+	mutation := newSiteMutation(c.config, OpCreate)
+	return &SiteCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Site entities.
+func (c *SiteClient) CreateBulk(builders ...*SiteCreate) *SiteCreateBulk {
+	return &SiteCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SiteClient) MapCreateBulk(slice any, setFunc func(*SiteCreate, int)) *SiteCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SiteCreateBulk{err: fmt.Errorf("calling to SiteClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SiteCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SiteCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Site.
+func (c *SiteClient) Update() *SiteUpdate {
+	mutation := newSiteMutation(c.config, OpUpdate)
+	return &SiteUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SiteClient) UpdateOne(_m *Site) *SiteUpdateOne {
+	mutation := newSiteMutation(c.config, OpUpdateOne, withSite(_m))
+	return &SiteUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SiteClient) UpdateOneID(id uint64) *SiteUpdateOne {
+	mutation := newSiteMutation(c.config, OpUpdateOne, withSiteID(id))
+	return &SiteUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Site.
+func (c *SiteClient) Delete() *SiteDelete {
+	mutation := newSiteMutation(c.config, OpDelete)
+	return &SiteDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SiteClient) DeleteOne(_m *Site) *SiteDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SiteClient) DeleteOneID(id uint64) *SiteDeleteOne {
+	builder := c.Delete().Where(site.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &SiteDeleteOne{builder}
+}
+
+// Query returns a query builder for Site.
+func (c *SiteClient) Query() *SiteQuery {
+	return &SiteQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSite},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Site entity by its id.
+func (c *SiteClient) Get(ctx context.Context, id uint64) (*Site, error) {
+	return c.Query().Where(site.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SiteClient) GetX(ctx context.Context, id uint64) *Site {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryUserPackage queries the user_package edge of a Site.
+func (c *SiteClient) QueryUserPackage(_m *Site) *UserPackageQuery {
+	query := (&UserPackageClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(site.Table, site.FieldID, id),
+			sqlgraph.To(userpackage.Table, userpackage.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, site.UserPackageTable, site.UserPackageColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryGroup queries the group edge of a Site.
+func (c *SiteClient) QueryGroup(_m *Site) *SiteGroupQuery {
+	query := (&SiteGroupClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(site.Table, site.FieldID, id),
+			sqlgraph.To(sitegroup.Table, sitegroup.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, site.GroupTable, site.GroupColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryDomains queries the domains edge of a Site.
+func (c *SiteClient) QueryDomains(_m *Site) *SiteDomainQuery {
+	query := (&SiteDomainClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(site.Table, site.FieldID, id),
+			sqlgraph.To(sitedomain.Table, sitedomain.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, site.DomainsTable, site.DomainsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *SiteClient) Hooks() []Hook {
+	return c.hooks.Site
+}
+
+// Interceptors returns the client interceptors.
+func (c *SiteClient) Interceptors() []Interceptor {
+	return c.inters.Site
+}
+
+func (c *SiteClient) mutate(ctx context.Context, m *SiteMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SiteCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SiteUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SiteUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SiteDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Site mutation op: %q", m.Op())
+	}
+}
+
+// SiteDomainClient is a client for the SiteDomain schema.
+type SiteDomainClient struct {
+	config
+}
+
+// NewSiteDomainClient returns a client for the SiteDomain from the given config.
+func NewSiteDomainClient(c config) *SiteDomainClient {
+	return &SiteDomainClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `sitedomain.Hooks(f(g(h())))`.
+func (c *SiteDomainClient) Use(hooks ...Hook) {
+	c.hooks.SiteDomain = append(c.hooks.SiteDomain, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `sitedomain.Intercept(f(g(h())))`.
+func (c *SiteDomainClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SiteDomain = append(c.inters.SiteDomain, interceptors...)
+}
+
+// Create returns a builder for creating a SiteDomain entity.
+func (c *SiteDomainClient) Create() *SiteDomainCreate {
+	mutation := newSiteDomainMutation(c.config, OpCreate)
+	return &SiteDomainCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SiteDomain entities.
+func (c *SiteDomainClient) CreateBulk(builders ...*SiteDomainCreate) *SiteDomainCreateBulk {
+	return &SiteDomainCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SiteDomainClient) MapCreateBulk(slice any, setFunc func(*SiteDomainCreate, int)) *SiteDomainCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SiteDomainCreateBulk{err: fmt.Errorf("calling to SiteDomainClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SiteDomainCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SiteDomainCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SiteDomain.
+func (c *SiteDomainClient) Update() *SiteDomainUpdate {
+	mutation := newSiteDomainMutation(c.config, OpUpdate)
+	return &SiteDomainUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SiteDomainClient) UpdateOne(_m *SiteDomain) *SiteDomainUpdateOne {
+	mutation := newSiteDomainMutation(c.config, OpUpdateOne, withSiteDomain(_m))
+	return &SiteDomainUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SiteDomainClient) UpdateOneID(id uint64) *SiteDomainUpdateOne {
+	mutation := newSiteDomainMutation(c.config, OpUpdateOne, withSiteDomainID(id))
+	return &SiteDomainUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SiteDomain.
+func (c *SiteDomainClient) Delete() *SiteDomainDelete {
+	mutation := newSiteDomainMutation(c.config, OpDelete)
+	return &SiteDomainDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SiteDomainClient) DeleteOne(_m *SiteDomain) *SiteDomainDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SiteDomainClient) DeleteOneID(id uint64) *SiteDomainDeleteOne {
+	builder := c.Delete().Where(sitedomain.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &SiteDomainDeleteOne{builder}
+}
+
+// Query returns a query builder for SiteDomain.
+func (c *SiteDomainClient) Query() *SiteDomainQuery {
+	return &SiteDomainQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSiteDomain},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SiteDomain entity by its id.
+func (c *SiteDomainClient) Get(ctx context.Context, id uint64) (*SiteDomain, error) {
+	return c.Query().Where(sitedomain.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SiteDomainClient) GetX(ctx context.Context, id uint64) *SiteDomain {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QuerySite queries the site edge of a SiteDomain.
+func (c *SiteDomainClient) QuerySite(_m *SiteDomain) *SiteQuery {
+	query := (&SiteClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(sitedomain.Table, sitedomain.FieldID, id),
+			sqlgraph.To(site.Table, site.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, sitedomain.SiteTable, sitedomain.SiteColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *SiteDomainClient) Hooks() []Hook {
+	return c.hooks.SiteDomain
+}
+
+// Interceptors returns the client interceptors.
+func (c *SiteDomainClient) Interceptors() []Interceptor {
+	return c.inters.SiteDomain
+}
+
+func (c *SiteDomainClient) mutate(ctx context.Context, m *SiteDomainMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SiteDomainCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SiteDomainUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SiteDomainUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SiteDomainDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown SiteDomain mutation op: %q", m.Op())
+	}
+}
+
+// SiteGroupClient is a client for the SiteGroup schema.
+type SiteGroupClient struct {
+	config
+}
+
+// NewSiteGroupClient returns a client for the SiteGroup from the given config.
+func NewSiteGroupClient(c config) *SiteGroupClient {
+	return &SiteGroupClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `sitegroup.Hooks(f(g(h())))`.
+func (c *SiteGroupClient) Use(hooks ...Hook) {
+	c.hooks.SiteGroup = append(c.hooks.SiteGroup, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `sitegroup.Intercept(f(g(h())))`.
+func (c *SiteGroupClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SiteGroup = append(c.inters.SiteGroup, interceptors...)
+}
+
+// Create returns a builder for creating a SiteGroup entity.
+func (c *SiteGroupClient) Create() *SiteGroupCreate {
+	mutation := newSiteGroupMutation(c.config, OpCreate)
+	return &SiteGroupCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SiteGroup entities.
+func (c *SiteGroupClient) CreateBulk(builders ...*SiteGroupCreate) *SiteGroupCreateBulk {
+	return &SiteGroupCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SiteGroupClient) MapCreateBulk(slice any, setFunc func(*SiteGroupCreate, int)) *SiteGroupCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SiteGroupCreateBulk{err: fmt.Errorf("calling to SiteGroupClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SiteGroupCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SiteGroupCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SiteGroup.
+func (c *SiteGroupClient) Update() *SiteGroupUpdate {
+	mutation := newSiteGroupMutation(c.config, OpUpdate)
+	return &SiteGroupUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SiteGroupClient) UpdateOne(_m *SiteGroup) *SiteGroupUpdateOne {
+	mutation := newSiteGroupMutation(c.config, OpUpdateOne, withSiteGroup(_m))
+	return &SiteGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SiteGroupClient) UpdateOneID(id uint64) *SiteGroupUpdateOne {
+	mutation := newSiteGroupMutation(c.config, OpUpdateOne, withSiteGroupID(id))
+	return &SiteGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SiteGroup.
+func (c *SiteGroupClient) Delete() *SiteGroupDelete {
+	mutation := newSiteGroupMutation(c.config, OpDelete)
+	return &SiteGroupDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SiteGroupClient) DeleteOne(_m *SiteGroup) *SiteGroupDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SiteGroupClient) DeleteOneID(id uint64) *SiteGroupDeleteOne {
+	builder := c.Delete().Where(sitegroup.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &SiteGroupDeleteOne{builder}
+}
+
+// Query returns a query builder for SiteGroup.
+func (c *SiteGroupClient) Query() *SiteGroupQuery {
+	return &SiteGroupQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSiteGroup},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SiteGroup entity by its id.
+func (c *SiteGroupClient) Get(ctx context.Context, id uint64) (*SiteGroup, error) {
+	return c.Query().Where(sitegroup.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SiteGroupClient) GetX(ctx context.Context, id uint64) *SiteGroup {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *SiteGroupClient) Hooks() []Hook {
+	return c.hooks.SiteGroup
+}
+
+// Interceptors returns the client interceptors.
+func (c *SiteGroupClient) Interceptors() []Interceptor {
+	return c.inters.SiteGroup
+}
+
+func (c *SiteGroupClient) mutate(ctx context.Context, m *SiteGroupMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SiteGroupCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SiteGroupUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SiteGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SiteGroupDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown SiteGroup mutation op: %q", m.Op())
+	}
+}
+
 // SysConfigClient is a client for the SysConfig schema.
 type SysConfigClient struct {
 	config
@@ -18579,11 +19066,12 @@ type (
 		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
 		Receivable, ResourceLimit, Role, RoleFieldPermission, RoleMetadata,
-		RoleOrgUnit, RolePermission, RootDomain, ScopedSetting, SecretRotation,
-		SysConfig, SystemTask, TelemetryDocument, Tenant, TrafficPack, UpgradeBatch,
-		UpgradePack, UpgradeTarget, UsagePackageMinute, User, UserCredential,
-		UserGroup, UserMfaFactor, UserOrgUnit, UserPackage, UserPackageTerm,
-		UserPosition, UserRole, UserTrafficPack, UserUpgradePack []ent.Hook
+		RoleOrgUnit, RolePermission, RootDomain, ScopedSetting, SecretRotation, Site,
+		SiteDomain, SiteGroup, SysConfig, SystemTask, TelemetryDocument, Tenant,
+		TrafficPack, UpgradeBatch, UpgradePack, UpgradeTarget, UsagePackageMinute,
+		User, UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
+		UserPackageTerm, UserPosition, UserRole, UserTrafficPack,
+		UserUpgradePack []ent.Hook
 	}
 	inters struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, BalanceTxn,
@@ -18606,11 +19094,12 @@ type (
 		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
 		Receivable, ResourceLimit, Role, RoleFieldPermission, RoleMetadata,
-		RoleOrgUnit, RolePermission, RootDomain, ScopedSetting, SecretRotation,
-		SysConfig, SystemTask, TelemetryDocument, Tenant, TrafficPack, UpgradeBatch,
-		UpgradePack, UpgradeTarget, UsagePackageMinute, User, UserCredential,
-		UserGroup, UserMfaFactor, UserOrgUnit, UserPackage, UserPackageTerm,
-		UserPosition, UserRole, UserTrafficPack, UserUpgradePack []ent.Interceptor
+		RoleOrgUnit, RolePermission, RootDomain, ScopedSetting, SecretRotation, Site,
+		SiteDomain, SiteGroup, SysConfig, SystemTask, TelemetryDocument, Tenant,
+		TrafficPack, UpgradeBatch, UpgradePack, UpgradeTarget, UsagePackageMinute,
+		User, UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
+		UserPackageTerm, UserPosition, UserRole, UserTrafficPack,
+		UserUpgradePack []ent.Interceptor
 	}
 )
 

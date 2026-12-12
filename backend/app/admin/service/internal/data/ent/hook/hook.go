@@ -1256,6 +1256,42 @@ func (f SecretRotationFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Val
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SecretRotationMutation", m)
 }
 
+// The SiteFunc type is an adapter to allow the use of ordinary
+// function as Site mutator.
+type SiteFunc func(context.Context, *ent.SiteMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SiteFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SiteMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SiteMutation", m)
+}
+
+// The SiteDomainFunc type is an adapter to allow the use of ordinary
+// function as SiteDomain mutator.
+type SiteDomainFunc func(context.Context, *ent.SiteDomainMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SiteDomainFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SiteDomainMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SiteDomainMutation", m)
+}
+
+// The SiteGroupFunc type is an adapter to allow the use of ordinary
+// function as SiteGroup mutator.
+type SiteGroupFunc func(context.Context, *ent.SiteGroupMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SiteGroupFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SiteGroupMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SiteGroupMutation", m)
+}
+
 // The SysConfigFunc type is an adapter to allow the use of ordinary
 // function as SysConfig mutator.
 type SysConfigFunc func(context.Context, *ent.SysConfigMutation) (ent.Value, error)

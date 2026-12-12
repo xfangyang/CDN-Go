@@ -141,3 +141,4 @@
 | 2026-11-12 | M5-11 | 完成。交付计费期明细、分值报价、资源准入、幂等扣退款与快照事务，接入双门户 | PostgreSQL、7 条 Vitest、双门户 Chromium、0033、生成与静态及 M3-10 草稿组合通过。[实际命令与数据](validation/M5-11.md) | 保留最终通过的合成数据。M5-12 接跨线路执行器；M6 接真实资源用量。M3-10 双真实 VM 暂缓，M4 真实 DNS 总体验收待办。 |
 | 2026-11-12 | M5-12 | 完成。交付跨线路双发、原生 DNS 切换与排空、生命周期清理和管理端重试 | 完整 `make check`、137 条 Chromium、343 次同 Host 请求及 M3-10 草稿组合验证通过。[实际命令与数据](validation/M5-12.md) | 保留最终通过的合成数据。M5 真实节点及 DNS、M4 真实 DNS 总体验收待办，M3-10 双真实 VM 暂缓。 |
 | 2026-12-12 | S0 | 完成。流程瘦身：更新 AGENTS.md，验证原始日志移出版本库，网站最小闭环计划入库 | `git diff --check` | 见 [M6-slice 计划](plans/M6-slice.md)。 |
+| 2026-12-12 | S1 | 完成。网站、网站域名、网站分组三张表及迁移 0035；域名规范化、通配符、域名数上限、端口规则、停用页面映射 | `go test ./app/admin/service/internal/biz -run TestS1_`；`go test -tags=integration ./app/admin/service/internal/data -run TestS1Postgres`；`scripts/generate-migration.sh --service admin --check`；`scripts/check-generated.sh`；golangci-lint | R-SITE-01/02/07/09/11/12。接口在 S2。 |

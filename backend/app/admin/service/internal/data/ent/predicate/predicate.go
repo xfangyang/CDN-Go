@@ -318,6 +318,15 @@ type ScopedSetting func(*sql.Selector)
 // SecretRotation is the predicate function for secretrotation builders.
 type SecretRotation func(*sql.Selector)
 
+// Site is the predicate function for site builders.
+type Site func(*sql.Selector)
+
+// SiteDomain is the predicate function for sitedomain builders.
+type SiteDomain func(*sql.Selector)
+
+// SiteGroup is the predicate function for sitegroup builders.
+type SiteGroup func(*sql.Selector)
+
 // SysConfig is the predicate function for sysconfig builders.
 type SysConfig func(*sql.Selector)
 

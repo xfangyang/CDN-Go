@@ -1,0 +1,155 @@
+package biz
+
+import (
+	"net"
+	"slices"
+	"strings"
+
+	kerrors "github.com/go-kratos/kratos/v2/errors"
+	"golang.org/x/net/idna"
+)
+
+// DefaultSiteDomainLimit is R-SITE-09's default; the resource configuration may lower or raise it.
+const DefaultSiteDomainLimit = 100
+
+// SiteError maps website failures to stable reasons. / 网站错误码。
+func SiteError(reason string) error {
+	switch reason {
+	case "NOT_FOUND":
+		return kerrors.NotFound("SITE_"+reason, "网站不存在")
+	case "DOMAIN_TAKEN", "CONFLICT_REVISION":
+		return kerrors.Conflict("SITE_"+reason, "域名已被其他网站使用，或网站已被修改，请刷新后重试")
+	case "QUOTA_EXCEEDED":
+		return kerrors.Forbidden("SITE_"+reason, "套餐的网站数量已达上限")
+	default:
+		return kerrors.BadRequest("SITE_"+reason, "网站参数无效")
+	}
+}
+
+var siteDomainProfile = idna.New(idna.MapForLookup(), idna.ValidateLabels(true), idna.StrictDomainName(true), idna.VerifyDNSLength(true), idna.BidiRule())
+
+// SiteDomain is one normalised website domain. / 规范化后的网站域名。
+type SiteDomain struct {
+	Domain     string
+	IsWildcard bool
+}
+
+// NormalizeSiteDomain lowercases, converts IDN to Punycode and accepts only a
+// leftmost single-label wildcard. / R-SITE-11.
+func NormalizeSiteDomain(raw string) (SiteDomain, error) {
+	s := strings.TrimSuffix(strings.TrimSpace(raw), ".")
+	if s == "" || strings.ContainsAny(s, " \t/:@") {
+		return SiteDomain{}, SiteError("INVALID_DOMAIN")
+	}
+	wildcard := strings.HasPrefix(s, "*.")
+	if wildcard {
+		s = s[2:]
+	}
+	if strings.Contains(s, "*") || net.ParseIP(s) != nil {
+		return SiteDomain{}, SiteError("INVALID_DOMAIN")
+	}
+	ascii, err := siteDomainProfile.ToASCII(s)
+	if err != nil || !strings.Contains(ascii, ".") || len(ascii) > 253 {
+		return SiteDomain{}, SiteError("INVALID_DOMAIN")
+	}
+	ascii = strings.ToLower(ascii)
+	if wildcard {
+		if len(ascii)+2 > 253 {
+			return SiteDomain{}, SiteError("INVALID_DOMAIN")
+		}
+		return SiteDomain{Domain: "*." + ascii, IsWildcard: true}, nil
+	}
+	return SiteDomain{Domain: ascii}, nil
+}
+
+// ParseSiteDomains splits on whitespace (spaces or newlines), normalises each
+// domain and rejects duplicates and lists above limit. / R-SITE-09, R-SITE-11.
+func ParseSiteDomains(input []string, limit int) ([]SiteDomain, error) {
+	if limit <= 0 {
+		limit = DefaultSiteDomainLimit
+	}
+	var out []SiteDomain
+	seen := map[string]bool{}
+	for _, chunk := range input {
+		for _, raw := range strings.Fields(chunk) {
+			d, err := NormalizeSiteDomain(raw)
+			if err != nil {
+				return nil, err
+			}
+			if seen[d.Domain] {
+				return nil, SiteError("DUPLICATE_DOMAIN")
+			}
+			seen[d.Domain] = true
+			out = append(out, d)
+		}
+	}
+	if len(out) == 0 {
+		return nil, SiteError("INVALID_DOMAIN")
+	}
+	if len(out) > limit {
+		return nil, SiteError("TOO_MANY_DOMAINS")
+	}
+	return out, nil
+}
+
+// SitePorts carries the two listener groups after validation.
+type SitePorts struct {
+	HTTPEnabled  bool
+	HTTPPorts    []int
+	HTTPSEnabled bool
+	HTTPSPorts   []int
+	ForceHTTPS   bool
+}
+
+// ValidateSitePorts enforces R-SITE-07's range, uniqueness and cross-group rules.
+// allowed reports whether a non-standard port is permitted by the resource
+// configuration; nil allows only 80 and 443.
+func ValidateSitePorts(p SitePorts, allowed func(int) bool) (SitePorts, error) {
+	if !p.HTTPEnabled {
+		p.HTTPPorts = []int{}
+	}
+	if !p.HTTPSEnabled {
+		p.HTTPSPorts = []int{}
+	}
+	if p.HTTPEnabled && len(p.HTTPPorts) == 0 {
+		p.HTTPPorts = []int{80}
+	}
+	if p.HTTPSEnabled && len(p.HTTPSPorts) == 0 {
+		p.HTTPSPorts = []int{443}
+	}
+	if len(p.HTTPPorts)+len(p.HTTPSPorts) == 0 {
+		return p, SiteError("NO_LISTENER")
+	}
+	seen := map[int]bool{}
+	for _, list := range [][]int{p.HTTPPorts, p.HTTPSPorts} {
+		for _, port := range list {
+			if port < 1 || port > 65535 || seen[port] {
+				return p, SiteError("INVALID_PORT")
+			}
+			seen[port] = true
+			if port != 80 && port != 443 && (allowed == nil || !allowed(port)) {
+				return p, SiteError("PORT_NOT_ALLOWED")
+			}
+		}
+	}
+	if p.ForceHTTPS && (len(p.HTTPPorts) == 0 || len(p.HTTPSPorts) == 0) {
+		return p, SiteError("FORCE_HTTPS_REQUIRES_BOTH")
+	}
+	p.HTTPPorts, p.HTTPSPorts = slices.Clone(p.HTTPPorts), slices.Clone(p.HTTPSPorts)
+	return p, nil
+}
+
+// SiteDisablePage maps the first disable reason to the node page. / R-SITE-12.
+func SiteDisablePage(reasons []string) string {
+	if len(reasons) == 0 {
+		return ""
+	}
+	switch reasons[0] {
+	case "PACKAGE_EXPIRED":
+		return "package_expired"
+	case "TRAFFIC_EXHAUSTED":
+		return "traffic_exhausted"
+	default:
+		return "site_locked"
+	}
+}
