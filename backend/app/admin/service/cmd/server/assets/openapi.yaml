@@ -16617,9 +16617,11 @@ components:
                     type: string
                 installationReady:
                     type: boolean
-                    description: M3-10 delivers the executable installer; this response only contains parameters.
+                    description: Deployment bootstrap readiness, separate from node/VM certification.
                 reason:
                     type: string
+                bootstrap:
+                    $ref: '#/components/schemas/NodeInstallationBootstrap'
         IssueMonitorInstallationRequest:
             type: object
             properties:
@@ -17383,6 +17385,10 @@ components:
                     type: boolean
                 reason:
                     type: string
+                installationReady:
+                    type: boolean
+                bootstrap:
+                    $ref: '#/components/schemas/NodeInstallationBootstrap'
         ListNodeUpgradesResponse:
             type: object
             properties:
@@ -18951,6 +18957,18 @@ components:
                     type: string
                 newNodeIpId:
                     type: string
+        NodeInstallationBootstrap:
+            type: object
+            properties:
+                masterUrl:
+                    type: string
+                caSha256:
+                    type: string
+                releasePublicKeySha256:
+                    type: string
+                installerSha256:
+                    type: string
+            description: Public deployment facts only; CA/public-key files are provisioned independently.
         NodeLifecycleOperation:
             type: object
             properties:

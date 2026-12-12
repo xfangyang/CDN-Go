@@ -15,6 +15,7 @@ run ./scripts/check-versions.sh
 run python3 -m unittest discover -s scripts/tests -v
 run python3 scripts/check-test-images.py
 run ./scripts/check-license-install.sh --fixtures
+run sh ./scripts/check-node-install.sh --fixtures
 run make build
 run ./scripts/check-build.sh
 run go -C backend build ./...

@@ -2396,7 +2396,9 @@ export function createInstallTokenServiceClient(
   };
 }
 export type cdnservicev1_ListNodeReleasesResponse = {
+  bootstrap: cdnservicev1_NodeInstallationBootstrap | undefined;
   configured: boolean | undefined;
+  installationReady: boolean | undefined;
   items: cdnservicev1_NodeRelease[] | undefined;
   reason: string | undefined;
 };
@@ -2414,6 +2416,14 @@ export type cdnservicev1_NodeArtifact = {
   name: string | undefined;
   sha256: string | undefined;
   size: string | undefined;
+};
+
+// Public deployment facts only; CA/public-key files are provisioned independently.
+export type cdnservicev1_NodeInstallationBootstrap = {
+  caSha256: string | undefined;
+  installerSha256: string | undefined;
+  masterUrl: string | undefined;
+  releasePublicKeySha256: string | undefined;
 };
 
 export type cdnservicev1_ListInstallTokensResponse = {
@@ -2443,8 +2453,9 @@ export type cdnservicev1_IssueInstallTokenRequest = {
 };
 
 export type cdnservicev1_IssueInstallTokenResponse = {
+  bootstrap: cdnservicev1_NodeInstallationBootstrap | undefined;
   data: cdnservicev1_InstallToken | undefined;
-  // M3-10 delivers the executable installer; this response only contains parameters.
+  // Deployment bootstrap readiness, separate from node/VM certification.
   installationReady: boolean | undefined;
   reason: string | undefined;
   token: string | undefined;

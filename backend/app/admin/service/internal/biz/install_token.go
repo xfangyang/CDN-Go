@@ -34,6 +34,15 @@ type InstallTokenUsecase struct {
 	License    LicenseChecker
 	TTL        time.Duration
 	Now        func() time.Time
+	// M3-10: recheck deployment trust at listing and issuance; never persist secrets here.
+	Bootstrap func() (*pb.NodeInstallationBootstrap, string)
+}
+
+func (u *InstallTokenUsecase) Installation() (*pb.NodeInstallationBootstrap, string) {
+	if u.Bootstrap == nil {
+		return nil, "INSTALLATION_NOT_READY"
+	}
+	return u.Bootstrap()
 }
 
 func (u *InstallTokenUsecase) Issue(ctx context.Context, actor uint64, req *pb.IssueInstallTokenRequest) (*pb.IssueInstallTokenResponse, error) {
@@ -58,5 +67,6 @@ func (u *InstallTokenUsecase) Issue(ctx context.Context, actor uint64, req *pb.I
 	if err != nil {
 		return nil, err
 	}
-	return &pb.IssueInstallTokenResponse{Data: result, Token: token, InstallationReady: false, Reason: "INSTALLATION_NOT_READY"}, nil
+	bootstrap, reason := u.Installation()
+	return &pb.IssueInstallTokenResponse{Data: result, Token: token, InstallationReady: bootstrap != nil && reason == "", Reason: reason, Bootstrap: bootstrap}, nil
 }

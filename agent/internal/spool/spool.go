@@ -16,6 +16,7 @@ import (
 	"slices"
 	"time"
 
+	"cdn-go/agent/internal/ownership"
 	"cdn-go/agent/internal/state"
 	"cdn-go/pkg/crypto"
 	"cdn-go/pkg/usageproto"
@@ -263,5 +264,8 @@ func (s *Store) ArchiveExpiry(b *Batch) (err error) {
 	if _, e = f.Write(append(raw, '\n')); e != nil {
 		return e
 	}
-	return f.Sync()
+	if e = f.Sync(); e != nil {
+		return e
+	}
+	return ownership.Record(path, false, true)
 }

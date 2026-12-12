@@ -1,0 +1,16 @@
+[Unit]
+Description=CDN Go node agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+UMask=0077
+ExecStart=/opt/cdn-go/agent/bin/cdn-agent --config /opt/cdn-go/agent/conf/agent.yaml
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=1048576
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"cdn-go/agent/internal/config"
+	"cdn-go/agent/internal/ownership"
 	"cdn-go/agent/internal/state"
 	pb "cdn-go/api/gen/go/cdn/agent/service/v1"
 	"cdn-go/pkg/agentupgrade"
@@ -161,7 +162,10 @@ func copyBinary(source, destination, expected string) (err error) {
 	if e != nil {
 		return e
 	}
-	return errors.Join(dir.Sync(), dir.Close())
+	if e = errors.Join(dir.Sync(), dir.Close()); e != nil {
+		return e
+	}
+	return ownership.Record(destination, false, true)
 }
 func binaryVersion(ctx context.Context, path string) (string, error) {
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)

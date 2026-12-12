@@ -4,6 +4,7 @@ package apply
 import (
 	"bytes"
 	"cdn-go/agent/internal/config"
+	"cdn-go/agent/internal/ownership"
 	"cdn-go/agent/internal/probe"
 	"cdn-go/agent/internal/render"
 	"cdn-go/agent/internal/state"
@@ -71,6 +72,7 @@ type Engine struct {
 	journal         Journal
 	current         atomic.Pointer[appliedIdentity]
 	runtimeRevision atomic.Uint64
+	logDir          atomic.Value
 }
 
 func New(cfg config.Config, store *state.Store, identity *state.Identity, source Source) (*Engine, error) {
@@ -81,7 +83,7 @@ func New(cfg config.Config, store *state.Store, identity *state.Identity, source
 	home := filepath.Dir(filepath.Dir(filepath.Dir(resolved)))
 	e := &Engine{Store: store, Source: source, NodeID: identity.NodeID, Public: append(ed25519.PublicKey(nil), identity.ConfigSigningPublicKey...), EdgeRoot: cfg.EdgeDirectory(), Probe: probe.Check}
 	e.Renderer = render.Renderer{EdgeRoot: e.EdgeRoot, RuntimeHome: home}
-	e.Runtime = OpenResty{Binary: cfg.OpenRestyBinary, EdgeRoot: e.EdgeRoot}
+	e.Runtime = OpenResty{Binary: cfg.OpenRestyBinary, EdgeRoot: e.EdgeRoot, Managed: cfg.ManagedServices}
 	return e, nil
 }
 func (e *Engine) Current() uint64 {
@@ -100,6 +102,13 @@ func (e *Engine) AppliedIdentity() (uint64, string) {
 // RuntimeRevision changes at the start and finish of a runtime switch. An odd
 // value means telemetry readers may still encounter more than one generation.
 func (e *Engine) RuntimeRevision() uint64 { return e.runtimeRevision.Load() }
+
+func (e *Engine) LogDirectory() string {
+	if v := e.logDir.Load(); v != nil {
+		return v.(string)
+	}
+	return ""
+}
 
 // CheckHealth reuses the actual configured protocol probes without reloading OpenResty. / R-NODE-07。
 func (e *Engine) CheckHealth(ctx context.Context) error {
@@ -211,7 +220,10 @@ func (e *Engine) activate(v uint64) (err error) {
 	if err = os.Rename(name, path); err != nil {
 		return err
 	}
-	return syncDirectory(e.EdgeRoot)
+	if err = syncDirectory(e.EdgeRoot); err != nil {
+		return err
+	}
+	return ownership.RecordLink(path)
 }
 func (e *Engine) load(v uint64) (configbundle.Bundle, render.Plan, error) {
 	var b configbundle.Bundle
@@ -346,6 +358,17 @@ func (e *Engine) Recover(ctx context.Context) error {
 			return err
 		}
 		applied = p
+	}
+	if e.journal.Current != 0 {
+		b, _, err := e.load(e.journal.Current)
+		if err != nil {
+			return err
+		}
+		settings, err := nginxsetting.Resolve(b.Nginx)
+		if err != nil {
+			return err
+		}
+		e.logDir.Store(settings.LogDir)
 	}
 	e.current.Store(&appliedIdentity{version: applied.Version, sha256: applied.SHA256})
 	if err = e.Store.SetApplied(e.journal.Current); err != nil {
@@ -586,6 +609,7 @@ func (e *Engine) Apply(ctx context.Context, v uint64) error {
 	if err = e.save(j); err != nil {
 		return e.failed("CONFIG_STATE_FAILED", err, true)
 	}
+	e.logDir.Store(s.LogDir)
 	e.current.Store(&appliedIdentity{version: v, sha256: m.SHA256})
 	if err = e.Store.SetApplied(v); err != nil {
 		return err

@@ -343,6 +343,37 @@ func (m *ListNodeReleasesResponse) validate(all bool) error {
 
 	// no validation rules for Reason
 
+	// no validation rules for InstallationReady
+
+	if all {
+		switch v := interface{}(m.GetBootstrap()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, ListNodeReleasesResponseValidationError{
+					field:  "Bootstrap",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, ListNodeReleasesResponseValidationError{
+					field:  "Bootstrap",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetBootstrap()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return ListNodeReleasesResponseValidationError{
+				field:  "Bootstrap",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
 	if len(errors) > 0 {
 		return ListNodeReleasesResponseMultiError(errors)
 	}
@@ -422,6 +453,116 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = ListNodeReleasesResponseValidationError{}
+
+// Validate checks the field values on NodeInstallationBootstrap with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *NodeInstallationBootstrap) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on NodeInstallationBootstrap with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// NodeInstallationBootstrapMultiError, or nil if none found.
+func (m *NodeInstallationBootstrap) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *NodeInstallationBootstrap) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for MasterUrl
+
+	// no validation rules for CaSha256
+
+	// no validation rules for ReleasePublicKeySha256
+
+	// no validation rules for InstallerSha256
+
+	if len(errors) > 0 {
+		return NodeInstallationBootstrapMultiError(errors)
+	}
+
+	return nil
+}
+
+// NodeInstallationBootstrapMultiError is an error wrapping multiple validation
+// errors returned by NodeInstallationBootstrap.ValidateAll() if the
+// designated constraints aren't met.
+type NodeInstallationBootstrapMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m NodeInstallationBootstrapMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m NodeInstallationBootstrapMultiError) AllErrors() []error { return m }
+
+// NodeInstallationBootstrapValidationError is the validation error returned by
+// NodeInstallationBootstrap.Validate if the designated constraints aren't met.
+type NodeInstallationBootstrapValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e NodeInstallationBootstrapValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e NodeInstallationBootstrapValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e NodeInstallationBootstrapValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e NodeInstallationBootstrapValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e NodeInstallationBootstrapValidationError) ErrorName() string {
+	return "NodeInstallationBootstrapValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e NodeInstallationBootstrapValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sNodeInstallationBootstrap.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = NodeInstallationBootstrapValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = NodeInstallationBootstrapValidationError{}
 
 // Validate checks the field values on InstallToken with the rules defined in
 // the proto definition for this message. If any rules are violated, the first
@@ -1059,6 +1200,35 @@ func (m *IssueInstallTokenResponse) validate(all bool) error {
 	// no validation rules for InstallationReady
 
 	// no validation rules for Reason
+
+	if all {
+		switch v := interface{}(m.GetBootstrap()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, IssueInstallTokenResponseValidationError{
+					field:  "Bootstrap",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, IssueInstallTokenResponseValidationError{
+					field:  "Bootstrap",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetBootstrap()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return IssueInstallTokenResponseValidationError{
+				field:  "Bootstrap",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
 
 	if len(errors) > 0 {
 		return IssueInstallTokenResponseMultiError(errors)

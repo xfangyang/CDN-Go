@@ -1664,6 +1664,197 @@ func (x *ESCredentialResponse) GetGeneration() uint64 {
 	return 0
 }
 
+// M3-10 / U-050: immutable component-specific repair bindings with seller proofs.
+type InstallationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InstallationRequest) Reset() {
+	*x = InstallationRequest{}
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InstallationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InstallationRequest) ProtoMessage() {}
+
+func (x *InstallationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InstallationRequest.ProtoReflect.Descriptor instead.
+func (*InstallationRequest) Descriptor() ([]byte, []int) {
+	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{22}
+}
+
+type InstallationComponent struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Component      string                 `protobuf:"bytes,1,opt,name=component,proto3" json:"component,omitempty"`
+	Version        string                 `protobuf:"bytes,2,opt,name=version,proto3" json:"version,omitempty"`
+	ManifestSha256 string                 `protobuf:"bytes,3,opt,name=manifest_sha256,proto3" json:"manifest_sha256,omitempty"`
+	Name           string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
+	Sha256         string                 `protobuf:"bytes,5,opt,name=sha256,proto3" json:"sha256,omitempty"`
+	Size           uint64                 `protobuf:"varint,6,opt,name=size,proto3" json:"size,omitempty"`
+	Manifest       []byte                 `protobuf:"bytes,7,opt,name=manifest,proto3" json:"manifest,omitempty"`
+	Signature      string                 `protobuf:"bytes,8,opt,name=signature,proto3" json:"signature,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *InstallationComponent) Reset() {
+	*x = InstallationComponent{}
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InstallationComponent) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InstallationComponent) ProtoMessage() {}
+
+func (x *InstallationComponent) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InstallationComponent.ProtoReflect.Descriptor instead.
+func (*InstallationComponent) Descriptor() ([]byte, []int) {
+	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *InstallationComponent) GetComponent() string {
+	if x != nil {
+		return x.Component
+	}
+	return ""
+}
+
+func (x *InstallationComponent) GetVersion() string {
+	if x != nil {
+		return x.Version
+	}
+	return ""
+}
+
+func (x *InstallationComponent) GetManifestSha256() string {
+	if x != nil {
+		return x.ManifestSha256
+	}
+	return ""
+}
+
+func (x *InstallationComponent) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *InstallationComponent) GetSha256() string {
+	if x != nil {
+		return x.Sha256
+	}
+	return ""
+}
+
+func (x *InstallationComponent) GetSize() uint64 {
+	if x != nil {
+		return x.Size
+	}
+	return 0
+}
+
+func (x *InstallationComponent) GetManifest() []byte {
+	if x != nil {
+		return x.Manifest
+	}
+	return nil
+}
+
+func (x *InstallationComponent) GetSignature() string {
+	if x != nil {
+		return x.Signature
+	}
+	return ""
+}
+
+type InstallationResponse struct {
+	state      protoimpl.MessageState   `protogen:"open.v1"`
+	Components []*InstallationComponent `protobuf:"bytes,1,rep,name=components,proto3" json:"components,omitempty"`
+	// Repair must stop while any upgrade is pending. A terminal recovery executor
+	// may still persist the confirmed proof and release its own local journal.
+	UpgradePending bool `protobuf:"varint,2,opt,name=upgrade_pending,proto3" json:"upgrade_pending,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *InstallationResponse) Reset() {
+	*x = InstallationResponse{}
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InstallationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InstallationResponse) ProtoMessage() {}
+
+func (x *InstallationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_agent_service_v1_agent_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InstallationResponse.ProtoReflect.Descriptor instead.
+func (*InstallationResponse) Descriptor() ([]byte, []int) {
+	return file_cdn_agent_service_v1_agent_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *InstallationResponse) GetComponents() []*InstallationComponent {
+	if x != nil {
+		return x.Components
+	}
+	return nil
+}
+
+func (x *InstallationResponse) GetUpgradePending() bool {
+	if x != nil {
+		return x.UpgradePending
+	}
+	return false
+}
+
 var File_cdn_agent_service_v1_agent_proto protoreflect.FileDescriptor
 
 const file_cdn_agent_service_v1_agent_proto_rawDesc = "" +
@@ -1824,8 +2015,24 @@ const file_cdn_agent_service_v1_agent_proto_rawDesc = "" +
 	"\aapi_key\x18\x04 \x01(\tB\x06ڶ\x1a\x02z\x00R\x06apiKey\x12\x1e\n" +
 	"\n" +
 	"generation\x18\x05 \x01(\x04R\n" +
-	"generation2\xf7\x05\n" +
-	"\x13AgentControlService\x12j\n" +
+	"generation\"\x15\n" +
+	"\x13InstallationRequest\"\xf3\x01\n" +
+	"\x15InstallationComponent\x12\x1c\n" +
+	"\tcomponent\x18\x01 \x01(\tR\tcomponent\x12\x18\n" +
+	"\aversion\x18\x02 \x01(\tR\aversion\x12(\n" +
+	"\x0fmanifest_sha256\x18\x03 \x01(\tR\x0fmanifest_sha256\x12\x12\n" +
+	"\x04name\x18\x04 \x01(\tR\x04name\x12\x16\n" +
+	"\x06sha256\x18\x05 \x01(\tR\x06sha256\x12\x12\n" +
+	"\x04size\x18\x06 \x01(\x04R\x04size\x12\x1a\n" +
+	"\bmanifest\x18\a \x01(\fR\bmanifest\x12\x1c\n" +
+	"\tsignature\x18\b \x01(\tR\tsignature\"\x8d\x01\n" +
+	"\x14InstallationResponse\x12K\n" +
+	"\n" +
+	"components\x18\x01 \x03(\v2+.cdn.agent.service.v1.InstallationComponentR\n" +
+	"components\x12(\n" +
+	"\x0fupgrade_pending\x18\x02 \x01(\bR\x0fupgrade_pending2\xe0\x06\n" +
+	"\x13AgentControlService\x12g\n" +
+	"\fInstallation\x12).cdn.agent.service.v1.InstallationRequest\x1a*.cdn.agent.service.v1.InstallationResponse\"\x00\x12j\n" +
 	"\rUpgradeStatus\x12*.cdn.agent.service.v1.UpgradeStatusRequest\x1a+.cdn.agent.service.v1.UpgradeStatusResponse\"\x00\x12g\n" +
 	"\fESCredential\x12).cdn.agent.service.v1.ESCredentialRequest\x1a*.cdn.agent.service.v1.ESCredentialResponse\"\x00\x12[\n" +
 	"\bRegister\x12%.cdn.agent.service.v1.RegisterRequest\x1a&.cdn.agent.service.v1.RegisterResponse\"\x00\x12^\n" +
@@ -1850,7 +2057,7 @@ func file_cdn_agent_service_v1_agent_proto_rawDescGZIP() []byte {
 	return file_cdn_agent_service_v1_agent_proto_rawDescData
 }
 
-var file_cdn_agent_service_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
+var file_cdn_agent_service_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
 var file_cdn_agent_service_v1_agent_proto_goTypes = []any{
 	(*RegisterRequest)(nil),         // 0: cdn.agent.service.v1.RegisterRequest
 	(*RegisterResponse)(nil),        // 1: cdn.agent.service.v1.RegisterResponse
@@ -1874,47 +2081,53 @@ var file_cdn_agent_service_v1_agent_proto_goTypes = []any{
 	(*ConfigResultRequest)(nil),     // 19: cdn.agent.service.v1.ConfigResultRequest
 	(*ESCredentialRequest)(nil),     // 20: cdn.agent.service.v1.ESCredentialRequest
 	(*ESCredentialResponse)(nil),    // 21: cdn.agent.service.v1.ESCredentialResponse
-	(*timestamppb.Timestamp)(nil),   // 22: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),           // 23: google.protobuf.Empty
-	(*httpbody.HttpBody)(nil),       // 24: google.api.HttpBody
+	(*InstallationRequest)(nil),     // 22: cdn.agent.service.v1.InstallationRequest
+	(*InstallationComponent)(nil),   // 23: cdn.agent.service.v1.InstallationComponent
+	(*InstallationResponse)(nil),    // 24: cdn.agent.service.v1.InstallationResponse
+	(*timestamppb.Timestamp)(nil),   // 25: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),           // 26: google.protobuf.Empty
+	(*httpbody.HttpBody)(nil),       // 27: google.api.HttpBody
 }
 var file_cdn_agent_service_v1_agent_proto_depIdxs = []int32{
-	22, // 0: cdn.agent.service.v1.RegisterResponse.server_time:type_name -> google.protobuf.Timestamp
-	22, // 1: cdn.agent.service.v1.Metrics.sampled_at:type_name -> google.protobuf.Timestamp
-	22, // 2: cdn.agent.service.v1.UsageMinute.minute:type_name -> google.protobuf.Timestamp
+	25, // 0: cdn.agent.service.v1.RegisterResponse.server_time:type_name -> google.protobuf.Timestamp
+	25, // 1: cdn.agent.service.v1.Metrics.sampled_at:type_name -> google.protobuf.Timestamp
+	25, // 2: cdn.agent.service.v1.UsageMinute.minute:type_name -> google.protobuf.Timestamp
 	3,  // 3: cdn.agent.service.v1.UsageRequest.minutes:type_name -> cdn.agent.service.v1.UsageMinute
 	2,  // 4: cdn.agent.service.v1.HeartbeatRequest.metrics:type_name -> cdn.agent.service.v1.Metrics
 	7,  // 5: cdn.agent.service.v1.HeartbeatRequest.package_activity:type_name -> cdn.agent.service.v1.PackageActivity
-	22, // 6: cdn.agent.service.v1.PackageActivity.sampled_at:type_name -> google.protobuf.Timestamp
+	25, // 6: cdn.agent.service.v1.PackageActivity.sampled_at:type_name -> google.protobuf.Timestamp
 	8,  // 7: cdn.agent.service.v1.PackageActivity.connections:type_name -> cdn.agent.service.v1.PackageConnectionSample
 	9,  // 8: cdn.agent.service.v1.PackageActivity.traffic_minutes:type_name -> cdn.agent.service.v1.PackageTrafficMinute
-	22, // 9: cdn.agent.service.v1.PackageTrafficMinute.minute:type_name -> google.protobuf.Timestamp
-	22, // 10: cdn.agent.service.v1.HeartbeatResponse.server_time:type_name -> google.protobuf.Timestamp
-	22, // 11: cdn.agent.service.v1.NodeTask.lease_until:type_name -> google.protobuf.Timestamp
+	25, // 9: cdn.agent.service.v1.PackageTrafficMinute.minute:type_name -> google.protobuf.Timestamp
+	25, // 10: cdn.agent.service.v1.HeartbeatResponse.server_time:type_name -> google.protobuf.Timestamp
+	25, // 11: cdn.agent.service.v1.NodeTask.lease_until:type_name -> google.protobuf.Timestamp
 	12, // 12: cdn.agent.service.v1.PollTasksResponse.tasks:type_name -> cdn.agent.service.v1.NodeTask
-	22, // 13: cdn.agent.service.v1.PollTasksResponse.server_time:type_name -> google.protobuf.Timestamp
-	22, // 14: cdn.agent.service.v1.UpgradeStatusResponse.execution_deadline:type_name -> google.protobuf.Timestamp
-	16, // 15: cdn.agent.service.v1.AgentControlService.UpgradeStatus:input_type -> cdn.agent.service.v1.UpgradeStatusRequest
-	20, // 16: cdn.agent.service.v1.AgentControlService.ESCredential:input_type -> cdn.agent.service.v1.ESCredentialRequest
-	0,  // 17: cdn.agent.service.v1.AgentControlService.Register:input_type -> cdn.agent.service.v1.RegisterRequest
-	6,  // 18: cdn.agent.service.v1.AgentControlService.Heartbeat:input_type -> cdn.agent.service.v1.HeartbeatRequest
-	4,  // 19: cdn.agent.service.v1.AgentControlService.Usage:input_type -> cdn.agent.service.v1.UsageRequest
-	11, // 20: cdn.agent.service.v1.AgentControlService.PollTasks:input_type -> cdn.agent.service.v1.PollTasksRequest
-	14, // 21: cdn.agent.service.v1.AgentControlService.TaskResult:input_type -> cdn.agent.service.v1.TaskResultRequest
-	15, // 22: cdn.agent.service.v1.AgentControlService.Artifact:input_type -> cdn.agent.service.v1.ArtifactRequest
-	17, // 23: cdn.agent.service.v1.AgentControlService.UpgradeStatus:output_type -> cdn.agent.service.v1.UpgradeStatusResponse
-	21, // 24: cdn.agent.service.v1.AgentControlService.ESCredential:output_type -> cdn.agent.service.v1.ESCredentialResponse
-	1,  // 25: cdn.agent.service.v1.AgentControlService.Register:output_type -> cdn.agent.service.v1.RegisterResponse
-	10, // 26: cdn.agent.service.v1.AgentControlService.Heartbeat:output_type -> cdn.agent.service.v1.HeartbeatResponse
-	5,  // 27: cdn.agent.service.v1.AgentControlService.Usage:output_type -> cdn.agent.service.v1.UsageResponse
-	13, // 28: cdn.agent.service.v1.AgentControlService.PollTasks:output_type -> cdn.agent.service.v1.PollTasksResponse
-	23, // 29: cdn.agent.service.v1.AgentControlService.TaskResult:output_type -> google.protobuf.Empty
-	24, // 30: cdn.agent.service.v1.AgentControlService.Artifact:output_type -> google.api.HttpBody
-	23, // [23:31] is the sub-list for method output_type
-	15, // [15:23] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	25, // 13: cdn.agent.service.v1.PollTasksResponse.server_time:type_name -> google.protobuf.Timestamp
+	25, // 14: cdn.agent.service.v1.UpgradeStatusResponse.execution_deadline:type_name -> google.protobuf.Timestamp
+	23, // 15: cdn.agent.service.v1.InstallationResponse.components:type_name -> cdn.agent.service.v1.InstallationComponent
+	22, // 16: cdn.agent.service.v1.AgentControlService.Installation:input_type -> cdn.agent.service.v1.InstallationRequest
+	16, // 17: cdn.agent.service.v1.AgentControlService.UpgradeStatus:input_type -> cdn.agent.service.v1.UpgradeStatusRequest
+	20, // 18: cdn.agent.service.v1.AgentControlService.ESCredential:input_type -> cdn.agent.service.v1.ESCredentialRequest
+	0,  // 19: cdn.agent.service.v1.AgentControlService.Register:input_type -> cdn.agent.service.v1.RegisterRequest
+	6,  // 20: cdn.agent.service.v1.AgentControlService.Heartbeat:input_type -> cdn.agent.service.v1.HeartbeatRequest
+	4,  // 21: cdn.agent.service.v1.AgentControlService.Usage:input_type -> cdn.agent.service.v1.UsageRequest
+	11, // 22: cdn.agent.service.v1.AgentControlService.PollTasks:input_type -> cdn.agent.service.v1.PollTasksRequest
+	14, // 23: cdn.agent.service.v1.AgentControlService.TaskResult:input_type -> cdn.agent.service.v1.TaskResultRequest
+	15, // 24: cdn.agent.service.v1.AgentControlService.Artifact:input_type -> cdn.agent.service.v1.ArtifactRequest
+	24, // 25: cdn.agent.service.v1.AgentControlService.Installation:output_type -> cdn.agent.service.v1.InstallationResponse
+	17, // 26: cdn.agent.service.v1.AgentControlService.UpgradeStatus:output_type -> cdn.agent.service.v1.UpgradeStatusResponse
+	21, // 27: cdn.agent.service.v1.AgentControlService.ESCredential:output_type -> cdn.agent.service.v1.ESCredentialResponse
+	1,  // 28: cdn.agent.service.v1.AgentControlService.Register:output_type -> cdn.agent.service.v1.RegisterResponse
+	10, // 29: cdn.agent.service.v1.AgentControlService.Heartbeat:output_type -> cdn.agent.service.v1.HeartbeatResponse
+	5,  // 30: cdn.agent.service.v1.AgentControlService.Usage:output_type -> cdn.agent.service.v1.UsageResponse
+	13, // 31: cdn.agent.service.v1.AgentControlService.PollTasks:output_type -> cdn.agent.service.v1.PollTasksResponse
+	26, // 32: cdn.agent.service.v1.AgentControlService.TaskResult:output_type -> google.protobuf.Empty
+	27, // 33: cdn.agent.service.v1.AgentControlService.Artifact:output_type -> google.api.HttpBody
+	25, // [25:34] is the sub-list for method output_type
+	16, // [16:25] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
 func init() { file_cdn_agent_service_v1_agent_proto_init() }
@@ -1931,7 +2144,7 @@ func file_cdn_agent_service_v1_agent_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_cdn_agent_service_v1_agent_proto_rawDesc), len(file_cdn_agent_service_v1_agent_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   22,
+			NumMessages:   25,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

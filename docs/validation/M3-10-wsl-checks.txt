@@ -1,0 +1,89 @@
+M3-10 WSL auxiliary targeted verification, 2026-10-24, baseline f35502c
+Only install/register/repair/purge and their direct contracts. No full make check/check-full.
+Logs and exit metadata: dist/validation/M3-10/.
+
+Local fixture/materials (repository root, locked Go toolchain on PATH):
+  python3 scripts/tests/m310_wsl_runtime.py prepare
+  # Child build performed by prepare (output under the private final fixture):
+  CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go -C agent build -trimpath -ldflags='-X main.version=1.10.1' -o ../frontend/admin/vue-vben/.cache/review/M3-10-wsl-final/ui/test-only-wsl-artifacts/1.10.1/cdn-agent-linux-amd64 ./cmd/cdn-agent
+  python3 scripts/tests/m310_wsl_runtime.py serve
+  # prepare/bootstrap validation: PASS. Native master is the prior passed current candidate.
+
+SSH credentials: existing owner-provided private file, path via CDN_M310_SSH_CREDENTIALS_FILE.
+No passwords, installation tokens or credential values in command arguments/logs.
+Two native SSH endpoints 192.168.0.233:22 and :22001, pinned existing host keys.
+
+Read-only remote preflight/probes (full output wsl-preflight-*.log and wsl-kernel-network-*.log):
+  uname -m
+  cat /etc/os-release
+  systemd-detect-virt
+  cat /proc/1/comm
+  systemctl show --property=Version --value
+  ip -j address
+  ss -H -ltnp
+  systemctl list-unit-files --no-pager 'cdn-*'
+  dpkg-query -W '-f=${Package} ${Version}\n' logrotate ipset iptables openssl
+  ipset list -name
+  iptables -S
+  ip6tables -S
+  # Also check root/node/log/cache paths, memory, libc/Python, kernel CONFIG_IP_SET/module paths.
+
+Prerequisites (sudo via private stdin; no sudo password written here):
+  apt-get -s install --no-upgrade --no-install-recommends ipset iptables
+  apt-get -s install --no-upgrade --no-install-recommends ipset
+  # First online apt install timed out; no package was installed. Not counted as PASS.
+  # Read target apt-cache show --no-all-versions for missing package metadata.
+  # Download exact Filename/Size/SHA256 on controller, verify both before transfer and on node.
+  # Temporary private /root/cdn-go-m310-dependencies-* contains only those verified .deb files.
+  # First apt-get --no-download local-file attempt returned 100; no package installed.
+  # dpkg --install with all verified local .deb paths: PASS on both.
+  # :22 new packages: ipset iptables libip4tc2 libip6tc2 libipset13
+  #                  libnetfilter-conntrack3 libnfnetlink0 libnftnl11
+  # :22001 new packages: ipset libipset13; existing iptables retained.
+  # ipset and both firewall probes after installation: PASS; no preflight bypass.
+
+Actual remote chains (token and sudo inputs are private stdin/environment):
+  python3 scripts/tests/m310_wsl_remote.py 22
+  # Actual installer/register PASS; controller then failed on wrong state field.
+  # Corrected existing status contract and resumed SAME receipt/node/intent, no new token:
+  python3 scripts/tests/m310_wsl_remote.py 22 --resume
+  # PASS duplicate rejection, same-identity/exact-binding repair with HMAC cache refill, purge.
+  python3 scripts/tests/m310_wsl_remote.py 22001
+  # PASS complete final controller: bootstrap/install/register/duplicate/repair/purge/cleanup.
+  # Raw child commands/trust checks are in m310_wsl_remote.py REMOTE:
+  # sh <verified bootstrap install.sh> --master <confirmed HTTPS origin> --ca-file <preprovisioned CA>
+  #    --ca-sha256 <verified DER digest> --release-public-key <preprovisioned public key> --main-ip <explicit IPv4>
+  # sh <same verified installer> --repair
+  # sh <trusted standalone uninstall.sh> --purge-data
+  # Actual expanded non-secret paths and deletion categories in wsl-*-purge.log.
+
+Environment restoration:
+  # After purge: all node roots/three units/rotation/bootstrap/tunnel absent;
+  # ipset + IPv4/IPv6 rules exactly match post-dependency baseline; original 19000 service remains.
+  apt-get -s --no-auto-remove purge ipset iptables libip4tc2 libip6tc2 libipset13 libnetfilter-conntrack3 libnfnetlink0 libnftnl11
+  apt-get -y --no-auto-remove purge ipset iptables libip4tc2 libip6tc2 libipset13 libnetfilter-conntrack3 libnfnetlink0 libnftnl11
+  apt-get -s --no-auto-remove purge ipset libipset13
+  apt-get -y --no-auto-remove purge ipset libipset13
+  # Check simulated removals equal exactly the newly installed package set, no extras/auto-removal.
+  # dpkg-query proves those packages absent again; original second-node iptables remains.
+
+Retained original dataset (no new intent/node):
+  python3 scripts/tests/m310_wsl_runtime.py --reuse
+  # PASS node IDs 1/2 and their consumed intents, exact signed package/bootstrap;
+  # final totals 13 nodes/3 intents, cloned baseline 11/1; source page database unchanged.
+
+Final fixture reuse after a local port adjustment:
+  # Existing application listener on 7800 retained; license fixture moves to prechecked 7810.
+  # Added port-occupied startup refusal. Reuse original databases/identities/materials, no issuance.
+  python3 scripts/tests/m310_wsl_runtime.py serve
+  python3 scripts/tests/m310_wsl_runtime.py --reuse
+  # wsl-retained-final.log PASS; concurrent serve attempt refused before child creation
+  # (wsl-fixture-port-guard.log). Stop owned processes and verify 7810/7806/7807/7808 closed.
+
+Current code checks: Python AST parsing (both local controllers and embedded REMOTE),
+document local links/content, credential scan, and git diff --check. PASS.
+No production Go/proto/frontend edits this round: earlier passed relevant tests not repeated.
+Stop fixture API processes and only the shared PG/Redis containers started this round; keep volumes.
+
+Not run: real dual VM acceptance, init/config/reload/rollback/Filebeat joint VM chain,
+expanded distro certification or full repository regression. M3-10 remains unchecked/uncommitted.

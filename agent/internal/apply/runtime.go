@@ -2,7 +2,9 @@ package apply
 
 import (
 	"bytes"
+	"cdn-go/agent/internal/ownership"
 	"cdn-go/agent/internal/render"
+	"cdn-go/agent/internal/state"
 	"cdn-go/pkg/configbundle"
 	"cdn-go/pkg/crypto"
 	"cdn-go/pkg/nginxsetting"
@@ -24,7 +26,10 @@ type Runtime interface {
 	Stop(context.Context) error
 }
 
-type OpenResty struct{ Binary, EdgeRoot string }
+type OpenResty struct {
+	Binary, EdgeRoot string
+	Managed          bool
+}
 
 // Failure exposes only a bounded, credential-free summary while preserving the original error chain.
 type Failure struct {
@@ -68,7 +73,43 @@ func (o OpenResty) Test(ctx context.Context, dir string, s nginxsetting.Settings
 	if err := render.EnsureCacheDirectory(cacheDir); err != nil {
 		return err
 	}
+	if err := prepareRuntimePrefix(dir); err != nil {
+		return err
+	}
 	return command(ctx, o.Binary, "-t", "-p", dir+"/", "-c", "conf/nginx.conf")
+}
+
+// nginx creates these prefix resources before/while parsing its configuration,
+// including on a failed -t. Create and record them first so U-049 can purge an
+// initialized node without adopting files discovered during uninstallation.
+func prepareRuntimePrefix(dir string) error {
+	if err := state.PrivateDirectory(dir); err != nil {
+		return err
+	}
+	for _, part := range []string{"logs", "client_body_temp", "proxy_temp", "fastcgi_temp", "uwsgi_temp", "scgi_temp"} {
+		if err := state.PrivateDirectory(filepath.Join(dir, part)); err != nil {
+			return err
+		}
+	}
+	path := filepath.Join(dir, "logs/error.log")
+	info, err := os.Lstat(path)
+	if err == nil {
+		if !info.Mode().IsRegular() || info.Mode().Perm() != 0600 {
+			return fmt.Errorf("CONFIG_BOOTSTRAP_LOG_UNSAFE")
+		}
+		return nil // Existing resources are not adopted or truncated.
+	}
+	if !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if err != nil {
+		return err
+	}
+	if err = f.Close(); err != nil {
+		return err
+	}
+	return ownership.Record(path, false, true)
 }
 
 func (o OpenResty) master() (*os.Process, error) {
@@ -193,6 +234,12 @@ func (o OpenResty) Reload(ctx context.Context) error {
 	if err = o.cleanStaleMeteringSockets(ctx); err != nil {
 		return err
 	}
+	if o.Managed {
+		return command(ctx, "systemctl", "start", "cdn-edge.service")
+	}
+	if err = prepareRuntimePrefix(o.EdgeRoot); err != nil {
+		return err
+	}
 	// The initial fixture bootstrap runs before the M3-10 systemd units are delivered.
 	// Subsequent reloads signal only the master whose executable and prefix are verified.
 	if err = command(ctx, o.Binary, "-p", o.EdgeRoot+"/", "-c", "conf/nginx.conf"); err != nil {
@@ -203,7 +250,10 @@ func (o OpenResty) Reload(ctx context.Context) error {
 	if err != nil || !info.Mode().IsRegular() {
 		return fmt.Errorf("CONFIG_PID_INVALID")
 	}
-	return os.Chmod(pid, 0600)
+	if err = os.Chmod(pid, 0600); err != nil {
+		return err
+	}
+	return ownership.Record(pid, false, true)
 }
 
 func children(pid int) (map[string]bool, error) {
@@ -231,4 +281,16 @@ func (o OpenResty) Stop(ctx context.Context) error {
 // readPrivateJSON never follows bundle or state symlinks.
 func readPrivateJSON(path string, max int64) ([]byte, error) {
 	return crypto.ReadPrivateFile(path, max)
+}
+
+// Reopen validates the actual master before signaling; a forged PID cannot be used. / U-049.
+func (o OpenResty) Reopen(ctx context.Context) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	p, e := o.master()
+	if e != nil || p == nil {
+		return e
+	}
+	return errors.Join(p.Signal(syscall.SIGUSR1), p.Release())
 }

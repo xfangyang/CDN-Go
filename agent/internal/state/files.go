@@ -1,6 +1,7 @@
 package state
 
 import (
+	"cdn-go/agent/internal/ownership"
 	"errors"
 	"fmt"
 	"os"
@@ -9,6 +10,14 @@ import (
 
 // PrivateDirectory rejects links rather than following an operator-visible state path. / 状态目录只允许 0700。
 func PrivateDirectory(path string) error {
+	created := []string{}
+	for p := path; p != "/"; p = filepath.Dir(p) {
+		if _, e := os.Lstat(p); errors.Is(e, os.ErrNotExist) {
+			created = append(created, p)
+		} else {
+			break
+		}
+	}
 	info, err := os.Lstat(path)
 	if errors.Is(err, os.ErrNotExist) {
 		if err = os.MkdirAll(path, 0700); err != nil {
@@ -18,6 +27,11 @@ func PrivateDirectory(path string) error {
 	}
 	if err != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 || info.Mode().Perm() != 0700 {
 		return fmt.Errorf("AGENT_STATE_DIRECTORY_INVALID")
+	}
+	for i := len(created) - 1; i >= 0; i-- {
+		if e := ownership.Record(created[i], true, true); e != nil {
+			return e
+		}
 	}
 	return nil
 }
@@ -65,5 +79,8 @@ func AtomicWrite(path string, data []byte) (err error) {
 	if err != nil {
 		return err
 	}
-	return errors.Join(directory.Sync(), directory.Close())
+	if err = errors.Join(directory.Sync(), directory.Close()); err != nil {
+		return err
+	}
+	return ownership.Record(path, false, true)
 }

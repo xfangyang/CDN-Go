@@ -3,6 +3,7 @@ package render
 import (
 	"bytes"
 	"cdn-go/agent/internal/assets"
+	"cdn-go/agent/internal/ownership"
 	"cdn-go/agent/internal/state"
 	"cdn-go/pkg/configbundle"
 	"cdn-go/pkg/nginxsetting"
@@ -164,16 +165,21 @@ func EnsureLogDirectory(path string) error {
 		current = filepath.Join(current, part)
 		info, err := os.Lstat(current)
 		if errors.Is(err, os.ErrNotExist) {
-			if err = os.Mkdir(current, 0700); err != nil {
+			if err = os.Mkdir(current, 0711); err != nil {
 				return err
 			}
 			info, err = os.Lstat(current)
+			if err == nil {
+				if e := ownership.Record(current, true, true); e != nil {
+					return e
+				}
+			}
 		}
 		if err != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 || info.Mode().Perm()&0022 != 0 {
 			return fmt.Errorf("CONFIG_LOG_DIRECTORY_UNSAFE")
 		}
 	}
-	for _, name := range []string{"error.log", "access.json", "stream.json"} {
+	for _, name := range []string{"error.log", "access.json", "stream.json", "waf.json"} {
 		file := filepath.Join(path, name)
 		if info, err := os.Lstat(file); err == nil {
 			if !info.Mode().IsRegular() || info.Mode().Perm() != 0600 {
@@ -185,6 +191,9 @@ func EnsureLogDirectory(path string) error {
 				return e
 			}
 			if e = f.Close(); e != nil {
+				return e
+			}
+			if e = ownership.Record(file, false, true); e != nil {
 				return e
 			}
 		} else {
@@ -230,6 +239,11 @@ func EnsureCacheDirectory(path string) error {
 				}
 			}
 			info, e = os.Lstat(current)
+			if e == nil {
+				if err := ownership.Record(current, true, true); err != nil {
+					return err
+				}
+			}
 		}
 		if e != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 || info.Mode().Perm()&0022 != 0 {
 			return fmt.Errorf("CONFIG_CACHE_DIRECTORY_UNSAFE")

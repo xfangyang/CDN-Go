@@ -1,0 +1,16 @@
+[Unit]
+Description=CDN Go Filebeat
+After=network-online.target
+ConditionPathExists=/opt/cdn-go/filebeat/conf/filebeat.yml
+
+[Service]
+Type=simple
+UMask=0077
+ExecStart=/opt/cdn-go/filebeat/bin/filebeat -e --path.home /opt/cdn-go/filebeat --path.config /opt/cdn-go/filebeat/conf --path.data /opt/cdn-go/filebeat/data --path.logs /opt/cdn-go/filebeat/logs -c /opt/cdn-go/filebeat/conf/filebeat.yml
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65536
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

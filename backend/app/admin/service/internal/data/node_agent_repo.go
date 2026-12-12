@@ -274,19 +274,24 @@ func (r *NodeAgentRepo) HasNodeTasks(ctx context.Context, id uint64) (bool, erro
 
 }
 func (r *NodeAgentRepo) OpenArtifact(ctx context.Context, id uint64, token, name string) (*nodeartifacts.Download, error) {
+	if id != 0 {
+		bindings, e := r.Installation(ctx, id, token)
+		if e != nil {
+			return nil, e
+		}
+		for _, b := range bindings {
+			if b.File.Name == name {
+				return r.Catalog.Open(b.Version, name, b.ManifestSHA256)
+			}
+		}
+		return nil, biz.AgentError("NOT_FOUND")
+	}
 	var binding *ent.InstallToken
 	var err error
-	if id != 0 {
-		if _, err = r.active(ctx, r.Store.client, id, false); err != nil {
-			return nil, err
-		}
-		binding, err = r.Store.client.InstallToken.Query().Where(installtoken.ConsumedNodeIDEQ(id), installtoken.ConsumedAtNotNil()).Only(ctx)
-	} else {
-		if !agentproto.ValidToken(token) {
-			return nil, biz.AgentError("TOKEN_INVALID")
-		}
-		binding, err = r.Store.client.InstallToken.Query().Where(installtoken.TokenHashEQ(biz.InstallTokenHash(token))).Only(ctx)
+	if !agentproto.ValidToken(token) {
+		return nil, biz.AgentError("TOKEN_INVALID")
 	}
+	binding, err = r.Store.client.InstallToken.Query().Where(installtoken.TokenHashEQ(biz.InstallTokenHash(token))).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, biz.AgentError("NOT_FOUND")
 	}

@@ -141,6 +141,28 @@ func (x *ListNodeReleasesResponse) Redact() {
 	// Safe field: Configured
 
 	// Safe field: Reason
+
+	// Safe field: InstallationReady
+
+	// Safe field: Bootstrap
+}
+
+// Ensure NodeInstallationBootstrap implements the Redactor interface at compile time.
+var _ redact.Redactor = (*NodeInstallationBootstrap)(nil)
+
+// Redact method implementation for NodeInstallationBootstrap
+func (x *NodeInstallationBootstrap) Redact() {
+	if x == nil {
+		return
+	}
+
+	// Safe field: MasterUrl
+
+	// Safe field: CaSha256
+
+	// Safe field: ReleasePublicKeySha256
+
+	// Safe field: InstallerSha256
 }
 
 // Ensure InstallToken implements the Redactor interface at compile time.
@@ -228,4 +250,6 @@ func (x *IssueInstallTokenResponse) Redact() {
 	// Safe field: InstallationReady
 
 	// Safe field: Reason
+
+	// Safe field: Bootstrap
 }

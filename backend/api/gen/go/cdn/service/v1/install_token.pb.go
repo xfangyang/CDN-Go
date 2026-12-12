@@ -170,12 +170,14 @@ func (x *NodeRelease) GetMinimumUpgradeVersion() string {
 }
 
 type ListNodeReleasesResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Items         []*NodeRelease         `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
-	Configured    bool                   `protobuf:"varint,2,opt,name=configured,proto3" json:"configured,omitempty"`
-	Reason        string                 `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state             protoimpl.MessageState     `protogen:"open.v1"`
+	Items             []*NodeRelease             `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	Configured        bool                       `protobuf:"varint,2,opt,name=configured,proto3" json:"configured,omitempty"`
+	Reason            string                     `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
+	InstallationReady bool                       `protobuf:"varint,4,opt,name=installation_ready,json=installationReady,proto3" json:"installation_ready,omitempty"`
+	Bootstrap         *NodeInstallationBootstrap `protobuf:"bytes,5,opt,name=bootstrap,proto3" json:"bootstrap,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *ListNodeReleasesResponse) Reset() {
@@ -229,6 +231,89 @@ func (x *ListNodeReleasesResponse) GetReason() string {
 	return ""
 }
 
+func (x *ListNodeReleasesResponse) GetInstallationReady() bool {
+	if x != nil {
+		return x.InstallationReady
+	}
+	return false
+}
+
+func (x *ListNodeReleasesResponse) GetBootstrap() *NodeInstallationBootstrap {
+	if x != nil {
+		return x.Bootstrap
+	}
+	return nil
+}
+
+// Public deployment facts only; CA/public-key files are provisioned independently.
+type NodeInstallationBootstrap struct {
+	state                  protoimpl.MessageState `protogen:"open.v1"`
+	MasterUrl              string                 `protobuf:"bytes,1,opt,name=master_url,json=masterUrl,proto3" json:"master_url,omitempty"`
+	CaSha256               string                 `protobuf:"bytes,2,opt,name=ca_sha256,json=caSha256,proto3" json:"ca_sha256,omitempty"`
+	ReleasePublicKeySha256 string                 `protobuf:"bytes,3,opt,name=release_public_key_sha256,json=releasePublicKeySha256,proto3" json:"release_public_key_sha256,omitempty"`
+	InstallerSha256        string                 `protobuf:"bytes,4,opt,name=installer_sha256,json=installerSha256,proto3" json:"installer_sha256,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *NodeInstallationBootstrap) Reset() {
+	*x = NodeInstallationBootstrap{}
+	mi := &file_cdn_service_v1_install_token_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NodeInstallationBootstrap) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NodeInstallationBootstrap) ProtoMessage() {}
+
+func (x *NodeInstallationBootstrap) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_install_token_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NodeInstallationBootstrap.ProtoReflect.Descriptor instead.
+func (*NodeInstallationBootstrap) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_install_token_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *NodeInstallationBootstrap) GetMasterUrl() string {
+	if x != nil {
+		return x.MasterUrl
+	}
+	return ""
+}
+
+func (x *NodeInstallationBootstrap) GetCaSha256() string {
+	if x != nil {
+		return x.CaSha256
+	}
+	return ""
+}
+
+func (x *NodeInstallationBootstrap) GetReleasePublicKeySha256() string {
+	if x != nil {
+		return x.ReleasePublicKeySha256
+	}
+	return ""
+}
+
+func (x *NodeInstallationBootstrap) GetInstallerSha256() string {
+	if x != nil {
+		return x.InstallerSha256
+	}
+	return ""
+}
+
 type InstallToken struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	Id             uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -246,7 +331,7 @@ type InstallToken struct {
 
 func (x *InstallToken) Reset() {
 	*x = InstallToken{}
-	mi := &file_cdn_service_v1_install_token_proto_msgTypes[3]
+	mi := &file_cdn_service_v1_install_token_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -258,7 +343,7 @@ func (x *InstallToken) String() string {
 func (*InstallToken) ProtoMessage() {}
 
 func (x *InstallToken) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_install_token_proto_msgTypes[3]
+	mi := &file_cdn_service_v1_install_token_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -271,7 +356,7 @@ func (x *InstallToken) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InstallToken.ProtoReflect.Descriptor instead.
 func (*InstallToken) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_install_token_proto_rawDescGZIP(), []int{3}
+	return file_cdn_service_v1_install_token_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *InstallToken) GetId() uint64 {
@@ -347,7 +432,7 @@ type ListInstallTokensResponse struct {
 
 func (x *ListInstallTokensResponse) Reset() {
 	*x = ListInstallTokensResponse{}
-	mi := &file_cdn_service_v1_install_token_proto_msgTypes[4]
+	mi := &file_cdn_service_v1_install_token_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -359,7 +444,7 @@ func (x *ListInstallTokensResponse) String() string {
 func (*ListInstallTokensResponse) ProtoMessage() {}
 
 func (x *ListInstallTokensResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_install_token_proto_msgTypes[4]
+	mi := &file_cdn_service_v1_install_token_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -372,7 +457,7 @@ func (x *ListInstallTokensResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListInstallTokensResponse.ProtoReflect.Descriptor instead.
 func (*ListInstallTokensResponse) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_install_token_proto_rawDescGZIP(), []int{4}
+	return file_cdn_service_v1_install_token_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ListInstallTokensResponse) GetItems() []*InstallToken {
@@ -398,7 +483,7 @@ type GetInstallTokenRequest struct {
 
 func (x *GetInstallTokenRequest) Reset() {
 	*x = GetInstallTokenRequest{}
-	mi := &file_cdn_service_v1_install_token_proto_msgTypes[5]
+	mi := &file_cdn_service_v1_install_token_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -410,7 +495,7 @@ func (x *GetInstallTokenRequest) String() string {
 func (*GetInstallTokenRequest) ProtoMessage() {}
 
 func (x *GetInstallTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_install_token_proto_msgTypes[5]
+	mi := &file_cdn_service_v1_install_token_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -423,7 +508,7 @@ func (x *GetInstallTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetInstallTokenRequest.ProtoReflect.Descriptor instead.
 func (*GetInstallTokenRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_install_token_proto_rawDescGZIP(), []int{5}
+	return file_cdn_service_v1_install_token_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *GetInstallTokenRequest) GetId() uint64 {
@@ -443,7 +528,7 @@ type IssueInstallTokenRequest struct {
 
 func (x *IssueInstallTokenRequest) Reset() {
 	*x = IssueInstallTokenRequest{}
-	mi := &file_cdn_service_v1_install_token_proto_msgTypes[6]
+	mi := &file_cdn_service_v1_install_token_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -455,7 +540,7 @@ func (x *IssueInstallTokenRequest) String() string {
 func (*IssueInstallTokenRequest) ProtoMessage() {}
 
 func (x *IssueInstallTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_install_token_proto_msgTypes[6]
+	mi := &file_cdn_service_v1_install_token_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -468,7 +553,7 @@ func (x *IssueInstallTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IssueInstallTokenRequest.ProtoReflect.Descriptor instead.
 func (*IssueInstallTokenRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_install_token_proto_rawDescGZIP(), []int{6}
+	return file_cdn_service_v1_install_token_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *IssueInstallTokenRequest) GetAreaId() uint64 {
@@ -489,16 +574,17 @@ type IssueInstallTokenResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Data  *InstallToken          `protobuf:"bytes,1,opt,name=data,proto3" json:"data,omitempty"`
 	Token string                 `protobuf:"bytes,2,opt,name=token,proto3" json:"token,omitempty"`
-	// M3-10 delivers the executable installer; this response only contains parameters.
-	InstallationReady bool   `protobuf:"varint,3,opt,name=installation_ready,json=installationReady,proto3" json:"installation_ready,omitempty"`
-	Reason            string `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
+	// Deployment bootstrap readiness, separate from node/VM certification.
+	InstallationReady bool                       `protobuf:"varint,3,opt,name=installation_ready,json=installationReady,proto3" json:"installation_ready,omitempty"`
+	Reason            string                     `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
+	Bootstrap         *NodeInstallationBootstrap `protobuf:"bytes,5,opt,name=bootstrap,proto3" json:"bootstrap,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
 
 func (x *IssueInstallTokenResponse) Reset() {
 	*x = IssueInstallTokenResponse{}
-	mi := &file_cdn_service_v1_install_token_proto_msgTypes[7]
+	mi := &file_cdn_service_v1_install_token_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -510,7 +596,7 @@ func (x *IssueInstallTokenResponse) String() string {
 func (*IssueInstallTokenResponse) ProtoMessage() {}
 
 func (x *IssueInstallTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_install_token_proto_msgTypes[7]
+	mi := &file_cdn_service_v1_install_token_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -523,7 +609,7 @@ func (x *IssueInstallTokenResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IssueInstallTokenResponse.ProtoReflect.Descriptor instead.
 func (*IssueInstallTokenResponse) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_install_token_proto_rawDescGZIP(), []int{7}
+	return file_cdn_service_v1_install_token_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *IssueInstallTokenResponse) GetData() *InstallToken {
@@ -554,6 +640,13 @@ func (x *IssueInstallTokenResponse) GetReason() string {
 	return ""
 }
 
+func (x *IssueInstallTokenResponse) GetBootstrap() *NodeInstallationBootstrap {
+	if x != nil {
+		return x.Bootstrap
+	}
+	return nil
+}
+
 var File_cdn_service_v1_install_token_proto protoreflect.FileDescriptor
 
 const file_cdn_service_v1_install_token_proto_rawDesc = "" +
@@ -569,13 +662,21 @@ const file_cdn_service_v1_install_token_proto_rawDesc = "" +
 	"\achannel\x18\x02 \x01(\tR\achannel\x12'\n" +
 	"\x0fmanifest_sha256\x18\x03 \x01(\tR\x0emanifestSha256\x122\n" +
 	"\x05files\x18\x04 \x03(\v2\x1c.cdn.service.v1.NodeArtifactR\x05files\x126\n" +
-	"\x17minimum_upgrade_version\x18\x05 \x01(\tR\x15minimumUpgradeVersion\"\x85\x01\n" +
+	"\x17minimum_upgrade_version\x18\x05 \x01(\tR\x15minimumUpgradeVersion\"\xfd\x01\n" +
 	"\x18ListNodeReleasesResponse\x121\n" +
 	"\x05items\x18\x01 \x03(\v2\x1b.cdn.service.v1.NodeReleaseR\x05items\x12\x1e\n" +
 	"\n" +
 	"configured\x18\x02 \x01(\bR\n" +
 	"configured\x12\x16\n" +
-	"\x06reason\x18\x03 \x01(\tR\x06reason\"\xb5\x03\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\x12-\n" +
+	"\x12installation_ready\x18\x04 \x01(\bR\x11installationReady\x12G\n" +
+	"\tbootstrap\x18\x05 \x01(\v2).cdn.service.v1.NodeInstallationBootstrapR\tbootstrap\"\xbd\x01\n" +
+	"\x19NodeInstallationBootstrap\x12\x1d\n" +
+	"\n" +
+	"master_url\x18\x01 \x01(\tR\tmasterUrl\x12\x1b\n" +
+	"\tca_sha256\x18\x02 \x01(\tR\bcaSha256\x129\n" +
+	"\x19release_public_key_sha256\x18\x03 \x01(\tR\x16releasePublicKeySha256\x12)\n" +
+	"\x10installer_sha256\x18\x04 \x01(\tR\x0finstallerSha256\"\xb5\x03\n" +
 	"\fInstallToken\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x17\n" +
 	"\aarea_id\x18\x02 \x01(\x04R\x06areaId\x12'\n" +
@@ -597,12 +698,13 @@ const file_cdn_service_v1_install_token_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\"\\\n" +
 	"\x18IssueInstallTokenRequest\x12\x17\n" +
 	"\aarea_id\x18\x01 \x01(\x04R\x06areaId\x12'\n" +
-	"\x0frelease_version\x18\x02 \x01(\tR\x0ereleaseVersion\"\xb2\x01\n" +
+	"\x0frelease_version\x18\x02 \x01(\tR\x0ereleaseVersion\"\xfb\x01\n" +
 	"\x19IssueInstallTokenResponse\x120\n" +
 	"\x04data\x18\x01 \x01(\v2\x1c.cdn.service.v1.InstallTokenR\x04data\x12\x1c\n" +
 	"\x05token\x18\x02 \x01(\tB\x06ڶ\x1a\x02z\x00R\x05token\x12-\n" +
 	"\x12installation_ready\x18\x03 \x01(\bR\x11installationReady\x12\x16\n" +
-	"\x06reason\x18\x04 \x01(\tR\x06reason2\xe4\x02\n" +
+	"\x06reason\x18\x04 \x01(\tR\x06reason\x12G\n" +
+	"\tbootstrap\x18\x05 \x01(\v2).cdn.service.v1.NodeInstallationBootstrapR\tbootstrap2\xe4\x02\n" +
 	"\x13InstallTokenService\x12N\n" +
 	"\bReleases\x12\x16.google.protobuf.Empty\x1a(.cdn.service.v1.ListNodeReleasesResponse\"\x00\x12N\n" +
 	"\x04List\x12\x19.pagination.PagingRequest\x1a).cdn.service.v1.ListInstallTokensResponse\"\x00\x12M\n" +
@@ -622,42 +724,45 @@ func file_cdn_service_v1_install_token_proto_rawDescGZIP() []byte {
 	return file_cdn_service_v1_install_token_proto_rawDescData
 }
 
-var file_cdn_service_v1_install_token_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_cdn_service_v1_install_token_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_cdn_service_v1_install_token_proto_goTypes = []any{
 	(*NodeArtifact)(nil),              // 0: cdn.service.v1.NodeArtifact
 	(*NodeRelease)(nil),               // 1: cdn.service.v1.NodeRelease
 	(*ListNodeReleasesResponse)(nil),  // 2: cdn.service.v1.ListNodeReleasesResponse
-	(*InstallToken)(nil),              // 3: cdn.service.v1.InstallToken
-	(*ListInstallTokensResponse)(nil), // 4: cdn.service.v1.ListInstallTokensResponse
-	(*GetInstallTokenRequest)(nil),    // 5: cdn.service.v1.GetInstallTokenRequest
-	(*IssueInstallTokenRequest)(nil),  // 6: cdn.service.v1.IssueInstallTokenRequest
-	(*IssueInstallTokenResponse)(nil), // 7: cdn.service.v1.IssueInstallTokenResponse
-	(*timestamppb.Timestamp)(nil),     // 8: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),             // 9: google.protobuf.Empty
-	(*v1.PagingRequest)(nil),          // 10: pagination.PagingRequest
+	(*NodeInstallationBootstrap)(nil), // 3: cdn.service.v1.NodeInstallationBootstrap
+	(*InstallToken)(nil),              // 4: cdn.service.v1.InstallToken
+	(*ListInstallTokensResponse)(nil), // 5: cdn.service.v1.ListInstallTokensResponse
+	(*GetInstallTokenRequest)(nil),    // 6: cdn.service.v1.GetInstallTokenRequest
+	(*IssueInstallTokenRequest)(nil),  // 7: cdn.service.v1.IssueInstallTokenRequest
+	(*IssueInstallTokenResponse)(nil), // 8: cdn.service.v1.IssueInstallTokenResponse
+	(*timestamppb.Timestamp)(nil),     // 9: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),             // 10: google.protobuf.Empty
+	(*v1.PagingRequest)(nil),          // 11: pagination.PagingRequest
 }
 var file_cdn_service_v1_install_token_proto_depIdxs = []int32{
 	0,  // 0: cdn.service.v1.NodeRelease.files:type_name -> cdn.service.v1.NodeArtifact
 	1,  // 1: cdn.service.v1.ListNodeReleasesResponse.items:type_name -> cdn.service.v1.NodeRelease
-	0,  // 2: cdn.service.v1.InstallToken.files:type_name -> cdn.service.v1.NodeArtifact
-	8,  // 3: cdn.service.v1.InstallToken.expires_at:type_name -> google.protobuf.Timestamp
-	8,  // 4: cdn.service.v1.InstallToken.consumed_at:type_name -> google.protobuf.Timestamp
-	8,  // 5: cdn.service.v1.InstallToken.created_at:type_name -> google.protobuf.Timestamp
-	3,  // 6: cdn.service.v1.ListInstallTokensResponse.items:type_name -> cdn.service.v1.InstallToken
-	3,  // 7: cdn.service.v1.IssueInstallTokenResponse.data:type_name -> cdn.service.v1.InstallToken
-	9,  // 8: cdn.service.v1.InstallTokenService.Releases:input_type -> google.protobuf.Empty
-	10, // 9: cdn.service.v1.InstallTokenService.List:input_type -> pagination.PagingRequest
-	5,  // 10: cdn.service.v1.InstallTokenService.Get:input_type -> cdn.service.v1.GetInstallTokenRequest
-	6,  // 11: cdn.service.v1.InstallTokenService.Issue:input_type -> cdn.service.v1.IssueInstallTokenRequest
-	2,  // 12: cdn.service.v1.InstallTokenService.Releases:output_type -> cdn.service.v1.ListNodeReleasesResponse
-	4,  // 13: cdn.service.v1.InstallTokenService.List:output_type -> cdn.service.v1.ListInstallTokensResponse
-	3,  // 14: cdn.service.v1.InstallTokenService.Get:output_type -> cdn.service.v1.InstallToken
-	7,  // 15: cdn.service.v1.InstallTokenService.Issue:output_type -> cdn.service.v1.IssueInstallTokenResponse
-	12, // [12:16] is the sub-list for method output_type
-	8,  // [8:12] is the sub-list for method input_type
-	8,  // [8:8] is the sub-list for extension type_name
-	8,  // [8:8] is the sub-list for extension extendee
-	0,  // [0:8] is the sub-list for field type_name
+	3,  // 2: cdn.service.v1.ListNodeReleasesResponse.bootstrap:type_name -> cdn.service.v1.NodeInstallationBootstrap
+	0,  // 3: cdn.service.v1.InstallToken.files:type_name -> cdn.service.v1.NodeArtifact
+	9,  // 4: cdn.service.v1.InstallToken.expires_at:type_name -> google.protobuf.Timestamp
+	9,  // 5: cdn.service.v1.InstallToken.consumed_at:type_name -> google.protobuf.Timestamp
+	9,  // 6: cdn.service.v1.InstallToken.created_at:type_name -> google.protobuf.Timestamp
+	4,  // 7: cdn.service.v1.ListInstallTokensResponse.items:type_name -> cdn.service.v1.InstallToken
+	4,  // 8: cdn.service.v1.IssueInstallTokenResponse.data:type_name -> cdn.service.v1.InstallToken
+	3,  // 9: cdn.service.v1.IssueInstallTokenResponse.bootstrap:type_name -> cdn.service.v1.NodeInstallationBootstrap
+	10, // 10: cdn.service.v1.InstallTokenService.Releases:input_type -> google.protobuf.Empty
+	11, // 11: cdn.service.v1.InstallTokenService.List:input_type -> pagination.PagingRequest
+	6,  // 12: cdn.service.v1.InstallTokenService.Get:input_type -> cdn.service.v1.GetInstallTokenRequest
+	7,  // 13: cdn.service.v1.InstallTokenService.Issue:input_type -> cdn.service.v1.IssueInstallTokenRequest
+	2,  // 14: cdn.service.v1.InstallTokenService.Releases:output_type -> cdn.service.v1.ListNodeReleasesResponse
+	5,  // 15: cdn.service.v1.InstallTokenService.List:output_type -> cdn.service.v1.ListInstallTokensResponse
+	4,  // 16: cdn.service.v1.InstallTokenService.Get:output_type -> cdn.service.v1.InstallToken
+	8,  // 17: cdn.service.v1.InstallTokenService.Issue:output_type -> cdn.service.v1.IssueInstallTokenResponse
+	14, // [14:18] is the sub-list for method output_type
+	10, // [10:14] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_cdn_service_v1_install_token_proto_init() }
@@ -665,14 +770,14 @@ func file_cdn_service_v1_install_token_proto_init() {
 	if File_cdn_service_v1_install_token_proto != nil {
 		return
 	}
-	file_cdn_service_v1_install_token_proto_msgTypes[3].OneofWrappers = []any{}
+	file_cdn_service_v1_install_token_proto_msgTypes[4].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_cdn_service_v1_install_token_proto_rawDesc), len(file_cdn_service_v1_install_token_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   8,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

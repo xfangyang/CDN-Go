@@ -8,6 +8,7 @@ import "redact/v1/redact.proto";
 
 // The machine domain is separate from portal identities. / 节点不使用门户身份。
 service AgentControlService {
+  rpc Installation(InstallationRequest) returns (InstallationResponse) {}
   rpc UpgradeStatus(UpgradeStatusRequest) returns (UpgradeStatusResponse) {}
   rpc ESCredential(ESCredentialRequest) returns (ESCredentialResponse) {}
   rpc Register(RegisterRequest) returns (RegisterResponse) {}
@@ -168,4 +169,23 @@ message ESCredentialResponse {
   string key_id = 3 [json_name = "keyId"];
   string api_key = 4 [json_name = "apiKey", (redact.value).string = ""];
   uint64 generation = 5;
+}
+
+// M3-10 / U-050: immutable component-specific repair bindings with seller proofs.
+message InstallationRequest {}
+message InstallationComponent {
+  string component = 1;
+  string version = 2;
+  string manifest_sha256 = 3 [json_name = "manifest_sha256"];
+  string name = 4;
+  string sha256 = 5;
+  uint64 size = 6;
+  bytes manifest = 7;
+  string signature = 8;
+}
+message InstallationResponse {
+  repeated InstallationComponent components = 1;
+  // Repair must stop while any upgrade is pending. A terminal recovery executor
+  // may still persist the confirmed proof and release its own local journal.
+  bool upgrade_pending = 2 [json_name = "upgrade_pending"];
 }

@@ -29,6 +29,7 @@ export default defineConfig({
         '**/m2-portals.spec.ts',
         '**/m2-security.spec.ts',
         '**/m3-nodes.spec.ts',
+        '**/m3-node-install.spec.ts',
         '**/m3-agent.spec.ts',
         '**/m3-publish.spec.ts',
         '**/m3-node-lifecycle.spec.ts',

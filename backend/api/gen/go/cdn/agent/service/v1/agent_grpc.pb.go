@@ -21,6 +21,7 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	AgentControlService_Installation_FullMethodName  = "/cdn.agent.service.v1.AgentControlService/Installation"
 	AgentControlService_UpgradeStatus_FullMethodName = "/cdn.agent.service.v1.AgentControlService/UpgradeStatus"
 	AgentControlService_ESCredential_FullMethodName  = "/cdn.agent.service.v1.AgentControlService/ESCredential"
 	AgentControlService_Register_FullMethodName      = "/cdn.agent.service.v1.AgentControlService/Register"
@@ -37,6 +38,7 @@ const (
 //
 // The machine domain is separate from portal identities. / 节点不使用门户身份。
 type AgentControlServiceClient interface {
+	Installation(ctx context.Context, in *InstallationRequest, opts ...grpc.CallOption) (*InstallationResponse, error)
 	UpgradeStatus(ctx context.Context, in *UpgradeStatusRequest, opts ...grpc.CallOption) (*UpgradeStatusResponse, error)
 	ESCredential(ctx context.Context, in *ESCredentialRequest, opts ...grpc.CallOption) (*ESCredentialResponse, error)
 	Register(ctx context.Context, in *RegisterRequest, opts ...grpc.CallOption) (*RegisterResponse, error)
@@ -53,6 +55,16 @@ type agentControlServiceClient struct {
 
 func NewAgentControlServiceClient(cc grpc.ClientConnInterface) AgentControlServiceClient {
 	return &agentControlServiceClient{cc}
+}
+
+func (c *agentControlServiceClient) Installation(ctx context.Context, in *InstallationRequest, opts ...grpc.CallOption) (*InstallationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(InstallationResponse)
+	err := c.cc.Invoke(ctx, AgentControlService_Installation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *agentControlServiceClient) UpgradeStatus(ctx context.Context, in *UpgradeStatusRequest, opts ...grpc.CallOption) (*UpgradeStatusResponse, error) {
@@ -141,6 +153,7 @@ func (c *agentControlServiceClient) Artifact(ctx context.Context, in *ArtifactRe
 //
 // The machine domain is separate from portal identities. / 节点不使用门户身份。
 type AgentControlServiceServer interface {
+	Installation(context.Context, *InstallationRequest) (*InstallationResponse, error)
 	UpgradeStatus(context.Context, *UpgradeStatusRequest) (*UpgradeStatusResponse, error)
 	ESCredential(context.Context, *ESCredentialRequest) (*ESCredentialResponse, error)
 	Register(context.Context, *RegisterRequest) (*RegisterResponse, error)
@@ -159,6 +172,9 @@ type AgentControlServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedAgentControlServiceServer struct{}
 
+func (UnimplementedAgentControlServiceServer) Installation(context.Context, *InstallationRequest) (*InstallationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method Installation not implemented")
+}
 func (UnimplementedAgentControlServiceServer) UpgradeStatus(context.Context, *UpgradeStatusRequest) (*UpgradeStatusResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpgradeStatus not implemented")
 }
@@ -202,6 +218,24 @@ func RegisterAgentControlServiceServer(s grpc.ServiceRegistrar, srv AgentControl
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&AgentControlService_ServiceDesc, srv)
+}
+
+func _AgentControlService_Installation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(InstallationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentControlServiceServer).Installation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AgentControlService_Installation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentControlServiceServer).Installation(ctx, req.(*InstallationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _AgentControlService_UpgradeStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -355,6 +389,10 @@ var AgentControlService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "cdn.agent.service.v1.AgentControlService",
 	HandlerType: (*AgentControlServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "Installation",
+			Handler:    _AgentControlService_Installation_Handler,
+		},
 		{
 			MethodName: "UpgradeStatus",
 			Handler:    _AgentControlService_UpgradeStatus_Handler,

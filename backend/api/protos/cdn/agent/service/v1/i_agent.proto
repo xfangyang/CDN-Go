@@ -7,6 +7,9 @@ import "google/protobuf/empty.proto";
 import "cdn/agent/service/v1/agent.proto";
 
 service AgentService {
+  rpc Installation(InstallationRequest) returns (InstallationResponse) {
+    option (google.api.http) = {get: "/agent/v1/installation"};
+  }
   rpc UpgradeStatus(UpgradeStatusRequest) returns (UpgradeStatusResponse) {
     option (google.api.http) = {post:"/agent/v1/upgrades/{target_id}/status" body:"*"};
   }

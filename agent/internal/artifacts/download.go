@@ -2,6 +2,7 @@ package artifacts
 
 import (
 	"cdn-go/agent/internal/client"
+	"cdn-go/agent/internal/ownership"
 	"cdn-go/agent/internal/state"
 	"cdn-go/pkg/agentupgrade"
 	"cdn-go/pkg/licenseproto"
@@ -188,5 +189,8 @@ func download(ctx context.Context, c *client.Client, token, version, name, desti
 	if err != nil {
 		return err
 	}
-	return errors.Join(dir.Sync(), dir.Close())
+	if err = errors.Join(dir.Sync(), dir.Close()); err != nil {
+		return err
+	}
+	return ownership.Record(destination, false, true)
 }

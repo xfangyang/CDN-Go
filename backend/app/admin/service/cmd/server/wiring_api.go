@@ -225,7 +225,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	areaService := service.NewAreaService(data.NewAreaRepo(nodeRepo))
 	nodeService := service.NewNodeService(nodeRepo)
 	installRepo := data.NewInstallTokenRepo(nodeRepo)
-	installService := service.NewInstallTokenService(installRepo, &biz.InstallTokenUsecase{Repository: installRepo, Catalog: nodeCatalog, License: licenseRepo, TTL: installTTL, Now: nodeRepo.Now})
+	installService := service.NewInstallTokenService(installRepo, &biz.InstallTokenUsecase{Repository: installRepo, Catalog: nodeCatalog, License: licenseRepo, TTL: installTTL, Now: nodeRepo.Now, Bootstrap: configuredNodeInstallation(ctx, nodeCatalog)})
 
 	systemRepo := data.NewSystemRepo(customerRepo)
 	dnsRepo, dnsReferences := configuredDNS(nodeRepo, systemRepo, infra.secrets)

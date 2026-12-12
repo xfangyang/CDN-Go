@@ -1,16 +1,22 @@
 <script setup lang="ts">
 import type { CdnInstallResult, CdnNodeRelease } from '#/api';
 
-import { ref } from 'vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
+
+import { notification } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import {
   fetchCdnAreas,
   fetchCdnNodeReleases,
+  nodeInstallationReason,
+  nodeInstallCommand,
+  nodeInstallExpired,
   PaginationQuery,
   useIssueCdnInstallToken,
+  validNodeBootstrap,
 } from '#/api';
 import { $t } from '#/locales';
 import { safeCdnRequestError } from '#/utils/request-error';
@@ -20,7 +26,16 @@ const result = ref<CdnInstallResult>();
 const releases = ref<CdnNodeRelease[]>([]);
 const configured = ref(false);
 const error = ref('');
+const reason = ref('');
+const ready = ref(false);
+const phase = ref<'loaded' | 'loading'>('loading');
+const now = ref(Date.now());
+let timer: ReturnType<typeof setInterval> | undefined;
 const issue = useIssueCdnInstallToken();
+const expired = computed(() =>
+  result.value ? nodeInstallExpired(result.value, now.value) : false,
+);
+const command = computed(() => nodeInstallCommand(result.value, now.value));
 const [Form, form] = useVbenForm({
   showDefaultActions: false,
   schema: [
@@ -63,31 +78,65 @@ const [Form, form] = useVbenForm({
 const [Drawer, drawer] = useVbenDrawer({
   onConfirm: save,
   onOpenChange(open) {
-    generation++;
-    result.value = undefined;
-    issue.reset();
-    error.value = '';
+    reset();
     if (open) {
+      timer = setInterval(() => {
+        now.value = Date.now();
+        if (result.value && nodeInstallExpired(result.value, now.value)) {
+          result.value.token = '';
+        }
+      }, 1000);
       void load();
     }
   },
 });
-async function load() {
+function reset() {
+  generation++;
+  clearInterval(timer);
+  timer = undefined;
+  result.value = undefined;
+  releases.value = [];
+  configured.value = false;
+  ready.value = false;
+  reason.value = '';
+  issue.reset();
   error.value = '';
+}
+onBeforeUnmount(reset);
+async function load() {
+  const active = ++generation;
+  error.value = '';
+  ready.value = false;
+  configured.value = false;
+  releases.value = [];
+  phase.value = 'loading';
   drawer.setState({ loading: true, showConfirmButton: false });
   try {
     await form.resetForm();
     const data = await fetchCdnNodeReleases();
+    if (active !== generation) return;
     releases.value = data.items || [];
     configured.value = Boolean(data.configured);
+    ready.value = Boolean(
+      data.installationReady &&
+      !data.reason &&
+      configured.value &&
+      releases.value.length > 0 &&
+      validNodeBootstrap(data.bootstrap),
+    );
+    reason.value = data.reason || '';
     drawer.setState({
       showConfirmButton: configured.value && releases.value.length > 0,
     });
   } catch (error_) {
     console.error(safeCdnRequestError(error_));
+    if (active !== generation) return;
     error.value = $t('nodes.artifactsUnavailable');
   } finally {
-    drawer.setState({ loading: false });
+    if (active === generation) {
+      phase.value = 'loaded';
+      drawer.setState({ loading: false });
+    }
   }
 }
 async function save() {
@@ -103,20 +152,41 @@ async function save() {
   drawer.setState({ loading: true });
   try {
     const values = await form.getValues();
+    if (active !== generation) return;
     const issued = await issue.mutateAsync({
       areaId: String(values.areaId),
       releaseVersion: values.releaseVersion,
     });
     if (active !== generation) return;
     result.value = issued;
+    now.value = Date.now();
+    ready.value = Boolean(
+      issued.installationReady &&
+      !issued.reason &&
+      validNodeBootstrap(issued.bootstrap),
+    );
+    reason.value = issued.reason || '';
     issue.reset();
     drawer.setState({ showConfirmButton: false });
   } catch (error_) {
     console.error(safeCdnRequestError(error_));
+    if (active !== generation) return;
     error.value = $t('nodes.failed');
   } finally {
-    issue.reset();
-    drawer.setState({ loading: false });
+    if (active === generation) {
+      issue.reset();
+      drawer.setState({ loading: false });
+    }
+  }
+}
+async function copy(value: string) {
+  if (!value || expired.value) return;
+  try {
+    await navigator.clipboard.writeText(value);
+    notification.success({ message: $t('nodes.copied') });
+  } catch (error_) {
+    console.error(safeCdnRequestError(error_));
+    notification.error({ message: $t('nodes.copyFailed') });
   }
 }
 </script>
@@ -136,15 +206,33 @@ async function save() {
       </template>
     </a-alert>
     <a-alert
+      v-if="phase === 'loading'"
       type="info"
-      :message="$t('nodes.installationNotReady')"
+      :message="$t('nodes.installLoading')"
+      data-testid="install-loading"
+    />
+    <a-alert
+      v-else-if="!error && !ready"
+      type="warning"
+      :message="$t(nodeInstallationReason(reason))"
       data-testid="installation-not-ready"
     />
     <a-alert
-      v-if="!configured && !error"
+      v-else-if="!error"
+      type="success"
+      :message="$t('nodes.installationReady')"
+      data-testid="installation-ready"
+    />
+    <a-alert
+      v-if="phase === 'loaded' && !configured && !error"
       type="warning"
       :message="$t('nodes.artifactsUnconfigured')"
       data-testid="artifacts-unconfigured"
+    />
+    <a-empty
+      v-if="phase === 'loaded' && configured && !error && releases.length === 0"
+      :description="$t('nodes.installNoReleases')"
+      data-testid="install-no-releases"
     />
     <template v-if="result">
       <a-alert type="warning" :message="$t('nodes.showOnce')" />
@@ -166,12 +254,39 @@ async function save() {
         </a-descriptions-item>
       </a-descriptions>
       <a-input-password
+        v-if="!expired"
         :value="result.token"
         readonly
         autocomplete="off"
         :aria-label="$t('nodes.token')"
         data-testid="install-token"
       />
+      <a-button
+        v-if="!expired"
+        data-testid="install-copy-token"
+        @click="copy(result.token || '')"
+      >
+        {{ $t('nodes.copyToken') }}
+      </a-button>
+      <a-alert
+        v-else
+        type="warning"
+        :message="$t('nodes.installExpired')"
+        data-testid="install-expired"
+      />
+      <template v-if="command">
+        <a-alert type="info" :message="$t('nodes.installTrustInstructions')" />
+        <a-textarea
+          :value="command"
+          :rows="12"
+          readonly
+          :aria-label="$t('nodes.installCommand')"
+          data-testid="install-command"
+        />
+        <a-button data-testid="install-copy-command" @click="copy(command)">
+          {{ $t('nodes.copyCommand') }}
+        </a-button>
+      </template>
       <a-list :data-source="result.data?.files">
         <template #renderItem="{ item }">
           <a-list-item>

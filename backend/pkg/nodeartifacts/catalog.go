@@ -105,6 +105,19 @@ func Load(path string, key ed25519.PublicKey) (*Catalog, error) {
 	return &Catalog{root: filepath.Dir(path), key: bytes.Clone(key), entries: cfg.Releases, seen: map[string]string{}}, nil
 }
 func (c *Catalog) Configured() bool { return c != nil }
+
+// VerificationKeySHA256 binds the bootstrap key to the catalogue's actual trust root.
+func (c *Catalog) VerificationKeySHA256() string {
+	if c == nil {
+		return ""
+	}
+	raw, err := x509.MarshalPKIXPublicKey(c.key)
+	if err != nil {
+		return ""
+	}
+	digest := sha256.Sum256(raw)
+	return hex.EncodeToString(digest[:])
+}
 func (c *Catalog) List() ([]Release, error) {
 	result := []Release{}
 	if c == nil {

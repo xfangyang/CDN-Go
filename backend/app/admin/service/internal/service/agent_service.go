@@ -20,14 +20,17 @@ type AgentESKeys interface {
 }
 type AgentService struct {
 	pb.UnimplementedAgentServiceServer
-	Registration   *biz.AgentRegistration
-	Heartbeats     *biz.AgentHeartbeat
-	UsageReports   *biz.Usage
-	Tasks          *biz.NodeTasks
-	ESKeys         AgentESKeys
-	Runtime        biz.AgentRuntimeRepository
-	Nonces         agentproto.NonceStore
-	Artifacts      AgentArtifacts
+	Registration         *biz.AgentRegistration
+	Heartbeats           *biz.AgentHeartbeat
+	UsageReports         *biz.Usage
+	Tasks                *biz.NodeTasks
+	ESKeys               AgentESKeys
+	Runtime              biz.AgentRuntimeRepository
+	Nonces               agentproto.NonceStore
+	Artifacts            AgentArtifacts
+	InstallationBindings interface {
+		InstallationMetadata(context.Context, uint64, string) ([]nodeartifacts.Binding, bool, error)
+	}
 	Upgrades       biz.NodeUpgradeRepository
 	Configurations biz.ConfigRepository
 	Now            func() time.Time
@@ -161,4 +164,32 @@ func (s *AgentService) ESCredential(ctx context.Context, _ *pb.ESCredentialReque
 		return nil, biz.AgentError("UNAVAILABLE")
 	}
 	return s.ESKeys.Credential(ctx, id)
+}
+
+// InstallationMetadata uses the same token/HMAC boundary as artifact reads. / U-038/U-050。
+func (s *AgentService) InstallationMetadata(ctx context.Context, token string) (*pb.InstallationResponse, error) {
+	if s.InstallationBindings == nil {
+		return nil, biz.AgentError("UNAVAILABLE")
+	}
+	var id uint64
+	if token == "" {
+		var e error
+		id, e = agentNode(ctx)
+		if e != nil {
+			return nil, e
+		}
+	}
+	bindings, pending, e := s.InstallationBindings.InstallationMetadata(ctx, id, token)
+	if e != nil {
+		return nil, e
+	}
+	response := &pb.InstallationResponse{UpgradePending: pending}
+	for _, b := range bindings {
+		response.Components = append(response.Components, &pb.InstallationComponent{Component: b.Component, Version: b.Version, ManifestSha256: b.ManifestSHA256, Name: b.File.Name, Sha256: b.File.SHA256, Size: uint64(b.File.Size), Manifest: b.Signed.Manifest, Signature: b.Signed.Signature})
+	}
+	return response, nil
+}
+
+func (s *AgentService) Installation(ctx context.Context, _ *pb.InstallationRequest) (*pb.InstallationResponse, error) {
+	return s.InstallationMetadata(ctx, "")
 }

@@ -75,6 +75,20 @@ func TestM301IssueDefaultBoundariesAndNoPreallocation_R_NODE_06_R_LIC_05(t *test
 	require.Equal(t, InstallTokenHash(result.Token), repo.hash)
 	require.NotEqual(t, result.Token, repo.hash)
 	require.False(t, result.InstallationReady)
+	// M3-10: issuance rechecks readiness without changing hash-only/no-count rules.
+	u.Bootstrap = func() (*pb.NodeInstallationBootstrap, string) {
+		return &pb.NodeInstallationBootstrap{MasterUrl: "https://TEST-ONLY.invalid:18443"}, ""
+	}
+	result, err = u.Issue(t.Context(), 1, req)
+	require.NoError(t, err)
+	require.True(t, result.InstallationReady)
+	require.Equal(t, InstallTokenHash(result.Token), repo.hash)
+	u.Bootstrap = func() (*pb.NodeInstallationBootstrap, string) { return nil, "INSTALLATION_TRUST_INVALID" }
+	result, err = u.Issue(t.Context(), 1, req)
+	require.NoError(t, err)
+	require.False(t, result.InstallationReady)
+	require.Nil(t, result.Bootstrap)
+	require.Equal(t, "INSTALLATION_TRUST_INVALID", result.Reason)
 	for _, request := range []*pb.IssueInstallTokenRequest{nil, {AreaId: 0, ReleaseVersion: testnodeartifacts.Version}, {AreaId: 1, ReleaseVersion: "not-listed"}} {
 		_, err = u.Issue(t.Context(), 1, request)
 		require.Error(t, err)

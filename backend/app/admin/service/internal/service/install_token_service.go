@@ -27,17 +27,25 @@ func (s *InstallTokenService) List(ctx context.Context, req *paging.PagingReques
 func (s *InstallTokenService) Get(ctx context.Context, req *pb.GetInstallTokenRequest) (*pb.InstallToken, error) {
 	return s.repo.Get(ctx, req.GetId())
 }
-func (s *InstallTokenService) Releases(_ context.Context, _ *emptypb.Empty) (*pb.ListNodeReleasesResponse, error) {
+func (s *InstallTokenService) Releases(ctx context.Context, _ *emptypb.Empty) (*pb.ListNodeReleasesResponse, error) {
+	noStore(ctx)
 	releases, err := s.usecase.Catalog.List()
 	if err != nil {
 		return nil, biz.NodeError("ARTIFACTS_UNAVAILABLE")
 	}
-	result := &pb.ListNodeReleasesResponse{Configured: s.usecase.Catalog.Configured(), Items: []*pb.NodeRelease{}}
+	bootstrap, reason := s.usecase.Installation()
+	result := &pb.ListNodeReleasesResponse{Configured: s.usecase.Catalog.Configured(), Items: []*pb.NodeRelease{}, Bootstrap: bootstrap, Reason: reason}
 	if !result.Configured {
 		result.Reason = "NODE_ARTIFACTS_UNCONFIGURED"
+	} else if len(releases) == 0 {
+		result.Reason = "NODE_RELEASES_EMPTY"
 	}
 	for _, release := range releases {
 		result.Items = append(result.Items, data.NodeReleaseDTO(release))
+	}
+	result.InstallationReady = result.Reason == "" && result.Bootstrap != nil && len(result.Items) > 0
+	if !result.InstallationReady {
+		result.Bootstrap = nil
 	}
 	return result, nil
 }

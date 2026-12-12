@@ -60,6 +60,10 @@ func launchLinux(t *testing.T, testName string) bool {
 	output(t, "python3", filepath.Join(repo, "edge/build/runtime.py"), "--cached-only")
 	work := os.Getenv("CDN_M304_REVIEW_DIR")
 	label := "cdn-go.m304=runtime"
+	if strings.HasPrefix(testName, "TestM310") {
+		work = os.Getenv("CDN_M310_REVIEW_DIR")
+		label = "cdn-go.m310=runtime"
+	}
 	if strings.HasPrefix(testName, "TestM309") {
 		work = os.Getenv("CDN_M309_REVIEW_DIR")
 		label = "cdn-go.m309=runtime"
@@ -106,7 +110,14 @@ func launchLinux(t *testing.T, testName string) bool {
 	version, err := os.ReadFile(filepath.Join(repo, "edge/VERSION"))
 	must(t, err)
 	archive := filepath.Join(repo, "dist/edge/cdn-openresty-"+strings.TrimSpace(string(version))+"-linux-amd64.tar.gz")
-	id := output(t, "docker", "create", "--platform", "linux/amd64", "--label", label, "-v", work+":/fixture", "-v", archive+":/package.tar.gz:ro", "-e", "CDN_M304_LINUX=1", "-e", "CDN_M305_REUSE="+os.Getenv("CDN_M305_REUSE"), image, "sh", "-c", "mkdir /runtime && tar -xzf /package.tar.gz -C /runtime && exec /fixture/apply.test -test.run '^"+testName+"$' -test.v")
+	extra := []string{}
+	if strings.HasPrefix(testName, "TestM310") {
+		must(t, os.MkdirAll(filepath.Join(work, "final/edge"), 0700))
+		extra = []string{"--tmpfs", "/fixture/final/edge/run:rw,mode=0700"}
+	}
+	args := append([]string{"docker", "create", "--platform", "linux/amd64", "--label", label}, extra...)
+	args = append(args, "-v", work+":/fixture", "-v", archive+":/package.tar.gz:ro", "-e", "CDN_M304_LINUX=1", "-e", "CDN_M305_REUSE="+os.Getenv("CDN_M305_REUSE"), image, "sh", "-c", "mkdir /runtime && tar -xzf /package.tar.gz -C /runtime && exec /fixture/apply.test -test.run '^"+testName+"$' -test.v")
+	id := output(t, args...)
 	t.Cleanup(func() { output(t, "docker", "rm", "-f", id) })
 	output(t, "docker", "start", id)
 	code := output(t, "docker", "wait", id)

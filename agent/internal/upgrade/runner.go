@@ -4,6 +4,8 @@ import (
 	"cdn-go/agent/internal/artifacts"
 	"cdn-go/agent/internal/client"
 	"cdn-go/agent/internal/config"
+	"cdn-go/agent/internal/installation"
+	"cdn-go/agent/internal/ownership"
 	pb "cdn-go/api/gen/go/cdn/agent/service/v1"
 	"cdn-go/pkg/agentupgrade"
 	"cdn-go/pkg/crypto"
@@ -68,10 +70,17 @@ func (r *Runner) Run(ctx context.Context) (err error) {
 	if r.Reporter == nil {
 		r.Reporter = r.Client
 	}
+	if r.Config.ManagedServices {
+		if e := os.Setenv(ownership.Environment, filepath.Join(r.Config.Root, "install/ownership.json")); e != nil {
+			return e
+		}
+	}
 	if e := r.Config.Validate(); e != nil {
 		return e
 	}
-	f, e := os.OpenFile(filepath.Join(directory(r.Config), "recovery.lock"), os.O_CREATE|os.O_RDWR, 0600)
+	lockPath := filepath.Join(directory(r.Config), "recovery.lock")
+	_, priorLock := os.Lstat(lockPath)
+	f, e := os.OpenFile(lockPath, os.O_CREATE|os.O_RDWR, 0600)
 	if e != nil {
 		return e
 	}
@@ -80,6 +89,11 @@ func (r *Runner) Run(ctx context.Context) (err error) {
 		return fmt.Errorf("AGENT_UPGRADE_RECOVERY_ALREADY_RUNNING")
 	}
 	defer func() { err = errors.Join(err, syscall.Flock(int(f.Fd()), syscall.LOCK_UN)) }()
+	if errors.Is(priorLock, os.ErrNotExist) {
+		if e = ownership.Record(lockPath, false, true); e != nil {
+			return e
+		}
+	}
 	j, e := load(r.Config)
 	if e != nil || j == nil {
 		return errors.Join(e, fmt.Errorf("AGENT_UPGRADE_JOURNAL_REQUIRED"))
@@ -189,6 +203,9 @@ func (r *Runner) Run(ctx context.Context) (err error) {
 			}
 			switch response.Action {
 			case "COMPLETE":
+				if e = installation.Confirm(ctx, r.Client, r.Config, j.Payload.Version); e != nil {
+					return e
+				}
 				j.Phase = "DONE"
 				return save(r.Config, *j)
 			case "ROLLBACK", "CANCEL":
@@ -333,6 +350,9 @@ func (r *Runner) rollback(ctx context.Context, j *Journal) error {
 		r.report(e)
 		response, e := r.request(ctx, *j, "ROLLED_BACK")
 		if e == nil && response.Action == "COMPLETE" {
+			if e = installation.Confirm(ctx, r.Client, r.Config, j.Payload.Source); e != nil {
+				return e
+			}
 			j.Phase = "DONE"
 			return save(r.Config, *j)
 		}

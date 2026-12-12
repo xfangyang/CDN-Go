@@ -34,6 +34,8 @@ type App struct {
 	ConfigPath       string
 	LaunchUpgrade    func(context.Context, config.Config, *upgrade.Journal) error
 	Version          string
+	PrepareOnly      bool
+	RegisterOnly     bool
 	Repair           bool
 	Token            string
 	Report           func(error)
@@ -121,6 +123,9 @@ func (a *App) Run(ctx context.Context) (err error) {
 		return err
 	}
 	a.Token = ""
+	if a.PrepareOnly {
+		return nil
+	}
 	httpClient, err := client.NewHTTP(a.Config)
 	if err != nil {
 		return err
@@ -139,6 +144,9 @@ func (a *App) Run(ctx context.Context) (err error) {
 		return err
 	}
 	defer clear(credential)
+	if a.RegisterOnly {
+		return nil
+	}
 	c.NodeID = identity.NodeID
 	c.Credential = credential
 	engine, err := apply.New(a.Config, store, identity, c)
@@ -170,7 +178,7 @@ func (a *App) Run(ctx context.Context) (err error) {
 	go func() { done <- a.heartbeats(groupCtx, c, engine, edgeVersion, runtimeMeter) }()
 	go func() { done <- a.poll(groupCtx, c, store, engine) }()
 	go func() { done <- meter.Run(groupCtx) }()
-	go func() { done <- a.esCredentials(groupCtx, c, store) }()
+	go func() { done <- a.esCredentials(groupCtx, c, store, engine.LogDirectory) }()
 	err = <-done
 	cancel()
 	other := <-done

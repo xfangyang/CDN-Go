@@ -20,7 +20,7 @@ func AgentError(reason string) error {
 		code = 403
 	case "NOT_FOUND":
 		code = 404
-	case "REGISTRATION_CONFLICT", "LEASE_LOST", "RESULT_CONFLICT":
+	case "REGISTRATION_CONFLICT", "LEASE_LOST", "RESULT_CONFLICT", "REPAIR_UPGRADE_PENDING", "REPAIR_BINDING_CONFLICT":
 		code = 409
 	case "UNAVAILABLE":
 		code = 503

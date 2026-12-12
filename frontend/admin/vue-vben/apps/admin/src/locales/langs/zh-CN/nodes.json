@@ -36,7 +36,7 @@
   "optionalLimits": "可选配置空白表示未配置；带宽上限 0 表示不限。数量字段使用十进制整数。编辑类型不会完成节点初始化。",
   "release": "发行版本",
   "issue": "签发安装令牌",
-  "installationNotReady": "安装链路尚未就绪：仅展示安装参数，暂不提供可执行安装命令。签发安装意图不占用节点名额，注册成功后才计数。",
+  "installationNotReady": "安装引导条件尚未满足，仅展示安装参数。签发不占节点名额，注册成功后才计数。",
   "artifactsUnavailable": "可信节点制品校验失败，请联系管理员检查本地目录。",
   "artifactsUnconfigured": "尚未配置可用的可信节点制品目录，不能签发安装令牌。",
   "showOnce": "原始令牌仅在本次签发时展示。关闭后无法再次查看，请妥善保管。",
@@ -47,5 +47,18 @@
   "ip": "IP 地址",
   "onePerLine": "每行一个 IPv4 地址，自动去重，不得与主 IP 相同",
   "consumedNode": "注册节点 ID",
-  "noTokenEcho": "这里只展示安装意图元数据，不回显原始令牌。"
+  "noTokenEcho": "这里只展示安装意图元数据，不回显原始令牌。",
+  "installationReady": "安装引导材料已就绪。签发不占节点名额，注册成功后才计数。",
+  "installLoading": "正在校验安装制品与引导条件…",
+  "installCommunicationMissing": "尚未配置有效的节点通讯 HTTPS 公开地址，请由运维设置 CDN_MASTER_COMMUNICATION_PUBLIC_URL。",
+  "installSigningMissing": "节点配置签名材料尚未配置，暂不提供完整安装命令。",
+  "installTrustInvalid": "节点通讯 TLS、CA 或发行公钥未通过校验，请由运维修复可信材料。",
+  "installNoReleases": "没有可安装的已签名发行版本。",
+  "installExpired": "令牌已到期，原令牌与安装命令已清除。请关闭后重新签发安装意图。",
+  "installTrustInstructions": "先从独立可信渠道将通讯 CA 与发行公钥放到 /root/cdn-bootstrap/communication-ca.pem 和 release-public.pem。两个文件权限均设为 0600。以 root 执行完整命令，按提示输入节点主 IPv4 与上方令牌。命令会先核对可信材料与脚本摘要，令牌静默读入环境，不写入命令历史；新节点注册后仍需管理员初始化。",
+  "installCommand": "完整安装命令",
+  "copyCommand": "复制完整命令",
+  "copyToken": "复制一次性令牌",
+  "copied": "已复制",
+  "copyFailed": "复制失败，请在本页手动选择复制。"
 }

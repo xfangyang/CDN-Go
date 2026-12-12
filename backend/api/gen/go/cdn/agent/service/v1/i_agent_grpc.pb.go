@@ -21,6 +21,7 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	AgentService_Installation_FullMethodName  = "/cdn.agent.service.v1.AgentService/Installation"
 	AgentService_UpgradeStatus_FullMethodName = "/cdn.agent.service.v1.AgentService/UpgradeStatus"
 	AgentService_ESCredential_FullMethodName  = "/cdn.agent.service.v1.AgentService/ESCredential"
 	AgentService_Register_FullMethodName      = "/cdn.agent.service.v1.AgentService/Register"
@@ -37,6 +38,7 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type AgentServiceClient interface {
+	Installation(ctx context.Context, in *InstallationRequest, opts ...grpc.CallOption) (*InstallationResponse, error)
 	UpgradeStatus(ctx context.Context, in *UpgradeStatusRequest, opts ...grpc.CallOption) (*UpgradeStatusResponse, error)
 	ESCredential(ctx context.Context, in *ESCredentialRequest, opts ...grpc.CallOption) (*ESCredentialResponse, error)
 	Register(ctx context.Context, in *RegisterRequest, opts ...grpc.CallOption) (*RegisterResponse, error)
@@ -56,6 +58,16 @@ type agentServiceClient struct {
 
 func NewAgentServiceClient(cc grpc.ClientConnInterface) AgentServiceClient {
 	return &agentServiceClient{cc}
+}
+
+func (c *agentServiceClient) Installation(ctx context.Context, in *InstallationRequest, opts ...grpc.CallOption) (*InstallationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(InstallationResponse)
+	err := c.cc.Invoke(ctx, AgentService_Installation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *agentServiceClient) UpgradeStatus(ctx context.Context, in *UpgradeStatusRequest, opts ...grpc.CallOption) (*UpgradeStatusResponse, error) {
@@ -162,6 +174,7 @@ func (c *agentServiceClient) Artifact(ctx context.Context, in *ArtifactRequest, 
 // All implementations must embed UnimplementedAgentServiceServer
 // for forward compatibility.
 type AgentServiceServer interface {
+	Installation(context.Context, *InstallationRequest) (*InstallationResponse, error)
 	UpgradeStatus(context.Context, *UpgradeStatusRequest) (*UpgradeStatusResponse, error)
 	ESCredential(context.Context, *ESCredentialRequest) (*ESCredentialResponse, error)
 	Register(context.Context, *RegisterRequest) (*RegisterResponse, error)
@@ -183,6 +196,9 @@ type AgentServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedAgentServiceServer struct{}
 
+func (UnimplementedAgentServiceServer) Installation(context.Context, *InstallationRequest) (*InstallationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method Installation not implemented")
+}
 func (UnimplementedAgentServiceServer) UpgradeStatus(context.Context, *UpgradeStatusRequest) (*UpgradeStatusResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpgradeStatus not implemented")
 }
@@ -232,6 +248,24 @@ func RegisterAgentServiceServer(s grpc.ServiceRegistrar, srv AgentServiceServer)
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&AgentService_ServiceDesc, srv)
+}
+
+func _AgentService_Installation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(InstallationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentServiceServer).Installation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AgentService_Installation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentServiceServer).Installation(ctx, req.(*InstallationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _AgentService_UpgradeStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -421,6 +455,10 @@ var AgentService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "cdn.agent.service.v1.AgentService",
 	HandlerType: (*AgentServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "Installation",
+			Handler:    _AgentService_Installation_Handler,
+		},
 		{
 			MethodName: "UpgradeStatus",
 			Handler:    _AgentService_UpgradeStatus_Handler,

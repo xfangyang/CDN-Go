@@ -96,7 +96,7 @@ func newMachineFixture(t *testing.T, client *crud.EntClient[*ent.Client], driver
 	f := &machineFixture{agents: agents, tasks: tasks, token: issued.Token, area: a.Id, cache: cache, request: &agentpb.RegisterRequest{InstallToken: issued.Token, InstallationId: uuid.NewString(), RegistrationRequestId: uuid.NewString(), Credential: []byte(strings.Repeat("T", 32)), Hostname: "TEST-ONLY-M302-HTTP", MainIp: "192.0.2.31", Ips: []string{"10.1.2.3"}, Os: "linux", Arch: "amd64", AgentVersion: "TEST ONLY", OpenrestyVersion: "1.27.1.2", SupportedSchemaVersions: []uint32{1}}}
 	f.licensePublic = public
 	f.catalogPublic = artifacts.Public
-	f.service = &service.AgentService{Registration: &biz.AgentRegistration{Repository: agents, ConfigSigningPublicKey: configPublic, Now: inventory.Now}, Heartbeats: &biz.AgentHeartbeat{Repository: agents, Now: inventory.Now}, Tasks: &biz.NodeTasks{Repository: tasks, Wakeup: wake, Now: inventory.Now}, Runtime: agents, Artifacts: agents, Nonces: &data.AgentNonceCache{Client: cache}, Now: inventory.Now}
+	f.service = &service.AgentService{Registration: &biz.AgentRegistration{Repository: agents, ConfigSigningPublicKey: configPublic, Now: inventory.Now}, Heartbeats: &biz.AgentHeartbeat{Repository: agents, Now: inventory.Now}, Tasks: &biz.NodeTasks{Repository: tasks, Wakeup: wake, Now: inventory.Now}, Runtime: agents, Artifacts: agents, InstallationBindings: agents, Nonces: &data.AgentNonceCache{Client: cache}, Now: inventory.Now}
 	license.InstallWriteGuard()
 	return f
 }
@@ -127,7 +127,7 @@ func TestM302MachineHTTPAuthenticationAndRestrictedArtifacts(t *testing.T) {
 	f := newMachineFixture(t, client, "sqlite3", cache)
 	h, routes, err := communicationRoutes(f.service, false)
 	require.NoError(t, err)
-	require.Len(t, routes, 10)
+	require.Len(t, routes, 12)
 	raw, err := agentproto.Encode(f.request)
 	require.NoError(t, err)
 	response := machineRequest(t, h, f, "POST", "/agent/v1/register", raw, 0)
@@ -236,5 +236,43 @@ func TestM307ESCredentialMachineBoundary(t *testing.T) {
 	response = machineRequest(t, h, f, "POST", "/agent/v1/es-credential", []byte("{}"), id+1)
 	require.Equal(t, 401, response.Code)
 	response = machineRequest(t, h, f, "POST", "/agent/v1/es-credential", []byte("{}"), 0)
+	require.Equal(t, 401, response.Code)
+}
+
+// M3-10: the bootstrap is an explicit TLS communication route, independent of
+// portal fallback; metadata remains token/HMAC protected and consumable once.
+func TestM310InstallerAndMetadataHTTP(t *testing.T) {
+	cacheServer := miniredis.RunT(t)
+	cache := redis.NewClient(&redis.Options{Addr: cacheServer.Addr(), MaxRetries: -1})
+	t.Cleanup(func() { require.NoError(t, cache.Close()) })
+	client := enttest.NewEntClientForTest(t)
+	f := newMachineFixture(t, client, "sqlite3", cache)
+	h, _, e := communicationRoutes(f.service, false)
+	require.NoError(t, e)
+	response := machineRequest(t, h, f, "GET", "/agent/install.sh", nil, 0)
+	require.Equal(t, 200, response.Code)
+	require.Contains(t, response.Body.String(), "NODE_REPAIR_REJECTS_NEW_PARAMETERS")
+	insecure := httptest.NewRecorder()
+	h.ServeHTTP(insecure, httptest.NewRequest("GET", "http://test.invalid/agent/install.sh", nil))
+	require.Equal(t, 400, insecure.Code)
+	req := httptest.NewRequest("GET", "https://machine.test/agent/v1/installation", nil)
+	req.TLS = &tls.ConnectionState{}
+	req.Header.Set("Authorization", "Bearer "+f.token)
+	response = httptest.NewRecorder()
+	h.ServeHTTP(response, req)
+	require.Equal(t, 200, response.Code)
+	require.NotContains(t, response.Body.String(), f.token)
+	raw, e := agentproto.Encode(f.request)
+	require.NoError(t, e)
+	response = machineRequest(t, h, f, "POST", "/agent/v1/register", raw, 0)
+	require.Equal(t, 200, response.Code)
+	var registered agentpb.RegisterResponse
+	require.NoError(t, agentproto.Decode(response.Body.Bytes(), &registered))
+	response = httptest.NewRecorder()
+	h.ServeHTTP(response, req.Clone(t.Context()))
+	require.Equal(t, 401, response.Code)
+	response = machineRequest(t, h, f, "GET", "/agent/v1/installation", nil, registered.NodeId)
+	require.Equal(t, 200, response.Code)
+	response = machineRequest(t, h, f, "GET", "/agent/v1/installation", nil, 0)
 	require.Equal(t, 401, response.Code)
 }

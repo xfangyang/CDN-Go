@@ -45,6 +45,17 @@ type redactedAgentControlServiceServer struct {
 	bypass redact.Bypass
 }
 
+// Installation is the redacted wrapper for the actual AgentControlServiceServer.Installation method
+// Unary RPC
+func (s *redactedAgentControlServiceServer) Installation(ctx context.Context, in *InstallationRequest) (*InstallationResponse, error) {
+	res, err := s.srv.Installation(ctx, in)
+	if !s.bypass.CheckInternal(ctx) {
+		// Apply redaction to the response
+		redact.Apply(res)
+	}
+	return res, err
+}
+
 // UpgradeStatus is the redacted wrapper for the actual AgentControlServiceServer.UpgradeStatus method
 // Unary RPC
 func (s *redactedAgentControlServiceServer) UpgradeStatus(ctx context.Context, in *UpgradeStatusRequest) (*UpgradeStatusResponse, error) {
@@ -566,4 +577,54 @@ func (x *ESCredentialResponse) Redact() {
 	x.ApiKey = ``
 
 	// Safe field: Generation
+}
+
+// Ensure InstallationRequest implements the Redactor interface at compile time.
+var _ redact.Redactor = (*InstallationRequest)(nil)
+
+// Redact method implementation for InstallationRequest
+func (x *InstallationRequest) Redact() {
+	if x == nil {
+		return
+	}
+}
+
+// Ensure InstallationComponent implements the Redactor interface at compile time.
+var _ redact.Redactor = (*InstallationComponent)(nil)
+
+// Redact method implementation for InstallationComponent
+func (x *InstallationComponent) Redact() {
+	if x == nil {
+		return
+	}
+
+	// Safe field: Component
+
+	// Safe field: Version
+
+	// Safe field: ManifestSha256
+
+	// Safe field: Name
+
+	// Safe field: Sha256
+
+	// Safe field: Size
+
+	// Safe field: Manifest
+
+	// Safe field: Signature
+}
+
+// Ensure InstallationResponse implements the Redactor interface at compile time.
+var _ redact.Redactor = (*InstallationResponse)(nil)
+
+// Redact method implementation for InstallationResponse
+func (x *InstallationResponse) Redact() {
+	if x == nil {
+		return
+	}
+
+	// Safe field: Components
+
+	// Safe field: UpgradePending
 }

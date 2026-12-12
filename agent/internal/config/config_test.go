@@ -56,3 +56,19 @@ func TestM302StrictPrivateConfigurationAndExplicitMainIP(t *testing.T) {
 		t.Fatal("symlink configuration was accepted")
 	}
 }
+
+// M3-10: the managed shipper has its own data/credential directory, never the
+// filesystem root or another node component's root.
+func TestM310FilebeatRootIsolation(t *testing.T) {
+	cfg := Config{MasterURL: "https://master.test.invalid", CAFile: "/trusted/ca.pem", CASHA256: strings.Repeat("a", 64), MainIP: "192.0.2.31", Root: "/opt/cdn-go/agent", EdgeRoot: "/opt/cdn-go/edge", OpenRestyBinary: "/opt/cdn-go/edge/runtime/nginx/sbin/nginx"}
+	for _, value := range []string{"/", "relative", "/unsafe/../path", cfg.Root, cfg.EdgeRoot} {
+		cfg.FilebeatRoot = value
+		if cfg.Validate() == nil {
+			t.Fatalf("unsafe Filebeat root accepted: %s", value)
+		}
+	}
+	cfg.FilebeatRoot = "/opt/cdn-go/filebeat"
+	if e := cfg.Validate(); e != nil {
+		t.Fatal(e)
+	}
+}

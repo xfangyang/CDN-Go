@@ -1,0 +1,15 @@
+"/var/log/cdn-go/access.json" "/var/log/cdn-go/stream.json" "/var/log/cdn-go/waf.json" "/var/log/cdn-go/error.log" {
+ daily
+ rotate -1
+ missingok
+ notifempty
+ dateext
+ dateformat -%Y%m%d-%s
+ nocompress
+ nocopytruncate
+ create 0600 root root
+ sharedscripts
+ postrotate
+  /opt/cdn-go/agent/bin/cdn-agent --reopen-logs --config /opt/cdn-go/agent/conf/agent.yaml
+ endscript
+}

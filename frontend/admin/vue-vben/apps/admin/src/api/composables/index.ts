@@ -50,6 +50,7 @@ export * from './mfa';
 
 export * from './monitor';
 export * from './node';
+export * from './node-installation';
 export * from './node-lifecycle';
 export * from './node-monitor';
 export * from './node-upgrade';

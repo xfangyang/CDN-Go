@@ -24,6 +24,8 @@ import (
 // AgentRoutes declares machine authentication independently of portal JWT/Casbin. / 逐条登记真实路由。
 func AgentRoutes() []routepolicy.Route {
 	return []routepolicy.Route{
+		{Method: "GET", Path: "/agent/install.sh", Operation: nodeInstallerOperation, Public: true, Portal: routepolicy.PortalAgent, License: routepolicy.LicenseRead},
+		{Method: "GET", Path: "/agent/v1/installation", Operation: pb.OperationAgentServiceInstallation, Public: true, Portal: routepolicy.PortalAgent, License: routepolicy.LicenseRead},
 		{Method: "POST", Path: "/agent/v1/upgrades/{target_id}/status", Operation: pb.OperationAgentServiceUpgradeStatus, Public: true, Portal: routepolicy.PortalAgent, License: routepolicy.LicenseBusiness},
 		{Method: "POST", Path: "/agent/v1/es-credential", Operation: pb.OperationAgentServiceESCredential, Public: true, Portal: routepolicy.PortalAgent, License: routepolicy.LicenseRead},
 		{Method: "POST", Path: "/agent/v1/register", Operation: pb.OperationAgentServiceRegister, Public: true, Portal: routepolicy.PortalAgent, License: routepolicy.LicenseBusiness},
@@ -45,6 +47,17 @@ func mountAgentRoutes(router *mux.Router, s *service.AgentService, insecure bool
 			fail := func(err error) { apicontract.ErrorEncoder(w, r, err) }
 			if r.TLS == nil && !insecure {
 				fail(biz.AgentError("HTTPS_REQUIRED"))
+				return
+			}
+			if route.Path == "/agent/install.sh" {
+				if r.URL.RawQuery != "" || r.URL.ForceQuery || r.URL.EscapedPath() != r.URL.Path || r.ContentLength != 0 {
+					fail(biz.AgentError("INVALID_REQUEST"))
+					return
+				}
+				w.Header().Set("Content-Type", "text/x-shellscript; charset=utf-8")
+				if _, err := w.Write(nodeInstaller); err != nil && s != nil && s.Report != nil {
+					s.Report(err)
+				}
 				return
 			}
 			if s == nil || r.URL.EscapedPath() != r.URL.Path || r.URL.ForceQuery || len(r.Header.Values("Authorization")) > 1 {
@@ -78,7 +91,7 @@ func mountAgentRoutes(router *mux.Router, s *service.AgentService, insecure bool
 					fail(biz.AgentError("INVALID_REQUEST"))
 					return
 				}
-			} else if route.Path == "/agent/v1/artifacts/{name}" && r.Header.Get("Authorization") != "" {
+			} else if (route.Path == "/agent/v1/artifacts/{name}" || route.Path == "/agent/v1/installation") && r.Header.Get("Authorization") != "" {
 				token, err = installBearer(r.Header.Get("Authorization"))
 				if err != nil || r.Header.Get(agentproto.HeaderNodeID) != "" || r.Header.Get(agentproto.HeaderSignature) != "" {
 					fail(biz.AgentError("AUTHENTICATION_FAILED"))
@@ -103,6 +116,8 @@ func mountAgentRoutes(router *mux.Router, s *service.AgentService, insecure bool
 			}
 			var response proto.Message
 			switch route.Path {
+			case "/agent/v1/installation":
+				response, err = s.InstallationMetadata(r.Context(), token)
 			case "/agent/v1/upgrades/{target_id}/status":
 				request := new(pb.UpgradeStatusRequest)
 				id, e := agentproto.ParseID(mux.Vars(r)["target_id"])

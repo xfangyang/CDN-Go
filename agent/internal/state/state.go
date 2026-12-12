@@ -2,6 +2,7 @@ package state
 
 import (
 	"bytes"
+	"cdn-go/agent/internal/ownership"
 	pb "cdn-go/api/gen/go/cdn/agent/service/v1"
 	"cdn-go/pkg/agentproto"
 	"cdn-go/pkg/crypto"
@@ -44,6 +45,7 @@ func Open(root string) (*Store, error) {
 		}
 	}
 	path := filepath.Join(root, "state", "process.lock")
+	_, previous := os.Lstat(path)
 	if info, err := os.Lstat(path); err == nil && (!info.Mode().IsRegular() || info.Mode().Perm() != 0600) {
 		return nil, fmt.Errorf("AGENT_STATE_LOCK_INVALID")
 	}
@@ -53,6 +55,11 @@ func Open(root string) (*Store, error) {
 	}
 	if err = syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
 		return nil, errors.Join(fmt.Errorf("AGENT_ALREADY_RUNNING"), f.Close())
+	}
+	if errors.Is(previous, os.ErrNotExist) {
+		if e := ownership.Record(path, false, true); e != nil {
+			return nil, errors.Join(e, f.Close())
+		}
 	}
 	return &Store{Root: root, lock: f}, nil
 }

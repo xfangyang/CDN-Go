@@ -27,8 +27,10 @@ var File_cdn_agent_service_v1_i_agent_proto protoreflect.FileDescriptor
 
 const file_cdn_agent_service_v1_i_agent_proto_rawDesc = "" +
 	"\n" +
-	"\"cdn/agent/service/v1/i_agent.proto\x12\x14cdn.agent.service.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x19google/api/httpbody.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a cdn/agent/service/v1/agent.proto2\xe5\t\n" +
-	"\fAgentService\x12\x9a\x01\n" +
+	"\"cdn/agent/service/v1/i_agent.proto\x12\x14cdn.agent.service.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x19google/api/httpbody.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a cdn/agent/service/v1/agent.proto2\xed\n" +
+	"\n" +
+	"\fAgentService\x12\x85\x01\n" +
+	"\fInstallation\x12).cdn.agent.service.v1.InstallationRequest\x1a*.cdn.agent.service.v1.InstallationResponse\"\x1e\x82\xd3\xe4\x93\x02\x18\x12\x16/agent/v1/installation\x12\x9a\x01\n" +
 	"\rUpgradeStatus\x12*.cdn.agent.service.v1.UpgradeStatusRequest\x1a+.cdn.agent.service.v1.UpgradeStatusResponse\"0\x82\xd3\xe4\x93\x02*:\x01*\"%/agent/v1/upgrades/{target_id}/status\x12\x89\x01\n" +
 	"\fESCredential\x12).cdn.agent.service.v1.ESCredentialRequest\x1a*.cdn.agent.service.v1.ESCredentialResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/agent/v1/es-credential\x12x\n" +
 	"\bRegister\x12%.cdn.agent.service.v1.RegisterRequest\x1a&.cdn.agent.service.v1.RegisterResponse\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/agent/v1/register\x12|\n" +
@@ -43,48 +45,52 @@ const file_cdn_agent_service_v1_i_agent_proto_rawDesc = "" +
 	"\x18com.cdn.agent.service.v1B\vIAgentProtoP\x01Z.cdn-go/api/gen/go/cdn/agent/service/v1;agentpb\xa2\x02\x03CAS\xaa\x02\x14Cdn.Agent.Service.V1\xca\x02\x14Cdn\\Agent\\Service\\V1\xe2\x02 Cdn\\Agent\\Service\\V1\\GPBMetadata\xea\x02\x17Cdn::Agent::Service::V1b\x06proto3"
 
 var file_cdn_agent_service_v1_i_agent_proto_goTypes = []any{
-	(*UpgradeStatusRequest)(nil),  // 0: cdn.agent.service.v1.UpgradeStatusRequest
-	(*ESCredentialRequest)(nil),   // 1: cdn.agent.service.v1.ESCredentialRequest
-	(*RegisterRequest)(nil),       // 2: cdn.agent.service.v1.RegisterRequest
-	(*HeartbeatRequest)(nil),      // 3: cdn.agent.service.v1.HeartbeatRequest
-	(*UsageRequest)(nil),          // 4: cdn.agent.service.v1.UsageRequest
-	(*PollTasksRequest)(nil),      // 5: cdn.agent.service.v1.PollTasksRequest
-	(*TaskResultRequest)(nil),     // 6: cdn.agent.service.v1.TaskResultRequest
-	(*ConfigRequest)(nil),         // 7: cdn.agent.service.v1.ConfigRequest
-	(*ConfigResultRequest)(nil),   // 8: cdn.agent.service.v1.ConfigResultRequest
-	(*ArtifactRequest)(nil),       // 9: cdn.agent.service.v1.ArtifactRequest
-	(*UpgradeStatusResponse)(nil), // 10: cdn.agent.service.v1.UpgradeStatusResponse
-	(*ESCredentialResponse)(nil),  // 11: cdn.agent.service.v1.ESCredentialResponse
-	(*RegisterResponse)(nil),      // 12: cdn.agent.service.v1.RegisterResponse
-	(*HeartbeatResponse)(nil),     // 13: cdn.agent.service.v1.HeartbeatResponse
-	(*UsageResponse)(nil),         // 14: cdn.agent.service.v1.UsageResponse
-	(*PollTasksResponse)(nil),     // 15: cdn.agent.service.v1.PollTasksResponse
-	(*emptypb.Empty)(nil),         // 16: google.protobuf.Empty
-	(*httpbody.HttpBody)(nil),     // 17: google.api.HttpBody
+	(*InstallationRequest)(nil),   // 0: cdn.agent.service.v1.InstallationRequest
+	(*UpgradeStatusRequest)(nil),  // 1: cdn.agent.service.v1.UpgradeStatusRequest
+	(*ESCredentialRequest)(nil),   // 2: cdn.agent.service.v1.ESCredentialRequest
+	(*RegisterRequest)(nil),       // 3: cdn.agent.service.v1.RegisterRequest
+	(*HeartbeatRequest)(nil),      // 4: cdn.agent.service.v1.HeartbeatRequest
+	(*UsageRequest)(nil),          // 5: cdn.agent.service.v1.UsageRequest
+	(*PollTasksRequest)(nil),      // 6: cdn.agent.service.v1.PollTasksRequest
+	(*TaskResultRequest)(nil),     // 7: cdn.agent.service.v1.TaskResultRequest
+	(*ConfigRequest)(nil),         // 8: cdn.agent.service.v1.ConfigRequest
+	(*ConfigResultRequest)(nil),   // 9: cdn.agent.service.v1.ConfigResultRequest
+	(*ArtifactRequest)(nil),       // 10: cdn.agent.service.v1.ArtifactRequest
+	(*InstallationResponse)(nil),  // 11: cdn.agent.service.v1.InstallationResponse
+	(*UpgradeStatusResponse)(nil), // 12: cdn.agent.service.v1.UpgradeStatusResponse
+	(*ESCredentialResponse)(nil),  // 13: cdn.agent.service.v1.ESCredentialResponse
+	(*RegisterResponse)(nil),      // 14: cdn.agent.service.v1.RegisterResponse
+	(*HeartbeatResponse)(nil),     // 15: cdn.agent.service.v1.HeartbeatResponse
+	(*UsageResponse)(nil),         // 16: cdn.agent.service.v1.UsageResponse
+	(*PollTasksResponse)(nil),     // 17: cdn.agent.service.v1.PollTasksResponse
+	(*emptypb.Empty)(nil),         // 18: google.protobuf.Empty
+	(*httpbody.HttpBody)(nil),     // 19: google.api.HttpBody
 }
 var file_cdn_agent_service_v1_i_agent_proto_depIdxs = []int32{
-	0,  // 0: cdn.agent.service.v1.AgentService.UpgradeStatus:input_type -> cdn.agent.service.v1.UpgradeStatusRequest
-	1,  // 1: cdn.agent.service.v1.AgentService.ESCredential:input_type -> cdn.agent.service.v1.ESCredentialRequest
-	2,  // 2: cdn.agent.service.v1.AgentService.Register:input_type -> cdn.agent.service.v1.RegisterRequest
-	3,  // 3: cdn.agent.service.v1.AgentService.Heartbeat:input_type -> cdn.agent.service.v1.HeartbeatRequest
-	4,  // 4: cdn.agent.service.v1.AgentService.Usage:input_type -> cdn.agent.service.v1.UsageRequest
-	5,  // 5: cdn.agent.service.v1.AgentService.PollTasks:input_type -> cdn.agent.service.v1.PollTasksRequest
-	6,  // 6: cdn.agent.service.v1.AgentService.TaskResult:input_type -> cdn.agent.service.v1.TaskResultRequest
-	7,  // 7: cdn.agent.service.v1.AgentService.Config:input_type -> cdn.agent.service.v1.ConfigRequest
-	8,  // 8: cdn.agent.service.v1.AgentService.ConfigResult:input_type -> cdn.agent.service.v1.ConfigResultRequest
-	9,  // 9: cdn.agent.service.v1.AgentService.Artifact:input_type -> cdn.agent.service.v1.ArtifactRequest
-	10, // 10: cdn.agent.service.v1.AgentService.UpgradeStatus:output_type -> cdn.agent.service.v1.UpgradeStatusResponse
-	11, // 11: cdn.agent.service.v1.AgentService.ESCredential:output_type -> cdn.agent.service.v1.ESCredentialResponse
-	12, // 12: cdn.agent.service.v1.AgentService.Register:output_type -> cdn.agent.service.v1.RegisterResponse
-	13, // 13: cdn.agent.service.v1.AgentService.Heartbeat:output_type -> cdn.agent.service.v1.HeartbeatResponse
-	14, // 14: cdn.agent.service.v1.AgentService.Usage:output_type -> cdn.agent.service.v1.UsageResponse
-	15, // 15: cdn.agent.service.v1.AgentService.PollTasks:output_type -> cdn.agent.service.v1.PollTasksResponse
-	16, // 16: cdn.agent.service.v1.AgentService.TaskResult:output_type -> google.protobuf.Empty
-	17, // 17: cdn.agent.service.v1.AgentService.Config:output_type -> google.api.HttpBody
-	16, // 18: cdn.agent.service.v1.AgentService.ConfigResult:output_type -> google.protobuf.Empty
-	17, // 19: cdn.agent.service.v1.AgentService.Artifact:output_type -> google.api.HttpBody
-	10, // [10:20] is the sub-list for method output_type
-	0,  // [0:10] is the sub-list for method input_type
+	0,  // 0: cdn.agent.service.v1.AgentService.Installation:input_type -> cdn.agent.service.v1.InstallationRequest
+	1,  // 1: cdn.agent.service.v1.AgentService.UpgradeStatus:input_type -> cdn.agent.service.v1.UpgradeStatusRequest
+	2,  // 2: cdn.agent.service.v1.AgentService.ESCredential:input_type -> cdn.agent.service.v1.ESCredentialRequest
+	3,  // 3: cdn.agent.service.v1.AgentService.Register:input_type -> cdn.agent.service.v1.RegisterRequest
+	4,  // 4: cdn.agent.service.v1.AgentService.Heartbeat:input_type -> cdn.agent.service.v1.HeartbeatRequest
+	5,  // 5: cdn.agent.service.v1.AgentService.Usage:input_type -> cdn.agent.service.v1.UsageRequest
+	6,  // 6: cdn.agent.service.v1.AgentService.PollTasks:input_type -> cdn.agent.service.v1.PollTasksRequest
+	7,  // 7: cdn.agent.service.v1.AgentService.TaskResult:input_type -> cdn.agent.service.v1.TaskResultRequest
+	8,  // 8: cdn.agent.service.v1.AgentService.Config:input_type -> cdn.agent.service.v1.ConfigRequest
+	9,  // 9: cdn.agent.service.v1.AgentService.ConfigResult:input_type -> cdn.agent.service.v1.ConfigResultRequest
+	10, // 10: cdn.agent.service.v1.AgentService.Artifact:input_type -> cdn.agent.service.v1.ArtifactRequest
+	11, // 11: cdn.agent.service.v1.AgentService.Installation:output_type -> cdn.agent.service.v1.InstallationResponse
+	12, // 12: cdn.agent.service.v1.AgentService.UpgradeStatus:output_type -> cdn.agent.service.v1.UpgradeStatusResponse
+	13, // 13: cdn.agent.service.v1.AgentService.ESCredential:output_type -> cdn.agent.service.v1.ESCredentialResponse
+	14, // 14: cdn.agent.service.v1.AgentService.Register:output_type -> cdn.agent.service.v1.RegisterResponse
+	15, // 15: cdn.agent.service.v1.AgentService.Heartbeat:output_type -> cdn.agent.service.v1.HeartbeatResponse
+	16, // 16: cdn.agent.service.v1.AgentService.Usage:output_type -> cdn.agent.service.v1.UsageResponse
+	17, // 17: cdn.agent.service.v1.AgentService.PollTasks:output_type -> cdn.agent.service.v1.PollTasksResponse
+	18, // 18: cdn.agent.service.v1.AgentService.TaskResult:output_type -> google.protobuf.Empty
+	19, // 19: cdn.agent.service.v1.AgentService.Config:output_type -> google.api.HttpBody
+	18, // 20: cdn.agent.service.v1.AgentService.ConfigResult:output_type -> google.protobuf.Empty
+	19, // 21: cdn.agent.service.v1.AgentService.Artifact:output_type -> google.api.HttpBody
+	11, // [11:22] is the sub-list for method output_type
+	0,  // [0:11] is the sub-list for method input_type
 	0,  // [0:0] is the sub-list for extension type_name
 	0,  // [0:0] is the sub-list for extension extendee
 	0,  // [0:0] is the sub-list for field type_name

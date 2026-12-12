@@ -27,6 +27,15 @@ message ListNodeReleasesResponse {
   repeated NodeRelease items = 1;
   bool configured = 2;
   string reason = 3;
+  bool installation_ready = 4 [json_name = "installationReady"];
+  NodeInstallationBootstrap bootstrap = 5;
+}
+// Public deployment facts only; CA/public-key files are provisioned independently.
+message NodeInstallationBootstrap {
+  string master_url = 1 [json_name = "masterUrl"];
+  string ca_sha256 = 2 [json_name = "caSha256"];
+  string release_public_key_sha256 = 3 [json_name = "releasePublicKeySha256"];
+  string installer_sha256 = 4 [json_name = "installerSha256"];
 }
 message InstallToken {
   uint64 id = 1;
@@ -48,7 +57,8 @@ message IssueInstallTokenRequest {
 message IssueInstallTokenResponse {
   InstallToken data = 1;
   string token = 2 [(redact.value).string = ""];
-  // M3-10 delivers the executable installer; this response only contains parameters.
+  // Deployment bootstrap readiness, separate from node/VM certification.
   bool installation_ready = 3 [json_name = "installationReady"];
   string reason = 4;
+  NodeInstallationBootstrap bootstrap = 5;
 }

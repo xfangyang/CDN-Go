@@ -36,7 +36,7 @@
   "optionalLimits": "Blank optional settings are unconfigured. A bandwidth limit of 0 means unlimited. Use decimal integers. Editing the type does not initialize the node.",
   "release": "Release",
   "issue": "Issue installation token",
-  "installationNotReady": "Installation is not ready. Only parameters are shown; an executable command is not available yet. Issuance does not reserve node capacity. Registration counts the node.",
+  "installationNotReady": "Installation bootstrap requirements are not met; only parameters are shown. Issuance does not reserve capacity; registration counts the node.",
   "artifactsUnavailable": "Trusted node artifacts failed verification. Ask an administrator to check the local catalog.",
   "artifactsUnconfigured": "No trusted node artifact catalog is configured. Installation tokens cannot be issued.",
   "showOnce": "The original token is shown only at issuance. It cannot be viewed after closing. Store it securely.",
@@ -47,5 +47,18 @@
   "ip": "IP address",
   "onePerLine": "One IPv4 address per line. Duplicates are removed. The primary IP is not allowed.",
   "consumedNode": "Registered node ID",
-  "noTokenEcho": "Only intent metadata is shown here. The original token is never returned."
+  "noTokenEcho": "Only intent metadata is shown here. The original token is never returned.",
+  "installationReady": "Installation bootstrap materials are ready. Issuance does not reserve capacity; registration counts the node.",
+  "installLoading": "Checking installation artifacts and bootstrap requirements…",
+  "installCommunicationMissing": "Operations must configure a valid public node HTTPS endpoint in CDN_MASTER_COMMUNICATION_PUBLIC_URL.",
+  "installSigningMissing": "Node configuration signing material is missing. The complete installation command is unavailable.",
+  "installTrustInvalid": "Node TLS, CA or release-key verification failed. Operations must repair the trusted materials.",
+  "installNoReleases": "No signed installation releases are available.",
+  "installExpired": "The token expired. Its value and the installation command have been cleared. Close and issue a new intent.",
+  "installTrustInstructions": "Provision the communication CA and release public key through an independent trusted channel at /root/cdn-bootstrap/communication-ca.pem and release-public.pem. Set both files to mode 0600. Run the command as root and enter the explicit node IPv4 and the token above. Trust and script digests are checked first. The token is read silently into the environment, outside command history. An administrator must still initialize the registered node.",
+  "installCommand": "Complete installation command",
+  "copyCommand": "Copy complete command",
+  "copyToken": "Copy one-time token",
+  "copied": "Copied",
+  "copyFailed": "Copy failed. Select and copy the value manually on this page."
 }

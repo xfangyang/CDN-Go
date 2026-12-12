@@ -96,6 +96,18 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/HeartbeatResponse'
+    /agent/v1/installation:
+        get:
+            tags:
+                - AgentService
+            operationId: AgentService_Installation
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/InstallationResponse'
     /agent/v1/register:
         post:
             tags:
@@ -265,6 +277,38 @@ components:
                 serverTime:
                     type: string
                     format: date-time
+        InstallationComponent:
+            type: object
+            properties:
+                component:
+                    type: string
+                version:
+                    type: string
+                manifest_sha256:
+                    type: string
+                name:
+                    type: string
+                sha256:
+                    type: string
+                size:
+                    type: string
+                manifest:
+                    type: string
+                    format: bytes
+                signature:
+                    type: string
+        InstallationResponse:
+            type: object
+            properties:
+                components:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/InstallationComponent'
+                upgrade_pending:
+                    type: boolean
+                    description: |-
+                        Repair must stop while any upgrade is pending. A terminal recovery executor
+                         may still persist the confirmed proof and release its own local journal.
         Metrics:
             type: object
             properties:

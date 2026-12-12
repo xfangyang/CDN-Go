@@ -1,0 +1,131 @@
+M3-10 WSL 联合链路定向验证原始命令（2026-10-24）
+基线 f35502c；Go 1.26.4；WSL2/systemd Ubuntu 26.04.1 / 24.04.4。
+只记录原始命令，不使用本机包装器。日志全量落 dist/validation/M3-10。
+SSH 凭据文件通过 CDN_M310_SSH_CREDENTIALS_FILE 指向既有 0600 私有文件，内容不打印。
+
+joint-agent-build
+cwd: /Users/ifangyang/develop/CDN-Go/agent
+command: python3 /Users/ifangyang/develop/CDN-Go/scripts/tests/m310_wsl_joint_runtime.py build-agent
+result: exit 0; 1.5s
+log: dist/validation/M3-10/joint-agent-build.log
+
+joint-native-fixture-build
+cwd: /Users/ifangyang/develop/CDN-Go/agent
+command: env CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go test -tags=integration,node_install_integration -c -o /Users/ifangyang/develop/CDN-Go/frontend/admin/vue-vben/.cache/review/M3-10-wsl-joint-final/fixture.test ./internal/apply
+result: exit 0; 1.4s
+log: dist/validation/M3-10/joint-native-fixture-build.log
+
+joint-prefix-unit
+cwd: /Users/ifangyang/develop/CDN-Go/agent
+command: sh -c 'gofmt -w internal/apply/runtime.go internal/apply/runtime_ownership_test.go && go test -race ./internal/apply'
+result: exit 0; 23.5s
+log: dist/validation/M3-10/joint-prefix-unit.log
+
+joint-callers-test
+cwd: /Users/ifangyang/develop/CDN-Go/agent
+command: go test -race ./cmd/cdn-agent ./internal/app ./internal/upgrade
+result: exit 0; 5.8s
+log: dist/validation/M3-10/joint-callers-test.log
+
+joint-vet-final
+cwd: /Users/ifangyang/develop/CDN-Go/agent
+command: go vet -tags=integration,node_install_integration ./internal/apply ./cmd/cdn-agent ./internal/app ./internal/upgrade
+result: exit 0; 0.4s
+log: dist/validation/M3-10/joint-vet-final.log
+
+joint-lint-final
+cwd: /Users/ifangyang/develop/CDN-Go/agent
+command: ../bin/golangci-lint run --build-tags=integration,node_install_integration --config .golangci.yml ./internal/apply/... ./cmd/cdn-agent/... ./internal/app/... ./internal/upgrade/...
+result: exit 0; 1.0s
+log: dist/validation/M3-10/joint-lint-final.log
+
+joint-log-profile-final
+cwd: /Users/ifangyang/develop/CDN-Go/agent
+command: python3 /Users/ifangyang/develop/CDN-Go/scripts/tests/m310_wsl_joint_remote.py configure-logs 22
+result: exit 0; 1.1s
+log: dist/validation/M3-10/joint-log-profile-final.log
+
+joint-install-22-final
+cwd: /Users/ifangyang/develop/CDN-Go/agent
+command: env CDN_M310_SSH_CREDENTIALS_FILE="$CDN_M310_SSH_CREDENTIALS_FILE" python3 /Users/ifangyang/develop/CDN-Go/scripts/tests/m310_wsl_joint_remote.py install 22
+result: exit 0; 34.6s
+log: dist/validation/M3-10/joint-install-22-final.log
+
+joint-initialize-22-final
+cwd: /Users/ifangyang/develop/CDN-Go/agent
+command: env CDN_M310_SSH_CREDENTIALS_FILE="$CDN_M310_SSH_CREDENTIALS_FILE" python3 /Users/ifangyang/develop/CDN-Go/scripts/tests/m310_wsl_joint_remote.py initialize 22
+result: exit 0; 14.9s
+log: dist/validation/M3-10/joint-initialize-22-final.log
+
+joint-publication-22-final
+cwd: /Users/ifangyang/develop/CDN-Go/agent
+command: env CDN_M310_SSH_CREDENTIALS_FILE="$CDN_M310_SSH_CREDENTIALS_FILE" python3 /Users/ifangyang/develop/CDN-Go/scripts/tests/m310_wsl_joint_remote.py publication 22
+result: exit 0; 60.2s
+log: dist/validation/M3-10/joint-publication-22-final.log
+
+joint-purge-22-final
+cwd: /Users/ifangyang/develop/CDN-Go/agent
+command: env CDN_M310_SSH_CREDENTIALS_FILE="$CDN_M310_SSH_CREDENTIALS_FILE" python3 /Users/ifangyang/develop/CDN-Go/scripts/tests/m310_wsl_joint_remote.py purge 22
+result: exit 1; 6.4s
+log: dist/validation/M3-10/joint-purge-22-final.log
+
+joint-purge-22-recovery
+cwd: /Users/ifangyang/develop/CDN-Go/agent
+command: env CDN_M310_SSH_CREDENTIALS_FILE="$CDN_M310_SSH_CREDENTIALS_FILE" python3 /Users/ifangyang/develop/CDN-Go/scripts/tests/m310_wsl_joint_remote.py purge 22
+result: exit 0; 6.2s
+log: dist/validation/M3-10/joint-purge-22-recovery.log
+
+joint-install-22001-final
+cwd: /Users/ifangyang/develop/CDN-Go/agent
+command: env CDN_M310_SSH_CREDENTIALS_FILE="$CDN_M310_SSH_CREDENTIALS_FILE" python3 /Users/ifangyang/develop/CDN-Go/scripts/tests/m310_wsl_joint_remote.py install 22001
+result: exit 0; 36.7s
+log: dist/validation/M3-10/joint-install-22001-final.log
+
+joint-initialize-22001-final
+cwd: /Users/ifangyang/develop/CDN-Go/agent
+command: env CDN_M310_SSH_CREDENTIALS_FILE="$CDN_M310_SSH_CREDENTIALS_FILE" python3 /Users/ifangyang/develop/CDN-Go/scripts/tests/m310_wsl_joint_remote.py initialize 22001
+result: exit 0; 12.8s
+log: dist/validation/M3-10/joint-initialize-22001-final.log
+
+joint-publication-22001-final
+cwd: /Users/ifangyang/develop/CDN-Go/agent
+command: env CDN_M310_SSH_CREDENTIALS_FILE="$CDN_M310_SSH_CREDENTIALS_FILE" python3 /Users/ifangyang/develop/CDN-Go/scripts/tests/m310_wsl_joint_remote.py publication 22001
+result: exit 0; 62.1s
+log: dist/validation/M3-10/joint-publication-22001-final.log
+
+joint-purge-22001-final
+cwd: /Users/ifangyang/develop/CDN-Go/agent
+command: env CDN_M310_SSH_CREDENTIALS_FILE="$CDN_M310_SSH_CREDENTIALS_FILE" python3 /Users/ifangyang/develop/CDN-Go/scripts/tests/m310_wsl_joint_remote.py purge 22001
+result: exit 0; 10.9s
+log: dist/validation/M3-10/joint-purge-22001-final.log
+
+joint-retained-reuse
+cwd: /Users/ifangyang/develop/CDN-Go/agent
+command: python3 /Users/ifangyang/develop/CDN-Go/scripts/tests/m310_wsl_joint_remote.py reuse
+result: exit 0; 1.8s
+log: dist/validation/M3-10/joint-retained-reuse.log
+
+joint-final-checks
+cwd: /Users/ifangyang/develop/CDN-Go/agent
+command: env CDN_M310_SSH_CREDENTIALS_FILE="$CDN_M310_SSH_CREDENTIALS_FILE" python3 /Users/ifangyang/develop/CDN-Go/scripts/tests/m310_wsl_joint_remote.py check-files
+result: exit 0; 0.3s
+log: dist/validation/M3-10/joint-final-checks.log
+
+joint-serve-final
+cwd: /Users/ifangyang/develop/CDN-Go
+command: python3 scripts/tests/m310_wsl_joint_runtime.py serve
+result: exit 0; 495.6s
+log: dist/validation/M3-10/joint-serve-final.log
+
+joint-retained-serve
+cwd: /Users/ifangyang/develop/CDN-Go
+command: python3 scripts/tests/m310_wsl_joint_runtime.py serve
+result: exit 0; 48.5s
+log: dist/validation/M3-10/joint-retained-serve.log
+
+范围选择：OpenResty prefix 归属修复直接影响 Apply、Agent CLI/systemd 启停、App 与升级恢复，故运行这些包的竞态、vet/lint、Linux Agent 构建及两 WSL 实际链路。未重跑已通过且未受影响的安装页/其他业务。
+未运行：make check / make check-full、扩大发行版/组件矩阵、双真实 VM、M3 总体验收。没有 proto/schema/迁移变更，不重跑全量生成/Buf/迁移。
+失败命令不记为通过：初候选 runtime 默认文件/临时目录缺少归属导致 purge partial，修复后两端正式 purge 均通过；初候选及精确 Key/节点文档已清理。
+joint-purge-22-final 整条 exit 1：正式卸载输出 NODE_PURGED，但后续 bind 将 TIME_WAIT 误判为占用；joint-purge-22-recovery 只按原 NODE_PURGED 收据续验清理/环境/依赖，exit 0。
+第二端首个安装意图在 NODE_PORT_BUSY:80 预检处失败、无节点，清理未消费意图及临时材料后在同一最终候选成功；不保留失败数据。
+夹具初期修正 keyring 加载/失败结果 Flush、FieldMask 及环境准备；诊断单独留 joint-*.log，不保留失败库/命名空间。

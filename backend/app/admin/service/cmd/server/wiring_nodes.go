@@ -2,13 +2,31 @@ package main
 
 import (
 	"bytes"
+	conf "cdn-go/api/gen/go/cdn/conf/v1"
+	pb "cdn-go/api/gen/go/cdn/service/v1"
 	"cdn-go/app/admin/service/internal/biz"
+	"cdn-go/app/admin/service/internal/server"
 	"cdn-go/pkg/licenseclient"
 	"cdn-go/pkg/nodeartifacts"
 	"fmt"
 	"os"
 	"time"
+
+	"github.com/tx7do/kratos-bootstrap/bootstrap"
 )
+
+func configuredNodeInstallation(ctx *bootstrap.Context, catalog *nodeartifacts.Catalog) func() (*pb.NodeInstallationBootstrap, string) {
+	return func() (*pb.NodeInstallationBootstrap, string) {
+		value, _ := ctx.GetCustomConfig("portal")
+		settings, _ := value.(*conf.MasterPortalConfig)
+		key, err := configuredAgentSigningPublicKey()
+		if err != nil {
+			ctx.GetLogger().Error(ctx.Context(), "node installation signing material unavailable", "error", err)
+			return nil, "INSTALLATION_SIGNING_UNCONFIGURED"
+		}
+		return server.NodeInstallationReadiness(settings.GetPortal().GetCommunication(), os.Getenv("CDN_MASTER_COMMUNICATION_PUBLIC_URL"), os.Getenv("CDN_MASTER_RELEASE_PUBLIC_KEY_FILE"), catalog, key)
+	}
+}
 
 func configuredNodeArtifacts() (*nodeartifacts.Catalog, time.Duration, error) {
 	ttl := biz.DefaultInstallTokenTTL

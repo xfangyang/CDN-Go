@@ -22,6 +22,8 @@ type Config struct {
 	OpenRestyBinary         string `yaml:"openresty_binary"`
 	EdgeRoot                string `yaml:"edge_root"`
 	ReleasePublicKeyFile    string `yaml:"release_public_key_file"`
+	ManagedServices         bool   `yaml:"managed_services"`
+	FilebeatRoot            string `yaml:"filebeat_root"`
 	ReleaseVersion          string `yaml:"release_version"`
 	InsecureDevelopmentHTTP bool   `yaml:"insecure_development_http"`
 }
@@ -47,6 +49,9 @@ func (c Config) Validate() error {
 	}
 	if _, err = agentproto.MainIPv4(c.MainIP); err != nil {
 		return fmt.Errorf("AGENT_MAIN_IP_REQUIRED")
+	}
+	if c.FilebeatRoot != "" && (!filepath.IsAbs(c.FilebeatRoot) || filepath.Clean(c.FilebeatRoot) != c.FilebeatRoot || c.FilebeatRoot == "/" || c.FilebeatRoot == c.Root || c.FilebeatRoot == c.EdgeDirectory()) {
+		return fmt.Errorf("AGENT_FILEBEAT_ROOT_INVALID")
 	}
 	for _, p := range []string{c.Root, c.OpenRestyBinary} {
 		if !filepath.IsAbs(p) || filepath.Clean(p) != p {
