@@ -47,7 +47,9 @@ func TestM310WriterOwnershipRotationAndForeignFile(t *testing.T) {
 		t.Fatal("followed symlink")
 	}
 	before := value.Files[rotated]
-	must(os.Remove(path))
+	// Keep the recorded inode alive outside the rotation pattern so the
+	// filesystem cannot hand the same inode number to the replacement.
+	must(os.Rename(path, filepath.Join(root, "moved-away")))
 	must(os.WriteFile(path, []byte("TEST_ONLY_REPLACEMENT"), 0600))
 	// A disappeared recorded log cannot be adopted just by a matching filename.
 	must(os.Remove(rotated))
