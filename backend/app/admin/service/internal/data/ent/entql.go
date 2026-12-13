@@ -432,22 +432,26 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		Type: "Certificate",
 		Fields: map[string]*sqlgraph.FieldSpec{
-			certificate.FieldCreatedAt:     {Type: field.TypeTime, Column: certificate.FieldCreatedAt},
-			certificate.FieldUpdatedAt:     {Type: field.TypeTime, Column: certificate.FieldUpdatedAt},
-			certificate.FieldUserID:        {Type: field.TypeUint64, Column: certificate.FieldUserID},
-			certificate.FieldName:          {Type: field.TypeString, Column: certificate.FieldName},
-			certificate.FieldType:          {Type: field.TypeEnum, Column: certificate.FieldType},
-			certificate.FieldDomains:       {Type: field.TypeJSON, Column: certificate.FieldDomains},
-			certificate.FieldAutoRenew:     {Type: field.TypeBool, Column: certificate.FieldAutoRenew},
-			certificate.FieldDNSAPIRef:     {Type: field.TypeString, Column: certificate.FieldDNSAPIRef},
-			certificate.FieldStatus:        {Type: field.TypeEnum, Column: certificate.FieldStatus},
-			certificate.FieldNotBefore:     {Type: field.TypeTime, Column: certificate.FieldNotBefore},
-			certificate.FieldNotAfter:      {Type: field.TypeTime, Column: certificate.FieldNotAfter},
-			certificate.FieldIssuer:        {Type: field.TypeString, Column: certificate.FieldIssuer},
-			certificate.FieldFingerprint:   {Type: field.TypeString, Column: certificate.FieldFingerprint},
-			certificate.FieldSiteBoundAuto: {Type: field.TypeBool, Column: certificate.FieldSiteBoundAuto},
-			certificate.FieldLastError:     {Type: field.TypeString, Column: certificate.FieldLastError},
-			certificate.FieldRevision:      {Type: field.TypeUint64, Column: certificate.FieldRevision},
+			certificate.FieldCreatedAt:         {Type: field.TypeTime, Column: certificate.FieldCreatedAt},
+			certificate.FieldUpdatedAt:         {Type: field.TypeTime, Column: certificate.FieldUpdatedAt},
+			certificate.FieldUserID:            {Type: field.TypeUint64, Column: certificate.FieldUserID},
+			certificate.FieldName:              {Type: field.TypeString, Column: certificate.FieldName},
+			certificate.FieldType:              {Type: field.TypeEnum, Column: certificate.FieldType},
+			certificate.FieldDomains:           {Type: field.TypeJSON, Column: certificate.FieldDomains},
+			certificate.FieldAutoRenew:         {Type: field.TypeBool, Column: certificate.FieldAutoRenew},
+			certificate.FieldDNSAPIRef:         {Type: field.TypeString, Column: certificate.FieldDNSAPIRef},
+			certificate.FieldStatus:            {Type: field.TypeEnum, Column: certificate.FieldStatus},
+			certificate.FieldNotBefore:         {Type: field.TypeTime, Column: certificate.FieldNotBefore},
+			certificate.FieldNotAfter:          {Type: field.TypeTime, Column: certificate.FieldNotAfter},
+			certificate.FieldIssuer:            {Type: field.TypeString, Column: certificate.FieldIssuer},
+			certificate.FieldFingerprint:       {Type: field.TypeString, Column: certificate.FieldFingerprint},
+			certificate.FieldSiteBoundAuto:     {Type: field.TypeBool, Column: certificate.FieldSiteBoundAuto},
+			certificate.FieldLastError:         {Type: field.TypeString, Column: certificate.FieldLastError},
+			certificate.FieldRevision:          {Type: field.TypeUint64, Column: certificate.FieldRevision},
+			certificate.FieldCandidateTargets:  {Type: field.TypeJSON, Column: certificate.FieldCandidateTargets},
+			certificate.FieldCandidateSince:    {Type: field.TypeTime, Column: certificate.FieldCandidateSince},
+			certificate.FieldRenewRetryAt:      {Type: field.TypeTime, Column: certificate.FieldRenewRetryAt},
+			certificate.FieldExpiryNotifiedFor: {Type: field.TypeTime, Column: certificate.FieldExpiryNotifiedFor},
 		},
 	}
 	graph.Nodes[13] = &sqlgraph.Node{
@@ -5395,6 +5399,26 @@ func (f *CertificateFilter) WhereLastError(p entql.StringP) {
 // WhereRevision applies the entql uint64 predicate on the revision field.
 func (f *CertificateFilter) WhereRevision(p entql.Uint64P) {
 	f.Where(p.Field(certificate.FieldRevision))
+}
+
+// WhereCandidateTargets applies the entql json.RawMessage predicate on the candidate_targets field.
+func (f *CertificateFilter) WhereCandidateTargets(p entql.BytesP) {
+	f.Where(p.Field(certificate.FieldCandidateTargets))
+}
+
+// WhereCandidateSince applies the entql time.Time predicate on the candidate_since field.
+func (f *CertificateFilter) WhereCandidateSince(p entql.TimeP) {
+	f.Where(p.Field(certificate.FieldCandidateSince))
+}
+
+// WhereRenewRetryAt applies the entql time.Time predicate on the renew_retry_at field.
+func (f *CertificateFilter) WhereRenewRetryAt(p entql.TimeP) {
+	f.Where(p.Field(certificate.FieldRenewRetryAt))
+}
+
+// WhereExpiryNotifiedFor applies the entql time.Time predicate on the expiry_notified_for field.
+func (f *CertificateFilter) WhereExpiryNotifiedFor(p entql.TimeP) {
+	f.Where(p.Field(certificate.FieldExpiryNotifiedFor))
 }
 
 // WhereHasMaterials applies a predicate to check if query has an edge materials.

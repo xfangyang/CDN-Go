@@ -221,7 +221,8 @@ func (r *CertificateRepo) Issue(ctx context.Context, ownerScope uint32, id, revi
 		if row.Revision != revision {
 			return biz.CertificateError("CONFLICT_REVISION")
 		}
-		if row.Status == certificate.StatusPENDING || row.Status == certificate.StatusISSUING {
+		// A renewed CANDIDATE still rolling out counts as issuing. / R-CERT-05
+		if row.Status == certificate.StatusPENDING || row.Status == certificate.StatusISSUING || row.CandidateSince != nil {
 			return biz.ACMEError("ISSUING")
 		}
 		settings, err := r.readACMESettings(ctx, tx.Client())
@@ -259,6 +260,10 @@ type CertificateACME struct {
 	HTTPClient  *http.Client
 	// TokenWait bounds waiting for every node to store an HTTP-01 token.
 	TokenWait, PollInterval, CheckpointInterval time.Duration
+	// Evidence reports which nodes applied a configuration generation;
+	// tests replace it. / R-CERT-05
+	Evidence func(context.Context, *ent.Client, map[uint64]uint64, time.Time) (map[uint64]packageSwitchNodeEvidence, error)
+	sweep    certificateSweepState
 }
 
 // NewCertificateACME reads optional directory overrides, for staging CAs,
@@ -436,10 +441,21 @@ func (a *CertificateACME) fail(ctx context.Context, job *biz.TaskJob, row *ent.C
 	summary := biz.ACMEErrorSummary(cause)
 	final := job.Attempts >= biz.MaxACMEAttempts
 	status := certificate.StatusPENDING
+	u := a.client().Certificate.UpdateOneID(row.ID)
 	if final {
 		status = certificate.StatusFAILED
+		// A failed renewal keeps the still-valid ACTIVE material serving and
+		// pauses automatic renewal. / R-CERT-01, R-CERT-05
+		renewal, err := hasActiveMaterial(ctx, a.client(), row.ID)
+		if err != nil {
+			return err
+		}
+		if renewal {
+			status = certificate.StatusVALID
+			u.SetRenewRetryAt(a.now().Add(CertificateRenewBackoff))
+		}
 	}
-	if err := a.client().Certificate.UpdateOneID(row.ID).SetStatus(status).SetLastError(summary).SetUpdatedAt(a.now()).Exec(ctx); err != nil {
+	if err := u.SetStatus(status).SetLastError(summary).SetUpdatedAt(a.now()).Exec(ctx); err != nil {
 		return err
 	}
 	if final {
@@ -469,12 +485,21 @@ func (a *CertificateACME) store(ctx context.Context, job *biz.TaskJob, row *ent.
 		if err != nil {
 			return err
 		}
+		renewal, err := hasActiveMaterial(ctx, tx.Client(), row.ID)
+		if err != nil {
+			return err
+		}
+		if renewal {
+			if staged, err := a.storeRenewal(ctx, tx, current, up, now); err != nil || staged {
+				return err
+			}
+		}
 		if err = a.Certs.sealActive(ctx, tx, row.ID, up); err != nil {
 			return err
 		}
 		if err = tx.Certificate.UpdateOne(current).SetStatus(certificate.StatusVALID).SetNotBefore(up.NotBefore).
 			SetNotAfter(up.NotAfter).SetIssuer(up.Issuer).SetFingerprint(up.Fingerprint).SetLastError("").
-			AddRevision(1).SetUpdatedAt(now).Exec(ctx); err != nil {
+			ClearRenewRetryAt().ClearExpiryNotifiedFor().AddRevision(1).SetUpdatedAt(now).Exec(ctx); err != nil {
 			return err
 		}
 		return a.Certs.republishSites(ctx, tx, row.ID, now)

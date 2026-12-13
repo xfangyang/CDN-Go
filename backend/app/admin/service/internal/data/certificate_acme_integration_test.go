@@ -196,7 +196,12 @@ func TestM606PostgresACMEIssue(t *testing.T) {
 	var stop *biz.TaskCancellation
 	require.ErrorAs(t, acme.ExecuteIssue(f.ctx, &last), &stop)
 	require.Equal(t, "ACME_RETRY_LIMIT", stop.Reason)
-	require.Equal(t, certificate.StatusFAILED, f.c.Certificate.GetX(f.ctx, created.Id).Status)
+	// R-CERT-05: the certificate still serves its ACTIVE material, so it
+	// stays VALID with the error and automatic renewal backs off.
+	stopped := f.c.Certificate.GetX(f.ctx, created.Id)
+	require.Equal(t, certificate.StatusVALID, stopped.Status)
+	require.Contains(t, stopped.LastError, "ACME_TOKEN_NODE_FAILED")
+	require.NotNil(t, stopped.RenewRetryAt)
 }
 
 // M6-06 / §13, R-CERT-03, decision 0008: an administrator issues a wildcard

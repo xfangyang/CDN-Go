@@ -161,6 +161,10 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		if e := configs.Merge(runCtx); e != nil && !biz.IsLicenseReadOnly(e) {
 			return e
 		}
+		// R-CERT-05/06: renewals, CANDIDATE rollout and expiry notices.
+		if e := acme.Sweep(runCtx); e != nil && !biz.IsLicenseReadOnly(e) {
+			return e
+		}
 		return runner.Dispatch(runCtx, kind, payload)
 	}
 	mailTasks.PackageExpiry = masterTask.NewPackageExpiryTask(dnsRepo.PackageDNS)

@@ -464,6 +464,10 @@ var (
 		{Name: "site_bound_auto", Type: field.TypeBool, Default: false},
 		{Name: "last_error", Type: field.TypeString, Size: 512, Default: ""},
 		{Name: "revision", Type: field.TypeUint64, Default: 1},
+		{Name: "candidate_targets", Type: field.TypeJSON, Nullable: true},
+		{Name: "candidate_since", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "renew_retry_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "expiry_notified_for", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
 	}
 	// CdnCertificateTable holds the schema information for the "cdn_certificate" table.
 	CdnCertificateTable = &schema.Table{

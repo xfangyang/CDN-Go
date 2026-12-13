@@ -12271,35 +12271,39 @@ func (m *CacheTaskNodeMutation) ResetEdge(name string) error {
 // CertificateMutation represents an operation that mutates the Certificate nodes in the graph.
 type CertificateMutation struct {
 	config
-	op               Op
-	typ              string
-	id               *uint64
-	created_at       *time.Time
-	updated_at       *time.Time
-	user_id          *uint64
-	adduser_id       *int64
-	name             *string
-	_type            *certificate.Type
-	domains          *[]string
-	appenddomains    []string
-	auto_renew       *bool
-	dns_api_ref      *string
-	status           *certificate.Status
-	not_before       *time.Time
-	not_after        *time.Time
-	issuer           *string
-	fingerprint      *string
-	site_bound_auto  *bool
-	last_error       *string
-	revision         *uint64
-	addrevision      *int64
-	clearedFields    map[string]struct{}
-	materials        map[uint64]struct{}
-	removedmaterials map[uint64]struct{}
-	clearedmaterials bool
-	done             bool
-	oldValue         func(context.Context) (*Certificate, error)
-	predicates       []predicate.Certificate
+	op                  Op
+	typ                 string
+	id                  *uint64
+	created_at          *time.Time
+	updated_at          *time.Time
+	user_id             *uint64
+	adduser_id          *int64
+	name                *string
+	_type               *certificate.Type
+	domains             *[]string
+	appenddomains       []string
+	auto_renew          *bool
+	dns_api_ref         *string
+	status              *certificate.Status
+	not_before          *time.Time
+	not_after           *time.Time
+	issuer              *string
+	fingerprint         *string
+	site_bound_auto     *bool
+	last_error          *string
+	revision            *uint64
+	addrevision         *int64
+	candidate_targets   *map[string]uint64
+	candidate_since     *time.Time
+	renew_retry_at      *time.Time
+	expiry_notified_for *time.Time
+	clearedFields       map[string]struct{}
+	materials           map[uint64]struct{}
+	removedmaterials    map[uint64]struct{}
+	clearedmaterials    bool
+	done                bool
+	oldValue            func(context.Context) (*Certificate, error)
+	predicates          []predicate.Certificate
 }
 
 var _ ent.Mutation = (*CertificateMutation)(nil)
@@ -13063,6 +13067,202 @@ func (m *CertificateMutation) ResetRevision() {
 	m.addrevision = nil
 }
 
+// SetCandidateTargets sets the "candidate_targets" field.
+func (m *CertificateMutation) SetCandidateTargets(value map[string]uint64) {
+	m.candidate_targets = &value
+}
+
+// CandidateTargets returns the value of the "candidate_targets" field in the mutation.
+func (m *CertificateMutation) CandidateTargets() (r map[string]uint64, exists bool) {
+	v := m.candidate_targets
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCandidateTargets returns the old "candidate_targets" field's value of the Certificate entity.
+// If the Certificate object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CertificateMutation) OldCandidateTargets(ctx context.Context) (v map[string]uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCandidateTargets is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCandidateTargets requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCandidateTargets: %w", err)
+	}
+	return oldValue.CandidateTargets, nil
+}
+
+// ClearCandidateTargets clears the value of the "candidate_targets" field.
+func (m *CertificateMutation) ClearCandidateTargets() {
+	m.candidate_targets = nil
+	m.clearedFields[certificate.FieldCandidateTargets] = struct{}{}
+}
+
+// CandidateTargetsCleared returns if the "candidate_targets" field was cleared in this mutation.
+func (m *CertificateMutation) CandidateTargetsCleared() bool {
+	_, ok := m.clearedFields[certificate.FieldCandidateTargets]
+	return ok
+}
+
+// ResetCandidateTargets resets all changes to the "candidate_targets" field.
+func (m *CertificateMutation) ResetCandidateTargets() {
+	m.candidate_targets = nil
+	delete(m.clearedFields, certificate.FieldCandidateTargets)
+}
+
+// SetCandidateSince sets the "candidate_since" field.
+func (m *CertificateMutation) SetCandidateSince(t time.Time) {
+	m.candidate_since = &t
+}
+
+// CandidateSince returns the value of the "candidate_since" field in the mutation.
+func (m *CertificateMutation) CandidateSince() (r time.Time, exists bool) {
+	v := m.candidate_since
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCandidateSince returns the old "candidate_since" field's value of the Certificate entity.
+// If the Certificate object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CertificateMutation) OldCandidateSince(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCandidateSince is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCandidateSince requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCandidateSince: %w", err)
+	}
+	return oldValue.CandidateSince, nil
+}
+
+// ClearCandidateSince clears the value of the "candidate_since" field.
+func (m *CertificateMutation) ClearCandidateSince() {
+	m.candidate_since = nil
+	m.clearedFields[certificate.FieldCandidateSince] = struct{}{}
+}
+
+// CandidateSinceCleared returns if the "candidate_since" field was cleared in this mutation.
+func (m *CertificateMutation) CandidateSinceCleared() bool {
+	_, ok := m.clearedFields[certificate.FieldCandidateSince]
+	return ok
+}
+
+// ResetCandidateSince resets all changes to the "candidate_since" field.
+func (m *CertificateMutation) ResetCandidateSince() {
+	m.candidate_since = nil
+	delete(m.clearedFields, certificate.FieldCandidateSince)
+}
+
+// SetRenewRetryAt sets the "renew_retry_at" field.
+func (m *CertificateMutation) SetRenewRetryAt(t time.Time) {
+	m.renew_retry_at = &t
+}
+
+// RenewRetryAt returns the value of the "renew_retry_at" field in the mutation.
+func (m *CertificateMutation) RenewRetryAt() (r time.Time, exists bool) {
+	v := m.renew_retry_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRenewRetryAt returns the old "renew_retry_at" field's value of the Certificate entity.
+// If the Certificate object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CertificateMutation) OldRenewRetryAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRenewRetryAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRenewRetryAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRenewRetryAt: %w", err)
+	}
+	return oldValue.RenewRetryAt, nil
+}
+
+// ClearRenewRetryAt clears the value of the "renew_retry_at" field.
+func (m *CertificateMutation) ClearRenewRetryAt() {
+	m.renew_retry_at = nil
+	m.clearedFields[certificate.FieldRenewRetryAt] = struct{}{}
+}
+
+// RenewRetryAtCleared returns if the "renew_retry_at" field was cleared in this mutation.
+func (m *CertificateMutation) RenewRetryAtCleared() bool {
+	_, ok := m.clearedFields[certificate.FieldRenewRetryAt]
+	return ok
+}
+
+// ResetRenewRetryAt resets all changes to the "renew_retry_at" field.
+func (m *CertificateMutation) ResetRenewRetryAt() {
+	m.renew_retry_at = nil
+	delete(m.clearedFields, certificate.FieldRenewRetryAt)
+}
+
+// SetExpiryNotifiedFor sets the "expiry_notified_for" field.
+func (m *CertificateMutation) SetExpiryNotifiedFor(t time.Time) {
+	m.expiry_notified_for = &t
+}
+
+// ExpiryNotifiedFor returns the value of the "expiry_notified_for" field in the mutation.
+func (m *CertificateMutation) ExpiryNotifiedFor() (r time.Time, exists bool) {
+	v := m.expiry_notified_for
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExpiryNotifiedFor returns the old "expiry_notified_for" field's value of the Certificate entity.
+// If the Certificate object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CertificateMutation) OldExpiryNotifiedFor(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExpiryNotifiedFor is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExpiryNotifiedFor requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpiryNotifiedFor: %w", err)
+	}
+	return oldValue.ExpiryNotifiedFor, nil
+}
+
+// ClearExpiryNotifiedFor clears the value of the "expiry_notified_for" field.
+func (m *CertificateMutation) ClearExpiryNotifiedFor() {
+	m.expiry_notified_for = nil
+	m.clearedFields[certificate.FieldExpiryNotifiedFor] = struct{}{}
+}
+
+// ExpiryNotifiedForCleared returns if the "expiry_notified_for" field was cleared in this mutation.
+func (m *CertificateMutation) ExpiryNotifiedForCleared() bool {
+	_, ok := m.clearedFields[certificate.FieldExpiryNotifiedFor]
+	return ok
+}
+
+// ResetExpiryNotifiedFor resets all changes to the "expiry_notified_for" field.
+func (m *CertificateMutation) ResetExpiryNotifiedFor() {
+	m.expiry_notified_for = nil
+	delete(m.clearedFields, certificate.FieldExpiryNotifiedFor)
+}
+
 // AddMaterialIDs adds the "materials" edge to the CertificateMaterial entity by ids.
 func (m *CertificateMutation) AddMaterialIDs(ids ...uint64) {
 	if m.materials == nil {
@@ -13151,7 +13351,7 @@ func (m *CertificateMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *CertificateMutation) Fields() []string {
-	fields := make([]string, 0, 16)
+	fields := make([]string, 0, 20)
 	if m.created_at != nil {
 		fields = append(fields, certificate.FieldCreatedAt)
 	}
@@ -13200,6 +13400,18 @@ func (m *CertificateMutation) Fields() []string {
 	if m.revision != nil {
 		fields = append(fields, certificate.FieldRevision)
 	}
+	if m.candidate_targets != nil {
+		fields = append(fields, certificate.FieldCandidateTargets)
+	}
+	if m.candidate_since != nil {
+		fields = append(fields, certificate.FieldCandidateSince)
+	}
+	if m.renew_retry_at != nil {
+		fields = append(fields, certificate.FieldRenewRetryAt)
+	}
+	if m.expiry_notified_for != nil {
+		fields = append(fields, certificate.FieldExpiryNotifiedFor)
+	}
 	return fields
 }
 
@@ -13240,6 +13452,14 @@ func (m *CertificateMutation) Field(name string) (ent.Value, bool) {
 		return m.LastError()
 	case certificate.FieldRevision:
 		return m.Revision()
+	case certificate.FieldCandidateTargets:
+		return m.CandidateTargets()
+	case certificate.FieldCandidateSince:
+		return m.CandidateSince()
+	case certificate.FieldRenewRetryAt:
+		return m.RenewRetryAt()
+	case certificate.FieldExpiryNotifiedFor:
+		return m.ExpiryNotifiedFor()
 	}
 	return nil, false
 }
@@ -13281,6 +13501,14 @@ func (m *CertificateMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldLastError(ctx)
 	case certificate.FieldRevision:
 		return m.OldRevision(ctx)
+	case certificate.FieldCandidateTargets:
+		return m.OldCandidateTargets(ctx)
+	case certificate.FieldCandidateSince:
+		return m.OldCandidateSince(ctx)
+	case certificate.FieldRenewRetryAt:
+		return m.OldRenewRetryAt(ctx)
+	case certificate.FieldExpiryNotifiedFor:
+		return m.OldExpiryNotifiedFor(ctx)
 	}
 	return nil, fmt.Errorf("unknown Certificate field %s", name)
 }
@@ -13402,6 +13630,34 @@ func (m *CertificateMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetRevision(v)
 		return nil
+	case certificate.FieldCandidateTargets:
+		v, ok := value.(map[string]uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCandidateTargets(v)
+		return nil
+	case certificate.FieldCandidateSince:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCandidateSince(v)
+		return nil
+	case certificate.FieldRenewRetryAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRenewRetryAt(v)
+		return nil
+	case certificate.FieldExpiryNotifiedFor:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExpiryNotifiedFor(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Certificate field %s", name)
 }
@@ -13465,6 +13721,18 @@ func (m *CertificateMutation) ClearedFields() []string {
 	if m.FieldCleared(certificate.FieldNotAfter) {
 		fields = append(fields, certificate.FieldNotAfter)
 	}
+	if m.FieldCleared(certificate.FieldCandidateTargets) {
+		fields = append(fields, certificate.FieldCandidateTargets)
+	}
+	if m.FieldCleared(certificate.FieldCandidateSince) {
+		fields = append(fields, certificate.FieldCandidateSince)
+	}
+	if m.FieldCleared(certificate.FieldRenewRetryAt) {
+		fields = append(fields, certificate.FieldRenewRetryAt)
+	}
+	if m.FieldCleared(certificate.FieldExpiryNotifiedFor) {
+		fields = append(fields, certificate.FieldExpiryNotifiedFor)
+	}
 	return fields
 }
 
@@ -13484,6 +13752,18 @@ func (m *CertificateMutation) ClearField(name string) error {
 		return nil
 	case certificate.FieldNotAfter:
 		m.ClearNotAfter()
+		return nil
+	case certificate.FieldCandidateTargets:
+		m.ClearCandidateTargets()
+		return nil
+	case certificate.FieldCandidateSince:
+		m.ClearCandidateSince()
+		return nil
+	case certificate.FieldRenewRetryAt:
+		m.ClearRenewRetryAt()
+		return nil
+	case certificate.FieldExpiryNotifiedFor:
+		m.ClearExpiryNotifiedFor()
 		return nil
 	}
 	return fmt.Errorf("unknown Certificate nullable field %s", name)
@@ -13540,6 +13820,18 @@ func (m *CertificateMutation) ResetField(name string) error {
 		return nil
 	case certificate.FieldRevision:
 		m.ResetRevision()
+		return nil
+	case certificate.FieldCandidateTargets:
+		m.ResetCandidateTargets()
+		return nil
+	case certificate.FieldCandidateSince:
+		m.ResetCandidateSince()
+		return nil
+	case certificate.FieldRenewRetryAt:
+		m.ResetRenewRetryAt()
+		return nil
+	case certificate.FieldExpiryNotifiedFor:
+		m.ResetExpiryNotifiedFor()
 		return nil
 	}
 	return fmt.Errorf("unknown Certificate field %s", name)

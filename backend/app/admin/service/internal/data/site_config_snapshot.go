@@ -158,7 +158,7 @@ func (s SiteSnapshotSource) Snapshot(ctx context.Context, c *ent.Client, b *conf
 		if ok && policy.CertificateID != "" {
 			id := row.CertificateID
 			if _, seen := certs[id]; !seen && s.Certificates != nil {
-				certPEM, keyPEM, err := s.Certificates.ActiveMaterial(ctx, c, id)
+				certPEM, keyPEM, err := s.Certificates.ServingMaterial(ctx, c, id)
 				switch {
 				case kerrors.Reason(err) == "CERTIFICATE_NOT_FOUND":
 				case err != nil:

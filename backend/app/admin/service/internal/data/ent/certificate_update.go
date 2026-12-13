@@ -222,6 +222,78 @@ func (_u *CertificateUpdate) AddRevision(v int64) *CertificateUpdate {
 	return _u
 }
 
+// SetCandidateTargets sets the "candidate_targets" field.
+func (_u *CertificateUpdate) SetCandidateTargets(v map[string]uint64) *CertificateUpdate {
+	_u.mutation.SetCandidateTargets(v)
+	return _u
+}
+
+// ClearCandidateTargets clears the value of the "candidate_targets" field.
+func (_u *CertificateUpdate) ClearCandidateTargets() *CertificateUpdate {
+	_u.mutation.ClearCandidateTargets()
+	return _u
+}
+
+// SetCandidateSince sets the "candidate_since" field.
+func (_u *CertificateUpdate) SetCandidateSince(v time.Time) *CertificateUpdate {
+	_u.mutation.SetCandidateSince(v)
+	return _u
+}
+
+// SetNillableCandidateSince sets the "candidate_since" field if the given value is not nil.
+func (_u *CertificateUpdate) SetNillableCandidateSince(v *time.Time) *CertificateUpdate {
+	if v != nil {
+		_u.SetCandidateSince(*v)
+	}
+	return _u
+}
+
+// ClearCandidateSince clears the value of the "candidate_since" field.
+func (_u *CertificateUpdate) ClearCandidateSince() *CertificateUpdate {
+	_u.mutation.ClearCandidateSince()
+	return _u
+}
+
+// SetRenewRetryAt sets the "renew_retry_at" field.
+func (_u *CertificateUpdate) SetRenewRetryAt(v time.Time) *CertificateUpdate {
+	_u.mutation.SetRenewRetryAt(v)
+	return _u
+}
+
+// SetNillableRenewRetryAt sets the "renew_retry_at" field if the given value is not nil.
+func (_u *CertificateUpdate) SetNillableRenewRetryAt(v *time.Time) *CertificateUpdate {
+	if v != nil {
+		_u.SetRenewRetryAt(*v)
+	}
+	return _u
+}
+
+// ClearRenewRetryAt clears the value of the "renew_retry_at" field.
+func (_u *CertificateUpdate) ClearRenewRetryAt() *CertificateUpdate {
+	_u.mutation.ClearRenewRetryAt()
+	return _u
+}
+
+// SetExpiryNotifiedFor sets the "expiry_notified_for" field.
+func (_u *CertificateUpdate) SetExpiryNotifiedFor(v time.Time) *CertificateUpdate {
+	_u.mutation.SetExpiryNotifiedFor(v)
+	return _u
+}
+
+// SetNillableExpiryNotifiedFor sets the "expiry_notified_for" field if the given value is not nil.
+func (_u *CertificateUpdate) SetNillableExpiryNotifiedFor(v *time.Time) *CertificateUpdate {
+	if v != nil {
+		_u.SetExpiryNotifiedFor(*v)
+	}
+	return _u
+}
+
+// ClearExpiryNotifiedFor clears the value of the "expiry_notified_for" field.
+func (_u *CertificateUpdate) ClearExpiryNotifiedFor() *CertificateUpdate {
+	_u.mutation.ClearExpiryNotifiedFor()
+	return _u
+}
+
 // AddMaterialIDs adds the "materials" edge to the CertificateMaterial entity by IDs.
 func (_u *CertificateUpdate) AddMaterialIDs(ids ...uint64) *CertificateUpdate {
 	_u.mutation.AddMaterialIDs(ids...)
@@ -409,6 +481,30 @@ func (_u *CertificateUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	}
 	if value, ok := _u.mutation.AddedRevision(); ok {
 		_spec.AddField(certificate.FieldRevision, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.CandidateTargets(); ok {
+		_spec.SetField(certificate.FieldCandidateTargets, field.TypeJSON, value)
+	}
+	if _u.mutation.CandidateTargetsCleared() {
+		_spec.ClearField(certificate.FieldCandidateTargets, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.CandidateSince(); ok {
+		_spec.SetField(certificate.FieldCandidateSince, field.TypeTime, value)
+	}
+	if _u.mutation.CandidateSinceCleared() {
+		_spec.ClearField(certificate.FieldCandidateSince, field.TypeTime)
+	}
+	if value, ok := _u.mutation.RenewRetryAt(); ok {
+		_spec.SetField(certificate.FieldRenewRetryAt, field.TypeTime, value)
+	}
+	if _u.mutation.RenewRetryAtCleared() {
+		_spec.ClearField(certificate.FieldRenewRetryAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ExpiryNotifiedFor(); ok {
+		_spec.SetField(certificate.FieldExpiryNotifiedFor, field.TypeTime, value)
+	}
+	if _u.mutation.ExpiryNotifiedForCleared() {
+		_spec.ClearField(certificate.FieldExpiryNotifiedFor, field.TypeTime)
 	}
 	if _u.mutation.MaterialsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -668,6 +764,78 @@ func (_u *CertificateUpdateOne) AddRevision(v int64) *CertificateUpdateOne {
 	return _u
 }
 
+// SetCandidateTargets sets the "candidate_targets" field.
+func (_u *CertificateUpdateOne) SetCandidateTargets(v map[string]uint64) *CertificateUpdateOne {
+	_u.mutation.SetCandidateTargets(v)
+	return _u
+}
+
+// ClearCandidateTargets clears the value of the "candidate_targets" field.
+func (_u *CertificateUpdateOne) ClearCandidateTargets() *CertificateUpdateOne {
+	_u.mutation.ClearCandidateTargets()
+	return _u
+}
+
+// SetCandidateSince sets the "candidate_since" field.
+func (_u *CertificateUpdateOne) SetCandidateSince(v time.Time) *CertificateUpdateOne {
+	_u.mutation.SetCandidateSince(v)
+	return _u
+}
+
+// SetNillableCandidateSince sets the "candidate_since" field if the given value is not nil.
+func (_u *CertificateUpdateOne) SetNillableCandidateSince(v *time.Time) *CertificateUpdateOne {
+	if v != nil {
+		_u.SetCandidateSince(*v)
+	}
+	return _u
+}
+
+// ClearCandidateSince clears the value of the "candidate_since" field.
+func (_u *CertificateUpdateOne) ClearCandidateSince() *CertificateUpdateOne {
+	_u.mutation.ClearCandidateSince()
+	return _u
+}
+
+// SetRenewRetryAt sets the "renew_retry_at" field.
+func (_u *CertificateUpdateOne) SetRenewRetryAt(v time.Time) *CertificateUpdateOne {
+	_u.mutation.SetRenewRetryAt(v)
+	return _u
+}
+
+// SetNillableRenewRetryAt sets the "renew_retry_at" field if the given value is not nil.
+func (_u *CertificateUpdateOne) SetNillableRenewRetryAt(v *time.Time) *CertificateUpdateOne {
+	if v != nil {
+		_u.SetRenewRetryAt(*v)
+	}
+	return _u
+}
+
+// ClearRenewRetryAt clears the value of the "renew_retry_at" field.
+func (_u *CertificateUpdateOne) ClearRenewRetryAt() *CertificateUpdateOne {
+	_u.mutation.ClearRenewRetryAt()
+	return _u
+}
+
+// SetExpiryNotifiedFor sets the "expiry_notified_for" field.
+func (_u *CertificateUpdateOne) SetExpiryNotifiedFor(v time.Time) *CertificateUpdateOne {
+	_u.mutation.SetExpiryNotifiedFor(v)
+	return _u
+}
+
+// SetNillableExpiryNotifiedFor sets the "expiry_notified_for" field if the given value is not nil.
+func (_u *CertificateUpdateOne) SetNillableExpiryNotifiedFor(v *time.Time) *CertificateUpdateOne {
+	if v != nil {
+		_u.SetExpiryNotifiedFor(*v)
+	}
+	return _u
+}
+
+// ClearExpiryNotifiedFor clears the value of the "expiry_notified_for" field.
+func (_u *CertificateUpdateOne) ClearExpiryNotifiedFor() *CertificateUpdateOne {
+	_u.mutation.ClearExpiryNotifiedFor()
+	return _u
+}
+
 // AddMaterialIDs adds the "materials" edge to the CertificateMaterial entity by IDs.
 func (_u *CertificateUpdateOne) AddMaterialIDs(ids ...uint64) *CertificateUpdateOne {
 	_u.mutation.AddMaterialIDs(ids...)
@@ -885,6 +1053,30 @@ func (_u *CertificateUpdateOne) sqlSave(ctx context.Context) (_node *Certificate
 	}
 	if value, ok := _u.mutation.AddedRevision(); ok {
 		_spec.AddField(certificate.FieldRevision, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.CandidateTargets(); ok {
+		_spec.SetField(certificate.FieldCandidateTargets, field.TypeJSON, value)
+	}
+	if _u.mutation.CandidateTargetsCleared() {
+		_spec.ClearField(certificate.FieldCandidateTargets, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.CandidateSince(); ok {
+		_spec.SetField(certificate.FieldCandidateSince, field.TypeTime, value)
+	}
+	if _u.mutation.CandidateSinceCleared() {
+		_spec.ClearField(certificate.FieldCandidateSince, field.TypeTime)
+	}
+	if value, ok := _u.mutation.RenewRetryAt(); ok {
+		_spec.SetField(certificate.FieldRenewRetryAt, field.TypeTime, value)
+	}
+	if _u.mutation.RenewRetryAtCleared() {
+		_spec.ClearField(certificate.FieldRenewRetryAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ExpiryNotifiedFor(); ok {
+		_spec.SetField(certificate.FieldExpiryNotifiedFor, field.TypeTime, value)
+	}
+	if _u.mutation.ExpiryNotifiedForCleared() {
+		_spec.ClearField(certificate.FieldExpiryNotifiedFor, field.TypeTime)
 	}
 	if _u.mutation.MaterialsCleared() {
 		edge := &sqlgraph.EdgeSpec{

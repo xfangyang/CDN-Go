@@ -156,21 +156,33 @@ func (r *CertificateRepo) sealActive(ctx context.Context, tx *ent.Tx, id uint64,
 		SetCertPemCiphertext(certCT).SetKeyPemCiphertext(keyCT).SetGeneration(generation).Exec(ctx)
 }
 
-// ActiveMaterial opens the ACTIVE PEM for configuration snapshots only.
-func (r *CertificateRepo) ActiveMaterial(ctx context.Context, c *ent.Client, id uint64) (certPEM, keyPEM string, err error) {
-	row, err := c.CertificateMaterial.Query().Where(certificatematerial.CertificateIDEQ(id),
-		certificatematerial.SlotEQ(certificatematerial.SlotACTIVE)).Only(ctx)
-	if ent.IsNotFound(err) {
+// ServingMaterial opens the PEM that configuration snapshots publish: a
+// renewed CANDIDATE while it rolls out, otherwise ACTIVE. / R-CERT-05
+func (r *CertificateRepo) ServingMaterial(ctx context.Context, c *ent.Client, id uint64) (certPEM, keyPEM string, err error) {
+	rows, err := c.CertificateMaterial.Query().Where(certificatematerial.CertificateIDEQ(id),
+		certificatematerial.SlotIn(certificatematerial.SlotACTIVE, certificatematerial.SlotCANDIDATE)).All(ctx)
+	if err != nil {
+		return "", "", err
+	}
+	var row *ent.CertificateMaterial
+	for _, m := range rows {
+		if row == nil || m.Slot == certificatematerial.SlotCANDIDATE {
+			row = m
+		}
+	}
+	if row == nil {
 		return "", "", biz.CertificateError("NOT_FOUND")
 	}
+	return r.openMaterial(id, row)
+}
+
+func (r *CertificateRepo) openMaterial(id uint64, row *ent.CertificateMaterial) (certPEM, keyPEM string, err error) {
+	slot := string(row.Slot)
+	cert, err := r.secrets().Open(biz.CertificateMaterialAAD(id, slot, "cert"), row.CertPemCiphertext)
 	if err != nil {
 		return "", "", err
 	}
-	cert, err := r.secrets().Open(biz.CertificateMaterialAAD(id, "ACTIVE", "cert"), row.CertPemCiphertext)
-	if err != nil {
-		return "", "", err
-	}
-	key, err := r.secrets().Open(biz.CertificateMaterialAAD(id, "ACTIVE", "key"), row.KeyPemCiphertext)
+	key, err := r.secrets().Open(biz.CertificateMaterialAAD(id, slot, "key"), row.KeyPemCiphertext)
 	if err != nil {
 		return "", "", err
 	}
@@ -182,28 +194,40 @@ func (r *CertificateRepo) ActiveMaterial(ctx context.Context, c *ent.Client, id 
 // republishSites records a configuration change for every live site using
 // the certificate, on the nodes of each site's package. / R-SITE-08
 func (r *CertificateRepo) republishSites(ctx context.Context, tx *ent.Tx, id uint64, now time.Time) error {
+	_, err := r.republishSiteTargets(ctx, tx, id, "CERTIFICATE_REPLACED", now)
+	return err
+}
+
+// republishSiteTargets also returns, per node, the change generation that
+// carries the new material. / R-CERT-05
+func (r *CertificateRepo) republishSiteTargets(ctx context.Context, tx *ent.Tx, id uint64, reason string, now time.Time) (map[uint64]uint64, error) {
 	rows, err := tx.Site.Query().Where(site.CertificateIDEQ(id), site.DeletedAtIsNil()).All(ctx)
 	if err != nil {
-		return err
+		return nil, err
 	}
+	targets := map[uint64]uint64{}
 	for _, row := range rows {
 		pkg, err := tx.UserPackage.Get(ctx, row.UserPackageID)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		placement, err := readPackageConfigPlacement(ctx, tx.Client(), pkg, now)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		nodes, err := placement.nodes(ctx, tx.Client())
 		if err != nil {
-			return err
+			return nil, err
 		}
-		if err = RecordConfigChangeTx(ctx, tx, "site", row.ID, "CERTIFICATE_REPLACED", nodes, now); err != nil {
-			return err
+		generation, err := recordConfigChangeGenerationTx(ctx, tx, "site", row.ID, reason, nodes, now)
+		if err != nil {
+			return nil, err
+		}
+		for _, n := range nodes {
+			targets[n] = max(targets[n], generation)
 		}
 	}
-	return nil
+	return targets, nil
 }
 
 // Create uploads a certificate. Admin callers must name a customer owner.
