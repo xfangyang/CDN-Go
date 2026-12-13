@@ -67,7 +67,7 @@
     "browsers_json_sha256": "545d52f8382c391e605562c330e9c1c534a16045898203037a49bb8bd769a946"
   },
   "locked_files": {
-    ".github/workflows/check.yml": "ee4c7f3b632856653e4d0071574615b9f138c64dcd87a5ac7a86dcb89264b447",
+    ".github/workflows/check.yml": "752bd209bceea6c8b55bfc82eff8d300c455fe9e6fc596584eecbedabf65ddeb",
     "Makefile": "b6caa2f9bc62926dac3d106416a4fe27ab3ca8f2b54ac633c9d7eb772628b267",
     "agent/.golangci.yml": "42fca925af29bacd2c8b545b6a24d95a96f478bd674464aaec4e162e3f37eaf8",
     "agent/go.mod": "3276787710ca5a0d098986fbc681030f2355264acefdab692ceaa1552238ee85",
