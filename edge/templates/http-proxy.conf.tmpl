@@ -22,7 +22,8 @@ server {
     set $cdn_ws_connection "close";
     {{end}}{{range .ErrorStatuses}}error_page {{.}} @cdn_site_{{$.Site.ID}}_status_{{.}};
     location @cdn_site_{{$.Site.ID}}_status_{{.}} { content_by_lua_block { require('cdn.site_rules').page({{.}}) } }
-    {{end}}location / { rewrite_by_lua_block { require('cdn.proxy').dispatch() } }
+    {{end}}location ^~ /.well-known/acme-challenge/ { content_by_lua_block { require('cdn.acme').serve() } }
+    location / { rewrite_by_lua_block { require('cdn.proxy').dispatch() } }
     {{range .Locations}}location @cdn_site_{{$.Site.ID}}_{{.Index}} {
         include '{{$.Directory}}/conf/hooks/http-access.conf';
         {{if .Index}}proxy_cache cdn_cache;

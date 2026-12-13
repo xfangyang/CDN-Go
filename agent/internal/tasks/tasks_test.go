@@ -4,8 +4,10 @@ import (
 	"cdn-go/agent/internal/client"
 	"cdn-go/agent/internal/state"
 	pb "cdn-go/api/gen/go/cdn/agent/service/v1"
+	"context"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -55,5 +57,26 @@ func TestM302UnsupportedActionsAndDurableResultRetry(t *testing.T) {
 	pending, err = store.PendingResult()
 	if err != nil || pending != nil {
 		t.Fatal("result was not acknowledged")
+	}
+}
+
+// R-CERT-03: the executor writes the HTTP-01 response, then removes it.
+func TestRCERT03ExecutorACMEToken(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "acme")
+	x := &Executor{ACMEDir: dir}
+	token := "abcdefghijklmnop_0123"
+	present := x.Run(context.Background(), &pb.NodeTask{Id: 1, Type: "ACME_HTTP_TOKEN", Payload: []byte(`{"token":"` + token + `","key_authorization":"` + token + `.thumbprint_0123456789"}`)})
+	if !present.Success {
+		t.Fatalf("present failed: %v", present.ErrorCode)
+	}
+	if _, err := os.Stat(filepath.Join(dir, token)); err != nil {
+		t.Fatal(err)
+	}
+	remove := x.Run(context.Background(), &pb.NodeTask{Id: 2, Type: "ACME_HTTP_TOKEN", Payload: []byte(`{"token":"` + token + `","remove":true}`)})
+	if !remove.Success {
+		t.Fatalf("remove failed: %v", remove.ErrorCode)
+	}
+	if bad := x.Run(context.Background(), &pb.NodeTask{Id: 3, Type: "ACME_HTTP_TOKEN", Payload: []byte(`{"token":"x"}`)}); bad.Success {
+		t.Fatal("invalid token accepted")
 	}
 }
