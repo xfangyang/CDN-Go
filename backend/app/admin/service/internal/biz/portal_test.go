@@ -64,6 +64,15 @@ func TestM207PortalIdentityPermissionsAndNavigation_R_AUTH_01_08(t *testing.T) {
 		{Key: "recharge", Path: "/finance/recharge", Permission: "cdn:my-finance:view"},
 		{Key: "orders", Path: "/finance/orders", Permission: "cdn:my-finance:view"},
 	})
+	// M6-slice S7 / R-AUTH-08: site pages appear only with their own view codes.
+	require.NotContains(t, nav.Items, &pb.PortalMenuItem{Key: "my-sites", Path: "/sites", Permission: "cdn:my-site:view"})
+	customer.Codes = append(customer.Codes, "cdn:my-site:view", "cdn:my-certificate:view")
+	nav, err = UserNavigation(customer)
+	require.NoError(t, err)
+	require.Subset(t, nav.Items, []*pb.PortalMenuItem{
+		{Key: "my-sites", Path: "/sites", Permission: "cdn:my-site:view"},
+		{Key: "my-certificates", Path: "/certificates", Permission: "cdn:my-certificate:view"},
+	})
 	failure := errors.New("test-only-database-unavailable")
 	u.Repository = portalTestRepo{err: failure}
 	_, err = u.Admin(ctx, admin)

@@ -1,0 +1,106 @@
+<script setup lang="ts">
+import type { SiteFormValues } from '@cdn/api';
+
+import type { MySite } from '#/api';
+
+import { ref } from 'vue';
+
+import { useVbenDrawer } from '@vben/common-ui';
+
+import {
+  emptySiteForm,
+  formToSite,
+  SiteFormError,
+  siteToForm,
+  siteUpdatePaths,
+} from '@cdn/api';
+
+import { fetchMySiteChoices, mySiteApi } from '#/api';
+import { $t } from '#/locales';
+
+import SiteEditor from './site-editor.vue';
+
+type Option = { label: string; value: string };
+const original = ref<MySite>();
+const values = ref<SiteFormValues>(emptySiteForm());
+const certificates = ref<Option[]>([]);
+const packages = ref<Option[]>([]);
+const error = ref('');
+
+const [Drawer, drawer] = useVbenDrawer({
+  onConfirm: save,
+  onOpenChange(open) {
+    if (open) void load(drawer.getData<{ id?: string }>()?.id);
+  },
+});
+
+async function load(id?: string) {
+  error.value = '';
+  drawer.setState({ loading: true, showConfirmButton: false });
+  try {
+    const [site, choices] = await Promise.all([
+      id ? mySiteApi.get(id) : undefined,
+      fetchMySiteChoices(),
+    ]);
+    original.value = site;
+    certificates.value = choices.certificates;
+    packages.value = choices.packages;
+    values.value = site ? siteToForm(site) : emptySiteForm();
+    if (!site && packages.value.length === 1)
+      values.value.userPackageId = packages.value[0]!.value;
+    drawer.setState({ showConfirmButton: true });
+  } catch {
+    error.value = $t('site.loadFailed');
+  } finally {
+    drawer.setState({ loading: false });
+  }
+}
+
+function formMessage(error_: unknown) {
+  if (error_ instanceof SiteFormError)
+    return $t('site.formError', {
+      field: $t(`site.${error_.field}`),
+      line: error_.line || '-',
+    });
+  return error_ instanceof Error ? error_.message : $t('site.saveFailed');
+}
+
+async function save() {
+  error.value = '';
+  drawer.setState({ loading: true });
+  try {
+    const site = formToSite(values.value, original.value);
+    if (site.httpsEnabled && !values.value.certificateId)
+      throw new SiteFormError('certificateId');
+    await (original.value
+      ? mySiteApi.update(site, siteUpdatePaths(site, original.value))
+      : mySiteApi.create(site));
+    drawer.close();
+  } catch (error_) {
+    error.value = formMessage(error_);
+  } finally {
+    drawer.setState({ loading: false });
+  }
+}
+</script>
+<template>
+  <Drawer
+    class="w-[720px]"
+    :title="$t(original ? 'site.edit' : 'site.create')"
+    :confirm-text="$t('site.save')"
+  >
+    <a-alert
+      v-if="error"
+      class="mb-4"
+      type="error"
+      :message="error"
+      data-testid="user-site-drawer-error"
+    />
+    <SiteEditor
+      v-model="values"
+      :certificates="certificates"
+      :creating="!original"
+      :packages="packages"
+    />
+  </Drawer>
+</template>

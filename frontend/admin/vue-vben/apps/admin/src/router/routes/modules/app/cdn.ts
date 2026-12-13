@@ -17,6 +17,8 @@ const routes: RouteRecordRaw[] = [
         'sys:platform_admin',
         'cdn:customer:view',
         'cdn:area:view',
+        'cdn:site:view',
+        'cdn:certificate:view',
         'cdn:dns:view',
         'cdn:line:view',
         'cdn:l2:view',
@@ -287,6 +289,26 @@ const routes: RouteRecordRaw[] = [
           title: $t('scoped.resourceLimits'),
           icon: 'lucide:settings',
           authority: ['cdn:config:view'],
+        },
+      },
+      {
+        path: 'sites',
+        name: 'CdnSites',
+        component: () => import('#/views/app/cdn/site/index.vue'),
+        meta: {
+          title: $t('site.title'),
+          icon: 'lucide:globe',
+          authority: ['cdn:site:view'],
+        },
+      },
+      {
+        path: 'certificates',
+        name: 'CdnCertificates',
+        component: () => import('#/views/app/cdn/certificate/index.vue'),
+        meta: {
+          title: $t('site.certificates'),
+          icon: 'lucide:shield-check',
+          authority: ['cdn:certificate:view'],
         },
       },
       {

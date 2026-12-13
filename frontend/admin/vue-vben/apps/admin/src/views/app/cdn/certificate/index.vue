@@ -1,0 +1,168 @@
+<script setup lang="ts">
+import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { CdnCertificate } from '#/api';
+
+import { h, ref } from 'vue';
+
+import { Page, useVbenDrawer } from '@vben/common-ui';
+import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
+
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import {
+  deleteCdnCertificate,
+  fetchCdnCertificates,
+  PaginationQuery,
+} from '#/api';
+import { $t } from '#/locales';
+import { safeCdnRequestError } from '#/utils/request-error';
+
+import CertificateDrawer from './certificate-drawer.vue';
+
+const error = ref('');
+const gridOptions: VxeGridProps<CdnCertificate> = {
+  height: 'auto',
+  rowConfig: { keyField: 'id' },
+  pagerConfig: {},
+  toolbarConfig: { refresh: true },
+  proxyConfig: {
+    ajax: {
+      query: async ({ page }, values) => {
+        error.value = '';
+        try {
+          return await fetchCdnCertificates(
+            new PaginationQuery({
+              paging: { page: page.currentPage, pageSize: page.pageSize },
+              formValues: { userId: values.userId?.trim() },
+              orderBy: ['-id'],
+            }),
+          );
+        } catch (error_) {
+          console.error(safeCdnRequestError(error_));
+          error.value = $t('site.loadFailed');
+          throw error_;
+        }
+      },
+    },
+  },
+  columns: [
+    { field: 'id', title: $t('cdn.id'), width: 100 },
+    { field: 'name', title: $t('site.certificateName'), minWidth: 140 },
+    {
+      field: 'domains',
+      title: $t('site.domains'),
+      minWidth: 220,
+      formatter: ({ cellValue }) => (cellValue ?? []).join(', '),
+    },
+    { field: 'userId', title: $t('site.userId'), width: 110 },
+    { field: 'issuer', title: $t('site.issuer'), minWidth: 160 },
+    {
+      field: 'notAfter',
+      title: $t('site.notAfter'),
+      formatter: 'formatDateTime',
+      width: 170,
+    },
+    {
+      field: 'status',
+      title: $t('site.status'),
+      width: 110,
+      slots: { default: 'status' },
+    },
+    { field: 'siteCount', title: $t('site.siteCount'), width: 90 },
+    {
+      field: 'action',
+      title: $t('cdn.actions'),
+      fixed: 'right',
+      width: 120,
+      slots: { default: 'action' },
+    },
+  ],
+};
+const [Grid, grid] = useVbenVxeGrid({
+  gridOptions,
+  formOptions: {
+    schema: [
+      { fieldName: 'userId', component: 'Input', label: $t('site.userId') },
+    ],
+  },
+});
+const [Drawer, drawer] = useVbenDrawer({
+  connectedComponent: CertificateDrawer,
+  onOpenChange(open) {
+    if (!open) void grid.reload();
+  },
+});
+function edit(row?: CdnCertificate) {
+  drawer.setData({ id: row?.id });
+  drawer.open();
+}
+async function remove(row: CdnCertificate) {
+  error.value = '';
+  try {
+    await deleteCdnCertificate(row);
+    await grid.reload();
+  } catch (error_) {
+    console.error(safeCdnRequestError(error_));
+    error.value =
+      error_ instanceof Error ? error_.message : $t('site.saveFailed');
+  }
+}
+</script>
+<template>
+  <Page auto-content-height>
+    <a-alert
+      v-if="error"
+      type="error"
+      :message="error"
+      data-testid="certificates-error"
+    />
+    <Grid
+      :table-title="$t('site.certificates')"
+      data-testid="certificates-grid"
+    >
+      <template #toolbar-tools>
+        <a-button
+          v-access:code="['cdn:certificate:manage']"
+          type="primary"
+          data-testid="certificate-create"
+          @click="edit()"
+        >
+          {{ $t('site.uploadCertificate') }}
+        </a-button>
+      </template>
+      <template #status="{ row }">
+        <a-tag
+          :color="
+            row.status === 'CERTIFICATE_STATUS_VALID' ? 'green' : 'orange'
+          "
+        >
+          {{ $t(`site.enum.${row.status}`) }}
+        </a-tag>
+      </template>
+      <template #action="{ row }">
+        <a-button
+          v-access:code="['cdn:certificate:manage']"
+          type="link"
+          :icon="h(LucideFilePenLine)"
+          :aria-label="$t('cdn.edit')"
+          data-testid="certificate-edit"
+          @click="edit(row)"
+        />
+        <a-popconfirm
+          :title="$t('site.confirmDeleteCertificate')"
+          @confirm="remove(row)"
+        >
+          <a-button
+            v-access:code="['cdn:certificate:manage']"
+            type="link"
+            danger
+            :disabled="(row.siteCount ?? 0) > 0"
+            :icon="h(LucideTrash2)"
+            :aria-label="$t('cdn.delete')"
+            data-testid="certificate-delete"
+          />
+        </a-popconfirm>
+      </template>
+    </Grid>
+    <Drawer />
+  </Page>
+</template>

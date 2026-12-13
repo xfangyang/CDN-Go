@@ -8,5 +8,6 @@ export * from './composables/overview';
 export * from './composables/package-usage';
 export * from './composables/packages';
 export * from './composables/registration';
+export * from './composables/sites';
 
 export * from './composables/system';

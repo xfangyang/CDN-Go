@@ -9,6 +9,7 @@ import financeRoutes from './routes/modules/finance';
 import messageRoutes from './routes/modules/messages';
 import overviewRoutes from './routes/modules/overview';
 import packageRoutes from './routes/modules/packages';
+import siteRoutes from './routes/modules/sites';
 
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -21,6 +22,7 @@ export const router = createRouter({
         ...accountRoutes,
         ...messageRoutes,
         ...packageRoutes,
+        ...siteRoutes,
         ...financeRoutes,
         {
           path: 'forbidden',

@@ -45,6 +45,18 @@ export const userPageCatalog = [
     title: 'packageUsage.usageTitle',
   },
   {
+    key: 'my-sites',
+    path: '/sites',
+    permission: 'cdn:my-site:view',
+    title: 'site.title',
+  },
+  {
+    key: 'my-certificates',
+    path: '/certificates',
+    permission: 'cdn:my-certificate:view',
+    title: 'site.certificates',
+  },
+  {
     key: 'recharge',
     path: '/finance/recharge',
     permission: 'cdn:my-finance:view',
