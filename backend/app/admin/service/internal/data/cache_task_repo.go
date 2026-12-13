@@ -32,10 +32,15 @@ import (
 // tasks to every enabled node carrying the sites. / §9.11, R-CACHE-01～03
 type CacheTaskRepo struct {
 	sites *SiteRepo
-	tasks *NodeTaskRepo
+	tasks NodeTaskQueue
 }
 
-func NewCacheTaskRepo(sites *SiteRepo, tasks *NodeTaskRepo) *CacheTaskRepo {
+// NodeTaskQueue is NodeTaskRepo.Queue: an idempotent per-node outbox task.
+type NodeTaskQueue interface {
+	Queue(ctx context.Context, nodeID uint64, key, kind string, payload []byte, opts biz.TaskOptions) (uint64, error)
+}
+
+func NewCacheTaskRepo(sites *SiteRepo, tasks NodeTaskQueue) *CacheTaskRepo {
 	return &CacheTaskRepo{sites: sites, tasks: tasks}
 }
 
