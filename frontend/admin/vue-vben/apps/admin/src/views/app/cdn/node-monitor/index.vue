@@ -5,6 +5,7 @@ import type { NodeMonitorRow } from '#/api';
 import { onActivated, onDeactivated, ref } from 'vue';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
+import { dateInputToUTC } from '@vben/utils';
 
 import { useIntervalFn } from '@vueuse/core';
 
@@ -37,13 +38,14 @@ const gridOptions: VxeGridProps<NodeMonitorRow> = {
         };
         if (values.period === 'custom') {
           const range = values.customRange as
-            { toISOString: () => string }[] | undefined;
+            Parameters<typeof dateInputToUTC>[0][] | undefined;
           if (!range?.[0] || !range[1]) {
             error.value = $t('nodeMonitor.invalidRange');
             throw new Error('NODE_MONITOR_TIME_RANGE_INVALID');
           }
-          formValues.start__eq = range[0].toISOString();
-          formValues.end__eq = range[1].toISOString();
+          // Picker wall time is in the deployment zone, like the table. / M0-04
+          formValues.start__eq = dateInputToUTC(range[0]);
+          formValues.end__eq = dateInputToUTC(range[1]);
         } else formValues.range_minutes__eq = Number(values.period ?? 5);
         try {
           const result = await fetchNodeMonitor(
