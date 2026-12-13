@@ -42,16 +42,16 @@ type LineGroupServiceHTTPServer interface {
 
 func RegisterLineGroupServiceHTTPServer(s *http.Server, srv LineGroupServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/line-groups", _LineGroupService_List11_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/line-groups", _LineGroupService_List12_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/line-groups/{id}", _LineGroupService_Get12_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/line-groups", _LineGroupService_Create8_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/line-groups", _LineGroupService_Create9_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/line-groups/{id}", _LineGroupService_Update8_HTTP_Handler(srv))
 	r.DELETE("/api/admin/v1/line-groups/{id}", _LineGroupService_Delete5_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/line-groups/{id}/configuration", _LineGroupService_Configuration1_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/line-groups/{id}/members", _LineGroupService_SaveMembers1_HTTP_Handler(srv))
 }
 
-func _LineGroupService_List11_HTTP_Handler(srv LineGroupServiceHTTPServer) func(ctx http.Context) error {
+func _LineGroupService_List12_HTTP_Handler(srv LineGroupServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -92,7 +92,7 @@ func _LineGroupService_Get12_HTTP_Handler(srv LineGroupServiceHTTPServer) func(c
 	}
 }
 
-func _LineGroupService_Create8_HTTP_Handler(srv LineGroupServiceHTTPServer) func(ctx http.Context) error {
+func _LineGroupService_Create9_HTTP_Handler(srv LineGroupServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.CreateLineGroupRequest
 		if err := ctx.Bind(&in); err != nil {

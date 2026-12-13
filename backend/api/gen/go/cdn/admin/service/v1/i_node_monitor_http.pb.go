@@ -31,11 +31,11 @@ type NodeMonitorServiceHTTPServer interface {
 
 func RegisterNodeMonitorServiceHTTPServer(s *http.Server, srv NodeMonitorServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/node-monitor", _NodeMonitorService_List20_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/node-monitor", _NodeMonitorService_List21_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/node-monitor/{node_id}/metrics", _NodeMonitorService_Metrics0_HTTP_Handler(srv))
 }
 
-func _NodeMonitorService_List20_HTTP_Handler(srv NodeMonitorServiceHTTPServer) func(ctx http.Context) error {
+func _NodeMonitorService_List21_HTTP_Handler(srv NodeMonitorServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
