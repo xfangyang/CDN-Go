@@ -60,7 +60,7 @@ python3 scripts/tests/m310_install_page_runtime.py serve
 E2E_BASE_URL=https://localhost:7796/admin/ E2E_REUSE_SERVER=1 \
   NODE_EXTRA_CA_CERTS="$PWD/frontend/admin/vue-vben/.cache/review/M3-10-install-page-final/ui/test-only-browser-ca.pem" \
   pnpm --dir frontend/admin/vue-vben exec playwright test \
-  --project=master-auth m3-node-install.spec.ts --grep retained
+  --config playwright.m310.config.ts m3-node-install.spec.ts --grep retained
 ```
 
 若需用新代码重建测试主控，先停止 serve，再执行 `python3 scripts/tests/m310_install_page_runtime.py build`；这不会重建或播种数据库。不要重复运行完整成功签发用例来证明复用，也不要输出 `ui/reuse.json` / 密钥文件 / 原令牌。
