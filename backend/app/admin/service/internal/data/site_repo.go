@@ -128,7 +128,7 @@ func (r *SiteRepo) dto(ctx context.Context, c *ent.Client, row *ent.Site) (*pb.S
 		Id: row.ID, UserId: &userID, UserPackageId: &packageID, GroupId: row.GroupID, Status: status,
 		DisableReasons: reasons, Domains: domains, HttpEnabled: &httpEnabled, HttpPorts: toUint32s(row.HTTPPorts),
 		HttpsEnabled: &httpsEnabled, HttpsPorts: toUint32s(row.HTTPSPorts), CertificateId: &certificate,
-		Origin: biz.SiteOriginDTO(settings.Origin), Cname: pkg.CnameFqdn, Remark: &remark, Revision: row.Revision,
+		Origin: biz.SiteOriginDTO(settings.Origin), CacheRules: biz.SiteCacheDTO(settings.Cache), Cname: pkg.CnameFqdn, Remark: &remark, Revision: row.Revision,
 		CreatedAt: timestamppb.New(row.CreatedAt), UpdatedAt: timestamppb.New(row.UpdatedAt),
 	}, nil
 }
@@ -275,7 +275,11 @@ func (r *SiteRepo) Create(ctx context.Context, ownerScope uint32, d *pb.Site) (*
 		// Certificates arrive in S6, groups with the page work in S7.
 		return nil, biz.SiteError("UNSUPPORTED_FIELD")
 	}
-	settings, err := encodeSettings(biz.SiteSettings{Origin: origin})
+	cache, err := biz.NormalizeSiteCache(d.CacheRules)
+	if err != nil {
+		return nil, err
+	}
+	settings, err := encodeSettings(biz.SiteSettings{Origin: origin, Cache: cache})
 	if err != nil {
 		return nil, err
 	}
@@ -341,6 +345,10 @@ func (r *SiteRepo) Update(ctx context.Context, ownerScope uint32, req *pb.Update
 				}
 			case "origin":
 				if settings.Origin, err = biz.NormalizeSiteOrigin(req.Data.Origin, false); err != nil {
+					return err
+				}
+			case "cache_rules", "cacheRules":
+				if settings.Cache, err = biz.NormalizeSiteCache(req.Data.CacheRules); err != nil {
 					return err
 				}
 			case "http_enabled", "httpEnabled":

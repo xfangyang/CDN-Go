@@ -7296,6 +7296,8 @@ export type cdnservicev1_ListSitesResponse = {
 };
 
 export type cdnservicev1_Site = {
+  // Matched top to bottom, first hit wins; empty means nothing is cached. / §9.9 缓存设置, R-SITE-06
+  cacheRules: cdnservicev1_SiteCacheRule[] | undefined;
   certificateId?: string;
   // Equals the package CNAME. / R-SITE-04
   cname: string | undefined;
@@ -7369,6 +7371,39 @@ export type cdnservicev1_SiteLoadMethod =
   | 'SITE_LOAD_METHOD_IP_HASH'
   | 'SITE_LOAD_METHOD_ROUND_ROBIN'
   | 'SITE_LOAD_METHOD_UNSPECIFIED';
+export type cdnservicev1_SiteCacheRule = {
+  bypass: cdnservicev1_SiteCacheBypass[] | undefined;
+  ignoreQuery: boolean | undefined;
+  scope: cdnservicev1_SiteCacheScope | undefined;
+  ttlSeconds: number | undefined;
+  // Empty for ALL/HOME; "/dir/" for DIRECTORY; ".jpg" for SUFFIX; "/a/b" for PATH.
+  value: string | undefined;
+};
+
+export type cdnservicev1_SiteCacheScope =
+  | 'SITE_CACHE_SCOPE_ALL'
+  | 'SITE_CACHE_SCOPE_DIRECTORY'
+  | 'SITE_CACHE_SCOPE_HOME'
+  | 'SITE_CACHE_SCOPE_PATH'
+  | 'SITE_CACHE_SCOPE_SUFFIX'
+  | 'SITE_CACHE_SCOPE_UNSPECIFIED';
+// One "do not cache" condition; pattern is a portable regular expression.
+export type cdnservicev1_SiteCacheBypass = {
+  field: cdnservicev1_SiteCacheBypassField | undefined;
+  // Argument or variable name for ARG / VARIABLE, otherwise empty.
+  name: string | undefined;
+  pattern: string | undefined;
+};
+
+export type cdnservicev1_SiteCacheBypassField =
+  | 'SITE_CACHE_BYPASS_FIELD_ARG'
+  | 'SITE_CACHE_BYPASS_FIELD_HOST'
+  | 'SITE_CACHE_BYPASS_FIELD_IP'
+  | 'SITE_CACHE_BYPASS_FIELD_PROTOCOL'
+  | 'SITE_CACHE_BYPASS_FIELD_REQUEST_URI'
+  | 'SITE_CACHE_BYPASS_FIELD_UNSPECIFIED'
+  | 'SITE_CACHE_BYPASS_FIELD_URI'
+  | 'SITE_CACHE_BYPASS_FIELD_VARIABLE';
 export type cdnservicev1_GetSiteRequest = {
   id: string | undefined;
 };

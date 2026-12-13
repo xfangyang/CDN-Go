@@ -110,8 +110,47 @@ message Site {
   string cname = 14;
   optional string remark = 15;
   uint64 revision = 16;
+  // Matched top to bottom, first hit wins; empty means nothing is cached. / §9.9 缓存设置, R-SITE-06
+  repeated SiteCacheRule cache_rules = 17 [json_name = "cacheRules"];
   google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
   google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+
+enum SiteCacheScope {
+  SITE_CACHE_SCOPE_UNSPECIFIED = 0;
+  SITE_CACHE_SCOPE_ALL = 1;
+  SITE_CACHE_SCOPE_HOME = 2;
+  SITE_CACHE_SCOPE_DIRECTORY = 3;
+  SITE_CACHE_SCOPE_SUFFIX = 4;
+  SITE_CACHE_SCOPE_PATH = 5;
+}
+
+enum SiteCacheBypassField {
+  SITE_CACHE_BYPASS_FIELD_UNSPECIFIED = 0;
+  SITE_CACHE_BYPASS_FIELD_REQUEST_URI = 1;
+  SITE_CACHE_BYPASS_FIELD_URI = 2;
+  SITE_CACHE_BYPASS_FIELD_IP = 3;
+  SITE_CACHE_BYPASS_FIELD_PROTOCOL = 4;
+  SITE_CACHE_BYPASS_FIELD_HOST = 5;
+  SITE_CACHE_BYPASS_FIELD_ARG = 6;
+  SITE_CACHE_BYPASS_FIELD_VARIABLE = 7;
+}
+
+// One "do not cache" condition; pattern is a portable regular expression.
+message SiteCacheBypass {
+  SiteCacheBypassField field = 1;
+  // Argument or variable name for ARG / VARIABLE, otherwise empty.
+  string name = 2;
+  string pattern = 3;
+}
+
+message SiteCacheRule {
+  SiteCacheScope scope = 1;
+  // Empty for ALL/HOME; "/dir/" for DIRECTORY; ".jpg" for SUFFIX; "/a/b" for PATH.
+  string value = 2;
+  uint32 ttl_seconds = 3 [json_name = "ttlSeconds"];
+  bool ignore_query = 4 [json_name = "ignoreQuery"];
+  repeated SiteCacheBypass bypass = 5;
 }
 
 message ListSitesResponse {

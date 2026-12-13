@@ -8,10 +8,12 @@ import (
 	"testing"
 	"time"
 
+	pb "cdn-go/api/gen/go/cdn/service/v1"
 	"cdn-go/app/admin/service/internal/data/ent"
 	"cdn-go/pkg/configbundle"
 
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/types/known/fieldmaskpb"
 )
 
 // S3 / R-SITE-08, R-SITE-12: a stored website reaches exactly the nodes its
@@ -36,8 +38,12 @@ func TestS3PostgresSiteSnapshot(t *testing.T) {
 	require.Equal(t, configbundle.SchemaVersion, empty.SchemaVersion)
 	require.Empty(t, empty.Sites)
 
-	created, err := sites.Create(f.ctx, m506Customer, s2Site(pkg, "www.example.test", "*.example.test"))
+	input := s2Site(pkg, "www.example.test", "*.example.test")
+	// S5 / R-SITE-06: the cache tab reaches the node unchanged and in order.
+	input.CacheRules = []*pb.SiteCacheRule{{Scope: pb.SiteCacheScope_SITE_CACHE_SCOPE_SUFFIX, Value: ".css", TtlSeconds: 600, IgnoreQuery: true}}
+	created, err := sites.Create(f.ctx, m506Customer, input)
 	require.NoError(t, err)
+	require.Len(t, created.CacheRules, 1)
 
 	b := snapshot(f.nodes[0])
 	require.Equal(t, configbundle.L2SchemaVersion, b.SchemaVersion)
@@ -51,7 +57,17 @@ func TestS3PostgresSiteSnapshot(t *testing.T) {
 	require.Equal(t, "HTTP", site.Origin.Protocol)
 	require.Equal(t, "REQUEST_HOST", site.Origin.HostMode)
 	require.Empty(t, site.DisableReasons)
-	require.NotNil(t, site.Cache.Rules)
+	require.Equal(t, []configbundle.CacheRule{{Scope: "SUFFIX", Value: ".css", TTLSeconds: 600, IgnoreQuery: true, Bypass: []configbundle.CacheBypass{}}}, site.Cache.Rules)
+
+	// Replacing the cache tab republishes the new rules.
+	created, err = sites.Update(f.ctx, m506Customer, &pb.UpdateSiteRequest{Id: created.Id, Revision: created.Revision, Data: &pb.Site{
+		CacheRules: []*pb.SiteCacheRule{{Scope: pb.SiteCacheScope_SITE_CACHE_SCOPE_ALL, TtlSeconds: 60}}},
+		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"cache_rules"}}})
+	require.NoError(t, err)
+	site, err = configbundle.ParseV2Site(snapshot(f.nodes[0]).Sites[0])
+	require.NoError(t, err)
+	require.Equal(t, "ALL", site.Cache.Rules[0].Scope)
+	require.Equal(t, uint32(60), site.Cache.Rules[0].TTLSeconds)
 
 	// The whole signed bundle stays valid, including the schema-2 node policy.
 	b.Keys = configbundle.Keys{Day: "2026-12-12", Current: base64.RawURLEncoding.EncodeToString(bytes.Repeat([]byte{0x54}, 32))} // Test-only key.
