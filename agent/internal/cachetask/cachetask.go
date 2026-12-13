@@ -78,12 +78,12 @@ func parseKey(s string) (cacheKey, bool) {
 }
 
 // readKey extracts the "KEY: " line nginx writes after the binary header.
-func readKey(path string) (string, error) {
+func readKey(path string) (key string, err error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return "", err
 	}
-	defer f.Close()
+	defer func() { err = errors.Join(err, f.Close()) }()
 	head := make([]byte, 8192)
 	n, err := io.ReadFull(f, head)
 	if err != nil && !errors.Is(err, io.ErrUnexpectedEOF) && !errors.Is(err, io.EOF) {
