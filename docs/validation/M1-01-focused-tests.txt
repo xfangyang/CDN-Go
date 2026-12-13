@@ -1,4 +1,0 @@
-ok  	cdn-go/app/license/service/internal/data	7.229s
-ok  	cdn-go/pkg/money	1.201s
-ok  	cdn-go/pkg/crypto	1.561s
-ok  	cdn-go/pkg/migrategen	1.608s

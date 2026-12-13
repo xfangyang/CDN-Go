@@ -1,3 +1,0 @@
-ok  	cdn-go/app/admin/service/internal/biz	1.585s	coverage: 95.5% of statements
-ok  	cdn-go/app/admin/service/internal/notification	1.827s	coverage: 100.0% of statements
-ok  	cdn-go/app/admin/service/internal/task	1.352s	coverage: 95.7% of statements

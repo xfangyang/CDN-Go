@@ -1,1 +1,0 @@
-ok      cdn-go/app/license/service/internal/data    4.793s

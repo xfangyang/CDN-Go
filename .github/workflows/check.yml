@@ -2,7 +2,13 @@ name: Check
 
 on:
   push:
+    branches: [main]
   pull_request:
+
+# A newer commit on the same PR or branch supersedes the running gate.
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -10,7 +16,8 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    # The full gate includes a five-minute canary observation (M3-08) and real runtime suites.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

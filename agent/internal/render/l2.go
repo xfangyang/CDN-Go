@@ -149,7 +149,7 @@ func (r Renderer) renderL2(dir string, b configbundle.Bundle, data templateData)
 	if len(ports) > 0 {
 		var out bytes.Buffer
 		for _, port := range ports {
-			fmt.Fprintf(&out, "server { listen %s ssl default_server; server_name _; ssl_reject_handshake on; }\n", net.JoinHostPort(httpsIP, strconv.Itoa(port)))
+			fmt.Fprintf(&out, "server { listen %s ssl default_server; server_name _; ssl_reject_handshake on; location / { content_by_lua_block { require('cdn.router').reject() } } }\n", net.JoinHostPort(httpsIP, strconv.Itoa(port)))
 		}
 		if err = state.AtomicWrite(filepath.Join(dir, "conf/sites/000-default-https.conf"), out.Bytes()); err != nil {
 			return err

@@ -1,3 +1,0 @@
-Host Go/Node/pnpm/protoc/Buf/golangci-lint versions and Python minimum: PASS
-Installed generator package/version identities: PASS
-M0-12: 123 locked inputs/inventories consistent; no network or lock mutation.

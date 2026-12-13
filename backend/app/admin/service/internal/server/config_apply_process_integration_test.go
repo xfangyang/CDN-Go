@@ -203,7 +203,9 @@ func runConfigurationPublication(t *testing.T, scoped bool) {
 	t.Cleanup(func() {
 		stopWorker()
 		err := <-workerDone
-		if err != nil && !errors.Is(err, context.Canceled) {
+		// Stopping can interrupt a merge or build mid-transaction; database/sql
+		// then reports ErrTxDone rather than the context error.
+		if err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, sql.ErrTxDone) {
 			t.Error(err)
 		}
 	})
@@ -228,7 +230,8 @@ func runConfigurationPublication(t *testing.T, scoped bool) {
 		require.Less(t, elapsed, 10*time.Second)
 		var stages map[string]time.Time
 		require.Eventually(t, func() bool {
-			raw, err := os.ReadFile(filepath.Join(work, "agent/bundles", fmt.Sprint(v), "timing.json"))
+			// Read inside the container: the bundle directory is root-owned 0700.
+			raw, err := exec.Command("docker", "exec", id, "cat", fmt.Sprintf("/fixture/agent/bundles/%d/timing.json", v)).Output()
 			if err != nil {
 				return false
 			}

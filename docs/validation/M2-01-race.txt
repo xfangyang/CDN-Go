@@ -1,6 +1,0 @@
-ok      cdn-go/pkg/jwt  (cached)    coverage: 97.3% of statements
-ok      cdn-go/pkg/middleware/auth  (cached)    coverage: 84.6% of statements
-ok      cdn-go/pkg/singletenant (cached)    coverage: 100.0% of statements
-ok      cdn-go/app/admin/service/internal/biz   1.526s  coverage: 92.7% of statements
-ok      cdn-go/app/admin/service/internal/server    5.267s  coverage: 72.2% of statements
-ok      cdn-go/app/admin/service/internal/service   170.529s    coverage: 63.7% of statements

@@ -107,6 +107,14 @@ func launchLinux(t *testing.T, testName string) bool {
 	if image == "" {
 		t.Fatal("locked Ubuntu image missing")
 	}
+	// The fixture runs as root and leaves 0700 root-owned state in the bind
+	// mount on Linux hosts; hand it back so t.TempDir can remove it.
+	t.Cleanup(func() {
+		owner := fmt.Sprintf("%d:%d", os.Getuid(), os.Getgid())
+		if raw, err := exec.Command("docker", "run", "--rm", "--platform", "linux/amd64", "-v", work+":/fixture", image, "chown", "-R", owner, "/fixture").CombinedOutput(); err != nil {
+			t.Logf("return fixture ownership: %v: %s", err, raw)
+		}
+	})
 	version, err := os.ReadFile(filepath.Join(repo, "edge/VERSION"))
 	must(t, err)
 	archive := filepath.Join(repo, "dist/edge/cdn-openresty-"+strings.TrimSpace(string(version))+"-linux-amd64.tar.gz")

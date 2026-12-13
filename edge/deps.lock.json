@@ -49,11 +49,11 @@
       "name": "zlib",
       "version": "1.3.2",
       "file": "zlib-1.3.2.tar.gz",
-      "url": "https://zlib.net/fossils/zlib-1.3.2.tar.gz",
+      "url": "https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.gz",
       "sha256": "bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16",
       "signature": {
         "file": "zlib-1.3.2.tar.gz.asc",
-        "url": "https://zlib.net/zlib-1.3.2.tar.gz.asc",
+        "url": "https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.gz.asc",
         "sha256": "977472e4d306906adbe34f8b1fdbf58c46fe8b4ade1c92117816b8281c5ee096",
         "primary_fingerprint": "5ED46A6721D365587791E2AA783FCD8E58BCAFBA",
         "key": "build/keys/zlib-key.asc"

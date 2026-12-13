@@ -26,6 +26,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -70,11 +71,74 @@ func (d *m302Docker) create(env []string, args ...string) string {
 	d.t.Helper()
 	command := exec.Command("docker", append([]string{"create", "--label", "cdn-go.agent.test=" + d.label}, args...)...)
 	command.Env = append(os.Environ(), env...)
-	output, err := command.CombinedOutput()
-	require.NoError(d.t, err, "create owned Agent fixture: %s", output)
+	// Only stdout carries the ID; an uncached image adds pull progress on stderr.
+	var stderr bytes.Buffer
+	command.Stderr = &stderr
+	output, err := command.Output()
+	require.NoError(d.t, err, "create owned Agent fixture: %s%s", output, stderr.String())
 	id := strings.TrimSpace(string(output))
+	require.Regexp(d.t, "^[0-9a-f]{64}$", id, "docker create returned no container ID")
 	d.ids[id] = true
+	// Fixtures run as root and leave private (0700) state in writable bind
+	// mounts. On a Linux host those keep their root owner, so hand them back to
+	// the test user before t.TempDir removes them. Registered here, this runs
+	// before the cleanup of any directory created earlier in the test.
+	if sources := writableBindSources(args); len(sources) > 0 {
+		image := d.command("inspect", "--format", "{{.Config.Image}}", id)
+		d.t.Cleanup(func() {
+			for _, source := range sources {
+				d.chown(image, source)
+			}
+		})
+	}
 	return id
+}
+
+// writableBindSources lists the host side of every bind mount that is not read-only.
+func writableBindSources(args []string) []string {
+	var out []string
+	for i := 0; i+1 < len(args); i++ {
+		switch args[i] {
+		case "-v", "--volume":
+			parts := strings.Split(args[i+1], ":")
+			if len(parts) >= 2 && filepath.IsAbs(parts[0]) && (len(parts) < 3 || !slices.Contains(strings.Split(parts[2], ","), "ro")) {
+				out = append(out, parts[0])
+			}
+		case "--mount":
+			fields := map[string]string{}
+			readonly := false
+			for _, field := range strings.Split(args[i+1], ",") {
+				key, value, _ := strings.Cut(field, "=")
+				fields[key] = value
+				readonly = readonly || key == "readonly" || key == "ro"
+			}
+			if fields["type"] == "bind" && fields["src"] != "" && !readonly {
+				out = append(out, fields["src"])
+			}
+		}
+	}
+	return out
+}
+
+// chown returns a bind-mounted host path to the test user, using a short-lived
+// container because the fixture container may already be stopped or removed.
+func (d *m302Docker) chown(image, source string) {
+	if info, err := os.Stat(source); err != nil || !info.IsDir() {
+		return
+	}
+	owner := fmt.Sprintf("%d:%d", os.Getuid(), os.Getgid())
+	if output, err := exec.Command("docker", "run", "--rm", "--platform", "linux/amd64", "-v", source+":/owned", image, "chown", "-R", owner, "/owned").CombinedOutput(); err != nil {
+		d.t.Logf("return fixture ownership of %s: %v: %s", source, err, output)
+	}
+}
+
+// readAsRoot reads a file the root-run fixture keeps private in a bind mount.
+func (d *m302Docker) readAsRoot(image, path string) ([]byte, error) {
+	output, err := exec.Command("docker", "run", "--rm", "--platform", "linux/amd64", "-v", filepath.Dir(path)+":/owned:ro", image, "cat", "/owned/"+filepath.Base(path)).Output()
+	if err != nil {
+		return nil, fmt.Errorf("read %s as root: %w", path, err)
+	}
+	return output, nil
 }
 func (d *m302Docker) remove(id string) {
 	d.t.Helper()
@@ -252,12 +316,12 @@ func TestM302LinuxAgentLostRegistrationResponseAndRecovery(t *testing.T) {
 		NodeID         uint64 `json:"node_id,string"`
 		Pending        string `json:"pending_ciphertext"`
 	}
-	raw, err := os.ReadFile(filepath.Join(root, "state/identity.json"))
+	raw, err := docker.readAsRoot(image, filepath.Join(root, "state/identity.json"))
 	require.NoError(t, err)
 	require.NoError(t, json.Unmarshal(raw, &before))
 	require.Zero(t, before.NodeID)
 	require.NotEmpty(t, before.Pending)
-	credential, err := os.ReadFile(filepath.Join(root, "conf/credential"))
+	credential, err := docker.readAsRoot(image, filepath.Join(root, "conf/credential"))
 	require.NoError(t, err)
 	defer clear(credential)
 	require.Equal(t, 1, client.Node.Query().CountX(ctx))
@@ -271,7 +335,7 @@ func TestM302LinuxAgentLostRegistrationResponseAndRecovery(t *testing.T) {
 		a, e := client.NodeAgent.Query().Where(nodeagent.NodeIDEQ(saved.NodeID)).Only(ctx)
 		return e == nil && a.LastHeartbeatAt != nil && a.Metrics != nil && a.Metrics.MemoryTotalBytes > 0
 	}, 25*time.Second, 50*time.Millisecond, "real Agent did not resume and report real host metrics")
-	raw, err = os.ReadFile(filepath.Join(root, "state/identity.json"))
+	raw, err = docker.readAsRoot(image, filepath.Join(root, "state/identity.json"))
 	require.NoError(t, err)
 	var after struct {
 		InstallationID string `json:"installation_id"`
@@ -327,4 +391,11 @@ func TestM302LinuxAgentLostRegistrationResponseAndRecovery(t *testing.T) {
 	require.Contains(t, docker.command("logs", blocked), "AGENT_EXISTING_SYSTEMD_UNIT")
 	require.Equal(t, 1, client.Node.Query().CountX(ctx))
 	t.Log("M3-02: real PostgreSQL/Redis, Linux Agent, post-commit lost response, SIGKILL, repair, real metrics, immediate task wakeup, encrypted result and OpenResty -t passed")
+}
+
+// Only writable host bind mounts are handed back after a fixture run.
+func TestM302WritableBindSources(t *testing.T) {
+	got := writableBindSources([]string{"--platform", "linux/amd64", "-v", "/w:/fixture", "-v", "/a.tgz:/r.tgz:ro", "-v", "/z:/z:rw,z",
+		"--mount", "type=bind,src=/s,dst=/agent", "--mount", "type=bind,src=/r,dst=/fixture,readonly", "--tmpfs", "/run", "image"})
+	require.Equal(t, []string{"/w", "/z", "/s"}, got)
 }

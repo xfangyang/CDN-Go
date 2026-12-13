@@ -1,2 +1,0 @@
-ok      cdn-go/app/admin/service/internal/data  73.421s
-ok      cdn-go/app/admin/service/cmd/server 2.937s [no tests to run]
