@@ -150,18 +150,18 @@ func (r *CertificateRepo) enqueueCertificateIssueTx(ctx context.Context, tx *ent
 }
 
 // createACME stores a PENDING certificate and queues its issuance. / §13
-func (r *CertificateRepo) createACME(ctx context.Context, owner uint64, kind certificate.Type, d *pb.Certificate) (*pb.Certificate, error) {
+func (r *CertificateRepo) createACME(ctx context.Context, owner uint64, admin bool, kind certificate.Type, d *pb.Certificate) (*pb.Certificate, error) {
 	if d.GetCertificatePem() != "" || d.GetPrivateKeyPem() != "" {
 		return nil, biz.CertificateError("INVALID_REQUEST")
-	}
-	if d.GetDnsApiRef() != "" {
-		return nil, biz.ACMEError("DNS_API_UNSUPPORTED")
 	}
 	name, err := certificateName(d.GetName())
 	if err != nil {
 		return nil, err
 	}
-	domains, err := biz.ParseACMEDomains(d.GetDomains(), false)
+	// DNS-01 proves control in DNS, so it allows wildcards and names that no
+	// site serves yet. / §13, decision 0008
+	viaDNS := d.GetDnsApiRef() != ""
+	domains, err := biz.ParseACMEDomains(d.GetDomains(), viaDNS)
 	if err != nil {
 		return nil, err
 	}
@@ -183,10 +183,15 @@ func (r *CertificateRepo) createACME(ctx context.Context, owner uint64, kind cer
 		if !settings.ready(kind) {
 			return biz.ACMEError("ACME_NOT_CONFIGURED")
 		}
-		if err = acmeDomainsServed(ctx, tx.Client(), owner, domains); err != nil {
+		ref := ""
+		if viaDNS {
+			if ref, err = r.checkDNSAPIRef(ctx, tx.Client(), owner, admin, d.GetDnsApiRef()); err != nil {
+				return err
+			}
+		} else if err = acmeDomainsServed(ctx, tx.Client(), owner, domains); err != nil {
 			return err
 		}
-		row, err := tx.Certificate.Create().SetUserID(owner).SetName(name).SetType(kind).SetDomains(domains).
+		row, err := tx.Certificate.Create().SetUserID(owner).SetName(name).SetType(kind).SetDomains(domains).SetDNSAPIRef(ref).
 			SetAutoRenew(d.GetAutoRenew()).SetStatus(certificate.StatusPENDING).SetCreatedAt(now).SetUpdatedAt(now).Save(ctx)
 		if err != nil {
 			return err
@@ -361,7 +366,16 @@ func (a *CertificateACME) ExecuteIssue(ctx context.Context, job *biz.TaskJob) er
 		return err
 	}
 	req := acmeclient.Request{DirectoryURL: a.Directories[row.Type], Account: account, Domains: row.Domains,
-		HTTP01: &nodeHTTP01{acme: a, cert: row}, HTTPClient: a.HTTPClient, UserAgent: "cdn-go"}
+		HTTPClient: a.HTTPClient, UserAgent: "cdn-go"}
+	if row.DNSAPIRef != "" {
+		provider, ttl, err := a.Certs.dnsProvider(ctx, a.client(), row.UserID, row.DNSAPIRef)
+		if err != nil {
+			return a.fail(ctx, job, row, err)
+		}
+		req.DNS01 = newDNSTXT01(provider, ttl)
+	} else {
+		req.HTTP01 = &nodeHTTP01{acme: a, cert: row}
+	}
 	if row.Type == certificate.TypeZEROSSL {
 		req.EAB = &acmeclient.EAB{KeyID: settings.EABKid, HMAC: settings.EABHMAC}
 	}

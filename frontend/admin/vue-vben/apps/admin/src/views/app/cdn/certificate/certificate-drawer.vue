@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CdnCertificate } from '#/api';
+import type { CdnCertificate, CdnDNSAccount } from '#/api';
 
 import { computed, reactive, ref } from 'vue';
 
@@ -17,6 +17,8 @@ import {
 import {
   createCdnCertificate,
   fetchCdnCertificate,
+  fetchDNSAccounts,
+  PaginationQuery,
   updateCdnCertificate,
 } from '#/api';
 import { $t } from '#/locales';
@@ -32,11 +34,15 @@ const values = reactive({
 });
 const error = ref('');
 // M6-06 §13: ACME certificates are issued in the background from a domain list.
+// An empty DNS account means HTTP-01 through the nodes; a DNS account
+// allows wildcards (decision 0008).
 const acme = reactive({
   autoRenew: true,
+  dnsAccountId: undefined as string | undefined,
   domains: '',
   type: 'CERTIFICATE_TYPE_UPLOAD',
 });
+const dnsAccountOptions = ref<{ label: string; value: string }[]>([]);
 const isAcme = computed(
   () => !original.value && acme.type !== 'CERTIFICATE_TYPE_UPLOAD',
 );
@@ -57,6 +63,7 @@ async function load(id?: string) {
   error.value = '';
   Object.assign(acme, {
     autoRenew: true,
+    dnsAccountId: undefined,
     domains: '',
     type: 'CERTIFICATE_TYPE_UPLOAD',
   });
@@ -69,6 +76,7 @@ async function load(id?: string) {
   drawer.setState({ loading: true, showConfirmButton: false });
   try {
     original.value = id ? await fetchCdnCertificate(id) : undefined;
+    if (!id) void loadDNSAccounts();
     values.name = original.value?.name ?? '';
     values.userId = original.value?.userId ?? '';
     drawer.setState({ showConfirmButton: true });
@@ -77,6 +85,22 @@ async function load(id?: string) {
     error.value = $t('site.loadFailed');
   } finally {
     drawer.setState({ loading: false });
+  }
+}
+
+// Without DNS permission the list stays empty and HTTP-01 remains available.
+async function loadDNSAccounts() {
+  dnsAccountOptions.value = [];
+  try {
+    const accounts = await fetchDNSAccounts(new PaginationQuery({}));
+    dnsAccountOptions.value = (accounts.items || [])
+      .filter((row: CdnDNSAccount) => row.enabled)
+      .map((row: CdnDNSAccount) => ({
+        label: `${row.name} (${row.provider})`,
+        value: row.id ?? '',
+      }));
+  } catch (error_) {
+    console.error(safeCdnRequestError(error_));
   }
 }
 
@@ -102,6 +126,9 @@ async function save() {
             autoRenew: acme.autoRenew,
             domains: [acme.domains],
             type: acme.type,
+            ...(acme.dnsAccountId
+              ? { dnsApiRef: `dns_account:${acme.dnsAccountId}` }
+              : {}),
           }
         : {}),
       ...(material && !isAcme.value
@@ -169,6 +196,18 @@ async function save() {
             v-model:value="acme.domains"
             :auto-size="{ minRows: 3, maxRows: 8 }"
             data-testid="certificate-domains"
+          />
+        </FormItem>
+        <FormItem
+          :extra="$t('site.certificateDnsAccountHelp')"
+          :label="$t('site.certificateDnsAccount')"
+        >
+          <Select
+            v-model:value="acme.dnsAccountId"
+            allow-clear
+            :options="dnsAccountOptions"
+            :placeholder="$t('site.certificateHttpValidation')"
+            data-testid="certificate-dns-account"
           />
         </FormItem>
         <Checkbox v-model:checked="acme.autoRenew">

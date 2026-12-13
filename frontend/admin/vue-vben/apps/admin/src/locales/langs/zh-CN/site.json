@@ -117,5 +117,8 @@
   "certificateDomainsRequired": "请填写要申请的域名",
   "certificateDomainsHelp": "每行或用空格分隔一个域名，最多 100 个。HTTP 验证要求域名已添加为网站并解析到本 CDN；通配符证书需要 DNS API。",
   "certificateAutoRenew": "到期前自动续期",
-  "certificateIssue": "重新签发"
+  "certificateIssue": "重新签发",
+  "certificateDnsAccount": "DNS 验证账号",
+  "certificateDnsAccountHelp": "不选则通过节点做 HTTP 验证；选择 DNS 账号后可签发通配符证书",
+  "certificateHttpValidation": "HTTP 验证（不使用 DNS）"
 }

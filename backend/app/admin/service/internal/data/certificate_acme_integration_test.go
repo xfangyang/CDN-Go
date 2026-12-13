@@ -3,6 +3,7 @@
 package data
 
 import (
+	"fmt"
 	"context"
 	"encoding/json"
 	"errors"
@@ -99,10 +100,13 @@ func TestM606PostgresACMEIssue(t *testing.T) {
 	require.Equal(t, "CERTIFICATE_DOMAIN_NOT_SERVED", s2Reason(t, err))
 	_, err = certs.Create(f.ctx, m506Customer, acmeCert("other.example.test"))
 	require.Equal(t, "CERTIFICATE_DOMAIN_NOT_SERVED", s2Reason(t, err))
-	withDNS := acmeCert("www.example.test")
-	withDNS.DnsApiRef = trans.Ptr("dns:1")
-	_, err = certs.Create(f.ctx, m506Customer, withDNS)
-	require.Equal(t, "CERTIFICATE_DNS_API_UNSUPPORTED", s2Reason(t, err))
+	// Customers cannot borrow an operator DNS account. / decision 0008
+	for _, ref := range []string{"dns:1", fmt.Sprintf("dns_account:%d", f.dns.account.Id), "user_dns_api:1"} {
+		withDNS := acmeCert("www.example.test")
+		withDNS.DnsApiRef = trans.Ptr(ref)
+		_, err = certs.Create(f.ctx, m506Customer, withDNS)
+		require.Equal(t, "CERTIFICATE_INVALID_DNS_API", s2Reason(t, err), ref)
+	}
 
 	created, err := certs.Create(f.ctx, m506Customer, acmeCert("www.example.test", "a.img.example.test"))
 	require.NoError(t, err)
@@ -193,4 +197,61 @@ func TestM606PostgresACMEIssue(t *testing.T) {
 	require.ErrorAs(t, acme.ExecuteIssue(f.ctx, &last), &stop)
 	require.Equal(t, "ACME_RETRY_LIMIT", stop.Reason)
 	require.Equal(t, certificate.StatusFAILED, f.c.Certificate.GetX(f.ctx, created.Id).Status)
+}
+
+// M6-06 / §13, R-CERT-03, decision 0008: an administrator issues a wildcard
+// for a customer through an operator DNS account; the TXT values are written
+// with pkg/dnsprovider and removed afterwards.
+func TestM606PostgresACMEDNS01(t *testing.T) {
+	f := newM506(t)
+	now := f.dns.repo.Nodes.Now()
+	ca := newS6TestCA(t, now)
+	certs := NewCertificateRepo(f.repo)
+	certs.Roots = ca.pool
+	require.NoError(t, f.c.CDNSetting.Create().SetSection("acme").SetKey("default").
+		SetValueJSON(map[string]any{"email": "acme-test@example.test", "zerosslEabKid": ""}).Exec(f.ctx))
+	cert := func(ref string, domains ...string) *pb.Certificate {
+		return &pb.Certificate{Name: trans.Ptr("dns"), UserId: trans.Ptr(uint64(m506Customer)), Type: pb.CertificateType_CERTIFICATE_TYPE_LETSENCRYPT,
+			Domains: domains, DnsApiRef: trans.Ptr(ref)}
+	}
+	account := fmt.Sprintf("dns_account:%d", f.dns.account.Id)
+	_, err := certs.Create(f.ctx, 0, cert("dns_account:999999", "*.wild.example.test"))
+	require.Equal(t, "CERTIFICATE_INVALID_DNS_API", s2Reason(t, err))
+	// No site serves these names: DNS-01 proves control on its own.
+	created, err := certs.Create(f.ctx, 0, cert(account, "*.wild.example.test", "wild.example.test"))
+	require.NoError(t, err)
+	require.Equal(t, account, created.GetDnsApiRef())
+
+	acme := NewCertificateACME(certs, f.dns.repo.System, &m606Queue{c: f.c, present: map[uint64]acmeTokenPayload{}, removed: map[uint64]acmeTokenPayload{}})
+	var seen []string
+	acme.Obtain = func(ctx context.Context, req acmeclient.Request) (acmeclient.Result, error) {
+		require.Nil(t, req.HTTP01)
+		p, ok := req.DNS01.(*dnsTXT01)
+		require.True(t, ok)
+		for _, v := range []string{"TEST_ONLY_txt_wild", "TEST_ONLY_txt_base"} {
+			require.NoError(t, p.present(ctx, "_acme-challenge.wild.example.test.", v))
+		}
+		for _, r := range f.dns.provider.rows {
+			if r.Type == "TXT" {
+				seen = append(seen, r.Values...)
+			}
+		}
+		for _, v := range []string{"TEST_ONLY_txt_wild", "TEST_ONLY_txt_base"} {
+			require.NoError(t, p.cleanUp(ctx, "_acme-challenge.wild.example.test.", v))
+		}
+		certPEM, keyPEM := ca.issue(t, 31, now, 90*24*time.Hour, req.Domains...)
+		account := acmeclient.Account{Email: req.Account.Email, KeyPEM: "TEST-ONLY-KEY", Registration: `{"uri":"https://ca.example.test/acct/2"}`}
+		return acmeclient.Result{CertificatePEM: certPEM, PrivateKeyPEM: keyPEM, Account: account}, nil
+	}
+	job, err := f.dns.repo.System.ClaimTask(f.ctx, now, []string{biz.CertificateIssueTask})
+	require.NoError(t, err)
+	require.NotNil(t, job)
+	require.NoError(t, acme.ExecuteIssue(f.ctx, job))
+	require.ElementsMatch(t, []string{"TEST_ONLY_txt_wild", "TEST_ONLY_txt_base"}, seen)
+	for _, r := range f.dns.provider.rows {
+		require.NotEqual(t, "TXT", r.Type, "challenge records are removed")
+	}
+	got, err := certs.Get(f.ctx, 0, created.Id)
+	require.NoError(t, err)
+	require.Equal(t, pb.CertificateStatus_CERTIFICATE_STATUS_VALID, got.Status)
 }

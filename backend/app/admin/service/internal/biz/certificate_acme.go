@@ -31,8 +31,8 @@ func ACMEError(reason string) error {
 		return kerrors.BadRequest("CERTIFICATE_"+reason, "管理员尚未配置 ACME 账号邮箱（ZeroSSL 还需要 EAB）")
 	case "WILDCARD_NEEDS_DNS":
 		return kerrors.BadRequest("CERTIFICATE_"+reason, "通配符证书只能用 DNS API 验证")
-	case "DNS_API_UNSUPPORTED":
-		return kerrors.BadRequest("CERTIFICATE_"+reason, "DNS API 验证暂未开放，请先使用 HTTP 验证")
+	case "INVALID_DNS_API":
+		return kerrors.BadRequest("CERTIFICATE_"+reason, "DNS API 不存在、已停用或不属于本账号")
 	case "INVALID_DOMAINS":
 		return kerrors.BadRequest("CERTIFICATE_"+reason, "证书域名无效或超过 100 个")
 	case "DOMAIN_NOT_SERVED":

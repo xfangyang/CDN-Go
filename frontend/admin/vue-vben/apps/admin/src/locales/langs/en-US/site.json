@@ -117,5 +117,8 @@
   "certificateDomainsRequired": "Enter the domains to issue for",
   "certificateDomainsHelp": "One domain per line or separated by spaces, up to 100. HTTP validation needs each domain to be one of your sites and resolve to this CDN; wildcards need a DNS API.",
   "certificateAutoRenew": "Renew automatically before expiry",
-  "certificateIssue": "Issue again"
+  "certificateIssue": "Issue again",
+  "certificateDnsAccount": "DNS validation account",
+  "certificateDnsAccountHelp": "Leave empty to validate over HTTP through the nodes; a DNS account also allows wildcard names",
+  "certificateHttpValidation": "HTTP validation (no DNS)"
 }
