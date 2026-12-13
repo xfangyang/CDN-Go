@@ -32,6 +32,9 @@ type CertificateRepo struct {
 	packages *UserPackageRepo
 	// Roots verifies uploaded chains; nil means the system pool.
 	Roots *x509.CertPool
+	// LookupCNAME resolves a domain's canonical name for the one-click
+	// certificate; nil uses the system resolver. / R-CERT-04
+	LookupCNAME func(ctx context.Context, host string) (string, error)
 }
 
 func NewCertificateRepo(packages *UserPackageRepo) *CertificateRepo {

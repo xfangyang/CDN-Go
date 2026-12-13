@@ -645,14 +645,18 @@ func init() {
 	certificateDescSiteBoundAuto := certificateFields[11].Descriptor()
 	// certificate.DefaultSiteBoundAuto holds the default value on creation for the site_bound_auto field.
 	certificate.DefaultSiteBoundAuto = certificateDescSiteBoundAuto.Default.(bool)
+	// certificateDescAutoSiteID is the schema descriptor for auto_site_id field.
+	certificateDescAutoSiteID := certificateFields[12].Descriptor()
+	// certificate.DefaultAutoSiteID holds the default value on creation for the auto_site_id field.
+	certificate.DefaultAutoSiteID = certificateDescAutoSiteID.Default.(uint64)
 	// certificateDescLastError is the schema descriptor for last_error field.
-	certificateDescLastError := certificateFields[12].Descriptor()
+	certificateDescLastError := certificateFields[13].Descriptor()
 	// certificate.DefaultLastError holds the default value on creation for the last_error field.
 	certificate.DefaultLastError = certificateDescLastError.Default.(string)
 	// certificate.LastErrorValidator is a validator for the "last_error" field. It is called by the builders before save.
 	certificate.LastErrorValidator = certificateDescLastError.Validators[0].(func(string) error)
 	// certificateDescRevision is the schema descriptor for revision field.
-	certificateDescRevision := certificateFields[13].Descriptor()
+	certificateDescRevision := certificateFields[14].Descriptor()
 	// certificate.DefaultRevision holds the default value on creation for the revision field.
 	certificate.DefaultRevision = certificateDescRevision.Default.(uint64)
 	// certificate.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.

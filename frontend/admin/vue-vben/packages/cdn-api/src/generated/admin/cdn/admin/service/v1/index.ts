@@ -704,6 +704,9 @@ export interface CertificateService {
   Issue(
     request: cdnservicev1_IssueCertificateRequest,
   ): Promise<cdnservicev1_Certificate>;
+  ApplySiteCertificate(
+    request: cdnservicev1_ApplySiteCertificateRequest,
+  ): Promise<cdnservicev1_Certificate>;
 }
 
 export function createCertificateServiceClient(
@@ -836,6 +839,19 @@ export function createCertificateServiceClient(
         method: 'Issue',
       }) as Promise<cdnservicev1_Certificate>;
     },
+    ApplySiteCertificate(request) {
+      if (request.siteId === undefined || request.siteId === null) {
+        throw new Error('missing required field request.site_id');
+      }
+      const path = `/api/admin/v1/sites/${request.siteId}/certificate`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["siteId"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'CertificateService',
+        method: 'ApplySiteCertificate',
+      }) as Promise<cdnservicev1_Certificate>;
+    },
   };
 }
 export type cdnservicev1_ListCertificatesResponse = {
@@ -909,6 +925,12 @@ export type cdnservicev1_DeleteCertificateRequest = {
 export type cdnservicev1_IssueCertificateRequest = {
   id: string | undefined;
   revision: string | undefined;
+};
+
+// R-CERT-04: type is LETSENCRYPT (default) or ZEROSSL.
+export type cdnservicev1_ApplySiteCertificateRequest = {
+  siteId: string | undefined;
+  type: cdnservicev1_CertificateType | undefined;
 };
 
 export interface ConfigPublishService {

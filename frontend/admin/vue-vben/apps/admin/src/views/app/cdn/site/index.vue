@@ -9,6 +9,7 @@ import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
+  applyCdnSiteCertificate,
   batchCreateCdnSites,
   deleteCdnSite,
   fetchCdnSites,
@@ -78,7 +79,7 @@ const gridOptions: VxeGridProps<CdnSite> = {
       field: 'action',
       title: $t('cdn.actions'),
       fixed: 'right',
-      width: 180,
+      width: 260,
       slots: { default: 'action' },
     },
   ],
@@ -118,6 +119,15 @@ async function run(action: () => Promise<unknown>) {
   }
 }
 const enabled = (row: CdnSite) => row.status === 'SITE_STATUS_ENABLED';
+const notice = ref('');
+// M6-07 / R-CERT-04: issue, bind and turn HTTPS on in one step.
+async function applyCertificate(row: CdnSite) {
+  notice.value = '';
+  await run(async () => {
+    await applyCdnSiteCertificate(row.id ?? '');
+    notice.value = $t('site.certificateApplied');
+  });
+}
 </script>
 <template>
   <Page auto-content-height>
@@ -126,6 +136,12 @@ const enabled = (row: CdnSite) => row.status === 'SITE_STATUS_ENABLED';
       type="error"
       :message="error"
       data-testid="sites-error"
+    />
+    <a-alert
+      v-if="notice"
+      type="success"
+      :message="notice"
+      data-testid="sites-notice"
     />
     <Grid :table-title="$t('site.title')" data-testid="sites-grid">
       <template #toolbar-tools>
@@ -177,6 +193,18 @@ const enabled = (row: CdnSite) => row.status === 'SITE_STATUS_ENABLED';
         >
           {{ $t(enabled(row) ? 'site.disable' : 'site.enable') }}
         </a-button>
+        <a-popconfirm
+          :title="$t('site.confirmApplyCertificate')"
+          @confirm="applyCertificate(row)"
+        >
+          <a-button
+            v-access:code="['cdn:certificate:manage']"
+            type="link"
+            data-testid="site-apply-certificate"
+          >
+            {{ $t('site.applyCertificate') }}
+          </a-button>
+        </a-popconfirm>
         <a-popconfirm
           :title="$t('site.confirmDelete')"
           @confirm="run(() => deleteCdnSite(row))"

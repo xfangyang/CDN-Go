@@ -5,7 +5,12 @@ import { ref } from 'vue';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
 
-import { fetchMySiteChoices, mySiteApi, useMySites } from '#/api';
+import {
+  fetchMySiteChoices,
+  myCertificateApi,
+  mySiteApi,
+  useMySites,
+} from '#/api';
 import { $t } from '#/locales';
 
 import PackageListState from '../packages/package-list-state.vue';
@@ -50,6 +55,15 @@ function edit(id?: string) {
   drawer.setData({ id });
   drawer.open();
 }
+const notice = ref('');
+// M6-07 / R-CERT-04: issue, bind and turn HTTPS on in one step.
+async function applyCertificate(row: MySite) {
+  notice.value = '';
+  await run(async () => {
+    await myCertificateApi.applySite(row.id ?? '');
+    notice.value = $t('site.certificateApplied');
+  });
+}
 async function run(action: () => Promise<unknown>) {
   error.value = '';
   try {
@@ -79,6 +93,13 @@ async function run(action: () => Promise<unknown>) {
           {{ $t('site.refresh') }}
         </a-button>
       </a-space>
+      <a-alert
+        v-if="notice"
+        class="mb-4"
+        type="success"
+        :message="notice"
+        data-testid="user-sites-notice"
+      />
       <a-alert
         v-if="error"
         class="mb-4"
@@ -138,6 +159,17 @@ async function run(action: () => Promise<unknown>) {
               >
                 {{ $t(enabled(record) ? 'site.disable' : 'site.enable') }}
               </a-button>
+              <a-popconfirm
+                :title="$t('site.confirmApplyCertificate')"
+                @confirm="applyCertificate(record)"
+              >
+                <a-button
+                  type="link"
+                  :data-testid="`user-site-apply-certificate-${record.id}`"
+                >
+                  {{ $t('site.applyCertificate') }}
+                </a-button>
+              </a-popconfirm>
               <a-popconfirm
                 :title="$t('site.confirmDelete')"
                 @confirm="run(() => mySiteApi.remove(record))"

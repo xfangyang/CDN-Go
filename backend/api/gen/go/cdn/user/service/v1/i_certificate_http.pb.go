@@ -22,6 +22,7 @@ var _ = binding.EncodeURL
 
 const _ = http.SupportPackageIsVersion1
 
+const OperationMyCertificateServiceApplySiteCertificate = "/cdn.user.service.v1.MyCertificateService/ApplySiteCertificate"
 const OperationMyCertificateServiceCreate = "/cdn.user.service.v1.MyCertificateService/Create"
 const OperationMyCertificateServiceDelete = "/cdn.user.service.v1.MyCertificateService/Delete"
 const OperationMyCertificateServiceGet = "/cdn.user.service.v1.MyCertificateService/Get"
@@ -30,6 +31,7 @@ const OperationMyCertificateServiceList = "/cdn.user.service.v1.MyCertificateSer
 const OperationMyCertificateServiceUpdate = "/cdn.user.service.v1.MyCertificateService/Update"
 
 type MyCertificateServiceHTTPServer interface {
+	ApplySiteCertificate(context.Context, *v11.ApplySiteCertificateRequest) (*v11.Certificate, error)
 	Create(context.Context, *v11.CreateCertificateRequest) (*v11.Certificate, error)
 	Delete(context.Context, *v11.DeleteCertificateRequest) (*emptypb.Empty, error)
 	Get(context.Context, *v11.GetCertificateRequest) (*v11.Certificate, error)
@@ -46,6 +48,7 @@ func RegisterMyCertificateServiceHTTPServer(s *http.Server, srv MyCertificateSer
 	r.PUT("/api/user/v1/certificates/{id}", _MyCertificateService_Update0_HTTP_Handler(srv))
 	r.POST("/api/user/v1/certificates/{id}/delete", _MyCertificateService_Delete0_HTTP_Handler(srv))
 	r.POST("/api/user/v1/certificates/{id}/issue", _MyCertificateService_Issue0_HTTP_Handler(srv))
+	r.POST("/api/user/v1/sites/{site_id}/certificate", _MyCertificateService_ApplySiteCertificate0_HTTP_Handler(srv))
 }
 
 func _MyCertificateService_List2_HTTP_Handler(srv MyCertificateServiceHTTPServer) func(ctx http.Context) error {
@@ -186,7 +189,33 @@ func _MyCertificateService_Issue0_HTTP_Handler(srv MyCertificateServiceHTTPServe
 	}
 }
 
+func _MyCertificateService_ApplySiteCertificate0_HTTP_Handler(srv MyCertificateServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.ApplySiteCertificateRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationMyCertificateServiceApplySiteCertificate)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ApplySiteCertificate(ctx, req.(*v11.ApplySiteCertificateRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v11.Certificate)
+		return ctx.Result(200, reply)
+	}
+}
+
 type MyCertificateServiceHTTPClient interface {
+	ApplySiteCertificate(ctx context.Context, req *v11.ApplySiteCertificateRequest, opts ...http.CallOption) (rsp *v11.Certificate, err error)
 	Create(ctx context.Context, req *v11.CreateCertificateRequest, opts ...http.CallOption) (rsp *v11.Certificate, err error)
 	Delete(ctx context.Context, req *v11.DeleteCertificateRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	Get(ctx context.Context, req *v11.GetCertificateRequest, opts ...http.CallOption) (rsp *v11.Certificate, err error)
@@ -201,6 +230,19 @@ type MyCertificateServiceHTTPClientImpl struct {
 
 func NewMyCertificateServiceHTTPClient(client *http.Client) MyCertificateServiceHTTPClient {
 	return &MyCertificateServiceHTTPClientImpl{client}
+}
+
+func (c *MyCertificateServiceHTTPClientImpl) ApplySiteCertificate(ctx context.Context, in *v11.ApplySiteCertificateRequest, opts ...http.CallOption) (*v11.Certificate, error) {
+	var out v11.Certificate
+	pattern := "/api/user/v1/sites/{site_id}/certificate"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationMyCertificateServiceApplySiteCertificate))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 func (c *MyCertificateServiceHTTPClientImpl) Create(ctx context.Context, in *v11.CreateCertificateRequest, opts ...http.CallOption) (*v11.Certificate, error) {

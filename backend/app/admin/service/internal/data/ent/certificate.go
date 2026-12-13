@@ -46,6 +46,8 @@ type Certificate struct {
 	Fingerprint string `json:"fingerprint,omitempty"`
 	// SiteBoundAuto holds the value of the "site_bound_auto" field.
 	SiteBoundAuto bool `json:"site_bound_auto,omitempty"`
+	// AutoSiteID holds the value of the "auto_site_id" field.
+	AutoSiteID uint64 `json:"auto_site_id,omitempty"`
 	// LastError holds the value of the "last_error" field.
 	LastError string `json:"last_error,omitempty"`
 	// Revision holds the value of the "revision" field.
@@ -91,7 +93,7 @@ func (*Certificate) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case certificate.FieldAutoRenew, certificate.FieldSiteBoundAuto:
 			values[i] = new(sql.NullBool)
-		case certificate.FieldID, certificate.FieldUserID, certificate.FieldRevision:
+		case certificate.FieldID, certificate.FieldUserID, certificate.FieldAutoSiteID, certificate.FieldRevision:
 			values[i] = new(sql.NullInt64)
 		case certificate.FieldName, certificate.FieldType, certificate.FieldDNSAPIRef, certificate.FieldStatus, certificate.FieldIssuer, certificate.FieldFingerprint, certificate.FieldLastError:
 			values[i] = new(sql.NullString)
@@ -205,6 +207,12 @@ func (_m *Certificate) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field site_bound_auto", values[i])
 			} else if value.Valid {
 				_m.SiteBoundAuto = value.Bool
+			}
+		case certificate.FieldAutoSiteID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field auto_site_id", values[i])
+			} else if value.Valid {
+				_m.AutoSiteID = uint64(value.Int64)
 			}
 		case certificate.FieldLastError:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -333,6 +341,9 @@ func (_m *Certificate) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("site_bound_auto=")
 	builder.WriteString(fmt.Sprintf("%v", _m.SiteBoundAuto))
+	builder.WriteString(", ")
+	builder.WriteString("auto_site_id=")
+	builder.WriteString(fmt.Sprintf("%v", _m.AutoSiteID))
 	builder.WriteString(", ")
 	builder.WriteString("last_error=")
 	builder.WriteString(_m.LastError)

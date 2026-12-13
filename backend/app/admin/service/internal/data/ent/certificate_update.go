@@ -187,6 +187,27 @@ func (_u *CertificateUpdate) SetNillableSiteBoundAuto(v *bool) *CertificateUpdat
 	return _u
 }
 
+// SetAutoSiteID sets the "auto_site_id" field.
+func (_u *CertificateUpdate) SetAutoSiteID(v uint64) *CertificateUpdate {
+	_u.mutation.ResetAutoSiteID()
+	_u.mutation.SetAutoSiteID(v)
+	return _u
+}
+
+// SetNillableAutoSiteID sets the "auto_site_id" field if the given value is not nil.
+func (_u *CertificateUpdate) SetNillableAutoSiteID(v *uint64) *CertificateUpdate {
+	if v != nil {
+		_u.SetAutoSiteID(*v)
+	}
+	return _u
+}
+
+// AddAutoSiteID adds value to the "auto_site_id" field.
+func (_u *CertificateUpdate) AddAutoSiteID(v int64) *CertificateUpdate {
+	_u.mutation.AddAutoSiteID(v)
+	return _u
+}
+
 // SetLastError sets the "last_error" field.
 func (_u *CertificateUpdate) SetLastError(v string) *CertificateUpdate {
 	_u.mutation.SetLastError(v)
@@ -473,6 +494,12 @@ func (_u *CertificateUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if value, ok := _u.mutation.SiteBoundAuto(); ok {
 		_spec.SetField(certificate.FieldSiteBoundAuto, field.TypeBool, value)
 	}
+	if value, ok := _u.mutation.AutoSiteID(); ok {
+		_spec.SetField(certificate.FieldAutoSiteID, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.AddedAutoSiteID(); ok {
+		_spec.AddField(certificate.FieldAutoSiteID, field.TypeUint64, value)
+	}
 	if value, ok := _u.mutation.LastError(); ok {
 		_spec.SetField(certificate.FieldLastError, field.TypeString, value)
 	}
@@ -726,6 +753,27 @@ func (_u *CertificateUpdateOne) SetNillableSiteBoundAuto(v *bool) *CertificateUp
 	if v != nil {
 		_u.SetSiteBoundAuto(*v)
 	}
+	return _u
+}
+
+// SetAutoSiteID sets the "auto_site_id" field.
+func (_u *CertificateUpdateOne) SetAutoSiteID(v uint64) *CertificateUpdateOne {
+	_u.mutation.ResetAutoSiteID()
+	_u.mutation.SetAutoSiteID(v)
+	return _u
+}
+
+// SetNillableAutoSiteID sets the "auto_site_id" field if the given value is not nil.
+func (_u *CertificateUpdateOne) SetNillableAutoSiteID(v *uint64) *CertificateUpdateOne {
+	if v != nil {
+		_u.SetAutoSiteID(*v)
+	}
+	return _u
+}
+
+// AddAutoSiteID adds value to the "auto_site_id" field.
+func (_u *CertificateUpdateOne) AddAutoSiteID(v int64) *CertificateUpdateOne {
+	_u.mutation.AddAutoSiteID(v)
 	return _u
 }
 
@@ -1044,6 +1092,12 @@ func (_u *CertificateUpdateOne) sqlSave(ctx context.Context) (_node *Certificate
 	}
 	if value, ok := _u.mutation.SiteBoundAuto(); ok {
 		_spec.SetField(certificate.FieldSiteBoundAuto, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.AutoSiteID(); ok {
+		_spec.SetField(certificate.FieldAutoSiteID, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.AddedAutoSiteID(); ok {
+		_spec.AddField(certificate.FieldAutoSiteID, field.TypeUint64, value)
 	}
 	if value, ok := _u.mutation.LastError(); ok {
 		_spec.SetField(certificate.FieldLastError, field.TypeString, value)

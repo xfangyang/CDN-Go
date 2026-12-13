@@ -446,6 +446,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			certificate.FieldIssuer:            {Type: field.TypeString, Column: certificate.FieldIssuer},
 			certificate.FieldFingerprint:       {Type: field.TypeString, Column: certificate.FieldFingerprint},
 			certificate.FieldSiteBoundAuto:     {Type: field.TypeBool, Column: certificate.FieldSiteBoundAuto},
+			certificate.FieldAutoSiteID:        {Type: field.TypeUint64, Column: certificate.FieldAutoSiteID},
 			certificate.FieldLastError:         {Type: field.TypeString, Column: certificate.FieldLastError},
 			certificate.FieldRevision:          {Type: field.TypeUint64, Column: certificate.FieldRevision},
 			certificate.FieldCandidateTargets:  {Type: field.TypeJSON, Column: certificate.FieldCandidateTargets},
@@ -5389,6 +5390,11 @@ func (f *CertificateFilter) WhereFingerprint(p entql.StringP) {
 // WhereSiteBoundAuto applies the entql bool predicate on the site_bound_auto field.
 func (f *CertificateFilter) WhereSiteBoundAuto(p entql.BoolP) {
 	f.Where(p.Field(certificate.FieldSiteBoundAuto))
+}
+
+// WhereAutoSiteID applies the entql uint64 predicate on the auto_site_id field.
+func (f *CertificateFilter) WhereAutoSiteID(p entql.Uint64P) {
+	f.Where(p.Field(certificate.FieldAutoSiteID))
 }
 
 // WhereLastError applies the entql string predicate on the last_error field.

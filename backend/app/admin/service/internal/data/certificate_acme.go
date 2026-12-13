@@ -26,6 +26,9 @@ import (
 // certificateIssuePayload is the CERT_ISSUE outbox payload.
 type certificateIssuePayload struct {
 	CertificateID uint64 `json:"certificate_id"`
+	// BindSite binds a one-click certificate to its site after issuance;
+	// automatic renewals never rebind. / R-CERT-04
+	BindSite bool `json:"bind_site,omitempty"`
 }
 
 // acmeTokenPayload is the ACME_HTTP_TOKEN node task payload; the Agent's
@@ -131,8 +134,12 @@ func acmeDomainSite(rows []*ent.SiteDomain, domain string) uint64 {
 // enqueueCertificateIssueTx records one CERT_ISSUE job per issuance
 // generation; the certificate revision makes a retry a new job.
 func (r *CertificateRepo) enqueueCertificateIssueTx(ctx context.Context, tx *ent.Tx, row *ent.Certificate, now time.Time) error {
+	return r.enqueueIssueTx(ctx, tx, row, false, now)
+}
+
+func (r *CertificateRepo) enqueueIssueTx(ctx context.Context, tx *ent.Tx, row *ent.Certificate, bind bool, now time.Time) error {
 	key := fmt.Sprintf("cert-issue:%d:%d", row.ID, row.Revision)
-	raw, err := json.Marshal(certificateIssuePayload{CertificateID: row.ID})
+	raw, err := json.Marshal(certificateIssuePayload{CertificateID: row.ID, BindSite: bind})
 	if err != nil {
 		return err
 	}
@@ -399,7 +406,7 @@ func (a *CertificateACME) ExecuteIssue(ctx context.Context, job *biz.TaskJob) er
 	if obtainErr != nil {
 		return a.fail(ctx, job, row, obtainErr)
 	}
-	return a.store(ctx, job, row, result)
+	return a.store(ctx, job, row, result, payload.BindSite)
 }
 
 // keepLease renews the task lease while lego waits on the CA and nodes.
@@ -469,7 +476,7 @@ func (a *CertificateACME) fail(ctx context.Context, job *biz.TaskJob, row *ent.C
 
 // store verifies the chain like an upload and makes it ACTIVE. Sites already
 // using the certificate are republished. / R-CERT-01, R-CERT-02
-func (a *CertificateACME) store(ctx context.Context, job *biz.TaskJob, row *ent.Certificate, result acmeclient.Result) error {
+func (a *CertificateACME) store(ctx context.Context, job *biz.TaskJob, row *ent.Certificate, result acmeclient.Result, bind bool) error {
 	now := a.now()
 	up, err := biz.VerifyUploadedCertificate(result.CertificatePEM, result.PrivateKeyPEM, now, a.Certs.Roots)
 	if err != nil {
@@ -504,6 +511,11 @@ func (a *CertificateACME) store(ctx context.Context, job *biz.TaskJob, row *ent.
 			SetNotAfter(up.NotAfter).SetIssuer(up.Issuer).SetFingerprint(up.Fingerprint).SetLastError("").
 			ClearRenewRetryAt().ClearExpiryNotifiedFor().AddRevision(1).SetUpdatedAt(now).Exec(ctx); err != nil {
 			return err
+		}
+		if bind && current.AutoSiteID != 0 {
+			if err = a.Certs.bindAutoSite(ctx, tx, current, now); err != nil {
+				return err
+			}
 		}
 		return a.Certs.republishSites(ctx, tx, row.ID, now)
 	})

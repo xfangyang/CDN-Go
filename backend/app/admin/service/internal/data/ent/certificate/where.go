@@ -110,6 +110,11 @@ func SiteBoundAuto(v bool) predicate.Certificate {
 	return predicate.Certificate(sql.FieldEQ(FieldSiteBoundAuto, v))
 }
 
+// AutoSiteID applies equality check predicate on the "auto_site_id" field. It's identical to AutoSiteIDEQ.
+func AutoSiteID(v uint64) predicate.Certificate {
+	return predicate.Certificate(sql.FieldEQ(FieldAutoSiteID, v))
+}
+
 // LastError applies equality check predicate on the "last_error" field. It's identical to LastErrorEQ.
 func LastError(v string) predicate.Certificate {
 	return predicate.Certificate(sql.FieldEQ(FieldLastError, v))
@@ -673,6 +678,46 @@ func SiteBoundAutoEQ(v bool) predicate.Certificate {
 // SiteBoundAutoNEQ applies the NEQ predicate on the "site_bound_auto" field.
 func SiteBoundAutoNEQ(v bool) predicate.Certificate {
 	return predicate.Certificate(sql.FieldNEQ(FieldSiteBoundAuto, v))
+}
+
+// AutoSiteIDEQ applies the EQ predicate on the "auto_site_id" field.
+func AutoSiteIDEQ(v uint64) predicate.Certificate {
+	return predicate.Certificate(sql.FieldEQ(FieldAutoSiteID, v))
+}
+
+// AutoSiteIDNEQ applies the NEQ predicate on the "auto_site_id" field.
+func AutoSiteIDNEQ(v uint64) predicate.Certificate {
+	return predicate.Certificate(sql.FieldNEQ(FieldAutoSiteID, v))
+}
+
+// AutoSiteIDIn applies the In predicate on the "auto_site_id" field.
+func AutoSiteIDIn(vs ...uint64) predicate.Certificate {
+	return predicate.Certificate(sql.FieldIn(FieldAutoSiteID, vs...))
+}
+
+// AutoSiteIDNotIn applies the NotIn predicate on the "auto_site_id" field.
+func AutoSiteIDNotIn(vs ...uint64) predicate.Certificate {
+	return predicate.Certificate(sql.FieldNotIn(FieldAutoSiteID, vs...))
+}
+
+// AutoSiteIDGT applies the GT predicate on the "auto_site_id" field.
+func AutoSiteIDGT(v uint64) predicate.Certificate {
+	return predicate.Certificate(sql.FieldGT(FieldAutoSiteID, v))
+}
+
+// AutoSiteIDGTE applies the GTE predicate on the "auto_site_id" field.
+func AutoSiteIDGTE(v uint64) predicate.Certificate {
+	return predicate.Certificate(sql.FieldGTE(FieldAutoSiteID, v))
+}
+
+// AutoSiteIDLT applies the LT predicate on the "auto_site_id" field.
+func AutoSiteIDLT(v uint64) predicate.Certificate {
+	return predicate.Certificate(sql.FieldLT(FieldAutoSiteID, v))
+}
+
+// AutoSiteIDLTE applies the LTE predicate on the "auto_site_id" field.
+func AutoSiteIDLTE(v uint64) predicate.Certificate {
+	return predicate.Certificate(sql.FieldLTE(FieldAutoSiteID, v))
 }
 
 // LastErrorEQ applies the EQ predicate on the "last_error" field.

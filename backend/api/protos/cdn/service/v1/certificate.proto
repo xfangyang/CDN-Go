@@ -16,6 +16,8 @@ service CertificateService {
   rpc Delete(DeleteCertificateRequest) returns (google.protobuf.Empty) {}
   // Re-run ACME issuance for a failed or expired ACME certificate. / §13
   rpc Issue(IssueCertificateRequest) returns (Certificate) {}
+  // One-click certificate for a site: issue, then bind and enable HTTPS. / R-CERT-04
+  rpc ApplySiteCertificate(ApplySiteCertificateRequest) returns (Certificate) {}
 }
 
 service MyCertificateService {
@@ -26,6 +28,8 @@ service MyCertificateService {
   rpc Delete(DeleteCertificateRequest) returns (google.protobuf.Empty) {}
   // Re-run ACME issuance for a failed or expired ACME certificate. / §13
   rpc Issue(IssueCertificateRequest) returns (Certificate) {}
+  // One-click certificate for a site: issue, then bind and enable HTTPS. / R-CERT-04
+  rpc ApplySiteCertificate(ApplySiteCertificateRequest) returns (Certificate) {}
 }
 
 enum CertificateType {
@@ -98,4 +102,10 @@ message UpdateCertificateRequest {
 message DeleteCertificateRequest {
   uint64 id = 1;
   uint64 revision = 2;
+}
+
+// R-CERT-04: type is LETSENCRYPT (default) or ZEROSSL.
+message ApplySiteCertificateRequest {
+  uint64 site_id = 1 [json_name = "siteId"];
+  CertificateType type = 2;
 }

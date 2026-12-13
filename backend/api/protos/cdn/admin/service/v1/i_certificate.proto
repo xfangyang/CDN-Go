@@ -25,4 +25,7 @@ service CertificateService {
   rpc Issue(cdn.service.v1.IssueCertificateRequest) returns (cdn.service.v1.Certificate) {
     option (google.api.http) = {post: "/api/admin/v1/certificates/{id}/issue" body: "*"};
   }
+  rpc ApplySiteCertificate(cdn.service.v1.ApplySiteCertificateRequest) returns (cdn.service.v1.Certificate) {
+    option (google.api.http) = {post: "/api/admin/v1/sites/{site_id}/certificate" body: "*"};
+  }
 }

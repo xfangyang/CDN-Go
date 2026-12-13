@@ -12290,6 +12290,8 @@ type CertificateMutation struct {
 	issuer              *string
 	fingerprint         *string
 	site_bound_auto     *bool
+	auto_site_id        *uint64
+	addauto_site_id     *int64
 	last_error          *string
 	revision            *uint64
 	addrevision         *int64
@@ -12975,6 +12977,62 @@ func (m *CertificateMutation) ResetSiteBoundAuto() {
 	m.site_bound_auto = nil
 }
 
+// SetAutoSiteID sets the "auto_site_id" field.
+func (m *CertificateMutation) SetAutoSiteID(u uint64) {
+	m.auto_site_id = &u
+	m.addauto_site_id = nil
+}
+
+// AutoSiteID returns the value of the "auto_site_id" field in the mutation.
+func (m *CertificateMutation) AutoSiteID() (r uint64, exists bool) {
+	v := m.auto_site_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAutoSiteID returns the old "auto_site_id" field's value of the Certificate entity.
+// If the Certificate object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CertificateMutation) OldAutoSiteID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAutoSiteID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAutoSiteID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutoSiteID: %w", err)
+	}
+	return oldValue.AutoSiteID, nil
+}
+
+// AddAutoSiteID adds u to the "auto_site_id" field.
+func (m *CertificateMutation) AddAutoSiteID(u int64) {
+	if m.addauto_site_id != nil {
+		*m.addauto_site_id += u
+	} else {
+		m.addauto_site_id = &u
+	}
+}
+
+// AddedAutoSiteID returns the value that was added to the "auto_site_id" field in this mutation.
+func (m *CertificateMutation) AddedAutoSiteID() (r int64, exists bool) {
+	v := m.addauto_site_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAutoSiteID resets all changes to the "auto_site_id" field.
+func (m *CertificateMutation) ResetAutoSiteID() {
+	m.auto_site_id = nil
+	m.addauto_site_id = nil
+}
+
 // SetLastError sets the "last_error" field.
 func (m *CertificateMutation) SetLastError(s string) {
 	m.last_error = &s
@@ -13351,7 +13409,7 @@ func (m *CertificateMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *CertificateMutation) Fields() []string {
-	fields := make([]string, 0, 20)
+	fields := make([]string, 0, 21)
 	if m.created_at != nil {
 		fields = append(fields, certificate.FieldCreatedAt)
 	}
@@ -13393,6 +13451,9 @@ func (m *CertificateMutation) Fields() []string {
 	}
 	if m.site_bound_auto != nil {
 		fields = append(fields, certificate.FieldSiteBoundAuto)
+	}
+	if m.auto_site_id != nil {
+		fields = append(fields, certificate.FieldAutoSiteID)
 	}
 	if m.last_error != nil {
 		fields = append(fields, certificate.FieldLastError)
@@ -13448,6 +13509,8 @@ func (m *CertificateMutation) Field(name string) (ent.Value, bool) {
 		return m.Fingerprint()
 	case certificate.FieldSiteBoundAuto:
 		return m.SiteBoundAuto()
+	case certificate.FieldAutoSiteID:
+		return m.AutoSiteID()
 	case certificate.FieldLastError:
 		return m.LastError()
 	case certificate.FieldRevision:
@@ -13497,6 +13560,8 @@ func (m *CertificateMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldFingerprint(ctx)
 	case certificate.FieldSiteBoundAuto:
 		return m.OldSiteBoundAuto(ctx)
+	case certificate.FieldAutoSiteID:
+		return m.OldAutoSiteID(ctx)
 	case certificate.FieldLastError:
 		return m.OldLastError(ctx)
 	case certificate.FieldRevision:
@@ -13616,6 +13681,13 @@ func (m *CertificateMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSiteBoundAuto(v)
 		return nil
+	case certificate.FieldAutoSiteID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAutoSiteID(v)
+		return nil
 	case certificate.FieldLastError:
 		v, ok := value.(string)
 		if !ok {
@@ -13669,6 +13741,9 @@ func (m *CertificateMutation) AddedFields() []string {
 	if m.adduser_id != nil {
 		fields = append(fields, certificate.FieldUserID)
 	}
+	if m.addauto_site_id != nil {
+		fields = append(fields, certificate.FieldAutoSiteID)
+	}
 	if m.addrevision != nil {
 		fields = append(fields, certificate.FieldRevision)
 	}
@@ -13682,6 +13757,8 @@ func (m *CertificateMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case certificate.FieldUserID:
 		return m.AddedUserID()
+	case certificate.FieldAutoSiteID:
+		return m.AddedAutoSiteID()
 	case certificate.FieldRevision:
 		return m.AddedRevision()
 	}
@@ -13699,6 +13776,13 @@ func (m *CertificateMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddUserID(v)
+		return nil
+	case certificate.FieldAutoSiteID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAutoSiteID(v)
 		return nil
 	case certificate.FieldRevision:
 		v, ok := value.(int64)
@@ -13814,6 +13898,9 @@ func (m *CertificateMutation) ResetField(name string) error {
 		return nil
 	case certificate.FieldSiteBoundAuto:
 		m.ResetSiteBoundAuto()
+		return nil
+	case certificate.FieldAutoSiteID:
+		m.ResetAutoSiteID()
 		return nil
 	case certificate.FieldLastError:
 		m.ResetLastError()

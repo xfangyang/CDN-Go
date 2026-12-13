@@ -37,6 +37,10 @@ func ACMEError(reason string) error {
 		return kerrors.BadRequest("CERTIFICATE_"+reason, "证书域名无效或超过 100 个")
 	case "DOMAIN_NOT_SERVED":
 		return kerrors.BadRequest("CERTIFICATE_"+reason, "HTTP 验证要求域名属于本账号的网站")
+	case "CNAME_NOT_READY":
+		return kerrors.BadRequest("CERTIFICATE_"+reason, "网站域名的 CNAME 尚未指向本套餐，请先完成解析")
+	case "NO_DOMAINS":
+		return kerrors.BadRequest("CERTIFICATE_"+reason, "网站没有可申请证书的非通配符域名")
 	case "NOT_ACME":
 		return kerrors.BadRequest("CERTIFICATE_"+reason, "只有 ACME 证书可以重新签发")
 	default:
@@ -84,4 +88,26 @@ func ACMEErrorSummary(err error) string {
 		s = s[:500]
 	}
 	return s
+}
+
+// SiteCertificateDomains are a site's names for a one-click certificate:
+// every non-wildcard domain, sorted. / R-CERT-04
+func SiteCertificateDomains(domains []string) []string {
+	out := make([]string, 0, len(domains))
+	for _, d := range domains {
+		d = strings.ToLower(strings.TrimSuffix(d, "."))
+		if d != "" && !strings.HasPrefix(d, "*.") {
+			out = append(out, d)
+		}
+	}
+	slices.Sort(out)
+	return slices.Compact(out)
+}
+
+// CNAMEReady accepts a resolved canonical name equal to the package CNAME or
+// its line name: resolvers follow the chain domain → package CNAME → line
+// name, so either end proves the domain points at this package. / R-CERT-04
+func CNAMEReady(canonical, packageCNAME, lineFQDN string) bool {
+	c := strings.ToLower(strings.TrimSuffix(canonical, "."))
+	return c != "" && (c == strings.ToLower(packageCNAME) || c == strings.ToLower(lineFQDN))
 }

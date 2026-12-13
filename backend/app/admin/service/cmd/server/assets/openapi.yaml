@@ -10578,6 +10578,30 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Site'
+    /api/admin/v1/sites/{siteId}/certificate:
+        post:
+            tags:
+                - CertificateService
+            operationId: CertificateService_ApplySiteCertificate
+            parameters:
+                - name: siteId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ApplySiteCertificateRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Certificate'
     /api/admin/v1/system-tasks:
         get:
             tags:
@@ -14539,6 +14563,30 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Site'
+    /api/user/v1/sites/{siteId}/certificate:
+        post:
+            tags:
+                - MyCertificateService
+            operationId: MyCertificateService_ApplySiteCertificate
+            parameters:
+                - name: siteId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ApplySiteCertificateRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Certificate'
     /api/user/v1/user-packages:
         get:
             tags:
@@ -15827,6 +15875,20 @@ components:
                     type: boolean
                 confirmation:
                     type: string
+        ApplySiteCertificateRequest:
+            type: object
+            properties:
+                siteId:
+                    type: string
+                type:
+                    enum:
+                        - CERTIFICATE_TYPE_UNSPECIFIED
+                        - CERTIFICATE_TYPE_UPLOAD
+                        - CERTIFICATE_TYPE_LETSENCRYPT
+                        - CERTIFICATE_TYPE_ZEROSSL
+                    type: string
+                    format: enum
+            description: 'R-CERT-04: type is LETSENCRYPT (default) or ZEROSSL.'
         ApproveRechargeRequest:
             type: object
             properties:

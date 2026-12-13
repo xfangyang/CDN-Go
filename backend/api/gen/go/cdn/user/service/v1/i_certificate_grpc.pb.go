@@ -22,12 +22,13 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	MyCertificateService_List_FullMethodName   = "/cdn.user.service.v1.MyCertificateService/List"
-	MyCertificateService_Get_FullMethodName    = "/cdn.user.service.v1.MyCertificateService/Get"
-	MyCertificateService_Create_FullMethodName = "/cdn.user.service.v1.MyCertificateService/Create"
-	MyCertificateService_Update_FullMethodName = "/cdn.user.service.v1.MyCertificateService/Update"
-	MyCertificateService_Delete_FullMethodName = "/cdn.user.service.v1.MyCertificateService/Delete"
-	MyCertificateService_Issue_FullMethodName  = "/cdn.user.service.v1.MyCertificateService/Issue"
+	MyCertificateService_List_FullMethodName                 = "/cdn.user.service.v1.MyCertificateService/List"
+	MyCertificateService_Get_FullMethodName                  = "/cdn.user.service.v1.MyCertificateService/Get"
+	MyCertificateService_Create_FullMethodName               = "/cdn.user.service.v1.MyCertificateService/Create"
+	MyCertificateService_Update_FullMethodName               = "/cdn.user.service.v1.MyCertificateService/Update"
+	MyCertificateService_Delete_FullMethodName               = "/cdn.user.service.v1.MyCertificateService/Delete"
+	MyCertificateService_Issue_FullMethodName                = "/cdn.user.service.v1.MyCertificateService/Issue"
+	MyCertificateService_ApplySiteCertificate_FullMethodName = "/cdn.user.service.v1.MyCertificateService/ApplySiteCertificate"
 )
 
 // MyCertificateServiceClient is the client API for MyCertificateService service.
@@ -40,6 +41,7 @@ type MyCertificateServiceClient interface {
 	Update(ctx context.Context, in *v11.UpdateCertificateRequest, opts ...grpc.CallOption) (*v11.Certificate, error)
 	Delete(ctx context.Context, in *v11.DeleteCertificateRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	Issue(ctx context.Context, in *v11.IssueCertificateRequest, opts ...grpc.CallOption) (*v11.Certificate, error)
+	ApplySiteCertificate(ctx context.Context, in *v11.ApplySiteCertificateRequest, opts ...grpc.CallOption) (*v11.Certificate, error)
 }
 
 type myCertificateServiceClient struct {
@@ -110,6 +112,16 @@ func (c *myCertificateServiceClient) Issue(ctx context.Context, in *v11.IssueCer
 	return out, nil
 }
 
+func (c *myCertificateServiceClient) ApplySiteCertificate(ctx context.Context, in *v11.ApplySiteCertificateRequest, opts ...grpc.CallOption) (*v11.Certificate, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v11.Certificate)
+	err := c.cc.Invoke(ctx, MyCertificateService_ApplySiteCertificate_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MyCertificateServiceServer is the server API for MyCertificateService service.
 // All implementations must embed UnimplementedMyCertificateServiceServer
 // for forward compatibility.
@@ -120,6 +132,7 @@ type MyCertificateServiceServer interface {
 	Update(context.Context, *v11.UpdateCertificateRequest) (*v11.Certificate, error)
 	Delete(context.Context, *v11.DeleteCertificateRequest) (*emptypb.Empty, error)
 	Issue(context.Context, *v11.IssueCertificateRequest) (*v11.Certificate, error)
+	ApplySiteCertificate(context.Context, *v11.ApplySiteCertificateRequest) (*v11.Certificate, error)
 	mustEmbedUnimplementedMyCertificateServiceServer()
 }
 
@@ -147,6 +160,9 @@ func (UnimplementedMyCertificateServiceServer) Delete(context.Context, *v11.Dele
 }
 func (UnimplementedMyCertificateServiceServer) Issue(context.Context, *v11.IssueCertificateRequest) (*v11.Certificate, error) {
 	return nil, status.Error(codes.Unimplemented, "method Issue not implemented")
+}
+func (UnimplementedMyCertificateServiceServer) ApplySiteCertificate(context.Context, *v11.ApplySiteCertificateRequest) (*v11.Certificate, error) {
+	return nil, status.Error(codes.Unimplemented, "method ApplySiteCertificate not implemented")
 }
 func (UnimplementedMyCertificateServiceServer) mustEmbedUnimplementedMyCertificateServiceServer() {}
 func (UnimplementedMyCertificateServiceServer) testEmbeddedByValue()                              {}
@@ -277,6 +293,24 @@ func _MyCertificateService_Issue_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MyCertificateService_ApplySiteCertificate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v11.ApplySiteCertificateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MyCertificateServiceServer).ApplySiteCertificate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MyCertificateService_ApplySiteCertificate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MyCertificateServiceServer).ApplySiteCertificate(ctx, req.(*v11.ApplySiteCertificateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // MyCertificateService_ServiceDesc is the grpc.ServiceDesc for MyCertificateService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -307,6 +341,10 @@ var MyCertificateService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Issue",
 			Handler:    _MyCertificateService_Issue_Handler,
+		},
+		{
+			MethodName: "ApplySiteCertificate",
+			Handler:    _MyCertificateService_ApplySiteCertificate_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

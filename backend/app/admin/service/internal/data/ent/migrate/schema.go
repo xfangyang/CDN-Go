@@ -462,6 +462,7 @@ var (
 		{Name: "issuer", Type: field.TypeString, Size: 512, Default: ""},
 		{Name: "fingerprint", Type: field.TypeString, Size: 64, Default: ""},
 		{Name: "site_bound_auto", Type: field.TypeBool, Default: false},
+		{Name: "auto_site_id", Type: field.TypeUint64, Default: 0},
 		{Name: "last_error", Type: field.TypeString, Size: 512, Default: ""},
 		{Name: "revision", Type: field.TypeUint64, Default: 1},
 		{Name: "candidate_targets", Type: field.TypeJSON, Nullable: true},
@@ -484,6 +485,11 @@ var (
 				Name:    "certificate_not_after",
 				Unique:  false,
 				Columns: []*schema.Column{CdnCertificateColumns[11]},
+			},
+			{
+				Name:    "certificate_auto_site_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnCertificateColumns[15]},
 			},
 		},
 	}

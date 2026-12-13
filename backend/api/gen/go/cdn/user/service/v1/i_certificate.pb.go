@@ -28,26 +28,28 @@ var File_cdn_user_service_v1_i_certificate_proto protoreflect.FileDescriptor
 
 const file_cdn_user_service_v1_i_certificate_proto_rawDesc = "" +
 	"\n" +
-	"'cdn/user/service/v1/i_certificate.proto\x12\x13cdn.user.service.v1\x1a cdn/service/v1/certificate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1epagination/v1/pagination.proto2\xea\x05\n" +
+	"'cdn/user/service/v1/i_certificate.proto\x12\x13cdn.user.service.v1\x1a cdn/service/v1/certificate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1epagination/v1/pagination.proto2\x82\a\n" +
 	"\x14MyCertificateService\x12n\n" +
 	"\x04List\x12\x19.pagination.PagingRequest\x1a(.cdn.service.v1.ListCertificatesResponse\"!\x82\xd3\xe4\x93\x02\x1b\x12\x19/api/user/v1/certificates\x12q\n" +
 	"\x03Get\x12%.cdn.service.v1.GetCertificateRequest\x1a\x1b.cdn.service.v1.Certificate\"&\x82\xd3\xe4\x93\x02 \x12\x1e/api/user/v1/certificates/{id}\x12u\n" +
 	"\x06Create\x12(.cdn.service.v1.CreateCertificateRequest\x1a\x1b.cdn.service.v1.Certificate\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/api/user/v1/certificates\x12z\n" +
 	"\x06Update\x12(.cdn.service.v1.UpdateCertificateRequest\x1a\x1b.cdn.service.v1.Certificate\")\x82\xd3\xe4\x93\x02#:\x01*\x1a\x1e/api/user/v1/certificates/{id}\x12|\n" +
 	"\x06Delete\x12(.cdn.service.v1.DeleteCertificateRequest\x1a\x16.google.protobuf.Empty\"0\x82\xd3\xe4\x93\x02*:\x01*\"%/api/user/v1/certificates/{id}/delete\x12~\n" +
-	"\x05Issue\x12'.cdn.service.v1.IssueCertificateRequest\x1a\x1b.cdn.service.v1.Certificate\"/\x82\xd3\xe4\x93\x02):\x01*\"$/api/user/v1/certificates/{id}/issueB\xcc\x01\n" +
+	"\x05Issue\x12'.cdn.service.v1.IssueCertificateRequest\x1a\x1b.cdn.service.v1.Certificate\"/\x82\xd3\xe4\x93\x02):\x01*\"$/api/user/v1/certificates/{id}/issue\x12\x95\x01\n" +
+	"\x14ApplySiteCertificate\x12+.cdn.service.v1.ApplySiteCertificateRequest\x1a\x1b.cdn.service.v1.Certificate\"3\x82\xd3\xe4\x93\x02-:\x01*\"(/api/user/v1/sites/{site_id}/certificateB\xcc\x01\n" +
 	"\x17com.cdn.user.service.v1B\x11ICertificateProtoP\x01Z/cdn-go/api/gen/go/cdn/user/service/v1;servicev1\xa2\x02\x03CUS\xaa\x02\x13Cdn.User.Service.V1\xca\x02\x13Cdn\\User\\Service\\V1\xe2\x02\x1fCdn\\User\\Service\\V1\\GPBMetadata\xea\x02\x16Cdn::User::Service::V1b\x06proto3"
 
 var file_cdn_user_service_v1_i_certificate_proto_goTypes = []any{
-	(*v1.PagingRequest)(nil),             // 0: pagination.PagingRequest
-	(*v11.GetCertificateRequest)(nil),    // 1: cdn.service.v1.GetCertificateRequest
-	(*v11.CreateCertificateRequest)(nil), // 2: cdn.service.v1.CreateCertificateRequest
-	(*v11.UpdateCertificateRequest)(nil), // 3: cdn.service.v1.UpdateCertificateRequest
-	(*v11.DeleteCertificateRequest)(nil), // 4: cdn.service.v1.DeleteCertificateRequest
-	(*v11.IssueCertificateRequest)(nil),  // 5: cdn.service.v1.IssueCertificateRequest
-	(*v11.ListCertificatesResponse)(nil), // 6: cdn.service.v1.ListCertificatesResponse
-	(*v11.Certificate)(nil),              // 7: cdn.service.v1.Certificate
-	(*emptypb.Empty)(nil),                // 8: google.protobuf.Empty
+	(*v1.PagingRequest)(nil),                // 0: pagination.PagingRequest
+	(*v11.GetCertificateRequest)(nil),       // 1: cdn.service.v1.GetCertificateRequest
+	(*v11.CreateCertificateRequest)(nil),    // 2: cdn.service.v1.CreateCertificateRequest
+	(*v11.UpdateCertificateRequest)(nil),    // 3: cdn.service.v1.UpdateCertificateRequest
+	(*v11.DeleteCertificateRequest)(nil),    // 4: cdn.service.v1.DeleteCertificateRequest
+	(*v11.IssueCertificateRequest)(nil),     // 5: cdn.service.v1.IssueCertificateRequest
+	(*v11.ApplySiteCertificateRequest)(nil), // 6: cdn.service.v1.ApplySiteCertificateRequest
+	(*v11.ListCertificatesResponse)(nil),    // 7: cdn.service.v1.ListCertificatesResponse
+	(*v11.Certificate)(nil),                 // 8: cdn.service.v1.Certificate
+	(*emptypb.Empty)(nil),                   // 9: google.protobuf.Empty
 }
 var file_cdn_user_service_v1_i_certificate_proto_depIdxs = []int32{
 	0, // 0: cdn.user.service.v1.MyCertificateService.List:input_type -> pagination.PagingRequest
@@ -56,14 +58,16 @@ var file_cdn_user_service_v1_i_certificate_proto_depIdxs = []int32{
 	3, // 3: cdn.user.service.v1.MyCertificateService.Update:input_type -> cdn.service.v1.UpdateCertificateRequest
 	4, // 4: cdn.user.service.v1.MyCertificateService.Delete:input_type -> cdn.service.v1.DeleteCertificateRequest
 	5, // 5: cdn.user.service.v1.MyCertificateService.Issue:input_type -> cdn.service.v1.IssueCertificateRequest
-	6, // 6: cdn.user.service.v1.MyCertificateService.List:output_type -> cdn.service.v1.ListCertificatesResponse
-	7, // 7: cdn.user.service.v1.MyCertificateService.Get:output_type -> cdn.service.v1.Certificate
-	7, // 8: cdn.user.service.v1.MyCertificateService.Create:output_type -> cdn.service.v1.Certificate
-	7, // 9: cdn.user.service.v1.MyCertificateService.Update:output_type -> cdn.service.v1.Certificate
-	8, // 10: cdn.user.service.v1.MyCertificateService.Delete:output_type -> google.protobuf.Empty
-	7, // 11: cdn.user.service.v1.MyCertificateService.Issue:output_type -> cdn.service.v1.Certificate
-	6, // [6:12] is the sub-list for method output_type
-	0, // [0:6] is the sub-list for method input_type
+	6, // 6: cdn.user.service.v1.MyCertificateService.ApplySiteCertificate:input_type -> cdn.service.v1.ApplySiteCertificateRequest
+	7, // 7: cdn.user.service.v1.MyCertificateService.List:output_type -> cdn.service.v1.ListCertificatesResponse
+	8, // 8: cdn.user.service.v1.MyCertificateService.Get:output_type -> cdn.service.v1.Certificate
+	8, // 9: cdn.user.service.v1.MyCertificateService.Create:output_type -> cdn.service.v1.Certificate
+	8, // 10: cdn.user.service.v1.MyCertificateService.Update:output_type -> cdn.service.v1.Certificate
+	9, // 11: cdn.user.service.v1.MyCertificateService.Delete:output_type -> google.protobuf.Empty
+	8, // 12: cdn.user.service.v1.MyCertificateService.Issue:output_type -> cdn.service.v1.Certificate
+	8, // 13: cdn.user.service.v1.MyCertificateService.ApplySiteCertificate:output_type -> cdn.service.v1.Certificate
+	7, // [7:14] is the sub-list for method output_type
+	0, // [0:7] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name
