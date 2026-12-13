@@ -57,6 +57,12 @@ export const userPageCatalog = [
     title: 'site.certificates',
   },
   {
+    key: 'my-cache-tasks',
+    path: '/cache-tasks',
+    permission: 'cdn:my-cache-task:view',
+    title: 'cache.title',
+  },
+  {
     key: 'recharge',
     path: '/finance/recharge',
     permission: 'cdn:my-finance:view',

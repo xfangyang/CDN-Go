@@ -11,6 +11,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/area"
 	"cdn-go/app/admin/service/internal/data/ent/balancetxn"
+	"cdn-go/app/admin/service/internal/data/ent/cachequotausage"
+	"cdn-go/app/admin/service/internal/data/ent/cachetask"
+	"cdn-go/app/admin/service/internal/data/ent/cachetasknode"
 	"cdn-go/app/admin/service/internal/data/ent/cdnmessage"
 	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
 	"cdn-go/app/admin/service/internal/data/ent/certificate"
@@ -487,6 +490,91 @@ func init() {
 	cdnsettingDescID := cdnsettingMixinFields0[0].Descriptor()
 	// cdnsetting.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	cdnsetting.IDValidator = cdnsettingDescID.Validators[0].(func(uint64) error)
+	cachequotausageMixin := schema.CacheQuotaUsage{}.Mixin()
+	cachequotausageMixinFields0 := cachequotausageMixin[0].Fields()
+	_ = cachequotausageMixinFields0
+	cachequotausageFields := schema.CacheQuotaUsage{}.Fields()
+	_ = cachequotausageFields
+	// cachequotausageDescUserID is the schema descriptor for user_id field.
+	cachequotausageDescUserID := cachequotausageFields[0].Descriptor()
+	// cachequotausage.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	cachequotausage.UserIDValidator = cachequotausageDescUserID.Validators[0].(func(uint64) error)
+	// cachequotausageDescDate is the schema descriptor for date field.
+	cachequotausageDescDate := cachequotausageFields[1].Descriptor()
+	// cachequotausage.DateValidator is a validator for the "date" field. It is called by the builders before save.
+	cachequotausage.DateValidator = func() func(string) error {
+		validators := cachequotausageDescDate.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(date string) error {
+			for _, fn := range fns {
+				if err := fn(date); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// cachequotausageDescCount is the schema descriptor for count field.
+	cachequotausageDescCount := cachequotausageFields[3].Descriptor()
+	// cachequotausage.DefaultCount holds the default value on creation for the count field.
+	cachequotausage.DefaultCount = cachequotausageDescCount.Default.(int64)
+	// cachequotausageDescID is the schema descriptor for id field.
+	cachequotausageDescID := cachequotausageMixinFields0[0].Descriptor()
+	// cachequotausage.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	cachequotausage.IDValidator = cachequotausageDescID.Validators[0].(func(uint64) error)
+	cachetaskMixin := schema.CacheTask{}.Mixin()
+	cachetaskMixinFields0 := cachetaskMixin[0].Fields()
+	_ = cachetaskMixinFields0
+	cachetaskMixinFields1 := cachetaskMixin[1].Fields()
+	_ = cachetaskMixinFields1
+	cachetaskFields := schema.CacheTask{}.Fields()
+	_ = cachetaskFields
+	// cachetaskDescCreatedAt is the schema descriptor for created_at field.
+	cachetaskDescCreatedAt := cachetaskMixinFields1[0].Descriptor()
+	// cachetask.DefaultCreatedAt holds the default value on creation for the created_at field.
+	cachetask.DefaultCreatedAt = cachetaskDescCreatedAt.Default.(func() time.Time)
+	// cachetaskDescUpdatedAt is the schema descriptor for updated_at field.
+	cachetaskDescUpdatedAt := cachetaskMixinFields1[1].Descriptor()
+	// cachetask.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	cachetask.DefaultUpdatedAt = cachetaskDescUpdatedAt.Default.(func() time.Time)
+	// cachetask.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	cachetask.UpdateDefaultUpdatedAt = cachetaskDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// cachetaskDescUserID is the schema descriptor for user_id field.
+	cachetaskDescUserID := cachetaskFields[0].Descriptor()
+	// cachetask.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	cachetask.UserIDValidator = cachetaskDescUserID.Validators[0].(func(uint64) error)
+	// cachetaskDescNodeTotal is the schema descriptor for node_total field.
+	cachetaskDescNodeTotal := cachetaskFields[3].Descriptor()
+	// cachetask.DefaultNodeTotal holds the default value on creation for the node_total field.
+	cachetask.DefaultNodeTotal = cachetaskDescNodeTotal.Default.(uint32)
+	// cachetaskDescID is the schema descriptor for id field.
+	cachetaskDescID := cachetaskMixinFields0[0].Descriptor()
+	// cachetask.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	cachetask.IDValidator = cachetaskDescID.Validators[0].(func(uint64) error)
+	cachetasknodeMixin := schema.CacheTaskNode{}.Mixin()
+	cachetasknodeMixinFields0 := cachetasknodeMixin[0].Fields()
+	_ = cachetasknodeMixinFields0
+	cachetasknodeFields := schema.CacheTaskNode{}.Fields()
+	_ = cachetasknodeFields
+	// cachetasknodeDescCacheTaskID is the schema descriptor for cache_task_id field.
+	cachetasknodeDescCacheTaskID := cachetasknodeFields[0].Descriptor()
+	// cachetasknode.CacheTaskIDValidator is a validator for the "cache_task_id" field. It is called by the builders before save.
+	cachetasknode.CacheTaskIDValidator = cachetasknodeDescCacheTaskID.Validators[0].(func(uint64) error)
+	// cachetasknodeDescNodeID is the schema descriptor for node_id field.
+	cachetasknodeDescNodeID := cachetasknodeFields[1].Descriptor()
+	// cachetasknode.NodeIDValidator is a validator for the "node_id" field. It is called by the builders before save.
+	cachetasknode.NodeIDValidator = cachetasknodeDescNodeID.Validators[0].(func(uint64) error)
+	// cachetasknodeDescNodeTaskID is the schema descriptor for node_task_id field.
+	cachetasknodeDescNodeTaskID := cachetasknodeFields[2].Descriptor()
+	// cachetasknode.NodeTaskIDValidator is a validator for the "node_task_id" field. It is called by the builders before save.
+	cachetasknode.NodeTaskIDValidator = cachetasknodeDescNodeTaskID.Validators[0].(func(uint64) error)
+	// cachetasknodeDescID is the schema descriptor for id field.
+	cachetasknodeDescID := cachetasknodeMixinFields0[0].Descriptor()
+	// cachetasknode.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	cachetasknode.IDValidator = cachetasknodeDescID.Validators[0].(func(uint64) error)
 	certificateMixin := schema.Certificate{}.Mixin()
 	certificateMixinFields0 := certificateMixin[0].Fields()
 	_ = certificateMixinFields0

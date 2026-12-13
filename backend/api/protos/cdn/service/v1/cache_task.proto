@@ -1,0 +1,73 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+
+// Purge and preload, §9.11. The admin portal sees every user's records and may
+// submit for a user; the user portal only its own (MyCacheTaskService).
+service CacheTaskService {
+  rpc List(pagination.PagingRequest) returns (ListCacheTasksResponse) {}
+  rpc Create(CreateCacheTaskRequest) returns (CacheTask) {}
+}
+
+service MyCacheTaskService {
+  rpc List(pagination.PagingRequest) returns (ListCacheTasksResponse) {}
+  rpc Create(CreateCacheTaskRequest) returns (CacheTask) {}
+  rpc Quota(GetCacheQuotaRequest) returns (CacheQuota) {}
+}
+
+enum CacheTaskType {
+  CACHE_TASK_TYPE_UNSPECIFIED = 0;
+  CACHE_TASK_TYPE_PURGE_URL = 1;
+  CACHE_TASK_TYPE_PURGE_DIR = 2;
+  CACHE_TASK_TYPE_PRELOAD_URL = 3;
+}
+
+enum CacheTaskStatus {
+  CACHE_TASK_STATUS_UNSPECIFIED = 0;
+  // Some node has not reported yet.
+  CACHE_TASK_STATUS_RUNNING = 1;
+  // Every node reported success.
+  CACHE_TASK_STATUS_SUCCEEDED = 2;
+  // Every node reported and at least one failed.
+  CACHE_TASK_STATUS_FAILED = 3;
+}
+
+message CacheTask {
+  uint64 id = 1;
+  uint64 user_id = 2;
+  CacheTaskType type = 3;
+  repeated string targets = 4;
+  CacheTaskStatus status = 5;
+  uint32 node_total = 6;
+  uint32 node_done = 7;
+  uint32 node_failed = 8;
+  google.protobuf.Timestamp created_at = 9;
+}
+
+message ListCacheTasksResponse {
+  repeated CacheTask items = 1;
+  uint64 total = 2;
+}
+
+message CreateCacheTaskRequest {
+  CacheTaskType type = 1;
+  // One complete URL per line; blank lines are ignored.
+  string targets = 2;
+  // Admin portal only: the user the task is submitted for.
+  uint64 user_id = 3;
+}
+
+message GetCacheQuotaRequest {}
+
+message CacheQuotaItem {
+  CacheTaskType type = 1;
+  int64 limit = 2;
+  int64 used = 3;
+  int64 remaining = 4;
+}
+
+message CacheQuota {
+  repeated CacheQuotaItem items = 1;
+}
