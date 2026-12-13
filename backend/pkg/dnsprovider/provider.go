@@ -209,7 +209,7 @@ func (p *provider) UpsertRecord(ctx context.Context, z Zone, r Record) (Record, 
 		return Record{}, p.fail("UpsertRecord", Invalid, "RECORD")
 	}
 	r.Name = name
-	if r.Type != "A" && r.Type != "AAAA" && r.Type != "CNAME" {
+	if r.Type != "A" && r.Type != "AAAA" && r.Type != "CNAME" && r.Type != "TXT" {
 		return Record{}, p.fail("UpsertRecord", Unsupported, "RECORD_TYPE")
 	}
 	if !p.capabilities().RecordSets && len(r.Values) != 1 {
@@ -217,6 +217,13 @@ func (p *provider) UpsertRecord(ctx context.Context, z Zone, r Record) (Record, 
 	}
 	r.Values = slices.Clone(r.Values)
 	for i, value := range r.Values {
+		if r.Type == "TXT" {
+			// M6-06: ACME DNS-01 values only; quoting is each native's job.
+			if !txtValue(value) {
+				return Record{}, p.fail("UpsertRecord", Invalid, "VALUE")
+			}
+			continue
+		}
 		if r.Type == "CNAME" {
 			n, valid := dnsName(value, false)
 			if !valid {
@@ -366,10 +373,26 @@ func relative(name string, z Zone) string {
 	return strings.TrimSuffix(name, "."+z.Name)
 }
 
+// txtValue accepts one unquoted printable ASCII string of at most 255 bytes.
+func txtValue(s string) bool {
+	if s == "" || len(s) > 255 {
+		return false
+	}
+	for _, c := range []byte(s) {
+		if c < 0x21 || c > 0x7e || c == '"' || c == '\\' {
+			return false
+		}
+	}
+	return true
+}
+
 func normalizeRecord(r Record) Record {
 	r.Name = strings.ToLower(strings.TrimSuffix(r.Name, "."))
 	r.Values = slices.Clone(r.Values)
 	for i, value := range r.Values {
+		if r.Type == "TXT" && len(value) >= 2 && value[0] == '"' && value[len(value)-1] == '"' {
+			r.Values[i] = value[1 : len(value)-1]
+		}
 		if r.Type == "CNAME" {
 			r.Values[i] = strings.ToLower(strings.TrimSuffix(value, "."))
 		}
