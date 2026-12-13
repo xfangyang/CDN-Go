@@ -36,7 +36,8 @@ describe('M6-03 R2 site advanced runtime', function()
         assert.is_nil(rules.redirect(advanced().redirects, request, plain))
         local by_port = { { host = 'old.test.invalid:8080', pattern = '', target = 'http://x.test.invalid/p',
             code = 302, keep_path = false } }
-        assert.is_nil(rules.redirect(by_port, { host = 'old.test.invalid', port = 80, path = '/', request_uri = '/' }, plain))
+        assert.is_nil(rules.redirect(by_port,
+            { host = 'old.test.invalid', port = 80, path = '/', request_uri = '/' }, plain))
         assert.are.equal('http://x.test.invalid/p', rules.redirect(by_port,
             { host = 'old.test.invalid', port = 8080, path = '/', request_uri = '/' }, plain))
     end)
