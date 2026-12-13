@@ -71,6 +71,9 @@ test('M1-04 customer and template CRUD, license U-015 terminal actions and audit
     .getByRole('dialog')
     .getByRole('button', { exact: true, name: /确\s*认/ })
     .click();
+  // The reason dialog animates out; its 确认 button must be gone before the
+  // next popconfirm opens, or both buttons match.
+  await expect(page.getByRole('dialog')).toBeHidden();
   await expect(action('resume')).toBeVisible();
   await action('revoke').click();
   await page.getByRole('button', { exact: true, name: /确\s*认/ }).click();
