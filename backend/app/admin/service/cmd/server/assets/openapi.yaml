@@ -10602,6 +10602,326 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Certificate'
+    /api/admin/v1/stream-defaults:
+        get:
+            tags:
+                - StreamService
+            operationId: StreamService_GetDefaults
+            parameters:
+                - name: userId
+                  in: query
+                  description: 'Admin portal: the owner; required there.'
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/StreamDefaults'
+        put:
+            tags:
+                - StreamService
+            operationId: StreamService_UpdateDefaults
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateStreamDefaultsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/StreamDefaults'
+    /api/admin/v1/stream-groups:
+        get:
+            tags:
+                - StreamService
+            operationId: StreamService_ListGroups
+            parameters:
+                - name: userId
+                  in: query
+                  description: Admin portal filter; 0 lists every user's groups.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListStreamGroupsResponse'
+        post:
+            tags:
+                - StreamService
+            operationId: StreamService_CreateGroup
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateStreamGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/StreamGroup'
+    /api/admin/v1/stream-groups/{id}:
+        put:
+            tags:
+                - StreamService
+            operationId: StreamService_UpdateGroup
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateStreamGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/StreamGroup'
+    /api/admin/v1/stream-groups/{id}/delete:
+        post:
+            tags:
+                - StreamService
+            operationId: StreamService_DeleteGroup
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DeleteStreamGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/admin/v1/streams:
+        get:
+            tags:
+                - StreamService
+            operationId: StreamService_List
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: userId
+                  in: query
+                  description: Admin portal filter.
+                  schema:
+                    type: string
+                - name: userPackageId
+                  in: query
+                  schema:
+                    type: string
+                - name: groupId
+                  in: query
+                  schema:
+                    type: string
+                - name: port
+                  in: query
+                  description: 搜索监听端口.
+                  schema:
+                    type: integer
+                    format: uint32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListStreamsResponse'
+        post:
+            tags:
+                - StreamService
+            operationId: StreamService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateStreamRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Stream'
+    /api/admin/v1/streams/batch:
+        post:
+            tags:
+                - StreamService
+            operationId: StreamService_BatchCreate
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/BatchCreateStreamsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/BatchCreateStreamsResponse'
+    /api/admin/v1/streams/batch-update:
+        post:
+            tags:
+                - StreamService
+            operationId: StreamService_BatchUpdate
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/BatchUpdateStreamsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/BatchUpdateStreamsResponse'
+    /api/admin/v1/streams/{id}:
+        get:
+            tags:
+                - StreamService
+            operationId: StreamService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Stream'
+        put:
+            tags:
+                - StreamService
+            operationId: StreamService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateStreamRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Stream'
+    /api/admin/v1/streams/{id}/delete:
+        post:
+            tags:
+                - StreamService
+            operationId: StreamService_Delete
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DeleteStreamRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/admin/v1/streams/{id}/disable:
+        post:
+            tags:
+                - StreamService
+            operationId: StreamService_Disable
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ChangeStreamStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Stream'
+    /api/admin/v1/streams/{id}/enable:
+        post:
+            tags:
+                - StreamService
+            operationId: StreamService_Enable
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ChangeStreamStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Stream'
     /api/admin/v1/system-tasks:
         get:
             tags:
@@ -14587,6 +14907,326 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Certificate'
+    /api/user/v1/stream-defaults:
+        get:
+            tags:
+                - MyStreamService
+            operationId: MyStreamService_GetDefaults
+            parameters:
+                - name: userId
+                  in: query
+                  description: 'Admin portal: the owner; required there.'
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/StreamDefaults'
+        put:
+            tags:
+                - MyStreamService
+            operationId: MyStreamService_UpdateDefaults
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateStreamDefaultsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/StreamDefaults'
+    /api/user/v1/stream-groups:
+        get:
+            tags:
+                - MyStreamService
+            operationId: MyStreamService_ListGroups
+            parameters:
+                - name: userId
+                  in: query
+                  description: Admin portal filter; 0 lists every user's groups.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListStreamGroupsResponse'
+        post:
+            tags:
+                - MyStreamService
+            operationId: MyStreamService_CreateGroup
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateStreamGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/StreamGroup'
+    /api/user/v1/stream-groups/{id}:
+        put:
+            tags:
+                - MyStreamService
+            operationId: MyStreamService_UpdateGroup
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateStreamGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/StreamGroup'
+    /api/user/v1/stream-groups/{id}/delete:
+        post:
+            tags:
+                - MyStreamService
+            operationId: MyStreamService_DeleteGroup
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DeleteStreamGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/user/v1/streams:
+        get:
+            tags:
+                - MyStreamService
+            operationId: MyStreamService_List
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: userId
+                  in: query
+                  description: Admin portal filter.
+                  schema:
+                    type: string
+                - name: userPackageId
+                  in: query
+                  schema:
+                    type: string
+                - name: groupId
+                  in: query
+                  schema:
+                    type: string
+                - name: port
+                  in: query
+                  description: 搜索监听端口.
+                  schema:
+                    type: integer
+                    format: uint32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListStreamsResponse'
+        post:
+            tags:
+                - MyStreamService
+            operationId: MyStreamService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateStreamRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Stream'
+    /api/user/v1/streams/batch:
+        post:
+            tags:
+                - MyStreamService
+            operationId: MyStreamService_BatchCreate
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/BatchCreateStreamsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/BatchCreateStreamsResponse'
+    /api/user/v1/streams/batch-update:
+        post:
+            tags:
+                - MyStreamService
+            operationId: MyStreamService_BatchUpdate
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/BatchUpdateStreamsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/BatchUpdateStreamsResponse'
+    /api/user/v1/streams/{id}:
+        get:
+            tags:
+                - MyStreamService
+            operationId: MyStreamService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Stream'
+        put:
+            tags:
+                - MyStreamService
+            operationId: MyStreamService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateStreamRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Stream'
+    /api/user/v1/streams/{id}/delete:
+        post:
+            tags:
+                - MyStreamService
+            operationId: MyStreamService_Delete
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DeleteStreamRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/user/v1/streams/{id}/disable:
+        post:
+            tags:
+                - MyStreamService
+            operationId: MyStreamService_Disable
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ChangeStreamStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Stream'
+    /api/user/v1/streams/{id}/enable:
+        post:
+            tags:
+                - MyStreamService
+            operationId: MyStreamService_Enable
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ChangeStreamStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Stream'
     /api/user/v1/user-packages:
         get:
             tags:
@@ -16008,6 +16648,87 @@ components:
                 failed:
                     type: integer
                     format: uint32
+        BatchCreateStreamResult:
+            type: object
+            properties:
+                line:
+                    type: integer
+                    description: '1-based line in the request, blank and # lines included.'
+                    format: uint32
+                listen:
+                    type: string
+                streamId:
+                    type: string
+                reason:
+                    type: string
+                    description: Empty on success; STREAM_BATCH_SKIPPED for lines not attempted.
+                message:
+                    type: string
+        BatchCreateStreamsRequest:
+            type: object
+            properties:
+                userId:
+                    type: string
+                    description: 'Admin portal: the owner.'
+                userPackageId:
+                    type: string
+                lines:
+                    type: string
+                continueOnError:
+                    type: boolean
+                    description: false stops at the first failed line; true reports it and continues.
+                groupId:
+                    type: string
+            description: '批量添加: one rule per line, "监听端口|IP|回源端口", e.g. "88/tcp 99/udp|192.0.2.1|8080".'
+        BatchCreateStreamsResponse:
+            type: object
+            properties:
+                results:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/BatchCreateStreamResult'
+                created:
+                    type: integer
+                    format: uint32
+                failed:
+                    type: integer
+                    format: uint32
+        BatchUpdateStreamResult:
+            type: object
+            properties:
+                id:
+                    type: string
+                reason:
+                    type: string
+                    description: Empty on success.
+                message:
+                    type: string
+        BatchUpdateStreamsRequest:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/StreamRef'
+                data:
+                    $ref: '#/components/schemas/Stream'
+                updateMask:
+                    type: string
+                    format: field-mask
+            description: '批量修改: the same masked fields on every listed rule, each in its own transaction.'
+        BatchUpdateStreamsResponse:
+            type: object
+            properties:
+                results:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/BatchUpdateStreamResult'
+                updated:
+                    type: integer
+                    format: uint32
+                failed:
+                    type: integer
+                    format: uint32
         BindContactRequest:
             type: object
             properties:
@@ -16405,6 +17126,13 @@ components:
                     description: 新密码
             description: 修改用户密码（需要验证旧密码） - 请求
         ChangeSiteStatusRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: string
+        ChangeStreamStatusRequest:
             type: object
             properties:
                 id:
@@ -16937,6 +17665,16 @@ components:
             properties:
                 data:
                     $ref: '#/components/schemas/Site'
+        CreateStreamGroupRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/StreamGroup'
+        CreateStreamRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/Stream'
         CreateTenantRequest:
             type: object
             properties:
@@ -17361,6 +18099,18 @@ components:
                 id:
                     type: string
         DeleteSiteRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: string
+        DeleteStreamGroupRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        DeleteStreamRequest:
             type: object
             properties:
                 id:
@@ -19382,6 +20132,22 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/Site'
+                total:
+                    type: string
+        ListStreamGroupsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/StreamGroup'
+        ListStreamsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Stream'
                 total:
                     type: string
         ListSystemTasksResponse:
@@ -23428,6 +24194,162 @@ components:
                     type: string
                     description: OSS 对象键（完整路径，如 'user/1001/avatar.jpg'）。若未提供，服务端将自动生成。
             description: 对象存储对象
+        Stream:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                userPackageId:
+                    type: string
+                groupId:
+                    type: string
+                status:
+                    enum:
+                        - STREAM_STATUS_UNSPECIFIED
+                        - STREAM_STATUS_ENABLED
+                        - STREAM_STATUS_DISABLED
+                    type: string
+                    format: enum
+                disableReasons:
+                    type: array
+                    items:
+                        enum:
+                            - STREAM_DISABLE_REASON_UNSPECIFIED
+                            - STREAM_DISABLE_REASON_ADMIN_LOCK
+                            - STREAM_DISABLE_REASON_USER
+                            - STREAM_DISABLE_REASON_PACKAGE_EXPIRED
+                            - STREAM_DISABLE_REASON_TRAFFIC_EXHAUSTED
+                            - STREAM_DISABLE_REASON_ARREARS
+                        type: string
+                        format: enum
+                listen:
+                    type: string
+                    description: |-
+                        Input "88 88/tcp 99/udp"; a bare port uses the owner's default protocol.
+                         Output is normalised, e.g. "88/tcp 99/udp".
+                listens:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/StreamListen'
+                origins:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/StreamOrigin'
+                balance:
+                    enum:
+                        - STREAM_BALANCE_UNSPECIFIED
+                        - STREAM_BALANCE_ROUND_ROBIN
+                        - STREAM_BALANCE_HASH_CLIENT_IP
+                    type: string
+                    format: enum
+                proxyProtocol:
+                    type: boolean
+                connLimitPerIp:
+                    type: integer
+                    description: 0 means no limit.
+                    format: uint32
+                aclIpRules:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/StreamACLRule'
+                remark:
+                    type: string
+                revision:
+                    type: string
+                cname:
+                    type: string
+                    description: Equals the package CNAME; clients connect to it.
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        StreamACLRule:
+            type: object
+            properties:
+                cidr:
+                    type: string
+                    description: IPv4 address or prefix, e.g. 192.0.2.0/24.
+                action:
+                    enum:
+                        - STREAM_ACL_ACTION_UNSPECIFIED
+                        - STREAM_ACL_ACTION_ALLOW
+                        - STREAM_ACL_ACTION_DENY
+                    type: string
+                    format: enum
+            description: Matched in order; a client no rule matches is allowed.
+        StreamDefaults:
+            type: object
+            properties:
+                userId:
+                    type: string
+                    description: 'Admin portal: the owner.'
+                protocol:
+                    enum:
+                        - STREAM_PROTOCOL_UNSPECIFIED
+                        - STREAM_PROTOCOL_TCP
+                        - STREAM_PROTOCOL_UDP
+                    type: string
+                    format: enum
+                balance:
+                    enum:
+                        - STREAM_BALANCE_UNSPECIFIED
+                        - STREAM_BALANCE_ROUND_ROBIN
+                        - STREAM_BALANCE_HASH_CLIENT_IP
+                    type: string
+                    format: enum
+                proxyProtocol:
+                    type: boolean
+            description: '默认设置: what a new rule uses when the field is left out.'
+        StreamGroup:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                    description: 'Admin portal: the owner. Ignored in the user portal.'
+                name:
+                    type: string
+                streamCount:
+                    type: string
+            description: '分组管理: a user''s own labels.'
+        StreamListen:
+            type: object
+            properties:
+                port:
+                    type: integer
+                    format: uint32
+                protocol:
+                    enum:
+                        - STREAM_PROTOCOL_UNSPECIFIED
+                        - STREAM_PROTOCOL_TCP
+                        - STREAM_PROTOCOL_UDP
+                    type: string
+                    format: enum
+        StreamOrigin:
+            type: object
+            properties:
+                ip:
+                    type: string
+                    description: IPv4 only. / 源站只支持 IP
+                port:
+                    type: integer
+                    format: uint32
+                weight:
+                    type: integer
+                    description: 1～100; 0 means 1.
+                    format: uint32
+        StreamRef:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: string
         SubmitRechargeProofRequest:
             type: object
             properties:
@@ -24392,6 +25314,30 @@ components:
                     format: field-mask
                 revision:
                     type: string
+        UpdateStreamDefaultsRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/StreamDefaults'
+        UpdateStreamGroupRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+        UpdateStreamRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/Stream'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
         UpdateSystemSettingRequest:
             type: object
             properties:
@@ -25267,6 +26213,7 @@ tags:
     - name: MyPackagePurchaseService
     - name: MyPackageUsageService
     - name: MySiteService
+    - name: MyStreamService
     - name: MyUserPackageService
     - name: NodeMonitorService
     - name: NodeService
@@ -25325,6 +26272,7 @@ tags:
       description: 服务监控管理服务（只读）
     - name: SettingService
     - name: SiteService
+    - name: StreamService
     - name: TenantService
       description: 租户管理服务
     - name: TrafficPackService

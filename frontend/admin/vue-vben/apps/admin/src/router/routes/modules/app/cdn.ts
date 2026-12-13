@@ -303,6 +303,16 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
+        path: 'streams',
+        name: 'CdnStreams',
+        component: () => import('#/views/app/cdn/stream/index.vue'),
+        meta: {
+          title: $t('stream.title'),
+          icon: 'lucide:network',
+          authority: ['cdn:stream:view'],
+        },
+      },
+      {
         path: 'certificates',
         name: 'CdnCertificates',
         component: () => import('#/views/app/cdn/certificate/index.vue'),

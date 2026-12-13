@@ -1,0 +1,249 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+// 四层转发, §9.15. The admin portal manages every user's rules; the user
+// portal only its own (MyStreamService). / R-STREAM-01～04
+
+service StreamService {
+  rpc List(ListStreamsRequest) returns (ListStreamsResponse) {}
+  rpc Get(GetStreamRequest) returns (Stream) {}
+  rpc Create(CreateStreamRequest) returns (Stream) {}
+  rpc Update(UpdateStreamRequest) returns (Stream) {}
+  rpc BatchUpdate(BatchUpdateStreamsRequest) returns (BatchUpdateStreamsResponse) {}
+  rpc Enable(ChangeStreamStatusRequest) returns (Stream) {}
+  rpc Disable(ChangeStreamStatusRequest) returns (Stream) {}
+  rpc Delete(DeleteStreamRequest) returns (google.protobuf.Empty) {}
+  rpc BatchCreate(BatchCreateStreamsRequest) returns (BatchCreateStreamsResponse) {}
+  rpc ListGroups(ListStreamGroupsRequest) returns (ListStreamGroupsResponse) {}
+  rpc CreateGroup(CreateStreamGroupRequest) returns (StreamGroup) {}
+  rpc UpdateGroup(UpdateStreamGroupRequest) returns (StreamGroup) {}
+  rpc DeleteGroup(DeleteStreamGroupRequest) returns (google.protobuf.Empty) {}
+  rpc GetDefaults(GetStreamDefaultsRequest) returns (StreamDefaults) {}
+  rpc UpdateDefaults(UpdateStreamDefaultsRequest) returns (StreamDefaults) {}
+}
+
+service MyStreamService {
+  rpc List(ListStreamsRequest) returns (ListStreamsResponse) {}
+  rpc Get(GetStreamRequest) returns (Stream) {}
+  rpc Create(CreateStreamRequest) returns (Stream) {}
+  rpc Update(UpdateStreamRequest) returns (Stream) {}
+  rpc BatchUpdate(BatchUpdateStreamsRequest) returns (BatchUpdateStreamsResponse) {}
+  rpc Enable(ChangeStreamStatusRequest) returns (Stream) {}
+  rpc Disable(ChangeStreamStatusRequest) returns (Stream) {}
+  rpc Delete(DeleteStreamRequest) returns (google.protobuf.Empty) {}
+  rpc BatchCreate(BatchCreateStreamsRequest) returns (BatchCreateStreamsResponse) {}
+  rpc ListGroups(ListStreamGroupsRequest) returns (ListStreamGroupsResponse) {}
+  rpc CreateGroup(CreateStreamGroupRequest) returns (StreamGroup) {}
+  rpc UpdateGroup(UpdateStreamGroupRequest) returns (StreamGroup) {}
+  rpc DeleteGroup(DeleteStreamGroupRequest) returns (google.protobuf.Empty) {}
+  rpc GetDefaults(GetStreamDefaultsRequest) returns (StreamDefaults) {}
+  rpc UpdateDefaults(UpdateStreamDefaultsRequest) returns (StreamDefaults) {}
+}
+
+enum StreamStatus {
+  STREAM_STATUS_UNSPECIFIED = 0;
+  STREAM_STATUS_ENABLED = 1;
+  STREAM_STATUS_DISABLED = 2;
+}
+
+// USER is set by the owner, ADMIN_LOCK only by an administrator. The rest come
+// from the package and are shown, never stored on the rule.
+enum StreamDisableReason {
+  STREAM_DISABLE_REASON_UNSPECIFIED = 0;
+  STREAM_DISABLE_REASON_ADMIN_LOCK = 1;
+  STREAM_DISABLE_REASON_USER = 2;
+  STREAM_DISABLE_REASON_PACKAGE_EXPIRED = 3;
+  STREAM_DISABLE_REASON_TRAFFIC_EXHAUSTED = 4;
+  STREAM_DISABLE_REASON_ARREARS = 5;
+}
+
+enum StreamProtocol {
+  STREAM_PROTOCOL_UNSPECIFIED = 0;
+  STREAM_PROTOCOL_TCP = 1;
+  STREAM_PROTOCOL_UDP = 2;
+}
+
+enum StreamBalance {
+  STREAM_BALANCE_UNSPECIFIED = 0;
+  STREAM_BALANCE_ROUND_ROBIN = 1;
+  // 按客户端 IP 固定源站.
+  STREAM_BALANCE_HASH_CLIENT_IP = 2;
+}
+
+enum StreamACLAction {
+  STREAM_ACL_ACTION_UNSPECIFIED = 0;
+  STREAM_ACL_ACTION_ALLOW = 1;
+  STREAM_ACL_ACTION_DENY = 2;
+}
+
+message StreamListen {
+  uint32 port = 1;
+  StreamProtocol protocol = 2;
+}
+
+message StreamOrigin {
+  // IPv4 only. / 源站只支持 IP
+  string ip = 1;
+  uint32 port = 2;
+  // 1～100; 0 means 1.
+  uint32 weight = 3;
+}
+
+// Matched in order; a client no rule matches is allowed.
+message StreamACLRule {
+  // IPv4 address or prefix, e.g. 192.0.2.0/24.
+  string cidr = 1;
+  StreamACLAction action = 2;
+}
+
+message Stream {
+  uint64 id = 1;
+  optional uint64 user_id = 2 [json_name = "userId"];
+  optional uint64 user_package_id = 3 [json_name = "userPackageId"];
+  optional uint64 group_id = 4 [json_name = "groupId"];
+  StreamStatus status = 5;
+  repeated StreamDisableReason disable_reasons = 6 [json_name = "disableReasons"];
+  // Input "88 88/tcp 99/udp"; a bare port uses the owner's default protocol.
+  // Output is normalised, e.g. "88/tcp 99/udp".
+  optional string listen = 7;
+  repeated StreamListen listens = 8;
+  repeated StreamOrigin origins = 9;
+  optional StreamBalance balance = 10;
+  optional bool proxy_protocol = 11 [json_name = "proxyProtocol"];
+  // 0 means no limit.
+  optional uint32 conn_limit_per_ip = 12 [json_name = "connLimitPerIp"];
+  repeated StreamACLRule acl_ip_rules = 13 [json_name = "aclIpRules"];
+  optional string remark = 14;
+  uint64 revision = 15;
+  // Equals the package CNAME; clients connect to it.
+  string cname = 16;
+  google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
+  google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+
+message ListStreamsRequest {
+  uint32 page = 1;
+  uint32 page_size = 2 [json_name = "pageSize"];
+  // Admin portal filter.
+  optional uint64 user_id = 3 [json_name = "userId"];
+  optional uint64 user_package_id = 4 [json_name = "userPackageId"];
+  optional uint64 group_id = 5 [json_name = "groupId"];
+  // 搜索监听端口.
+  optional uint32 port = 6;
+}
+message ListStreamsResponse {
+  repeated Stream items = 1;
+  uint64 total = 2;
+}
+message GetStreamRequest {
+  uint64 id = 1;
+}
+message CreateStreamRequest {
+  Stream data = 1;
+}
+message UpdateStreamRequest {
+  uint64 id = 1;
+  Stream data = 2;
+  google.protobuf.FieldMask update_mask = 3 [json_name = "updateMask"];
+  uint64 revision = 4;
+}
+message StreamRef {
+  uint64 id = 1;
+  uint64 revision = 2;
+}
+// 批量修改: the same masked fields on every listed rule, each in its own transaction.
+message BatchUpdateStreamsRequest {
+  repeated StreamRef items = 1;
+  Stream data = 2;
+  google.protobuf.FieldMask update_mask = 3 [json_name = "updateMask"];
+}
+message BatchUpdateStreamResult {
+  uint64 id = 1;
+  // Empty on success.
+  string reason = 2;
+  string message = 3;
+}
+message BatchUpdateStreamsResponse {
+  repeated BatchUpdateStreamResult results = 1;
+  uint32 updated = 2;
+  uint32 failed = 3;
+}
+message ChangeStreamStatusRequest {
+  uint64 id = 1;
+  uint64 revision = 2;
+}
+message DeleteStreamRequest {
+  uint64 id = 1;
+  uint64 revision = 2;
+}
+
+// 批量添加: one rule per line, "监听端口|IP|回源端口", e.g. "88/tcp 99/udp|192.0.2.1|8080".
+message BatchCreateStreamsRequest {
+  // Admin portal: the owner.
+  optional uint64 user_id = 1 [json_name = "userId"];
+  uint64 user_package_id = 2 [json_name = "userPackageId"];
+  string lines = 3;
+  // false stops at the first failed line; true reports it and continues.
+  bool continue_on_error = 4 [json_name = "continueOnError"];
+  optional uint64 group_id = 5 [json_name = "groupId"];
+}
+message BatchCreateStreamResult {
+  // 1-based line in the request, blank and # lines included.
+  uint32 line = 1;
+  string listen = 2;
+  optional uint64 stream_id = 3 [json_name = "streamId"];
+  // Empty on success; STREAM_BATCH_SKIPPED for lines not attempted.
+  string reason = 4;
+  string message = 5;
+}
+message BatchCreateStreamsResponse {
+  repeated BatchCreateStreamResult results = 1;
+  uint32 created = 2;
+  uint32 failed = 3;
+}
+
+// 分组管理: a user's own labels.
+message StreamGroup {
+  uint64 id = 1;
+  // Admin portal: the owner. Ignored in the user portal.
+  optional uint64 user_id = 2 [json_name = "userId"];
+  string name = 3;
+  uint64 stream_count = 4 [json_name = "streamCount"];
+}
+message ListStreamGroupsRequest {
+  // Admin portal filter; 0 lists every user's groups.
+  optional uint64 user_id = 1 [json_name = "userId"];
+}
+message ListStreamGroupsResponse {
+  repeated StreamGroup items = 1;
+}
+message CreateStreamGroupRequest {
+  StreamGroup data = 1;
+}
+message UpdateStreamGroupRequest {
+  uint64 id = 1;
+  string name = 2;
+}
+message DeleteStreamGroupRequest {
+  uint64 id = 1;
+}
+
+// 默认设置: what a new rule uses when the field is left out.
+message StreamDefaults {
+  // Admin portal: the owner.
+  optional uint64 user_id = 1 [json_name = "userId"];
+  StreamProtocol protocol = 2;
+  StreamBalance balance = 3;
+  bool proxy_protocol = 4 [json_name = "proxyProtocol"];
+}
+message GetStreamDefaultsRequest {
+  // Admin portal: the owner; required there.
+  optional uint64 user_id = 1 [json_name = "userId"];
+}
+message UpdateStreamDefaultsRequest {
+  StreamDefaults data = 1;
+}

@@ -1,0 +1,54 @@
+syntax = "proto3";
+package cdn.user.service.v1;
+
+import "cdn/service/v1/stream.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+service MyStreamService {
+  rpc List(cdn.service.v1.ListStreamsRequest) returns (cdn.service.v1.ListStreamsResponse) {
+    option (google.api.http) = {get: "/api/user/v1/streams"};
+  }
+  rpc Get(cdn.service.v1.GetStreamRequest) returns (cdn.service.v1.Stream) {
+    option (google.api.http) = {get: "/api/user/v1/streams/{id}"};
+  }
+  rpc Create(cdn.service.v1.CreateStreamRequest) returns (cdn.service.v1.Stream) {
+    option (google.api.http) = {post: "/api/user/v1/streams" body: "*"};
+  }
+  rpc Update(cdn.service.v1.UpdateStreamRequest) returns (cdn.service.v1.Stream) {
+    option (google.api.http) = {put: "/api/user/v1/streams/{id}" body: "*"};
+  }
+  rpc BatchUpdate(cdn.service.v1.BatchUpdateStreamsRequest) returns (cdn.service.v1.BatchUpdateStreamsResponse) {
+    option (google.api.http) = {post: "/api/user/v1/streams/batch-update" body: "*"};
+  }
+  rpc Enable(cdn.service.v1.ChangeStreamStatusRequest) returns (cdn.service.v1.Stream) {
+    option (google.api.http) = {post: "/api/user/v1/streams/{id}/enable" body: "*"};
+  }
+  rpc Disable(cdn.service.v1.ChangeStreamStatusRequest) returns (cdn.service.v1.Stream) {
+    option (google.api.http) = {post: "/api/user/v1/streams/{id}/disable" body: "*"};
+  }
+  rpc Delete(cdn.service.v1.DeleteStreamRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {post: "/api/user/v1/streams/{id}/delete" body: "*"};
+  }
+  rpc BatchCreate(cdn.service.v1.BatchCreateStreamsRequest) returns (cdn.service.v1.BatchCreateStreamsResponse) {
+    option (google.api.http) = {post: "/api/user/v1/streams/batch" body: "*"};
+  }
+  rpc ListGroups(cdn.service.v1.ListStreamGroupsRequest) returns (cdn.service.v1.ListStreamGroupsResponse) {
+    option (google.api.http) = {get: "/api/user/v1/stream-groups"};
+  }
+  rpc CreateGroup(cdn.service.v1.CreateStreamGroupRequest) returns (cdn.service.v1.StreamGroup) {
+    option (google.api.http) = {post: "/api/user/v1/stream-groups" body: "*"};
+  }
+  rpc UpdateGroup(cdn.service.v1.UpdateStreamGroupRequest) returns (cdn.service.v1.StreamGroup) {
+    option (google.api.http) = {put: "/api/user/v1/stream-groups/{id}" body: "*"};
+  }
+  rpc DeleteGroup(cdn.service.v1.DeleteStreamGroupRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {post: "/api/user/v1/stream-groups/{id}/delete" body: "*"};
+  }
+  rpc GetDefaults(cdn.service.v1.GetStreamDefaultsRequest) returns (cdn.service.v1.StreamDefaults) {
+    option (google.api.http) = {get: "/api/user/v1/stream-defaults"};
+  }
+  rpc UpdateDefaults(cdn.service.v1.UpdateStreamDefaultsRequest) returns (cdn.service.v1.StreamDefaults) {
+    option (google.api.http) = {put: "/api/user/v1/stream-defaults" body: "*"};
+  }
+}

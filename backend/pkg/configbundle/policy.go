@@ -175,7 +175,14 @@ func ParseSite(raw []byte) (SitePolicy, error) {
 }
 func ParseStream(raw []byte) (StreamPolicy, error) {
 	var v StreamPolicy
-	if strict(raw, &v) != nil || !validID(v.ID) || !validID(v.UserID) || !validID(v.UserPackageID) || len(v.Listens) == 0 {
+	if strict(raw, &v) != nil {
+		return StreamPolicy{}, ErrInvalid
+	}
+	return v.validate()
+}
+
+func (v StreamPolicy) validate() (StreamPolicy, error) {
+	if !validID(v.ID) || !validID(v.UserID) || !validID(v.UserPackageID) || len(v.Listens) == 0 {
 		return StreamPolicy{}, ErrInvalid
 	}
 	seen := map[string]bool{}

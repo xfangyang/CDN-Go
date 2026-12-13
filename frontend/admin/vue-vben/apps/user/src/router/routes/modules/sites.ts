@@ -11,6 +11,12 @@ export default [
     component: () => import('#/views/sites/index.vue'),
   },
   {
+    path: 'streams',
+    name: 'UserStreams',
+    meta: userPageMeta('my-streams'),
+    component: () => import('#/views/streams/index.vue'),
+  },
+  {
     path: 'certificates',
     name: 'UserCertificates',
     meta: userPageMeta('my-certificates'),

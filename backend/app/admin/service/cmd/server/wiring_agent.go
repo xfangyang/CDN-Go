@@ -70,7 +70,7 @@ func configuredAgentSigningPublicKey() (ed25519.PublicKey, error) {
 	defer clear(key)
 	return append(ed25519.PublicKey{}, key.Public().(ed25519.PublicKey)...), nil
 }
-// configuredNodeConfigRepo adds the website source so API and task builds
+// configuredNodeConfigRepo adds the website and 四层转发 sources so API and task builds
 // sign the same bundle. / M6-slice S3
 func configuredNodeConfigRepo(nodes *data.NodeRepo, system *data.SystemRepo, packages *data.UserPackageRepo, certificates *data.CertificateRepo) (*data.NodeConfigRepo, error) {
 	key, e := configuredAgentSigningPrivateKey()
@@ -78,7 +78,8 @@ func configuredNodeConfigRepo(nodes *data.NodeRepo, system *data.SystemRepo, pac
 		return nil, e
 	}
 	configs := data.NewNodeConfigRepo(nodes, system, key)
-	configs.Sources = append(configs.Sources, data.SiteSnapshotSource{Packages: packages, Certificates: certificates})
+	configs.Sources = append(configs.Sources, data.SiteSnapshotSource{Packages: packages, Certificates: certificates},
+		data.StreamSnapshotSource{Packages: packages})
 	return configs, nil
 }
 func configuredAgentService(ctx *bootstrap.Context, infra *infrastructure, nodes *data.NodeRepo, system *data.SystemRepo, catalog *nodeartifacts.Catalog, configs ...*data.NodeConfigRepo) (*service.AgentService, error) {
@@ -99,7 +100,8 @@ func configuredAgentService(ctx *bootstrap.Context, infra *infrastructure, nodes
 	return &service.AgentService{
 		Registration: &biz.AgentRegistration{Repository: agents, ConfigSigningPublicKey: public, Now: nodes.Now},
 		Heartbeats:   &biz.AgentHeartbeat{Repository: agents, Now: nodes.Now},
-		UsageReports: &biz.Usage{Repository: &data.UsageRepo{Agents: agents, Telemetry: metrics}, Now: nodes.Now},
+		UsageReports: &biz.Usage{Repository: &data.UsageRepo{Agents: agents, Telemetry: metrics,
+			Sources: []data.UsageOwnershipSource{data.ResourceUsageOwnership{}}}, Now: nodes.Now},
 		Tasks:        &biz.NodeTasks{Repository: tasks, Wakeup: wake, Now: nodes.Now}, Runtime: agents, Artifacts: agents, InstallationBindings: agents, Configurations: versions, Nonces: &data.AgentNonceCache{Client: infra.redis}, Now: nodes.Now,
 		Report: func(err error) { ctx.GetLogger().Error(ctx.Context(), "Agent transport failed", "error", err) },
 	}, nil

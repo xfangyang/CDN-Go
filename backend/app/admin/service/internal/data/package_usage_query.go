@@ -117,7 +117,14 @@ func packageBundleOwners(bundle configbundle.Bundle) (map[uint64]uint64, error) 
 		}
 	}
 	for _, raw := range bundle.Streams {
-		stream, err := configbundle.ParseStream(raw)
+		parse := configbundle.ParseStream
+		if bundle.SchemaVersion == configbundle.L2SchemaVersion {
+			parse = func(raw []byte) (configbundle.StreamPolicy, error) {
+				v, err := configbundle.ParseV2Stream(raw)
+				return v.StreamPolicy, err
+			}
+		}
+		stream, err := parse(raw)
 		if err != nil {
 			return nil, err
 		}

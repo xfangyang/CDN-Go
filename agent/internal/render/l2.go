@@ -109,6 +109,9 @@ func (r Renderer) renderL2(dir string, b configbundle.Bundle, data templateData)
 	if err != nil {
 		return err
 	}
+	if err = renderStreams(dir, httpIP, b); err != nil {
+		return err
+	}
 	rejectPorts := map[int]bool{}
 	for _, raw := range b.Sites {
 		site, e := configbundle.ParseV2Site(raw)

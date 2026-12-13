@@ -73,6 +73,18 @@ func canonicalNginx(b Bundle) (Bundle, error) {
 			}
 			b.Certificates[i] = normalized
 		}
+		b.Streams = append([]json.RawMessage{}, b.Streams...)
+		for i, raw := range b.Streams {
+			stream, err := ParseV2Stream(raw)
+			if err != nil {
+				return b, err
+			}
+			normalized, err := json.Marshal(stream)
+			if err != nil {
+				return b, err
+			}
+			b.Streams[i] = normalized
+		}
 	}
 	return b, nil
 }

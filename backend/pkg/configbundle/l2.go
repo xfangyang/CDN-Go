@@ -324,6 +324,40 @@ func (b Bundle) validateL2() error {
 			}
 		}
 	}
+	return b.validateStreams()
+}
+
+// validateStreams keeps (protocol, port) unique and TCP listeners off site
+// ports; streams only reach entry (L1) nodes. / R-STREAM-01, U-083
+func (b Bundle) validateStreams() error {
+	if len(b.Streams) > 0 && b.Node.Type != "L1" {
+		return ErrInvalid
+	}
+	sitePorts := map[int]bool{}
+	for _, raw := range b.Sites {
+		site, err := ParseV2Site(raw)
+		if err != nil {
+			return ErrInvalid
+		}
+		for _, p := range slices.Concat(site.HTTPPorts, site.HTTPSPorts) {
+			sitePorts[p] = true
+		}
+	}
+	ids, listens := map[string]bool{}, map[string]bool{}
+	for _, raw := range b.Streams {
+		stream, err := ParseV2Stream(raw)
+		if err != nil || ids[stream.ID] {
+			return ErrInvalid
+		}
+		ids[stream.ID] = true
+		for _, l := range stream.Listens {
+			key := l.Protocol + ":" + strconv.Itoa(l.Port)
+			if listens[key] || (l.Protocol == "TCP" && sitePorts[l.Port]) {
+				return ErrInvalid
+			}
+			listens[key] = true
+		}
+	}
 	return nil
 }
 
@@ -363,6 +397,9 @@ func RequiredCapabilities(b Bundle) []string {
 	}
 	if advanced {
 		out = append(out, SiteAdvancedCapability)
+	}
+	if len(b.Streams) > 0 {
+		out = append(out, StreamCapability)
 	}
 	return out
 }

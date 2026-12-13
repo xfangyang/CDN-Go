@@ -1947,7 +1947,7 @@ M0-11 分两步：M0-11A 只写脚本和准备文档；M0-11B 在项目所有者
 - [x] M6-06 证书上传、ACME 申请、批量申请、续期、候选发布（R-CERT-01 到 R-CERT-03、R-CERT-05 到 R-CERT-07）；用户 DNS API。
 - [x] M6-07 一键申请证书（R-CERT-04）。
 - [x] M6-08 刷新预热（R-CACHE-01 到 R-CACHE-03）。
-- [ ] M6-09 四层转发与分组、默认设置、计量（R-STREAM-01 到 R-STREAM-04）。
+- [x] M6-09 四层转发与分组、默认设置、计量（R-STREAM-01 到 R-STREAM-04）。
 
 验收：在真实节点上完成建站、回源、缓存命中（`X-Cache-Status`）、HTTPS、强制 HTTPS、HTTP/2、WebSocket、URL 转向、防盗链、刷新与预热、四层 TCP 和 UDP 转发。
 

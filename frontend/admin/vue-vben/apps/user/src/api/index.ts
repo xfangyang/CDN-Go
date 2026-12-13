@@ -11,5 +11,6 @@ export * from './composables/package-usage';
 export * from './composables/packages';
 export * from './composables/registration';
 export * from './composables/sites';
+export * from './composables/streams';
 
 export * from './composables/system';

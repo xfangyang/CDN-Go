@@ -4926,6 +4926,141 @@ var (
 			},
 		},
 	}
+	// CdnStreamColumns holds the columns for the "cdn_stream" table.
+	CdnStreamColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_id", Type: field.TypeUint64},
+		{Name: "origins", Type: field.TypeJSON},
+		{Name: "balance", Type: field.TypeEnum, Enums: []string{"ROUND_ROBIN", "HASH_CLIENT_IP"}, Default: "ROUND_ROBIN"},
+		{Name: "proxy_protocol", Type: field.TypeBool, Default: false},
+		{Name: "conn_limit_per_ip", Type: field.TypeUint32, Default: 0},
+		{Name: "acl_ip_rules", Type: field.TypeJSON},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"ENABLED", "DISABLED"}, Default: "ENABLED"},
+		{Name: "disable_reasons", Type: field.TypeJSON},
+		{Name: "remark", Type: field.TypeString, Size: 255, Default: ""},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_package_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "group_id", Type: field.TypeUint64, Nullable: true, SchemaType: map[string]string{"postgres": "bigint"}},
+	}
+	// CdnStreamTable holds the schema information for the "cdn_stream" table.
+	CdnStreamTable = &schema.Table{
+		Name:       "cdn_stream",
+		Columns:    CdnStreamColumns,
+		PrimaryKey: []*schema.Column{CdnStreamColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cdn_stream_cdn_user_package_user_package",
+				Columns:    []*schema.Column{CdnStreamColumns[14]},
+				RefColumns: []*schema.Column{CdnUserPackageColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "cdn_stream_cdn_stream_group_group",
+				Columns:    []*schema.Column{CdnStreamColumns[15]},
+				RefColumns: []*schema.Column{CdnStreamGroupColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "stream_user_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnStreamColumns[3], CdnStreamColumns[0]},
+			},
+			{
+				Name:    "stream_user_package_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnStreamColumns[14]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at IS NULL",
+				},
+			},
+			{
+				Name:    "stream_group_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnStreamColumns[15]},
+			},
+		},
+	}
+	// CdnStreamDefaultColumns holds the columns for the "cdn_stream_default" table.
+	CdnStreamDefaultColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_id", Type: field.TypeUint64, Unique: true},
+		{Name: "protocol", Type: field.TypeEnum, Enums: []string{"TCP", "UDP"}, Default: "TCP"},
+		{Name: "balance", Type: field.TypeEnum, Enums: []string{"ROUND_ROBIN", "HASH_CLIENT_IP"}, Default: "ROUND_ROBIN"},
+		{Name: "proxy_protocol", Type: field.TypeBool, Default: false},
+	}
+	// CdnStreamDefaultTable holds the schema information for the "cdn_stream_default" table.
+	CdnStreamDefaultTable = &schema.Table{
+		Name:       "cdn_stream_default",
+		Columns:    CdnStreamDefaultColumns,
+		PrimaryKey: []*schema.Column{CdnStreamDefaultColumns[0]},
+	}
+	// CdnStreamGroupColumns holds the columns for the "cdn_stream_group" table.
+	CdnStreamGroupColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_id", Type: field.TypeUint64},
+		{Name: "name", Type: field.TypeString, Size: 64},
+	}
+	// CdnStreamGroupTable holds the schema information for the "cdn_stream_group" table.
+	CdnStreamGroupTable = &schema.Table{
+		Name:       "cdn_stream_group",
+		Columns:    CdnStreamGroupColumns,
+		PrimaryKey: []*schema.Column{CdnStreamGroupColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "streamgroup_user_id_name",
+				Unique:  true,
+				Columns: []*schema.Column{CdnStreamGroupColumns[3], CdnStreamGroupColumns[4]},
+			},
+		},
+	}
+	// CdnStreamListenColumns holds the columns for the "cdn_stream_listen" table.
+	CdnStreamListenColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "protocol", Type: field.TypeEnum, Enums: []string{"TCP", "UDP"}},
+		{Name: "port", Type: field.TypeInt},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "stream_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+	}
+	// CdnStreamListenTable holds the schema information for the "cdn_stream_listen" table.
+	CdnStreamListenTable = &schema.Table{
+		Name:       "cdn_stream_listen",
+		Columns:    CdnStreamListenColumns,
+		PrimaryKey: []*schema.Column{CdnStreamListenColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cdn_stream_listen_cdn_stream_listens",
+				Columns:    []*schema.Column{CdnStreamListenColumns[6]},
+				RefColumns: []*schema.Column{CdnStreamColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "streamlisten_protocol_port",
+				Unique:  true,
+				Columns: []*schema.Column{CdnStreamListenColumns[3], CdnStreamListenColumns[4]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at IS NULL",
+				},
+			},
+			{
+				Name:    "streamlisten_stream_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnStreamListenColumns[6]},
+			},
+		},
+	}
 	// SysConfigsColumns holds the columns for the "sys_configs" table.
 	SysConfigsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
@@ -6139,6 +6274,10 @@ var (
 		CdnSiteTable,
 		CdnSiteDomainTable,
 		CdnSiteGroupTable,
+		CdnStreamTable,
+		CdnStreamDefaultTable,
+		CdnStreamGroupTable,
+		CdnStreamListenTable,
 		SysConfigsTable,
 		CdnSystemTaskTable,
 		CdnTelemetryDocumentTable,
@@ -6790,6 +6929,28 @@ func init() {
 	}
 	CdnSiteGroupTable.Annotation = &entsql.Annotation{
 		Table: "cdn_site_group",
+	}
+	CdnStreamTable.ForeignKeys[0].RefTable = CdnUserPackageTable
+	CdnStreamTable.ForeignKeys[1].RefTable = CdnStreamGroupTable
+	CdnStreamTable.Annotation = &entsql.Annotation{
+		Table: "cdn_stream",
+	}
+	CdnStreamTable.Annotation.Checks = map[string]string{
+		"cdn_stream_deleted_at_disabled": "deleted_at IS NULL OR status = 'DISABLED'",
+		"cdn_stream_revision_positive":   "revision > 0",
+	}
+	CdnStreamDefaultTable.Annotation = &entsql.Annotation{
+		Table: "cdn_stream_default",
+	}
+	CdnStreamGroupTable.Annotation = &entsql.Annotation{
+		Table: "cdn_stream_group",
+	}
+	CdnStreamListenTable.ForeignKeys[0].RefTable = CdnStreamTable
+	CdnStreamListenTable.Annotation = &entsql.Annotation{
+		Table: "cdn_stream_listen",
+	}
+	CdnStreamListenTable.Annotation.Checks = map[string]string{
+		"cdn_stream_listen_port_range": "port >= 1 AND port <= 65535",
 	}
 	SysConfigsTable.Annotation = &entsql.Annotation{
 		Table:     "sys_configs",

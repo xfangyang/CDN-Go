@@ -116,6 +116,10 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/site"
 	"cdn-go/app/admin/service/internal/data/ent/sitedomain"
 	"cdn-go/app/admin/service/internal/data/ent/sitegroup"
+	"cdn-go/app/admin/service/internal/data/ent/stream"
+	"cdn-go/app/admin/service/internal/data/ent/streamdefault"
+	"cdn-go/app/admin/service/internal/data/ent/streamgroup"
+	"cdn-go/app/admin/service/internal/data/ent/streamlisten"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/app/admin/service/internal/data/ent/telemetrydocument"
@@ -146,7 +150,7 @@ import (
 
 // schemaGraph holds a representation of ent/schema at runtime.
 var schemaGraph = func() *sqlgraph.Schema {
-	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 133)}
+	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 137)}
 	graph.Nodes[0] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   accesskey.Table,
@@ -2972,6 +2976,89 @@ var schemaGraph = func() *sqlgraph.Schema {
 	}
 	graph.Nodes[112] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
+			Table:   stream.Table,
+			Columns: stream.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: stream.FieldID,
+			},
+		},
+		Type: "Stream",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			stream.FieldCreatedAt:      {Type: field.TypeTime, Column: stream.FieldCreatedAt},
+			stream.FieldUpdatedAt:      {Type: field.TypeTime, Column: stream.FieldUpdatedAt},
+			stream.FieldUserID:         {Type: field.TypeUint64, Column: stream.FieldUserID},
+			stream.FieldUserPackageID:  {Type: field.TypeUint64, Column: stream.FieldUserPackageID},
+			stream.FieldGroupID:        {Type: field.TypeUint64, Column: stream.FieldGroupID},
+			stream.FieldOrigins:        {Type: field.TypeJSON, Column: stream.FieldOrigins},
+			stream.FieldBalance:        {Type: field.TypeEnum, Column: stream.FieldBalance},
+			stream.FieldProxyProtocol:  {Type: field.TypeBool, Column: stream.FieldProxyProtocol},
+			stream.FieldConnLimitPerIP: {Type: field.TypeUint32, Column: stream.FieldConnLimitPerIP},
+			stream.FieldACLIPRules:     {Type: field.TypeJSON, Column: stream.FieldACLIPRules},
+			stream.FieldStatus:         {Type: field.TypeEnum, Column: stream.FieldStatus},
+			stream.FieldDisableReasons: {Type: field.TypeJSON, Column: stream.FieldDisableReasons},
+			stream.FieldRemark:         {Type: field.TypeString, Column: stream.FieldRemark},
+			stream.FieldRevision:       {Type: field.TypeUint64, Column: stream.FieldRevision},
+			stream.FieldDeletedAt:      {Type: field.TypeTime, Column: stream.FieldDeletedAt},
+		},
+	}
+	graph.Nodes[113] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   streamdefault.Table,
+			Columns: streamdefault.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: streamdefault.FieldID,
+			},
+		},
+		Type: "StreamDefault",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			streamdefault.FieldCreatedAt:     {Type: field.TypeTime, Column: streamdefault.FieldCreatedAt},
+			streamdefault.FieldUpdatedAt:     {Type: field.TypeTime, Column: streamdefault.FieldUpdatedAt},
+			streamdefault.FieldUserID:        {Type: field.TypeUint64, Column: streamdefault.FieldUserID},
+			streamdefault.FieldProtocol:      {Type: field.TypeEnum, Column: streamdefault.FieldProtocol},
+			streamdefault.FieldBalance:       {Type: field.TypeEnum, Column: streamdefault.FieldBalance},
+			streamdefault.FieldProxyProtocol: {Type: field.TypeBool, Column: streamdefault.FieldProxyProtocol},
+		},
+	}
+	graph.Nodes[114] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   streamgroup.Table,
+			Columns: streamgroup.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: streamgroup.FieldID,
+			},
+		},
+		Type: "StreamGroup",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			streamgroup.FieldCreatedAt: {Type: field.TypeTime, Column: streamgroup.FieldCreatedAt},
+			streamgroup.FieldUpdatedAt: {Type: field.TypeTime, Column: streamgroup.FieldUpdatedAt},
+			streamgroup.FieldUserID:    {Type: field.TypeUint64, Column: streamgroup.FieldUserID},
+			streamgroup.FieldName:      {Type: field.TypeString, Column: streamgroup.FieldName},
+		},
+	}
+	graph.Nodes[115] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   streamlisten.Table,
+			Columns: streamlisten.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: streamlisten.FieldID,
+			},
+		},
+		Type: "StreamListen",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			streamlisten.FieldCreatedAt: {Type: field.TypeTime, Column: streamlisten.FieldCreatedAt},
+			streamlisten.FieldUpdatedAt: {Type: field.TypeTime, Column: streamlisten.FieldUpdatedAt},
+			streamlisten.FieldStreamID:  {Type: field.TypeUint64, Column: streamlisten.FieldStreamID},
+			streamlisten.FieldProtocol:  {Type: field.TypeEnum, Column: streamlisten.FieldProtocol},
+			streamlisten.FieldPort:      {Type: field.TypeInt, Column: streamlisten.FieldPort},
+			streamlisten.FieldDeletedAt: {Type: field.TypeTime, Column: streamlisten.FieldDeletedAt},
+		},
+	}
+	graph.Nodes[116] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
 			Table:   sysconfig.Table,
 			Columns: sysconfig.Columns,
 			ID: &sqlgraph.FieldSpec{
@@ -2994,7 +3081,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			sysconfig.FieldIsBuiltIn: {Type: field.TypeBool, Column: sysconfig.FieldIsBuiltIn},
 		},
 	}
-	graph.Nodes[113] = &sqlgraph.Node{
+	graph.Nodes[117] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   systemtask.Table,
 			Columns: systemtask.Columns,
@@ -3023,7 +3110,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			systemtask.FieldLicenseWaitNanoseconds: {Type: field.TypeInt64, Column: systemtask.FieldLicenseWaitNanoseconds},
 		},
 	}
-	graph.Nodes[114] = &sqlgraph.Node{
+	graph.Nodes[118] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   telemetrydocument.Table,
 			Columns: telemetrydocument.Columns,
@@ -3041,7 +3128,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			telemetrydocument.FieldRevision: {Type: field.TypeInt64, Column: telemetrydocument.FieldRevision},
 		},
 	}
-	graph.Nodes[115] = &sqlgraph.Node{
+	graph.Nodes[119] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   tenant.Table,
 			Columns: tenant.Columns,
@@ -3074,7 +3161,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			tenant.FieldExpiredAt:        {Type: field.TypeTime, Column: tenant.FieldExpiredAt},
 		},
 	}
-	graph.Nodes[116] = &sqlgraph.Node{
+	graph.Nodes[120] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   trafficpack.Table,
 			Columns: trafficpack.Columns,
@@ -3096,7 +3183,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			trafficpack.FieldRevision:     {Type: field.TypeUint64, Column: trafficpack.FieldRevision},
 		},
 	}
-	graph.Nodes[117] = &sqlgraph.Node{
+	graph.Nodes[121] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   upgradebatch.Table,
 			Columns: upgradebatch.Columns,
@@ -3125,7 +3212,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			upgradebatch.FieldCompletedAt:     {Type: field.TypeTime, Column: upgradebatch.FieldCompletedAt},
 		},
 	}
-	graph.Nodes[118] = &sqlgraph.Node{
+	graph.Nodes[122] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   upgradepack.Table,
 			Columns: upgradepack.Columns,
@@ -3147,7 +3234,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			upgradepack.FieldRevision:  {Type: field.TypeUint64, Column: upgradepack.FieldRevision},
 		},
 	}
-	graph.Nodes[119] = &sqlgraph.Node{
+	graph.Nodes[123] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   upgradetarget.Table,
 			Columns: upgradetarget.Columns,
@@ -3175,7 +3262,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			upgradetarget.FieldReportedAt:      {Type: field.TypeTime, Column: upgradetarget.FieldReportedAt},
 		},
 	}
-	graph.Nodes[120] = &sqlgraph.Node{
+	graph.Nodes[124] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usagepackageminute.Table,
 			Columns: usagepackageminute.Columns,
@@ -3198,7 +3285,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usagepackageminute.FieldMonthPoolBytes: {Type: field.TypeInt64, Column: usagepackageminute.FieldMonthPoolBytes},
 		},
 	}
-	graph.Nodes[121] = &sqlgraph.Node{
+	graph.Nodes[125] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   user.Table,
 			Columns: user.Columns,
@@ -3235,7 +3322,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			user.FieldStatus:      {Type: field.TypeEnum, Column: user.FieldStatus},
 		},
 	}
-	graph.Nodes[122] = &sqlgraph.Node{
+	graph.Nodes[126] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usercredential.Table,
 			Columns: usercredential.Columns,
@@ -3268,7 +3355,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usercredential.FieldResetTokenUsedAt:       {Type: field.TypeTime, Column: usercredential.FieldResetTokenUsedAt},
 		},
 	}
-	graph.Nodes[123] = &sqlgraph.Node{
+	graph.Nodes[127] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userdnsapi.Table,
 			Columns: userdnsapi.Columns,
@@ -3288,7 +3375,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userdnsapi.FieldRevision:              {Type: field.TypeUint64, Column: userdnsapi.FieldRevision},
 		},
 	}
-	graph.Nodes[124] = &sqlgraph.Node{
+	graph.Nodes[128] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usergroup.Table,
 			Columns: usergroup.Columns,
@@ -3307,7 +3394,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usergroup.FieldRevision:  {Type: field.TypeUint64, Column: usergroup.FieldRevision},
 		},
 	}
-	graph.Nodes[125] = &sqlgraph.Node{
+	graph.Nodes[129] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usermfafactor.Table,
 			Columns: usermfafactor.Columns,
@@ -3330,7 +3417,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usermfafactor.FieldLastUsedAt:  {Type: field.TypeTime, Column: usermfafactor.FieldLastUsedAt},
 		},
 	}
-	graph.Nodes[126] = &sqlgraph.Node{
+	graph.Nodes[130] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userorgunit.Table,
 			Columns: userorgunit.Columns,
@@ -3360,7 +3447,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userorgunit.FieldStatus:     {Type: field.TypeEnum, Column: userorgunit.FieldStatus},
 		},
 	}
-	graph.Nodes[127] = &sqlgraph.Node{
+	graph.Nodes[131] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userpackage.Table,
 			Columns: userpackage.Columns,
@@ -3403,7 +3490,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userpackage.FieldCnameEpoch:        {Type: field.TypeUint64, Column: userpackage.FieldCnameEpoch},
 		},
 	}
-	graph.Nodes[128] = &sqlgraph.Node{
+	graph.Nodes[132] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userpackageterm.Table,
 			Columns: userpackageterm.Columns,
@@ -3425,7 +3512,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userpackageterm.FieldClosedAt:      {Type: field.TypeTime, Column: userpackageterm.FieldClosedAt},
 		},
 	}
-	graph.Nodes[129] = &sqlgraph.Node{
+	graph.Nodes[133] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userposition.Table,
 			Columns: userposition.Columns,
@@ -3454,7 +3541,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userposition.FieldStatus:     {Type: field.TypeEnum, Column: userposition.FieldStatus},
 		},
 	}
-	graph.Nodes[130] = &sqlgraph.Node{
+	graph.Nodes[134] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userrole.Table,
 			Columns: userrole.Columns,
@@ -3482,7 +3569,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userrole.FieldStatus:     {Type: field.TypeEnum, Column: userrole.FieldStatus},
 		},
 	}
-	graph.Nodes[131] = &sqlgraph.Node{
+	graph.Nodes[135] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usertrafficpack.Table,
 			Columns: usertrafficpack.Columns,
@@ -3506,7 +3593,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usertrafficpack.FieldExpiresAt:      {Type: field.TypeTime, Column: usertrafficpack.FieldExpiresAt},
 		},
 	}
-	graph.Nodes[132] = &sqlgraph.Node{
+	graph.Nodes[136] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userupgradepack.Table,
 			Columns: userupgradepack.Columns,
@@ -4032,6 +4119,54 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"SiteDomain",
 		"Site",
+	)
+	graph.MustAddE(
+		"user_package",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   stream.UserPackageTable,
+			Columns: []string{stream.UserPackageColumn},
+			Bidi:    false,
+		},
+		"Stream",
+		"UserPackage",
+	)
+	graph.MustAddE(
+		"group",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   stream.GroupTable,
+			Columns: []string{stream.GroupColumn},
+			Bidi:    false,
+		},
+		"Stream",
+		"StreamGroup",
+	)
+	graph.MustAddE(
+		"listens",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   stream.ListensTable,
+			Columns: []string{stream.ListensColumn},
+			Bidi:    false,
+		},
+		"Stream",
+		"StreamListen",
+	)
+	graph.MustAddE(
+		"stream",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   streamlisten.StreamTable,
+			Columns: []string{streamlisten.StreamColumn},
+			Bidi:    false,
+		},
+		"StreamListen",
+		"Stream",
 	)
 	graph.MustAddE(
 		"outbox",
@@ -16102,6 +16237,377 @@ func (f *SiteGroupFilter) WhereName(p entql.StringP) {
 }
 
 // addPredicate implements the predicateAdder interface.
+func (_q *StreamQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the StreamQuery builder.
+func (_q *StreamQuery) Filter() *StreamFilter {
+	return &StreamFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *StreamMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the StreamMutation builder.
+func (m *StreamMutation) Filter() *StreamFilter {
+	return &StreamFilter{config: m.config, predicateAdder: m}
+}
+
+// StreamFilter provides a generic filtering capability at runtime for StreamQuery.
+type StreamFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *StreamFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[112].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *StreamFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(stream.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *StreamFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(stream.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *StreamFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(stream.FieldUpdatedAt))
+}
+
+// WhereUserID applies the entql uint64 predicate on the user_id field.
+func (f *StreamFilter) WhereUserID(p entql.Uint64P) {
+	f.Where(p.Field(stream.FieldUserID))
+}
+
+// WhereUserPackageID applies the entql uint64 predicate on the user_package_id field.
+func (f *StreamFilter) WhereUserPackageID(p entql.Uint64P) {
+	f.Where(p.Field(stream.FieldUserPackageID))
+}
+
+// WhereGroupID applies the entql uint64 predicate on the group_id field.
+func (f *StreamFilter) WhereGroupID(p entql.Uint64P) {
+	f.Where(p.Field(stream.FieldGroupID))
+}
+
+// WhereOrigins applies the entql json.RawMessage predicate on the origins field.
+func (f *StreamFilter) WhereOrigins(p entql.BytesP) {
+	f.Where(p.Field(stream.FieldOrigins))
+}
+
+// WhereBalance applies the entql string predicate on the balance field.
+func (f *StreamFilter) WhereBalance(p entql.StringP) {
+	f.Where(p.Field(stream.FieldBalance))
+}
+
+// WhereProxyProtocol applies the entql bool predicate on the proxy_protocol field.
+func (f *StreamFilter) WhereProxyProtocol(p entql.BoolP) {
+	f.Where(p.Field(stream.FieldProxyProtocol))
+}
+
+// WhereConnLimitPerIP applies the entql uint32 predicate on the conn_limit_per_ip field.
+func (f *StreamFilter) WhereConnLimitPerIP(p entql.Uint32P) {
+	f.Where(p.Field(stream.FieldConnLimitPerIP))
+}
+
+// WhereACLIPRules applies the entql json.RawMessage predicate on the acl_ip_rules field.
+func (f *StreamFilter) WhereACLIPRules(p entql.BytesP) {
+	f.Where(p.Field(stream.FieldACLIPRules))
+}
+
+// WhereStatus applies the entql string predicate on the status field.
+func (f *StreamFilter) WhereStatus(p entql.StringP) {
+	f.Where(p.Field(stream.FieldStatus))
+}
+
+// WhereDisableReasons applies the entql json.RawMessage predicate on the disable_reasons field.
+func (f *StreamFilter) WhereDisableReasons(p entql.BytesP) {
+	f.Where(p.Field(stream.FieldDisableReasons))
+}
+
+// WhereRemark applies the entql string predicate on the remark field.
+func (f *StreamFilter) WhereRemark(p entql.StringP) {
+	f.Where(p.Field(stream.FieldRemark))
+}
+
+// WhereRevision applies the entql uint64 predicate on the revision field.
+func (f *StreamFilter) WhereRevision(p entql.Uint64P) {
+	f.Where(p.Field(stream.FieldRevision))
+}
+
+// WhereDeletedAt applies the entql time.Time predicate on the deleted_at field.
+func (f *StreamFilter) WhereDeletedAt(p entql.TimeP) {
+	f.Where(p.Field(stream.FieldDeletedAt))
+}
+
+// WhereHasUserPackage applies a predicate to check if query has an edge user_package.
+func (f *StreamFilter) WhereHasUserPackage() {
+	f.Where(entql.HasEdge("user_package"))
+}
+
+// WhereHasUserPackageWith applies a predicate to check if query has an edge user_package with a given conditions (other predicates).
+func (f *StreamFilter) WhereHasUserPackageWith(preds ...predicate.UserPackage) {
+	f.Where(entql.HasEdgeWith("user_package", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasGroup applies a predicate to check if query has an edge group.
+func (f *StreamFilter) WhereHasGroup() {
+	f.Where(entql.HasEdge("group"))
+}
+
+// WhereHasGroupWith applies a predicate to check if query has an edge group with a given conditions (other predicates).
+func (f *StreamFilter) WhereHasGroupWith(preds ...predicate.StreamGroup) {
+	f.Where(entql.HasEdgeWith("group", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasListens applies a predicate to check if query has an edge listens.
+func (f *StreamFilter) WhereHasListens() {
+	f.Where(entql.HasEdge("listens"))
+}
+
+// WhereHasListensWith applies a predicate to check if query has an edge listens with a given conditions (other predicates).
+func (f *StreamFilter) WhereHasListensWith(preds ...predicate.StreamListen) {
+	f.Where(entql.HasEdgeWith("listens", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *StreamDefaultQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the StreamDefaultQuery builder.
+func (_q *StreamDefaultQuery) Filter() *StreamDefaultFilter {
+	return &StreamDefaultFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *StreamDefaultMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the StreamDefaultMutation builder.
+func (m *StreamDefaultMutation) Filter() *StreamDefaultFilter {
+	return &StreamDefaultFilter{config: m.config, predicateAdder: m}
+}
+
+// StreamDefaultFilter provides a generic filtering capability at runtime for StreamDefaultQuery.
+type StreamDefaultFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *StreamDefaultFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[113].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *StreamDefaultFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(streamdefault.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *StreamDefaultFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(streamdefault.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *StreamDefaultFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(streamdefault.FieldUpdatedAt))
+}
+
+// WhereUserID applies the entql uint64 predicate on the user_id field.
+func (f *StreamDefaultFilter) WhereUserID(p entql.Uint64P) {
+	f.Where(p.Field(streamdefault.FieldUserID))
+}
+
+// WhereProtocol applies the entql string predicate on the protocol field.
+func (f *StreamDefaultFilter) WhereProtocol(p entql.StringP) {
+	f.Where(p.Field(streamdefault.FieldProtocol))
+}
+
+// WhereBalance applies the entql string predicate on the balance field.
+func (f *StreamDefaultFilter) WhereBalance(p entql.StringP) {
+	f.Where(p.Field(streamdefault.FieldBalance))
+}
+
+// WhereProxyProtocol applies the entql bool predicate on the proxy_protocol field.
+func (f *StreamDefaultFilter) WhereProxyProtocol(p entql.BoolP) {
+	f.Where(p.Field(streamdefault.FieldProxyProtocol))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *StreamGroupQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the StreamGroupQuery builder.
+func (_q *StreamGroupQuery) Filter() *StreamGroupFilter {
+	return &StreamGroupFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *StreamGroupMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the StreamGroupMutation builder.
+func (m *StreamGroupMutation) Filter() *StreamGroupFilter {
+	return &StreamGroupFilter{config: m.config, predicateAdder: m}
+}
+
+// StreamGroupFilter provides a generic filtering capability at runtime for StreamGroupQuery.
+type StreamGroupFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *StreamGroupFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[114].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *StreamGroupFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(streamgroup.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *StreamGroupFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(streamgroup.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *StreamGroupFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(streamgroup.FieldUpdatedAt))
+}
+
+// WhereUserID applies the entql uint64 predicate on the user_id field.
+func (f *StreamGroupFilter) WhereUserID(p entql.Uint64P) {
+	f.Where(p.Field(streamgroup.FieldUserID))
+}
+
+// WhereName applies the entql string predicate on the name field.
+func (f *StreamGroupFilter) WhereName(p entql.StringP) {
+	f.Where(p.Field(streamgroup.FieldName))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *StreamListenQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the StreamListenQuery builder.
+func (_q *StreamListenQuery) Filter() *StreamListenFilter {
+	return &StreamListenFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *StreamListenMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the StreamListenMutation builder.
+func (m *StreamListenMutation) Filter() *StreamListenFilter {
+	return &StreamListenFilter{config: m.config, predicateAdder: m}
+}
+
+// StreamListenFilter provides a generic filtering capability at runtime for StreamListenQuery.
+type StreamListenFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *StreamListenFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[115].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *StreamListenFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(streamlisten.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *StreamListenFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(streamlisten.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *StreamListenFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(streamlisten.FieldUpdatedAt))
+}
+
+// WhereStreamID applies the entql uint64 predicate on the stream_id field.
+func (f *StreamListenFilter) WhereStreamID(p entql.Uint64P) {
+	f.Where(p.Field(streamlisten.FieldStreamID))
+}
+
+// WhereProtocol applies the entql string predicate on the protocol field.
+func (f *StreamListenFilter) WhereProtocol(p entql.StringP) {
+	f.Where(p.Field(streamlisten.FieldProtocol))
+}
+
+// WherePort applies the entql int predicate on the port field.
+func (f *StreamListenFilter) WherePort(p entql.IntP) {
+	f.Where(p.Field(streamlisten.FieldPort))
+}
+
+// WhereDeletedAt applies the entql time.Time predicate on the deleted_at field.
+func (f *StreamListenFilter) WhereDeletedAt(p entql.TimeP) {
+	f.Where(p.Field(streamlisten.FieldDeletedAt))
+}
+
+// WhereHasStream applies a predicate to check if query has an edge stream.
+func (f *StreamListenFilter) WhereHasStream() {
+	f.Where(entql.HasEdge("stream"))
+}
+
+// WhereHasStreamWith applies a predicate to check if query has an edge stream with a given conditions (other predicates).
+func (f *StreamListenFilter) WhereHasStreamWith(preds ...predicate.Stream) {
+	f.Where(entql.HasEdgeWith("stream", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// addPredicate implements the predicateAdder interface.
 func (_q *SysConfigQuery) addPredicate(pred func(s *sql.Selector)) {
 	_q.predicates = append(_q.predicates, pred)
 }
@@ -16130,7 +16636,7 @@ type SysConfigFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *SysConfigFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[112].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[116].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -16225,7 +16731,7 @@ type SystemTaskFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *SystemTaskFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[113].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[117].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -16359,7 +16865,7 @@ type TelemetryDocumentFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TelemetryDocumentFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[114].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[118].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -16424,7 +16930,7 @@ type TenantFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TenantFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[115].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[119].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -16578,7 +17084,7 @@ type TrafficPackFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TrafficPackFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[116].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[120].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -16663,7 +17169,7 @@ type UpgradeBatchFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UpgradeBatchFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[117].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[121].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -16783,7 +17289,7 @@ type UpgradePackFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UpgradePackFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[118].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[122].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -16868,7 +17374,7 @@ type UpgradeTargetFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UpgradeTargetFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[119].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[123].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -16983,7 +17489,7 @@ type UsagePackageMinuteFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UsagePackageMinuteFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[120].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[124].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -17073,7 +17579,7 @@ type UserFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[121].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[125].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -17233,7 +17739,7 @@ type UserCredentialFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserCredentialFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[122].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[126].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -17373,7 +17879,7 @@ type UserDNSAPIFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserDNSAPIFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[123].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[127].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -17448,7 +17954,7 @@ type UserGroupFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserGroupFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[124].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[128].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -17518,7 +18024,7 @@ type UserMfaFactorFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserMfaFactorFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[125].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[129].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -17608,7 +18114,7 @@ type UserOrgUnitFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserOrgUnitFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[126].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[130].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -17733,7 +18239,7 @@ type UserPackageFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserPackageFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[127].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[131].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -17993,7 +18499,7 @@ type UserPackageTermFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserPackageTermFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[128].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[132].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -18106,7 +18612,7 @@ type UserPositionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserPositionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[129].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[133].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -18226,7 +18732,7 @@ type UserRoleFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserRoleFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[130].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[134].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -18341,7 +18847,7 @@ type UserTrafficPackFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserTrafficPackFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[131].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[135].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -18464,7 +18970,7 @@ type UserUpgradePackFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserUpgradePackFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[132].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[136].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})

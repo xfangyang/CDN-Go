@@ -4,6 +4,7 @@ package runtime
 
 import (
 	permissionpb "cdn-go/api/gen/go/permission/service/v1"
+	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data/ent/accesskey"
 	"cdn-go/app/admin/service/internal/data/ent/accountsecurity"
 	"cdn-go/app/admin/service/internal/data/ent/announcement"
@@ -117,6 +118,10 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/site"
 	"cdn-go/app/admin/service/internal/data/ent/sitedomain"
 	"cdn-go/app/admin/service/internal/data/ent/sitegroup"
+	"cdn-go/app/admin/service/internal/data/ent/stream"
+	"cdn-go/app/admin/service/internal/data/ent/streamdefault"
+	"cdn-go/app/admin/service/internal/data/ent/streamgroup"
+	"cdn-go/app/admin/service/internal/data/ent/streamlisten"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/app/admin/service/internal/data/ent/telemetrydocument"
@@ -4935,6 +4940,168 @@ func init() {
 	sitegroupDescID := sitegroupMixinFields0[0].Descriptor()
 	// sitegroup.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	sitegroup.IDValidator = sitegroupDescID.Validators[0].(func(uint64) error)
+	streamMixin := schema.Stream{}.Mixin()
+	streamMixinFields0 := streamMixin[0].Fields()
+	_ = streamMixinFields0
+	streamMixinFields1 := streamMixin[1].Fields()
+	_ = streamMixinFields1
+	streamFields := schema.Stream{}.Fields()
+	_ = streamFields
+	// streamDescCreatedAt is the schema descriptor for created_at field.
+	streamDescCreatedAt := streamMixinFields1[0].Descriptor()
+	// stream.DefaultCreatedAt holds the default value on creation for the created_at field.
+	stream.DefaultCreatedAt = streamDescCreatedAt.Default.(func() time.Time)
+	// streamDescUpdatedAt is the schema descriptor for updated_at field.
+	streamDescUpdatedAt := streamMixinFields1[1].Descriptor()
+	// stream.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	stream.DefaultUpdatedAt = streamDescUpdatedAt.Default.(func() time.Time)
+	// stream.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	stream.UpdateDefaultUpdatedAt = streamDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// streamDescUserID is the schema descriptor for user_id field.
+	streamDescUserID := streamFields[0].Descriptor()
+	// stream.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	stream.UserIDValidator = streamDescUserID.Validators[0].(func(uint64) error)
+	// streamDescUserPackageID is the schema descriptor for user_package_id field.
+	streamDescUserPackageID := streamFields[1].Descriptor()
+	// stream.UserPackageIDValidator is a validator for the "user_package_id" field. It is called by the builders before save.
+	stream.UserPackageIDValidator = streamDescUserPackageID.Validators[0].(func(uint64) error)
+	// streamDescGroupID is the schema descriptor for group_id field.
+	streamDescGroupID := streamFields[2].Descriptor()
+	// stream.GroupIDValidator is a validator for the "group_id" field. It is called by the builders before save.
+	stream.GroupIDValidator = streamDescGroupID.Validators[0].(func(uint64) error)
+	// streamDescOrigins is the schema descriptor for origins field.
+	streamDescOrigins := streamFields[3].Descriptor()
+	// stream.DefaultOrigins holds the default value on creation for the origins field.
+	stream.DefaultOrigins = streamDescOrigins.Default.([]biz.StreamOrigin)
+	// streamDescProxyProtocol is the schema descriptor for proxy_protocol field.
+	streamDescProxyProtocol := streamFields[5].Descriptor()
+	// stream.DefaultProxyProtocol holds the default value on creation for the proxy_protocol field.
+	stream.DefaultProxyProtocol = streamDescProxyProtocol.Default.(bool)
+	// streamDescConnLimitPerIP is the schema descriptor for conn_limit_per_ip field.
+	streamDescConnLimitPerIP := streamFields[6].Descriptor()
+	// stream.DefaultConnLimitPerIP holds the default value on creation for the conn_limit_per_ip field.
+	stream.DefaultConnLimitPerIP = streamDescConnLimitPerIP.Default.(uint32)
+	// streamDescACLIPRules is the schema descriptor for acl_ip_rules field.
+	streamDescACLIPRules := streamFields[7].Descriptor()
+	// stream.DefaultACLIPRules holds the default value on creation for the acl_ip_rules field.
+	stream.DefaultACLIPRules = streamDescACLIPRules.Default.([]biz.StreamACLRule)
+	// streamDescDisableReasons is the schema descriptor for disable_reasons field.
+	streamDescDisableReasons := streamFields[9].Descriptor()
+	// stream.DefaultDisableReasons holds the default value on creation for the disable_reasons field.
+	stream.DefaultDisableReasons = streamDescDisableReasons.Default.([]string)
+	// streamDescRemark is the schema descriptor for remark field.
+	streamDescRemark := streamFields[10].Descriptor()
+	// stream.DefaultRemark holds the default value on creation for the remark field.
+	stream.DefaultRemark = streamDescRemark.Default.(string)
+	// stream.RemarkValidator is a validator for the "remark" field. It is called by the builders before save.
+	stream.RemarkValidator = streamDescRemark.Validators[0].(func(string) error)
+	// streamDescRevision is the schema descriptor for revision field.
+	streamDescRevision := streamFields[11].Descriptor()
+	// stream.DefaultRevision holds the default value on creation for the revision field.
+	stream.DefaultRevision = streamDescRevision.Default.(uint64)
+	// stream.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
+	stream.RevisionValidator = streamDescRevision.Validators[0].(func(uint64) error)
+	// streamDescID is the schema descriptor for id field.
+	streamDescID := streamMixinFields0[0].Descriptor()
+	// stream.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	stream.IDValidator = streamDescID.Validators[0].(func(uint64) error)
+	streamdefaultMixin := schema.StreamDefault{}.Mixin()
+	streamdefaultMixinFields0 := streamdefaultMixin[0].Fields()
+	_ = streamdefaultMixinFields0
+	streamdefaultMixinFields1 := streamdefaultMixin[1].Fields()
+	_ = streamdefaultMixinFields1
+	streamdefaultFields := schema.StreamDefault{}.Fields()
+	_ = streamdefaultFields
+	// streamdefaultDescCreatedAt is the schema descriptor for created_at field.
+	streamdefaultDescCreatedAt := streamdefaultMixinFields1[0].Descriptor()
+	// streamdefault.DefaultCreatedAt holds the default value on creation for the created_at field.
+	streamdefault.DefaultCreatedAt = streamdefaultDescCreatedAt.Default.(func() time.Time)
+	// streamdefaultDescUpdatedAt is the schema descriptor for updated_at field.
+	streamdefaultDescUpdatedAt := streamdefaultMixinFields1[1].Descriptor()
+	// streamdefault.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	streamdefault.DefaultUpdatedAt = streamdefaultDescUpdatedAt.Default.(func() time.Time)
+	// streamdefault.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	streamdefault.UpdateDefaultUpdatedAt = streamdefaultDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// streamdefaultDescUserID is the schema descriptor for user_id field.
+	streamdefaultDescUserID := streamdefaultFields[0].Descriptor()
+	// streamdefault.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	streamdefault.UserIDValidator = streamdefaultDescUserID.Validators[0].(func(uint64) error)
+	// streamdefaultDescProxyProtocol is the schema descriptor for proxy_protocol field.
+	streamdefaultDescProxyProtocol := streamdefaultFields[3].Descriptor()
+	// streamdefault.DefaultProxyProtocol holds the default value on creation for the proxy_protocol field.
+	streamdefault.DefaultProxyProtocol = streamdefaultDescProxyProtocol.Default.(bool)
+	// streamdefaultDescID is the schema descriptor for id field.
+	streamdefaultDescID := streamdefaultMixinFields0[0].Descriptor()
+	// streamdefault.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	streamdefault.IDValidator = streamdefaultDescID.Validators[0].(func(uint64) error)
+	streamgroupMixin := schema.StreamGroup{}.Mixin()
+	streamgroupMixinFields0 := streamgroupMixin[0].Fields()
+	_ = streamgroupMixinFields0
+	streamgroupMixinFields1 := streamgroupMixin[1].Fields()
+	_ = streamgroupMixinFields1
+	streamgroupFields := schema.StreamGroup{}.Fields()
+	_ = streamgroupFields
+	// streamgroupDescCreatedAt is the schema descriptor for created_at field.
+	streamgroupDescCreatedAt := streamgroupMixinFields1[0].Descriptor()
+	// streamgroup.DefaultCreatedAt holds the default value on creation for the created_at field.
+	streamgroup.DefaultCreatedAt = streamgroupDescCreatedAt.Default.(func() time.Time)
+	// streamgroupDescUpdatedAt is the schema descriptor for updated_at field.
+	streamgroupDescUpdatedAt := streamgroupMixinFields1[1].Descriptor()
+	// streamgroup.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	streamgroup.DefaultUpdatedAt = streamgroupDescUpdatedAt.Default.(func() time.Time)
+	// streamgroup.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	streamgroup.UpdateDefaultUpdatedAt = streamgroupDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// streamgroupDescUserID is the schema descriptor for user_id field.
+	streamgroupDescUserID := streamgroupFields[0].Descriptor()
+	// streamgroup.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	streamgroup.UserIDValidator = streamgroupDescUserID.Validators[0].(func(uint64) error)
+	// streamgroupDescName is the schema descriptor for name field.
+	streamgroupDescName := streamgroupFields[1].Descriptor()
+	// streamgroup.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	streamgroup.NameValidator = func() func(string) error {
+		validators := streamgroupDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// streamgroupDescID is the schema descriptor for id field.
+	streamgroupDescID := streamgroupMixinFields0[0].Descriptor()
+	// streamgroup.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	streamgroup.IDValidator = streamgroupDescID.Validators[0].(func(uint64) error)
+	streamlistenMixin := schema.StreamListen{}.Mixin()
+	streamlistenMixinFields0 := streamlistenMixin[0].Fields()
+	_ = streamlistenMixinFields0
+	streamlistenMixinFields1 := streamlistenMixin[1].Fields()
+	_ = streamlistenMixinFields1
+	streamlistenFields := schema.StreamListen{}.Fields()
+	_ = streamlistenFields
+	// streamlistenDescCreatedAt is the schema descriptor for created_at field.
+	streamlistenDescCreatedAt := streamlistenMixinFields1[0].Descriptor()
+	// streamlisten.DefaultCreatedAt holds the default value on creation for the created_at field.
+	streamlisten.DefaultCreatedAt = streamlistenDescCreatedAt.Default.(func() time.Time)
+	// streamlistenDescUpdatedAt is the schema descriptor for updated_at field.
+	streamlistenDescUpdatedAt := streamlistenMixinFields1[1].Descriptor()
+	// streamlisten.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	streamlisten.DefaultUpdatedAt = streamlistenDescUpdatedAt.Default.(func() time.Time)
+	// streamlisten.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	streamlisten.UpdateDefaultUpdatedAt = streamlistenDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// streamlistenDescStreamID is the schema descriptor for stream_id field.
+	streamlistenDescStreamID := streamlistenFields[0].Descriptor()
+	// streamlisten.StreamIDValidator is a validator for the "stream_id" field. It is called by the builders before save.
+	streamlisten.StreamIDValidator = streamlistenDescStreamID.Validators[0].(func(uint64) error)
+	// streamlistenDescID is the schema descriptor for id field.
+	streamlistenDescID := streamlistenMixinFields0[0].Descriptor()
+	// streamlisten.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	streamlisten.IDValidator = streamlistenDescID.Validators[0].(func(uint64) error)
 	sysconfigMixin := schema.SysConfig{}.Mixin()
 	sysconfigMixinFields0 := sysconfigMixin[0].Fields()
 	_ = sysconfigMixinFields0

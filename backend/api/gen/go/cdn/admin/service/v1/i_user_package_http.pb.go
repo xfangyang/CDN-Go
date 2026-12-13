@@ -43,17 +43,17 @@ type UserPackageServiceHTTPServer interface {
 
 func RegisterUserPackageServiceHTTPServer(s *http.Server, srv UserPackageServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/user-packages", _UserPackageService_List33_HTTP_Handler(srv))
-	r.GET("/api/admin/v1/user-packages/{id}", _UserPackageService_Get34_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/user-packages/{id}/enable", _UserPackageService_Enable6_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/user-packages/{id}/disable", _UserPackageService_Disable6_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/user-packages", _UserPackageService_List34_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/user-packages/{id}", _UserPackageService_Get35_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/user-packages/{id}/enable", _UserPackageService_Enable7_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/user-packages/{id}/disable", _UserPackageService_Disable7_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/user-packages/{id}/sync", _UserPackageService_Sync0_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/user-packages/{id}/adjust-usage", _UserPackageService_AdjustUsage0_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/user-packages/{id}/delete-preview", _UserPackageService_PreviewDelete0_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/user-packages/{id}/delete", _UserPackageService_Delete13_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/user-packages/{id}/delete", _UserPackageService_Delete14_HTTP_Handler(srv))
 }
 
-func _UserPackageService_List33_HTTP_Handler(srv UserPackageServiceHTTPServer) func(ctx http.Context) error {
+func _UserPackageService_List34_HTTP_Handler(srv UserPackageServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -72,7 +72,7 @@ func _UserPackageService_List33_HTTP_Handler(srv UserPackageServiceHTTPServer) f
 	}
 }
 
-func _UserPackageService_Get34_HTTP_Handler(srv UserPackageServiceHTTPServer) func(ctx http.Context) error {
+func _UserPackageService_Get35_HTTP_Handler(srv UserPackageServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.GetUserPackageRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -94,7 +94,7 @@ func _UserPackageService_Get34_HTTP_Handler(srv UserPackageServiceHTTPServer) fu
 	}
 }
 
-func _UserPackageService_Enable6_HTTP_Handler(srv UserPackageServiceHTTPServer) func(ctx http.Context) error {
+func _UserPackageService_Enable7_HTTP_Handler(srv UserPackageServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.ChangeUserPackageStatusRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -119,7 +119,7 @@ func _UserPackageService_Enable6_HTTP_Handler(srv UserPackageServiceHTTPServer) 
 	}
 }
 
-func _UserPackageService_Disable6_HTTP_Handler(srv UserPackageServiceHTTPServer) func(ctx http.Context) error {
+func _UserPackageService_Disable7_HTTP_Handler(srv UserPackageServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.ChangeUserPackageStatusRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -219,7 +219,7 @@ func _UserPackageService_PreviewDelete0_HTTP_Handler(srv UserPackageServiceHTTPS
 	}
 }
 
-func _UserPackageService_Delete13_HTTP_Handler(srv UserPackageServiceHTTPServer) func(ctx http.Context) error {
+func _UserPackageService_Delete14_HTTP_Handler(srv UserPackageServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.DeleteUserPackageRequest
 		if err := ctx.Bind(&in); err != nil {

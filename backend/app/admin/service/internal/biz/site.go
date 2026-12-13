@@ -30,6 +30,8 @@ func SiteError(reason string) error {
 		return kerrors.Forbidden("SITE_"+reason, "套餐的非标端口数量已达上限")
 	case "PORT_NOT_ALLOWED":
 		return kerrors.BadRequest("SITE_"+reason, "端口不在允许范围内，或已被禁用")
+	case "PORT_USED_BY_STREAM":
+		return kerrors.Conflict("SITE_"+reason, "端口已被四层转发的 TCP 监听使用")
 	case "GROUP_NOT_FOUND":
 		return kerrors.NotFound("SITE_"+reason, "分组不存在")
 	case "GROUP_TAKEN":

@@ -162,7 +162,25 @@ function M.validate(value, id, hostname)
         end)
     end
     assert(value.node.type ~= 'L1' or #node.trusted_l1 == 0, 'L2_TRUSTED_PEER_INVALID')
-    assert(#value.streams == 0, 'L2_STREAM_UNSUPPORTED')
+    -- M6-09: streams only reach entry (L1) nodes; listeners come from Nginx.
+    assert(#value.streams == 0 or value.node.type == 'L1', 'L2_STREAM_UNSUPPORTED')
+    for _, stream in ipairs(value.streams) do
+        assert(type(stream.origins) == 'table' and #stream.origins > 0
+            and (stream.balance == 'ROUND_ROBIN' or stream.balance == 'HASH_CLIENT_IP')
+            and type(stream.proxy_protocol) == 'boolean' and type(stream.acl) == 'table'
+            and type(stream.conn_limit_per_ip) == 'number' and stream.conn_limit_per_ip >= 0
+            and stream.conn_limit_per_ip % 1 == 0, 'STREAM_POLICY_INVALID')
+        for _, origin in ipairs(stream.origins) do
+            keys(origin, { ip = true, port = true, weight = true })
+            assert(address(origin.ip) and integer(origin.port, 65535) and integer(origin.weight, 100),
+                'STREAM_ORIGIN_INVALID')
+        end
+        for _, rule in ipairs(stream.acl) do
+            keys(rule, { cidr = true, action = true })
+            assert(type(rule.cidr) == 'string' and (rule.action == 'ALLOW' or rule.action == 'DENY'),
+                'STREAM_ACL_INVALID')
+        end
+    end
     local configs, nodes, certs = {}, {}, {}
     if present(value.l2) then
         assert(value.node.type == 'L1', 'L2_RECURSIVE_ROUTING')

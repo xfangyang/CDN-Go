@@ -41,16 +41,16 @@ type UpgradePackServiceHTTPServer interface {
 
 func RegisterUpgradePackServiceHTTPServer(s *http.Server, srv UpgradePackServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/upgrade-packs", _UpgradePackService_List31_HTTP_Handler(srv))
-	r.GET("/api/admin/v1/upgrade-packs/{id}", _UpgradePackService_Get32_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/upgrade-packs", _UpgradePackService_Create21_HTTP_Handler(srv))
-	r.PUT("/api/admin/v1/upgrade-packs/{id}", _UpgradePackService_Update22_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/upgrade-packs/{id}/enable", _UpgradePackService_Enable5_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/upgrade-packs/{id}/disable", _UpgradePackService_Disable5_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/upgrade-packs", _UpgradePackService_List32_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/upgrade-packs/{id}", _UpgradePackService_Get33_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/upgrade-packs", _UpgradePackService_Create22_HTTP_Handler(srv))
+	r.PUT("/api/admin/v1/upgrade-packs/{id}", _UpgradePackService_Update23_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/upgrade-packs/{id}/enable", _UpgradePackService_Enable6_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/upgrade-packs/{id}/disable", _UpgradePackService_Disable6_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/user-upgrade-packs", _UpgradePackService_ListSold1_HTTP_Handler(srv))
 }
 
-func _UpgradePackService_List31_HTTP_Handler(srv UpgradePackServiceHTTPServer) func(ctx http.Context) error {
+func _UpgradePackService_List32_HTTP_Handler(srv UpgradePackServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -69,7 +69,7 @@ func _UpgradePackService_List31_HTTP_Handler(srv UpgradePackServiceHTTPServer) f
 	}
 }
 
-func _UpgradePackService_Get32_HTTP_Handler(srv UpgradePackServiceHTTPServer) func(ctx http.Context) error {
+func _UpgradePackService_Get33_HTTP_Handler(srv UpgradePackServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.GetUpgradePackRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -91,7 +91,7 @@ func _UpgradePackService_Get32_HTTP_Handler(srv UpgradePackServiceHTTPServer) fu
 	}
 }
 
-func _UpgradePackService_Create21_HTTP_Handler(srv UpgradePackServiceHTTPServer) func(ctx http.Context) error {
+func _UpgradePackService_Create22_HTTP_Handler(srv UpgradePackServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.CreateUpgradePackRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -113,7 +113,7 @@ func _UpgradePackService_Create21_HTTP_Handler(srv UpgradePackServiceHTTPServer)
 	}
 }
 
-func _UpgradePackService_Update22_HTTP_Handler(srv UpgradePackServiceHTTPServer) func(ctx http.Context) error {
+func _UpgradePackService_Update23_HTTP_Handler(srv UpgradePackServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.UpdateUpgradePackRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -138,7 +138,7 @@ func _UpgradePackService_Update22_HTTP_Handler(srv UpgradePackServiceHTTPServer)
 	}
 }
 
-func _UpgradePackService_Enable5_HTTP_Handler(srv UpgradePackServiceHTTPServer) func(ctx http.Context) error {
+func _UpgradePackService_Enable6_HTTP_Handler(srv UpgradePackServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.ChangeUpgradePackStatusRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -163,7 +163,7 @@ func _UpgradePackService_Enable5_HTTP_Handler(srv UpgradePackServiceHTTPServer) 
 	}
 }
 
-func _UpgradePackService_Disable5_HTTP_Handler(srv UpgradePackServiceHTTPServer) func(ctx http.Context) error {
+func _UpgradePackService_Disable6_HTTP_Handler(srv UpgradePackServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.ChangeUpgradePackStatusRequest
 		if err := ctx.Bind(&in); err != nil {

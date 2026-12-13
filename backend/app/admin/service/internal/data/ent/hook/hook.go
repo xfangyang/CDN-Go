@@ -1352,6 +1352,54 @@ func (f SiteGroupFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, e
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SiteGroupMutation", m)
 }
 
+// The StreamFunc type is an adapter to allow the use of ordinary
+// function as Stream mutator.
+type StreamFunc func(context.Context, *ent.StreamMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f StreamFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.StreamMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.StreamMutation", m)
+}
+
+// The StreamDefaultFunc type is an adapter to allow the use of ordinary
+// function as StreamDefault mutator.
+type StreamDefaultFunc func(context.Context, *ent.StreamDefaultMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f StreamDefaultFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.StreamDefaultMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.StreamDefaultMutation", m)
+}
+
+// The StreamGroupFunc type is an adapter to allow the use of ordinary
+// function as StreamGroup mutator.
+type StreamGroupFunc func(context.Context, *ent.StreamGroupMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f StreamGroupFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.StreamGroupMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.StreamGroupMutation", m)
+}
+
+// The StreamListenFunc type is an adapter to allow the use of ordinary
+// function as StreamListen mutator.
+type StreamListenFunc func(context.Context, *ent.StreamListenMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f StreamListenFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.StreamListenMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.StreamListenMutation", m)
+}
+
 // The SysConfigFunc type is an adapter to allow the use of ordinary
 // function as SysConfig mutator.
 type SysConfigFunc func(context.Context, *ent.SysConfigMutation) (ent.Value, error)
