@@ -171,7 +171,17 @@ func TestM509RealPackageActivity(t *testing.T) {
 	must(t, err)
 	var reported packageUsageRecorder
 	meter := &metering.Worker{Source: local, Spool: wal, Reporter: &reported, Now: time.Now}
-	must(t, meter.Once(ctx))
+	// The production worker retries on its next tick when a worker's log phase
+	// still holds the sealed minute ("writers active"); do the same here.
+	deadline := time.Now().Add(10 * time.Second)
+	for {
+		err = meter.Once(ctx)
+		if err == nil || time.Now().After(deadline) {
+			break
+		}
+		time.Sleep(200 * time.Millisecond)
+	}
+	must(t, err)
 	keys, err := wal.Keys()
 	must(t, err)
 	if len(keys) != 0 {
@@ -181,7 +191,8 @@ func TestM509RealPackageActivity(t *testing.T) {
 	covered := map[string]bool{"site:1": false, "site:3": false, "stream:10": false}
 	for _, row := range reported.rows {
 		key := row.ResourceType + ":" + strconv.FormatUint(row.ResourceId, 10)
-		if _, ok := covered[key]; ok && row.Minute.AsTime().Equal(minute) && row.BytesOut > 0 {
+		// A retried handoff may report a row again; count each resource once.
+		if done, ok := covered[key]; ok && !done && row.Minute.AsTime().Equal(minute) && row.BytesOut > 0 {
 			covered[key] = true
 			wantBytes += row.BytesOut
 		}
