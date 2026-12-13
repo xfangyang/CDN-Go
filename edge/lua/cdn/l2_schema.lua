@@ -192,6 +192,20 @@ function M.validate(value, id, hostname)
                 and origin.fixed_host == '', 'ORIGIN_HOST_INVALID')
         end
         cache(site.cache)
+        -- M6-slice S6: HTTPS options are rendered by Nginx; Lua only checks the shape.
+        if present(site.https) then
+            keys(site.https, { force_https = true, redirect_port = true, hsts = true, http2 = true })
+            local h = site.https
+            assert(#site.https_ports > 0 and type(h.force_https) == 'boolean' and type(h.hsts) == 'boolean'
+                and type(h.http2) == 'boolean' and type(h.redirect_port) == 'number', 'SITE_HTTPS_INVALID')
+            if h.force_https then
+                local found = false
+                for _, port in ipairs(site.https_ports) do found = found or port == h.redirect_port end
+                assert(found and #site.http_ports > 0, 'SITE_HTTPS_INVALID')
+            else
+                assert(h.redirect_port == 0, 'SITE_HTTPS_INVALID')
+            end
+        end
         assert(type(site.l2_config_id) == 'string' and (site.l2_config_id == '' or configs[site.l2_config_id]),
             'SITE_L2_REFERENCE_INVALID')
         assert(type(site.certificate_id) == 'string' and (#site.https_ports > 0) == (site.certificate_id ~= '')

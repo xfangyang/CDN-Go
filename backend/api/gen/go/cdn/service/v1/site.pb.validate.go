@@ -484,6 +484,39 @@ func (m *Site) validate(all bool) error {
 		// no validation rules for Remark
 	}
 
+	if m.Https != nil {
+
+		if all {
+			switch v := interface{}(m.GetHttps()).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, SiteValidationError{
+						field:  "Https",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, SiteValidationError{
+						field:  "Https",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(m.GetHttps()).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return SiteValidationError{
+					field:  "Https",
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
 	if len(errors) > 0 {
 		return SiteMultiError(errors)
 	}
@@ -560,6 +593,117 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = SiteValidationError{}
+
+// Validate checks the field values on SiteHTTPS with the rules defined in the
+// proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *SiteHTTPS) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on SiteHTTPS with the rules defined in
+// the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in SiteHTTPSMultiError, or nil
+// if none found.
+func (m *SiteHTTPS) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *SiteHTTPS) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for ForceHttps
+
+	// no validation rules for Hsts
+
+	if m.RedirectPort != nil {
+		// no validation rules for RedirectPort
+	}
+
+	if m.Http2 != nil {
+		// no validation rules for Http2
+	}
+
+	if len(errors) > 0 {
+		return SiteHTTPSMultiError(errors)
+	}
+
+	return nil
+}
+
+// SiteHTTPSMultiError is an error wrapping multiple validation errors returned
+// by SiteHTTPS.ValidateAll() if the designated constraints aren't met.
+type SiteHTTPSMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m SiteHTTPSMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m SiteHTTPSMultiError) AllErrors() []error { return m }
+
+// SiteHTTPSValidationError is the validation error returned by
+// SiteHTTPS.Validate if the designated constraints aren't met.
+type SiteHTTPSValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e SiteHTTPSValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e SiteHTTPSValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e SiteHTTPSValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e SiteHTTPSValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e SiteHTTPSValidationError) ErrorName() string { return "SiteHTTPSValidationError" }
+
+// Error satisfies the builtin error interface
+func (e SiteHTTPSValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sSiteHTTPS.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = SiteHTTPSValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = SiteHTTPSValidationError{}
 
 // Validate checks the field values on SiteCacheBypass with the rules defined
 // in the proto definition for this message. If any rules are violated, the

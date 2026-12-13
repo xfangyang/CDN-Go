@@ -35,6 +35,8 @@ type SiteOriginSettings struct {
 type SiteSettings struct {
 	Origin SiteOriginSettings       `json:"origin"`
 	Cache  []configbundle.CacheRule `json:"cache,omitempty"`
+	// nil in sites saved before S6 means DefaultSiteHTTPS.
+	HTTPS *SiteHTTPSSettings `json:"https,omitempty"`
 }
 
 func originAddressKind(address string) (ip bool, ok bool) {
@@ -165,5 +167,56 @@ func SiteOriginDTO(s SiteOriginSettings) *pb.SiteOrigin {
 	httpPort, httpsPort, fixed := uint32(s.HTTPPort), uint32(s.HTTPSPort), s.FixedHost
 	out.Protocol, out.HostMode, out.LoadMethod = &protocol, &hostMode, &load
 	out.HttpPort, out.HttpsPort, out.FixedHost = &httpPort, &httpsPort, &fixed
+	return out
+}
+
+// SiteHTTPSSettings is settings.https. / §9.9 HTTPS 设置, M6-slice S6
+type SiteHTTPSSettings struct {
+	ForceHTTPS   bool `json:"force_https"`
+	RedirectPort int  `json:"redirect_port"`
+	HSTS         bool `json:"hsts"`
+	HTTP2        bool `json:"http2"`
+}
+
+// DefaultSiteHTTPS matches R-CERT-04: HTTP/2 on, no force HTTPS, no HSTS.
+func DefaultSiteHTTPS() SiteHTTPSSettings { return SiteHTTPSSettings{HTTP2: true} }
+
+// NormalizeSiteHTTPS validates the HTTPS tab against the site's ports. Force
+// HTTPS needs both listeners; the redirect port defaults to the first HTTPS port.
+func NormalizeSiteHTTPS(in *pb.SiteHTTPS, ports SitePorts) (SiteHTTPSSettings, error) {
+	out := DefaultSiteHTTPS()
+	if in == nil {
+		return out, nil
+	}
+	out.HSTS = in.GetHsts()
+	if in.Http2 != nil {
+		out.HTTP2 = in.GetHttp2()
+	}
+	if !in.GetForceHttps() {
+		if in.RedirectPort != nil && in.GetRedirectPort() != 0 {
+			return SiteHTTPSSettings{}, SiteError("INVALID_HTTPS")
+		}
+		return out, nil
+	}
+	if !ports.HTTPEnabled || !ports.HTTPSEnabled || len(ports.HTTPSPorts) == 0 {
+		return SiteHTTPSSettings{}, SiteError("INVALID_HTTPS")
+	}
+	out.ForceHTTPS, out.RedirectPort = true, ports.HTTPSPorts[0]
+	if in.RedirectPort != nil {
+		out.RedirectPort = int(in.GetRedirectPort())
+		if !slices.Contains(ports.HTTPSPorts, out.RedirectPort) {
+			return SiteHTTPSSettings{}, SiteError("INVALID_HTTPS")
+		}
+	}
+	return out, nil
+}
+
+// SiteHTTPSDTO converts stored settings back to the API shape.
+func SiteHTTPSDTO(s SiteHTTPSSettings) *pb.SiteHTTPS {
+	out := &pb.SiteHTTPS{ForceHttps: s.ForceHTTPS, Hsts: s.HSTS, Http2: &s.HTTP2}
+	if s.ForceHTTPS {
+		port := uint32(s.RedirectPort)
+		out.RedirectPort = &port
+	}
 	return out
 }

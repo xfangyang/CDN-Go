@@ -2,6 +2,7 @@ package configbundle
 
 import (
 	"crypto/tls"
+	"slices"
 	"crypto/x509"
 	"encoding/json"
 	"net"
@@ -51,6 +52,35 @@ type HTTPSitePolicy struct {
 	L2ConfigID             string       `json:"l2_config_id"`
 	CertificateID          string       `json:"certificate_id"`
 	PackageConnectionLimit uint32       `json:"package_connection_limit,omitempty"`
+	// HTTPS options need SiteHTTPSCapability; nil keeps M4 bytes. / M6-slice S6, §9.9 HTTPS
+	HTTPS *HTTPSOptions `json:"https,omitempty"`
+}
+
+// HTTPSOptions is the HTTPS tab subset rendered by Nginx.
+type HTTPSOptions struct {
+	ForceHTTPS bool `json:"force_https"`
+	// RedirectPort is one of the site's HTTPS ports; 443 is omitted from the URL.
+	RedirectPort int  `json:"redirect_port"`
+	HSTS         bool `json:"hsts"`
+	HTTP2        bool `json:"http2"`
+}
+
+func (v HTTPSitePolicy) validateHTTPS() error {
+	h := v.HTTPS
+	if h == nil {
+		return nil
+	}
+	if len(v.HTTPSPorts) == 0 {
+		return ErrInvalid
+	}
+	if h.ForceHTTPS {
+		if len(v.HTTPPorts) == 0 || !slices.Contains(v.HTTPSPorts, h.RedirectPort) {
+			return ErrInvalid
+		}
+	} else if h.RedirectPort != 0 {
+		return ErrInvalid
+	}
+	return nil
 }
 type OriginPolicy struct {
 	Address   string `json:"address"`
@@ -160,7 +190,7 @@ func ParseV2Site(raw []byte) (HTTPSitePolicy, error) {
 	if _, err = ParseSite(base); err != nil {
 		return HTTPSitePolicy{}, ErrInvalid
 	}
-	if (len(out.HTTPSPorts) > 0) != (out.CertificateID != "") {
+	if (len(out.HTTPSPorts) > 0) != (out.CertificateID != "") || out.validateHTTPS() != nil {
 		return HTTPSitePolicy{}, ErrInvalid
 	}
 	return out, nil
@@ -299,19 +329,21 @@ func RequiredCapabilities(b Bundle) []string {
 		return []string{}
 	}
 	out := []string{L2Capability}
-	limit, pool := false, false
+	limit, pool, https := false, false, false
 	for _, raw := range b.Sites {
 		var site struct {
 			PackageConnectionLimit uint32 `json:"package_connection_limit"`
 			Origin                 struct {
 				Servers []json.RawMessage `json:"servers"`
 			} `json:"origin"`
+			HTTPS *json.RawMessage `json:"https"`
 		}
 		// Encode validates the complete site before publication. Here only the
 		// feature fields are needed for the capability check.
 		if json.Unmarshal(raw, &site) == nil {
 			limit = limit || site.PackageConnectionLimit > 0
 			pool = pool || len(site.Origin.Servers) > 0
+			https = https || site.HTTPS != nil
 		}
 	}
 	if limit {
@@ -319,6 +351,9 @@ func RequiredCapabilities(b Bundle) []string {
 	}
 	if pool {
 		out = append(out, OriginPoolCapability)
+	}
+	if https {
+		out = append(out, SiteHTTPSCapability)
 	}
 	return out
 }

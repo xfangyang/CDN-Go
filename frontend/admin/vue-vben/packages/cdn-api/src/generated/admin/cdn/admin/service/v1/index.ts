@@ -7508,6 +7508,8 @@ export type cdnservicev1_Site = {
   groupId?: string;
   httpEnabled?: boolean;
   httpPorts: number[] | undefined;
+  // HTTPS tab; applies once a certificate is bound. / §9.9 HTTPS 设置
+  https?: cdnservicev1_SiteHTTPS;
   httpsEnabled?: boolean;
   httpsPorts: number[] | undefined;
   id: string | undefined;
@@ -7604,6 +7606,15 @@ export type cdnservicev1_SiteCacheBypassField =
   | 'SITE_CACHE_BYPASS_FIELD_UNSPECIFIED'
   | 'SITE_CACHE_BYPASS_FIELD_URI'
   | 'SITE_CACHE_BYPASS_FIELD_VARIABLE';
+export type cdnservicev1_SiteHTTPS = {
+  forceHttps: boolean | undefined;
+  hsts: boolean | undefined;
+  // Defaults to on. / R-CERT-04 defaults
+  http2?: boolean;
+  // One of https_ports; defaults to the first HTTPS port.
+  redirectPort?: number;
+};
+
 export type cdnservicev1_GetSiteRequest = {
   id: string | undefined;
 };

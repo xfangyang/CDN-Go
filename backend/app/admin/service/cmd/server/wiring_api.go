@@ -288,7 +288,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	monitorSettings := service.NewMonitorSettingsService(monitorRepo)
 	monitorBandwidth := service.NewMonitorBandwidthService(monitorRepo)
 
-	nodeConfigs, err := configuredNodeConfigRepo(nodeRepo, systemRepo, dnsRepo.PackageDNS)
+	nodeConfigs, err := configuredNodeConfigRepo(nodeRepo, systemRepo, dnsRepo.PackageDNS, certificateRepo)
 	if err != nil {
 		rollback()
 		return nil, nil, err

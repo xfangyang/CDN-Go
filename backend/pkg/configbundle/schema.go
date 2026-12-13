@@ -19,6 +19,9 @@ const PackageConnectionLimitCapability = "package-connection-limit-v1"
 // OriginPoolCapability marks agents that render weighted/backup origin pools. / M6-slice S4
 const OriginPoolCapability = "origin-pool-v1"
 
+// SiteHTTPSCapability marks agents that render force HTTPS, HSTS and HTTP/2. / M6-slice S6
+const SiteHTTPSCapability = "site-https-v1"
+
 var ErrInvalid = errors.New("invalid configuration bundle")
 var ErrCapability = errors.New("configuration capability unsupported")
 

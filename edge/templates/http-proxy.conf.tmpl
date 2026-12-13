@@ -13,7 +13,12 @@ server {
     {{if .Site.CertificateID}}ssl_certificate '{{.Directory}}/conf/certs/{{.Site.CertificateID}}.pem';
     ssl_certificate_key '{{.Directory}}/conf/certs/{{.Site.CertificateID}}.key';
     ssl_protocols TLSv1.2 TLSv1.3;
-    {{end}}location / { rewrite_by_lua_block { require('cdn.proxy').dispatch() } }
+    {{end}}{{with .Site.HTTPS}}{{if .HTTP2}}http2 on;
+    {{end}}{{if .ForceHTTPS}}if ($scheme = http) { return 301 https://$host{{$.RedirectSuffix}}$request_uri; }
+    {{end}}{{if .HSTS}}set $cdn_hsts "";
+    if ($scheme = https) { set $cdn_hsts "max-age=31536000"; }
+    add_header Strict-Transport-Security $cdn_hsts always;
+    {{end}}{{end}}location / { rewrite_by_lua_block { require('cdn.proxy').dispatch() } }
     {{range .Locations}}location @cdn_site_{{$.Site.ID}}_{{.Index}} {
         include '{{$.Directory}}/conf/hooks/http-access.conf';
         {{if .Index}}proxy_cache cdn_cache;
