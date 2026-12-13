@@ -10,6 +10,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/area"
 	"cdn-go/app/admin/service/internal/data/ent/balancetxn"
+	"cdn-go/app/admin/service/internal/data/ent/cachequotausage"
+	"cdn-go/app/admin/service/internal/data/ent/cachetask"
+	"cdn-go/app/admin/service/internal/data/ent/cachetasknode"
 	"cdn-go/app/admin/service/internal/data/ent/cdnmessage"
 	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
 	"cdn-go/app/admin/service/internal/data/ent/certificate"
@@ -210,6 +213,9 @@ func checkColumn(t, c string) error {
 			balancetxn.Table:               balancetxn.ValidColumn,
 			cdnmessage.Table:               cdnmessage.ValidColumn,
 			cdnsetting.Table:               cdnsetting.ValidColumn,
+			cachequotausage.Table:          cachequotausage.ValidColumn,
+			cachetask.Table:                cachetask.ValidColumn,
+			cachetasknode.Table:            cachetasknode.ValidColumn,
 			certificate.Table:              certificate.ValidColumn,
 			certificatematerial.Table:      certificatematerial.ValidColumn,
 			changeoutbox.Table:             changeoutbox.ValidColumn,

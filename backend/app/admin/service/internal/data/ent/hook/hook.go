@@ -116,6 +116,42 @@ func (f CDNSettingFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, 
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CDNSettingMutation", m)
 }
 
+// The CacheQuotaUsageFunc type is an adapter to allow the use of ordinary
+// function as CacheQuotaUsage mutator.
+type CacheQuotaUsageFunc func(context.Context, *ent.CacheQuotaUsageMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f CacheQuotaUsageFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.CacheQuotaUsageMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CacheQuotaUsageMutation", m)
+}
+
+// The CacheTaskFunc type is an adapter to allow the use of ordinary
+// function as CacheTask mutator.
+type CacheTaskFunc func(context.Context, *ent.CacheTaskMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f CacheTaskFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.CacheTaskMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CacheTaskMutation", m)
+}
+
+// The CacheTaskNodeFunc type is an adapter to allow the use of ordinary
+// function as CacheTaskNode mutator.
+type CacheTaskNodeFunc func(context.Context, *ent.CacheTaskNodeMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f CacheTaskNodeFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.CacheTaskNodeMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CacheTaskNodeMutation", m)
+}
+
 // The CertificateFunc type is an adapter to allow the use of ordinary
 // function as Certificate mutator.
 type CertificateFunc func(context.Context, *ent.CertificateMutation) (ent.Value, error)
