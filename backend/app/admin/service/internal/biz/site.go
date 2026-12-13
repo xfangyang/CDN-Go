@@ -7,6 +7,7 @@ import (
 
 	kerrors "github.com/go-kratos/kratos/v2/errors"
 	"golang.org/x/net/idna"
+	"golang.org/x/net/publicsuffix"
 )
 
 // DefaultSiteDomainLimit is R-SITE-09's default; the resource configuration may lower or raise it.
@@ -21,6 +22,14 @@ func SiteError(reason string) error {
 		return kerrors.Conflict("SITE_"+reason, "域名已被其他网站使用，或网站已被修改，请刷新后重试")
 	case "QUOTA_EXCEEDED":
 		return kerrors.Forbidden("SITE_"+reason, "套餐的网站数量已达上限")
+	case "DOMAIN_QUOTA_EXCEEDED":
+		return kerrors.Forbidden("SITE_"+reason, "套餐的域名数量已达上限")
+	case "ROOT_DOMAIN_QUOTA_EXCEEDED":
+		return kerrors.Forbidden("SITE_"+reason, "套餐的主域名数量已达上限")
+	case "NONSTD_PORT_QUOTA_EXCEEDED":
+		return kerrors.Forbidden("SITE_"+reason, "套餐的非标端口数量已达上限")
+	case "PORT_NOT_ALLOWED":
+		return kerrors.BadRequest("SITE_"+reason, "端口不在允许范围内，或已被禁用")
 	case "WEBSOCKET_NOT_ALLOWED":
 		return kerrors.Forbidden("SITE_"+reason, "当前套餐不支持 WebSocket")
 	case "INVALID_REDIRECT":
@@ -162,4 +171,14 @@ func SiteDisablePage(reasons []string) string {
 	default:
 		return "site_locked"
 	}
+}
+
+// SiteRootDomain is the registrable domain (主域名) by the public suffix list;
+// a wildcard counts as its parent. / R-PKG-12
+func SiteRootDomain(domain string) string {
+	d := strings.TrimPrefix(domain, "*.")
+	if root, err := publicsuffix.EffectiveTLDPlusOne(d); err == nil {
+		return root
+	}
+	return d
 }

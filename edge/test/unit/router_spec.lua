@@ -18,6 +18,14 @@ describe('M3-04 default rejection and routing boundary', function()
         _G.ngx = previous
         package.loaded['cdn.router'], package.loaded['cdn.policy'] = nil, nil
     end)
+    it('R-SITE-12 maps the first disable reason to its page', function()
+        assert.is_nil(router.disable_page({}))
+        assert.are.equal('package_expired', router.disable_page({ 'PACKAGE_EXPIRED', 'ARREARS' }))
+        assert.are.equal('traffic_exhausted', router.disable_page({ 'TRAFFIC_EXHAUSTED' }))
+        for _, reason in ipairs({ 'ADMIN_LOCK', 'ARREARS', 'USER' }) do
+            assert.are.equal('site_locked', router.disable_page({ reason }))
+        end
+    end)
     it('accepts a declared HTTP host and rejects unknown hosts', function()
         assert.is_true(router.matches({ ['a.test.invalid'] = true }))
         assert.is_false(router.matches({ ['b.test.invalid'] = true }))

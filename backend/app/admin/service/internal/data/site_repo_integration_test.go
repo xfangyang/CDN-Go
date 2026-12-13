@@ -98,7 +98,7 @@ func TestS2PostgresSiteLifecycle(t *testing.T) {
 		return e
 	}()))
 	s2SetWebsiteLimit(t, f, mine, 0, 2)
-	require.Equal(t, "SITE_QUOTA_EXCEEDED", s2Reason(t, func() error {
+	require.Equal(t, "SITE_DOMAIN_QUOTA_EXCEEDED", s2Reason(t, func() error {
 		_, e := sites.Create(f.ctx, m506Customer, s2Site(mine, "second.example.test"))
 		return e
 	}()))
@@ -133,7 +133,7 @@ func TestS2PostgresSiteLifecycle(t *testing.T) {
 	// Package adapters see the site. / U-085, R-PKG-13
 	usage, err := sites.Usage(f.ctx, f.c, uint64(m506Customer), mine.ID)
 	require.NoError(t, err)
-	require.Equal(t, biz.PackageChangeResourceUsage{Websites: 1, Domains: 2}, usage)
+	require.Equal(t, biz.PackageChangeResourceUsage{Websites: 1, Domains: 2, RootDomains: 1}, usage)
 	refs, err := sites.References(f.ctx, f.c, mine.ID)
 	require.NoError(t, err)
 	require.Len(t, refs, 1)

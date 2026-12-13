@@ -17,6 +17,7 @@ import (
 	"cdn-go/pkg/configbundle"
 	appViewer "cdn-go/pkg/entgo/viewer"
 	"cdn-go/pkg/listquery"
+	"cdn-go/pkg/resourcelimit"
 
 	paging "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	crud "github.com/tx7do/go-crud/entgo"
@@ -30,14 +31,50 @@ import (
 type SiteRepo struct {
 	packages     *UserPackageRepo
 	entitlements *PackageEntitlementsRepo
-	// AllowedPort decides non-standard ports (R-SITE-07). nil allows only 80/443.
-	AllowedPort func(int) bool
-	// DomainLimit is R-SITE-09's per-site cap from the resource configuration.
-	DomainLimit int
 }
 
 func NewSiteRepo(packages *UserPackageRepo, entitlements *PackageEntitlementsRepo) *SiteRepo {
-	return &SiteRepo{packages: packages, entitlements: entitlements, DomainLimit: biz.DefaultSiteDomainLimit}
+	return &SiteRepo{packages: packages, entitlements: entitlements}
+}
+
+// siteResourcePolicy is the global 资源配置 that applies to websites:
+// allowed/forbidden ports (R-SITE-07), the per-site domain cap (R-SITE-09) and
+// the default HTTP ports. / M6-04
+type siteResourcePolicy struct {
+	allowed      func(int) bool
+	domainLimit  int
+	defaultPorts []int
+}
+
+func readSiteResourcePolicy(ctx context.Context, c *ent.Client) (siteResourcePolicy, error) {
+	layers, _, _, err := scopedLayers(ctx, c, "RESOURCE", "GLOBAL", 0)
+	if err != nil {
+		return siteResourcePolicy{}, err
+	}
+	values, _, err := resourcelimit.Fields.Resolve(layers...)
+	if err != nil {
+		return siteResourcePolicy{}, err
+	}
+	flat, err := resourcelimit.Fields.Flatten(values)
+	if err != nil {
+		return siteResourcePolicy{}, err
+	}
+	out := siteResourcePolicy{domainLimit: biz.DefaultSiteDomainLimit, defaultPorts: []int{80}}
+	if raw, ok := flat["site.max_domains"]; ok {
+		if err = json.Unmarshal(raw, &out.domainLimit); err != nil {
+			return siteResourcePolicy{}, err
+		}
+	}
+	if raw, ok := flat["site.default_ports"]; ok {
+		if err = json.Unmarshal(raw, &out.defaultPorts); err != nil {
+			return siteResourcePolicy{}, err
+		}
+	}
+	out.allowed = func(port int) bool {
+		ok, e := resourcelimit.PortAllowed(port, false, values)
+		return e == nil && ok
+	}
+	return out, nil
 }
 
 var siteKnownTables = []string{"cdn_site", "cdn_site_domain", "cdn_site_group"}
@@ -154,72 +191,109 @@ func (r *SiteRepo) recordSiteConfig(ctx context.Context, tx *ent.Tx, pkg *ent.Us
 	return RecordConfigChangeTx(ctx, tx, "site", siteID, reason, nodes, now)
 }
 
-// packageLimits returns the effective website and domain limits (0 = unlimited). / U-085, R-PKG-12
-func (r *SiteRepo) packageLimits(ctx context.Context, tx *ent.Tx, pkg *ent.UserPackage) (websites, domains uint32, err error) {
+// packageLimits returns the effective package snapshot with upgrade grants. / U-085, R-PKG-12
+func (r *SiteRepo) packageLimits(ctx context.Context, tx *ent.Tx, pkg *ent.UserPackage) (*pb.UserPackageSnapshot, error) {
 	snapshot, err := soldPackageBaseSnapshot(pkg)
 	if err != nil {
-		return 0, 0, err
+		return nil, err
 	}
 	if r.entitlements != nil {
 		quota, err := r.entitlements.UpgradeQuotaTx(ctx, tx, uint32(pkg.UserID), pkg.ID)
 		if err != nil {
-			return 0, 0, err
+			return nil, err
 		}
 		if snapshot, err = quota.ApplyTo(snapshot); err != nil {
-			return 0, 0, err
+			return nil, err
 		}
 	}
-	return snapshot.GetWebsiteLimit(), snapshot.GetDomainLimit(), nil
+	return snapshot, nil
 }
 
-func (r *SiteRepo) checkQuota(ctx context.Context, tx *ent.Tx, pkg *ent.UserPackage, exceptSite uint64, addSites int, domains int) error {
-	websiteLimit, domainLimit, err := r.packageLimits(ctx, tx, pkg)
+func siteDomainNames(domains []biz.SiteDomain) []string {
+	out := make([]string, 0, len(domains))
+	for _, d := range domains {
+		out = append(out, d.Domain)
+	}
+	return out
+}
+
+func nonstdPorts(ports ...[]int) uint64 {
+	var n uint64
+	for _, list := range ports {
+		for _, p := range list {
+			if p != 80 && p != 443 {
+				n++
+			}
+		}
+	}
+	return n
+}
+
+// checkQuota counts the package's other sites plus this one (domains and
+// ports after the change) against the limits; 0 means unlimited. Each limit
+// has its own reason so the page can say which one. / R-PKG-12
+func (r *SiteRepo) checkQuota(ctx context.Context, tx *ent.Tx, pkg *ent.UserPackage, exceptSite uint64, domains []string, ports biz.SitePorts) error {
+	limits, err := r.packageLimits(ctx, tx, pkg)
 	if err != nil {
 		return err
 	}
-	usage, err := siteUsage(ctx, tx.Client(), pkg.UserID, pkg.ID, exceptSite)
+	usage, roots, err := siteUsageRoots(ctx, tx.Client(), pkg.UserID, pkg.ID, exceptSite)
 	if err != nil {
 		return err
 	}
-	if websiteLimit > 0 && usage.Websites+uint64(addSites) > uint64(websiteLimit) {
-		return biz.SiteError("QUOTA_EXCEEDED")
+	for _, d := range domains {
+		roots[biz.SiteRootDomain(d)] = true
 	}
-	if domainLimit > 0 && usage.Domains+uint64(domains) > uint64(domainLimit) {
+	over := func(used uint64, limit uint32) bool { return limit > 0 && used > uint64(limit) }
+	switch {
+	case over(usage.Websites+1, limits.GetWebsiteLimit()):
 		return biz.SiteError("QUOTA_EXCEEDED")
+	case over(usage.Domains+uint64(len(domains)), limits.GetDomainLimit()):
+		return biz.SiteError("DOMAIN_QUOTA_EXCEEDED")
+	case over(uint64(len(roots)), limits.GetRootDomainLimit()):
+		return biz.SiteError("ROOT_DOMAIN_QUOTA_EXCEEDED")
+	case over(usage.NonstdPorts+nonstdPorts(ports.HTTPPorts, ports.HTTPSPorts), limits.GetNonstdPortLimit()):
+		return biz.SiteError("NONSTD_PORT_QUOTA_EXCEEDED")
 	}
 	return nil
 }
 
 func siteUsage(ctx context.Context, c *ent.Client, owner, packageID, exceptSite uint64) (biz.PackageChangeResourceUsage, error) {
+	usage, _, err := siteUsageRoots(ctx, c, owner, packageID, exceptSite)
+	return usage, err
+}
+
+func siteUsageRoots(ctx context.Context, c *ent.Client, owner, packageID, exceptSite uint64) (biz.PackageChangeResourceUsage, map[string]bool, error) {
+	roots := map[string]bool{}
 	q := c.Site.Query().Where(site.UserPackageIDEQ(packageID), site.DeletedAtIsNil())
 	if exceptSite != 0 {
 		q.Where(site.IDNEQ(exceptSite))
 	}
 	rows, err := q.All(ctx)
 	if err != nil {
-		return biz.PackageChangeResourceUsage{}, err
+		return biz.PackageChangeResourceUsage{}, nil, err
 	}
 	var usage biz.PackageChangeResourceUsage
 	for _, row := range rows {
 		if row.UserID != owner {
-			return usage, biz.SiteError("INCONSISTENT_OWNER")
+			return usage, nil, biz.SiteError("INCONSISTENT_OWNER")
 		}
 		usage.Websites++
-		n, err := c.SiteDomain.Query().Where(sitedomain.SiteIDEQ(row.ID), sitedomain.DeletedAtIsNil()).Count(ctx)
+		names, err := siteDomains(ctx, c, row.ID)
 		if err != nil {
-			return usage, err
+			return usage, nil, err
 		}
-		usage.Domains += uint64(n)
+		usage.Domains += uint64(len(names))
+		for _, d := range names {
+			roots[biz.SiteRootDomain(d)] = true
+		}
+		usage.NonstdPorts += nonstdPorts(row.HTTPPorts, row.HTTPSPorts)
 		if settings, err := siteSettings(row); err == nil && advancedSettings(settings).WebSocket {
 			usage.WebSocket = true
 		}
-		for _, p := range append(slices.Clone(row.HTTPPorts), row.HTTPSPorts...) {
-			if p != 80 && p != 443 {
-				usage.NonstdPorts++
-			}
-		}
 	}
-	return usage, nil
+	usage.RootDomains = uint64(len(roots))
+	return usage, roots, nil
 }
 
 func (r *SiteRepo) writablePackage(ctx context.Context, c *ent.Client, id uint64, owner uint32) (*ent.UserPackage, error) {
@@ -307,7 +381,11 @@ func (r *SiteRepo) Create(ctx context.Context, ownerScope uint32, d *pb.Site) (*
 		}
 		owner = uint32(d.GetUserId())
 	}
-	domains, err := biz.ParseSiteDomains(d.Domains, r.DomainLimit)
+	policy, err := readSiteResourcePolicy(ctx, r.nodes().client)
+	if err != nil {
+		return nil, err
+	}
+	domains, err := biz.ParseSiteDomains(d.Domains, policy.domainLimit)
 	if err != nil {
 		return nil, err
 	}
@@ -315,10 +393,14 @@ func (r *SiteRepo) Create(ctx context.Context, ownerScope uint32, d *pb.Site) (*
 	if err != nil {
 		return nil, err
 	}
+	httpPorts := toInts(d.HttpPorts)
+	if len(httpPorts) == 0 {
+		httpPorts = slices.Clone(policy.defaultPorts)
+	}
 	ports, err := biz.ValidateSitePorts(biz.SitePorts{
-		HTTPEnabled: d.HttpEnabled == nil || d.GetHttpEnabled(), HTTPPorts: toInts(d.HttpPorts),
+		HTTPEnabled: d.HttpEnabled == nil || d.GetHttpEnabled(), HTTPPorts: httpPorts,
 		HTTPSEnabled: d.GetHttpsEnabled(), HTTPSPorts: toInts(d.HttpsPorts),
-	}, r.AllowedPort)
+	}, policy.allowed)
 	if err != nil {
 		return nil, err
 	}
@@ -351,7 +433,7 @@ func (r *SiteRepo) Create(ctx context.Context, ownerScope uint32, d *pb.Site) (*
 		if err = checkSiteWebSocket(pkg, advanced); err != nil {
 			return err
 		}
-		if err = r.checkQuota(ctx, tx, pkg, 0, 1, len(domains)); err != nil {
+		if err = r.checkQuota(ctx, tx, pkg, 0, siteDomainNames(domains), ports); err != nil {
 			return err
 		}
 		names := make([]string, 0, len(domains))
@@ -399,6 +481,10 @@ func (r *SiteRepo) Update(ctx context.Context, ownerScope uint32, req *pb.Update
 		if err != nil {
 			return err
 		}
+		policy, err := readSiteResourcePolicy(ctx, tx.Client())
+		if err != nil {
+			return err
+		}
 		settings, err := siteSettings(row)
 		if err != nil {
 			return err
@@ -414,7 +500,7 @@ func (r *SiteRepo) Update(ctx context.Context, ownerScope uint32, req *pb.Update
 		for _, path := range req.GetUpdateMask().GetPaths() {
 			switch path {
 			case "domains":
-				if newDomains, err = biz.ParseSiteDomains(req.Data.Domains, r.DomainLimit); err != nil {
+				if newDomains, err = biz.ParseSiteDomains(req.Data.Domains, policy.domainLimit); err != nil {
 					return err
 				}
 			case "origin":
@@ -456,7 +542,7 @@ func (r *SiteRepo) Update(ctx context.Context, ownerScope uint32, req *pb.Update
 				return biz.SiteError("UNSUPPORTED_FIELD")
 			}
 		}
-		if ports, err = biz.ValidateSitePorts(ports, r.AllowedPort); err != nil {
+		if ports, err = biz.ValidateSitePorts(ports, policy.allowed); err != nil {
 			return err
 		}
 		https, err := biz.NormalizeSiteHTTPS(httpsIn, ports)
@@ -483,10 +569,15 @@ func (r *SiteRepo) Update(ctx context.Context, ownerScope uint32, req *pb.Update
 			return err
 		}
 		now := r.nodes().Now()
-		if newDomains != nil {
-			if err = r.checkQuota(ctx, tx, pkg, row.ID, 1, len(newDomains)); err != nil {
+		// Domain and port changes count against the package; other edits stay
+		// possible after a downgrade left the package over its limits. / R-PKG-12
+		changed := newDomains != nil || !slices.Equal(ports.HTTPPorts, row.HTTPPorts) || !slices.Equal(ports.HTTPSPorts, row.HTTPSPorts)
+		if changed {
+			if err = r.checkQuota(ctx, tx, pkg, row.ID, names, ports); err != nil {
 				return err
 			}
+		}
+		if newDomains != nil {
 			if _, err = tx.SiteDomain.Update().Where(sitedomain.SiteIDEQ(row.ID), sitedomain.DeletedAtIsNil()).SetDeletedAt(now).Save(ctx); err != nil {
 				return err
 			}
