@@ -1,0 +1,561 @@
+package data
+
+import (
+	"context"
+	"encoding/json"
+	"slices"
+	"strconv"
+	"time"
+
+	pb "cdn-go/api/gen/go/cdn/service/v1"
+	"cdn-go/app/admin/service/internal/biz"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/predicate"
+	"cdn-go/app/admin/service/internal/data/ent/site"
+	"cdn-go/app/admin/service/internal/data/ent/sitedomain"
+	"cdn-go/app/admin/service/internal/data/ent/userpackage"
+	appViewer "cdn-go/pkg/entgo/viewer"
+	"cdn-go/pkg/listquery"
+
+	paging "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
+	crud "github.com/tx7do/go-crud/entgo"
+	"github.com/tx7do/go-utils/mapper"
+	"google.golang.org/protobuf/types/known/timestamppb"
+)
+
+// SiteRepo owns websites. Every write joins the inventory fence and records a
+// configuration change for the package's nodes in the same transaction. / R-SITE-08.
+// ownerScope 0 is the admin portal; otherwise it is the customer's own user ID.
+type SiteRepo struct {
+	packages     *UserPackageRepo
+	entitlements *PackageEntitlementsRepo
+	// AllowedPort decides non-standard ports (R-SITE-07). nil allows only 80/443.
+	AllowedPort func(int) bool
+	// DomainLimit is R-SITE-09's per-site cap from the resource configuration.
+	DomainLimit int
+}
+
+func NewSiteRepo(packages *UserPackageRepo, entitlements *PackageEntitlementsRepo) *SiteRepo {
+	return &SiteRepo{packages: packages, entitlements: entitlements, DomainLimit: biz.DefaultSiteDomainLimit}
+}
+
+var siteKnownTables = []string{"cdn_site", "cdn_site_domain", "cdn_site_group"}
+
+func (r *SiteRepo) nodes() *NodeRepo { return r.packages.dns.Nodes }
+
+func siteRow(ctx context.Context, c *ent.Client, id uint64, ownerScope uint32, lock bool) (*ent.Site, error) {
+	if !biz.ValidNodeID(id) {
+		return nil, biz.SiteError("NOT_FOUND")
+	}
+	q := c.Site.Query().Where(site.IDEQ(id), site.DeletedAtIsNil())
+	if ownerScope != 0 {
+		q.Where(site.UserIDEQ(uint64(ownerScope)))
+	}
+	if lock {
+		q.ForUpdate()
+	}
+	row, err := q.Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, biz.SiteError("NOT_FOUND")
+	}
+	return row, err
+}
+
+func siteDomains(ctx context.Context, c *ent.Client, id uint64) ([]string, error) {
+	var out []string
+	err := c.SiteDomain.Query().Where(sitedomain.SiteIDEQ(id), sitedomain.DeletedAtIsNil()).Order(sitedomain.ByID()).
+		Select(sitedomain.FieldDomain).Scan(ctx, &out)
+	return out, err
+}
+
+func siteSettings(row *ent.Site) (biz.SiteSettings, error) {
+	var s biz.SiteSettings
+	if err := json.Unmarshal(row.Settings, &s); err != nil {
+		return s, err
+	}
+	return s, nil
+}
+
+func toUint32s(in []int) []uint32 {
+	out := make([]uint32, 0, len(in))
+	for _, v := range in {
+		out = append(out, uint32(v))
+	}
+	return out
+}
+func toInts(in []uint32) []int {
+	out := make([]int, 0, len(in))
+	for _, v := range in {
+		out = append(out, int(v))
+	}
+	return out
+}
+
+var siteReasonEnum = map[string]pb.SiteDisableReason{
+	"ADMIN_LOCK": pb.SiteDisableReason_SITE_DISABLE_REASON_ADMIN_LOCK, "USER": pb.SiteDisableReason_SITE_DISABLE_REASON_USER,
+	"PACKAGE_EXPIRED": pb.SiteDisableReason_SITE_DISABLE_REASON_PACKAGE_EXPIRED, "TRAFFIC_EXHAUSTED": pb.SiteDisableReason_SITE_DISABLE_REASON_TRAFFIC_EXHAUSTED,
+	"ARREARS": pb.SiteDisableReason_SITE_DISABLE_REASON_ARREARS,
+}
+
+func (r *SiteRepo) dto(ctx context.Context, c *ent.Client, row *ent.Site) (*pb.Site, error) {
+	domains, err := siteDomains(ctx, c, row.ID)
+	if err != nil {
+		return nil, err
+	}
+	settings, err := siteSettings(row)
+	if err != nil {
+		return nil, err
+	}
+	pkg, err := c.UserPackage.Get(ctx, row.UserPackageID)
+	if err != nil {
+		return nil, err
+	}
+	status := pb.SiteStatus_SITE_STATUS_ENABLED
+	if row.Status == site.StatusDISABLED {
+		status = pb.SiteStatus_SITE_STATUS_DISABLED
+	}
+	// Site reasons first, then the package's effective reasons. / R-SITE-12
+	reasons := []pb.SiteDisableReason{}
+	for _, reason := range biz.PackageResourceReasons(row.DisableReasons, packageEffectiveReasons(pkg, r.nodes().Now())) {
+		if v, ok := siteReasonEnum[reason]; ok && !slices.Contains(reasons, v) {
+			reasons = append(reasons, v)
+		}
+	}
+	certificate, remark := row.CertificateID, row.Remark
+	userID, packageID := row.UserID, row.UserPackageID
+	httpEnabled, httpsEnabled := row.HTTPEnabled, row.HTTPSEnabled
+	return &pb.Site{
+		Id: row.ID, UserId: &userID, UserPackageId: &packageID, GroupId: row.GroupID, Status: status,
+		DisableReasons: reasons, Domains: domains, HttpEnabled: &httpEnabled, HttpPorts: toUint32s(row.HTTPPorts),
+		HttpsEnabled: &httpsEnabled, HttpsPorts: toUint32s(row.HTTPSPorts), CertificateId: &certificate,
+		Origin: biz.SiteOriginDTO(settings.Origin), Cname: pkg.CnameFqdn, Remark: &remark, Revision: row.Revision,
+		CreatedAt: timestamppb.New(row.CreatedAt), UpdatedAt: timestamppb.New(row.UpdatedAt),
+	}, nil
+}
+
+// recordSiteConfig publishes to every node the package is placed on. / R-SITE-08
+func (r *SiteRepo) recordSiteConfig(ctx context.Context, tx *ent.Tx, pkg *ent.UserPackage, siteID uint64, reason string, now time.Time) error {
+	placement, err := readPackageConfigPlacement(ctx, tx.Client(), pkg, now)
+	if err != nil {
+		return err
+	}
+	nodes, err := placement.nodes(ctx, tx.Client())
+	if err != nil {
+		return err
+	}
+	return RecordConfigChangeTx(ctx, tx, "site", siteID, reason, nodes, now)
+}
+
+// packageLimits returns the effective website and domain limits (0 = unlimited). / U-085, R-PKG-12
+func (r *SiteRepo) packageLimits(ctx context.Context, tx *ent.Tx, pkg *ent.UserPackage) (websites, domains uint32, err error) {
+	snapshot, err := soldPackageBaseSnapshot(pkg)
+	if err != nil {
+		return 0, 0, err
+	}
+	if r.entitlements != nil {
+		quota, err := r.entitlements.UpgradeQuotaTx(ctx, tx, uint32(pkg.UserID), pkg.ID)
+		if err != nil {
+			return 0, 0, err
+		}
+		if snapshot, err = quota.ApplyTo(snapshot); err != nil {
+			return 0, 0, err
+		}
+	}
+	return snapshot.GetWebsiteLimit(), snapshot.GetDomainLimit(), nil
+}
+
+func (r *SiteRepo) checkQuota(ctx context.Context, tx *ent.Tx, pkg *ent.UserPackage, exceptSite uint64, addSites int, domains int) error {
+	websiteLimit, domainLimit, err := r.packageLimits(ctx, tx, pkg)
+	if err != nil {
+		return err
+	}
+	usage, err := siteUsage(ctx, tx.Client(), pkg.UserID, pkg.ID, exceptSite)
+	if err != nil {
+		return err
+	}
+	if websiteLimit > 0 && usage.Websites+uint64(addSites) > uint64(websiteLimit) {
+		return biz.SiteError("QUOTA_EXCEEDED")
+	}
+	if domainLimit > 0 && usage.Domains+uint64(domains) > uint64(domainLimit) {
+		return biz.SiteError("QUOTA_EXCEEDED")
+	}
+	return nil
+}
+
+func siteUsage(ctx context.Context, c *ent.Client, owner, packageID, exceptSite uint64) (biz.PackageChangeResourceUsage, error) {
+	q := c.Site.Query().Where(site.UserPackageIDEQ(packageID), site.DeletedAtIsNil())
+	if exceptSite != 0 {
+		q.Where(site.IDNEQ(exceptSite))
+	}
+	rows, err := q.All(ctx)
+	if err != nil {
+		return biz.PackageChangeResourceUsage{}, err
+	}
+	var usage biz.PackageChangeResourceUsage
+	for _, row := range rows {
+		if row.UserID != owner {
+			return usage, biz.SiteError("INCONSISTENT_OWNER")
+		}
+		usage.Websites++
+		n, err := c.SiteDomain.Query().Where(sitedomain.SiteIDEQ(row.ID), sitedomain.DeletedAtIsNil()).Count(ctx)
+		if err != nil {
+			return usage, err
+		}
+		usage.Domains += uint64(n)
+		for _, p := range append(slices.Clone(row.HTTPPorts), row.HTTPSPorts...) {
+			if p != 80 && p != 443 {
+				usage.NonstdPorts++
+			}
+		}
+	}
+	return usage, nil
+}
+
+func (r *SiteRepo) writablePackage(ctx context.Context, c *ent.Client, id uint64, owner uint32) (*ent.UserPackage, error) {
+	pkg, err := readUserPackage(ctx, c, id, owner)
+	if err != nil {
+		return nil, err
+	}
+	if pkg.Status == userpackage.StatusDELETED || pkg.UserID != uint64(owner) {
+		return nil, biz.UserPackageError("NOT_FOUND")
+	}
+	return pkg, nil
+}
+
+func (r *SiteRepo) insertDomains(ctx context.Context, tx *ent.Tx, siteID uint64, domains []biz.SiteDomain) error {
+	for _, d := range domains {
+		taken, err := tx.SiteDomain.Query().Where(sitedomain.DomainEQ(d.Domain), sitedomain.DeletedAtIsNil()).Exist(ctx)
+		if err != nil {
+			return err
+		}
+		if taken {
+			return biz.SiteError("DOMAIN_TAKEN")
+		}
+		err = tx.SiteDomain.Create().SetSiteID(siteID).SetDomain(d.Domain).SetIsWildcard(d.IsWildcard).Exec(ctx)
+		if ent.IsConstraintError(err) {
+			return biz.SiteError("DOMAIN_TAKEN")
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func encodeSettings(s biz.SiteSettings) (json.RawMessage, error) { return json.Marshal(s) }
+
+// Create adds one website. Validation order: domains, then origin. / R-SITE-03
+func (r *SiteRepo) Create(ctx context.Context, ownerScope uint32, d *pb.Site) (*pb.Site, error) {
+	if d == nil || d.Id != 0 || d.Revision != 0 || len(d.GetRemark()) > 255 {
+		return nil, biz.SiteError("INVALID_REQUEST")
+	}
+	owner := ownerScope
+	if owner == 0 {
+		if d.GetUserId() == 0 || d.GetUserId() > uint64(^uint32(0)) {
+			return nil, biz.SiteError("INVALID_REQUEST")
+		}
+		owner = uint32(d.GetUserId())
+	}
+	domains, err := biz.ParseSiteDomains(d.Domains, r.DomainLimit)
+	if err != nil {
+		return nil, err
+	}
+	origin, err := biz.NormalizeSiteOrigin(d.Origin, false)
+	if err != nil {
+		return nil, err
+	}
+	ports, err := biz.ValidateSitePorts(biz.SitePorts{
+		HTTPEnabled: d.HttpEnabled == nil || d.GetHttpEnabled(), HTTPPorts: toInts(d.HttpPorts),
+		HTTPSEnabled: d.GetHttpsEnabled(), HTTPSPorts: toInts(d.HttpsPorts),
+	}, r.AllowedPort)
+	if err != nil {
+		return nil, err
+	}
+	if d.GetCertificateId() != 0 || d.GroupId != nil {
+		// Certificates arrive in S6, groups with the page work in S7.
+		return nil, biz.SiteError("UNSUPPORTED_FIELD")
+	}
+	settings, err := encodeSettings(biz.SiteSettings{Origin: origin})
+	if err != nil {
+		return nil, err
+	}
+	var result *pb.Site
+	err = r.nodes().transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
+		pkg, err := r.writablePackage(ctx, tx.Client(), d.GetUserPackageId(), owner)
+		if err != nil {
+			return err
+		}
+		if err = r.checkQuota(ctx, tx, pkg, 0, 1, len(domains)); err != nil {
+			return err
+		}
+		now := r.nodes().Now()
+		row, err := tx.Site.Create().SetUserID(uint64(owner)).SetUserPackageID(pkg.ID).
+			SetHTTPEnabled(ports.HTTPEnabled).SetHTTPPorts(ports.HTTPPorts).SetHTTPSEnabled(ports.HTTPSEnabled).SetHTTPSPorts(ports.HTTPSPorts).
+			SetSettings(settings).SetSettingsSchemaVersion(biz.SiteSettingsVersion).SetRemark(d.GetRemark()).
+			SetCreatedAt(now).SetUpdatedAt(now).Save(ctx)
+		if err != nil {
+			return err
+		}
+		if err = r.insertDomains(ctx, tx, row.ID, domains); err != nil {
+			return err
+		}
+		if err = r.recordSiteConfig(ctx, tx, pkg, row.ID, "SITE_CREATED", now); err != nil {
+			return err
+		}
+		result, err = r.dto(ctx, tx.Client(), row)
+		return err
+	})
+	return result, err
+}
+
+// Update replaces the fields named by the mask. The package cannot be changed here.
+func (r *SiteRepo) Update(ctx context.Context, ownerScope uint32, req *pb.UpdateSiteRequest) (*pb.Site, error) {
+	if req == nil || req.Data == nil || req.GetUpdateMask() == nil || len(req.GetUpdateMask().GetPaths()) == 0 {
+		return nil, biz.SiteError("INVALID_REQUEST")
+	}
+	var result *pb.Site
+	err := r.nodes().transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
+		row, err := siteRow(ctx, tx.Client(), req.Id, ownerScope, true)
+		if err != nil {
+			return err
+		}
+		if row.Revision != req.Revision {
+			return biz.SiteError("CONFLICT_REVISION")
+		}
+		pkg, err := tx.Client().UserPackage.Get(ctx, row.UserPackageID)
+		if err != nil {
+			return err
+		}
+		settings, err := siteSettings(row)
+		if err != nil {
+			return err
+		}
+		ports := biz.SitePorts{HTTPEnabled: row.HTTPEnabled, HTTPPorts: row.HTTPPorts, HTTPSEnabled: row.HTTPSEnabled, HTTPSPorts: row.HTTPSPorts}
+		var newDomains []biz.SiteDomain
+		update := tx.Site.UpdateOneID(row.ID)
+		for _, path := range req.GetUpdateMask().GetPaths() {
+			switch path {
+			case "domains":
+				if newDomains, err = biz.ParseSiteDomains(req.Data.Domains, r.DomainLimit); err != nil {
+					return err
+				}
+			case "origin":
+				if settings.Origin, err = biz.NormalizeSiteOrigin(req.Data.Origin, false); err != nil {
+					return err
+				}
+			case "http_enabled", "httpEnabled":
+				ports.HTTPEnabled = req.Data.GetHttpEnabled()
+			case "http_ports", "httpPorts":
+				ports.HTTPPorts = toInts(req.Data.HttpPorts)
+			case "https_enabled", "httpsEnabled":
+				ports.HTTPSEnabled = req.Data.GetHttpsEnabled()
+			case "https_ports", "httpsPorts":
+				ports.HTTPSPorts = toInts(req.Data.HttpsPorts)
+			case "remark":
+				if len(req.Data.GetRemark()) > 255 {
+					return biz.SiteError("INVALID_REQUEST")
+				}
+				update.SetRemark(req.Data.GetRemark())
+			default:
+				return biz.SiteError("UNSUPPORTED_FIELD")
+			}
+		}
+		if ports, err = biz.ValidateSitePorts(ports, r.AllowedPort); err != nil {
+			return err
+		}
+		raw, err := encodeSettings(settings)
+		if err != nil {
+			return err
+		}
+		now := r.nodes().Now()
+		if newDomains != nil {
+			if err = r.checkQuota(ctx, tx, pkg, row.ID, 1, len(newDomains)); err != nil {
+				return err
+			}
+			if _, err = tx.SiteDomain.Update().Where(sitedomain.SiteIDEQ(row.ID), sitedomain.DeletedAtIsNil()).SetDeletedAt(now).Save(ctx); err != nil {
+				return err
+			}
+			if err = r.insertDomains(ctx, tx, row.ID, newDomains); err != nil {
+				return err
+			}
+		}
+		row, err = update.SetHTTPEnabled(ports.HTTPEnabled).SetHTTPPorts(ports.HTTPPorts).SetHTTPSEnabled(ports.HTTPSEnabled).
+			SetHTTPSPorts(ports.HTTPSPorts).SetSettings(raw).SetRevision(row.Revision + 1).SetUpdatedAt(now).Save(ctx)
+		if err != nil {
+			return err
+		}
+		if err = r.recordSiteConfig(ctx, tx, pkg, row.ID, "SITE_UPDATED", now); err != nil {
+			return err
+		}
+		result, err = r.dto(ctx, tx.Client(), row)
+		return err
+	})
+	return result, err
+}
+
+// SetEnabled toggles the actor's own reason: USER for a customer, ADMIN_LOCK
+// for an administrator. A customer cannot lift an admin lock. / R-SITE-12
+func (r *SiteRepo) SetEnabled(ctx context.Context, ownerScope uint32, id, revision uint64, enable bool) (*pb.Site, error) {
+	reason := "USER"
+	if ownerScope == 0 {
+		reason = "ADMIN_LOCK"
+	}
+	var result *pb.Site
+	err := r.nodes().transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
+		row, err := siteRow(ctx, tx.Client(), id, ownerScope, true)
+		if err != nil {
+			return err
+		}
+		if row.Revision != revision {
+			return biz.SiteError("CONFLICT_REVISION")
+		}
+		reasons := slices.DeleteFunc(slices.Clone(row.DisableReasons), func(s string) bool { return s == reason })
+		if !enable {
+			reasons = append(reasons, reason)
+		}
+		status := site.StatusENABLED
+		if len(reasons) > 0 {
+			status = site.StatusDISABLED
+		}
+		now := r.nodes().Now()
+		row, err = tx.Site.UpdateOneID(row.ID).SetDisableReasons(reasons).SetStatus(status).
+			SetRevision(row.Revision + 1).SetUpdatedAt(now).Save(ctx)
+		if err != nil {
+			return err
+		}
+		pkg, err := tx.Client().UserPackage.Get(ctx, row.UserPackageID)
+		if err != nil {
+			return err
+		}
+		if err = r.recordSiteConfig(ctx, tx, pkg, row.ID, "SITE_STATUS", now); err != nil {
+			return err
+		}
+		result, err = r.dto(ctx, tx.Client(), row)
+		return err
+	})
+	return result, err
+}
+
+// Delete writes the config outbox and soft-deletes in one transaction; nodes
+// drop the site on their next apply. / R-SITE-10
+func (r *SiteRepo) Delete(ctx context.Context, ownerScope uint32, id, revision uint64) error {
+	return r.nodes().transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
+		row, err := siteRow(ctx, tx.Client(), id, ownerScope, true)
+		if err != nil {
+			return err
+		}
+		if row.Revision != revision {
+			return biz.SiteError("CONFLICT_REVISION")
+		}
+		return r.deleteTx(ctx, tx, row)
+	})
+}
+
+func (r *SiteRepo) deleteTx(ctx context.Context, tx *ent.Tx, row *ent.Site) error {
+	now := r.nodes().Now()
+	pkg, err := tx.Client().UserPackage.Get(ctx, row.UserPackageID)
+	if err != nil {
+		return err
+	}
+	if err = r.recordSiteConfig(ctx, tx, pkg, row.ID, "SITE_DELETED", now); err != nil {
+		return err
+	}
+	if _, err = tx.SiteDomain.Update().Where(sitedomain.SiteIDEQ(row.ID), sitedomain.DeletedAtIsNil()).SetDeletedAt(now).Save(ctx); err != nil {
+		return err
+	}
+	return tx.Site.UpdateOneID(row.ID).SetStatus(site.StatusDISABLED).SetDeletedAt(now).
+		SetRevision(row.Revision + 1).SetUpdatedAt(now).Exec(ctx)
+}
+
+func (r *SiteRepo) Get(ctx context.Context, ownerScope uint32, id uint64) (*pb.Site, error) {
+	ctx = appViewer.NewSystemViewerContext(ctx)
+	c := r.nodes().client
+	row, err := siteRow(ctx, c, id, ownerScope, false)
+	if err != nil {
+		return nil, err
+	}
+	return r.dto(ctx, c, row)
+}
+
+func (r *SiteRepo) List(ctx context.Context, ownerScope uint32, req *paging.PagingRequest) (*pb.ListSitesResponse, error) {
+	ctx = appViewer.NewSystemViewerContext(ctx)
+	fields := []string{"id", "user_id", "user_package_id", "status", "created_at", "updated_at"}
+	scope := listquery.Scope{Portal: "admin"}
+	if ownerScope != 0 {
+		scope = listquery.Scope{Portal: "user", UserID: uint64(ownerScope)}
+	}
+	checked, err := listquery.Prepare(req, listquery.Policy{FilterFields: fields, SortFields: fields,
+		UnsignedFields: map[string]int{"id": 64, "user_id": 64, "user_package_id": 64}}, scope)
+	if err != nil {
+		return nil, err
+	}
+	if err = validateNodeIDFilters(checked); err != nil {
+		return nil, err
+	}
+	c := r.nodes().client
+	q := c.Site.Query().Where(site.DeletedAtIsNil())
+	if ownerScope != 0 {
+		q.Where(site.UserIDEQ(uint64(ownerScope)))
+	}
+	repo := crud.NewRepository[ent.SiteQuery, ent.SiteSelect, ent.SiteCreate, ent.SiteCreateBulk, ent.SiteUpdate, ent.SiteUpdateOne, ent.SiteDelete, predicate.Site, pb.Site, ent.Site](mapper.NewCopierMapper[pb.Site, ent.Site]())
+	ret, err := repo.ListWithPaging(ctx, q, q.Clone(), checked)
+	if err != nil {
+		return nil, err
+	}
+	out := &pb.ListSitesResponse{Total: ret.Total, Items: []*pb.Site{}}
+	for _, item := range ret.Items {
+		row, err := siteRow(ctx, c, item.GetId(), ownerScope, false)
+		if err != nil {
+			return nil, err
+		}
+		d, err := r.dto(ctx, c, row)
+		if err != nil {
+			return nil, err
+		}
+		out.Items = append(out.Items, d)
+	}
+	return out, nil
+}
+
+// --- Package change / deletion adapters (M5 extension points). / U-037, U-085, R-PKG-13
+
+func (r *SiteRepo) ReferenceTables() []string { return slices.Clone(siteKnownTables) }
+
+func (r *SiteRepo) Usage(ctx context.Context, client *ent.Client, owner, packageID uint64) (biz.PackageChangeResourceUsage, error) {
+	return siteUsage(ctx, client, owner, packageID, 0)
+}
+
+func (r *SiteRepo) References(ctx context.Context, client *ent.Client, packageID uint64) ([]biz.PackageDeleteReference, error) {
+	rows, err := client.Site.Query().Where(site.UserPackageIDEQ(packageID), site.DeletedAtIsNil()).Order(site.ByID()).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := []biz.PackageDeleteReference{}
+	for _, row := range rows {
+		domains, err := siteDomains(ctx, client, row.ID)
+		if err != nil {
+			return nil, err
+		}
+		name := strconv.FormatUint(row.ID, 10)
+		if len(domains) > 0 {
+			name = domains[0]
+		}
+		out = append(out, biz.PackageDeleteReference{Kind: biz.PackageDeleteSite, ID: row.ID, UserID: row.UserID,
+			PackageID: row.UserPackageID, Revision: row.Revision, Name: name})
+	}
+	return out, nil
+}
+
+func (r *SiteRepo) DeleteTx(ctx context.Context, tx *ent.Tx, ref biz.PackageDeleteReference, _ uint32) error {
+	if ref.Kind != biz.PackageDeleteSite {
+		return biz.SiteError("INVALID_REQUEST")
+	}
+	row, err := siteRow(ctx, tx.Client(), ref.ID, 0, true)
+	if err != nil {
+		return err
+	}
+	if row.Revision != ref.Revision || row.UserPackageID != ref.PackageID || row.UserID != ref.UserID {
+		return biz.SiteError("CONFLICT_REVISION")
+	}
+	return r.deleteTx(ctx, tx, row)
+}

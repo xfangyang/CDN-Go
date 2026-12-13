@@ -244,7 +244,10 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	marketingRepo := data.NewMarketingRepo(nodeRepo)
 	marketingRules := &service.MarketingRuleService{Repo: marketingRepo, LicenseWriteGate: service.LicenseWriteGate{License: licenseRepo}}
 	coupons := &service.CouponService{Repo: marketingRepo, LicenseWriteGate: service.LicenseWriteGate{License: licenseRepo}}
-	userPackages := &service.UserPackageService{Repo: dnsRepo.PackageDNS, Deletion: data.NewPackageDeleteRepo(dnsRepo.PackageDNS, nil)}
+	siteRepo := data.NewSiteRepo(dnsRepo.PackageDNS, packageEntitlements)
+	sites := &service.SiteService{Repo: siteRepo}
+	mySites := &service.MySiteService{Repo: siteRepo}
+	userPackages := &service.UserPackageService{Repo: dnsRepo.PackageDNS, Deletion: data.NewPackageDeleteRepo(dnsRepo.PackageDNS, siteRepo)}
 	myUserPackages := &service.MyUserPackageService{Repo: dnsRepo.PackageDNS, Entitlements: packageEntitlements}
 	financeRepo, err := data.NewFinanceRepo(entClient.Client(), licenseRepo)
 	if err != nil {
@@ -258,7 +261,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	packagePurchaseRepo := data.NewPackagePurchaseRepo(nodeRepo, dnsRepo.PackageDNS, financeRepo, marketingRepo, packageEntitlements, infra.secrets)
 	packagePurchases := &service.PackagePurchaseService{Repo: packagePurchaseRepo}
 	myPackagePurchases := &service.MyPackagePurchaseService{Repo: packagePurchaseRepo}
-	packageChangeRepo := data.NewPackageChangeRepo(packagePurchaseRepo, nil, dnsRepo.PackageDNS)
+	packageChangeRepo := data.NewPackageChangeRepo(packagePurchaseRepo, siteRepo, dnsRepo.PackageDNS)
 	packageChanges := &service.PackageChangeService{Repo: packageChangeRepo, Switch: dnsRepo.PackageDNS}
 	myPackageChanges := &service.PackageChangeService{Repo: packageChangeRepo, CustomerPortal: true}
 	l2Repo := data.NewL2Repo(nodeRepo)
@@ -425,7 +428,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		notificationRuleService,
 		accessKeyService,
 		configService,
-		server.AccountServices{AdminPortal: service.NewCdnAdminPortalService(userRepo, roleRepo, portalRepo), UserPortal: service.NewUserPortalService(userRepo, roleRepo, portalRepo), License: service.NewMasterLicenseService(licenseUsecase), UserLicense: service.NewUserLicenseModeService(licenseRepo), Initial: initialPasswordService, Authentication: userAuthService, Account: userAccountService, Customers: customerService, Groups: groupService, DNSAccounts: dnsAccounts, RootDomains: rootDomains, DNSRecords: dnsRecords, DNSReconcile: dnsReconcile, LineGroups: lineGroups, PackageGroups: packageGroups, PackagePlans: packagePlans, PackageCatalog: packageCatalog, UpgradePacks: upgradePacks, TrafficPacks: trafficPacks, MarketingRules: marketingRules, Coupons: coupons, UserPackages: userPackages, MyUserPackages: myUserPackages, PackageUsage: packageUsage, MyPackageUsage: myPackageUsage, PackagePurchases: packagePurchases, MyPackagePurchases: myPackagePurchases, PackageChanges: packageChanges, MyPackageChanges: myPackageChanges, Finance: finance, Receivables: receivables, MyFinance: myFinance, L2Configs: l2Configs, L2Conditions: l2Conditions, MonitorPoint: monitorPoints, MonitorGroup: monitorGroups, MonitorPolicy: monitorPolicies, MonitorTarget: monitorTargets, MonitorSwitchLog: monitorSwitchLogs, MonitorSettings: monitorSettings, MonitorBandwidth: monitorBandwidth, Areas: areaService, Nodes: nodeService, NodeMonitor: nodeMonitorService, ConfigPublication: configPublishService, ScopedSettings: scopedSettingService, NodeUpgrades: nodeUpgradeService, InstallTokens: installService, Settings: settingService, Registration: registrationService, System: systemServices},
+		server.AccountServices{AdminPortal: service.NewCdnAdminPortalService(userRepo, roleRepo, portalRepo), UserPortal: service.NewUserPortalService(userRepo, roleRepo, portalRepo), License: service.NewMasterLicenseService(licenseUsecase), UserLicense: service.NewUserLicenseModeService(licenseRepo), Initial: initialPasswordService, Authentication: userAuthService, Account: userAccountService, Customers: customerService, Groups: groupService, DNSAccounts: dnsAccounts, RootDomains: rootDomains, DNSRecords: dnsRecords, DNSReconcile: dnsReconcile, LineGroups: lineGroups, PackageGroups: packageGroups, PackagePlans: packagePlans, PackageCatalog: packageCatalog, UpgradePacks: upgradePacks, TrafficPacks: trafficPacks, MarketingRules: marketingRules, Coupons: coupons, UserPackages: userPackages, MyUserPackages: myUserPackages, Sites: sites, MySites: mySites, PackageUsage: packageUsage, MyPackageUsage: myPackageUsage, PackagePurchases: packagePurchases, MyPackagePurchases: myPackagePurchases, PackageChanges: packageChanges, MyPackageChanges: myPackageChanges, Finance: finance, Receivables: receivables, MyFinance: myFinance, L2Configs: l2Configs, L2Conditions: l2Conditions, MonitorPoint: monitorPoints, MonitorGroup: monitorGroups, MonitorPolicy: monitorPolicies, MonitorTarget: monitorTargets, MonitorSwitchLog: monitorSwitchLogs, MonitorSettings: monitorSettings, MonitorBandwidth: monitorBandwidth, Areas: areaService, Nodes: nodeService, NodeMonitor: nodeMonitorService, ConfigPublication: configPublishService, ScopedSettings: scopedSettingService, NodeUpgrades: nodeUpgradeService, InstallTokens: installService, Settings: settingService, Registration: registrationService, System: systemServices},
 	)
 	if err != nil {
 		rollback()
@@ -486,7 +489,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		return nil, nil, err
 	}
 	service.ApplyLicenseGuard(licenseRepo,
-		dnsAccounts, rootDomains, dnsRecords, dnsReconcile, lineGroups, l2Configs, l2Conditions, packageGroups, packagePlans, userPackages,
+		dnsAccounts, rootDomains, dnsRecords, dnsReconcile, lineGroups, l2Configs, l2Conditions, packageGroups, packagePlans, userPackages, sites, mySites,
 		monitorPoints, monitorGroups, monitorPolicies, monitorTargets, monitorSwitchLogs, monitorSettings, monitorBandwidth,
 		notificationService,
 		customerService,

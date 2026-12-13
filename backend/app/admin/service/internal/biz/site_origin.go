@@ -1,0 +1,162 @@
+package biz
+
+import (
+	"net/netip"
+	"strings"
+
+	pb "cdn-go/api/gen/go/cdn/service/v1"
+)
+
+// SiteSettingsVersion is the schema version of cdn_site.settings. / §8.7
+const SiteSettingsVersion = 1
+
+// SiteOriginServer is one origin address in settings.origin. / §9.9 回源设置
+type SiteOriginServer struct {
+	Address string `json:"address"`
+	Weight  uint32 `json:"weight"`
+	Role    string `json:"role"`
+}
+
+// SiteOriginSettings is settings.origin. Values are always explicit after
+// normalisation so node projection never guesses a default.
+type SiteOriginSettings struct {
+	Servers    []SiteOriginServer `json:"servers"`
+	Protocol   string             `json:"protocol"`
+	HTTPPort   int                `json:"http_port"`
+	HTTPSPort  int                `json:"https_port"`
+	HostMode   string             `json:"host_mode"`
+	FixedHost  string             `json:"fixed_host"`
+	LoadMethod string             `json:"load_method"`
+}
+
+// SiteSettings is the stored settings document. Later tabs add sections.
+type SiteSettings struct {
+	Origin SiteOriginSettings `json:"origin"`
+}
+
+func originAddressKind(address string) (ip bool, ok bool) {
+	if a, err := netip.ParseAddr(address); err == nil {
+		return true, a.Is4() && a.IsGlobalUnicast() && !a.IsLoopback() && !a.IsPrivate() && a.String() == address
+	}
+	d, err := NormalizeSiteDomain(address)
+	return false, err == nil && !d.IsWildcard && d.Domain == address
+}
+
+// NormalizeSiteOrigin validates the origin tab. Addresses are several public
+// IPv4 addresses or exactly one domain, never mixed. / §9.9, R-SITE-03.
+// Default choices (spec does not fix them): protocol HTTP, ports 80/443,
+// Host = request host, round robin, weight 1, role ONLINE.
+func NormalizeSiteOrigin(in *pb.SiteOrigin, allowPrivate bool) (SiteOriginSettings, error) {
+	if in == nil || len(in.Servers) == 0 || len(in.Servers) > 64 {
+		return SiteOriginSettings{}, SiteError("INVALID_ORIGIN")
+	}
+	out := SiteOriginSettings{Protocol: "HTTP", HTTPPort: 80, HTTPSPort: 443, HostMode: "REQUEST_HOST", LoadMethod: "ROUND_ROBIN"}
+	seen := map[string]bool{}
+	ips, domains, online := 0, 0, 0
+	for _, s := range in.Servers {
+		if s == nil {
+			return SiteOriginSettings{}, SiteError("INVALID_ORIGIN")
+		}
+		address := strings.ToLower(strings.TrimSpace(s.Address))
+		isIP, ok := originAddressKind(address)
+		if isIP && !ok && allowPrivate {
+			if a, err := netip.ParseAddr(address); err == nil && a.Is4() && a.IsPrivate() && a.String() == address {
+				ok = true
+			}
+		}
+		if !ok || seen[address] {
+			return SiteOriginSettings{}, SiteError("INVALID_ORIGIN")
+		}
+		seen[address] = true
+		if isIP {
+			ips++
+		} else {
+			domains++
+		}
+		weight := s.GetWeight()
+		if s.Weight == nil {
+			weight = 1
+		}
+		if weight < 1 || weight > 100 {
+			return SiteOriginSettings{}, SiteError("INVALID_ORIGIN")
+		}
+		role := "ONLINE"
+		switch s.GetRole() {
+		case pb.SiteOriginRole_SITE_ORIGIN_ROLE_UNSPECIFIED, pb.SiteOriginRole_SITE_ORIGIN_ROLE_ONLINE:
+			online++
+		case pb.SiteOriginRole_SITE_ORIGIN_ROLE_OFFLINE:
+			role = "OFFLINE"
+		case pb.SiteOriginRole_SITE_ORIGIN_ROLE_BACKUP:
+			role = "BACKUP"
+		default:
+			return SiteOriginSettings{}, SiteError("INVALID_ORIGIN")
+		}
+		out.Servers = append(out.Servers, SiteOriginServer{Address: address, Weight: weight, Role: role})
+	}
+	if online == 0 || (domains > 0 && (domains != 1 || ips != 0)) {
+		return SiteOriginSettings{}, SiteError("INVALID_ORIGIN")
+	}
+	switch in.GetProtocol() {
+	case pb.SiteOriginProtocol_SITE_ORIGIN_PROTOCOL_UNSPECIFIED, pb.SiteOriginProtocol_SITE_ORIGIN_PROTOCOL_HTTP:
+	case pb.SiteOriginProtocol_SITE_ORIGIN_PROTOCOL_HTTPS:
+		out.Protocol = "HTTPS"
+	case pb.SiteOriginProtocol_SITE_ORIGIN_PROTOCOL_FOLLOW_SCHEME:
+		out.Protocol = "FOLLOW_SCHEME"
+	case pb.SiteOriginProtocol_SITE_ORIGIN_PROTOCOL_FOLLOW_SCHEME_PORT:
+		out.Protocol = "FOLLOW_SCHEME_PORT"
+	default:
+		return SiteOriginSettings{}, SiteError("INVALID_ORIGIN")
+	}
+	for _, p := range []struct {
+		value *uint32
+		dst   *int
+	}{{in.HttpPort, &out.HTTPPort}, {in.HttpsPort, &out.HTTPSPort}} {
+		if p.value != nil {
+			if *p.value < 1 || *p.value > 65535 {
+				return SiteOriginSettings{}, SiteError("INVALID_ORIGIN")
+			}
+			*p.dst = int(*p.value)
+		}
+	}
+	switch in.GetHostMode() {
+	case pb.SiteOriginHostMode_SITE_ORIGIN_HOST_MODE_UNSPECIFIED, pb.SiteOriginHostMode_SITE_ORIGIN_HOST_MODE_REQUEST_HOST:
+	case pb.SiteOriginHostMode_SITE_ORIGIN_HOST_MODE_REQUEST_HOST_PORT:
+		out.HostMode = "REQUEST_HOST_PORT"
+	case pb.SiteOriginHostMode_SITE_ORIGIN_HOST_MODE_FIXED:
+		out.HostMode = "FIXED"
+		d, err := NormalizeSiteDomain(in.GetFixedHost())
+		if err != nil || d.IsWildcard {
+			return SiteOriginSettings{}, SiteError("INVALID_ORIGIN")
+		}
+		out.FixedHost = d.Domain
+	default:
+		return SiteOriginSettings{}, SiteError("INVALID_ORIGIN")
+	}
+	if out.HostMode != "FIXED" && in.GetFixedHost() != "" {
+		return SiteOriginSettings{}, SiteError("INVALID_ORIGIN")
+	}
+	switch in.GetLoadMethod() {
+	case pb.SiteLoadMethod_SITE_LOAD_METHOD_UNSPECIFIED, pb.SiteLoadMethod_SITE_LOAD_METHOD_ROUND_ROBIN:
+	case pb.SiteLoadMethod_SITE_LOAD_METHOD_IP_HASH:
+		out.LoadMethod = "IP_HASH"
+	default:
+		return SiteOriginSettings{}, SiteError("INVALID_ORIGIN")
+	}
+	return out, nil
+}
+
+// SiteOriginDTO converts stored settings back to the API shape.
+func SiteOriginDTO(s SiteOriginSettings) *pb.SiteOrigin {
+	out := &pb.SiteOrigin{}
+	for _, server := range s.Servers {
+		w, role := server.Weight, pb.SiteOriginRole(pb.SiteOriginRole_value["SITE_ORIGIN_ROLE_"+server.Role])
+		out.Servers = append(out.Servers, &pb.SiteOriginServer{Address: server.Address, Weight: &w, Role: &role})
+	}
+	protocol := pb.SiteOriginProtocol(pb.SiteOriginProtocol_value["SITE_ORIGIN_PROTOCOL_"+s.Protocol])
+	hostMode := pb.SiteOriginHostMode(pb.SiteOriginHostMode_value["SITE_ORIGIN_HOST_MODE_"+s.HostMode])
+	load := pb.SiteLoadMethod(pb.SiteLoadMethod_value["SITE_LOAD_METHOD_"+s.LoadMethod])
+	httpPort, httpsPort, fixed := uint32(s.HTTPPort), uint32(s.HTTPSPort), s.FixedHost
+	out.Protocol, out.HostMode, out.LoadMethod = &protocol, &hostMode, &load
+	out.HttpPort, out.HttpsPort, out.FixedHost = &httpPort, &httpsPort, &fixed
+	return out
+}

@@ -43,8 +43,8 @@ type MyUserPackageServiceHTTPServer interface {
 
 func RegisterMyUserPackageServiceHTTPServer(s *http.Server, srv MyUserPackageServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/user/v1/user-packages", _MyUserPackageService_List4_HTTP_Handler(srv))
-	r.GET("/api/user/v1/user-packages/{id}", _MyUserPackageService_Get3_HTTP_Handler(srv))
+	r.GET("/api/user/v1/user-packages", _MyUserPackageService_List5_HTTP_Handler(srv))
+	r.GET("/api/user/v1/user-packages/{id}", _MyUserPackageService_Get4_HTTP_Handler(srv))
 	r.POST("/api/user/v1/user-packages/{id}/rename", _MyUserPackageService_Rename0_HTTP_Handler(srv))
 	r.GET("/api/user/v1/user-packages/{id}/purchase-options", _MyUserPackageService_GetPurchaseOptions0_HTTP_Handler(srv))
 	r.GET("/api/user/v1/user-packages/{id}/traffic-pack-offers", _MyUserPackageService_ListTrafficPackOffers0_HTTP_Handler(srv))
@@ -53,7 +53,7 @@ func RegisterMyUserPackageServiceHTTPServer(s *http.Server, srv MyUserPackageSer
 	r.GET("/api/user/v1/user-packages/{id}/owned-upgrade-packs", _MyUserPackageService_ListOwnedUpgradePacks0_HTTP_Handler(srv))
 }
 
-func _MyUserPackageService_List4_HTTP_Handler(srv MyUserPackageServiceHTTPServer) func(ctx http.Context) error {
+func _MyUserPackageService_List5_HTTP_Handler(srv MyUserPackageServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -72,7 +72,7 @@ func _MyUserPackageService_List4_HTTP_Handler(srv MyUserPackageServiceHTTPServer
 	}
 }
 
-func _MyUserPackageService_Get3_HTTP_Handler(srv MyUserPackageServiceHTTPServer) func(ctx http.Context) error {
+func _MyUserPackageService_Get4_HTTP_Handler(srv MyUserPackageServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.GetUserPackageRequest
 		if err := ctx.BindQuery(&in); err != nil {

@@ -10002,6 +10002,210 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/SystemSetting'
+    /api/admin/v1/sites:
+        get:
+            tags:
+                - SiteService
+            operationId: SiteService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListSitesResponse'
+        post:
+            tags:
+                - SiteService
+            operationId: SiteService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateSiteRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Site'
+    /api/admin/v1/sites/{id}:
+        get:
+            tags:
+                - SiteService
+            operationId: SiteService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Site'
+        put:
+            tags:
+                - SiteService
+            operationId: SiteService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateSiteRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Site'
+    /api/admin/v1/sites/{id}/delete:
+        post:
+            tags:
+                - SiteService
+            operationId: SiteService_Delete
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DeleteSiteRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/admin/v1/sites/{id}/disable:
+        post:
+            tags:
+                - SiteService
+            operationId: SiteService_Disable
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ChangeSiteStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Site'
+    /api/admin/v1/sites/{id}/enable:
+        post:
+            tags:
+                - SiteService
+            operationId: SiteService_Enable
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ChangeSiteStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Site'
     /api/admin/v1/system-tasks:
         get:
             tags:
@@ -13219,6 +13423,210 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/user/v1/sites:
+        get:
+            tags:
+                - MySiteService
+            operationId: MySiteService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListSitesResponse'
+        post:
+            tags:
+                - MySiteService
+            operationId: MySiteService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateSiteRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Site'
+    /api/user/v1/sites/{id}:
+        get:
+            tags:
+                - MySiteService
+            operationId: MySiteService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Site'
+        put:
+            tags:
+                - MySiteService
+            operationId: MySiteService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateSiteRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Site'
+    /api/user/v1/sites/{id}/delete:
+        post:
+            tags:
+                - MySiteService
+            operationId: MySiteService_Delete
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DeleteSiteRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/user/v1/sites/{id}/disable:
+        post:
+            tags:
+                - MySiteService
+            operationId: MySiteService_Disable
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ChangeSiteStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Site'
+    /api/user/v1/sites/{id}/enable:
+        post:
+            tags:
+                - MySiteService
+            operationId: MySiteService_Enable
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ChangeSiteStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Site'
     /api/user/v1/user-packages:
         get:
             tags:
@@ -14841,6 +15249,13 @@ components:
                     type: string
                     description: 新密码
             description: 修改用户密码（需要验证旧密码） - 请求
+        ChangeSiteStatusRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: string
         ChangeTrafficPackStatusRequest:
             type: object
             properties:
@@ -15335,6 +15750,11 @@ components:
             properties:
                 data:
                     $ref: '#/components/schemas/RootDomain'
+        CreateSiteRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/Site'
         CreateTenantRequest:
             type: object
             properties:
@@ -15741,6 +16161,13 @@ components:
                         type: integer
                         format: uint32
                     description: 收件箱记录ID列表，为空表示清空收件箱
+        DeleteSiteRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: string
         DeleteUserPackageRequest:
             type: object
             properties:
@@ -17710,6 +18137,15 @@ components:
                     items:
                         $ref: '#/components/schemas/MenuRouteItem'
             description: 查询路由列表 - 回应
+        ListSitesResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Site'
+                total:
+                    type: string
         ListSystemTasksResponse:
             type: object
             properties:
@@ -21378,6 +21814,128 @@ components:
                     type: string
                 settlementNote:
                     type: string
+        Site:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                userPackageId:
+                    type: string
+                groupId:
+                    type: string
+                status:
+                    enum:
+                        - SITE_STATUS_UNSPECIFIED
+                        - SITE_STATUS_ENABLED
+                        - SITE_STATUS_DISABLED
+                    type: string
+                    format: enum
+                disableReasons:
+                    type: array
+                    items:
+                        enum:
+                            - SITE_DISABLE_REASON_UNSPECIFIED
+                            - SITE_DISABLE_REASON_ADMIN_LOCK
+                            - SITE_DISABLE_REASON_USER
+                            - SITE_DISABLE_REASON_PACKAGE_EXPIRED
+                            - SITE_DISABLE_REASON_TRAFFIC_EXHAUSTED
+                            - SITE_DISABLE_REASON_ARREARS
+                        type: string
+                        format: enum
+                domains:
+                    type: array
+                    items:
+                        type: string
+                    description: Input accepts whitespace-separated entries; output is normalised. / R-SITE-11
+                httpEnabled:
+                    type: boolean
+                httpPorts:
+                    type: array
+                    items:
+                        type: integer
+                        format: uint32
+                httpsEnabled:
+                    type: boolean
+                httpsPorts:
+                    type: array
+                    items:
+                        type: integer
+                        format: uint32
+                certificateId:
+                    type: string
+                origin:
+                    $ref: '#/components/schemas/SiteOrigin'
+                cname:
+                    type: string
+                    description: Equals the package CNAME. / R-SITE-04
+                remark:
+                    type: string
+                revision:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        SiteOrigin:
+            type: object
+            properties:
+                servers:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/SiteOriginServer'
+                protocol:
+                    enum:
+                        - SITE_ORIGIN_PROTOCOL_UNSPECIFIED
+                        - SITE_ORIGIN_PROTOCOL_HTTP
+                        - SITE_ORIGIN_PROTOCOL_HTTPS
+                        - SITE_ORIGIN_PROTOCOL_FOLLOW_SCHEME
+                        - SITE_ORIGIN_PROTOCOL_FOLLOW_SCHEME_PORT
+                    type: string
+                    format: enum
+                httpPort:
+                    type: integer
+                    format: uint32
+                httpsPort:
+                    type: integer
+                    format: uint32
+                hostMode:
+                    enum:
+                        - SITE_ORIGIN_HOST_MODE_UNSPECIFIED
+                        - SITE_ORIGIN_HOST_MODE_REQUEST_HOST
+                        - SITE_ORIGIN_HOST_MODE_REQUEST_HOST_PORT
+                        - SITE_ORIGIN_HOST_MODE_FIXED
+                    type: string
+                    format: enum
+                fixedHost:
+                    type: string
+                loadMethod:
+                    enum:
+                        - SITE_LOAD_METHOD_UNSPECIFIED
+                        - SITE_LOAD_METHOD_ROUND_ROBIN
+                        - SITE_LOAD_METHOD_IP_HASH
+                    type: string
+                    format: enum
+        SiteOriginServer:
+            type: object
+            properties:
+                address:
+                    type: string
+                    description: An IPv4 address or a domain. Multiple IPs or exactly one domain. / §9.9
+                weight:
+                    type: integer
+                    format: uint32
+                role:
+                    enum:
+                        - SITE_ORIGIN_ROLE_UNSPECIFIED
+                        - SITE_ORIGIN_ROLE_ONLINE
+                        - SITE_ORIGIN_ROLE_OFFLINE
+                        - SITE_ORIGIN_ROLE_BACKUP
+                    type: string
+                    format: enum
         SlowLogEntry:
             type: object
             properties:
@@ -22388,6 +22946,18 @@ components:
                 updateMask:
                     type: string
                     format: field-mask
+        UpdateSiteRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/Site'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
         UpdateSystemSettingRequest:
             type: object
             properties:
@@ -23220,6 +23790,7 @@ tags:
     - name: MyPackageChangeService
     - name: MyPackagePurchaseService
     - name: MyPackageUsageService
+    - name: MySiteService
     - name: MyUserPackageService
     - name: NodeMonitorService
     - name: NodeService
@@ -23277,6 +23848,7 @@ tags:
     - name: ServerMonitorService
       description: 服务监控管理服务（只读）
     - name: SettingService
+    - name: SiteService
     - name: TenantService
       description: 租户管理服务
     - name: TrafficPackService

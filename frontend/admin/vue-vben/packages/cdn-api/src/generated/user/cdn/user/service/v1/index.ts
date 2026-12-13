@@ -2435,6 +2435,279 @@ export type cdnservicev1_BindCustomerEmailRequest = {
   email: string | undefined;
 };
 
+export interface MySiteService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListSitesResponse>;
+  Get(
+    request: cdnservicev1_GetSiteRequest,
+  ): Promise<cdnservicev1_Site>;
+  Create(
+    request: cdnservicev1_CreateSiteRequest,
+  ): Promise<cdnservicev1_Site>;
+  Update(
+    request: cdnservicev1_UpdateSiteRequest,
+  ): Promise<cdnservicev1_Site>;
+  Enable(
+    request: cdnservicev1_ChangeSiteStatusRequest,
+  ): Promise<cdnservicev1_Site>;
+  Disable(
+    request: cdnservicev1_ChangeSiteStatusRequest,
+  ): Promise<cdnservicev1_Site>;
+  Delete(
+    request: cdnservicev1_DeleteSiteRequest,
+  ): Promise<wellKnownEmpty>;
+}
+
+export function createMySiteServiceClient(
+  transport: ClientTransport,
+): MySiteService {
+  return {
+    List(request) {
+      const path = `/api/user/v1/sites`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MySiteService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListSitesResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/sites/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'MySiteService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_Site>;
+    },
+    Create(request) {
+      const path = `/api/user/v1/sites`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'MySiteService',
+        method: 'Create',
+      }) as Promise<cdnservicev1_Site>;
+    },
+    Update(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/sites/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'MySiteService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_Site>;
+    },
+    Enable(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/sites/${request.id}/enable`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'MySiteService',
+        method: 'Enable',
+      }) as Promise<cdnservicev1_Site>;
+    },
+    Disable(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/sites/${request.id}/disable`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'MySiteService',
+        method: 'Disable',
+      }) as Promise<cdnservicev1_Site>;
+    },
+    Delete(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/sites/${request.id}/delete`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'MySiteService',
+        method: 'Delete',
+      }) as Promise<wellKnownEmpty>;
+    },
+  };
+}
+export type cdnservicev1_ListSitesResponse = {
+  items: cdnservicev1_Site[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_Site = {
+  certificateId?: string;
+  // Equals the package CNAME. / R-SITE-04
+  cname: string | undefined;
+  createdAt: undefined | wellKnownTimestamp;
+  disableReasons: cdnservicev1_SiteDisableReason[] | undefined;
+  // Input accepts whitespace-separated entries; output is normalised. / R-SITE-11
+  domains: string[] | undefined;
+  groupId?: string;
+  httpEnabled?: boolean;
+  httpPorts: number[] | undefined;
+  httpsEnabled?: boolean;
+  httpsPorts: number[] | undefined;
+  id: string | undefined;
+  origin?: cdnservicev1_SiteOrigin;
+  remark?: string;
+  revision: string | undefined;
+  status: cdnservicev1_SiteStatus | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+  userId?: string;
+  userPackageId?: string;
+};
+
+export type cdnservicev1_SiteStatus =
+  | 'SITE_STATUS_DISABLED'
+  | 'SITE_STATUS_ENABLED'
+  | 'SITE_STATUS_UNSPECIFIED';
+// R-SITE-12. USER is set by the owner; ADMIN_LOCK only by an administrator.
+// PACKAGE_EXPIRED, TRAFFIC_EXHAUSTED and ARREARS come from the package and are
+// shown, never stored on the site.
+export type cdnservicev1_SiteDisableReason =
+  | 'SITE_DISABLE_REASON_ADMIN_LOCK'
+  | 'SITE_DISABLE_REASON_ARREARS'
+  | 'SITE_DISABLE_REASON_PACKAGE_EXPIRED'
+  | 'SITE_DISABLE_REASON_TRAFFIC_EXHAUSTED'
+  | 'SITE_DISABLE_REASON_UNSPECIFIED'
+  | 'SITE_DISABLE_REASON_USER';
+export type cdnservicev1_SiteOrigin = {
+  fixedHost?: string;
+  hostMode?: cdnservicev1_SiteOriginHostMode;
+  httpPort?: number;
+  httpsPort?: number;
+  loadMethod?: cdnservicev1_SiteLoadMethod;
+  protocol?: cdnservicev1_SiteOriginProtocol;
+  servers: cdnservicev1_SiteOriginServer[] | undefined;
+};
+
+export type cdnservicev1_SiteOriginServer = {
+  // An IPv4 address or a domain. Multiple IPs or exactly one domain. / §9.9
+  address: string | undefined;
+  role?: cdnservicev1_SiteOriginRole;
+  weight?: number;
+};
+
+export type cdnservicev1_SiteOriginRole =
+  | 'SITE_ORIGIN_ROLE_BACKUP'
+  | 'SITE_ORIGIN_ROLE_OFFLINE'
+  | 'SITE_ORIGIN_ROLE_ONLINE'
+  | 'SITE_ORIGIN_ROLE_UNSPECIFIED';
+export type cdnservicev1_SiteOriginProtocol =
+  | 'SITE_ORIGIN_PROTOCOL_FOLLOW_SCHEME'
+  | 'SITE_ORIGIN_PROTOCOL_FOLLOW_SCHEME_PORT'
+  | 'SITE_ORIGIN_PROTOCOL_HTTP'
+  | 'SITE_ORIGIN_PROTOCOL_HTTPS'
+  | 'SITE_ORIGIN_PROTOCOL_UNSPECIFIED';
+export type cdnservicev1_SiteOriginHostMode =
+  | 'SITE_ORIGIN_HOST_MODE_FIXED'
+  | 'SITE_ORIGIN_HOST_MODE_REQUEST_HOST'
+  | 'SITE_ORIGIN_HOST_MODE_REQUEST_HOST_PORT'
+  | 'SITE_ORIGIN_HOST_MODE_UNSPECIFIED';
+export type cdnservicev1_SiteLoadMethod =
+  | 'SITE_LOAD_METHOD_IP_HASH'
+  | 'SITE_LOAD_METHOD_ROUND_ROBIN'
+  | 'SITE_LOAD_METHOD_UNSPECIFIED';
+export type cdnservicev1_GetSiteRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_CreateSiteRequest = {
+  data: cdnservicev1_Site | undefined;
+};
+
+export type cdnservicev1_UpdateSiteRequest = {
+  data: cdnservicev1_Site | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+export type cdnservicev1_ChangeSiteStatusRequest = {
+  id: string | undefined;
+  revision: string | undefined;
+};
+
+export type cdnservicev1_DeleteSiteRequest = {
+  id: string | undefined;
+  revision: string | undefined;
+};
+
 export interface MyUserPackageService {
   List(
     request: pagination_PagingRequest,
@@ -2953,6 +3226,7 @@ export class ApiClient {
   private _myPackageChangeService?: MyPackageChangeService;
   private _myPackagePurchaseService?: MyPackagePurchaseService;
   private _myPackageUsageService?: MyPackageUsageService;
+  private _mySiteService?: MySiteService;
   private _myUserPackageService?: MyUserPackageService;
   private _notificationSubscriptionService?: NotificationSubscriptionService;
   private _packageCatalogService?: PackageCatalogService;
@@ -2996,6 +3270,10 @@ export class ApiClient {
 
   get myPackageUsageService(): MyPackageUsageService {
     return this._myPackageUsageService ??= createMyPackageUsageServiceClient(this._transport);
+  }
+
+  get mySiteService(): MySiteService {
+    return this._mySiteService ??= createMySiteServiceClient(this._transport);
   }
 
   get myUserPackageService(): MyUserPackageService {
