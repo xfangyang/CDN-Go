@@ -34,6 +34,48 @@ local function endpoint(value, hostname)
     return address(value) or type(value) == 'string' and value:sub(1, 2) ~= '*.' and hostname(value)
 end
 
+local function text(value, maximum)
+    return type(value) == 'string' and #value <= maximum and not value:find('[%z\1-\31\127]')
+end
+local function list(value, maximum)
+    assert(type(value) == 'table' and #value <= maximum, 'SITE_ADVANCED_INVALID')
+    for key in pairs(value) do assert(integer(key, maximum), 'SITE_ADVANCED_INVALID') end
+    return value
+end
+local function advanced(a)
+    keys(a, { websocket = true, hotlink = true, redirects = true, request_headers = true,
+        response_headers = true, error_pages = true })
+    assert(type(a.websocket) == 'boolean', 'SITE_ADVANCED_INVALID')
+    if present(a.hotlink) then
+        keys(a.hotlink, { mode = true, domains = true, allow_empty = true })
+        assert((a.hotlink.mode == 'ALLOW' or a.hotlink.mode == 'DENY')
+            and type(a.hotlink.allow_empty) == 'boolean', 'SITE_ADVANCED_INVALID')
+        for _, d in ipairs(list(a.hotlink.domains, 100)) do
+            assert(text(d, 253) and d:match('^[%*%.a-z0-9-]+$'), 'SITE_ADVANCED_INVALID')
+        end
+    end
+    for _, r in ipairs(list(a.redirects, 50)) do
+        keys(r, { host = true, pattern = true, target = true, code = true, keep_path = true })
+        assert(text(r.host, 260) and text(r.pattern, 512) and text(r.target, 2048)
+            and r.target:match('^https?://[^/]') and (r.code == 301 or r.code == 302)
+            and type(r.keep_path) == 'boolean', 'SITE_ADVANCED_INVALID')
+    end
+    for _, field in ipairs({ 'request_headers', 'response_headers' }) do
+        for _, h in ipairs(list(a[field], 20)) do
+            keys(h, { name = true, value = true })
+            assert(text(h.name, 64) and h.name:match('^[%w-]+$') and text(h.value, 1024)
+                and not h.name:lower():find('^x%-cdn%-'), 'SITE_ADVANCED_INVALID')
+        end
+    end
+    local seen = {}
+    for _, p in ipairs(list(a.error_pages, 2)) do
+        keys(p, { code = true, html = true })
+        assert((p.code == '404' or p.code == '50x') and not seen[p.code] and type(p.html) == 'string'
+            and p.html ~= '' and #p.html <= 65536, 'SITE_ADVANCED_INVALID')
+        seen[p.code] = true
+    end
+end
+
 local function condition(value, id, depth)
     assert(depth <= 16, 'L2_CONDITION_DEPTH')
     keys(value, { area_id = true, is_overseas = true, labels = true, all = true, any = true })
@@ -206,6 +248,8 @@ function M.validate(value, id, hostname)
                 assert(h.redirect_port == 0, 'SITE_HTTPS_INVALID')
             end
         end
+        -- M6-03 R2: 高级设置 shape; the Go signer enforces names, regexes and URLs.
+        if present(site.advanced) then advanced(site.advanced) end
         assert(type(site.l2_config_id) == 'string' and (site.l2_config_id == '' or configs[site.l2_config_id]),
             'SITE_L2_REFERENCE_INVALID')
         assert(type(site.certificate_id) == 'string' and (#site.https_ports > 0) == (site.certificate_id ~= '')

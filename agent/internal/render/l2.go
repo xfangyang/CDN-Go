@@ -47,6 +47,9 @@ type httpSiteData struct {
 	Locations                     []proxyLocation
 	// RedirectSuffix is ":port" for force HTTPS, empty for 443. / M6-slice S6
 	RedirectSuffix string
+	// WebSocket and ErrorStatuses come from the 高级设置 block. / M6-03 R2
+	WebSocket     bool
+	ErrorStatuses []int
 }
 
 func (r Renderer) renderL2(dir string, b configbundle.Bundle, data templateData) error {
@@ -114,6 +117,13 @@ func (r Renderer) renderL2(dir string, b configbundle.Bundle, data templateData)
 		}
 		value := httpSiteData{Directory: dir, Site: site,
 			TrustedCA: trustedCA, Origins: []originUpstream{}, Locations: []proxyLocation{{}}}
+		if a := site.Advanced; a != nil {
+			value.WebSocket = a.WebSocket
+			for _, page := range a.ErrorPages {
+				value.ErrorStatuses = append(value.ErrorStatuses, configbundle.ErrorPageCodes(page.Code)...)
+			}
+			slices.Sort(value.ErrorStatuses)
+		}
 		if site.HTTPS != nil && site.HTTPS.ForceHTTPS && site.HTTPS.RedirectPort != 443 {
 			value.RedirectSuffix = ":" + strconv.Itoa(site.HTTPS.RedirectPort)
 		}

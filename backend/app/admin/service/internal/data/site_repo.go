@@ -14,6 +14,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/site"
 	"cdn-go/app/admin/service/internal/data/ent/sitedomain"
 	"cdn-go/app/admin/service/internal/data/ent/userpackage"
+	"cdn-go/pkg/configbundle"
 	appViewer "cdn-go/pkg/entgo/viewer"
 	"cdn-go/pkg/listquery"
 
@@ -135,7 +136,7 @@ func (r *SiteRepo) dto(ctx context.Context, c *ent.Client, row *ent.Site) (*pb.S
 		Id: row.ID, UserId: &userID, UserPackageId: &packageID, GroupId: row.GroupID, Status: status,
 		DisableReasons: reasons, Domains: domains, HttpEnabled: &httpEnabled, HttpPorts: toUint32s(row.HTTPPorts),
 		HttpsEnabled: &httpsEnabled, HttpsPorts: toUint32s(row.HTTPSPorts), CertificateId: &certificate,
-		Origin: biz.SiteOriginDTO(settings.Origin), CacheRules: biz.SiteCacheDTO(settings.Cache), Https: biz.SiteHTTPSDTO(httpsSettings(settings)), Cname: pkg.CnameFqdn, Remark: &remark, Revision: row.Revision,
+		Origin: biz.SiteOriginDTO(settings.Origin), CacheRules: biz.SiteCacheDTO(settings.Cache), Https: biz.SiteHTTPSDTO(httpsSettings(settings)), Advanced: biz.SiteAdvancedDTO(advancedSettings(settings)), Cname: pkg.CnameFqdn, Remark: &remark, Revision: row.Revision,
 		CreatedAt: timestamppb.New(row.CreatedAt), UpdatedAt: timestamppb.New(row.UpdatedAt),
 	}, nil
 }
@@ -209,6 +210,9 @@ func siteUsage(ctx context.Context, c *ent.Client, owner, packageID, exceptSite 
 			return usage, err
 		}
 		usage.Domains += uint64(n)
+		if settings, err := siteSettings(row); err == nil && advancedSettings(settings).WebSocket {
+			usage.WebSocket = true
+		}
 		for _, p := range append(slices.Clone(row.HTTPPorts), row.HTTPSPorts...) {
 			if p != 80 && p != 443 {
 				usage.NonstdPorts++
@@ -267,6 +271,28 @@ func checkSiteCertificate(ctx context.Context, c *ent.Client, certID, owner uint
 	return nil
 }
 
+// checkSiteWebSocket requires the package's WebSocket feature. / §9.9 高级设置
+func checkSiteWebSocket(pkg *ent.UserPackage, a configbundle.AdvancedOptions) error {
+	if !a.WebSocket {
+		return nil
+	}
+	snapshot, err := soldPackageBaseSnapshot(pkg)
+	if err != nil {
+		return err
+	}
+	if !snapshot.GetWebsocket() {
+		return biz.SiteError("WEBSOCKET_NOT_ALLOWED")
+	}
+	return nil
+}
+
+func advancedSettings(s biz.SiteSettings) configbundle.AdvancedOptions {
+	if s.Advanced == nil {
+		return biz.EmptySiteAdvanced()
+	}
+	return *s.Advanced
+}
+
 func encodeSettings(s biz.SiteSettings) (json.RawMessage, error) { return json.Marshal(s) }
 
 // Create adds one website. Validation order: domains, then origin. / R-SITE-03
@@ -308,7 +334,11 @@ func (r *SiteRepo) Create(ctx context.Context, ownerScope uint32, d *pb.Site) (*
 	if err != nil {
 		return nil, err
 	}
-	settings, err := encodeSettings(biz.SiteSettings{Origin: origin, Cache: cache, HTTPS: &https})
+	advanced, err := biz.NormalizeSiteAdvanced(d.Advanced, true)
+	if err != nil {
+		return nil, err
+	}
+	settings, err := encodeSettings(biz.SiteSettings{Origin: origin, Cache: cache, HTTPS: &https, Advanced: &advanced})
 	if err != nil {
 		return nil, err
 	}
@@ -316,6 +346,9 @@ func (r *SiteRepo) Create(ctx context.Context, ownerScope uint32, d *pb.Site) (*
 	err = r.nodes().transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
 		pkg, err := r.writablePackage(ctx, tx.Client(), d.GetUserPackageId(), owner)
 		if err != nil {
+			return err
+		}
+		if err = checkSiteWebSocket(pkg, advanced); err != nil {
 			return err
 		}
 		if err = r.checkQuota(ctx, tx, pkg, 0, 1, len(domains)); err != nil {
@@ -404,6 +437,16 @@ func (r *SiteRepo) Update(ctx context.Context, ownerScope uint32, req *pb.Update
 				certID = req.Data.GetCertificateId()
 			case "https":
 				httpsIn = req.Data.GetHttps()
+			case "advanced":
+				advanced, err := biz.NormalizeSiteAdvanced(req.Data.GetAdvanced(), true)
+				if err != nil {
+					return err
+				}
+				// Only a change to the tab is gated; package changes enforce R-PKG-17.
+				if err = checkSiteWebSocket(pkg, advanced); err != nil {
+					return err
+				}
+				settings.Advanced = &advanced
 			case "remark":
 				if len(req.Data.GetRemark()) > 255 {
 					return biz.SiteError("INVALID_REQUEST")

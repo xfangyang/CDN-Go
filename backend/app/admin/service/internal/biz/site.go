@@ -21,6 +21,16 @@ func SiteError(reason string) error {
 		return kerrors.Conflict("SITE_"+reason, "域名已被其他网站使用，或网站已被修改，请刷新后重试")
 	case "QUOTA_EXCEEDED":
 		return kerrors.Forbidden("SITE_"+reason, "套餐的网站数量已达上限")
+	case "WEBSOCKET_NOT_ALLOWED":
+		return kerrors.Forbidden("SITE_"+reason, "当前套餐不支持 WebSocket")
+	case "INVALID_REDIRECT":
+		return kerrors.BadRequest("SITE_"+reason, "URL 转向规则无效：目标须为完整的 http(s) 地址，状态码为 301 或 302，匹配规则须为有效的正则表达式")
+	case "INVALID_HOTLINK":
+		return kerrors.BadRequest("SITE_"+reason, "防盗链设置无效：请填写有效域名，通配符只能用于最左一级")
+	case "INVALID_HEADER":
+		return kerrors.BadRequest("SITE_"+reason, "请求头或响应头无效：名称只能含字母、数字和连字符，且不能改写 Host、Connection 等保留头")
+	case "INVALID_ERROR_PAGE":
+		return kerrors.BadRequest("SITE_"+reason, "自定义错误页无效：只支持 404 和 50x，每页不超过 64 KB")
 	default:
 		return kerrors.BadRequest("SITE_"+reason, "网站参数无效")
 	}

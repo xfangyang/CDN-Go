@@ -98,7 +98,18 @@ func siteBundlePolicy(row *ent.Site, hosts []string, settings biz.SiteSettings) 
 		L2ConfigID:    l2,
 		CertificateID: certificate,
 		HTTPS:         siteHTTPSOptions(settings, certificate != ""),
+		Advanced:      siteAdvancedOptions(settings),
 	}, true
+}
+
+// siteAdvancedOptions omits the 高级设置 block when nothing is set, so sites
+// without it keep S6 bytes and capabilities. / M6-03 R2
+func siteAdvancedOptions(settings biz.SiteSettings) *configbundle.AdvancedOptions {
+	a := advancedSettings(settings)
+	if biz.SiteAdvancedIsEmpty(a) {
+		return nil
+	}
+	return &a
 }
 
 func siteHTTPSOptions(settings biz.SiteSettings, https bool) *configbundle.HTTPSOptions {

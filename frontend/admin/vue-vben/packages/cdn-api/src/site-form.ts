@@ -2,14 +2,19 @@
 // plain-text form both portals use. The server re-validates everything.
 import type {
   cdnservicev1_Site as Site,
+  cdnservicev1_SiteAdvanced as SiteAdvanced,
   cdnservicev1_SiteCacheRule as SiteCacheRule,
   cdnservicev1_SiteCacheScope as SiteCacheScope,
+  cdnservicev1_SiteHeader as SiteHeader,
   cdnservicev1_SiteLoadMethod as SiteLoadMethod,
   cdnservicev1_SiteOriginHostMode as SiteOriginHostMode,
   cdnservicev1_SiteOriginProtocol as SiteOriginProtocol,
   cdnservicev1_SiteOriginRole as SiteOriginRole,
   cdnservicev1_SiteOriginServer as SiteOriginServer,
+  cdnservicev1_SiteRedirect as SiteRedirect,
 } from './generated/user/cdn/user/service/v1/index';
+
+export type HotlinkMode = '' | 'ALLOW' | 'DENY';
 
 export type SiteFormValues = {
   cacheRules: string;
@@ -18,6 +23,10 @@ export type SiteFormValues = {
   fixedHost: string;
   forceHttps: boolean;
   hostMode: SiteOriginHostMode;
+  /** Hotlink protection: Referer hosts, one per line or space separated. */
+  hotlinkAllowEmpty: boolean;
+  hotlinkDomains: string;
+  hotlinkMode: HotlinkMode;
   hsts: boolean;
   http2: boolean;
   httpEnabled: boolean;
@@ -26,12 +35,21 @@ export type SiteFormValues = {
   httpsPorts: string;
   loadMethod: SiteLoadMethod;
   origins: string;
+  page50x: string;
+  /** Custom error page HTML; empty uses the node default. */
+  page404: string;
   protocol: SiteOriginProtocol;
   redirectPort: string;
+  /** URL redirect lines: code target [keep-path] [host=h[:port]] [path=regex]. */
+  redirects: string;
   remark: string;
+  /** "Name: value" lines. */
+  requestHeaders: string;
+  responseHeaders: string;
   /** Admin portal only: the owning customer. */
   userId: string;
   userPackageId: string;
+  websocket: boolean;
 };
 
 /** Thrown with an i18n key suffix and the offending line (1-based) or 0. */
@@ -68,6 +86,9 @@ export const emptySiteForm = (): SiteFormValues => ({
   fixedHost: '',
   forceHttps: false,
   hostMode: 'SITE_ORIGIN_HOST_MODE_REQUEST_HOST',
+  hotlinkAllowEmpty: true,
+  hotlinkDomains: '',
+  hotlinkMode: '',
   hsts: false,
   http2: true,
   httpEnabled: true,
@@ -76,11 +97,18 @@ export const emptySiteForm = (): SiteFormValues => ({
   httpsPorts: '443',
   loadMethod: 'SITE_LOAD_METHOD_ROUND_ROBIN',
   origins: '',
+  page50x: '',
+  page404: '',
   protocol: 'SITE_ORIGIN_PROTOCOL_HTTP',
   redirectPort: '',
+  redirects: '',
   remark: '',
+  // New sites tell the origin the visitor IP. / §9.9 高级设置
+  requestHeaders: 'X-Real-IP: $client_ip',
+  responseHeaders: '',
   userId: '',
   userPackageId: '',
+  websocket: false,
 });
 
 const lines = (text: string) =>
@@ -177,8 +205,95 @@ function parsePorts(text: string, field: keyof SiteFormValues): number[] {
   });
 }
 
+function parseHeaders(
+  text: string,
+  field: 'requestHeaders' | 'responseHeaders',
+): SiteHeader[] {
+  return lines(text).map((line, index) => {
+    const colon = line.indexOf(':');
+    const name = colon > 0 ? line.slice(0, colon).trim() : '';
+    if (!/^[A-Z0-9-]+$/i.test(name)) throw new SiteFormError(field, index + 1);
+    return { name, value: line.slice(colon + 1).trim() };
+  });
+}
+const formatHeaders = (headers: SiteHeader[] = []) =>
+  headers.map((h) => `${h.name}: ${h.value ?? ''}`).join('\n');
+
+function parseRedirects(text: string): SiteRedirect[] {
+  return lines(text).map((line, index): SiteRedirect => {
+    const [code, target, ...rest] = line.split(/\s+/);
+    const rule: SiteRedirect = {
+      code: Number(code),
+      host: '',
+      keepPath: false,
+      pattern: '',
+      target,
+    };
+    for (const part of rest) {
+      if (part === 'keep-path') rule.keepPath = true;
+      else if (part.startsWith('host=')) rule.host = part.slice(5);
+      else if (part.startsWith('path=')) rule.pattern = part.slice(5);
+      else throw new SiteFormError('redirects', index + 1);
+    }
+    if (
+      (rule.code !== 301 && rule.code !== 302) ||
+      !/^https?:\/\//.test(target ?? '')
+    )
+      throw new SiteFormError('redirects', index + 1);
+    return rule;
+  });
+}
+function formatRedirects(rules: SiteRedirect[] = []) {
+  return rules
+    .map((r) =>
+      [
+        String(r.code ?? 301),
+        r.target,
+        r.keepPath ? 'keep-path' : undefined,
+        r.host ? `host=${r.host}` : undefined,
+        r.pattern ? `path=${r.pattern}` : undefined,
+      ]
+        .filter(Boolean)
+        .join(' '),
+    )
+    .join('\n');
+}
+
+function formToAdvanced(values: SiteFormValues): SiteAdvanced {
+  const pages = (
+    [
+      ['404', values.page404],
+      ['50x', values.page50x],
+    ] as const
+  )
+    .filter(([, html]) => html.trim())
+    .map(([code, html]) => ({ code, html }));
+  return {
+    errorPages: pages,
+    hotlink: values.hotlinkMode
+      ? {
+          allowEmpty: values.hotlinkAllowEmpty,
+          domains: words(values.hotlinkDomains),
+          mode: `SITE_HOTLINK_MODE_${values.hotlinkMode}`,
+        }
+      : undefined,
+    redirects: parseRedirects(values.redirects),
+    requestHeaders: parseHeaders(values.requestHeaders, 'requestHeaders'),
+    responseHeaders: parseHeaders(values.responseHeaders, 'responseHeaders'),
+    websocket: values.websocket,
+  };
+}
+
+const hotlinkModes: Record<string, HotlinkMode> = {
+  SITE_HOTLINK_MODE_ALLOW: 'ALLOW',
+  SITE_HOTLINK_MODE_DENY: 'DENY',
+};
+
 export function siteToForm(site: Site): SiteFormValues {
   const origin = site.origin;
+  const advanced = site.advanced;
+  const page = (code: string) =>
+    advanced?.errorPages?.find((p) => p.code === code)?.html ?? '';
   return {
     ...emptySiteForm(),
     cacheRules: (site.cacheRules ?? [])
@@ -192,6 +307,9 @@ export function siteToForm(site: Site): SiteFormValues {
     fixedHost: origin?.fixedHost ?? '',
     forceHttps: !!site.https?.forceHttps,
     hostMode: origin?.hostMode ?? 'SITE_ORIGIN_HOST_MODE_REQUEST_HOST',
+    hotlinkAllowEmpty: advanced?.hotlink?.allowEmpty ?? true,
+    hotlinkDomains: (advanced?.hotlink?.domains ?? []).join('\n'),
+    hotlinkMode: hotlinkModes[advanced?.hotlink?.mode ?? ''] ?? '',
     hsts: !!site.https?.hsts,
     http2: site.https?.http2 ?? true,
     httpEnabled: site.httpEnabled ?? true,
@@ -200,13 +318,19 @@ export function siteToForm(site: Site): SiteFormValues {
     httpsPorts: (site.httpsPorts ?? []).join(' ') || '443',
     loadMethod: origin?.loadMethod ?? 'SITE_LOAD_METHOD_ROUND_ROBIN',
     origins: formatOrigins(origin?.servers),
+    page50x: page('50x'),
+    page404: page('404'),
     protocol: origin?.protocol ?? 'SITE_ORIGIN_PROTOCOL_HTTP',
     redirectPort: site.https?.redirectPort
       ? String(site.https.redirectPort)
       : '',
+    redirects: formatRedirects(advanced?.redirects),
     remark: site.remark ?? '',
+    requestHeaders: formatHeaders(advanced?.requestHeaders),
+    responseHeaders: formatHeaders(advanced?.responseHeaders),
     userId: site.userId && site.userId !== '0' ? site.userId : '',
     userPackageId: site.userPackageId ?? '',
+    websocket: !!advanced?.websocket,
   };
 }
 
@@ -216,6 +340,7 @@ export function formToSite(values: SiteFormValues, previous?: Site): Site {
   if (domains.length === 0) throw new SiteFormError('domains');
   const redirect = values.redirectPort.trim();
   return {
+    advanced: formToAdvanced(values),
     cacheRules: parseCacheRules(values.cacheRules, previous?.cacheRules ?? []),
     certificateId: values.certificateId.trim() || '0',
     cname: undefined,
@@ -276,6 +401,7 @@ export function siteUpdatePaths(next: Site, previous: Site): string[] {
     'httpsPorts',
     'certificateId',
     'https',
+    'advanced',
     'remark',
   ];
   const same =

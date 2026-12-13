@@ -18,7 +18,11 @@ server {
     {{end}}{{if .HSTS}}set $cdn_hsts "";
     if ($scheme = https) { set $cdn_hsts "max-age=31536000"; }
     add_header Strict-Transport-Security $cdn_hsts always;
-    {{end}}{{end}}location / { rewrite_by_lua_block { require('cdn.proxy').dispatch() } }
+    {{end}}{{end}}{{if .WebSocket}}set $cdn_ws_upgrade "";
+    set $cdn_ws_connection "close";
+    {{end}}{{range .ErrorStatuses}}error_page {{.}} @cdn_site_{{$.Site.ID}}_status_{{.}};
+    location @cdn_site_{{$.Site.ID}}_status_{{.}} { content_by_lua_block { require('cdn.site_rules').page({{.}}) } }
+    {{end}}location / { rewrite_by_lua_block { require('cdn.proxy').dispatch() } }
     {{range .Locations}}location @cdn_site_{{$.Site.ID}}_{{.Index}} {
         include '{{$.Directory}}/conf/hooks/http-access.conf';
         {{if .Index}}proxy_cache cdn_cache;
@@ -27,6 +31,10 @@ server {
         proxy_cache_bypass $cdn_cache_bypass;
         proxy_no_cache $cdn_cache_bypass;
         {{else}}proxy_cache off;
+        {{end}}{{if $.WebSocket}}proxy_http_version 1.1;
+        proxy_set_header Upgrade $cdn_ws_upgrade;
+        proxy_set_header Connection $cdn_ws_connection;
+        {{end}}{{if $.ErrorStatuses}}proxy_intercept_errors on;
         {{end}}proxy_set_header Host $cdn_proxy_host;
         proxy_set_header X-CDN-L1 $cdn_l1_identity;
         proxy_set_header X-CDN-Client-IP $cdn_client_ip;

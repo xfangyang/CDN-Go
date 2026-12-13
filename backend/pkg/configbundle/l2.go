@@ -2,11 +2,11 @@ package configbundle
 
 import (
 	"crypto/tls"
-	"slices"
 	"crypto/x509"
 	"encoding/json"
 	"net"
 	"net/netip"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -54,6 +54,8 @@ type HTTPSitePolicy struct {
 	PackageConnectionLimit uint32       `json:"package_connection_limit,omitempty"`
 	// HTTPS options need SiteHTTPSCapability; nil keeps M4 bytes. / M6-slice S6, §9.9 HTTPS
 	HTTPS *HTTPSOptions `json:"https,omitempty"`
+	// Advanced needs SiteAdvancedCapability; nil keeps S6 bytes. / M6-03 R2, §9.9 高级设置
+	Advanced *AdvancedOptions `json:"advanced,omitempty"`
 }
 
 // HTTPSOptions is the HTTPS tab subset rendered by Nginx.
@@ -82,6 +84,7 @@ func (v HTTPSitePolicy) validateHTTPS() error {
 	}
 	return nil
 }
+
 type OriginPolicy struct {
 	Address   string `json:"address"`
 	Protocol  string `json:"protocol"`
@@ -190,7 +193,8 @@ func ParseV2Site(raw []byte) (HTTPSitePolicy, error) {
 	if _, err = ParseSite(base); err != nil {
 		return HTTPSitePolicy{}, ErrInvalid
 	}
-	if (len(out.HTTPSPorts) > 0) != (out.CertificateID != "") || out.validateHTTPS() != nil {
+	if (len(out.HTTPSPorts) > 0) != (out.CertificateID != "") || out.validateHTTPS() != nil ||
+		(out.Advanced != nil && out.Advanced.Validate() != nil) {
 		return HTTPSitePolicy{}, ErrInvalid
 	}
 	return out, nil
@@ -329,14 +333,15 @@ func RequiredCapabilities(b Bundle) []string {
 		return []string{}
 	}
 	out := []string{L2Capability}
-	limit, pool, https := false, false, false
+	limit, pool, https, advanced := false, false, false, false
 	for _, raw := range b.Sites {
 		var site struct {
 			PackageConnectionLimit uint32 `json:"package_connection_limit"`
 			Origin                 struct {
 				Servers []json.RawMessage `json:"servers"`
 			} `json:"origin"`
-			HTTPS *json.RawMessage `json:"https"`
+			HTTPS    *json.RawMessage `json:"https"`
+			Advanced *json.RawMessage `json:"advanced"`
 		}
 		// Encode validates the complete site before publication. Here only the
 		// feature fields are needed for the capability check.
@@ -344,6 +349,7 @@ func RequiredCapabilities(b Bundle) []string {
 			limit = limit || site.PackageConnectionLimit > 0
 			pool = pool || len(site.Origin.Servers) > 0
 			https = https || site.HTTPS != nil
+			advanced = advanced || site.Advanced != nil
 		}
 	}
 	if limit {
@@ -354,6 +360,9 @@ func RequiredCapabilities(b Bundle) []string {
 	}
 	if https {
 		out = append(out, SiteHTTPSCapability)
+	}
+	if advanced {
+		out = append(out, SiteAdvancedCapability)
 	}
 	return out
 }

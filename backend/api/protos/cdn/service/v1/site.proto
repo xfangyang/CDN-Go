@@ -114,6 +114,8 @@ message Site {
   repeated SiteCacheRule cache_rules = 17 [json_name = "cacheRules"];
   // HTTPS tab; applies once a certificate is bound. / §9.9 HTTPS 设置
   optional SiteHTTPS https = 18;
+  // 高级设置 subset: WebSocket, hotlink, headers, error pages, URL redirects. / §9.9, M6-03
+  optional SiteAdvanced advanced = 19;
   google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
   google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
 }
@@ -125,6 +127,60 @@ message SiteHTTPS {
   bool hsts = 3;
   // Defaults to on. / R-CERT-04 defaults
   optional bool http2 = 4;
+}
+
+enum SiteHotlinkMode {
+  SITE_HOTLINK_MODE_UNSPECIFIED = 0;
+  // Only listed Referer hosts (and the site's own domains) are served.
+  SITE_HOTLINK_MODE_ALLOW = 1;
+  // Listed Referer hosts are refused.
+  SITE_HOTLINK_MODE_DENY = 2;
+}
+
+message SiteHotlink {
+  SiteHotlinkMode mode = 1;
+  // Lowercase hosts; "*.a.com" matches subdomains of a.com.
+  repeated string domains = 2;
+  bool allow_empty = 3 [json_name = "allowEmpty"];
+}
+
+message SiteRedirect {
+  // Empty matches every host; otherwise "host" or "host:port".
+  string host = 1;
+  // Regular expression on the request path; empty matches every path.
+  string pattern = 2;
+  // Absolute http(s) URL.
+  string target = 3;
+  // 301 or 302.
+  uint32 code = 4;
+  // Append the original path and query to the target.
+  bool keep_path = 5 [json_name = "keepPath"];
+}
+
+message SiteHeader {
+  string name = 1;
+  // Request headers may use $client_ip, $host, $scheme and $request_uri.
+  string value = 2;
+}
+
+message SiteErrorPage {
+  // "404" or "50x".
+  string code = 1;
+  string html = 2;
+}
+
+message SiteAdvanced {
+  // Needs the package's WebSocket feature.
+  bool websocket = 1;
+  // Absent disables hotlink protection.
+  optional SiteHotlink hotlink = 2;
+  // First match wins.
+  repeated SiteRedirect redirects = 3;
+  // Headers sent to the origin; new sites default to X-Real-IP: $client_ip.
+  repeated SiteHeader request_headers = 4 [json_name = "requestHeaders"];
+  // Headers added to responses sent to visitors.
+  repeated SiteHeader response_headers = 5 [json_name = "responseHeaders"];
+  repeated SiteErrorPage error_pages = 6 [json_name = "errorPages"];
 }
 
 enum SiteCacheScope {
