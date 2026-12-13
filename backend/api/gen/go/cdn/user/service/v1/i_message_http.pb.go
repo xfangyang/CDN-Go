@@ -36,13 +36,13 @@ type CustomerMessageServiceHTTPServer interface {
 
 func RegisterCustomerMessageServiceHTTPServer(s *http.Server, srv CustomerMessageServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/user/v1/messages", _CustomerMessageService_List1_HTTP_Handler(srv))
-	r.GET("/api/user/v1/messages/{id}", _CustomerMessageService_Get1_HTTP_Handler(srv))
+	r.GET("/api/user/v1/messages", _CustomerMessageService_List2_HTTP_Handler(srv))
+	r.GET("/api/user/v1/messages/{id}", _CustomerMessageService_Get2_HTTP_Handler(srv))
 	r.POST("/api/user/v1/messages/{id}/read", _CustomerMessageService_MarkRead0_HTTP_Handler(srv))
 	r.POST("/api/user/v1/messages/read-all", _CustomerMessageService_MarkAllRead0_HTTP_Handler(srv))
 }
 
-func _CustomerMessageService_List1_HTTP_Handler(srv CustomerMessageServiceHTTPServer) func(ctx http.Context) error {
+func _CustomerMessageService_List2_HTTP_Handler(srv CustomerMessageServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -61,7 +61,7 @@ func _CustomerMessageService_List1_HTTP_Handler(srv CustomerMessageServiceHTTPSe
 	}
 }
 
-func _CustomerMessageService_Get1_HTTP_Handler(srv CustomerMessageServiceHTTPServer) func(ctx http.Context) error {
+func _CustomerMessageService_Get2_HTTP_Handler(srv CustomerMessageServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.GetCustomerMessageRequest
 		if err := ctx.BindQuery(&in); err != nil {

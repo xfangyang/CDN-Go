@@ -20,6 +20,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/balancetxn"
 	"cdn-go/app/admin/service/internal/data/ent/cdnmessage"
 	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
+	"cdn-go/app/admin/service/internal/data/ent/certificate"
+	"cdn-go/app/admin/service/internal/data/ent/certificatematerial"
 	"cdn-go/app/admin/service/internal/data/ent/changeoutbox"
 	"cdn-go/app/admin/service/internal/data/ent/configblob"
 	"cdn-go/app/admin/service/internal/data/ent/configstate"
@@ -170,6 +172,10 @@ type Client struct {
 	CDNMessage *CDNMessageClient
 	// CDNSetting is the client for interacting with the CDNSetting builders.
 	CDNSetting *CDNSettingClient
+	// Certificate is the client for interacting with the Certificate builders.
+	Certificate *CertificateClient
+	// CertificateMaterial is the client for interacting with the CertificateMaterial builders.
+	CertificateMaterial *CertificateMaterialClient
 	// ChangeOutbox is the client for interacting with the ChangeOutbox builders.
 	ChangeOutbox *ChangeOutboxClient
 	// ConfigBlob is the client for interacting with the ConfigBlob builders.
@@ -426,6 +432,8 @@ func (c *Client) init() {
 	c.BalanceTxn = NewBalanceTxnClient(c.config)
 	c.CDNMessage = NewCDNMessageClient(c.config)
 	c.CDNSetting = NewCDNSettingClient(c.config)
+	c.Certificate = NewCertificateClient(c.config)
+	c.CertificateMaterial = NewCertificateMaterialClient(c.config)
 	c.ChangeOutbox = NewChangeOutboxClient(c.config)
 	c.ConfigBlob = NewConfigBlobClient(c.config)
 	c.ConfigState = NewConfigStateClient(c.config)
@@ -645,6 +653,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		BalanceTxn:               NewBalanceTxnClient(cfg),
 		CDNMessage:               NewCDNMessageClient(cfg),
 		CDNSetting:               NewCDNSettingClient(cfg),
+		Certificate:              NewCertificateClient(cfg),
+		CertificateMaterial:      NewCertificateMaterialClient(cfg),
 		ChangeOutbox:             NewChangeOutboxClient(cfg),
 		ConfigBlob:               NewConfigBlobClient(cfg),
 		ConfigState:              NewConfigStateClient(cfg),
@@ -791,6 +801,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		BalanceTxn:               NewBalanceTxnClient(cfg),
 		CDNMessage:               NewCDNMessageClient(cfg),
 		CDNSetting:               NewCDNSettingClient(cfg),
+		Certificate:              NewCertificateClient(cfg),
+		CertificateMaterial:      NewCertificateMaterialClient(cfg),
 		ChangeOutbox:             NewChangeOutboxClient(cfg),
 		ConfigBlob:               NewConfigBlobClient(cfg),
 		ConfigState:              NewConfigStateClient(cfg),
@@ -939,21 +951,21 @@ func (c *Client) Close() error {
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.AccessKey, c.AccountSecurity, c.Announcement, c.Api, c.ApiAuditLog, c.Area,
-		c.BalanceTxn, c.CDNMessage, c.CDNSetting, c.ChangeOutbox, c.ConfigBlob,
-		c.ConfigState, c.Coupon, c.CouponUsage, c.CustomerProfile, c.DNSAccount,
-		c.DNSReconcileAction, c.DNSRecordState, c.DNSRecordTask, c.DataAccessAuditLog,
-		c.DictEntry, c.DictEntryI18n, c.DictType, c.EmailVerification, c.File,
-		c.IdempotencyRecord, c.InstallToken, c.InternalMessage,
-		c.InternalMessageCategory, c.InternalMessageRecipient, c.L2Condition,
-		c.L2Config, c.L2Member, c.Language, c.LicenseEvent, c.LicenseRuntime,
-		c.LineGroup, c.LineMember, c.LoginAuditLog, c.LoginPolicy, c.MarketingRule,
-		c.Membership, c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole,
-		c.Menu, c.MonitorBandwidthState, c.MonitorDNSFence, c.MonitorGroup,
-		c.MonitorInstallToken, c.MonitorPoint, c.MonitorPointGroup, c.MonitorPolicy,
-		c.MonitorResult, c.MonitorRound, c.MonitorSetting, c.MonitorSwitchLog,
-		c.MonitorTarget, c.Node, c.NodeAgent, c.NodeConfigVersion, c.NodeESKey,
-		c.NodeIP, c.NodeLifecycleOperation, c.NodePackageActivity, c.NodeTask,
-		c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
+		c.BalanceTxn, c.CDNMessage, c.CDNSetting, c.Certificate, c.CertificateMaterial,
+		c.ChangeOutbox, c.ConfigBlob, c.ConfigState, c.Coupon, c.CouponUsage,
+		c.CustomerProfile, c.DNSAccount, c.DNSReconcileAction, c.DNSRecordState,
+		c.DNSRecordTask, c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n,
+		c.DictType, c.EmailVerification, c.File, c.IdempotencyRecord, c.InstallToken,
+		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
+		c.L2Condition, c.L2Config, c.L2Member, c.Language, c.LicenseEvent,
+		c.LicenseRuntime, c.LineGroup, c.LineMember, c.LoginAuditLog, c.LoginPolicy,
+		c.MarketingRule, c.Membership, c.MembershipOrgUnit, c.MembershipPosition,
+		c.MembershipRole, c.Menu, c.MonitorBandwidthState, c.MonitorDNSFence,
+		c.MonitorGroup, c.MonitorInstallToken, c.MonitorPoint, c.MonitorPointGroup,
+		c.MonitorPolicy, c.MonitorResult, c.MonitorRound, c.MonitorSetting,
+		c.MonitorSwitchLog, c.MonitorTarget, c.Node, c.NodeAgent, c.NodeConfigVersion,
+		c.NodeESKey, c.NodeIP, c.NodeLifecycleOperation, c.NodePackageActivity,
+		c.NodeTask, c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
 		c.NotificationSubscription, c.NotificationTask, c.OperationAuditLog, c.Order,
 		c.OrgUnit, c.Outbox, c.PackageChange, c.PackageGroup, c.PackagePlan,
 		c.PackagePlanAssignment, c.PackageUsageAdjustment, c.PackageUsageDirty,
@@ -977,21 +989,21 @@ func (c *Client) Use(hooks ...Hook) {
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.AccessKey, c.AccountSecurity, c.Announcement, c.Api, c.ApiAuditLog, c.Area,
-		c.BalanceTxn, c.CDNMessage, c.CDNSetting, c.ChangeOutbox, c.ConfigBlob,
-		c.ConfigState, c.Coupon, c.CouponUsage, c.CustomerProfile, c.DNSAccount,
-		c.DNSReconcileAction, c.DNSRecordState, c.DNSRecordTask, c.DataAccessAuditLog,
-		c.DictEntry, c.DictEntryI18n, c.DictType, c.EmailVerification, c.File,
-		c.IdempotencyRecord, c.InstallToken, c.InternalMessage,
-		c.InternalMessageCategory, c.InternalMessageRecipient, c.L2Condition,
-		c.L2Config, c.L2Member, c.Language, c.LicenseEvent, c.LicenseRuntime,
-		c.LineGroup, c.LineMember, c.LoginAuditLog, c.LoginPolicy, c.MarketingRule,
-		c.Membership, c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole,
-		c.Menu, c.MonitorBandwidthState, c.MonitorDNSFence, c.MonitorGroup,
-		c.MonitorInstallToken, c.MonitorPoint, c.MonitorPointGroup, c.MonitorPolicy,
-		c.MonitorResult, c.MonitorRound, c.MonitorSetting, c.MonitorSwitchLog,
-		c.MonitorTarget, c.Node, c.NodeAgent, c.NodeConfigVersion, c.NodeESKey,
-		c.NodeIP, c.NodeLifecycleOperation, c.NodePackageActivity, c.NodeTask,
-		c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
+		c.BalanceTxn, c.CDNMessage, c.CDNSetting, c.Certificate, c.CertificateMaterial,
+		c.ChangeOutbox, c.ConfigBlob, c.ConfigState, c.Coupon, c.CouponUsage,
+		c.CustomerProfile, c.DNSAccount, c.DNSReconcileAction, c.DNSRecordState,
+		c.DNSRecordTask, c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n,
+		c.DictType, c.EmailVerification, c.File, c.IdempotencyRecord, c.InstallToken,
+		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
+		c.L2Condition, c.L2Config, c.L2Member, c.Language, c.LicenseEvent,
+		c.LicenseRuntime, c.LineGroup, c.LineMember, c.LoginAuditLog, c.LoginPolicy,
+		c.MarketingRule, c.Membership, c.MembershipOrgUnit, c.MembershipPosition,
+		c.MembershipRole, c.Menu, c.MonitorBandwidthState, c.MonitorDNSFence,
+		c.MonitorGroup, c.MonitorInstallToken, c.MonitorPoint, c.MonitorPointGroup,
+		c.MonitorPolicy, c.MonitorResult, c.MonitorRound, c.MonitorSetting,
+		c.MonitorSwitchLog, c.MonitorTarget, c.Node, c.NodeAgent, c.NodeConfigVersion,
+		c.NodeESKey, c.NodeIP, c.NodeLifecycleOperation, c.NodePackageActivity,
+		c.NodeTask, c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
 		c.NotificationSubscription, c.NotificationTask, c.OperationAuditLog, c.Order,
 		c.OrgUnit, c.Outbox, c.PackageChange, c.PackageGroup, c.PackagePlan,
 		c.PackagePlanAssignment, c.PackageUsageAdjustment, c.PackageUsageDirty,
@@ -1031,6 +1043,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.CDNMessage.mutate(ctx, m)
 	case *CDNSettingMutation:
 		return c.CDNSetting.mutate(ctx, m)
+	case *CertificateMutation:
+		return c.Certificate.mutate(ctx, m)
+	case *CertificateMaterialMutation:
+		return c.CertificateMaterial.mutate(ctx, m)
 	case *ChangeOutboxMutation:
 		return c.ChangeOutbox.mutate(ctx, m)
 	case *ConfigBlobMutation:
@@ -2484,6 +2500,304 @@ func (c *CDNSettingClient) mutate(ctx context.Context, m *CDNSettingMutation) (V
 		return (&CDNSettingDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown CDNSetting mutation op: %q", m.Op())
+	}
+}
+
+// CertificateClient is a client for the Certificate schema.
+type CertificateClient struct {
+	config
+}
+
+// NewCertificateClient returns a client for the Certificate from the given config.
+func NewCertificateClient(c config) *CertificateClient {
+	return &CertificateClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `certificate.Hooks(f(g(h())))`.
+func (c *CertificateClient) Use(hooks ...Hook) {
+	c.hooks.Certificate = append(c.hooks.Certificate, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `certificate.Intercept(f(g(h())))`.
+func (c *CertificateClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Certificate = append(c.inters.Certificate, interceptors...)
+}
+
+// Create returns a builder for creating a Certificate entity.
+func (c *CertificateClient) Create() *CertificateCreate {
+	mutation := newCertificateMutation(c.config, OpCreate)
+	return &CertificateCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Certificate entities.
+func (c *CertificateClient) CreateBulk(builders ...*CertificateCreate) *CertificateCreateBulk {
+	return &CertificateCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *CertificateClient) MapCreateBulk(slice any, setFunc func(*CertificateCreate, int)) *CertificateCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &CertificateCreateBulk{err: fmt.Errorf("calling to CertificateClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*CertificateCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &CertificateCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Certificate.
+func (c *CertificateClient) Update() *CertificateUpdate {
+	mutation := newCertificateMutation(c.config, OpUpdate)
+	return &CertificateUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *CertificateClient) UpdateOne(_m *Certificate) *CertificateUpdateOne {
+	mutation := newCertificateMutation(c.config, OpUpdateOne, withCertificate(_m))
+	return &CertificateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *CertificateClient) UpdateOneID(id uint64) *CertificateUpdateOne {
+	mutation := newCertificateMutation(c.config, OpUpdateOne, withCertificateID(id))
+	return &CertificateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Certificate.
+func (c *CertificateClient) Delete() *CertificateDelete {
+	mutation := newCertificateMutation(c.config, OpDelete)
+	return &CertificateDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *CertificateClient) DeleteOne(_m *Certificate) *CertificateDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *CertificateClient) DeleteOneID(id uint64) *CertificateDeleteOne {
+	builder := c.Delete().Where(certificate.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &CertificateDeleteOne{builder}
+}
+
+// Query returns a query builder for Certificate.
+func (c *CertificateClient) Query() *CertificateQuery {
+	return &CertificateQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeCertificate},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Certificate entity by its id.
+func (c *CertificateClient) Get(ctx context.Context, id uint64) (*Certificate, error) {
+	return c.Query().Where(certificate.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *CertificateClient) GetX(ctx context.Context, id uint64) *Certificate {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryMaterials queries the materials edge of a Certificate.
+func (c *CertificateClient) QueryMaterials(_m *Certificate) *CertificateMaterialQuery {
+	query := (&CertificateMaterialClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(certificate.Table, certificate.FieldID, id),
+			sqlgraph.To(certificatematerial.Table, certificatematerial.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, certificate.MaterialsTable, certificate.MaterialsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *CertificateClient) Hooks() []Hook {
+	return c.hooks.Certificate
+}
+
+// Interceptors returns the client interceptors.
+func (c *CertificateClient) Interceptors() []Interceptor {
+	return c.inters.Certificate
+}
+
+func (c *CertificateClient) mutate(ctx context.Context, m *CertificateMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&CertificateCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&CertificateUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&CertificateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&CertificateDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Certificate mutation op: %q", m.Op())
+	}
+}
+
+// CertificateMaterialClient is a client for the CertificateMaterial schema.
+type CertificateMaterialClient struct {
+	config
+}
+
+// NewCertificateMaterialClient returns a client for the CertificateMaterial from the given config.
+func NewCertificateMaterialClient(c config) *CertificateMaterialClient {
+	return &CertificateMaterialClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `certificatematerial.Hooks(f(g(h())))`.
+func (c *CertificateMaterialClient) Use(hooks ...Hook) {
+	c.hooks.CertificateMaterial = append(c.hooks.CertificateMaterial, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `certificatematerial.Intercept(f(g(h())))`.
+func (c *CertificateMaterialClient) Intercept(interceptors ...Interceptor) {
+	c.inters.CertificateMaterial = append(c.inters.CertificateMaterial, interceptors...)
+}
+
+// Create returns a builder for creating a CertificateMaterial entity.
+func (c *CertificateMaterialClient) Create() *CertificateMaterialCreate {
+	mutation := newCertificateMaterialMutation(c.config, OpCreate)
+	return &CertificateMaterialCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of CertificateMaterial entities.
+func (c *CertificateMaterialClient) CreateBulk(builders ...*CertificateMaterialCreate) *CertificateMaterialCreateBulk {
+	return &CertificateMaterialCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *CertificateMaterialClient) MapCreateBulk(slice any, setFunc func(*CertificateMaterialCreate, int)) *CertificateMaterialCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &CertificateMaterialCreateBulk{err: fmt.Errorf("calling to CertificateMaterialClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*CertificateMaterialCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &CertificateMaterialCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for CertificateMaterial.
+func (c *CertificateMaterialClient) Update() *CertificateMaterialUpdate {
+	mutation := newCertificateMaterialMutation(c.config, OpUpdate)
+	return &CertificateMaterialUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *CertificateMaterialClient) UpdateOne(_m *CertificateMaterial) *CertificateMaterialUpdateOne {
+	mutation := newCertificateMaterialMutation(c.config, OpUpdateOne, withCertificateMaterial(_m))
+	return &CertificateMaterialUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *CertificateMaterialClient) UpdateOneID(id uint64) *CertificateMaterialUpdateOne {
+	mutation := newCertificateMaterialMutation(c.config, OpUpdateOne, withCertificateMaterialID(id))
+	return &CertificateMaterialUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for CertificateMaterial.
+func (c *CertificateMaterialClient) Delete() *CertificateMaterialDelete {
+	mutation := newCertificateMaterialMutation(c.config, OpDelete)
+	return &CertificateMaterialDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *CertificateMaterialClient) DeleteOne(_m *CertificateMaterial) *CertificateMaterialDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *CertificateMaterialClient) DeleteOneID(id uint64) *CertificateMaterialDeleteOne {
+	builder := c.Delete().Where(certificatematerial.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &CertificateMaterialDeleteOne{builder}
+}
+
+// Query returns a query builder for CertificateMaterial.
+func (c *CertificateMaterialClient) Query() *CertificateMaterialQuery {
+	return &CertificateMaterialQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeCertificateMaterial},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a CertificateMaterial entity by its id.
+func (c *CertificateMaterialClient) Get(ctx context.Context, id uint64) (*CertificateMaterial, error) {
+	return c.Query().Where(certificatematerial.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *CertificateMaterialClient) GetX(ctx context.Context, id uint64) *CertificateMaterial {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryCertificate queries the certificate edge of a CertificateMaterial.
+func (c *CertificateMaterialClient) QueryCertificate(_m *CertificateMaterial) *CertificateQuery {
+	query := (&CertificateClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(certificatematerial.Table, certificatematerial.FieldID, id),
+			sqlgraph.To(certificate.Table, certificate.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, certificatematerial.CertificateTable, certificatematerial.CertificateColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *CertificateMaterialClient) Hooks() []Hook {
+	return c.hooks.CertificateMaterial
+}
+
+// Interceptors returns the client interceptors.
+func (c *CertificateMaterialClient) Interceptors() []Interceptor {
+	return c.inters.CertificateMaterial
+}
+
+func (c *CertificateMaterialClient) mutate(ctx context.Context, m *CertificateMaterialMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&CertificateMaterialCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&CertificateMaterialUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&CertificateMaterialUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&CertificateMaterialDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown CertificateMaterial mutation op: %q", m.Op())
 	}
 }
 
@@ -19047,57 +19361,59 @@ func (c *UserUpgradePackClient) mutate(ctx context.Context, m *UserUpgradePackMu
 type (
 	hooks struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, BalanceTxn,
-		CDNMessage, CDNSetting, ChangeOutbox, ConfigBlob, ConfigState, Coupon,
-		CouponUsage, CustomerProfile, DNSAccount, DNSReconcileAction, DNSRecordState,
-		DNSRecordTask, DataAccessAuditLog, DictEntry, DictEntryI18n, DictType,
-		EmailVerification, File, IdempotencyRecord, InstallToken, InternalMessage,
-		InternalMessageCategory, InternalMessageRecipient, L2Condition, L2Config,
-		L2Member, Language, LicenseEvent, LicenseRuntime, LineGroup, LineMember,
-		LoginAuditLog, LoginPolicy, MarketingRule, Membership, MembershipOrgUnit,
-		MembershipPosition, MembershipRole, Menu, MonitorBandwidthState,
-		MonitorDNSFence, MonitorGroup, MonitorInstallToken, MonitorPoint,
-		MonitorPointGroup, MonitorPolicy, MonitorResult, MonitorRound, MonitorSetting,
-		MonitorSwitchLog, MonitorTarget, Node, NodeAgent, NodeConfigVersion, NodeESKey,
-		NodeIP, NodeLifecycleOperation, NodePackageActivity, NodeTask,
-		NotificationChannel, NotificationDelivery, NotificationRule,
-		NotificationSubscription, NotificationTask, OperationAuditLog, Order, OrgUnit,
-		Outbox, PackageChange, PackageGroup, PackagePlan, PackagePlanAssignment,
-		PackageUsageAdjustment, PackageUsageDirty, PackageUsageQuota, PaymentWallet,
-		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
-		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
-		Receivable, ResourceLimit, Role, RoleFieldPermission, RoleMetadata,
-		RoleOrgUnit, RolePermission, RootDomain, ScopedSetting, SecretRotation, Site,
-		SiteDomain, SiteGroup, SysConfig, SystemTask, TelemetryDocument, Tenant,
-		TrafficPack, UpgradeBatch, UpgradePack, UpgradeTarget, UsagePackageMinute,
-		User, UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
+		CDNMessage, CDNSetting, Certificate, CertificateMaterial, ChangeOutbox,
+		ConfigBlob, ConfigState, Coupon, CouponUsage, CustomerProfile, DNSAccount,
+		DNSReconcileAction, DNSRecordState, DNSRecordTask, DataAccessAuditLog,
+		DictEntry, DictEntryI18n, DictType, EmailVerification, File, IdempotencyRecord,
+		InstallToken, InternalMessage, InternalMessageCategory,
+		InternalMessageRecipient, L2Condition, L2Config, L2Member, Language,
+		LicenseEvent, LicenseRuntime, LineGroup, LineMember, LoginAuditLog,
+		LoginPolicy, MarketingRule, Membership, MembershipOrgUnit, MembershipPosition,
+		MembershipRole, Menu, MonitorBandwidthState, MonitorDNSFence, MonitorGroup,
+		MonitorInstallToken, MonitorPoint, MonitorPointGroup, MonitorPolicy,
+		MonitorResult, MonitorRound, MonitorSetting, MonitorSwitchLog, MonitorTarget,
+		Node, NodeAgent, NodeConfigVersion, NodeESKey, NodeIP, NodeLifecycleOperation,
+		NodePackageActivity, NodeTask, NotificationChannel, NotificationDelivery,
+		NotificationRule, NotificationSubscription, NotificationTask,
+		OperationAuditLog, Order, OrgUnit, Outbox, PackageChange, PackageGroup,
+		PackagePlan, PackagePlanAssignment, PackageUsageAdjustment, PackageUsageDirty,
+		PackageUsageQuota, PaymentWallet, Permission, PermissionApi,
+		PermissionAuditLog, PermissionGroup, PermissionMenu, PermissionPolicy, Plan,
+		PlanModule, PlanQuota, PolicyEvaluationLog, Position, Receivable,
+		ResourceLimit, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
+		RolePermission, RootDomain, ScopedSetting, SecretRotation, Site, SiteDomain,
+		SiteGroup, SysConfig, SystemTask, TelemetryDocument, Tenant, TrafficPack,
+		UpgradeBatch, UpgradePack, UpgradeTarget, UsagePackageMinute, User,
+		UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
 		UserPackageTerm, UserPosition, UserRole, UserTrafficPack,
 		UserUpgradePack []ent.Hook
 	}
 	inters struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, BalanceTxn,
-		CDNMessage, CDNSetting, ChangeOutbox, ConfigBlob, ConfigState, Coupon,
-		CouponUsage, CustomerProfile, DNSAccount, DNSReconcileAction, DNSRecordState,
-		DNSRecordTask, DataAccessAuditLog, DictEntry, DictEntryI18n, DictType,
-		EmailVerification, File, IdempotencyRecord, InstallToken, InternalMessage,
-		InternalMessageCategory, InternalMessageRecipient, L2Condition, L2Config,
-		L2Member, Language, LicenseEvent, LicenseRuntime, LineGroup, LineMember,
-		LoginAuditLog, LoginPolicy, MarketingRule, Membership, MembershipOrgUnit,
-		MembershipPosition, MembershipRole, Menu, MonitorBandwidthState,
-		MonitorDNSFence, MonitorGroup, MonitorInstallToken, MonitorPoint,
-		MonitorPointGroup, MonitorPolicy, MonitorResult, MonitorRound, MonitorSetting,
-		MonitorSwitchLog, MonitorTarget, Node, NodeAgent, NodeConfigVersion, NodeESKey,
-		NodeIP, NodeLifecycleOperation, NodePackageActivity, NodeTask,
-		NotificationChannel, NotificationDelivery, NotificationRule,
-		NotificationSubscription, NotificationTask, OperationAuditLog, Order, OrgUnit,
-		Outbox, PackageChange, PackageGroup, PackagePlan, PackagePlanAssignment,
-		PackageUsageAdjustment, PackageUsageDirty, PackageUsageQuota, PaymentWallet,
-		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
-		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
-		Receivable, ResourceLimit, Role, RoleFieldPermission, RoleMetadata,
-		RoleOrgUnit, RolePermission, RootDomain, ScopedSetting, SecretRotation, Site,
-		SiteDomain, SiteGroup, SysConfig, SystemTask, TelemetryDocument, Tenant,
-		TrafficPack, UpgradeBatch, UpgradePack, UpgradeTarget, UsagePackageMinute,
-		User, UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
+		CDNMessage, CDNSetting, Certificate, CertificateMaterial, ChangeOutbox,
+		ConfigBlob, ConfigState, Coupon, CouponUsage, CustomerProfile, DNSAccount,
+		DNSReconcileAction, DNSRecordState, DNSRecordTask, DataAccessAuditLog,
+		DictEntry, DictEntryI18n, DictType, EmailVerification, File, IdempotencyRecord,
+		InstallToken, InternalMessage, InternalMessageCategory,
+		InternalMessageRecipient, L2Condition, L2Config, L2Member, Language,
+		LicenseEvent, LicenseRuntime, LineGroup, LineMember, LoginAuditLog,
+		LoginPolicy, MarketingRule, Membership, MembershipOrgUnit, MembershipPosition,
+		MembershipRole, Menu, MonitorBandwidthState, MonitorDNSFence, MonitorGroup,
+		MonitorInstallToken, MonitorPoint, MonitorPointGroup, MonitorPolicy,
+		MonitorResult, MonitorRound, MonitorSetting, MonitorSwitchLog, MonitorTarget,
+		Node, NodeAgent, NodeConfigVersion, NodeESKey, NodeIP, NodeLifecycleOperation,
+		NodePackageActivity, NodeTask, NotificationChannel, NotificationDelivery,
+		NotificationRule, NotificationSubscription, NotificationTask,
+		OperationAuditLog, Order, OrgUnit, Outbox, PackageChange, PackageGroup,
+		PackagePlan, PackagePlanAssignment, PackageUsageAdjustment, PackageUsageDirty,
+		PackageUsageQuota, PaymentWallet, Permission, PermissionApi,
+		PermissionAuditLog, PermissionGroup, PermissionMenu, PermissionPolicy, Plan,
+		PlanModule, PlanQuota, PolicyEvaluationLog, Position, Receivable,
+		ResourceLimit, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
+		RolePermission, RootDomain, ScopedSetting, SecretRotation, Site, SiteDomain,
+		SiteGroup, SysConfig, SystemTask, TelemetryDocument, Tenant, TrafficPack,
+		UpgradeBatch, UpgradePack, UpgradeTarget, UsagePackageMinute, User,
+		UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
 		UserPackageTerm, UserPosition, UserRole, UserTrafficPack,
 		UserUpgradePack []ent.Interceptor
 	}

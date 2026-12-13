@@ -30,11 +30,11 @@ type ConfigPublishServiceHTTPServer interface {
 
 func RegisterConfigPublishServiceHTTPServer(s *http.Server, srv ConfigPublishServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/nodes/{node_id}/publication", _ConfigPublishService_Get2_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/nodes/{node_id}/publication", _ConfigPublishService_Get3_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/nodes/{node_id}/publication/retry", _ConfigPublishService_Retry0_HTTP_Handler(srv))
 }
 
-func _ConfigPublishService_Get2_HTTP_Handler(srv ConfigPublishServiceHTTPServer) func(ctx http.Context) error {
+func _ConfigPublishService_Get3_HTTP_Handler(srv ConfigPublishServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.GetConfigPublishRequest
 		if err := ctx.BindQuery(&in); err != nil {

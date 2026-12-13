@@ -38,14 +38,14 @@ type PackageGroupServiceHTTPServer interface {
 
 func RegisterPackageGroupServiceHTTPServer(s *http.Server, srv PackageGroupServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/package-groups", _PackageGroupService_List22_HTTP_Handler(srv))
-	r.GET("/api/admin/v1/package-groups/{id}", _PackageGroupService_Get24_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/package-groups", _PackageGroupService_Create13_HTTP_Handler(srv))
-	r.PUT("/api/admin/v1/package-groups/{id}", _PackageGroupService_Update15_HTTP_Handler(srv))
-	r.DELETE("/api/admin/v1/package-groups/{id}", _PackageGroupService_Delete8_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/package-groups", _PackageGroupService_List23_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/package-groups/{id}", _PackageGroupService_Get25_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/package-groups", _PackageGroupService_Create14_HTTP_Handler(srv))
+	r.PUT("/api/admin/v1/package-groups/{id}", _PackageGroupService_Update16_HTTP_Handler(srv))
+	r.DELETE("/api/admin/v1/package-groups/{id}", _PackageGroupService_Delete9_HTTP_Handler(srv))
 }
 
-func _PackageGroupService_List22_HTTP_Handler(srv PackageGroupServiceHTTPServer) func(ctx http.Context) error {
+func _PackageGroupService_List23_HTTP_Handler(srv PackageGroupServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -64,7 +64,7 @@ func _PackageGroupService_List22_HTTP_Handler(srv PackageGroupServiceHTTPServer)
 	}
 }
 
-func _PackageGroupService_Get24_HTTP_Handler(srv PackageGroupServiceHTTPServer) func(ctx http.Context) error {
+func _PackageGroupService_Get25_HTTP_Handler(srv PackageGroupServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.GetPackageGroupRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -86,7 +86,7 @@ func _PackageGroupService_Get24_HTTP_Handler(srv PackageGroupServiceHTTPServer) 
 	}
 }
 
-func _PackageGroupService_Create13_HTTP_Handler(srv PackageGroupServiceHTTPServer) func(ctx http.Context) error {
+func _PackageGroupService_Create14_HTTP_Handler(srv PackageGroupServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.CreatePackageGroupRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -108,7 +108,7 @@ func _PackageGroupService_Create13_HTTP_Handler(srv PackageGroupServiceHTTPServe
 	}
 }
 
-func _PackageGroupService_Update15_HTTP_Handler(srv PackageGroupServiceHTTPServer) func(ctx http.Context) error {
+func _PackageGroupService_Update16_HTTP_Handler(srv PackageGroupServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.UpdatePackageGroupRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -133,7 +133,7 @@ func _PackageGroupService_Update15_HTTP_Handler(srv PackageGroupServiceHTTPServe
 	}
 }
 
-func _PackageGroupService_Delete8_HTTP_Handler(srv PackageGroupServiceHTTPServer) func(ctx http.Context) error {
+func _PackageGroupService_Delete9_HTTP_Handler(srv PackageGroupServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.DeletePackageGroupRequest
 		if err := ctx.BindQuery(&in); err != nil {

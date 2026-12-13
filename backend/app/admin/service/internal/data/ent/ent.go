@@ -12,6 +12,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/balancetxn"
 	"cdn-go/app/admin/service/internal/data/ent/cdnmessage"
 	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
+	"cdn-go/app/admin/service/internal/data/ent/certificate"
+	"cdn-go/app/admin/service/internal/data/ent/certificatematerial"
 	"cdn-go/app/admin/service/internal/data/ent/changeoutbox"
 	"cdn-go/app/admin/service/internal/data/ent/configblob"
 	"cdn-go/app/admin/service/internal/data/ent/configstate"
@@ -208,6 +210,8 @@ func checkColumn(t, c string) error {
 			balancetxn.Table:               balancetxn.ValidColumn,
 			cdnmessage.Table:               cdnmessage.ValidColumn,
 			cdnsetting.Table:               cdnsetting.ValidColumn,
+			certificate.Table:              certificate.ValidColumn,
+			certificatematerial.Table:      certificatematerial.ValidColumn,
 			changeoutbox.Table:             changeoutbox.ValidColumn,
 			configblob.Table:               configblob.ValidColumn,
 			configstate.Table:              configstate.ValidColumn,

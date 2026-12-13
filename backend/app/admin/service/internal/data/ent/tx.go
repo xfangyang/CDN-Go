@@ -32,6 +32,10 @@ type Tx struct {
 	CDNMessage *CDNMessageClient
 	// CDNSetting is the client for interacting with the CDNSetting builders.
 	CDNSetting *CDNSettingClient
+	// Certificate is the client for interacting with the Certificate builders.
+	Certificate *CertificateClient
+	// CertificateMaterial is the client for interacting with the CertificateMaterial builders.
+	CertificateMaterial *CertificateMaterialClient
 	// ChangeOutbox is the client for interacting with the ChangeOutbox builders.
 	ChangeOutbox *ChangeOutboxClient
 	// ConfigBlob is the client for interacting with the ConfigBlob builders.
@@ -408,6 +412,8 @@ func (tx *Tx) init() {
 	tx.BalanceTxn = NewBalanceTxnClient(tx.config)
 	tx.CDNMessage = NewCDNMessageClient(tx.config)
 	tx.CDNSetting = NewCDNSettingClient(tx.config)
+	tx.Certificate = NewCertificateClient(tx.config)
+	tx.CertificateMaterial = NewCertificateMaterialClient(tx.config)
 	tx.ChangeOutbox = NewChangeOutboxClient(tx.config)
 	tx.ConfigBlob = NewConfigBlobClient(tx.config)
 	tx.ConfigState = NewConfigStateClient(tx.config)

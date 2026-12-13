@@ -33,6 +33,12 @@ type CDNMessage func(*sql.Selector)
 // CDNSetting is the predicate function for cdnsetting builders.
 type CDNSetting func(*sql.Selector)
 
+// Certificate is the predicate function for certificate builders.
+type Certificate func(*sql.Selector)
+
+// CertificateMaterial is the predicate function for certificatematerial builders.
+type CertificateMaterial func(*sql.Selector)
+
 // ChangeOutbox is the predicate function for changeoutbox builders.
 type ChangeOutbox func(*sql.Selector)
 
