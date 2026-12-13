@@ -1,0 +1,25 @@
+syntax = "proto3";
+package cdn.user.service.v1;
+
+import "cdn/service/v1/user_dns_api.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "pagination/v1/pagination.proto";
+
+service MyDNSAPIService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListUserDNSAPIsResponse) {
+    option (google.api.http) = {get: "/api/user/v1/dns-apis"};
+  }
+  rpc Get(cdn.service.v1.GetUserDNSAPIRequest) returns (cdn.service.v1.UserDNSAPI) {
+    option (google.api.http) = {get: "/api/user/v1/dns-apis/{id}"};
+  }
+  rpc Create(cdn.service.v1.CreateUserDNSAPIRequest) returns (cdn.service.v1.UserDNSAPI) {
+    option (google.api.http) = {post: "/api/user/v1/dns-apis" body: "*"};
+  }
+  rpc Update(cdn.service.v1.UpdateUserDNSAPIRequest) returns (cdn.service.v1.UserDNSAPI) {
+    option (google.api.http) = {put: "/api/user/v1/dns-apis/{id}" body: "*"};
+  }
+  rpc Delete(cdn.service.v1.DeleteUserDNSAPIRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {post: "/api/user/v1/dns-apis/{id}/delete" body: "*"};
+  }
+}

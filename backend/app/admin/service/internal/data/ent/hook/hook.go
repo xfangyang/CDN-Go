@@ -1484,6 +1484,18 @@ func (f UserCredentialFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Val
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UserCredentialMutation", m)
 }
 
+// The UserDNSAPIFunc type is an adapter to allow the use of ordinary
+// function as UserDNSAPI mutator.
+type UserDNSAPIFunc func(context.Context, *ent.UserDNSAPIMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f UserDNSAPIFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.UserDNSAPIMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UserDNSAPIMutation", m)
+}
+
 // The UserGroupFunc type is an adapter to allow the use of ordinary
 // function as UserGroup mutator.
 type UserGroupFunc func(context.Context, *ent.UserGroupMutation) (ent.Value, error)

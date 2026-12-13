@@ -1,0 +1,38 @@
+{
+  "title": "DNS APIs",
+  "help": "Used for certificate DNS validation. Saved credentials only show their last four characters; wildcard certificates need a DNS API.",
+  "add": "Add DNS API",
+  "edit": "Edit DNS API",
+  "name": "Name",
+  "providerLabel": "DNS provider",
+  "modeLabel": "Sign-in method",
+  "credentials": "Credentials",
+  "updatedAt": "Updated",
+  "empty": "No DNS APIs yet",
+  "confirmDelete": "Delete this DNS API? It cannot be deleted while a certificate uses it.",
+  "credentialsRequired": "Fill in all required credentials",
+  "keepSecret": "Saved (ends in {0}); leave empty to keep",
+  "provider": {
+    "aliyun": "Alibaba Cloud",
+    "dnspod": "DNSPod (Tencent Cloud)",
+    "dnspod_intl": "DNSPod International",
+    "huaweicloud": "Huawei Cloud",
+    "cloudflare": "Cloudflare"
+  },
+  "mode": {
+    "api": "API key",
+    "token": "DNSPod token"
+  },
+  "field": {
+    "access_key_id": "AccessKey ID",
+    "access_key_secret": "AccessKey Secret",
+    "security_token": "Security token (optional)",
+    "secret_id": "SecretId",
+    "secret_key": "SecretKey",
+    "session_token": "Session token (optional)",
+    "login_token": "Login token",
+    "access_key": "Access key",
+    "api_token": "API token",
+    "contact_email": "Contact email"
+  }
+}

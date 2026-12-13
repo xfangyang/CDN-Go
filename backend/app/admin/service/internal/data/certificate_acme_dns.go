@@ -99,10 +99,9 @@ func (r *CertificateRepo) dnsProvider(ctx context.Context, c *ent.Client, owner 
 	return p, 600, nil
 }
 
-// userDNSAPI opens one of the owner's DNS APIs. The user-portal entity is
-// not built yet, so every reference is rejected for now.
-func (r *CertificateRepo) userDNSAPI(context.Context, *ent.Client, uint64, uint64) (dnsprovider.Config, error) {
-	return dnsprovider.Config{}, biz.ACMEError("INVALID_DNS_API")
+// userDNSAPI opens one of the owner's DNS APIs.
+func (r *CertificateRepo) userDNSAPI(ctx context.Context, c *ent.Client, id, owner uint64) (dnsprovider.Config, error) {
+	return userDNSAPIConfig(ctx, r.packages.dns, c, id, owner)
 }
 
 // dnsTXT01 writes the DNS-01 TXT value with pkg/dnsprovider and removes it

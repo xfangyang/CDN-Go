@@ -17,6 +17,12 @@ export default [
     component: () => import('#/views/certificates/index.vue'),
   },
   {
+    path: 'dns-apis',
+    name: 'UserDNSAPIs',
+    meta: userPageMeta('my-dns-apis'),
+    component: () => import('#/views/dns-apis/index.vue'),
+  },
+  {
     path: 'cache-tasks',
     name: 'UserCacheTasks',
     meta: userPageMeta('my-cache-tasks'),

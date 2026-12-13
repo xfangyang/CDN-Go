@@ -119,6 +119,7 @@ test('M2-07 user overview, navigation, deep links and account switching expose o
   await expect(page.getByTestId('nav-my-sites')).toBeVisible();
   await expect(page.getByTestId('nav-my-certificates')).toBeVisible();
   await expect(page.getByTestId('nav-my-cache-tasks')).toBeVisible(); // M6-08
+  await expect(page.getByTestId('nav-my-dns-apis')).toBeVisible(); // M6-06
   for (const [nav, visible] of [
     ['announcements', 'user-announcements'],
     ['profile', 'user-profile'],

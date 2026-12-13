@@ -134,6 +134,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/usagepackageminute"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 	"cdn-go/app/admin/service/internal/data/ent/usercredential"
+	"cdn-go/app/admin/service/internal/data/ent/userdnsapi"
 	"cdn-go/app/admin/service/internal/data/ent/usergroup"
 	"cdn-go/app/admin/service/internal/data/ent/usermfafactor"
 	"cdn-go/app/admin/service/internal/data/ent/userorgunit"
@@ -403,6 +404,8 @@ type Client struct {
 	User *UserClient
 	// UserCredential is the client for interacting with the UserCredential builders.
 	UserCredential *UserCredentialClient
+	// UserDNSAPI is the client for interacting with the UserDNSAPI builders.
+	UserDNSAPI *UserDNSAPIClient
 	// UserGroup is the client for interacting with the UserGroup builders.
 	UserGroup *UserGroupClient
 	// UserMfaFactor is the client for interacting with the UserMfaFactor builders.
@@ -555,6 +558,7 @@ func (c *Client) init() {
 	c.UsagePackageMinute = NewUsagePackageMinuteClient(c.config)
 	c.User = NewUserClient(c.config)
 	c.UserCredential = NewUserCredentialClient(c.config)
+	c.UserDNSAPI = NewUserDNSAPIClient(c.config)
 	c.UserGroup = NewUserGroupClient(c.config)
 	c.UserMfaFactor = NewUserMfaFactorClient(c.config)
 	c.UserOrgUnit = NewUserOrgUnitClient(c.config)
@@ -779,6 +783,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		UsagePackageMinute:       NewUsagePackageMinuteClient(cfg),
 		User:                     NewUserClient(cfg),
 		UserCredential:           NewUserCredentialClient(cfg),
+		UserDNSAPI:               NewUserDNSAPIClient(cfg),
 		UserGroup:                NewUserGroupClient(cfg),
 		UserMfaFactor:            NewUserMfaFactorClient(cfg),
 		UserOrgUnit:              NewUserOrgUnitClient(cfg),
@@ -930,6 +935,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		UsagePackageMinute:       NewUsagePackageMinuteClient(cfg),
 		User:                     NewUserClient(cfg),
 		UserCredential:           NewUserCredentialClient(cfg),
+		UserDNSAPI:               NewUserDNSAPIClient(cfg),
 		UserGroup:                NewUserGroupClient(cfg),
 		UserMfaFactor:            NewUserMfaFactorClient(cfg),
 		UserOrgUnit:              NewUserOrgUnitClient(cfg),
@@ -995,8 +1001,8 @@ func (c *Client) Use(hooks ...Hook) {
 		c.RoleOrgUnit, c.RolePermission, c.RootDomain, c.ScopedSetting,
 		c.SecretRotation, c.Site, c.SiteDomain, c.SiteGroup, c.SysConfig, c.SystemTask,
 		c.TelemetryDocument, c.Tenant, c.TrafficPack, c.UpgradeBatch, c.UpgradePack,
-		c.UpgradeTarget, c.UsagePackageMinute, c.User, c.UserCredential, c.UserGroup,
-		c.UserMfaFactor, c.UserOrgUnit, c.UserPackage, c.UserPackageTerm,
+		c.UpgradeTarget, c.UsagePackageMinute, c.User, c.UserCredential, c.UserDNSAPI,
+		c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPackage, c.UserPackageTerm,
 		c.UserPosition, c.UserRole, c.UserTrafficPack, c.UserUpgradePack,
 	} {
 		n.Use(hooks...)
@@ -1034,8 +1040,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.RoleOrgUnit, c.RolePermission, c.RootDomain, c.ScopedSetting,
 		c.SecretRotation, c.Site, c.SiteDomain, c.SiteGroup, c.SysConfig, c.SystemTask,
 		c.TelemetryDocument, c.Tenant, c.TrafficPack, c.UpgradeBatch, c.UpgradePack,
-		c.UpgradeTarget, c.UsagePackageMinute, c.User, c.UserCredential, c.UserGroup,
-		c.UserMfaFactor, c.UserOrgUnit, c.UserPackage, c.UserPackageTerm,
+		c.UpgradeTarget, c.UsagePackageMinute, c.User, c.UserCredential, c.UserDNSAPI,
+		c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPackage, c.UserPackageTerm,
 		c.UserPosition, c.UserRole, c.UserTrafficPack, c.UserUpgradePack,
 	} {
 		n.Intercept(interceptors...)
@@ -1291,6 +1297,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.User.mutate(ctx, m)
 	case *UserCredentialMutation:
 		return c.UserCredential.mutate(ctx, m)
+	case *UserDNSAPIMutation:
+		return c.UserDNSAPI.mutate(ctx, m)
 	case *UserGroupMutation:
 		return c.UserGroup.mutate(ctx, m)
 	case *UserMfaFactorMutation:
@@ -18405,6 +18413,139 @@ func (c *UserCredentialClient) mutate(ctx context.Context, m *UserCredentialMuta
 	}
 }
 
+// UserDNSAPIClient is a client for the UserDNSAPI schema.
+type UserDNSAPIClient struct {
+	config
+}
+
+// NewUserDNSAPIClient returns a client for the UserDNSAPI from the given config.
+func NewUserDNSAPIClient(c config) *UserDNSAPIClient {
+	return &UserDNSAPIClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `userdnsapi.Hooks(f(g(h())))`.
+func (c *UserDNSAPIClient) Use(hooks ...Hook) {
+	c.hooks.UserDNSAPI = append(c.hooks.UserDNSAPI, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `userdnsapi.Intercept(f(g(h())))`.
+func (c *UserDNSAPIClient) Intercept(interceptors ...Interceptor) {
+	c.inters.UserDNSAPI = append(c.inters.UserDNSAPI, interceptors...)
+}
+
+// Create returns a builder for creating a UserDNSAPI entity.
+func (c *UserDNSAPIClient) Create() *UserDNSAPICreate {
+	mutation := newUserDNSAPIMutation(c.config, OpCreate)
+	return &UserDNSAPICreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of UserDNSAPI entities.
+func (c *UserDNSAPIClient) CreateBulk(builders ...*UserDNSAPICreate) *UserDNSAPICreateBulk {
+	return &UserDNSAPICreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *UserDNSAPIClient) MapCreateBulk(slice any, setFunc func(*UserDNSAPICreate, int)) *UserDNSAPICreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &UserDNSAPICreateBulk{err: fmt.Errorf("calling to UserDNSAPIClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*UserDNSAPICreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &UserDNSAPICreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for UserDNSAPI.
+func (c *UserDNSAPIClient) Update() *UserDNSAPIUpdate {
+	mutation := newUserDNSAPIMutation(c.config, OpUpdate)
+	return &UserDNSAPIUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *UserDNSAPIClient) UpdateOne(_m *UserDNSAPI) *UserDNSAPIUpdateOne {
+	mutation := newUserDNSAPIMutation(c.config, OpUpdateOne, withUserDNSAPI(_m))
+	return &UserDNSAPIUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *UserDNSAPIClient) UpdateOneID(id uint64) *UserDNSAPIUpdateOne {
+	mutation := newUserDNSAPIMutation(c.config, OpUpdateOne, withUserDNSAPIID(id))
+	return &UserDNSAPIUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for UserDNSAPI.
+func (c *UserDNSAPIClient) Delete() *UserDNSAPIDelete {
+	mutation := newUserDNSAPIMutation(c.config, OpDelete)
+	return &UserDNSAPIDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *UserDNSAPIClient) DeleteOne(_m *UserDNSAPI) *UserDNSAPIDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *UserDNSAPIClient) DeleteOneID(id uint64) *UserDNSAPIDeleteOne {
+	builder := c.Delete().Where(userdnsapi.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &UserDNSAPIDeleteOne{builder}
+}
+
+// Query returns a query builder for UserDNSAPI.
+func (c *UserDNSAPIClient) Query() *UserDNSAPIQuery {
+	return &UserDNSAPIQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeUserDNSAPI},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a UserDNSAPI entity by its id.
+func (c *UserDNSAPIClient) Get(ctx context.Context, id uint64) (*UserDNSAPI, error) {
+	return c.Query().Where(userdnsapi.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *UserDNSAPIClient) GetX(ctx context.Context, id uint64) *UserDNSAPI {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *UserDNSAPIClient) Hooks() []Hook {
+	return c.hooks.UserDNSAPI
+}
+
+// Interceptors returns the client interceptors.
+func (c *UserDNSAPIClient) Interceptors() []Interceptor {
+	return c.inters.UserDNSAPI
+}
+
+func (c *UserDNSAPIClient) mutate(ctx context.Context, m *UserDNSAPIMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&UserDNSAPICreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&UserDNSAPIUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&UserDNSAPIUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&UserDNSAPIDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown UserDNSAPI mutation op: %q", m.Op())
+	}
+}
+
 // UserGroupClient is a client for the UserGroup schema.
 type UserGroupClient struct {
 	config
@@ -19809,8 +19950,8 @@ type (
 		RoleOrgUnit, RolePermission, RootDomain, ScopedSetting, SecretRotation, Site,
 		SiteDomain, SiteGroup, SysConfig, SystemTask, TelemetryDocument, Tenant,
 		TrafficPack, UpgradeBatch, UpgradePack, UpgradeTarget, UsagePackageMinute,
-		User, UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
-		UserPackageTerm, UserPosition, UserRole, UserTrafficPack,
+		User, UserCredential, UserDNSAPI, UserGroup, UserMfaFactor, UserOrgUnit,
+		UserPackage, UserPackageTerm, UserPosition, UserRole, UserTrafficPack,
 		UserUpgradePack []ent.Hook
 	}
 	inters struct {
@@ -19838,8 +19979,8 @@ type (
 		RoleOrgUnit, RolePermission, RootDomain, ScopedSetting, SecretRotation, Site,
 		SiteDomain, SiteGroup, SysConfig, SystemTask, TelemetryDocument, Tenant,
 		TrafficPack, UpgradeBatch, UpgradePack, UpgradeTarget, UsagePackageMinute,
-		User, UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
-		UserPackageTerm, UserPosition, UserRole, UserTrafficPack,
+		User, UserCredential, UserDNSAPI, UserGroup, UserMfaFactor, UserOrgUnit,
+		UserPackage, UserPackageTerm, UserPosition, UserRole, UserTrafficPack,
 		UserUpgradePack []ent.Interceptor
 	}
 )

@@ -260,6 +260,8 @@ type Tx struct {
 	User *UserClient
 	// UserCredential is the client for interacting with the UserCredential builders.
 	UserCredential *UserCredentialClient
+	// UserDNSAPI is the client for interacting with the UserDNSAPI builders.
+	UserDNSAPI *UserDNSAPIClient
 	// UserGroup is the client for interacting with the UserGroup builders.
 	UserGroup *UserGroupClient
 	// UserMfaFactor is the client for interacting with the UserMfaFactor builders.
@@ -532,6 +534,7 @@ func (tx *Tx) init() {
 	tx.UsagePackageMinute = NewUsagePackageMinuteClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 	tx.UserCredential = NewUserCredentialClient(tx.config)
+	tx.UserDNSAPI = NewUserDNSAPIClient(tx.config)
 	tx.UserGroup = NewUserGroupClient(tx.config)
 	tx.UserMfaFactor = NewUserMfaFactorClient(tx.config)
 	tx.UserOrgUnit = NewUserOrgUnitClient(tx.config)

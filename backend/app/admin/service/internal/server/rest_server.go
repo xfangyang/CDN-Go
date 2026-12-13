@@ -361,6 +361,7 @@ func registerAdminRoutes(srv *http.Server, services RestServices) {
 	cdnUserV1.RegisterMySiteServiceHTTPServer(srv, services.accounts.MySites)
 	cdnAdminV1.RegisterCertificateServiceHTTPServer(srv, services.accounts.Certificates)
 	cdnUserV1.RegisterMyCertificateServiceHTTPServer(srv, services.accounts.MyCertificates)
+	cdnUserV1.RegisterMyDNSAPIServiceHTTPServer(srv, services.accounts.MyDNSAPIs)
 	cdnAdminV1.RegisterCacheTaskServiceHTTPServer(srv, services.accounts.CacheTasks)
 	cdnUserV1.RegisterMyCacheTaskServiceHTTPServer(srv, services.accounts.MyCacheTasks)
 	cdnAdminV1.RegisterPackageUsageServiceHTTPServer(srv, services.accounts.PackageUsage)
@@ -420,6 +421,7 @@ type AccountServices struct {
 	MySites            *service.MySiteService
 	Certificates       *service.CertificateService
 	MyCertificates     *service.MyCertificateService
+	MyDNSAPIs          *service.MyDNSAPIService
 	CacheTasks         *service.CacheTaskService
 	MyCacheTasks       *service.MyCacheTaskService
 	PackageUsage       *service.PackageUsageService

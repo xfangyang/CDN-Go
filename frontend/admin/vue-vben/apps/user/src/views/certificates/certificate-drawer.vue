@@ -14,7 +14,7 @@ import {
   Textarea,
 } from 'ant-design-vue';
 
-import { myCertificateApi } from '#/api';
+import { myCertificateApi, myDNSAPIApi } from '#/api';
 import { $t } from '#/locales';
 
 // M6-slice S7 / R-CERT-02: the key is write-only and never read back.
@@ -22,11 +22,15 @@ const original = ref<MyCertificate>();
 const values = reactive({ certificatePem: '', name: '', privateKeyPem: '' });
 const error = ref('');
 // M6-06 §13: ACME certificates are issued in the background from a domain list.
+// An empty DNS API means HTTP validation through the nodes; a DNS API also
+// allows wildcards (decision 0008).
 const acme = reactive({
   autoRenew: true,
+  dnsApiId: undefined as string | undefined,
   domains: '',
   type: 'CERTIFICATE_TYPE_UPLOAD',
 });
+const dnsApiOptions = ref<{ label: string; value: string }[]>([]);
 const isAcme = computed(
   () => !original.value && acme.type !== 'CERTIFICATE_TYPE_UPLOAD',
 );
@@ -47,6 +51,7 @@ async function load(id?: string) {
   error.value = '';
   Object.assign(acme, {
     autoRenew: true,
+    dnsApiId: undefined,
     domains: '',
     type: 'CERTIFICATE_TYPE_UPLOAD',
   });
@@ -54,12 +59,26 @@ async function load(id?: string) {
   drawer.setState({ loading: true, showConfirmButton: false });
   try {
     original.value = id ? await myCertificateApi.get(id) : undefined;
+    if (!id) void loadDNSAPIs();
     values.name = original.value?.name ?? '';
     drawer.setState({ showConfirmButton: true });
   } catch {
     error.value = $t('site.loadFailed');
   } finally {
     drawer.setState({ loading: false });
+  }
+}
+
+async function loadDNSAPIs() {
+  dnsApiOptions.value = [];
+  try {
+    const rows = await myDNSAPIApi.listAll();
+    dnsApiOptions.value = rows.map((row) => ({
+      label: `${row.name} (${$t(`dnsApi.provider.${row.provider}`)})`,
+      value: row.id ?? '',
+    }));
+  } catch {
+    // HTTP validation stays available without the list.
   }
 }
 
@@ -85,6 +104,9 @@ async function save() {
             autoRenew: acme.autoRenew,
             domains: [acme.domains],
             type: acme.type,
+            ...(acme.dnsApiId
+              ? { dnsApiRef: `user_dns_api:${acme.dnsApiId}` }
+              : {}),
           }
         : {}),
       ...(material && !isAcme.value
@@ -144,6 +166,18 @@ async function save() {
             v-model:value="acme.domains"
             :auto-size="{ minRows: 3, maxRows: 8 }"
             data-testid="certificate-domains"
+          />
+        </FormItem>
+        <FormItem
+          :extra="$t('site.certificateDnsApiHelp')"
+          :label="$t('site.certificateDnsApi')"
+        >
+          <Select
+            v-model:value="acme.dnsApiId"
+            allow-clear
+            :options="dnsApiOptions"
+            :placeholder="$t('site.certificateHttpValidation')"
+            data-testid="certificate-dns-api"
           />
         </FormItem>
         <Checkbox v-model:checked="acme.autoRenew">
