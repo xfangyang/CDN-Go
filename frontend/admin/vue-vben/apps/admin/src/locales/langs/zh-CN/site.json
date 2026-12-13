@@ -120,5 +120,13 @@
   "certificateIssue": "重新签发",
   "certificateDnsAccount": "DNS 验证账号",
   "certificateDnsAccountHelp": "不选则通过节点做 HTTP 验证；选择 DNS 账号后可签发通配符证书",
-  "certificateHttpValidation": "HTTP 验证（不使用 DNS）"
+  "certificateHttpValidation": "HTTP 验证（不使用 DNS）",
+  "certificateBatch": "批量申请",
+  "certificateBatchSubmit": "开始申请",
+  "certificateBatchLines": "证书列表",
+  "certificateBatchHelp": "每行一个证书，同一证书的多个域名用空格分隔；最多 {0} 行。",
+  "certificateBatchLimit": "请填写 1 到 {0} 行",
+  "certificateBatchCreated": "已提交签发",
+  "certificateDnsValidation": "DNS 验证",
+  "userIdRequired": "请填写用户 ID"
 }

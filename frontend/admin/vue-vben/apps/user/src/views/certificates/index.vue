@@ -1,13 +1,23 @@
 <script setup lang="ts">
+import type { CertificateBatchItem } from './certificate-batch.vue';
+
+import type { MyCertificate } from '#/api';
+
 import { ref } from 'vue';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
 
-import { myCertificateApi, useMyCertificates, useUserDates } from '#/api';
+import {
+  myCertificateApi,
+  myDNSAPIApi,
+  useMyCertificates,
+  useUserDates,
+} from '#/api';
 import { $t } from '#/locales';
 
 import PackageListState from '../packages/package-list-state.vue';
 import PackagePages from '../packages/package-pages.vue';
+import CertificateBatch from './certificate-batch.vue';
 import CertificateDrawer from './certificate-drawer.vue';
 
 const dates = useUserDates();
@@ -32,6 +42,24 @@ const columns = [
 function edit(id?: string) {
   drawer.setData({ id });
   drawer.open();
+}
+// M6-06 批量申请 through the user's DNS APIs or HTTP validation.
+const batchOpen = ref(false);
+const dnsOptions = ref<{ label: string; value: string }[]>([]);
+async function openBatch() {
+  batchOpen.value = true;
+  try {
+    const rows = await myDNSAPIApi.listAll();
+    dnsOptions.value = rows.map((row) => ({
+      label: `${row.name} (${$t(`dnsApi.provider.${row.provider}`)})`,
+      value: `user_dns_api:${row.id}`,
+    }));
+  } catch {
+    dnsOptions.value = [];
+  }
+}
+function batchCreate(item: CertificateBatchItem) {
+  return myCertificateApi.create(item as unknown as MyCertificate);
 }
 // M6-06: an ACME certificate that is not queued can be issued again.
 const acmeTypes = new Set([
@@ -78,6 +106,12 @@ async function remove(row: Parameters<typeof myCertificateApi.remove>[0]) {
           @click="edit()"
         >
           {{ $t('site.addCertificate') }}
+        </a-button>
+        <a-button
+          data-testid="user-certificate-batch-open"
+          @click="openBatch()"
+        >
+          {{ $t('site.certificateBatch') }}
         </a-button>
         <a-button
           :loading="certificates.isFetching.value"
@@ -157,5 +191,11 @@ async function remove(row: Parameters<typeof myCertificateApi.remove>[0]) {
       />
     </a-card>
     <Drawer />
+    <CertificateBatch
+      v-model:open="batchOpen"
+      :create="batchCreate"
+      :dns-options="dnsOptions"
+      @done="certificates.refetch()"
+    />
   </Page>
 </template>

@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import type { CertificateBatchItem } from './certificate-batch.vue';
+
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { CdnCertificate } from '#/api';
+import type { CdnCertificate, CdnDNSAccount } from '#/api';
 
 import { h, ref } from 'vue';
 
@@ -9,14 +11,17 @@ import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
+  createCdnCertificate,
   deleteCdnCertificate,
   fetchCdnCertificates,
+  fetchDNSAccounts,
   issueCdnCertificate,
   PaginationQuery,
 } from '#/api';
 import { $t } from '#/locales';
 import { safeCdnRequestError } from '#/utils/request-error';
 
+import CertificateBatch from './certificate-batch.vue';
 import CertificateDrawer from './certificate-drawer.vue';
 
 const error = ref('');
@@ -96,6 +101,27 @@ function edit(row?: CdnCertificate) {
   drawer.setData({ id: row?.id });
   drawer.open();
 }
+// M6-06 批量申请 through operator DNS accounts or HTTP validation.
+const batchOpen = ref(false);
+const dnsOptions = ref<{ label: string; value: string }[]>([]);
+async function openBatch() {
+  batchOpen.value = true;
+  try {
+    const accounts = await fetchDNSAccounts(new PaginationQuery({}));
+    dnsOptions.value = (accounts.items || [])
+      .filter((row: CdnDNSAccount) => row.enabled)
+      .map((row: CdnDNSAccount) => ({
+        label: `${row.name} (${row.provider})`,
+        value: `dns_account:${row.id}`,
+      }));
+  } catch (error_) {
+    console.error(safeCdnRequestError(error_));
+    dnsOptions.value = [];
+  }
+}
+function batchCreate(item: CertificateBatchItem) {
+  return createCdnCertificate(item as unknown as CdnCertificate);
+}
 // M6-06: an ACME certificate that is not queued can be issued again.
 const acmeTypes = new Set([
   'CERTIFICATE_TYPE_LETSENCRYPT',
@@ -153,6 +179,14 @@ async function remove(row: CdnCertificate) {
         >
           {{ $t('site.addCertificate') }}
         </a-button>
+        <a-button
+          v-access:code="['cdn:certificate:manage']"
+          class="ml-2"
+          data-testid="certificate-batch-open"
+          @click="openBatch()"
+        >
+          {{ $t('site.certificateBatch') }}
+        </a-button>
       </template>
       <template #status="{ row }">
         <a-tag
@@ -201,5 +235,12 @@ async function remove(row: CdnCertificate) {
       </template>
     </Grid>
     <Drawer />
+    <CertificateBatch
+      v-model:open="batchOpen"
+      admin
+      :create="batchCreate"
+      :dns-options="dnsOptions"
+      @done="grid.reload()"
+    />
   </Page>
 </template>
