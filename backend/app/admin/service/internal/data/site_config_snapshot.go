@@ -1,0 +1,146 @@
+package data
+
+import (
+	"context"
+	"encoding/json"
+	"slices"
+	"strconv"
+
+	"cdn-go/app/admin/service/internal/biz"
+	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/site"
+	"cdn-go/pkg/agentproto"
+	"cdn-go/pkg/configbundle"
+
+	kerrors "github.com/go-kratos/kratos/v2/errors"
+)
+
+// SiteSnapshotSource projects live websites into the node's signed bundle.
+// It runs inside the configuration snapshot fence and only reads. / M6-slice S3, R-SITE-08.
+type SiteSnapshotSource struct {
+	Packages *UserPackageRepo
+	// TrustedCAPEM verifies HTTPS origins. Empty means sites that need it are
+	// skipped rather than invalidating the whole node bundle.
+	TrustedCAPEM string
+}
+
+// siteBundlePolicy maps a stored site to the runtime policy. ok=false means the
+// site has nothing to listen on yet (for example HTTPS only, no certificate).
+// Default (spec silent until S4/S5/S6): first ONLINE origin server, no cache
+// rules, HTTPS ports only once a certificate is bound.
+func siteBundlePolicy(row *ent.Site, hosts []string, settings biz.SiteSettings) (configbundle.HTTPSitePolicy, bool) {
+	httpPorts, httpsPorts := []int{}, []int{}
+	if row.HTTPEnabled {
+		httpPorts = slices.Clone(row.HTTPPorts)
+	}
+	certificate := ""
+	if row.HTTPSEnabled && row.CertificateID != 0 {
+		httpsPorts = slices.Clone(row.HTTPSPorts)
+		certificate = strconv.FormatUint(row.CertificateID, 10)
+	}
+	if len(hosts) == 0 || len(httpPorts)+len(httpsPorts) == 0 {
+		return configbundle.HTTPSitePolicy{}, false
+	}
+	address := ""
+	for _, server := range settings.Origin.Servers {
+		if server.Role == "ONLINE" {
+			address = server.Address
+			break
+		}
+	}
+	if address == "" {
+		return configbundle.HTTPSitePolicy{}, false
+	}
+	reasons := slices.Clone(row.DisableReasons)
+	if reasons == nil {
+		reasons = []string{}
+	}
+	if row.Status == site.StatusDISABLED && len(reasons) == 0 {
+		reasons = []string{"USER"}
+	}
+	l2 := ""
+	if row.L2ConfigID != 0 {
+		l2 = strconv.FormatUint(row.L2ConfigID, 10)
+	}
+	o := settings.Origin
+	return configbundle.HTTPSitePolicy{
+		SitePolicy: configbundle.SitePolicy{
+			ID: strconv.FormatUint(row.ID, 10), UserID: strconv.FormatUint(row.UserID, 10),
+			UserPackageID: strconv.FormatUint(row.UserPackageID, 10), Hosts: slices.Clone(hosts),
+			HTTPPorts: httpPorts, HTTPSPorts: httpsPorts, DisableReasons: reasons,
+			LogOptions: configbundle.LogOptions{RequestBodyLimitKiB: 4},
+		},
+		Origin: configbundle.OriginPolicy{Address: address, Protocol: o.Protocol, HTTPPort: o.HTTPPort,
+			HTTPSPort: o.HTTPSPort, HostMode: o.HostMode, FixedHost: o.FixedHost},
+		Cache:         configbundle.CachePolicy{Rules: []configbundle.CacheRule{}},
+		L2ConfigID:    l2,
+		CertificateID: certificate,
+	}, true
+}
+
+// needsTrustedCA mirrors the bundle's TLS_TRUST_REQUIRED rule.
+func needsTrustedCA(p configbundle.HTTPSitePolicy) bool {
+	follow := p.Origin.Protocol == "FOLLOW_SCHEME" || p.Origin.Protocol == "FOLLOW_SCHEME_PORT"
+	return p.Origin.Protocol == "HTTPS" || len(p.HTTPSPorts) > 0 && (p.L2ConfigID != "" || follow)
+}
+
+func (s SiteSnapshotSource) Snapshot(ctx context.Context, c *ent.Client, b *configbundle.Bundle) ([]string, error) {
+	nodeID, err := agentproto.ParseID(b.Node.ID)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := c.Site.Query().Where(site.DeletedAtIsNil()).Order(site.ByID()).All(ctx)
+	if err != nil || len(rows) == 0 {
+		return nil, err
+	}
+	now := s.Packages.dns.Nodes.Now()
+	var placed [][]byte
+	for _, row := range rows {
+		hosts, err := siteDomains(ctx, c, row.ID)
+		if err != nil {
+			return nil, err
+		}
+		settings, err := siteSettings(row)
+		if err != nil {
+			return nil, err
+		}
+		policy, ok := siteBundlePolicy(row, hosts, settings)
+		if !ok || (s.TrustedCAPEM == "" && needsTrustedCA(policy)) {
+			continue
+		}
+		if policy.L2ConfigID != "" && (b.Node.Type != "L1" || b.L2 == nil || !slices.ContainsFunc(b.L2.Configs,
+			func(v configbundle.L2Config) bool { return v.ID == policy.L2ConfigID })) {
+			continue
+		}
+		on, err := s.Packages.ProjectPackageHTTPSite(ctx, c, nodeID, &policy, now)
+		if kerrors.Reason(err) == "USER_PACKAGE_NOT_FOUND" {
+			continue // A dangling package must not stop the node's other sites.
+		}
+		if err != nil {
+			return nil, err
+		}
+		if !on {
+			continue
+		}
+		raw, err := json.Marshal(policy)
+		if err != nil {
+			return nil, err
+		}
+		placed = append(placed, raw)
+	}
+	if len(placed) == 0 {
+		return nil, nil
+	}
+	if err = ensureL2NodePolicy(ctx, c, b); err != nil {
+		return nil, err
+	}
+	if b.Node.L2Policy.TrustedCAPEM == "" {
+		b.Node.L2Policy.TrustedCAPEM = s.TrustedCAPEM
+	}
+	for _, raw := range placed {
+		b.Sites = append(b.Sites, raw)
+	}
+	return nil, nil // The snapshot path derives required capabilities.
+}
+
+var _ ConfigSnapshotSource = SiteSnapshotSource{}
