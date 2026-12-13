@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import process from 'node:process';
 
 import { expect } from '@playwright/test';
 
@@ -20,10 +21,19 @@ async function fixture() {
     throw new Error('Missing current monitor manifest');
   return JSON.parse(await readFile(runtime.monitorManifest, 'utf8'));
 }
+// Pages show and read wall time in the deployment zone (M0-04 / 6.2(7)),
+// never the browser's or the test host's zone.
 function localTime(raw: string) {
-  const d = new Date(raw);
-  const p = (v: number) => String(v).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  return new Intl.DateTimeFormat('sv-SE', {
+    day: '2-digit',
+    hour: '2-digit',
+    hourCycle: 'h23',
+    minute: '2-digit',
+    month: '2-digit',
+    second: '2-digit',
+    timeZone: process.env.VITE_GLOB_TIME_ZONE || 'Asia/Shanghai',
+    year: 'numeric',
+  }).format(new Date(raw));
 }
 test('M3-11 R-STAT-01/03/07/09 actual ES range, latest revisions and browser chart', async ({
   page,
