@@ -264,6 +264,9 @@ func (r *CertificateRepo) Create(ctx context.Context, ownerScope uint32, d *pb.C
 		if owner == 0 || !ok {
 			return biz.CertificateError("INVALID_OWNER")
 		}
+		if err = checkCertificateLimitTx(ctx, tx, owner, now); err != nil {
+			return err
+		}
 		row, err := tx.Certificate.Create().SetUserID(owner).SetName(name).SetType(certificate.TypeUPLOAD).
 			SetDomains(up.Domains).SetStatus(certificate.StatusVALID).SetNotBefore(up.NotBefore).SetNotAfter(up.NotAfter).
 			SetIssuer(up.Issuer).SetFingerprint(up.Fingerprint).SetCreatedAt(now).SetUpdatedAt(now).Save(ctx)

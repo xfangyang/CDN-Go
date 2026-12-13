@@ -13,7 +13,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent"
 	"cdn-go/app/admin/service/internal/data/ent/certificate"
 	"cdn-go/app/admin/service/internal/data/ent/certificatematerial"
+	"cdn-go/app/admin/service/internal/data/ent/customerprofile"
 	"cdn-go/app/admin/service/internal/data/ent/site"
+	"cdn-go/app/admin/service/internal/data/ent/userpackage"
 	appViewer "cdn-go/pkg/entgo/viewer"
 )
 
@@ -327,6 +329,42 @@ func (a *CertificateACME) notifyExpiring(ctx context.Context, now time.Time) err
 		if err != nil {
 			return err
 		}
+	}
+	return nil
+}
+
+// checkCertificateLimitTx enforces the packages' cert_limit on a new
+// certificate. The owner's customer profile row serializes concurrent
+// creations. / R-CERT-07
+func checkCertificateLimitTx(ctx context.Context, tx *ent.Tx, owner uint64, now time.Time) error {
+	if _, err := tx.CustomerProfile.Query().Where(customerprofile.UserIDEQ(owner)).ForUpdate().Only(ctx); err != nil {
+		return err
+	}
+	pkgs, err := tx.UserPackage.Query().Where(userpackage.UserIDEQ(owner), userpackage.StatusEQ(userpackage.StatusACTIVE)).All(ctx)
+	if err != nil {
+		return err
+	}
+	var limits []uint32
+	for _, p := range pkgs {
+		if !packageTermContains(p, now) {
+			continue
+		}
+		snapshot, err := soldPackageBaseSnapshot(p)
+		if err != nil {
+			return err
+		}
+		limits = append(limits, snapshot.CertLimit)
+	}
+	limit, limited := biz.CertificateLimit(limits)
+	if !limited {
+		return nil
+	}
+	used, err := tx.Certificate.Query().Where(certificate.UserIDEQ(owner)).Count(ctx)
+	if err != nil {
+		return err
+	}
+	if uint64(used) >= uint64(limit) {
+		return biz.CertificateError("LIMIT_EXCEEDED")
 	}
 	return nil
 }

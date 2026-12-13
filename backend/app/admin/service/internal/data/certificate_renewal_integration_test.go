@@ -4,6 +4,7 @@ package data
 
 import (
 	"context"
+	"fmt"
 	"testing"
 	"time"
 
@@ -19,6 +20,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 	"github.com/tx7do/go-utils/trans"
+	"google.golang.org/protobuf/encoding/protojson"
 )
 
 // M6-06 / R-CERT-01, R-CERT-05, R-CERT-06: automatic renewal 30 days before
@@ -151,4 +153,36 @@ func TestM606PostgresCertificateRenewal(t *testing.T) {
 	sweep()
 	require.True(t, f.c.Certificate.GetX(f.ctx, created.Id).ExpiryNotifiedFor.Equal(soon))
 	require.LessOrEqual(t, f.c.NotificationTask.Query().Where(notificationtask.MessageTypeEQ("CERT_EXPIRY")).CountX(f.ctx), 1)
+}
+
+// R-CERT-07: new certificates stop at the packages' cert_limit; 0 means
+// unlimited.
+func TestRCERT07PostgresCertificateLimit(t *testing.T) {
+	f := newM506(t)
+	certs := NewCertificateRepo(f.repo)
+	require.NoError(t, f.dns.repo.System.Initialize(f.ctx))
+	require.NoError(t, f.c.CDNSetting.Update().Where(cdnsetting.SectionEQ("acme"), cdnsetting.KeyEQ("default")).
+		SetValueJSON(map[string]any{"email": "acme-test@example.test", "zerosslEabKid": ""}).Exec(f.ctx))
+	pkg := f.open(t, m506Customer, 72*time.Hour)
+	setLimit := func(limit uint32) {
+		t.Helper()
+		row := f.c.UserPackage.GetX(f.ctx, pkg.ID)
+		snapshot, err := soldPackageBaseSnapshot(row)
+		require.NoError(t, err)
+		snapshot.CertLimit = limit
+		raw, err := protojson.Marshal(snapshot)
+		require.NoError(t, err)
+		require.NoError(t, f.c.UserPackage.UpdateOneID(pkg.ID).SetPlanSnapshotJSON(raw).Exec(f.ctx))
+	}
+	create := func(name string) error {
+		_, err := certs.Create(f.ctx, 0, &pb.Certificate{Name: trans.Ptr(name), UserId: trans.Ptr(uint64(m506Customer)),
+			Type: pb.CertificateType_CERTIFICATE_TYPE_LETSENCRYPT, Domains: []string{"*.limit.example.test"},
+			DnsApiRef: trans.Ptr(fmt.Sprintf("dns_account:%d", f.dns.account.Id))})
+		return err
+	}
+	setLimit(1)
+	require.NoError(t, create("first"))
+	require.Equal(t, "CERTIFICATE_LIMIT_EXCEEDED", s2Reason(t, create("second")))
+	setLimit(0)
+	require.NoError(t, create("second"))
 }

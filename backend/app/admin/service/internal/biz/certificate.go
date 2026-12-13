@@ -21,6 +21,8 @@ func CertificateError(reason string) error {
 		return kerrors.NotFound("CERTIFICATE_"+reason, "证书不存在")
 	case "CONFLICT_REVISION", "IN_USE":
 		return kerrors.Conflict("CERTIFICATE_"+reason, "证书已被修改或正在被网站使用")
+	case "LIMIT_EXCEEDED":
+		return kerrors.Forbidden("CERTIFICATE_"+reason, "证书数量已达到套餐上限")
 	default:
 		return kerrors.BadRequest("CERTIFICATE_"+reason, "证书或私钥无效")
 	}
@@ -143,4 +145,21 @@ func CertificateCovers(sans []string, domain string) bool {
 		}
 	}
 	return false
+}
+
+// CertificateLimit combines the cert_limit of a user's packages that are in
+// term: the most generous one applies and 0 means unlimited. With no package
+// in term nothing limits the count, since no site can serve a certificate
+// then. / R-CERT-07
+func CertificateLimit(limits []uint32) (limit uint32, limited bool) {
+	if len(limits) == 0 {
+		return 0, false
+	}
+	for _, l := range limits {
+		if l == 0 {
+			return 0, false
+		}
+		limit = max(limit, l)
+	}
+	return limit, true
 }

@@ -176,6 +176,9 @@ func (r *CertificateRepo) createACME(ctx context.Context, owner uint64, admin bo
 		if owner == 0 || !ok {
 			return biz.CertificateError("INVALID_OWNER")
 		}
+		if err = checkCertificateLimitTx(ctx, tx, owner, now); err != nil {
+			return err
+		}
 		settings, err := r.readACMESettings(ctx, tx.Client())
 		if err != nil {
 			return err
