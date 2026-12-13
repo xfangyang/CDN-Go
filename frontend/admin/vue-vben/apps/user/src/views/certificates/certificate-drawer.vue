@@ -1,11 +1,18 @@
 <script setup lang="ts">
 import type { MyCertificate } from '#/api';
 
-import { reactive, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
 
-import { Form, FormItem, Input, Textarea } from 'ant-design-vue';
+import {
+  Checkbox,
+  Form,
+  FormItem,
+  Input,
+  Select,
+  Textarea,
+} from 'ant-design-vue';
 
 import { myCertificateApi } from '#/api';
 import { $t } from '#/locales';
@@ -14,6 +21,20 @@ import { $t } from '#/locales';
 const original = ref<MyCertificate>();
 const values = reactive({ certificatePem: '', name: '', privateKeyPem: '' });
 const error = ref('');
+// M6-06 §13: ACME certificates are issued in the background from a domain list.
+const acme = reactive({
+  autoRenew: true,
+  domains: '',
+  type: 'CERTIFICATE_TYPE_UPLOAD',
+});
+const isAcme = computed(
+  () => !original.value && acme.type !== 'CERTIFICATE_TYPE_UPLOAD',
+);
+const typeOptions = [
+  'CERTIFICATE_TYPE_UPLOAD',
+  'CERTIFICATE_TYPE_LETSENCRYPT',
+  'CERTIFICATE_TYPE_ZEROSSL',
+].map((value) => ({ label: $t(`site.enum.${value}`), value }));
 
 const [Drawer, drawer] = useVbenDrawer({
   onConfirm: save,
@@ -24,6 +45,11 @@ const [Drawer, drawer] = useVbenDrawer({
 
 async function load(id?: string) {
   error.value = '';
+  Object.assign(acme, {
+    autoRenew: true,
+    domains: '',
+    type: 'CERTIFICATE_TYPE_UPLOAD',
+  });
   Object.assign(values, { certificatePem: '', name: '', privateKeyPem: '' });
   drawer.setState({ loading: true, showConfirmButton: false });
   try {
@@ -42,7 +68,11 @@ async function save() {
   const material = !!(
     values.certificatePem.trim() || values.privateKeyPem.trim()
   );
-  if (!original.value && !material) {
+  if (isAcme.value && !acme.domains.trim()) {
+    error.value = $t('site.certificateDomainsRequired');
+    return;
+  }
+  if (!original.value && !material && !isAcme.value) {
     error.value = $t('site.certificateMaterialRequired');
     return;
   }
@@ -50,7 +80,14 @@ async function save() {
   try {
     const data = {
       name: values.name.trim(),
-      ...(material
+      ...(isAcme.value
+        ? {
+            autoRenew: acme.autoRenew,
+            domains: [acme.domains],
+            type: acme.type,
+          }
+        : {}),
+      ...(material && !isAcme.value
         ? {
             certificatePem: values.certificatePem,
             privateKeyPem: values.privateKeyPem,
@@ -76,7 +113,7 @@ async function save() {
 <template>
   <Drawer
     class="w-[640px]"
-    :title="$t(original ? 'site.editCertificate' : 'site.uploadCertificate')"
+    :title="$t(original ? 'site.editCertificate' : 'site.addCertificate')"
     :confirm-text="$t('site.save')"
   >
     <a-alert
@@ -87,10 +124,34 @@ async function save() {
       data-testid="certificate-drawer-error"
     />
     <Form layout="vertical">
+      <FormItem v-if="!original" :label="$t('site.certificateType')">
+        <Select
+          v-model:value="acme.type"
+          :options="typeOptions"
+          data-testid="certificate-type"
+        />
+      </FormItem>
       <FormItem :label="$t('site.certificateName')">
         <Input v-model:value="values.name" :maxlength="100" />
       </FormItem>
+      <template v-if="isAcme">
+        <FormItem
+          :extra="$t('site.certificateDomainsHelp')"
+          :label="$t('site.domains')"
+          required
+        >
+          <Textarea
+            v-model:value="acme.domains"
+            :auto-size="{ minRows: 3, maxRows: 8 }"
+            data-testid="certificate-domains"
+          />
+        </FormItem>
+        <Checkbox v-model:checked="acme.autoRenew">
+          {{ $t('site.certificateAutoRenew') }}
+        </Checkbox>
+      </template>
       <FormItem
+        v-if="!isAcme"
         :label="$t('site.certificatePem')"
         :extra="original ? $t('site.certificateReplaceHelp') : undefined"
         :required="!original"
@@ -101,7 +162,11 @@ async function save() {
           data-testid="certificate-pem"
         />
       </FormItem>
-      <FormItem :label="$t('site.privateKeyPem')" :required="!original">
+      <FormItem
+        v-if="!isAcme"
+        :label="$t('site.privateKeyPem')"
+        :required="!original"
+      >
         <Textarea
           v-model:value="values.privateKeyPem"
           :auto-size="{ minRows: 4, maxRows: 10 }"

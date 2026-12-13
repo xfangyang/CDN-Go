@@ -44,7 +44,8 @@
     "mail": "发信配置",
     "sms": "短信配置",
     "notification": "通知模板",
-    "misc": "其它配置"
+    "misc": "其它配置",
+    "acme": "ACME 证书"
   },
   "fields": {
     "id": "ID",
@@ -86,7 +87,10 @@
     "createdAt": "创建时间",
     "updatedAt": "更新时间",
     "readAt": "已读时间",
-    "eventKey": "事件幂等键"
+    "eventKey": "事件幂等键",
+    "email": "ACME 账号邮箱",
+    "zerosslEabKid": "ZeroSSL EAB Key ID",
+    "eabHmac": "ZeroSSL EAB HMAC Key（只写）"
   },
   "types": {
     "PACKAGE_EXPIRY": "套餐到期",
@@ -107,5 +111,6 @@
     "CONTACT_UNBOUND": "未绑定联系人",
     "CONTACT_UNVERIFIED": "联系人尚未验证",
     "CHANNEL_UNAVAILABLE": "渠道不可用"
-  }
+  },
+  "acmeHint": "用于 Let’s Encrypt 与 ZeroSSL 证书申请。首次申请时自动注册 CA 账号；ZeroSSL 还需在其控制台生成 EAB 凭据后填写。"
 }

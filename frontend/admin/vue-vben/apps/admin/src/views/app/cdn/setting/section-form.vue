@@ -12,11 +12,13 @@ import { safeCdnRequestError } from '#/utils/request-error';
 
 import {
   changedSystemValues,
+  secretSections,
   systemFormValues,
   systemSectionKeys,
 } from './setting-form';
 
 const props = defineProps<{ section: string }>();
+const withSecret = secretSections.has(props.section);
 const query = useSystemSection(props.section);
 const save = useUpdateSystemSection();
 const error = ref('');
@@ -54,11 +56,15 @@ const schema: VbenFormSchema[] =
         },
         ...(key === 'name' || key === 'timeZone' ? { rules: 'required' } : {}),
       }));
-if (props.section === 'sms')
+if (withSecret)
   schema.push({
     fieldName: 'secret',
     component: 'InputPassword',
-    label: $t('system.fields.secret'),
+    label: $t(
+      props.section === 'acme'
+        ? 'system.fields.eabHmac'
+        : 'system.fields.secret',
+    ),
     componentProps: {
       'data-testid': 'setting-secret',
       autocomplete: 'new-password',
@@ -86,9 +92,7 @@ async function persist() {
       query.data.value?.values || {},
     );
     const secret =
-      props.section === 'sms' && values.secret
-        ? String(values.secret)
-        : undefined;
+      withSecret && values.secret ? String(values.secret) : undefined;
     if (Object.keys(changed).length > 0 || secret !== undefined)
       await save.mutateAsync({
         section: props.section,
@@ -96,7 +100,7 @@ async function persist() {
         values: changed,
         secret,
       });
-    if (props.section === 'sms') await form.setFieldValue('secret', '');
+    if (withSecret) await form.setFieldValue('secret', '');
     await query.refetch();
     success.value = $t('system.saved');
   } catch (error_) {
@@ -163,6 +167,11 @@ async function clearSecret() {
       :message="$t('system.smsHint')"
     />
     <a-alert
+      v-if="section === 'acme'"
+      type="info"
+      :message="$t('system.acmeHint')"
+    />
+    <a-alert
       v-if="section === 'misc'"
       type="info"
       :message="$t('system.miscHint')"
@@ -197,7 +206,7 @@ async function clearSecret() {
       {{ $t('system.save') }}
     </a-button>
     <a-popconfirm
-      v-if="section === 'sms' && query.data.value?.hasSecret"
+      v-if="withSecret && query.data.value?.hasSecret"
       :title="$t('system.confirmClearSecret')"
       @confirm="clearSecret"
     >

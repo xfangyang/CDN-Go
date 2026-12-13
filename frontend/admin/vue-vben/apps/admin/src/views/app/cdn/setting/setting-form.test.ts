@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { changedSystemValues, systemFormValues } from './setting-form';
+import {
+  changedSystemValues,
+  secretSections,
+  systemFormValues,
+  systemSectionKeys,
+} from './setting-form';
 
 describe('m2-04 setting fields', () => {
   it('m2-08 U-029 only submits editable site fields even when readonly domains are tampered', () => {
@@ -61,5 +66,16 @@ describe('m2-04 setting fields', () => {
     expect(changed.templates.PACKAGE_EXPIRY).toEqual(
       original.templates.PACKAGE_EXPIRY,
     );
+  });
+});
+
+// M6-06 §13: the ACME section edits the contact and EAB key ID; the HMAC key is write-only.
+describe('acme section', () => {
+  it('lists the ACME keys and stores the EAB HMAC as its secret', () => {
+    expect(systemSectionKeys.acme).toEqual(['email', 'zerosslEabKid']);
+    expect(secretSections.has('acme')).toBe(true);
+    expect(
+      systemFormValues('acme', { email: 'ops@example.test', hasSecret: true }),
+    ).toMatchObject({ email: 'ops@example.test', secret: '' });
   });
 });

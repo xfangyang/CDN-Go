@@ -134,6 +134,8 @@ export const myCertificateApi = {
   create: (data: MyCertificate) =>
     userApi.myCertificateService.Create({ data }),
   get: (id: string) => userApi.myCertificateService.Get({ id }),
+  issue: (row: MyCertificate) =>
+    userApi.myCertificateService.Issue({ id: row.id, revision: row.revision }),
   remove: (row: MyCertificate) =>
     userApi.myCertificateService.Delete({ id: row.id, revision: row.revision }),
   update: (row: MyCertificate, data: MyCertificate, paths: string[]) =>

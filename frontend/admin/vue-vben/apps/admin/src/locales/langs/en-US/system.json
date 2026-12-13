@@ -44,7 +44,8 @@
     "mail": "Mail",
     "sms": "SMS",
     "notification": "Notification templates",
-    "misc": "Other settings"
+    "misc": "Other settings",
+    "acme": "ACME certificates"
   },
   "fields": {
     "id": "ID",
@@ -86,7 +87,10 @@
     "createdAt": "Created",
     "updatedAt": "Updated",
     "readAt": "Read at",
-    "eventKey": "Event idempotency key"
+    "eventKey": "Event idempotency key",
+    "email": "ACME account email",
+    "zerosslEabKid": "ZeroSSL EAB key ID",
+    "eabHmac": "ZeroSSL EAB HMAC key (write only)"
   },
   "types": {
     "PACKAGE_EXPIRY": "Package expiry",
@@ -107,5 +111,6 @@
     "CONTACT_UNBOUND": "No bound contact",
     "CONTACT_UNVERIFIED": "Contact not verified",
     "CHANNEL_UNAVAILABLE": "Channel unavailable"
-  }
+  },
+  "acmeHint": "Used for Let’s Encrypt and ZeroSSL issuance. CA accounts are registered on first use; ZeroSSL also needs EAB credentials from its dashboard."
 }

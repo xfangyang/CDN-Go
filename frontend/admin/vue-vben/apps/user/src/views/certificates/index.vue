@@ -33,6 +33,29 @@ function edit(id?: string) {
   drawer.setData({ id });
   drawer.open();
 }
+// M6-06: an ACME certificate that is not queued can be issued again.
+const acmeTypes = new Set([
+  'CERTIFICATE_TYPE_LETSENCRYPT',
+  'CERTIFICATE_TYPE_ZEROSSL',
+]);
+function reissuable(row: { status?: string; type?: string }) {
+  return (
+    acmeTypes.has(row.type ?? '') &&
+    !['CERTIFICATE_STATUS_ISSUING', 'CERTIFICATE_STATUS_PENDING'].includes(
+      row.status ?? '',
+    )
+  );
+}
+async function issue(row: Parameters<typeof myCertificateApi.issue>[0]) {
+  error.value = '';
+  try {
+    await myCertificateApi.issue(row);
+  } catch (error_) {
+    error.value =
+      error_ instanceof Error ? error_.message : $t('site.saveFailed');
+  }
+  await certificates.refetch();
+}
 async function remove(row: Parameters<typeof myCertificateApi.remove>[0]) {
   error.value = '';
   try {
@@ -54,7 +77,7 @@ async function remove(row: Parameters<typeof myCertificateApi.remove>[0]) {
           data-testid="user-certificate-create"
           @click="edit()"
         >
-          {{ $t('site.uploadCertificate') }}
+          {{ $t('site.addCertificate') }}
         </a-button>
         <a-button
           :loading="certificates.isFetching.value"
@@ -92,12 +115,23 @@ async function remove(row: Parameters<typeof myCertificateApi.remove>[0]) {
             <template v-else-if="column.dataIndex === 'notAfter'">
               {{ record.notAfter ? dates.format(record.notAfter) : '' }}
             </template>
-            <a-tag v-else-if="column.dataIndex === 'status'">
-              {{ $t(`site.enum.${record.status}`) }}
-            </a-tag>
+            <template v-else-if="column.dataIndex === 'status'">
+              <a-tag>{{ $t(`site.enum.${record.status}`) }}</a-tag>
+              <div v-if="record.lastError" class="text-xs text-red-500">
+                {{ record.lastError }}
+              </div>
+            </template>
             <a-space v-else-if="column.dataIndex === 'action'">
               <a-button type="link" @click="edit(record.id)">
                 {{ $t('site.editShort') }}
+              </a-button>
+              <a-button
+                v-if="reissuable(record)"
+                type="link"
+                data-testid="user-certificate-issue"
+                @click="issue(record)"
+              >
+                {{ $t('site.certificateIssue') }}
               </a-button>
               <a-popconfirm
                 :title="$t('site.confirmDeleteCertificate')"

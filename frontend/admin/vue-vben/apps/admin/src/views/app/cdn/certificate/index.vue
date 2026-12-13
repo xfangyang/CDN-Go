@@ -11,6 +11,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   deleteCdnCertificate,
   fetchCdnCertificates,
+  issueCdnCertificate,
   PaginationQuery,
 } from '#/api';
 import { $t } from '#/locales';
@@ -72,7 +73,7 @@ const gridOptions: VxeGridProps<CdnCertificate> = {
       field: 'action',
       title: $t('cdn.actions'),
       fixed: 'right',
-      width: 120,
+      width: 200,
       slots: { default: 'action' },
     },
   ],
@@ -94,6 +95,30 @@ const [Drawer, drawer] = useVbenDrawer({
 function edit(row?: CdnCertificate) {
   drawer.setData({ id: row?.id });
   drawer.open();
+}
+// M6-06: an ACME certificate that is not queued can be issued again.
+const acmeTypes = new Set([
+  'CERTIFICATE_TYPE_LETSENCRYPT',
+  'CERTIFICATE_TYPE_ZEROSSL',
+]);
+function reissuable(row: { status?: string; type?: string }) {
+  return (
+    acmeTypes.has(row.type ?? '') &&
+    !['CERTIFICATE_STATUS_ISSUING', 'CERTIFICATE_STATUS_PENDING'].includes(
+      row.status ?? '',
+    )
+  );
+}
+async function issue(row: CdnCertificate) {
+  error.value = '';
+  try {
+    await issueCdnCertificate(row);
+    await grid.reload();
+  } catch (error_) {
+    console.error(safeCdnRequestError(error_));
+    error.value =
+      error_ instanceof Error ? error_.message : $t('site.saveFailed');
+  }
 }
 async function remove(row: CdnCertificate) {
   error.value = '';
@@ -126,7 +151,7 @@ async function remove(row: CdnCertificate) {
           data-testid="certificate-create"
           @click="edit()"
         >
-          {{ $t('site.uploadCertificate') }}
+          {{ $t('site.addCertificate') }}
         </a-button>
       </template>
       <template #status="{ row }">
@@ -137,6 +162,9 @@ async function remove(row: CdnCertificate) {
         >
           {{ $t(`site.enum.${row.status}`) }}
         </a-tag>
+        <div v-if="row.lastError" class="text-xs text-red-500">
+          {{ row.lastError }}
+        </div>
       </template>
       <template #action="{ row }">
         <a-button
@@ -147,6 +175,15 @@ async function remove(row: CdnCertificate) {
           data-testid="certificate-edit"
           @click="edit(row)"
         />
+        <a-button
+          v-if="reissuable(row)"
+          v-access:code="['cdn:certificate:manage']"
+          type="link"
+          data-testid="certificate-issue"
+          @click="issue(row)"
+        >
+          {{ $t('site.certificateIssue') }}
+        </a-button>
         <a-popconfirm
           :title="$t('site.confirmDeleteCertificate')"
           @confirm="remove(row)"

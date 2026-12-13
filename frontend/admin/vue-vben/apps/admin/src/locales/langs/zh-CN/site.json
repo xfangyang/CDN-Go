@@ -93,7 +93,10 @@
     "CERTIFICATE_STATUS_PENDING": "待签发",
     "CERTIFICATE_STATUS_ISSUING": "签发中",
     "CERTIFICATE_STATUS_FAILED": "签发失败",
-    "CERTIFICATE_STATUS_UNSPECIFIED": "未知"
+    "CERTIFICATE_STATUS_UNSPECIFIED": "未知",
+    "CERTIFICATE_TYPE_UPLOAD": "上传证书",
+    "CERTIFICATE_TYPE_LETSENCRYPT": "Let's Encrypt",
+    "CERTIFICATE_TYPE_ZEROSSL": "ZeroSSL"
   },
   "group": "网站分组",
   "groups": "分组管理",
@@ -108,5 +111,11 @@
   "batchContinue": "某行失败时继续添加后续网站",
   "batchLine": "行号",
   "batchResult": "结果",
-  "batchCreated": "已添加"
+  "batchCreated": "已添加",
+  "addCertificate": "添加证书",
+  "certificateType": "证书类型",
+  "certificateDomainsRequired": "请填写要申请的域名",
+  "certificateDomainsHelp": "每行或用空格分隔一个域名，最多 100 个。HTTP 验证要求域名已添加为网站并解析到本 CDN；通配符证书需要 DNS API。",
+  "certificateAutoRenew": "到期前自动续期",
+  "certificateIssue": "重新签发"
 }

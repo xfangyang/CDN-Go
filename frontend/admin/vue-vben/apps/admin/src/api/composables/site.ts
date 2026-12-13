@@ -71,6 +71,12 @@ export function updateCdnCertificate(
     updateMask: makeUpdateMask(paths, false),
   });
 }
+export function issueCdnCertificate(row: CdnCertificate) {
+  return cdnApiClient.certificateService.Issue({
+    id: row.id,
+    revision: row.revision,
+  });
+}
 export function deleteCdnCertificate(row: CdnCertificate) {
   return cdnApiClient.certificateService.Delete({
     id: row.id,
